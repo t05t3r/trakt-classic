@@ -3,7 +3,7 @@
   import { DropdownMenu } from 'bits-ui';
   import type { MenuProps } from './_internal/MenuProps.ts';
   import { INERT_TRIGGER_PROPS } from './INERT_TRIGGER_PROPS.ts';
-  import { holdOpenMenu } from './openMenus.ts';
+  import { holdOpenFlyout } from './openFlyouts.ts';
 
   const {
     label,
@@ -27,8 +27,8 @@
   $effect(() => {
     if (!open || !triggerRef) return;
 
-    return holdOpenMenu({
-      trigger: triggerRef,
+    return holdOpenFlyout({
+      control: triggerRef,
       contains: (node) => !!contentRef?.contains(node),
       close: () => (open = false),
     });

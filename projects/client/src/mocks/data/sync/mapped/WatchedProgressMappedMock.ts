@@ -12,7 +12,6 @@ export const WatchedProgressMappedMock: WatchedShowProgress[] = [
     show: ShowDevsMappedMock,
     total,
     completed,
-    remaining: 3,
     minutesLeft: 156,
     lastWatchedAt,
     plays: 5,

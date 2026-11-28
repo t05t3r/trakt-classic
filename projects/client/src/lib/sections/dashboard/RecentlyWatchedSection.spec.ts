@@ -2,6 +2,7 @@ import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/respo
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
+import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts';
 import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
@@ -24,7 +25,9 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
@@ -70,7 +73,10 @@ const CARD_SELECTOR = '.trakt-fanart-card';
 
 // The fixture's episode card, then its movie card.
 async function readyFixtureCards() {
-  const region = await renderSection(SECTION);
+  const { region, hooks: waitForLateRequests } = await renderSection({
+    ...SECTION,
+    factory: useWaitForLateRequests,
+  });
   const [episode, movie] = await readyCards({
     region,
     selector: CARD_SELECTOR,
@@ -78,7 +84,7 @@ async function readyFixtureCards() {
   });
   if (!episode || !movie) throw new Error('no cards');
 
-  return { region, episode, movie };
+  return { region, episode, movie, waitForLateRequests };
 }
 
 // Waits for the strip's buttons, which load the user's state first.
@@ -400,12 +406,13 @@ describe('section: RecentlyWatchedSection', () => {
     });
 
     it('should give a watched movie with no release date its selected watch icon and no community rating', async () => {
+      const releases = recordSearches(HERETIC_RELEASES_URL, []);
       serve(() =>
         pagedResponse({
           body: datedPlays({ movie: { released: null } }),
         })
       );
-      const { movie } = await readyFixtureCards();
+      const { movie, waitForLateRequests } = await readyFixtureCards();
 
       const [watch] = await settledIcons(movie, 3);
 
@@ -414,6 +421,8 @@ describe('section: RecentlyWatchedSection', () => {
         'Remove "Heretic" from your History',
       );
       expect(watch).toHaveClass('is-selected');
+      await waitFor(() => expect(releases.length).toBeGreaterThan(0));
+      await waitForLateRequests();
       expect(movie.querySelector('.trakt-community-rating')).toBeNull();
     });
 

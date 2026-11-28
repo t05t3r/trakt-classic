@@ -1,36 +1,15 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import UserRatingCorner from '$lib/features/media-card/components/UserRatingCorner.svelte';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import SummaryPosterImage from './SummaryPosterImage.svelte';
   import type { SummarySidebarProps } from './SummarySidebarProps.ts';
 
   const { poster, links, sections, activeId }: SummarySidebarProps = $props();
 </script>
 
-{#snippet image()}
-  <LazyImage
-    src={poster.src}
-    alt={m.image_alt_media_poster({ title: poster.title })}
-    kind="poster"
-    loading="eager"
-  />
-{/snippet}
-
 <div class="trakt-summary-sidebar">
-  <!-- The corner sits beside the link, so the link keeps the poster's name. -->
   <div class="sidebar-poster-frame">
-    {#if poster.href}
-      <a class="sidebar-poster" href={resolve(poster.href)}>{@render image()}</a>
-    {:else}
-      <div class="sidebar-poster">{@render image()}</div>
-    {/if}
-    {#if poster.ratingTarget}
-      {#key poster.ratingTarget.id}
-        <UserRatingCorner target={poster.ratingTarget} />
-      {/key}
-    {/if}
+    <SummaryPosterImage {...poster} class="sidebar-poster" loading="eager" />
   </div>
 
   <ul class="sidebar-sections" role="list">
@@ -77,13 +56,8 @@
 
   .trakt-summary-sidebar {
     .sidebar-poster-frame {
-      position: relative;
       border: var(--ni-3) solid var(--color-border-poster);
       box-shadow: var(--shadow-poster);
-    }
-
-    .sidebar-poster {
-      display: block;
     }
 
     .sidebar-sections,

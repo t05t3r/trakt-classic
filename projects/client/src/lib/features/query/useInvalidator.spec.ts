@@ -1,3 +1,4 @@
+import { afterNavigate } from '$app/navigation';
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -28,7 +29,7 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { idsOf } from '$test/beds/store/idsOf.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { fireAfterNavigate } from '$test/beds/url/fireAfterNavigate.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { http, HttpResponse } from 'msw';
 import type { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -98,7 +99,7 @@ function navigationRequests(
 ): () => Promise<string[]> {
   return () =>
     captureRequests(async () => {
-      fireAfterNavigate();
+      fireNavigation(afterNavigate);
       await waitForLateRequests();
     }, { pathIncludes });
 }

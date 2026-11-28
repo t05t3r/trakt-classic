@@ -30,7 +30,6 @@ import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
-import { describePagedReads } from '$test/beds/store/describePagedReads.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { pagedItemsOf } from '$test/beds/store/pagedItemsOf.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
@@ -90,7 +89,7 @@ function readSearch(url: string, values: Partial<HistoryItemsValues>) {
 }
 
 describe('store: useHistoryItems', () => {
-  describe.each(READS)('type $type', ({ type, url, mapped }) => {
+  describe.each(READS)('type $type', ({ type, url }) => {
     it('should read its route with the page, the limit, the range and the genres', async () => {
       const searches = await readSearch(url, {
         type,
@@ -123,12 +122,6 @@ describe('store: useHistoryItems', () => {
       expect(search).not.toHaveProperty('start_at');
       expect(search).not.toHaveProperty('end_at');
     });
-
-    describePagedReads({
-      url,
-      items: (page) => historyItems({ type, page }),
-      cover: toListItemCover(assertDefined(mapped.at(0))),
-    });
   });
 
   describe.each(READS)('type $type', ({ type, mapped }) => {
@@ -145,6 +138,14 @@ describe('store: useHistoryItems', () => {
         mapped.map(toListItemCard),
       );
     });
+  });
+
+  it("should take the cover from the first play's list item cover", async () => {
+    const { reading } = await renderStore(historyItems({}).store);
+
+    expect(await readingOf(reading, 'cover')).toBe(
+      toListItemCover(assertDefined(ActivityHistoryMappedMock.at(0))),
+    );
   });
 
   // The route, not the type, decides the read: Season reads Episodes yet has a route of its own.

@@ -24,7 +24,6 @@ export type WatchedEpisode = z.infer<typeof WatchedEpisodeSchema>;
 export const WatchedShowSchema = WatchedMediaSchema.omit({ plays: true })
   .extend({
     episodes: z.array(WatchedEpisodeSchema),
-    watchedDates: z.array(z.date()),
     playsPerSeason: z.map(z.number(), z.number()),
   });
 export type WatchedShow = z.infer<typeof WatchedShowSchema>;
@@ -58,18 +57,13 @@ export function mapWatchedShowResponse(
     new Map<number, number>(),
   );
 
-  const watchedDates = Object.values(seasons)
-    .flatMap((episodeMap) => Object.values(episodeMap))
-    .flatMap((timestamps) =>
-      timestamps.map((timestamp) => new Date(timestamp))
-    );
-  const watchedAt = getLatestDate(watchedDates) ?? new Date(0);
+  const watchedAt = getLatestDate(episodes.map(({ watchedAt }) => watchedAt)) ??
+    new Date(0);
 
   return {
     id,
     watchedAt,
     episodes,
-    watchedDates,
     playsPerSeason,
   };
 }

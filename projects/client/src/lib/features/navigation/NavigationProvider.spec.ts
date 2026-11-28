@@ -1,8 +1,15 @@
-import { afterNavigate, replaceState } from '$app/navigation';
+import { afterNavigate, beforeNavigate, replaceState } from '$app/navigation';
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
+import AnchoredPopoverHost from '$test/beds/menus/AnchoredPopoverHost.svelte';
+import MenuHost from '$test/beds/menus/MenuHost.svelte';
+import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
+import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
+import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import type { AfterNavigate, NavigationType } from '@sveltejs/kit';
-import { render } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import NavigationProvider from './NavigationProvider.svelte';
@@ -84,5 +91,62 @@ describe('component: NavigationProvider', () => {
     navigate('link');
 
     expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  describe('before a navigation', () => {
+    it('should close an open menu and focus its trigger', async () => {
+      stubClientRects();
+      render(NavigationProvider, { props: { children } });
+      render(MenuHost, { props: { onSelect: vi.fn() } });
+      const trigger = screen.getByRole('button', { name: 'Rank' });
+      await openMenuFromKeyboard(trigger, 'Added Date');
+
+      fireNavigation(beforeNavigate);
+
+      await waitFor(() =>
+        expect(screen.queryByRole('menu', { name: 'Sort by' })).toBeNull()
+      );
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should close an open popover and focus its trigger', async () => {
+      stubClientRects();
+      render(NavigationProvider, { props: { children } });
+      render(PopoverHost);
+      await openDialogByClick('Rate', 'Your rating');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
+      );
+
+      fireNavigation(beforeNavigate);
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Your rating' }))
+          .toBeNull()
+      );
+      const trigger = screen.getByRole('button', { name: 'Rate' });
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should close an open anchored popover and focus its anchor', async () => {
+      stubClientRects();
+      render(NavigationProvider, { props: { children } });
+      render(AnchoredPopoverHost);
+      await openDialogByClick('Open', 'Your rating');
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
+      );
+
+      fireNavigation(beforeNavigate);
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Your rating' }))
+          .toBeNull()
+      );
+      expect(screen.getByRole('button', { name: 'First anchor' }))
+        .toHaveFocus();
+    });
   });
 });

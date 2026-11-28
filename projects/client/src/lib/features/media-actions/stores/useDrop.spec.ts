@@ -1,3 +1,4 @@
+import { afterNavigate } from '$app/navigation';
 import { currentUserDroppedQuery } from '$lib/features/auth/queries/currentUserDroppedQuery.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
@@ -29,7 +30,7 @@ import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { fireAfterNavigate } from '$test/beds/url/fireAfterNavigate.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { screen, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { combineLatest, filter, firstValueFrom, map, skip } from 'rxjs';
@@ -395,7 +396,7 @@ describe('store: useDrop', () => {
 
       expect(await drop()).toBe(true);
       const beforeNavigation = await firstValueFrom(isDropped);
-      fireAfterNavigate();
+      fireNavigation(afterNavigate);
       await waitForLateRequests();
 
       expect(beforeNavigation).toBe(true);

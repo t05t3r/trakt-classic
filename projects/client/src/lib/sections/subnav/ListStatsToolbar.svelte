@@ -1,6 +1,4 @@
 <script lang="ts" generics="T extends ListDisplayType">
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import SortControls from '$lib/components/menus/SortControls.svelte';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import { GENRES } from '$lib/features/filters/GENRES.ts';
@@ -18,7 +16,8 @@
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
   import ItemCountStat from './_internal/ItemCountStat.svelte';
   import type { ListStatsToolbarProps } from './_internal/ListStatsToolbarProps.ts';
-  import { thenChoose } from './_internal/thenChoose.ts';
+  import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
+  import PanelSortControls from './_internal/PanelSortControls.svelte';
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
@@ -52,7 +51,7 @@
     itemCount,
     minutes,
     pageCount,
-    controls,
+    host,
   }: ListStatsToolbarProps<T> = $props();
 
   const sort = $derived(params.sort);
@@ -78,25 +77,22 @@
   {/if}
 {/snippet}
 
-<SubnavToolbar
-  {controls}
-  changed={$type !== null || $genre !== null || isSortChanged}
->
+<SubnavToolbar {host}>
   {#snippet start()}
     <TypeMenu
       value={$type}
+      allValue={null}
       choices={typeChoices}
-      onChange={thenChoose(controls, params.setType)}
-      onRepick={controls.close}
+      onChange={params.setType}
     />
-    <ChoiceMenu
+    <PanelChoiceMenu
       label={m.label_list_genre()}
       triggerLabel={(shown) => m.button_label_list_genre({ genre: shown })}
       value={$genre}
+      allValue={null}
       choices={GENRE_CHOICES}
       all={m.button_text_genre_all()}
-      onChange={thenChoose(controls, params.setGenre)}
-      onRepick={controls.close}
+      onChange={params.setGenre}
       isLimited
     />
   {/snippet}
@@ -126,13 +122,12 @@
     <ItemCountStat {itemCount} />
   {/snippet}
   {#snippet options()}
-    <SortControls
+    <PanelSortControls
       value={$sort.by}
       choices={SORT_CHOICES}
-      onSelect={thenChoose(controls, params.selectSort)}
-      onRepick={controls.close}
+      onSelect={params.selectSort}
       pressed={$sort.how === 'desc'}
-      onReverse={thenChoose(controls, params.reverseSort)}
+      onReverse={params.reverseSort}
       changed={isSortChanged}
     />
   {/snippet}

@@ -5,10 +5,7 @@
   import FeatureFlagProvider from '$lib/features/feature-flag/FeatureFlagProvider.svelte';
   import WriteQueueProvider from '$lib/features/media-actions/WriteQueueProvider.svelte';
   import NavigationProvider from '$lib/features/navigation/NavigationProvider.svelte';
-  import GlobalParameterProvider from '$lib/features/parameters/GlobalParameterProvider.svelte';
   import QueryClientProvider from '$lib/features/query/QueryClientProvider.svelte';
-  import ThemeProvider from '$lib/features/theme/components/ThemeProvider.svelte';
-  import ToastProvider from '$lib/features/toast/ToastProvider.svelte';
   import { setHydrated } from '$lib/utils/hydration/hydration.ts';
   import '$style/index.ts';
   import { onMount } from 'svelte';
@@ -27,17 +24,11 @@
   <QueryClientProvider client={data.queryClient}>
     <WriteQueueProvider>
       <ConfirmationProvider>
-        <GlobalParameterProvider>
-          <FeatureFlagProvider>
-            <NavigationProvider>
-              <ToastProvider>
-                <ThemeProvider>
-                  {@render children()}
-                </ThemeProvider>
-              </ToastProvider>
-            </NavigationProvider>
-          </FeatureFlagProvider>
-        </GlobalParameterProvider>
+        <FeatureFlagProvider>
+          <NavigationProvider>
+            {@render children()}
+          </NavigationProvider>
+        </FeatureFlagProvider>
       </ConfirmationProvider>
     </WriteQueueProvider>
   </QueryClientProvider>

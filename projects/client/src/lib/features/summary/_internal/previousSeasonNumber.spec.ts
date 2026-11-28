@@ -21,12 +21,6 @@ describe('previousSeasonNumber', () => {
     expect(previousSeasonNumber({ seasons, season: 3 })).toBe(2);
   });
 
-  it('should reach past a missing season number', () => {
-    const seasons = [seasonNumbered(1), seasonNumbered(3)];
-
-    expect(previousSeasonNumber({ seasons, season: 3 })).toBe(1);
-  });
-
   it('should pass over a season with no episodes', () => {
     const seasons = [
       seasonNumbered(1),

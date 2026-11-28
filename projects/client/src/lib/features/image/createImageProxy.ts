@@ -1,10 +1,9 @@
 import type { Session } from '$lib/features/auth/models/Session.ts';
-import { toUserAgent } from '$lib/utils/requests/toUserAgent.ts';
 import { serveImage } from './_internal/serveImage.ts';
 import type { createImageCache } from './createImageCache.ts';
 
 type CreateImageProxyParams = {
-  readonly origin: string;
+  readonly userAgent: string;
   readonly imageOrigin: string;
   readonly cache: ReturnType<typeof createImageCache>;
 };
@@ -16,10 +15,8 @@ type ServeParams = {
 };
 
 export function createImageProxy(
-  { origin, imageOrigin, cache }: CreateImageProxyParams,
+  { userAgent, imageOrigin, cache }: CreateImageProxyParams,
 ) {
-  const userAgent = toUserAgent(origin);
-
   return {
     serve: ({ path, session, ifNoneMatch }: ServeParams) =>
       serveImage({ path, session, ifNoneMatch, cache, imageOrigin, userAgent }),

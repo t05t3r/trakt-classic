@@ -1,3 +1,6 @@
+import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -30,6 +33,15 @@ function renderControls(props: Partial<SortControlsProps<Sort>> = {}) {
 const button = (name: string) => screen.getByRole('button', { name });
 
 describe('component: SortControls', () => {
+  it('should name its menu Sort by and its trigger by the shown sort', async () => {
+    stubClientRects();
+    renderControls();
+
+    const menu = await openMenuByClick('Sort by: Title', 'Sort by');
+
+    expect(menu).toBeInTheDocument();
+  });
+
   it('should group the direction and the toggles apart from the sort menu', () => {
     renderControls({ toggles });
 
@@ -48,15 +60,30 @@ describe('component: SortControls', () => {
     ).toBeTruthy();
   });
 
-  it.each([true, false])(
-    'should mark the direction pressed as %s',
-    (pressed) => {
+  it.each([
+    { pressed: false, glyph: 'arrow-down' },
+    { pressed: true, glyph: 'arrow-up' },
+  ])(
+    'should point its arrow $glyph while pressed is $pressed',
+    ({ pressed, glyph }) => {
       renderControls({ pressed });
 
       expect(button('Direction'))
         .toHaveAttribute('aria-pressed', String(pressed));
+      expect(glyphClasses(button('Direction'))).toEqual([
+        expect.stringContaining(`tabler-icon-${glyph}`),
+      ]);
     },
   );
+
+  it('should hide its arrow from assistive technology', () => {
+    renderControls();
+
+    expect(button('Direction').querySelector('svg')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
 
   it('should report a press of the direction', async () => {
     const onReverse = vi.fn();

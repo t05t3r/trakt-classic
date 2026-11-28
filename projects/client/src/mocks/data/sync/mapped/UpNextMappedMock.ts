@@ -5,7 +5,6 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 export const UpNextMappedMock: UpNextEntry[] = [
   {
     'completed': 0,
-    'remaining': 20,
     'show': ShowSiloMappedMock,
     'total': 20,
     'minutesLeft': 471,

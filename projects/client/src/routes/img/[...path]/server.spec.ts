@@ -2,8 +2,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
-import { APP_ORIGIN } from '$mocks/data/images/APP_ORIGIN.ts';
 import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
 import { AVATAR_URL } from '$mocks/data/images/AVATAR_URL.ts';
 import { IMAGE_ORIGIN } from '$mocks/data/images/IMAGE_ORIGIN.ts';
@@ -15,7 +15,7 @@ import { server } from '$mocks/server.ts';
 import { createImageCache } from '$lib/features/image/createImageCache.ts';
 import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
 import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GET } from './+server.ts';
@@ -44,7 +44,7 @@ function buildEvent({ path, auth, headers = {} }: BuildEventParams) {
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'image-proxy-route-'));
   imageProxy = createImageProxy({
-    origin: APP_ORIGIN,
+    userAgent: OAuthAppMappedMock.userAgent,
     imageOrigin: IMAGE_ORIGIN,
     cache: createImageCache({ dir, maxBytes: 0, concurrency: 6 }),
   });

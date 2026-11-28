@@ -3,10 +3,8 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
 import { toTraktRating } from '$lib/utils/formatting/number/toTraktRating.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
-import { SILO_SEASON_STATS_URL } from '$mocks/data/shows/SILO_SEASON_STATS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
-import { SeasonSiloStatsResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloStatsResponseMock.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
 import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
@@ -14,7 +12,6 @@ import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { server } from '$mocks/server.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
@@ -29,10 +26,6 @@ const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
-
-// The episode rows' fanart cards carry corners of their own.
-const posterCornerNames = () =>
-  ratingCornerNames((corner) => !corner.closest('.trakt-fanart-card'));
 
 const historyButton = () =>
   screen.findByRole('button', { name: /^100% watched/ });
@@ -108,15 +101,6 @@ describe('component: SeasonPage', () => {
         .toHaveAttribute('src', ShowSiloMappedMock.cover.url.full);
     });
 
-    it('should link the phone poster to the show', async () => {
-      const { container } = renderPage();
-
-      await findBreadcrumb();
-
-      expect(container.querySelector('.hero-mobile-poster a'))
-        .toHaveAttribute('href', '/shows/silo');
-    });
-
     it('should rate this season in the ratings bar', async () => {
       renderPage();
 
@@ -181,40 +165,6 @@ describe('component: SeasonPage', () => {
 
       expect(await screen.findByRole('link', { name: `${lists} Lists` }))
         .toHaveAttribute('href', '#lists');
-    });
-
-    it('should show the official lists, then the personal ones, under #lists', async () => {
-      renderPage();
-      const block = await screen.findByRole('region', { name: 'Lists' });
-
-      const names = await within(block).findAllByRole('heading', { level: 3 });
-
-      expect(block.closest('section#lists')).not.toBeNull();
-      expect(names.map(({ textContent }) => textContent?.trim())).toEqual([
-        'Official list',
-        'Silos',
-      ]);
-    });
-
-    it('should count the comments in the sidebar', async () => {
-      renderPage();
-
-      expect(await screen.findByRole('link', { name: '64 Comments' }))
-        .toHaveAttribute('href', '#comments');
-    });
-
-    it('should count a single comment in the singular', async () => {
-      server.use(
-        http.get(
-          SILO_SEASON_STATS_URL,
-          () =>
-            HttpResponse.json({ ...SeasonSiloStatsResponseMock, comments: 1 }),
-        ),
-      );
-      renderPage();
-
-      expect(await screen.findByRole('link', { name: '1 Comment' }))
-        .toHaveAttribute('href', '#comments');
     });
 
     it("should link the season's poster to the show", async () => {
@@ -297,19 +247,6 @@ describe('component: SeasonPage', () => {
           .map((link) => link.getAttribute('href')),
       ).toEqual(guestStars.map(({ key }) => `/people/${key}`));
     });
-
-    it("should show the viewer's season rating in both poster corners", async () => {
-      renderPage();
-
-      // Waits for episode 1x01's corner too, so the filter has a corner to drop.
-      await waitFor(() => {
-        expect(ratingCornerNames()).toContain('Your rating: 10');
-        expect(posterCornerNames()).toEqual([
-          'Your rating: 8',
-          'Your rating: 8',
-        ]);
-      });
-    });
   });
 
   describe('the season switcher', () => {
@@ -344,14 +281,6 @@ describe('component: SeasonPage', () => {
 
       expect(switcher).toHaveTextContent(/^Season$/);
       expect(within(switcher).queryAllByRole('link')).toHaveLength(0);
-    });
-
-    it('should open the info wrapper', async () => {
-      renderPage();
-
-      const switcher = await findSwitcher();
-
-      expect(switcher.parentElement).toHaveAttribute('id', 'info-wrapper');
     });
   });
 

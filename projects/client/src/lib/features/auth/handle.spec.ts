@@ -3,7 +3,7 @@ import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.t
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';

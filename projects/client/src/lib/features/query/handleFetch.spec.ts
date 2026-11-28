@@ -1,12 +1,10 @@
-import { toUserAgent } from '$lib/utils/requests/toUserAgent.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { handleFetch } from './handleFetch.ts';
 
 // The dev server's origin, which differs from the app's public origin.
 const ORIGIN = 'http://localhost:5173';
-const USER_AGENT = toUserAgent(OAuthAppMappedMock.origin);
 
 async function send(request: Request) {
   const sent: Request[] = [];
@@ -36,7 +34,7 @@ describe('handleFetch', () => {
       new Request('https://api.trakt.tv/shows/from'),
     );
 
-    expect(userAgent).toBe(USER_AGENT);
+    expect(userAgent).toBe(OAuthAppMappedMock.userAgent);
   });
 
   it('should keep a User-Agent the request already sets', async () => {
@@ -64,7 +62,7 @@ describe('handleFetch', () => {
     expect(sent?.url).toBe(
       `${TRAKT_TARGET_ENVIRONMENT}/shows/from?extended=full`,
     );
-    expect(sent?.headers.get('user-agent')).toBe(USER_AGENT);
+    expect(sent?.headers.get('user-agent')).toBe(OAuthAppMappedMock.userAgent);
   });
 
   it('should leave a same-origin path that only starts like the proxy alone', async () => {

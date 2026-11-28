@@ -1,28 +1,23 @@
 <script lang="ts">
   import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
-  import { FANART_COLUMNS } from '$lib/components/media/FANART_COLUMNS.ts';
   import HistoryGridCard from '$lib/features/history/components/HistoryGridCard.svelte';
   import HistoryItemBanner from '$lib/features/history/components/HistoryItemBanner.svelte';
   import {
     type HistoryItemsValues,
-    type HistoryReading,
-    type HistoryRow,
     useHistoryItems,
   } from '$lib/features/history/stores/useHistoryItems.ts';
   import { useHistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
   import { useHistoryStats } from '$lib/features/history/stores/useHistoryStats.ts';
   import { toPlayMinutes } from '$lib/features/history/toPlayMinutes.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
-  import ListItemsSection from '$lib/sections/lists/ListItemsSection.svelte';
-  import ListReader from '$lib/sections/lists/ListReader.svelte';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
+  import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
   import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
   import HistoryToolbar from '$lib/sections/subnav/HistoryToolbar.svelte';
   import { useDividers } from '$lib/stores/useDividers.ts';
   import { hasDateRange } from '$lib/utils/date/hasDateRange.ts';
-  import { createKeyedReader } from '$lib/utils/store/createKeyedReader.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { combineLatest, EMPTY, identity, type Observable } from 'rxjs';
+  import { combineLatest } from 'rxjs';
 
   const { filters }: { filters: string } = $props();
 
@@ -47,81 +42,58 @@
   const dividers = useDividers();
   const { shown } = dividers;
 
-  const { latest: items, reading } = createKeyedReader<
-    Observable<HistoryReading>,
-    HistoryReading
-  >({ initial: EMPTY, read: identity });
-
-  const valuesKey = $derived(JSON.stringify($values));
-
-  const itemCount = $derived(
-    $reading?.itemCount === undefined
-      ? undefined
-      : ($stats?.items ?? $reading.itemCount),
-  );
+  const toItemCount = (count: number | undefined) =>
+    count === undefined ? undefined : ($stats?.items ?? count);
 </script>
 
-{#if $values}
-  {@const current = $values}
-  {@const isFanart = current.type === 'episodes'}
-  {#key valuesKey}
-    <ListReader
-      read={() =>
-        useHistoryItems({
-          values: current,
-          replacePage: params.replacePage,
-        })}
-      onread={(next) => items.next(next)}
-    />
-  {/key}
+<PageTitle title={m.page_title_history()} />
 
-  <UserCoverPage cover={$reading?.cover} selected="history">
-    <ListItemsSection
-      reading={$reading}
-      emptyText={toEmptyText(current)}
-    >
-      {#snippet toolbar(controls)}
-        <ToolbarFilterBand filter={current.item} {controls}>
-          {#snippet toolbar()}
-            <HistoryToolbar
-              {params}
-              {dividers}
-              {itemCount}
-              plays={$stats?.plays}
-              {controls}
-            />
-          {/snippet}
-          {#snippet band(item)}
-            {#key JSON.stringify(item)}
-              <HistoryItemBanner
-                {item}
-                entry={$reading?.entries?.at(0)}
-                isEmpty={$reading?.status.kind === 'empty'}
-                onClear={params.clearItem}
-              />
-            {/key}
-          {/snippet}
-        </ToolbarFilterBand>
+<ListItemsPage
+  values={$values}
+  read={(current) =>
+    useHistoryItems({ values: current, replacePage: params.replacePage })}
+  selected="history"
+  emptyText={toEmptyText}
+>
+  {#snippet toolbar({ values: current, reading, pending, host })}
+    <ToolbarFilterBand filter={current.item}>
+      {#snippet toolbar()}
+        <HistoryToolbar
+          {params}
+          {dividers}
+          itemCount={toItemCount(reading?.itemCount)}
+          plays={$stats?.plays}
+          isPlaysBlank={pending}
+          {host}
+        />
       {/snippet}
-      {#snippet grid(rows: ReadonlyArray<HistoryRow>)}
-        {#key valuesKey}
-          <DividedPosterGrid
-            items={rows}
-            divided={$shown}
-            dayOf={(row) => row.entry.watchedAt}
-            minutesOf={current.type === 'shows'
-              ? undefined
-              : (row) => toPlayMinutes(row.entry)}
-            key={(row) => row.entry.key}
-            columns={isFanart ? FANART_COLUMNS : undefined}
-            phoneDivider={isFanart ? 'none' : undefined}
-          >
-            {#snippet item(row)}
-              <HistoryGridCard {row} art={isFanart ? 'fanart' : undefined} />
-            {/snippet}
-          </DividedPosterGrid>
+      {#snippet band(item)}
+        {#key JSON.stringify(item)}
+          <HistoryItemBanner
+            {item}
+            entry={reading?.entries?.at(0)}
+            isEmpty={reading?.status.kind === 'empty'}
+            onClear={params.clearItem}
+          />
         {/key}
       {/snippet}
-    </ListItemsSection>
-  </UserCoverPage>
-{/if}
+    </ToolbarFilterBand>
+  {/snippet}
+  {#snippet grid(rows, current, resetKey)}
+    <DividedPosterGrid
+      items={rows}
+      divided={$shown}
+      {resetKey}
+      dayOf={(row) => row.entry.watchedAt}
+      minutesOf={current.type === 'shows'
+        ? undefined
+        : (row) => toPlayMinutes(row.entry)}
+      key={(row) => row.entry.key}
+      art={current.type === 'episodes' ? 'fanart' : undefined}
+    >
+      {#snippet item(row, art)}
+        <HistoryGridCard {row} {art} />
+      {/snippet}
+    </DividedPosterGrid>
+  {/snippet}
+</ListItemsPage>

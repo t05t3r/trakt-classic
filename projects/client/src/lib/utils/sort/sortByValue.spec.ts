@@ -1,4 +1,4 @@
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { describe, expect, it } from 'vitest';
 import { sortByValue } from './sortByValue.ts';
 

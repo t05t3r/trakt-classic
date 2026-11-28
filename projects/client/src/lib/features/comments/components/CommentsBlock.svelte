@@ -7,7 +7,7 @@
   import { useHideCommentSpoilers } from '$lib/features/auth/stores/useHideCommentSpoilers.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-  import { useWatched } from '$lib/features/media-actions/stores/useWatched.ts';
+  import { useWatchedState } from '$lib/features/media-actions/stores/useWatchedState.ts';
   import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
   import { CommentSortTypeSchema } from '$lib/requests/models/CommentSortType.ts';
   import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
@@ -57,7 +57,7 @@
   // Keyed by its Target at the caller; a show or a season reads its progress instead.
   // svelte-ignore state_referenced_locally
   const isWatched = media.type === 'movie' || media.type === 'episode'
-    ? useWatched(toWatchedProps(media)).isWatched
+    ? useWatchedState(toWatchedProps(media)).isWatched
     : undefined;
 
   const isTargetWatched = $derived(

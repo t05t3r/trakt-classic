@@ -1,18 +1,18 @@
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import MobilePoster from './MobilePoster.svelte';
 
 const POSTER = '/img/shows/000/196/791/posters/thumb/0a1b2c3d4e.jpg.webp';
 
-const RATED = { poster: POSTER, title: 'Heretic', ratingTarget: HERETIC };
+const RATED = { src: POSTER, title: 'Heretic', ratingTarget: HERETIC };
 
 describe('component: MobilePoster', () => {
   it('should draw the poster named after its title', () => {
-    render(MobilePoster, { props: { poster: POSTER, title: 'FROM' } });
+    render(MobilePoster, { props: { src: POSTER, title: 'FROM' } });
 
     expect(screen.getByRole('img', { name: '"FROM" poster' }))
       .toHaveAttribute('src', POSTER);
@@ -20,7 +20,7 @@ describe('component: MobilePoster', () => {
 
   it('should link the poster when given a destination', () => {
     render(MobilePoster, {
-      props: { poster: POSTER, title: 'FROM', href: '/shows/from' },
+      props: { src: POSTER, title: 'FROM', href: '/shows/from' },
     });
 
     expect(screen.getByRole('link', { name: '"FROM" poster' }))
@@ -28,7 +28,7 @@ describe('component: MobilePoster', () => {
   });
 
   it('should link nowhere without a destination', () => {
-    render(MobilePoster, { props: { poster: POSTER, title: 'FROM' } });
+    render(MobilePoster, { props: { src: POSTER, title: 'FROM' } });
 
     expect(screen.queryByRole('link')).toBeNull();
   });
@@ -52,11 +52,12 @@ describe('component: MobilePoster', () => {
     });
 
     it('should show none while the target is unrated', async () => {
-      renderComponent(MobilePoster, {
+      const { hooks } = renderComponent(MobilePoster, {
         props: { ...RATED, ratingTarget: MATRIX },
+        factory: useWaitForLateRequests,
       });
       await screen.findByRole('img', { name: '"Heretic" poster' });
-      await waitNegativeClaim();
+      await (await hooks)();
 
       expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull();
     });

@@ -4,10 +4,8 @@ import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASO
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
-import {
-  InvalidateAction,
-  type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
@@ -20,6 +18,7 @@ import CardCommunityRatingHost from '$test/beds/media-card/CardCommunityRatingHo
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
@@ -135,15 +134,6 @@ describe('component: CardCommunityRating', () => {
         expect(await screen.findByRole('dialog', { name: text })).toBeVisible();
       },
     );
-
-    it('should open on a Play the watched history holds', async () => {
-      serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
-      renderCard();
-
-      await userEvent.click(await settledControl());
-
-      expect(await screen.findByRole('dialog')).toBeVisible();
-    });
 
     it('should offer a change on a stored rating with no Play', async () => {
       serveMoviePlays([]);
@@ -321,18 +311,15 @@ describe('component: CardCommunityRating', () => {
 
     describe('through a refetch of the history', () => {
       const renderRefetched = async (props: Partial<Card> = {}) => {
-        const invalidator = Promise.withResolvers<
-          (action: InvalidateActionOptions) => Promise<void>
-        >();
-        renderComponent(CardCommunityRatingHost, {
+        const { hooks: invalidate } = renderComponent(CardCommunityRatingHost, {
           props: {
             cards: [{
               rating: RELEASED,
               target: MATRIX_ACTIONS_TARGET,
               ...props,
             }],
-            output: invalidator.resolve,
           },
+          factory: () => useInvalidator().invalidate,
         });
 
         return async () => {
@@ -340,7 +327,7 @@ describe('component: CardCommunityRating', () => {
             method: 'get',
             url: WATCHED_MOVIES_URL,
           });
-          const invalidation = (await invalidator.promise)(
+          const invalidation = (await invalidate)(
             InvalidateAction.MarkAsWatched('movie'),
           );
           await refetch.requested;
@@ -406,14 +393,15 @@ describe('component: CardCommunityRating', () => {
           ),
         );
         const requests = await captureRequests(async () => {
-          renderComponent(CardCommunityRating, {
+          const { hooks } = renderComponent(CardCommunityRating, {
             props: {
               rating: UNRELEASED_MOVIE,
               target: HERETIC_ACTIONS_TARGET,
               hasPlay: true,
             },
+            factory: useWaitForLateRequests,
           });
-          await waitNegativeClaim();
+          await (await hooks)();
         }, { pathIncludes: RELEASES });
 
         expect(requests).toHaveLength(1);
@@ -432,10 +420,11 @@ describe('component: CardCommunityRating', () => {
         { when: 'it is not a movie', rating: UNRELEASED },
       ])('should read no releases when $when', async ({ rating }) => {
         const requests = await captureRequests(async () => {
-          renderComponent(CardCommunityRating, {
+          const { hooks } = renderComponent(CardCommunityRating, {
             props: { rating, target: HERETIC_ACTIONS_TARGET, hasPlay: true },
+            factory: useWaitForLateRequests,
           });
-          await waitNegativeClaim();
+          await (await hooks)();
         }, { pathIncludes: RELEASES });
 
         expect(requests).toEqual([]);

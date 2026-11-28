@@ -85,17 +85,6 @@ describe('component: MoviePage', () => {
   });
 
   describe('the actors', () => {
-    it('should follow the overview with the Actors section in the sidebar', async () => {
-      setLayout('desktop');
-      const { container } = renderPage();
-
-      expect(await screen.findByRole('link', { name: 'Actors' }))
-        .toHaveAttribute('href', '#actors');
-      expect(
-        [...container.querySelectorAll('section[id]')].map(({ id }) => id),
-      ).toEqual(['overview', 'actors', 'comments', 'lists']);
-    });
-
     it('should show the cast in one Cast tab', async () => {
       setLayout('desktop');
       renderPage();
@@ -169,34 +158,15 @@ describe('component: MoviePage', () => {
   });
 
   describe('the lists block', () => {
-    it('should follow the comments, under the Lists entry with its count', async () => {
+    it('should count the lists in the sidebar', async () => {
       setLayout('desktop');
-      const { container } = renderComponent(MoviePage, {
+      renderComponent(MoviePage, {
         props: { slug: MovieHereticResponseMock.ids.slug },
       });
 
       const entry = await screen.findByRole('link', { name: '14,650 Lists' });
 
       expect(entry).toHaveAttribute('href', '#lists');
-      expect(
-        [...container.querySelectorAll('section[id]')].map(({ id }) => id),
-      ).toEqual(['overview', 'actors', 'comments', 'lists']);
-    });
-
-    it('should show the official lists, then the personal ones, under #lists', async () => {
-      setLayout('desktop');
-      renderComponent(MoviePage, {
-        props: { slug: MovieHereticResponseMock.ids.slug },
-      });
-      const block = await screen.findByRole('region', { name: 'Lists' });
-
-      const names = await within(block).findAllByRole('heading', { level: 3 });
-
-      expect(block.closest('section#lists')).not.toBeNull();
-      expect(names.map(({ textContent }) => textContent?.trim())).toEqual([
-        'Official list',
-        'Heretics only',
-      ]);
     });
   });
 });

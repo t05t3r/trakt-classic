@@ -2,6 +2,7 @@
   import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { useHiddenSeasons } from '$lib/features/media-actions/stores/useHiddenSeasons.ts';
+  import { useListedSeasons } from '$lib/features/progress/stores/useListedSeasons.ts';
   import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
   import { createPressHold } from '$lib/utils/focus/createPressHold.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
@@ -15,7 +16,8 @@
 
   const listId = $props.id();
 
-  const hidden = useHiddenSeasons(fromRune(() => show));
+  const show$ = fromRune(() => show);
+  const hidden = useHiddenSeasons(show$);
   const { hiddenSeasons, isUpdating } = hidden;
   const hiddenCount = $derived($hiddenSeasons?.length ?? 0);
 
@@ -37,6 +39,11 @@
 
   let isOpen = $state(false);
   let isHiddenShown = $state(false);
+  const listing = useListedSeasons(show$, {
+    showsHidden$: fromRune(() => isHiddenShown),
+    hidden,
+    enabled: fromRune(() => isOpen),
+  });
   // Kept across a close, so the box reopens as it was left.
   let expansion = $state<SeasonExpansion>(new Set());
 
@@ -88,16 +95,18 @@
 
 {@render info(controls)}
 
-<!-- Mounted while open, so a closed box observes neither query. -->
+<!-- Mounted and read while open, so a closed box reads neither the progress nor the seasons. -->
 <div id={listId} class="trakt-seasons-list" class:is-open={isOpen}>
   {#if isOpen}
     <SeasonsList
       {show}
       {describedBy}
       {expansion}
-      {hidden}
+      seasons={listing.seasons}
+      hiddenRead={listing.hiddenRead}
+      isUpdating={$isUpdating}
       onhide={hide}
-      showsHidden={isHiddenShown}
+      onunhide={hidden.unhide}
       onexpansion={(next) => (expansion = next)}
     />
   {/if}

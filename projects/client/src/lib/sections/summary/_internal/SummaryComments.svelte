@@ -2,6 +2,7 @@
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import CommentsBlock from '$lib/features/comments/components/CommentsBlock.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
   import type { SummaryCommentsProps } from './SummaryCommentsProps.ts';
 
   const { status, target, media, progress }: SummaryCommentsProps = $props();
@@ -14,7 +15,7 @@
     emptyText={m.text_comments_empty()}
   >
     <!-- Keyed, since the block reads its Target once and the page stays mounted across Targets. -->
-    {#key media.id}
+    {#key toTargetKey(media.type, media.id)}
       <CommentsBlock {target} {media} {progress} />
     {/key}
   </SectionState>

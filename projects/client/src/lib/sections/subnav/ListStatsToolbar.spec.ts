@@ -1,3 +1,4 @@
+import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -14,7 +15,6 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { toolbarControls } from '$test/beds/lists/toolbarControls.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
@@ -22,7 +22,7 @@ import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import ListStatsToolbar from './ListStatsToolbar.svelte';
 import type { ListStatsToolbarProps } from './_internal/ListStatsToolbarProps.ts';
 
@@ -30,8 +30,6 @@ type WatchlistType = (typeof LIST_TYPES.watchlist)[number];
 type ToolbarValues = Partial<
   Omit<ListStatsToolbarProps<WatchlistType>, 'params'>
 >;
-
-const { panelId: PANEL_ID } = toolbarControls();
 
 type ToolbarScreen = {
   path?: string;
@@ -54,7 +52,7 @@ async function renderToolbar(
     props: {
       params,
       hasWatchedShare: true,
-      controls: toolbarControls(),
+      host: {},
       ...props,
     },
   });
@@ -206,48 +204,27 @@ describe('section: ListStatsToolbar', () => {
 
   describe('a choice', () => {
     it.each([
-      { trigger: 'Type: All Types', menu: 'Type', pick: 'Movies' },
-      { trigger: 'Genre: All Genres', menu: 'Genre', pick: 'Drama' },
-      { trigger: 'Sort by: Rank', menu: 'Sort by', pick: 'Title' },
-    ])(
-      'should report a pick in the $menu menu',
-      async ({ trigger, menu, pick }) => {
-        const close = vi.fn();
-        await renderToolbar({ controls: toolbarControls({ close }) });
-        await openMenuByClick(trigger, menu);
-
-        await pickMenuRadio(pick);
-
-        expect(close).toHaveBeenCalledOnce();
-      },
-    );
-
-    it.each([
       { trigger: 'Type: All Types', menu: 'Type', pick: 'All Types' },
       { trigger: 'Genre: All Genres', menu: 'Genre', pick: 'All Genres' },
       { trigger: 'Sort by: Rank', menu: 'Sort by', pick: 'Rank' },
     ])(
-      'should write nothing and close the panel on a pick of the checked $menu row',
+      'should write nothing on a pick of the checked $menu row',
       async ({ trigger, menu, pick }) => {
-        const close = vi.fn();
-        await renderToolbar({ controls: toolbarControls({ close }) });
+        await renderToolbar();
         await openMenuByClick(trigger, menu);
 
         await pickMenuRadio(pick);
         await waitNegativeClaim();
 
         expect(goto).not.toHaveBeenCalled();
-        expect(close).toHaveBeenCalledOnce();
       },
     );
 
-    it('should leave the panel alone on a pick of the watched filter, outside it', async () => {
-      const close = vi.fn();
-      const { container } = await renderToolbar({
-        controls: toolbarControls({ close }),
-      });
-      expect(container.querySelector(`#${PANEL_ID}`))
+    it('should leave the panel open on a pick of the watched filter, outside it', async () => {
+      const { container } = await renderToolbar();
+      expect(container.querySelector('.toolbar-panel'))
         .not.toContainElement(button('Filters'));
+      await userEvent.click(button('Options'));
       await openMenuByClick('Filters', 'Filters');
 
       await pickMenuRadio('Fade watched');
@@ -256,16 +233,7 @@ describe('section: ListStatsToolbar', () => {
       );
       await waitNegativeClaim();
 
-      expect(close).not.toHaveBeenCalled();
-    });
-
-    it('should report a press of the direction', async () => {
-      const close = vi.fn();
-      await renderToolbar({ controls: toolbarControls({ close }) });
-
-      await userEvent.click(button('Direction'));
-
-      expect(close).toHaveBeenCalledOnce();
+      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
   });
 
@@ -328,7 +296,7 @@ describe('section: ListStatsToolbar', () => {
     it('should hold the type, genre and sort menus and the direction under its id', async () => {
       const { container } = await renderToolbar();
 
-      const panel = container.querySelector<HTMLElement>(`#${PANEL_ID}`);
+      const panel = container.querySelector<HTMLElement>('.toolbar-panel');
 
       expect(panel).not.toBeNull();
       expect(ariaLabelsOf(within(panel ?? container).getAllByRole('button')))
@@ -360,9 +328,7 @@ describe('section: ListStatsToolbar', () => {
 
   describe('the phone gear', () => {
     it('should lead the panel and the watched filter, under a title bar too', async () => {
-      await renderToolbar({
-        controls: toolbarControls({ gearId: 'list-gear' }),
-      });
+      await renderToolbar();
 
       expect(ariaLabelsOf(screen.getAllByRole('button'))).toEqual([
         'Options',
@@ -372,16 +338,14 @@ describe('section: ListStatsToolbar', () => {
         'Direction',
         'Filters',
       ]);
-      expect(button('Options')).toHaveAttribute('id', 'list-gear');
-      expect(button('Options')).toHaveAttribute('aria-controls', PANEL_ID);
+      expect(controlledBy(button('Options')))
+        .toContainElement(button('Type: All Types'));
     });
   });
 
   describe('without a title bar', () => {
     it('should hold the spinner', async () => {
-      const { container } = await renderToolbar({
-        controls: toolbarControls({ loading: true }),
-      });
+      const { container } = await renderToolbar({ host: { loading: true } });
 
       expect(container.querySelector('.trakt-pending-spinner')).not.toBeNull();
     });
@@ -422,7 +386,7 @@ describe('section: ListStatsToolbar', () => {
         useListParams({ types: LIST_TYPES.watchlist })
       );
       render(ListStatsToolbar<WatchlistType>, {
-        props: { params, hasWatchedShare: true, controls: toolbarControls() },
+        props: { params, hasWatchedShare: true, host: {} },
       });
 
       await openMenuByClick('Genre: All Genres', 'Genre');

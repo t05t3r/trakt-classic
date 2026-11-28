@@ -19,7 +19,6 @@ const SILO_ROW: ProgressListEntry = {
   show: ShowSiloMappedMock,
   total: 10,
   completed: 10,
-  remaining: 0,
   minutesLeft: -3,
 };
 

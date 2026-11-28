@@ -2,7 +2,7 @@ import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
 import {
   type MockRequestEvent,
   mockRequestEvent,
-} from '$test/request/mockRequestEvent.ts';
+} from '$test/beds/request/mockRequestEvent.ts';
 
 type MockLoadEventProps<E> = {
   // Only types the event, so a spec needs no cast.

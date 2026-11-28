@@ -5,7 +5,7 @@ import { server } from '$mocks/server.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -23,9 +23,12 @@ function commentWithReplies(replyCount: number): MediaComment {
 }
 
 function renderThread(replyCount = 4) {
-  return renderComponent(CommentThread, {
+  const thread = renderComponent(CommentThread, {
     props: { comment: commentWithReplies(replyCount) },
+    factory: useWaitForLateRequests,
   });
+
+  return { ...thread, waitForLateRequests: async () => (await thread.hooks)() };
 }
 
 function toggle() {
@@ -64,9 +67,9 @@ describe('component: CommentThread', () => {
 
   it('should ask for no replies until the toggle is pressed', async () => {
     const searches = recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
-    renderThread();
+    const { waitForLateRequests } = renderThread();
 
-    await waitNegativeClaim();
+    await waitForLateRequests();
 
     expect(searches).toHaveLength(0);
   });

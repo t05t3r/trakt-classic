@@ -1,24 +1,20 @@
 <script lang="ts">
   import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
-  import { FANART_COLUMNS } from '$lib/components/media/FANART_COLUMNS.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { isHiddenAll } from '$lib/features/paging/isHiddenAll.ts';
   import RatingGridCard from '$lib/features/ratings/components/RatingGridCard.svelte';
   import {
-    type RatingRow,
     type RatingsItemsValues,
     type RatingsReading,
     useRatingsItems,
   } from '$lib/features/ratings/stores/useRatingsItems.ts';
   import { useRatingsParams } from '$lib/features/ratings/stores/useRatingsParams.ts';
-  import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
-  import ListItemsSection from '$lib/sections/lists/ListItemsSection.svelte';
-  import ListReader from '$lib/sections/lists/ListReader.svelte';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
+  import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
   import RatingsToolbar from '$lib/sections/subnav/RatingsToolbar.svelte';
   import { useDividers } from '$lib/stores/useDividers.ts';
-  import { createKeyedReader } from '$lib/utils/store/createKeyedReader.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { combineLatest, EMPTY, identity, type Observable } from 'rxjs';
+  import { combineLatest } from 'rxjs';
 
   const { filters }: { filters: string } = $props();
 
@@ -43,59 +39,41 @@
 
   const dividers = useDividers();
   const { shown } = dividers;
-
-  const { latest: items, reading } = createKeyedReader<
-    Observable<RatingsReading>,
-    RatingsReading
-  >({ initial: EMPTY, read: identity });
-
-  const valuesKey = $derived(JSON.stringify($values));
 </script>
 
-{#if $values}
-  {@const current = $values}
-  {#key valuesKey}
-    <ListReader
-      read={() =>
-        useRatingsItems({
-          values: current,
-          watched: params.watched,
-          replacePage: params.replacePage,
-        })}
-      onread={(next) => items.next(next)}
-    />
-  {/key}
+<PageTitle title={m.page_title_ratings()} />
 
-  <UserCoverPage cover={$reading?.cover} selected="ratings">
-    <ListItemsSection
-      reading={$reading}
-      emptyText={toEmptyText(current, $reading)}
+<ListItemsPage
+  values={$values}
+  read={(current) =>
+    useRatingsItems({
+      values: current,
+      watched: params.watched,
+      replacePage: params.replacePage,
+    })}
+  selected="ratings"
+  emptyText={toEmptyText}
+>
+  {#snippet toolbar({ reading, host })}
+    <RatingsToolbar
+      {params}
+      {dividers}
+      itemCount={reading?.itemCount}
+      {host}
+    />
+  {/snippet}
+  {#snippet grid(rows, current, resetKey)}
+    <DividedPosterGrid
+      items={rows}
+      divided={$shown}
+      {resetKey}
+      dayOf={(row) => row.entry.ratedAt}
+      key={(row) => row.entry.key}
+      art={current.type === 'episodes' ? 'fanart' : undefined}
     >
-      {#snippet toolbar(controls)}
-        <RatingsToolbar
-          {params}
-          {dividers}
-          itemCount={$reading?.itemCount}
-          {controls}
-        />
+      {#snippet item(row, art)}
+        <RatingGridCard {row} {art} />
       {/snippet}
-      {#snippet grid(rows: ReadonlyArray<RatingRow>)}
-        {@const isFanart = current.type === 'episodes'}
-        {#key valuesKey}
-          <DividedPosterGrid
-            items={rows}
-            divided={$shown}
-            dayOf={(row) => row.entry.ratedAt}
-            key={(row) => row.entry.key}
-            columns={isFanart ? FANART_COLUMNS : undefined}
-            phoneDivider={isFanart ? 'none' : undefined}
-          >
-            {#snippet item(row)}
-              <RatingGridCard {row} art={isFanart ? 'fanart' : undefined} />
-            {/snippet}
-          </DividedPosterGrid>
-        {/key}
-      {/snippet}
-    </ListItemsSection>
-  </UserCoverPage>
-{/if}
+    </DividedPosterGrid>
+  {/snippet}
+</ListItemsPage>

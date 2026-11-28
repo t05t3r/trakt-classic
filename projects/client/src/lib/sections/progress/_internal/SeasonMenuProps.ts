@@ -1,6 +1,6 @@
+import type { ListedSeason } from '$lib/features/progress/stores/useListedSeasons.ts';
 import type { SeasonRef } from '$lib/requests/models/ShowProgressDetail.ts';
 import type { SeasonsListProps } from './SeasonsListProps.ts';
-import type { ListedSeason } from './toListedSeasons.ts';
 
 export type SeasonMenuProps = {
   number: number;

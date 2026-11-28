@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
   import Popover from '$lib/components/menus/Popover.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { RATING_VALUES } from '$lib/features/media-actions/RATING_VALUES.ts';
   import { useRating } from '$lib/features/media-actions/stores/useRating.ts';
+  import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
   import { toRatingLabel } from '$lib/features/media-actions/toRatingLabel.ts';
   import { toRovingIndex } from '$lib/utils/events/toRovingIndex.ts';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
@@ -13,8 +15,13 @@
 
   const HEARTS = RATING_VALUES.map(Number);
 
-  const { target, label, side = 'top', trigger: face }: RatingPopoverProps =
-    $props();
+  const {
+    target,
+    label,
+    side = 'top',
+    hasPlay,
+    trigger: face,
+  }: RatingPopoverProps = $props();
 
   // The caller keys this popover by its target, so the store made here serves its whole life.
   // svelte-ignore state_referenced_locally
@@ -49,6 +56,14 @@
     if ($rating == null) return null;
     return toShown($rating, 'stored');
   });
+  // A stored rating or the open picker, opened past the gate, is set: only a first rating needs a Play.
+  const gate = $derived(
+    toPlayGate({
+      isSet: shown !== null || open,
+      hasPlay,
+      reason: m.tooltip_text_watch_first_to_rate(),
+    }),
+  );
   const run = $derived(previewed ?? $rating ?? 0);
   const tabStop = $derived($rating ?? 1);
 
@@ -100,7 +115,14 @@
   bind:open={() => open, setOpen}
 >
   {#snippet trigger({ props })}
-    {@render face({ props, shown, isOpen: open })}
+    {@render face({
+      props: gate.isInert || gate.isBlocked
+        ? { ...props, ...INERT_TRIGGER_PROPS }
+        : props,
+      shown,
+      isOpen: open,
+      gate,
+    })}
   {/snippet}
 
   <div class="trakt-rating-popover">

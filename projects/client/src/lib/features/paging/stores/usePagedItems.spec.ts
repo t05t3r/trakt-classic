@@ -19,13 +19,13 @@ import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { ActivityHistoryMappedMock } from '$mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import type { PagedResponseParams } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { describePagedReads } from '$test/beds/store/describePagedReads.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
@@ -65,6 +65,7 @@ function historyItems(
       replacePage,
       ...options,
     }),
+    waitForLateRequests: useWaitForLateRequests(),
   });
 
   return { store, replacePage };
@@ -74,11 +75,64 @@ function serveHistory(params: PagedResponseParams) {
   servePaged({ url: HISTORY_URL, ...params });
 }
 
+async function readPage(page: number = FIRST_PAGE) {
+  const { store, replacePage } = historyItems({ page });
+  const { reading } = await renderStore(store);
+
+  return { reading, replacePage };
+}
+
 describe('store: usePagedItems', () => {
-  describePagedReads({
-    url: HISTORY_URL,
-    items: (page) => historyItems({ page }),
-    cover: toListItemCover(assertDefined(ActivityHistoryMappedMock.at(0))),
+  describe('paged reads', () => {
+    it('should read a page with no entries as empty', async () => {
+      serveHistory({ body: [] });
+      const { reading } = await readPage();
+
+      expect(await nextOf(statusOf(reading), 'empty')).toEqual({
+        kind: 'empty',
+      });
+    });
+
+    it('should read a failed read as error, and land the page on Retry', async () => {
+      failOnce(HISTORY_URL);
+      const { reading } = await readPage();
+      const kinds = kindsOf(statusOf(reading));
+
+      const failed = await nextOf(statusOf(reading), 'error');
+      failed.retry();
+      await nextOf(statusOf(reading), 'ready');
+
+      expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
+    });
+
+    it('should read the item and page counts from the page headers', async () => {
+      serveHistory({ body: [], pageCount: 3, itemCount: 150 });
+      const { reading } = await readPage();
+
+      expect(await readingOf(reading, 'itemCount')).toBe(150);
+      expect(await readingOf(reading, 'pages')).toEqual({
+        current: 1,
+        total: 3,
+      });
+    });
+
+    it('should replace a page past the last with the last page, reading loading until then', async () => {
+      serveHistory({ body: [], page: 5, pageCount: 2, itemCount: 100 });
+      const { reading, replacePage } = await readPage(5);
+      const kinds = kindsOf(statusOf(reading));
+
+      await waitFor(() => expect(replacePage).toHaveBeenCalledWith(2));
+
+      expect(kinds).toEqual(['loading']);
+    });
+
+    it("should take the cover from the page's first entry", async () => {
+      const { reading } = await readPage();
+
+      expect(await readingOf(reading, 'cover')).toBe(
+        toListItemCover(assertDefined(ActivityHistoryMappedMock.at(0))),
+      );
+    });
   });
 
   describe('states', () => {
@@ -134,10 +188,10 @@ describe('store: usePagedItems', () => {
     it('should read a later page within the page headers that comes back empty as empty', async () => {
       serveHistory({ body: [], page: 2, pageCount: 2, itemCount: 60 });
       const { store, replacePage } = historyItems({ page: 2 });
-      const { reading } = await renderStore(store);
+      const { reading, waitForLateRequests } = await renderStore(store);
 
       await nextOf(statusOf(reading), 'empty');
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(replacePage).not.toHaveBeenCalled();
     });
@@ -194,6 +248,40 @@ describe('store: usePagedItems', () => {
       const ready = await nextOf(statusOf(reading), 'ready');
 
       expect(ready.data.map((row) => row.isFaded)).toEqual([true]);
+    });
+
+    it('should drop a watched row under hide, leaving the counts and the entries', async () => {
+      serveHistory({
+        body: ActivityHistoryResponseMock,
+        pageCount: 3,
+        itemCount: 150,
+      });
+      const { store } = historyItems({ watched: valueObservable('hide') });
+      const { reading } = await renderSettledHistory(store);
+
+      const ready = await nextOf(statusOf(reading), 'ready');
+
+      expect(ready.data.map((row) => row.entry.type)).toEqual(['episode']);
+      expect(await readingOf(reading, 'itemCount')).toBe(150);
+      expect(await readingOf(reading, 'pages')).toEqual({
+        current: 1,
+        total: 3,
+      });
+      expect(await readingOf(reading, 'entries')).toEqual(
+        ActivityHistoryMappedMock,
+      );
+    });
+
+    it('should read a page that hide empties as empty, its entries keeping the hidden row', async () => {
+      serveHistory({ body: [HERETIC_ROW] });
+      const { store } = historyItems({ watched: valueObservable('hide') });
+      const { reading } = await renderSettledHistory(store);
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(await readingOf(reading, 'entries')).toEqual(
+        ActivityHistoryMappedMock.filter((entry) => entry.type === 'movie'),
+      );
     });
   });
 });

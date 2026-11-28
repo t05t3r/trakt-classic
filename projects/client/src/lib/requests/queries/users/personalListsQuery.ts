@@ -1,7 +1,7 @@
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
 import { api, type ApiParams } from '$lib/requests/api.ts';
 import type { UserListsSortBy } from '$lib/requests/models/UserListsSortBy.ts';
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
 import { mapToMediaListSummary } from '$lib/requests/_internal/mapToMediaListSummary.ts';

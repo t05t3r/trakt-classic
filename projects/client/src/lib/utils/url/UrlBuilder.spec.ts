@@ -3,7 +3,7 @@ import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts'
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { UrlBuilder } from './UrlBuilder.ts';
 
@@ -43,16 +43,6 @@ describe('util: UrlBuilder', () => {
   describe('moviesTrending', () => {
     it('should point at the trending movies', () => {
       expect(UrlBuilder.moviesTrending()).to.equal('/movies/trending');
-    });
-  });
-
-  describe('shows', () => {
-    it('should point at the shows', () => {
-      expect(UrlBuilder.shows()).to.equal('/shows');
-    });
-
-    it('should keep the path literal in its type', () => {
-      expectTypeOf(UrlBuilder.shows).returns.toEqualTypeOf<'/shows'>();
     });
   });
 
@@ -486,6 +476,11 @@ describe('util: UrlBuilder', () => {
     it('should keep the path literal in its type', () => {
       expectTypeOf(UrlBuilder.users('harry').lists).returns
         .toEqualTypeOf<`/users/${string}/lists/${string}`>();
+    });
+
+    it('should take the slug only', () => {
+      expectTypeOf(UrlBuilder.users('harry').lists).parameters
+        .toEqualTypeOf<[string]>();
     });
   });
 

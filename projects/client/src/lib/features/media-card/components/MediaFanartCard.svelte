@@ -2,6 +2,7 @@
   import FanartCard from '$lib/components/media/FanartCard.svelte';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
   import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
+  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
   import CardCommunityRating from './CardCommunityRating.svelte';
   import type { MediaFanartCardProps } from './MediaFanartCardProps.ts';
   import UserRatingCorner from './UserRatingCorner.svelte';
@@ -20,7 +21,7 @@
 </script>
 
 <!-- The corner and the strip read their Target once, so a new Target remakes the card. -->
-{#key `${card.target.type}:${card.target.id}`}
+{#key toTargetKey(card.target.type, card.target.id)}
   <FanartCard
     media={card.media}
     href={card.href}

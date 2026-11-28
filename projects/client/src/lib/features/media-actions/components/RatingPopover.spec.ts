@@ -2,6 +2,7 @@ import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SYNC_RATINGS_REMOVE_URL } from '$mocks/data/sync/SYNC_RATINGS_REMOVE_URL.ts';
 import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
+import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
@@ -10,6 +11,7 @@ import RatingPopoverHost from '$test/beds/media-actions/RatingPopoverHost.svelte
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
+import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -392,6 +394,80 @@ describe('component: RatingPopover', () => {
         label: 'Totally Ninja!',
         kind: 'stored',
       });
+    });
+  });
+
+  describe('the Play gate', () => {
+    const BLOCKED_REASON = 'Watch it first to rate it';
+    const BLOCKED = {
+      isInert: false,
+      isBlocked: true,
+      blockedReason: BLOCKED_REASON,
+    };
+
+    const gate = () => JSON.parse(screen.getByTestId('gate').textContent ?? '');
+
+    it('should open nothing on a press or a key, handing the trigger the reason, while an unrated title has no Play', async () => {
+      renderComponent(RatingPopoverHost, {
+        props: { target: MATRIX, hasPlay: false },
+      });
+      const button = await trigger();
+      await waitFor(() => expect(gate()).toEqual(BLOCKED));
+
+      await userEvent.click(button);
+      await userEvent.keyboard('{Enter}');
+
+      await waitNegativeClaim();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(button).toHaveFocus();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('should open the picker on a stored rating with no Play', async () => {
+      renderComponent(RatingPopoverHost, {
+        props: { target: HERETIC, hasPlay: false },
+      });
+      await waitFor(() => expect(shown()).not.toBeNull());
+
+      await userEvent.click(await trigger());
+
+      expect(await screen.findByRole('dialog')).toBeVisible();
+    });
+
+    it('should open nothing, with no reason, while a Play is not known', async () => {
+      renderComponent(RatingPopoverHost, {
+        props: { target: MATRIX, hasPlay: undefined },
+      });
+      const button = await trigger();
+      await waitFor(() =>
+        expect(gate()).toEqual({
+          isInert: true,
+          isBlocked: false,
+          blockedReason: undefined,
+        })
+      );
+
+      await userEvent.click(button);
+
+      await waitNegativeClaim();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('should block a stored rating with no Play while the ratings load', async () => {
+      const ratings = holdRequest({ method: 'get', url: RATED_MOVIES_URL });
+      renderComponent(RatingPopoverHost, {
+        props: { target: HERETIC, hasPlay: false },
+      });
+      const button = await trigger();
+      await ratings.requested;
+      await waitFor(() => expect(gate()).toEqual(BLOCKED));
+
+      await userEvent.click(button);
+
+      await waitNegativeClaim();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
     });
   });
 });

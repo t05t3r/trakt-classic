@@ -1,6 +1,4 @@
 :root {
-  --animation-duration-jiggle-wiggle: calc(var(--transition-increment) * 3);
-  --animation-duration-loopy-loop: calc(var(--transition-increment) * 3);
   --animation-duration-spin: 2s;
 
   @media (prefers-reduced-motion: reduce) {

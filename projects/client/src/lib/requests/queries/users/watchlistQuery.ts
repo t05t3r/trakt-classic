@@ -14,7 +14,7 @@ import { time } from '$lib/utils/timing/time.ts';
 import { listedAllResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 import type { SortBy } from '$lib/models/SortBy.ts';
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import {
   type ListItem,
   ListItemSchema,

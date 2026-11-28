@@ -1,4 +1,6 @@
 <script lang="ts">
+  import * as m from '$lib/features/i18n/messages.ts';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import DashboardSection from './_internal/DashboardSection.svelte';
   import GreetingHero from './_internal/GreetingHero.svelte';
   import HeroPosterWall from './_internal/HeroPosterWall.svelte';
@@ -10,6 +12,8 @@
   import UpNextSection from './UpNextSection.svelte';
   import WatchlistSection from './WatchlistSection.svelte';
 </script>
+
+<PageTitle title={m.text_dashboard()} />
 
 <div class="trakt-dashboard-page">
   <DashboardSection name="hero">

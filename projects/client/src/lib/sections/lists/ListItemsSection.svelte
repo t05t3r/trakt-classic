@@ -2,30 +2,22 @@
   import { page } from '$app/state';
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import SectionError from '$lib/components/feedback/SectionError.svelte';
-  import {
-    openMenuIn,
-    watchMenusIn,
-  } from '$lib/components/menus/openMenus.ts';
+  import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
   import Pagination from '$lib/components/pagination/Pagination.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import ListDescription from '$lib/sections/subnav/ListDescription.svelte';
   import ListTitleBar from '$lib/sections/subnav/ListTitleBar.svelte';
-  import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
   import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
   import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
-  import { tick } from 'svelte';
-  import type { Attachment } from 'svelte/attachments';
-  import type {
-    ListItemsSectionProps,
-    ToolbarControls,
-  } from './ListItemsSectionProps.ts';
+  import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
+  import type { ListItemsSectionProps } from './ListItemsSectionProps.ts';
 
   const LOADING = { kind: 'loading' } as const;
 
   const {
     reading,
+    pending,
     heading,
     emptyText,
     grid,
@@ -35,10 +27,6 @@
 
   const id = $props.id();
   const titleId = `${id}-title`;
-  const panelId = `${id}-panel`;
-  const gearId = `${id}-gear`;
-
-  let open = $state(false);
   let root: HTMLElement | undefined = $state();
   let body: HTMLElement | undefined = $state();
 
@@ -47,36 +35,14 @@
     current: reading?.pages.current ?? FIRST_PAGE,
     total: reading?.pages.total ?? 1,
   });
-  const isLoading = $derived(status.kind === 'loading');
+  const isLoading = $derived(pending || status.kind === 'loading');
   const isPaged = $derived(pages.total > 1);
 
-  const toggle = async () => {
-    open = !open;
-    if (!open) return;
-
-    await tick();
-    const panel = document.getElementById(panelId);
-    if (panel) firstTabbable(panel)?.focus();
-  };
-
-  // After a menu pick, the menu hands the focus back to its trigger first, so the gear
-  // takes it a flush later; Escape and the direction press share the path.
-  const close = async () => {
-    if (!open) return;
-    open = false;
-
-    await tick();
-    document.getElementById(gearId)?.focus();
-  };
-
-  // Without a title bar, the toolbar holds the spinner too.
-  const controls: ToolbarControls = $derived({
-    open,
-    panelId,
-    gearId,
-    toggle,
-    close,
+  // Without a title bar, the toolbar holds the spinner too; the grid and the pagination
+  // sit outside the toolbar, so an Escape from them closes its panel.
+  const host: ToolbarHost = $derived({
     loading: !heading && isLoading,
+    escapeScope: root,
   });
 
   // The cells as they stood before the update, so a cell that left keeps its place.
@@ -117,26 +83,10 @@
     return focusOn(neighbour && firstTabbable(neighbour));
   };
 
-  const retention = createFocusRetention({
+  const retention = createFlyoutRetention({
     regionOf: cellOf,
-    // An open menu holds the focus in its portal for the card.
-    keep: (region) => !!openMenuIn(region),
     claim: refocusCell,
   });
-
-  // A menu may open or close with no focus event in the card.
-  const trackGrid: Attachment<HTMLElement> = (grid) => {
-    const untrack = retention.track(grid);
-    const unwatch = watchMenusIn(grid, (trigger, open) => {
-      if (open) retention.remember(trigger);
-      else retention.forgetLater();
-    });
-
-    return () => {
-      untrack();
-      unwatch();
-    };
-  };
 
   $effect.pre(() => {
     void status;
@@ -147,21 +97,6 @@
     void status;
     retention.settle(body);
   });
-
-  // A focused element outside the section, such as the navbar menu, handles its own Escape.
-  const isFromOutside = (target: EventTarget | null) =>
-    target instanceof Element &&
-    target !== document.body &&
-    !root?.contains(target);
-
-  // An open menu in the panel takes its own Escape and marks it handled.
-  const closeOnEscape: Attachment = () =>
-    GlobalEventBus.getInstance().register('keydown', (event) => {
-      if (event.key !== 'Escape' || event.defaultPrevented) return;
-      if (isFromOutside(event.target)) return;
-
-      close();
-    });
 </script>
 
 {#snippet pagination(position: 'top' | 'bottom', label: string)}
@@ -177,12 +112,8 @@
   {/if}
 {/snippet}
 
-<div
-  class="trakt-list-items-section"
-  bind:this={root}
-  {@attach open && closeOnEscape}
->
-  {@render toolbar(controls)}
+<div class="trakt-list-items-section" bind:this={root}>
+  {@render toolbar(host)}
   {#if heading}
     <ListTitleBar
       title={heading.title}
@@ -211,7 +142,7 @@
         </div>
       {:else if status.kind === 'ready'}
         {@render pagination('top', m.label_pagination_navigation_top())}
-        <div class="list-items-grid" {@attach trackGrid}>
+        <div class="list-items-grid" {@attach retention.track}>
           {@render grid(status.data)}
         </div>
         {@render pagination('bottom', m.label_pagination_navigation_bottom())}

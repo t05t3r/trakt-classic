@@ -102,6 +102,12 @@ describe('section: DashboardPage', () => {
     vi.useRealTimers();
   });
 
+  it('should title the document Dashboard', async () => {
+    await renderPage();
+
+    expect(document.title).toBe('Dashboard · Trakt Classic');
+  });
+
   it('should stack the seven sections in order', async () => {
     const container = await renderPage();
 

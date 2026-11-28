@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
   const { returnTo, error }: { returnTo: string; error: LandingError | null } =
@@ -16,9 +17,7 @@
   } satisfies Record<LandingError, () => string>;
 </script>
 
-<svelte:head>
-  <title>{m.page_title_sign_in()} · {m.text_app_name()}</title>
-</svelte:head>
+<PageTitle title={m.page_title_sign_in()} />
 
 <main class="trakt-login-page">
   <section class="login-card" aria-labelledby="login-title">

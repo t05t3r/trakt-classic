@@ -156,16 +156,4 @@ describe('component: ChoiceMenu', () => {
         .toHaveAttribute('data-selected-tint', 'accent');
     },
   );
-
-  it.each([
-    { value: null, name: 'Type: All Types', accented: false },
-    { value: 'show' as const, name: 'Type: Shows', accented: true },
-  ])(
-    'should draw the trigger in the accent, with an All row, only on another choice: $name',
-    ({ value, name, accented }) => {
-      renderMenu({ value, all: 'All Types' });
-
-      expect(isTriggerChanged(name)).toBe(accented);
-    },
-  );
 });

@@ -2,7 +2,7 @@ import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts'
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 
 type PlayRow = { id: number };

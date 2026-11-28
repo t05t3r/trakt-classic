@@ -1,6 +1,7 @@
 import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -35,11 +36,13 @@ export function renderFiltersPage(
       await showParam?.set({ show: id === null ? null : String(id) });
     };
     if (show !== undefined) await setShow(show);
-    const { container, rerender, userLoaded } = renderComponent(page, {
+    const { container, rerender, userLoaded, hooks } = renderComponent(page, {
       props: { filters },
+      factory: useWaitForLateRequests,
     });
     await userLoaded;
+    const waitForLateRequests = async () => (await hooks)();
 
-    return { container, rerender, setShow };
+    return { container, rerender, setShow, waitForLateRequests };
   };
 }

@@ -4,7 +4,7 @@ import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResp
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { FANART_COLUMNS } from '$lib/components/media/FANART_COLUMNS.ts';
   import PosterGrid from '$lib/components/media/PosterGrid.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import ListGridCard from '$lib/features/lists/components/ListGridCard.svelte';
@@ -9,25 +8,16 @@
   } from '$lib/features/lists/LIST_TYPES.ts';
   import {
     type ListItems,
-    type ListItemsRow,
+    type ListItemsValues,
     useListItems,
   } from '$lib/features/lists/stores/useListItems.ts';
   import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
-  import type { WatchedPercentage } from '$lib/features/lists/stores/useWatchedPercentage.ts';
-  import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import ListStatsToolbar from '$lib/sections/subnav/ListStatsToolbar.svelte';
-  import { createKeyedReader } from '$lib/utils/store/createKeyedReader.ts';
-  import {
-    combineLatest,
-    EMPTY,
-    identity,
-    type Observable,
-    type ObservedValueOf,
-    of,
-  } from 'rxjs';
+  import { combineLatest, EMPTY, map } from 'rxjs';
   import { BUILT_IN_LISTS } from './_internal/BUILT_IN_LISTS.ts';
+  import ListItemsPage from './ListItemsPage.svelte';
   import ListReader from './ListReader.svelte';
-  import ListItemsSection from './ListItemsSection.svelte';
 
   type BuiltInListPageProps = {
     list: keyof typeof BUILT_IN_LISTS;
@@ -47,85 +37,79 @@
     page: params.page,
   });
 
-  const { latest: items, reading } = createKeyedReader<
-    ListItems | undefined,
-    ObservedValueOf<ListItems['reading']>
-  >({ initial: undefined, read: (current) => current?.reading ?? EMPTY });
+  type Values = ListItemsValues<ListDisplayType>;
 
-  const { latest: watchedReads, reading: watched } = createKeyedReader<
-    Observable<WatchedPercentage | undefined>,
-    WatchedPercentage | undefined
-  >({ initial: of(undefined), read: identity });
+  type ShareReading = Readonly<{
+    itemCount: number | undefined;
+    watched: ListItems['watched'];
+  }>;
 
-  const valuesKey = $derived(JSON.stringify($values));
-  const itemCount = $derived($reading?.itemCount);
+  const readItems = (current: Values) => {
+    const items = useListItems({ list, params, values: current });
+
+    return items.reading.pipe(
+      map((reading) => ({ ...reading, watched: items.watched })),
+    );
+  };
+
+  // The toolbar outlives a values change, so the share is keyed on the values with the count.
+  const toShareValues = (current: Values, reading: ShareReading | undefined) =>
+    built.hasWatchedShare && reading?.itemCount !== undefined
+      ? { values: current, count: reading.itemCount }
+      : undefined;
 </script>
 
-{#if $values}
-  {@const current = $values}
-  {#key valuesKey}
+<PageTitle title={built.title()} />
+
+<ListItemsPage
+  values={$values}
+  read={readItems}
+  selected="lists"
+  heading={{
+    title: built.title(),
+    href: built.href(slug),
+    description: built.description(),
+  }}
+  emptyText={(_, reading) =>
+    reading?.isFiltered ? m.text_lists_empty_filtered() : built.emptyText()}
+>
+  {#snippet toolbar({ values: current, reading, host })}
+    <!-- The share's values come only with a reading, so EMPTY only answers the type. -->
     <ListReader
-      read={() => useListItems({ list, params, values: current })}
-      onread={(next) => items.next(next)}
-    />
-  {/key}
-
-  {#if built.hasWatchedShare && $items && itemCount !== undefined}
-    {@const reader = $items}
-    {@const count = itemCount}
-    {#key `${valuesKey}:${count}`}
-      <ListReader
-        read={() => reader.watched(count)}
-        onread={(next) => watchedReads.next(next)}
-      />
-    {/key}
-  {/if}
-
-  <UserCoverPage cover={$reading?.cover} selected="lists">
-    <ListItemsSection
-      reading={$reading}
-      heading={{
-        title: built.title(),
-        href: built.href(slug),
-        description: built.description(),
-      }}
-      emptyText={$reading?.isFiltered
-        ? m.text_lists_empty_filtered()
-        : built.emptyText()}
+      values={toShareValues(current, reading)}
+      read={({ count }) => reading?.watched(count) ?? EMPTY}
     >
-      {#snippet toolbar(controls)}
+      {#snippet children(latest, key)}
         <ListStatsToolbar
           {params}
           hasWatchedShare={built.hasWatchedShare}
-          watched={itemCount === undefined ? undefined : $watched}
-          {itemCount}
-          minutes={$reading?.minutes}
-          pageCount={$reading?.pages.total}
-          {controls}
+          watched={latest?.key === key ? latest.reading : undefined}
+          itemCount={reading?.itemCount}
+          minutes={reading?.minutes}
+          pageCount={reading?.pages.total}
+          {host}
         />
       {/snippet}
-      {#snippet grid(rows: ReadonlyArray<ListItemsRow>)}
-        {@const isFanart = current.type === 'episode'}
-        <PosterGrid
-          items={rows}
-          key={(row) => row.entry.key}
-          columns={isFanart ? FANART_COLUMNS : undefined}
-          phoneDivider={isFanart ? 'none' : undefined}
-        >
-          {#snippet item(row)}
-            <ListGridCard
-              entry={row.entry}
-              card={row.card}
-              droppedAt={row.droppedAt}
-              isFaded={row.isFaded}
-              sortBy={current.sort.by}
-              hasRank={built.hasRank}
-              favorite={built.hasFavorite}
-              art={isFanart ? 'fanart' : undefined}
-            />
-          {/snippet}
-        </PosterGrid>
+    </ListReader>
+  {/snippet}
+  {#snippet grid(rows, current)}
+    <PosterGrid
+      items={rows}
+      key={(row) => row.entry.key}
+      art={current.type === 'episode' ? 'fanart' : undefined}
+    >
+      {#snippet item(row, art)}
+        <ListGridCard
+          entry={row.entry}
+          card={row.card}
+          droppedAt={row.droppedAt}
+          isFaded={row.isFaded}
+          sortBy={current.sort.by}
+          hasRank={built.hasRank}
+          favorite={built.hasFavorite}
+          {art}
+        />
       {/snippet}
-    </ListItemsSection>
-  </UserCoverPage>
-{/if}
+    </PosterGrid>
+  {/snippet}
+</ListItemsPage>

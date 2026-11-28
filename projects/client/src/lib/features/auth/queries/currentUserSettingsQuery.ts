@@ -5,6 +5,7 @@ import {
   type Permission,
   permissionSchema,
 } from '$lib/requests/models/Permission.ts';
+import { SortDirectionSchema } from '$lib/requests/models/SortDirection.ts';
 import { UserNameSchema } from '$lib/requests/models/UserName.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
@@ -41,7 +42,7 @@ const UserSettingsSchema = z.object({
     progress: z.object({
       sort: z.object({
         by: upNextSortOptionSchema,
-        direction: z.enum(['asc', 'desc']).optional(),
+        direction: SortDirectionSchema.optional(),
       }),
     }),
     watch: z.object({

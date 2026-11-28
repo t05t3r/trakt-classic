@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
 
-import { MediaLibraryResponseMock } from '$mocks/data/sync/response/MediaLibraryResponseMock.ts';
 import { WATCHED_PROGRESS_URL } from '$mocks/data/sync/WATCHED_PROGRESS_URL.ts';
 import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock.ts';
 import { WatchlistAllResponseMock } from '$mocks/data/sync/response/WatchlistAllResponseMock.ts';
@@ -81,14 +80,6 @@ export const sync = [
       });
     },
   ),
-  http.post(
-    'http://localhost/sync/collection/remove',
-    () => {
-      return new HttpResponse(null, {
-        status: 200,
-      });
-    },
-  ),
   http.get(WATCHLIST_URL, (response) => {
     const { searchParams } = new URL(response.request.url);
     const extended = searchParams.get('extended');
@@ -114,10 +105,4 @@ export const sync = [
   http.get(WATCHED_PROGRESS_URL, () => {
     return HttpResponse.json(UpNextResponseMock, { headers: pageHeaders() });
   }),
-  http.get(
-    'http://localhost/sync/collection/media',
-    () => {
-      return HttpResponse.json(MediaLibraryResponseMock);
-    },
-  ),
 ];

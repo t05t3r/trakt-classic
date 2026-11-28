@@ -4,8 +4,7 @@
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import DropMenu from '$lib/features/media-actions/components/DropMenu.svelte';
-  import { useShowProgressDetail } from '$lib/features/progress/stores/useShowProgressDetail.ts';
-  import { isSameMinute } from '$lib/utils/date/isSameMinute.ts';
+  import { useProgressRowDetail } from '$lib/features/progress/stores/useProgressRowDetail.ts';
   import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
   import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
@@ -23,36 +22,12 @@
 
   const titleId = $props.id();
   let isInView = $state(false);
-  const { watchedFlags, detail } = useShowProgressDetail(
-    fromRune(() => row.show),
-    { enabled: fromRune(() => isInView), onlyWhileHidingSeasons: true },
-  );
-  // The watched progress still counts a hidden season's watch and next episode, which the show's own read leaves out.
-  const hidingDetail = $derived(
-    $detail && $detail.hiddenSeasons.length > 0 ? $detail : undefined,
-  );
-  const nextEpisode = $derived(
-    hidingDetail ? hidingDetail.nextEpisode : row.nextEpisode,
-  );
-  const lastWatchedAt = $derived(
-    hidingDetail ? ($watchedFlags?.latestWatchAt ?? null) : row.lastWatchedAt,
-  );
+  const detail = useProgressRowDetail({
+    row$: fromRune(() => row),
+    isInView$: fromRune(() => isInView),
+  });
 
   const showHref = $derived(UrlBuilder.show(row.show.slug));
-  // The cached flags miss a mark made while the box was closed, so they must match the row, to the minute.
-  const segments = $derived.by(() => {
-    if (!$watchedFlags) return undefined;
-
-    const { flags, latestWatchAt } = $watchedFlags;
-    const isCurrent = flags.length === row.total &&
-      flags.filter(Boolean).length === row.completed &&
-      (hidingDetail !== undefined ||
-        isSameMinute(latestWatchAt, row.lastWatchedAt));
-
-    return isCurrent ? flags : undefined;
-  });
-  // Only flags that match the row line its seasons up with the bar.
-  const regionSeasons = $derived(segments && $detail?.seasons);
   let highlight = $state.raw<PercentageBarProps['highlight']>();
 </script>
 
@@ -118,14 +93,14 @@
             completed={row.completed}
             total={row.total}
             size="lg"
-            {segments}
+            segments={$detail.segments}
             {highlight}
           >
             {#snippet overlay()}
-              {#if regionSeasons}
+              {#if $detail.regionSeasons}
                 <SeasonRegions
-                  seasons={regionSeasons}
-                  {nextEpisode}
+                  seasons={$detail.regionSeasons}
+                  nextEpisode={$detail.nextEpisode}
                   bind:highlight
                 />
               {/if}
@@ -133,7 +108,7 @@
           </PercentageBar>
         </div>
 
-        {#if row.total === 0 && !hidingDetail}
+        {#if $detail.isNoneAired}
           <p class="row-no-aired">{m.text_progress_no_aired()}</p>
         {:else}
           <ProgressStats
@@ -143,7 +118,7 @@
             watched={{ plays: row.plays, minutes: row.minutesWatched }}
           />
         {/if}
-        <LastWatchedPill {row} {lastWatchedAt} />
+        <LastWatchedPill {row} lastWatchedAt={$detail.lastWatchedAt} />
         {@render seasonsControls()}
       </div>
     {/snippet}
@@ -152,7 +127,7 @@
   <div class="row-card" data-grid-column>
     <ProgressRowCard
       show={row.show}
-      {nextEpisode}
+      nextEpisode={$detail.nextEpisode}
       isComplete={isProgressComplete(row)}
     />
   </div>

@@ -2,10 +2,8 @@ import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.t
 import { time } from '$lib/utils/timing/time.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
-import {
-  InvalidateAction,
-  type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
@@ -37,7 +35,7 @@ import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import ActionColumnHost from '$test/beds/media-actions/ActionColumnHost.svelte';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -50,6 +48,7 @@ import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import type { ComponentProps } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ActionColumn from './ActionColumn.svelte';
 import type { QuickActionsTarget } from './QuickActionsProps.ts';
@@ -125,6 +124,15 @@ async function settledSide(name: string) {
   return control;
 }
 
+// For a claim that no query landing late may change.
+async function renderSettling(props: ComponentProps<typeof ActionColumn>) {
+  const rendered = renderComponent(ActionColumn, {
+    props,
+    factory: useWaitForLateRequests,
+  });
+  return { ...rendered, waitForLateRequests: await rendered.hooks };
+}
+
 const MORE = 'More actions';
 
 const openMore = async () => {
@@ -184,11 +192,23 @@ describe('component: ActionColumn', () => {
         { label: 'Add to Favorites', underInfo: undefined, selected: false },
       ],
     },
+    {
+      target: SILO_ACTIONS_TARGET,
+      buttons: [
+        { label: '1 play', underInfo: SILO_PLAYED, selected: true },
+        {
+          label: 'In watchlist',
+          underInfo: 'Added 2 Jan 2024',
+          selected: true,
+        },
+        { label: 'Favorited', underInfo: 'Added 16 Jan 2025', selected: true },
+      ],
+    },
   ])(
     "should label and fill $target.title's history, watchlist and favorites from the stores",
     async ({ target, buttons }) => {
       const { container } = renderComponent(ActionColumn, {
-        props: { target, favorite: true },
+        props: { target },
       });
 
       await waitFor(() => expect(readButtons(container)).toEqual(buttons));
@@ -236,7 +256,7 @@ describe('component: ActionColumn', () => {
         serveMoviePlays([]);
         serveNoShowPlays();
         const writes = recordWrites();
-        renderComponent(ActionColumn, { props: { target, favorite: true } });
+        renderComponent(ActionColumn, { props: { target } });
         const main = await screen.findByRole('button', {
           name: 'Add to history, Not released yet',
         });
@@ -377,23 +397,24 @@ describe('component: ActionColumn', () => {
       async ({ target }) => {
         serveMoviePlays([]);
         serveNoShowPlays();
-        const { container } = renderComponent(ActionColumn, {
-          props: { target },
+        const { container, waitForLateRequests } = await renderSettling({
+          target,
         });
 
         await settledMain(container, 0);
-        await waitNegativeClaim();
+        await waitForLateRequests();
 
         expect(iconLabels(container)).toEqual(['Add another play']);
       },
     );
 
     it('should offer no more icon while the progress loads', async () => {
-      const { container } = renderComponent(ActionColumn, {
-        props: { target: SILO_ACTIONS_TARGET, progress: LOADING },
+      const { container, waitForLateRequests } = await renderSettling({
+        target: SILO_ACTIONS_TARGET,
+        progress: LOADING,
       });
 
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(iconLabels(container)).toEqual(['Add another play']);
     });
@@ -938,12 +959,13 @@ describe('component: ActionColumn', () => {
     });
 
     it('should stay inert on a dropped show before progress is in', async () => {
-      const { container } = renderComponent(ActionColumn, {
-        props: { target: DEVS_ACTIONS_TARGET, progress: LOADING },
+      const { container, waitForLateRequests } = await renderSettling({
+        target: DEVS_ACTIONS_TARGET,
+        progress: LOADING,
       });
       await settledMain(container, 1);
       await settledSide(MORE);
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(mainOf(container, 0)).toHaveAttribute('aria-disabled', 'true');
     });
@@ -1378,14 +1400,12 @@ describe('component: ActionColumn', () => {
     );
 
     it("should count the season's own Plays, and never read Dropped or offer Drop or Restore, on a dropped show", async () => {
-      const { container } = renderComponent(ActionColumn, {
-        props: {
-          target: DEVS_SEASON_ACTIONS_TARGET,
-          progress: progressOf(8, 8),
-        },
+      const { container, waitForLateRequests } = await renderSettling({
+        target: DEVS_SEASON_ACTIONS_TARGET,
+        progress: progressOf(8, 8),
       });
       await settledMain(container, 0);
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(historyButton(container)).toEqual({
         label: '100% watched',
@@ -1470,13 +1490,13 @@ describe('component: ActionColumn', () => {
         .toBeVisible();
     });
 
-    it('should offer no favourite on a season, even when the caller turns it on', async () => {
-      const { container } = renderComponent(ActionColumn, {
-        props: { target: SILO_SEASON_ACTIONS_TARGET, favorite: true },
+    it('should offer no favourite on a season', async () => {
+      const { container, waitForLateRequests } = await renderSettling({
+        target: SILO_SEASON_ACTIONS_TARGET,
       });
 
       await settledMain(container, 0);
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(readButtons(container).map(({ label }) => label)).toEqual([
         '1 play',
@@ -1614,22 +1634,19 @@ describe('component: ActionColumn', () => {
     ])(
       'should keep the fill, main line and bar of $name',
       async ({ target, label, underInfo }) => {
-        const invalidator = Promise.withResolvers<
-          (action: InvalidateActionOptions) => Promise<void>
-        >();
-        const { container } = renderComponent(ActionColumnHost, {
-          props: {
-            target,
-            progress: progressOf(3, 8),
-            output: invalidator.resolve,
+        const { container, hooks: invalidate } = renderComponent(
+          ActionColumn,
+          {
+            props: { target, progress: progressOf(3, 8) },
+            factory: () => useInvalidator().invalidate,
           },
-        });
+        );
         await settledMain(container, 0);
         const shown = { label, underInfo, selected: true, bar: '37' };
         expect(historyButton(container)).toEqual(shown);
         const refetch = holdRequest({ method: 'get', url: WATCHED_SHOWS_URL });
 
-        const invalidation = (await invalidator.promise)(
+        const invalidation = (await invalidate)(
           InvalidateAction.MarkAsWatched('show'),
         );
         await refetch.requested;
@@ -1654,7 +1671,7 @@ describe('component: ActionColumn', () => {
   it('should flip a favourite to Add to Favorites while its removal saves', async () => {
     const write = holdPost(SYNC_FAVORITES_REMOVE_URL, 200);
     const { container } = renderComponent(ActionColumn, {
-      props: { target: HERETIC_ACTIONS_TARGET, favorite: true },
+      props: { target: HERETIC_ACTIONS_TARGET },
     });
 
     await userEvent.click(await settledMain(container, 2));
@@ -1672,7 +1689,7 @@ describe('component: ActionColumn', () => {
     it('should block adding a movie with no Play, describing why, and send nothing on a click', async () => {
       const writes = recordWrites();
       const { container } = renderComponent(ActionColumn, {
-        props: { target: MATRIX_ACTIONS_TARGET, favorite: true },
+        props: { target: MATRIX_ACTIONS_TARGET },
       });
       await waitFor(() =>
         expect(mainOf(container, 2))
@@ -1708,7 +1725,7 @@ describe('component: ActionColumn', () => {
       serveMoviePlays(plays);
       const writes = recordWrites();
       const { container } = renderComponent(ActionColumn, {
-        props: { target, favorite: true },
+        props: { target },
       });
 
       await userEvent.click(await settledMain(container, 2));

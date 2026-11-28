@@ -6,9 +6,9 @@ import { addToFavoritesRequest } from '$lib/requests/sync/addToFavoritesRequest.
 import { removeFromFavoritesRequest } from '$lib/requests/sync/removeFromFavoritesRequest.ts';
 import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
 import { map } from 'rxjs';
-import { toTargetKey } from '../_internal/toTargetKey.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';
+import { toTargetKey } from '../toTargetKey.ts';
 
 const READER_KEY = currentUserFavoritesQuery().queryKey;
 

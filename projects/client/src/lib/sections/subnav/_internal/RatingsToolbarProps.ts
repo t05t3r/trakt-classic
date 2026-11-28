@@ -1,5 +1,5 @@
 import type { RatingsParams } from '$lib/features/ratings/stores/useRatingsParams.ts';
-import type { ToolbarControls } from '$lib/sections/lists/ListItemsSectionProps.ts';
+import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
 import type { Dividers } from '$lib/stores/useDividers.ts';
 
 export type RatingsToolbarProps = {
@@ -9,5 +9,5 @@ export type RatingsToolbarProps = {
   dividers: Dividers;
   // Blank while it is undefined.
   itemCount?: number;
-  controls: ToolbarControls;
+  host: ToolbarHost;
 };

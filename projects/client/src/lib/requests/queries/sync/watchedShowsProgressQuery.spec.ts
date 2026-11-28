@@ -19,7 +19,7 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import {
   type WatchedShowsProgressParams,

@@ -1,16 +1,24 @@
 <script lang="ts" generics="T">
+  import { FANART_COLUMNS } from './FANART_COLUMNS.ts';
   import type { PosterGridProps } from './PosterGridProps.ts';
 
   const {
     items,
     key,
     item,
-    phoneDivider = 'default',
+    phoneDivider: phoneDividerProp,
     gaps = 'default',
     phoneGaps = 'default',
     tabletLimit,
-    columns,
+    columns: columnsProp,
+    art,
   }: PosterGridProps<T> = $props();
+
+  const isFanart = $derived(art === 'fanart');
+  const phoneDivider = $derived(
+    isFanart ? 'none' : (phoneDividerProp ?? 'default'),
+  );
+  const columns = $derived(isFanart ? FANART_COLUMNS : columnsProp);
 
   const isPastTabletLimit = (index: number) =>
     tabletLimit != null && index >= tabletLimit;
@@ -32,7 +40,7 @@
       class="poster-grid-cell"
       class:is-past-tablet-limit={isPastTabletLimit(index)}
     >
-      {@render item(entry)}
+      {@render item(entry, art)}
     </li>
   {/each}
 </ul>

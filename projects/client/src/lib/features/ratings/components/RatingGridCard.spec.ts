@@ -103,38 +103,16 @@ describe('component: RatingGridCard', () => {
     });
   });
 
-  describe('poster', () => {
-    it("should show a season's own poster", async () => {
-      await renderCard(rowOf(entryOfType('season')));
-
-      expect(screen.getByRole('img', { name: '"Silo" poster' }))
-        .toHaveAttribute(
-          'src',
-          '/img/seasons/000/257/490/posters/thumb/091450c60d.jpg.webp',
-        );
-    });
-  });
-
   describe('fanart', () => {
-    it("should draw an episode's own screenshot in place of the poster", async () => {
-      const container = await renderCard(
-        rowOf(entryOfType('episode')),
-        'fanart',
-      );
-
-      expect(screen.getByRole('img', { name: 'Silo 1x01 screenshot' }))
-        .toBeInTheDocument();
-      expect(
-        container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind'),
-      ).toBe('fanart');
-    });
-
     it('should set the title, then the show linked, then the rating', async () => {
       const container = await renderCard(
         rowOf(entryOfType('episode')),
         'fanart',
       );
 
+      expect(
+        container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind'),
+      ).toBe('fanart');
       expect(screen.getByRole('heading', { level: 3 }))
         .toHaveTextContent('1x01 Freedom Day');
       expect(cardLines(container)).toEqual(['Silo', '7 — Good']);
@@ -159,22 +137,6 @@ describe('component: RatingGridCard', () => {
   });
 
   describe('badges', () => {
-    it("should ribbon an episode card with its episode's type", async () => {
-      await renderCard(rowOf(entryOfType('episode')));
-
-      expect(screen.getByText('Series Premiere')).toBeInTheDocument();
-    });
-
-    it.each(['movie', 'show', 'season'] as const)(
-      'should draw no ribbon on a %s card',
-      async (type) => {
-        const container = await renderCard(rowOf(entryOfType(type)));
-
-        expect(container.querySelector('.trakt-art-ribbon'))
-          .not.toBeInTheDocument();
-      },
-    );
-
     it("should badge a show card with its row's dropped date", async () => {
       const container = await renderCard({
         ...rowOf(entryOfType('show')),

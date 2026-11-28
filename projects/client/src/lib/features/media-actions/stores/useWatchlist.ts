@@ -6,9 +6,9 @@ import { addToWatchlistRequest } from '$lib/requests/sync/addToWatchlistRequest.
 import { removeFromWatchlistRequest } from '$lib/requests/sync/removeFromWatchlistRequest.ts';
 import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
 import { map } from 'rxjs';
-import { toTargetKey } from '../_internal/toTargetKey.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
-import { useIsWatchlisted } from './_internal/useIsWatchlisted.ts';
+import { withPendingOverride } from '../_internal/withPendingOverride.ts';
+import { toTargetKey } from '../toTargetKey.ts';
 
 const READER_KEY = currentUserWatchlistQuery().queryKey;
 
@@ -28,8 +28,12 @@ export function useWatchlist({ type, id }: WatchlistStoreProps) {
     invalidation: InvalidateAction.Watchlisted(type),
     keepUntil: [READER_KEY],
   });
-  const { isWatchlisted, isUpdating } = useIsWatchlisted({ type, id });
   const { watchlist } = useUser();
+  const { value: isWatchlisted, isUpdating } = withPendingOverride({
+    key,
+    snapshot: watchlist,
+    fromSnapshot: ($watchlist) => $watchlist?.[`${type}s` as const].has(id),
+  });
   const listedAt = watchlist.pipe(
     map(($watchlist) => $watchlist?.[`${type}s` as const].get(id)),
   );

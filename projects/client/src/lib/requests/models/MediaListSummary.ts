@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ImageUrlsSchema } from './ImageUrlsSchema.ts';
 import { ListPrivacySchema } from './ListPrivacy.ts';
 import { ListTypeSchema } from './ListType.ts';
+import { SortDirectionSchema } from './SortDirection.ts';
 
 export const MediaListSummarySchema = z.object({
   id: z.number(),
@@ -17,7 +18,7 @@ export const MediaListSummarySchema = z.object({
     url: ImageUrlsSchema,
   })),
   updatedAt: z.date(),
-  sortHow: z.enum(['asc', 'desc']),
+  sortHow: SortDirectionSchema,
   sortBy: z.string(),
   type: ListTypeSchema,
   privacy: ListPrivacySchema,

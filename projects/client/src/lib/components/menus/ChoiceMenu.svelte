@@ -17,10 +17,9 @@
     onRepick,
     font,
     isLimited,
-    changed,
+    changed = false,
   }: ChoiceMenuProps<K> = $props();
 
-  const isChanged = $derived(changed ?? (all !== undefined && value !== null));
   const shown = $derived(
     value === null
       ? (all ?? '')
@@ -44,7 +43,7 @@
       {...props}
       label={triggerLabel(shown)}
       {font}
-      selected={isChanged}
+      selected={changed}
       selectedTint="accent"
     >
       {shown}

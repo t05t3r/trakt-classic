@@ -1,7 +1,7 @@
 import { authStateCookie } from '$lib/features/auth/authStateCookie.ts';
 import { toCodeChallenge } from '$lib/features/auth/toCodeChallenge.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { GET } from './+server.ts';
 

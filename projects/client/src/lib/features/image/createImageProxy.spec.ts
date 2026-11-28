@@ -10,9 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { toUserAgent } from '$lib/utils/requests/toUserAgent.ts';
+import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
-import { APP_ORIGIN } from '$mocks/data/images/APP_ORIGIN.ts';
 import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
 import { AVATAR_URL } from '$mocks/data/images/AVATAR_URL.ts';
 import { IMAGE_ORIGIN } from '$mocks/data/images/IMAGE_ORIGIN.ts';
@@ -106,7 +105,7 @@ beforeEach(async () => {
   warn = vi.spyOn(console, 'warn').mockImplementation(NOOP_FN);
   dir = await mkdtemp(join(tmpdir(), 'image-proxy-'));
   proxy = createImageProxy({
-    origin: APP_ORIGIN,
+    userAgent: OAuthAppMappedMock.userAgent,
     imageOrigin: IMAGE_ORIGIN,
     cache: createImageCache({ dir, maxBytes: 0, concurrency: 6 }),
   });
@@ -118,7 +117,7 @@ afterEach(async () => {
 });
 
 describe('createImageProxy', () => {
-  it('should identify itself to the origin as this product at the public origin', async () => {
+  it('should send the origin the User-Agent it was built with', async () => {
     const userAgents: Array<string | null> = [];
     server.use(
       http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, ({ request }) => {
@@ -136,7 +135,7 @@ describe('createImageProxy', () => {
     });
 
     expect(response.status).toBe(200);
-    expect(userAgents).toEqual([toUserAgent(APP_ORIGIN)]);
+    expect(userAgents).toEqual([OAuthAppMappedMock.userAgent]);
   });
 
   it('should refuse a request without a Session before validating the path', async () => {
@@ -427,7 +426,7 @@ describe('createImageProxy', () => {
 
     it('should answer 504 rather than throw when the image origin is malformed', async () => {
       const malformed = createImageProxy({
-        origin: APP_ORIGIN,
+        userAgent: OAuthAppMappedMock.userAgent,
         imageOrigin: 'not a url',
         cache: createImageCache({ dir, maxBytes: 0, concurrency: 6 }),
       });

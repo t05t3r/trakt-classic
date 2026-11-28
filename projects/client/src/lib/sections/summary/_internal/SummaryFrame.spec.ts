@@ -1,0 +1,258 @@
+import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { COMPLETE_PROGRESS } from '$mocks/data/comments/COMPLETE_PROGRESS.ts';
+import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
+import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
+import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
+import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
+import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
+import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
+import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
+import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
+import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
+import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
+import { openAt } from '$test/beds/url/openAt.ts';
+import { screen, waitFor, within } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
+import { describe, expect, it } from 'vitest';
+import SummaryFrame from './SummaryFrame.svelte';
+import type { SummaryFrameProps } from './SummaryFrameProps.ts';
+
+const setLayout = fakeLayouts({
+  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
+  mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
+});
+
+const FRAME: SummaryFrameProps = {
+  media: HERETIC_ACTIONS_TARGET,
+  pageTitle: 'Heretic (2024)',
+  hero: {
+    backdrop: MovieHereticMappedMock.cover.url.full,
+    title: MovieHereticMappedMock.title,
+    year: MovieHereticMappedMock.year,
+  },
+  poster: {
+    src: MovieHereticMappedMock.poster.url.thumb,
+    title: MovieHereticMappedMock.title,
+  },
+  stats: MovieHereticStatsMappedMock,
+  ratings: { rating: undefined, earliestReleaseDate: AIRED },
+  overview: { overview: MovieHereticMappedMock.overview },
+  links: [],
+  cast: { kind: 'empty' },
+  lists: { kind: 'empty' },
+  comments: { status: { kind: 'empty' }, target: HERETIC_COMMENTS_TARGET },
+};
+
+function renderFrame(props: Partial<SummaryFrameProps> = {}) {
+  setLayout('desktop');
+  return renderComponent(SummaryFrame, { props: { ...FRAME, ...props } });
+}
+
+const sectionIds = (container: HTMLElement) =>
+  [...container.querySelectorAll('section[id]')].map(({ id }) => id);
+
+function content(text: string) {
+  return createRawSnippet(() => ({ render: () => `<p>${text}</p>` }));
+}
+
+describe('component: SummaryFrame', () => {
+  describe('the info column', () => {
+    it('should follow the overview with the actors, the comments, then the lists', async () => {
+      const { container } = renderFrame();
+
+      expect(await screen.findByRole('link', { name: 'Actors' }))
+        .toHaveAttribute('href', '#actors');
+      expect(sectionIds(container)).toEqual([
+        'overview',
+        'actors',
+        'comments',
+        'lists',
+      ]);
+    });
+
+    // Given in reverse, so only the anchors can put them in page order.
+    it('should place each extra section right after the one it names', async () => {
+      const { container } = renderFrame({
+        extra: [
+          {
+            id: 'seasons',
+            label: 'Seasons',
+            content: content('The seasons'),
+            after: 'actors',
+          },
+          {
+            id: 'recent-episodes',
+            label: 'Recent Episodes',
+            content: content('The recent episodes'),
+            after: 'overview',
+          },
+        ],
+      });
+
+      expect(await screen.findByRole('link', { name: 'Seasons' }))
+        .toHaveAttribute('href', '#seasons');
+      expect(sectionIds(container)).toEqual([
+        'overview',
+        'recent-episodes',
+        'actors',
+        'seasons',
+        'comments',
+        'lists',
+      ]);
+    });
+
+    it('should count the comments and the lists in the sidebar', async () => {
+      renderFrame();
+
+      expect(await screen.findByRole('link', { name: '68 Comments' }))
+        .toHaveAttribute('href', '#comments');
+      expect(screen.getByRole('link', { name: '14,650 Lists' }))
+        .toHaveAttribute('href', '#lists');
+    });
+
+    it('should count a single comment in the singular', async () => {
+      renderFrame({ stats: { ...MovieHereticStatsMappedMock, comments: 1 } });
+
+      expect(await screen.findByRole('link', { name: '1 Comment' }))
+        .toHaveAttribute('href', '#comments');
+    });
+
+    it('should show the lists in their order, under #lists', async () => {
+      renderFrame({
+        lists: {
+          kind: 'ready',
+          data: [...OfficialListsMappedMock, ...HereticListsMappedMock],
+        },
+      });
+      const block = await screen.findByRole('region', { name: 'Lists' });
+
+      const names = await within(block).findAllByRole('heading', { level: 3 });
+
+      expect(block.closest('section#lists')).not.toBeNull();
+      expect(names.map(({ textContent }) => textContent?.trim())).toEqual([
+        'Official list',
+        'Heretics only',
+      ]);
+    });
+  });
+
+  describe('the posters', () => {
+    it('should link both posters to the same page', async () => {
+      const { container } = renderFrame({
+        poster: { ...FRAME.poster, href: '/shows/silo' },
+      });
+
+      await screen.findByRole('link', { name: 'Actors' });
+
+      expect(container.querySelector('.hero-mobile-poster a'))
+        .toHaveAttribute('href', '/shows/silo');
+      expect(container.querySelector('a.sidebar-poster'))
+        .toHaveAttribute('href', '/shows/silo');
+    });
+
+    it('should name both poster links while the placeholder shows', async () => {
+      const { container } = renderFrame({
+        poster: {
+          ...FRAME.poster,
+          src: PLACEHOLDERS.poster,
+          href: '/shows/silo',
+        },
+      });
+
+      await screen.findByRole('link', { name: 'Actors' });
+
+      expect(container.querySelector('.hero-mobile-poster a'))
+        .toHaveAccessibleName('"Heretic" poster');
+      expect(container.querySelector('a.sidebar-poster'))
+        .toHaveAccessibleName('"Heretic" poster');
+    });
+
+    it('should name both posters and their links plain Poster when the title is empty', async () => {
+      renderFrame({
+        poster: { ...FRAME.poster, title: '', href: '/shows/silo' },
+      });
+
+      await screen.findByRole('link', { name: 'Actors' });
+
+      expect(screen.getAllByRole('link', { name: 'Poster' })).toHaveLength(2);
+      expect(screen.getAllByRole('img', { name: 'Poster' })).toHaveLength(2);
+    });
+
+    it('should load the sidebar poster eagerly and the phone poster lazily', async () => {
+      const { container } = renderFrame();
+
+      await screen.findByRole('link', { name: 'Actors' });
+
+      expect(container.querySelector('.sidebar-poster img.image'))
+        .toHaveAttribute('loading', 'eager');
+      expect(container.querySelector('.hero-mobile-poster img.image'))
+        .toHaveAttribute('loading', 'lazy');
+    });
+
+    it("should rate the page's Target in both poster corners", async () => {
+      renderFrame();
+
+      await waitFor(() =>
+        expect(ratingCornerNames()).toEqual([
+          'Your rating: 10',
+          'Your rating: 10',
+        ])
+      );
+    });
+  });
+
+  it('should follow one progress in the history button and the comments', async () => {
+    openAt('/shows/silo');
+    recordSearches(`${SILO_COMMENTS_URL}/likes`, [
+      commentResponse({ id: 1, variant: 'spoiler' }),
+    ]);
+    renderFrame({
+      media: SILO_ACTIONS_TARGET,
+      progress: COMPLETE_PROGRESS,
+      comments: {
+        status: { kind: 'ready', data: 1 },
+        target: SILO_COMMENTS_TARGET,
+      },
+    });
+
+    const card = await screen.findByRole('article');
+
+    expect(await screen.findByRole('button', { name: /^100% watched/ }))
+      .toBeInTheDocument();
+    expect(card.querySelector('.spoiler-content')).not.toHaveAttribute('inert');
+  });
+
+  describe('the related titles', () => {
+    it("should head them with the page's Target", async () => {
+      renderFrame({
+        related: {
+          kind: 'ready',
+          data: [{ type: 'movie', movie: MovieMatrixMappedMock }],
+        },
+      });
+
+      expect(
+        await screen.findByRole('region', {
+          name: 'If you like Heretic, check out...',
+        }),
+      ).toBeVisible();
+    });
+
+    it('should leave them out when the page has none', async () => {
+      renderFrame();
+      await screen.findByRole('link', { name: 'Actors' });
+      await waitNegativeClaim();
+
+      expect(screen.queryByRole('region', { name: /^If you like/ }))
+        .toBeNull();
+    });
+  });
+});

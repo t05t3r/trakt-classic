@@ -1,13 +1,12 @@
 <script lang="ts">
   import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import { useDisplayEarlyRatings } from '$lib/features/auth/stores/useDisplayEarlyRatings.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import HasPlay from '$lib/features/media-actions/components/HasPlay.svelte';
   import RatingPopover from '$lib/features/media-actions/components/RatingPopover.svelte';
-  import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
   import { toRateThisLabel } from '$lib/features/media-actions/toRateThisLabel.ts';
+  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import IconHeart from '@tabler/icons-svelte/icons/heart';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
@@ -46,34 +45,31 @@
             {/if}
           </li>
           <li class="ratings-item">
-            {#key target.id}
+            {#key toTargetKey(target.type, target.id)}
               <HasPlay {target}>
                 {#snippet children(hasPlay)}
-                  <RatingPopover {target} label={rateThis}>
-                    {#snippet trigger({ props, shown, isOpen })}
+                  <RatingPopover {target} label={rateThis} {hasPlay}>
+                    {#snippet trigger({ props, shown, gate })}
                       {@const isRated = shown !== null && shown.kind !== 'unrate'}
                       {@const isStored = shown?.kind === 'stored'}
-                      <!-- A stored rating or the open picker, opened past the gate, is set: only a first rating needs a Play. -->
-                      {@const gate = toPlayGate({ isSet: shown !== null || isOpen, hasPlay })}
                       <!-- Only a stored rating, whose tooltip is off, takes the tooltip's description slot. -->
                       <button
                         type="button"
                         class="ratings-user"
                         class:is-rated={isRated}
-                        class:is-blocked={gate === 'blocked'}
-                        aria-label={gate === 'blocked'
+                        class:is-blocked={gate.isBlocked}
+                        aria-label={gate.blockedReason
                         ? m.button_label_blocked_action({
                           action: rateThis,
-                          reason: m.tooltip_text_watch_first_to_rate(),
+                          reason: gate.blockedReason,
                         })
                         : undefined}
                         {...props}
-                        {...gate === 'open' ? {} : INERT_TRIGGER_PROPS}
                         {...isStored ? { 'aria-describedby': yourRatingId } : {}}
                         {@attach hint(() =>
-                          gate === 'blocked'
+                          gate.blockedReason
                             ? {
-                              content: m.tooltip_text_watch_first_to_rate(),
+                              content: gate.blockedReason,
                               side: 'bottom',
                               isPassThrough: true,
                               keepOpenOnPress: true,

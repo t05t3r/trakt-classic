@@ -9,7 +9,7 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import {
   currentUserWatchedShowsQuery,
@@ -73,27 +73,6 @@ describe('currentUserWatchedShowsQuery', () => {
 });
 
 describe('mapWatchedShowResponse', () => {
-  it('should include every rewatch date, not just the most recent play per episode', () => {
-    const result = mapWatchedShowResponse([
-      '147971',
-      {
-        '1|1': {
-          '1': [
-            '2024-01-05T20:00:00.000Z',
-            '2024-02-20T20:00:00.000Z',
-            '2024-03-15T20:00:00.000Z',
-          ],
-        },
-      },
-    ]);
-
-    expect(result.watchedDates).to.deep.equal([
-      new Date('2024-01-05T20:00:00.000Z'),
-      new Date('2024-02-20T20:00:00.000Z'),
-      new Date('2024-03-15T20:00:00.000Z'),
-    ]);
-  });
-
   it('should still expose only the most recent play as the episode watchedAt', () => {
     const result = mapWatchedShowResponse([
       '147971',
@@ -114,35 +93,6 @@ describe('mapWatchedShowResponse', () => {
         watchedAt: new Date('2024-03-15T20:00:00.000Z'),
         plays: 2,
       },
-    ]);
-  });
-
-  it('should collect rewatch dates across every season and episode', () => {
-    const result = mapWatchedShowResponse([
-      '147971',
-      {
-        '1|1': {
-          '1': ['2024-01-05T20:00:00.000Z'],
-          '2': [
-            '2024-01-06T20:00:00.000Z',
-            '2024-02-20T20:00:00.000Z',
-          ],
-        },
-        '2|2': {
-          '1': [
-            '2024-03-01T20:00:00.000Z',
-            '2024-03-15T20:00:00.000Z',
-          ],
-        },
-      },
-    ]);
-
-    expect(result.watchedDates).to.deep.equal([
-      new Date('2024-01-05T20:00:00.000Z'),
-      new Date('2024-01-06T20:00:00.000Z'),
-      new Date('2024-02-20T20:00:00.000Z'),
-      new Date('2024-03-01T20:00:00.000Z'),
-      new Date('2024-03-15T20:00:00.000Z'),
     ]);
   });
 

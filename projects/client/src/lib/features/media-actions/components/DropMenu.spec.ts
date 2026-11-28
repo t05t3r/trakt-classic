@@ -1,7 +1,7 @@
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { pendingOverrides } from '$lib/features/media-actions/_internal/pendingOverrides.ts';
-import { toTargetKey } from '$lib/features/media-actions/_internal/toTargetKey.ts';
 import type { DropStoreProps } from '$lib/features/media-actions/stores/useDrop.ts';
+import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { DEVS_DROP_SHOW } from '$mocks/data/media-actions/DEVS_DROP_SHOW.ts';
 import { SILO_DROP_SHOW } from '$mocks/data/media-actions/SILO_DROP_SHOW.ts';

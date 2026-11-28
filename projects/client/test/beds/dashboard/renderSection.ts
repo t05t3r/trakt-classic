@@ -7,10 +7,28 @@ interface RenderSectionParams {
   name: string;
 }
 
-export async function renderSection(
-  { component, name }: RenderSectionParams,
-): Promise<HTMLElement> {
-  const { userLoaded } = renderComponent(component, { props: {} });
+interface RenderedSection<F> {
+  region: HTMLElement;
+  hooks: F;
+}
+
+export function renderSection(
+  params: RenderSectionParams,
+): Promise<HTMLElement>;
+export function renderSection<F>(
+  params: RenderSectionParams & { factory: () => F },
+): Promise<RenderedSection<F>>;
+
+export async function renderSection<F>(
+  { component, name, factory }: RenderSectionParams & { factory?: () => F },
+): Promise<HTMLElement | RenderedSection<F>> {
+  const { userLoaded, hooks } = renderComponent(component, {
+    props: {},
+    factory,
+  });
   await userLoaded;
-  return screen.findByRole('region', { name });
+  const region = await screen.findByRole('region', { name });
+  if (!factory) return region;
+
+  return { region, hooks: await hooks };
 }

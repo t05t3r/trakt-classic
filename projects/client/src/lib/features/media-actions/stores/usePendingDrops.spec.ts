@@ -13,7 +13,7 @@ import { http, HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { pendingOverrides } from '$lib/features/media-actions/_internal/pendingOverrides.ts';
-import { toTargetKey } from '$lib/features/media-actions/_internal/toTargetKey.ts';
+import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
 import { useDrop } from './useDrop.ts';
 import { usePendingDrops } from './usePendingDrops.ts';
 

@@ -9,8 +9,13 @@ const CHOICES = [{ value: 'movies', label: 'Movies' }] as const;
 describe('section: TypeMenu', () => {
   it('should name the menu and its trigger, and label the All Types row', async () => {
     stubClientRects();
-    render(TypeMenu<'movies'>, {
-      props: { value: 'movies', choices: CHOICES, onChange: vi.fn() },
+    render(TypeMenu<'movies', null>, {
+      props: {
+        value: 'movies',
+        allValue: null,
+        choices: CHOICES,
+        onChange: vi.fn(),
+      },
     });
 
     const menu = await openMenuByClick('Type: Movies', 'Type');

@@ -75,7 +75,6 @@ export default ts.config(
     ignores: [
       'src/**/*.spec.ts',
       'src/**/*.test.ts',
-      'src/lib/features/query/QueryDevtools.svelte',
     ],
     'rules': {
       'no-restricted-syntax': [

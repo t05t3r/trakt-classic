@@ -26,7 +26,6 @@ const HISTORY: UserHistory = {
       id: 7,
       watchedAt: WATCHED_AT,
       episodes: [PILOT, FINALE],
-      watchedDates: [WATCHED_AT],
       playsPerSeason: new Map([[1, 3]]),
     }],
   ]),

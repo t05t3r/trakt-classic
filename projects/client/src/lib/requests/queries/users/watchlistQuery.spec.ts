@@ -13,7 +13,7 @@ import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { describe, expect, it } from 'vitest';
 import { watchlistQuery, type WatchlistType } from './watchlistQuery.ts';
