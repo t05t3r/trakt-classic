@@ -1,9 +1,7 @@
 <script lang="ts">
-  import { mergeProps } from 'bits-ui';
   import type { SwapTextProps } from './SwapTextProps.ts';
 
-  const { text, alternate, swap, triggerProps, ...data }: SwapTextProps =
-    $props();
+  const { text, alternate, swap, ...data }: SwapTextProps = $props();
 
   let isSwapped = $state(false);
 
@@ -11,15 +9,11 @@
 </script>
 
 {#if swap}
-  <!-- Merged, trigger props first, so a tooltip's click runs before the swap's rather than replacing it. -->
   <button
     type="button"
     class="trakt-swap-text"
-    {...mergeProps(
-      triggerProps,
-      { onclick: () => (isSwapped = !isSwapped) },
-      data,
-    )}
+    onclick={() => (isSwapped = !isSwapped)}
+    {...data}
   >
     {shown}
   </button>

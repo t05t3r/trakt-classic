@@ -95,25 +95,6 @@ describe('pendingOverrides', () => {
       .toEqual([undefined, true, undefined, undefined]);
   });
 
-  it('should tell whether any override is pending for an action', () => {
-    pendingOverrides.reset();
-    const key = { action: 'watched', targetKey: 'episode-any' } as const;
-
-    const before = pendingOverrides.isAnyPending('watched');
-    pendingOverrides.set({ ...key, value: true, requestId: 'any' });
-    const during = pendingOverrides.isAnyPending('watched');
-    const otherAction = pendingOverrides.isAnyPending('rating');
-    pendingOverrides.clear({ ...key, requestId: 'any' });
-
-    expect([
-      before,
-      during,
-      otherAction,
-      pendingOverrides.isAnyPending('watched'),
-    ])
-      .toEqual([false, true, false, false]);
-  });
-
   it('should list the keys of one action in flight', () => {
     const key = { action: 'watched', targetKey: 'episode-listed' } as const;
     pendingOverrides.set({ ...key, value: true, requestId: 'listed' });
@@ -238,7 +219,6 @@ describe('pendingOverrides', () => {
 
       expect(inFlight).toEqual([true, false]);
       expect(pendingOverrides.get(key)).toBeUndefined();
-      expect(pendingOverrides.isAnyPending('watchlist')).toBe(false);
     });
 
     it('should not list a kept override as in flight', () => {

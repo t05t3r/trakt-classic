@@ -1,3 +1,4 @@
+import { afterNavigate } from '$app/navigation';
 import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
@@ -6,7 +7,7 @@ import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { fireAfterNavigate } from '$test/beds/url/fireAfterNavigate.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import type { QueryKey } from '@tanstack/query-core';
 import { firstValueFrom, type Observable, Subscription } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -99,7 +100,7 @@ export function describeKeptWrite(
     it('should show the next read once a navigation re-reads the reader', async () => {
       const { shown, waitForLateRequests } = await renderKept();
 
-      fireAfterNavigate();
+      fireNavigation(afterNavigate);
       await waitForLateRequests();
 
       expect(shown.value).toEqual(values.before);
@@ -109,10 +110,10 @@ export function describeKeptWrite(
       const { shown, waitForLateRequests } = await renderKept();
       failOnce(refetchUrl);
 
-      fireAfterNavigate();
+      fireNavigation(afterNavigate);
       await waitForLateRequests();
       const afterFailedRead = shown.value;
-      fireAfterNavigate();
+      fireNavigation(afterNavigate);
       await waitForLateRequests();
 
       expect(afterFailedRead).toEqual(values.written);

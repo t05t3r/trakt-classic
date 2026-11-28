@@ -1,4 +1,4 @@
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import type { ResolveOptions } from '@sveltejs/kit';
 import { describe, expect, it } from 'vitest';
 import { handle } from './handle.ts';

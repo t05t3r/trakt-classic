@@ -1,32 +1,11 @@
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import ToolbarFilterBandHost from '$test/beds/lists/ToolbarFilterBandHost.svelte';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import ToolbarFilterBand from './ToolbarFilterBand.svelte';
-
-const controls = { gearId: 'gear', panelId: 'panel' };
-
-const toolbar = createRawSnippet(() => ({
-  render: () =>
-    `<div>
-      <button type="button">Time left</button>
-      <button id="gear" type="button">Options</button>
-      <div id="panel">
-        <button type="button">Sort</button>
-        <button type="button">Reverse</button>
-      </div>
-    </div>`,
-}));
-
-const band = createRawSnippet((filter: () => string) => ({
-  render: () => `<button type="button">Clear ${filter()}</button>`,
-}));
 
 const renderBand = (filter: string | null) =>
-  render(ToolbarFilterBand<string>, {
-    props: { filter, controls, toolbar, band },
-  });
+  render(ToolbarFilterBandHost, { props: { filter } });
 
 const button = (name: string) => screen.getByRole('button', { name });
 const clearButton = () => screen.queryByRole('button', { name: 'Clear Silo' });
@@ -35,16 +14,16 @@ describe('section: ToolbarFilterBand', () => {
   it('should render the toolbar and no band while no filter applies', () => {
     renderBand(null);
 
-    expect(button('Sort')).toBeInTheDocument();
+    expect(button('Options')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Clear/ })).toBeNull();
   });
 
   it('should render the band for the filter that applies, after the toolbar', () => {
     renderBand('Silo');
 
-    const sort = button('Sort');
+    const end = button('End');
     const clear = button('Clear Silo');
-    expect(sort.compareDocumentPosition(clear)).toBe(
+    expect(end.compareDocumentPosition(clear)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
   });
@@ -57,7 +36,7 @@ describe('section: ToolbarFilterBand', () => {
         emulate();
 
         clearButton()?.focus();
-        await rerender({ filter: null, controls, toolbar, band });
+        await rerender({ filter: null });
 
         await waitFor(() => expect(clearButton()).toBeNull());
         await waitFor(() => expect(button('Options')).toHaveFocus());
@@ -69,22 +48,22 @@ describe('section: ToolbarFilterBand', () => {
       button('Options').hidden = true;
 
       clearButton()?.focus();
-      await rerender({ filter: null, controls, toolbar, band });
+      await rerender({ filter: null });
 
       await waitFor(() => expect(clearButton()).toBeNull());
-      await waitFor(() => expect(button('Sort')).toHaveFocus());
+      await waitFor(() => expect(button('Genre: All Genres')).toHaveFocus());
     });
 
     it('should leave a focus that moved off the band where it is', async () => {
       const { rerender } = renderBand('Silo');
       clearButton()?.focus();
-      button('Reverse').focus();
+      button('View: Watched').focus();
 
-      await rerender({ filter: null, controls, toolbar, band });
+      await rerender({ filter: null });
 
       await waitFor(() => expect(clearButton()).toBeNull());
       await waitNegativeClaim();
-      expect(button('Reverse')).toHaveFocus();
+      expect(button('View: Watched')).toHaveFocus();
     });
   });
 });

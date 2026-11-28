@@ -1,9 +1,6 @@
 <script lang="ts">
   import CountStat from '$lib/components/stats/CountStat.svelte';
-  import {
-    HISTORY_TYPES,
-    type HistoryType,
-  } from '$lib/features/history/HISTORY_TYPES.ts';
+  import { HISTORY_TYPES } from '$lib/features/history/HISTORY_TYPES.ts';
   import RenderFor from '$lib/guards/RenderFor.svelte';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
@@ -13,7 +10,6 @@
   import type { HistoryToolbarProps } from './_internal/HistoryToolbarProps.ts';
   import ItemCountStat from './_internal/ItemCountStat.svelte';
   import { toTypeChoices } from './_internal/toTypeChoices.ts';
-  import { thenChoose } from './_internal/thenChoose.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
 
@@ -24,27 +20,23 @@
     dividers,
     itemCount,
     plays,
-    controls,
+    isPlaysBlank,
+    host,
   }: HistoryToolbarProps = $props();
 
   const type = $derived(params.type);
   const item = $derived(params.item);
-
-  const isTypeChanged = $derived($type !== 'all');
-
-  const selectType = (value: HistoryType | null) =>
-    params.setType(value ?? 'all');
+  const shownPlays = $derived(isPlaysBlank ? undefined : plays);
 </script>
 
-<SubnavToolbar {controls} changed={isTypeChanged}>
+<SubnavToolbar {host}>
   {#snippet start()}
     <TypeMenu
-      value={$type === 'all' ? null : $type}
+      value={$type}
+      allValue="all"
       choices={TYPE_CHOICES}
-      onChange={thenChoose(controls, selectType)}
-      onRepick={$item
-        ? thenChoose(controls, () => params.setType($type))
-        : controls.close}
+      onChange={params.setType}
+      onRepick={$item ? () => params.setType($type) : undefined}
     />
     <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
       <DateRangeButton {params} />
@@ -56,9 +48,9 @@
       <CountStat
         icon={IconCheck}
         size="lg"
-        value={toGroupedNumber(plays)}
-        label={countText.word({ count: plays, unit: 'playsTitle' })}
-        wideLabel
+        value={shownPlays === undefined ? '' : toGroupedNumber(shownPlays)}
+        label={countText.word({ count: shownPlays, unit: 'playsTitle' })}
+        wideLabel={shownPlays !== undefined}
       />
     {/if}
   {/snippet}

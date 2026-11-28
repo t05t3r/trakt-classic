@@ -6,9 +6,9 @@ import { ShowSiloSeasonFourResponseMock } from '$mocks/data/summary/shows/silo/r
 import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
+import { renderReads } from '$test/beds/store/renderReads.ts';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
@@ -54,8 +54,10 @@ describe('showSeasonsQuery', () => {
 
     it('should send no request', async () => {
       const requests = await captureRequests(async () => {
-        await readSettled(() => siloSeasons(false));
-        await waitNegativeClaim();
+        const { waitForLateRequests } = await renderReads(() =>
+          siloSeasons(false)
+        );
+        await waitForLateRequests();
       }, { pathIncludes: '/seasons' });
 
       expect(requests).toEqual([]);

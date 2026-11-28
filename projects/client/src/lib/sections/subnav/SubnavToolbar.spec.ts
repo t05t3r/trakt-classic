@@ -1,22 +1,20 @@
-import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { toolbarControls } from '$test/beds/lists/toolbarControls.ts';
-import { render, screen } from '@testing-library/svelte';
+import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
+import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
+import SubnavToolbarHost from '$test/beds/subnav/SubnavToolbarHost.svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet } from 'svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { type ComponentProps, createRawSnippet } from 'svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SubnavToolbar from './SubnavToolbar.svelte';
 import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
-const { panelId: PANEL_ID } = toolbarControls();
-
 const slot = (text: string) =>
   createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
-
-const buttonSlot = (text: string) =>
-  createRawSnippet(() => ({
-    render: () => `<button type="button">${text}</button>`,
-  }));
 
 const SLOTS = {
   start: slot('Start'),
@@ -26,28 +24,38 @@ const SLOTS = {
 };
 
 function renderToolbar(overrides: Partial<SubnavToolbarProps> = {}) {
-  return render(SubnavToolbar, {
-    props: {
-      controls: toolbarControls(),
-      ...SLOTS,
-      ...overrides,
-    },
-  });
+  return render(SubnavToolbar, { props: { ...SLOTS, ...overrides } });
+}
+
+function renderHost(props: ComponentProps<typeof SubnavToolbarHost> = {}) {
+  return render(SubnavToolbarHost, { props });
 }
 
 const root = (container: HTMLElement) =>
   container.querySelector('.trakt-subnav-toolbar');
-const panelOf = (container: HTMLElement) =>
-  container.querySelector(`#${PANEL_ID}`);
 const spinnerOf = (container: HTMLElement) =>
   container.querySelector('.trakt-pending-spinner');
-const GEAR = { name: 'Options' };
-const gear = () => screen.getByRole('button', GEAR);
+const button = (name: string) => screen.getByRole('button', { name });
+const gear = () => button('Options');
+const panel = () => assertDefined(controlledBy(gear()));
+const genreMenu = () => button('Genre: All Genres');
+const isOpen = () => gear().getAttribute('aria-expanded') === 'true';
+const isMenuOpen = (name: string) =>
+  screen.queryByRole('menu', { name }) !== null;
+const blurFocused = () => {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+};
 
 const follows = (first: Node, second: Node) =>
   first.compareDocumentPosition(second) === Node.DOCUMENT_POSITION_FOLLOWING;
 
 describe('section: SubnavToolbar', () => {
+  beforeEach(() => {
+    stubClientRects();
+  });
+
   describe('slots', () => {
     it('should render the stats, then the start and the options, then the end', () => {
       const { container } = renderToolbar();
@@ -63,79 +71,243 @@ describe('section: SubnavToolbar', () => {
 
       expect(root(container)).toHaveTextContent(/^Stats Start$/);
     });
-
-    it('should wrap the start in its own block', () => {
-      const { container } = renderToolbar();
-
-      expect(container.querySelector('.toolbar-start'))
-        .toHaveTextContent(/^Start$/);
-    });
   });
 
   describe('the panel', () => {
     it('should hold the start, then the options, under the panel id', () => {
       const { container } = renderToolbar();
 
-      expect(panelOf(container)).toHaveTextContent(/^Start Options$/);
-    });
-
-    it('should hold the start alone without options', () => {
-      const { container } = renderToolbar({ options: undefined });
-
-      expect(panelOf(container)).toHaveTextContent(/^Start$/);
+      expect(container.querySelector('.toolbar-panel'))
+        .toHaveTextContent(/^Start Options$/);
     });
 
     it('should hold neither the stats nor the end', () => {
-      const { container } = renderToolbar();
+      renderHost();
 
-      const panel = assertDefined(panelOf(container));
-      expect(panel).not.toContainElement(screen.getByText('Stats'));
-      expect(panel).not.toContainElement(screen.getByText('End'));
+      expect(panel()).not.toContainElement(button('Stats'));
+      expect(panel()).not.toContainElement(button('End'));
     });
 
-    it.each([true, false])('should mark the panel open %s', (open) => {
-      const { container } = renderToolbar({
-        controls: toolbarControls({ open }),
-      });
+    it('should mark the panel open while the gear holds it open', async () => {
+      renderHost();
+      expect(panel().classList.contains('is-open')).toBe(false);
 
-      expect(panelOf(container)?.classList.contains('is-open')).toBe(open);
+      await userEvent.click(gear());
+
+      expect(panel().classList.contains('is-open')).toBe(true);
     });
   });
 
   describe('the gear', () => {
-    it('should lead the open panel, which leads the end, in the Tab order', async () => {
-      renderToolbar({
-        controls: toolbarControls({ open: true }),
-        start: buttonSlot('Start'),
-        stats: buttonSlot('Stats'),
-        options: buttonSlot('Sort'),
-        end: buttonSlot('End'),
-      });
+    it('should control the panel, closed at first', () => {
+      renderHost();
 
-      for (const name of ['Stats', 'Options', 'Start', 'Sort', 'End']) {
-        await userEvent.tab();
-        expect(screen.getByRole('button', { name })).toHaveFocus();
-      }
+      expect(panel()).toContainElement(genreMenu());
+      expect(gear()).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('should toggle the panel when pressed', async () => {
-      const toggle = vi.fn();
-      renderToolbar({ controls: toolbarControls({ toggle }) });
+    it('should open and close the panel', async () => {
+      renderHost();
 
-      const found = gear();
-      expect(found).toHaveAttribute('id', 'toolbar-gear');
-      expect(found).toHaveAttribute('aria-controls', PANEL_ID);
-      await userEvent.click(found);
+      await userEvent.click(gear());
+      expect(gear()).toHaveAttribute('aria-expanded', 'true');
 
-      expect(toggle).toHaveBeenCalledOnce();
+      await userEvent.click(gear());
+      expect(gear()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it("should move the focus to the panel's first control when it opens the panel", async () => {
+      renderHost();
+
+      await userEvent.click(gear());
+
+      expect(genreMenu()).toHaveFocus();
+    });
+
+    it('should keep the focus when it closes the panel', async () => {
+      renderHost();
+
+      await userEvent.click(gear());
+      await userEvent.click(gear());
+
+      expect(gear()).toHaveFocus();
+    });
+
+    it('should lead the open panel, which leads the end, in the Tab order', async () => {
+      renderHost();
+      await userEvent.click(gear());
+      blurFocused();
+
+      for (
+        const name of [
+          'Outside',
+          'Stats',
+          'Options',
+          'Genre: All Genres',
+          'View: Watched',
+          'Sort by: Rank',
+          'Direction',
+          'End',
+        ]
+      ) {
+        await userEvent.tab();
+        expect(button(name)).toHaveFocus();
+      }
+    });
+  });
+
+  describe('Escape', () => {
+    it('should close the open panel and return the focus to the gear', async () => {
+      renderHost();
+
+      await userEvent.click(gear());
+      await userEvent.keyboard('{Escape}');
+
+      expect(isOpen()).toBe(false);
+      expect(gear()).toHaveFocus();
+    });
+
+    it('should close the panel with nothing focused', async () => {
+      renderHost();
+
+      await userEvent.click(gear());
+      blurFocused();
+      expect(document.activeElement).toBe(document.body);
+      await userEvent.keyboard('{Escape}');
+
+      expect(isOpen()).toBe(false);
+      expect(gear()).toHaveFocus();
+    });
+
+    it('should leave the panel open from a focused element outside the toolbar without a scope', async () => {
+      renderHost();
+
+      await userEvent.click(gear());
+      button('Outside').focus();
+      await userEvent.keyboard('{Escape}');
+      await waitNegativeClaim();
+
+      expect(isOpen()).toBe(true);
+      expect(button('Outside')).toHaveFocus();
+    });
+
+    it('should close only the menu in the panel it was pressed in', async () => {
+      renderHost();
+
+      await userEvent.click(gear());
+      await openMenuFromKeyboard(genreMenu(), 'All Genres');
+      await userEvent.keyboard('{Escape}');
+
+      await waitFor(() => expect(isMenuOpen('Genre')).toBe(false));
+      expect(isOpen()).toBe(true);
+      expect(genreMenu()).toHaveFocus();
+    });
+
+    it('should not move the focus while the panel is closed', async () => {
+      renderHost();
+
+      button('Outside').focus();
+      await userEvent.keyboard('{Escape}');
+      await waitNegativeClaim();
+
+      expect(button('Outside')).toHaveFocus();
+    });
+  });
+
+  it('should leave the panel open on a click outside it', async () => {
+    renderHost();
+
+    await userEvent.click(gear());
+    await userEvent.click(button('Outside'));
+    await waitNegativeClaim();
+
+    expect(isOpen()).toBe(true);
+  });
+
+  describe('a choice in the panel', () => {
+    it('should close the panel and return the focus to the gear', async () => {
+      const onGenre = vi.fn();
+      renderHost({ onGenre });
+
+      await userEvent.click(gear());
+      await openMenuFromKeyboard(genreMenu(), 'All Genres');
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+
+      await waitFor(() => expect(isMenuOpen('Genre')).toBe(false));
+      await waitNegativeClaim();
+      expect(onGenre).toHaveBeenCalledExactlyOnceWith('action');
+      expect(isOpen()).toBe(false);
+      expect(gear()).toHaveFocus();
+    });
+
+    it.each(
+      [
+        { genre: 'action', row: 'All Genres', written: 'all' },
+        { genre: 'all', row: 'Drama', written: 'drama' },
+      ] as const,
+    )(
+      "should write the params' value of the $row row",
+      async ({ genre, row, written }) => {
+        const onGenre = vi.fn();
+        renderHost({ genre, onGenre });
+
+        await userEvent.click(gear());
+        const trigger = screen.getByRole('button', { name: /^Genre: / });
+        await openMenuFromKeyboard(trigger, 'All Genres');
+        await userEvent.click(screen.getByRole('menuitemradio', { name: row }));
+
+        await waitFor(() => expect(isMenuOpen('Genre')).toBe(false));
+        expect(onGenre).toHaveBeenCalledExactlyOnceWith(written);
+      },
+    );
+
+    it('should close the panel on a pick of the checked row, reporting the repick', async () => {
+      const onGenre = vi.fn();
+      const onGenreRepick = vi.fn();
+      renderHost({ onGenre, onGenreRepick });
+
+      await userEvent.click(gear());
+      await openMenuFromKeyboard(genreMenu(), 'All Genres');
+      await userEvent.keyboard('{Enter}');
+
+      await waitFor(() => expect(isOpen()).toBe(false));
+      expect(onGenreRepick).toHaveBeenCalledOnce();
+      expect(onGenre).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {
+        name: 'a sort',
+        press: () =>
+          openMenuFromKeyboard(button('Sort by: Rank'), 'Rank').then(() =>
+            userEvent.keyboard('{ArrowDown}{Enter}')
+          ),
+      },
+      {
+        name: 'the current sort again',
+        press: () =>
+          openMenuFromKeyboard(button('Sort by: Rank'), 'Rank').then(() =>
+            userEvent.keyboard('{Enter}')
+          ),
+      },
+      {
+        name: 'the direction',
+        press: () => userEvent.click(button('Direction')),
+      },
+    ])('should close the panel on $name', async ({ press }) => {
+      renderHost();
+
+      await userEvent.click(gear());
+      await press();
+
+      await waitFor(() => expect(isOpen()).toBe(false));
+      expect(gear()).toHaveFocus();
     });
   });
 
   describe('the spinner', () => {
-    it('should show the pending spinner while loading without a title bar, after the slots', () => {
-      const { container } = renderToolbar({
-        controls: toolbarControls({ loading: true }),
-      });
+    it('should show the pending spinner while the host loads, after the slots', () => {
+      const { container } = renderToolbar({ host: { loading: true } });
 
       const spinner = assertDefined(spinnerOf(container));
       expect(follows(screen.getByText('End'), spinner)).toBe(true);
@@ -148,12 +320,45 @@ describe('section: SubnavToolbar', () => {
     });
   });
 
-  it.each([true, false])(
-    "should dot the gear while the panel's controls are changed: %s",
-    (changed) => {
-      renderToolbar({ changed });
+  describe('off the default', () => {
+    it('should dot no gear while every control in the panel is at its default', () => {
+      renderHost();
 
-      expect(isGearDotted()).toBe(changed);
-    },
-  );
+      expect(isGearDotted()).toBe(false);
+    });
+
+    it.each(
+      [
+        { name: 'a choice off the All row', props: { genre: 'drama' } },
+        { name: 'a changed menu', props: { isViewChanged: true } },
+        { name: 'changed sort controls', props: { isSortChanged: true } },
+      ] as const,
+    )('should dot the gear for $name', ({ props }) => {
+      renderHost(props);
+
+      expect(isGearDotted()).toBe(true);
+    });
+
+    it('should drop the dot of a control that leaves the panel', async () => {
+      const { rerender } = renderHost({ isSortChanged: true });
+
+      await rerender({ isSortChanged: true, isSorted: false });
+
+      expect(isGearDotted()).toBe(false);
+    });
+
+    it.each(
+      [
+        { genre: 'all', name: 'Genre: All Genres', accented: false },
+        { genre: 'drama', name: 'Genre: Drama', accented: true },
+      ] as const,
+    )(
+      'should draw the trigger in the accent, with an All row, only on another choice: $name',
+      ({ genre, name, accented }) => {
+        renderHost({ genre });
+
+        expect(isTriggerChanged(name)).toBe(accented);
+      },
+    );
+  });
 });

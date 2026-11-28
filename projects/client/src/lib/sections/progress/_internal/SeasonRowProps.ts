@@ -1,6 +1,6 @@
+import type { ListedSeason } from '$lib/features/progress/stores/useListedSeasons.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
 import type { Snippet } from 'svelte';
-import type { ListedSeason } from './toListedSeasons.ts';
 
 export type SeasonRowProps = {
   row: ListedSeason;

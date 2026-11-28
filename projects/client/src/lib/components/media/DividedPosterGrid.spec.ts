@@ -1,11 +1,11 @@
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
-import DividedPosterGridHost from '$test/beds/media/DividedPosterGridHost.svelte';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import DividedPosterGrid from './DividedPosterGrid.svelte';
 import type { DividedPosterGridProps } from './DividedPosterGridProps.ts';
+import type { PosterGridArt } from './PosterGridProps.ts';
 
 type Play = { id: number; at: Date; runtime: number };
 
@@ -22,12 +22,19 @@ const item = createRawSnippet((play: () => Play) => ({
   render: () => `<span>Play ${play().id}</span>`,
 }));
 
+const artItem = createRawSnippet(
+  (_: () => Play, art: () => PosterGridArt) => ({
+    render: () => `<span>${art() ?? 'No art'}</span>`,
+  }),
+);
+
 const GRID: DividedPosterGridProps<Play> = {
   items: PLAYS,
   key: ({ id }) => id,
   item,
   dayOf: ({ at }) => at,
   divided: true,
+  resetKey: 'page-1',
 };
 
 function renderGrid(props: Partial<DividedPosterGridProps<Play>> = {}) {
@@ -94,8 +101,6 @@ describe('component: DividedPosterGrid', () => {
   });
 
   describe('the grid props', () => {
-    const COLUMNS = { desktop: 4, tabletLarge: 3, tabletSmall: 2, mobile: 1 };
-
     const gridsOf = (container: HTMLElement) => [
       ...container.querySelectorAll<HTMLElement>('.trakt-poster-grid'),
     ];
@@ -104,12 +109,12 @@ describe('component: DividedPosterGrid', () => {
       { state: 'divided', divided: true, count: 2 },
       { state: 'not divided', divided: false, count: 1 },
     ])(
-      'should hand the columns and the phone divider to each grid when $state',
+      'should hand the fanart art to each grid when $state',
       ({ divided, count }) => {
         const { container } = renderGrid({
           divided,
-          columns: COLUMNS,
-          phoneDivider: 'none',
+          art: 'fanart',
+          item: artItem,
         });
 
         const grids = gridsOf(container);
@@ -125,10 +130,14 @@ describe('component: DividedPosterGrid', () => {
           expect(grid.style.getPropertyValue('--poster-grid-columns-mobile'))
             .toBe('1');
         });
+        expect(
+          [...container.querySelectorAll('.poster-grid-cell')]
+            .map((cell) => cell.textContent),
+        ).toEqual(['fanart', 'fanart', 'fanart']);
       },
     );
 
-    it("should leave the grid's defaults without them", () => {
+    it("should leave the grid's defaults without art", () => {
       const { container } = renderGrid();
 
       gridsOf(container).forEach((grid) => {
@@ -239,14 +248,40 @@ describe('component: DividedPosterGrid', () => {
       expect(shownPlays()).toEqual(['Play 3']);
     });
 
-    it('should reset under a changed key', async () => {
-      const { rerender } = render(DividedPosterGridHost<Play>, {
-        props: { ...GRID, resetKey: 'page-1' },
+    it('should keep a hidden day across new items under the same reset key', async () => {
+      const { rerender } = renderGrid();
+      await userEvent.click(divider(/^Saturday/));
+
+      await rerender({
+        items: [
+          { id: 4, at: new Date('2026-07-11T21:00:00.000Z'), runtime: 30 },
+          ...PLAYS,
+        ],
       });
+
+      expect(divider(/^Saturday/)).toHaveAttribute('aria-expanded', 'false');
+      expect(shownPlays()).toEqual(['Play 3']);
+    });
+
+    it('should show every day again, on the same grid, when the reset key changes', async () => {
+      const { container, rerender } = renderGrid();
+      const grid = container.querySelector('.trakt-divided-poster-grid');
       await userEvent.click(divider(/^Saturday/));
       expect(shownPlays()).toEqual(['Play 3']);
 
       await rerender({ resetKey: 'page-2' });
+
+      expect(container.querySelector('.trakt-divided-poster-grid')).toBe(grid);
+      expect(divider(/^Saturday/)).toHaveAttribute('aria-expanded', 'true');
+      expect(shownPlays()).toEqual(['Play 1', 'Play 2', 'Play 3']);
+    });
+
+    it('should show every day again when the reset key returns to one it held', async () => {
+      const { rerender } = renderGrid();
+      await userEvent.click(divider(/^Saturday/));
+
+      await rerender({ resetKey: 'page-2' });
+      await rerender({ resetKey: 'page-1' });
 
       expect(divider(/^Saturday/)).toHaveAttribute('aria-expanded', 'true');
       expect(shownPlays()).toEqual(['Play 1', 'Play 2', 'Play 3']);

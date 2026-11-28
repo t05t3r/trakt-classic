@@ -118,6 +118,13 @@ describe('component: UserGridCard', () => {
       expect(screen.getByText('Series Premiere')).toBeInTheDocument();
     });
 
+    it('should draw no ribbon on a movie card', async () => {
+      const container = await renderCard(itemOfType('movie'));
+
+      expect(container.querySelector('.trakt-art-ribbon'))
+        .not.toBeInTheDocument();
+    });
+
     it("should set the viewer's rating in the corner", async () => {
       await renderCard({
         ...itemOfType('movie'),

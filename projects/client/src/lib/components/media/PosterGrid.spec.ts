@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import PosterGrid from './PosterGrid.svelte';
-import type { PosterGridColumns } from './PosterGridProps.ts';
+import type { PosterGridArt, PosterGridColumns } from './PosterGridProps.ts';
 
 type Poster = { id: number };
 
@@ -16,6 +16,12 @@ const item = createRawSnippet((poster: () => Poster) => ({
 
 const key = (poster: Poster) => poster.id;
 
+const artItem = createRawSnippet(
+  (_: () => Poster, art: () => PosterGridArt) => ({
+    render: () => `<span>${art() ?? 'No art'}</span>`,
+  }),
+);
+
 function renderGrid(
   props: {
     items?: Poster[];
@@ -24,6 +30,8 @@ function renderGrid(
     phoneGaps?: 'default' | 'none';
     tabletLimit?: number;
     columns?: PosterGridColumns;
+    art?: PosterGridArt;
+    item?: typeof artItem;
   } = {},
 ) {
   const { items = posters(6), ...rest } = props;
@@ -138,5 +146,51 @@ describe('component: PosterGrid', () => {
     expect(
       COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
     ).toEqual(['', '', '', '']);
+  });
+
+  describe('fanart art', () => {
+    it('should lay the cells in 4, 3, 2 and 1 columns with no phone divider', () => {
+      const { grid } = renderGrid({ art: 'fanart' });
+
+      expect(
+        COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
+      ).toEqual(['4', '3', '2', '1']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
+    });
+
+    it("should keep fanart's columns and no phone divider over the caller's", () => {
+      const { grid } = renderGrid({
+        art: 'fanart',
+        columns: { desktop: 5, tabletLarge: 4, tabletSmall: 3, mobile: 2 },
+        phoneDivider: 'default',
+      });
+
+      expect(
+        COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
+      ).toEqual(['4', '3', '2', '1']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
+    });
+
+    it('should hand each item the art', () => {
+      const { cells } = renderGrid({
+        items: posters(2),
+        art: 'fanart',
+        item: artItem,
+      });
+
+      expect(cells().map((cell) => cell.textContent)).toEqual([
+        'fanart',
+        'fanart',
+      ]);
+    });
+
+    it('should hand each item no art without it', () => {
+      const { cells } = renderGrid({ items: posters(2), item: artItem });
+
+      expect(cells().map((cell) => cell.textContent)).toEqual([
+        'No art',
+        'No art',
+      ]);
+    });
   });
 });

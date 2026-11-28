@@ -21,14 +21,6 @@ import { act, cleanup } from '@testing-library/svelte';
 import process from 'node:process';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 
-// jsdom does not implement Blob.prototype.arrayBuffer
-// (used by file-based parsers before passing the buffer to mocked unzipSync)
-if (!Blob.prototype.arrayBuffer) {
-  Blob.prototype.arrayBuffer = function () {
-    return Promise.resolve(new ArrayBuffer(0));
-  };
-}
-
 process.env.TZ = 'UTC';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

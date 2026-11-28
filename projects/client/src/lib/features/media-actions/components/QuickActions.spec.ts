@@ -4,7 +4,6 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
@@ -28,6 +27,7 @@ import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
@@ -632,8 +632,9 @@ describe('component: QuickActions', () => {
             return notFound();
           },
         });
-        renderComponent(QuickActions, {
+        const { hooks } = renderComponent(QuickActions, {
           props: { target: HERETIC_ACTIONS_TARGET },
+          factory: useWaitForLateRequests,
         });
         const watch = await screen.findByRole('button', {
           name: 'Mark "Heretic" as watched',
@@ -643,7 +644,7 @@ describe('component: QuickActions', () => {
           read.release();
           await answered.promise;
           // The failure reaches the store a moment after its answer.
-          await waitNegativeClaim();
+          await (await hooks)();
         }
 
         // Keyboard focus opens at once, so the short window can see it.
@@ -1019,41 +1020,27 @@ describe('component: QuickActions', () => {
       number: 2,
     };
 
-    const UNPLAYED_EPISODE: QuickActionsTarget = {
-      type: 'episode',
-      id: 99,
-      title: 'Pilot',
-      season: 1,
-      number: 1,
-      show: UNPLAYED_SHOW,
-      airDate: AIRED,
-    };
+    it('should block adding a movie with no Play, describing why, and send nothing on a click', async () => {
+      const writes = recordWrites();
+      renderComponent(QuickActions, {
+        props: { target: MATRIX_ACTIONS_TARGET, favorite: true },
+      });
+      const icon = await screen.findByRole('button', {
+        name: new RegExp(`to your Favorites, ${BLOCKED_REASON}$`),
+      });
 
-    it.each([
-      { card: 'a movie with no Play', target: MATRIX_ACTIONS_TARGET },
-      { card: 'an episode of a show with none', target: UNPLAYED_EPISODE },
-    ])(
-      'should block adding $card, describing why, and send nothing on a click',
-      async ({ target }) => {
-        const writes = recordWrites();
-        renderComponent(QuickActions, { props: { target, favorite: true } });
-        const icon = await screen.findByRole('button', {
-          name: new RegExp(`to your Favorites, ${BLOCKED_REASON}$`),
-        });
+      await userEvent.click(icon);
 
-        await userEvent.click(icon);
-
-        await waitNegativeClaim();
-        expect(writes).toEqual([]);
-        expect(icon).toHaveFocus();
-        expect(icon).toHaveAttribute('aria-disabled', 'true');
-        expect(icon).toHaveClass('is-blocked');
-        expect(icon).not.toHaveAttribute('title');
-        await waitFor(() =>
-          expect(icon).toHaveAccessibleDescription(BLOCKED_REASON)
-        );
-      },
-    );
+      await waitNegativeClaim();
+      expect(writes).toEqual([]);
+      expect(icon).toHaveFocus();
+      expect(icon).toHaveAttribute('aria-disabled', 'true');
+      expect(icon).toHaveClass('is-blocked');
+      expect(icon).not.toHaveAttribute('title');
+      await waitFor(() =>
+        expect(icon).toHaveAccessibleDescription(BLOCKED_REASON)
+      );
+    });
 
     it('should read "Favorited" while an add\'s date is not known yet', async () => {
       serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
@@ -1075,23 +1062,16 @@ describe('component: QuickActions', () => {
       write.release();
     });
 
-    it.each([
-      {
-        card: 'a movie once it has a Play',
-        target: MATRIX_ACTIONS_TARGET,
-        name: 'Add "The Matrix" to your Favorites',
-      },
-      {
-        card: "a season's show once another of its seasons has a Play",
-        target: DEVS_SECOND_SEASON,
-        name: 'Add "Devs" to your Favorites',
-      },
-    ])('should add $card', async ({ target, name }) => {
+    it("should add a season's show once another of its seasons has a Play", async () => {
       serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
       const writes = recordWrites();
-      renderComponent(QuickActions, { props: { target, favorite: true } });
+      renderComponent(QuickActions, {
+        props: { target: DEVS_SECOND_SEASON, favorite: true },
+      });
 
-      await userEvent.click(await settledButton(name));
+      await userEvent.click(
+        await settledButton('Add "Devs" to your Favorites'),
+      );
 
       await waitFor(() => expect(writes).toEqual(['POST /sync/favorites']));
     });

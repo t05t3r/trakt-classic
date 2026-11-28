@@ -7,7 +7,7 @@ import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfini
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import { personalListsQuery } from './personalListsQuery.ts';
 

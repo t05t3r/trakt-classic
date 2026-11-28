@@ -25,6 +25,7 @@
     isSplit?: boolean;
     isDivided?: boolean;
     isPlain?: boolean;
+    isPending?: boolean;
   };
 
   const {
@@ -34,6 +35,7 @@
     isSplit = false,
     isDivided = false,
     isPlain = false,
+    isPending = false,
   }: ListItemsSectionHostProps = $props();
 
   const HEADING = {
@@ -51,16 +53,16 @@
 
 <ListItemsSection
   reading={{ status, pages: { current: 1, total } }}
+  pending={isPending}
   heading={isTitled ? HEADING : undefined}
   emptyText="Nothing to watch yet."
   cellSelector={isPlain ? '.host-list > li' : undefined}
 >
-  {#snippet toolbar(controls)}
-    <SubnavToolbar {controls}>
+  {#snippet toolbar(host)}
+    <SubnavToolbar {host}>
       {#snippet start()}
         <div data-testid="toolbar">
-          <span>{controls.open ? 'Panel open' : 'Panel closed'}</span>
-          <MenuHost onSelect={controls.close} />
+          <MenuHost onSelect={NOOP_FN} />
         </div>
       {/snippet}
       {#snippet stats()}{/snippet}
@@ -77,6 +79,7 @@
       <DividedPosterGrid
         items={entries}
         divided
+        resetKey="entries"
         dayOf={({ at }) => assertDefined(at)}
         key={(entry) => entry.id}
         {item}

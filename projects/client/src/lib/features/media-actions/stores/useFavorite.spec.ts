@@ -2,7 +2,7 @@ import { currentUserFavoritesQuery } from '$lib/features/auth/queries/currentUse
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { movieFavoritesQuery } from '$lib/requests/queries/movies/movieFavoritesQuery.ts';
+import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
@@ -11,6 +11,7 @@ import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SYNC_FAVORITES_REMOVE_URL } from '$mocks/data/sync/SYNC_FAVORITES_REMOVE_URL.ts';
 import { SYNC_FAVORITES_URL } from '$mocks/data/sync/SYNC_FAVORITES_URL.ts';
 import { FAVORITED_SHOWS_URL } from '$mocks/data/users/FAVORITED_SHOWS_URL.ts';
+import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
 import { FavoritedMoviesMappedMock } from '$mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
 import { server } from '$mocks/server.ts';
 import { createRenderBound } from '$test/beds/media-actions/createRenderBound.ts';
@@ -30,8 +31,7 @@ import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { useFavorite } from './useFavorite.ts';
 
-const FAVORITE_MOVIES = movieFavoritesQuery({ slug: 'me', limit: 10 });
-const FAVORITE_MOVIES_PATH = '/users/me/favorites/movies';
+const FAVORITES = mediaFavoritesQuery({ slug: 'me' });
 
 const renderBound = createRenderBound({
   store: useFavorite,
@@ -147,13 +147,13 @@ describe('store: useFavorite', () => {
   it('should settle a write while a list nothing shows still loads from before it, and read the list again at its next mount', async () => {
     const held = holdRequest({
       method: 'get',
-      url: `http://localhost${FAVORITE_MOVIES_PATH}`,
+      url: FAVORITES_READ_URL,
     });
     const { store, favorites, list, waitForUnobserved, waitForLateRequests } =
       await renderStore(() => ({
         store: useFavorite(MATRIX),
         favorites: useUser().favorites,
-        list: createTestBedInfiniteQuery(FAVORITE_MOVIES),
+        list: createTestBedInfiniteQuery(FAVORITES),
         waitForUnobserved: useWaitForUnobserved(),
         waitForLateRequests: useWaitForLateRequests(),
       }));
@@ -163,7 +163,7 @@ describe('store: useFavorite', () => {
     const mount = list.subscribe();
     await held.requested;
     mount.unsubscribe();
-    await waitForUnobserved({ queryKey: FAVORITE_MOVIES.queryKey });
+    await waitForUnobserved({ queryKey: FAVORITES.queryKey });
 
     const added = await settleWithin(store.add(), NEGATIVE_CLAIM_WINDOW);
     const updating = await firstValueFrom(store.isUpdating);
@@ -177,7 +177,7 @@ describe('store: useFavorite', () => {
 
     expect(added).toBe('resolved');
     expect(updating).toBe(false);
-    expect(requests).toEqual([`GET ${FAVORITE_MOVIES_PATH}`]);
+    expect(requests).toEqual([`GET ${new URL(FAVORITES_READ_URL).pathname}`]);
   });
 
   it('should read a Target as not known while the favourites load', async () => {

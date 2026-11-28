@@ -3,6 +3,7 @@ import { FavoritedShowsMappedMock } from '$mocks/data/users/mapped/FavoritedShow
 import { FavoritedMoviesResponseMock } from '$mocks/data/users/response/FavoritedMoviesResponseMock.ts';
 import { FAVORITES_SEGMENTS } from '$mocks/data/users/FAVORITES_SEGMENTS.ts';
 import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
+import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import {
   describeListReadQuery,
@@ -10,7 +11,7 @@ import {
 } from '$test/beds/query/describeListReadQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import {
   type FavoritesType,
@@ -43,7 +44,7 @@ describe('mediaFavoritesQuery', () => {
       pathIncludes: '/favorites/',
     });
 
-    expect(requests).toEqual(['GET /users/me/favorites/all/rank/asc']);
+    expect(requests).toEqual([`GET ${new URL(FAVORITES_READ_URL).pathname}`]);
   });
 
   it('should map favorite movies and shows', async () => {

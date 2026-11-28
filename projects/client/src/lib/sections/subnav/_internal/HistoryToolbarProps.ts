@@ -1,5 +1,5 @@
 import type { HistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
-import type { ToolbarControls } from '$lib/sections/lists/ListItemsSectionProps.ts';
+import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
 import type { Dividers } from '$lib/stores/useDividers.ts';
 
 export type HistoryToolbarProps = {
@@ -11,5 +11,7 @@ export type HistoryToolbarProps = {
   itemCount?: number;
   // Left out while it is undefined: hidden, loading or failed.
   plays?: number;
-  controls: ToolbarControls;
+  // Shown with no figure, as a blank item count is, while the cards are held.
+  isPlaysBlank: boolean;
+  host: ToolbarHost;
 };

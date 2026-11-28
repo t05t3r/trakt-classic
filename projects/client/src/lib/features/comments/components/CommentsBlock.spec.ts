@@ -22,6 +22,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -84,7 +85,12 @@ function serveLikes() {
 }
 
 function renderBlock(props: CommentsBlockProps = MOVIE) {
-  return renderComponent(CommentsBlock, { props });
+  const block = renderComponent(CommentsBlock, {
+    props,
+    factory: useWaitForLateRequests,
+  });
+
+  return { ...block, waitForLateRequests: async () => (await block.hooks)() };
 }
 
 function panel() {
@@ -371,10 +377,10 @@ describe('component: CommentsBlock', () => {
         recordSearches(`${SILO_COMMENTS_URL}/likes`, [
           commentResponse({ id: 1, variant: 'spoiler' }),
         ]);
-        renderBlock({ ...SHOW, progress });
+        const { waitForLateRequests } = renderBlock({ ...SHOW, progress });
 
         await screen.findByRole('article');
-        await waitNegativeClaim();
+        await waitForLateRequests();
 
         expect(await statesOf(1)).toEqual(['concealed']);
       },
@@ -408,13 +414,13 @@ describe('component: CommentsBlock', () => {
         commentResponse({ id: 1 }),
         commentResponse({ id: 2, variant: 'spoiler' }),
       ]);
-      const { userLoaded } = renderBlock();
+      const { userLoaded, waitForLateRequests } = renderBlock();
       await userLoaded;
       await history.requested;
       history.release();
 
       await screen.findAllByRole('article');
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(await statesOf(2)).toEqual(['concealed', 'concealed']);
     });
@@ -446,7 +452,7 @@ describe('component: CommentsBlock', () => {
       recordSearches(REPLIED_COMMENT_REPLIES_URL, [
         commentResponse({ id: 2 }),
       ]);
-      const { userLoaded } = renderBlock();
+      const { userLoaded, waitForLateRequests } = renderBlock();
       await userLoaded;
       await history.requested;
       history.release();
@@ -457,7 +463,7 @@ describe('component: CommentsBlock', () => {
       await waitFor(() =>
         expect(screen.getAllByRole('article')).toHaveLength(2)
       );
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(await statesOf(2)).toEqual(['concealed', 'concealed']);
     });

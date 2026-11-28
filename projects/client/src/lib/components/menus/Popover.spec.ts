@@ -10,7 +10,7 @@ import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { openMenuIn } from './openMenus.ts';
+import { openFlyoutIn } from './openFlyouts.ts';
 
 const trigger = () => screen.getByRole('button', { name: 'Rate' });
 const dialog = () => screen.queryByRole('dialog', { name: 'Your rating' });
@@ -308,6 +308,31 @@ describe('component: Popover', () => {
     expect(await openPopover()).toHaveAttribute('data-variant', shown);
   });
 
+  it('should hold as an open flyout of its trigger only while open', async () => {
+    const { container } = render(PopoverHost);
+
+    expect(openFlyoutIn(container)).toBeUndefined();
+
+    const opened = await openPopover();
+
+    expect(openFlyoutIn(container)?.control).toBe(trigger());
+    expect(openFlyoutIn(container)?.contains(opened)).toBe(true);
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() => expect(openFlyoutIn(container)).toBeUndefined());
+  });
+
+  it('should close from the hold it gives the open flyouts and focus the trigger', async () => {
+    const { container } = render(PopoverHost);
+    await openPopover();
+
+    openFlyoutIn(container)?.close();
+
+    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+    expect(trigger()).toHaveFocus();
+  });
+
   describe('anchored', () => {
     const anchor = (name = 'First anchor') =>
       screen.getByRole('button', { name });
@@ -420,26 +445,26 @@ describe('component: Popover', () => {
       expect(anchor('Second anchor')).toHaveFocus();
     });
 
-    it('should hold as an open menu of its anchor only while open', async () => {
+    it('should hold as an open flyout of its anchor only while open', async () => {
       const { container } = render(AnchoredPopoverHost);
 
-      expect(openMenuIn(container)).toBeUndefined();
+      expect(openFlyoutIn(container)).toBeUndefined();
 
       const opened = await openAnchored();
 
-      expect(openMenuIn(container)?.trigger).toBe(anchor());
-      expect(openMenuIn(container)?.contains(opened)).toBe(true);
+      expect(openFlyoutIn(container)?.control).toBe(anchor());
+      expect(openFlyoutIn(container)?.contains(opened)).toBe(true);
 
       await userEvent.keyboard('{Escape}');
 
-      await waitFor(() => expect(openMenuIn(container)).toBeUndefined());
+      await waitFor(() => expect(openFlyoutIn(container)).toBeUndefined());
     });
 
-    it('should close from the hold it gives the open menus', async () => {
+    it('should close from the hold it gives the open flyouts', async () => {
       const { container } = render(AnchoredPopoverHost);
       await openAnchored();
 
-      openMenuIn(container)?.close();
+      openFlyoutIn(container)?.close();
 
       await waitFor(() => expect(dialog()).not.toBeInTheDocument());
     });

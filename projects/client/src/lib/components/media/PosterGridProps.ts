@@ -7,10 +7,13 @@ export type PosterGridColumns = Readonly<{
   mobile: number;
 }>;
 
+export type PosterGridArt = 'fanart' | undefined;
+
 export type PosterGridProps<T> = {
   items: ReadonlyArray<T>;
   key: (item: T) => string | number;
-  item: Snippet<[T]>;
+  // Handed the grid's art, so a card draws what the columns are laid out for.
+  item: Snippet<[T, PosterGridArt]>;
   // The 1px divider between a phone row's two posters.
   phoneDivider?: 'default' | 'none';
   // The 20px above each cell and below the grid; 'rows' keeps it only between rows.
@@ -21,4 +24,6 @@ export type PosterGridProps<T> = {
   tabletLimit?: number;
   // Omitted, the grid takes the global poster column counts.
   columns?: PosterGridColumns;
+  // Wide cards: fanart's column counts and no phone divider, over `columns` and `phoneDivider`.
+  art?: PosterGridArt;
 };

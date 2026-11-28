@@ -28,6 +28,7 @@ import { dateFieldDialog } from '$test/beds/forms/dateFieldDialog.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
@@ -95,7 +96,10 @@ const DROP_LABEL = 'When did you drop this?';
 async function openSiloDropField(entries = [devsAt(2), SILO]) {
   stubClientRects();
   serveUpNext(() => HttpResponse.json(entries));
-  const region = await renderSection(SECTION);
+  const { region, hooks: waitForLateRequests } = await renderSection({
+    ...SECTION,
+    factory: useWaitForLateRequests,
+  });
   const silo = (await readyCards({
     region,
     selector: CARD_SELECTOR,
@@ -109,7 +113,7 @@ async function openSiloDropField(entries = [devsAt(2), SILO]) {
   await waitFor(() => expect(dateField(DROP_LABEL)).toHaveFocus());
   const dialog = assertDefined(dateFieldDialog(DROP_LABEL));
 
-  return { region, silo, trigger, dialog };
+  return { region, silo, trigger, dialog, waitForLateRequests };
 }
 
 async function readyDevsWatchButton(region: HTMLElement, silo: HTMLElement) {
@@ -584,7 +588,7 @@ describe('section: UpNextSection', () => {
   describe('drop', () => {
     it('should remove the card before the drop lands, and keep it out after a failed refetch of the dropped list', async () => {
       const drop = holdPost(DROP_URL);
-      const { region, silo } = await openSiloDropField();
+      const { region, silo, waitForLateRequests } = await openSiloDropField();
       const titles = () =>
         cards(region, CARD_SELECTOR).map((card) =>
           card.querySelector('h3')?.textContent
@@ -602,14 +606,14 @@ describe('section: UpNextSection', () => {
       drop.release();
       await refetch.requested;
       refetch.release();
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(whilePosting).toEqual(['1x02 Episode 2']);
       expect(titles()).toEqual(['1x02 Episode 2']);
     });
 
     it('should keep the card out after a failed Up Next refetch, though the dropped list reads', async () => {
-      const { region, silo } = await openSiloDropField();
+      const { region, silo, waitForLateRequests } = await openSiloDropField();
       const titles = () =>
         cards(region, CARD_SELECTOR).map((card) =>
           card.querySelector('h3')?.textContent
@@ -626,7 +630,7 @@ describe('section: UpNextSection', () => {
       await Promise.all([dropped.requested, upNext.requested]);
       dropped.release();
       upNext.release();
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(titles()).toEqual(['1x02 Episode 2']);
     });

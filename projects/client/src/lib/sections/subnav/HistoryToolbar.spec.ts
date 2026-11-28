@@ -12,7 +12,6 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { toolbarControls } from '$test/beds/lists/toolbarControls.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -28,7 +27,7 @@ import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import HistoryToolbar from './HistoryToolbar.svelte';
 import type { HistoryToolbarProps } from './_internal/HistoryToolbarProps.ts';
 
@@ -54,7 +53,8 @@ async function renderToolbar(
     props: {
       params,
       dividers: useDividers(),
-      controls: toolbarControls(),
+      isPlaysBlank: false,
+      host: {},
       ...props,
     },
   });
@@ -99,44 +99,13 @@ describe('section: HistoryToolbar', () => {
       );
     });
 
-    it('should close the panel on a pick that changes the type', async () => {
-      const close = vi.fn();
-      await renderToolbar({ controls: toolbarControls({ close }) });
-      await openMenuByClick('Type: All Types', 'Type');
-
-      await pickMenuRadio('Movies');
-
-      expect(close).toHaveBeenCalledOnce();
-    });
-
-    it('should clear the item and close the panel on a pick of the checked row', async () => {
-      const close = vi.fn();
-      await renderToolbar({
-        filters: 'episodes',
-        search: '?show=12',
-        controls: toolbarControls({ close }),
-      });
+    it('should clear the item on a pick of the checked row', async () => {
+      await renderToolbar({ filters: 'episodes', search: '?show=12' });
       await openMenuByClick('Type: Episodes', 'Type');
 
       await pickMenuRadio('Episodes');
 
       await waitFor(() => expect(lastPush()).toBe(`${HISTORY_PATH}/episodes`));
-      expect(close).toHaveBeenCalledOnce();
-    });
-
-    it('should write nothing and close the panel on a pick of the checked row with no item', async () => {
-      const close = vi.fn();
-      await renderToolbar({
-        filters: 'episodes',
-        controls: toolbarControls({ close }),
-      });
-      await openMenuByClick('Type: Episodes', 'Type');
-
-      await pickMenuRadio('Episodes');
-      await waitNegativeClaim();
-
-      expect(goto).not.toHaveBeenCalled();
-      expect(close).toHaveBeenCalledOnce();
     });
 
     it('should push the bare path on a pick of the All row', async () => {
@@ -253,6 +222,13 @@ describe('section: HistoryToolbar', () => {
       expect(queryCountStat('Plays')).toBeNull();
     });
 
+    it('should leave the plays blank, though known, while isPlaysBlank', async () => {
+      await renderToolbar({ plays: 1234, isPlaysBlank: true });
+
+      expect(countStat('Plays')).toHaveTextContent(/^Plays$/);
+      expect(countStat('Plays')).not.toHaveAttribute('data-label', 'wide');
+    });
+
     it('should show zero plays', async () => {
       await renderToolbar({ plays: 0 });
 
@@ -294,8 +270,7 @@ describe('section: HistoryToolbar', () => {
 
     it('should open the panel that holds the type menu from the phone gear', async () => {
       setLayout('mobile');
-      const toggle = vi.fn();
-      await renderToolbar({ controls: toolbarControls({ toggle }) });
+      await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
       await userEvent.click(button('Options'));
@@ -303,7 +278,7 @@ describe('section: HistoryToolbar', () => {
       expect(ariaLabelsOf(within(panel).getAllByRole('button')))
         .toEqual(['Type: All Types']);
       expect(panel).not.toContainElement(button('Toggle Dividers'));
-      expect(toggle).toHaveBeenCalledOnce();
+      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
   });
 

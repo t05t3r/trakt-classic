@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { useShowProgressDetail } from '$lib/features/progress/stores/useShowProgressDetail.ts';
+  import { useEpisodeSquares } from '$lib/features/progress/stores/useEpisodeSquares.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import EpisodeHoverCard from './EpisodeHoverCard.svelte';
@@ -10,7 +10,8 @@
 
   const { show, season }: EpisodeSquaresProps = $props();
 
-  const squares = useShowProgressDetail(fromRune(() => show)).episodes(
+  const squares = useEpisodeSquares(
+    fromRune(() => show),
     fromRune(() => season),
   );
 </script>

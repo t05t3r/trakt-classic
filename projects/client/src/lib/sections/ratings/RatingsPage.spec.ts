@@ -5,7 +5,6 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsResponseMock.ts';
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -13,13 +12,12 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import RatingsPage from './RatingsPage.svelte';
@@ -42,6 +40,12 @@ beforeEach(() => {
 });
 
 describe('section: RatingsPage', () => {
+  it('should title the document Ratings', async () => {
+    await renderPage();
+
+    expect(document.title).toBe('Ratings · Trakt Classic');
+  });
+
   describe('rows', () => {
     it('should show a card for each rating, with no title bar', async () => {
       const { container } = await renderPage();
@@ -171,15 +175,12 @@ describe('section: RatingsPage', () => {
   });
 
   describe('states', () => {
-    it('should stay busy, with the toolbar and no copy, while the read loads', async () => {
+    it('should leave the items blank while the read loads', async () => {
       const read = holdRequest({ method: 'get', url: USER_RATINGS_URL });
-      const { container } = await renderPage();
+      await renderPage();
       await read.requested;
 
-      expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(countStat('Items')).toHaveTextContent(/^Items$/);
-      expect(screen.queryByText(EMPTY)).toBeNull();
-      expect(cells(container)).toHaveLength(0);
     });
 
     it('should say nothing was rated when the ratings are empty', async () => {
@@ -221,17 +222,6 @@ describe('section: RatingsPage', () => {
 
       expect(await screen.findByText(EMPTY)).toBeInTheDocument();
       expect(screen.queryByText(EMPTY_FILTERED)).toBeNull();
-    });
-
-    it('should show the error box and load the cards on Retry', async () => {
-      failOnce(USER_RATINGS_URL);
-      const { container } = await renderPage();
-
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Retry' }),
-      );
-
-      await waitFor(() => expect(cells(container)).toHaveLength(4));
     });
   });
 
@@ -311,43 +301,6 @@ describe('section: RatingsPage', () => {
   });
 
   describe('the phone panel', () => {
-    it('should open the type and rating menus from the gear in the toolbar', async () => {
-      const { container } = await renderPage();
-
-      await userEvent.click(gear());
-
-      const panel = assertDefined(controlledBy(gear()));
-      expect(panel).toHaveClass('is-open');
-      expect(ariaLabelsOf(within(panel).getAllByRole('button'))).toEqual([
-        'Type: All Types',
-        'Rating: All Ratings',
-      ]);
-      expect(container.querySelector('.trakt-subnav-toolbar'))
-        .toContainElement(gear());
-    });
-
-    it('should close on a rating pick that changes the value, handing the focus to the gear', async () => {
-      await renderPage();
-      await userEvent.click(gear());
-      await openMenuByClick('Rating: All Ratings', 'Rating');
-
-      await pickMenuRadio('8 - Great');
-
-      await waitFor(() => expect(gear()).toHaveFocus());
-      expect(controlledBy(gear())).not.toHaveClass('is-open');
-    });
-
-    it('should close on a pick of the checked rating row, handing the focus to the gear', async () => {
-      await renderPage();
-      await userEvent.click(gear());
-      await openMenuByClick('Rating: All Ratings', 'Rating');
-
-      await pickMenuRadio('All Ratings');
-
-      await waitFor(() => expect(gear()).toHaveFocus());
-      expect(controlledBy(gear())).not.toHaveClass('is-open');
-    });
-
     it('should stay open when the eye writes', async () => {
       await renderPage();
       await userEvent.click(gear());

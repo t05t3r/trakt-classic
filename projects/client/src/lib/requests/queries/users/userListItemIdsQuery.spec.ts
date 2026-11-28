@@ -5,7 +5,7 @@ import { server } from '$mocks/server.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { userListItemIdsQuery } from './userListItemIdsQuery.ts';

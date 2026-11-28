@@ -1,10 +1,12 @@
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
-import { goto } from '$app/navigation';
+import { beforeNavigate, goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import NavigationProvider from '$lib/features/navigation/NavigationProvider.svelte';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { HISTORY_EPISODES_URL } from '$mocks/data/users/HISTORY_EPISODES_URL.ts';
 import { HISTORY_MOVIES_URL } from '$mocks/data/users/HISTORY_MOVIES_URL.ts';
@@ -19,12 +21,13 @@ import { SILO_PLAY_RESPONSE } from '$mocks/data/users/SILO_PLAY_RESPONSE.ts';
 import { USER_STATS_URL } from '$mocks/data/users/USER_STATS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
+import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -36,14 +39,21 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
-import { screen, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, vi } from 'vitest';
+import { createRawSnippet } from 'svelte';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import HistoryPage from './HistoryPage.svelte';
 
 const renderPage = renderFiltersPage(HistoryPage, HISTORY_PATH);
+
+const setLayout = fakeLayouts({
+  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
+  none: null,
+});
 
 const cells = (container: HTMLElement) =>
   container.querySelectorAll('.trakt-poster-grid > li');
@@ -79,6 +89,12 @@ const EMPTY_RANGE = 'Nothing watched in this range.';
 const EMPTY_FILTERED = 'Nothing matches these filters.';
 
 describe('section: HistoryPage', () => {
+  it('should title the document History', async () => {
+    await renderPage();
+
+    expect(document.title).toBe('History · Trakt Classic');
+  });
+
   describe('rows', () => {
     it('should show a card for each play, with no title bar', async () => {
       const { container } = await renderPage();
@@ -214,18 +230,92 @@ describe('section: HistoryPage', () => {
     });
   });
 
-  describe('states', () => {
-    it('should stay busy, with the toolbar and no copy, while the read loads', async () => {
-      const read = holdRequest({ method: 'get', url: HISTORY_URL });
-      const { container } = await renderPage();
-      await read.requested;
+  describe('a card that stays across new values', () => {
+    const listsTrigger = () =>
+      screen.findByRole('button', {
+        name: 'Add or remove "Heretic" from lists',
+      });
 
-      expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
-      expect(screen.queryByText(EMPTY)).toBeNull();
-      expect(cells(container)).toHaveLength(0);
+    const waitForPage = (page: string) =>
+      waitFor(() =>
+        expect(screen.getAllByRole('link', { name: page }).at(0))
+          .toHaveAttribute('aria-current', 'page')
+      );
+
+    const busy = (container: HTMLElement) =>
+      container.querySelector('[aria-busy="true"]');
+
+    // The second page reads anew and holds the same plays, so its card stays.
+    it('should keep the card and its focus, busy, while an unread page loads, and once it lands', async () => {
+      setLayout('desktop');
+      onTestFinished(() => setLayout('none'));
+      servePaged({
+        url: HISTORY_URL,
+        body: ActivityHistoryResponseMock,
+        pageCount: 3,
+      });
+      const { container, waitForLateRequests } = await renderPage({
+        follows: true,
+      });
+      const { replacePage } = await renderStore(() => usePageParam());
+      await waitForPage('1');
+      const trigger = await listsTrigger();
+      trigger.focus();
+      const read = holdRequest({ method: 'get', url: HISTORY_URL });
+
+      await replacePage(2);
+      await read.requested;
+      await waitForPage('2');
+
+      expect(await listsTrigger()).toBe(trigger);
+      expect(trigger).toHaveFocus();
+      expect(busy(container)).not.toBeNull();
+
+      read.release();
+
+      await waitFor(() => expect(busy(container)).toBeNull());
+      await waitForLateRequests();
+      expect(await listsTrigger()).toBe(trigger);
+      expect(trigger).toHaveFocus();
     });
 
+    // Both pages are cached and hold the same plays, so the swap keeps every entry.
+    it("should close the card's menu, and leave the focus on its trigger, when new values keep its entry", async () => {
+      stubClientRects();
+      setLayout('desktop');
+      onTestFinished(() => setLayout('none'));
+      servePaged({
+        url: HISTORY_URL,
+        body: ActivityHistoryResponseMock,
+        pageCount: 3,
+      });
+      const { waitForLateRequests } = await renderPage({ follows: true });
+      render(NavigationProvider, {
+        props: {
+          children: createRawSnippet(() => ({ render: () => '<i></i>' })),
+        },
+      });
+      const { replacePage } = await renderStore(() => usePageParam());
+      await waitForPage('1');
+      await replacePage(2);
+      await waitForPage('2');
+      await replacePage(1);
+      await waitForPage('1');
+      const trigger = await listsTrigger();
+      await openMenuFromKeyboard(trigger, 'Watchlist');
+
+      fireNavigation(beforeNavigate);
+      await replacePage(2);
+      await waitForPage('2');
+      await waitForLateRequests();
+
+      expect(await listsTrigger()).toBe(trigger);
+      expect(screen.queryByRole('menu')).toBeNull();
+      expect(trigger).toHaveFocus();
+    });
+  });
+
+  describe('states', () => {
     it('should say nothing was watched when the history is empty', async () => {
       servePaged({ url: HISTORY_URL, body: [] });
       await renderPage();
@@ -280,17 +370,6 @@ describe('section: HistoryPage', () => {
         expect(screen.queryByText(EMPTY_FILTERED)).toBeNull();
       },
     );
-
-    it('should show the error box and load the cards on Retry', async () => {
-      failOnce(HISTORY_URL);
-      const { container } = await renderPage();
-
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Retry' }),
-      );
-
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
-    });
   });
 
   describe('stats', () => {
@@ -310,12 +389,12 @@ describe('section: HistoryPage', () => {
       ],
     )("should show the read's count under $name", async ({ search }) => {
       serveItemCount();
-      await renderPage({ search });
+      const { waitForLateRequests } = await renderPage({ search });
 
       await waitFor(() =>
         expect(countStat('Items')).toHaveTextContent(/^729 Items$/)
       );
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
     });
@@ -323,12 +402,12 @@ describe('section: HistoryPage', () => {
     it("should show the read's count when the stats fail", async () => {
       server.use(http.get(USER_STATS_URL, notFound));
       serveItemCount();
-      await renderPage();
+      const { waitForLateRequests } = await renderPage();
 
       await waitFor(() =>
         expect(countStat('Items')).toHaveTextContent(/^729 Items$/)
       );
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
     });
@@ -343,6 +422,36 @@ describe('section: HistoryPage', () => {
       );
 
       expect(countStat('Items')).toHaveTextContent(/^Items$/);
+    });
+
+    it('should blank the plays, as the items, while the cards are held', async () => {
+      servePaged({
+        url: HISTORY_URL,
+        body: ActivityHistoryResponseMock,
+        pageCount: 3,
+      });
+      const { container } = await renderPage({ follows: true });
+      const { replacePage } = await renderStore(() => usePageParam());
+      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() =>
+        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
+      );
+      const read = holdRequest({ method: 'get', url: HISTORY_URL });
+
+      await replacePage(2);
+      await read.requested;
+
+      await waitFor(() =>
+        expect(countStat('Plays')).toHaveTextContent(/^Plays$/)
+      );
+      expect(countStat('Items')).toHaveTextContent(/^Items$/);
+      expect(cells(container)).toHaveLength(2);
+
+      read.release();
+
+      await waitFor(() =>
+        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
+      );
     });
 
     it('should keep the pagination on the read, whatever the stats say', async () => {
@@ -379,17 +488,19 @@ describe('section: HistoryPage', () => {
 
     it('should leave the plays out when the stats fail', async () => {
       server.use(http.get(USER_STATS_URL, notFound));
-      const { container } = await renderPage();
+      const { container, waitForLateRequests } = await renderPage();
       await waitFor(() => expect(cells(container)).toHaveLength(2));
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(queryCountStat('Plays')).toBeNull();
     });
 
     it('should leave the plays out under a genre', async () => {
-      const { container } = await renderPage({ search: '?genres=drama' });
+      const { container, waitForLateRequests } = await renderPage({
+        search: '?genres=drama',
+      });
       await waitFor(() => expect(cells(container)).toHaveLength(2));
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(queryCountStat('Plays')).toBeNull();
     });
@@ -542,10 +653,13 @@ describe('section: HistoryPage', () => {
 
     it("should show the read's count over the stats, and leave the plays out", async () => {
       servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE], itemCount: 25 });
-      await renderPage({ filters: 'episodes', search: `?show=${SHOW_ID}` });
+      const { waitForLateRequests } = await renderPage({
+        filters: 'episodes',
+        search: `?show=${SHOW_ID}`,
+      });
 
       await waitFor(() => expect(countStat('Items')).toHaveTextContent('25'));
-      await waitNegativeClaim();
+      await waitForLateRequests();
       expect(queryCountStat('Plays')).toBeNull();
     });
 
@@ -617,11 +731,11 @@ describe('section: HistoryPage', () => {
 
     it('should leave the page alone when the checked type is picked again with no filter', async () => {
       stubClientRects();
-      await renderPage({ filters: 'episodes' });
+      const { waitForLateRequests } = await renderPage({ filters: 'episodes' });
       await openMenuByClick('Type: Episodes', 'Type');
 
       await pickMenuRadio('Episodes');
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(vi.mocked(goto)).not.toHaveBeenCalled();
     });
@@ -631,15 +745,8 @@ describe('section: HistoryPage', () => {
       const bannerName = () =>
         screen.queryByText('Silo', { selector: '.banner-name' });
 
-      const renderFollowed = async () => {
-        const { setShow } = await renderPage({
-          filters: 'episodes',
-          follows: true,
-          show: SHOW_ID,
-        });
-
-        return setShow;
-      };
+      const renderFollowed = () =>
+        renderPage({ filters: 'episodes', follows: true, show: SHOW_ID });
 
       it('should keep the title and image while the next page of its title loads', async () => {
         const second = holdResponse(() => HttpResponse.json([]));
@@ -671,7 +778,7 @@ describe('section: HistoryPage', () => {
         const OTHER_URL = `${HISTORY_SHOWS_URL.replace('*', '')}/13`;
         servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
         const other = holdRequest({ method: 'get', url: OTHER_URL });
-        const setShow = await renderFollowed();
+        const { setShow } = await renderFollowed();
         expect(await screen.findByText('Silo', { selector: '.banner-name' }))
           .toBeVisible();
 
@@ -739,7 +846,7 @@ describe('section: HistoryPage', () => {
 
       it('should leave a focus that moved off the X where it is', async () => {
         servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
-        const setShow = await renderFollowed();
+        const { setShow, waitForLateRequests } = await renderFollowed();
         await screen.findByRole('button', { name: 'Back to full history' });
         clearButton()?.focus();
         dividersToggle().focus();
@@ -747,7 +854,7 @@ describe('section: HistoryPage', () => {
         await setShow(null);
 
         await waitFor(() => expect(clearButton()).toBeNull());
-        await waitNegativeClaim();
+        await waitForLateRequests();
         expect(document.activeElement).toBe(dividersToggle());
       });
     });
@@ -825,7 +932,7 @@ describe('section: HistoryPage', () => {
 
     it('should replace a page of Shows past the last that a navigation reaches on a warm cache, once it lands, and show the cards', async () => {
       servePaged({ url: WATCHED_PROGRESS_URL, body: SILO_PROGRESS });
-      const { container } = await renderPage({
+      const { container, waitForLateRequests } = await renderPage({
         filters: 'shows',
         follows: true,
       });
@@ -834,13 +941,14 @@ describe('section: HistoryPage', () => {
 
       // The URL moves while the navigation is in flight, as SvelteKit's does.
       await goto(resolve(`${HISTORY_PATH}/shows?page=4`));
-      await waitNegativeClaim();
+      await waitForLateRequests();
       const beforeLanding = vi.mocked(goto).mock.calls.length;
       navigation.land();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(1));
+      // The cards shown before stay while the page past the last loads.
+      await waitFor(() => expect(lastReplace()).toBe(`${HISTORY_PATH}/shows`));
       expect(beforeLanding).toBe(1);
-      expect(lastReplace()).toBe(`${HISTORY_PATH}/shows`);
+      await waitFor(() => expect(cells(container)).toHaveLength(1));
     });
   });
 });

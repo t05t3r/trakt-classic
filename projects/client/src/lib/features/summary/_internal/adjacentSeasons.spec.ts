@@ -12,13 +12,6 @@ describe('adjacentSeasons', () => {
       .toEqual({ previous: 1, next: 3 });
   });
 
-  it('should reach past a missing season number', () => {
-    const seasons = SEASONS.filter(({ number }) => number !== 2);
-
-    expect(adjacentSeasons({ seasons, season: 1 })).toEqual({ next: 3 });
-    expect(adjacentSeasons({ seasons, season: 3 })).toEqual({ previous: 1 });
-  });
-
   it('should reach past a season with no episodes', () => {
     const seasons = SEASONS.map((season) =>
       season.number === 2

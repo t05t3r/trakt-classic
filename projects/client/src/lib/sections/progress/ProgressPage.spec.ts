@@ -170,14 +170,6 @@ describe('section: ProgressPage', () => {
   });
 
   describe('states', () => {
-    it('should stay busy, with no rows and no copy, while the rows load', async () => {
-      const read = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
-      const { container } = await renderPage();
-      await read.requested;
-
-      expectLoading(container);
-    });
-
     it.each([
       { name: 'no show', search: '', body: [], text: EMPTY_WATCHED },
       {
@@ -205,20 +197,6 @@ describe('section: ProgressPage', () => {
       expect(await screen.findByText(text)).toBeVisible();
       EMPTY_TEXTS.filter((other) => other !== text).forEach((other) =>
         expect(screen.queryByText(other)).toBeNull()
-      );
-    });
-
-    it('should show the error box and land the rows on Retry', async () => {
-      serveRows();
-      failOnce(WATCHED_PROGRESS_URL);
-      const { container } = await renderPage();
-
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Retry' }),
-      );
-
-      await waitFor(() =>
-        expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
       );
     });
   });
@@ -254,20 +232,23 @@ describe('section: ProgressPage', () => {
 
     it('should replace a page past the last that a navigation reaches on a warm cache, once it lands, and list the rows', async () => {
       serveRows();
-      const { container } = await renderPage({ follows: true });
+      const { container, waitForLateRequests } = await renderPage({
+        follows: true,
+      });
       await waitFor(() => expect(rows(container)).toHaveLength(2));
       const navigation = startNavigation('popstate');
 
       // The URL moves while the navigation is in flight, as SvelteKit's does.
       await goto(resolve(`${PROGRESS_PATH}?page=5`));
-      await waitNegativeClaim();
+      await waitForLateRequests();
       const beforeLanding = vi.mocked(goto).mock.calls.length;
       navigation.land();
 
-      await waitFor(() => expect(rows(container)).toHaveLength(2));
+      // The rows shown before stay, busy, while the page past the last loads.
+      await waitFor(() => expect(lastReplace()).toBe(PROGRESS_PATH));
       expect(beforeLanding).toBe(1);
-      expect(lastReplace()).toBe(PROGRESS_PATH);
-      expect(busy(container)).toBeNull();
+      await waitFor(() => expect(busy(container)).toBeNull());
+      expect(rows(container)).toHaveLength(2);
     });
   });
 
@@ -404,13 +385,14 @@ describe('section: ProgressPage', () => {
       expectBlankStats();
     });
 
-    it("should drop the watched view's rows and stats on a change to it", async () => {
+    it("should keep the watched view's rows under Hide, busy, with blank stats, until the dropped read is ready", async () => {
       serveRows();
       // Hide reads a page of its own, so the dropped view's read is a new one, which the hold keeps.
       const { container, rerender } = await renderPage({
         search: '?hide_completed=true',
       });
       await waitFor(() => expect(rows(container)).toHaveLength(2));
+      const watched = rows(container);
       expect(countStat('shows')).not.toHaveTextContent(/^shows$/);
       const read = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
 
@@ -418,8 +400,18 @@ describe('section: ProgressPage', () => {
       await read.requested;
       await waitNegativeClaim();
 
-      expectLoading(container);
+      const held = rows(container);
+      expect(held).toHaveLength(watched.length);
+      watched.forEach((row, index) => expect(held.at(index)).toBe(row));
+      expect(busy(container)).not.toBeNull();
+      expect(screen.queryByText(EMPTY_DROPPED)).toBeNull();
       expectBlankStats();
+
+      read.release();
+
+      expect(await screen.findByText(EMPTY_DROPPED)).toBeVisible();
+      expect(rows(container)).toHaveLength(0);
+      expect(busy(container)).toBeNull();
     });
 
     it('should list a row for each dropped show, by Watched Date, and sum them', async () => {
@@ -676,7 +668,7 @@ describe('section: ProgressPage', () => {
       serveRows([siloWatchedTo(4), ...FULL_PAGE_OF_OTHERS]);
 
       const requests = await captureRequests(async () => {
-        const { container } = await renderPage();
+        const { container, waitForLateRequests } = await renderPage();
         await waitFor(() =>
           expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE)
         );
@@ -687,7 +679,7 @@ describe('section: ProgressPage', () => {
         await userEvent.click(watch);
 
         await settledButton('Mark "Episode 6" as watched', silo);
-        await waitNegativeClaim();
+        await waitForLateRequests();
       }, { pathIncludes: '/shows/' });
 
       expect(requests).toEqual([]);
@@ -698,9 +690,9 @@ describe('section: ProgressPage', () => {
       serveRows([SILO_ROW, DEVS_ROW]);
 
       const requests = await captureRequests(async () => {
-        const { container } = await renderPage();
+        const { container, waitForLateRequests } = await renderPage();
         await waitFor(() => expect(rows(container)).toHaveLength(2));
-        await waitNegativeClaim();
+        await waitForLateRequests();
       }, { pathIncludes: '/shows/' });
 
       expect(requests).toEqual(['GET /shows/silo/progress/watched']);

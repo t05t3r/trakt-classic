@@ -1,7 +1,7 @@
 import { LandingErrorSchema } from '$lib/features/auth/models/LandingError.ts';
 import type { Session } from '$lib/features/auth/models/Session.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
-import { mockRequestEvent } from '$test/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+page.server.ts';
 

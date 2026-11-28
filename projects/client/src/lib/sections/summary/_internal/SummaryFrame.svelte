@@ -1,0 +1,138 @@
+<script lang="ts">
+  import NeighbourLinks from '$lib/components/pagination/NeighbourLinks.svelte';
+  import * as m from '$lib/features/i18n/messages.ts';
+  import ActionColumn from '$lib/features/media-actions/components/ActionColumn.svelte';
+  import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
+  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
+  import CastBlock from '$lib/features/summary/components/CastBlock.svelte';
+  import ListsBlock from '$lib/features/summary/components/ListsBlock.svelte';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
+  import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
+  import MobilePoster from '$lib/sections/summary/MobilePoster.svelte';
+  import SeasonSwitcher from '$lib/sections/summary/SeasonSwitcher.svelte';
+  import SummaryHero from '$lib/sections/summary/SummaryHero.svelte';
+  import SummaryInfo from '$lib/sections/summary/SummaryInfo.svelte';
+  import SummaryRatings from '$lib/sections/summary/SummaryRatings.svelte';
+  import { countText } from '$lib/utils/formatting/number/countText.ts';
+  import RelatedBlock from './RelatedBlock.svelte';
+  import SummaryComments from './SummaryComments.svelte';
+  import type { AnchoredSection, SummaryFrameProps } from './SummaryFrameProps.ts';
+  import SummaryOverview from './SummaryOverview.svelte';
+
+  const {
+    media,
+    pageTitle,
+    hero,
+    neighbours,
+    poster,
+    stats,
+    ratings,
+    overview,
+    progress,
+    links,
+    switcher,
+    cast,
+    lists,
+    related,
+    comments,
+    extra = [],
+  }: SummaryFrameProps = $props();
+
+  const ratingTarget: RatingStoreProps = $derived({
+    type: media.type,
+    id: media.id,
+  });
+
+  const extraAfter = (anchor: AnchoredSection['after']) =>
+    extra.filter(({ after }) => after === anchor);
+
+  const sections: ReadonlyArray<InfoSection> = $derived([
+    {
+      id: 'overview',
+      label: m.text_sidebar_overview(),
+      content: overviewContent,
+    },
+    ...extraAfter('overview'),
+    {
+      id: 'actors',
+      label: m.list_title_actors(),
+      content: actorsContent,
+    },
+    ...extraAfter('actors'),
+    {
+      id: 'comments',
+      label: countText.word({ count: stats?.comments, unit: 'comments' }),
+      count: stats?.comments,
+      content: commentsContent,
+    },
+    {
+      id: 'lists',
+      label: m.page_title_lists(),
+      count: stats?.lists,
+      content: listsContent,
+    },
+  ]);
+</script>
+
+<PageTitle title={pageTitle} />
+
+{#snippet overviewContent()}
+  <!-- Keyed, so the next Target's overview starts clamped and its column gets its own Target. -->
+  {#key toTargetKey(media.type, media.id)}
+    <SummaryOverview {...overview}>
+      {#snippet actions()}
+        <ActionColumn target={media} {progress} />
+      {/snippet}
+    </SummaryOverview>
+  {/key}
+{/snippet}
+
+{#snippet actorsContent()}
+  <CastBlock status={cast} />
+{/snippet}
+
+{#snippet commentsContent()}
+  <SummaryComments {...comments} {media} {progress} />
+{/snippet}
+
+{#snippet listsContent()}
+  <ListsBlock status={lists} />
+{/snippet}
+
+{#snippet mobilePoster()}
+  <MobilePoster {...poster} {ratingTarget} />
+{/snippet}
+
+{#snippet ratingsBar()}
+  <SummaryRatings {...ratings} target={media} {stats} />
+{/snippet}
+
+{#snippet neighbourLinks()}
+  {#if neighbours}
+    <NeighbourLinks {...neighbours} />
+  {/if}
+{/snippet}
+
+{#snippet seasonSwitcher()}
+  {#if switcher}
+    <SeasonSwitcher {...switcher} />
+  {/if}
+{/snippet}
+
+<div class="trakt-{media.type}-page">
+  <SummaryHero
+    {...hero}
+    poster={mobilePoster}
+    ratings={ratingsBar}
+    neighbours={neighbours ? neighbourLinks : undefined}
+  />
+  <SummaryInfo
+    poster={{ ...poster, ratingTarget }}
+    {links}
+    {sections}
+    switcher={switcher ? seasonSwitcher : undefined}
+  />
+  {#if related}
+    <RelatedBlock title={media.title} status={related} />
+  {/if}
+</div>

@@ -11,10 +11,10 @@ import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
+import { renderReads } from '$test/beds/store/renderReads.ts';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { describe, expect, it } from 'vitest';
@@ -222,8 +222,10 @@ describe('showProgressQuery', () => {
 
     it('should send no request', async () => {
       const requests = await captureRequests(async () => {
-        await readSettled(() => siloData(false));
-        await waitNegativeClaim();
+        const { waitForLateRequests } = await renderReads(() =>
+          siloData(false)
+        );
+        await waitForLateRequests();
       }, { pathIncludes: '/progress/watched' });
 
       expect(requests).toEqual([]);

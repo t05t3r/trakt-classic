@@ -18,7 +18,7 @@ import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import type { RatedItemResponse } from '@trakt/api';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';

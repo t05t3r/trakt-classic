@@ -1,8 +1,7 @@
-import type ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-import type { ComponentProps } from 'svelte';
+import type { PanelChoiceMenuProps } from './PanelChoiceMenuProps.ts';
 
 // The type menu always has an All row.
-export type TypeMenuProps<K extends string> = Pick<
-  Extract<ComponentProps<typeof ChoiceMenu<K>>, { all: string }>,
-  'value' | 'choices' | 'onChange' | 'onRepick'
+export type TypeMenuProps<K extends string, A extends string | null> = Pick<
+  Extract<PanelChoiceMenuProps<K, A>, { all: string }>,
+  'value' | 'allValue' | 'choices' | 'onChange' | 'onRepick'
 >;

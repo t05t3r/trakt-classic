@@ -6,9 +6,9 @@ import { addToListRequest } from '$lib/requests/queries/users/addToListRequest.t
 import { removeFromListRequest } from '$lib/requests/queries/users/removeFromListRequest.ts';
 import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
 import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
-import { toTargetKey } from '../_internal/toTargetKey.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';
+import { toTargetKey } from '../toTargetKey.ts';
 
 export type ListMembershipStoreProps = {
   list: MediaListSummary;

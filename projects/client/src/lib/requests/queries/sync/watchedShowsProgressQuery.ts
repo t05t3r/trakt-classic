@@ -1,5 +1,5 @@
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
 import { mapToEpisodeEntry } from '$lib/requests/_internal/mapToEpisodeEntry.ts';
 import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';

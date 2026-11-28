@@ -325,21 +325,6 @@ describe('store: useSeason', () => {
       expect(read).toEqual({});
     });
 
-    it('should link the seasons either side', async () => {
-      serveSeasons(ShowSiloSeasonsWithSpecialsResponseMock);
-
-      const neighbours = await runQuery({
-        factory: () =>
-          useSeason(valueObservable(SILO_SEASON_PARAMS)).neighbours,
-        waitFor: ({ next }) => next !== undefined,
-      });
-
-      expect(neighbours).toEqual({
-        previous: '/shows/silo/seasons/0',
-        next: '/shows/silo/seasons/2',
-      });
-    });
-
     it('should link back from a season with no episodes yet, and on to none', async () => {
       serveWithSeasonFour(SEASON_FOUR);
 

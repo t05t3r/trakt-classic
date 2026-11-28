@@ -2,7 +2,7 @@ import type { ListItem } from '$lib/requests/models/ListItem.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { describe, expect, it } from 'vitest';
 import { toListItemCard } from './toListItemCard.ts';
-import type { MediaCardInput } from './toMediaCard.ts';
+import { type MediaCardInput, toMediaCard } from './toMediaCard.ts';
 
 const MOVIE = itemOfType('movie');
 const SHOW = itemOfType('show');
@@ -17,115 +17,68 @@ const INPUTS: ReadonlyArray<{ item: ListItem; input: MediaCardInput }> = [
 ];
 
 describe('toListItemCard', () => {
-  it('should map a movie to its own card, poster and quick-icons Target', () => {
-    const card = toListItemCard(itemOfType('movie'));
-
-    expect({ ...card, poster: card.poster.url.thumb }).toEqual({
-      media: { type: 'movie', title: 'The Batman', year: 2022 },
-      href: '/movies/the-batman-2022',
-      poster: '/img/movies/000/259/852/posters/thumb/edaa502030.jpg.webp',
-      posterTitle: 'The Batman',
-      target: {
+  it.each(
+    [
+      {
         type: 'movie',
-        id: 259852,
-        title: 'The Batman',
-        airDate: new Date('2022-03-04T00:00:00.000Z'),
-        runtime: 177,
+        poster: '/img/movies/000/259/852/posters/thumb/edaa502030.jpg.webp',
+        posterTitle: 'The Batman',
       },
-      rating: {
-        value: 0.7999,
-        earliestReleaseDate: new Date('2022-03-04T00:00:00.000Z'),
-        movieSlug: 'the-batman-2022',
-      },
-    });
-    expect(card).not.toHaveProperty('episodeType');
-    expect(card).not.toHaveProperty('screenshot');
-  });
-
-  it('should map a show to its own card, poster and quick-icons Target', () => {
-    const card = toListItemCard(itemOfType('show'));
-
-    expect({ ...card, poster: card.poster.url.thumb }).toEqual({
-      media: { type: 'show', title: 'Slow Horses', year: 2022 },
-      href: '/shows/slow-horses',
-      poster: '/img/shows/000/155/534/posters/thumb/6b6d40b6de.jpg.webp',
-      posterTitle: 'Slow Horses',
-      target: {
+      {
         type: 'show',
-        id: 155534,
-        title: 'Slow Horses',
-        slug: 'slow-horses',
-        airDate: new Date('2022-04-01T04:00:00.000Z'),
-        episode: { count: 34 },
+        poster: '/img/shows/000/155/534/posters/thumb/6b6d40b6de.jpg.webp',
+        posterTitle: 'Slow Horses',
       },
-      rating: {
-        value: 0.8515,
-        earliestReleaseDate: new Date('2022-04-01T04:00:00.000Z'),
-      },
-    });
-  });
-
-  it('should map a season to its page, its show, its rating and its quick-icons Target', () => {
-    const card = toListItemCard(itemOfType('season'));
-
-    expect({ ...card, poster: card.poster.url.thumb }).toEqual({
-      media: { type: 'season', show: 'Silo', number: 3 },
-      href: '/shows/silo/seasons/3',
-      showHref: '/shows/silo',
-      poster: '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
-      posterTitle: 'Silo',
-      target: {
+      {
         type: 'season',
-        id: 456019,
-        title: 'Season 3 of Silo',
-        number: 3,
-        episodes: { count: 10, aired: 10 },
-        airDate: new Date('2026-07-03T01:00:00.000Z'),
-        show: { id: 180770, title: 'Silo', slug: 'silo' },
+        poster: '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
+        posterTitle: 'Silo',
       },
-      rating: {
-        value: 0.823,
-        earliestReleaseDate: new Date('2026-07-03T01:00:00.000Z'),
+      {
+        type: 'episode',
+        poster: '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp',
+        posterTitle: 'House of the Dragon',
       },
+    ] as const,
+  )(
+    'should give a $type card its poster and its poster title',
+    ({ type, poster, posterTitle }) => {
+      const card = toListItemCard(itemOfType(type));
+
+      expect(card.poster.url.thumb).toBe(poster);
+      expect(card.posterTitle).toBe(posterTitle);
+    },
+  );
+
+  it("should give an episode card its screenshot and its episode's type", () => {
+    const card = toListItemCard(EPISODE);
+
+    expect(card.screenshot).toEqual({
+      src: '/img/episodes/004/735/526/screenshots/thumb/d16aaf0607.jpg.webp',
+      alt: 'House of the Dragon 1x01 screenshot',
     });
+    expect(card.episodeType).toBe('series_premiere');
   });
 
-  it("should map an episode to its page, its show's poster, its type and its Target", () => {
-    const card = toListItemCard(itemOfType('episode'));
+  it.each(['movie', 'show', 'season'] as const)(
+    'should give a %s card no screenshot and no episode type',
+    (type) => {
+      const card = toListItemCard(itemOfType(type));
 
-    expect({ ...card, poster: card.poster.url.thumb }).toEqual({
-      media: {
-        type: 'episode',
-        show: 'House of the Dragon',
-        season: 1,
-        number: 1,
-        title: 'The Heirs of the Dragon',
-      },
-      href: '/shows/house-of-the-dragon/seasons/1/episodes/1',
-      showHref: '/shows/house-of-the-dragon',
-      poster: '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp',
-      posterTitle: 'House of the Dragon',
-      screenshot: {
-        src: '/img/episodes/004/735/526/screenshots/thumb/d16aaf0607.jpg.webp',
-        alt: 'House of the Dragon 1x01 screenshot',
-      },
-      episodeType: 'series_premiere',
-      target: {
-        type: 'episode',
-        id: 4735526,
-        title: 'The Heirs of the Dragon',
-        season: 1,
-        number: 1,
-        show: { id: 154574, title: 'House of the Dragon' },
-        airDate: new Date('2022-08-22T01:00:00.000Z'),
-        runtime: 66,
-      },
-      rating: {
-        value: 0.7969,
-        earliestReleaseDate: new Date('2022-08-22T01:00:00.000Z'),
-      },
-    });
-  });
+      expect(card).not.toHaveProperty('screenshot');
+      expect(card).not.toHaveProperty('episodeType');
+    },
+  );
+
+  it.each(INPUTS)(
+    'should carry the media card of a $item.type for the rest',
+    ({ item, input }) => {
+      const { poster, posterTitle, screenshot, episodeType, ...rest } =
+        toListItemCard(item);
+
+      expect(rest).toEqual(toMediaCard(input));
+    },
+  );
 
   it.each(INPUTS)(
     'should map a $item.type given as a media card input to the same card',

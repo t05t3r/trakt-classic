@@ -1,37 +1,97 @@
 <script lang="ts">
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
+  import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
+  import { tick, untrack } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
   import OptionsGear from './_internal/OptionsGear.svelte';
+  import { setOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
-  const {
-    controls,
-    start,
-    stats,
-    options,
-    end,
-    changed = false,
-  }: SubnavToolbarProps = $props();
+  const { host, start, stats, options, end }: SubnavToolbarProps = $props();
+
+  const id = $props.id();
+  const panelId = `${id}-panel`;
+  const gearId = `${id}-gear`;
+
+  let open = $state(false);
+  let section: HTMLElement | undefined = $state();
+  let reports: ReadonlyArray<() => boolean> = $state([]);
+
+  const isChanged = $derived(reports.some((read) => read()));
+
+  const toggle = async () => {
+    open = !open;
+    if (!open) return;
+
+    await tick();
+    const panel = document.getElementById(panelId);
+    if (panel) firstTabbable(panel)?.focus();
+  };
+
+  // After a menu pick, the menu hands the focus back to its trigger first, so the gear
+  // takes it a flush later; Escape and the direction press share the path.
+  const close = async () => {
+    if (!open) return;
+    open = false;
+
+    await tick();
+    document.getElementById(gearId)?.focus();
+  };
+
+  const closeAfter = (apply: () => void) => {
+    try {
+      apply();
+    } finally {
+      void close();
+    }
+  };
+
+  // Untracked, so a control's effect that reports does not rerun on the list it joins.
+  const report = (read: () => boolean) => {
+    untrack(() => (reports = [...reports, read]));
+    return () =>
+      untrack(() => (reports = reports.filter((entry) => entry !== read)));
+  };
+
+  setOptionsPanel({ close, closeAfter, report });
+
+  // A focused element outside the scope, such as the navbar menu, handles its own Escape.
+  const isFromOutside = (target: EventTarget | null) =>
+    target instanceof Element &&
+    target !== document.body &&
+    !(host?.escapeScope ?? section)?.contains(target);
+
+  // An Escape with nothing focused targets the body, which no attachment on the toolbar
+  // hears; an open menu in the panel takes its own Escape and marks it handled.
+  const closeOnEscape: Attachment = () =>
+    GlobalEventBus.getInstance().register('keydown', (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (isFromOutside(event.target)) return;
+
+      void close();
+    });
 </script>
 
-<section class="trakt-subnav-toolbar">
+<section
+  class="trakt-subnav-toolbar"
+  bind:this={section}
+  {@attach open && closeOnEscape}
+>
   <ContainerPage>
     <div class="toolbar-row">
       <div class="toolbar-stats">
         {@render stats()}
       </div>
       <OptionsGear
-        id={controls.gearId}
-        open={controls.open}
-        panelId={controls.panelId}
-        ontoggle={controls.toggle}
-        {changed}
+        id={gearId}
+        {open}
+        {panelId}
+        ontoggle={toggle}
+        changed={isChanged}
       />
-      <div
-        id={controls.panelId}
-        class="toolbar-panel"
-        class:is-open={controls.open}
-      >
+      <div id={panelId} class="toolbar-panel" class:is-open={open}>
         <div class="toolbar-start">
           {@render start()}
         </div>
@@ -46,7 +106,7 @@
           {@render end()}
         </div>
       {/if}
-      {#if controls.loading}
+      {#if host?.loading}
         <span class="toolbar-spinner"><PendingSpinner /></span>
       {/if}
     </div>

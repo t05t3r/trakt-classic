@@ -1,29 +1,25 @@
 <script lang="ts">
   import ListReader from '$lib/sections/lists/ListReader.svelte';
-  import { createKeyedReader } from '$lib/utils/store/createKeyedReader.ts';
-  import { EMPTY, type Observable } from 'rxjs';
+  import type { Observable } from 'rxjs';
 
-  type ListReaderHostProps = { read: (key: string) => Observable<string> };
+  type HostValues = Readonly<{ key: string }>;
 
-  const { read }: ListReaderHostProps = $props();
+  type ListReaderHostProps = {
+    values: HostValues | undefined;
+    read: (values: HostValues) => Observable<string>;
+  };
 
-  let key = $state('a');
+  const { values, read }: ListReaderHostProps = $props();
+
   let isOpen = $state(false);
-
-  const { latest: readings, reading } = createKeyedReader<
-    Observable<string> | undefined,
-    string
-  >({ initial: undefined, read: (current) => current ?? EMPTY });
 </script>
 
-<button type="button" onclick={() => (isOpen = !isOpen)}>
-  {isOpen ? 'Open' : 'Closed'}
-</button>
-<button type="button" onclick={() => (key = key === 'a' ? 'b' : 'a')}>
-  Rekey
-</button>
-<output>{$reading}</output>
-
-{#key key}
-  <ListReader read={() => read(key)} onread={(next) => readings.next(next)} />
-{/key}
+<ListReader {values} {read}>
+  {#snippet children(latest, key)}
+    <button type="button" onclick={() => (isOpen = !isOpen)}>
+      {isOpen ? 'Open' : 'Closed'}
+    </button>
+    <output aria-label="Reading">{latest?.reading}</output>
+    <output aria-label="Keys">{latest?.key} under {key}</output>
+  {/snippet}
+</ListReader>

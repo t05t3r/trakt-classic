@@ -1,4 +1,4 @@
-import type { EpisodeSquare } from '$lib/features/progress/stores/useShowProgressDetail.ts';
+import type { EpisodeSquare } from '$lib/features/progress/stores/useEpisodeSquares.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { describe, expect, it } from 'vitest';

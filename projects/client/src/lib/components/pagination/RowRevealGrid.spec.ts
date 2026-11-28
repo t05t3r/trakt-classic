@@ -6,6 +6,7 @@ import { blurOnMoveAndRemoval } from '$test/beds/focus/blurOnMoveAndRemoval.ts';
 import { honourInert } from '$test/beds/focus/honourInert.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import MenuHost from '$test/beds/menus/MenuHost.svelte';
+import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { openMenuByTouch } from '$test/beds/menus/openMenuByTouch.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -122,15 +123,16 @@ async function renderFocusGrid(
   };
 }
 
-// A grid whose cells each hold a real menu, whose ids and rows the test sets.
-async function renderMenuGrid({ ids, rowCount }: {
+// A grid whose cells each hold a real menu, or a real popover, whose ids and rows the test sets.
+async function renderMenuGrid({ ids, rowCount, isPopover }: {
   ids: ReadonlyArray<number>;
   rowCount: number;
+  isPopover?: boolean;
 }) {
   stubClientRects();
   honourInert();
   const { rerender } = render(RowRevealMenuGridHost, {
-    props: { ids, rowCount },
+    props: { ids, rowCount, isPopover },
   });
   const grid = document.querySelector<HTMLElement>('.trakt-row-reveal-grid');
   const fallback = grid?.parentElement;
@@ -139,7 +141,7 @@ async function renderMenuGrid({ ids, rowCount }: {
   return {
     fallback,
     update: async (ids: ReadonlyArray<number>) => {
-      await rerender({ ids, rowCount });
+      await rerender({ ids, rowCount, isPopover });
       await tick();
     },
   };
@@ -625,6 +627,26 @@ describe('component: RowRevealGrid', () => {
       expect(fallback).toHaveFocus();
     });
 
+    it('should close the open popover of a collapsing cell and hand focus to the fallback', async () => {
+      const ids = Array.from({ length: 18 }, (_, index) => index + 1);
+      const { fallback, update } = await renderMenuGrid({
+        ids,
+        rowCount: 2,
+        isPopover: true,
+      });
+      await openDialogByClick('Rate 12', 'Popover 12');
+      await waitFor(() => expect(button('Weak 12')).toHaveFocus());
+
+      await update([100, ...ids.slice(0, 17)]);
+
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Popover 12' }))
+          .not.toBeInTheDocument()
+      );
+      expect(button('Rate 12')).toHaveAttribute('aria-expanded', 'false');
+      expect(fallback).toHaveFocus();
+    });
+
     it('should close a menu opened by touch when its cell collapses', async () => {
       const ids = Array.from({ length: 18 }, (_, index) => index + 1);
       const { fallback, update } = await renderMenuGrid({ ids, rowCount: 2 });
@@ -633,6 +655,7 @@ describe('component: RowRevealGrid', () => {
       await update([100, ...ids.slice(0, 17)]);
 
       await waitFor(() => expect(menuOf(12)).not.toBeInTheDocument());
+      expect(button('Menu 12')).toHaveAttribute('aria-expanded', 'false');
       expect(fallback).toHaveFocus();
     });
 

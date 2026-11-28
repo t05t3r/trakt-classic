@@ -1,4 +1,5 @@
 import { currentUserDroppedQuery } from '$lib/features/auth/queries/currentUserDroppedQuery.ts';
+import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { ConfirmationType } from '$lib/features/confirmation/models/ConfirmationType.ts';
 import { useConfirm } from '$lib/features/confirmation/useConfirm.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -6,9 +7,9 @@ import { upNextQuery } from '$lib/requests/queries/sync/upNextQuery.ts';
 import { hideRequest } from '$lib/requests/queries/users/hideRequest.ts';
 import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
 import { toDropPayload } from '$lib/requests/sync/toDropPayload.ts';
-import { toTargetKey } from '../_internal/toTargetKey.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
-import { useIsDropped } from './_internal/useIsDropped.ts';
+import { withPendingOverride } from '../_internal/withPendingOverride.ts';
+import { toTargetKey } from '../toTargetKey.ts';
 
 const READER_KEY = currentUserDroppedQuery().queryKey;
 // Up Next hides a show with a Drop override, so a Drop waits on its read too; a Restore hides none.
@@ -21,7 +22,12 @@ export function useDrop({ id, title }: DropStoreProps) {
   const body = toBulkPayload('show', [id]);
   const { run } = useOptimisticWrite();
   const { confirmAsync } = useConfirm();
-  const { isDropped, isUpdating } = useIsDropped({ id });
+  const { dropped } = useUser();
+  const { value: isDropped, isUpdating } = withPendingOverride({
+    key,
+    snapshot: dropped,
+    fromSnapshot: ($dropped) => $dropped?.shows.has(id),
+  });
 
   const drop = (at?: Date) =>
     run({

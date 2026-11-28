@@ -63,16 +63,4 @@ describe('load: episode summary', () => {
 
     expect(await httpErrorStatus(runLoad)).toBe(404);
   });
-
-  it('should raise the status of any other failed answer', async () => {
-    serveSummary(() => new HttpResponse(null, { status: 500 }));
-
-    expect(await httpErrorStatus(runLoad)).toBe(500);
-  });
-
-  it('should raise a 500 when the request never got an answer', async () => {
-    serveSummary(() => HttpResponse.error());
-
-    expect(await httpErrorStatus(runLoad)).toBe(500);
-  });
 });

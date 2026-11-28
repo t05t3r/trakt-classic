@@ -113,9 +113,21 @@ describe('toNeighbours', () => {
         .toEqual({ next: '/shows/silo/seasons/1' });
     });
 
+    it('should link the nearest season after, whatever the order', () => {
+      const seasons = ShowSiloSeasonsWithSpecialsMappedMock.toReversed();
+
+      expect(toNeighbours({ slug: SLUG, seasons, season: 1 }))
+        .toEqual({
+          previous: '/shows/silo/seasons/0',
+          next: '/shows/silo/seasons/2',
+        });
+    });
+
     it('should reach past a missing season number', () => {
       const seasons = SEASONS.filter(({ number }) => number !== 2);
 
+      expect(toNeighbours({ slug: SLUG, seasons, season: 1 }))
+        .toEqual({ next: '/shows/silo/seasons/3' });
       expect(toNeighbours({ slug: SLUG, seasons, season: 3 }))
         .toEqual({ previous: '/shows/silo/seasons/1' });
     });

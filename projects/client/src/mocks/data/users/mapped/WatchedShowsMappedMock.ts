@@ -60,19 +60,6 @@ export const WatchedShowsMappedMock: WatchedShow[] = [
         plays: 1,
       },
     ],
-    watchedDates: [
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-11-15T20:00:00.000Z'),
-      new Date('2024-12-01T20:00:00.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-      new Date('2024-12-27T16:28:32.000Z'),
-    ],
     playsPerSeason: new Map([[0, 1], [1, 8]]),
   },
   {
@@ -86,7 +73,6 @@ export const WatchedShowsMappedMock: WatchedShow[] = [
         plays: 1,
       },
     ],
-    watchedDates: [new Date('2024-12-27T16:13:42.000Z')],
     playsPerSeason: new Map([[1, 1]]),
   },
 ];

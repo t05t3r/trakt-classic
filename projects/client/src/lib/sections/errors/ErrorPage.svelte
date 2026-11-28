@@ -3,6 +3,7 @@
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
   const { status, frame }: { status: number; frame: 'shell' | 'bare' } =
@@ -17,9 +18,7 @@
   );
 </script>
 
-<svelte:head>
-  <title>{title} · {m.text_app_name()}</title>
-</svelte:head>
+<PageTitle {title} />
 
 <section
   class="trakt-error-page"

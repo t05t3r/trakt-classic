@@ -1,6 +1,8 @@
 import type { ListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
 import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
+import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
+import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
 import { api, type ApiParams } from '$lib/requests/api.ts';
 import {
   type FavoritedEntry,
@@ -11,13 +13,11 @@ import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import type { SortBy } from '$lib/models/SortBy.ts';
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import type { FavoriteMovieResponse, FavoriteShowResponse } from '@trakt/api';
 import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
-import { mapToFavoriteMovie } from '../movies/movieFavoritesQuery.ts';
-import { mapToFavoriteShow } from '../shows/showFavoritesQuery.ts';
 
 export type FavoritesType = ListTypeSegment<'favorites'>;
 
@@ -60,6 +60,28 @@ const favoritedMediaRequest = (
         ...filter,
       },
     });
+
+function mapToFavoriteMovie(
+  entry: FavoriteMovieResponse,
+): FavoritedEntry {
+  return {
+    key: `movie-${entry.movie.ids.trakt}`,
+    favoritedAt: new Date(entry.listed_at),
+    rank: entry.rank,
+    item: mapToMovieEntry(entry.movie),
+  };
+}
+
+function mapToFavoriteShow(
+  entry: FavoriteShowResponse,
+): FavoritedEntry {
+  return {
+    key: `show-${entry.show.ids.trakt}`,
+    favoritedAt: new Date(entry.listed_at),
+    rank: entry.rank,
+    item: mapToShowEntry(entry.show),
+  };
+}
 
 function mapToFavoriteEntry(
   entry: FavoriteMovieResponse | FavoriteShowResponse,

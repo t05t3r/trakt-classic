@@ -24,9 +24,9 @@
   import { canAddPlay } from './_internal/canAddPlay.ts';
   import { hasTargetAired } from './_internal/hasTargetAired.ts';
 
-  const { target, progress, favorite = false }: ActionColumnProps = $props();
+  const { target, progress }: ActionColumnProps = $props();
 
-  // Callers key on the Target and pass a constant favorite, so these stores serve the column's whole life.
+  // Callers key on the Target, so these stores serve the column's whole life.
   // svelte-ignore state_referenced_locally
   const watched = useWatched(toWatchedProps(target));
   // svelte-ignore state_referenced_locally
@@ -37,8 +37,7 @@
     : undefined;
   const dropStore = show ? useDrop(show) : undefined;
   // svelte-ignore state_referenced_locally
-  const favoriteStore = favorite &&
-      (target.type === 'movie' || target.type === 'show')
+  const favoriteStore = target.type === 'movie' || target.type === 'show'
     ? useFavorite({ type: target.type, id: target.id })
     : undefined;
 
@@ -61,7 +60,11 @@
 
   const isAired = $derived(hasTargetAired(target));
   const favoriteGate = $derived(
-    toPlayGate({ isSet: $isFavorite, hasPlay: $hasPlay }),
+    toPlayGate({
+      isSet: $isFavorite,
+      hasPlay: $hasPlay,
+      reason: m.tooltip_text_watch_first_to_favorite(),
+    }),
   );
 
   const shownProgress = $derived(
@@ -213,10 +216,8 @@
       : undefined}
       selected={$isFavorite}
       isUpdating={$isFavoriteUpdating}
-      isInert={favoriteGate === 'unknown'}
-      blockedReason={favoriteGate === 'blocked'
-      ? m.tooltip_text_watch_first_to_favorite()
-      : undefined}
+      isInert={favoriteGate.isInert}
+      blockedReason={favoriteGate.blockedReason}
       onclick={toggleFavorite}
     />
   {/if}

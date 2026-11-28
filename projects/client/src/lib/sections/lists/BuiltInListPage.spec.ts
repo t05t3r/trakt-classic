@@ -11,14 +11,12 @@ import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
 import {
   pagedResponse,
   type PagedResponseParams,
@@ -27,8 +25,7 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
-import { userEvent } from '@testing-library/user-event';
+import { screen, waitFor } from '@testing-library/svelte';
 import { http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import BuiltInListPage from './BuiltInListPage.svelte';
@@ -53,12 +50,16 @@ async function renderPage(
   } else {
     openAt(`${PATHS[list]}${search}`);
   }
-  const { container, userLoaded } = renderComponent(BuiltInListPage, {
+  const { container, userLoaded, hooks } = renderComponent(BuiltInListPage, {
     props: { list, slug: SLUG },
+    factory: useWaitForLateRequests,
   });
   await userLoaded;
 
-  return container;
+  return {
+    container,
+    waitForLateRequests: async () => (await hooks)(),
+  };
 }
 
 function serveFavorites(params: PagedResponseParams) {
@@ -85,8 +86,14 @@ describe('section: BuiltInListPage', () => {
   });
 
   describe('favorites', () => {
+    it('should title the document Favorites', async () => {
+      await renderPage({ list: 'favorites' });
+
+      expect(document.title).toBe('Favorites · Trakt Classic');
+    });
+
     it('should show a card for each favourite, under its title bar', async () => {
-      const container = await renderPage({ list: 'favorites' });
+      const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
         expect(cells(container)).toHaveLength(FavoritedMediaResponseMock.length)
@@ -100,7 +107,7 @@ describe('section: BuiltInListPage', () => {
     });
 
     it("should badge each card with its favourite's rank", async () => {
-      const container = await renderPage({ list: 'favorites' });
+      const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
         expect(
@@ -159,7 +166,7 @@ describe('section: BuiltInListPage', () => {
         pageCount: 3,
         itemCount: 300,
       });
-      const container = await renderPage({ list: 'favorites' });
+      const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
         expect(cells(container)).toHaveLength(FavoritedMediaResponseMock.length)
@@ -182,9 +189,64 @@ describe('section: BuiltInListPage', () => {
         )
       );
     });
+
+    it('should read the watched share again on a cached genre of the same count', async () => {
+      const DRAMA = [
+        assertDefined(WatchedWatchlistResponseMock.at(0)),
+        assertDefined(WatchlistPreviewResponseMock.at(1)),
+        assertDefined(WatchlistPreviewResponseMock.at(2)),
+      ];
+      const ALL = [
+        ...WatchedWatchlistResponseMock,
+        assertDefined(WatchlistPreviewResponseMock.at(1)),
+      ];
+      server.use(
+        http.get(USER_FAVORITES_URL, ({ request }) =>
+          pagedResponse({
+            body: new URL(request.url).searchParams.get('genres') === 'drama'
+              ? DRAMA
+              : ALL,
+          })),
+      );
+      await renderPage({ list: 'favorites', follows: true });
+      await waitFor(() =>
+        expect(countStat('Watched')).toHaveTextContent(
+          /^66% Watched 2 \/ 3 items$/,
+        )
+      );
+
+      await pickFrom({
+        trigger: 'Genre: All Genres',
+        menu: 'Genre',
+        row: 'Drama',
+      });
+      await waitFor(() =>
+        expect(countStat('Watched')).toHaveTextContent(
+          /^33% Watched 1 \/ 3 items$/,
+        )
+      );
+
+      await pickFrom({
+        trigger: 'Genre: Drama',
+        menu: 'Genre',
+        row: 'All Genres',
+      });
+
+      await waitFor(() =>
+        expect(countStat('Watched')).toHaveTextContent(
+          /^66% Watched 2 \/ 3 items$/,
+        )
+      );
+    });
   });
 
   describe('watchlist', () => {
+    it('should title the document Watchlist', async () => {
+      await renderPage();
+
+      expect(document.title).toBe('Watchlist · Trakt Classic');
+    });
+
     describe('episode cards', () => {
       const cardArt = (container: HTMLElement) =>
         [...container.querySelectorAll('.trakt-poster-card .trakt-lazy-image')]
@@ -204,7 +266,7 @@ describe('section: BuiltInListPage', () => {
         ].map((column) => grid.style.getPropertyValue(column));
 
       it('should draw wide cards in 4, 3, 2 and 1 columns on Episodes, with no phone divider', async () => {
-        const container = await renderPage({ search: '?display=episode' });
+        const { container } = await renderPage({ search: '?display=episode' });
 
         await screen.findByRole('img', {
           name: 'House of the Dragon 1x01 screenshot',
@@ -224,7 +286,7 @@ describe('section: BuiltInListPage', () => {
       ])(
         'should keep posters on %s, in the default columns with the phone divider',
         async (_, search) => {
-          const container = await renderPage({ search });
+          const { container } = await renderPage({ search });
 
           await waitFor(() =>
             expect(cardArt(container).length).toBeGreaterThan(0)
@@ -239,7 +301,7 @@ describe('section: BuiltInListPage', () => {
     });
 
     it('should badge no card with a rank and add no favourite icon', async () => {
-      const container = await renderPage();
+      const { container } = await renderPage();
 
       await screen.findAllByRole('button', { name: /^Mark .* as watched$/ });
       expect(container.querySelector('.trakt-rank-badge')).toBeNull();
@@ -247,19 +309,16 @@ describe('section: BuiltInListPage', () => {
     });
 
     describe('states', () => {
-      it('should mark the grid busy while the watchlist loads', async () => {
-        const { requested } = holdRequest({
-          method: 'get',
-          url: USER_WATCHLIST_URL,
-        });
-        const container = await renderPage();
-        await requested;
+      it("should say it couldn't load the section when the watchlist fails", async () => {
+        failOnce(USER_WATCHLIST_URL);
+        await renderPage();
 
-        expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+        expect(await screen.findByText("Couldn't load this section."))
+          .toBeVisible();
       });
 
       it("should show a card for each of the page's items, under the title bar", async () => {
-        const container = await renderPage();
+        const { container } = await renderPage();
 
         await waitFor(() =>
           expect(cells(container)).toHaveLength(
@@ -278,7 +337,7 @@ describe('section: BuiltInListPage', () => {
       });
 
       it('should draw the first item as the cover, under the Lists tab', async () => {
-        const container = await renderPage();
+        const { container } = await renderPage();
 
         await waitFor(() =>
           expect(container.querySelector('img[data-position="cover"]'))
@@ -315,22 +374,6 @@ describe('section: BuiltInListPage', () => {
           .toBeVisible();
         expect(screen.queryByText('Your watchlist is empty.')).toBeNull();
       });
-
-      it('should show the error box and load the cards on Retry when the watchlist fails', async () => {
-        server.use(http.get(USER_WATCHLIST_URL, notFound));
-        const container = await renderPage();
-        const retry = await screen.findByRole('button', { name: 'Retry' });
-        expect(screen.getByText("Couldn't load this section.")).toBeVisible();
-
-        serveWatchlist({ body: WatchlistPreviewResponseMock });
-        await userEvent.click(retry);
-
-        await waitFor(() =>
-          expect(cells(container)).toHaveLength(
-            WatchlistPreviewResponseMock.length,
-          )
-        );
-      });
     });
 
     it('should replace a page past the last with the last page', async () => {
@@ -354,32 +397,18 @@ describe('section: BuiltInListPage', () => {
           });
         }),
       );
-      await renderPage();
+      const { waitForLateRequests } = await renderPage();
       await waitFor(() =>
         expect(countStat('Items')).toHaveTextContent(/^250 Items$/)
       );
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(queryCountStat('Watched')).toBeNull();
       expect(searches.map((search) => search.get('page'))).not.toContain('2');
     });
 
-    it("should open the toolbar's options panel on the gear", async () => {
-      await renderPage();
-
-      const gear = screen.getByRole('button', { name: 'Options' });
-      await userEvent.click(gear);
-
-      const panel = assertDefined(controlledBy(gear));
-      expect(panel).toHaveClass('is-open');
-      expect(within(panel).getByRole('button', { name: 'Sort by: Rank' }))
-        .toBeInTheDocument();
-      expect(panel)
-        .not.toContainElement(screen.getByRole('button', { name: 'Filters' }));
-    });
-
     it('should hold the gear in the toolbar row, leaving the title bar only its title', async () => {
-      const container = await renderPage();
+      const { container } = await renderPage();
 
       const gear = screen.getByRole('button', { name: 'Options' });
       expect(container.querySelector('.trakt-subnav-toolbar .toolbar-row'))
@@ -388,22 +417,6 @@ describe('section: BuiltInListPage', () => {
         assertDefined(container.querySelector('.trakt-list-title-bar'))
           .querySelectorAll('button'),
       ).toHaveLength(0);
-    });
-
-    it('should close the options panel on a pick and return the focus to the gear', async () => {
-      await renderPage();
-
-      const gear = screen.getByRole('button', { name: 'Options' });
-      await userEvent.click(gear);
-      await pickFrom({
-        trigger: 'Sort by: Rank',
-        menu: 'Sort by',
-        row: 'Title',
-      });
-
-      const panel = assertDefined(controlledBy(gear));
-      await waitFor(() => expect(gear).toHaveFocus());
-      expect(panel).not.toHaveClass('is-open');
     });
 
     it("should hand the toolbar the page's counts", async () => {

@@ -1,6 +1,4 @@
 <script lang="ts">
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import SortControls from '$lib/components/menus/SortControls.svelte';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
@@ -17,8 +15,9 @@
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
   import ItemCountStat from './_internal/ItemCountStat.svelte';
+  import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
+  import PanelSortControls from './_internal/PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
-  import { thenChoose } from './_internal/thenChoose.ts';
   import SubnavToolbar from './SubnavToolbar.svelte';
 
   const VIEW_CHOICES: ReadonlyArray<{ value: ProgressView; label: string }> = [
@@ -27,7 +26,7 @@
   ];
 
   // Renamed: inside the `stats` snippet below, the name types as the snippet.
-  const { params, stats: totals, controls }: ProgressToolbarProps = $props();
+  const { params, stats: totals, host }: ProgressToolbarProps = $props();
 
   const filters = $derived(params.filters);
   const watched = $derived(params.watched);
@@ -51,15 +50,14 @@
   {/if}
 {/snippet}
 
-<SubnavToolbar {controls} changed={isViewChanged || isSortChanged}>
+<SubnavToolbar {host}>
   {#snippet start()}
-    <ChoiceMenu
+    <PanelChoiceMenu
       label={m.label_progress_view()}
       triggerLabel={(view) => m.button_label_progress_view({ view })}
       value={$filters.view}
       choices={VIEW_CHOICES}
-      onChange={thenChoose(controls, params.setView)}
-      onRepick={controls.close}
+      onChange={params.setView}
       changed={isViewChanged}
     />
   {/snippet}
@@ -93,13 +91,12 @@
     <ItemCountStat itemCount={totals?.shows} unit="shows" wideLabel />
   {/snippet}
   {#snippet options()}
-    <SortControls
+    <PanelSortControls
       value={$filters.sort.by}
       choices={sortChoices}
-      onSelect={thenChoose(controls, params.selectSort)}
-      onRepick={controls.close}
+      onSelect={params.selectSort}
       pressed={$filters.sort.how === 'desc'}
-      onReverse={thenChoose(controls, params.reverseSort)}
+      onReverse={params.reverseSort}
       changed={isSortChanged}
     />
   {/snippet}

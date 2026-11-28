@@ -5,8 +5,8 @@ import { hideRecommendedShowRequest } from '$lib/requests/queries/recommendation
 import { map, type Observable } from 'rxjs';
 import type { WriteTask } from '../_internal/createWriteQueue.ts';
 import { pendingOverrides } from '../_internal/pendingOverrides.ts';
-import { toTargetKey } from '../_internal/toTargetKey.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
+import { toTargetKey } from '../toTargetKey.ts';
 
 export type HideTarget = { type: MediaType; id: number; slug: string };
 

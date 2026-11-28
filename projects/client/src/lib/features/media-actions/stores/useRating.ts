@@ -6,9 +6,9 @@ import { addRatingRequest } from '$lib/requests/sync/addRatingRequest.ts';
 import { removeRatingRequest } from '$lib/requests/sync/removeRatingRequest.ts';
 import { toAddRatingsPayload } from '$lib/requests/sync/toAddRatingsPayload.ts';
 import { toRemoveRatingsPayload } from '$lib/requests/sync/toRemoveRatingsPayload.ts';
-import { toTargetKey } from '../_internal/toTargetKey.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';
+import { toTargetKey } from '../toTargetKey.ts';
 
 const READER_KEY = currentUserRatingsQuery().queryKey;
 

@@ -5,7 +5,7 @@ import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';

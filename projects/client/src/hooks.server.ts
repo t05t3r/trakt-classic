@@ -39,7 +39,7 @@ function createRuntime() {
   });
 
   const imageProxy = createImageProxy({
-    origin: oauthApp.origin,
+    userAgent: oauthApp.userAgent,
     imageOrigin: parseEnvString({
       value: privateEnv.IMAGE_ORIGIN,
       fallback: DEFAULT_IMAGE_ORIGIN,

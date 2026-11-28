@@ -69,7 +69,11 @@
   );
   // The favourite's Target is the card's show for an episode or a season, as `hasShowPlay` reads.
   const favoriteGate = $derived(
-    toPlayGate({ isSet: $isFavorite, hasPlay: $hasShowPlay }),
+    toPlayGate({
+      isSet: $isFavorite,
+      hasPlay: $hasShowPlay,
+      reason: m.tooltip_text_watch_first_to_favorite(),
+    }),
   );
   const toAddedDate = (at: Date | Nil) =>
     at ? toHumanPatternDate(at, 'd MMM yyyy') : undefined;
@@ -83,7 +87,7 @@
       : m.button_text_in_watchlist();
   });
   const favoriteHover = $derived.by(() => {
-    if (favoriteGate === 'blocked') return m.tooltip_text_watch_first_to_favorite();
+    if (favoriteGate.blockedReason) return favoriteGate.blockedReason;
     if (!$isFavorite) return m.button_text_add_to_favorites();
 
     const date = toAddedDate($favoritedAt);
@@ -97,8 +101,8 @@
 
     const action = m.button_label_add_to_favorites({ title: favoriteTarget.title });
 
-    return favoriteGate === 'blocked'
-      ? m.button_label_blocked_action({ action, reason: favoriteHover })
+    return favoriteGate.blockedReason
+      ? m.button_label_blocked_action({ action, reason: favoriteGate.blockedReason })
       : action;
   });
 
@@ -156,15 +160,15 @@
           icon={IconStarFilled}
           label={favoriteLabel}
           isSelected={$isFavorite === true}
-          isInert={favoriteGate === 'unknown'}
-          isBlocked={favoriteGate === 'blocked'}
+          isInert={favoriteGate.isInert}
+          isBlocked={favoriteGate.isBlocked}
           onclick={toggleFavorite}
           {@attach hint(() =>
-            favoriteGate === 'unknown' ? undefined : {
+            favoriteGate.isInert ? undefined : {
               content: favoriteContent,
               side: 'bottom',
               isPassThrough: true,
-              keepOpenOnPress: favoriteGate === 'blocked',
+              keepOpenOnPress: favoriteGate.isBlocked,
             }
           )}
         />

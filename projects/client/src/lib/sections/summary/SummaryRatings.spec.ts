@@ -1,7 +1,5 @@
-import {
-  InvalidateAction,
-  type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
@@ -27,7 +25,6 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import SummaryRatingsHost from '$test/beds/summary/SummaryRatingsHost.svelte';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -338,16 +335,6 @@ describe('component: SummaryRatings', () => {
       );
     });
 
-    it('should open the picker on a stored rating with no Play', async () => {
-      stubClientRects();
-      serveMoviePlays([]);
-      renderRatings({ target: HERETIC_ACTIONS_TARGET });
-
-      await userEvent.click(await slot('10 Totally Ninja!'));
-
-      expect(await screen.findByRole('dialog')).toBeVisible();
-    });
-
     it('should open nothing, with no reason, while the history is not known', async () => {
       stubClientRects();
       holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
@@ -367,18 +354,16 @@ describe('component: SummaryRatings', () => {
     it("should keep the open picker's trigger live, closing the picker on a press, while the history refetches", async () => {
       stubClientRects();
       serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
-      const invalidator = Promise.withResolvers<
-        (action: InvalidateActionOptions) => Promise<void>
-      >();
-      renderComponent(SummaryRatingsHost, {
-        props: { ...MOVIE, output: invalidator.resolve },
+      const { hooks: invalidate } = renderComponent(SummaryRatings, {
+        props: MOVIE,
+        factory: () => useInvalidator().invalidate,
       });
       const trigger = await settledSlot(PROMPT);
       await userEvent.click(trigger);
       await screen.findByRole('dialog');
       const refetch = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
 
-      const invalidation = (await invalidator.promise)(
+      const invalidation = (await invalidate)(
         InvalidateAction.MarkAsWatched('movie'),
       );
       await refetch.requested;

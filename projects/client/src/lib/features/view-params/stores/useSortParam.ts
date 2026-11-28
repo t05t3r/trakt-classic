@@ -1,4 +1,4 @@
-import type { SortDirection } from '$lib/models/SortDirection.ts';
+import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { DIRECTIONS } from '$lib/utils/sort/DIRECTIONS.ts';
 import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';

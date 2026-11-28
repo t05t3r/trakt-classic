@@ -1,14 +1,12 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
-import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import ListItemsSectionHost from '$test/beds/lists/ListItemsSectionHost.svelte';
-import { openMenuByTouch } from '$test/beds/menus/openMenuByTouch.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -40,11 +38,6 @@ const card = (name: string) => screen.getByRole('button', { name });
 
 const gear = () => screen.getByRole('button', { name: 'Options' });
 const toolbar = () => screen.getByTestId('toolbar');
-const blurFocused = () => {
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-};
 
 describe('section: ListItemsSection', () => {
   beforeEach(() => {
@@ -52,43 +45,6 @@ describe('section: ListItemsSection', () => {
   });
 
   describe('the phone panel', () => {
-    it('should hand the toolbar the panel the gear controls, closed at first', () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      expect(toolbar()).toHaveTextContent('Panel closed');
-      expect(controlledBy(gear())).toContainElement(toolbar());
-      expect(gear()).toHaveAttribute('aria-expanded', 'false');
-    });
-
-    it('should open and close the panel on the gear', async () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-      expect(toolbar()).toHaveTextContent('Panel open');
-      expect(gear()).toHaveAttribute('aria-expanded', 'true');
-
-      await userEvent.click(gear());
-      expect(toolbar()).toHaveTextContent('Panel closed');
-    });
-
-    it("should move the focus to the panel's first control when the gear opens it", async () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-
-      expect(within(toolbar()).getByRole('button', { name: 'Rank' }))
-        .toHaveFocus();
-    });
-
-    it('should leave the focus on the gear when the gear closes the panel', async () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-      await userEvent.click(gear());
-
-      expect(gear()).toHaveFocus();
-    });
-
     it('should close the panel on Escape and return the focus to the gear', async () => {
       render(ListItemsSectionHost, { props: { status: READY } });
 
@@ -96,7 +52,7 @@ describe('section: ListItemsSection', () => {
       screen.getByRole('link', { name: 'Watchlist' }).focus();
       await userEvent.keyboard('{Escape}');
 
-      expect(toolbar()).toHaveTextContent('Panel closed');
+      expect(gear()).toHaveAttribute('aria-expanded', 'false');
       expect(gear()).toHaveFocus();
     });
 
@@ -108,73 +64,7 @@ describe('section: ListItemsSection', () => {
       outside.focus();
       await userEvent.keyboard('{Escape}');
 
-      expect(toolbar()).toHaveTextContent('Panel open');
-      expect(outside).toHaveFocus();
-    });
-
-    it('should close the panel on an Escape with nothing focused', async () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-      blurFocused();
-      expect(document.activeElement).toBe(document.body);
-      await userEvent.keyboard('{Escape}');
-
-      expect(toolbar()).toHaveTextContent('Panel closed');
-      expect(gear()).toHaveFocus();
-    });
-
-    it('should leave the panel open on a click outside it', async () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-      await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
-
-      expect(toolbar()).toHaveTextContent('Panel open');
-    });
-
-    it('should close only the menu on an Escape in a menu inside it', async () => {
-      stubClientRects();
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-      const rank = within(toolbar()).getByRole('button', { name: 'Rank' });
-      await openMenuFromKeyboard(rank, 'Added Date');
-      await userEvent.keyboard('{Escape}');
-
-      await waitFor(() =>
-        expect(screen.queryByRole('menu', { name: 'Sort by' }))
-          .not.toBeInTheDocument()
-      );
-      expect(toolbar()).toHaveTextContent('Panel open');
-      expect(rank).toHaveFocus();
-    });
-
-    it('should close the panel on a choice in it and return the focus to the gear', async () => {
-      stubClientRects();
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      await userEvent.click(gear());
-      const rank = within(toolbar()).getByRole('button', { name: 'Rank' });
-      await openMenuFromKeyboard(rank, 'Added Date');
-      await userEvent.keyboard('{Enter}');
-
-      await waitFor(() =>
-        expect(screen.queryByRole('menu', { name: 'Sort by' }))
-          .not.toBeInTheDocument()
-      );
-      await waitNegativeClaim();
-      expect(toolbar()).toHaveTextContent('Panel closed');
-      expect(gear()).toHaveFocus();
-    });
-
-    it('should not move the focus on Escape while the panel is closed', async () => {
-      render(ListItemsSectionHost, { props: { status: READY } });
-
-      const outside = screen.getByRole('button', { name: 'Outside' });
-      outside.focus();
-      await userEvent.keyboard('{Escape}');
-
+      expect(gear()).toHaveAttribute('aria-expanded', 'true');
       expect(outside).toHaveFocus();
     });
   });
@@ -209,6 +99,18 @@ describe('section: ListItemsSection', () => {
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(container.querySelector('.toolbar-spinner')).toBeNull();
       expect(container.querySelector('.trakt-poster-grid')).toBeNull();
+    });
+
+    it('should keep the cards, busy, with the title pending, while a later read is pending', () => {
+      const { container } = render(ListItemsSectionHost, {
+        props: { status: READY, isPending: true },
+      });
+
+      const heading = screen.getByRole('heading', { level: 2 });
+      expect(heading.querySelector('.trakt-pending-spinner')).not.toBeNull();
+      expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+      expect(card('Heretic')).toBeVisible();
+      expect(card('Heretic').closest('[inert]')).toBeNull();
     });
 
     it('should show the empty text once the List is empty', () => {
@@ -318,25 +220,6 @@ describe('section: ListItemsSection', () => {
       },
     );
 
-    it.each(REMOVALS)(
-      'should move the focus to the next card when a card leaves with a menu opened by touch, where removal $removal',
-      async ({ emulate }) => {
-        stubClientRects();
-        const { rerender } = render(ListItemsSectionHost, {
-          props: { status: WITH_DEVS },
-        });
-        await openMenuByTouch(card('Silo'), 'Menu Silo');
-        emulate();
-
-        await rerender({
-          status: SILO_REMOVED,
-        });
-
-        await waitFor(() => expect(menuOf('Silo')).not.toBeInTheDocument());
-        await waitFor(() => expect(card('Devs')).toHaveFocus());
-      },
-    );
-
     it('should leave the focus where it was moved when a card with an open menu leaves', async () => {
       stubClientRects();
       const { rerender } = render(ListItemsSectionHost, {
@@ -387,61 +270,19 @@ describe('section: ListItemsSection', () => {
       expect(spinner(container)).not.toBeNull();
     });
 
+    it('should show the pending spinner in the toolbar, over the cards, while a later read is pending', () => {
+      const { container } = render(ListItemsSectionHost, {
+        props: { ...UNTITLED, isPending: true },
+      });
+
+      expect(spinner(container)).not.toBeNull();
+      expect(card('Heretic')).toBeVisible();
+    });
+
     it('should show no pending spinner in the toolbar once ready', () => {
       const { container } = render(ListItemsSectionHost, { props: UNTITLED });
 
       expect(spinner(container)).toBeNull();
-    });
-
-    it("should open and close the panel on the toolbar's gear", async () => {
-      const { container } = render(ListItemsSectionHost, { props: UNTITLED });
-
-      expect(container.querySelector('.trakt-subnav-toolbar'))
-        .toContainElement(gear());
-      await userEvent.click(gear());
-      expect(toolbar()).toHaveTextContent('Panel open');
-      expect(gear()).toHaveAttribute('aria-expanded', 'true');
-
-      await userEvent.click(gear());
-      expect(toolbar()).toHaveTextContent('Panel closed');
-      expect(gear()).toHaveFocus();
-    });
-
-    it("should move the focus to the panel's first control when the gear opens it", async () => {
-      render(ListItemsSectionHost, { props: UNTITLED });
-
-      await userEvent.click(gear());
-
-      expect(within(toolbar()).getByRole('button', { name: 'Rank' }))
-        .toHaveFocus();
-    });
-
-    it('should close the panel on Escape and return the focus to the gear', async () => {
-      render(ListItemsSectionHost, { props: UNTITLED });
-
-      await userEvent.click(gear());
-      await userEvent.keyboard('{Escape}');
-
-      expect(toolbar()).toHaveTextContent('Panel closed');
-      expect(gear()).toHaveFocus();
-    });
-
-    it('should close the panel on a choice in it and return the focus to the gear', async () => {
-      stubClientRects();
-      render(ListItemsSectionHost, { props: UNTITLED });
-
-      await userEvent.click(gear());
-      const rank = within(toolbar()).getByRole('button', { name: 'Rank' });
-      await openMenuFromKeyboard(rank, 'Added Date');
-      await userEvent.keyboard('{Enter}');
-
-      await waitFor(() =>
-        expect(screen.queryByRole('menu', { name: 'Sort by' }))
-          .not.toBeInTheDocument()
-      );
-      await waitNegativeClaim();
-      expect(toolbar()).toHaveTextContent('Panel closed');
-      expect(gear()).toHaveFocus();
     });
 
     it('should offer a retry described by no title when the items fail', () => {

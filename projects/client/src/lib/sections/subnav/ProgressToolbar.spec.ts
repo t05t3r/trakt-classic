@@ -8,7 +8,6 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
-import { toolbarControls } from '$test/beds/lists/toolbarControls.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -23,11 +22,9 @@ import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import ProgressToolbar from './ProgressToolbar.svelte';
 import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
-
-const { panelId: PANEL_ID } = toolbarControls();
 
 type ToolbarScreen =
   & Partial<Omit<ProgressToolbarProps, 'params'>>
@@ -43,7 +40,7 @@ async function renderToolbar(
   );
 
   return render(ProgressToolbar, {
-    props: { params, controls: toolbarControls(), ...props },
+    props: { params, host: {}, ...props },
   });
 }
 
@@ -89,22 +86,13 @@ describe('section: ProgressToolbar', () => {
       },
     );
 
-    it('should sit in the start block, closing the panel on a pick', async () => {
-      const close = vi.fn();
-      const { container } = await renderToolbar({
-        controls: toolbarControls({ close }),
-      });
+    it('should sit in the start block, alone', async () => {
+      const { container } = await renderToolbar();
       const start = assertDefined(container.querySelector<HTMLElement>(
         '.toolbar-start',
       ));
       expect(ariaLabelsOf(within(start).getAllByRole('button')))
         .toEqual(['View: Watched']);
-      await openMenuByClick('View: Watched', 'View');
-
-      await pickMenuRadio('Dropped');
-      await waitFor(() => expect(lastPush()).toBe(`${PROGRESS_PATH}/dropped`));
-
-      expect(close).toHaveBeenCalledOnce();
     });
   });
 
@@ -161,17 +149,6 @@ describe('section: ProgressToolbar', () => {
       );
     });
 
-    it('should close the panel on a pick and on a press of the direction', async () => {
-      const close = vi.fn();
-      await renderToolbar({ controls: toolbarControls({ close }) });
-      await openMenuByClick('Sort by: Watched Date', 'Sort by');
-
-      await pickMenuRadio('Title');
-      await userEvent.click(button('Direction'));
-
-      expect(close).toHaveBeenCalledTimes(2);
-    });
-
     it.each([
       { trigger: 'View: Watched', menu: 'View', pick: 'Watched' },
       {
@@ -180,17 +157,15 @@ describe('section: ProgressToolbar', () => {
         pick: 'Watched Date',
       },
     ])(
-      'should write nothing and close the panel on a pick of the checked $menu row',
+      'should write nothing on a pick of the checked $menu row',
       async ({ trigger, menu, pick }) => {
-        const close = vi.fn();
-        await renderToolbar({ controls: toolbarControls({ close }) });
+        await renderToolbar();
         await openMenuByClick(trigger, menu);
 
         await pickMenuRadio(pick);
         await waitNegativeClaim();
 
         expect(goto).not.toHaveBeenCalled();
-        expect(close).toHaveBeenCalledOnce();
       },
     );
 
@@ -215,14 +190,11 @@ describe('section: ProgressToolbar', () => {
       expect(readCheckedMenuRow()).toBe('Hide watched');
     });
 
-    it('should replace the URL on a pick, leaving the panel alone outside it', async () => {
-      const close = vi.fn();
-      const { container } = await renderToolbar({
-        search: '?page=2',
-        controls: toolbarControls({ close }),
-      });
-      expect(container.querySelector(`#${PANEL_ID}`))
+    it('should replace the URL on a pick, leaving the panel open outside it', async () => {
+      const { container } = await renderToolbar({ search: '?page=2' });
+      expect(container.querySelector('.toolbar-panel'))
         .not.toContainElement(button('Filters'));
+      await userEvent.click(button('Options'));
       await openMenuByClick('Filters', 'Filters');
 
       await pickMenuRadio('Fade watched');
@@ -230,7 +202,7 @@ describe('section: ProgressToolbar', () => {
       await waitFor(() => expectOneReplace());
       expect(lastReplace()).toBe(`${PROGRESS_PATH}?page=2&fade=watched`);
       await waitNegativeClaim();
-      expect(close).not.toHaveBeenCalled();
+      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
   });
 
@@ -305,15 +277,14 @@ describe('section: ProgressToolbar', () => {
     });
 
     it('should open the panel that holds the view and the sort from the phone gear', async () => {
-      const toggle = vi.fn();
-      await renderToolbar({ controls: toolbarControls({ toggle }) });
+      await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
       await userEvent.click(button('Options'));
 
       expect(ariaLabelsOf(within(panel).getAllByRole('button')))
         .toEqual(['View: Watched', 'Sort by: Watched Date', 'Direction']);
-      expect(toggle).toHaveBeenCalledOnce();
+      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('should keep the stats and the eye in the row, outside the panel', async () => {

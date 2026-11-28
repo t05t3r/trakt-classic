@@ -37,9 +37,7 @@ const READS = {
   last: ShowSiloLastEpisodeMappedMock,
   lastSeason: SEASON_ONE,
   progress: ShowSiloProgressMappedMock,
-  firstSeasonNumber: 1,
   firstSeason: undefined,
-  previousSeasonNumber: undefined,
   previousSeason: undefined,
   now: NOW,
 };
@@ -50,7 +48,6 @@ const SECOND_SEASON_READS = {
   last: seasonTwoEpisode(2),
   lastSeason: SEASON_TWO,
   progress: COMPLETE,
-  previousSeasonNumber: 1,
   previousSeason: SEASON_ONE,
 };
 
@@ -73,16 +70,6 @@ describe('recentEpisodes', () => {
       };
 
       expect(recentEpisodes(reads).upNext).toEqual(episode(1));
-    });
-
-    it('should take no card from a list of another season while nothing is watched', () => {
-      const reads = {
-        ...READS,
-        progress: NOTHING_WATCHED,
-        firstSeason: SEASON_TWO,
-      };
-
-      expect(recentEpisodes(reads).upNext).toBeNull();
     });
 
     it("should hold no card while nothing is watched and the first season's list is unread", () => {
@@ -139,12 +126,6 @@ describe('recentEpisodes', () => {
         episode(10),
         episode(8),
       ]);
-    });
-
-    it('should take no episode before it from a list of another season', () => {
-      const reads = { ...READS, lastSeason: SEASON_TWO };
-
-      expect(recentEpisodes(reads).recentlyAired).toEqual([episode(10)]);
     });
 
     it('should hold one card when the season has one aired episode and none is before it', () => {
@@ -224,18 +205,6 @@ describe('recentEpisodes', () => {
         seasonTwoEpisode(1),
         episode(9),
         episode(8),
-      ]);
-    });
-
-    it('should take no episode from a list of another season', () => {
-      const reads = {
-        ...SECOND_SEASON_READS,
-        last: seasonTwoEpisode(1),
-        previousSeason: SEASON_TWO,
-      };
-
-      expect(recentEpisodes(reads).recentlyAired).toEqual([
-        seasonTwoEpisode(1),
       ]);
     });
 

@@ -2,6 +2,7 @@ import { UNPLAYED_SILO_SEASON } from '$mocks/data/media-actions/UNPLAYED_SILO_SE
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
+import type { ListedSeason } from '$lib/features/progress/stores/useListedSeasons.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
@@ -15,7 +16,6 @@ import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SeasonRow from './SeasonRow.svelte';
 import type { SeasonRowProps } from './SeasonRowProps.ts';
-import type { ListedSeason } from './toListedSeasons.ts';
 
 const SEASON_ONE = assertDefined(ShowSiloProgressMappedMock.seasons.at(0));
 const SEASON_TWO = assertDefined(ShowSiloProgressMappedMock.seasons.at(1));

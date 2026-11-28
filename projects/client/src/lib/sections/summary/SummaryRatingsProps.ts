@@ -12,7 +12,7 @@ export type SummaryRating = Omit<MediaRating, 'trakt'> & {
 };
 
 export type SummaryRatingsProps = {
-  // Read once per id: the rating slot is remade for a new Target.
+  // Read once per Target: the rating slot is remade for a new one.
   target: QuickActionsTarget;
   rating: SummaryRating | Nil;
   stats: EpisodeStats | MediaStats | Nil;

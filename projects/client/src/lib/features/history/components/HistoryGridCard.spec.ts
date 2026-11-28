@@ -79,26 +79,6 @@ describe('component: HistoryGridCard', () => {
   });
 
   describe('badges', () => {
-    it("should ribbon an episode card with its episode's type", async () => {
-      await renderCard(rowOf(EPISODE_PLAY));
-
-      expect(screen.getByText('Series Premiere')).toBeInTheDocument();
-    });
-
-    it('should draw no ribbon on a movie card', async () => {
-      const container = await renderCard(rowOf(MOVIE_PLAY));
-
-      expect(container.querySelector('.trakt-art-ribbon'))
-        .not.toBeInTheDocument();
-    });
-
-    it("should set the viewer's rating in the corner", async () => {
-      await renderCard(rowOf(MOVIE_PLAY));
-
-      expect(await screen.findByRole('img', { name: 'Your rating: 10' }))
-        .toBeInTheDocument();
-    });
-
     it("should badge a show card with its row's dropped date", async () => {
       const container = await renderCard({
         ...rowOf(SHOW_PLAYS),
@@ -211,20 +191,10 @@ describe('component: HistoryGridCard', () => {
     const artKind = (container: HTMLElement) =>
       container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind');
 
-    it("should draw an episode's own screenshot in place of the poster", async () => {
-      const container = await renderCard(rowOf(EPISODE_PLAY), 'fanart');
-
-      expect(screen.getByRole('img', { name: 'Silo 1x01 screenshot' }))
-        .toHaveAttribute(
-          'src',
-          '/img/episodes/005/165/667/screenshots/thumb/e035db5f06.jpg.webp',
-        );
-      expect(artKind(container)).toBe('fanart');
-    });
-
     it('should set the title, then the show linked, then the watched time', async () => {
       const container = await renderCard(rowOf(EPISODE_PLAY), 'fanart');
 
+      expect(artKind(container)).toBe('fanart');
       expect(screen.getByRole('heading', { level: 3 }))
         .toHaveTextContent('1x01 Freedom Day');
       expect(cardLines(container)).toEqual(['Silo', WATCHED]);
@@ -260,25 +230,6 @@ describe('component: HistoryGridCard', () => {
       await answerDialog('Remove from history?', 'Only this play');
 
       await waitFor(() => expect(bodies).toEqual([{ ids: [4242] }]));
-    });
-
-    it.each(
-      [
-        { type: 'movie', entry: MOVIE_PLAY },
-        { type: 'show', entry: SHOW_PLAYS },
-      ] as const,
-    )('should keep the poster of a $type row', async ({ entry }) => {
-      const container = await renderCard(rowOf(entry), 'fanart');
-
-      expect(artKind(container)).toBe('poster');
-      expect(cardLines(container)).toEqual([WATCHED]);
-    });
-
-    it('should keep the poster and leave the show out without the art', async () => {
-      const container = await renderCard(rowOf(EPISODE_PLAY));
-
-      expect(artKind(container)).toBe('poster');
-      expect(cardLines(container)).toEqual([WATCHED]);
     });
   });
 

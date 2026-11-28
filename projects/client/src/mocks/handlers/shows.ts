@@ -4,7 +4,6 @@ import { pageHeaders } from '$mocks/pageHeaders.ts';
 import { OfficialListsResponseMock } from '$mocks/data/lists/response/OfficialListsResponseMock.ts';
 import { EpisodeSiloCommentsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloCommentsResponseMock.ts';
 import { EpisodeSiloPeopleResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloPeopleResponseMock.ts';
-import { EpisodeSiloWatchNowResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloWatchNowResponseMock.ts';
 import { ShowSiloCommentsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloCommentsResponseMock.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
@@ -23,16 +22,11 @@ import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
 import { SILO_MISSING_SEASON } from '$mocks/data/shows/SILO_MISSING_SEASON.ts';
 import { SILO_SEASON_STATS_URL } from '$mocks/data/shows/SILO_SEASON_STATS_URL.ts';
 import { SILO_SEASON_SUMMARY_URL } from '$mocks/data/shows/SILO_SEASON_SUMMARY_URL.ts';
-import { ShowsAnticipatedResponseMock } from '$mocks/data/shows/response/ShowsAnticipatedResponseMock.ts';
-import { ShowsPopularResponseMock } from '$mocks/data/shows/response/ShowsPopularResponseMock.ts';
-import { ShowsTrendingResponseMock } from '$mocks/data/shows/response/ShowsTrendingResponseMock.ts';
 import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
 import { SeasonSiloStatsResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloStatsResponseMock.ts';
-import { MediaWatchingResponseMock } from '$mocks/data/summary/common/response/MediaWatchingResponseMock.ts';
 import { EpisodeSiloRatingsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloRatingsResponseMock.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { EpisodeSiloStatsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloStatsResponseMock.ts';
-import { EpisodeSiloTranslationsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloTranslationsResponseMock.ts';
 import { ShowSiloLastEpisodeResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloLastEpisodeResponseMock.ts';
 import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
@@ -44,11 +38,6 @@ import { ShowSiloSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/si
 import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 import { ShowSiloStatsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloStatsResponseMock.ts';
 import { ShowSiloStudiosResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloStudiosResponseMock.ts';
-import { ShowSiloTranslationsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloTranslationsResponseMock.ts';
-import { ShowSiloVideoResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloVideoResponseMock.ts';
-import { ShowSiloVideoSeason1ResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloVideoSeason1ResponseMock.ts';
-import { ShowSiloVideoSeason2ResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloVideoSeason2ResponseMock.ts';
-import { ShowSiloWatchNowResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloWatchNowResponseMock.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 
 export const shows = [
@@ -56,16 +45,6 @@ export const shows = [
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}`,
     () => {
       return HttpResponse.json(ShowSiloResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/translations`,
-    ({ request }) => {
-      const language = new URL(request.url).searchParams.get('language');
-
-      return HttpResponse.json(
-        ShowSiloTranslationsResponseMock.get(language ?? ''),
-      );
     },
   ),
   http.get(
@@ -78,12 +57,6 @@ export const shows = [
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/stats`,
     () => {
       return HttpResponse.json(ShowSiloStatsResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/watching`,
-    () => {
-      return HttpResponse.json(MediaWatchingResponseMock);
     },
   ),
   http.get(
@@ -116,22 +89,6 @@ export const shows = [
       return HttpResponse.json(ShowSiloLastEpisodeResponseMock);
     },
   ),
-  http.post(
-    'http://localhost/shows/:id/progress/watched/reset',
-    () => {
-      return new HttpResponse(null, {
-        status: 204,
-      });
-    },
-  ),
-  http.delete(
-    'http://localhost/shows/:id/progress/watched/reset',
-    () => {
-      return new HttpResponse(null, {
-        status: 204,
-      });
-    },
-  ),
   http.get(
     SILO_SEASONS_URL,
     () => {
@@ -157,18 +114,6 @@ export const shows = [
     },
   ),
   http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/watchnow/*`,
-    () => {
-      return HttpResponse.json(ShowSiloWatchNowResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/watching`,
-    () => {
-      return HttpResponse.json(MediaWatchingResponseMock);
-    },
-  ),
-  http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/stats`,
     () => {
       return HttpResponse.json(EpisodeSiloStatsResponseMock);
@@ -178,16 +123,6 @@ export const shows = [
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/ratings`,
     () => {
       return HttpResponse.json(EpisodeSiloRatingsResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/translations`,
-    ({ request }) => {
-      const language = new URL(request.url).searchParams.get('language');
-
-      return HttpResponse.json(
-        EpisodeSiloTranslationsResponseMock.get(language ?? ''),
-      );
     },
   ),
   http.get(
@@ -214,12 +149,6 @@ export const shows = [
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/people`,
     () => {
       return HttpResponse.json(EpisodeSiloPeopleResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/watchnow/*`,
-    () => {
-      return HttpResponse.json(EpisodeSiloWatchNowResponseMock);
     },
   ),
   http.get(
@@ -265,24 +194,6 @@ export const shows = [
     },
   ),
   http.get(
-    'http://localhost/shows/trending*',
-    () => {
-      return HttpResponse.json(ShowsTrendingResponseMock);
-    },
-  ),
-  http.get(
-    'http://localhost/shows/popular*',
-    () => {
-      return HttpResponse.json(ShowsPopularResponseMock);
-    },
-  ),
-  http.get(
-    'http://localhost/shows/anticipated*',
-    () => {
-      return HttpResponse.json(ShowsAnticipatedResponseMock);
-    },
-  ),
-  http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/related*`,
     () => {
       return HttpResponse.json(ShowSiloRelatedResponseMock);
@@ -306,20 +217,5 @@ export const shows = [
       HttpResponse.json(ShowSiloCommentsResponseMock, {
         headers: pageHeaders(),
       }),
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/videos`,
-    () => {
-      return HttpResponse.json(ShowSiloVideoResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/all/videos`,
-    () => {
-      return HttpResponse.json([
-        ...ShowSiloVideoSeason1ResponseMock,
-        ...ShowSiloVideoSeason2ResponseMock,
-      ]);
-    },
   ),
 ];

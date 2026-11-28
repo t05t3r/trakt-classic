@@ -2,40 +2,25 @@
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { useShowProgressDetail } from '$lib/features/progress/stores/useShowProgressDetail.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import EpisodeSquares from './EpisodeSquares.svelte';
   import SeasonMenu from './SeasonMenu.svelte';
   import SeasonRow from './SeasonRow.svelte';
   import type { SeasonsListProps } from './SeasonsListProps.ts';
   import { toggleSeasonExpansion } from './toggleSeasonExpansion.ts';
-  import { toListedSeasons } from './toListedSeasons.ts';
 
   const {
     show,
     describedBy,
     expansion,
     onexpansion,
-    hidden,
+    seasons,
+    hiddenRead,
+    isUpdating,
     onhide,
-    showsHidden,
+    onunhide,
   }: SeasonsListProps = $props();
 
   const listId = $props.id();
-
-  const { seasons, seasonsWithHidden } = useShowProgressDetail(
-    fromRune(() => show),
-  );
-  // The box's store serves the list's whole life.
-  // svelte-ignore state_referenced_locally
-  const { hiddenSeasons, unhiding, isUpdating, unhide } = hidden;
-  const withHidden = seasonsWithHidden({
-    shown: fromRune(() => showsHidden),
-    held: unhiding,
-  });
-  const hiddenNumbers = $derived(
-    new Set(($hiddenSeasons ?? []).map(({ number }) => number)),
-  );
 </script>
 
 {#snippet none()}
@@ -45,14 +30,8 @@
 {#snippet nothing()}{/snippet}
 
 <StatusFrame status={$seasons} empty={none} {describedBy}>
-  {#snippet children(rows)}
+  {#snippet children(listed)}
     <!-- A season with no aired episode has no episodes to expand. -->
-    {@const listed = toListedSeasons({
-      rows,
-      withHidden: $withHidden.kind === 'ready' ? $withHidden.data : [],
-      hiddenNumbers,
-      showsHidden,
-    })}
     {@const airedSeasons = listed
       .filter(({ progress }) => progress.total > 0)
       .map(({ progress }) => progress.number)}
@@ -77,9 +56,9 @@
                   number={season}
                   isHidden={row.isHidden}
                   hides={row.hides}
-                  isUpdating={$isUpdating}
+                  {isUpdating}
                   {onhide}
-                  onunhide={unhide}
+                  {onunhide}
                 />
               {/snippet}
             </SeasonRow>
@@ -92,15 +71,13 @@
           </li>
         {/each}
       </ul>
-    {:else if !showsHidden}
-      {@render none()}
     {/if}
   {/snippet}
 </StatusFrame>
-{#if showsHidden}
+{#if $hiddenRead}
   <!-- The list above holds its seasons, so only its wait and its failure show here. -->
   <StatusFrame
-    status={$withHidden}
+    status={$hiddenRead}
     empty={nothing}
     children={nothing}
     {describedBy}

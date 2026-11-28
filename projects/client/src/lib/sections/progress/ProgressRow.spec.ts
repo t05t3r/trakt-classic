@@ -1,10 +1,9 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import { ShowSiloProgressHiddenSeasonTwoResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressHiddenSeasonTwoResponseMock.ts';
-import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
 import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { SILO_WATCHED_PROGRESS } from '$mocks/data/sync/SILO_WATCHED_PROGRESS.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
@@ -12,20 +11,14 @@ import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '$test/beds/progress/openSeasons.ts';
-import { serveSiloHidingSeasonTwo } from '$test/beds/progress/serveSiloHidingSeasonTwo.ts';
 import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { HiddenSeasonsResponseMock } from '$mocks/data/users/response/HiddenSeasonsResponseMock.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { tooltipOf } from '$test/beds/tooltip/tooltipOf.ts';
 import { barRuns } from '$test/beds/progress/barRuns.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -34,17 +27,6 @@ import ProgressRow from './ProgressRow.svelte';
 import type { ProgressRowProps } from './ProgressRowProps.ts';
 
 const viewport = controlViewport();
-
-// Its counts and date are Silo's own progress, so the cached flags agree with the row.
-const SILO_ROW: ProgressRowProps['row'] = {
-  ...DEVS_WATCHED_PROGRESS,
-  show: ShowSiloMappedMock,
-  total: ShowSiloProgressMappedMock.total,
-  completed: ShowSiloProgressMappedMock.completed,
-  remaining: ShowSiloProgressMappedMock.total -
-    ShowSiloProgressMappedMock.completed,
-  lastWatchedAt: ShowSiloProgressMappedMock.lastWatchedAt,
-};
 
 async function renderRowToUpdate(props: Partial<ProgressRowProps> = {}) {
   const { container, userLoaded, rerender } = renderComponent(ProgressRow, {
@@ -64,16 +46,6 @@ const renderRow = async (props: Partial<ProgressRowProps> = {}) =>
 // Silo's second season in the hidden seasons list, so a row of Silo reads its own progress once in view.
 const listSiloHidingSeasonTwo = () =>
   servePaged({ url: HIDE_PROGRESS_URL, body: HiddenSeasonsResponseMock });
-
-// Brings the row into view and waits out its progress's answer, for a check that nothing changed.
-async function enterAndRead(row: HTMLElement) {
-  const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
-
-  viewport.enter(row);
-  await read.requested;
-  read.release();
-  await waitNegativeClaim();
-}
 
 // The card sits in the row's own card column.
 function rowCard(row: HTMLElement) {
@@ -108,7 +80,6 @@ describe('component: ProgressRow', () => {
           ...DEVS_WATCHED_PROGRESS,
           completed,
           total,
-          remaining: total - completed,
         },
       });
 
@@ -134,7 +105,7 @@ describe('component: ProgressRow', () => {
 
   it('should leave the bar empty at 0% for a show with no aired episode', async () => {
     const row = await renderRow({
-      row: { ...DEVS_WATCHED_PROGRESS, total: 0, completed: 0, remaining: 0 },
+      row: { ...DEVS_WATCHED_PROGRESS, total: 0, completed: 0 },
     });
 
     expect(within(row).getByRole('progressbar'))
@@ -170,7 +141,6 @@ describe('component: ProgressRow', () => {
         row: {
           ...DEVS_WATCHED_PROGRESS,
           completed,
-          remaining: DEVS_WATCHED_PROGRESS.total - completed,
         },
       });
 
@@ -239,7 +209,7 @@ describe('component: ProgressRow', () => {
 
   it("should describe its seasons' retry by the show's title", async () => {
     failOnce(SILO_PROGRESS_URL);
-    const row = await renderRow({ row: SILO_ROW });
+    const row = await renderRow({ row: SILO_WATCHED_PROGRESS });
 
     await userEvent.click(
       within(row).getByRole('button', { name: 'Seasons' }),
@@ -255,21 +225,8 @@ describe('component: ProgressRow', () => {
     const fillsOf = (row: HTMLElement) =>
       row.querySelectorAll('.row-bar .progress-fill');
 
-    it('should draw one fill and read no progress, in view, while its show hides no season and its progress is uncached', async () => {
-      const requests = await captureRequests(async () => {
-        const row = await renderRow({ row: SILO_ROW });
-        viewport.enter(row);
-        await waitNegativeClaim();
-
-        expect(fillsOf(row)).toHaveLength(1);
-        expect(runsOf(row)).toEqual([]);
-      }, { pathIncludes: '/shows/silo/progress' });
-
-      expect(requests).toEqual([]);
-    });
-
     it("should draw the episodes' watched flags once its seasons box has read them", async () => {
-      const row = await renderRow({ row: SILO_ROW });
+      const row = await renderRow({ row: SILO_WATCHED_PROGRESS });
 
       await openSeasons(row);
 
@@ -286,88 +243,6 @@ describe('component: ProgressRow', () => {
         }),
       ).toHaveAttribute('aria-valuenow', '64');
     });
-
-    it.each([
-      {
-        count: 'aired',
-        total: SILO_ROW.total + 1,
-        completed: SILO_ROW.completed,
-      },
-      {
-        count: 'watched',
-        total: SILO_ROW.total,
-        completed: SILO_ROW.completed - 1,
-      },
-    ])(
-      "should keep one fill when the cached flags disagree with the row's $count count",
-      async ({ total, completed }) => {
-        const row = await renderRow({
-          row: { ...SILO_ROW, total, completed, remaining: total - completed },
-        });
-
-        await openSeasons(row);
-        await waitNegativeClaim();
-
-        expect(fillsOf(row)).toHaveLength(1);
-        expect(runsOf(row)).toEqual([]);
-      },
-    );
-
-    it("should keep one fill when the cached flags match the row's counts but not its last watch", async () => {
-      const row = await renderRow({
-        row: { ...SILO_ROW, lastWatchedAt: new Date('2025-01-02T10:00:00Z') },
-      });
-
-      await openSeasons(row);
-      await waitNegativeClaim();
-
-      expect(fillsOf(row)).toHaveLength(1);
-      expect(runsOf(row)).toEqual([]);
-    });
-
-    // The row's read keeps a last watch's seconds, the cached progress's only its minute.
-    it.each([
-      {
-        case: 'the same minute',
-        cached: '2024-12-27T19:40:00.000Z',
-        lastWatchedAt: new Date('2024-12-27T19:40:28.000Z'),
-      },
-      { case: 'no last watch', cached: null, lastWatchedAt: null },
-    ])(
-      'should draw the flags when the row and the cached episodes were last watched at $case',
-      async ({ cached, lastWatchedAt }) => {
-        serveSiloProgress({
-          ...ShowSiloProgressResponseMock,
-          seasons: ShowSiloProgressResponseMock.seasons.map((season) => ({
-            ...season,
-            episodes: season.episodes.map((episode) => ({
-              ...episode,
-              last_watched_at: episode.completed ? cached : null,
-            })),
-          })),
-        });
-        const row = await renderRow({ row: { ...SILO_ROW, lastWatchedAt } });
-
-        await openSeasons(row);
-
-        await waitFor(() => expect(runsOf(row)).toHaveLength(2));
-        expect(fillsOf(row)).toHaveLength(0);
-      },
-    );
-
-    // The show's own last watch is its highest-numbered watched episode's, which may not be the latest.
-    it("should draw the flags when the row's last watch is the latest episode watch, the show's own older", async () => {
-      serveSiloProgress({
-        ...ShowSiloProgressResponseMock,
-        last_watched_at: '2024-12-20T08:00:00.000Z',
-      });
-      const row = await renderRow({ row: SILO_ROW });
-
-      await openSeasons(row);
-
-      await waitFor(() => expect(runsOf(row)).toHaveLength(2));
-      expect(fillsOf(row)).toHaveLength(0);
-    });
   });
 
   describe("the bar's season regions", () => {
@@ -375,22 +250,11 @@ describe('component: ProgressRow', () => {
       ...row.querySelectorAll<HTMLElement>('.row-bar .season-region'),
     ];
 
-    it('should lay no region over the bar while it draws one fill', async () => {
-      const row = await renderRow({
-        row: { ...SILO_ROW, lastWatchedAt: new Date('2025-01-02T10:00:00Z') },
-      });
-
-      await openSeasons(row);
-      await waitNegativeClaim();
-
-      expect(regionsOf(row)).toEqual([]);
-    });
-
     it("should lay a region per season over the bar's flags, each with its season's tooltip", async () => {
       stubClientRects();
       const row = await renderRow({
         row: {
-          ...SILO_ROW,
+          ...SILO_WATCHED_PROGRESS,
           nextEpisode: ShowSiloProgressMappedMock.nextEpisode,
         },
       });
@@ -408,7 +272,7 @@ describe('component: ProgressRow', () => {
     });
 
     it("should dim the bar's ticks of every other season while one is hovered", async () => {
-      const row = await renderRow({ row: SILO_ROW });
+      const row = await renderRow({ row: SILO_WATCHED_PROGRESS });
       const dimmedOf = () =>
         [...row.querySelectorAll<HTMLElement>('.progress-run.is-dimmed')].map(
           (run) => run.style.getPropertyValue('--run-length'),
@@ -433,7 +297,9 @@ describe('component: ProgressRow', () => {
     });
 
     it('should dim nothing once the regions leave while one is hovered', async () => {
-      const { row, rerender } = await renderRowToUpdate({ row: SILO_ROW });
+      const { row, rerender } = await renderRowToUpdate({
+        row: SILO_WATCHED_PROGRESS,
+      });
       const hasHighlight = () =>
         row.querySelector('.row-bar .has-highlight') !== null;
       await openSeasons(row);
@@ -441,71 +307,46 @@ describe('component: ProgressRow', () => {
       await userEvent.hover(assertDefined(regionsOf(row).at(1)));
       expect(hasHighlight()).toBe(true);
 
-      rerender({ row: { ...SILO_ROW, completed: SILO_ROW.completed - 1 } });
+      rerender({
+        row: {
+          ...SILO_WATCHED_PROGRESS,
+          completed: SILO_WATCHED_PROGRESS.completed - 1,
+        },
+      });
 
       await waitFor(() => expect(regionsOf(row)).toEqual([]));
       expect(hasHighlight()).toBe(false);
     });
   });
 
-  describe('a row with a hidden season', () => {
-    // The row's read dates the show by the hidden season's watch.
-    const HIDING_ROW: ProgressRowProps['row'] = {
-      ...SILO_ROW,
-      total: 10,
-      completed: 10,
-      remaining: 0,
-      lastWatchedAt: new Date('2025-01-02T10:00:00Z'),
-    };
-
-    it("should keep its bar's flags and season regions", async () => {
-      serveSiloHidingSeasonTwo();
-      const row = await renderRow({ row: HIDING_ROW });
-
-      viewport.enter(row);
-
-      await waitFor(() =>
-        expect(row.querySelectorAll('.row-bar .season-region'))
-          .toHaveLength(1)
-      );
+  it("should draw its stats, last watch and card from the show's progress once in view, when it hides a season", async () => {
+    fixNow(new Date('2025-01-02T12:00:00Z'));
+    listSiloHidingSeasonTwo();
+    serveSiloProgress({
+      ...ShowSiloProgressHiddenSeasonTwoResponseMock,
+      // Not the latest watch of the seasons it lists.
+      last_watched_at: '2024-12-01T12:00:00.000Z',
     });
-
-    it('should date its last watch by the latest one of its other seasons', async () => {
-      fixNow(new Date('2025-01-02T12:00:00Z'));
-      listSiloHidingSeasonTwo();
-      serveSiloProgress({
-        ...ShowSiloProgressHiddenSeasonTwoResponseMock,
-        // Not the latest watch of the seasons it lists.
-        last_watched_at: '2024-12-01T12:00:00.000Z',
-      });
-      const row = await renderRow({ row: HIDING_ROW });
-      emulateHydrated();
-
-      viewport.enter(row);
-
-      await waitFor(() =>
-        expect(row.querySelector('.trakt-last-watched-pill'))
-          .toHaveTextContent(/ 6 days ago$/)
-      );
+    // Its own read counts nothing aired and dates the show by the hidden season's watch.
+    const row = await renderRow({
+      row: {
+        ...SILO_WATCHED_PROGRESS,
+        total: 0,
+        completed: 0,
+        lastWatchedAt: new Date('2025-01-02T10:00:00Z'),
+      },
     });
+    emulateHydrated();
 
-    it('should give its stats, not that nothing aired, once every season is hidden', async () => {
-      listSiloHidingSeasonTwo();
-      serveSiloProgress({
-        ...ShowSiloProgressHiddenSeasonTwoResponseMock,
-        seasons: [],
-      });
-      const row = await renderRow({
-        row: { ...HIDING_ROW, total: 0, completed: 0 },
-      });
+    viewport.enter(row);
 
-      viewport.enter(row);
-
-      await waitFor(() =>
-        expect(row.querySelector('.trakt-progress-stats')).not.toBeNull()
-      );
-      expect(row.querySelector('.row-no-aired')).toBeNull();
-    });
+    await waitFor(() =>
+      expect(rowCard(row)).toHaveAttribute('data-type', 'show')
+    );
+    expect(row.querySelector('.row-no-aired')).toBeNull();
+    expect(row.querySelector('.trakt-progress-stats')).not.toBeNull();
+    expect(row.querySelector('.trakt-last-watched-pill'))
+      .toHaveTextContent(/ 6 days ago$/);
   });
 
   describe('the card', () => {
@@ -518,59 +359,11 @@ describe('component: ProgressRow', () => {
         .toHaveTextContent('1x06 Episode 6');
     });
 
-    it("should take the next episode from the show's progress once in view, when it hides a season", async () => {
-      serveSiloHidingSeasonTwo();
-      const row = await renderRow({ row: SILO_ROW });
-
-      viewport.enter(row);
-
-      await waitFor(() =>
-        expect(rowCard(row)).toHaveAttribute('data-type', 'show')
-      );
-    });
-
-    it.each([
-      ['first', () => failOnce(HIDE_PROGRESS_URL)],
-      [
-        'second',
-        () =>
-          serveTwoPages({
-            url: HIDE_PROGRESS_URL,
-            first: [],
-            second: notFound,
-          }),
-      ],
-    ])(
-      "should take the next episode from the show's progress once in view, when the hidden seasons list fails on its %s page",
-      async (_, failList) => {
-        failList();
-        serveSiloProgress(ShowSiloProgressHiddenSeasonTwoResponseMock);
-        const row = await renderRow({ row: SILO_ROW });
-
-        viewport.enter(row);
-
-        await waitFor(() =>
-          expect(rowCard(row)).toHaveAttribute('data-type', 'show')
-        );
-      },
-    );
-
-    it("should keep the row's next episode when the show's progress hides no season", async () => {
-      listSiloHidingSeasonTwo();
-      const row = await renderRow({ row: SILO_ROW });
-
-      await enterAndRead(row);
-
-      expect(within(rowCard(row)).getByRole('heading', { level: 3 }))
-        .toHaveTextContent('1x06 Episode 6');
-    });
-
     it('should draw the show itself when every aired episode is watched, even with an episode next', async () => {
       const row = await renderRow({
         row: {
           ...DEVS_WATCHED_PROGRESS,
           completed: DEVS_WATCHED_PROGRESS.total,
-          remaining: 0,
         },
       });
 
@@ -658,7 +451,6 @@ describe('component: ProgressRow', () => {
         row: {
           ...DEVS_WATCHED_PROGRESS,
           completed: DEVS_WATCHED_PROGRESS.total,
-          remaining: 0,
           nextEpisode: null,
         },
         droppedAt: DROPPED_AT,

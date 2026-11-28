@@ -3,7 +3,7 @@
   import { getDocumentDirection } from '$lib/utils/intl/getDocumentDirection.ts';
   import { Popover } from 'bits-ui';
   import type { PopoverProps } from './_internal/PopoverProps.ts';
-  import { holdOpenMenu } from './openMenus.ts';
+  import { holdOpenFlyout } from './openFlyouts.ts';
 
   let {
     label,
@@ -27,10 +27,10 @@
 
   // The cleanup releases the hold on a close and on a destroy while open.
   $effect(() => {
-    if (trigger || !open || !anchor) return;
+    if (!open || !ownControl) return;
 
-    return holdOpenMenu({
-      trigger: anchor,
+    return holdOpenFlyout({
+      control: ownControl,
       contains: (node) => !!contentRef?.contains(node),
       close: () => (open = false),
     });

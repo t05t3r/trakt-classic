@@ -10,10 +10,7 @@ import { time } from '$lib/utils/timing/time.ts';
 import { WatchedMediaSchema } from './_internal/WatchedHistorySchema.ts';
 import { getLastWatchedAt } from './_internal/getLastWatchedAt.ts';
 
-export const WatchMovieSchema = WatchedMediaSchema.extend({
-  watchedDates: z.array(z.date()),
-});
-export type WatchedMovie = z.infer<typeof WatchMovieSchema>;
+export type WatchedMovie = z.infer<typeof WatchedMediaSchema>;
 
 function mapWatchedMovieResponse(
   [id, timestamps]: [string, string[]],
@@ -22,7 +19,6 @@ function mapWatchedMovieResponse(
     id: Number(id),
     watchedAt: getLastWatchedAt(timestamps),
     plays: timestamps.length,
-    watchedDates: timestamps.map((t) => new Date(t)),
   };
 }
 
@@ -61,6 +57,6 @@ export const currentUserWatchedMoviesQuery = defineInfiniteQuery({
     entries: Object.entries(response.body).map(mapWatchedMovieResponse),
     page: extractPageMeta(response.headers),
   }),
-  schema: PaginatableSchemaFactory(WatchMovieSchema),
+  schema: PaginatableSchemaFactory(WatchedMediaSchema),
   ttl: time.hours(12),
 });

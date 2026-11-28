@@ -8,11 +8,11 @@
     items,
     key,
     item,
-    columns,
-    phoneDivider,
+    art,
     dayOf,
     minutesOf,
     divided,
+    resetKey,
   }: DividedPosterGridProps<T> = $props();
 
   const id = $props.id();
@@ -20,7 +20,13 @@
   // Grouped in the viewer's zone, with no hydration gate: only client-side routes render it.
   const days = $derived(bucketByLocalDay({ rows: items, dayOf, minutesOf }));
 
-  let hiddenDays: ReadonlySet<string> = $state(new Set());
+  // A caller's other props may notify with the key unchanged, which must keep the hidden days.
+  const currentKey = $derived(resetKey);
+
+  let hiddenDays: ReadonlySet<string> = $derived.by(() => {
+    void currentKey;
+    return new Set();
+  });
 
   const toggleDay = (day: string) => {
     hiddenDays = new Set(
@@ -45,12 +51,12 @@
       />
       <div id={controls} class="day-cards">
         {#if expanded}
-          <PosterGrid items={day.items} {key} {item} {columns} {phoneDivider} />
+          <PosterGrid items={day.items} {key} {item} {art} />
         {/if}
       </div>
     {/each}
   {:else}
-    <PosterGrid {items} {key} {item} {columns} {phoneDivider} />
+    <PosterGrid {items} {key} {item} {art} />
   {/if}
 </div>
 

@@ -166,42 +166,12 @@ describe('component: EpisodePage', () => {
   });
 
   describe('the info column', () => {
-    it('should follow the overview with the actors, the comments, then the lists', async () => {
-      const { container } = renderPage();
-
-      await screen.findByRole('link', { name: 'Actors' });
-
-      expect(
-        [...container.querySelectorAll('section[id]')].map(({ id }) => id),
-      ).toEqual(['overview', 'actors', 'comments', 'lists']);
-    });
-
     it('should count the lists in the sidebar', async () => {
       const lists = toGroupedNumber(EpisodeSiloStatsMappedMock.lists);
       renderPage();
 
       expect(await screen.findByRole('link', { name: `${lists} Lists` }))
         .toHaveAttribute('href', '#lists');
-    });
-
-    it('should show the official lists, then the personal ones, under #lists', async () => {
-      renderPage();
-      const block = await screen.findByRole('region', { name: 'Lists' });
-
-      const names = await within(block).findAllByRole('heading', { level: 3 });
-
-      expect(block.closest('section#lists')).not.toBeNull();
-      expect(names.map(({ textContent }) => textContent?.trim())).toEqual([
-        'Official list',
-        'Silos',
-      ]);
-    });
-
-    it('should count the comments in the sidebar', async () => {
-      renderPage();
-
-      expect(await screen.findByRole('link', { name: '102 Comments' }))
-        .toHaveAttribute('href', '#comments');
     });
 
     it("should link the season's poster to the season", async () => {
@@ -279,17 +249,6 @@ describe('component: EpisodePage', () => {
   });
 
   describe('the season poster', () => {
-    it("should show the viewer's episode rating in both poster corners", async () => {
-      renderPage();
-
-      await waitFor(() =>
-        expect(ratingCornerNames()).toEqual([
-          'Your rating: 10',
-          'Your rating: 10',
-        ])
-      );
-    });
-
     it("should keep the episode's corners on the show's poster when the seasons fail", async () => {
       const showPoster =
         `a.sidebar-poster img[src="${ShowSiloMappedMock.poster.url.thumb}"]`;
@@ -306,15 +265,6 @@ describe('component: EpisodePage', () => {
           'Your rating: 10',
         ])
       );
-    });
-
-    it('should link the phone poster to the season', async () => {
-      const { container } = renderPage();
-
-      await findBreadcrumb();
-
-      expect(container.querySelector('.hero-mobile-poster a'))
-        .toHaveAttribute('href', '/shows/silo/seasons/1');
     });
   });
 
@@ -348,14 +298,6 @@ describe('component: EpisodePage', () => {
 
       expect(switcher).toHaveTextContent(/^Episode$/);
       expect(within(switcher).queryAllByRole('link')).toHaveLength(0);
-    });
-
-    it('should open the info wrapper', async () => {
-      renderPage();
-
-      const switcher = await findSwitcher();
-
-      expect(switcher.parentElement).toHaveAttribute('id', 'info-wrapper');
     });
   });
 

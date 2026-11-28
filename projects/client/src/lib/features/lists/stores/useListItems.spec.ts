@@ -15,11 +15,11 @@ import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
+import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
 import { FavoritedMediaResponseMock } from '$mocks/data/users/response/FavoritedMediaResponseMock.ts';
 import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { server } from '$mocks/server.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
@@ -80,6 +80,7 @@ function itemsStore(values: Partial<WatchlistValues> = {}) {
     }),
     ...useInvalidator(),
     dropped: useUser().dropped,
+    waitForLateRequests: useWaitForLateRequests(),
   });
 }
 
@@ -497,7 +498,10 @@ describe('store: useListItems', () => {
         count: (page) =>
           page === '2' ? notFound() : countResponse(MAX_PAGE_LIMIT),
       });
-      const { reading } = await renderItems({ genre: 'drama', page: 5 });
+      const { reading, waitForLateRequests } = await renderItems({
+        genre: 'drama',
+        page: 5,
+      });
       const failed = await nextOf(statusOf(reading), 'error');
       const itemCounts = collectDistinctStates(
         reading.pipe(map(({ itemCount }) => itemCount)),
@@ -510,7 +514,7 @@ describe('store: useListItems', () => {
 
       failed.retry();
       await waitFor(() => expect(itemCounts.at(-1)).toBe(2 * MAX_PAGE_LIMIT));
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(goto).not.toHaveBeenCalled();
     });
@@ -523,16 +527,7 @@ describe('store: useListItems', () => {
         answer: () =>
           pagedResponse({ body: [], page: 5, pageCount: 2, itemCount: 130 }),
       });
-      const { reading, waitForLateRequests } = await renderSettledHistory(
-        () => ({
-          ...useListItems({
-            list: 'watchlist',
-            params: useListParams({ types: LIST_TYPES.watchlist }),
-            values: { ...VALUES, page: 5 },
-          }),
-          waitForLateRequests: useWaitForLateRequests(),
-        }),
-      );
+      const { reading, waitForLateRequests } = await renderItems({ page: 5 });
       const subscription = reading.subscribe();
       await held.requested;
 
@@ -551,11 +546,11 @@ describe('store: useListItems', () => {
         page: 2,
         pageCount: 3,
       });
-      const { reading } = await renderItems({ page: 2 });
+      const { reading, waitForLateRequests } = await renderItems({ page: 2 });
       collectDistinctStates(reading);
 
       await readKnown(reading.pipe(map(({ pages }) => pages.total)));
-      await waitNegativeClaim();
+      await waitForLateRequests();
 
       expect(goto).not.toHaveBeenCalled();
     });
@@ -697,7 +692,7 @@ describe('store: useListItems', () => {
         });
       }, { pathIncludes: '/favorites/' });
 
-      expect(requests).toEqual(['GET /users/me/favorites/all/rank/asc']);
+      expect(requests).toEqual([`GET ${new URL(FAVORITES_READ_URL).pathname}`]);
     });
   });
 });

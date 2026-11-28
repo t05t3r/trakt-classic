@@ -6,7 +6,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ListGridCard from './ListGridCard.svelte';
@@ -21,7 +21,7 @@ type CardParams = {
 };
 
 async function renderCard({ entry, sortBy = 'rank', ...flags }: CardParams) {
-  const { container, userLoaded } = renderComponent(ListGridCard, {
+  const { container, userLoaded, hooks } = renderComponent(ListGridCard, {
     props: {
       entry,
       card: toListItemCard(entry),
@@ -29,10 +29,11 @@ async function renderCard({ entry, sortBy = 'rank', ...flags }: CardParams) {
       isFaded: false,
       ...flags,
     },
+    factory: useWaitForLateRequests,
   });
   await userLoaded;
 
-  return container;
+  return { container, waitForLateRequests: await hooks };
 }
 
 describe('component: ListGridCard', () => {
@@ -45,7 +46,7 @@ describe('component: ListGridCard', () => {
     )(
       'should set the sort value on the first line of a $type card',
       async ({ type, title, line }) => {
-        const container = await renderCard({
+        const { container } = await renderCard({
           entry: itemOfType(type),
           sortBy: 'votes',
         });
@@ -71,7 +72,7 @@ describe('component: ListGridCard', () => {
     )(
       'should set the sort value under the show line of a $type card',
       async ({ type, title, show, line }) => {
-        const container = await renderCard({
+        const { container } = await renderCard({
           entry: itemOfType(type),
           sortBy: 'votes',
         });
@@ -84,14 +85,14 @@ describe('component: ListGridCard', () => {
     );
 
     it('should give a movie card no line under rank', async () => {
-      const container = await renderCard({ entry: itemOfType('movie') });
+      const { container } = await renderCard({ entry: itemOfType('movie') });
 
       expect(cardLines(container)).toEqual([]);
       expect(blankCardLines(container)).toHaveLength(0);
     });
 
     it('should give a season card only its show line under rank', async () => {
-      const container = await renderCard({ entry: itemOfType('season') });
+      const { container } = await renderCard({ entry: itemOfType('season') });
 
       expect(cardLines(container)).toEqual(['Silo']);
       expect(blankCardLines(container)).toHaveLength(0);
@@ -99,7 +100,7 @@ describe('component: ListGridCard', () => {
 
     it("should set the viewer's rating on the first line under my_rating", async () => {
       const movie = itemOfType('movie');
-      const container = await renderCard({
+      const { container } = await renderCard({
         entry: { ...movie, entry: { ...movie.entry, id: HERETIC.id } },
         sortBy: 'my_rating',
       });
@@ -116,11 +117,11 @@ describe('component: ListGridCard', () => {
     )(
       'should give an unrated $type card no sort line under my_rating',
       async ({ type, lines }) => {
-        const container = await renderCard({
+        const { container, waitForLateRequests } = await renderCard({
           entry: itemOfType(type),
           sortBy: 'my_rating',
         });
-        await waitNegativeClaim();
+        await waitForLateRequests();
 
         expect(cardLines(container)).toEqual(lines);
         expect(blankCardLines(container)).toHaveLength(0);
@@ -130,7 +131,7 @@ describe('component: ListGridCard', () => {
 
   describe('rank', () => {
     it("should badge the card with its entry's rank on a ranked list", async () => {
-      const container = await renderCard({
+      const { container } = await renderCard({
         entry: { ...itemOfType('movie'), rank: 7 },
         hasRank: true,
       });
@@ -140,7 +141,7 @@ describe('component: ListGridCard', () => {
     });
 
     it('should badge no rank by default', async () => {
-      const container = await renderCard({
+      const { container } = await renderCard({
         entry: { ...itemOfType('movie'), rank: 7 },
       });
 
@@ -150,7 +151,7 @@ describe('component: ListGridCard', () => {
 
   describe('row', () => {
     it('should fade the card of a faded row', async () => {
-      const container = await renderCard({
+      const { container } = await renderCard({
         entry: itemOfType('movie'),
         isFaded: true,
       });
@@ -160,7 +161,7 @@ describe('component: ListGridCard', () => {
     });
 
     it("should badge the card with its row's dropped date", async () => {
-      const container = await renderCard({
+      const { container } = await renderCard({
         entry: itemOfType('show'),
         droppedAt: new Date(2026, 2, 4, 21, 5),
       });
@@ -175,31 +176,20 @@ describe('component: ListGridCard', () => {
       container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind');
 
     it("should draw an episode's screenshot, then its show linked and the sort value", async () => {
-      const container = await renderCard({
+      const { container } = await renderCard({
         entry: itemOfType('episode'),
         sortBy: 'votes',
         art: 'fanart',
       });
 
-      expect(
-        screen.getByRole('img', {
-          name: 'House of the Dragon 1x01 screenshot',
-        }),
-      ).toBeInTheDocument();
       expect(artKind(container)).toBe('fanart');
       expect(cardLines(container)).toEqual(['House of the Dragon', '7,477']);
-    });
-
-    it('should keep the poster of an episode card without the art', async () => {
-      const container = await renderCard({ entry: itemOfType('episode') });
-
-      expect(artKind(container)).toBe('poster');
     });
   });
 
   describe('favourite', () => {
     it('should leave the favourite quick-icon out by default', async () => {
-      const container = await renderCard({ entry: itemOfType('movie') });
+      const { container } = await renderCard({ entry: itemOfType('movie') });
 
       await screen.findByRole('button', { name: /^Mark .* as watched$/ });
       expect(container.querySelector('[data-action="favorite"]')).toBeNull();

@@ -117,12 +117,6 @@ function get(key: PendingOverrideKey): PendingOverride | undefined {
   return layers.value.inFlight.get(toId(key));
 }
 
-function isAnyPending(action: PendingOverrideAction): boolean {
-  return [...layers.value.inFlight.values()].some((override) =>
-    override.action === action
-  );
-}
-
 const keysOf = (overrides: OverrideMap, action: PendingOverrideAction) =>
   [...overrides.values()]
     .filter((override) => override.action === action)
@@ -213,7 +207,6 @@ export const pendingOverrides = {
   keep,
   dropKept,
   get,
-  isAnyPending,
   inFlightOf,
   inFlightOf$,
   lookup$,

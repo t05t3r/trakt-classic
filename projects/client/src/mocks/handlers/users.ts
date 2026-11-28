@@ -4,16 +4,12 @@ import { pageHeaders } from '$mocks/pageHeaders.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
-import { AllListedShowsResponseMock } from '$mocks/data/lists/response/AllListedShowsResponseMock.ts';
 import { ListedMoviesResponseMock } from '$mocks/data/lists/response/ListedMoviesResponseMock.ts';
 import { ListedShowsResponseMock } from '$mocks/data/lists/response/ListedShowsResponseMock.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
 import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
-import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
-import { CollaborationListsResponseMock } from '$mocks/data/users/response/CollaborationListsResponseMock.ts';
-import { ExtendedUserProfileHarryResponseMock } from '$mocks/data/users/response/ExtendedUserProfileHarryResponseMock.ts';
 import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
 import { RatedShowsResponseMock } from '$mocks/data/users/response/RatedShowsResponseMock.ts';
 import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShowsResponseMock.ts';
@@ -26,22 +22,13 @@ import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/Ext
 import { FavoritedMediaResponseMock } from '$mocks/data/users/response/FavoritedMediaResponseMock.ts';
 import { FavoritedMoviesResponseMock } from '$mocks/data/users/response/FavoritedMoviesResponseMock.ts';
 import { FavoritedShowsResponseMock } from '$mocks/data/users/response/FavoritedShowsResponseMock.ts';
-import { MinimalLikedListsResponseMock } from '$mocks/data/users/response/MinimalLikedListsResponseMock.ts';
 import { MovieActivityHistoryResponseMock } from '$mocks/data/users/response/MovieActivityHistoryResponseMock.ts';
 import { RatedEpisodesResponseMock } from '$mocks/data/users/response/RatedEpisodesResponseMock.ts';
 import { RatedMoviesResponseMock } from '$mocks/data/users/response/RatedMoviesResponseMock.ts';
 import { RatedSeasonsResponseMock } from '$mocks/data/users/response/RatedSeasonsResponseMock.ts';
-import { RewatchingShowsResponseMock } from '$mocks/data/users/response/RewatchingShowsResponseMock.ts';
 import { ShowActivityHistoryResponseMock } from '$mocks/data/users/response/ShowActivityHistoryResponseMock.ts';
-import { UserBlockedResponseMock } from '$mocks/data/users/response/UserBlockedResponseMock.ts';
-import { UserFollowersResponseMock } from '$mocks/data/users/response/UserFollowersResponseMock.ts';
-import { UserFollowRequestsResponseMock } from '$mocks/data/users/response/UserFollowRequestsResponseMock.ts';
-import { UserFollowingResponseMock } from '$mocks/data/users/response/UserFollowingResponseMock.ts';
-import { UserMonthInReviewResponseMock } from '$mocks/data/users/response/UserMonthInReviewResponseMock.ts';
-import { UserPendingFollowsResponseMock } from '$mocks/data/users/response/UserPendingFollowsResponseMock.ts';
 import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsResponseMock.ts';
 import { UserStatsResponseMock } from '$mocks/data/users/response/UserStatsResponseMock.ts';
-import { UserWatchingResponseMock } from '$mocks/data/users/response/UserWatchingResponseMock.ts';
 import { WatchedMoviesResponseMock } from '$mocks/data/users/response/WatchedMoviesResponseMock.ts';
 import { WatchedShowsMinimalResponseMock } from '$mocks/data/users/response/WatchedShowsMinimalResponseMock.ts';
 import { WatchedShowsResponseMock } from '$mocks/data/users/response/WatchedShowsResponseMock.ts';
@@ -73,14 +60,6 @@ export const users = [
     return HttpResponse.json(UserStatsResponseMock);
   }),
   http.get(
-    `http://localhost/users/${
-      assertDefined(ExtendedUserProfileHarryResponseMock.ids.slug)
-    }`,
-    () => {
-      return HttpResponse.json(ExtendedUserProfileHarryResponseMock);
-    },
-  ),
-  http.get(
     DROPPED_URL,
     () =>
       HttpResponse.json(DroppedShowsResponseMock, {
@@ -103,9 +82,6 @@ export const users = [
     UNHIDE_PROGRESS_URL,
     () => HttpResponse.json(UnhideProgressResponseMock, { status: 200 }),
   ),
-  http.get('http://localhost/users/hidden/progress_watched_reset*', () => {
-    return HttpResponse.json(RewatchingShowsResponseMock);
-  }),
   // No show hides a season unless a spec serves one.
   http.get(HIDE_PROGRESS_URL, () => HttpResponse.json([])),
   http.get(WATCHED_SHOWS_URL, (response) => {
@@ -225,44 +201,12 @@ export const users = [
     'http://localhost/users/me/lists/:id/items/remove',
     () => new HttpResponse(null, { status: 200 }),
   ),
-  http.get('http://localhost/users/me/lists/collaborations*', () => {
-    return HttpResponse.json(CollaborationListsResponseMock);
-  }),
   http.get(
     LISTS_URL,
     () =>
       HttpResponse.json(PersonalListsResponseMock, {
         headers: pageHeaders(),
       }),
-  ),
-  http.get('http://localhost/users/me/watching*', () => {
-    return HttpResponse.json(UserWatchingResponseMock);
-  }),
-  http.get('http://localhost/users/me/mir*', () => {
-    return HttpResponse.json(UserMonthInReviewResponseMock);
-  }),
-  http.get('http://localhost/users/me/following', () => {
-    return HttpResponse.json(UserFollowingResponseMock);
-  }),
-  http.get('http://localhost/users/requests', () => {
-    return HttpResponse.json(UserFollowRequestsResponseMock);
-  }),
-  http.get('http://localhost/users/requests/following', () => {
-    return HttpResponse.json(UserPendingFollowsResponseMock);
-  }),
-  http.post('http://localhost/users/requests/:id', () => {
-    return new HttpResponse(null, { status: 200 });
-  }),
-  http.delete('http://localhost/users/requests/:id', () => {
-    return new HttpResponse(null, { status: 204 });
-  }),
-  http.get(
-    `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${
-      assertDefined(SiloListsMappedMock.at(0)).slug
-    }`,
-    () => {
-      return HttpResponse.json(SiloListsResponseMock.at(0));
-    },
   ),
   http.get(
     `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${
@@ -277,52 +221,10 @@ export const users = [
   ),
   http.get(
     `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${
-      assertDefined(SiloListsMappedMock.at(0)).slug
-    }/items/show*`,
-    (response) => {
-      const { searchParams } = new URL(response.request.url);
-      const limit = searchParams.get('limit');
-
-      const responseMock = limit === 'all'
-        ? AllListedShowsResponseMock
-        : ListedShowsResponseMock;
-
-      return HttpResponse.json(responseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${
       assertDefined(HereticListsMappedMock.at(0)).slug
     }/items/movie*`,
     () => {
       return HttpResponse.json(ListedMoviesResponseMock);
     },
   ),
-  http.get(
-    `http://localhost/users/${UserProfileHarryMappedMock.slug}/following`,
-    () => {
-      return HttpResponse.json(UserFollowingResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/users/${UserProfileHarryMappedMock.slug}/followers`,
-    () => {
-      return HttpResponse.json(UserFollowersResponseMock);
-    },
-  ),
-  http.get('http://localhost/users/me/likes/lists', () => {
-    return HttpResponse.json(MinimalLikedListsResponseMock);
-  }),
-  http.get('http://localhost/users/blocked', () => {
-    return HttpResponse.json(UserBlockedResponseMock);
-  }),
-  http.post('http://localhost/users/:id/block', () => {
-    return new HttpResponse(null, { status: 201 });
-  }),
-  http.delete('http://localhost/users/:id/block', () => {
-    return new HttpResponse(null, { status: 204 });
-  }),
-  http.put('http://localhost/users/set_cover', () => {
-    return new HttpResponse(null, { status: 204 });
-  }),
 ];

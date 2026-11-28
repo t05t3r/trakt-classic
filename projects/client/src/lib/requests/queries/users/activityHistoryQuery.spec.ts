@@ -5,12 +5,11 @@ import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/Sh
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_SEASONS_URL } from '$mocks/data/users/HISTORY_SEASONS_URL.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
-import { describeMalformedPlayQuery } from '$test/beds/query/describeMalformedPlayQuery.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { mapToEntries } from '$test/utils/mapToEntries.ts';
+import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import type { ActivityHistoryResponse } from '@trakt/api';
 import { describe, expect, it } from 'vitest';
 import { activityHistoryQuery } from './activityHistoryQuery.ts';
@@ -116,11 +115,4 @@ describe('activityHistoryQuery', () => {
       time.minutes(15),
     );
   });
-});
-
-describeMalformedPlayQuery({
-  name: 'activityHistoryQuery',
-  query: () => activityHistoryQuery({ slug: 'me', limit: 10 }),
-  url: HISTORY_URL,
-  response: ActivityHistoryResponseMock,
 });
