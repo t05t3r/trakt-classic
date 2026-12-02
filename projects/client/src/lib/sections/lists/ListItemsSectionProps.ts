@@ -18,7 +18,7 @@ export type ListItemsSectionProps<T> = {
   reading: ListItemsSectionReading<T> | undefined;
   // A later read is on its way while the reading shown stays, so the section is busy.
   pending: boolean;
-  // Without one, no title bar or description shows.
+  // Without one, no title bar or description shows; an empty description leaves out only the description.
   heading?: { title: string; href: Pathname; description: string };
   emptyText: string;
   grid: Snippet<[ReadonlyArray<T>]>;

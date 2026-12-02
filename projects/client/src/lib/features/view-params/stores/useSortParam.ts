@@ -9,7 +9,7 @@ export type SortParam<K extends string> = Readonly<{
   how: SortDirection;
 }>;
 
-// Each key at its own default direction, in menu order; the first is the default sort.
+// Each key at its own default direction; the first is the default sort.
 export type SortList<S extends SortParam<string>> = readonly [
   S,
   ...ReadonlyArray<S>,

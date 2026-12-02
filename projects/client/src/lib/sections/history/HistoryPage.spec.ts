@@ -1,3 +1,4 @@
+import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { beforeNavigate, goto } from '$app/navigation';
@@ -55,9 +56,6 @@ const setLayout = fakeLayouts({
   none: null,
 });
 
-const cells = (container: HTMLElement) =>
-  container.querySelectorAll('.trakt-poster-grid > li');
-
 const serveItemCount = () =>
   servePaged({
     url: HISTORY_URL,
@@ -99,7 +97,7 @@ describe('section: HistoryPage', () => {
     it('should show a card for each play, with no title bar', async () => {
       const { container } = await renderPage();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       expect(container.querySelector('.trakt-list-title-bar')).toBeNull();
     });
 
@@ -138,7 +136,9 @@ describe('section: HistoryPage', () => {
         serveTwoSiloPlays();
         const { container } = await renderPage({ filters, search });
 
-        await waitFor(() => expect(cells(container)).toHaveLength(count));
+        await waitFor(() =>
+          expect(posterGridCells(container)).toHaveLength(count)
+        );
       },
     );
   });
@@ -148,7 +148,7 @@ describe('section: HistoryPage', () => {
       const { container } = await renderPage();
 
       expect(await dayDivider()).toHaveTextContent('2h 51m');
-      expect(cells(container)).toHaveLength(2);
+      expect(posterGridCells(container)).toHaveLength(2);
     });
 
     it("should keep the day's minutes on Episodes", async () => {
@@ -172,12 +172,12 @@ describe('section: HistoryPage', () => {
       await userEvent.click(divider);
 
       expect(divider).toHaveAttribute('aria-expanded', 'false');
-      expect(cells(container)).toHaveLength(0);
+      expect(posterGridCells(container)).toHaveLength(0);
 
       await userEvent.click(divider);
 
       expect(divider).toHaveAttribute('aria-expanded', 'true');
-      expect(cells(container)).toHaveLength(2);
+      expect(posterGridCells(container)).toHaveLength(2);
     });
 
     it('should run the cards on with no dividers while the toggle is off', async () => {
@@ -189,7 +189,7 @@ describe('section: HistoryPage', () => {
       await waitFor(() =>
         expect(screen.queryByRole('button', { name: /^Friday/ })).toBeNull()
       );
-      expect(cells(container)).toHaveLength(2);
+      expect(posterGridCells(container)).toHaveLength(2);
 
       await userEvent.click(dividersToggle());
 
@@ -200,7 +200,7 @@ describe('section: HistoryPage', () => {
       useDividers().setShown(false);
       const { container } = await renderPage();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
 
       expect(screen.queryByRole('button', { name: /^Friday/ })).toBeNull();
       expect(dividersToggle()).toHaveAttribute('aria-pressed', 'false');
@@ -412,27 +412,46 @@ describe('section: HistoryPage', () => {
       expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
     });
 
-    it('should leave the items blank while the read loads, though the stats landed', async () => {
+    it('should show no stat while the read loads, then every stat at once', async () => {
+      serveItemCount();
       const read = holdRequest({ method: 'get', url: HISTORY_URL });
       await renderPage();
       await read.requested;
+      await waitNegativeClaim();
+
+      expect(queryCountStat('Items')).toBeNull();
+      expect(queryCountStat('Plays')).toBeNull();
+
+      read.release();
+
+      await waitFor(() =>
+        expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/)
+      );
+      expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/);
+    });
+
+    it("should keep the account's item count beside the plays when the read fails", async () => {
+      server.use(http.get(HISTORY_URL, notFound));
+      const { waitForLateRequests } = await renderPage();
 
       await waitFor(() =>
         expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
       );
+      await waitForLateRequests();
 
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
+      expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
     });
 
-    it('should blank the plays, as the items, while the cards are held', async () => {
+    it('should keep the last stats while the cards are held, then show the new ones', async () => {
       servePaged({
         url: HISTORY_URL,
         body: ActivityHistoryResponseMock,
         pageCount: 3,
+        itemCount: 729,
       });
       const { container } = await renderPage({ follows: true });
       const { replacePage } = await renderStore(() => usePageParam());
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       await waitFor(() =>
         expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
       );
@@ -440,18 +459,18 @@ describe('section: HistoryPage', () => {
 
       await replacePage(2);
       await read.requested;
+      await waitNegativeClaim();
 
-      await waitFor(() =>
-        expect(countStat('Plays')).toHaveTextContent(/^Plays$/)
-      );
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
-      expect(cells(container)).toHaveLength(2);
+      expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/);
+      expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
+      expect(posterGridCells(container)).toHaveLength(2);
 
       read.release();
 
       await waitFor(() =>
         expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
       );
+      expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
     });
 
     it('should keep the pagination on the read, whatever the stats say', async () => {
@@ -471,12 +490,14 @@ describe('section: HistoryPage', () => {
       expect(screen.queryByRole('link', { name: '4' })).toBeNull();
     });
 
-    it('should leave the plays out until the stats land', async () => {
+    it('should show no stat until the stats land, then every stat at once', async () => {
+      serveItemCount();
       const stats = holdRequest({ method: 'get', url: USER_STATS_URL });
       const { container } = await renderPage();
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       await stats.requested;
 
+      expect(queryCountStat('Items')).toBeNull();
       expect(queryCountStat('Plays')).toBeNull();
 
       stats.release();
@@ -484,12 +505,13 @@ describe('section: HistoryPage', () => {
       await waitFor(() =>
         expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
       );
+      expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
     });
 
     it('should leave the plays out when the stats fail', async () => {
       server.use(http.get(USER_STATS_URL, notFound));
       const { container, waitForLateRequests } = await renderPage();
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       await waitForLateRequests();
 
       expect(queryCountStat('Plays')).toBeNull();
@@ -499,7 +521,7 @@ describe('section: HistoryPage', () => {
       const { container, waitForLateRequests } = await renderPage({
         search: '?genres=drama',
       });
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       await waitForLateRequests();
 
       expect(queryCountStat('Plays')).toBeNull();
@@ -862,7 +884,7 @@ describe('section: HistoryPage', () => {
     it('should show no banner with no filter', async () => {
       const { container } = await renderPage();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       expect(container.querySelector('.trakt-history-item-banner')).toBeNull();
     });
   });
@@ -870,14 +892,14 @@ describe('section: HistoryPage', () => {
   describe('reads', () => {
     it('should read a new type when the route changes it', async () => {
       const { container, rerender } = await renderPage();
-      await waitFor(() => expect(cells(container)).toHaveLength(2));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
       await waitFor(() =>
         expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
       );
 
       await rerender({ filters: 'movies' });
 
-      await waitFor(() => expect(cells(container)).toHaveLength(1));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
       expect(screen.getByRole('button', { name: 'Type: Movies' }))
         .toBeInTheDocument();
       expect(countStat('Plays')).toHaveTextContent(/^900 Plays$/);
@@ -936,7 +958,7 @@ describe('section: HistoryPage', () => {
         filters: 'shows',
         follows: true,
       });
-      await waitFor(() => expect(cells(container)).toHaveLength(1));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
       const navigation = startNavigation('popstate');
 
       // The URL moves while the navigation is in flight, as SvelteKit's does.
@@ -948,7 +970,7 @@ describe('section: HistoryPage', () => {
       // The cards shown before stay while the page past the last loads.
       await waitFor(() => expect(lastReplace()).toBe(`${HISTORY_PATH}/shows`));
       expect(beforeLanding).toBe(1);
-      await waitFor(() => expect(cells(container)).toHaveLength(1));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
     });
   });
 });

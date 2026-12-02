@@ -26,6 +26,7 @@ import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
@@ -1148,10 +1149,8 @@ describe('component: QuickActions', () => {
 
     expect(strip).toHaveAttribute('data-size', 'smaller');
     expect(percentage.parentElement).toHaveClass('metadata');
-    expect(
-      button('Add or remove "Heretic" from lists').compareDocumentPosition(
-        percentage,
-      ),
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const lists = button('Add or remove "Heretic" from lists');
+    expect(follows(lists, percentage)).toBe(true);
+    expect(lists).not.toContainElement(percentage);
   });
 });

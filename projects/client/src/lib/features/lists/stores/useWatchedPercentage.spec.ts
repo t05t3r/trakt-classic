@@ -8,12 +8,16 @@ import { watchlistQuery } from '$lib/requests/queries/users/watchlistQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
 import { WatchedWatchlistResponseMock } from '$mocks/data/users/response/WatchedWatchlistResponseMock.ts';
 import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
+import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
@@ -28,12 +32,6 @@ import { describe, expect, it } from 'vitest';
 import { useWatchedPercentage } from './useWatchedPercentage.ts';
 
 const PARAMS = { sortBy: 'rank', sortHow: 'asc' } as const;
-
-function rowOfType(type: 'movie' | 'show') {
-  return assertDefined(
-    WatchlistPreviewResponseMock.find((row) => row.type === type),
-  );
-}
 
 const WATCHED_ROWS = WatchedWatchlistResponseMock;
 const WATCHED_MOVIE_ROW = assertDefined(WATCHED_ROWS.at(0));
@@ -69,7 +67,7 @@ describe('store: useWatchedPercentage', () => {
     const { percentage } = await renderSettledHistory(() => ({
       percentage: useWatchedPercentage({
         query: mediaFavoritesQuery,
-        params: { slug: 'me' },
+        params: { slug: 'me', ...PARAMS },
         count: 2,
         toTarget: favoriteTarget,
       }),
@@ -115,7 +113,7 @@ describe('store: useWatchedPercentage', () => {
     async ({ watched, count, percentage }) => {
       const body = Array.from(
         { length: count },
-        (_, index) => index < watched ? WATCHED_MOVIE_ROW : rowOfType('movie'),
+        (_, index) => index < watched ? WATCHED_MOVIE_ROW : WATCHLIST_MOVIE_ROW,
       );
       servePaged({ url: USER_WATCHLIST_URL, body });
       const store = await renderSettledHistory(() => ({
@@ -188,5 +186,27 @@ describe('store: useWatchedPercentage', () => {
       count: WatchlistPreviewResponseMock.length,
       percentage: 0,
     });
+  });
+
+  it('should read null once a page fails, the others landed', async () => {
+    serveTwoPages({
+      url: USER_WATCHLIST_URL,
+      first: WatchlistPreviewResponseMock,
+      second: notFound,
+    });
+    const { percentage } = await renderSettledHistory(() => ({
+      percentage: watchlistPercentage(TWO_PAGE_COUNT),
+    }));
+
+    expect(await readKnown(percentage)).toBeNull();
+  });
+
+  it('should read null once the history fails', async () => {
+    failOnce(WATCHED_MOVIES_URL);
+    const { percentage } = await renderStore(() => ({
+      percentage: watchlistPercentage(WatchlistPreviewResponseMock.length),
+    }));
+
+    expect(await readKnown(percentage)).toBeNull();
   });
 });

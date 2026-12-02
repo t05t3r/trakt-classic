@@ -10,5 +10,9 @@ export type UserCoverProps = {
     avatar: { url: ImageUrl };
   } | Nil;
   isPrivate?: boolean;
-  tabs: Snippet;
+  // Without tabs, the cover is the tab-less one, whose name and avatar link nowhere.
+  tabs?: Snippet;
+  // The tab-less cover always draws its own fade.
+  hasFade?: boolean;
+  subtitle?: string;
 };

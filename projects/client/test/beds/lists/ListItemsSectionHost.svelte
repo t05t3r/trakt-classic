@@ -22,6 +22,8 @@
     status: SectionStatus<ReadonlyArray<Entry>>;
     total?: number;
     isTitled?: boolean;
+    // The heading's description; an empty one stands for a List without any.
+    description?: string;
     isSplit?: boolean;
     isDivided?: boolean;
     isPlain?: boolean;
@@ -32,17 +34,14 @@
     status,
     total = 1,
     isTitled = true,
+    description = 'Movies I plan to watch.',
     isSplit = false,
     isDivided = false,
     isPlain = false,
     isPending = false,
   }: ListItemsSectionHostProps = $props();
 
-  const HEADING = {
-    title: 'Watchlist',
-    href: WATCHLIST_PATH,
-    description: 'Movies I plan to watch.',
-  } as const;
+  const HEADING = { title: 'Watchlist', href: WATCHLIST_PATH } as const;
 
   // Split, the last entry takes a grid of its own.
   const gridsOf = (entries: ReadonlyArray<Entry>) =>
@@ -54,12 +53,12 @@
 <ListItemsSection
   reading={{ status, pages: { current: 1, total } }}
   pending={isPending}
-  heading={isTitled ? HEADING : undefined}
+  heading={isTitled ? { ...HEADING, description } : undefined}
   emptyText="Nothing to watch yet."
   cellSelector={isPlain ? '.host-list > li' : undefined}
 >
   {#snippet toolbar(host)}
-    <SubnavToolbar {host}>
+    <SubnavToolbar {host} figures={undefined}>
       {#snippet start()}
         <div data-testid="toolbar">
           <MenuHost onSelect={NOOP_FN} />

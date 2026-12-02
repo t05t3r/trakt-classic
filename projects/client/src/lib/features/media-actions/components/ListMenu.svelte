@@ -15,7 +15,7 @@
   // A new Target needs a new menu, so this store serves the menu's whole life.
   // svelte-ignore state_referenced_locally
   const { isWatchlisted, add, remove } = useWatchlist({ type, id });
-  const lists = usePersonalLists();
+  const { lists } = usePersonalLists();
 </script>
 
 {#snippet rows(variant: ListMenuRowProps['variant'])}

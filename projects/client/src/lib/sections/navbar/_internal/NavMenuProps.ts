@@ -12,4 +12,5 @@ export type NavMenuProps<K extends string> = {
   trigger: Snippet<[boolean]>;
   items: ReadonlyArray<NavItem<K>>;
   action?: Snippet<[NavMenuRow]>;
+  slug?: string;
 };

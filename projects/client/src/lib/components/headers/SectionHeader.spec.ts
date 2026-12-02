@@ -1,4 +1,5 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { render, screen } from '@testing-library/svelte';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
 import { createRawSnippet } from 'svelte';
@@ -39,8 +40,7 @@ describe('component: SectionHeader', () => {
 
     expect(icon).toHaveClass('tabler-icon-player-track-next');
     expect(icon).toHaveAttribute('aria-hidden', 'true');
-    expect(assertDefined(icon).compareDocumentPosition(assertDefined(title)))
-      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(assertDefined(icon), assertDefined(title))).toBe(true);
   });
 
   it('should show the pending spinner after the title while loading', () => {
@@ -53,8 +53,7 @@ describe('component: SectionHeader', () => {
     const spinner = heading.querySelector('.trakt-pending-spinner');
 
     expect(title?.textContent).toBe('Up Next');
-    expect(assertDefined(title).compareDocumentPosition(assertDefined(spinner)))
-      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(assertDefined(title), assertDefined(spinner))).toBe(true);
   });
 
   it('should show no pending spinner while not loading', () => {

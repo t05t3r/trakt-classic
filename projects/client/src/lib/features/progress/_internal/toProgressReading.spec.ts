@@ -31,12 +31,22 @@ const rowsOf = ({ status }: ProgressReading) =>
 describe('toProgressReading', () => {
   it.each(
     [
-      { kind: 'loading', status: { kind: 'loading' } },
-      { kind: 'error', status: { kind: 'error', retry: () => {} } },
+      {
+        kind: 'loading',
+        status: { kind: 'loading' },
+        sums: 'not known yet',
+        stats: undefined,
+      },
+      {
+        kind: 'error',
+        status: { kind: 'error', retry: () => {} },
+        sums: 'known as none',
+        stats: null,
+      },
     ] as const,
   )(
-    'should read $kind with no rows, no count and no sums',
-    ({ status }) => {
+    'should read $kind with no rows, no count, and sums $sums',
+    ({ status, stats }) => {
       const reading = toProgressReading({ status, watched: null, page: 1 });
 
       expect(reading).toEqual({
@@ -45,7 +55,7 @@ describe('toProgressReading', () => {
         itemCount: undefined,
         cover: undefined,
         entries: undefined,
-        stats: undefined,
+        stats,
       });
     },
   );

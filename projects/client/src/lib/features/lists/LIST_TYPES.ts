@@ -1,6 +1,9 @@
+const ALL_TYPES = ['movie', 'show', 'season', 'episode'] as const;
+
 export const LIST_TYPES = {
-  watchlist: ['movie', 'show', 'season', 'episode'],
+  watchlist: ALL_TYPES,
   favorites: ['movie', 'show'],
+  list: ALL_TYPES,
 } as const;
 
 export type ListDisplayType =

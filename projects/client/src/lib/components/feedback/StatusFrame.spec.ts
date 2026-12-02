@@ -14,12 +14,14 @@ const items = createRawSnippet((names: () => ReadonlyArray<string>) => ({
   render: () => `<p>${names().join(', ')}</p>`,
 }));
 
+type FrameOptions = { describedBy?: string; hasSpinner?: boolean };
+
 function renderFrame(
   status: SectionStatus<ReadonlyArray<string>>,
-  describedBy?: string,
+  options: FrameOptions = {},
 ) {
   const { container, rerender } = render(StatusFrame<ReadonlyArray<string>>, {
-    props: { status, empty, children: items, describedBy },
+    props: { status, empty, children: items, ...options },
   });
   const frame = container.querySelector<HTMLElement>('.trakt-status-frame');
 
@@ -33,6 +35,13 @@ describe('component: StatusFrame', () => {
     expect(frame).toHaveAttribute('aria-busy', 'true');
     expect(frame?.querySelector('.trakt-pending-spinner')).not.toBeNull();
     expect(frame).toHaveTextContent(/^$/);
+  });
+
+  it('should read busy with no spinner while it loads, the spinner left to its caller', () => {
+    const { frame } = renderFrame({ kind: 'loading' }, { hasSpinner: false });
+
+    expect(frame).toHaveAttribute('aria-busy', 'true');
+    expect(frame?.querySelector('.trakt-pending-spinner')).toBeNull();
   });
 
   it('should render its empty content when the status holds nothing', () => {
@@ -55,7 +64,7 @@ describe('component: StatusFrame', () => {
     heading.id = 'replied-heading';
     heading.textContent = 'Shout by User 1';
     const retry = vi.fn();
-    renderFrame({ kind: 'error', retry }, heading.id);
+    renderFrame({ kind: 'error', retry }, { describedBy: heading.id });
 
     const button = screen.getByRole('button', { name: 'Retry' });
     expect(button).toHaveAccessibleDescription('Shout by User 1');

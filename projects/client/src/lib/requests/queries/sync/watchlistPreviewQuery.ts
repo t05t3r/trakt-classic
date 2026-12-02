@@ -4,7 +4,7 @@ import { WATCHLIST_INVALIDATIONS } from '$lib/requests/_internal/WATCHLIST_INVAL
 import { api, type ApiParams } from '$lib/requests/api.ts';
 import { ListItemSchema } from '$lib/requests/models/ListItem.ts';
 import { time } from '$lib/utils/timing/time.ts';
-import { mapToListItems } from '$lib/requests/queries/users/watchlistQuery.ts';
+import { mapToListItems } from '$lib/requests/_internal/mapToListItems.ts';
 import { z } from 'zod';
 
 // Enough for three rows of six; the section never asks for a second page.

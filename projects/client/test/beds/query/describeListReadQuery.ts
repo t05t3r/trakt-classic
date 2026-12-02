@@ -49,15 +49,17 @@ export function describeListReadQuery<T extends string, E>({
       mapper: mapToEntries,
     });
 
+  const prefix = new URL(url).pathname.replace(/\/:type\/.*$/, '');
+
   const requestList = (params: ListReadParams<T>) =>
-    captureRequests(() => readList(params), { pathIncludes: `/${list}/` });
+    captureRequests(() => readList(params), { pathIncludes: `${prefix}/` });
 
   describe(name, () => {
     it.each(segments)(
       `should ask for the %s of the ${list}`,
       async (type) => {
         expect(await requestList({ type })).toEqual([
-          `GET /users/me/${list}/${type}/rank/asc`,
+          `GET ${prefix}/${type}/rank/asc`,
         ]);
       },
     );
@@ -66,7 +68,7 @@ export function describeListReadQuery<T extends string, E>({
       `should ask for the ${list} by $by $how`,
       async ({ by, how }) => {
         expect(await requestList({ sortBy: by, sortHow: how })).toEqual([
-          `GET /users/me/${list}/all/${by}/${how}`,
+          `GET ${prefix}/all/${by}/${how}`,
         ]);
       },
     );

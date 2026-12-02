@@ -30,24 +30,28 @@ const STATS_OF: Record<HistoryTypeFilter, (stats: UserStats) => HistoryStats> =
     movies: ({ movies }) => ({ items: movies.watched, plays: movies.plays }),
   };
 
+const isSameStats = (
+  a: HistoryStats | null | undefined,
+  b: HistoryStats | null | undefined,
+) => a === b || (!!a && !!b && a.items === b.items && a.plays === b.plays);
+
+// Undefined while the stats load; null where they show no figure: under a filter, or failed.
 export function useHistoryStats(
   { type, item, genres, range }: Pick<
     HistoryParams,
     'type' | 'item' | 'genres' | 'range'
   >,
-): Observable<HistoryStats | undefined> {
+): Observable<HistoryStats | null | undefined> {
   const stats = useQuery(userStatsQuery({ slug: 'me' }));
 
   return combineLatest({ stats, type, item, genres, range }).pipe(
-    map(({ stats: { data }, type, item, genres, range }) => {
-      if (!data) return undefined;
+    map(({ stats: { data, isError }, type, item, genres, range }) => {
       // The stats are the account's totals, with no figure for a title, a genre or a range.
-      if (item || genres !== null || hasDateRange(range)) return undefined;
+      if (item || genres !== null || hasDateRange(range)) return null;
+      if (data) return STATS_OF[type](data);
 
-      return STATS_OF[type](data);
+      return isError ? null : undefined;
     }),
-    distinctUntilChanged((a, b) =>
-      a?.items === b?.items && a?.plays === b?.plays
-    ),
+    distinctUntilChanged(isSameStats),
   );
 }

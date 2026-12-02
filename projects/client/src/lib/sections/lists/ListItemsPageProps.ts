@@ -1,4 +1,4 @@
-import type { UserNavKey } from '$lib/features/navigation/userNavItems.ts';
+import type { UserCoverChoice } from '$lib/sections/layout/UserCoverChoice.ts';
 import type { Observable } from 'rxjs';
 import type { Snippet } from 'svelte';
 import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
@@ -14,8 +14,6 @@ export type ListItemsPageToolbar<V, R> = Readonly<{
   values: V;
   // The live values' own reading, undefined until the reader has one for them.
   reading: R | undefined;
-  // The cards shown are held from values before while the live read loads.
-  pending: boolean;
   host: ToolbarHost;
 }>;
 
@@ -23,7 +21,7 @@ export type ListItemsPageProps<V, R> = {
   // Undefined until the page's params are known.
   values: V | undefined;
   read: (values: V) => Observable<R>;
-  selected: UserNavKey;
+  coverChoice: UserCoverChoice;
   heading?: ListItemsSectionProps<RowOf<R>>['heading'];
   cellSelector?: string;
   emptyText: (values: V, reading: R | undefined) => string;

@@ -22,6 +22,7 @@ export const MediaListSummarySchema = z.object({
   sortBy: z.string(),
   type: ListTypeSchema,
   privacy: ListPrivacySchema,
+  displayNumbers: z.boolean(),
 });
 
 export type MediaListSummary = z.infer<typeof MediaListSummarySchema>;

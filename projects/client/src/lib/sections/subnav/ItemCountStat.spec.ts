@@ -1,17 +1,13 @@
+import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { render } from '@testing-library/svelte';
+import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
 import { describe, expect, it } from 'vitest';
 import ItemCountStat from './ItemCountStat.svelte';
 
 const stat = () => countStat('Items');
 
 describe('section: ItemCountStat', () => {
-  it('should leave the count blank while it is undefined', () => {
-    render(ItemCountStat, { props: {} });
-
-    expect(stat()).toHaveTextContent(/^Items$/);
-  });
-
   it('should group the count', () => {
     render(ItemCountStat, { props: { itemCount: 1234 } });
 
@@ -42,15 +38,37 @@ describe('section: ItemCountStat', () => {
     expect(stat()).toHaveAttribute('data-label', 'wide');
   });
 
-  it('should keep the word unmarked until the count is known', () => {
-    render(ItemCountStat, { props: { wideLabel: true } });
-
-    expect(stat()).not.toHaveAttribute('data-label');
-  });
-
   it('should leave the label unmarked by default', () => {
     render(ItemCountStat, { props: { itemCount: 2 } });
 
     expect(stat()).not.toHaveAttribute('data-label');
+  });
+
+  it('should draw the file glyph by default', () => {
+    render(ItemCountStat, { props: { itemCount: 2 } });
+
+    expect(glyphClasses(stat())).toEqual([
+      expect.stringContaining('tabler-icon-file'),
+    ]);
+  });
+
+  it('should draw the glyph it is given', () => {
+    render(ItemCountStat, { props: { itemCount: 2, icon: IconAlignLeft } });
+
+    expect(glyphClasses(stat())).toEqual([
+      expect.stringContaining('tabler-icon-align-left'),
+    ]);
+  });
+
+  it('should draw the larger glyph when asked', () => {
+    render(ItemCountStat, { props: { itemCount: 2, size: 'lg' } });
+
+    expect(stat()).toHaveAttribute('data-size', 'lg');
+  });
+
+  it('should keep the default glyph size unmarked', () => {
+    render(ItemCountStat, { props: { itemCount: 2 } });
+
+    expect(stat()).not.toHaveAttribute('data-size');
   });
 });

@@ -93,9 +93,6 @@
 
     // Outranks the global h2 rules, which size every h2 alike.
     &[data-size='compact'] .section-title {
-      // Sized like the title's text, the spinner fits the line and leaves the bar's height.
-      --pending-spinner-size: var(--font-size-title-bar);
-
       font-size: var(--font-size-title-bar);
       font-weight: var(--font-weight-heading);
 

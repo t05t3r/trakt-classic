@@ -16,15 +16,22 @@ import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 const slot = (text: string) =>
   createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 
+const statsOf = createRawSnippet((figures: () => string) => ({
+  render: () => `<span>${figures()}</span>`,
+}));
+
 const SLOTS = {
   start: slot('Start'),
-  stats: slot('Stats'),
+  figures: 'Stats',
+  stats: statsOf,
   options: slot('Options'),
   end: slot('End'),
 };
 
-function renderToolbar(overrides: Partial<SubnavToolbarProps> = {}) {
-  return render(SubnavToolbar, { props: { ...SLOTS, ...overrides } });
+function renderToolbar(overrides: Partial<SubnavToolbarProps<string>> = {}) {
+  return render(SubnavToolbar<string>, {
+    props: { ...SLOTS, ...overrides },
+  });
 }
 
 function renderHost(props: ComponentProps<typeof SubnavToolbarHost> = {}) {
@@ -48,9 +55,6 @@ const blurFocused = () => {
   }
 };
 
-const follows = (first: Node, second: Node) =>
-  first.compareDocumentPosition(second) === Node.DOCUMENT_POSITION_FOLLOWING;
-
 describe('section: SubnavToolbar', () => {
   beforeEach(() => {
     stubClientRects();
@@ -70,6 +74,93 @@ describe('section: SubnavToolbar', () => {
       });
 
       expect(root(container)).toHaveTextContent(/^Stats Start$/);
+    });
+
+    it('should mark the toolbar as having a start when it is given one', () => {
+      const { container } = renderToolbar();
+
+      expect(root(container)).toHaveClass('has-start');
+    });
+  });
+
+  describe('the stats', () => {
+    it('should render no stats while their figures are unknown', () => {
+      const { container } = renderToolbar({ figures: undefined });
+
+      expect(root(container)).toHaveTextContent(/^Start Options End$/);
+    });
+
+    it('should keep the stats box while their figures are unknown', () => {
+      const { container } = renderToolbar({ figures: undefined });
+
+      expect(container.querySelector('.toolbar-stats')?.childElementCount)
+        .toBe(0);
+    });
+
+    it('should render the stats with their figures once known', async () => {
+      const { container, rerender } = renderToolbar({ figures: undefined });
+
+      await rerender({ figures: '12 Items' });
+
+      expect(container.querySelector('.toolbar-stats'))
+        .toHaveTextContent(/^12 Items$/);
+    });
+
+    it('should keep the last figures, beside the spinner, while new ones are unknown', async () => {
+      const { container, rerender } = renderHost({ figures: '12 Items' });
+
+      await rerender({ figures: null, host: { loading: true } });
+
+      expect(container.querySelector('.toolbar-stats'))
+        .toHaveTextContent(/^12 Items$/);
+      expect(spinnerOf(container)).not.toBeNull();
+    });
+
+    it('should replace the last figures once the new ones are known', async () => {
+      const { container, rerender } = renderHost({ figures: '12 Items' });
+      await rerender({ figures: null });
+
+      await rerender({ figures: '30 Items' });
+
+      expect(container.querySelector('.toolbar-stats'))
+        .toHaveTextContent(/^30 Items$/);
+    });
+  });
+
+  describe('without a start', () => {
+    it('should render no gear and no panel, so no options, beside the stats and the end', () => {
+      const { container } = renderToolbar({ start: undefined });
+
+      expect(screen.queryByRole('button', { name: 'Options' })).toBeNull();
+      expect(container.querySelector('.toolbar-panel')).toBeNull();
+      expect(root(container)).toHaveTextContent(/^Stats End$/);
+    });
+
+    it('should leave the toolbar unmarked, which puts the stats at the end of the row', () => {
+      const { container } = renderToolbar({ start: undefined });
+
+      expect(root(container)).not.toHaveClass('has-start');
+    });
+
+    it.each(
+      [
+        { name: 'nothing follows them', props: { end: undefined }, last: true },
+        { name: 'the end follows them', props: {}, last: false },
+        {
+          name: 'nothing but the spinner shows beside them',
+          props: { end: undefined, host: { loading: true } },
+          last: true,
+        },
+      ] as const,
+    )('should close the row with the stats only when $name', ({
+      props,
+      last,
+    }) => {
+      const { container } = renderToolbar({ start: undefined, ...props });
+
+      const row = container.querySelector('.toolbar-row');
+      expect(row?.lastElementChild?.classList.contains('toolbar-stats'))
+        .toBe(last);
     });
   });
 
@@ -306,14 +397,24 @@ describe('section: SubnavToolbar', () => {
   });
 
   describe('the spinner', () => {
-    it('should show the pending spinner while the host loads, after the slots', () => {
+    it('should hold the pending spinner in the stats box while the host loads, out of the row', () => {
       const { container } = renderToolbar({ host: { loading: true } });
 
       const spinner = assertDefined(spinnerOf(container));
-      expect(follows(screen.getByText('End'), spinner)).toBe(true);
+      expect(spinner.closest('.toolbar-spinner')?.parentElement)
+        .toHaveClass('toolbar-stats');
     });
 
-    it('should leave the spinner to the title bar that follows', () => {
+    it('should hold the spinner while the figures are unknown too', () => {
+      const { container } = renderToolbar({
+        figures: undefined,
+        host: { loading: true },
+      });
+
+      expect(spinnerOf(container)?.closest('.toolbar-stats')).toBeTruthy();
+    });
+
+    it('should hold no spinner while the host is not loading', () => {
       const { container } = renderToolbar();
 
       expect(spinnerOf(container)).toBeNull();

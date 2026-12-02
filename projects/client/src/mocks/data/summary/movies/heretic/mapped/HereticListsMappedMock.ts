@@ -17,5 +17,6 @@ export const HereticListsMappedMock: MediaListSummary[] = [
     'sortHow': 'asc',
     'type': 'personal',
     'privacy': 'public',
+    'displayNumbers': false,
   },
 ];

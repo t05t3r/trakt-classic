@@ -1,12 +1,17 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
+import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { screen } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
+import type { UserCoverChoice } from './UserCoverChoice.ts';
 import UserCoverPage from './UserCoverPage.svelte';
 
 const COVER = MovieMatrixMappedMock.cover.url.full;
@@ -15,9 +20,11 @@ const children = createRawSnippet(() => ({
   render: () => '<section>Stats toolbar</section>',
 }));
 
-const renderPage = async () => {
+const renderPage = async (
+  coverChoice: UserCoverChoice = { selected: 'lists' },
+) => {
   const { container, userLoaded } = renderComponent(UserCoverPage, {
-    props: { cover: COVER, selected: 'lists', children },
+    props: { cover: COVER, coverChoice, children },
   });
   await userLoaded;
 
@@ -53,11 +60,12 @@ describe('component: UserCoverPage', () => {
   it('should render its children after the cover', async () => {
     await renderPage();
 
-    const cover = screen.getByRole('heading', { level: 1 }).closest('section');
-    const toolbar = screen.getByText('Stats toolbar');
-    expect(cover?.compareDocumentPosition(toolbar)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
+    const cover = assertDefined(
+      screen.getByRole('heading', { level: 1 }).closest('section'),
     );
+    const toolbar = screen.getByText('Stats toolbar');
+    expect(follows(cover, toolbar)).toBe(true);
+    expect(cover).not.toContainElement(toolbar);
   });
 
   it("should label the cover private when the user's profile is private", async () => {
@@ -73,5 +81,66 @@ describe('component: UserCoverPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Harry Du Bois Private',
     );
+  });
+
+  it('should draw the fade on the own cover when it is asked for', async () => {
+    const container = await renderPage({ selected: 'lists', hasFade: true });
+
+    expect(container.querySelector('.cover-shade')).not.toBeNull();
+  });
+
+  describe("an owner's cover", () => {
+    it("should title the cover with the owner's name over the subtitle it is given, under no profile tabs", async () => {
+      const container = await renderPage({
+        owner: OTHER_USER_PROFILE,
+        subtitle: 'Official List',
+      });
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        /^Kim Kitsuragi$/,
+      );
+      expect(screen.getByText('Official List')).toBeInTheDocument();
+      expect(container.querySelector('.trakt-user-cover')).not.toHaveClass(
+        'has-tabs',
+      );
+      expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it.each([
+      { name: 'private', isPrivate: true, title: /^Kim Kitsuragi Private$/ },
+      { name: 'public', isPrivate: false, title: /^Kim Kitsuragi$/ },
+    ])(
+      'should label the cover private only for a private owner: $name',
+      async ({ isPrivate, title }) => {
+        await renderPage({
+          owner: { ...OTHER_USER_PROFILE, private: isPrivate },
+        });
+
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+          title,
+        );
+      },
+    );
+
+    it("should draw the owner's avatar, not the signed-in user's", async () => {
+      const container = await renderPage({ owner: OTHER_USER_PROFILE });
+      const avatar = (url: string) =>
+        container.querySelector(`img[src="${url}"]`);
+
+      expect(avatar(OTHER_USER_PROFILE.avatar.url)).not.toBeNull();
+      expect(avatar(ExtendedUserSettingsMappedMock.avatar.url)).toBeNull();
+    });
+
+    it('should draw the cover image and render its children after the cover', async () => {
+      const container = await renderPage({ owner: OTHER_USER_PROFILE });
+
+      expect(container.querySelector(`img[src="${COVER}"]`)).not.toBeNull();
+      const cover = assertDefined(
+        screen.getByRole('heading', { level: 1 }).closest('section'),
+      );
+      const toolbar = screen.getByText('Stats toolbar');
+      expect(follows(cover, toolbar)).toBe(true);
+      expect(cover).not.toContainElement(toolbar);
+    });
   });
 });

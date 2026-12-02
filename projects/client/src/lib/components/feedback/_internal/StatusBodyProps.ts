@@ -3,7 +3,7 @@ import type { SectionErrorProps } from '../SectionErrorProps.ts';
 import type { StatusFrameProps } from '../StatusFrameProps.ts';
 
 export type StatusBodyProps<T> =
-  & StatusFrameProps<T>
+  & Omit<StatusFrameProps<T>, 'hasSpinner'>
   & Pick<SectionErrorProps, 'fallback'>
   & {
     // Rendered while the status loads; nothing renders without it.

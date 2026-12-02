@@ -4,5 +4,4 @@ export type ListTitleBarProps = {
   title: string;
   href: Pathname;
   titleId: string;
-  loading: boolean;
 };

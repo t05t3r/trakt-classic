@@ -1,0 +1,23 @@
+import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
+import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { UnairedSeasonWatchlistResponseMock } from '$mocks/data/users/response/UnairedSeasonWatchlistResponseMock.ts';
+import { describe, expect, it } from 'vitest';
+import { mapToListItems } from './mapToListItems.ts';
+
+describe('mapToListItems', () => {
+  it('should map movie, show, season and episode rows in rank order', () => {
+    expect(mapToListItems(WatchlistPreviewResponseMock))
+      .toEqual(WatchlistPreviewMappedMock);
+  });
+
+  it('should read a season with a null air date as aired at no known date', () => {
+    expect(mapToListItems(UnairedSeasonWatchlistResponseMock)).toEqual([
+      expect.objectContaining({
+        entry: expect.objectContaining({
+          season: expect.objectContaining({ airDate: MAX_DATE }),
+        }),
+      }),
+    ]);
+  });
+});

@@ -1,5 +1,6 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { withWatchedKnown } from './withWatchedKnown.ts';
 
@@ -8,23 +9,21 @@ const READY: SectionStatus<ReadonlyArray<string>> = {
   data: ['Beta', 'Gamma'],
 };
 const KNOWN = { kind: 'ready', data: new Set(['Beta']) } as const;
-const UNKNOWN = { kind: 'loading' } as const;
-const FAILED = { kind: 'error', retry: NOOP_FN } as const;
 
 describe('withWatchedKnown', () => {
   it.each(['fade', 'hide'] as const)(
     'should read loading under %s while the watched data loads',
     (filter) => {
-      expect(withWatchedKnown({ status: READY, filter, known: UNKNOWN }))
-        .toEqual({ kind: 'loading' });
+      expect(withWatchedKnown({ status: READY, filter, known: LOADING_STATUS }))
+        .toBe(LOADING_STATUS);
     },
   );
 
   it.each(['fade', 'hide'] as const)(
     "should read the watched data's error, with its retry, under %s",
     (filter) => {
-      expect(withWatchedKnown({ status: READY, filter, known: FAILED }))
-        .toBe(FAILED);
+      expect(withWatchedKnown({ status: READY, filter, known: FAILED_STATUS }))
+        .toBe(FAILED_STATUS);
     },
   );
 
@@ -33,7 +32,7 @@ describe('withWatchedKnown', () => {
       .toBe(READY);
   });
 
-  it.each([UNKNOWN, FAILED])(
+  it.each([LOADING_STATUS, FAILED_STATUS])(
     'should read the status without a filter, whatever the watched data reads',
     (known) => {
       expect(withWatchedKnown({ status: READY, filter: null, known }))

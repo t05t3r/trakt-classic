@@ -1,0 +1,213 @@
+import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import type { ListRef } from '$lib/requests/models/ListRef.ts';
+import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
+import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
+import { ForeignListItemsResponseMock } from '$mocks/data/lists/response/ForeignListItemsResponseMock.ts';
+import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
+import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
+import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
+import { countStat } from '$test/beds/stats/countStat.ts';
+import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
+import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
+import { openAt } from '$test/beds/url/openAt.ts';
+import { screen, waitFor, within } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it } from 'vitest';
+import ListDetailPage from './ListDetailPage.svelte';
+
+const SLUG = ExtendedUserSettingsMappedMock.slug;
+
+// The foreign List under the signed-in user's slug.
+const OWN_LIST = {
+  ...FOREIGN_LIST_CASE.list,
+  user: SLUG,
+} as const satisfies ListRef;
+
+const OWN_LIST_PATH = `/users/${SLUG}/lists/${OWN_LIST.slug}`;
+
+const OWN_LIST_ITEMS_URL =
+  `http://localhost${OWN_LIST_PATH}/items/:type/:sort_by/:sort_how`;
+
+// Another user owns it, so its cover tells the owner from the signed-in user.
+const FOREIGN_SUMMARY: MediaListSummary = {
+  ...FOREIGN_LIST_CASE.summaryRead.mapped,
+  user: OTHER_USER_PROFILE,
+};
+
+const CASES = [
+  {
+    ...FOREIGN_LIST_CASE,
+    summary: FOREIGN_SUMMARY,
+    sort: { trigger: 'Sort by: Release Date', segment: 'released/desc' },
+    ranks: [],
+  },
+  {
+    name: 'an own List',
+    list: OWN_LIST,
+    summary: FOREIGN_LIST_CASE.summaryRead.mapped,
+    pagePath: OWN_LIST_PATH,
+    itemsRead: { url: OWN_LIST_ITEMS_URL, path: `${OWN_LIST_PATH}/items` },
+    sort: { trigger: 'Sort by: Release Date', segment: 'released/desc' },
+    ranks: [],
+  },
+  {
+    ...OFFICIAL_LIST_CASE,
+    summary: OFFICIAL_LIST_CASE.summaryRead.mapped,
+    sort: { trigger: 'Sort by: Rank', segment: 'rank/asc' },
+    ranks: ['1', '2', '3'],
+  },
+] as const;
+
+const [FOREIGN, OWN, OFFICIAL] = CASES;
+
+type RenderPageParams = {
+  list: ListRef;
+  summary: MediaListSummary;
+  pagePath: string;
+};
+
+async function renderPage({ list, summary, pagePath }: RenderPageParams) {
+  openAt(pagePath);
+  const { container, userLoaded } = renderComponent(ListDetailPage, {
+    props: { list, summary },
+  });
+  await userLoaded;
+
+  return container;
+}
+
+const coverOf = (container: HTMLElement) =>
+  assertDefined(container.querySelector<HTMLElement>('.trakt-user-cover'));
+
+describe('section: ListDetailPage', () => {
+  beforeEach(() => {
+    stubClientRects();
+    servePaged({ url: OWN_LIST_ITEMS_URL, body: ForeignListItemsResponseMock });
+  });
+
+  describe.each(CASES)('$name', (each) => {
+    it("should title the page with the List's name, linked to the List, over its description", async () => {
+      await renderPage(each);
+
+      const { name, description } = each.summary;
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', each.pagePath);
+      expect(document.title).toBe(`${name} · Trakt Classic`);
+      expect(follows(link, screen.getByText(description))).toBe(true);
+    });
+
+    it('should read the List at its own sort, which dots no control', async () => {
+      const requests = await captureRequests(async () => {
+        const container = await renderPage(each);
+        await waitFor(() =>
+          expect(posterGridCells(container).length).toBeGreaterThan(0)
+        );
+      }, { pathIncludes: '/items/' });
+
+      expect(requests).toContain(
+        `GET ${each.itemsRead.path}/all/${each.sort.segment}`,
+      );
+      expect([isTriggerChanged(each.sort.trigger), isGearDotted()])
+        .toEqual([false, false]);
+    });
+
+    it('should badge the cards with their ranks only as the List says, with no favourite quick-icon', async () => {
+      const container = await renderPage(each);
+
+      await waitFor(() =>
+        expect(posterGridCells(container).length).toBeGreaterThan(0)
+      );
+      expect(rankBadges(container)).toEqual(each.ranks);
+      expect(container.querySelector('[data-action="favorite"]')).toBeNull();
+    });
+  });
+
+  it("should hand the toolbar the List's watched share", async () => {
+    servePaged({
+      url: FOREIGN.itemsRead.url,
+      body: PartlyWatchedWatchlistResponseMock,
+      itemCount: 3,
+    });
+    await renderPage(FOREIGN);
+
+    await waitFor(() =>
+      expect(countStat('Watched')).toHaveTextContent(
+        /^66% Watched 2 \/ 3 items$/,
+      )
+    );
+  });
+
+  it('should show the empty text for an empty List', async () => {
+    servePaged({ url: FOREIGN.itemsRead.url, body: [] });
+    await renderPage(FOREIGN);
+
+    expect(await screen.findByText('This list is empty.')).toBeVisible();
+  });
+
+  it("should read another List at that List's own sort", async () => {
+    const requests = await captureRequests(async () => {
+      openAt(FOREIGN.pagePath);
+      const { container, userLoaded, rerender } = renderComponent(
+        ListDetailPage,
+        { props: { list: FOREIGN.list, summary: FOREIGN.summary } },
+      );
+      await userLoaded;
+      await waitFor(() =>
+        expect(posterGridCells(container).length).toBeGreaterThan(0)
+      );
+
+      openAt(OFFICIAL.pagePath);
+      await rerender({ list: OFFICIAL.list, summary: OFFICIAL.summary });
+      await waitFor(() =>
+        expect(isTriggerChanged(OFFICIAL.sort.trigger)).toBe(false)
+      );
+    }, { pathIncludes: '/items/' });
+
+    expect(requests).toContain(
+      `GET ${OFFICIAL.itemsRead.path}/all/${OFFICIAL.sort.segment}`,
+    );
+  });
+
+  describe('cover', () => {
+    it("should draw the signed-in user's own cover, under the Lists tab, for an own List", async () => {
+      const container = await renderPage(OWN);
+
+      const cover = coverOf(container);
+      expect(cover).toHaveClass('has-tabs');
+      expect(within(cover).getByRole('link', { current: 'page' }))
+        .toHaveTextContent('Lists');
+    });
+
+    it("should draw the owner's tab-less cover for a foreign List", async () => {
+      const container = await renderPage(FOREIGN);
+
+      const cover = coverOf(container);
+      expect(cover).not.toHaveClass('has-tabs');
+      expect(within(cover).getByRole('heading', { level: 1 }))
+        .toHaveTextContent(/^Kim Kitsuragi$/);
+      expect(cover.querySelector(`img[src="${OTHER_USER_PROFILE.avatar.url}"]`))
+        .not.toBeNull();
+    });
+
+    it('should draw Trakt over Official List, with the placeholder avatar, for an official List', async () => {
+      const container = await renderPage(OFFICIAL);
+
+      const cover = coverOf(container);
+      const heading = within(cover).getByRole('heading', { level: 1 });
+      expect(cover).not.toHaveClass('has-tabs');
+      expect(heading).toHaveTextContent(/^Trakt$/);
+      expect(follows(heading, within(cover).getByText('Official List')))
+        .toBe(true);
+      expect(cover.querySelector(`img[src="${PLACEHOLDERS.avatar}"]`))
+        .not.toBeNull();
+    });
+  });
+});

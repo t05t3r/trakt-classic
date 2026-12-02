@@ -1,8 +1,8 @@
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
-import { UnairedSeasonWatchlistResponseMock } from '$mocks/data/users/response/UnairedSeasonWatchlistResponseMock.ts';
 import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
+import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { WATCHLIST_SEGMENTS } from '$mocks/data/users/WATCHLIST_SEGMENTS.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import {
@@ -11,19 +11,16 @@ import {
 } from '$test/beds/query/describeListReadQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
+import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
 import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { describe, expect, it } from 'vitest';
 import { watchlistQuery, type WatchlistType } from './watchlistQuery.ts';
 
 type WatchlistParams = ListReadParams<WatchlistType>;
 
-function watchlist(
-  { type, sortBy = 'rank', sortHow = 'asc', genres }: WatchlistParams = {},
-) {
-  return watchlistQuery({ type, sortBy, sortHow, filter: { genres } });
+function watchlist(params?: WatchlistParams) {
+  return watchlistQuery(toListReadArgs(params));
 }
 
 function readWatchlist(params?: WatchlistParams) {
@@ -72,21 +69,6 @@ describe('watchlistQuery', () => {
     );
   });
 
-  it('should read a season with a null air date as aired at no known date', async () => {
-    servePaged({
-      url: USER_WATCHLIST_URL,
-      body: UnairedSeasonWatchlistResponseMock,
-    });
-
-    expect(await readWatchlist()).toEqual([
-      expect.objectContaining({
-        entry: expect.objectContaining({
-          season: expect.objectContaining({ airDate: MAX_DATE }),
-        }),
-      }),
-    ]);
-  });
-
   describe('invalidation', () => {
     it.each([
       InvalidateAction.Watchlisted('movie'),
@@ -102,7 +84,7 @@ describe('watchlistQuery', () => {
       );
 
       expect(await invalidate(action)).toEqual([
-        'GET /users/me/watchlist/all/rank/asc',
+        `GET ${WATCHLIST_PATH}/all/rank/asc`,
       ]);
     });
 

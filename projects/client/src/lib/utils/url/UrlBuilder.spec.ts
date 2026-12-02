@@ -449,20 +449,20 @@ describe('util: UrlBuilder', () => {
   });
 
   describe('lists.official', () => {
-    it('should point at the official list page', () => {
-      expect(UrlBuilder.lists.official('top-gun-collection')).to.equal(
-        '/lists/official/top-gun-collection',
+    it('should point at the official list page by its id', () => {
+      expect(UrlBuilder.lists.official(1234)).to.equal(
+        '/lists/official/1234',
       );
     });
 
     it('should keep the path literal in its type', () => {
       expectTypeOf(UrlBuilder.lists.official).returns
-        .toEqualTypeOf<`/lists/official/${string}`>();
+        .toEqualTypeOf<`/lists/official/${number}`>();
     });
 
-    it('should take the slug only', () => {
+    it('should take the id only', () => {
       expectTypeOf(UrlBuilder.lists.official).parameters
-        .toEqualTypeOf<[string]>();
+        .toEqualTypeOf<[number]>();
     });
   });
 

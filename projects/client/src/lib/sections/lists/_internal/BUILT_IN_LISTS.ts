@@ -1,19 +1,16 @@
 import type { Pathname } from '$app/types';
 import * as m from '$lib/features/i18n/messages.ts';
+import type { ListGridDescriptor } from '$lib/sections/lists/ListGridPageProps.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
-type BuiltInList = Readonly<{
-  title: () => string;
-  description: () => string;
-  emptyText: () => string;
-  href: (slug: string) => Pathname;
-  // Whether each card carries its rank badge.
-  hasRank: boolean;
-  // Whether each card carries the favourite quick-icon.
-  hasFavorite: boolean;
-  // Whether the toolbar shows the watched share: a played item leaves the watchlist, so its share stays 0.
-  hasWatchedShare: boolean;
-}>;
+type BuiltInList =
+  & Readonly<{
+    title: () => string;
+    description: () => string;
+    emptyText: () => string;
+    href: (slug: string) => Pathname;
+  }>
+  & Pick<ListGridDescriptor, 'hasRank' | 'hasFavorite' | 'hasWatchedShare'>;
 
 export const BUILT_IN_LISTS = {
   watchlist: {
@@ -23,6 +20,7 @@ export const BUILT_IN_LISTS = {
     href: UrlBuilder.lists.watchlist,
     hasRank: false,
     hasFavorite: false,
+    // A played item leaves the watchlist, so its share would stay 0.
     hasWatchedShare: false,
   },
   favorites: {

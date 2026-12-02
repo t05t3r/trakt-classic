@@ -8,4 +8,6 @@ export type StatusFrameProps<T> = {
   children: Snippet<[T]>;
   // The id of what describes the retry.
   describedBy?: string;
+  // Off when the caller shows the loading elsewhere; the frame still reads busy.
+  hasSpinner?: boolean;
 };

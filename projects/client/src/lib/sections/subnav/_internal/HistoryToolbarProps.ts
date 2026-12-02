@@ -1,4 +1,5 @@
 import type { HistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
+import type { HistoryStats } from '$lib/features/history/stores/useHistoryStats.ts';
 import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
 import type { Dividers } from '$lib/stores/useDividers.ts';
 
@@ -7,11 +8,9 @@ export type HistoryToolbarProps = {
   params: HistoryParams;
   // The screen's own instance too, which its grid reads.
   dividers: Dividers;
-  // Blank while it is undefined.
-  itemCount?: number;
-  // Left out while it is undefined: hidden, loading or failed.
-  plays?: number;
-  // Shown with no figure, as a blank item count is, while the cards are held.
-  isPlaysBlank: boolean;
+  // The read's count: undefined while it may still land, null once the counts landed without one, or failed.
+  itemCount: number | null | undefined;
+  // The account's: undefined while they load, null where they show no figure.
+  totals: HistoryStats | null | undefined;
   host: ToolbarHost;
 };

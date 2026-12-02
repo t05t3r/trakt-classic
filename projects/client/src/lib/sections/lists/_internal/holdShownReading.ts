@@ -28,8 +28,6 @@ export type HeldReading<V, R extends SectionReading> = Readonly<{
   section: Pick<R, 'status' | 'pages'> | undefined;
   // A later read is on its way while the shown reading stays.
   pending: boolean;
-  // The held cards belong to other values than the live ones, which a reload never does.
-  holdsOtherValues: boolean;
 }>;
 
 // JSON drops an undefined field, so this is the values' key without their page.
@@ -53,7 +51,6 @@ export function holdShownReading<
       live,
       section: live,
       pending: false,
-      holdsOtherValues: false,
     };
   }
 
@@ -73,6 +70,5 @@ export function holdShownReading<
       },
     },
     pending: true,
-    holdsOtherValues: held.key !== key,
   };
 }

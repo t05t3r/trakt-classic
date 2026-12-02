@@ -8,33 +8,59 @@
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import type { UserCoverProps } from './_internal/UserCoverProps.ts';
 
-  const { cover, user, isPrivate = false, tabs }: UserCoverProps = $props();
+  const {
+    cover,
+    user,
+    isPrivate = false,
+    tabs,
+    hasFade = false,
+    subtitle,
+  }: UserCoverProps = $props();
 
   const DASHBOARD = UrlBuilder.dashboard();
 </script>
 
-<section class="trakt-user-cover">
+<section class="trakt-user-cover" class:has-tabs={tabs !== undefined}>
   <HeroBackdrop src={cover} position="cover" />
-  <div class="cover-shade"></div>
+  {#if !tabs || hasFade}
+    <div class="cover-shade"></div>
+  {/if}
   <div class="cover-content">
     <ContainerPage>
       {#if user}
+        {@const name = toDisplayableName(user)}
+        {#snippet avatar()}
+          <LazyImage src={user.avatar.url} alt="" kind="avatar" loading="eager" />
+        {/snippet}
         <div class="cover-identity">
-          <!-- The name links to the same page, so the avatar's link stays out of the tab order. -->
-          <a class="cover-avatar" href={resolve(DASHBOARD)} tabindex="-1" aria-hidden="true">
-            <LazyImage src={user.avatar.url} alt="" kind="avatar" loading="eager" />
-          </a>
+          {#if tabs}
+            <!-- The name links to the same page, so the avatar's link stays out of the tab order. -->
+            <a class="cover-avatar" href={resolve(DASHBOARD)} tabindex="-1" aria-hidden="true">
+              {@render avatar()}
+            </a>
+          {:else}
+            <div class="cover-avatar">{@render avatar()}</div>
+          {/if}
           <h1 class="cover-title">
-            <a class="cover-name" href={resolve(DASHBOARD)}>{toDisplayableName(user)}</a>
+            {#if tabs}
+              <a class="cover-name" href={resolve(DASHBOARD)}>{name}</a>
+            {:else}
+              {name}
+            {/if}
             {#if isPrivate}
               <PrivateLabel />
             {/if}
           </h1>
+          {#if subtitle}
+            <p class="cover-subtitle">{subtitle}</p>
+          {/if}
         </div>
       {/if}
     </ContainerPage>
   </div>
-  <div class="cover-tabs">{@render tabs()}</div>
+  {#if tabs}
+    <div class="cover-tabs">{@render tabs()}</div>
+  {/if}
 </section>
 
 <style lang="scss">
@@ -43,13 +69,21 @@
   .trakt-user-cover {
     position: relative;
     overflow: hidden;
-    height: var(--cover-height-slim);
+    height: var(--cover-height-tabless);
     background: var(--color-background);
     color: var(--color-text-primary);
+
+    &.has-tabs {
+      height: var(--cover-height-slim);
+    }
 
     .cover-shade {
       position: absolute;
       inset: var(--ni-0);
+      background: var(--gradient-cover-fade-tabless);
+    }
+
+    &.has-tabs .cover-shade {
       background: var(--gradient-cover-fade);
     }
 
@@ -95,10 +129,25 @@
       text-decoration: none;
     }
 
+    .cover-subtitle {
+      margin: var(--ni-0);
+      font-family: var(--font-family-heading);
+      font-size: var(--font-size-cover-subtitle);
+      font-weight: var(--font-weight-heading-light);
+      text-shadow: var(--text-shadow-on-image);
+    }
+
     .cover-tabs {
       position: absolute;
       inset-inline: var(--ni-0);
       inset-block-end: var(--ni-0);
+    }
+
+    // Classic leaves the tab-less cover's fade off phones.
+    @include for-mobile {
+      &:not(.has-tabs) .cover-shade {
+        display: none;
+      }
     }
   }
 </style>

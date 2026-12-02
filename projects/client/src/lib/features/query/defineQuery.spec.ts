@@ -8,6 +8,9 @@ import { setMarker } from '$lib/utils/date/marker.ts';
 import { ITEMS_URL } from '$mocks/data/users/ITEMS_URL.ts';
 import { LIST_ID } from '$mocks/data/users/LIST_ID.ts';
 import { server } from '$mocks/server.ts';
+import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
+import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
+import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -122,10 +125,12 @@ describe('defineInfiniteQuery', () => {
 
 type SpecListParams = ApiParams & { listId: string; page?: number };
 
+const SPEC_LIST_URL = 'http://localhost/define-query-spec';
+
 const specListRequest = async (
   { fetch = globalThis.fetch }: SpecListParams,
 ) => {
-  await fetch('http://localhost/define-query-spec');
+  await fetch(SPEC_LIST_URL);
   return { status: 200, body: [] };
 };
 
@@ -157,16 +162,28 @@ const specListPagesQuery = defineInfiniteQuery({
 });
 
 describe('invalidations given by params', () => {
-  it('should key a query by the invalidations its params give', () => {
-    const keys = [specListQuery, specListPagesQuery].map((query) =>
-      query({ listId: 'own' }).queryKey
-    );
+  it.each([
+    {
+      name: 'a query',
+      factory: () => createTestBedQuery(specListQuery({ listId: 'own' })),
+    },
+    {
+      name: 'an infinite query',
+      factory: () =>
+        createTestBedInfiniteQuery(specListPagesQuery({ listId: 'own' })),
+    },
+  ])(
+    'should refetch $name only when an item is listed in its list',
+    async ({ factory }) => {
+      server.use(http.get(SPEC_LIST_URL, () => HttpResponse.json([])));
+      const invalidate = await observeInvalidation(factory);
 
-    keys.forEach((key) => {
-      expect(key).toContain(InvalidateAction.ListedIn('own'));
-      expect(key).not.toContain(InvalidateAction.ListedIn('other'));
-    });
-  });
+      expect(await invalidate(InvalidateAction.ListedIn('other'))).toEqual([]);
+      expect(await invalidate(InvalidateAction.ListedIn('own'))).toEqual([
+        'GET /define-query-spec',
+      ]);
+    },
+  );
 
   it('should mark a request with the markers its params give', async () => {
     const urls: string[] = [];

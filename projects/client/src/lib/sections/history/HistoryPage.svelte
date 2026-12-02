@@ -8,6 +8,7 @@
   } from '$lib/features/history/stores/useHistoryItems.ts';
   import { useHistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
   import { useHistoryStats } from '$lib/features/history/stores/useHistoryStats.ts';
+  import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
   import { toPlayMinutes } from '$lib/features/history/toPlayMinutes.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
@@ -41,9 +42,6 @@
 
   const dividers = useDividers();
   const { shown } = dividers;
-
-  const toItemCount = (count: number | undefined) =>
-    count === undefined ? undefined : ($stats?.items ?? count);
 </script>
 
 <PageTitle title={m.page_title_history()} />
@@ -52,18 +50,17 @@
   values={$values}
   read={(current) =>
     useHistoryItems({ values: current, replacePage: params.replacePage })}
-  selected="history"
+  coverChoice={{ selected: 'history' }}
   emptyText={toEmptyText}
 >
-  {#snippet toolbar({ values: current, reading, pending, host })}
+  {#snippet toolbar({ values: current, reading, host })}
     <ToolbarFilterBand filter={current.item}>
       {#snippet toolbar()}
         <HistoryToolbar
           {params}
           {dividers}
-          itemCount={toItemCount(reading?.itemCount)}
-          plays={$stats?.plays}
-          isPlaysBlank={pending}
+          itemCount={toKnownItemCount(reading)}
+          totals={$stats}
           {host}
         />
       {/snippet}

@@ -158,8 +158,8 @@ export const UrlBuilder = {
       `/users/${id}/lists/${slug}`,
   }),
   lists: {
-    official: (slug: string): `/lists/official/${string}` =>
-      `/lists/official/${slug}`,
+    official: (id: number): `/lists/official/${number}` =>
+      `/lists/official/${id}`,
     home: (): '/users/me/lists' => '/users/me/lists',
     watchlist: (user: string): `/users/${string}/watchlist` =>
       `/users/${user}/watchlist`,

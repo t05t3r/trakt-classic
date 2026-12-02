@@ -4,14 +4,24 @@
   import UserCover from '$lib/sections/user-cover/UserCover.svelte';
   import type { UserCoverPageProps } from './_internal/UserCoverPageProps.ts';
 
-  const { cover, selected, children }: UserCoverPageProps = $props();
+  const { cover, coverChoice, children }: UserCoverPageProps = $props();
 
   const user = useUser().settings;
 </script>
 
-<UserCover {cover} user={$user} isPrivate={$user?.isPrivate}>
-  {#snippet tabs()}
-    <ProfileTabs {selected} />
-  {/snippet}
-</UserCover>
+{#if 'owner' in coverChoice}
+  <UserCover
+    {cover}
+    user={coverChoice.owner}
+    isPrivate={coverChoice.owner.private}
+    subtitle={coverChoice.subtitle}
+  />
+{:else}
+  {@const { selected, hasFade } = coverChoice}
+  <UserCover {cover} user={$user} isPrivate={$user?.isPrivate} {hasFade}>
+    {#snippet tabs()}
+      <ProfileTabs {selected} />
+    {/snippet}
+  </UserCover>
+{/if}
 {@render children()}

@@ -13,7 +13,7 @@
 
   const {
     movie,
-    officialList,
+    collection,
     stats,
     commentsStatus,
     castStatus,
@@ -30,9 +30,9 @@
   );
 </script>
 
-{#snippet officialListCrumb()}
-  {#if $officialList}
-    <a href={resolve(UrlBuilder.lists.official($officialList.slug))}>{$officialList.name}</a>
+{#snippet collectionCrumb()}
+  {#if $collection}
+    <a href={resolve(UrlBuilder.lists.official($collection.id))}>{$collection.name}</a>
   {/if}
 {/snippet}
 
@@ -47,7 +47,7 @@
       title: $movie.title,
       year: $movie.year,
       certification: $movie.certification,
-      breadcrumb: $officialList ? officialListCrumb : undefined,
+      breadcrumb: $collection ? collectionCrumb : undefined,
     }}
     poster={{ src: $movie.poster.url.thumb, title: $movie.title }}
     stats={$stats}

@@ -11,6 +11,10 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
+import { kindsOf } from '$test/beds/query/kindsOf.ts';
+import { nextOf } from '$test/beds/query/nextOf.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -30,7 +34,7 @@ const toNames = (lists: ReadonlyArray<MediaListSummary> | undefined) =>
 
 describe('store: usePersonalLists', () => {
   it('should read the personal lists', async () => {
-    const lists = await renderStore(() => usePersonalLists());
+    const { lists } = await renderStore(() => usePersonalLists());
 
     expect(await readKnown(lists)).toEqual(PersonalListsMappedMock);
   });
@@ -43,7 +47,7 @@ describe('store: usePersonalLists', () => {
         return pagedResponse({ body: PersonalListsResponseMock });
       }),
     );
-    const lists = await renderStore(() => usePersonalLists());
+    const { lists } = await renderStore(() => usePersonalLists());
 
     await readKnown(lists);
 
@@ -65,7 +69,7 @@ describe('store: usePersonalLists', () => {
           pageCount: 2,
         }),
     });
-    const lists = await renderStore(() => usePersonalLists());
+    const { lists } = await renderStore(() => usePersonalLists());
 
     expect(toNames(await readKnown(lists))).toEqual([
       'Watch next',
@@ -80,7 +84,7 @@ describe('store: usePersonalLists', () => {
         url: LISTS_URL,
         answer: () => pagedResponse({ body: PersonalListsResponseMock }),
       });
-      const lists = await renderStore(() => usePersonalLists());
+      const { lists } = await renderStore(() => usePersonalLists());
 
       expect(await firstValueFrom(lists)).toBeUndefined();
     });
@@ -93,7 +97,7 @@ describe('store: usePersonalLists', () => {
       });
       failed.release();
       const { lists, waitForQueriesIdle } = await renderStore(() => ({
-        lists: usePersonalLists(),
+        ...usePersonalLists(),
         waitForQueriesIdle: useWaitForQueriesIdle(),
       }));
       // A bound read, so it sees the failure rather than a refetch on subscribe.
@@ -106,7 +110,7 @@ describe('store: usePersonalLists', () => {
 
     it('should keep the lists it has while a refetch loads a further page', async () => {
       const { lists, invalidate } = await renderStore(() => ({
-        lists: usePersonalLists(),
+        ...usePersonalLists(),
         ...useInvalidator(),
       }));
       const states = collectDistinctStates(lists);
@@ -140,6 +144,43 @@ describe('store: usePersonalLists', () => {
         ['My personal list'],
         ['Watch next', 'Favourites'],
       ]);
+    });
+  });
+
+  describe('status', () => {
+    it('should read as loading while the first page loads', async () => {
+      holdRequest({ method: 'get', url: LISTS_URL });
+      const { status } = await renderStore(() => usePersonalLists());
+
+      expect(await firstValueFrom(status)).toEqual({ kind: 'loading' });
+    });
+
+    it('should read the lists as ready', async () => {
+      const { status } = await renderStore(() => usePersonalLists());
+
+      expect((await nextOf(status, 'ready')).data).toEqual(
+        PersonalListsMappedMock,
+      );
+    });
+
+    it('should read no lists as empty', async () => {
+      servePaged({ url: LISTS_URL, body: [] });
+      const { status } = await renderStore(() => usePersonalLists());
+
+      expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
+    });
+
+    it('should read a failed read as error, and its retry as loading, then ready', async () => {
+      failOnce(LISTS_URL);
+      const { status } = await renderStore(() => usePersonalLists());
+      const kinds = kindsOf(status);
+
+      const failed = await nextOf(status, 'error');
+      failed.retry();
+      const ready = await nextOf(status, 'ready');
+
+      expect(ready.data).toEqual(PersonalListsMappedMock);
+      expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
     });
   });
 });

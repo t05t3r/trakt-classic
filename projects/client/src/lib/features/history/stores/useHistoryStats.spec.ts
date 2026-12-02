@@ -62,8 +62,17 @@ describe('store: useHistoryStats', () => {
       { name: 'an episode filter', search: '?episode=12' },
       { name: 'a show filter', search: '?show=12' },
       { name: 'a season filter', search: '?season=12' },
-    ])('should read nothing under $name', async ({ search }) => {
-      expect(await readSettled(statsAt({ search }))).toBeUndefined();
+    ])('should read no figures under $name', async ({ search }) => {
+      expect(await readSettled(statsAt({ search }))).toBeNull();
+    });
+
+    it('should read no figures under a filter while the stats load', async () => {
+      const hold = holdRequest({ method: 'get', url: USER_STATS_URL });
+      const stats = await renderStore(statsAt({ search: '?genres=drama' }));
+      const seen = collectDistinctStates(stats);
+
+      await hold.requested;
+      expect(seen).toEqual([null]);
     });
 
     it('should stay readable on a later page', async () => {
@@ -86,10 +95,10 @@ describe('store: useHistoryStats', () => {
       expect(await readKnown(stats)).toEqual(ALL_STATS);
     });
 
-    it('should read nothing when the stats fail', async () => {
+    it('should read no figures when the stats fail', async () => {
       server.use(http.get(USER_STATS_URL, notFound));
 
-      expect(await readSettled(statsAt())).toBeUndefined();
+      expect(await readSettled(statsAt())).toBeNull();
     });
 
     it('should keep its figures, and repeat none, when a refetch fails', async () => {

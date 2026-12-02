@@ -2497,7 +2497,7 @@
     },
     "text_lists_official_owner": {
       "default": "Official List",
-      "description": "Owner line under an official list's name in a list row, in place of an owner's name."
+      "description": "Owner line under an official list's name, in place of an owner's name: in a list row, and under \"Trakt\" on the official list's cover."
     },
     "text_lists_items_one": {
       "default": "Item",
@@ -2506,6 +2506,14 @@
     "text_lists_items": {
       "default": "Items",
       "description": "Label of an item count on a list row or a toolbar, read after the number and shown as its tooltip."
+    },
+    "text_lists_unit_one": {
+      "default": "List",
+      "description": "Label of a count of one personal list on the lists index's toolbar, read after the number and shown as its tooltip."
+    },
+    "text_lists_unit": {
+      "default": "Lists",
+      "description": "Label of any other count of personal lists on the lists index's toolbar, read after the number and shown as its tooltip."
     },
     "text_history_plays_one": {
       "default": "Play",
@@ -2634,6 +2642,14 @@
     "text_lists_empty_favorites": {
       "default": "You have no favorites yet.",
       "description": "Shown in place of the favorites list's grid when the user has no favorites."
+    },
+    "text_lists_empty_personal": {
+      "default": "You have no personal lists yet. Create one on trakt.tv.",
+      "description": "Shown under the Built-in rows of the lists index when the user has no personal lists."
+    },
+    "text_lists_empty_list": {
+      "default": "This list is empty.",
+      "description": "Shown in place of a personal or official list's grid when the list holds no items."
     },
     "text_lists_empty_filtered": {
       "default": "Nothing matches these filters.",

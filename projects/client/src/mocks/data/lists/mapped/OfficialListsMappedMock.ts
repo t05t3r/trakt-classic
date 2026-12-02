@@ -13,6 +13,7 @@ export const OfficialListsMappedMock: MediaListSummary[] = [
     'sortBy': 'added',
     'sortHow': 'asc',
     'privacy': 'public',
+    'displayNumbers': false,
     'user': {
       'username': 'Trakt',
       'id': 0,

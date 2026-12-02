@@ -1,7 +1,10 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import ListItemsPageHost from '$test/beds/lists/ListItemsPageHost.svelte';
+import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { screen, within } from '@testing-library/svelte';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { tick } from 'svelte';
@@ -33,7 +36,7 @@ const readStreams = () => {
   const streams = new Map<number, BehaviorSubject<Reading>>();
   const read = ({ page }: { page: number }) => {
     const stream = new BehaviorSubject(
-      readingOf({ kind: 'loading' }, { current: page, total: undefined }),
+      readingOf(LOADING_STATUS, { current: page, total: undefined }),
     );
     streams.set(page, stream);
     return stream;
@@ -47,9 +50,6 @@ const readStreams = () => {
 };
 
 const readReady = () => of(readingOf(READY));
-
-const cells = (container: HTMLElement) =>
-  container.querySelectorAll('.trakt-poster-grid > li');
 
 const toolbarOutput = () =>
   screen.getByRole('status', { name: 'Toolbar reading' });
@@ -70,14 +70,14 @@ describe('ListItemsPage', () => {
     const { container } = renderComponent(ListItemsPageHost, {
       props: {
         values: PAGE_1,
-        read: () => of(readingOf({ kind: 'loading' })),
+        read: () => of(readingOf(LOADING_STATUS)),
       },
     });
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(toolbarOutput()).toHaveTextContent(/^Page 1, loading$/);
     expect(screen.queryByText(/^Nothing on page/)).toBeNull();
-    expect(cells(container)).toHaveLength(0);
+    expect(posterGridCells(container)).toHaveLength(0);
   });
 
   it('should hand the grid the rows and the values', () => {
@@ -146,10 +146,10 @@ describe('ListItemsPage', () => {
       expect(busy(container)).not.toBeNull();
     });
 
-    it('should hand the toolbar the new values, their loading reading and the hold', async () => {
+    it('should hand the toolbar the new values and their loading reading', async () => {
       await renderLanded();
 
-      expect(toolbarOutput()).toHaveTextContent(/^Page 2, loading, held$/);
+      expect(toolbarOutput()).toHaveTextContent(/^Page 2, loading$/);
     });
 
     it('should show the new page with the total held until its own is known', async () => {
@@ -189,21 +189,21 @@ describe('ListItemsPage', () => {
       await land(2, { kind: 'empty' });
 
       expect(screen.getByText('Nothing on page 2 of 3')).toBeVisible();
-      expect(cells(container)).toHaveLength(0);
+      expect(posterGridCells(container)).toHaveLength(0);
     });
 
     it('should offer a retry once it fails', async () => {
       const { container, land } = await renderLanded();
 
-      await land(2, { kind: 'error', retry: NOOP_FN });
+      await land(2, FAILED_STATUS);
 
       expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
-      expect(cells(container)).toHaveLength(0);
+      expect(posterGridCells(container)).toHaveLength(0);
     });
   });
 
   describe('a reload under the same values', () => {
-    it('should keep the cards busy and hand the toolbar no hold', async () => {
+    it('should keep the cards busy and hand the toolbar the loading reading', async () => {
       const { read, land } = readStreams();
       const { container } = renderComponent(ListItemsPageHost, {
         props: { values: PAGE_1, read },
@@ -211,7 +211,7 @@ describe('ListItemsPage', () => {
       await land(1, READY);
       const cell = gridButton();
 
-      await land(1, { kind: 'loading' });
+      await land(1, LOADING_STATUS);
 
       expect(gridButton()).toBe(cell);
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
@@ -251,7 +251,7 @@ describe('ListItemsPage', () => {
       expect(screen.getByRole('list', { name: 'Grid under {"page":1}' }))
         .toBeInTheDocument();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-      expect(toolbarOutput()).toHaveTextContent(/^Page 2, unread, held$/);
+      expect(toolbarOutput()).toHaveTextContent(/^Page 2, unread$/);
     });
 
     it('should swap in the new cards once their read gives them', async () => {
@@ -268,6 +268,39 @@ describe('ListItemsPage', () => {
     });
   });
 
+  describe('the cover', () => {
+    it('should put the page under the tab of the own cover it is given', async () => {
+      const { userLoaded } = renderComponent(ListItemsPageHost, {
+        props: {
+          values: PAGE_1,
+          read: readReady,
+          coverChoice: { selected: 'history' },
+        },
+      });
+      await userLoaded;
+
+      expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(
+        'History',
+      );
+    });
+
+    it("should put the page under an owner's cover", async () => {
+      const { userLoaded } = renderComponent(ListItemsPageHost, {
+        props: {
+          values: PAGE_1,
+          read: readReady,
+          coverChoice: { owner: OTHER_USER_PROFILE },
+        },
+      });
+      await userLoaded;
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        /^Kim Kitsuragi$/,
+      );
+      expect(gridButton()).toHaveTextContent(/^Heretic on page 1$/);
+    });
+  });
+
   it('should hold no cards across values that turned undefined', async () => {
     const { read, land } = readStreams();
     const { container, rerender } = renderComponent(ListItemsPageHost, {
@@ -278,7 +311,7 @@ describe('ListItemsPage', () => {
     await rerender({ values: undefined, read });
     await rerender({ values: PAGE_2, read });
 
-    expect(cells(container)).toHaveLength(0);
+    expect(posterGridCells(container)).toHaveLength(0);
     expect(toolbarOutput()).toHaveTextContent(/^Page 2, loading$/);
   });
 });

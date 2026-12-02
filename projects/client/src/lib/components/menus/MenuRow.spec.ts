@@ -1,4 +1,5 @@
 import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLabel } from '$test/beds/menus/menuLabel.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
@@ -49,9 +50,7 @@ describe('component: MenuRow', () => {
 
     const label = screen.getByText('Watchlist');
     const check = assertDefined(container.querySelector('.menu-row-check'));
-    expect(
-      label.compareDocumentPosition(check) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(follows(label, check)).toBe(true);
   });
 
   it('should show the spinner while the state is unknown', () => {
@@ -95,10 +94,7 @@ describe('component: MenuRow', () => {
     );
     expect(glyphClasses(column)).toEqual(['glyph']);
     expect(column).toHaveAttribute('aria-hidden', 'true');
-    expect(
-      column.compareDocumentPosition(screen.getByText('Watchlist')) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(follows(column, screen.getByText('Watchlist'))).toBe(true);
     expect(container.querySelector('.menu-row-check svg')).toBeNull();
   });
 

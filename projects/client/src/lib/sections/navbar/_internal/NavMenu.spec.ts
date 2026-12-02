@@ -8,6 +8,7 @@ import { tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
 
 // useMedia keeps each query's first answer, so the whole spec runs on a mouse.
@@ -146,13 +147,11 @@ describe('component: NavMenu', () => {
     await fireEvent.click(profileTrigger());
 
     // Every item's row; the action row, a button, holds no menu row.
-    const rows = screen.getAllByRole('menuitem')
-      .filter((row) => row.hasAttribute('href'))
-      .map((row) => [
-        row.textContent?.trim(),
-        isMenuRowChecked(row),
-        glyphClasses(row),
-      ]);
+    const rows = menuLinkRows().map((row) => [
+      row.textContent?.trim(),
+      isMenuRowChecked(row),
+      glyphClasses(row),
+    ]);
     expect(rows).toEqual([['History', false, []], ['Lists', true, []]]);
   });
 

@@ -7,7 +7,7 @@ export type RatingsToolbarProps = {
   params: RatingsParams;
   // The screen's own instance too, which its grid reads.
   dividers: Dividers;
-  // Blank while it is undefined.
-  itemCount?: number;
+  // Undefined while it may still land, which holds the last count; null once the counts landed without one, or failed.
+  itemCount?: number | null;
   host: ToolbarHost;
 };

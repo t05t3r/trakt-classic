@@ -82,13 +82,14 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should draw the focus ring inside the box, with a copy above the content', async () => {
+  it('should draw the focus ring inside the box, rounded as the box, with a copy above the content', async () => {
     expect(await compileRule('@include inset-focus-ring;')).toBe(
       [
         'a:focus-visible{outline-offset:var(--ni-neg-1)}',
         'a:focus-visible::after{content:"";',
         'position:absolute;',
         'inset:var(--ni-0);',
+        'border-radius:inherit;',
         'z-index:var(--layer-raised);',
         'outline:inherit;',
         'outline-offset:inherit;',
@@ -210,6 +211,12 @@ describe('style: mixins', () => {
         'a{opacity:var(--action-blocked-opacity);cursor:not-allowed}',
         'a:focus-visible{opacity:1}',
       ].join(''),
+    );
+  });
+
+  it("should set a section's surface as a flow root", async () => {
+    expect(await compileRule('@include section-surface;')).toBe(
+      'a{display:flow-root;background:var(--color-surface)}',
     );
   });
 

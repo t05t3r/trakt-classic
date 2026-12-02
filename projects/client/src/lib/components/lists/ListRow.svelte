@@ -51,9 +51,10 @@
         </h4>
       </div>
       <div class="list-row-interactions no-wrap">
+        <!-- A count not yet known stays blank, so its label reads alone. -->
         <CountStat
           icon={IconFile}
-          value={toGroupedNumber(count)}
+          value={count === undefined ? '' : toGroupedNumber(count)}
           label={m.text_lists_items()}
         />
       </div>

@@ -1,8 +1,13 @@
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import type { ListRef } from '$lib/requests/models/ListRef.ts';
+import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
+import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
 import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
+import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { WATCHLIST_SEGMENTS } from '$mocks/data/users/WATCHLIST_SEGMENTS.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
+import { describeListCacheEntries } from '$test/beds/query/describeListCacheEntries.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -14,18 +19,33 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { idsOf } from '$test/beds/store/idsOf.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { describe, expect, it } from 'vitest';
-import { watchlistGenreCountQuery } from './watchlistGenreCountQuery.ts';
-import type { WatchlistType } from './watchlistQuery.ts';
+import { listGenreCountQuery } from './listGenreCountQuery.ts';
+import type { ListItemsType } from './listItemsQuery.ts';
 
 const DRAMA = { filter: { genres: 'drama' } };
 
 type CountParams = {
-  type?: WatchlistType;
+  list?: ListRef;
+  type?: ListItemsType;
   filter?: { genres?: string };
 };
 
+const LISTS = [
+  {
+    ...FOREIGN_LIST_CASE,
+    refetches: [`GET ${FOREIGN_LIST_CASE.itemsRead.path}/all/rank/asc`],
+  },
+  { ...OFFICIAL_LIST_CASE, refetches: [] },
+  {
+    name: 'the watchlist',
+    list: undefined,
+    itemsRead: { url: USER_WATCHLIST_URL, path: WATCHLIST_PATH },
+    refetches: [],
+  },
+] as const;
+
 function renderCount(params: CountParams) {
-  return renderSnapshot(watchlistGenreCountQuery(params), idsOf);
+  return renderSnapshot(listGenreCountQuery(params), idsOf);
 }
 
 async function readCount(params: CountParams) {
@@ -40,7 +60,12 @@ function requestCount(params: CountParams) {
   });
 }
 
-describe('watchlistGenreCountQuery', () => {
+describeListCacheEntries({
+  name: 'listGenreCountQuery: cache entries',
+  query: (list) => listGenreCountQuery({ list, ...DRAMA }),
+});
+
+describe('listGenreCountQuery', () => {
   it('should read on past a short page until an empty one', async () => {
     serveHeaderlessPages({
       url: USER_WATCHLIST_URL,
@@ -63,8 +88,8 @@ describe('watchlistGenreCountQuery', () => {
     }, { pathIncludes: '/watchlist/' });
 
     expect(requests).toEqual([
-      'GET /users/me/watchlist/all/rank/asc',
-      'GET /users/me/watchlist/all/rank/asc',
+      `GET ${WATCHLIST_PATH}/all/rank/asc`,
+      `GET ${WATCHLIST_PATH}/all/rank/asc`,
     ]);
   });
 
@@ -73,27 +98,11 @@ describe('watchlistGenreCountQuery', () => {
     async (type) => {
       // The read ends at the empty page after the only one with items.
       expect(await requestCount({ type, ...DRAMA })).toEqual([
-        `GET /users/me/watchlist/${type}/rank/asc`,
-        `GET /users/me/watchlist/${type}/rank/asc`,
+        `GET ${WATCHLIST_PATH}/${type}/rank/asc`,
+        `GET ${WATCHLIST_PATH}/${type}/rank/asc`,
       ]);
     },
   );
-
-  it('should ask for 250 items of the genre without extended info', async () => {
-    const searches = recordSearches(USER_WATCHLIST_URL, []);
-
-    await readCount(DRAMA);
-
-    // Every GET also carries the query's invalidation `marker`.
-    expect(searches.map((search) => Object.fromEntries(search))).toEqual([
-      expect.objectContaining({
-        genres: 'drama',
-        limit: String(MAX_PAGE_LIMIT),
-        page: '1',
-      }),
-    ]);
-    expect(searches.map((search) => search.has('extended'))).toEqual([false]);
-  });
 
   it('should not be sent without a genre', async () => {
     const requests = await captureRequests(async () => {
@@ -113,11 +122,11 @@ describe('watchlistGenreCountQuery', () => {
       InvalidateAction.Watchlisted('episode'),
     ])('should refetch on %s', async (action) => {
       const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(watchlistGenreCountQuery(DRAMA))
+        createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
       );
 
       expect(await invalidate(action)).toEqual([
-        'GET /users/me/watchlist/all/rank/asc',
+        `GET ${WATCHLIST_PATH}/all/rank/asc`,
       ]);
     });
 
@@ -126,10 +135,53 @@ describe('watchlistGenreCountQuery', () => {
       InvalidateAction.Favorited('show'),
     ])('should not refetch on %s', async (action) => {
       const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(watchlistGenreCountQuery(DRAMA))
+        createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
       );
 
       expect(await invalidate(action)).toEqual([]);
+    });
+  });
+
+  describe.each(LISTS)('$name', ({ list, itemsRead, refetches }) => {
+    const { url, path } = itemsRead;
+
+    it('should count its items of the genre by rank', async () => {
+      serveHeaderlessPages({ url, pages: [[movieListItem(481)], []] });
+
+      const requests = await captureRequests(async () => {
+        expect(await readCount({ list, ...DRAMA })).toEqual([481]);
+      }, { pathIncludes: path });
+
+      expect(requests).toEqual([
+        `GET ${path}/all/rank/asc`,
+        `GET ${path}/all/rank/asc`,
+      ]);
+    });
+
+    it('should ask for 250 items of the genre without extended info', async () => {
+      const searches = recordSearches(url, []);
+
+      await readCount({ list, ...DRAMA });
+
+      // Every GET also carries the query's invalidation `marker`.
+      expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+        expect.objectContaining({
+          genres: 'drama',
+          limit: String(MAX_PAGE_LIMIT),
+          page: '1',
+        }),
+      ]);
+      expect(searches.map((search) => search.has('extended'))).toEqual([
+        false,
+      ]);
+    });
+
+    it('should refetch only a personal list when an item is listed', async () => {
+      const invalidate = await observeInvalidation(() =>
+        createTestBedInfiniteQuery(listGenreCountQuery({ list, ...DRAMA }))
+      );
+
+      expect(await invalidate(InvalidateAction.Listed)).toEqual(refetches);
     });
   });
 });

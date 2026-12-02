@@ -8,6 +8,7 @@ import type {
   ProgressReading,
 } from '$lib/features/progress/ProgressReading.ts';
 import { sumProgressStats } from '$lib/features/progress/sumProgressStats.ts';
+import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
 import { toKnownDate } from '$lib/utils/date/toKnownDate.ts';
 import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
 import { PROGRESS_PAGE_SIZE } from '$lib/utils/PROGRESS_PAGE_SIZE.ts';
@@ -17,13 +18,6 @@ type ToProgressReadingParams = {
   watched: WatchedFilter | null;
   page: number;
 };
-
-function toStats(status: SectionStatus<ReadonlyArray<ProgressListEntry>>) {
-  if (status.kind === 'ready') return sumProgressStats(status.data);
-  if (status.kind === 'empty') return sumProgressStats([]);
-
-  return undefined;
-}
 
 export function toProgressReading(
   { status, watched, page }: ToProgressReadingParams,
@@ -42,5 +36,5 @@ export function toProgressReading(
     toCover: ({ show }) => toListItemCover({ type: 'show', show }),
   });
 
-  return { ...reading, stats: toStats(status) };
+  return { ...reading, stats: toKnownFigure(status, sumProgressStats) };
 }

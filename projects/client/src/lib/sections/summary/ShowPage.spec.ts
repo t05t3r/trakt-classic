@@ -6,6 +6,7 @@ import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/Sh
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
@@ -115,10 +116,7 @@ describe('component: ShowPage', () => {
       ShowSiloResponseMock.overview ?? '',
     );
 
-    expect(
-      tagline.compareDocumentPosition(overview) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(follows(tagline, overview)).toBe(true);
   });
 
   // The next show's summary is in the cache, as a navigation's load leaves it.
