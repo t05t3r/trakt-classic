@@ -57,6 +57,15 @@ describe('util: countText', () => {
     ])('should word $name $word', ({ count, word }) => {
       expect(countText.word({ count, unit: 'replies' })).toBe(word);
     });
+
+    it.each([
+      { name: 'one list', count: 1, word: 'List' },
+      { name: 'no lists', count: 0, word: 'Lists' },
+      { name: 'twelve lists', count: 12, word: 'Lists' },
+      { name: 'an unknown count', count: undefined, word: 'Lists' },
+    ])('should word $name $word', ({ count, word }) => {
+      expect(countText.word({ count, unit: 'lists' })).toBe(word);
+    });
   });
 
   describe('of', () => {

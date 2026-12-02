@@ -88,10 +88,7 @@ describe('selectedNavItem', () => {
     expect(selected).toBe('lists');
   });
 
-  it.each([
-    '/users/tequila_sunset/lists/watched',
-    '/users/me/lists/watched',
-  ])("should select the signed-in user's item on %s", (pathname) => {
+  describe("on a user's page", () => {
     const items: ReadonlyArray<NavItem<'history' | 'lists'>> = [
       {
         key: 'history',
@@ -107,7 +104,29 @@ describe('selectedNavItem', () => {
       },
     ];
 
-    expect(selectedNavItem({ pathname, hasError: false, items }))
-      .toBe('lists');
+    const select = (pathname: string, slug?: string) =>
+      selectedNavItem({ pathname, hasError: false, items, slug });
+
+    it.each([
+      '/users/tequila_sunset/lists/watched',
+      '/users/me/lists/watched',
+    ])("should select the signed-in user's item on %s", (pathname) => {
+      expect(select(pathname, 'tequila_sunset')).toBe('lists');
+    });
+
+    it("should select the signed-in user's item under a slug the path encodes", () => {
+      expect(select('/users/zo%C3%AB/history', 'zoë')).toBe('history');
+    });
+
+    it.each([
+      '/users/sorry_cop/lists/watched',
+      '/users/tequila_sunset_2/lists/watched',
+    ])("should select nothing on another user's %s", (pathname) => {
+      expect(select(pathname, 'tequila_sunset')).toBeUndefined();
+    });
+
+    it("should select nothing on a user's slug before the signed-in slug is known", () => {
+      expect(select('/users/tequila_sunset/lists/watched')).toBeUndefined();
+    });
   });
 });

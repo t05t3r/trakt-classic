@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="S">
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
@@ -9,7 +9,17 @@
   import { setOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
-  const { host, start, stats, options, end }: SubnavToolbarProps = $props();
+  const { host, start, figures, stats, options, end }: SubnavToolbarProps<S> =
+    $props();
+
+  // Plain, not state: each derivation holds against what the one before showed.
+  let known: S | undefined;
+
+  // A re-read clears the figures, so the last known ones stay until the new ones land.
+  const shown = $derived.by(() => {
+    if (figures !== undefined) known = figures;
+    return known;
+  });
 
   const id = $props.id();
   const panelId = `${id}-panel`;
@@ -76,38 +86,44 @@
 
 <section
   class="trakt-subnav-toolbar"
+  class:has-start={start !== undefined}
   bind:this={section}
   {@attach open && closeOnEscape}
 >
   <ContainerPage>
     <div class="toolbar-row">
+      <!-- Kept while the figures load, as it holds the row's layout. -->
       <div class="toolbar-stats">
-        {@render stats()}
-      </div>
-      <OptionsGear
-        id={gearId}
-        {open}
-        {panelId}
-        ontoggle={toggle}
-        changed={isChanged}
-      />
-      <div id={panelId} class="toolbar-panel" class:is-open={open}>
-        <div class="toolbar-start">
-          {@render start()}
-        </div>
-        {#if options}
-          <div class="toolbar-options">
-            {@render options()}
-          </div>
+        {#if shown !== undefined}
+          {@render stats(shown)}
+        {/if}
+        {#if host?.loading}
+          <span class="toolbar-spinner"><PendingSpinner /></span>
         {/if}
       </div>
+      {#if start}
+        <OptionsGear
+          id={gearId}
+          {open}
+          {panelId}
+          ontoggle={toggle}
+          changed={isChanged}
+        />
+        <div id={panelId} class="toolbar-panel" class:is-open={open}>
+          <div class="toolbar-start">
+            {@render start()}
+          </div>
+          {#if options}
+            <div class="toolbar-options">
+              {@render options()}
+            </div>
+          {/if}
+        </div>
+      {/if}
       {#if end}
         <div class="toolbar-end">
           {@render end()}
         </div>
-      {/if}
-      {#if host?.loading}
-        <span class="toolbar-spinner"><PendingSpinner /></span>
       {/if}
     </div>
   </ContainerPage>
@@ -120,10 +136,13 @@
     padding-block: var(--ni-15);
     background: var(--color-surface-recessed);
 
+    // As tall as a start's dropdowns, so a row keeps its height while its
+    // content loads and on a toolbar with no start.
     .toolbar-row {
       display: flex;
       column-gap: var(--icon-button-gap);
       align-items: center;
+      min-block-size: var(--ni-34);
     }
 
     // Wider screens lay the panel's controls into the row: the start, the
@@ -144,6 +163,7 @@
     .toolbar-stats {
       --count-stat-font-size: var(--font-size-subnav-stat);
 
+      position: relative;
       display: flex;
       align-items: center;
       gap: var(--toolbar-stat-gap);
@@ -153,18 +173,34 @@
       );
     }
 
+    // Without a start, the stats and whatever follows them sit at the row's end.
+    &:not(.has-start) .toolbar-stats {
+      margin-inline-start: auto;
+    }
+
+    // With nothing after the stats, a trailing gap would hold them off the row's end.
+    .toolbar-stats:last-child {
+      margin-inline-end: var(--ni-0);
+    }
+
     .toolbar-end {
       display: flex;
       align-items: center;
       gap: var(--icon-button-gap);
     }
 
-    // Sized like the gear, since it stands in for no glyph of its own.
+    // Sized like the gear, since it stands in for no glyph of its own. Out of the row's
+    // flow, so its coming and going moves nothing: before the stats, in the row's free space.
     .toolbar-spinner {
       --pending-spinner-size: var(--icon-size-subnav);
       --pending-spinner-stroke: var(--icon-stroke-chrome);
 
-      display: inline-flex;
+      position: absolute;
+      inset-block: var(--ni-0);
+      inset-inline-end: 100%;
+      display: flex;
+      align-items: center;
+      margin-inline-end: var(--toolbar-stat-gap);
     }
 
     // One row of the stats, the gear and the end; the gear opens the panel
@@ -172,8 +208,10 @@
     @include for-mobile {
       padding-block: var(--ni-0);
 
+      // As tall as the stats with their padding, the row's tallest part here.
       .toolbar-row {
         flex-wrap: wrap;
+        min-block-size: var(--ni-36);
       }
 
       .toolbar-stats {
@@ -185,6 +223,12 @@
         min-width: var(--ni-0);
         margin-inline-end: var(--ni-0);
         padding-block: var(--ni-8);
+      }
+
+      // The stats start the row here, so the spinner takes the end of their box, by the gear.
+      .toolbar-spinner {
+        inset-inline-end: var(--ni-0);
+        margin-inline-end: var(--ni-0);
       }
 
       .toolbar-panel {

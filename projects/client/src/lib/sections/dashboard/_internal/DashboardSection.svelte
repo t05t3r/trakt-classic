@@ -16,10 +16,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-dashboard-section {
-    // A flow root keeps the header's top margin inside the section's surface.
-    display: flow-root;
+    @include section-surface;
     box-sizing: border-box;
-    background: var(--color-surface);
 
     // Its own stacking context holds the poster wall under its content.
     &[data-section='hero'] {

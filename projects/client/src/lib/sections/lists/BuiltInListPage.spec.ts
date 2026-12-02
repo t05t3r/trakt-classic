@@ -1,7 +1,10 @@
+import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
+import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { FavoritedMediaResponseMock } from '$mocks/data/users/response/FavoritedMediaResponseMock.ts';
@@ -77,9 +80,6 @@ async function pickFrom({ trigger, menu, row }: PickFromParams) {
   await pickMenuRadio(row);
 }
 
-const cells = (container: HTMLElement) =>
-  container.querySelectorAll('.trakt-poster-grid > li');
-
 describe('section: BuiltInListPage', () => {
   beforeEach(() => {
     stubClientRects();
@@ -96,7 +96,9 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
-        expect(cells(container)).toHaveLength(FavoritedMediaResponseMock.length)
+        expect(posterGridCells(container)).toHaveLength(
+          FavoritedMediaResponseMock.length,
+        )
       );
       expect(screen.getByRole('link', { name: 'Favorites' })).toHaveAttribute(
         'href',
@@ -109,14 +111,7 @@ describe('section: BuiltInListPage', () => {
     it("should badge each card with its favourite's rank", async () => {
       const { container } = await renderPage({ list: 'favorites' });
 
-      await waitFor(() =>
-        expect(
-          Array.from(
-            container.querySelectorAll('.trakt-rank-badge'),
-            (badge) => badge.textContent,
-          ),
-        ).toEqual(['1', '4'])
-      );
+      await waitFor(() => expect(rankBadges(container)).toEqual(['1', '4']));
     });
 
     it("should set each card's favourite quick-icon on", async () => {
@@ -169,17 +164,16 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
-        expect(cells(container)).toHaveLength(FavoritedMediaResponseMock.length)
+        expect(posterGridCells(container)).toHaveLength(
+          FavoritedMediaResponseMock.length,
+        )
       );
       expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
         .toEqual([]);
     });
     it("should hand the toolbar the favourites' watched share", async () => {
       serveFavorites({
-        body: [
-          ...WatchedWatchlistResponseMock,
-          assertDefined(WatchlistPreviewResponseMock.at(1)),
-        ],
+        body: PartlyWatchedWatchlistResponseMock,
       });
       await renderPage({ list: 'favorites' });
 
@@ -196,16 +190,12 @@ describe('section: BuiltInListPage', () => {
         assertDefined(WatchlistPreviewResponseMock.at(1)),
         assertDefined(WatchlistPreviewResponseMock.at(2)),
       ];
-      const ALL = [
-        ...WatchedWatchlistResponseMock,
-        assertDefined(WatchlistPreviewResponseMock.at(1)),
-      ];
       server.use(
         http.get(USER_FAVORITES_URL, ({ request }) =>
           pagedResponse({
             body: new URL(request.url).searchParams.get('genres') === 'drama'
               ? DRAMA
-              : ALL,
+              : PartlyWatchedWatchlistResponseMock,
           })),
       );
       await renderPage({ list: 'favorites', follows: true });
@@ -304,7 +294,7 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage();
 
       await screen.findAllByRole('button', { name: /^Mark .* as watched$/ });
-      expect(container.querySelector('.trakt-rank-badge')).toBeNull();
+      expect(rankBadges(container)).toEqual([]);
       expect(container.querySelector('[data-action="favorite"]')).toBeNull();
     });
 
@@ -321,7 +311,7 @@ describe('section: BuiltInListPage', () => {
         const { container } = await renderPage();
 
         await waitFor(() =>
-          expect(cells(container)).toHaveLength(
+          expect(posterGridCells(container)).toHaveLength(
             WatchlistPreviewResponseMock.length,
           )
         );
@@ -385,6 +375,16 @@ describe('section: BuiltInListPage', () => {
       );
     });
 
+    it('should show no runtime from a page past the last while the replace is on its way, its reads settled', async () => {
+      serveWatchlist({ body: [], page: 3, pageCount: 1, itemCount: 3 });
+      const { waitForLateRequests } = await renderPage({ search: '?page=3' });
+
+      await waitFor(() => expect(lastReplace()).toBe(WATCHLIST_PATH));
+      await waitForLateRequests();
+
+      expect(queryCountStat('Runtime')).toBeNull();
+    });
+
     it('should show no watched share and read no later page for one', async () => {
       const searches: URLSearchParams[] = [];
       server.use(
@@ -421,10 +421,7 @@ describe('section: BuiltInListPage', () => {
 
     it("should hand the toolbar the page's counts", async () => {
       serveWatchlist({
-        body: [
-          ...WatchedWatchlistResponseMock,
-          assertDefined(WatchlistPreviewResponseMock.at(1)),
-        ],
+        body: PartlyWatchedWatchlistResponseMock,
         itemCount: 3,
       });
       await renderPage();

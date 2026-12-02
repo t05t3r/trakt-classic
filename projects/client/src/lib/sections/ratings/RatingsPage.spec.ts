@@ -1,4 +1,6 @@
+import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
+import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -12,6 +14,7 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
@@ -23,9 +26,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import RatingsPage from './RatingsPage.svelte';
 
 const renderPage = renderFiltersPage(RatingsPage, RATINGS_PATH);
-
-const cells = (container: HTMLElement) =>
-  container.querySelectorAll('.trakt-poster-grid > li');
 
 const dayDivider = () =>
   screen.findByRole('button', { name: /^Thursday 16 January 2025/ });
@@ -50,7 +50,7 @@ describe('section: RatingsPage', () => {
     it('should show a card for each rating, with no title bar', async () => {
       const { container } = await renderPage();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(4));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
       expect(container.querySelector('.trakt-list-title-bar')).toBeNull();
     });
 
@@ -110,7 +110,7 @@ describe('section: RatingsPage', () => {
     it('should keep posters on the mixed view', async () => {
       const { container } = await renderPage();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(4));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
 
       expect(new Set(cardArt(container))).toEqual(new Set(['poster']));
       expect(grid(container)).not.toHaveAttribute('data-phone-divider', 'none');
@@ -124,7 +124,7 @@ describe('section: RatingsPage', () => {
       expect(await dayDivider()).toHaveTextContent(
         /^Thursday 16 January 2025$/,
       );
-      expect(cells(container)).toHaveLength(4);
+      expect(posterGridCells(container)).toHaveLength(4);
     });
 
     it('should run the cards on with no dividers while the toggle is off', async () => {
@@ -138,14 +138,14 @@ describe('section: RatingsPage', () => {
       await waitFor(() =>
         expect(screen.queryByRole('button', { name: /^Thursday/ })).toBeNull()
       );
-      expect(cells(container)).toHaveLength(4);
+      expect(posterGridCells(container)).toHaveLength(4);
     });
 
     it('should open with no dividers when they are stored off', async () => {
       useDividers().setShown(false);
       const { container } = await renderPage();
 
-      await waitFor(() => expect(cells(container)).toHaveLength(4));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
 
       expect(screen.queryByRole('button', { name: /^Thursday/ })).toBeNull();
     });
@@ -175,12 +175,12 @@ describe('section: RatingsPage', () => {
   });
 
   describe('states', () => {
-    it('should leave the items blank while the read loads', async () => {
+    it('should show no item count while the read loads', async () => {
       const read = holdRequest({ method: 'get', url: USER_RATINGS_URL });
       await renderPage();
       await read.requested;
 
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
+      expect(queryCountStat('Items')).toBeNull();
     });
 
     it('should say nothing was rated when the ratings are empty', async () => {
@@ -238,16 +238,35 @@ describe('section: RatingsPage', () => {
         expect(countStat('Items')).toHaveTextContent(/^641 Items$/)
       );
     });
+
+    it("should show no count once a new type's read fails, the last count known", async () => {
+      servePaged({
+        url: USER_RATINGS_URL,
+        body: UserRatingsResponseMock,
+        itemCount: 641,
+      });
+      const { rerender } = await renderPage();
+      await waitFor(() =>
+        expect(countStat('Items')).toHaveTextContent(/^641 Items$/)
+      );
+      failOnce(USER_RATINGS_URL);
+
+      await rerender({ filters: 'movies/all' });
+
+      expect(await screen.findByRole('button', { name: 'Retry' }))
+        .toBeInTheDocument();
+      expect(queryCountStat('Items')).toBeNull();
+    });
   });
 
   describe('reads', () => {
     it('should read a new type and rating when the route changes them', async () => {
       const { container, rerender } = await renderPage();
-      await waitFor(() => expect(cells(container)).toHaveLength(4));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
 
       await rerender({ filters: 'movies/all' });
 
-      await waitFor(() => expect(cells(container)).toHaveLength(1));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
       expect(screen.getByRole('button', { name: 'Type: Movies' }))
         .toBeInTheDocument();
 
@@ -257,14 +276,14 @@ describe('section: RatingsPage', () => {
         expect(screen.getByRole('button', { name: 'Rating: 8 - Great' }))
           .toBeInTheDocument()
       );
-      await waitFor(() => expect(cells(container)).toHaveLength(1));
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
     });
 
     it('should carry the path to the request', async () => {
       const requests = await captureRequests(async () => {
         const { container } = await renderPage({ filters: 'seasons/8' });
 
-        await waitFor(() => expect(cells(container)).toHaveLength(1));
+        await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
       }, { pathIncludes: RATINGS_PATH });
 
       expect(requests).toContain(`GET ${RATINGS_PATH}/seasons/8`);

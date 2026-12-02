@@ -8,6 +8,7 @@ import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '$test/beds/progress/openSeasons.ts';
@@ -179,8 +180,7 @@ describe('component: ProgressRow', () => {
     const pill = within(row).getByRole('link', { name: /^Last watched/ });
     const toggle = within(row).getByRole('button', { name: 'Seasons' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(pill.compareDocumentPosition(toggle))
-      .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(pill, toggle)).toBe(true);
   });
 
   it("should lay its seasons' list out in the row, between its info and its card", async () => {

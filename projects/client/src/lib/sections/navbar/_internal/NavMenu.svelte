@@ -40,7 +40,7 @@
   import { fromAction } from 'svelte/attachments';
   import type { NavMenuProps, NavMenuRow } from './NavMenuProps.ts';
 
-  const { label, trigger, items, action }: NavMenuProps<K> = $props();
+  const { label, trigger, items, action, slug }: NavMenuProps<K> = $props();
 
   const row: NavMenuRow = {
     role: 'menuitem',
@@ -62,6 +62,7 @@
       pathname: page.url.pathname,
       hasError: Boolean(page.error),
       items,
+      slug,
     }),
   );
 

@@ -1,65 +1,37 @@
 import type { ListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
 import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
+import { LIST_TTL } from '$lib/requests/_internal/LIST_TTL.ts';
 import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
 import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
+import {
+  toTypedSortedArgs,
+  type TypedSortedParams,
+} from '$lib/requests/_internal/toTypedSortedArgs.ts';
 import { api, type ApiParams } from '$lib/requests/api.ts';
 import {
   type FavoritedEntry,
   FavoritedEntrySchema,
 } from '$lib/requests/models/FavoritedEntry.ts';
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
-import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
-import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
-import { time } from '$lib/utils/timing/time.ts';
 import type { FavoriteMovieResponse, FavoriteShowResponse } from '@trakt/api';
 import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
 
 export type FavoritesType = ListTypeSegment<'favorites'>;
 
 type FavoriteMediaParams =
-  & {
-    slug: string;
-    type?: FavoritesType;
-    sortBy?: SortBy;
-    sortHow?: SortDirection;
-  }
-  & Pick<PaginationParams, 'page'>
-  & ApiParams
-  & FilterParams;
+  & { slug: string }
+  & TypedSortedParams<FavoritesType>
+  & ApiParams;
 
 const favoritedMediaRequest = (
-  {
-    fetch,
-    slug,
-    type = 'all',
-    page,
-    filter,
-    sortBy = 'rank',
-    sortHow = 'asc',
-  }: FavoriteMediaParams,
+  { fetch, slug, ...params }: FavoriteMediaParams,
 ) =>
   api({ fetch })
     .users
     .favorites
-    .typedSorted({
-      params: {
-        id: slug,
-        type,
-        sort_by: sortBy,
-        sort_how: sortHow,
-      },
-      query: {
-        extended: 'full,images,colors',
-        page,
-        limit: LIST_PAGE_SIZE,
-        ...filter,
-      },
-    });
+    .typedSorted(toTypedSortedArgs({ id: slug }, params));
 
 function mapToFavoriteMovie(
   entry: FavoriteMovieResponse,
@@ -111,5 +83,5 @@ export const mediaFavoritesQuery = defineInfiniteQuery({
     page: extractPageMeta(response.headers),
   }),
   schema: PaginatableSchemaFactory(FavoritedEntrySchema),
-  ttl: time.hours(1),
+  ttl: LIST_TTL,
 });

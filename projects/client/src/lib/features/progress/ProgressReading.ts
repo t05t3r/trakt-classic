@@ -9,4 +9,7 @@ export type ProgressListEntry =
 
 export type ProgressReading =
   & PagedReading<ProgressListEntry, MediaCard<'show'>>
-  & Readonly<{ stats: ProgressStats | undefined }>;
+  & Readonly<{
+    // Undefined while the rows load; null once their read failed.
+    stats: ProgressStats | null | undefined;
+  }>;

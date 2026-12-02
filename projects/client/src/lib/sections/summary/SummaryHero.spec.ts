@@ -8,8 +8,7 @@ import SummaryHero from './SummaryHero.svelte';
 const BACKDROP = MovieMatrixMappedMock.cover.url.full;
 
 const breadcrumb = createRawSnippet(() => ({
-  render: () =>
-    '<a href="/lists/official/top-gun-collection">Top Gun Collection</a>',
+  render: () => '<a href="/lists/official/1234">Top Gun Collection</a>',
 }));
 
 const poster = createRawSnippet(() => ({
@@ -130,7 +129,7 @@ describe('component: SummaryHero', () => {
     const crumb = screen.getByRole('heading', { level: 2 });
     expect(crumb).toHaveTextContent('Top Gun Collection');
     expect(screen.getByRole('link', { name: 'Top Gun Collection' }))
-      .toHaveAttribute('href', '/lists/official/top-gun-collection');
+      .toHaveAttribute('href', '/lists/official/1234');
   });
 
   it('should render no breadcrumb heading without a breadcrumb', () => {

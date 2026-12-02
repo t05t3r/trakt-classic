@@ -1,6 +1,7 @@
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
+import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
 import { useRatingsParams } from '$lib/features/ratings/stores/useRatingsParams.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
@@ -8,6 +9,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -100,11 +102,10 @@ describe('section: RatingsToolbar', () => {
   });
 
   describe('stats', () => {
-    it('should leave the item count blank while it loads, its word unmarked', async () => {
+    it('should show no item count while it loads', async () => {
       await renderToolbar();
 
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
-      expect(countStat('Items')).not.toHaveAttribute('data-label');
+      expect(queryCountStat('Items')).toBeNull();
     });
 
     it('should show the item count, with its word wide', async () => {
@@ -196,8 +197,9 @@ describe('section: RatingsToolbar', () => {
       await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
-      expect(panel.compareDocumentPosition(button('Toggle Dividers')))
-        .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      const toggle = button('Toggle Dividers');
+      expect(follows(panel, toggle)).toBe(true);
+      expect(panel).not.toContainElement(toggle);
     });
 
     it('should flip the instance the screen hands it', async () => {

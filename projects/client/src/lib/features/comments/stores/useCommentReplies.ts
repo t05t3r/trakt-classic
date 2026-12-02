@@ -3,6 +3,7 @@ import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
+import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { map, type Observable } from 'rxjs';
 import { REPLIES_LIMIT } from './REPLIES_LIMIT.ts';
 
@@ -15,7 +16,7 @@ export function useCommentReplies(
         toSectionStatus({
           result,
           select: ({ pages }) => pages.at(0)?.entries ?? [],
-          isEmpty: (replies) => replies.length === 0,
+          isEmpty,
         })
       ),
     );

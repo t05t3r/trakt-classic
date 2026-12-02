@@ -26,8 +26,10 @@ import {
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import type { SortBy } from '$lib/models/SortBy.ts';
+import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQuery.ts';
-import { watchlistGenreCountQuery } from '$lib/requests/queries/users/watchlistGenreCountQuery.ts';
+import { listGenreCountQuery } from '$lib/requests/queries/lists/listGenreCountQuery.ts';
+import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
 import { watchlistQuery } from '$lib/requests/queries/users/watchlistQuery.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { map, type Observable, shareReplay } from 'rxjs';
@@ -53,11 +55,11 @@ type ListItemsReading =
 export type ListItems = {
   reading: Observable<ListItemsReading>;
   // Built once per count, so its caller keys it on the count.
-  watched: (count: number) => Observable<WatchedPercentage | undefined>;
+  watched: (count: number) => Observable<WatchedPercentage | null | undefined>;
 };
 
 type UseListItemsParams = {
-  list: keyof typeof LIST_TYPES;
+  list: 'watchlist' | 'favorites' | ListRef;
   params: Pick<ListParams<ListDisplayType>, 'watched' | 'replacePage'>;
   values: ListItemsValues<ListDisplayType>;
 };
@@ -108,36 +110,54 @@ function toReadParams<T extends ListDisplayType>(values: ListItemsValues<T>) {
   };
 }
 
-function useWatchlistArm(
-  values: ListItemsValues<ListDisplayType>,
-  paging: Paging,
-): Arm {
+type ItemsArmParams = {
+  values: ListItemsValues<ListDisplayType>;
+  paging: Paging;
+  // The watchlist when omitted.
+  list?: ListRef;
+};
+
+function useItemsArm({ values, paging, list }: ItemsArmParams): Arm {
   const params = toReadParams(values);
   const { type, filter } = params;
-
-  return useArm({
-    query: watchlistQuery,
-    params,
+  const arm = {
     page: values.page,
     countRead: filter === undefined ? undefined : useSnapshotStatus(
-      watchlistGenreCountQuery({ type, filter }),
+      listGenreCountQuery({ list, type, filter }),
       { select: (entries) => entries.length, isEmpty: (count) => count === 0 },
     ),
     toCard: toListItemCard,
     toCover: toListItemCover,
-  }, paging);
+  };
+
+  // useArm ties a query to its params, so each query takes a call of its own.
+  if (list === undefined) {
+    return useArm({ ...arm, query: watchlistQuery, params }, paging);
+  }
+
+  return useArm(
+    { ...arm, query: listItemsQuery, params: { list, ...params } },
+    paging,
+  );
+}
+
+// Shared with the Built-in row's fan, so its read keys the page's cache entry.
+export function toFavoritesReadParams(
+  values: ListItemsValues<ListDisplayType>,
+) {
+  const { favorites } = LIST_TYPES;
+  const type = favorites.find((each) => each === values.type) ?? null;
+
+  return { slug: 'me', ...toReadParams({ ...values, type }) };
 }
 
 function useFavoritesArm(
   values: ListItemsValues<ListDisplayType>,
   paging: Paging,
 ): Arm {
-  const { favorites } = LIST_TYPES;
-  const type = favorites.find((each) => each === values.type) ?? null;
-
   return useArm({
     query: mediaFavoritesQuery,
-    params: { slug: 'me', ...toReadParams({ ...values, type }) },
+    params: toFavoritesReadParams(values),
     page: values.page,
     countRead: 'length',
     toCard: toFavoriteCard,
@@ -146,9 +166,13 @@ function useFavoritesArm(
 }
 
 function useListArm({ list, params, values }: UseListItemsParams): Arm {
+  if (typeof list === 'object') {
+    return useItemsArm({ values, paging: params, list });
+  }
+
   switch (list) {
     case 'watchlist':
-      return useWatchlistArm(values, params);
+      return useItemsArm({ values, paging: params });
     case 'favorites':
       return useFavoritesArm(values, params);
   }

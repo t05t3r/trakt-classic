@@ -1,6 +1,7 @@
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
+import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
 import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import { useProgressParams } from '$lib/features/progress/stores/useProgressParams.ts';
@@ -207,14 +208,12 @@ describe('section: ProgressToolbar', () => {
   });
 
   describe('stats', () => {
-    it('should leave every stat blank while the stats load', async () => {
+    it('should show no stat while the stats load', async () => {
       await renderToolbar();
 
-      expect(countStat('Watched')).toHaveTextContent(/^Watched$/);
-      expect(countStat('Time left to watch'))
-        .toHaveTextContent(/^Time left to watch$/);
-      expect(countStat('shows')).toHaveTextContent(/^shows$/);
-      expect(countStat('shows')).not.toHaveAttribute('data-label');
+      expect(queryCountStat('Watched')).toBeNull();
+      expect(queryCountStat('Time left to watch')).toBeNull();
+      expect(queryCountStat('shows')).toBeNull();
     });
 
     it.each([

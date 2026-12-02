@@ -1,5 +1,4 @@
 import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { invalidationId } from '$lib/requests/models/InvalidateAction.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
@@ -44,12 +43,6 @@ export function describeCommentsQuery({
   describe(name, () => {
     it(`should query for comments on ${subject}`, async () => {
       expect(await readComments()).toEqual(mapped);
-    });
-
-    it('should carry no invalidation marker in its key', () => {
-      expect(query().queryKey).not.toContainEqual(
-        expect.stringContaining(invalidationId()),
-      );
     });
 
     it('should send no marker with its request', async () => {

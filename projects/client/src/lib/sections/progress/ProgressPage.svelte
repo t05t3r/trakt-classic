@@ -52,7 +52,7 @@
 <ListItemsPage
   values={$values}
   read={readItems}
-  selected="progress"
+  coverChoice={{ selected: 'progress' }}
   emptyText={toEmptyText}
   cellSelector=".trakt-progress-list > li"
 >

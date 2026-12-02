@@ -189,7 +189,7 @@ $_episode-type-colors: (
 }
 
 // A positioned link's focus ring, drawn inside its box; its content paints
-// over that ring, so a copy is drawn above it.
+// over that ring, so a copy, rounded as the box, is drawn above it.
 @mixin inset-focus-ring {
   &:focus-visible {
     outline-offset: var(--ni-neg-1);
@@ -199,6 +199,7 @@ $_episode-type-colors: (
     content: '';
     position: absolute;
     inset: var(--ni-0);
+    border-radius: inherit;
     z-index: var(--layer-raised);
     outline: inherit;
     outline-offset: inherit;
@@ -292,6 +293,12 @@ $_episode-type-colors: (
 
 @mixin spoiler-blur() {
   filter: blur(var(--blur-spoiler));
+}
+
+// A flow root keeps its children's margins on the section's surface.
+@mixin section-surface {
+  display: flow-root;
+  background: var(--color-surface);
 }
 
 // For a horizontal scroller: the WebKit bar sets only its height.

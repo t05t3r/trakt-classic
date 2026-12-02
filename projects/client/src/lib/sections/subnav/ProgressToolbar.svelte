@@ -14,7 +14,7 @@
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
-  import ItemCountStat from './_internal/ItemCountStat.svelte';
+  import ItemCountStat from './ItemCountStat.svelte';
   import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
   import PanelSortControls from './_internal/PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
@@ -26,7 +26,7 @@
   ];
 
   // Renamed: inside the `stats` snippet below, the name types as the snippet.
-  const { params, stats: totals, host }: ProgressToolbarProps = $props();
+  const { params, stats: sums, host }: ProgressToolbarProps = $props();
 
   const filters = $derived(params.filters);
   const watched = $derived(params.watched);
@@ -44,13 +44,7 @@
   );
 </script>
 
-{#snippet timeLeft()}
-  {#if totals}
-    <HumanizedMinutes minutes={totals.minutesLeft} />
-  {/if}
-{/snippet}
-
-<SubnavToolbar {host}>
+<SubnavToolbar {host} figures={sums}>
   {#snippet start()}
     <PanelChoiceMenu
       label={m.label_progress_view()}
@@ -61,34 +55,36 @@
       changed={isViewChanged}
     />
   {/snippet}
-  {#snippet stats()}
-    <CountStat
-      icon={IconCheck}
-      size="lg"
-      value={totals
-        ? toFlooredPercentage({ value: totals.completed, total: totals.aired })
-        : ''}
-      label={m.text_lists_watched()}
-      underCount={totals
-        ? m.text_progress_episodes_of({
+  {#snippet stats(totals)}
+    {#if totals !== null}
+      {#snippet timeLeft()}
+        <HumanizedMinutes minutes={totals.minutesLeft} />
+      {/snippet}
+      <CountStat
+        icon={IconCheck}
+        size="lg"
+        value={toFlooredPercentage({
+          value: totals.completed,
+          total: totals.aired,
+        })}
+        label={m.text_lists_watched()}
+        underCount={m.text_progress_episodes_of({
           completed: toGroupedNumber(totals.completed),
           aired: toGroupedNumber(totals.aired),
-        })
-        : undefined}
-    />
-    <CountStat
-      icon={IconClockPlay}
-      size="lg"
-      value={timeLeft}
-      label={m.text_progress_time_left()}
-      underCount={totals
-        ? countText.of({
+        })}
+      />
+      <CountStat
+        icon={IconClockPlay}
+        size="lg"
+        value={timeLeft}
+        label={m.text_progress_time_left()}
+        underCount={countText.of({
           count: totals.aired - totals.completed,
           unit: 'episodes',
-        })
-        : undefined}
-    />
-    <ItemCountStat itemCount={totals?.shows} unit="shows" wideLabel />
+        })}
+      />
+      <ItemCountStat itemCount={totals.shows} unit="shows" wideLabel />
+    {/if}
   {/snippet}
   {#snippet options()}
     <PanelSortControls

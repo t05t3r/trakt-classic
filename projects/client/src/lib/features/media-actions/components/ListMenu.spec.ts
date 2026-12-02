@@ -7,6 +7,7 @@ import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import ListMenuHost from '$test/beds/media-actions/ListMenuHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -117,13 +118,15 @@ describe('component: ListMenu', () => {
         expect(watchlistRow()).toHaveAttribute('aria-checked', 'true')
       );
 
-      const spinners = menu.querySelectorAll('.tabler-icon-loader-2');
+      const spinners = menu.querySelectorAll<SVGElement>(
+        '.tabler-icon-loader-2',
+      );
 
       expect(screen.getAllByRole('menuitemcheckbox')).toEqual([watchlistRow()]);
       expect(spinners).toHaveLength(1);
-      expect(
-        watchlistRow().compareDocumentPosition(assertDefined(spinners.item(0))),
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      const spinner = assertDefined(spinners.item(0));
+      expect(follows(watchlistRow(), spinner)).toBe(true);
+      expect(watchlistRow()).not.toContainElement(spinner);
       expect(within(menu).getByRole('status')).toHaveTextContent(
         'Loading lists',
       );

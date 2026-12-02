@@ -4,10 +4,14 @@ import { pageHeaders } from '$mocks/pageHeaders.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
+import { FOREIGN_LIST_ITEMS_URL } from '$mocks/data/lists/FOREIGN_LIST_ITEMS_URL.ts';
+import { FOREIGN_LIST_URL } from '$mocks/data/lists/FOREIGN_LIST_URL.ts';
+import { ForeignListItemsResponseMock } from '$mocks/data/lists/response/ForeignListItemsResponseMock.ts';
+import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
 import { ListedMoviesResponseMock } from '$mocks/data/lists/response/ListedMoviesResponseMock.ts';
 import { ListedShowsResponseMock } from '$mocks/data/lists/response/ListedShowsResponseMock.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
-import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
+import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
 import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
@@ -209,9 +213,23 @@ export const users = [
       }),
   ),
   http.get(
-    `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${
-      assertDefined(SiloListsMappedMock.at(0)).slug
-    }/items/movie,show*`,
+    FOREIGN_LIST_URL,
+    () => HttpResponse.json(ForeignListSummaryResponseMock),
+  ),
+  http.get(FOREIGN_LIST_ITEMS_URL, ({ request }) => {
+    const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
+    const headers = pageHeaders({
+      page,
+      pageCount: 2,
+      itemCount: ForeignListSummaryResponseMock.item_count,
+    });
+
+    return HttpResponse.json(page > 1 ? [] : ForeignListItemsResponseMock, {
+      headers,
+    });
+  }),
+  http.get(
+    `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${PERSONAL_MEDIA_LIST.slug}/items/movie,show*`,
     () => {
       return HttpResponse.json([
         ...ListedShowsResponseMock,

@@ -3,6 +3,7 @@ import { ActivityHistoryResponseMock } from '$mocks/data/users/response/Activity
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { server } from '$mocks/server.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -194,10 +195,7 @@ describe('section: Last30DaysSection', () => {
       const genres = region.querySelector('.trakt-genre-bars');
       if (!chart || !genres) throw new Error('no chart or genre bars');
 
-      expect(
-        chart.compareDocumentPosition(genres) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+      expect(follows(chart, genres)).toBe(true);
     });
   });
 });

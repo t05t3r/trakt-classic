@@ -5,7 +5,7 @@
   import { toRatingLabel } from '$lib/features/media-actions/toRatingLabel.ts';
   import { RATINGS_TYPES } from '$lib/features/ratings/RATINGS_TYPES.ts';
   import DividersToggle from './_internal/DividersToggle.svelte';
-  import ItemCountStat from './_internal/ItemCountStat.svelte';
+  import ItemCountStat from './ItemCountStat.svelte';
   import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
   import type { RatingsToolbarProps } from './_internal/RatingsToolbarProps.ts';
   import { toTypeChoices } from './_internal/toTypeChoices.ts';
@@ -29,7 +29,7 @@
   const watched = $derived(params.watched);
 </script>
 
-<SubnavToolbar {host}>
+<SubnavToolbar {host} figures={itemCount}>
   {#snippet start()}
     <TypeMenu
       value={$type}
@@ -38,8 +38,10 @@
       onChange={params.setType}
     />
   {/snippet}
-  {#snippet stats()}
-    <ItemCountStat {itemCount} wideLabel />
+  {#snippet stats(count)}
+    {#if count !== null}
+      <ItemCountStat itemCount={count} wideLabel />
+    {/if}
   {/snippet}
   {#snippet options()}
     <PanelChoiceMenu

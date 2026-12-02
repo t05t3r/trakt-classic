@@ -1,5 +1,6 @@
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -14,6 +15,12 @@ const tabs = createRawSnippet(() => ({
 
 const avatarImage = (container: HTMLElement) =>
   container.querySelector(`img[src="${USER.avatar.url}"]`);
+
+const root = (container: HTMLElement) =>
+  container.querySelector('.trakt-user-cover');
+
+const shade = (container: HTMLElement) =>
+  container.querySelector('.cover-shade');
 
 describe('component: UserCover', () => {
   it("should title the cover with the user's name, linked to the dashboard", () => {
@@ -85,5 +92,82 @@ describe('component: UserCover', () => {
 
     expect(container.querySelector('img[data-position]')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  });
+
+  describe('with tabs', () => {
+    it('should mark the cover as having tabs', () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER, tabs },
+      });
+
+      expect(root(container)).toHaveClass('has-tabs');
+    });
+
+    it('should draw no fade by default', () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER, tabs },
+      });
+
+      expect(shade(container)).toBeNull();
+    });
+
+    it('should draw the fade when it is asked for', () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER, tabs, hasFade: true },
+      });
+
+      expect(shade(container)).not.toBeNull();
+    });
+  });
+
+  describe('without tabs', () => {
+    it('should mark the cover as having no tabs, and render no tab row', () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER },
+      });
+
+      expect(root(container)).not.toHaveClass('has-tabs');
+      expect(container.querySelector('.cover-tabs')).toBeNull();
+    });
+
+    it("should title the cover with the user's name and avatar, linked nowhere", () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER },
+      });
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        /^Harry Du Bois$/,
+      );
+      expect(avatarImage(container)).not.toBeNull();
+      expect(container.querySelector('a')).toBeNull();
+    });
+
+    it('should always draw its fade', () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER },
+      });
+
+      expect(shade(container)).not.toBeNull();
+    });
+
+    it('should put the subtitle it is given under the name', () => {
+      render(UserCover, {
+        props: { cover: COVER, user: USER, subtitle: 'Official List' },
+      });
+
+      const heading = screen.getByRole('heading', { level: 1 });
+      const subtitle = screen.getByText('Official List');
+      expect(subtitle.tagName).toBe('P');
+      expect(follows(heading, subtitle)).toBe(true);
+      expect(heading).not.toContainElement(subtitle);
+    });
+
+    it('should render no subtitle line when none is given', () => {
+      const { container } = render(UserCover, {
+        props: { cover: COVER, user: USER },
+      });
+
+      expect(container.querySelector('p')).toBeNull();
+    });
   });
 });

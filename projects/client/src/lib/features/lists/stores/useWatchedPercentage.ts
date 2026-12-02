@@ -30,21 +30,28 @@ type WatchedPercentageParams<TParams, TEntry> = {
   toTarget: (entry: TEntry) => WatchedInHistoryTarget;
 };
 
+// A page's entries, null once its read failed.
+type PageEntries<TEntry> = ReadonlyArray<TEntry> | null | undefined;
+
 type ReadingParams<TEntry> = {
   history: UserHistory | null;
-  pages: ReadonlyArray<ReadonlyArray<TEntry> | undefined>;
+  isHistoryFailed: boolean;
+  pages: ReadonlyArray<PageEntries<TEntry>>;
   count: number;
   toTarget: (entry: TEntry) => WatchedInHistoryTarget;
 };
 
+// Undefined while a part loads; null once one failed.
 function toReading<TEntry>(
-  { history, pages, count, toTarget }: ReadingParams<TEntry>,
-): WatchedPercentage | undefined {
+  { history, isHistoryFailed, pages, count, toTarget }: ReadingParams<TEntry>,
+): WatchedPercentage | null | undefined {
+  if (isHistoryFailed || pages.includes(null)) return null;
   if (!history) return undefined;
-  if (!pages.every((page) => page !== undefined)) return undefined;
+  const landed = pages.filter((page) => page !== undefined && page !== null);
+  if (landed.length < pages.length) return undefined;
 
   const watched =
-    pages.flat().filter((entry) =>
+    landed.flat().filter((entry) =>
       isWatchedInHistory({ target: toTarget(entry), history })
     ).length;
 
@@ -57,7 +64,7 @@ function toReading<TEntry>(
 
 export function useWatchedPercentage<TParams, TEntry>(
   { query, params, count, toTarget }: WatchedPercentageParams<TParams, TEntry>,
-): Observable<WatchedPercentage | undefined> {
+): Observable<WatchedPercentage | null | undefined> {
   // combineLatest over no pages would complete without a reading.
   if (count === 0) return of({ watched: 0, count: 0, percentage: 0 });
 
@@ -65,18 +72,25 @@ export function useWatchedPercentage<TParams, TEntry>(
     { length: Math.ceil(count / LIST_PAGE_SIZE) },
     (_, index) =>
       useInfiniteQuery(query({ ...params, page: index + 1 })).pipe(
-        map((result) => result.data?.pages.at(0)?.entries),
+        map(({ data, isError }): PageEntries<TEntry> =>
+          data?.pages.at(0)?.entries ?? (isError ? null : undefined)
+        ),
       ),
   );
+  const { history, historyStatus } = useUser();
 
-  return combineLatest([useUser().history, combineLatest(pages)]).pipe(
-    map(([history, entries]) =>
-      toReading({ history, pages: entries, count, toTarget })
+  return combineLatest([history, historyStatus, combineLatest(pages)]).pipe(
+    map(([$history, { kind }, entries]) =>
+      toReading({
+        history: $history,
+        isHistoryFailed: kind === 'error',
+        pages: entries,
+        count,
+        toTarget,
+      })
     ),
     // The count is fixed for the store's life, so the watched count tells readings apart.
-    distinctUntilChanged((previous, next) =>
-      previous?.watched === next?.watched
-    ),
+    distinctUntilChanged(Object.is, (reading) => reading?.watched ?? reading),
     multicast(),
   );
 }

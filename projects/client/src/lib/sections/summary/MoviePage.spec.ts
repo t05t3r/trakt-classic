@@ -4,6 +4,9 @@ import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/Movie
 import { MovieHereticStatsResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticStatsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
+import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
@@ -155,6 +158,26 @@ describe('component: MoviePage', () => {
     ]);
     expect(within(commentsRegion()).queryByRole('button', { name: 'less' }))
       .toBeNull();
+  });
+
+  describe('the collection crumb', () => {
+    it('should link the crumb to the collection by its id', async () => {
+      server.use(
+        http.get(
+          HERETIC_OFFICIAL_LISTS_URL,
+          () => HttpResponse.json(HereticCollectionListsResponseMock),
+        ),
+      );
+      renderPage();
+
+      const crumb = await screen.findByRole('heading', {
+        level: 2,
+        name: 'Heretic Collection',
+      });
+
+      expect(within(crumb).getByRole('link'))
+        .toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
+    });
   });
 
   describe('the lists block', () => {

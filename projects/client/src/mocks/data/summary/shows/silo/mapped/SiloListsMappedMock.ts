@@ -15,6 +15,7 @@ export const SiloListsMappedMock: MediaListSummary[] = [
     'sortBy': 'added',
     'sortHow': 'asc',
     'privacy': 'public',
+    'displayNumbers': false,
     'posters': [
       {
         'url': {

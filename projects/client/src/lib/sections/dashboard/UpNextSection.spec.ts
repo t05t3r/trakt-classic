@@ -23,6 +23,7 @@ import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { DATE_FIELD_CLOSES } from '$test/beds/forms/DATE_FIELD_CLOSES.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { dateField } from '$test/beds/forms/dateField.ts';
 import { dateFieldDialog } from '$test/beds/forms/dateFieldDialog.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -318,9 +319,7 @@ describe('section: UpNextSection', () => {
       });
 
       expect(drop.closest('.trakt-poster-card')).not.toBeNull();
-      expect(
-        drop.compareDocumentPosition(within(subtitle).getByRole('link')),
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(follows(drop, within(subtitle).getByRole('link'))).toBe(true);
     });
 
     // A heading that clipped the ellipsis would clip its link's focus ring too.

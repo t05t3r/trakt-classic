@@ -1,4 +1,6 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { toClientPage } from './toClientPage.ts';
 
@@ -83,7 +85,7 @@ describe('toClientPage', () => {
 
   it('should read a page past the last as loading, with the counts', () => {
     expect(readPage({ status: READY, page: 4 })).toEqual({
-      status: { kind: 'loading' },
+      status: LOADING_STATUS,
       pages: { current: 4, total: 3 },
       itemCount: 5,
       cover: undefined,
@@ -92,10 +94,7 @@ describe('toClientPage', () => {
   });
 
   it.each(
-    [
-      { kind: 'loading' },
-      { kind: 'error', retry: () => undefined },
-    ] as const,
+    [LOADING_STATUS, FAILED_STATUS],
   )('should pass a $kind status through, with no counts', (status) => {
     expect(readPage({ status, page: 2 })).toEqual({
       status,

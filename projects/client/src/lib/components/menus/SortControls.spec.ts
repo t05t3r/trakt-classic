@@ -1,3 +1,4 @@
+import { follows } from '$test/beds/dom/follows.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -54,10 +55,7 @@ describe('component: SortControls', () => {
   it('should render the toggles after the direction', () => {
     renderControls({ toggles });
 
-    expect(
-      button('Direction').compareDocumentPosition(button('Eye')) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(follows(button('Direction'), button('Eye'))).toBe(true);
   });
 
   it.each([

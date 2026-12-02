@@ -1,6 +1,7 @@
 import HintHost from '$lib/components/tooltip/HintHost.svelte';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
 import { cardActions } from '$test/beds/media/cardActions.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -303,9 +304,7 @@ describe('component: PosterCard', () => {
 
       const line = screen.getByRole('heading', { level: 4 });
       const lead = within(line).getByRole('button', { name: 'Drop' });
-      expect(
-        lead.compareDocumentPosition(within(line).getByRole('link')),
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(follows(lead, within(line).getByRole('link'))).toBe(true);
     });
 
     it('should draw no show line without a show link', () => {
@@ -365,10 +364,7 @@ describe('component: PosterCard', () => {
       const pill = screen.getByText('4');
       expect(posterLink).not.toContainElement(pill);
       expect(root).toContainElement(pill);
-      expect(
-        pill.compareDocumentPosition(posterLink ?? root) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).not.toBe(0);
+      expect(follows(pill, posterLink ?? root)).toBe(true);
     });
 
     it('should leave out the rank slot by default', () => {

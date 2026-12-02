@@ -3,22 +3,34 @@
   import PendingSpinner from './PendingSpinner.svelte';
   import type { StatusFrameProps } from './StatusFrameProps.ts';
 
-  const { status, empty, children, describedBy }: StatusFrameProps<T> =
-    $props();
+  const {
+    status,
+    empty,
+    children,
+    describedBy,
+    hasSpinner = true,
+  }: StatusFrameProps<T> = $props();
 
   let frame: HTMLElement | undefined = $state();
 </script>
+
+{#snippet spinner()}
+  <div class="status-frame-pending"><PendingSpinner /></div>
+{/snippet}
 
 <div
   class="trakt-status-frame"
   aria-busy={status.kind === 'loading'}
   bind:this={frame}
 >
-  <StatusBody {status} {empty} {children} {describedBy} fallback={frame}>
-    {#snippet pending()}
-      <div class="status-frame-pending"><PendingSpinner /></div>
-    {/snippet}
-  </StatusBody>
+  <StatusBody
+    {status}
+    {empty}
+    {children}
+    {describedBy}
+    fallback={frame}
+    pending={hasSpinner ? spinner : undefined}
+  />
 </div>
 
 <style lang="scss">

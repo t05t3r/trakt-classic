@@ -1,3 +1,4 @@
+import { follows } from '$test/beds/dom/follows.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import ToolbarFilterBandHost from '$test/beds/lists/ToolbarFilterBandHost.svelte';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -23,9 +24,7 @@ describe('section: ToolbarFilterBand', () => {
 
     const end = button('End');
     const clear = button('Clear Silo');
-    expect(end.compareDocumentPosition(clear)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
+    expect(follows(end, clear)).toBe(true);
   });
 
   describe('a filter that clears with the focus in its band', () => {

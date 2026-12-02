@@ -13,7 +13,7 @@
   const {
     values,
     read,
-    selected,
+    coverChoice,
     heading,
     cellSelector,
     emptyText,
@@ -28,7 +28,7 @@
     {#snippet children(latest, key)}
       <ReadingHold read={latest} values={current} {key}>
         {#snippet children(held)}
-          <UserCoverPage cover={held.shown.reading?.cover} {selected}>
+          <UserCoverPage cover={held.shown.reading?.cover} {coverChoice}>
             <ListItemsSection
               reading={held.section}
               pending={held.pending}
@@ -40,7 +40,6 @@
                 {@render pageToolbar({
                   values: current,
                   reading: held.live,
-                  pending: held.holdsOtherValues,
                   host,
                 })}
               {/snippet}

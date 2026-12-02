@@ -7,7 +7,8 @@ export type ListRowProps = {
   href?: Pathname;
   owner: string | Snippet;
   description: string;
-  count: number;
+  // Blank while it is undefined.
+  count?: number;
   posters: Snippet;
   avatar: Snippet;
   // A detail page's row: on phones, no description and no gap between rows.

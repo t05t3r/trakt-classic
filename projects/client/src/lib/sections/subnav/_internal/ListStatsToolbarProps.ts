@@ -1,18 +1,23 @@
 import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
 import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
 import type { WatchedPercentage } from '$lib/features/lists/stores/useWatchedPercentage.ts';
+import type { CountedReading } from '$lib/features/paging/toKnownItemCount.ts';
 import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
+
+export type ListStatsReading =
+  & CountedReading
+  & Readonly<{
+    // The total runtime of the loaded items.
+    minutes: number | undefined;
+  }>;
 
 export type ListStatsToolbarProps<T extends ListDisplayType> = {
   // The screen's own instance, so the toolbar adds no second one.
   params: ListParams<T>;
   hasWatchedShare: boolean;
-  // Each count is blank while it is undefined.
-  watched?: WatchedPercentage;
-  itemCount?: number;
-  // The total runtime of the loaded items.
-  minutes?: number;
-  // Past one page, the loaded items are not the List, so no runtime shows.
-  pageCount?: number;
+  // Undefined while it loads, which holds back every stat; null once it failed.
+  watched?: WatchedPercentage | null;
+  // The live values' reading; no stat shows until it is known.
+  reading?: ListStatsReading;
   host: ToolbarHost;
 };

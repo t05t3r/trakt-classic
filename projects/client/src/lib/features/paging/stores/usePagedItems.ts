@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type {
   FailedStatus,
   NeverEmptyStatus,
@@ -19,6 +20,7 @@ import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
 import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
+import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
 import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
@@ -135,14 +137,13 @@ function toPageRead<E, C extends PagedCard>(
   { result, counts, toCard, toCover }: PageReadParams<E, C>,
 ): PageRead<E, C> {
   const entries = firstPageOf(result)?.entries;
-  const first = entries?.at(0);
 
   return {
     result,
     carded: entries?.map((entry) => ({ entry, card: toCard(entry) })),
     entries,
     counts,
-    cover: first === undefined ? undefined : toCover(first),
+    cover: toFirstCover(entries, toCover),
   };
 }
 
@@ -237,7 +238,7 @@ function toStatus<E, C extends PagedCard>(
 ): PagedReading<E, C>['status'] {
   if (counts.error) return counts.error;
   // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
-  if (isPastLastPage({ carded, counts, current })) return { kind: 'loading' };
+  if (isPastLastPage({ carded, counts, current })) return LOADING_STATUS;
 
   const history = historyStatus.kind === 'ready' ? historyStatus.data : null;
   const status = toSectionStatus({

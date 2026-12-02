@@ -1,4 +1,3 @@
-import { dedupe } from '$lib/utils/array/dedupe.ts';
 import type { ListResponse } from '@trakt/api';
 import { type ListPrivacy, ListPrivacySchema } from '../models/ListPrivacy.ts';
 import { type ListType, ListTypeSchema } from '../models/ListType.ts';
@@ -27,13 +26,6 @@ function mapToPrivacy(privacy: string): ListPrivacy {
 export function mapToMediaListSummary(
   listResponse: ListResponse,
 ): MediaListSummary {
-  // The fan keys its posters by image, so each image appears once.
-  const posters = dedupe(
-    (poster) => poster.url.thumb,
-    (listResponse.images?.posters ?? [])
-      .map((poster) => mapToPoster({ poster: [poster] })),
-  );
-
   return {
     id: listResponse.ids.trakt,
     key: `list-${listResponse.ids.trakt}`,
@@ -46,8 +38,10 @@ export function mapToMediaListSummary(
     updatedAt: new Date(listResponse.updated_at),
     sortHow: listResponse.sort_how,
     sortBy: listResponse.sort_by,
-    posters,
+    posters: (listResponse.images?.posters ?? [])
+      .map((poster) => mapToPoster({ poster: [poster] })),
     type: mapToType(listResponse.type),
     privacy: mapToPrivacy(listResponse.privacy),
+    displayNumbers: listResponse.display_numbers,
   };
 }

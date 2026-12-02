@@ -5,7 +5,7 @@ import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
 export type ProgressToolbarProps = {
   // The screen's own instance, so the toolbar adds no second one.
   params: ProgressParams;
-  // Every stat is blank while it is undefined.
-  stats?: ProgressStats;
+  // Undefined while it loads, which holds the last sums; null once its read failed.
+  stats?: ProgressStats | null;
   host: ToolbarHost;
 };

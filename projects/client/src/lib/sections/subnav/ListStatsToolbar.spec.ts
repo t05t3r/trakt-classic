@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
@@ -6,6 +7,10 @@ import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
 import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
+import type { ResolvedPathname } from '$app/types';
+import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import type { SortBy } from '$lib/models/SortBy.ts';
+import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
@@ -20,6 +25,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -31,22 +37,46 @@ type ToolbarValues = Partial<
   Omit<ListStatsToolbarProps<WatchlistType>, 'params'>
 >;
 
-type ToolbarScreen = {
-  path?: string;
-  search?: string;
-  types?: ReadonlyArray<WatchlistType>;
-};
+type ToolbarScreen =
+  & {
+    path?: ResolvedPathname;
+    types?: ReadonlyArray<WatchlistType>;
+    defaultSort?: SortParam<SortBy>;
+  }
+  & (
+    | { search?: string; follows?: never }
+    // page.url then follows each replace, so the toolbar reads its own picks.
+    | { search?: never; follows: true }
+  );
+
+const SORT_ROWS = [
+  'Rank',
+  'Added Date',
+  'Title',
+  'Release Date',
+  'Runtime',
+  'Popularity',
+  'Rating',
+  'Votes',
+  'My Rating',
+];
 
 async function renderToolbar(
   {
     path = WATCHLIST_PATH,
     search = '',
     types = LIST_TYPES.watchlist,
+    defaultSort,
+    follows,
     ...props
   }: ToolbarValues & ToolbarScreen = {},
 ) {
-  openAt(`${path}${search}`);
-  const params = await renderStore(() => useListParams({ types }));
+  if (follows) {
+    followReplaces(path);
+  } else {
+    openAt(`${path}${search}`);
+  }
+  const params = await renderStore(() => useListParams({ types, defaultSort }));
 
   return render(ListStatsToolbar<WatchlistType>, {
     props: {
@@ -137,17 +167,7 @@ describe('section: ListStatsToolbar', () => {
 
       await openMenuByClick('Sort by: Votes', 'Sort by');
 
-      expect(readMenuRows('menuitemradio')).toEqual([
-        'Rank',
-        'Added Date',
-        'Title',
-        'Release Date',
-        'Runtime',
-        'Popularity',
-        'Rating',
-        'Votes',
-        'My Rating',
-      ]);
+      expect(readMenuRows('menuitemradio')).toEqual(SORT_ROWS);
       expect(readCheckedMenuRow()).toBe('Votes');
     });
 
@@ -238,15 +258,53 @@ describe('section: ListStatsToolbar', () => {
   });
 
   describe('stats', () => {
-    it('should leave every count blank while the items load', async () => {
+    const READY = { kind: 'ready', data: [] } as const;
+    // Two pages of 1,234 items, so no runtime shows.
+    const PAGED = {
+      status: READY,
+      pages: { total: 2 },
+      itemCount: 1234,
+      minutes: 90,
+    };
+    const ONE_PAGE = { ...PAGED, pages: { total: 1 }, itemCount: 5 };
+    const SHARE = { watched: 2, count: 5, percentage: 40 };
+
+    it('should show no stat while the items load', async () => {
       await renderToolbar();
 
-      expect(countStat('Watched')).toHaveTextContent(/^Watched$/);
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
+      expect(queryCountStat('Watched')).toBeNull();
+      expect(queryCountStat('Items')).toBeNull();
+    });
+
+    it('should show no stat while the watched share loads, the counts known', async () => {
+      await renderToolbar({ reading: PAGED });
+
+      expect(queryCountStat('Watched')).toBeNull();
+      expect(queryCountStat('Items')).toBeNull();
+    });
+
+    it('should show the watched share and the counts at once when the share lands', async () => {
+      const { rerender } = await renderToolbar({ reading: ONE_PAGE });
+      expect(queryCountStat('Items')).toBeNull();
+
+      await rerender({ watched: SHARE });
+
+      expect(countStat('Watched')).toHaveTextContent(/^40% Watched/);
+      expect(countStat('Runtime')).toBeInTheDocument();
+      expect(countStat('Items')).toHaveTextContent(/^5 Items$/);
+    });
+
+    it('should show the other stats without the watched share once it fails', async () => {
+      await renderToolbar({ reading: ONE_PAGE, watched: null });
+
+      expect(queryCountStat('Watched')).toBeNull();
+      expect(countStat('Runtime')).toBeInTheDocument();
+      expect(countStat('Items')).toHaveTextContent(/^5 Items$/);
     });
 
     it('should show the watched percentage over its under-count', async () => {
       await renderToolbar({
+        reading: PAGED,
         watched: { watched: 1234, count: 4567, percentage: 27 },
       });
 
@@ -255,39 +313,81 @@ describe('section: ListStatsToolbar', () => {
     });
 
     it('should show no watched share for a list without one', async () => {
-      await renderToolbar({ hasWatchedShare: false });
+      await renderToolbar({ hasWatchedShare: false, reading: PAGED });
 
       expect(queryCountStat('Watched')).toBeNull();
       expect(countStat('Items')).toBeInTheDocument();
     });
 
     it('should show the item count', async () => {
-      await renderToolbar({ itemCount: 1234 });
+      await renderToolbar({ reading: PAGED, watched: SHARE });
 
       expect(countStat('Items')).toHaveTextContent(/^1,234 Items$/);
     });
 
-    it('should show no runtime before the page count is known', async () => {
-      await renderToolbar({ minutes: 90 });
+    it("should show no stat while a one-page List's minutes load", async () => {
+      await renderToolbar({
+        reading: { ...ONE_PAGE, status: LOADING_STATUS, minutes: undefined },
+        watched: SHARE,
+      });
 
+      expect(queryCountStat('Items')).toBeNull();
       expect(queryCountStat('Runtime')).toBeNull();
     });
 
-    it("should leave a one-page List's runtime blank while its minutes load", async () => {
-      await renderToolbar({ pageCount: 1 });
-
-      expect(countStat('Runtime')).toHaveTextContent(/^Runtime$/);
-    });
-
     it('should show the runtime of a one-page List', async () => {
-      await renderToolbar({ pageCount: 1, minutes: 90 });
+      await renderToolbar({ reading: ONE_PAGE, watched: SHARE });
 
       expect(countStat('Runtime')).toHaveTextContent(/^1h 30m Runtime$/);
     });
 
     it('should drop the runtime past one page', async () => {
-      await renderToolbar({ pageCount: 2, minutes: 90 });
+      await renderToolbar({ reading: PAGED, watched: SHARE });
 
+      expect(countStat('Items')).toBeInTheDocument();
+      expect(queryCountStat('Runtime')).toBeNull();
+    });
+
+    it("should show a List's stats past one page without waiting on its page", async () => {
+      await renderToolbar({
+        reading: { ...PAGED, status: LOADING_STATUS, minutes: undefined },
+        watched: SHARE,
+      });
+
+      expect(countStat('Items')).toHaveTextContent(/^1,234 Items$/);
+      expect(queryCountStat('Runtime')).toBeNull();
+    });
+
+    it('should show the item count alone once the page fails, its count known', async () => {
+      await renderToolbar({
+        hasWatchedShare: false,
+        reading: { ...ONE_PAGE, status: FAILED_STATUS, minutes: undefined },
+      });
+
+      expect(countStat('Items')).toHaveTextContent(/^5 Items$/);
+      expect(queryCountStat('Runtime')).toBeNull();
+    });
+
+    it('should show the runtime without the watched share, which is of the item count, once the counts land with none', async () => {
+      await renderToolbar({ reading: { ...ONE_PAGE, itemCount: undefined } });
+
+      expect(countStat('Runtime')).toBeInTheDocument();
+      expect(queryCountStat('Watched')).toBeNull();
+      expect(queryCountStat('Items')).toBeNull();
+    });
+
+    it('should show no stat once the read fails', async () => {
+      await renderToolbar({
+        reading: {
+          status: FAILED_STATUS,
+          pages: { total: undefined },
+          itemCount: undefined,
+          minutes: undefined,
+        },
+      });
+
+      expect(queryCountStat('Watched')).toBeNull();
+      expect(queryCountStat('Items')).toBeNull();
       expect(queryCountStat('Runtime')).toBeNull();
     });
   });
@@ -343,8 +443,8 @@ describe('section: ListStatsToolbar', () => {
     });
   });
 
-  describe('without a title bar', () => {
-    it('should hold the spinner', async () => {
+  describe('the spinner', () => {
+    it('should hold the spinner while the host loads', async () => {
       const { container } = await renderToolbar({ host: { loading: true } });
 
       expect(container.querySelector('.trakt-pending-spinner')).not.toBeNull();
@@ -381,13 +481,7 @@ describe('section: ListStatsToolbar', () => {
     });
 
     it('should dot the gear on a pick off the default and clear it on a pick back', async () => {
-      followReplaces(WATCHLIST_PATH);
-      const params = await renderStore(() =>
-        useListParams({ types: LIST_TYPES.watchlist })
-      );
-      render(ListStatsToolbar<WatchlistType>, {
-        props: { params, hasWatchedShare: true, host: {} },
-      });
+      await renderToolbar({ follows: true });
 
       await openMenuByClick('Genre: All Genres', 'Genre');
       await pickMenuRadio('Drama');
@@ -398,6 +492,38 @@ describe('section: ListStatsToolbar', () => {
       await pickMenuRadio('All Genres');
       await waitFor(() => expect(isGearDotted()).toBe(false));
       expect(isTriggerChanged('Genre: All Genres')).toBe(false);
+    });
+  });
+
+  describe("at a List's own sort", () => {
+    it('should draw no sort in the accent and dot no gear at it', async () => {
+      await renderToolbar({ defaultSort: LIST_DEFAULT_SORT });
+
+      expect([isTriggerChanged('Sort by: Title'), isGearDotted()])
+        .toEqual([false, false]);
+    });
+
+    it('should keep the menu order with its own sort checked', async () => {
+      await renderToolbar({ defaultSort: LIST_DEFAULT_SORT });
+
+      await openMenuByClick('Sort by: Title', 'Sort by');
+
+      expect(readMenuRows('menuitemradio')).toEqual(SORT_ROWS);
+      expect(readCheckedMenuRow()).toBe('Title');
+    });
+
+    it('should dot the gear on a Rank pick and clear it on a pick back', async () => {
+      await renderToolbar({ defaultSort: LIST_DEFAULT_SORT, follows: true });
+
+      await openMenuByClick('Sort by: Title', 'Sort by');
+      await pickMenuRadio('Rank');
+      await waitFor(() => expect(isGearDotted()).toBe(true));
+      expect(isTriggerChanged('Sort by: Rank')).toBe(true);
+
+      await openMenuByClick('Sort by: Rank', 'Sort by');
+      await pickMenuRadio('Title');
+      await waitFor(() => expect(isGearDotted()).toBe(false));
+      expect(isTriggerChanged('Sort by: Title')).toBe(false);
     });
   });
 });

@@ -1,8 +1,10 @@
+import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
+import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -12,6 +14,15 @@ import { type ListParams, useListParams } from './useListParams.ts';
 
 function renderWatchlistParams() {
   return renderStore(() => useListParams({ types: LIST_TYPES.watchlist }));
+}
+
+function renderParamsAtListDefault() {
+  return renderStore(() =>
+    useListParams({
+      types: LIST_TYPES.watchlist,
+      defaultSort: LIST_DEFAULT_SORT,
+    })
+  );
 }
 
 describe('store: useListParams', () => {
@@ -232,6 +243,45 @@ describe('store: useListParams', () => {
 
       expectOneReplace();
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?page=3&hide=watched`);
+    });
+  });
+
+  describe('with a default', () => {
+    it('should read a bare URL as the default', async () => {
+      openAt(WATCHLIST_PATH);
+      const params = await renderParamsAtListDefault();
+
+      expect(await readKnown(params.sort)).toEqual(LIST_DEFAULT_SORT);
+    });
+
+    it('should write a Rank pick as rank ascending and read it back', async () => {
+      followReplaces(WATCHLIST_PATH);
+      const params = await renderParamsAtListDefault();
+
+      await params.selectSort('rank');
+
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=rank,asc`);
+      expect(await readKnown(params.sort)).toEqual({ by: 'rank', how: 'asc' });
+    });
+
+    it("should write no sort on a pick of the default's key", async () => {
+      openAt(`${WATCHLIST_PATH}?sort=rank,asc`);
+      const { selectSort } = await renderParamsAtListDefault();
+
+      await selectSort('title');
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(WATCHLIST_PATH);
+    });
+
+    it('should write no sort on a reverse back to the default', async () => {
+      openAt(`${WATCHLIST_PATH}?sort=title,asc`);
+      const { reverseSort } = await renderParamsAtListDefault();
+
+      await reverseSort();
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(WATCHLIST_PATH);
     });
   });
 });

@@ -1,3 +1,5 @@
+import { FOREIGN_LIST } from '$mocks/data/lists/FOREIGN_LIST.ts';
+import { FOREIGN_LIST_PAGE_PATH } from '$mocks/data/lists/FOREIGN_LIST_PAGE_PATH.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
@@ -6,12 +8,17 @@ import { load } from './+layout.ts';
 
 const SLUG = ExtendedUserSettingsMappedMock.slug;
 
+// The params SvelteKit decodes from a path, `list` being the segment after `lists/`.
 const eventFor = (path: string) => {
   const url = new URL(path, 'http://localhost');
+  const [, , user, tab, list] = url.pathname.split('/');
   const { event } = mockLoadEvent({
     load,
     url: url.href,
-    params: { user: url.pathname.split('/').at(2) },
+    params: {
+      user: user && decodeURIComponent(user),
+      list: tab === 'lists' ? list : undefined,
+    },
   });
 
   return event;
@@ -19,11 +26,12 @@ const eventFor = (path: string) => {
 
 describe('load: users layout', () => {
   it("should redirect me to the signed-in user's slug, keeping the rest of the path and the search", async () => {
-    await expect(load(eventFor('/users/me/lists/watched?sort=rank,asc')))
-      .rejects.toMatchObject({
-        status: 307,
-        location: `/users/${SLUG}/lists/watched?sort=rank,asc`,
-      });
+    await expect(
+      load(eventFor(`/users/me/lists/${FOREIGN_LIST.slug}?sort=rank,asc`)),
+    ).rejects.toMatchObject({
+      status: 307,
+      location: `/users/${SLUG}/lists/${FOREIGN_LIST.slug}?sort=rank,asc`,
+    });
   });
 
   it('should read no URL property that reruns it on a client navigation', async () => {
@@ -39,10 +47,31 @@ describe('load: users layout', () => {
       .toBeUndefined();
   });
 
-  it("should raise a 404 for another user's slug", async () => {
+  it("should pass another user's List", async () => {
+    await expect(load(eventFor(FOREIGN_LIST_PAGE_PATH))).resolves
+      .toBeUndefined();
+  });
+
+  it("should raise a 404 for a List of a user outside the slug's charset", async () => {
     expect(
-      await httpErrorStatus(async () => load(eventFor('/users/kim/lists'))),
-    )
-      .toBe(404);
+      await httpErrorStatus(async () =>
+        load(eventFor(`/users/a%2Fb/lists/${FOREIGN_LIST.slug}`))
+      ),
+    ).toBe(404);
+  });
+
+  it.each([
+    'watchlist',
+    'favorites',
+    'history',
+    'ratings',
+    'progress',
+    'lists',
+  ])("should raise a 404 for another user's %s", async (tab) => {
+    expect(
+      await httpErrorStatus(async () =>
+        load(eventFor(`/users/${FOREIGN_LIST.user}/${tab}`))
+      ),
+    ).toBe(404);
   });
 });

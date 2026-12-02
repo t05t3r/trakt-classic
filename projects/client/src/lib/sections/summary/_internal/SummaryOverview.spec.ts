@@ -1,4 +1,5 @@
 import { OVERVIEW_PLACEHOLDER } from '$lib/requests/OVERVIEW_PLACEHOLDER.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SummaryOverview from './SummaryOverview.svelte';
@@ -10,12 +11,6 @@ const ROWS = [{
   label: 'Genres',
   values: [{ key: 'horror', text: 'Horror' }],
 }];
-
-function follows(first: Element, second: Element) {
-  return Boolean(
-    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
-  );
-}
 
 describe('SummaryOverview', () => {
   it('should show the tagline above the overview', () => {

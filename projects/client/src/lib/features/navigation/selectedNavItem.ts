@@ -6,24 +6,31 @@ type SelectedNavItemParams<K extends string> = {
   pathname: string;
   hasError: boolean;
   items: ReadonlyArray<NavItem<K>>;
+  slug?: string;
 };
-
-// The `me` alias redirects to the signed-in user's slug, and any other user's
-// page is a 404, so every user segment reads as `me`.
-const asSignedInUser = (pathname: string) =>
-  pathname.replace(USER_SEGMENT, `/users/${SIGNED_IN_ALIAS}`);
 
 const isInFamily = (pathname: string, match: string) =>
   pathname === match || pathname.startsWith(`${match}/`);
 
+// `me` redirects to the signed-in user's slug, so only that slug's pages are theirs;
+// the pathname is percent-encoded, the settings' slug is not.
+const asSignedInUser = (pathname: string, slug: string | undefined) => {
+  if (!slug) return pathname;
+  if (!isInFamily(pathname, `/users/${encodeURIComponent(slug)}`)) {
+    return pathname;
+  }
+
+  return pathname.replace(USER_SEGMENT, `/users/${SIGNED_IN_ALIAS}`);
+};
+
 // An error render keeps the requested URL, so a 404 under a family must not
 // select that family's link.
 export function selectedNavItem<K extends string>(
-  { pathname, hasError, items }: SelectedNavItemParams<K>,
+  { pathname, hasError, items, slug }: SelectedNavItemParams<K>,
 ): K | undefined {
   if (hasError) return undefined;
 
-  const path = asSignedInUser(pathname);
+  const path = asSignedInUser(pathname, slug);
 
   return items.find((item) => isInFamily(path, item.match))?.key;
 }

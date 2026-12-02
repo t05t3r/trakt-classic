@@ -1,4 +1,3 @@
-import { page } from '$app/state';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
@@ -6,9 +5,11 @@ import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { USER_NAV_LINKS } from '$mocks/data/navigation/USER_NAV_LINKS.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { openAt } from '$test/beds/url/openAt.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -25,6 +26,10 @@ const triggerImages = () =>
 
 const avatarTier = () =>
   trigger().querySelector('[data-tier]')?.getAttribute('data-tier');
+
+// Every page's row; Sign Out, a button, holds no menu row.
+const pageRows = () =>
+  menuLinkRows(screen.getByRole('menu', { name: MENU_NAME }));
 
 // The trigger takes the username's name once the signed-in user has loaded.
 const renderProfileMenu = async () => {
@@ -50,27 +55,39 @@ describe('component: ProfileMenu', () => {
   });
 
   it("should mark the current page's row in the accent, with no check", async () => {
-    window.history.replaceState(null, '', '/users/tequila_sunset/history');
-    page.error = null;
+    openAt('/users/tequila_sunset/history');
     await renderProfileMenu();
 
     await fireEvent.click(trigger());
 
-    const menu = screen.getByRole('menu', { name: MENU_NAME });
-    // Every page's row; Sign Out, a button, holds no menu row.
-    const rows = within(menu).getAllByRole('menuitem')
-      .filter((row) => row.hasAttribute('href'))
-      .map((row) => [
-        row.textContent?.trim(),
-        isMenuRowChecked(row),
-        glyphClasses(row),
-      ]);
+    const rows = pageRows().map((row) => [
+      row.textContent?.trim(),
+      isMenuRowChecked(row),
+      glyphClasses(row),
+    ]);
     expect(rows).toEqual([
       ['History', true, []],
       ['Progress', false, []],
       ['Ratings', false, []],
       ['Lists', false, []],
       ['Watchlist', false, []],
+    ]);
+  });
+
+  it("should mark no row on another user's page", async () => {
+    openAt('/users/sorry_cop/history');
+    await renderProfileMenu();
+
+    await fireEvent.click(trigger());
+
+    const rows = pageRows()
+      .map((row) => [row.textContent?.trim(), isMenuRowChecked(row)]);
+    expect(rows).toEqual([
+      ['History', false],
+      ['Progress', false],
+      ['Ratings', false],
+      ['Lists', false],
+      ['Watchlist', false],
     ]);
   });
 

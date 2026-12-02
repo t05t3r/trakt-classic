@@ -1,11 +1,10 @@
+import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import ListRow from './ListRow.svelte';
 import type { ListRowProps } from './ListRowProps.ts';
-
-const LIST_HREF = '/lists/official/top-gun-collection';
 
 const posters = createRawSnippet(() => ({
   render: () => '<img class="fan" src="/img/poster.webp" alt="" />',
@@ -31,23 +30,23 @@ function renderRow(props: Partial<ListRowProps> = {}) {
 
 describe('component: ListRow', () => {
   it('should link the name to the list', () => {
-    renderRow({ href: LIST_HREF });
+    renderRow({ href: OFFICIAL_LIST_PAGE_PATH });
 
     expect(screen.getByRole('link', { name: 'Top Gun Collection' }))
-      .toHaveAttribute('href', LIST_HREF);
+      .toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
   });
 
   it('should link the poster fan to the list, out of the tab order', () => {
-    const { container } = renderRow({ href: LIST_HREF });
+    const { container } = renderRow({ href: OFFICIAL_LIST_PAGE_PATH });
 
     const fanLink = container.querySelector('img.fan')?.closest('a');
 
-    expect(fanLink).toHaveAttribute('href', LIST_HREF);
+    expect(fanLink).toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
     expect(fanLink).toHaveAttribute('tabindex', '-1');
   });
 
   it('should announce one link, the name', () => {
-    renderRow({ href: LIST_HREF });
+    renderRow({ href: OFFICIAL_LIST_PAGE_PATH });
 
     expect(screen.getAllByRole('link')).toEqual([
       screen.getByRole('link', { name: 'Top Gun Collection' }),
@@ -91,6 +90,18 @@ describe('component: ListRow', () => {
     renderRow({ count: 1190 });
 
     expect(countStat('Items')).toHaveTextContent(/^1,190 Items$/);
+  });
+
+  it('should show a count of 0 as 0', () => {
+    renderRow({ count: 0 });
+
+    expect(countStat('Items')).toHaveTextContent(/^0 Items$/);
+  });
+
+  it('should leave the item count blank while it is not known', () => {
+    renderRow({ count: undefined });
+
+    expect(countStat('Items')).toHaveTextContent(/^Items$/);
   });
 
   it('should show the description, clamped', () => {

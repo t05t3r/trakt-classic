@@ -16,6 +16,7 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -108,9 +109,7 @@ describe('component: EpisodePage', () => {
       const crumb = await findBreadcrumb();
       const tag = screen.getByText('Series Premiere');
 
-      expect(
-        tag.compareDocumentPosition(crumb) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
+      expect(follows(tag, crumb)).toBe(true);
     });
 
     it('should tag no regular episode', async () => {

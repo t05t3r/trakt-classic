@@ -1,5 +1,7 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
+import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
 import type {
   PagedCard,
   PagedReading,
@@ -7,8 +9,6 @@ import type {
 } from '$lib/features/paging/stores/usePagedItems.ts';
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-
-const LOADING = { kind: 'loading' } as const;
 
 export type ToClientPageParams<E, C extends PagedCard> = {
   status: SectionStatus<ReadonlyArray<E>>;
@@ -34,17 +34,16 @@ export function toClientPage<E, C extends PagedCard>(
   const all = status.kind === 'ready' ? status.data : [];
   const total = toPageCount(all.length, pageSize);
   const entries = all.slice((page - 1) * pageSize, page * pageSize);
-  const first = entries.at(0);
   const landed = isEmpty(entries)
     ? { kind: 'empty' } as const
     : { kind: 'ready', data: entries.map(toRow) } as const;
 
   return {
     // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
-    status: page > total ? LOADING : landed,
+    status: page > total ? LOADING_STATUS : landed,
     pages: { current: page, total },
     itemCount: all.length,
-    cover: first === undefined ? undefined : toCover(first),
+    cover: toFirstCover(entries, toCover),
     entries,
   };
 }

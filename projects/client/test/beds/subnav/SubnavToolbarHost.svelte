@@ -11,6 +11,8 @@
 
   type SubnavToolbarHostProps = {
     host?: ToolbarHost;
+    // The stats button's label; null while the figures are unknown.
+    figures?: string | null;
     // The genre menu's value, where `'all'` is its All row.
     genre?: Genre | 'all';
     onGenre?: (genre: Genre | 'all') => void;
@@ -41,6 +43,7 @@
 
   const {
     host,
+    figures = 'Stats',
     genre = 'all',
     onGenre = NOOP_FN,
     onGenreRepick = NOOP_FN,
@@ -55,7 +58,7 @@
 
 <button type="button">Outside</button>
 
-<SubnavToolbar {host}>
+<SubnavToolbar {host} figures={figures ?? undefined}>
   {#snippet start()}
     <PanelChoiceMenu
       label="Genre"
@@ -76,8 +79,8 @@
       changed={isViewChanged}
     />
   {/snippet}
-  {#snippet stats()}
-    <button type="button">Stats</button>
+  {#snippet stats(label)}
+    <button type="button">{label}</button>
   {/snippet}
   {#snippet options()}
     {#if isSorted}

@@ -5,9 +5,11 @@ import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_
 import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
 import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
+import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { BehaviorSubject } from 'rxjs';
+import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
@@ -28,6 +30,7 @@ import { settleWithin } from '$test/beds/promise/settleWithin.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
+import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -83,16 +86,6 @@ describe('store: useMovie', () => {
       });
 
       expect(result).to.deep.equal(MovieHereticPeopleMappedMock);
-    });
-
-    it('should return its most popular official list', async () => {
-      const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).officialList,
-        waitFor: (result) => result !== undefined,
-      });
-
-      expect(result).to.deep.equal(OfficialListsMappedMock.at(0));
     });
 
     it('should return its stats', async () => {
@@ -268,6 +261,33 @@ describe('store: useMovie', () => {
         { type: 'movie', movie: MovieHereticMappedMock },
       ]);
       expect(kinds).toEqual(['loading', 'ready', 'loading', 'ready']);
+    });
+  });
+
+  describe('collection', () => {
+    const readCollection = () =>
+      useMovie(valueObservable(MovieHereticMappedMock.slug)).collection;
+
+    it('should read the official list whose slug ends in -collection', async () => {
+      server.use(
+        http.get(
+          HERETIC_OFFICIAL_LISTS_URL,
+          () => HttpResponse.json(HereticCollectionListsResponseMock),
+        ),
+      );
+
+      expect(await readSettled(readCollection))
+        .toEqual(OfficialListSummaryMappedMock);
+    });
+
+    it('should read no collection when no official list is one', async () => {
+      expect(await readSettled(readCollection)).toBeUndefined();
+    });
+
+    it('should read no collection when the official lists fail', async () => {
+      server.use(http.get(HERETIC_OFFICIAL_LISTS_URL, notFound));
+
+      expect(await readSettled(readCollection)).toBeUndefined();
     });
   });
 

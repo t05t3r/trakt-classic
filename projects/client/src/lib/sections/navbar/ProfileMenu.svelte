@@ -22,6 +22,7 @@
   <NavMenu
     {label}
     items={profileMenuItems}
+    slug={$profile?.slug}
   >
     {#snippet trigger(isOpen)}
       <span class="profile-trigger" class:is-open={isOpen}>

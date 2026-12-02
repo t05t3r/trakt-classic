@@ -49,18 +49,18 @@ async function renderToolbar(
     useHistoryParams(valueObservable(filters))
   );
 
-  const rendered = renderComponent(HistoryToolbar, {
-    props: {
-      params,
-      dividers: useDividers(),
-      isPlaysBlank: false,
-      host: {},
-      ...props,
-    },
-  });
+  const toolbarProps: HistoryToolbarProps = {
+    params,
+    dividers: useDividers(),
+    itemCount: undefined,
+    totals: undefined,
+    host: {},
+    ...props,
+  };
+  const rendered = renderComponent(HistoryToolbar, { props: toolbarProps });
   await rendered.userLoaded;
 
-  return rendered;
+  return { ...rendered, props: toolbarProps };
 }
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -192,53 +192,75 @@ describe('section: HistoryToolbar', () => {
   });
 
   describe('stats', () => {
-    it('should leave the item count blank while it loads', async () => {
-      await renderToolbar();
+    it('should show no stat while the item count loads, the totals known', async () => {
+      await renderToolbar({ totals: { plays: 1234 } });
 
-      expect(countStat('Items')).toHaveTextContent(/^Items$/);
+      expect(queryCountStat('Items')).toBeNull();
+      expect(queryCountStat('Plays')).toBeNull();
     });
 
-    it('should show the item count', async () => {
+    it('should show no stat while the totals load, the item count known', async () => {
       await renderToolbar({ itemCount: 729 });
 
-      expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
+      expect(queryCountStat('Items')).toBeNull();
+      expect(queryCountStat('Plays')).toBeNull();
     });
 
-    it('should show the plays, grouped', async () => {
-      await renderToolbar({ plays: 1234 });
+    it('should show the item count and the plays at once when both are known', async () => {
+      const { rerender, props } = await renderToolbar({ itemCount: 729 });
 
+      await rerender({ ...props, totals: { plays: 1234 } });
+
+      expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
       expect(countStat('Plays')).toHaveTextContent(/^1,234 Plays$/);
     });
 
+    it("should prefer the totals' item count to the read's", async () => {
+      await renderToolbar({ itemCount: 729, totals: { items: 730, plays: 1 } });
+
+      expect(countStat('Items')).toHaveTextContent(/^730 Items$/);
+    });
+
     it('should use the singular for one play', async () => {
-      await renderToolbar({ plays: 1 });
+      await renderToolbar({ itemCount: 1, totals: { plays: 1 } });
 
       expect(countStat('Play')).toHaveTextContent(/^1 Play$/);
     });
 
-    it('should leave the plays out while they are undefined', async () => {
-      await renderToolbar({ itemCount: 729 });
+    it('should show zero plays', async () => {
+      await renderToolbar({ itemCount: 0, totals: { plays: 0 } });
 
+      expect(countStat('Plays')).toHaveTextContent(/^0 Plays$/);
+    });
+
+    it('should show the item count alone where the totals show no figure', async () => {
+      await renderToolbar({ itemCount: 729, totals: null });
+
+      expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
       expect(queryCountStat('Plays')).toBeNull();
     });
 
-    it('should leave the plays blank, though known, while isPlaysBlank', async () => {
-      await renderToolbar({ plays: 1234, isPlaysBlank: true });
+    it("should keep the totals' item count beside the plays once the read fails", async () => {
+      await renderToolbar({
+        itemCount: null,
+        totals: { items: 730, plays: 1234 },
+      });
 
-      expect(countStat('Plays')).toHaveTextContent(/^Plays$/);
-      expect(countStat('Plays')).not.toHaveAttribute('data-label', 'wide');
+      expect(countStat('Items')).toHaveTextContent(/^730 Items$/);
+      expect(countStat('Plays')).toHaveTextContent(/^1,234 Plays$/);
     });
 
-    it('should show zero plays', async () => {
-      await renderToolbar({ plays: 0 });
+    it('should show the plays alone once the read fails, the totals holding no item count', async () => {
+      await renderToolbar({ itemCount: null, totals: { plays: 1234 } });
 
-      expect(countStat('Plays')).toHaveTextContent(/^0 Plays$/);
+      expect(queryCountStat('Items')).toBeNull();
+      expect(countStat('Plays')).toHaveTextContent(/^1,234 Plays$/);
     });
 
     it.each(['Items', 'Plays'])(
       'should mark the %s word wide',
       async (label) => {
-        await renderToolbar({ itemCount: 729, plays: 730 });
+        await renderToolbar({ itemCount: 729, totals: { plays: 730 } });
 
         expect(countStat(label)).toHaveAttribute('data-label', 'wide');
       },

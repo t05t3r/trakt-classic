@@ -8,14 +8,18 @@
   import { isDefaultSort } from '$lib/features/view-params/isDefaultSort.ts';
   import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
   import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
+  import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
   import type { SortBy } from '$lib/models/SortBy.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
   import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
-  import ItemCountStat from './_internal/ItemCountStat.svelte';
-  import type { ListStatsToolbarProps } from './_internal/ListStatsToolbarProps.ts';
+  import ItemCountStat from './ItemCountStat.svelte';
+  import type {
+    ListStatsReading,
+    ListStatsToolbarProps,
+  } from './_internal/ListStatsToolbarProps.ts';
   import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
   import PanelSortControls from './_internal/PanelSortControls.svelte';
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
@@ -44,22 +48,15 @@
     label: SORT_LABELS[by](),
   }));
 
-  const {
-    params,
-    hasWatchedShare,
-    watched,
-    itemCount,
-    minutes,
-    pageCount,
-    host,
-  }: ListStatsToolbarProps<T> = $props();
+  const { params, hasWatchedShare, watched, reading, host }:
+    ListStatsToolbarProps<T> = $props();
 
   const sort = $derived(params.sort);
   const type = $derived(params.type);
   const genre = $derived(params.genre);
   const watchedFilter = $derived(params.watched);
 
-  const isSortChanged = $derived(!isDefaultSort($sort, LIST_SORT.sorts));
+  const isSortChanged = $derived(!isDefaultSort($sort, params.sorts));
 
   const typeChoices = $derived(
     params.types.map((value) => ({
@@ -68,16 +65,32 @@
     })),
   );
 
-  const hasRuntime = $derived(pageCount !== undefined && pageCount <= 1);
+  // Undefined while it may still land; null for no runtime.
+  const toRuntime = ({ status, pages, minutes }: ListStatsReading) => {
+    if (status.kind === 'error') return null;
+    if (pages.total === undefined) return undefined;
+    // Past one page, the loaded items are not the List, so no runtime shows.
+    if (pages.total > 1) return null;
+    // A page past the last reads as loading, its empty minutes not the List's.
+    if (status.kind === 'loading') return undefined;
+
+    return minutes;
+  };
+
+  const figures = $derived.by(() => {
+    const items = toKnownItemCount(reading);
+    const runtime = reading && toRuntime(reading);
+    // The share is of the item count, so none reads without one.
+    const share = hasWatchedShare && items !== null ? watched : null;
+    if (items === undefined || runtime === undefined || share === undefined) {
+      return undefined;
+    }
+
+    return { items, runtime, share };
+  });
 </script>
 
-{#snippet runtime()}
-  {#if minutes !== undefined}
-    <HumanizedMinutes {minutes} />
-  {/if}
-{/snippet}
-
-<SubnavToolbar {host}>
+<SubnavToolbar {host} {figures}>
   {#snippet start()}
     <TypeMenu
       value={$type}
@@ -96,30 +109,33 @@
       isLimited
     />
   {/snippet}
-  {#snippet stats()}
-    {#if hasWatchedShare}
+  {#snippet stats({ items, runtime, share })}
+    {#if share !== null}
       <CountStat
         icon={IconCheck}
         size="lg"
-        value={watched ? toPercentage(watched.percentage / 100) : ''}
+        value={toPercentage(share.percentage / 100)}
         label={m.text_lists_watched()}
-        underCount={watched
-          ? m.text_lists_watched_count({
-            watched: toGroupedNumber(watched.watched),
-            count: toGroupedNumber(watched.count),
-          })
-          : undefined}
+        underCount={m.text_lists_watched_count({
+          watched: toGroupedNumber(share.watched),
+          count: toGroupedNumber(share.count),
+        })}
       />
     {/if}
-    {#if hasRuntime}
+    {#if runtime !== null}
+      {#snippet runtimeValue()}
+        <HumanizedMinutes minutes={runtime} />
+      {/snippet}
       <CountStat
         icon={IconClockPlay}
         size="lg"
-        value={runtime}
+        value={runtimeValue}
         label={m.text_lists_runtime()}
       />
     {/if}
-    <ItemCountStat {itemCount} />
+    {#if items !== null}
+      <ItemCountStat itemCount={items} />
+    {/if}
   {/snippet}
   {#snippet options()}
     <PanelSortControls

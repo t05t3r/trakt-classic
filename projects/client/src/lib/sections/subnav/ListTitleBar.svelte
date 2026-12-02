@@ -4,7 +4,7 @@
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import type { ListTitleBarProps } from './ListTitleBarProps.ts';
 
-  const { title, href, titleId, loading }: ListTitleBarProps = $props();
+  const { title, href, titleId }: ListTitleBarProps = $props();
 </script>
 
 {#snippet titleLink()}
@@ -16,7 +16,6 @@
     <SectionHeader
       title={titleLink}
       {titleId}
-      {loading}
       size="compact"
       spacing="compact"
     />

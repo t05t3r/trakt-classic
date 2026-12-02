@@ -31,7 +31,11 @@ import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { useFavorite } from './useFavorite.ts';
 
-const FAVORITES = mediaFavoritesQuery({ slug: 'me' });
+const FAVORITES = mediaFavoritesQuery({
+  slug: 'me',
+  sortBy: 'rank',
+  sortHow: 'asc',
+});
 
 const renderBound = createRenderBound({
   store: useFavorite,

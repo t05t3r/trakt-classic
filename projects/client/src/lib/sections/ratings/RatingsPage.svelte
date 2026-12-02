@@ -2,6 +2,7 @@
   import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { isHiddenAll } from '$lib/features/paging/isHiddenAll.ts';
+  import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
   import RatingGridCard from '$lib/features/ratings/components/RatingGridCard.svelte';
   import {
     type RatingsItemsValues,
@@ -51,14 +52,14 @@
       watched: params.watched,
       replacePage: params.replacePage,
     })}
-  selected="ratings"
+  coverChoice={{ selected: 'ratings' }}
   emptyText={toEmptyText}
 >
   {#snippet toolbar({ reading, host })}
     <RatingsToolbar
       {params}
       {dividers}
-      itemCount={reading?.itemCount}
+      itemCount={toKnownItemCount(reading)}
       {host}
     />
   {/snippet}

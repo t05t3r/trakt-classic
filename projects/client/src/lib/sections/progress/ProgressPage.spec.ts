@@ -1,4 +1,5 @@
 import { countStat } from '$test/beds/stats/countStat.ts';
+import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -106,9 +107,10 @@ const clearButton = () =>
 
 const gear = () => screen.getByRole('button', { name: 'Options' });
 
-const expectBlankStats = () => {
-  expect(countStat('Watched')).toHaveTextContent(/^Watched$/);
-  expect(countStat('shows')).toHaveTextContent(/^shows$/);
+const expectNoStats = () => {
+  expect(queryCountStat('Watched')).toBeNull();
+  expect(queryCountStat('Time left to watch')).toBeNull();
+  expect(queryCountStat('shows')).toBeNull();
 };
 
 const busy = (container: HTMLElement) =>
@@ -202,13 +204,13 @@ describe('section: ProgressPage', () => {
   });
 
   describe('stats', () => {
-    it("should leave the toolbar's stats blank until the rows land, then sum them", async () => {
+    it('should show no stat until the rows land, then every sum at once', async () => {
       serveRows();
       const read = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
       await renderPage();
       await read.requested;
 
-      expectBlankStats();
+      expectNoStats();
 
       read.release();
 
@@ -217,6 +219,7 @@ describe('section: ProgressPage', () => {
       );
       expect(countStat('Watched'))
         .toHaveTextContent(/^62% Watched 10 \/ 16 episodes$/);
+      expect(countStat('Time left to watch')).toBeInTheDocument();
     });
   });
 
@@ -373,7 +376,7 @@ describe('section: ProgressPage', () => {
       );
     });
 
-    it('should stay busy, with no rows, no copy and blank stats, while the rows load', async () => {
+    it('should stay busy, with no rows, no copy and no stats, while the rows load', async () => {
       serveDropped();
       const read = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
       const { container } = await renderDropped();
@@ -382,10 +385,26 @@ describe('section: ProgressPage', () => {
       expect(screen.getByRole('button', { name: 'View: Dropped' }))
         .toBeVisible();
       expectLoading(container);
-      expectBlankStats();
+      expectNoStats();
     });
 
-    it("should keep the watched view's rows under Hide, busy, with blank stats, until the dropped read is ready", async () => {
+    it("should show no stat once the dropped read fails, the watched view's stats known", async () => {
+      serveRows();
+      // Hide reads a page of its own, so the dropped view's read is a new one, which fails.
+      const { rerender } = await renderPage({ search: '?hide_completed=true' });
+      await waitFor(() =>
+        expect(countStat('shows')).toHaveTextContent(/^2 shows$/)
+      );
+      failOnce(WATCHED_PROGRESS_URL);
+
+      await rerender({ filters: 'dropped' });
+
+      expect(await screen.findByRole('button', { name: 'Retry' }))
+        .toBeInTheDocument();
+      expectNoStats();
+    });
+
+    it("should keep the watched view's rows and stats under Hide, busy, until the dropped read is ready", async () => {
       serveRows();
       // Hide reads a page of its own, so the dropped view's read is a new one, which the hold keeps.
       const { container, rerender } = await renderPage({
@@ -393,7 +412,7 @@ describe('section: ProgressPage', () => {
       });
       await waitFor(() => expect(rows(container)).toHaveLength(2));
       const watched = rows(container);
-      expect(countStat('shows')).not.toHaveTextContent(/^shows$/);
+      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
       const read = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
 
       await rerender({ filters: 'dropped' });
@@ -405,7 +424,7 @@ describe('section: ProgressPage', () => {
       watched.forEach((row, index) => expect(held.at(index)).toBe(row));
       expect(busy(container)).not.toBeNull();
       expect(screen.queryByText(EMPTY_DROPPED)).toBeNull();
-      expectBlankStats();
+      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
 
       read.release();
 

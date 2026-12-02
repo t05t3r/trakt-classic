@@ -113,6 +113,11 @@
     rgb(0 0 0 / 80%),
     transparent
   );
+  --gradient-cover-fade-tabless: linear-gradient(
+    to right,
+    rgb(0 0 0 / 80%) 0%,
+    transparent 50%
+  );
   --poster-wall-opacity: 0.3;
   --poster-wall-blur: var(--ni-4);
   --filter-dropped: grayscale(100%);
@@ -236,6 +241,7 @@
   --font-size-label-lg: var(--ni-16);
   --font-size-private-label: var(--font-size-label-lg);
   --font-size-cover-title: var(--ni-34);
+  --font-size-cover-subtitle: var(--ni-16);
   --font-size-action-label: var(--ni-15);
   --font-size-button: var(--ni-14);
   --font-size-heading-muted: var(--ni-14);
@@ -320,6 +326,8 @@
   --hero-backdrop-position: 50% 10%;
   --cover-backdrop-position: 50% 20%;
   --cover-height-slim: calc(var(--ni-170) + var(--header-height));
+  // 195 at every width, which no --ni-* step gives.
+  --cover-height-tabless: 12.1875rem;
   --tab-bar-height: var(--ni-40);
   --cover-content-offset: calc(var(--ni-30) + var(--header-height));
   --cover-avatar-inset: var(--ni-0);
@@ -552,6 +560,7 @@
       --avatar-size-cover: var(--ni-50);
       --cover-avatar-gap: var(--ni-10);
       --font-size-cover-title: var(--ni-24);
+      --font-size-cover-subtitle: var(--ni-12);
       --cover-title-padding-block-start: var(--ni-4);
     }
   }
@@ -566,5 +575,10 @@
     to left,
     rgb(0 0 0 / 80%),
     transparent
+  );
+  --gradient-cover-fade-tabless: linear-gradient(
+    to left,
+    rgb(0 0 0 / 80%) 0%,
+    transparent 50%
   );
 }

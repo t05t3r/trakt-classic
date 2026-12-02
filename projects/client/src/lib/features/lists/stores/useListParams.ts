@@ -3,6 +3,7 @@ import {
   useWatchedFilter,
   type WatchedFilter,
 } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import { DEFAULT_LIST_SORT } from '$lib/features/lists/_internal/DEFAULT_LIST_SORT.ts';
 import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
 import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
 import {
@@ -10,6 +11,7 @@ import {
   usePageParam,
 } from '$lib/features/view-params/stores/usePageParam.ts';
 import {
+  type SortList,
   type SortParam,
   useSortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
@@ -20,6 +22,7 @@ import { distinctUntilChanged, map, type Observable } from 'rxjs';
 export type ListParams<T extends ListDisplayType> = PageParam & {
   types: ReadonlyArray<T>;
   sort: Observable<SortParam<SortBy>>;
+  sorts: SortList<SortParam<SortBy>>;
   type: Observable<T | null>;
   genre: Observable<string | null>;
   watched: Observable<WatchedFilter | null>;
@@ -31,9 +34,17 @@ export type ListParams<T extends ListDisplayType> = PageParam & {
 };
 
 export function useListParams<T extends ListDisplayType>(
-  { types }: { types: ReadonlyArray<T> },
+  { types, defaultSort = DEFAULT_LIST_SORT }: {
+    types: ReadonlyArray<T>;
+    defaultSort?: SortParam<SortBy>;
+  },
 ): ListParams<T> {
-  const sorting = useSortParam(LIST_SORT);
+  // The default leads, so a bare URL reads it, and its key keeps one entry.
+  const sorts: SortList<SortParam<SortBy>> = [
+    defaultSort,
+    ...LIST_SORT.sorts.filter(({ by }) => by !== defaultSort.by),
+  ];
+  const sorting = useSortParam({ param: LIST_SORT.param, sorts });
   const watched = useWatchedFilter();
   const { page, replacePage, withPageDropped } = usePageParam();
   const { values, set } = useViewParam({
@@ -44,6 +55,7 @@ export function useListParams<T extends ListDisplayType>(
   return {
     types,
     sort: sorting.sort,
+    sorts,
     type: values.pipe(
       map(({ display }) => types.find((type) => type === display) ?? null),
       distinctUntilChanged(),

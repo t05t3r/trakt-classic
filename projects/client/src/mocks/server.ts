@@ -3,6 +3,7 @@ import { auth } from '$mocks/handlers/auth.ts';
 import { calendars } from '$mocks/handlers/calendars.ts';
 import { comments } from '$mocks/handlers/comments.ts';
 import { images } from '$mocks/handlers/images.ts';
+import { lists } from '$mocks/handlers/lists.ts';
 import { movies } from '$mocks/handlers/movies.ts';
 import { recommendations } from '$mocks/handlers/recommendations.ts';
 import { search } from '$mocks/handlers/search.ts';
@@ -21,6 +22,7 @@ const handlers = [
   ...search,
   ...comments,
   ...images,
+  ...lists,
 ];
 
 export const server = setupServer(...handlers);

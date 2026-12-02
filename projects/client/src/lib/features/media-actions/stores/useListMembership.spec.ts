@@ -59,7 +59,7 @@ async function renderBoundPair() {
   const store = await renderStore(() => ({
     first: useListMembership({ list: LIST, ...SILO }),
     second: useListMembership({ list: OTHER_LIST, ...MATRIX }),
-    lists: usePersonalLists(),
+    lists: usePersonalLists().lists,
     invalidate: useInvalidator().invalidate,
     waitForQueriesIdle: useWaitForQueriesIdle(),
   }));

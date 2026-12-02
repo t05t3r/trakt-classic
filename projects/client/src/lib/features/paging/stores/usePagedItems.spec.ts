@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
@@ -176,7 +177,7 @@ describe('store: usePagedItems', () => {
       serveHistory({ body: [], page: 2, pageCount: 9, itemCount: 999 });
       const { store } = historyItems({
         page: 2,
-        countRead: valueObservable<SectionStatus<number>>({ kind: 'loading' }),
+        countRead: valueObservable<SectionStatus<number>>(LOADING_STATUS),
       });
       const { reading } = await renderStore(store);
       const kinds = kindsOf(statusOf(reading));

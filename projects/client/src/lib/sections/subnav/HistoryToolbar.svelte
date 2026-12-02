@@ -8,28 +8,29 @@
   import DateRangeButton from './_internal/DateRangeButton.svelte';
   import DividersToggle from './_internal/DividersToggle.svelte';
   import type { HistoryToolbarProps } from './_internal/HistoryToolbarProps.ts';
-  import ItemCountStat from './_internal/ItemCountStat.svelte';
+  import ItemCountStat from './ItemCountStat.svelte';
   import { toTypeChoices } from './_internal/toTypeChoices.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
 
   const TYPE_CHOICES = toTypeChoices(HISTORY_TYPES);
 
-  const {
-    params,
-    dividers,
-    itemCount,
-    plays,
-    isPlaysBlank,
-    host,
-  }: HistoryToolbarProps = $props();
+  const { params, dividers, itemCount, totals, host }: HistoryToolbarProps =
+    $props();
 
   const type = $derived(params.type);
   const item = $derived(params.item);
-  const shownPlays = $derived(isPlaysBlank ? undefined : plays);
+
+  // Null for a stat left out; the totals' item count, where they hold one, over the read's.
+  const figures = $derived(
+    itemCount === undefined || totals === undefined ? undefined : {
+      items: totals?.items ?? itemCount,
+      plays: totals?.plays ?? null,
+    },
+  );
 </script>
 
-<SubnavToolbar {host}>
+<SubnavToolbar {host} {figures}>
   {#snippet start()}
     <TypeMenu
       value={$type}
@@ -42,15 +43,17 @@
       <DateRangeButton {params} />
     </RenderFor>
   {/snippet}
-  {#snippet stats()}
-    <ItemCountStat {itemCount} wideLabel />
-    {#if plays !== undefined}
+  {#snippet stats({ items, plays })}
+    {#if items !== null}
+      <ItemCountStat itemCount={items} wideLabel />
+    {/if}
+    {#if plays !== null}
       <CountStat
         icon={IconCheck}
         size="lg"
-        value={shownPlays === undefined ? '' : toGroupedNumber(shownPlays)}
-        label={countText.word({ count: shownPlays, unit: 'playsTitle' })}
-        wideLabel={shownPlays !== undefined}
+        value={toGroupedNumber(plays)}
+        label={countText.word({ count: plays, unit: 'playsTitle' })}
+        wideLabel
       />
     {/if}
   {/snippet}

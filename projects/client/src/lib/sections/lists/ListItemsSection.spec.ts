@@ -1,6 +1,9 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import ListItemsSectionHost from '$test/beds/lists/ListItemsSectionHost.svelte';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -38,6 +41,8 @@ const card = (name: string) => screen.getByRole('button', { name });
 
 const gear = () => screen.getByRole('button', { name: 'Options' });
 const toolbar = () => screen.getByTestId('toolbar');
+const toolbarSpinner = (container: HTMLElement) =>
+  container.querySelector('.trakt-subnav-toolbar .trakt-pending-spinner');
 
 describe('section: ListItemsSection', () => {
   beforeEach(() => {
@@ -72,9 +77,9 @@ describe('section: ListItemsSection', () => {
   describe('states', () => {
     it.each(
       [
-        { kind: 'loading' },
+        LOADING_STATUS,
         { kind: 'empty' },
-        { kind: 'error', retry: vi.fn() },
+        FAILED_STATUS,
         READY,
       ] as const,
     )(
@@ -89,25 +94,36 @@ describe('section: ListItemsSection', () => {
       },
     );
 
-    it('should mark the body busy and the title pending while loading', () => {
+    it('should keep the title bar and show no description strip for a List without one', () => {
       const { container } = render(ListItemsSectionHost, {
-        props: { status: { kind: 'loading' } },
+        props: { status: READY, description: '' },
+      });
+
+      expect(screen.getByRole('heading', { level: 2, name: 'Watchlist' }))
+        .toBeInTheDocument();
+      expect(container.querySelector('.trakt-list-description')).toBeNull();
+    });
+
+    it('should mark the body busy and show the spinner in the toolbar, not the title, while loading', () => {
+      const { container } = render(ListItemsSectionHost, {
+        props: { status: LOADING_STATUS },
       });
 
       const heading = screen.getByRole('heading', { level: 2 });
-      expect(heading.querySelector('.trakt-pending-spinner')).not.toBeNull();
+      expect(toolbarSpinner(container)).not.toBeNull();
+      expect(heading.querySelector('.trakt-pending-spinner')).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-      expect(container.querySelector('.toolbar-spinner')).toBeNull();
       expect(container.querySelector('.trakt-poster-grid')).toBeNull();
     });
 
-    it('should keep the cards, busy, with the title pending, while a later read is pending', () => {
+    it('should keep the cards, busy, with the spinner in the toolbar, not the title, while a later read is pending', () => {
       const { container } = render(ListItemsSectionHost, {
         props: { status: READY, isPending: true },
       });
 
       const heading = screen.getByRole('heading', { level: 2 });
-      expect(heading.querySelector('.trakt-pending-spinner')).not.toBeNull();
+      expect(toolbarSpinner(container)).not.toBeNull();
+      expect(heading.querySelector('.trakt-pending-spinner')).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(card('Heretic')).toBeVisible();
       expect(card('Heretic').closest('[inert]')).toBeNull();
@@ -241,14 +257,12 @@ describe('section: ListItemsSection', () => {
 
   describe('without a title bar', () => {
     const UNTITLED = { status: READY, isTitled: false };
-    const spinner = (container: HTMLElement) =>
-      container.querySelector('.trakt-subnav-toolbar .trakt-pending-spinner');
 
     it.each(
       [
-        { kind: 'loading' },
+        LOADING_STATUS,
         { kind: 'empty' },
-        { kind: 'error', retry: vi.fn() },
+        FAILED_STATUS,
         READY,
       ] as const,
     )(
@@ -264,10 +278,10 @@ describe('section: ListItemsSection', () => {
 
     it('should show the pending spinner in the toolbar while loading', () => {
       const { container } = render(ListItemsSectionHost, {
-        props: { status: { kind: 'loading' }, isTitled: false },
+        props: { status: LOADING_STATUS, isTitled: false },
       });
 
-      expect(spinner(container)).not.toBeNull();
+      expect(toolbarSpinner(container)).not.toBeNull();
     });
 
     it('should show the pending spinner in the toolbar, over the cards, while a later read is pending', () => {
@@ -275,19 +289,19 @@ describe('section: ListItemsSection', () => {
         props: { ...UNTITLED, isPending: true },
       });
 
-      expect(spinner(container)).not.toBeNull();
+      expect(toolbarSpinner(container)).not.toBeNull();
       expect(card('Heretic')).toBeVisible();
     });
 
     it('should show no pending spinner in the toolbar once ready', () => {
       const { container } = render(ListItemsSectionHost, { props: UNTITLED });
 
-      expect(spinner(container)).toBeNull();
+      expect(toolbarSpinner(container)).toBeNull();
     });
 
     it('should offer a retry described by no title when the items fail', () => {
       render(ListItemsSectionHost, {
-        props: { status: { kind: 'error', retry: vi.fn() }, isTitled: false },
+        props: { status: FAILED_STATUS, isTitled: false },
       });
 
       expect(screen.getByRole('button', { name: 'Retry' }))
@@ -490,10 +504,10 @@ describe('section: ListItemsSection', () => {
       });
       const empty = screen.getByText('Nothing to watch yet.');
 
-      expect(top.compareDocumentPosition(empty))
-        .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(bottom.compareDocumentPosition(empty))
-        .toBe(Node.DOCUMENT_POSITION_PRECEDING);
+      expect(follows(top, empty)).toBe(true);
+      expect(top).not.toContainElement(empty);
+      expect(follows(empty, bottom)).toBe(true);
+      expect(empty).not.toContainElement(bottom);
     });
 
     it('should place page links above and below the grid past one page', () => {
@@ -505,12 +519,14 @@ describe('section: ListItemsSection', () => {
       const bottom = screen.getByRole('navigation', {
         name: 'Pagination, bottom',
       });
-      const grid = assertDefined(container.querySelector('.trakt-poster-grid'));
+      const grid = assertDefined(
+        container.querySelector<HTMLElement>('.trakt-poster-grid'),
+      );
 
-      expect(top.compareDocumentPosition(grid))
-        .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(bottom.compareDocumentPosition(grid))
-        .toBe(Node.DOCUMENT_POSITION_PRECEDING);
+      expect(follows(top, grid)).toBe(true);
+      expect(top).not.toContainElement(grid);
+      expect(follows(grid, bottom)).toBe(true);
+      expect(grid).not.toContainElement(bottom);
     });
   });
 });

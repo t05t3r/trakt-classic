@@ -1,18 +1,14 @@
-import { countStat } from '$test/beds/stats/countStat.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
+import { OFFICIAL_MEDIA_LIST } from '$mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
+import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
+import { avatarImage } from '$test/beds/media/avatarImage.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import ListsBlock from './ListsBlock.svelte';
 
 type ListsStatus = SectionStatus<ReadonlyArray<MediaListSummary>>;
-
-const OFFICIAL = assertDefined(OfficialListsMappedMock.at(0));
-const PERSONAL = assertDefined(SiloListsMappedMock.at(0));
 
 function renderBlock(status: ListsStatus) {
   return render(ListsBlock, { props: { status } });
@@ -24,7 +20,7 @@ function renderLists(...lists: ReadonlyArray<MediaListSummary>) {
 
 describe('component: ListsBlock', () => {
   it('should head the block Lists', () => {
-    renderLists(OFFICIAL);
+    renderLists(OFFICIAL_MEDIA_LIST);
 
     expect(screen.getByRole('heading', { level: 2 }))
       .toHaveTextContent(/^Lists$/);
@@ -53,92 +49,51 @@ describe('component: ListsBlock', () => {
   });
 
   it('should render one row per list, in order', () => {
-    renderLists(OFFICIAL, PERSONAL);
+    renderLists(OFFICIAL_MEDIA_LIST, PERSONAL_MEDIA_LIST);
 
     expect(
       screen.getAllByRole('heading', { level: 3 }).map(({ textContent }) =>
         textContent?.trim()
       ),
-    ).toEqual([OFFICIAL.name, PERSONAL.name]);
+    ).toEqual([OFFICIAL_MEDIA_LIST.name, PERSONAL_MEDIA_LIST.name]);
   });
 
   it('should link an official list to its official page', () => {
-    renderLists(OFFICIAL);
+    renderLists(OFFICIAL_MEDIA_LIST);
 
-    expect(screen.getByRole('link', { name: OFFICIAL.name }))
-      .toHaveAttribute('href', `/lists/official/${OFFICIAL.slug}`);
+    expect(screen.getByRole('link', { name: OFFICIAL_MEDIA_LIST.name }))
+      .toHaveAttribute('href', `/lists/official/${OFFICIAL_MEDIA_LIST.id}`);
   });
 
   it("should link a personal list to its owner's list page", () => {
-    renderLists(PERSONAL);
+    renderLists(PERSONAL_MEDIA_LIST);
 
-    expect(screen.getByRole('link', { name: PERSONAL.name })).toHaveAttribute(
-      'href',
-      `/users/${PERSONAL.user.slug}/lists/${PERSONAL.slug}`,
-    );
+    expect(screen.getByRole('link', { name: PERSONAL_MEDIA_LIST.name }))
+      .toHaveAttribute(
+        'href',
+        `/users/${PERSONAL_MEDIA_LIST.user.slug}/lists/${PERSONAL_MEDIA_LIST.slug}`,
+      );
   });
 
   it('should render a personal list plain when its owner has no slug', () => {
-    renderLists({ ...PERSONAL, user: { ...PERSONAL.user, slug: null } });
+    renderLists({
+      ...PERSONAL_MEDIA_LIST,
+      user: { ...PERSONAL_MEDIA_LIST.user, slug: null },
+    });
 
-    expect(screen.getByRole('heading', { name: PERSONAL.name }))
+    expect(screen.getByRole('heading', { name: PERSONAL_MEDIA_LIST.name }))
       .toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
   });
 
-  it("should credit a personal list to its owner's display name, in bold", () => {
-    renderLists(PERSONAL);
+  it("should not link the owner's avatar", () => {
+    const { container } = renderLists(PERSONAL_MEDIA_LIST);
 
-    const owner = screen.getByRole('heading', { name: 'by Harry Du Bois' });
-
-    expect(owner.querySelector('b')).toHaveTextContent(/^Harry Du Bois$/);
-  });
-
-  it('should read an official list as Official List, in a pill', () => {
-    renderLists(OFFICIAL);
-
-    const owner = screen.getByRole('heading', { name: 'Official List' });
-
-    expect(owner.querySelector('.trakt-pill'))
-      .toHaveTextContent(/^Official List$/);
-  });
-
-  it("should show the list's item count", () => {
-    renderLists({ ...PERSONAL, count: 1190 });
-
-    expect(countStat('Items')).toHaveTextContent(/^1,190 Items$/);
-  });
-
-  it("should show the list's description", () => {
-    renderLists(PERSONAL);
-
-    expect(screen.getByText(PERSONAL.description)).toBeInTheDocument();
-  });
-
-  it("should fan the list's first five posters", () => {
-    const { container } = renderLists(PERSONAL);
-
-    const fan = [...container.querySelectorAll('.trakt-poster-stack img.image')]
-      .map((image) => image.getAttribute('src'));
-
-    expect(fan).toEqual(
-      PERSONAL.posters.slice(0, 5).map(({ url }) => url.thumb),
-    );
-  });
-
-  it("should show the owner's avatar, not as a link", () => {
-    const { container } = renderLists(PERSONAL);
-
-    const avatar = container.querySelector(
-      `.trakt-lazy-image[data-kind='avatar'] img.image`,
-    );
-
-    expect(avatar).toHaveAttribute('src', PERSONAL.user.avatar.url);
-    expect(avatar?.closest('a')).toBeNull();
+    expect(avatarImage(container)?.closest('a')).toBeNull();
   });
 
   it("should render the rows as the detail page's variant", () => {
-    const { container } = renderLists(OFFICIAL, PERSONAL);
+    const { container } = renderLists(OFFICIAL_MEDIA_LIST, PERSONAL_MEDIA_LIST);
 
     expect(
       [...container.querySelectorAll('.trakt-list-row')].map((row) =>

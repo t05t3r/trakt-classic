@@ -5,13 +5,19 @@
   import IconFile from '@tabler/icons-svelte/icons/file';
   import type { ItemCountStatProps } from './ItemCountStatProps.ts';
 
-  const { itemCount, wideLabel, unit = 'items' }: ItemCountStatProps =
-    $props();
+  const {
+    itemCount,
+    wideLabel,
+    unit = 'items',
+    icon = IconFile,
+    size,
+  }: ItemCountStatProps = $props();
 </script>
 
 <CountStat
-  icon={IconFile}
-  value={itemCount === undefined ? '' : toGroupedNumber(itemCount)}
+  {icon}
+  {size}
+  value={toGroupedNumber(itemCount)}
   label={countText.word({ count: itemCount, unit })}
-  wideLabel={wideLabel && itemCount !== undefined}
+  {wideLabel}
 />

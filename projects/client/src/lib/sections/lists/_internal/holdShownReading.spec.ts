@@ -1,5 +1,6 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import {
   holdShownReading,
@@ -18,9 +19,7 @@ const readingOf = (status: Status, pages: Pages): Reading => ({
 });
 
 const READY: Status = { kind: 'ready', data: ['Heretic'] };
-const LOADING: Status = { kind: 'loading' };
 const EMPTY: Status = { kind: 'empty' };
-const ERROR: Status = { kind: 'error', retry: NOOP_FN };
 
 const PAGE_1: Values = { page: 1, sort: 'added' };
 const PAGE_2: Values = { page: 2, sort: 'added' };
@@ -48,7 +47,10 @@ const liveOf = (
 });
 
 const HELD = shownOf(readingOf(READY, { current: 1, total: 3 }));
-const LIVE_LOADING = readingOf(LOADING, { current: 2, total: undefined });
+const LIVE_LOADING = readingOf(LOADING_STATUS, {
+  current: 2,
+  total: undefined,
+});
 
 describe('holdShownReading', () => {
   it('should show the live reading while nothing is shown yet', () => {
@@ -59,7 +61,6 @@ describe('holdShownReading', () => {
       live: LIVE_LOADING,
       section: LIVE_LOADING,
       pending: false,
-      holdsOtherValues: false,
     });
   });
 
@@ -69,22 +70,20 @@ describe('holdShownReading', () => {
     expect(held.shown).toBe(HELD);
     expect(held.live).toBe(LIVE_LOADING);
     expect(held.pending).toBe(true);
-    expect(held.holdsOtherValues).toBe(true);
   });
 
   it('should hold a ready reading, as from the live values, while their own reload loads', () => {
-    const reloading = readingOf(LOADING, { current: 1, total: 3 });
+    const reloading = readingOf(LOADING_STATUS, { current: 1, total: 3 });
     const held = holdShownReading(HELD, liveOf(reloading, PAGE_1));
 
     expect(held.shown).toBe(HELD);
     expect(held.pending).toBe(true);
-    expect(held.holdsOtherValues).toBe(false);
   });
 
   it.each([
     { name: 'ready', status: READY },
     { name: 'empty', status: EMPTY },
-    { name: 'failed', status: ERROR },
+    { name: 'failed', status: FAILED_STATUS },
   ])('should show the live reading once it is $name', ({ status }) => {
     const reading = readingOf(status, { current: 2, total: 3 });
 
@@ -93,15 +92,20 @@ describe('holdShownReading', () => {
       live: reading,
       section: reading,
       pending: false,
-      holdsOtherValues: false,
     });
   });
 
   it.each([
-    { name: 'loading', reading: readingOf(LOADING, { current: 1, total: 3 }) },
+    {
+      name: 'loading',
+      reading: readingOf(LOADING_STATUS, { current: 1, total: 3 }),
+    },
     { name: 'unread', reading: undefined },
     { name: 'empty', reading: readingOf(EMPTY, { current: 1, total: 3 }) },
-    { name: 'failed', reading: readingOf(ERROR, { current: 1, total: 3 }) },
+    {
+      name: 'failed',
+      reading: readingOf(FAILED_STATUS, { current: 1, total: 3 }),
+    },
   ])(
     'should show a loading live reading over a shown one that is $name',
     ({ reading }) => {
@@ -109,7 +113,6 @@ describe('holdShownReading', () => {
 
       expect(held.shown).toEqual(shownOf(LIVE_LOADING, PAGE_2));
       expect(held.pending).toBe(false);
-      expect(held.holdsOtherValues).toBe(false);
     },
   );
 
@@ -127,7 +130,6 @@ describe('holdShownReading', () => {
       expect(held.shown).toBe(HELD);
       expect(held.live).toBeUndefined();
       expect(held.pending).toBe(true);
-      expect(held.holdsOtherValues).toBe(true);
     });
 
     it('should show the live values unread while nothing ready is shown', () => {
@@ -136,7 +138,6 @@ describe('holdShownReading', () => {
         live: undefined,
         section: undefined,
         pending: false,
-        holdsOtherValues: false,
       });
     });
   });
@@ -160,7 +161,10 @@ describe('holdShownReading', () => {
     });
 
     it('should take the live page once the live reading knows it', () => {
-      const clamped = readingOf(LOADING, { current: 1, total: undefined });
+      const clamped = readingOf(LOADING_STATUS, {
+        current: 1,
+        total: undefined,
+      });
 
       expect(sectionOf(liveOf(clamped))).toEqual({
         status: READY,
@@ -169,7 +173,7 @@ describe('holdShownReading', () => {
     });
 
     it('should take the live total once the live reading knows it', () => {
-      const counted = readingOf(LOADING, { current: 2, total: 5 });
+      const counted = readingOf(LOADING_STATUS, { current: 2, total: 5 });
 
       expect(sectionOf(liveOf(counted, PAGE_2_BY_TITLE))).toEqual({
         status: READY,
