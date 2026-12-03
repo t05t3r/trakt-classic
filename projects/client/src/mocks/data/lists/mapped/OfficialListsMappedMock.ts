@@ -1,5 +1,5 @@
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
 
 export const OfficialListsMappedMock: MediaListSummary[] = [
   {
@@ -19,7 +19,7 @@ export const OfficialListsMappedMock: MediaListSummary[] = [
       'id': 0,
       'key': 'user-0',
       'avatar': {
-        'url': PLACEHOLDERS.avatar,
+        'url': `/img/${BRAND_MARK_PATH}`,
       },
       'name': {
         'full': '',

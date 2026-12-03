@@ -25,7 +25,6 @@ import {
 } from '$lib/features/paging/stores/usePagedItems.ts';
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQuery.ts';
 import { listGenreCountQuery } from '$lib/requests/queries/lists/listGenreCountQuery.ts';
@@ -35,7 +34,7 @@ import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { map, type Observable, shareReplay } from 'rxjs';
 
 export type ListItemsValues<T extends ListDisplayType> = Readonly<{
-  sort: SortParam<SortBy>;
+  sort: SortParam<string>;
   type: T | null;
   genre: string | null;
   page: number;

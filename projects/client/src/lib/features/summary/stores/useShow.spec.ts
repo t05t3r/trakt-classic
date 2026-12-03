@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
@@ -174,7 +175,7 @@ describe('store: useShow', () => {
       holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
       const { progressStatus } = await renderShow();
 
-      expect(await firstValueFrom(progressStatus)).toEqual({ kind: 'loading' });
+      expect(await firstValueFrom(progressStatus)).toEqual(LOADING_STATUS);
     });
 
     it('should read the progress as ready', async () => {

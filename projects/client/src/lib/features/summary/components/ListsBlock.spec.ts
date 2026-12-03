@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import { OFFICIAL_MEDIA_LIST } from '$mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
@@ -27,7 +28,7 @@ describe('component: ListsBlock', () => {
   });
 
   it('should mark the block busy while the lists load', () => {
-    renderBlock({ kind: 'loading' });
+    renderBlock(LOADING_STATUS);
 
     expect(screen.getByRole('region', { name: 'Lists' }))
       .toHaveAttribute('aria-busy', 'true');

@@ -20,4 +20,27 @@ describe('mapToListItems', () => {
       }),
     ]);
   });
+
+  it('should drop a genre the API schema lacks from its movies and shows, keeping the known ones', () => {
+    const movieRow = WatchlistPreviewResponseMock.at(0);
+    const showRow = WatchlistPreviewResponseMock.at(2);
+    const rows = [
+      {
+        ...movieRow,
+        movie: { ...movieRow?.movie, genres: ['history', 'tv-movie'] },
+      },
+      { ...showRow, show: { ...showRow?.show, genres: ['tv-movie', 'drama'] } },
+    ];
+
+    expect(mapToListItems(rows)).toEqual([
+      expect.objectContaining({
+        type: 'movie',
+        entry: expect.objectContaining({ genres: ['history'] }),
+      }),
+      expect.objectContaining({
+        type: 'show',
+        entry: expect.objectContaining({ genres: ['drama'] }),
+      }),
+    ]);
+  });
 });

@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type {
   NeverEmptyStatus,
   SectionStatus,
@@ -38,7 +39,7 @@ function isNextHidden({ entry, hiddenSeasons }: HiddenNextParams): boolean {
 function toUpNextStatus(
   [result, hidden]: UpNextReads,
 ): SectionStatus<ReadonlyArray<UpNextEntry>> {
-  if (hidden.kind === 'loading') return { kind: 'loading' };
+  if (hidden.kind === 'loading') return LOADING_STATUS;
   // A failed hidden list leaves Up Next unfiltered rather than fail the section.
   const hiddenSeasons = hidden.kind === 'ready' ? hidden.data : [];
 

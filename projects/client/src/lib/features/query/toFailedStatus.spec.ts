@@ -1,8 +1,8 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { toFailedStatus } from './toFailedStatus.ts';
 
-const LOADING: SectionStatus<never> = { kind: 'loading' };
 const EMPTY: SectionStatus<never> = { kind: 'empty' };
 const READY: SectionStatus<string> = { kind: 'ready', data: 'known' };
 
@@ -13,7 +13,7 @@ const failed = (retry: () => void): SectionStatus<never> => ({
 
 describe('toFailedStatus', () => {
   it('should read no failure when no read failed', () => {
-    expect(toFailedStatus([LOADING, EMPTY, READY])).toBeUndefined();
+    expect(toFailedStatus([LOADING_STATUS, EMPTY, READY])).toBeUndefined();
   });
 
   it('should read no failure for no reads', () => {
@@ -23,7 +23,7 @@ describe('toFailedStatus', () => {
   it('should read one error when a read failed, beside reads that did not', () => {
     const retry = vi.fn();
 
-    const status = toFailedStatus([READY, failed(retry), LOADING]);
+    const status = toFailedStatus([READY, failed(retry), LOADING_STATUS]);
     status?.retry();
 
     expect(status?.kind).toBe('error');

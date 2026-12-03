@@ -4,6 +4,7 @@
   import { GENRES } from '$lib/features/filters/GENRES.ts';
   import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { isListSortKey } from '$lib/features/lists/isListSortKey.ts';
   import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
   import { isDefaultSort } from '$lib/features/view-params/isDefaultSort.ts';
   import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
@@ -57,6 +58,17 @@
   const watchedFilter = $derived(params.watched);
 
   const isSortChanged = $derived(!isDefaultSort($sort, params.sorts));
+
+  // A List's own sort in a key the menu lacks leads the menu as List order.
+  const sortChoices = $derived.by(() => {
+    const [own] = params.sorts;
+    if (isListSortKey(own.by)) return SORT_CHOICES;
+
+    return [
+      { value: own.by, label: m.button_text_sort_list_order() },
+      ...SORT_CHOICES,
+    ];
+  });
 
   const typeChoices = $derived(
     params.types.map((value) => ({
@@ -140,7 +152,7 @@
   {#snippet options()}
     <PanelSortControls
       value={$sort.by}
-      choices={SORT_CHOICES}
+      choices={sortChoices}
       onSelect={params.selectSort}
       pressed={$sort.how === 'desc'}
       onReverse={params.reverseSort}

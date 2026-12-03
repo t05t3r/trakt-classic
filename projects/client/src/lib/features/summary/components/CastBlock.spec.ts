@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { CastGroup } from '$lib/features/summary/_internal/CastGroup.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
@@ -187,7 +188,7 @@ describe('component: CastBlock', () => {
 
   it('should keep the title, with no tabs, while the cast loads', async () => {
     openAt(SHOW_PATH);
-    await renderBlock({ kind: 'loading' });
+    await renderBlock(LOADING_STATUS);
 
     expect(screen.getByRole('region', { name: 'Actors' }))
       .toHaveAttribute('aria-busy', 'true');

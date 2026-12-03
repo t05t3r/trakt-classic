@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { SeasonRef } from '$lib/requests/models/ShowProgressDetail.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -551,7 +552,7 @@ describe('store: useListedSeasons', () => {
     read.release();
     await waitForQueriesIdle();
 
-    expect(hiddenReadWhileLoading).toEqual({ kind: 'loading' });
+    expect(hiddenReadWhileLoading).toEqual(LOADING_STATUS);
     expect(listedWhileLoading).toEqual([1]);
     expect(numbersOf(reads.at(-1))).toEqual([1, 2]);
     expect(hiddenReads.at(-1)?.kind).toBe('ready');

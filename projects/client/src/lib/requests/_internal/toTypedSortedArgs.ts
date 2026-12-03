@@ -1,4 +1,3 @@
-import type { SortBy } from '$lib/models/SortBy.ts';
 import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
@@ -7,7 +6,7 @@ import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 export type TypedSortedParams<T extends string> =
   & {
     type?: T;
-    sortBy: SortBy;
+    sortBy: string;
     sortHow: SortDirection;
   }
   & Pick<PaginationParams, 'page'>

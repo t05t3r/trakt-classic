@@ -1,4 +1,5 @@
 import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
+import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -14,6 +15,15 @@ import { type ListParams, useListParams } from './useListParams.ts';
 
 function renderWatchlistParams() {
   return renderStore(() => useListParams({ types: LIST_TYPES.watchlist }));
+}
+
+function renderParamsAtOffMenuDefault() {
+  return renderStore(() =>
+    useListParams({
+      types: LIST_TYPES.watchlist,
+      defaultSort: OFF_MENU_LIST_SORT,
+    })
+  );
 }
 
 function renderParamsAtListDefault() {
@@ -279,6 +289,33 @@ describe('store: useListParams', () => {
       const { reverseSort } = await renderParamsAtListDefault();
 
       await reverseSort();
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(WATCHLIST_PATH);
+    });
+  });
+
+  describe('with a default in a key the menu lacks', () => {
+    it('should read a bare URL as the default', async () => {
+      openAt(WATCHLIST_PATH);
+      const params = await renderParamsAtOffMenuDefault();
+
+      expect(await readKnown(params.sort))
+        .toEqual({ by: 'imdb_rating', how: 'desc' });
+    });
+
+    it('should read a sort the URL holds over the default', async () => {
+      openAt(`${WATCHLIST_PATH}?sort=title,asc`);
+      const params = await renderParamsAtOffMenuDefault();
+
+      expect(await readKnown(params.sort)).toEqual({ by: 'title', how: 'asc' });
+    });
+
+    it("should write no sort on a pick of the default's key", async () => {
+      openAt(`${WATCHLIST_PATH}?sort=title,asc`);
+      const { selectSort } = await renderParamsAtOffMenuDefault();
+
+      await selectSort('imdb_rating');
 
       expectOneReplace();
       expect(lastReplace()).toBe(WATCHLIST_PATH);

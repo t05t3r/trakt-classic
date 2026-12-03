@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
 import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
@@ -28,6 +29,7 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
@@ -364,7 +366,7 @@ describe('component: CommentsBlock', () => {
         { name: 'an empty progress', progress: { kind: 'empty' } },
         {
           name: 'a failed progress',
-          progress: { kind: 'error', retry: () => undefined },
+          progress: FAILED_STATUS,
         },
         { name: 'no progress', progress: undefined },
       ] satisfies ReadonlyArray<
@@ -393,7 +395,7 @@ describe('component: CommentsBlock', () => {
       ]);
       const { rerender } = renderBlock({
         ...SHOW,
-        progress: { kind: 'loading' },
+        progress: LOADING_STATUS,
       });
       expect(await statesOf(1)).toEqual(['concealed']);
       const tab = screen.getByRole('tab', { selected: true });

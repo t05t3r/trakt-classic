@@ -1,12 +1,12 @@
 import * as m from '$lib/features/i18n/messages.ts';
 import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
 import { isMaxDate } from '$lib/utils/date/isMaxDate.ts';
 import type { DatePattern } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
 import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
 import { toTraktRating } from '$lib/utils/formatting/number/toTraktRating.ts';
 import type { ListEntry } from './ListEntry.ts';
 import { isFavorited } from './_internal/isFavorited.ts';
+import { isListSortKey } from './isListSortKey.ts';
 import { toItemRuntime } from './toItemRuntime.ts';
 
 export type FormattedSortValue =
@@ -16,7 +16,8 @@ export type FormattedSortValue =
 
 type FormatSortValueParams = {
   item: ListEntry;
-  sortBy: SortBy;
+  // A key the menu lacks may come from a List's own sort.
+  sortBy: string;
   userRating?: number | null;
 };
 
@@ -54,6 +55,8 @@ function toText(text: string): FormattedSortValue {
 export function formatSortValue(
   { item, sortBy, userRating }: FormatSortValueParams,
 ): FormattedSortValue | undefined {
+  if (!isListSortKey(sortBy)) return undefined;
+
   switch (sortBy) {
     case 'added':
       return {

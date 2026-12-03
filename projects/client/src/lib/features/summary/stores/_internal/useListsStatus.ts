@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
 import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
@@ -24,7 +25,7 @@ function toListsStatus(
 ): ListsStatus {
   const reads = results.map((result) => toSectionStatus({ result, isEmpty }));
 
-  if (reads.some(({ kind }) => kind === 'loading')) return { kind: 'loading' };
+  if (reads.some(({ kind }) => kind === 'loading')) return LOADING_STATUS;
 
   const failed = toFailedStatus(reads);
   if (failed) return failed;

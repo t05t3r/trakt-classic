@@ -1,6 +1,7 @@
 import { RecommendedShowsMappedMock } from '$mocks/data/recommendations/mapped/RecommendedShowsMappedMock.ts';
 import { RecommendedShowsResponseMock } from '$mocks/data/recommendations/response/RecommendedShowsResponseMock.ts';
 import { RECOMMENDED_SHOWS_URL } from '$mocks/data/recommendations/RECOMMENDED_SHOWS_URL.ts';
+import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
@@ -76,5 +77,40 @@ describe('recommendedShowsQuery', () => {
     });
 
     expect(result.error).toMatchObject({ detail: { status: 500 } });
+  });
+
+  it('should drop a genre the API schema lacks from the show and its sources, keeping the known ones', async () => {
+    server.use(
+      http.get(RECOMMENDED_SHOWS_URL, () =>
+        HttpResponse.json([{
+          show: { ...ShowSiloResponseMock, genres: ['drama', 'tv-movie'] },
+          score: 8.5,
+          sources: [{
+            id: 1,
+            type: 'favorite',
+            stars: null,
+            show: {
+              ...ShowSiloResponseMock,
+              genres: ['tv-movie', 'science-fiction'],
+            },
+          }],
+        }])),
+    );
+
+    const result = await runQuery({
+      factory: () => createTestBedQuery(recommendedShowsQuery({ limit: 12 })),
+      waitFor: (result) => result.isSuccess || result.isError,
+    });
+
+    expect(result.data).toEqual([
+      expect.objectContaining({
+        genres: ['drama'],
+        sources: [
+          expect.objectContaining({
+            media: expect.objectContaining({ genres: ['science-fiction'] }),
+          }),
+        ],
+      }),
+    ]);
   });
 });

@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
@@ -45,6 +46,7 @@ import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -81,9 +83,7 @@ const progressOf = (completed: number, total: number) => ({
   kind: 'ready' as const,
   data: { completed, total },
 });
-const LOADING = { kind: 'loading' } as const;
 const EMPTY = { kind: 'empty' } as const;
-const FAILED = { kind: 'error', retry: () => undefined } as const;
 
 // Its show's watched history holds one play of its one special.
 const DEVS_SPECIALS_TARGET: QuickActionsTarget = {
@@ -411,7 +411,7 @@ describe('component: ActionColumn', () => {
     it('should offer no more icon while the progress loads', async () => {
       const { container, waitForLateRequests } = await renderSettling({
         target: SILO_ACTIONS_TARGET,
-        progress: LOADING,
+        progress: LOADING_STATUS,
       });
 
       await waitForLateRequests();
@@ -437,13 +437,13 @@ describe('component: ActionColumn', () => {
       {
         name: 'a show, before its progress is in',
         target: SILO_ACTIONS_TARGET,
-        progress: LOADING,
+        progress: LOADING_STATUS,
         heldUrl: undefined,
       },
       {
         name: 'a season, before its progress is in',
         target: SILO_SEASON_ACTIONS_TARGET,
-        progress: LOADING,
+        progress: LOADING_STATUS,
         heldUrl: undefined,
       },
     ])(
@@ -701,7 +701,7 @@ describe('component: ActionColumn', () => {
     it.each([
       { progress: progressOf(0, 17), when: 'reads no episode watched' },
       { progress: EMPTY, when: 'reads empty' },
-      { progress: FAILED, when: 'failed to load' },
+      { progress: FAILED_STATUS, when: 'failed to load' },
       { progress: undefined, when: 'is not given' },
     ])(
       'should read Add to history with no Play when its progress $when',
@@ -779,7 +779,7 @@ describe('component: ActionColumn', () => {
       },
       {
         row: 'with a failed progress',
-        progress: FAILED,
+        progress: FAILED_STATUS,
         button: {
           label: '1 play',
           underInfo: SILO_PLAYED,
@@ -833,7 +833,7 @@ describe('component: ActionColumn', () => {
       },
       {
         row: 'with a failed progress',
-        progress: FAILED,
+        progress: FAILED_STATUS,
         button: { label: '11 plays', underInfo: 'Dropped', selected: true },
       },
     ])(
@@ -862,7 +862,7 @@ describe('component: ActionColumn', () => {
       { progress: progressOf(25, 30), row: 'partly watched' },
       { progress: progressOf(30, 30), row: 'complete' },
       { progress: EMPTY, row: 'with an empty progress' },
-      { progress: FAILED, row: 'with a failed progress' },
+      { progress: FAILED_STATUS, row: 'with a failed progress' },
       { progress: undefined, row: 'with no progress given' },
     ])(
       'should ask Watch remaining on a show its history holds partly watched, $row, and remove all Plays on Remove all',
@@ -945,7 +945,7 @@ describe('component: ActionColumn', () => {
       const { container } = renderComponent(ActionColumn, {
         props: {
           target: { ...SILO_ACTIONS_TARGET, episode: { count: 1 } },
-          progress: LOADING,
+          progress: LOADING_STATUS,
         },
       });
       await settledMain(container, 1);
@@ -961,7 +961,7 @@ describe('component: ActionColumn', () => {
     it('should stay inert on a dropped show before progress is in', async () => {
       const { container, waitForLateRequests } = await renderSettling({
         target: DEVS_ACTIONS_TARGET,
-        progress: LOADING,
+        progress: LOADING_STATUS,
       });
       await settledMain(container, 1);
       await settledSide(MORE);
@@ -973,7 +973,7 @@ describe('component: ActionColumn', () => {
     it('should turn live once progress comes in', async () => {
       const target = { ...SILO_ACTIONS_TARGET, episode: { count: 1 } };
       const { container, rerender } = renderComponent(ActionColumn, {
-        props: { target, progress: LOADING },
+        props: { target, progress: LOADING_STATUS },
       });
       await settledMain(container, 1);
       const before = mainOf(container, 0).getAttribute('aria-disabled');
@@ -1024,7 +1024,7 @@ describe('component: ActionColumn', () => {
     it.each([
       { progress: progressOf(0, 17), when: 'with no episode watched' },
       { progress: EMPTY, when: 'whose progress reads no plays' },
-      { progress: FAILED, when: 'whose progress failed to load' },
+      { progress: FAILED_STATUS, when: 'whose progress failed to load' },
     ])('should offer no Drop show on a show $when', async ({ progress }) => {
       renderComponent(ActionColumn, {
         props: {
@@ -1374,7 +1374,7 @@ describe('component: ActionColumn', () => {
       },
       {
         row: 'with a failed entry',
-        progress: FAILED,
+        progress: FAILED_STATUS,
         button: {
           label: '1 play',
           underInfo: SILO_PLAYED,
@@ -1445,7 +1445,7 @@ describe('component: ActionColumn', () => {
     it('should stay inert, and start nothing on a click, before its progress is in', async () => {
       const writes = recordWrites();
       const { container } = renderComponent(ActionColumn, {
-        props: { target: SILO_SEASON_ACTIONS_TARGET, progress: LOADING },
+        props: { target: SILO_SEASON_ACTIONS_TARGET, progress: LOADING_STATUS },
       });
       await settledMain(container, 1);
 

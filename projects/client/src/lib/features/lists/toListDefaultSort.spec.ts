@@ -3,7 +3,12 @@ import { DIRECTIONS } from '$lib/utils/sort/DIRECTIONS.ts';
 import { describe, expect, it } from 'vitest';
 import { toListDefaultSort } from './toListDefaultSort.ts';
 
-const KEYS_AT_EACH_DIRECTION = LIST_SORT.sorts.flatMap(({ by }) =>
+const MENU_KEYS = LIST_SORT.sorts.map(({ by }) => by);
+
+// Keys the API sorts a List by that the sort menu lacks.
+const OFF_MENU_KEYS = ['imdb_rating', 'rt_tomatometer', 'random'];
+
+const KEYS_AT_EACH_DIRECTION = [...MENU_KEYS, ...OFF_MENU_KEYS].flatMap((by) =>
   DIRECTIONS.map((how) => ({ by, how }))
 );
 
@@ -16,10 +21,10 @@ describe('toListDefaultSort', () => {
     },
   );
 
-  it.each(DIRECTIONS)(
-    'should read a List sorted by random %s as Rank ascending',
-    (how) => {
-      expect(toListDefaultSort({ sortBy: 'random', sortHow: how }))
+  it.each(['', 'rank/desc', 'rank?how=desc'])(
+    'should read a List sorted by %o as Rank ascending',
+    (sortBy) => {
+      expect(toListDefaultSort({ sortBy, sortHow: 'desc' }))
         .toEqual({ by: 'rank', how: 'asc' });
     },
   );

@@ -1,7 +1,7 @@
 <script lang="ts">
   import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
+  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import ScheduleEpisode from '$lib/components/media/ScheduleEpisode.svelte';
   import type { ScheduleDay } from '$lib/features/dashboard/models/ScheduleDay.ts';
@@ -18,7 +18,6 @@
     toScheduleEpisodes,
   } from './_internal/toScheduleEpisodes.ts';
 
-  const LOADING: SectionStatus<never> = { kind: 'loading' };
   const NEAR_DATE_COUNT = 2;
 
   const schedule = useUpcomingSchedule();
@@ -126,7 +125,7 @@
       helpText: scheduleHelp,
       tools,
     }}
-    status={$schedule ?? LOADING}
+    status={$schedule ?? LOADING_STATUS}
     emptyText={m.text_dashboard_empty_schedule()}
   >
     {#snippet children(days)}

@@ -14,10 +14,13 @@ import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.t
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
 import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
 import { AVATAR_URL } from '$mocks/data/images/AVATAR_URL.ts';
+import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
+import { BRAND_MARK_URL } from '$mocks/data/images/BRAND_MARK_URL.ts';
 import { IMAGE_ORIGIN } from '$mocks/data/images/IMAGE_ORIGIN.ts';
 import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
 import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
 import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
+import { BlankSvgResponseMock } from '$mocks/data/images/response/BlankSvgResponseMock.ts';
 import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
@@ -562,6 +565,73 @@ describe('createImageProxy', () => {
       expect(missing.status).toBe(404);
       expect(missingAgain.status).toBe(404);
       expect(urls).toEqual([MOVIE_ART_URL]);
+    });
+  });
+
+  describe('for a brand image', () => {
+    const SVG_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+
+    function serveBrand(): ReadonlyArray<string> {
+      const urls: string[] = [];
+      server.use(
+        http.get('https://app.trakt.tv/email/brand/:file', ({ request }) => {
+          urls.push(request.url);
+          return HttpResponse.arrayBuffer(BlankSvgResponseMock.buffer, {
+            headers: { 'content-type': 'image/svg+xml' },
+          });
+        }),
+      );
+
+      return urls;
+    }
+
+    it('should fetch it from the brand origin and serve it as an SVG that runs nothing', async () => {
+      const urls = serveBrand();
+
+      const response = await requestImage(BRAND_MARK_PATH);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('image/svg+xml');
+      expect(response.headers.get('content-security-policy'))
+        .toBe(SVG_POLICY);
+      expect(new Uint8Array(await response.arrayBuffer()))
+        .toEqual(BlankSvgResponseMock);
+      expect(urls).toEqual([BRAND_MARK_URL]);
+    });
+
+    it('should serve a second request from the file named after the path', async () => {
+      const urls = serveBrand();
+
+      await readImage(BRAND_MARK_PATH);
+      const second = await requestImage(BRAND_MARK_PATH);
+
+      expect(second.headers.get('content-security-policy')).toBe(SVG_POLICY);
+      expect(new Uint8Array(await second.arrayBuffer()))
+        .toEqual(BlankSvgResponseMock);
+      expect(urls).toHaveLength(1);
+      expect(new Uint8Array(await readFile(join(dir, BRAND_MARK_PATH))))
+        .toEqual(BlankSvgResponseMock);
+    });
+
+    it.each(['brand/mark.png', 'brand/../mark.svg', 'email/brand/mark.svg'])(
+      'should reject %s without touching the origin',
+      async (path) => {
+        const urls = serveBrand();
+
+        const response = await requestImage(path);
+
+        expect(response.status).toBe(400);
+        expect(urls).toEqual([]);
+      },
+    );
+
+    it('should send a raster image with no such policy', async () => {
+      serveMediaRoot(new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]));
+
+      const response = await requestImage(MOVIE_ART_PATH);
+
+      expect(response.headers.get('content-security-policy')).toBeNull();
+      await response.body?.cancel();
     });
   });
 

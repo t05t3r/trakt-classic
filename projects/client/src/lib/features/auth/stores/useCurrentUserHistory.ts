@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { NeverEmptyStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
 import {
@@ -37,7 +38,7 @@ function toHistoryStatus(
     return { kind: 'ready', data: { movies: movies.data, shows: shows.data } };
   }
 
-  return { kind: 'loading' };
+  return LOADING_STATUS;
 }
 
 type UseCurrentUserHistoryResult = {

@@ -6,10 +6,11 @@ import { mapToSeason } from './mapToSeason.ts';
 import { mapToEpisodeEntry } from './mapToEpisodeEntry.ts';
 import { mapToMovieEntry } from './mapToMovieEntry.ts';
 import { mapToShowEntry } from './mapToShowEntry.ts';
+import { withKnownGenres } from './withKnownGenres.ts';
 import { withoutNullSeasonAirDate } from './withoutNullSeasonAirDate.ts';
 
 const ListedRowSchema = z.preprocess(
-  withoutNullSeasonAirDate,
+  (row) => withoutNullSeasonAirDate(withKnownGenres(row)),
   listedAllResponseSchema,
 );
 

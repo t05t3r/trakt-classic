@@ -9,8 +9,8 @@ import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
 import type { ResolvedPathname } from '$app/types';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
 import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
+import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
@@ -41,7 +41,7 @@ type ToolbarScreen =
   & {
     path?: ResolvedPathname;
     types?: ReadonlyArray<WatchlistType>;
-    defaultSort?: SortParam<SortBy>;
+    defaultSort?: SortParam<string>;
   }
   & (
     | { search?: string; follows?: never }
@@ -524,6 +524,38 @@ describe('section: ListStatsToolbar', () => {
       await pickMenuRadio('Title');
       await waitFor(() => expect(isGearDotted()).toBe(false));
       expect(isTriggerChanged('Sort by: Title')).toBe(false);
+    });
+  });
+
+  describe("at a List's own sort in a key the menu lacks", () => {
+    it('should lead the menu with List order, checked, which dots no gear', async () => {
+      await renderToolbar({ defaultSort: OFF_MENU_LIST_SORT });
+
+      expect([isTriggerChanged('Sort by: List order'), isGearDotted()])
+        .toEqual([false, false]);
+      await openMenuByClick('Sort by: List order', 'Sort by');
+      expect(readMenuRows('menuitemradio'))
+        .toEqual(['List order', ...SORT_ROWS]);
+      expect(readCheckedMenuRow()).toBe('List order');
+    });
+
+    it("should write no sort on a pick of List order, back at the List's direction", async () => {
+      await renderToolbar({ defaultSort: OFF_MENU_LIST_SORT, follows: true });
+
+      await openMenuByClick('Sort by: List order', 'Sort by');
+      await pickMenuRadio('Title');
+      await waitFor(() =>
+        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`)
+      );
+      expect(button('Direction')).toHaveAttribute('aria-pressed', 'false');
+
+      await openMenuByClick('Sort by: Title', 'Sort by');
+      await pickMenuRadio('List order');
+
+      await waitFor(() => expect(lastReplace()).toBe(WATCHLIST_PATH));
+      expect([isTriggerChanged('Sort by: List order'), isGearDotted()])
+        .toEqual([false, false]);
+      expect(button('Direction')).toHaveAttribute('aria-pressed', 'true');
     });
   });
 });
