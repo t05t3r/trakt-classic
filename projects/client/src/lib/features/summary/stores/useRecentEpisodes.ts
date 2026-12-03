@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
@@ -31,8 +32,6 @@ type Reads = {
   firstSeason: EpisodesRead | undefined;
   previousSeason: EpisodesRead | undefined;
 };
-
-const LOADING: SectionStatus<RecentEpisodes> = { kind: 'loading' };
 
 const isEmpty = ({ upNext, recentlyAired }: RecentEpisodes) =>
   upNext === null && recentlyAired.length === 0;
@@ -86,7 +85,7 @@ function seasonRead(
 }
 
 function toStatus(reads: Reads): SectionStatus<RecentEpisodes> {
-  if (!isConsistent(reads)) return LOADING;
+  if (!isConsistent(reads)) return LOADING_STATUS;
 
   const { last, progress } = reads;
   const episode = last.result.data;
@@ -107,7 +106,7 @@ function toStatus(reads: Reads): SectionStatus<RecentEpisodes> {
     ...(season === null ? [] : [firstSeason]),
     ...(fill === null ? [] : [previousSeason]),
   ];
-  if (episode && needed.some(isUnsettled)) return LOADING;
+  if (episode && needed.some(isUnsettled)) return LOADING_STATUS;
 
   return toSectionStatus({
     result: last.result,

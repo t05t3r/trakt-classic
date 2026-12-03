@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
@@ -74,7 +75,7 @@ describe('component: SeasonsBlock', () => {
 
   it('should read the label alone while the count is unknown', async () => {
     openAt(SHOW_PATH);
-    await renderBlock({ status: { kind: 'loading' }, count: undefined });
+    await renderBlock({ status: LOADING_STATUS, count: undefined });
 
     expect(heading()).toHaveTextContent(/^Seasons$/);
     expect(heading().querySelector('strong')).toBeNull();
@@ -334,7 +335,7 @@ describe('component: SeasonsBlock', () => {
     it('should show no season while the progress loads', async () => {
       openAt(`${SHOW_PATH}?${filter}=watched`);
       const { container } = await renderBlock({
-        progress: { kind: 'loading' },
+        progress: LOADING_STATUS,
       });
 
       expect(container.querySelectorAll('.sortable-item')).toHaveLength(0);

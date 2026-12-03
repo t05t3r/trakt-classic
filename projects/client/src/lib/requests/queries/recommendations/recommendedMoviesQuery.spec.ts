@@ -1,6 +1,7 @@
 import { RecommendedMoviesMappedMock } from '$mocks/data/recommendations/mapped/RecommendedMoviesMappedMock.ts';
 import { RecommendedMoviesResponseMock } from '$mocks/data/recommendations/response/RecommendedMoviesResponseMock.ts';
 import { RECOMMENDED_MOVIES_URL } from '$mocks/data/recommendations/RECOMMENDED_MOVIES_URL.ts';
+import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
@@ -76,5 +77,43 @@ describe('recommendedMoviesQuery', () => {
     });
 
     expect(result.error).toMatchObject({ detail: { status: 500 } });
+  });
+
+  it('should drop a genre the API schema lacks from the movie and its sources, keeping the known ones', async () => {
+    server.use(
+      http.get(RECOMMENDED_MOVIES_URL, () =>
+        HttpResponse.json([{
+          movie: {
+            ...MovieHereticResponseMock,
+            genres: ['horror', 'tv-movie'],
+          },
+          score: 8.5,
+          sources: [{
+            id: 1,
+            type: 'favorite',
+            stars: null,
+            movie: {
+              ...MovieHereticResponseMock,
+              genres: ['tv-movie', 'thriller'],
+            },
+          }],
+        }])),
+    );
+
+    const result = await runQuery({
+      factory: () => createTestBedQuery(recommendedMoviesQuery({ limit: 12 })),
+      waitFor: (result) => result.isSuccess || result.isError,
+    });
+
+    expect(result.data).toEqual([
+      expect.objectContaining({
+        genres: ['horror'],
+        sources: [
+          expect.objectContaining({
+            media: expect.objectContaining({ genres: ['thriller'] }),
+          }),
+        ],
+      }),
+    ]);
   });
 });

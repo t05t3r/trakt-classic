@@ -3,7 +3,9 @@ import type { Session } from '$lib/features/auth/models/Session.ts';
 import { createWarnOnce } from '$lib/utils/console/createWarnOnce.ts';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { time } from '$lib/utils/timing/time.ts';
+import { BRAND_IMAGE_ORIGIN } from '../BRAND_IMAGE_ORIGIN.ts';
 import type { createImageCache } from '../createImageCache.ts';
+import { isBrandPath } from '../isBrandPath.ts';
 import { isImagePath } from '../isImagePath.ts';
 import { isMediaRootPath } from '../isMediaRootPath.ts';
 
@@ -24,6 +26,12 @@ const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const WARN_WINDOW_MS = time.minutes(1);
 
 const HIT_CACHE_CONTROL = 'private, max-age=31536000, immutable';
+
+// So an SVG opened on its own runs no script and loads nothing.
+const SVG_HEADERS = {
+  'content-security-policy':
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+};
 
 // One console.warn per status class per minute, so a Trakt IP block doesn't spam the log.
 const warnOnce = createWarnOnce({ windowMs: WARN_WINDOW_MS });
@@ -53,6 +61,7 @@ function entryResponse(entry: CacheEntry, path: string): Response {
       etag: etagFor(path),
       'cross-origin-resource-policy': 'same-origin',
       'x-content-type-options': 'nosniff',
+      ...(entry.contentType === 'image/svg+xml' ? SVG_HEADERS : {}),
     },
   });
 }
@@ -71,14 +80,21 @@ type MissParams = {
 
 type OriginParams = MissParams & { signal: AbortSignal };
 
+function originBase(
+  { path, imageOrigin }: Pick<OriginParams, 'path' | 'imageOrigin'>,
+): string {
+  if (isBrandPath(path)) return BRAND_IMAGE_ORIGIN;
+  // Avatars and root art sit at the origin's root, outside the image origin's path.
+  if (isMediaRootPath(path)) return new URL(imageOrigin).origin;
+
+  return imageOrigin;
+}
+
 // async, so a malformed imageOrigin rejects into the caller's catch instead of throwing past it.
 async function fetchFromOrigin(
   { path, imageOrigin, userAgent, signal }: Omit<OriginParams, 'cache'>,
 ): Promise<Response> {
-  // Avatars and root art sit at the origin's root, outside the image origin's path.
-  const base = isMediaRootPath(path)
-    ? new URL(imageOrigin).origin
-    : imageOrigin;
+  const base = originBase({ path, imageOrigin });
 
   return fetch(`${base}/${path}`, {
     signal,
@@ -248,7 +264,7 @@ export async function serveImage(
     return emptyResponse(401, { 'cache-control': 'no-store' });
   }
 
-  if (!isImagePath(path)) {
+  if (!isImagePath(path) && !isBrandPath(path)) {
     return emptyResponse(400, { 'cache-control': 'no-store' });
   }
 

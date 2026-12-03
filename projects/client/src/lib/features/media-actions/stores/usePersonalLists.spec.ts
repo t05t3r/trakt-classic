@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
@@ -152,7 +153,7 @@ describe('store: usePersonalLists', () => {
       holdRequest({ method: 'get', url: LISTS_URL });
       const { status } = await renderStore(() => usePersonalLists());
 
-      expect(await firstValueFrom(status)).toEqual({ kind: 'loading' });
+      expect(await firstValueFrom(status)).toEqual(LOADING_STATUS);
     });
 
     it('should read the lists as ready', async () => {

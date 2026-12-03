@@ -21,13 +21,20 @@ import { toCastGroups } from './_internal/toCastGroups.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { useListsStatus } from './_internal/useListsStatus.ts';
 
+// A catalogue List's slug ends in -collection, yet it is no film's collection.
+const CATALOGUE_LIST_SLUGS: ReadonlySet<string> = new Set([
+  'the-criterion-collection',
+]);
+
 const toRelatedCards = (
   movies: ReadonlyArray<MovieEntry>,
 ): ReadonlyArray<{ type: 'movie'; movie: MovieEntry }> =>
   movies.map((movie) => ({ type: 'movie', movie }));
 
 const toCollection = (lists: ReadonlyArray<MediaListSummary> | undefined) =>
-  lists?.find(({ slug }) => slug.endsWith('-collection'));
+  lists?.find(({ slug }) =>
+    slug.endsWith('-collection') && !CATALOGUE_LIST_SLUGS.has(slug)
+  );
 
 export function useMovie(slug$: Observable<string>) {
   const movie = useQuery(

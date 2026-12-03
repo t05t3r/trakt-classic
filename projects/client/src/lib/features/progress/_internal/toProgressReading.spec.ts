@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
 import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import type {
@@ -9,6 +10,7 @@ import { PROGRESS_PAGE_SIZE } from '$lib/utils/PROGRESS_PAGE_SIZE.ts';
 import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { toProgressReading } from './toProgressReading.ts';
 
@@ -33,13 +35,13 @@ describe('toProgressReading', () => {
     [
       {
         kind: 'loading',
-        status: { kind: 'loading' },
+        status: LOADING_STATUS,
         sums: 'not known yet',
         stats: undefined,
       },
       {
         kind: 'error',
-        status: { kind: 'error', retry: () => {} },
+        status: FAILED_STATUS,
         sums: 'known as none',
         stats: null,
       },

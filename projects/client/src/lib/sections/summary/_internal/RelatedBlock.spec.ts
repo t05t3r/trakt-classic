@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
@@ -86,7 +87,7 @@ describe('section: RelatedBlock', () => {
   });
 
   it('should show the heading with its spinner, and no cards, while loading', async () => {
-    renderBlock({ kind: 'loading' });
+    renderBlock(LOADING_STATUS);
 
     const region = await screen.findByRole('region', { name: REGION_NAME });
     const heading = within(region).getByRole('heading', { level: 2 });

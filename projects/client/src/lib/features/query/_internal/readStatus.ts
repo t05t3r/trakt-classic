@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 
@@ -19,5 +20,5 @@ export function readStatus<U>(
     return { kind: 'error', retry: () => void result.refetch() };
   }
 
-  return { kind: 'loading' };
+  return LOADING_STATUS;
 }

@@ -1,4 +1,5 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { toKnownFigure } from './toKnownFigure.ts';
 
@@ -6,7 +7,7 @@ const count = (data: ReadonlyArray<string>) => data.length;
 
 describe('toKnownFigure', () => {
   it('should read nothing while the data loads', () => {
-    expect(toKnownFigure({ kind: 'loading' }, count)).toBeUndefined();
+    expect(toKnownFigure(LOADING_STATUS, count)).toBeUndefined();
   });
 
   it("should read the data's figure once it is ready", () => {
@@ -18,6 +19,6 @@ describe('toKnownFigure', () => {
   });
 
   it('should read null once the read failed', () => {
-    expect(toKnownFigure({ kind: 'error', retry: NOOP_FN }, count)).toBeNull();
+    expect(toKnownFigure(FAILED_STATUS, count)).toBeNull();
   });
 });

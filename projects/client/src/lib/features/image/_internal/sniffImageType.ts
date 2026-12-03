@@ -13,6 +13,8 @@ const EXTENSION_TYPES: ReadonlyArray<Extension> = [
   { pattern: /\.png$/i, type: 'image/png' },
   { pattern: /\.jpe?g$/i, type: 'image/jpeg' },
   { pattern: /\.gif$/i, type: 'image/gif' },
+  // SVG is text, so it carries no signature to sniff.
+  { pattern: /\.svg$/i, type: 'image/svg+xml' },
 ];
 
 const DEFAULT_TYPE = 'image/jpeg';

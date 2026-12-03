@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { WatchedShowsSiloResponseMock } from '$mocks/data/users/response/WatchedShowsSiloResponseMock.ts';
@@ -119,7 +120,7 @@ describe('component: EpisodesBlock', () => {
 
   it('should read the label alone while the count is unknown', async () => {
     openAt(SEASON_PATH);
-    await renderBlock({ status: { kind: 'loading' }, count: undefined });
+    await renderBlock({ status: LOADING_STATUS, count: undefined });
 
     expect(heading()).toHaveTextContent(/^Episodes$/);
     expect(heading().querySelector('strong')).toBeNull();

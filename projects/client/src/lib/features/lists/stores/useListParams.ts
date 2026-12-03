@@ -16,17 +16,16 @@ import {
   useSortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
 export type ListParams<T extends ListDisplayType> = PageParam & {
   types: ReadonlyArray<T>;
-  sort: Observable<SortParam<SortBy>>;
-  sorts: SortList<SortParam<SortBy>>;
+  sort: Observable<SortParam<string>>;
+  sorts: SortList<SortParam<string>>;
   type: Observable<T | null>;
   genre: Observable<string | null>;
   watched: Observable<WatchedFilter | null>;
-  selectSort(by: SortBy): Promise<void>;
+  selectSort(by: string): Promise<void>;
   reverseSort(): Promise<void>;
   setType(type: T | null): Promise<void>;
   setGenre(genre: string | null): Promise<void>;
@@ -36,11 +35,11 @@ export type ListParams<T extends ListDisplayType> = PageParam & {
 export function useListParams<T extends ListDisplayType>(
   { types, defaultSort = DEFAULT_LIST_SORT }: {
     types: ReadonlyArray<T>;
-    defaultSort?: SortParam<SortBy>;
+    defaultSort?: SortParam<string>;
   },
 ): ListParams<T> {
   // The default leads, so a bare URL reads it, and its key keeps one entry.
-  const sorts: SortList<SortParam<SortBy>> = [
+  const sorts: SortList<SortParam<string>> = [
     defaultSort,
     ...LIST_SORT.sorts.filter(({ by }) => by !== defaultSort.by),
   ];

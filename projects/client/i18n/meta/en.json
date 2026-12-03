@@ -1085,6 +1085,10 @@
       "default": "Title",
       "description": "Text for the button that allows users to sort items alphabetically by title."
     },
+    "button_text_sort_list_order": {
+      "default": "List order",
+      "description": "Row of a List page's sort menu, first and checked by default only when the List's own sort is a key the menu has no row for; picking it returns the items to the List's own sort and direction."
+    },
     "text_progress_last_watched": {
       "default": "Last watched",
       "description": "Words before the last episode watched in the pill above a progress row's Seasons button, as in 'Last watched 1x05 \"What to Expect on Your Trip\" 10 hours ago', and before the day the user last watched an episode of a season, in the tooltip of the season's region on a progress row's bar, as in 'Last watched 15 Aug 2026'."

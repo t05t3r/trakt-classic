@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type {
   NeverEmptyStatus,
   SectionStatus,
@@ -41,7 +42,7 @@ function toRowsStatus(
   const failed = toFailedStatus([rows, dropped]);
   if (failed) return failed;
   if (rows.kind !== 'ready' || dropped.kind !== 'ready') {
-    return { kind: 'loading' };
+    return LOADING_STATUS;
   }
 
   return {

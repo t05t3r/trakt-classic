@@ -1,7 +1,7 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
@@ -10,6 +10,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { RecentEpisodes } from '../_internal/recentEpisodes.ts';
@@ -41,10 +42,6 @@ const UP_NEXT_ONLY: SectionStatus<RecentEpisodes> = {
   kind: 'ready',
   data: { upNext: ShowSiloLastEpisodeMappedMock, recentlyAired: [] },
 };
-
-const LOADING: SectionStatus<RecentEpisodes> = { kind: 'loading' };
-
-const ERROR: SectionStatus<RecentEpisodes> = { kind: 'error', retry: NOOP_FN };
 
 async function renderBlock(status: SectionStatus<RecentEpisodes>) {
   const { container, userLoaded } = renderComponent(RecentEpisodesBlock, {
@@ -98,7 +95,7 @@ describe('component: RecentEpisodesBlock', () => {
     });
 
     it('should keep the Up Next form, spinning after the main title, while loading', async () => {
-      const container = await renderBlock(LOADING);
+      const container = await renderBlock(LOADING_STATUS);
 
       expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(
         /^Up Next$/,
@@ -109,7 +106,7 @@ describe('component: RecentEpisodesBlock', () => {
     });
 
     it('should keep the Up Next form when the cards fail to load', async () => {
-      const container = await renderBlock(ERROR);
+      const container = await renderBlock(FAILED_STATUS);
 
       expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(
         /^Up Next$/,
@@ -129,8 +126,8 @@ describe('component: RecentEpisodesBlock', () => {
       { form: 'with an Up Next card beside the aired ones', status: READY },
       { form: 'without an Up Next card', status: COMPLETE },
       { form: 'when Up Next is the only card', status: UP_NEXT_ONLY },
-      { form: 'while loading', status: LOADING },
-      { form: 'when the cards fail to load', status: ERROR },
+      { form: 'while loading', status: LOADING_STATUS },
+      { form: 'when the cards fail to load', status: FAILED_STATUS },
     ])('should be named Recent Episodes $form', async ({ status }) => {
       await renderBlock(status);
 

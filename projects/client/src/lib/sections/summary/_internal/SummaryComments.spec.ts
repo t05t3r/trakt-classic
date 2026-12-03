@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { COMPLETE_PROGRESS } from '$mocks/data/comments/COMPLETE_PROGRESS.ts';
 import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
@@ -31,7 +32,7 @@ function heading() {
 
 describe('SummaryComments', () => {
   it('should spin after the title while the count loads', () => {
-    const { container } = renderComments({ kind: 'loading' });
+    const { container } = renderComments(LOADING_STATUS);
 
     expect(heading().querySelector('.trakt-pending-spinner')).not.toBeNull();
     expect(container.querySelector('.trakt-empty-state')).toBeNull();

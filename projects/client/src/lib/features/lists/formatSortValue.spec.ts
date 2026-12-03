@@ -82,6 +82,14 @@ describe('formatSortValue', () => {
         .toBeUndefined();
       expect(formatSortValue({ item, sortBy: 'my_rating' })).toBeUndefined();
     });
+
+    it.each(['imdb_rating', 'random'])(
+      'should read nothing for %s, a key the menu lacks',
+      (sortBy) => {
+        expect(formatSortValue({ item, sortBy, userRating: USER_RATING }))
+          .toBeUndefined();
+      },
+    );
   });
 
   describe('for a show', () => {

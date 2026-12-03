@@ -11,6 +11,7 @@ import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMa
 import { BehaviorSubject } from 'rxjs';
 import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
+import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
@@ -35,6 +36,16 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { useMovie } from './useMovie.ts';
+
+const CRITERION = {
+  ...OfficialListSummaryResponseMock,
+  name: 'The Criterion Collection',
+  ids: {
+    ...OfficialListSummaryResponseMock.ids,
+    trakt: 38051975,
+    slug: 'the-criterion-collection',
+  },
+};
 
 function serveStats(answer: () => Response) {
   server.use(http.get(HERETIC_STATS_URL, answer));
@@ -278,6 +289,33 @@ describe('store: useMovie', () => {
 
       expect(await readSettled(readCollection))
         .toEqual(OfficialListSummaryMappedMock);
+    });
+
+    it('should skip The Criterion Collection for the collection after it', async () => {
+      server.use(
+        http.get(
+          HERETIC_OFFICIAL_LISTS_URL,
+          () =>
+            HttpResponse.json([
+              CRITERION,
+              ...HereticCollectionListsResponseMock,
+            ]),
+        ),
+      );
+
+      expect(await readSettled(readCollection))
+        .toEqual(OfficialListSummaryMappedMock);
+    });
+
+    it('should read no collection when The Criterion Collection is the only one', async () => {
+      server.use(
+        http.get(
+          HERETIC_OFFICIAL_LISTS_URL,
+          () => HttpResponse.json([CRITERION]),
+        ),
+      );
+
+      expect(await readSettled(readCollection)).toBeUndefined();
     });
 
     it('should read no collection when no official list is one', async () => {

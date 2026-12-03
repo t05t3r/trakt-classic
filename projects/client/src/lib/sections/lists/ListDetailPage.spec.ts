@@ -1,9 +1,10 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
 import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
+import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
+import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
 import { ForeignListItemsResponseMock } from '$mocks/data/lists/response/ForeignListItemsResponseMock.ts';
 import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
@@ -176,6 +177,24 @@ describe('section: ListDetailPage', () => {
     );
   });
 
+  it('should read a List at its own key the menu lacks, under List order, which dots no control', async () => {
+    const { by, how } = OFF_MENU_LIST_SORT;
+    const summary = { ...FOREIGN.summary, sortBy: by, sortHow: how };
+
+    const requests = await captureRequests(async () => {
+      const container = await renderPage({ ...FOREIGN, summary });
+      await waitFor(() =>
+        expect(posterGridCells(container).length).toBeGreaterThan(0)
+      );
+    }, { pathIncludes: '/items/' });
+
+    expect(requests).toContain(
+      `GET ${FOREIGN.itemsRead.path}/all/imdb_rating/desc`,
+    );
+    expect([isTriggerChanged('Sort by: List order'), isGearDotted()])
+      .toEqual([false, false]);
+  });
+
   describe('cover', () => {
     it("should draw the signed-in user's own cover, under the Lists tab, for an own List", async () => {
       const container = await renderPage(OWN);
@@ -197,7 +216,7 @@ describe('section: ListDetailPage', () => {
         .not.toBeNull();
     });
 
-    it('should draw Trakt over Official List, with the placeholder avatar, for an official List', async () => {
+    it("should draw Trakt over Official List, with Trakt's mark through the image proxy, for an official List", async () => {
       const container = await renderPage(OFFICIAL);
 
       const cover = coverOf(container);
@@ -206,7 +225,7 @@ describe('section: ListDetailPage', () => {
       expect(heading).toHaveTextContent(/^Trakt$/);
       expect(follows(heading, within(cover).getByText('Official List')))
         .toBe(true);
-      expect(cover.querySelector(`img[src="${PLACEHOLDERS.avatar}"]`))
+      expect(cover.querySelector(`img[src="/img/${BRAND_MARK_PATH}"]`))
         .not.toBeNull();
     });
   });

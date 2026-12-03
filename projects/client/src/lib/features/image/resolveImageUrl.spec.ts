@@ -1,4 +1,6 @@
 import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
+import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
+import { BRAND_MARK_URL } from '$mocks/data/images/BRAND_MARK_URL.ts';
 import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
 import { describe, expect, it } from 'vitest';
 import { resolveImageUrl } from './resolveImageUrl.ts';
@@ -40,10 +42,6 @@ describe('resolveImageUrl', () => {
       ],
       ['no version', 'media.trakt.tv/users/1/avatar.webp'],
       ['another host', 'walter-r2.trakt.tv/users/1/avatar.webp?v=1754435517'],
-      [
-        "Trakt's own avatar",
-        'https://app.trakt.tv/email/brand/mark-violet-disc.svg',
-      ],
     ])('should yield nothing for %s', (_, url) => {
       expect(resolveImageUrl(url)).toBeUndefined();
     });
@@ -114,6 +112,36 @@ describe('resolveImageUrl', () => {
       ['a leading zero', 'media.trakt.tv/shows/0180770/medium/poster.webp'],
       ['the large size', 'media.trakt.tv/shows/180770/large/poster.webp'],
       ['the banner art', 'media.trakt.tv/shows/180770/medium/banner.webp'],
+    ])('should yield nothing for %s', (_, url) => {
+      expect(resolveImageUrl(url)).toBeUndefined();
+    });
+  });
+
+  describe("for Trakt's brand images", () => {
+    it('should proxy the mark', () => {
+      expect(resolveImageUrl(BRAND_MARK_URL)).toBe(`/img/${BRAND_MARK_PATH}`);
+    });
+
+    it.each([
+      ['no scheme', `app.trakt.tv/email/${BRAND_MARK_PATH}`],
+      ['the http scheme', `http://app.trakt.tv/email/${BRAND_MARK_PATH}`],
+      ['another Trakt host', `https://media.trakt.tv/email/${BRAND_MARK_PATH}`],
+      [
+        'a look-alike host',
+        `https://app.trakt.tv.example.com/email/${BRAND_MARK_PATH}`,
+      ],
+      ['another folder', 'https://app.trakt.tv/email/logos/mark.svg'],
+      ['no folder', 'https://app.trakt.tv/email/mark.svg'],
+      ['a nested path', 'https://app.trakt.tv/email/brand/old/mark.svg'],
+      ['a traversal', 'https://app.trakt.tv/email/brand/../mark.svg'],
+      ['another extension', 'https://app.trakt.tv/email/brand/mark.png'],
+      ['no file name', 'https://app.trakt.tv/email/brand/.svg'],
+      ['a query string', `${BRAND_MARK_URL}?v=1`],
+      ['a fragment', `${BRAND_MARK_URL}#x`],
+      [
+        'an encoded character',
+        'https://app.trakt.tv/email/brand/mark%20disc.svg',
+      ],
     ])('should yield nothing for %s', (_, url) => {
       expect(resolveImageUrl(url)).toBeUndefined();
     });

@@ -1,4 +1,6 @@
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import { BRAND_IMAGE_ORIGIN } from './BRAND_IMAGE_ORIGIN.ts';
+import { isBrandPath } from './isBrandPath.ts';
 import { isImagePath } from './isImagePath.ts';
 import { isMediaRootPath } from './isMediaRootPath.ts';
 
@@ -13,6 +15,11 @@ function toGravatarUrl(url: string): ImageUrl {
 export function resolveImageUrl(url: string | Nil): ImageUrl | undefined {
   if (!url) return;
   if (url.startsWith('https://secure.gravatar.com/')) return toGravatarUrl(url);
+
+  const brandPath = url.startsWith(`${BRAND_IMAGE_ORIGIN}/`)
+    ? url.slice(BRAND_IMAGE_ORIGIN.length + 1)
+    : undefined;
+  if (brandPath && isBrandPath(brandPath)) return `/img/${brandPath}`;
 
   const candidate = url.replace(/^https?:\/\//, '');
   const mediaPath = candidate.match(/^media\.trakt\.tv\/(.+)$/)?.at(1);

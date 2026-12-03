@@ -1,5 +1,6 @@
 <script lang="ts">
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
+  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
   import LoadMore from '$lib/components/pagination/LoadMore.svelte';
@@ -69,7 +70,7 @@
   // The cards wait for the setting, so a hidden spoiler never shows before it blurs.
   const paneStatus: SectionStatus<ShownComments> = $derived.by(() => {
     if ($status.kind !== 'ready') return $status;
-    if ($hideSpoilers === undefined) return { kind: 'loading' };
+    if ($hideSpoilers === undefined) return LOADING_STATUS;
     return {
       kind: 'ready',
       data: { data: $status.data, treatAsSpoiler: $hideSpoilers },

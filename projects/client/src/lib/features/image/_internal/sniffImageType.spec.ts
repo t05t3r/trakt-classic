@@ -51,6 +51,13 @@ describe('sniffImageType', () => {
       .toBe('image/jpeg');
   });
 
+  it('should read an SVG path as image/svg+xml, its text matching no signature', () => {
+    const bytes = new TextEncoder().encode('<?xml versio');
+
+    expect(sniffImageType({ bytes, path: 'brand/mark-violet-disc.svg' }))
+      .toBe('image/svg+xml');
+  });
+
   it('should default to image/jpeg for a bare-dot filename with no recognized signature', () => {
     const bytes = bytesOf([]);
 

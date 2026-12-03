@@ -1,5 +1,9 @@
+import { withKnownGenres } from '$lib/requests/_internal/withKnownGenres.ts';
 import { movieResponseSchema, showResponseSchema } from '@trakt/api';
 import { z } from 'zod';
+
+const MovieSchema = z.preprocess(withKnownGenres, movieResponseSchema);
+const ShowSchema = z.preprocess(withKnownGenres, showResponseSchema);
 
 export const SubgenreSchema = z.object({
   id: z.number(),
@@ -12,38 +16,38 @@ export const SourceSchema = z.union([
     id: z.number(),
     type: z.enum(['activity', 'favorite']),
     stars: z.number().nullable(),
-    movie: movieResponseSchema,
+    movie: MovieSchema,
   }),
   z.object({
     id: z.number(),
     type: z.enum(['activity', 'favorite']),
     stars: z.number().nullable(),
-    show: showResponseSchema,
+    show: ShowSchema,
   }),
   z.object({
     id: z.number(),
     type: z.literal('subgenre'),
     stars: z.number().nullable(),
-    movie: movieResponseSchema,
+    movie: MovieSchema,
     subgenres: z.array(SubgenreSchema),
   }),
   z.object({
     id: z.number(),
     type: z.literal('subgenre'),
     stars: z.number().nullable(),
-    show: showResponseSchema,
+    show: ShowSchema,
     subgenres: z.array(SubgenreSchema),
   }),
 ]);
 
 export const RecommendationMovieItemSchema = z.object({
-  movie: movieResponseSchema,
+  movie: MovieSchema,
   score: z.coerce.number(),
   sources: z.array(SourceSchema),
 });
 
 export const RecommendationShowItemSchema = z.object({
-  show: showResponseSchema,
+  show: ShowSchema,
   score: z.coerce.number(),
   sources: z.array(SourceSchema),
 });
