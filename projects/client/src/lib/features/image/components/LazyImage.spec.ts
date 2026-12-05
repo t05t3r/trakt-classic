@@ -1,8 +1,9 @@
 import { fireEvent, render } from '@testing-library/svelte';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
+import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
 import LazyImage from './LazyImage.svelte';
 
 describe('component: LazyImage', () => {
@@ -58,29 +59,16 @@ describe('component: LazyImage', () => {
   });
 
   it('should mark the root as failed when the image broke before hydration', () => {
-    const complete = vi
-      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
-      .mockReturnValue(true);
-    const naturalWidth = vi
-      .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
-      .mockReturnValue(0);
+    const src = '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp';
+    stubSettledImage({ src, state: 'broken' });
 
-    try {
-      const { container } = render(LazyImage, {
-        props: {
-          src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-          alt: 'Heretic',
-          kind: 'poster',
-        },
-      });
+    const { container } = render(LazyImage, {
+      props: { src, alt: 'Heretic', kind: 'poster' },
+    });
 
-      expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
-        'is-failed',
-      );
-    } finally {
-      complete.mockRestore();
-      naturalWidth.mockRestore();
-    }
+    expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
+      'is-failed',
+    );
   });
 
   it('should render only the placeholder when src is Nil', () => {
@@ -249,31 +237,23 @@ describe('component: LazyImage', () => {
         '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
 
       // The first src is broken and stays complete; the second is still loading.
-      const complete = vi
-        .spyOn(HTMLImageElement.prototype, 'complete', 'get')
-        .mockImplementation(function (this: HTMLImageElement) {
-          return this.getAttribute('src') === firstSrc;
-        });
+      stubSettledImage({ src: firstSrc, state: 'broken' });
 
-      try {
-        const { container, rerender } = render(LazyImage, {
-          props: { src: firstSrc, alt: 'Heretic', kind: 'poster' },
-        });
-        const root = container.querySelector('.trakt-lazy-image');
-        expect(root).toHaveClass('is-failed');
+      const { container, rerender } = render(LazyImage, {
+        props: { src: firstSrc, alt: 'Heretic', kind: 'poster' },
+      });
+      const root = container.querySelector('.trakt-lazy-image');
+      expect(root).toHaveClass('is-failed');
 
-        await rerender({ src: secondSrc, alt: 'Anticipated', kind: 'poster' });
+      await rerender({ src: secondSrc, alt: 'Anticipated', kind: 'poster' });
 
-        expect(root).not.toHaveClass('is-failed');
-        expect(root).toHaveClass('is-pending');
+      expect(root).not.toHaveClass('is-failed');
+      expect(root).toHaveClass('is-pending');
 
-        await markImageLoaded(container.querySelector('img.image'));
+      await markImageLoaded(container.querySelector('img.image'));
 
-        expect(root).not.toHaveClass('is-pending');
-        expect(root).not.toHaveClass('is-failed');
-      } finally {
-        complete.mockRestore();
-      }
+      expect(root).not.toHaveClass('is-pending');
+      expect(root).not.toHaveClass('is-failed');
     });
 
     it('should mark a reused instance loaded when a new src is already cached, without a load event', async () => {
@@ -293,23 +273,13 @@ describe('component: LazyImage', () => {
         'is-failed',
       );
 
-      const complete = vi
-        .spyOn(HTMLImageElement.prototype, 'complete', 'get')
-        .mockReturnValue(true);
-      const naturalWidth = vi
-        .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
-        .mockReturnValue(1);
+      stubSettledImage({ src: secondSrc, state: 'loaded' });
 
-      try {
-        await rerender({ src: secondSrc, alt: 'Anticipated', kind: 'poster' });
+      await rerender({ src: secondSrc, alt: 'Anticipated', kind: 'poster' });
 
-        const root = container.querySelector('.trakt-lazy-image');
-        expect(root).not.toHaveClass('is-pending');
-        expect(root).not.toHaveClass('is-failed');
-      } finally {
-        complete.mockRestore();
-        naturalWidth.mockRestore();
-      }
+      const root = container.querySelector('.trakt-lazy-image');
+      expect(root).not.toHaveClass('is-pending');
+      expect(root).not.toHaveClass('is-failed');
     });
   });
 });

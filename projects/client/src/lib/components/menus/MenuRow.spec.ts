@@ -1,5 +1,6 @@
 import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLabel } from '$test/beds/menus/menuLabel.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
@@ -53,24 +54,13 @@ describe('component: MenuRow', () => {
     expect(follows(label, check)).toBe(true);
   });
 
-  it('should show the spinner while the state is unknown', () => {
+  it('should show the pending spinner as its only glyph while the state is unknown', () => {
     const { container } = render(MenuRow, {
       props: { checked: 'unknown', children: menuLabel },
     });
 
-    expect(glyphClasses(container)).toEqual([
-      expect.stringContaining('tabler-icon-loader-2'),
-    ]);
-  });
-
-  it('should show the pending spinner', () => {
-    const { container } = render(MenuRow, {
-      props: { checked: 'unknown', children: menuLabel },
-    });
-
-    expect(container.querySelector('.tabler-icon-loader-2')).toHaveClass(
-      'trakt-pending-spinner',
-    );
+    expect(glyphClasses(container)).toHaveLength(1);
+    expect(pendingSpinnerOf(container)).not.toBeNull();
   });
 
   it.each([false, undefined])(

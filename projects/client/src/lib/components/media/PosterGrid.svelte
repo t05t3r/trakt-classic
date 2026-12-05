@@ -1,6 +1,10 @@
 <script lang="ts" generics="T">
   import { FANART_COLUMNS } from './FANART_COLUMNS.ts';
-  import type { PosterGridProps } from './PosterGridProps.ts';
+  import { FRAME_COLUMNS } from './FRAME_COLUMNS.ts';
+  import type {
+    PosterGridColumns,
+    PosterGridProps,
+  } from './PosterGridProps.ts';
 
   const {
     items,
@@ -12,13 +16,18 @@
     tabletLimit,
     columns: columnsProp,
     art,
+    variant,
   }: PosterGridProps<T> = $props();
 
-  const isFanart = $derived(art === 'fanart');
+  const presetColumns = $derived.by((): PosterGridColumns | undefined => {
+    if (variant === 'frame') return FRAME_COLUMNS;
+    if (art === 'fanart') return FANART_COLUMNS;
+    return undefined;
+  });
   const phoneDivider = $derived(
-    isFanart ? 'none' : (phoneDividerProp ?? 'default'),
+    presetColumns ? 'none' : (phoneDividerProp ?? 'default'),
   );
-  const columns = $derived(isFanart ? FANART_COLUMNS : columnsProp);
+  const columns = $derived(presetColumns ?? columnsProp);
 
   const isPastTabletLimit = (index: number) =>
     tabletLimit != null && index >= tabletLimit;
@@ -27,9 +36,11 @@
 <ul
   class="trakt-poster-grid"
   role="list"
+  data-variant={variant}
   data-phone-divider={phoneDivider}
   data-gaps={gaps}
   data-phone-gaps={phoneGaps}
+  style:--poster-grid-columns-desktop-xl={columns?.desktopXl}
   style:--poster-grid-columns-desktop={columns?.desktop}
   style:--poster-grid-columns-tablet-lg={columns?.tabletLarge}
   style:--poster-grid-columns-tablet-sm={columns?.tabletSmall}
@@ -59,6 +70,13 @@
     margin-block: var(--ni-0) var(--gap-l);
     padding: var(--ni-0);
     list-style: none;
+
+    @include for-desktop-xl {
+      --poster-grid-columns: var(
+        --poster-grid-columns-desktop-xl,
+        var(--poster-grid-columns-desktop, var(--poster-columns-desktop))
+      );
+    }
 
     @include for-tablet-lg {
       --poster-grid-columns: var(
@@ -116,6 +134,26 @@
     @include for-tablet-sm {
       .poster-grid-cell.is-past-tablet-limit {
         display: none;
+      }
+    }
+
+    // Last, so the frame's flush cells win over the gaps' rules.
+    &[data-variant='frame'] {
+      --fanart-strip-surface: var(--color-surface);
+
+      margin: var(--ni-0);
+
+      .poster-grid-cell {
+        margin-block-start: var(--ni-0);
+        padding-inline: var(--ni-0);
+        border-block-end: var(--border-thickness-xxs) solid
+          var(--color-border-subtle);
+        border-inline-end: var(--border-thickness-xxs) solid
+          var(--color-border-subtle);
+
+        @include for-mobile {
+          border: none;
+        }
       }
     }
   }

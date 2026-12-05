@@ -1,7 +1,10 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type {
+  NeverEmptyStatus,
+  SectionStatus,
+} from '$lib/components/feedback/SectionStatus.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { withWatchedKnown } from './withWatchedKnown.ts';
 
 const READY: SectionStatus<ReadonlyArray<string>> = {
@@ -39,4 +42,13 @@ describe('withWatchedKnown', () => {
         .toBe(READY);
     },
   );
+
+  it('should keep a never-empty status never empty', () => {
+    const read = (status: NeverEmptyStatus<ReadonlyArray<string>>) =>
+      withWatchedKnown({ status, filter: 'hide', known: KNOWN });
+
+    expectTypeOf(read).returns.toEqualTypeOf<
+      NeverEmptyStatus<ReadonlyArray<string>>
+    >();
+  });
 });

@@ -8,6 +8,7 @@ import { SECOND_PERSONAL_MEDIA_LIST } from '$mocks/data/lists/SECOND_PERSONAL_ME
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { posterStackSources } from '$test/beds/media/posterStackSources.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { screen } from '@testing-library/svelte';
@@ -162,7 +163,7 @@ describe('section: ListsIndexRows', () => {
     expect(rowNames()).toEqual(['Watchlist', 'Favorites']);
     expect(document.querySelector('.trakt-status-frame'))
       .toHaveAttribute('aria-busy', 'true');
-    expect(document.querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(document.body)).toBeNull();
   });
 
   it.each<[string, SectionStatus<Lists>]>([

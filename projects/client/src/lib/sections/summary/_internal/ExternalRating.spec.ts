@@ -6,6 +6,8 @@ import ExternalRating from './ExternalRating.svelte';
 
 const IMDB_URL = 'https://www.imdb.com/title/tt1745960';
 
+const IMDB_LOGO = { url: imdbLogo, width: 64, height: 32 };
+
 describe('ExternalRating', () => {
   it('should show the source, the value and the caption in a link to the source', () => {
     render(ExternalRating, {
@@ -16,7 +18,7 @@ describe('ExternalRating', () => {
           value: '8.2',
           caption: '827.3K',
           url: IMDB_URL,
-          logo: imdbLogo,
+          logo: IMDB_LOGO,
         },
       },
     });
@@ -30,13 +32,25 @@ describe('ExternalRating', () => {
   it("should show the source's logo in place of its name", () => {
     render(ExternalRating, {
       props: {
-        rating: { key: 'imdb', label: 'IMDb', value: '8.2', logo: imdbLogo },
+        rating: { key: 'imdb', label: 'IMDb', value: '8.2', logo: IMDB_LOGO },
       },
     });
 
     expect(screen.getByRole('img', { name: 'IMDb' }))
       .toHaveAttribute('src', imdbLogo);
     expect(screen.queryByText('IMDb')).toBeNull();
+  });
+
+  it("should reserve the logo's box with its own width and height", () => {
+    render(ExternalRating, {
+      props: {
+        rating: { key: 'imdb', label: 'IMDb', value: '8.2', logo: IMDB_LOGO },
+      },
+    });
+
+    const logo = screen.getByRole('img', { name: 'IMDb' });
+    expect(logo).toHaveAttribute('width', '64');
+    expect(logo).toHaveAttribute('height', '32');
   });
 
   it('should show the name of a source that has no logo', () => {
@@ -90,7 +104,7 @@ describe('ExternalRating', () => {
           label: 'Metacritic',
           value: '63',
           band: 'medium',
-          logo: metacriticMediumLogo,
+          logo: { url: metacriticMediumLogo, width: 40, height: 40 },
         },
       },
     });

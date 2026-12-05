@@ -1,20 +1,20 @@
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { CalendarMediaMappedMock } from '$mocks/data/calendars/mapped/CalendarMediaMappedMock.ts';
 import { CalendarMediaResponseMock } from '$mocks/data/calendars/response/CalendarMediaResponseMock.ts';
-import { CALENDAR_URL } from '$mocks/data/calendars/CALENDAR_URL.ts';
+import { CALENDAR_URLS } from '$mocks/data/calendars/CALENDAR_URLS.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { movieOn } from '$test/beds/calendar/movieOn.ts';
+import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
+import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import type { HotReleaseResponse } from '@trakt/api';
-import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useUpcomingSchedule } from './useUpcomingSchedule.ts';
 
@@ -24,10 +24,6 @@ const RELEASES_AROUND_THE_WINDOW: HotReleaseResponse[] = [
   '2023-05-23',
   '2023-05-24',
 ].map((released) => ({ released, movie: MovieHereticResponseMock }));
-
-function serveCalendar(answer: () => Response) {
-  server.use(http.get(CALENDAR_URL, answer));
-}
 
 async function requestWindow() {
   const requests = await captureRequests(readSchedule, {
@@ -65,6 +61,17 @@ describe('store: useUpcomingSchedule', () => {
     expect(await requestWindow()).toEqual(['2023-05-04/21']);
   });
 
+  it('should ask for the day-grouped rows', async () => {
+    const searches = recordSearches(
+      CALENDAR_URLS['shows-movies'],
+      CalendarMediaResponseMock,
+    );
+
+    await readSchedule();
+
+    expect(searches.map((search) => search.get('group'))).toEqual(['day']);
+  });
+
   it('should read the dates with entries from today', async () => {
     const status = await readSchedule();
 
@@ -81,12 +88,10 @@ describe('store: useUpcomingSchedule', () => {
   });
 
   it("should read no date before today or past the window's last day", async () => {
-    serveCalendar(() =>
-      HttpResponse.json([
-        ...CalendarMediaResponseMock,
-        ...RELEASES_AROUND_THE_WINDOW,
-      ])
-    );
+    serveCalendarRows([
+      ...CalendarMediaResponseMock,
+      ...RELEASES_AROUND_THE_WINDOW,
+    ]);
 
     const status = await readSchedule();
 
@@ -108,7 +113,7 @@ describe('store: useUpcomingSchedule', () => {
   });
 
   it('should read empty when no date holds an entry', async () => {
-    serveCalendar(() => HttpResponse.json([]));
+    serveCalendarRows([]);
 
     const status = await readSchedule();
 
@@ -116,14 +121,14 @@ describe('store: useUpcomingSchedule', () => {
   });
 
   it('should read error when the calendar fails, then ready once a retry lands', async () => {
-    serveCalendar(notFound);
+    serveCalendarRows(notFound);
     const { status } = await renderStore(() => ({
       status: useUpcomingSchedule(),
     }));
     const kinds = kindsOf(status);
     const failed = await nextOf(status, 'error');
 
-    serveCalendar(() => HttpResponse.json(CalendarMediaResponseMock));
+    serveCalendarRows(CalendarMediaResponseMock);
     failed.retry();
     await nextOf(status, 'ready');
 

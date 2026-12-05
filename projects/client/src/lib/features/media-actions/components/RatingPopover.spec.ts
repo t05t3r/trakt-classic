@@ -1,5 +1,6 @@
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
+import { WATCH_FIRST_TO_RATE } from '$mocks/data/media-actions/WATCH_FIRST_TO_RATE.ts';
 import { SYNC_RATINGS_REMOVE_URL } from '$mocks/data/sync/SYNC_RATINGS_REMOVE_URL.ts';
 import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
 import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
@@ -398,11 +399,10 @@ describe('component: RatingPopover', () => {
   });
 
   describe('the Play gate', () => {
-    const BLOCKED_REASON = 'Watch it first to rate it';
     const BLOCKED = {
       isInert: false,
       isBlocked: true,
-      blockedReason: BLOCKED_REASON,
+      blockedReason: WATCH_FIRST_TO_RATE,
     };
 
     const gate = () => JSON.parse(screen.getByTestId('gate').textContent ?? '');

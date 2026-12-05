@@ -7,6 +7,7 @@ import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTION
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -34,7 +35,7 @@ describe('SummaryComments', () => {
   it('should spin after the title while the count loads', () => {
     const { container } = renderComments(LOADING_STATUS);
 
-    expect(heading().querySelector('.trakt-pending-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(heading())).not.toBeNull();
     expect(container.querySelector('.trakt-empty-state')).toBeNull();
   });
 
@@ -60,7 +61,7 @@ describe('SummaryComments', () => {
     renderComments({ kind: 'ready', data: 233 });
     const region = screen.getByRole('region', { name: 'Comments' });
 
-    expect(heading().querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(heading())).toBeNull();
     expect(within(region).getByRole('tablist', { name: 'Comments' }))
       .toBeVisible();
     expect(await within(region).findAllByRole('article')).not.toHaveLength(0);

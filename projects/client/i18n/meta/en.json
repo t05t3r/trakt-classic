@@ -1736,6 +1736,306 @@
       "default": "Nothing airing in the next three weeks.",
       "description": "Text in the dashboard's Upcoming Schedule box when nothing airs in the next three weeks."
     },
+    "text_calendar_empty_day": {
+      "default": "Nothing on this day.",
+      "description": "Shown under a calendar day's date in place of its cards when nothing airs or releases that day, or when the watched filter hides all of it."
+    },
+    "text_sidenav_calendar": {
+      "default": "Calendar",
+      "description": "Heading of the calendar's sidenav, above the week's count line."
+    },
+    "text_calendar_group_my": {
+      "default": "My",
+      "description": "Label of the calendar sidenav's group of links to the signed-in user's calendars."
+    },
+    "text_calendar_group_all": {
+      "default": "All",
+      "description": "Label of the calendar sidenav's group of links to the calendars of every show and movie."
+    },
+    "text_calendar_tab_shows_movies": {
+      "default": "Shows & Movies",
+      "description": "Calendar sidenav link to the Shows & Movies calendar, in the My group."
+    },
+    "text_calendar_tab_shows": {
+      "default": "Shows",
+      "description": "Calendar sidenav link to the Shows calendar, in the My and All groups."
+    },
+    "text_calendar_tab_premieres": {
+      "default": "Premieres",
+      "description": "Calendar sidenav link to the Premieres calendar, in the My and All groups."
+    },
+    "text_calendar_tab_new_shows": {
+      "default": "New Shows",
+      "description": "Calendar sidenav link to the New Shows calendar, in the My and All groups."
+    },
+    "text_calendar_tab_finales": {
+      "default": "Finales",
+      "description": "Calendar sidenav link to the Finales calendar, in the My and All groups."
+    },
+    "text_calendar_tab_movies": {
+      "default": "Movies",
+      "description": "Calendar sidenav link to the Movies calendar, in the My and All groups."
+    },
+    "text_calendar_tab_streaming": {
+      "default": "Streaming",
+      "description": "Calendar sidenav link to the Streaming calendar, in the My and All groups."
+    },
+    "text_calendar_tab_dvd": {
+      "default": "DVD & Blu-ray",
+      "description": "Calendar sidenav link to the DVD & Blu-ray calendar, in the My and All groups."
+    },
+    "text_calendar_count_shows_movies_one": {
+      "default": "<b>{count}</b> item airing between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Shows & Movies tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_shows_movies_other": {
+      "default": "<b>{count}</b> items airing between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Shows & Movies tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_shows_one": {
+      "default": "<b>{count}</b> episode airing between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Shows tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_shows_other": {
+      "default": "<b>{count}</b> episodes airing between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Shows tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_premieres_one": {
+      "default": "<b>{count}</b> episode premiering between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Premieres tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_premieres_other": {
+      "default": "<b>{count}</b> episodes premiering between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Premieres tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_new_shows_one": {
+      "default": "<b>{count}</b> new show premiering between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the New Shows tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_new_shows_other": {
+      "default": "<b>{count}</b> new shows premiering between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the New Shows tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_finales_one": {
+      "default": "<b>{count}</b> finale airing between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Finales tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_finales_other": {
+      "default": "<b>{count}</b> finales airing between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Finales tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_movies_one": {
+      "default": "<b>{count}</b> movie premiering between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Movies tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_movies_other": {
+      "default": "<b>{count}</b> movies premiering between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Movies tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_streaming_one": {
+      "default": "<b>{count}</b> movie started streaming between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Streaming tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_streaming_other": {
+      "default": "<b>{count}</b> movies started streaming between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the Streaming tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_dvd_one": {
+      "default": "<b>{count}</b> movie releasing on DVD & Blu-ray between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the DVD & Blu-ray tab, for a count of one; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_count_dvd_other": {
+      "default": "<b>{count}</b> movies releasing on DVD & Blu-ray between {start} and {end}.",
+      "description": "Count line under the calendar's heading on the DVD & Blu-ray tab, for any other count; also the document title, without the bold. count is the grouped number of entries shown; start is the week's first day and end the day after its last, as in '7 July 2026'.",
+      "variables": {
+        "count": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "text_calendar_previous_week": {
+      "default": "Previous week",
+      "description": "Tooltip and label of the calendar's link to the week before."
+    },
+    "text_calendar_next_week": {
+      "default": "Next week",
+      "description": "Tooltip and label of the calendar's link to the week after."
+    },
+    "page_title_calendar": {
+      "default": "Calendar",
+      "description": "Document title of the calendar until the week's count is known."
+    },
     "text_dashboard_schedule_air_line": {
       "default": "{time} on {network}",
       "description": "Air line of an episode in the dashboard's Upcoming Schedule, as in '04:00 on Apple TV+': the local air time, then the network.",
@@ -2078,6 +2378,10 @@
     "button_label_toggle_dividers": {
       "default": "Toggle Dividers",
       "description": "Tooltip and accessible name of the toolbar toggle that shows or hides the date dividers between days on the history and ratings grids."
+    },
+    "button_label_toggle_sidenav": {
+      "default": "Toggle sidebar",
+      "description": "Tooltip and accessible name of the tab on the sidenav's edge that slides the sidenav out of view and back on the calendar and discover pages."
     },
     "text_sidebar_overview": {
       "default": "Overview",

@@ -1,11 +1,10 @@
+import { MONDAY } from '$mocks/data/calendars/MONDAY.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import DateDivider from './DateDivider.svelte';
 import type { DateDividerProps } from './DateDividerProps.ts';
-
-const MONDAY = new Date(2026, 6, 6);
 
 function renderDivider(props: Partial<DateDividerProps> = {}) {
   const onToggle = vi.fn();

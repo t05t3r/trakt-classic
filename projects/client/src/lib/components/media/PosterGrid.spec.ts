@@ -31,6 +31,7 @@ function renderGrid(
     tabletLimit?: number;
     columns?: PosterGridColumns;
     art?: PosterGridArt;
+    variant?: 'frame';
     item?: typeof artItem;
   } = {},
 ) {
@@ -50,6 +51,8 @@ const COLUMN_PROPERTIES = [
   '--poster-grid-columns-tablet-sm',
   '--poster-grid-columns-mobile',
 ];
+
+const DESKTOP_XL_PROPERTY = '--poster-grid-columns-desktop-xl';
 
 describe('component: PosterGrid', () => {
   it('should list the items, one list item each', () => {
@@ -146,6 +149,71 @@ describe('component: PosterGrid', () => {
     expect(
       COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
     ).toEqual(['', '', '', '']);
+  });
+
+  // The column count from 1600 is CSS keyed on this property.
+  it("should set the caller's column count from 1600 on the grid", () => {
+    const { grid } = renderGrid({
+      columns: {
+        desktopXl: 6,
+        desktop: 5,
+        tabletLarge: 4,
+        tabletSmall: 3,
+        mobile: 2,
+      },
+    });
+
+    expect(grid?.style.getPropertyValue(DESKTOP_XL_PROPERTY)).toBe('6');
+  });
+
+  it('should set no column count from 1600 when the caller gives none', () => {
+    const { grid } = renderGrid({
+      columns: { desktop: 5, tabletLarge: 4, tabletSmall: 3, mobile: 2 },
+    });
+
+    expect(grid?.style.getPropertyValue(DESKTOP_XL_PROPERTY)).toBe('');
+  });
+
+  // The frame's gutterless cells and their rules are CSS keyed on this mark.
+  it('should mark the frame variant', () => {
+    const { grid } = renderGrid({ variant: 'frame' });
+
+    expect(grid).toHaveAttribute('data-variant', 'frame');
+  });
+
+  it('should mark no variant without one', () => {
+    const { grid } = renderGrid();
+
+    expect(grid).not.toHaveAttribute('data-variant');
+  });
+
+  describe('frame variant', () => {
+    it('should lay the cells in 4, 3, 3, 2 and 1 columns with no phone divider', () => {
+      const { grid } = renderGrid({ variant: 'frame' });
+
+      expect(
+        [DESKTOP_XL_PROPERTY, ...COLUMN_PROPERTIES].map((name) =>
+          grid?.style.getPropertyValue(name)
+        ),
+      ).toEqual(['4', '3', '3', '2', '1']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
+    });
+
+    it("should keep the frame's columns and no phone divider over the caller's and fanart's", () => {
+      const { grid } = renderGrid({
+        variant: 'frame',
+        art: 'fanart',
+        columns: { desktop: 5, tabletLarge: 4, tabletSmall: 3, mobile: 2 },
+        phoneDivider: 'default',
+      });
+
+      expect(
+        [DESKTOP_XL_PROPERTY, ...COLUMN_PROPERTIES].map((name) =>
+          grid?.style.getPropertyValue(name)
+        ),
+      ).toEqual(['4', '3', '3', '2', '1']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
+    });
   });
 
   describe('fanart art', () => {

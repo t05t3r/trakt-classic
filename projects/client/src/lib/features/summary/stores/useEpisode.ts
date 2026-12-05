@@ -2,6 +2,10 @@ import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
+import {
+  type Tagged,
+  useTaggedQuery,
+} from '$lib/features/query/useTaggedQuery.ts';
 import { episodeListsQuery } from '$lib/requests/queries/episode/episodeListsQuery.ts';
 import { episodePeopleQuery } from '$lib/requests/queries/episode/episodePeopleQuery.ts';
 import { episodeRatingQuery } from '$lib/requests/queries/episode/episodeRatingQuery.ts';
@@ -37,7 +41,6 @@ import {
   type EpisodesRead,
   useSeasonEpisodes,
 } from './_internal/useSeasonEpisodes.ts';
-import { type Tagged, useTaggedQuery } from './_internal/useTaggedQuery.ts';
 
 export type EpisodeParams = {
   slug: string;

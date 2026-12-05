@@ -1,5 +1,8 @@
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
 import type { ListItem } from '$lib/requests/models/ListItem.ts';
+import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
+import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
+import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -100,12 +103,12 @@ describe('component: UserGridCard', () => {
         entry: MovieHereticMappedMock,
       });
 
-      const watch = await settledButton('Remove "Heretic" from your History');
+      const watch = await settledButton(REMOVE_HERETIC);
       await userEvent.click(watch);
 
       expect(
         await screen.findByText(
-          'Remove the play of "Heretic" from your history?',
+          REMOVE_HERETIC_PLAY_PROMPT,
         ),
       ).toBeVisible();
     });
@@ -160,7 +163,7 @@ describe('component: UserGridCard', () => {
 
       expect(
         await screen.findByRole('button', {
-          name: 'Remove "Heretic" from your Favorites',
+          name: REMOVE_HERETIC_FAVORITE,
         }),
       ).toHaveAttribute('data-action', 'favorite');
     });

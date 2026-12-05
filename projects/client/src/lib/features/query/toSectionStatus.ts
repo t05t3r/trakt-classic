@@ -23,6 +23,10 @@ type ToSelectedSectionStatusParams<T, U> = {
   isEmpty: (data: U) => boolean;
 };
 
+type ToNeverEmptySelectedStatusParams<T, U> =
+  & Pick<ToSelectedSectionStatusParams<T, U>, 'result' | 'select'>
+  & { isEmpty?: never };
+
 type ToGuardedSectionStatusParams<T, U, E extends U> = {
   result: QueryObserverResult<T>;
   select: (data: T) => U;
@@ -36,6 +40,9 @@ export function toSectionStatus<T, U, E extends U>(
 export function toSectionStatus<T, U>(
   params: ToSelectedSectionStatusParams<T, U>,
 ): SectionStatus<U>;
+export function toSectionStatus<T, U>(
+  params: ToNeverEmptySelectedStatusParams<T, U>,
+): NeverEmptyStatus<U>;
 export function toSectionStatus<T>(
   params: ToNeverEmptyStatusParams<T>,
 ): NeverEmptyStatus<T>;
@@ -43,7 +50,10 @@ export function toSectionStatus<T>(
   params: ToSectionStatusParams<T>,
 ): SectionStatus<T>;
 export function toSectionStatus<T, U>(
-  params: ToSectionStatusParams<T> | ToSelectedSectionStatusParams<T, U>,
+  params:
+    | ToSectionStatusParams<T>
+    | ToSelectedSectionStatusParams<T, U>
+    | ToNeverEmptySelectedStatusParams<T, U>,
 ): SectionStatus<T> | SectionStatus<U> {
   const { result } = params;
 

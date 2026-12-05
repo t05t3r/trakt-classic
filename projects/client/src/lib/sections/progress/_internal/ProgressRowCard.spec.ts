@@ -5,6 +5,7 @@ import { SILO_FIRST_EPISODE } from '$mocks/data/summary/shows/silo/SILO_FIRST_EP
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -46,8 +47,7 @@ describe('component: ProgressRowCard', () => {
       expect(card).toHaveAttribute('data-type', 'episode');
       expect(within(card).getByRole('heading', { level: 3 }))
         .toHaveTextContent('1x10 Outside');
-      expect(within(card).getByRole('heading', { level: 5 }))
-        .toHaveTextContent('Silo');
+      expect(showLineOf(card)).toHaveTextContent('Silo');
       expect(card).toHaveAttribute('data-show-line', 'phone');
     });
 
@@ -135,7 +135,7 @@ describe('component: ProgressRowCard', () => {
       expect(title.querySelector('a')).toHaveAttribute('href', '/shows/silo');
       expect(within(card).getByRole('img', { name: '"Silo" fanart' }))
         .toBeInTheDocument();
-      expect(within(card).queryByRole('heading', { level: 5 })).toBeNull();
+      expect(showLineOf(card)).toBeNull();
     });
 
     it.each(

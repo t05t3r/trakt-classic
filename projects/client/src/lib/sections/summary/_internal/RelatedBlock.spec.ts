@@ -4,6 +4,7 @@ import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -92,7 +93,7 @@ describe('section: RelatedBlock', () => {
     const region = await screen.findByRole('region', { name: REGION_NAME });
     const heading = within(region).getByRole('heading', { level: 2 });
 
-    expect(heading.querySelector('.trakt-pending-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(heading)).not.toBeNull();
     expect(region.querySelector('.trakt-poster-card')).toBeNull();
   });
 

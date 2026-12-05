@@ -1,6 +1,10 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
+import {
+  type Tagged,
+  useTaggedQuery,
+} from '$lib/features/query/useTaggedQuery.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import type { Season } from '$lib/requests/models/Season.ts';
 import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
@@ -18,7 +22,6 @@ import {
 import { isUnsettled } from './_internal/isUnsettled.ts';
 import type { SeasonRead } from './_internal/isSameRead.ts';
 import { listFor } from './_internal/listFor.ts';
-import { type Tagged, useTaggedQuery } from './_internal/useTaggedQuery.ts';
 import {
   type EpisodesRead,
   useSeasonEpisodes,

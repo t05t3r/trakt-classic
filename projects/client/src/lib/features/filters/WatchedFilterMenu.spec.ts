@@ -26,13 +26,24 @@ beforeEach(() => {
 });
 
 describe('component: WatchedFilterMenu', () => {
-  it('should show an eye and a caret on a trigger named Filters', () => {
+  it('should show the outline eye and a caret on a trigger named Filters by default', () => {
     render(WatchedFilterMenu, {
       props: { value: null, onValueChange: vi.fn() },
     });
 
     expect(glyphClasses(trigger())).toEqual([
-      expect.stringContaining('tabler-icon-eye'),
+      expect.stringMatching(/tabler-icon-eye(?!-)/),
+      expect.stringContaining('tabler-icon-chevron-down'),
+    ]);
+  });
+
+  it('should show the filled eye when asked for it', () => {
+    render(WatchedFilterMenu, {
+      props: { value: null, onValueChange: vi.fn(), glyph: 'filled' },
+    });
+
+    expect(glyphClasses(trigger())).toEqual([
+      expect.stringContaining('tabler-icon-eye-filled'),
       expect.stringContaining('tabler-icon-chevron-down'),
     ]);
   });
@@ -106,6 +117,20 @@ describe('component: WatchedFilterMenu', () => {
       const menu = await openMenu();
 
       expect(menu).toHaveAttribute('data-align', align);
+    },
+  );
+
+  it.each(['desktop', 'tabletSmallAndBelow'] as const)(
+    'should align its menu to the end at %s when aligned to the end',
+    async (layout) => {
+      setLayout(layout);
+      render(WatchedFilterMenu, {
+        props: { value: null, onValueChange: vi.fn(), align: 'end' },
+      });
+
+      const menu = await openMenu();
+
+      expect(menu).toHaveAttribute('data-align', 'end');
     },
   );
 });

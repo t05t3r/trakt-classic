@@ -8,8 +8,10 @@ import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mappe
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -100,7 +102,7 @@ describe('component: RecentEpisodesBlock', () => {
       expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(
         /^Up Next$/,
       );
-      expect(mainTitle().querySelector('.trakt-pending-spinner'))
+      expect(pendingSpinnerOf(mainTitle()))
         .not.toBeNull();
       expect(container.querySelector('.trakt-fanart-card')).toBeNull();
     });
@@ -169,7 +171,7 @@ describe('component: RecentEpisodesBlock', () => {
     it("should leave out each card's show line", async () => {
       const cards = await readyCards();
 
-      cards.forEach((card) => expect(card.querySelector('h5')).toBeNull());
+      cards.forEach((card) => expect(showLineOf(card)).toBeNull());
     });
 
     it('should mark the third card for hiding at tablet width', async () => {

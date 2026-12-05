@@ -7,6 +7,7 @@ import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTION
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { WATCH_FIRST_TO_RATE } from '$mocks/data/media-actions/WATCH_FIRST_TO_RATE.ts';
 import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
 import { MovieHereticRatingsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticRatingsMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
@@ -312,13 +313,11 @@ describe('component: SummaryRatings', () => {
   });
 
   describe("the user rating's Play gate", () => {
-    const BLOCKED_REASON = 'Watch it first to rate it';
-
     it('should open nothing on a press or a key, describing why, while an unrated title has no Play', async () => {
       stubClientRects();
       renderRatings();
       const trigger = await screen.findByRole('button', {
-        name: `Rate this movie, ${BLOCKED_REASON}`,
+        name: `Rate this movie, ${WATCH_FIRST_TO_RATE}`,
       });
 
       await userEvent.click(trigger);
@@ -331,7 +330,7 @@ describe('component: SummaryRatings', () => {
       expect(trigger).toHaveClass('is-blocked');
       expect(trigger).not.toHaveAttribute('title');
       await waitFor(() =>
-        expect(trigger).toHaveAccessibleDescription(BLOCKED_REASON)
+        expect(trigger).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE)
       );
     });
 

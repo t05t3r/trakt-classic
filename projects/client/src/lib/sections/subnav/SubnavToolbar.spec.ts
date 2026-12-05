@@ -1,5 +1,6 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -40,8 +41,6 @@ function renderHost(props: ComponentProps<typeof SubnavToolbarHost> = {}) {
 
 const root = (container: HTMLElement) =>
   container.querySelector('.trakt-subnav-toolbar');
-const spinnerOf = (container: HTMLElement) =>
-  container.querySelector('.trakt-pending-spinner');
 const button = (name: string) => screen.getByRole('button', { name });
 const gear = () => button('Options');
 const panel = () => assertDefined(controlledBy(gear()));
@@ -113,7 +112,7 @@ describe('section: SubnavToolbar', () => {
 
       expect(container.querySelector('.toolbar-stats'))
         .toHaveTextContent(/^12 Items$/);
-      expect(spinnerOf(container)).not.toBeNull();
+      expect(pendingSpinnerOf(container)).not.toBeNull();
     });
 
     it('should replace the last figures once the new ones are known', async () => {
@@ -400,7 +399,7 @@ describe('section: SubnavToolbar', () => {
     it('should hold the pending spinner in the stats box while the host loads, out of the row', () => {
       const { container } = renderToolbar({ host: { loading: true } });
 
-      const spinner = assertDefined(spinnerOf(container));
+      const spinner = assertDefined(pendingSpinnerOf(container));
       expect(spinner.closest('.toolbar-spinner')?.parentElement)
         .toHaveClass('toolbar-stats');
     });
@@ -411,13 +410,14 @@ describe('section: SubnavToolbar', () => {
         host: { loading: true },
       });
 
-      expect(spinnerOf(container)?.closest('.toolbar-stats')).toBeTruthy();
+      expect(pendingSpinnerOf(container)?.closest('.toolbar-stats'))
+        .toBeTruthy();
     });
 
     it('should hold no spinner while the host is not loading', () => {
       const { container } = renderToolbar();
 
-      expect(spinnerOf(container)).toBeNull();
+      expect(pendingSpinnerOf(container)).toBeNull();
     });
   });
 

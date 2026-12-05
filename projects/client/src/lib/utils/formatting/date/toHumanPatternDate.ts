@@ -12,6 +12,7 @@ export type DatePattern =
   | 'd MMMM yyyy HH:mm'
   | 'EEEE'
   | 'HH:mm'
+  | 'MMMM'
   | 'MMMM d';
 
 export function toHumanPatternDate(

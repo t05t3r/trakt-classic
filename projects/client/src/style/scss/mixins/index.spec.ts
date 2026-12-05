@@ -25,6 +25,12 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should apply for-desktop-and-below at widths up to and including 1024px', async () => {
+    expect(await includeMixin('for-desktop-and-below')).toBe(
+      '@media(max-width: 1024px){a{color:red}}',
+    );
+  });
+
   it('should apply for-desktop-lg-and-below at widths up to and including 1200px', async () => {
     expect(await includeMixin('for-desktop-lg-and-below')).toBe(
       '@media(max-width: 1200px){a{color:red}}',
@@ -95,6 +101,12 @@ describe('style: mixins', () => {
         'outline-offset:inherit;',
         'pointer-events:none}',
       ].join(''),
+    );
+  });
+
+  it('should draw no focus ring on a fallback focus target', async () => {
+    expect(await compileRule('@include fallback-focus-target;')).toBe(
+      'a:focus{outline:none}',
     );
   });
 
@@ -223,7 +235,7 @@ describe('style: mixins', () => {
   it('should draw a thin scrollbar, with the standard properties where the WebKit ones are missing', async () => {
     expect(await compileRule('@include thin-scrollbar;')).toBe(
       [
-        'a::-webkit-scrollbar{height:var(--ni-6)}',
+        'a::-webkit-scrollbar{width:var(--ni-6);height:var(--ni-6)}',
         'a::-webkit-scrollbar-track{border-radius:var(--border-radius-xs);',
         'background:var(--color-scrollbar-track)}',
         'a::-webkit-scrollbar-thumb{border-radius:var(--border-radius-xs);',
@@ -232,6 +244,12 @@ describe('style: mixins', () => {
         '@supports not selector(::-webkit-scrollbar){a{scrollbar-width:thin;',
         'scrollbar-color:var(--color-scrollbar-thumb-standard) var(--color-scrollbar-track)}}',
       ].join(''),
+    );
+  });
+
+  it('should set a positioned strip that scrolls across with its scrollbar hidden', async () => {
+    expect(await compileRule('@include scroll-strip;')).toBe(
+      'a{position:relative;overflow-x:auto;scrollbar-width:none}',
     );
   });
 });

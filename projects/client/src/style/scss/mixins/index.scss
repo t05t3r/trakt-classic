@@ -77,6 +77,12 @@
   }
 }
 
+@mixin for-desktop-and-below {
+  @media (max-width: $breakpoint-desktop) {
+    @content;
+  }
+}
+
 @mixin for-desktop-lg {
   @media (min-width: $breakpoint-desktop-lg) {
     @content;
@@ -207,6 +213,13 @@ $_episode-type-colors: (
   }
 }
 
+// An element that takes the focus only from script, as a fallback, which a ring would outline whole.
+@mixin fallback-focus-target {
+  &:focus {
+    outline: none;
+  }
+}
+
 // A summary block that lines up with the info column, beside the sidebar's columns.
 @mixin summary-info-column {
   @include for-tablet-sm {
@@ -301,9 +314,17 @@ $_episode-type-colors: (
   background: var(--color-surface);
 }
 
-// For a horizontal scroller: the WebKit bar sets only its height.
+// Positioned, so an item's offset that brings it into view is measured from the strip.
+@mixin scroll-strip {
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+// The WebKit bar's width sizes a vertical scroller, its height a horizontal one.
 @mixin thin-scrollbar {
   &::-webkit-scrollbar {
+    width: var(--ni-6);
     height: var(--ni-6);
   }
 

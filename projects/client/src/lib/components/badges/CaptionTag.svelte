@@ -4,7 +4,7 @@
   const {
     color = 'accent',
     children,
-  }: { color?: 'accent' | 'list'; children: Snippet } = $props();
+  }: { color?: 'accent' | 'list' | 'generic'; children: Snippet } = $props();
 </script>
 
 <span class="trakt-caption-tag" data-color={color}>{@render children()}</span>
@@ -21,6 +21,10 @@
 
     &[data-color='list'] {
       background-color: var(--color-action-list);
+    }
+
+    &[data-color='generic'] {
+      background-color: var(--color-tag-generic);
     }
   }
 </style>

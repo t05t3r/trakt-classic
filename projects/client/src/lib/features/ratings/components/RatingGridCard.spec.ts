@@ -1,6 +1,8 @@
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
 import type { RatingRow } from '$lib/features/ratings/stores/useRatingsItems.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
+import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { UserRatingsMappedMock } from '$mocks/data/users/mapped/UserRatingsMappedMock.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -152,13 +154,13 @@ describe('component: RatingGridCard', () => {
     it('should read selected and ask with the count, with no single-play choice', async () => {
       await renderCard(rowOf(entryOfType('movie')));
 
-      const watch = await settledButton('Remove "Heretic" from your History');
+      const watch = await settledButton(REMOVE_HERETIC);
       expect(watch).toHaveClass('is-selected');
       await userEvent.click(watch);
 
       expect(
         await screen.findByText(
-          'Remove the play of "Heretic" from your history?',
+          REMOVE_HERETIC_PLAY_PROMPT,
         ),
       ).toBeVisible();
       expect(screen.queryByRole('button', { name: 'Only this play' }))

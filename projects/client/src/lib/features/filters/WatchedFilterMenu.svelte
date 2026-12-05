@@ -8,18 +8,21 @@
   import { useMedia } from '$lib/stores/css/useMedia.ts';
   import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
   import IconEye from '@tabler/icons-svelte/icons/eye';
+  import IconEyeFilled from '@tabler/icons-svelte/icons/eye-filled';
   import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+  import type { WatchedFilterMenuProps } from './WatchedFilterMenuProps.ts';
 
   const {
     value,
     onValueChange,
-  }: {
-    value: WatchedFilter | null;
-    onValueChange: (value: WatchedFilter | null) => void;
-  } = $props();
+    align = 'end-when-narrow',
+    glyph = 'outline',
+  }: WatchedFilterMenuProps = $props();
 
   const isNarrow = useMedia(WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow);
   const isActive = $derived(value !== null);
+  const isEndAligned = $derived(align === 'end' || $isNarrow);
+  const Eye = $derived(glyph === 'filled' ? IconEyeFilled : IconEye);
 
   const isWatchedFilter = (next: string | null): next is WatchedFilter | null =>
     next === null || next === 'fade' || next === 'hide';
@@ -32,7 +35,7 @@
 
 <Menu
   label={m.button_label_watched_filter()}
-  align={$isNarrow ? 'end' : 'start'}
+  align={isEndAligned ? 'end' : 'start'}
 >
   {#snippet trigger({ props })}
     <DropdownButton
@@ -43,7 +46,7 @@
     >
       <span class="trakt-watched-filter-menu">
         <StruckGlyph struck={isActive}>
-          <IconEye class="watched-filter-glyph" aria-hidden="true" />
+          <Eye class="watched-filter-glyph" aria-hidden="true" />
         </StruckGlyph>
       </span>
     </DropdownButton>

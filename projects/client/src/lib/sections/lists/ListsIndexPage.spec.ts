@@ -7,6 +7,7 @@ import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalLi
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -156,10 +157,15 @@ describe('section: ListsIndexPage', () => {
 
       expect(container.querySelector('.trakt-status-frame'))
         .toHaveAttribute('aria-busy', 'true');
-      expect(container.querySelector('.trakt-subnav-toolbar .toolbar-spinner'))
-        .not.toBeNull();
       expect(
-        container.querySelector('.trakt-status-frame .trakt-pending-spinner'),
+        pendingSpinnerOf(
+          assertDefined(container.querySelector('.trakt-subnav-toolbar')),
+        ),
+      ).not.toBeNull();
+      expect(
+        pendingSpinnerOf(
+          assertDefined(container.querySelector('.trakt-status-frame')),
+        ),
       ).toBeNull();
     });
   });

@@ -1,4 +1,5 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
@@ -108,7 +109,7 @@ describe('component: SectionState', () => {
       const { container } = renderSection({ kind: 'loading' });
 
       const heading = screen.getByRole('heading', { level: 2 });
-      expect(heading.querySelector('.trakt-pending-spinner')).not.toBeNull();
+      expect(pendingSpinnerOf(heading)).not.toBeNull();
       expect(container.querySelector('.trakt-empty-state')).toBeNull();
       expect(screen.getByRole('region')).toHaveTextContent(/^Up Next$/);
     });
@@ -126,7 +127,7 @@ describe('component: SectionState', () => {
 
       expect(container.querySelector('.trakt-empty-state'))
         .toHaveTextContent(EMPTY_TEXT);
-      expect(container.querySelector('.trakt-pending-spinner')).toBeNull();
+      expect(pendingSpinnerOf(container)).toBeNull();
       expect(screen.getByRole('region')).toHaveAttribute('aria-busy', 'false');
     });
   });

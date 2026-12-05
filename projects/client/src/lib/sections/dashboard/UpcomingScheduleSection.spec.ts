@@ -1,27 +1,37 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { SILO_ROW } from '$mocks/data/calendars/SILO_ROW.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { ShowSiloSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonEpisodesResponseMock.ts';
 import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { HotReleaseResponse } from '@trakt/api';
 import { tick } from 'svelte';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import UpcomingScheduleSection from './UpcomingScheduleSection.svelte';
+
+const HOLSTONS_PICK = assertDefined(ShowSiloSeasonEpisodesResponseMock.at(1));
+
+const SILO_THEN_HERETIC: HotReleaseResponse[] = [
+  SILO_ROW,
+  { released: '2023-05-06', movie: MovieHereticResponseMock },
+];
 
 function episodeRow(day: number): HotReleaseResponse {
   return {
+    ...SILO_ROW,
     first_aired: `2023-05-${String(day).padStart(2, '0')}T01:00:00.000Z`,
     episode: {
       ...EpisodeSiloResponseMock,
       ids: { ...EpisodeSiloResponseMock.ids, trakt: day },
     },
-    show: ShowSiloResponseMock,
   };
 }
 
@@ -47,15 +57,9 @@ const MIXED_DAY: HotReleaseResponse[] = [
     show: ShowDevsResponseMock,
   },
   {
+    ...SILO_ROW,
     first_aired: '2023-05-05T03:00:00.000Z',
-    episode: {
-      ...EpisodeSiloResponseMock,
-      ids: { ...EpisodeSiloResponseMock.ids, trakt: 42 },
-      number: 2,
-      title: "Holston's Pick",
-      episode_type: 'standard',
-    },
-    show: ShowSiloResponseMock,
+    episode: HOLSTONS_PICK,
   },
   { released: '2023-05-05', movie: MovieHereticResponseMock },
 ];
@@ -90,23 +94,11 @@ const SECTION = {
 
 describe('section: UpcomingScheduleSection', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2023-05-04T12:00:00.000Z'));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(new Date('2023-05-04T12:00:00.000Z'));
   });
 
   it('should head each date with its weekday, then the date', async () => {
-    serveCalendarRows([
-      {
-        first_aired: '2023-05-05T01:00:00.000Z',
-        episode: EpisodeSiloResponseMock,
-        show: ShowSiloResponseMock,
-      },
-      { released: '2023-05-06', movie: MovieHereticResponseMock },
-    ]);
+    serveCalendarRows(SILO_THEN_HERETIC);
 
     const region = await renderSection(SECTION);
 
@@ -122,14 +114,7 @@ describe('section: UpcomingScheduleSection', () => {
   });
 
   it("should list a show's episode and a movie under their dates", async () => {
-    serveCalendarRows([
-      {
-        first_aired: '2023-05-05T01:00:00.000Z',
-        episode: EpisodeSiloResponseMock,
-        show: ShowSiloResponseMock,
-      },
-      { released: '2023-05-06', movie: MovieHereticResponseMock },
-    ]);
+    serveCalendarRows(SILO_THEN_HERETIC);
 
     const region = await renderSection(SECTION);
 
@@ -154,22 +139,12 @@ describe('section: UpcomingScheduleSection', () => {
   it("should list a show's run with its title and air line once", async () => {
     serveCalendarRows([
       {
-        first_aired: '2023-05-05T01:00:00.000Z',
+        ...SILO_ROW,
         episode: {
           ...EpisodeSiloResponseMock,
           episode_type: 'multiple_episodes',
-          episodes: [
-            EpisodeSiloResponseMock,
-            {
-              ...EpisodeSiloResponseMock,
-              ids: { ...EpisodeSiloResponseMock.ids, trakt: 5165668 },
-              number: 2,
-              title: "Holston's Pick",
-              episode_type: 'standard',
-            },
-          ],
+          episodes: [EpisodeSiloResponseMock, HOLSTONS_PICK],
         },
-        show: ShowSiloResponseMock,
       },
     ]);
 
@@ -195,20 +170,13 @@ describe('section: UpcomingScheduleSection', () => {
   it('should tag neither a full season nor a standard episode', async () => {
     serveCalendarRows([
       {
-        first_aired: '2023-05-05T01:00:00.000Z',
+        ...SILO_ROW,
         episode: { ...EpisodeSiloResponseMock, episode_type: 'full_season' },
-        show: ShowSiloResponseMock,
       },
       {
+        ...SILO_ROW,
         first_aired: '2023-05-05T02:00:00.000Z',
-        episode: {
-          ...EpisodeSiloResponseMock,
-          ids: { ...EpisodeSiloResponseMock.ids, trakt: 5165668 },
-          number: 2,
-          title: "Holston's Pick",
-          episode_type: 'standard',
-        },
-        show: ShowSiloResponseMock,
+        episode: HOLSTONS_PICK,
       },
     ]);
 

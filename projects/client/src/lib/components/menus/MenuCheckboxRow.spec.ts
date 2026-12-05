@@ -1,3 +1,4 @@
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLabel } from '$test/beds/menus/menuLabel.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
@@ -58,11 +59,6 @@ describe('component: MenuCheckboxRow', () => {
   it.each(
     [
       { checked: true, shown: 'the check', glyph: ['tabler-icon-check'] },
-      {
-        checked: 'unknown',
-        shown: 'the spinner',
-        glyph: ['tabler-icon-loader-2'],
-      },
       { checked: false, shown: 'no glyph', glyph: [] },
     ] as const,
   )(
@@ -77,6 +73,15 @@ describe('component: MenuCheckboxRow', () => {
       );
     },
   );
+
+  it('should show only the pending spinner in the check slot when checked is unknown', () => {
+    const { container } = render(MenuCheckboxRow, {
+      props: { checked: 'unknown', onToggle: vi.fn(), children: menuLabel },
+    });
+
+    expect(glyphClasses(container)).toHaveLength(1);
+    expect(pendingSpinnerOf(container)).not.toBeNull();
+  });
 
   it.each(
     [

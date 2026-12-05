@@ -1,0 +1,243 @@
+<script lang="ts">
+  import { resolve } from '$app/paths';
+  import type { Pathname } from '$app/types';
+  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
+  import type { StepLink } from '$lib/components/pagination/StepLink.ts';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import IconCaretLeftFilled from '@tabler/icons-svelte/icons/caret-left-filled';
+  import IconCaretRightFilled from '@tabler/icons-svelte/icons/caret-right-filled';
+  import type { Snippet } from 'svelte';
+  import SidenavCollapse from './SidenavCollapse.svelte';
+  import type { SidenavProps } from './SidenavProps.ts';
+
+  const {
+    title,
+    prev,
+    next,
+    loading = false,
+    eye,
+    description,
+    nav,
+    collapse,
+  }: SidenavProps = $props();
+
+  // Half the icon's width, centred on each caret's ink, so each svg is its glyph's box.
+  const PREV_GLYPH_BOX = '5 0 12 24';
+  const NEXT_GLYPH_BOX = '7 0 12 24';
+</script>
+
+{#snippet spinner()}
+  <span class="sidenav-spinner"><PendingSpinner /></span>
+{/snippet}
+
+{#snippet step({
+  href,
+  label,
+  rel,
+  caret: Caret,
+  glyphBox,
+  after,
+}: StepLink & {
+  href: Pathname;
+  rel: 'prev' | 'next';
+  caret: typeof IconCaretLeftFilled;
+  glyphBox: string;
+  after?: Snippet;
+})}
+  <span class="sidenav-page-step" data-rel={rel}>
+    <a
+      class="sidenav-step"
+      href={resolve(href)}
+      {rel}
+      aria-label={label}
+      {@attach hint(() => ({ content: label }))}
+    >
+      <Caret
+        class="sidenav-caret trakt-icon-directional"
+        viewBox={glyphBox}
+        aria-hidden="true"
+      />
+    </a>{@render after?.()}
+  </span>
+{/snippet}
+
+<div class="trakt-sidenav" class:is-collapsed={!collapse.expanded}>
+  <div class="sidenav-title">
+    <!-- Flush to the title, so no word space shifts it or widens a caret's gap. -->
+    {#if prev?.href}
+      {@render step({
+        href: prev.href,
+        label: prev.label,
+        rel: 'prev',
+        caret: IconCaretLeftFilled,
+        glyphBox: PREV_GLYPH_BOX,
+      })}
+    {:else}
+      <!-- Held empty, so the title starts at the same x on every page. -->
+      <span class="sidenav-page-step" data-rel="prev" aria-hidden="true"></span>
+    {/if}<h1 class="sidenav-heading">{title}</h1>{#if next?.href}
+      {@render step({
+        href: next.href,
+        label: next.label,
+        rel: 'next',
+        caret: IconCaretRightFilled,
+        glyphBox: NEXT_GLYPH_BOX,
+        after: loading ? spinner : undefined,
+      })}
+    {/if}
+    {#if loading && !next?.href}
+      {@render spinner()}
+    {/if}
+    {#if eye}
+      <div class="sidenav-eye">{@render eye()}</div>
+    {/if}
+  </div>
+  <div class="sidenav-description">
+    {#if description}
+      <h2 class="sidenav-subheading">{@render description()}</h2>
+    {/if}
+    <SidenavCollapse {...collapse} />
+  </div>
+  {@render nav?.()}
+</div>
+
+<style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
+  .trakt-sidenav {
+    // Hidden once the slide ends, so its links leave the tab order.
+    &.is-collapsed {
+      visibility: hidden;
+      transition: visibility 0s linear var(--transition-default);
+
+      // The page's only h1 stays in the accessibility tree; the slide puts it off-screen.
+      .sidenav-heading {
+        visibility: visible;
+      }
+    }
+
+    @include for-desktop-and-below {
+      &.is-collapsed {
+        visibility: visible;
+        transition: none;
+      }
+    }
+
+    .sidenav-title,
+    .sidenav-subheading {
+      color: var(--color-text-primary);
+      font-family: var(--font-family-heading);
+      line-height: var(--line-height-heading);
+    }
+
+    // The carets and the eye are the heading's siblings, so their labels stay out of its name.
+    .sidenav-title {
+      // One gap on both sides of the title, so the carets' ink sits as far from it.
+      --sidenav-caret-gap: var(--ni-7);
+
+      font-size: var(--font-size-sidenav-title);
+      font-weight: var(--font-weight-heading);
+
+      @include for-desktop-and-below {
+        --sidenav-caret-gap: var(--ni-5);
+      }
+    }
+
+    .sidenav-heading {
+      display: inline;
+      margin: var(--ni-0);
+      font: inherit;
+    }
+
+    .sidenav-spinner {
+      --pending-spinner-size: var(--icon-size-heading);
+      --pending-spinner-stroke: var(--icon-stroke-chrome);
+
+      margin-inline-start: var(--ni-10);
+    }
+
+    .sidenav-step {
+      display: inline-flex;
+      align-items: center;
+      block-size: var(--ni-24);
+      color: var(--color-link);
+    }
+
+    :global(.sidenav-caret) {
+      width: var(--icon-width-sidenav-caret);
+      height: var(--icon-size-sidenav-caret);
+    }
+
+    // As tall as the caret's link, so middle alignment centres the ink on the title's x-height.
+    .sidenav-page-step {
+      display: inline-flex;
+      vertical-align: middle;
+    }
+
+    // Each link's hit box spans its glyph, the gap up to the title and a reach past the glyph's far side.
+    .sidenav-page-step[data-rel='prev'] {
+      // The glyph and the gap, link or not, so an empty place holds the same room.
+      inline-size: var(--icon-width-sidenav-caret);
+      padding-inline-end: var(--sidenav-caret-gap);
+      // Back by the glyph's side bearing, so its ink starts at the text edge.
+      margin-inline-start: var(--ni-neg-2);
+
+      .sidenav-step {
+        flex: none;
+        margin-inline-start: var(--ni-neg-10);
+        padding-inline: var(--ni-10) var(--sidenav-caret-gap);
+      }
+    }
+
+    .sidenav-page-step[data-rel='next'] {
+      // The spinner's containing block.
+      position: relative;
+
+      .sidenav-step {
+        padding-inline: var(--sidenav-caret-gap) var(--ni-10);
+      }
+
+      // Out of flow at the link's end, so loading moves nothing; the link's end padding is its gap from the caret.
+      .sidenav-spinner {
+        position: absolute;
+        inset-block: var(--ni-0);
+        inset-inline-start: 100%;
+        display: flex;
+        margin-inline-start: var(--ni-0);
+        align-items: center;
+      }
+    }
+
+    // Back in the body's font, so the title's 34px line does not size the menu's trigger.
+    .sidenav-eye {
+      // Flex, so no line box under the trigger adds to its height.
+      display: flex;
+      float: inline-end;
+      margin-block-start: var(--ni-10);
+      font-family: var(--font-family-body);
+      font-size: var(--font-size-text);
+      font-weight: var(--font-weight-body);
+      line-height: var(--line-height-text);
+
+      @include for-desktop-and-below {
+        margin-block-start: var(--ni-3);
+      }
+    }
+
+    // Positioned for the collapse tab's offsets, with no box of its own.
+    .sidenav-description {
+      position: relative;
+      margin-block-start: var(--ni-5);
+    }
+
+    .sidenav-subheading {
+      margin: var(--ni-0);
+      font-size: var(--font-size-sidenav-description);
+      font-weight: var(--font-weight-heading-light);
+
+      :global(:is(b, strong)) {
+        font-weight: var(--font-weight-heading);
+      }
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import IconCheck from '@tabler/icons-svelte/icons/check';
@@ -157,7 +158,7 @@ describe('component: ActionButton', () => {
     const { container } = renderActionButton({ selected: false });
 
     expect(container.querySelector('.tabler-icon-check')).not.toBeNull();
-    expect(container.querySelector('.tabler-icon-loader-2')).toBeNull();
+    expect(pendingSpinnerOf(container)).toBeNull();
     expect(mainButton()).toHaveAttribute('aria-busy', 'false');
   });
 
@@ -168,9 +169,7 @@ describe('component: ActionButton', () => {
     });
 
     expect(container.querySelector('.tabler-icon-check')).toBeNull();
-    expect(container.querySelector('.tabler-icon-loader-2')).toHaveClass(
-      'trakt-pending-spinner',
-    );
+    expect(pendingSpinnerOf(container)).not.toBeNull();
     expect(mainButton()).toHaveAttribute('aria-busy', 'true');
   });
 

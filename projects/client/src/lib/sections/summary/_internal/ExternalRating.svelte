@@ -6,7 +6,13 @@
 
 {#snippet content()}
   {#if rating.logo}
-    <img class="external-rating-logo" src={rating.logo} alt={rating.label} />
+    <img
+      class="external-rating-logo"
+      src={rating.logo.url}
+      width={rating.logo.width}
+      height={rating.logo.height}
+      alt={rating.label}
+    />
   {:else}
     <span class="external-rating-source tag">{rating.label}</span>
   {/if}

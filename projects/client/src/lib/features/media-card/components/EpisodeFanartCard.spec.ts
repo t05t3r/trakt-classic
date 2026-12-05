@@ -7,6 +7,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -63,7 +64,7 @@ describe('component: EpisodeFanartCard', () => {
       'href',
       '/shows/silo/seasons/1/episodes/10',
     );
-    expect(card.querySelector('h5')).toBeNull();
+    expect(showLineOf(card)).toBeNull();
   });
 
   it("should set the episode's screenshot, named after its show and number", async () => {
@@ -93,7 +94,7 @@ describe('component: EpisodeFanartCard', () => {
   it("should show the episode's show line on phones only when asked", async () => {
     const card = await renderCard({ showLine: 'phone' });
 
-    expect(card.querySelector('h5')).toHaveTextContent('Silo');
+    expect(showLineOf(card)).toHaveTextContent('Silo');
     expect(card).toHaveAttribute('data-show-line', 'phone');
   });
 });

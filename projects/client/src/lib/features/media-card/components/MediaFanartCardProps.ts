@@ -19,4 +19,9 @@ export type MediaFanartCardProps = {
   historyId?: number;
   // When that Play was watched, read as `QuickActions` reads it.
   playedAt?: Date;
+  variant?: FanartCardProps['variant'];
+  // Set over the art; an episode's show line is then read, not seen.
+  logo?: ImageUrl;
+  // Leaves the community rating out of the strip.
+  isHeartHidden?: true;
 };

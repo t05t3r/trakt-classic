@@ -59,9 +59,7 @@
       position: relative;
 
       /* It takes focus only from script, once Read more leaves. */
-      &:focus {
-        outline: none;
-      }
+      @include fallback-focus-target;
 
       &.is-clamped {
         max-height: var(--clamp-max-height);

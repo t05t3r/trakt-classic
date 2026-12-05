@@ -1,6 +1,8 @@
 import type { Snippet } from 'svelte';
 
 export type PosterGridColumns = Readonly<{
+  // From 1600; omitted, the desktop count holds there too.
+  desktopXl?: number;
   desktop: number;
   tabletLarge: number;
   tabletSmall: number;
@@ -26,4 +28,6 @@ export type PosterGridProps<T> = {
   columns?: PosterGridColumns;
   // Wide cards: fanart's column counts and no phone divider, over `columns` and `phoneDivider`.
   art?: PosterGridArt;
+  // The sidenav frame's gutterless ruled cells: its column counts and no phone divider, over `art`'s.
+  variant?: 'frame';
 };

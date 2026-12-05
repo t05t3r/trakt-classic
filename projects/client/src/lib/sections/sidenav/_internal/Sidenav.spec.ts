@@ -1,0 +1,252 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { screen, waitFor } from '@testing-library/svelte';
+import { userEvent } from '@testing-library/user-event';
+import { createRawSnippet } from 'svelte';
+import { describe, expect, it } from 'vitest';
+import Sidenav from './Sidenav.svelte';
+import type { SidenavProps } from './SidenavProps.ts';
+
+const PREV = {
+  href: '/shows/trending?page=1',
+  label: 'Previous page',
+} as const;
+const NEXT = { href: '/shows/trending?page=3', label: 'Next page' } as const;
+const NO_PREV_LINK = [
+  ['no link', { href: null, label: 'Previous page' }],
+  ['no previous page', undefined],
+] as const;
+
+const eye = createRawSnippet(() => ({
+  render: () => '<button type="button">Filters</button>',
+}));
+
+const description = createRawSnippet(() => ({
+  render: () => '<span><b>11,629</b> people watching</span>',
+}));
+
+const nav = createRawSnippet(() => ({
+  render: () => '<nav>Trakt</nav>',
+}));
+
+function renderSidenav(overrides: Partial<SidenavProps> = {}) {
+  return renderComponent(Sidenav, {
+    props: {
+      title: 'Shows',
+      collapse: { expanded: true, onToggle: () => undefined },
+      ...overrides,
+    },
+  });
+}
+
+// Svelte's block anchors are comments, which render nothing.
+const pastComments = (
+  node: Node | null,
+  step: (node: Node) => Node | null,
+): Node | null =>
+  node?.nodeType === Node.COMMENT_NODE ? pastComments(step(node), step) : node;
+
+describe('component: Sidenav', () => {
+  it('should link each caret under its label, as the previous and next page', () => {
+    renderSidenav({ prev: PREV, next: NEXT });
+
+    const prev = screen.getByRole('link', { name: 'Previous page' });
+    const next = screen.getByRole('link', { name: 'Next page' });
+    expect(prev).toHaveAttribute('href', PREV.href);
+    expect(prev).toHaveAttribute('rel', 'prev');
+    expect(next).toHaveAttribute('href', NEXT.href);
+    expect(next).toHaveAttribute('rel', 'next');
+  });
+
+  it.each([PREV.label, NEXT.label])(
+    'should hint the %s caret with its label',
+    async (label) => {
+      stubClientRects();
+      renderSidenav({ prev: PREV, next: NEXT });
+      const caret = screen.getByRole('link', { name: label });
+
+      await userEvent.hover(caret);
+
+      await waitFor(() => expect(caret).toHaveAccessibleDescription(label));
+    },
+  );
+
+  it('should place the carets beside the title, not in it', () => {
+    renderSidenav({ prev: PREV, next: NEXT });
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading).not.toContainElement(
+      screen.getByRole('link', { name: 'Previous page' }),
+    );
+    expect(heading).not.toContainElement(
+      screen.getByRole('link', { name: 'Next page' }),
+    );
+    expect(follows(heading, screen.getByRole('link', { name: 'Next page' })))
+      .toBe(true);
+  });
+
+  it.each([['a previous link', PREV] as const, ...NO_PREV_LINK])(
+    'should put no text between either caret and the title, so no space shifts the title or widens a gap, for %s',
+    (_, prev) => {
+      const { container } = renderSidenav({ prev, next: NEXT });
+
+      const heading = screen.getByRole('heading', { level: 1 });
+      const stepOf = (rel: 'prev' | 'next') =>
+        assertDefined(
+          container.querySelector(`.sidenav-page-step[data-rel='${rel}']`),
+          `No ${rel} step`,
+        );
+
+      expect(pastComments(heading.previousSibling, (n) => n.previousSibling))
+        .toBe(stepOf('prev'));
+      expect(pastComments(heading.nextSibling, (n) => n.nextSibling))
+        .toBe(stepOf('next'));
+    },
+  );
+
+  it('should mark the carets as directional and hide them from assistive technology', () => {
+    const { container } = renderSidenav({ prev: PREV, next: NEXT });
+
+    const [prev, next] = container.querySelectorAll('a svg');
+    expect(prev).toHaveClass('tabler-icon-caret-left-filled');
+    expect(next).toHaveClass('tabler-icon-caret-right-filled');
+    [prev, next].forEach(expectDirectionalIcon);
+  });
+
+  it("should box each caret's svg half as wide as tall, centred on its ink", () => {
+    const { container } = renderSidenav({ prev: PREV, next: NEXT });
+
+    const [prev, next] = container.querySelectorAll('a svg');
+    expect(prev).toHaveAttribute('viewBox', '5 0 12 24');
+    expect(next).toHaveAttribute('viewBox', '7 0 12 24');
+  });
+
+  it('should render no caret for a side without a link', () => {
+    renderSidenav({
+      prev: { href: null, label: 'Previous page' },
+      next: NEXT,
+    });
+
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link')).toHaveAccessibleName('Next page');
+  });
+
+  it.each(NO_PREV_LINK)(
+    "should hold the previous caret's place, empty and hidden, for %s",
+    (_, prev) => {
+      renderSidenav({ prev, next: NEXT });
+
+      const place = screen.getByRole('heading', { level: 1 })
+        .previousElementSibling;
+      expect(place).toHaveClass('sidenav-page-step');
+      expect(place).toHaveAttribute('data-rel', 'prev');
+      expect(place).toHaveAttribute('aria-hidden', 'true');
+      expect(place).toBeEmptyDOMElement();
+    },
+  );
+
+  it('should name the title heading by its text alone', () => {
+    renderSidenav({ prev: PREV, next: NEXT, eye, loading: true });
+
+    expect(screen.getByRole('heading', { level: 1 }))
+      .toHaveAccessibleName('Shows');
+  });
+
+  it('should render the eye beside the title, not in it', () => {
+    renderSidenav({ eye });
+
+    const filters = screen.getByRole('button', { name: 'Filters' });
+    expect(screen.getByRole('heading', { level: 1 }))
+      .not.toContainElement(filters);
+  });
+
+  it('should show the spinner after the next caret, in its step but outside its link, while loading', () => {
+    const { container } = renderSidenav({ next: NEXT, loading: true });
+
+    const link = screen.getByRole('link', { name: 'Next page' });
+    const spinner = assertDefined(pendingSpinnerOf(container), 'No spinner');
+    expect(spinner).toHaveAttribute('aria-hidden', 'true');
+    expect(link).not.toContainElement(spinner);
+    expect(follows(link, spinner)).toBe(true);
+    expect(link.closest('.sidenav-page-step')).toContainElement(spinner);
+  });
+
+  it('should show the spinner after the title, while loading with no next caret', () => {
+    const { container } = renderSidenav({
+      prev: PREV,
+      next: { href: null, label: 'Next page' },
+      loading: true,
+    });
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    const spinner = assertDefined(pendingSpinnerOf(container), 'No spinner');
+    expect(spinner).toHaveAttribute('aria-hidden', 'true');
+    expect(heading).not.toContainElement(spinner);
+    expect(follows(heading, spinner)).toBe(true);
+    expect(spinner.closest('.sidenav-page-step')).toBeNull();
+  });
+
+  it('should show no spinner once loaded', () => {
+    const { container } = renderSidenav({ loading: false });
+
+    expect(pendingSpinnerOf(container)).toBeNull();
+  });
+
+  it('should name the description heading by its text alone, the tab beside it', () => {
+    renderSidenav({ description });
+
+    const heading = screen.getByRole('heading', { level: 2 });
+    expect(heading).toHaveAccessibleName('11,629 people watching');
+    expect(heading).not.toContainElement(
+      screen.getByRole('button', { name: 'Toggle sidebar' }),
+    );
+  });
+
+  it('should render no description heading without a description, keeping the tab', () => {
+    renderSidenav();
+
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' }))
+      .toBeInTheDocument();
+  });
+
+  it('should hand the tab its state', () => {
+    renderSidenav({ collapse: { expanded: false, onToggle: () => undefined } });
+
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' }))
+      .toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('should render the nav after the description', () => {
+    renderSidenav({ description, nav });
+
+    expect(
+      follows(
+        screen.getByRole('heading', { level: 2 }),
+        screen.getByRole('navigation'),
+      ),
+    ).toBe(true);
+  });
+
+  it('should not mark itself collapsed while expanded', () => {
+    const { container } = renderSidenav({
+      collapse: { expanded: true, onToggle: () => undefined },
+    });
+
+    expect(container.querySelector('.trakt-sidenav'))
+      .not.toHaveClass('is-collapsed');
+  });
+
+  it('should mark itself collapsed while not expanded', () => {
+    const { container } = renderSidenav({
+      collapse: { expanded: false, onToggle: () => undefined },
+    });
+
+    expect(container.querySelector('.trakt-sidenav'))
+      .toHaveClass('is-collapsed');
+  });
+});

@@ -69,9 +69,9 @@
     }
 
     // Held at a line's height, so the strip keeps its height while the entries load.
-    // Positioned, so an entry's offset that brings it into view is measured from the strip.
     .switcher-entries {
-      position: relative;
+      @include scroll-strip;
+
       display: flex;
       flex: 1;
       min-width: 0;
@@ -79,8 +79,6 @@
       margin: var(--ni-0);
       padding: var(--ni-0);
       list-style: none;
-      overflow-x: auto;
-      scrollbar-width: none;
     }
 
     .switcher-entry {

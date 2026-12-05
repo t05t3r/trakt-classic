@@ -1,3 +1,4 @@
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
@@ -132,7 +133,7 @@ describe('component: Menu', () => {
 
     const item = screen.getByRole('menuitemcheckbox', { name: 'Watchlist' });
 
-    expect(item.querySelector('.tabler-icon-loader-2')).not.toBeNull();
+    expect(pendingSpinnerOf(item)).not.toBeNull();
     expect(item).toHaveAttribute('aria-checked', 'false');
   });
 

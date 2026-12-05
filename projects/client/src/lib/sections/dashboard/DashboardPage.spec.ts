@@ -167,7 +167,7 @@ describe('section: DashboardPage', () => {
     expect(
       await within(recentlyWatched).findByRole('heading', {
         level: 3,
-        name: '1x01 Freedom Day',
+        name: 'Silo 1x01 Freedom Day',
       }),
     ).toBeVisible();
   });

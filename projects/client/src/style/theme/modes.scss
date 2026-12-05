@@ -45,6 +45,9 @@
   --color-text-help: var(--shade-350);
   --color-text-heading-muted: var(--shade-400);
   --color-text-footer: var(--shade-450);
+  --color-sidenav-chevron: var(--shade-450);
+  --color-sidenav-collapse: var(--shade-640);
+  --color-prev-next-disabled: var(--shade-760);
   --color-link: var(--purple-300);
   --color-link-active: var(--color-link);
   --color-toggle-selected: var(--color-link);
@@ -88,6 +91,9 @@
   --color-scrollbar-thumb-hover: rgb(255 255 255 / 40%);
   --color-scrollbar-thumb-standard: rgb(255 255 255 / 10%);
   --fanart-logo-dim: 0.35;
+  --fanart-logo-inset-block-start: 10%;
+  --fanart-logo-height: 50%;
+  --fanart-logo-width: 90%;
   --watched-fade-opacity: 0.35;
   --navigator-item-opacity: 0.5;
   --neighbour-link-opacity: 0.5;
@@ -210,6 +216,7 @@
   --line-height-heading: 1.1;
   --line-height-hero-title: 1.2;
   --line-height-hero-rating: 1;
+  --line-height-day-month: 0.8;
   --line-height-switcher: var(--ni-50);
   --line-height-stat: var(--ni-40);
   --line-height-stat-sm: var(--ni-34);
@@ -218,6 +225,7 @@
   --line-height-card-subtitle: var(--ni-13);
   --line-height-corner-rating-sm: var(--ni-10);
   --line-height-rank-badge: 1.6;
+  --line-height-sidenav-link: 1;
   --episode-ribbon-letter-spacing: 0.03125rem;
   --font-size-h1: var(--ni-34);
   --font-size-greeting: var(--ni-34);
@@ -236,6 +244,8 @@
   --font-size-card-title: var(--ni-16);
   --font-size-card-subtitle: var(--ni-12);
   --font-size-sidenav-link: var(--ni-22);
+  --font-size-sidenav-title: var(--ni-34);
+  --font-size-sidenav-description: var(--ni-16);
   --font-size-nav: var(--ni-16);
   --font-size-pagination: var(--font-size-nav);
   --font-size-label-lg: var(--ni-16);
@@ -321,6 +331,7 @@
   --search-height: var(--ni-42);
   --search-width: var(--ni-250);
   --sidenav-width: var(--ni-300);
+  --sidenav-offset-collapsed: var(--ni-neg-300);
   --hero-height: calc(var(--ni-500) + var(--header-height));
   --hero-height-mobile: var(--ni-350);
   --hero-backdrop-position: 50% 10%;
@@ -419,6 +430,10 @@
   --icon-size-strip-heart-lg: var(--ni-16);
   --icon-size-rating-heart: var(--font-size-card-subtitle);
   --icon-size-chrome-eye: var(--ni-21);
+  --icon-size-sidenav-caret: var(--ni-20);
+  --icon-width-sidenav-caret: var(--ni-10);
+  --icon-size-sidenav-collapse: var(--ni-12);
+  --icon-size-sidenav-chevron: var(--ni-14);
   --icon-size-badge-dropped: var(--ni-48);
   --icon-size-badge-dropped-sm: var(--ni-36);
   --icon-size-navigator: var(--ni-16);
@@ -495,6 +510,12 @@
     --header-padding-inline-start: var(--ni-16);
     --header-padding-inline-end: var(--ni-8);
     --profile-tab-padding-inline: var(--ni-12);
+  }
+
+  @include for-desktop-and-below {
+    --font-size-sidenav-title: var(--ni-30);
+    --font-size-sidenav-description: var(--ni-14);
+    --font-size-sidenav-link: var(--ni-14);
   }
 
   @include for-tablet-lg-and-below {

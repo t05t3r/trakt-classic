@@ -2,6 +2,7 @@ import { fireEvent } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
+import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
 import { trackImageLoaded } from './trackImageLoaded.ts';
 
 const SRC = '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp';
@@ -31,11 +32,9 @@ describe('util: trackImageLoaded', () => {
   });
 
   it('should report an image already broken at attach as failed', () => {
-    const image = imageAt(SRC);
-    Object.defineProperty(image, 'complete', { value: true });
-    Object.defineProperty(image, 'naturalWidth', { value: 0 });
+    stubSettledImage({ src: SRC, state: 'broken' });
 
-    const { onFailed } = attachTo(image);
+    const { onFailed } = attachTo(imageAt(SRC));
 
     expect(onFailed).toHaveBeenLastCalledWith(true);
   });
@@ -80,11 +79,9 @@ describe('util: trackImageLoaded', () => {
 
     it('should not report an image already broken at attach as pending', () => {
       emulateHydrated();
-      const image = imageAt(SRC);
-      Object.defineProperty(image, 'complete', { value: true });
-      Object.defineProperty(image, 'naturalWidth', { value: 0 });
+      stubSettledImage({ src: SRC, state: 'broken' });
 
-      const { onPending } = attachTo(image);
+      const { onPending } = attachTo(imageAt(SRC));
 
       expect(onPending).toHaveBeenLastCalledWith(false);
     });

@@ -5,6 +5,7 @@ import { server } from '$mocks/server.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -126,12 +127,12 @@ describe('component: CommentThread', () => {
 
     await userEvent.click(toggle());
     await replies.requested;
-    const spinner = container.querySelector('.trakt-pending-spinner');
+    const spinner = pendingSpinnerOf(container);
     replies.release();
 
     expect(spinner).not.toBeNull();
     expect(await screen.findByText('Comment 2')).toBeInTheDocument();
-    expect(container.querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(container)).toBeNull();
   });
 
   it('should offer a retry when the replies fail, and hold the focus in their box', async () => {

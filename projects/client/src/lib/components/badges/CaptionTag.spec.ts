@@ -23,4 +23,11 @@ describe('component: CaptionTag', () => {
     expect(screen.getByText('6 Jul 2026 20:04').parentElement)
       .toHaveAttribute('data-color', 'list');
   });
+
+  it('should carry the generic colour', () => {
+    render(CaptionTag, { props: { children, color: 'generic' } });
+
+    expect(screen.getByText('6 Jul 2026 20:04').parentElement)
+      .toHaveAttribute('data-color', 'generic');
+  });
 });
