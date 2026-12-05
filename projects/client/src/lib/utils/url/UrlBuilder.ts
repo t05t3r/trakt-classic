@@ -1,6 +1,8 @@
 import type { MediaType } from '$lib/requests/models/MediaType.ts';
 import type { CrewPositions } from '$lib/requests/models/CrewPosition.ts';
+import type { CalendarView } from '$lib/requests/models/CalendarTab.ts';
 import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
+import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
@@ -11,6 +13,7 @@ import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { buildParamString } from './buildParamString.ts';
+import { toWatchedSearch } from './toWatchedSearch.ts';
 
 type LandingParams = {
   returnTo?: string;
@@ -55,6 +58,26 @@ function progressPath(params: ProgressSortParams): ProgressPath {
   return params.sort
     ? `/users/me/progress/watched/${params.sort.by}/${params.sort.how}`
     : '/users/me/progress';
+}
+
+type CalendarUrlParams = CalendarView & {
+  start?: string;
+  watched?: WatchedFilter | null;
+};
+
+type CalendarPath = '/calendars' | `/calendars/${string}`;
+
+// Classic links My · Shows & Movies bare, and a week of it under its tab.
+function calendarPath(params?: CalendarUrlParams): CalendarPath {
+  if (!params) return '/calendars';
+
+  const { target, tab, start } = params;
+  if (!start && target === 'my' && tab === 'shows-movies') return '/calendars';
+
+  const path: `/calendars/${string}` = target === 'all'
+    ? `/calendars/${tab}`
+    : `/calendars/my/${tab}`;
+  return start ? `${path}/${start}` : path;
 }
 
 // Keeps the path literal in the type, as SvelteKit's resolve() requires.
@@ -133,7 +156,8 @@ export const UrlBuilder = {
   showsTrending: (): '/shows/trending' => '/shows/trending',
   discover: (): '/discover' => '/discover',
   search: (): '/search' => '/search',
-  calendar: (): '/calendars' => '/calendars',
+  calendar: (params?: CalendarUrlParams) =>
+    withSearch(calendarPath(params), toWatchedSearch(params?.watched ?? null)),
   show: (
     id: string,
     params: Record<string, string | number> = {},

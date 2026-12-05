@@ -1,9 +1,10 @@
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { render } from '@testing-library/svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
+import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
 import HeroBackdrop from './HeroBackdrop.svelte';
 
 const BACKDROP = MovieMatrixMappedMock.cover.url.full;
@@ -33,23 +34,13 @@ describe('component: HeroBackdrop', () => {
   });
 
   it('should hide a backdrop that broke before hydration', () => {
-    const complete = vi
-      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
-      .mockReturnValue(true);
-    const naturalWidth = vi
-      .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
-      .mockReturnValue(0);
+    stubSettledImage({ src: BACKDROP, state: 'broken' });
 
-    try {
-      const { container } = render(HeroBackdrop, {
-        props: { src: BACKDROP, position: 'hero' },
-      });
+    const { container } = render(HeroBackdrop, {
+      props: { src: BACKDROP, position: 'hero' },
+    });
 
-      expect(container.querySelector('img')).toHaveClass('is-failed');
-    } finally {
-      complete.mockRestore();
-      naturalWidth.mockRestore();
-    }
+    expect(container.querySelector('img')).toHaveClass('is-failed');
   });
 
   it('should size the backdrop to a fanart', () => {

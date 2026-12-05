@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/svelte';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
+import { lastScroll } from '$test/beds/layout/lastScroll.ts';
 import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
 import { describe, expect, it } from 'vitest';
 import SeasonSwitcher from './SeasonSwitcher.svelte';
@@ -19,11 +20,9 @@ function strip() {
   return screen.getByRole('navigation', { name: 'Season' });
 }
 
-const ENTRY_WIDTH = 40;
-const STRIP_WIDTH = 100;
+const STRIP_LAYOUT = { itemWidth: 40, viewWidth: 100 };
 
-const layOutStrip = () =>
-  stubRowLayout({ itemWidth: ENTRY_WIDTH, viewWidth: STRIP_WIDTH });
+const layOutStrip = () => stubRowLayout(STRIP_LAYOUT);
 
 const episodes = (
   current: number,
@@ -34,20 +33,6 @@ const episodes = (
     href: `/shows/silo/seasons/${season}/episodes/${index + 1}`,
     isCurrent: index + 1 === current,
   }));
-
-// Which element the last scroll moved, and whether it left the entry whole in view.
-function lastScroll(
-  scrollTo: ReturnType<typeof stubRowLayout>,
-  entry: HTMLElement,
-) {
-  const left: number = scrollTo.mock.calls.at(-1)?.at(0)?.left ?? 0;
-  const entryLeft = entry.offsetLeft;
-
-  return {
-    scrolled: scrollTo.mock.contexts.at(-1),
-    inView: left <= entryLeft && entryLeft + ENTRY_WIDTH <= left + STRIP_WIDTH,
-  };
-}
 
 describe('component: SeasonSwitcher', () => {
   it('should name the strip by its label', () => {
@@ -98,8 +83,12 @@ describe('component: SeasonSwitcher', () => {
 
     const list = within(strip()).getByRole('list');
     const current = within(list).getByRole('link', { current: 'page' });
-    expect(lastScroll(scrollTo, current.parentElement ?? current)).toEqual({
-      scrolled: list,
+    expect(lastScroll({
+      scrollTo,
+      item: current.parentElement ?? current,
+      ...STRIP_LAYOUT,
+    })).toEqual({
+      scrolledParent: true,
       inView: true,
     });
   });
@@ -117,8 +106,12 @@ describe('component: SeasonSwitcher', () => {
     const list = within(strip()).getByRole('list');
     const current = within(list).getByRole('link', { current: 'page' });
     expect(current).toHaveTextContent('1');
-    expect(lastScroll(scrollTo, current.parentElement ?? current)).toEqual({
-      scrolled: list,
+    expect(lastScroll({
+      scrollTo,
+      item: current.parentElement ?? current,
+      ...STRIP_LAYOUT,
+    })).toEqual({
+      scrolledParent: true,
       inView: true,
     });
   });
@@ -141,8 +134,12 @@ describe('component: SeasonSwitcher', () => {
 
     const current = within(list).getByRole('link', { current: 'page' });
     expect(current).toHaveAttribute('href', '/shows/silo/seasons/3/episodes/8');
-    expect(lastScroll(scrollTo, current.parentElement ?? current)).toEqual({
-      scrolled: list,
+    expect(lastScroll({
+      scrollTo,
+      item: current.parentElement ?? current,
+      ...STRIP_LAYOUT,
+    })).toEqual({
+      scrolledParent: true,
       inView: true,
     });
   });

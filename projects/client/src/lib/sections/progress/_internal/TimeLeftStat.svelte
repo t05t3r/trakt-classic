@@ -8,7 +8,7 @@
   import Bracketed from './Bracketed.svelte';
   import type { TimeLeftStatProps } from './TimeLeftStatProps.ts';
 
-  const { completed, total, minutes, swap = true, hint }: TimeLeftStatProps =
+  const { completed, total, minutes, swap, hint }: TimeLeftStatProps =
     $props();
 
   const remaining = $derived(Math.max(total - completed, 0));

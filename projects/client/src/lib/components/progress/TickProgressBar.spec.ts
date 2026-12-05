@@ -13,6 +13,8 @@ describe('component: TickProgressBar', () => {
     expect(bar).toHaveAttribute('aria-valuenow', '50');
     expect(bar).toHaveAttribute('aria-valuemin', '0');
     expect(bar).toHaveAttribute('aria-valuemax', '100');
+    // The fill's scale, which jsdom cannot draw, reads this share.
+    expect(bar).toHaveStyle('--progress-share: 0.5');
   });
 
   it.each([

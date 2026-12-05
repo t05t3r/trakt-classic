@@ -1,19 +1,10 @@
 import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import type { WindowDay } from '$lib/utils/date/bucketByWindowDay.ts';
+import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
 import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
 import { movieOn } from '$test/beds/calendar/movieOn.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { bucketByLocalDate } from './bucketByLocalDate.ts';
-
-function entriesOf(days: ReadonlyArray<WindowDay<CalendarEntry>>) {
-  return days.map(({ key, items }) => ({
-    key,
-    entries: items.map((entry) =>
-      entry.kind === 'episode' ? entry.episode.key : entry.movie.key
-    ),
-  }));
-}
 
 describe('bucketByLocalDate', () => {
   it('should keep a padded day key for every day of the range, empty days included', () => {
@@ -34,8 +25,8 @@ describe('bucketByLocalDate', () => {
     const buckets = bucketByLocalDate({
       entries: [
         movieOn(1, '2026-07-10'),
-        episodeAt(2, '2026-07-10T20:00:00.000Z'),
-        episodeAt(3, '2026-07-10T08:00:00.000Z'),
+        episodeAt({ id: 2, airsAt: '2026-07-10T20:00:00.000Z' }),
+        episodeAt({ id: 3, airsAt: '2026-07-10T08:00:00.000Z' }),
       ],
       start: new Date(2026, 6, 10),
       days: 1,
@@ -46,42 +37,82 @@ describe('bucketByLocalDate', () => {
     ]);
   });
 
-  it.each([
-    { firstEpisode: 4, secondEpisode: 5, firstMovie: 6, secondMovie: 7 },
-    { firstEpisode: 5, secondEpisode: 4, firstMovie: 7, secondMovie: 6 },
-  ])(
-    'should keep the input order of ties: episodes $firstEpisode, $secondEpisode and movies $firstMovie, $secondMovie',
-    ({ firstEpisode, secondEpisode, firstMovie, secondMovie }) => {
-      const buckets = bucketByLocalDate({
-        entries: [
-          movieOn(firstMovie, '2026-07-10'),
-          episodeAt(firstEpisode, '2026-07-10T04:00:00.000Z'),
-          movieOn(secondMovie, '2026-07-10'),
-          episodeAt(secondEpisode, '2026-07-10T04:00:00.000Z'),
-        ],
+  describe('for entries at the same time', () => {
+    const AIRS_AT = '2026-07-10T04:00:00.000Z';
+
+    function bucketOneDay(entries: ReadonlyArray<CalendarEntry>) {
+      return entriesOf(bucketByLocalDate({
+        entries,
         start: new Date(2026, 6, 10),
         days: 1,
-      });
+      }));
+    }
 
-      expect(entriesOf(buckets)).toEqual([
+    it('should order the episodes by show trakt id', () => {
+      const buckets = bucketOneDay([
+        episodeAt({ id: 1, airsAt: AIRS_AT, showId: 30 }),
+        episodeAt({ id: 2, airsAt: AIRS_AT, showId: 10 }),
+        episodeAt({ id: 3, airsAt: AIRS_AT, showId: 20 }),
+      ]);
+
+      expect(buckets).toEqual([
+        { key: '2026-07-10', entries: ['episode-2', 'episode-3', 'episode-1'] },
+      ]);
+    });
+
+    it("should order one show's episodes by season, then by number", () => {
+      const buckets = bucketOneDay([
+        episodeAt({ id: 1, airsAt: AIRS_AT, season: 2, number: 1 }),
+        episodeAt({ id: 2, airsAt: AIRS_AT, season: 1, number: 3 }),
+        episodeAt({ id: 3, airsAt: AIRS_AT, season: 1, number: 2 }),
+      ]);
+
+      expect(buckets).toEqual([
+        { key: '2026-07-10', entries: ['episode-3', 'episode-2', 'episode-1'] },
+      ]);
+    });
+
+    it('should order the movies by movie trakt id, after the episodes', () => {
+      const buckets = bucketOneDay([
+        movieOn(7, '2026-07-10'),
+        episodeAt({ id: 1, airsAt: AIRS_AT }),
+        movieOn(5, '2026-07-10'),
+        movieOn(6, '2026-07-10'),
+      ]);
+
+      expect(buckets).toEqual([
         {
           key: '2026-07-10',
-          entries: [
-            `episode-${firstEpisode}`,
-            `episode-${secondEpisode}`,
-            `movie-${firstMovie}`,
-            `movie-${secondMovie}`,
-          ],
+          entries: ['episode-1', 'movie-5', 'movie-6', 'movie-7'],
         },
       ]);
-    },
-  );
+    });
+  });
+
+  it('should drop an entry that repeats one already in its day, but not one on another day', () => {
+    const buckets = bucketByLocalDate({
+      entries: [
+        episodeAt({ id: 1, airsAt: '2026-07-10T12:00:00.000Z' }),
+        movieOn(3, '2026-07-10'),
+        episodeAt({ id: 1, airsAt: '2026-07-10T12:00:00.000Z' }),
+        movieOn(3, '2026-07-10'),
+        movieOn(3, '2026-07-11'),
+      ],
+      start: new Date(2026, 6, 10),
+      days: 2,
+    });
+
+    expect(entriesOf(buckets)).toEqual([
+      { key: '2026-07-10', entries: ['episode-1', 'movie-3'] },
+      { key: '2026-07-11', entries: ['movie-3'] },
+    ]);
+  });
 
   it('should drop entries outside the range', () => {
     const buckets = bucketByLocalDate({
       entries: [
-        episodeAt(1, '2026-07-09T23:00:00.000Z'),
-        episodeAt(2, '2026-07-10T12:00:00.000Z'),
+        episodeAt({ id: 1, airsAt: '2026-07-09T23:00:00.000Z' }),
+        episodeAt({ id: 2, airsAt: '2026-07-10T12:00:00.000Z' }),
         movieOn(3, '2026-07-12'),
       ],
       start: new Date(2026, 6, 10),
@@ -96,8 +127,8 @@ describe('bucketByLocalDate', () => {
 
   describe('across a local-day boundary', () => {
     const entries = [
-      episodeAt(1, '2026-07-10T02:00:00.000Z'),
-      episodeAt(2, '2026-07-10T20:00:00.000Z'),
+      episodeAt({ id: 1, airsAt: '2026-07-10T02:00:00.000Z' }),
+      episodeAt({ id: 2, airsAt: '2026-07-10T20:00:00.000Z' }),
       movieOn(3, '2026-07-10'),
     ];
 

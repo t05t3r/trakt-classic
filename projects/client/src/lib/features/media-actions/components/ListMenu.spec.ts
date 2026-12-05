@@ -8,6 +8,8 @@ import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { pendingSpinnersOf } from '$test/beds/feedback/pendingSpinnersOf.ts';
 import ListMenuHost from '$test/beds/media-actions/ListMenuHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -50,14 +52,11 @@ function serveLists() {
 const row = (name: string) => screen.getByRole('menuitemcheckbox', { name });
 const watchlistRow = () => row('Watchlist');
 
-const spinnerOf = (element: Element) =>
-  element.querySelector('.tabler-icon-loader-2');
-
 // An unknown row also reads aria-checked false, so wait for its spinner to go.
 const settledRow = async (name: string, checked: boolean) => {
   await waitFor(() => {
     expect(row(name)).toHaveAttribute('aria-checked', String(checked));
-    expect(spinnerOf(row(name))).toBeNull();
+    expect(pendingSpinnerOf(row(name))).toBeNull();
   });
   return row(name);
 };
@@ -85,7 +84,7 @@ describe('component: ListMenu', () => {
       const menu = await openMenu();
 
       await waitFor(() => {
-        expect(spinnerOf(menu)).toBeNull();
+        expect(pendingSpinnerOf(menu)).toBeNull();
         expect(
           screen.getAllByRole('menuitemcheckbox').map((row) => [
             row.textContent?.trim(),
@@ -118,13 +117,11 @@ describe('component: ListMenu', () => {
         expect(watchlistRow()).toHaveAttribute('aria-checked', 'true')
       );
 
-      const spinners = menu.querySelectorAll<SVGElement>(
-        '.tabler-icon-loader-2',
-      );
+      const spinners = pendingSpinnersOf(menu);
 
       expect(screen.getAllByRole('menuitemcheckbox')).toEqual([watchlistRow()]);
       expect(spinners).toHaveLength(1);
-      const spinner = assertDefined(spinners.item(0));
+      const spinner = assertDefined(spinners.at(0));
       expect(follows(watchlistRow(), spinner)).toBe(true);
       expect(watchlistRow()).not.toContainElement(spinner);
       expect(within(menu).getByRole('status')).toHaveTextContent(
@@ -199,7 +196,7 @@ describe('component: ListMenu', () => {
         await userEvent.click(unknownRow);
 
         expect(unknownRow).toHaveAttribute('aria-checked', 'false');
-        expect(spinnerOf(unknownRow)).not.toBeNull();
+        expect(pendingSpinnerOf(unknownRow)).not.toBeNull();
         expect(menu).toBeVisible();
         known.release();
         await settledRow(name, false);
@@ -277,7 +274,7 @@ describe('component: ListMenu', () => {
       const modal = await screen.findByRole('dialog', { name: 'Add to list' });
       expect(modal).toBeVisible();
       await waitFor(() => {
-        expect(spinnerOf(modal)).toBeNull();
+        expect(pendingSpinnerOf(modal)).toBeNull();
         expect(
           screen.getAllByRole('checkbox').map((row) => [
             row.textContent?.trim(),
@@ -305,7 +302,7 @@ describe('component: ListMenu', () => {
       renderComponent(ListMenuHost, { props: MATRIX });
       await userEvent.click(await trigger());
       const modal = await screen.findByRole('dialog', { name: 'Add to list' });
-      await waitFor(() => expect(spinnerOf(modal)).toBeNull());
+      await waitFor(() => expect(pendingSpinnerOf(modal)).toBeNull());
 
       await userEvent.click(
         screen.getByRole('checkbox', { name: 'Watch next' }),

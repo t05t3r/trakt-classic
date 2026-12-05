@@ -1,6 +1,10 @@
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
+import {
+  type Tagged,
+  useTaggedQuery,
+} from '$lib/features/query/useTaggedQuery.ts';
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { TraktRatingSummary } from '$lib/requests/models/MediaRating.ts';
 import type { Season } from '$lib/requests/models/Season.ts';
@@ -26,7 +30,6 @@ import { toAirYear } from './_internal/toAirYear.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
 import { useListsStatus } from './_internal/useListsStatus.ts';
-import { type Tagged, useTaggedQuery } from './_internal/useTaggedQuery.ts';
 
 export type SeasonParams = {
   slug: string;

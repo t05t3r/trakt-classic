@@ -1,4 +1,7 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type {
+  NeverEmptyStatus,
+  SectionStatus,
+} from '$lib/components/feedback/SectionStatus.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { server } from '$mocks/server.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
@@ -128,6 +131,26 @@ describe('toSectionStatus', () => {
     const { readings } = await renderStore(() => ({
       readings: createTestBedQuery(titlesQuery('never-empty')).pipe(
         map((result) => toSectionStatus({ result })),
+      ),
+    }));
+
+    const status = await firstValueFrom(
+      readings.pipe(filter(({ kind }) => kind !== 'loading')),
+    );
+
+    expect(status).toEqual({ kind: 'ready', data: [] });
+  });
+
+  it('should read selected empty data as ready without an isEmpty', async () => {
+    serve('selected-never-empty', ['Hidden']);
+    const { readings } = await renderStore(() => ({
+      readings: createTestBedQuery(titlesQuery('selected-never-empty')).pipe(
+        map((result): NeverEmptyStatus<Titles> =>
+          toSectionStatus({
+            result,
+            select: (data) => data.filter((title) => title !== 'Hidden'),
+          })
+        ),
       ),
     }));
 

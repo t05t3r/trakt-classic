@@ -24,14 +24,84 @@ describe('util: UrlBuilder', () => {
     });
   });
 
-  it('should not build the home route', () => {
-    expect(UrlBuilder).not.toHaveProperty('home');
+  describe('calendar', () => {
+    it.each(
+      [
+        { view: undefined, url: '/calendars' },
+        { view: { target: 'my', tab: 'shows-movies' }, url: '/calendars' },
+        {
+          view: { target: 'my', tab: 'premieres' },
+          url: '/calendars/my/premieres',
+        },
+        {
+          view: { target: 'all', tab: 'premieres' },
+          url: '/calendars/premieres',
+        },
+      ] as const,
+    )('should point $view at $url', ({ view, url }) => {
+      expect(UrlBuilder.calendar(view)).toBe(url);
+    });
+
+    it.each(
+      [
+        {
+          view: { target: 'my', tab: 'shows-movies' },
+          url: '/calendars/my/shows-movies/2026-07-14',
+        },
+        {
+          view: { target: 'my', tab: 'dvd' },
+          url: '/calendars/my/dvd/2026-07-14',
+        },
+        {
+          view: { target: 'all', tab: 'dvd' },
+          url: '/calendars/dvd/2026-07-14',
+        },
+      ] as const,
+    )('should point $view at $url from a start', ({ view, url }) => {
+      expect(UrlBuilder.calendar({ ...view, start: '2026-07-14' })).toBe(url);
+    });
+
+    it.each(
+      [
+        {
+          watched: 'fade',
+          url: '/calendars/my/shows-movies/2026-07-14?fade=watched',
+        },
+        {
+          watched: 'hide',
+          url: '/calendars/my/shows-movies/2026-07-14?hide=watched',
+        },
+        { watched: null, url: '/calendars/my/shows-movies/2026-07-14' },
+      ] as const,
+    )('should keep the eye at $watched in $url', ({ watched, url }) => {
+      expect(
+        UrlBuilder.calendar({
+          target: 'my',
+          tab: 'shows-movies',
+          start: '2026-07-14',
+          watched,
+        }),
+      ).toBe(url);
+    });
+
+    it.each(
+      [
+        { view: { target: 'my', tab: 'shows-movies' }, url: '/calendars' },
+        { view: { target: 'all', tab: 'dvd' }, url: '/calendars/dvd' },
+      ] as const,
+    )('should keep the eye on $url with no start', ({ view, url }) => {
+      expect(UrlBuilder.calendar({ ...view, watched: 'hide' }))
+        .toBe(`${url}?hide=watched`);
+    });
+
+    it('should take no All · Shows & Movies', () => {
+      expectTypeOf({ target: 'all', tab: 'shows-movies' } as const).not
+        .toExtend<Parameters<typeof UrlBuilder.calendar>[0]>();
+    });
   });
 
-  describe('calendar', () => {
-    it('should point at the calendars', () => {
-      expect(UrlBuilder.calendar()).to.equal('/calendars');
-    });
+  it('should not build the home route', () => {
+    expect(UrlBuilder).not.toHaveProperty('home');
   });
 
   describe('showsTrending', () => {
@@ -100,7 +170,12 @@ describe('util: UrlBuilder', () => {
         .toEqualTypeOf<'/shows/trending'>();
       expectTypeOf(UrlBuilder.moviesTrending).returns
         .toEqualTypeOf<'/movies/trending'>();
-      expectTypeOf(UrlBuilder.calendar).returns.toEqualTypeOf<'/calendars'>();
+      expectTypeOf(UrlBuilder.calendar).returns.toEqualTypeOf<
+        | '/calendars'
+        | `/calendars/${string}`
+        | `/calendars?${string}`
+        | `/calendars/${string}?${string}`
+      >();
       expectTypeOf(UrlBuilder.discover).returns.toEqualTypeOf<'/discover'>();
     });
   });

@@ -37,7 +37,7 @@ describe('toExternalRatings', () => {
         value: '8.2',
         caption: '827.3K',
         url: IMDB_URL,
-        logo: imdbLogo,
+        logo: { url: imdbLogo, width: 64, height: 32 },
       },
       {
         key: 'tmdb',
@@ -45,7 +45,7 @@ describe('toExternalRatings', () => {
         value: '81%',
         caption: '11.1K',
         url: TMDB_URL,
-        logo: tmdbLogo,
+        logo: { url: tmdbLogo, width: 185, height: 133 },
       },
       {
         key: 'rt-critic',
@@ -53,7 +53,7 @@ describe('toExternalRatings', () => {
         value: '96%',
         caption: 'Critics',
         url: RT_URL,
-        logo: rtCriticFreshLogo,
+        logo: { url: rtCriticFreshLogo, width: 80, height: 80 },
       },
       {
         key: 'rt-audience',
@@ -61,7 +61,7 @@ describe('toExternalRatings', () => {
         value: '99%',
         caption: 'Audience',
         url: RT_URL,
-        logo: rtAudienceFreshLogo,
+        logo: { url: rtAudienceFreshLogo, width: 80, height: 80 },
       },
       {
         key: 'metacritic',
@@ -69,7 +69,7 @@ describe('toExternalRatings', () => {
         value: '78',
         band: 'high',
         url: METACRITIC_URL,
-        logo: metacriticHighLogo,
+        logo: { url: metacriticHighLogo, width: 40, height: 40 },
       },
       {
         key: 'letterboxd',
@@ -77,7 +77,7 @@ describe('toExternalRatings', () => {
         value: '3.9/5',
         caption: '912K',
         url: LETTERBOXD_URL,
-        logo: letterboxdLogo,
+        logo: { url: letterboxdLogo, width: 500, height: 500 },
       },
       {
         key: 'mal',
@@ -129,9 +129,16 @@ describe('toExternalRatings', () => {
     const logosAt = (score: number) =>
       toExternalRatings({ rotten: { critic: score, audience: score } })
         .map(({ logo }) => logo);
+    const rtLogo = (url: string) => ({ url, width: 80, height: 80 });
 
-    expect(logosAt(0.6)).toEqual([rtCriticFreshLogo, rtAudienceFreshLogo]);
-    expect(logosAt(0.59)).toEqual([rtCriticRottenLogo, rtAudienceRottenLogo]);
+    expect(logosAt(0.6)).toEqual([
+      rtLogo(rtCriticFreshLogo),
+      rtLogo(rtAudienceFreshLogo),
+    ]);
+    expect(logosAt(0.59)).toEqual([
+      rtLogo(rtCriticRottenLogo),
+      rtLogo(rtAudienceRottenLogo),
+    ]);
   });
 
   it('should band a metascore high from 75, medium from 40 and low under 40', () => {
@@ -148,8 +155,10 @@ describe('toExternalRatings', () => {
     const logoAt = (rating: number) =>
       toExternalRatings({ metascore: { rating } }).at(0)?.logo;
 
-    expect(logoAt(75)).toBe(metacriticHighLogo);
-    expect(logoAt(40)).toBe(metacriticMediumLogo);
-    expect(logoAt(39)).toBe(metacriticLowLogo);
+    const metacriticLogo = (url: string) => ({ url, width: 40, height: 40 });
+
+    expect(logoAt(75)).toEqual(metacriticLogo(metacriticHighLogo));
+    expect(logoAt(40)).toEqual(metacriticLogo(metacriticMediumLogo));
+    expect(logoAt(39)).toEqual(metacriticLogo(metacriticLowLogo));
   });
 });

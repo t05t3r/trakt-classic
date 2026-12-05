@@ -6,6 +6,7 @@ import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { WATCH_FIRST_TO_RATE } from '$mocks/data/media-actions/WATCH_FIRST_TO_RATE.ts';
 import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
@@ -85,8 +86,6 @@ describe('component: CardCommunityRating', () => {
   });
 
   describe('the rating control', () => {
-    const BLOCKED_REASON = 'Watch it first to rate it';
-
     const renderCard = (
       props: Partial<Card> = {},
     ) =>
@@ -189,7 +188,7 @@ describe('component: CardCommunityRating', () => {
       const user = userEvent.setup();
       await user.hover(button);
       await waitFor(() =>
-        expect(button).toHaveAccessibleDescription(BLOCKED_REASON)
+        expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE)
       );
 
       await user.click(button);
@@ -199,7 +198,7 @@ describe('component: CardCommunityRating', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(writes).toEqual([]);
       expect(button).toHaveAttribute('aria-disabled', 'true');
-      expect(button).toHaveAccessibleDescription(BLOCKED_REASON);
+      expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE);
     });
 
     it('should give the blocked reason on keyboard focus', async () => {
@@ -218,7 +217,7 @@ describe('component: CardCommunityRating', () => {
 
       expect(button).toHaveFocus();
       await waitFor(() =>
-        expect(button).toHaveAccessibleDescription(BLOCKED_REASON)
+        expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE)
       );
     });
 
@@ -294,7 +293,7 @@ describe('component: CardCommunityRating', () => {
 
         await waitFor(() =>
           expect(button)
-            .toHaveAccessibleName('74%, Watch it first to rate it')
+            .toHaveAccessibleName(`74%, ${WATCH_FIRST_TO_RATE}`)
         );
       });
 
@@ -356,12 +355,12 @@ describe('component: CardCommunityRating', () => {
         const refetching = await renderRefetched();
         const button = await control();
         await waitFor(() => expect(button).toHaveClass('is-blocked'));
-        await hoverReads(button, BLOCKED_REASON);
+        await hoverReads(button, WATCH_FIRST_TO_RATE);
 
         await refetching();
 
         expect(button).toHaveClass('is-blocked');
-        expect(button).toHaveAccessibleDescription(BLOCKED_REASON);
+        expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE);
       });
     });
 

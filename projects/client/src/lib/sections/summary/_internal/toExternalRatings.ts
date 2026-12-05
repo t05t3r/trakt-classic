@@ -17,9 +17,14 @@ import { toHumanNumber } from '$lib/utils/formatting/number/toHumanNumber.ts';
 import { toIMDBRating } from '$lib/utils/formatting/number/toIMDBRating.ts';
 import { toLetterboxdRating } from '$lib/utils/formatting/number/toLetterboxdRating.ts';
 import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
-import { toRottenCriticRating } from '$lib/utils/formatting/number/toRottenCriticRating.ts';
+import {
+  type RottenTomatoRating,
+  toRottenCriticRating,
+} from '$lib/utils/formatting/number/toRottenCriticRating.ts';
 
 export type MetascoreBand = 'high' | 'medium' | 'low';
+
+type RatingLogo = Readonly<{ url: ImageUrl; width: number; height: number }>;
 
 export type ExternalRatingItem = {
   key:
@@ -35,7 +40,7 @@ export type ExternalRatingItem = {
   caption?: string;
   url?: HttpsUrl | Nil;
   band?: MetascoreBand;
-  logo?: ImageUrl;
+  logo?: RatingLogo;
 };
 
 type Items = ReadonlyArray<ExternalRatingItem>;
@@ -49,12 +54,37 @@ const METASCORE_MEDIUM = 40;
 const votesOf = (votes: number | Nil) =>
   votes == null ? undefined : toHumanNumber(votes, languageTag());
 
-const isFresh = (score: number) => toRottenCriticRating(score) === 'fresh';
+type Freshness = Exclude<RottenTomatoRating, 'unrated'>;
 
-const METACRITIC_LOGOS: Readonly<Record<MetascoreBand, ImageUrl>> = {
-  high: metacriticHighLogo,
-  medium: metacriticMediumLogo,
-  low: metacriticLowLogo,
+const freshnessOf = (score: number): Freshness =>
+  toRottenCriticRating(score) === 'fresh' ? 'fresh' : 'rotten';
+
+// Each SVG's own size, which the img's attributes reserve before it loads.
+const IMDB_LOGO: RatingLogo = { url: imdbLogo, width: 64, height: 32 };
+// Its viewBox is 185.04 by 133.4; the attributes take whole pixels.
+const TMDB_LOGO: RatingLogo = { url: tmdbLogo, width: 185, height: 133 };
+const LETTERBOXD_LOGO: RatingLogo = {
+  url: letterboxdLogo,
+  width: 500,
+  height: 500,
+};
+const RT_SIZE: Omit<RatingLogo, 'url'> = { width: 80, height: 80 };
+const METACRITIC_SIZE: Omit<RatingLogo, 'url'> = { width: 40, height: 40 };
+
+const RT_CRITIC_LOGOS: Readonly<Record<Freshness, RatingLogo>> = {
+  fresh: { url: rtCriticFreshLogo, ...RT_SIZE },
+  rotten: { url: rtCriticRottenLogo, ...RT_SIZE },
+};
+
+const RT_AUDIENCE_LOGOS: Readonly<Record<Freshness, RatingLogo>> = {
+  fresh: { url: rtAudienceFreshLogo, ...RT_SIZE },
+  rotten: { url: rtAudienceRottenLogo, ...RT_SIZE },
+};
+
+const METACRITIC_LOGOS: Readonly<Record<MetascoreBand, RatingLogo>> = {
+  high: { url: metacriticHighLogo, ...METACRITIC_SIZE },
+  medium: { url: metacriticMediumLogo, ...METACRITIC_SIZE },
+  low: { url: metacriticLowLogo, ...METACRITIC_SIZE },
 };
 
 const toMetascoreBand = (rating: number): MetascoreBand => {
@@ -71,7 +101,7 @@ const imdbOf = ({ imdb }: ExternalRatings): Items =>
       value: toIMDBRating(imdb.rating, languageTag()),
       caption: votesOf(imdb.votes),
       url: imdb.url,
-      logo: imdbLogo,
+      logo: IMDB_LOGO,
     }]
     : [];
 
@@ -83,7 +113,7 @@ const tmdbOf = ({ tmdb }: ExternalRatings): Items =>
       value: toPercentage(tmdb.rating / TMDB_MAX_RATING, languageTag()),
       caption: votesOf(tmdb.votes),
       url: tmdb.url,
-      logo: tmdbLogo,
+      logo: TMDB_LOGO,
     }]
     : [];
 
@@ -95,7 +125,7 @@ const rottenCriticOf = ({ rotten }: ExternalRatings): Items =>
       value: toPercentage(rotten.critic, languageTag()),
       caption: m.text_rating_source_rt_critics(),
       url: rotten.url,
-      logo: isFresh(rotten.critic) ? rtCriticFreshLogo : rtCriticRottenLogo,
+      logo: RT_CRITIC_LOGOS[freshnessOf(rotten.critic)],
     }]
     : [];
 
@@ -106,7 +136,7 @@ const rottenAudienceOf = ({ rotten }: ExternalRatings): Items =>
     value: toPercentage(rotten.audience, languageTag()),
     caption: m.text_rating_source_rt_audience(),
     url: rotten.url,
-    logo: isFresh(rotten.audience) ? rtAudienceFreshLogo : rtAudienceRottenLogo,
+    logo: RT_AUDIENCE_LOGOS[freshnessOf(rotten.audience)],
   }];
 
 const metascoreOf = ({ metascore }: ExternalRatings): Items => {
@@ -132,7 +162,7 @@ const letterboxdOf = ({ letterboxd }: ExternalRatings): Items =>
       value: toLetterboxdRating(letterboxd.rating, languageTag()),
       caption: votesOf(letterboxd.votes),
       url: letterboxd.url,
-      logo: letterboxdLogo,
+      logo: LETTERBOXD_LOGO,
     }]
     : [];
 

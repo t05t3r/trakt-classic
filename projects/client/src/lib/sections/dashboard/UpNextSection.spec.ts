@@ -19,6 +19,7 @@ import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { DATE_FIELD_CLOSES } from '$test/beds/forms/DATE_FIELD_CLOSES.ts';
@@ -136,7 +137,7 @@ describe('section: UpNextSection', () => {
     const heading = within(region).getByRole('heading', { level: 2 });
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(heading).toHaveTextContent('Up Next');
-    expect(heading.querySelector('.section-title-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(heading)).not.toBeNull();
     expect(region.querySelector('.help-text'))
       .toHaveTextContent('Sorted by activity date.');
     expect(region.querySelector('.trakt-empty-state')).toBeNull();

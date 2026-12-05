@@ -49,9 +49,12 @@
       height: var(--progress-height-lg);
     }
 
+    // The fill grows from the inline start, whichever the direction.
     .progress-fill {
-      width: calc(var(--progress-share) * 100%);
-      transition: width var(--transition-default);
+      inline-size: 100%;
+      transform: scaleX(var(--progress-share));
+      transform-origin: calc(50% - 50% * var(--rtl-sign));
+      transition: transform var(--transition-default);
     }
 
     .progress-run {

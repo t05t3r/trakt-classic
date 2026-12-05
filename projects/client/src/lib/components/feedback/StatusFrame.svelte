@@ -34,12 +34,11 @@
 </div>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   // The caller may set the spinner's gap above with `--status-frame-pending-offset`.
   .trakt-status-frame {
-    // It takes focus only as a retry's fallback, and a ring would outline its whole content.
-    &:focus {
-      outline: none;
-    }
+    @include fallback-focus-target;
 
     .status-frame-pending {
       --pending-spinner-size: var(--icon-size-heading);

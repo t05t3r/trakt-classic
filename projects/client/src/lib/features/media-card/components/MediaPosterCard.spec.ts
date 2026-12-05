@@ -2,6 +2,8 @@ import type { PosterCardSubtitles } from '$lib/components/media/PosterCardProps.
 import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
+import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
@@ -164,7 +166,7 @@ describe('component: MediaPosterCard', () => {
     const strip = await findPart(root, '.trakt-quick-actions');
     expect(
       await within(strip).findByRole('button', {
-        name: 'Remove "Heretic" from your Favorites',
+        name: REMOVE_HERETIC_FAVORITE,
       }),
     ).toHaveAttribute('data-action', 'favorite');
   });
@@ -182,7 +184,7 @@ describe('component: MediaPosterCard', () => {
 
     const strip = await findPart(root, '.trakt-quick-actions');
     const watch = await settledButton(
-      'Remove "Heretic" from your History',
+      REMOVE_HERETIC,
       strip,
     );
     await userEvent.click(watch);
@@ -229,7 +231,7 @@ describe('component: MediaPosterCard', () => {
       stubClientRects();
       const root = await renderCard({ ...HERETIC, fanart: FANART });
 
-      expect(await settledButton('Remove "Heretic" from your History'))
+      expect(await settledButton(REMOVE_HERETIC))
         .toBeInTheDocument();
       await userEvent.click(
         await within(root).findByRole('button', { name: /^\d+%/ }),

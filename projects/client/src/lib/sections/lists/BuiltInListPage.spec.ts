@@ -185,7 +185,7 @@ describe('section: BuiltInListPage', () => {
     });
 
     it('should read the watched share again on a cached genre of the same count', async () => {
-      const DRAMA = [
+      const drama = [
         assertDefined(WatchedWatchlistResponseMock.at(0)),
         assertDefined(WatchlistPreviewResponseMock.at(1)),
         assertDefined(WatchlistPreviewResponseMock.at(2)),
@@ -194,7 +194,7 @@ describe('section: BuiltInListPage', () => {
         http.get(USER_FAVORITES_URL, ({ request }) =>
           pagedResponse({
             body: new URL(request.url).searchParams.get('genres') === 'drama'
-              ? DRAMA
+              ? drama
               : PartlyWatchedWatchlistResponseMock,
           })),
       );

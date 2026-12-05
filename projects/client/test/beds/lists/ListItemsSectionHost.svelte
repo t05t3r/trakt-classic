@@ -28,6 +28,8 @@
     isDivided?: boolean;
     isPlain?: boolean;
     isPending?: boolean;
+    // Handed to the section unless `isPlain` names the host's own cells.
+    cellSelector?: string;
   };
 
   const {
@@ -39,6 +41,7 @@
     isDivided = false,
     isPlain = false,
     isPending = false,
+    cellSelector,
   }: ListItemsSectionHostProps = $props();
 
   const HEADING = { title: 'Watchlist', href: WATCHLIST_PATH } as const;
@@ -55,7 +58,7 @@
   pending={isPending}
   heading={isTitled ? { ...HEADING, description } : undefined}
   emptyText="Nothing to watch yet."
-  cellSelector={isPlain ? '.host-list > li' : undefined}
+  cellSelector={isPlain ? '.host-list > li' : cellSelector}
 >
   {#snippet toolbar(host)}
     <SubnavToolbar {host} figures={undefined}>

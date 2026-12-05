@@ -3,6 +3,9 @@ import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import { toMediaFanart } from '$lib/features/media-card/toMediaFanart.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
+import { REMOVE_SILO } from '$mocks/data/media-actions/REMOVE_SILO.ts';
+import { REMOVE_SILO_FAVORITE } from '$mocks/data/media-actions/REMOVE_SILO_FAVORITE.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
@@ -11,6 +14,7 @@ import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -38,6 +42,8 @@ const SILO_SHOW: MediaFanartCardProps = {
   card: toMediaCard({ type: 'show', show: ShowSiloMappedMock }),
   fanart: toMediaFanart(ShowSiloMappedMock),
 };
+
+const SILO_LOGO = assertDefined(ShowSiloMappedMock.logo).url.medium;
 
 const caption = createRawSnippet(() => ({
   render: () => '<span class="tag">Ended</span>',
@@ -73,7 +79,7 @@ describe('component: MediaFanartCard', () => {
       href: '/movies/heretic-2024',
       artName: 'Heretic',
       rating: 'Your rating: 10',
-      watch: 'Remove "Heretic" from your History',
+      watch: REMOVE_HERETIC,
     },
     {
       kind: 'episode',
@@ -91,7 +97,7 @@ describe('component: MediaFanartCard', () => {
       href: '/shows/silo',
       artName: 'Silo',
       rating: 'Your rating: 9',
-      watch: 'Remove "Silo" from your History',
+      watch: REMOVE_SILO,
     },
   ])('for a $kind', ({ kind, props, title, href, artName, rating, watch }) => {
     it('should title the card, linked to its page, over its fanart', async () => {
@@ -99,8 +105,8 @@ describe('component: MediaFanartCard', () => {
 
       expect(card).toHaveAttribute('data-type', kind);
       const heading = within(card).getByRole('heading', { level: 3 });
-      expect(heading).toHaveTextContent(title);
-      expect(heading.querySelector('a')).toHaveAttribute('href', href);
+      expect(within(heading).getByRole('link', { name: title }))
+        .toHaveAttribute('href', href);
       const artLink = card.querySelector('a.fanart-link');
       expect(artLink).toHaveAccessibleName(artName);
       expect(artLink).toHaveAttribute('href', href);
@@ -128,7 +134,7 @@ describe('component: MediaFanartCard', () => {
   it("should link an episode's show line to the show by default", async () => {
     const { card } = await renderCard(SILO_EPISODE);
 
-    expect(within(card).getByRole('heading', { level: 5 }).querySelector('a'))
+    expect(showLineOf(card)?.querySelector('a'))
       .toHaveAttribute('href', '/shows/silo');
     expect(card).toHaveAttribute('data-show-line', 'always');
   });
@@ -144,6 +150,39 @@ describe('component: MediaFanartCard', () => {
     expect(card).toHaveAttribute('data-titles', 'phone');
   });
 
+  it('should leave the art undimmed, with no logo, by default', async () => {
+    const { card } = await renderCard(SILO_EPISODE);
+
+    expect(card).not.toHaveAttribute('data-variant');
+    expect(card.querySelector('.media-logo')).toBeNull();
+  });
+
+  it('should dim the art and set the logo, a lazy image with no name, in the art link, the show line kept for screen readers only, unlinked', async () => {
+    const { card } = await renderCard({
+      ...SILO_EPISODE,
+      variant: 'logo',
+      logo: SILO_LOGO,
+    });
+
+    expect(card).toHaveAttribute('data-variant', 'logo');
+    const logo = card.querySelector('a.fanart-link .media-logo img');
+    expect(logo).toHaveAttribute('src', SILO_LOGO);
+    expect(logo).toHaveAttribute('alt', '');
+    expect(logo).toHaveAttribute('loading', 'lazy');
+    const show = assertDefined(showLineOf(card));
+    expect(show).toHaveTextContent('Silo');
+    expect(show).toHaveClass('is-visually-hidden');
+    expect(show.querySelector('a')).toBeNull();
+  });
+
+  it('should leave the community rating out of the strip when asked', async () => {
+    const { card } = await renderCard({ ...SILO_EPISODE, isHeartHidden: true });
+
+    await settledButton('Mark "Freedom Day" as watched', card);
+    expect(iconCount(card)).toBe(2);
+    expect(card.querySelector('.trakt-community-rating')).toBeNull();
+  });
+
   it('should set the caption above the titles', async () => {
     const { card } = await renderCard({ ...SILO_SHOW, caption });
 
@@ -153,14 +192,14 @@ describe('component: MediaFanartCard', () => {
   it("should add the favourite icon, for an episode its show's, when asked", async () => {
     const { card } = await renderCard({ ...SILO_EPISODE, favorite: true });
 
-    await settledButton('Remove "Silo" from your Favorites', card);
+    await settledButton(REMOVE_SILO_FAVORITE, card);
     expect(iconCount(card)).toBe(3);
   });
 
   it("should hand a Play's history id to the strip, whose watch removes that Play", async () => {
     const { card } = await renderCard({ ...HERETIC, historyId: HISTORY_ID });
 
-    expect(await settledButton('Remove "Heretic" from your History', card))
+    expect(await settledButton(REMOVE_HERETIC, card))
       .toBeVisible();
   });
 
@@ -168,7 +207,7 @@ describe('component: MediaFanartCard', () => {
   it('should give a new Target its own rating and strip, keyed on the Target', async () => {
     const { card, cardNow, rerender } = await renderCard(SILO_SHOW);
     await within(card).findByRole('img', { name: 'Your rating: 9' });
-    await settledButton('Remove "Silo" from your History', card);
+    await settledButton(REMOVE_SILO, card);
 
     await rerender({
       card: toMediaCard({

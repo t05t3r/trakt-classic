@@ -1,7 +1,13 @@
+import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
+import { collectStates } from '$test/beds/store/collectStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { BehaviorSubject, map, type Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  distinctUntilChanged,
+  map,
+  type Observable,
+} from 'rxjs';
 
 type ParamsChange<P, S, T> = {
   from: P;
@@ -13,7 +19,6 @@ type ParamsChange<P, S, T> = {
   loadedTo: (store: S) => Promise<unknown>;
 };
 
-// Every read emitted under the new params, until no late request is left.
 export async function readsAfterParamsChange<P, S, T>(
   { from, to, store, pick, loadedFrom, loadedTo }: ParamsChange<P, S, T>,
 ): Promise<ReadonlyArray<T>> {
@@ -22,8 +27,11 @@ export async function readsAfterParamsChange<P, S, T>(
     rendered: store(params$),
     waitForLateRequests: useWaitForLateRequests(),
   }));
-  const reads = collectDistinctStates(
-    pick(rendered).pipe(map((read) => ({ params: params$.value, read }))),
+  const reads = collectStates(
+    pick(rendered).pipe(
+      map((read) => ({ params: params$.value, read })),
+      distinctUntilChanged(isShallowEqual),
+    ),
   );
   await loadedFrom(rendered);
 

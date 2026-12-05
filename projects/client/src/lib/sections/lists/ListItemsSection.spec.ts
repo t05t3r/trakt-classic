@@ -2,6 +2,7 @@ import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import ListItemsSectionHost from '$test/beds/lists/ListItemsSectionHost.svelte';
@@ -42,7 +43,9 @@ const card = (name: string) => screen.getByRole('button', { name });
 const gear = () => screen.getByRole('button', { name: 'Options' });
 const toolbar = () => screen.getByTestId('toolbar');
 const toolbarSpinner = (container: HTMLElement) =>
-  container.querySelector('.trakt-subnav-toolbar .trakt-pending-spinner');
+  pendingSpinnerOf(
+    assertDefined(container.querySelector('.trakt-subnav-toolbar')),
+  );
 
 describe('section: ListItemsSection', () => {
   beforeEach(() => {
@@ -111,7 +114,7 @@ describe('section: ListItemsSection', () => {
 
       const heading = screen.getByRole('heading', { level: 2 });
       expect(toolbarSpinner(container)).not.toBeNull();
-      expect(heading.querySelector('.trakt-pending-spinner')).toBeNull();
+      expect(pendingSpinnerOf(heading)).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(container.querySelector('.trakt-poster-grid')).toBeNull();
     });
@@ -123,7 +126,7 @@ describe('section: ListItemsSection', () => {
 
       const heading = screen.getByRole('heading', { level: 2 });
       expect(toolbarSpinner(container)).not.toBeNull();
-      expect(heading.querySelector('.trakt-pending-spinner')).toBeNull();
+      expect(pendingSpinnerOf(heading)).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(card('Heretic')).toBeVisible();
       expect(card('Heretic').closest('[inert]')).toBeNull();
@@ -170,18 +173,26 @@ describe('section: ListItemsSection', () => {
     const menuOf = (name: string) =>
       screen.queryByRole('menu', { name: `Menu ${name}` });
 
-    it.each(REMOVALS)(
-      'should move the focus to the next card, where removal $removal',
-      async ({ emulate }) => {
+    // An empty selector leaves the section its default cells, as none does.
+    const SELECTORS = [
+      { selector: 'no', cellSelector: undefined },
+      { selector: 'an empty', cellSelector: '' },
+    ];
+
+    it.each(
+      REMOVALS.flatMap((removal) =>
+        SELECTORS.map((selector) => ({ ...removal, ...selector }))
+      ),
+    )(
+      'should move the focus to the next card, given $selector cell selector, where removal $removal',
+      async ({ emulate, cellSelector }) => {
         const { rerender } = render(ListItemsSectionHost, {
-          props: { status: WITH_DEVS },
+          props: { status: WITH_DEVS, cellSelector },
         });
         emulate();
 
         card('Silo').focus();
-        await rerender({
-          status: SILO_REMOVED,
-        });
+        await rerender({ status: SILO_REMOVED, cellSelector });
 
         expect(card('Devs')).toHaveFocus();
       },

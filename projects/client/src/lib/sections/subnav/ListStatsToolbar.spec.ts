@@ -1,5 +1,6 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -447,7 +448,7 @@ describe('section: ListStatsToolbar', () => {
     it('should hold the spinner while the host loads', async () => {
       const { container } = await renderToolbar({ host: { loading: true } });
 
-      expect(container.querySelector('.trakt-pending-spinner')).not.toBeNull();
+      expect(pendingSpinnerOf(container)).not.toBeNull();
     });
   });
 

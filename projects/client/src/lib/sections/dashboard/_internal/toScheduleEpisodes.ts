@@ -1,6 +1,6 @@
 import { hasEpisodeTypeTag } from '$lib/components/badges/hasEpisodeTypeTag.ts';
 import type { ScheduleEpisodeProps } from '$lib/components/media/ScheduleEpisodeProps.ts';
-import { toLineKey } from '$lib/features/dashboard/toLineKey.ts';
+import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
 import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
 import {
   EpisodeComputedType,

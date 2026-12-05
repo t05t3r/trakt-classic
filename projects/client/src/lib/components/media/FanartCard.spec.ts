@@ -1,6 +1,7 @@
 import HintHost from '$lib/components/tooltip/HintHost.svelte';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { cardActions } from '$test/beds/media/cardActions.ts';
+import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
@@ -41,6 +42,12 @@ const placeholder = createRawSnippet(() => ({
   render: () => '<img src="/img/placeholder.svg" alt="" aria-hidden="true">',
 }));
 
+const LOGO_SRC = '/img/logo.png';
+
+const logo = createRawSnippet(() => ({
+  render: () => `<img src="${LOGO_SRC}" alt="">`,
+}));
+
 const caption = createRawSnippet(() => ({
   render: () => '<span class="tag">6 Jul 2026 20:04</span>',
 }));
@@ -69,7 +76,7 @@ function renderCard(props: Partial<FanartCardProps> = {}) {
 describe('component: FanartCard', () => {
   describe('titles', () => {
     it('should title a movie with its year after the name, linked to the movie', () => {
-      renderCard();
+      const { root } = renderCard();
 
       const title = screen.getByRole('heading', { level: 3 });
       expect(title).toHaveTextContent('The Batman 2022');
@@ -78,7 +85,7 @@ describe('component: FanartCard', () => {
         'href',
         '/movies/the-batman-2022',
       );
-      expect(screen.queryByRole('heading', { level: 5 })).toBeNull();
+      expect(showLineOf(root)).toBeNull();
     });
 
     it('should title a movie without a year by its name alone', () => {
@@ -90,38 +97,67 @@ describe('component: FanartCard', () => {
     });
 
     it("should title an episode with its number in bold, under its show's name", () => {
-      renderCard({ media: EPISODE, href: EPISODE_HREF });
+      const { root } = renderCard({ media: EPISODE, href: EPISODE_HREF });
 
-      const title = screen.getByRole('heading', {
-        level: 3,
-        name: '1x05 What to Expect on Your Trip',
-      });
+      const title = screen.getByRole('heading', { level: 3 });
       expect(title.querySelector('b')).toHaveTextContent('1x05');
       expect(title.querySelector('a')).toHaveAttribute('href', EPISODE_HREF);
-      expect(screen.getByRole('heading', { level: 5 })).toHaveTextContent(
-        "Widow's Bay",
-      );
+      expect(showLineOf(root)).toHaveTextContent("Widow's Bay");
     });
 
+    it.each(
+      [
+        ['without a logo', {}],
+        ['under a logo, which hides the show line', { variant: 'logo', logo }],
+      ] as const,
+    )(
+      "should name an episode's heading by its show and the episode, %s",
+      (_, props) => {
+        renderCard({
+          media: EPISODE,
+          href: EPISODE_HREF,
+          showHref: '/shows/widow-s-bay',
+          ...props,
+        });
+
+        expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
+          "Widow's Bay 1x05 What to Expect on Your Trip",
+        );
+      },
+    );
+
     it("should link an episode's show name to the show", () => {
-      renderCard({
+      const { root } = renderCard({
         media: EPISODE,
         href: EPISODE_HREF,
         showHref: '/shows/widow-s-bay',
       });
 
-      const show = screen.getByRole('heading', { level: 5 });
-      expect(show.querySelector('a')).toHaveAttribute(
+      expect(showLineOf(root)?.querySelector('a')).toHaveAttribute(
         'href',
         '/shows/widow-s-bay',
       );
     });
 
-    it("should leave an episode's show name unlinked without a show link", () => {
-      renderCard({ media: EPISODE, href: EPISODE_HREF });
+    it("should keep an episode's show line out of the outline, the title its one heading", () => {
+      const { root } = renderCard({
+        media: EPISODE,
+        href: EPISODE_HREF,
+        showHref: '/shows/widow-s-bay',
+      });
 
-      expect(screen.getByRole('heading', { level: 5 }).querySelector('a'))
-        .toBeNull();
+      expect(showLineOf(root)).toHaveTextContent("Widow's Bay");
+      expect(screen.getAllByRole('heading')).toEqual([
+        screen.getByRole('heading', { level: 3 }),
+      ]);
+    });
+
+    it("should leave an episode's show name unlinked without a show link", () => {
+      const { root } = renderCard({ media: EPISODE, href: EPISODE_HREF });
+
+      const show = assertDefined(showLineOf(root));
+      expect(show).toHaveTextContent("Widow's Bay");
+      expect(show.querySelector('a')).toBeNull();
     });
 
     it("should leave an episode's show line out when asked never to show it, keeping the show in the tooltip", async () => {
@@ -133,7 +169,7 @@ describe('component: FanartCard', () => {
         showLine: 'never',
       });
 
-      expect(screen.queryByRole('heading', { level: 5 })).toBeNull();
+      expect(showLineOf(root)).toBeNull();
       expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
         '1x05 What to Expect on Your Trip',
       );
@@ -146,7 +182,7 @@ describe('component: FanartCard', () => {
 
     it('should title a show with its year after the name, linked to the show, and no show line', async () => {
       stubClientRects();
-      const { fanart } = renderCard({
+      const { root, fanart } = renderCard({
         media: { type: 'show', title: 'I Will Find You', year: 2026 },
         href: '/shows/i-will-find-you',
       });
@@ -158,7 +194,7 @@ describe('component: FanartCard', () => {
         'href',
         '/shows/i-will-find-you',
       );
-      expect(screen.queryByRole('heading', { level: 5 })).toBeNull();
+      expect(showLineOf(root)).toBeNull();
       expect(await hoverTooltipLines(fanart)).toEqual(['I Will Find You']);
     });
 
@@ -179,24 +215,21 @@ describe('component: FanartCard', () => {
     it("should show an episode's show line at every width by default", () => {
       const { root } = renderCard({ media: EPISODE, href: EPISODE_HREF });
 
-      expect(screen.getByRole('heading', { level: 5 })).toHaveTextContent(
-        "Widow's Bay",
-      );
+      expect(showLineOf(root)).toHaveTextContent("Widow's Bay");
       expect(root).toHaveAttribute('data-show-line', 'always');
     });
 
-    it("should mark an episode's show line for phones only when asked, still rendering it above the title", () => {
+    it("should mark an episode's show line for phones only when asked, still rendering it first in the title's heading", () => {
       const { root } = renderCard({
         media: EPISODE,
         href: EPISODE_HREF,
         showLine: 'phone',
       });
 
-      const show = screen.getByRole('heading', { level: 5 });
+      const show = showLineOf(root);
       expect(show).toHaveTextContent("Widow's Bay");
-      expect(show.nextElementSibling).toBe(
-        screen.getByRole('heading', { level: 3 }),
-      );
+      expect(screen.getByRole('heading', { level: 3 }).firstElementChild)
+        .toBe(show);
       expect(root).toHaveAttribute('data-show-line', 'phone');
     });
   });
@@ -319,6 +352,50 @@ describe('component: FanartCard', () => {
       const { root } = renderCard({ media: EPISODE, href: EPISODE_HREF });
 
       expect(root).toHaveAttribute('data-type', 'episode');
+    });
+  });
+
+  // Dimming the art is CSS keyed on this attribute.
+  describe('logo variant', () => {
+    it('should leave the art undimmed by default', () => {
+      const { root } = renderCard();
+
+      expect(root).not.toHaveAttribute('data-variant');
+    });
+
+    it("should dim the art, set the logo inside the art link and keep an episode's show line for screen readers only, unlinked", () => {
+      const { root } = renderCard({
+        media: EPISODE,
+        href: EPISODE_HREF,
+        showHref: '/shows/widow-s-bay',
+        variant: 'logo',
+        logo,
+      });
+
+      expect(root).toHaveAttribute('data-variant', 'logo');
+      expect(artLink().querySelector('.media-logo img'))
+        .toHaveAttribute('src', LOGO_SRC);
+      const show = assertDefined(showLineOf(root));
+      expect(show).toHaveTextContent("Widow's Bay");
+      expect(show).toHaveClass('is-visually-hidden');
+      expect(show.querySelector('a')).toBeNull();
+      expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
+        '1x05 What to Expect on Your Trip',
+      );
+    });
+
+    it("should dim the art of a card with no logo and keep an episode's show line", () => {
+      const { root } = renderCard({
+        media: EPISODE,
+        href: EPISODE_HREF,
+        variant: 'logo',
+      });
+
+      expect(root).toHaveAttribute('data-variant', 'logo');
+      expect(artLink().querySelector('.media-logo')).toBeNull();
+      const show = showLineOf(root);
+      expect(show).toHaveTextContent("Widow's Bay");
+      expect(show).not.toHaveClass('is-visually-hidden');
     });
   });
 

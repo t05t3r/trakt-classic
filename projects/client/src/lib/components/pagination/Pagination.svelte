@@ -4,6 +4,7 @@
   import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
   import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
   import IconDots from '@tabler/icons-svelte/icons/dots';
+  import PaginationStep from './_internal/PaginationStep.svelte';
   import { paginationWindow } from './_internal/paginationWindow.ts';
   import { toPageHref } from './_internal/toPageHref.ts';
   import type { PaginationProps } from './PaginationProps.ts';
@@ -33,21 +34,13 @@
 
 {#snippet end(direction: PaginationEnd, target: number | null)}
   {@const { label, icon: Arrow } = ENDS[direction]}
-  {#if target === null}
-    <!-- Not an anchor, which the router would preload; announced disabled, it takes no focus and goes nowhere. -->
-    <span
-      class="pagination-entry"
-      role="link"
-      aria-disabled="true"
-      aria-label={label()}
-    >
-      <Arrow class="pagination-icon trakt-icon-directional" aria-hidden="true" />
-    </span>
-  {:else}
-    <a class="pagination-entry" href={hrefTo(target)} aria-label={label()}>
-      <Arrow class="pagination-icon trakt-icon-directional" aria-hidden="true" />
-    </a>
-  {/if}
+  <PaginationStep
+    href={target === null ? null : hrefTo(target)}
+    class="pagination-entry"
+    label={label()}
+  >
+    <Arrow class="pagination-icon trakt-icon-directional" aria-hidden="true" />
+  </PaginationStep>
 {/snippet}
 
 {#if total > 1}
@@ -96,7 +89,7 @@
     }
 
     // Every entry takes the row's height, so an arrow centres on the digits.
-    .pagination-entry {
+    :global(.pagination-entry) {
       display: flex;
       align-items: center;
       padding: var(--ni-6) var(--ni-12);
@@ -113,12 +106,12 @@
       font-weight: var(--font-weight-heading-heavy);
     }
 
-    .pagination-entry[aria-disabled='true'] {
+    :global(.pagination-entry[aria-disabled='true']) {
       cursor: not-allowed;
     }
 
     @include for-mouse {
-      .pagination-entry[href]:hover {
+      :global(.pagination-entry[href]:hover) {
         color: var(--color-link);
       }
 

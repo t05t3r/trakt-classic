@@ -797,9 +797,9 @@ describe('section: HistoryPage', () => {
       });
 
       it('should drop the title when the filter moves to another title', async () => {
-        const OTHER_URL = `${HISTORY_SHOWS_URL.replace('*', '')}/13`;
+        const otherUrl = `${HISTORY_SHOWS_URL.replace('*', '')}/13`;
         servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
-        const other = holdRequest({ method: 'get', url: OTHER_URL });
+        const other = holdRequest({ method: 'get', url: otherUrl });
         const { setShow } = await renderFollowed();
         expect(await screen.findByText('Silo', { selector: '.banner-name' }))
           .toBeVisible();

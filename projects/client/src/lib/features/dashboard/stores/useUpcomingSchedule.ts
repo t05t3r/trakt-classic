@@ -23,6 +23,7 @@ export function useUpcomingSchedule(): Observable<
     tab: 'shows-movies',
     startDate: formatLocalDate(start),
     days: WINDOW_DAYS,
+    group: true,
   });
 
   return useQuery(query).pipe(

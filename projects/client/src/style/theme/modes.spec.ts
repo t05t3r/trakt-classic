@@ -60,6 +60,13 @@ describe('style: modes', () => {
     expect(media).not.toContain('--icon-size-seasons-box');
   });
 
+  it("should colour the sidenav's collapse glyph and the disabled prev / next step as Classic's #666 and #444", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-sidenav-collapse: var(--shade-640);');
+    expect(root).toContain('--color-prev-next-disabled: var(--shade-760);');
+  });
+
   it.each(METACRITIC_LOGOS)(
     'should fill the %s metacritic logo ring with its metascore band colour',
     async (band, svg) => {

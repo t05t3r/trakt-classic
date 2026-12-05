@@ -41,11 +41,10 @@
 </section>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-section-state {
-    /* It takes focus only as a fallback target, and a ring would outline the whole section. */
-    &:focus {
-      outline: none;
-    }
+    @include fallback-focus-target;
 
     .section-state-header {
       display: flex;

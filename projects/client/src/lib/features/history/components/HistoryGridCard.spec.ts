@@ -3,6 +3,8 @@ import type {
   HistoryRow,
 } from '$lib/features/history/stores/useHistoryItems.ts';
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
+import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
+import { REMOVE_SILO } from '$mocks/data/media-actions/REMOVE_SILO.ts';
 import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
 import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
 import { MOVIE_PLAY } from '$mocks/data/users/MOVIE_PLAY.ts';
@@ -155,7 +157,7 @@ describe('component: HistoryGridCard', () => {
     it('should read a partly watched show card selected and ask Watch remaining, Remove all or Nothing, with no single-play choice', async () => {
       await renderCard(rowOf(SHOW_PLAYS));
 
-      const watch = await settledButton('Remove "Silo" from your History');
+      const watch = await settledButton(REMOVE_SILO);
       expect(watch).toHaveClass('is-selected');
       await userEvent.click(watch);
 
@@ -181,7 +183,7 @@ describe('component: HistoryGridCard', () => {
           rowOf({ ...SHOW_PLAYS, show: { ...SHOW_PLAYS.show, ...fields } }),
         );
 
-        expect(await settledButton('Remove "Silo" from your History'))
+        expect(await settledButton(REMOVE_SILO))
           .toHaveClass('is-selected');
       },
     );
@@ -225,7 +227,7 @@ describe('component: HistoryGridCard', () => {
       ).toBeVisible();
 
       await userEvent.click(
-        await settledButton('Remove "Freedom Day" from your History'),
+        await settledButton(REMOVE_FREEDOM_DAY),
       );
       await answerDialog('Remove from history?', 'Only this play');
 

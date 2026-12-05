@@ -12,6 +12,7 @@ import { cards } from '$test/beds/dashboard/cards.ts';
 import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
@@ -96,7 +97,7 @@ describe('section: WatchlistSection', () => {
       const heading = within(region).getByRole('heading', { level: 2 });
       expect(region).toHaveAttribute('aria-busy', 'true');
       expect(heading).toHaveTextContent('Watchlist');
-      expect(heading.querySelector('.section-title-spinner')).not.toBeNull();
+      expect(pendingSpinnerOf(heading)).not.toBeNull();
       expect(region.querySelector('.help-text'))
         .toHaveTextContent('Sorted by Rank');
       expect(region.querySelector('.trakt-empty-state')).toBeNull();

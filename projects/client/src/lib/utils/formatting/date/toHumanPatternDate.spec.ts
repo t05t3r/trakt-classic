@@ -18,6 +18,7 @@ describe('util: toHumanPatternDate', () => {
     expect(toHumanPatternDate(DATE, 'd')).toBe('6');
     expect(toHumanPatternDate(DATE, 'HH:mm')).toBe('20:04');
     expect(toHumanPatternDate(DATE, 'MMMM d')).toBe('July 6');
+    expect(toHumanPatternDate(DATE, 'MMMM')).toBe('July');
   });
 
   it('should return an empty string for an invalid date', () => {

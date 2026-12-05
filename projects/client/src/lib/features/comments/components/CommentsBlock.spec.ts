@@ -17,6 +17,7 @@ import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts
 import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -184,7 +185,7 @@ describe('component: CommentsBlock', () => {
     renderBlock();
     await likes.requested;
 
-    const spinner = panel().querySelector('.trakt-pending-spinner');
+    const spinner = pendingSpinnerOf(panel());
     const pane = panel().firstElementChild;
     likes.release();
 
@@ -192,7 +193,7 @@ describe('component: CommentsBlock', () => {
     expect(pane).toHaveAttribute('aria-busy', 'true');
     expect(await screen.findAllByRole('article')).not.toHaveLength(0);
     expect(pane).toHaveAttribute('aria-busy', 'false');
-    expect(panel().querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(panel())).toBeNull();
   });
 
   it("should keep the pane's spinner until the viewer's settings land", async () => {
@@ -204,7 +205,7 @@ describe('component: CommentsBlock', () => {
     await waitFor(() => expect(searches).toHaveLength(1));
     await waitNegativeClaim();
 
-    const spinner = panel().querySelector('.trakt-pending-spinner');
+    const spinner = pendingSpinnerOf(panel());
     const cards = screen.queryAllByRole('article');
     settings.release();
 

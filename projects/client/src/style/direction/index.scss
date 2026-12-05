@@ -10,7 +10,8 @@
 /*
   Transforms are never direction-aware, so a physical translateX(+n) keeps
   pointing the same way under RTL. Multiply the inline offset by --rtl-sign
-  (1 in LTR, -1 in RTL) to mirror translate-driven motion.
+  (1 in LTR, -1 in RTL) to mirror translate-driven motion, and derive the
+  transform-origin of a scale that grows from the inline start from it.
 */
 :root {
   --rtl-sign: 1;

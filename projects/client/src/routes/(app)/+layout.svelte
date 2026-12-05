@@ -21,6 +21,8 @@
 </AuthProvider>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   /* On a page shorter than the viewport, the footer sits at its bottom. */
   .trakt-app-frame {
     display: flex;
@@ -33,10 +35,7 @@
       flex-grow: 1;
       isolation: isolate;
 
-      /* It takes focus only as a fallback target, and a ring would outline the whole content. */
-      &:focus {
-        outline: none;
-      }
+      @include fallback-focus-target;
     }
   }
 </style>

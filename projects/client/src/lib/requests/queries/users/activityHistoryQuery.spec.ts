@@ -84,9 +84,9 @@ describe('activityHistoryQuery', () => {
   });
 
   it("should read a season's plays from its typed route, with the same mapping", async () => {
-    const SEASON_ID = 456019;
+    const seasonId = 456019;
     servePaged({
-      url: `${HISTORY_SEASONS_URL}/${SEASON_ID}`,
+      url: `${HISTORY_SEASONS_URL}/${seasonId}`,
       body: ActivityHistoryResponseMock,
     });
     const read = () =>
@@ -96,7 +96,7 @@ describe('activityHistoryQuery', () => {
             activityHistoryQuery({
               slug: 'me',
               limit: 10,
-              seasonId: SEASON_ID,
+              seasonId,
             }),
           ),
         mapper: mapToEntries,
@@ -107,7 +107,7 @@ describe('activityHistoryQuery', () => {
       { pathIncludes: '/history' },
     );
 
-    expect(requests).toEqual([`GET /users/me/history/seasons/${SEASON_ID}`]);
+    expect(requests).toEqual([`GET /users/me/history/seasons/${seasonId}`]);
   });
 
   it('should keep its data fresh for 15 minutes', () => {

@@ -8,6 +8,7 @@ import { DEVS_SHOW } from '$mocks/data/media-actions/DEVS_SHOW.ts';
 import { DEVS_SPECIALS_SEASON } from '$mocks/data/media-actions/DEVS_SPECIALS_SEASON.ts';
 import { HERETIC_MOVIE_PROPS } from '$mocks/data/media-actions/HERETIC_MOVIE_PROPS.ts';
 import { NO_MOVIES } from '$mocks/data/media-actions/NO_MOVIES.ts';
+import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { SILO_EPISODE } from '$mocks/data/media-actions/SILO_EPISODE.ts';
 import { SILO_FIRST_SEASON } from '$mocks/data/media-actions/SILO_FIRST_SEASON.ts';
 import { SILO_SECOND_SEASON } from '$mocks/data/media-actions/SILO_SECOND_SEASON.ts';
@@ -808,7 +809,7 @@ describe('store: useWatched', () => {
       const requests = await captureRequests(async () => {
         const removed = removeOrWatchRemaining();
         await screen.findByText(
-          'Remove the play of "Heretic" from your history?',
+          REMOVE_HERETIC_PLAY_PROMPT,
         );
         await answerDialog('Remove from history?', 'Remove from History');
         await removed;
@@ -1893,7 +1894,7 @@ describe('store: useWatched', () => {
       const requests = await captureRequests(async () => {
         const removed = first.removeOrWatchRemaining();
         await screen.findByText(
-          'Remove the play of "Heretic" from your history?',
+          REMOVE_HERETIC_PLAY_PROMPT,
         );
         await second.add();
         playsBeforeConfirm.push(await firstValueFrom(first.plays));

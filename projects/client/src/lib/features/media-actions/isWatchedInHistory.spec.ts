@@ -1,23 +1,15 @@
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
-import { WatchedMoviesMappedMock } from '$mocks/data/users/mapped/WatchedMoviesMappedMock.ts';
-import { WatchedShowsMappedMock } from '$mocks/data/users/mapped/WatchedShowsMappedMock.ts';
+import { USER_HISTORY } from '$mocks/data/users/USER_HISTORY.ts';
 import { describe, expect, it } from 'vitest';
 import {
   isWatchedInHistory,
   type WatchedInHistoryTarget,
 } from './isWatchedInHistory.ts';
-
-// Silo's history holds one play of 1x01; Devs's, all eight regular episodes.
-const HISTORY: UserHistory = {
-  movies: new Map(WatchedMoviesMappedMock.map((movie) => [movie.id, movie])),
-  shows: new Map(WatchedShowsMappedMock.map((show) => [show.id, show])),
-};
 
 function siloSeason({ number, aired }: { number: number; aired: number }) {
   return {
@@ -28,7 +20,7 @@ function siloSeason({ number, aired }: { number: number; aired: number }) {
 }
 
 function isWatched(target: WatchedInHistoryTarget) {
-  return isWatchedInHistory({ target, history: HISTORY });
+  return isWatchedInHistory({ target, history: USER_HISTORY });
 }
 
 describe('isWatchedInHistory', () => {

@@ -1,3 +1,7 @@
+import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
+import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
+import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
+import { REMOVE_SILO_FAVORITE } from '$mocks/data/media-actions/REMOVE_SILO_FAVORITE.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
@@ -16,8 +20,10 @@ import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
@@ -129,7 +135,7 @@ describe('section: RecentlyWatchedSection', () => {
     const heading = within(region).getByRole('heading', { level: 2 });
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(heading).toHaveTextContent('Recently Watched');
-    expect(heading.querySelector('.section-title-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(heading)).not.toBeNull();
     expect(region.querySelector('.help-text')).toBeNull();
     expect(region.querySelector('.trakt-empty-state')).toBeNull();
     expect(cards(region, CARD_SELECTOR)).toEqual([]);
@@ -171,7 +177,7 @@ describe('section: RecentlyWatchedSection', () => {
     expect(
       await within(region).findByRole('heading', {
         level: 3,
-        name: '1x01 Freedom Day',
+        name: 'Silo 1x01 Freedom Day',
       }),
     ).toBeVisible();
   });
@@ -233,7 +239,7 @@ describe('section: RecentlyWatchedSection', () => {
         .toHaveAttribute('href', '/movies/heretic-2024');
       expect(within(movie).getByRole('link', { name: 'Heretic 2024' }))
         .toHaveAttribute('href', '/movies/heretic-2024');
-      expect(movie.querySelector('h5')).toBeNull();
+      expect(showLineOf(movie)).toBeNull();
     });
 
     it("should show the episode's screenshot and the movie's fanart", async () => {
@@ -350,9 +356,9 @@ describe('section: RecentlyWatchedSection', () => {
       const icons = await settledIcons(episode, 3);
 
       expect(ariaLabelsOf(icons)).toEqual([
-        'Remove "Freedom Day" from your History',
+        REMOVE_FREEDOM_DAY,
         'Add or remove "Freedom Day" from lists',
-        'Remove "Silo" from your Favorites',
+        REMOVE_SILO_FAVORITE,
       ]);
       expect(episode.querySelector('.trakt-quick-actions'))
         .toHaveAttribute('data-size', 'full');
@@ -380,7 +386,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       expect(watch).toHaveAttribute(
         'aria-label',
-        'Remove "Freedom Day" from your History',
+        REMOVE_FREEDOM_DAY,
       );
       expect(watch).toHaveClass('is-selected');
     });
@@ -399,7 +405,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       expect(watch).toHaveAttribute(
         'aria-label',
-        'Remove "Freedom Day" from your History',
+        REMOVE_FREEDOM_DAY,
       );
       expect(watch).toHaveClass('is-selected');
       expect(episode.querySelector('.trakt-community-rating')).toBeNull();
@@ -418,7 +424,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       expect(watch).toHaveAttribute(
         'aria-label',
-        'Remove "Heretic" from your History',
+        REMOVE_HERETIC,
       );
       expect(watch).toHaveClass('is-selected');
       await waitFor(() => expect(releases.length).toBeGreaterThan(0));
@@ -463,7 +469,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       expect(watch).toHaveAttribute(
         'aria-label',
-        'Remove "Freedom Day" from your History',
+        REMOVE_FREEDOM_DAY,
       );
       expect(watch).toHaveClass('is-selected');
       expect(episode.querySelector('.trakt-community-rating')).toBeNull();
@@ -506,7 +512,7 @@ describe('section: RecentlyWatchedSection', () => {
       await waitFor(() => expect(watch).toHaveAttribute('aria-busy', 'true'));
       expect(watch).toHaveAttribute(
         'aria-label',
-        'Remove "Freedom Day" from your History',
+        REMOVE_FREEDOM_DAY,
       );
       expect(episode).toContainElement(watch);
     });
@@ -518,7 +524,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       expect(icons.at(2)).toHaveAttribute(
         'aria-label',
-        'Remove "Heretic" from your Favorites',
+        REMOVE_HERETIC_FAVORITE,
       );
     });
   });

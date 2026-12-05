@@ -1,8 +1,16 @@
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
+import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
+import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
+import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
+import { REMOVE_SILO } from '$mocks/data/media-actions/REMOVE_SILO.ts';
+import { REMOVE_SILO_FAVORITE } from '$mocks/data/media-actions/REMOVE_SILO_FAVORITE.ts';
+import { WATCH_FIRST_TO_FAVORITE } from '$mocks/data/media-actions/WATCH_FIRST_TO_FAVORITE.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
@@ -55,12 +63,11 @@ const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 const UNAIRED = new Date(Date.now() + time.weeks(1));
 
-const spinnerOf = (element: Element) =>
-  element.querySelector('.trakt-pending-spinner');
-
 const button = (name: string) => screen.getByRole('button', { name });
 
-const REMOVE_SILO = 'Remove "Silo" from your History';
+const REMOVE_MATRIX = 'Remove "The Matrix" from your History';
+const REMOVE_DEVS = 'Remove "Devs" from your History';
+const REMOVE_DEVS_SEASON = 'Remove "Season 1 of Devs" from your History';
 
 const WATCH_REMAINING_PROMPT = 'What would you like to do?';
 const REMOVE_ALL = { dialog: WATCH_REMAINING_PROMPT, button: 'Remove all' };
@@ -86,8 +93,8 @@ describe('component: QuickActions', () => {
     {
       target: HERETIC_ACTIONS_TARGET,
       selected: [
-        'Remove "Heretic" from your History',
-        'Remove "Heretic" from your Favorites',
+        REMOVE_HERETIC,
+        REMOVE_HERETIC_FAVORITE,
       ],
       unselected: ['Add or remove "Heretic" from lists'],
     },
@@ -96,7 +103,7 @@ describe('component: QuickActions', () => {
       selected: ['Add or remove "The Matrix" from lists'],
       unselected: [
         'Mark "The Matrix" as watched',
-        'Add "The Matrix" to your Favorites, Watch it first to favorite it',
+        `Add "The Matrix" to your Favorites, ${WATCH_FIRST_TO_FAVORITE}`,
       ],
     },
   ])(
@@ -123,7 +130,7 @@ describe('component: QuickActions', () => {
     },
     {
       target: HERETIC_ACTIONS_TARGET,
-      name: 'Remove "Heretic" from your Favorites',
+      name: REMOVE_HERETIC_FAVORITE,
       text: 'Added to Favorites on 16 Jan 2025',
     },
     {
@@ -148,13 +155,13 @@ describe('component: QuickActions', () => {
     {
       kind: 'show on the dropped shows',
       target: { ...DEVS_ACTIONS_TARGET, episode: { count: 30 } },
-      remove: 'Remove "Devs" from your History',
+      remove: REMOVE_DEVS,
       body: { shows: [{ ids: { trakt: DEVS.id } }] },
     },
     {
       kind: 'season',
       target: DEVS_SEASON_ACTIONS_TARGET,
-      remove: 'Remove "Season 1 of Devs" from your History',
+      remove: REMOVE_DEVS_SEASON,
       body: { seasons: [{ ids: { trakt: DEVS_SEASON_ACTIONS_TARGET.id } }] },
     },
   ])('for a partly watched $kind', ({ target, remove, body }) => {
@@ -291,7 +298,7 @@ describe('component: QuickActions', () => {
     {
       icon: 'a selected favourite',
       target: HERETIC_ACTIONS_TARGET,
-      name: 'Remove "Heretic" from your Favorites',
+      name: REMOVE_HERETIC_FAVORITE,
       write: 'POST /sync/favorites/remove',
     },
   ])('should send $write from $icon', async ({ target, name, write }) => {
@@ -310,12 +317,12 @@ describe('component: QuickActions', () => {
     });
 
     await userEvent.click(
-      await settledButton('Remove "Heretic" from your History'),
+      await settledButton(REMOVE_HERETIC),
     );
 
     expect(
       await screen.findByText(
-        'Remove the play of "Heretic" from your history?',
+        REMOVE_HERETIC_PLAY_PROMPT,
       ),
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Only this play' })).toBeNull();
@@ -324,8 +331,6 @@ describe('component: QuickActions', () => {
   });
 
   describe('with a history id', () => {
-    const REMOVE_MATRIX = 'Remove "The Matrix" from your History';
-
     const renderPlay = () =>
       renderComponent(QuickActions, {
         props: { target: MATRIX_ACTIONS_TARGET, historyId: HISTORY_ID },
@@ -501,9 +506,6 @@ describe('component: QuickActions', () => {
 
   describe('hover text of the watch icon', () => {
     const HERETIC_WITH_RUNTIME = { ...HERETIC_ACTIONS_TARGET, runtime: 53 };
-    const REMOVE_HERETIC = 'Remove "Heretic" from your History';
-    const REMOVE_DEVS = 'Remove "Devs" from your History';
-    const REMOVE_DEVS_SEASON = 'Remove "Season 1 of Devs" from your History';
 
     it.each(
       [
@@ -713,9 +715,9 @@ describe('component: QuickActions', () => {
     renderComponent(QuickActions, { props: { target: MATRIX_ACTIONS_TARGET } });
     await userEvent.click(await settledButton('Mark "The Matrix" as watched'));
     const icon = await screen.findByRole('button', {
-      name: 'Remove "The Matrix" from your History',
+      name: REMOVE_MATRIX,
     });
-    await waitFor(() => expect(spinnerOf(icon)).not.toBeNull());
+    await waitFor(() => expect(pendingSpinnerOf(icon)).not.toBeNull());
 
     await userEvent.click(icon);
 
@@ -748,7 +750,7 @@ describe('component: QuickActions', () => {
     renderComponent(QuickActionsHost, {
       props: { targets: [HERETIC_ACTIONS_TARGET, MATRIX_ACTIONS_TARGET] },
     });
-    const watched = await settledButton('Remove "Heretic" from your History');
+    const watched = await settledButton(REMOVE_HERETIC);
     await userEvent.click(await settledButton('Mark "The Matrix" as watched'));
     await refetch.requested;
     await waitFor(() =>
@@ -782,7 +784,7 @@ describe('component: QuickActions', () => {
     expect(icon).toHaveClass('is-selected');
     expect(icon).toHaveAttribute('aria-disabled', 'false');
     expect(icon).toHaveAttribute('aria-busy', 'false');
-    expect(spinnerOf(icon)).toBeNull();
+    expect(pendingSpinnerOf(icon)).toBeNull();
   });
 
   describe('a Target that has not been released', () => {
@@ -813,7 +815,7 @@ describe('component: QuickActions', () => {
       renderComponent(QuickActions, {
         props: { target: { ...HERETIC_ACTIONS_TARGET, airDate: UNAIRED } },
       });
-      const icon = await settledButton('Remove "Heretic" from your History');
+      const icon = await settledButton(REMOVE_HERETIC);
 
       await userEvent.click(icon);
       serveMoviePlays([]);
@@ -831,9 +833,6 @@ describe('component: QuickActions', () => {
   });
 
   describe('a title with Plays and nothing aired, off History', () => {
-    const REMOVE_HERETIC = 'Remove "Heretic" from your History';
-    const REMOVE_DEVS = 'Remove "Devs" from your History';
-    const REMOVE_DEVS_SEASON = 'Remove "Season 1 of Devs" from your History';
     const SHOW = {
       ...DEVS_ACTIONS_TARGET,
       airDate: null,
@@ -906,8 +905,8 @@ describe('component: QuickActions', () => {
       props: { target: SILO_EPISODE_ACTIONS_TARGET, favorite: true },
     });
 
-    const watch = await settledButton('Remove "Freedom Day" from your History');
-    const favorite = await settledButton('Remove "Silo" from your Favorites');
+    const watch = await settledButton(REMOVE_FREEDOM_DAY);
+    const favorite = await settledButton(REMOVE_SILO_FAVORITE);
 
     expect(watch).toHaveClass('is-selected');
     expect(favorite).toHaveClass('is-selected');
@@ -923,7 +922,7 @@ describe('component: QuickActions', () => {
     });
 
     await userEvent.click(
-      await settledButton('Remove "Silo" from your Favorites'),
+      await settledButton(REMOVE_SILO_FAVORITE),
     );
 
     await waitFor(() =>
@@ -1001,7 +1000,7 @@ describe('component: QuickActions', () => {
       });
 
       await userEvent.click(
-        await settledButton('Remove "Silo" from your Favorites'),
+        await settledButton(REMOVE_SILO_FAVORITE),
       );
 
       await waitFor(() =>
@@ -1011,8 +1010,6 @@ describe('component: QuickActions', () => {
   });
 
   describe("the favourite's Play gate", () => {
-    const BLOCKED_REASON = 'Watch it first to favorite it';
-
     // Its show's watched history holds plays of other seasons only.
     const DEVS_SECOND_SEASON: QuickActionsTarget = {
       ...DEVS_SEASON_ACTIONS_TARGET,
@@ -1027,7 +1024,7 @@ describe('component: QuickActions', () => {
         props: { target: MATRIX_ACTIONS_TARGET, favorite: true },
       });
       const icon = await screen.findByRole('button', {
-        name: new RegExp(`to your Favorites, ${BLOCKED_REASON}$`),
+        name: new RegExp(`to your Favorites, ${WATCH_FIRST_TO_FAVORITE}$`),
       });
 
       await userEvent.click(icon);
@@ -1039,7 +1036,7 @@ describe('component: QuickActions', () => {
       expect(icon).toHaveClass('is-blocked');
       expect(icon).not.toHaveAttribute('title');
       await waitFor(() =>
-        expect(icon).toHaveAccessibleDescription(BLOCKED_REASON)
+        expect(icon).toHaveAccessibleDescription(WATCH_FIRST_TO_FAVORITE)
       );
     });
 
@@ -1085,7 +1082,7 @@ describe('component: QuickActions', () => {
       });
 
       await userEvent.click(
-        await settledButton('Remove "Heretic" from your Favorites'),
+        await settledButton(REMOVE_HERETIC_FAVORITE),
       );
 
       await waitFor(() =>
@@ -1099,7 +1096,7 @@ describe('component: QuickActions', () => {
       props: { target: HERETIC_ACTIONS_TARGET },
     });
 
-    await settledButton('Remove "Heretic" from your History');
+    await settledButton(REMOVE_HERETIC);
     expect(
       screen.getAllByRole('button').map((icon) => icon.dataset.action),
     ).toEqual(['watch', 'list']);

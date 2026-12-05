@@ -1,5 +1,6 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { render, screen } from '@testing-library/svelte';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
 import { createRawSnippet } from 'svelte';
@@ -50,7 +51,7 @@ describe('component: SectionHeader', () => {
     const title = Array.from(heading.childNodes).find(
       (node) => node.nodeType === Node.TEXT_NODE,
     );
-    const spinner = heading.querySelector('.trakt-pending-spinner');
+    const spinner = pendingSpinnerOf(heading);
 
     expect(title?.textContent).toBe('Up Next');
     expect(follows(assertDefined(title), assertDefined(spinner))).toBe(true);
@@ -60,7 +61,7 @@ describe('component: SectionHeader', () => {
     render(SectionHeader, { props: { title: 'Up Next', loading: false } });
 
     const heading = screen.getByRole('heading', { level: 2 });
-    expect(heading.querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(heading)).toBeNull();
   });
 
   it.each([

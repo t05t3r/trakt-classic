@@ -17,8 +17,20 @@
     favorite,
     historyId,
     playedAt,
+    variant,
+    logo,
+    isHeartHidden,
   }: MediaFanartCardProps = $props();
 </script>
+
+<!-- A plain img, not LazyImage: no placeholder exists for a logo. -->
+{#snippet logoImage()}
+  <img class="logo" src={logo} alt="" loading="lazy" decoding="async" />
+{/snippet}
+
+{#snippet communityRating(hasPlay: boolean | undefined)}
+  <CardCommunityRating rating={card.rating} target={card.target} {hasPlay} />
+{/snippet}
 
 <!-- The corner and the strip read their Target once, so a new Target remakes the card. -->
 {#key toTargetKey(card.target.type, card.target.id)}
@@ -29,6 +41,8 @@
     {caption}
     {showLine}
     {titles}
+    {variant}
+    logo={logo ? logoImage : undefined}
   >
     {#snippet image()}
       <LazyImage src={fanart.src} alt={fanart.alt} kind="fanart" />
@@ -43,15 +57,16 @@
         {historyId}
         {playedAt}
         {status}
-      >
-        {#snippet metadata(hasPlay)}
-          <CardCommunityRating
-            rating={card.rating}
-            target={card.target}
-            {hasPlay}
-          />
-        {/snippet}
-      </QuickActions>
+        metadata={isHeartHidden ? undefined : communityRating}
+      />
     {/snippet}
   </FanartCard>
 {/key}
+
+<style lang="scss">
+  .logo {
+    width: var(--fanart-logo-width);
+    height: 100%;
+    object-fit: contain;
+  }
+</style>

@@ -7,30 +7,41 @@ import {
   type CalendarEntry,
   CalendarEntrySchema,
 } from '$lib/requests/models/CalendarEntry.ts';
+import type {
+  CalendarTab,
+  CalendarView,
+} from '$lib/requests/models/CalendarTab.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
 import { parseDateTime } from '$lib/utils/date/parseDateTime.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import type { HotReleaseResponse } from '@trakt/api';
 
-type CalendarTab =
-  | 'shows-movies'
-  | 'shows'
-  | 'premieres'
-  | 'new-shows'
-  | 'finales'
-  | 'movies'
-  | 'streaming'
-  | 'dvd';
-
 type CalendarParams =
-  & {
-    target: 'my' | 'all';
-    tab: Extract<CalendarTab, 'shows-movies'>;
-    startDate: string;
-    days: number;
-  }
+  & CalendarView
+  & { startDate: string; days: number; group: boolean }
   & ApiParams;
+
+type Calendars = ReturnType<typeof api>['calendars'];
+
+// Only the media and shows routes take a group.
+const CALENDAR_ROUTES = {
+  'shows-movies': { method: 'media', groups: true },
+  'shows': { method: 'shows', groups: true },
+  'premieres': { method: 'seasonPremieres', groups: false },
+  'new-shows': { method: 'newShows', groups: false },
+  'finales': { method: 'finales', groups: false },
+  'movies': { method: 'movies', groups: false },
+  'streaming': { method: 'streaming', groups: false },
+  'dvd': { method: 'dvdReleases', groups: false },
+} as const satisfies Record<
+  CalendarTab,
+  { method: keyof Calendars; groups: boolean }
+>;
+
+function sendsGroup({ tab, group }: Pick<CalendarParams, 'tab' | 'group'>) {
+  return group && CALENDAR_ROUTES[tab].groups;
+}
 
 function mapToCalendarMovie(row: HotReleaseResponse): CalendarEntry | null {
   if (row.movie == null) return null;
@@ -71,15 +82,17 @@ function mapToCalendarEntries(row: HotReleaseResponse): CalendarEntry[] {
   return entry ? [entry] : [];
 }
 
+// Annotated, since defineQuery otherwise infers the response of one route only.
 const calendarRequest = (
-  { fetch, target, startDate, days }: CalendarParams,
-) =>
-  api({ fetch })
-    .calendars
-    .media({
+  { fetch, target, tab, startDate, days, group }: CalendarParams,
+): ReturnType<Calendars['media']> => {
+  const { method } = CALENDAR_ROUTES[tab];
+
+  return api({ fetch })
+    .calendars[method]({
       query: {
         extended: 'full,images',
-        group: 'day',
+        ...(sendsGroup({ tab, group }) ? { group: 'day' } : {}),
       },
       params: {
         target,
@@ -87,6 +100,7 @@ const calendarRequest = (
         days,
       },
     });
+};
 
 export const calendarQuery = defineQuery({
   key: 'calendar',
@@ -106,6 +120,7 @@ export const calendarQuery = defineQuery({
     params.tab,
     params.startDate,
     params.days,
+    sendsGroup(params),
   ],
   request: calendarRequest,
   mapper: (response) => response.body.flatMap(mapToCalendarEntries),

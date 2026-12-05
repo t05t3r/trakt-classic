@@ -4,6 +4,7 @@ import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { server } from '$mocks/server.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -66,7 +67,7 @@ describe('section: Last30DaysSection', () => {
     const heading = within(region).getByRole('heading', { level: 2 });
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(heading).toHaveTextContent('Last 30 Days');
-    expect(heading.querySelector('.section-title-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(heading)).not.toBeNull();
     expect(region.querySelector('.help-text')).toBeNull();
     expect(region.querySelector('.trakt-empty-state')).toBeNull();
     expect(within(region).queryAllByRole('link')).toEqual([]);

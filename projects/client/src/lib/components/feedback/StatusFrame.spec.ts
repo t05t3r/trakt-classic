@@ -1,4 +1,6 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
@@ -23,7 +25,9 @@ function renderFrame(
   const { container, rerender } = render(StatusFrame<ReadonlyArray<string>>, {
     props: { status, empty, children: items, ...options },
   });
-  const frame = container.querySelector<HTMLElement>('.trakt-status-frame');
+  const frame = assertDefined(
+    container.querySelector<HTMLElement>('.trakt-status-frame'),
+  );
 
   return { frame, rerender };
 }
@@ -33,7 +37,7 @@ describe('component: StatusFrame', () => {
     const { frame } = renderFrame({ kind: 'loading' });
 
     expect(frame).toHaveAttribute('aria-busy', 'true');
-    expect(frame?.querySelector('.trakt-pending-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(frame)).not.toBeNull();
     expect(frame).toHaveTextContent(/^$/);
   });
 
@@ -41,7 +45,7 @@ describe('component: StatusFrame', () => {
     const { frame } = renderFrame({ kind: 'loading' }, { hasSpinner: false });
 
     expect(frame).toHaveAttribute('aria-busy', 'true');
-    expect(frame?.querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(frame)).toBeNull();
   });
 
   it('should render its empty content when the status holds nothing', () => {
@@ -56,7 +60,7 @@ describe('component: StatusFrame', () => {
 
     expect(frame).toHaveAttribute('aria-busy', 'false');
     expect(frame).toHaveTextContent(/^Silo, Devs$/);
-    expect(frame?.querySelector('.trakt-pending-spinner')).toBeNull();
+    expect(pendingSpinnerOf(frame)).toBeNull();
   });
 
   it('should offer a retry, described by what it is handed', () => {

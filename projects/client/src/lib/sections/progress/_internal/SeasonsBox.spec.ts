@@ -15,6 +15,7 @@ import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '$test/beds/progress/openSeasons.ts';
@@ -155,7 +156,7 @@ describe('component: SeasonsBox', () => {
 
     const list = assertDefined(box.querySelector('.trakt-status-frame'));
     expect(list).toHaveAttribute('aria-busy', 'true');
-    expect(list.querySelector('.trakt-pending-spinner')).not.toBeNull();
+    expect(pendingSpinnerOf(list)).not.toBeNull();
 
     progress.release();
 

@@ -3,14 +3,13 @@
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionError from '$lib/components/feedback/SectionError.svelte';
-  import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
+  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
   import Pagination from '$lib/components/pagination/Pagination.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import ListDescription from '$lib/sections/subnav/ListDescription.svelte';
   import ListTitleBar from '$lib/sections/subnav/ListTitleBar.svelte';
   import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-  import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
   import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
   import type { ListItemsSectionProps } from './ListItemsSectionProps.ts';
 
@@ -21,7 +20,7 @@
     emptyText,
     grid,
     toolbar,
-    cellSelector = '.trakt-poster-grid > li',
+    cellSelector,
   }: ListItemsSectionProps<T> = $props();
 
   const id = $props.id();
@@ -43,57 +42,10 @@
     escapeScope: root,
   });
 
-  // The cells as they stood before the update, so a cell that left keeps its place.
-  let cells: ReadonlyArray<HTMLElement> = [];
-
-  const cellOf = (control: HTMLElement) =>
-    control.closest<HTMLElement>(cellSelector) ?? control;
-
-  const isConnected = (cell: HTMLElement) => cell.isConnected;
-
-  const neighbourOf = (index: number) =>
-    cells.slice(index + 1).find(isConnected) ??
-      cells.slice(0, index).filter(isConnected).at(-1);
-
-  // A control that cannot take the focus leaves it to the retention's fallback.
-  const focusOn = (control: HTMLElement | undefined, options?: FocusOptions) => {
-    if (!control) return false;
-    control.focus(options);
-    return document.activeElement === control;
-  };
-
-  // A card that stays keeps the focus, on its first tabbable control; one that left
-  // hands it to the next card, or the previous one at the end.
-  const refocusCell = (
-    { region, active }: { region: HTMLElement; active: Element | null },
-  ) => {
-    const index = cells.indexOf(region);
-    if (index === -1) return false;
-    // Focus moved elsewhere was moved on purpose.
-    if (active !== document.body && !region.contains(active)) return false;
-
-    // The page keeps its scroll, since the user may have scrolled on meanwhile.
-    if (region.isConnected) {
-      return focusOn(firstTabbable(region), { preventScroll: true });
-    }
-
-    const neighbour = neighbourOf(index);
-    return focusOn(neighbour && firstTabbable(neighbour));
-  };
-
-  const retention = createFlyoutRetention({
-    regionOf: cellOf,
-    claim: refocusCell,
-  });
-
-  $effect.pre(() => {
-    void status;
-    cells = body ? [...body.querySelectorAll<HTMLElement>(cellSelector)] : [];
-  });
-
-  $effect(() => {
-    void status;
-    retention.settle(body);
+  const track = createCellRetention({
+    cellSelector: () => cellSelector,
+    body: () => body,
+    update: () => status,
   });
 </script>
 
@@ -141,7 +93,7 @@
         </div>
       {:else if status.kind === 'ready'}
         {@render pagination('top', m.label_pagination_navigation_top())}
-        <div class="list-items-grid" {@attach retention.track}>
+        <div class="list-items-grid" {@attach track}>
           {@render grid(status.data)}
         </div>
         {@render pagination('bottom', m.label_pagination_navigation_bottom())}
@@ -156,9 +108,8 @@
   .trakt-list-items-section {
     @include section-surface;
 
-    // It takes focus only as a retry's fallback, and a ring would outline the whole grid.
-    .list-items-body:focus {
-      outline: none;
+    .list-items-body {
+      @include fallback-focus-target;
     }
 
     .list-items-state {

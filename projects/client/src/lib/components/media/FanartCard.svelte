@@ -15,6 +15,8 @@
     caption,
     badges,
     actions,
+    logo,
+    variant,
     showLine = 'always',
     titles = 'always',
   }: FanartCardProps = $props();
@@ -28,6 +30,7 @@
 <div
   class="trakt-fanart-card"
   data-type={media.type}
+  data-variant={variant}
   data-titles={titles}
   data-show-line={showLine}
   use:whenInViewport={() => (isInView = true)}
@@ -35,23 +38,30 @@
   <div class="fanart" {@attach hint(() => tooltip)}>
     {@render badges?.()}
     <a class="fanart-link" href={resolve(href)} aria-label={heading}>
-      {@render image()}
+      <div class="art">{@render image()}</div>
+      {#if logo}
+        <div class="media-logo">{@render logo()}</div>
+      {/if}
       <div class="shadow"></div>
     </a>
     <div class="titles">
       {#if caption}
         <div class="caption">{@render caption()}</div>
       {/if}
-      {#if media.type === 'episode' && showLine !== 'never'}
-        <h5 class="show-title">
-          {#if showHref}
-            <a class="title-link" href={resolve(showHref)}>{media.show}</a>
-          {:else}
-            {media.show}
-          {/if}
-        </h5>
-      {/if}
       <h3 class="card-title">
+        {#if media.type === 'episode' && showLine !== 'never'}
+          <!-- In the heading, so it reads the show; under a logo, read, not seen, and unlinked so no hidden link takes focus. -->
+          <span
+            class="show-title"
+            class:is-visually-hidden={logo !== undefined}
+          >
+            {#if showHref && !logo}
+              <a class="title-link" href={resolve(showHref)}>{media.show}</a>
+            {:else}
+              {media.show}
+            {/if}
+          </span>
+        {/if}
         <a class="title-link" href={resolve(href)}>
           {#if media.type === 'episode'}
             <EpisodeTitle
@@ -95,6 +105,19 @@
       @include inset-focus-ring;
     }
 
+    &[data-variant='logo'] .art {
+      opacity: var(--fanart-logo-dim);
+    }
+
+    .media-logo {
+      position: absolute;
+      inset-block-start: var(--fanart-logo-inset-block-start);
+      inset-inline: var(--ni-0);
+      display: flex;
+      justify-content: center;
+      height: var(--fanart-logo-height);
+    }
+
     .shadow {
       position: absolute;
       inset-block-end: var(--ni-0);
@@ -132,9 +155,14 @@
     }
 
     .show-title {
+      display: block;
       margin-block-end: var(--ni-5);
       color: var(--color-text-secondary);
       font-size: var(--font-size-text);
+
+      &.is-visually-hidden {
+        @include visually-hidden;
+      }
     }
 
     .card-title {
@@ -155,7 +183,8 @@
 
     .fanart-strip {
       min-height: var(--quick-icons-height);
-      background: var(--color-surface-recessed);
+      // A frame that sets its cards on a surface of its own sets the strip's.
+      background: var(--fanart-strip-surface, var(--color-surface-recessed));
     }
   }
 </style>

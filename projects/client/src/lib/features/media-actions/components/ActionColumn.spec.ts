@@ -13,6 +13,7 @@ import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { WATCH_FIRST_TO_FAVORITE } from '$mocks/data/media-actions/WATCH_FIRST_TO_FAVORITE.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
 import { SILO_WATCH_REMAINING_BODY } from '$mocks/data/sync/SILO_WATCH_REMAINING_BODY.ts';
@@ -1684,8 +1685,6 @@ describe('component: ActionColumn', () => {
   });
 
   describe("the favourite's Play gate", () => {
-    const BLOCKED_REASON = 'Watch it first to favorite it';
-
     it('should block adding a movie with no Play, describing why, and send nothing on a click', async () => {
       const writes = recordWrites();
       const { container } = renderComponent(ActionColumn, {
@@ -1693,7 +1692,7 @@ describe('component: ActionColumn', () => {
       });
       await waitFor(() =>
         expect(mainOf(container, 2))
-          .toHaveAccessibleName(`Add to Favorites, ${BLOCKED_REASON}`)
+          .toHaveAccessibleName(`Add to Favorites, ${WATCH_FIRST_TO_FAVORITE}`)
       );
 
       await userEvent.click(mainOf(container, 2));
@@ -1704,7 +1703,9 @@ describe('component: ActionColumn', () => {
       expect(mainOf(container, 2)).toHaveAttribute('aria-disabled', 'true');
       expect(mainOf(container, 2).parentElement).toHaveClass('is-blocked');
       await waitFor(() =>
-        expect(mainOf(container, 2)).toHaveAccessibleDescription(BLOCKED_REASON)
+        expect(mainOf(container, 2)).toHaveAccessibleDescription(
+          WATCH_FIRST_TO_FAVORITE,
+        )
       );
     });
 
