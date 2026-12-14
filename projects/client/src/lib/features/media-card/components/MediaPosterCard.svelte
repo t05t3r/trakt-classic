@@ -4,7 +4,7 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
   import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
-  import { toKnownDate } from '$lib/utils/date/toKnownDate.ts';
+  import { toShownDroppedAt } from './_internal/toShownDroppedAt.ts';
   import CardCommunityRating from './CardCommunityRating.svelte';
   import type { MediaPosterCardProps } from './MediaPosterCardProps.ts';
 
@@ -24,9 +24,7 @@
     ...subtitles
   }: MediaPosterCardProps = $props();
 
-  const shownDroppedAt = $derived(
-    card.media.type === 'show' ? toKnownDate(droppedAt) : undefined,
-  );
+  const shownDroppedAt = $derived(toShownDroppedAt(card.media.type, droppedAt));
 </script>
 
 {#snippet rankBadge()}

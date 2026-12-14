@@ -7,10 +7,11 @@
   import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
   import QueryClientProvider from '$lib/features/query/QueryClientProvider.svelte';
   import WriteQueueProvider from '$lib/features/media-actions/WriteQueueProvider.svelte';
+  import AccountBox from '$lib/sections/errors/AccountBox.svelte';
   import ToastRegion from '$lib/sections/navbar/ToastRegion.svelte';
   import { time } from '$lib/utils/timing/time.ts';
   import type { Snippet } from 'svelte';
-  import UserLoadedProbe from './UserLoadedProbe.svelte';
+  import UserLoadedProbe from '$test/beds/_internal/UserLoadedProbe.svelte';
 
   const {
     children,
@@ -28,9 +29,12 @@
 </script>
 
 <QueryClientProvider client={createQueryClient({ retryDelay: 0 })}>
-  <WriteQueueProvider>
+  <WriteQueueProvider gapMs={0}>
     <ConfirmationProvider>
       <AuthProvider auth={mapToAuthData(session)}>
+        {#snippet failed(failure)}
+          <AccountBox {...failure} />
+        {/snippet}
         <ToastRegion />
         {#if onUserLoaded}
           <UserLoadedProbe onLoaded={onUserLoaded} />

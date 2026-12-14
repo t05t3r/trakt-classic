@@ -4,6 +4,7 @@ import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
 import type { MovieCertificationResponse, MovieResponse } from '@trakt/api';
 import type { MovieEntry } from '../models/MovieEntry.ts';
+import { isKnownGenre } from './isKnownGenre.ts';
 import { mapToColors } from './mapToColors.ts';
 import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
@@ -54,7 +55,7 @@ export function mapToMovieEntry(
     thumb: {
       url: cover.url.thumb,
     },
-    genres: movie.genres ?? [],
+    genres: (movie.genres ?? []).filter(isKnownGenre),
     status: movie.status ?? 'unknown',
     overview: movie.overview ?? OVERVIEW_PLACEHOLDER,
     trailer: mapToTrailerUrl(movie.trailer),

@@ -3,5 +3,5 @@ import type { ComponentProps } from 'svelte';
 
 export type PanelSortControlsProps<K extends string> = Omit<
   ComponentProps<typeof SortControls<K>>,
-  'onRepick' | 'toggles' | 'size'
+  'onRepick' | 'toggles' | 'font'
 >;

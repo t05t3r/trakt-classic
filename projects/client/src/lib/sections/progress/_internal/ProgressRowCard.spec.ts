@@ -4,6 +4,7 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { SILO_FIRST_EPISODE } from '$mocks/data/summary/shows/silo/SILO_FIRST_EPISODE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
+import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { waitFor, within } from '@testing-library/svelte';
@@ -54,7 +55,10 @@ describe('component: ProgressRowCard', () => {
     it('should tag the episode with its type alone, then its air time once the page has hydrated, its art left bare', async () => {
       const { card } = await renderCard();
 
-      expect(card.querySelector('.trakt-art-ribbon')).toBeNull();
+      expect(card.querySelector('.trakt-art-corner-tag')).toBeNull();
+      expect(card.querySelectorAll('.trakt-episode-type-tag')).toHaveLength(1);
+      expect(captionLine(card).querySelectorAll('.trakt-episode-type-tag'))
+        .toHaveLength(1);
       expect(captionTags(card)).toEqual(['Season Finale']);
 
       emulateHydrated();

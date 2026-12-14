@@ -2,8 +2,11 @@
   import { resolve } from '$app/paths';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
+  import { clearRequestLog } from '$lib/features/request-stats/requestLog.ts';
+  import TraktDisclaimer from '$lib/sections/footer/TraktDisclaimer.svelte';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import { onMount } from 'svelte';
 
   const { returnTo, error }: { returnTo: string; error: LandingError | null } =
     $props();
@@ -15,6 +18,9 @@
     rate_limited: m.error_text_auth_rate_limited,
     expired: m.error_text_auth_expired,
   } satisfies Record<LandingError, () => string>;
+
+  // Signed out here or in another tab, so the log belongs to a Session that has ended.
+  onMount(clearRequestLog);
 </script>
 
 <PageTitle title={m.page_title_sign_in()} />
@@ -29,7 +35,7 @@
     <a class="sign-in" data-variant="primary" href={resolve(UrlBuilder.auth.login({ returnTo }))} data-sveltekit-reload>
       <span class="bold">{m.button_text_sign_in_with_trakt()}</span>
     </a>
-    <p class="attribution">{m.text_powered_by_trakt()}</p>
+    <p class="attribution"><TraktDisclaimer /></p>
   </section>
 </main>
 
@@ -76,17 +82,8 @@
       display: block;
       box-sizing: border-box;
       width: 100%;
-      padding: var(--ni-6) var(--ni-12);
-      border-radius: var(--border-radius-s);
-      background: var(--color-accent);
-      color: var(--color-text-primary);
-      font-size: var(--font-size-button);
-      text-align: center;
-      text-decoration: none;
 
-      &:hover {
-        background: var(--color-accent-hover);
-      }
+      @include primary-button;
     }
 
     .attribution {

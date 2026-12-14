@@ -4,6 +4,7 @@
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import type { StepLink } from '$lib/components/pagination/StepLink.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
   import IconCaretLeftFilled from '@tabler/icons-svelte/icons/caret-left-filled';
   import IconCaretRightFilled from '@tabler/icons-svelte/icons/caret-right-filled';
   import type { Snippet } from 'svelte';
@@ -16,6 +17,7 @@
     next,
     loading = false,
     eye,
+    controls,
     description,
     nav,
     collapse,
@@ -72,8 +74,8 @@
         caret: IconCaretLeftFilled,
         glyphBox: PREV_GLYPH_BOX,
       })}
-    {:else}
-      <!-- Held empty, so the title starts at the same x on every page. -->
+    {:else if prev}
+      <!-- Held empty, so the title starts at the same x on every page of a paged list. -->
       <span class="sidenav-page-step" data-rel="prev" aria-hidden="true"></span>
     {/if}<h1 class="sidenav-heading">{title}</h1>{#if next?.href}
       {@render step({
@@ -88,8 +90,15 @@
     {#if loading && !next?.href}
       {@render spinner()}
     {/if}
-    {#if eye}
-      <div class="sidenav-eye">{@render eye()}</div>
+    {#if eye || controls}
+      <div class="sidenav-title-end">
+        <span class="sidenav-title-controls">
+          {@render controls?.()}
+          {#if eye}
+            <WatchedFilterMenu {...eye} align="end" glyph="filled" />
+          {/if}
+        </span>
+      </div>
     {/if}
   </div>
   <div class="sidenav-description">
@@ -130,7 +139,7 @@
       line-height: var(--line-height-heading);
     }
 
-    // The carets and the eye are the heading's siblings, so their labels stay out of its name.
+    // The carets, the controls and the eye are the heading's siblings, so their labels stay out of its name.
     .sidenav-title {
       // One gap on both sides of the title, so the carets' ink sits as far from it.
       --sidenav-caret-gap: var(--ni-7);
@@ -150,8 +159,7 @@
     }
 
     .sidenav-spinner {
-      --pending-spinner-size: var(--icon-size-heading);
-      --pending-spinner-stroke: var(--icon-stroke-chrome);
+      @include control-spinner;
 
       margin-inline-start: var(--ni-10);
     }
@@ -168,10 +176,15 @@
       height: var(--icon-size-sidenav-caret);
     }
 
-    // As tall as the caret's link, so middle alignment centres the ink on the title's x-height.
-    .sidenav-page-step {
+    // As tall as the caret's link or the controls' glyphs, so middle alignment centres the ink on the title's x-height.
+    .sidenav-page-step,
+    .sidenav-title-controls {
       display: inline-flex;
       vertical-align: middle;
+    }
+
+    .sidenav-title-controls {
+      gap: var(--icon-button-gap);
     }
 
     // Each link's hit box spans its glyph, the gap up to the title and a reach past the glyph's far side.
@@ -208,20 +221,9 @@
       }
     }
 
-    // Back in the body's font, so the title's 34px line does not size the menu's trigger.
-    .sidenav-eye {
-      // Flex, so no line box under the trigger adds to its height.
-      display: flex;
+    // In the title's font, so its line box is the title's and the controls sit on the carets' line.
+    .sidenav-title-end {
       float: inline-end;
-      margin-block-start: var(--ni-10);
-      font-family: var(--font-family-body);
-      font-size: var(--font-size-text);
-      font-weight: var(--font-weight-body);
-      line-height: var(--line-height-text);
-
-      @include for-desktop-and-below {
-        margin-block-start: var(--ni-3);
-      }
     }
 
     // Positioned for the collapse tab's offsets, with no box of its own.

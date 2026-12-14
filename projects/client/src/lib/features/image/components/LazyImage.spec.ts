@@ -1,19 +1,22 @@
 import { fireEvent, render } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
 import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
 import LazyImage from './LazyImage.svelte';
 
+const POSTER_PROPS = {
+  src: POSTER_SRC,
+  alt: 'Heretic',
+  kind: 'poster',
+} as const;
+
 describe('component: LazyImage', () => {
   it('should keep an image the page arrived with shown while it loads', () => {
     const { container } = render(LazyImage, {
-      props: {
-        src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-        alt: 'Heretic',
-        kind: 'poster',
-      },
+      props: POSTER_PROPS,
     });
 
     expect(container.querySelector('.trakt-lazy-image')).not.toHaveClass(
@@ -24,15 +27,11 @@ describe('component: LazyImage', () => {
 
   it('should hide an image whose src arrives after hydration until it loads', async () => {
     const { container, rerender } = render(LazyImage, {
-      props: { src: null, alt: 'Heretic', kind: 'poster' },
+      props: { ...POSTER_PROPS, src: null },
     });
     emulateHydrated();
 
-    await rerender({
-      src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-      alt: 'Heretic',
-      kind: 'poster',
-    });
+    await rerender(POSTER_PROPS);
 
     expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
       'is-pending',
@@ -41,11 +40,7 @@ describe('component: LazyImage', () => {
 
   it('should mark the root as failed and keep the placeholder visible on error', async () => {
     const { container } = render(LazyImage, {
-      props: {
-        src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-        alt: 'Heretic',
-        kind: 'poster',
-      },
+      props: POSTER_PROPS,
     });
 
     const image = container.querySelector('img.image');
@@ -59,12 +54,9 @@ describe('component: LazyImage', () => {
   });
 
   it('should mark the root as failed when the image broke before hydration', () => {
-    const src = '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp';
-    stubSettledImage({ src, state: 'broken' });
+    stubSettledImage({ src: POSTER_SRC, state: 'broken' });
 
-    const { container } = render(LazyImage, {
-      props: { src, alt: 'Heretic', kind: 'poster' },
-    });
+    const { container } = render(LazyImage, { props: POSTER_PROPS });
 
     expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
       'is-failed',
@@ -73,7 +65,7 @@ describe('component: LazyImage', () => {
 
   it('should render only the placeholder when src is Nil', () => {
     const { container } = render(LazyImage, {
-      props: { src: null, alt: 'Heretic', kind: 'poster' },
+      props: { ...POSTER_PROPS, src: null },
     });
 
     expect(container.querySelector('img.placeholder')).not.toBeNull();
@@ -92,7 +84,7 @@ describe('component: LazyImage', () => {
 
   it('should not show the loading indicator when src is Nil', () => {
     const { container } = render(LazyImage, {
-      props: { src: null, alt: 'Heretic', kind: 'poster' },
+      props: { ...POSTER_PROPS, src: null },
     });
 
     expect(container.querySelector('.loading-indicator')).toBeNull();
@@ -100,11 +92,7 @@ describe('component: LazyImage', () => {
 
   it('should default the image to lazy loading', () => {
     const { container } = render(LazyImage, {
-      props: {
-        src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-        alt: 'Heretic',
-        kind: 'poster',
-      },
+      props: POSTER_PROPS,
     });
 
     expect(container.querySelector('img.image')).toHaveAttribute(
@@ -115,12 +103,7 @@ describe('component: LazyImage', () => {
 
   it('should pass an eager loading prop through to the image', () => {
     const { container } = render(LazyImage, {
-      props: {
-        src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-        alt: 'Heretic',
-        kind: 'poster',
-        loading: 'eager',
-      },
+      props: { ...POSTER_PROPS, loading: 'eager' },
     });
 
     expect(container.querySelector('img.image')).toHaveAttribute(
@@ -131,11 +114,7 @@ describe('component: LazyImage', () => {
 
   it('should set alt on the image and hide the placeholder from assistive tech', () => {
     const { container } = render(LazyImage, {
-      props: {
-        src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-        alt: 'Heretic',
-        kind: 'poster',
-      },
+      props: POSTER_PROPS,
     });
 
     expect(container.querySelector('img.image')).toHaveAttribute(
@@ -158,11 +137,7 @@ describe('component: LazyImage', () => {
     'should size both images of the $kind kind to its intrinsic size',
     ({ kind, width, height }) => {
       const { container } = render(LazyImage, {
-        props: {
-          src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-          alt: 'Heretic',
-          kind,
-        },
+        props: { ...POSTER_PROPS, kind },
       });
 
       const sizes = [...container.querySelectorAll('img')].map((image) => [
@@ -181,11 +156,7 @@ describe('component: LazyImage', () => {
 
     it('should hide the image until it loads', async () => {
       const { container } = render(LazyImage, {
-        props: {
-          src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-          alt: 'Heretic',
-          kind: 'poster',
-        },
+        props: POSTER_PROPS,
       });
       const root = container.querySelector('.trakt-lazy-image');
       expect(root).toHaveClass('is-pending');
@@ -197,11 +168,7 @@ describe('component: LazyImage', () => {
 
     it('should show the loading indicator until the image loads', async () => {
       const { container } = render(LazyImage, {
-        props: {
-          src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-          alt: 'Heretic',
-          kind: 'poster',
-        },
+        props: POSTER_PROPS,
       });
 
       expect(container.querySelector('.loading-indicator')).not.toBeNull();
@@ -214,11 +181,7 @@ describe('component: LazyImage', () => {
 
     it('should hide the loading indicator once the image fails', async () => {
       const { container } = render(LazyImage, {
-        props: {
-          src: '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-          alt: 'Heretic',
-          kind: 'poster',
-        },
+        props: POSTER_PROPS,
       });
 
       expect(container.querySelector('.loading-indicator')).not.toBeNull();
@@ -231,16 +194,14 @@ describe('component: LazyImage', () => {
     });
 
     it('should reset the failed state and hide the new src until it loads when a reused instance gets one', async () => {
-      const firstSrc =
-        '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp';
       const secondSrc =
         '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
 
       // The first src is broken and stays complete; the second is still loading.
-      stubSettledImage({ src: firstSrc, state: 'broken' });
+      stubSettledImage({ src: POSTER_SRC, state: 'broken' });
 
       const { container, rerender } = render(LazyImage, {
-        props: { src: firstSrc, alt: 'Heretic', kind: 'poster' },
+        props: POSTER_PROPS,
       });
       const root = container.querySelector('.trakt-lazy-image');
       expect(root).toHaveClass('is-failed');
@@ -257,13 +218,11 @@ describe('component: LazyImage', () => {
     });
 
     it('should mark a reused instance loaded when a new src is already cached, without a load event', async () => {
-      const firstSrc =
-        '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp';
       const secondSrc =
         '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
 
       const { container, rerender } = render(LazyImage, {
-        props: { src: firstSrc, alt: 'Heretic', kind: 'poster' },
+        props: POSTER_PROPS,
       });
 
       const firstImage = container.querySelector('img.image');

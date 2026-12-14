@@ -1,5 +1,6 @@
 <script lang="ts" generics="K extends string">
   import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import Menu from './Menu.svelte';
   import MenuItem from './MenuItem.svelte';
   import MenuRadioGroup from './MenuRadioGroup.svelte';
@@ -17,6 +18,8 @@
     onRepick,
     font,
     isLimited,
+    align,
+    icon,
     changed = false,
   }: ChoiceMenuProps<K> = $props();
 
@@ -37,16 +40,22 @@
   };
 </script>
 
-<Menu {label} {isLimited}>
+<Menu {label} {isLimited} {align}>
   {#snippet trigger({ props })}
     <DropdownButton
       {...props}
       label={triggerLabel(shown)}
+      variant={icon ? 'icon' : 'default'}
       {font}
       selected={changed}
       selectedTint="accent"
+      {@attach hint(() => (icon && shown ? { content: shown } : undefined))}
     >
-      {shown}
+      {#if icon}
+        {@render icon()}
+      {:else}
+        {shown}
+      {/if}
     </DropdownButton>
   {/snippet}
 

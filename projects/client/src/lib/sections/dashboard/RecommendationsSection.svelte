@@ -1,36 +1,23 @@
 <script lang="ts">
   import type { Pathname } from '$app/types';
+  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import { combineReveals } from '$lib/components/pagination/combineReveals.ts';
   import LoadMore from '$lib/components/pagination/LoadMore.svelte';
   import type { RowReveal } from '$lib/components/pagination/RowReveal.ts';
-  import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
+  import RowRevealCells from '$lib/components/pagination/RowRevealCells.svelte';
+  import { rowRevealSteps } from '$lib/components/pagination/rowRevealSteps.ts';
+  import {
+    type RecommendationCard,
+    useRecommendationCards,
+  } from '$lib/features/discover/stores/useRecommendationCards.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import {
-    type HideTarget,
-    useHideRecommendation,
-  } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
+  import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
   import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
-  import {
-    type MediaCard,
-    toMediaCard,
-  } from '$lib/features/media-card/toMediaCard.ts';
-  import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-  import { useQuery } from '$lib/features/query/useQuery.ts';
   import RenderFor from '$lib/guards/RenderFor.svelte';
-  import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
-  import {
-    type RecommendedMovie,
-    recommendedMoviesQuery,
-  } from '$lib/requests/queries/recommendations/recommendedMoviesQuery.ts';
-  import {
-    type RecommendedShow,
-    recommendedShowsQuery,
-  } from '$lib/requests/queries/recommendations/recommendedShowsQuery.ts';
   import { useRowCount } from '$lib/stores/useRowCount.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
   import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import type { Icon } from '@tabler/icons-svelte';
@@ -38,11 +25,6 @@
   import IconDeviceTvOld from '@tabler/icons-svelte/icons/device-tv-old';
   import IconMovie from '@tabler/icons-svelte/icons/movie';
   import type { Attachment } from 'svelte/attachments';
-
-  type RecommendationCard = MediaCard<'show' | 'movie'> & {
-    entry: MediaEntry;
-    hideTarget: HideTarget;
-  };
 
   type RecommendationColumn = {
     title: string;
@@ -62,9 +44,17 @@
   // Every row a column can open, so nothing fetches on "more".
   const LIMIT = ROW_MAX * COLUMNS.desktop;
 
-  const showsQuery = useQuery(recommendedShowsQuery({ limit: LIMIT }));
-  const moviesQuery = useQuery(recommendedMoviesQuery({ limit: LIMIT }));
-  const { isHidden, hide } = useHideRecommendation();
+  const showCards = useRecommendationCards({
+    type: 'show',
+    limit: LIMIT,
+    hidesWatched: false,
+  });
+  const movieCards = useRecommendationCards({
+    type: 'movie',
+    limit: LIMIT,
+    hidesWatched: false,
+  });
+  const { hide } = useHideRecommendation();
 
   const { rowCount, setRowCount } = useRowCount({
     key: 'recommendations',
@@ -72,34 +62,8 @@
     defaultCount: DEFAULT_ROW_COUNT,
   });
 
-  const showCard = (entry: RecommendedShow): RecommendationCard => ({
-    ...toMediaCard({ type: 'show', show: entry }),
-    entry,
-    hideTarget: { type: 'show', id: entry.id, slug: entry.slug },
-  });
-
-  const movieCard = (entry: RecommendedMovie): RecommendationCard => ({
-    ...toMediaCard({ type: 'movie', movie: entry }),
-    entry,
-    hideTarget: { type: 'movie', id: entry.id, slug: entry.slug },
-  });
-
-  const showsStatus = $derived(
-    toSectionStatus({
-      result: $showsQuery,
-      select: (entries) =>
-        entries.map(showCard).filter((card) => !$isHidden(card.hideTarget)),
-      isEmpty,
-    }),
-  );
-  const moviesStatus = $derived(
-    toSectionStatus({
-      result: $moviesQuery,
-      select: (entries) =>
-        entries.map(movieCard).filter((card) => !$isHidden(card.hideTarget)),
-      isEmpty,
-    }),
-  );
+  const showsStatus = $derived($showCards ?? LOADING_STATUS);
+  const moviesStatus = $derived($movieCards ?? LOADING_STATUS);
 
   let showsReveal = $state<RowReveal>();
   let moviesReveal = $state<RowReveal>();
@@ -150,9 +114,9 @@
 {/snippet}
 
 {#snippet card(recommendation: RecommendationCard)}
-  {@const { entry, hideTarget } = recommendation}
+  {@const { entry, hide: hideTarget } = recommendation}
   <MediaPosterCard
-    card={recommendation}
+    card={recommendation.card}
     poster={entry.poster}
     posterTitle={entry.title}
   >
@@ -175,13 +139,9 @@
 
 {#snippet stepper()}
   {#if combined}
-    {@const { openRows, showLess, showMore } = combined}
     <LoadMore
       variant="dark"
-      {showLess}
-      {showMore}
-      onless={() => setRowCount(openRows - 1)}
-      onmore={() => setRowCount(openRows + 1)}
+      {...rowRevealSteps({ reveal: combined, setRowCount })}
     />
   {/if}
 {/snippet}
@@ -213,22 +173,19 @@
       emptyText={m.text_dashboard_empty_recommendations()}
     >
       {#snippet children(cards)}
-        <RowRevealGrid
+        <RowRevealCells
           items={cards}
           key={(recommendation) => recommendation.entry.key}
           columns={COLUMNS}
           rowMax={ROW_MAX}
           bind:rowCount={() => $rowCount, setRowCount}
           bind:reveal={reveal.get, reveal.set}
-          navigator="none"
           variant="posters"
-          bottomGap="none"
-          phoneRows="mobile"
         >
           {#snippet item(recommendation)}
             {@render card(recommendation)}
           {/snippet}
-        </RowRevealGrid>
+        </RowRevealCells>
       {/snippet}
     </SectionState>
 
@@ -251,7 +208,10 @@
       title: m.text_dashboard_title_show_recommendations(),
       icon: IconDeviceTvOld,
       seeMore: {
-        href: UrlBuilder.recommended('show'),
+        href: UrlBuilder.discoverList({
+          type: 'show',
+          kind: 'recommendations',
+        }),
         context: m.button_label_more_show_recommendations_context(),
       },
       status: showsStatus,
@@ -265,7 +225,10 @@
       title: m.text_dashboard_title_movie_recommendations(),
       icon: IconMovie,
       seeMore: {
-        href: UrlBuilder.recommended('movie'),
+        href: UrlBuilder.discoverList({
+          type: 'movie',
+          kind: 'recommendations',
+        }),
         context: m.button_label_more_movie_recommendations_context(),
       },
       status: moviesStatus,

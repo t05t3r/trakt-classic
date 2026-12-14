@@ -8,7 +8,7 @@ export type DropdownButtonProps =
     selected?: boolean;
     // 'accent' takes the accent colour while selected, for a control that holds an active filter.
     selectedTint?: 'selected' | 'accent';
-    // `default` is the boxed menu button, `icon` a bare glyph and caret.
+    // `default` is the boxed menu button, `icon` a bare glyph at the control icon size and caret.
     variant?: 'default' | 'icon';
     // `heading` takes the family of the heading the button sits in.
     font?: 'body' | 'heading';

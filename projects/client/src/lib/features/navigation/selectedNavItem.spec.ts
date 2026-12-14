@@ -5,6 +5,21 @@ import { type NavItem, topNavItems } from './topNavItems.ts';
 const selectedAt = (pathname: string, hasError = false) =>
   selectedNavItem({ pathname, hasError, items: topNavItems });
 
+const USER_ITEMS: ReadonlyArray<NavItem<'history' | 'lists'>> = [
+  {
+    key: 'history',
+    route: '/users/me/history',
+    match: '/users/me/history',
+    label: () => '',
+  },
+  {
+    key: 'lists',
+    route: '/users/me/lists',
+    match: '/users/me/lists',
+    label: () => '',
+  },
+];
+
 describe('selectedNavItem', () => {
   describe('on a page', () => {
     it.each([
@@ -64,48 +79,18 @@ describe('selectedNavItem', () => {
   });
 
   it('should select the key of items outside the top links', () => {
-    const items: ReadonlyArray<NavItem<'history' | 'lists'>> = [
-      {
-        key: 'history',
-        route: '/users/me/history',
-        match: '/users/me/history',
-        label: () => '',
-      },
-      {
-        key: 'lists',
-        route: '/users/me/lists',
-        match: '/users/me/lists',
-        label: () => '',
-      },
-    ];
-
     const selected: 'history' | 'lists' | undefined = selectedNavItem({
       pathname: '/users/me/lists/watched',
       hasError: false,
-      items,
+      items: USER_ITEMS,
     });
 
     expect(selected).toBe('lists');
   });
 
   describe("on a user's page", () => {
-    const items: ReadonlyArray<NavItem<'history' | 'lists'>> = [
-      {
-        key: 'history',
-        route: '/users/me/history',
-        match: '/users/me/history',
-        label: () => '',
-      },
-      {
-        key: 'lists',
-        route: '/users/me/lists',
-        match: '/users/me/lists',
-        label: () => '',
-      },
-    ];
-
     const select = (pathname: string, slug?: string) =>
-      selectedNavItem({ pathname, hasError: false, items, slug });
+      selectedNavItem({ pathname, hasError: false, items: USER_ITEMS, slug });
 
     it.each([
       '/users/tequila_sunset/lists/watched',

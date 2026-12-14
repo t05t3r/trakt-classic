@@ -6,6 +6,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
+import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -149,27 +150,11 @@ describe('component: ListGridCard', () => {
     });
   });
 
-  describe('row', () => {
-    it('should fade the card of a faded row', async () => {
-      const { container } = await renderCard({
-        entry: itemOfType('movie'),
-        isFaded: true,
-      });
-
-      expect(container.querySelector('.trakt-user-grid-card'))
-        .toHaveClass('is-faded');
-    });
-
-    it("should badge the card with its row's dropped date", async () => {
-      const { container } = await renderCard({
-        entry: itemOfType('show'),
-        droppedAt: new Date(2026, 2, 4, 21, 5),
-      });
-
-      expect(container.querySelector('.trakt-poster-card'))
-        .toHaveClass('is-dropped');
-    });
-  });
+  describeRowFlags(
+    '.trakt-poster-card',
+    async (flags) =>
+      (await renderCard({ entry: itemOfType('show'), ...flags })).container,
+  );
 
   describe('fanart', () => {
     const artKind = (container: HTMLElement) =>

@@ -9,6 +9,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
+import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
@@ -115,16 +116,20 @@ describe('component: UserGridCard', () => {
   });
 
   describe('badges', () => {
-    it("should ribbon an episode card with its episode's type", async () => {
-      await renderCard(itemOfType('episode'));
+    it("should tag an episode card's art with its episode's type", async () => {
+      const container = await renderCard(itemOfType('episode'));
 
-      expect(screen.getByText('Series Premiere')).toBeInTheDocument();
+      expect(
+        container.querySelector(
+          'a.poster .trakt-art-corner-tag .trakt-episode-type-tag',
+        ),
+      ).toHaveTextContent(/^Series Premiere$/);
     });
 
-    it('should draw no ribbon on a movie card', async () => {
+    it('should draw no episode type tag on a movie card', async () => {
       const container = await renderCard(itemOfType('movie'));
 
-      expect(container.querySelector('.trakt-art-ribbon'))
+      expect(container.querySelector('.trakt-episode-type-tag'))
         .not.toBeInTheDocument();
     });
 
@@ -137,15 +142,6 @@ describe('component: UserGridCard', () => {
       expect(
         await screen.findByRole('img', { name: 'Your rating: 10' }),
       ).toBeInTheDocument();
-    });
-
-    it('should badge a dropped show card', async () => {
-      const container = await renderCard(itemOfType('show'), {
-        droppedAt: new Date(2026, 2, 4, 21, 5),
-      });
-
-      expect(container.querySelector('.trakt-poster-card'))
-        .toHaveClass('is-dropped');
     });
 
     it('should badge the rank it is given', async () => {
@@ -169,17 +165,8 @@ describe('component: UserGridCard', () => {
     });
   });
 
-  describe('fade', () => {
-    it.each([true, false])(
-      'should mark the card faded: %s',
-      async (isFaded) => {
-        const container = await renderCard(itemOfType('movie'), { isFaded });
-
-        expect(
-          container.querySelector('.trakt-user-grid-card')?.classList
-            .contains('is-faded'),
-        ).toBe(isFaded);
-      },
-    );
-  });
+  describeRowFlags(
+    '.trakt-poster-card',
+    (flags) => renderCard(itemOfType('show'), flags),
+  );
 });

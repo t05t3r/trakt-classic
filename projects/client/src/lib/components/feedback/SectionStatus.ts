@@ -1,4 +1,8 @@
-export type FailedStatus = { kind: 'error'; retry: () => void };
+export type FailedStatus = {
+  kind: 'error';
+  retry: () => void;
+  isRateLimited?: boolean;
+};
 
 export type SectionStatus<T> =
   | { kind: 'loading' }

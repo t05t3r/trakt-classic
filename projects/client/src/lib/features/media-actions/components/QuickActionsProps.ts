@@ -1,3 +1,4 @@
+import type { HideTarget } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
 import type { Snippet } from 'svelte';
 
 export type QuickActionsTarget =
@@ -44,6 +45,8 @@ export type QuickActionsProps = {
   size?: 'full' | 'smaller';
   // Off by default; read once, like `target`.
   favorite?: boolean;
+  // The recommendation a one-shot hide removes; off by default, read once, like `target`.
+  hide?: HideTarget;
   // A Play's own card: its watch icon reads played and removes that Play.
   historyId?: number;
   // When that Play was watched, for the icon's hover text.
@@ -53,6 +56,6 @@ export type QuickActionsProps = {
   hasPlay?: true;
   // Told whether the Target has a Play: undefined until known, then held through a refetch.
   metadata?: Snippet<[boolean | undefined]>;
-  // Drawn in place of the watch, list and favourite icons.
+  // Drawn in place of the watch, list, favourite and hide icons.
   status?: Snippet;
 };

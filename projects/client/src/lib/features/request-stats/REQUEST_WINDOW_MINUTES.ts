@@ -1,0 +1,1 @@
+export const REQUEST_WINDOW_MINUTES = 10;

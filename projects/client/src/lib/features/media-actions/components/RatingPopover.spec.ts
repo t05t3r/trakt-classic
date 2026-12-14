@@ -1,3 +1,4 @@
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { WATCH_FIRST_TO_RATE } from '$mocks/data/media-actions/WATCH_FIRST_TO_RATE.ts';
@@ -7,6 +8,7 @@ import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import RatingPopoverHost from '$test/beds/media-actions/RatingPopoverHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -383,13 +385,7 @@ describe('component: RatingPopover', () => {
       await userEvent.click(heart(3));
 
       await closed();
-      await waitFor(() =>
-        expect(
-          within(screen.getByRole('status')).getByText(
-            "Couldn't save. Try again.",
-          ),
-        ).toBeVisible()
-      );
+      await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
       expect(shown()).toEqual({
         value: 10,
         label: 'Totally Ninja!',

@@ -1,7 +1,5 @@
 import { currentUserWatchedShowsQuery } from '$lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
 import { setToken } from '$lib/features/auth/token.ts';
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { RefreshResponseMock } from '$mocks/data/auth/response/RefreshResponseMock.ts';
@@ -10,6 +8,7 @@ import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
+import { probeQuery } from '$test/beds/query/probeQuery.ts';
 import { PAST_INVALIDATION_AGE } from '$test/beds/query/PAST_INVALIDATION_AGE.ts';
 import { runStaleTimers } from '$test/beds/query/runStaleTimers.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -23,7 +22,6 @@ import type { QueryObserverResult } from '@tanstack/query-core';
 import { delay, http, HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { z } from 'zod';
 import { useQueryClient } from './_internal/queryClientContext.ts';
 import { useInvalidator } from './useInvalidator.ts';
 import { useQuery } from './useQuery.ts';
@@ -54,21 +52,6 @@ vi.mock(
 const ACTION = InvalidateAction.Rated('movie');
 const RESPONSE_DELAY = 20;
 const STALE_TIMER_TTL = 50;
-
-// The hook invalidates each query id once per module, so every test has its own key.
-const probeQuery = (key: string, ttl: number | null) =>
-  defineQuery({
-    key,
-    invalidations: [ACTION],
-    dependencies: [],
-    request: async ({ fetch }: ApiParams) => {
-      const response = await rawApiFetch({ fetch, path: `/probe/${key}` });
-      return { status: response.status, body: await response.json() };
-    },
-    mapper: (response: { body: string }) => response.body,
-    schema: z.string(),
-    ttl,
-  });
 
 type Timeline = {
   events: string[];
@@ -129,7 +112,13 @@ type ProbeProps = {
 async function renderProbe(
   { key, ttl, hasStaleTimers = false }: ProbeProps,
 ) {
-  const options = probeQuery(key, ttl)();
+  // The hook invalidates each query id once per module, so every test has its own key.
+  const options = probeQuery({
+    key,
+    path: `/probe/${key}`,
+    ttl,
+    invalidations: [ACTION],
+  })();
   if (hasStaleTimers) runStaleTimers();
   const store = await renderStore(() => ({
     ...useInvalidator(),
@@ -152,33 +141,18 @@ describe('store: useQuery', () => {
   });
 
   describe('one write on observed data 31 s old', () => {
-    it('should send one request for a fresh query', async () => {
-      const key = 'probeFresh';
+    it.each([
+      ['one request for a fresh query', 'probeFresh', time.hours(1)],
+      [
+        'one request and none after the write settles for a query already stale',
+        'probeStale',
+        null,
+      ],
+    ])('should send %s', async (_, key, ttl) => {
       const timeline = serveProbe(key);
       const { invalidate, waitForLateRequests } = await renderProbe({
         key,
-        ttl: time.hours(1),
-      });
-      timeline.events.splice(0);
-      ageLoadedData();
-
-      await invalidate(ACTION);
-      timeline.events.push('write settled');
-      await waitForLateRequests();
-
-      expect(timeline.events).toEqual([
-        'GET start (1 in flight)',
-        'GET end',
-        'write settled',
-      ]);
-    });
-
-    it('should send one request and none after the write settles for a query already stale', async () => {
-      const key = 'probeStale';
-      const timeline = serveProbe(key);
-      const { invalidate, waitForLateRequests } = await renderProbe({
-        key,
-        ttl: null,
+        ttl,
       });
       timeline.events.splice(0);
       ageLoadedData();

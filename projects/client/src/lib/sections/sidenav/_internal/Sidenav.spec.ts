@@ -16,17 +16,17 @@ const PREV = {
   label: 'Previous page',
 } as const;
 const NEXT = { href: '/shows/trending?page=3', label: 'Next page' } as const;
-const NO_PREV_LINK = [
-  ['no link', { href: null, label: 'Previous page' }],
-  ['no previous page', undefined],
-] as const;
+// Page 1 of a paged list: the side is there, with no link.
+const FIRST_PAGE_PREV = { href: null, label: 'Previous page' } as const;
 
-const eye = createRawSnippet(() => ({
-  render: () => '<button type="button">Filters</button>',
-}));
+const eye = { value: null, onValueChange: () => undefined };
 
 const description = createRawSnippet(() => ({
   render: () => '<span><b>11,629</b> people watching</span>',
+}));
+
+const controls = createRawSnippet(() => ({
+  render: () => '<button>Period</button>',
 }));
 
 const nav = createRawSnippet(() => ({
@@ -49,6 +49,12 @@ const pastComments = (
   step: (node: Node) => Node | null,
 ): Node | null =>
   node?.nodeType === Node.COMMENT_NODE ? pastComments(step(node), step) : node;
+
+const stepOf = (container: HTMLElement, rel: 'prev' | 'next') =>
+  assertDefined(
+    container.querySelector(`.sidenav-page-step[data-rel='${rel}']`),
+    `No ${rel} step`,
+  );
 
 describe('component: Sidenav', () => {
   it('should link each caret under its label, as the previous and next page', () => {
@@ -89,24 +95,30 @@ describe('component: Sidenav', () => {
       .toBe(true);
   });
 
-  it.each([['a previous link', PREV] as const, ...NO_PREV_LINK])(
+  it.each([['a previous link', PREV], ['no link', FIRST_PAGE_PREV]] as const)(
     'should put no text between either caret and the title, so no space shifts the title or widens a gap, for %s',
     (_, prev) => {
       const { container } = renderSidenav({ prev, next: NEXT });
 
       const heading = screen.getByRole('heading', { level: 1 });
-      const stepOf = (rel: 'prev' | 'next') =>
-        assertDefined(
-          container.querySelector(`.sidenav-page-step[data-rel='${rel}']`),
-          `No ${rel} step`,
-        );
 
       expect(pastComments(heading.previousSibling, (n) => n.previousSibling))
-        .toBe(stepOf('prev'));
+        .toBe(stepOf(container, 'prev'));
       expect(pastComments(heading.nextSibling, (n) => n.nextSibling))
-        .toBe(stepOf('next'));
+        .toBe(stepOf(container, 'next'));
     },
   );
+
+  it('should put nothing before the title and no text between it and the next caret, with no previous page', () => {
+    const { container } = renderSidenav({ next: NEXT });
+
+    const heading = screen.getByRole('heading', { level: 1 });
+
+    expect(pastComments(heading.previousSibling, (n) => n.previousSibling))
+      .toBeNull();
+    expect(pastComments(heading.nextSibling, (n) => n.nextSibling))
+      .toBe(stepOf(container, 'next'));
+  });
 
   it('should mark the carets as directional and hide them from assistive technology', () => {
     const { container } = renderSidenav({ prev: PREV, next: NEXT });
@@ -135,22 +147,28 @@ describe('component: Sidenav', () => {
     expect(screen.getByRole('link')).toHaveAccessibleName('Next page');
   });
 
-  it.each(NO_PREV_LINK)(
-    "should hold the previous caret's place, empty and hidden, for %s",
-    (_, prev) => {
-      renderSidenav({ prev, next: NEXT });
+  it("should hold the previous caret's place, empty and hidden, on page 1 of a paged list", () => {
+    renderSidenav({ prev: FIRST_PAGE_PREV, next: NEXT });
 
-      const place = screen.getByRole('heading', { level: 1 })
-        .previousElementSibling;
-      expect(place).toHaveClass('sidenav-page-step');
-      expect(place).toHaveAttribute('data-rel', 'prev');
-      expect(place).toHaveAttribute('aria-hidden', 'true');
-      expect(place).toBeEmptyDOMElement();
-    },
-  );
+    const place = screen.getByRole('heading', { level: 1 })
+      .previousElementSibling;
+    expect(place).toHaveClass('sidenav-page-step');
+    expect(place).toHaveAttribute('data-rel', 'prev');
+    expect(place).toHaveAttribute('aria-hidden', 'true');
+    expect(place).toBeEmptyDOMElement();
+  });
+
+  it('should hold no place for the previous caret on a page with no carets', () => {
+    const { container } = renderSidenav();
+
+    expect(
+      screen.getByRole('heading', { level: 1 }).previousElementSibling,
+    ).toBeNull();
+    expect(container.querySelector('.sidenav-page-step')).toBeNull();
+  });
 
   it('should name the title heading by its text alone', () => {
-    renderSidenav({ prev: PREV, next: NEXT, eye, loading: true });
+    renderSidenav({ prev: PREV, next: NEXT, eye, controls, loading: true });
 
     expect(screen.getByRole('heading', { level: 1 }))
       .toHaveAccessibleName('Shows');
@@ -162,6 +180,26 @@ describe('component: Sidenav', () => {
     const filters = screen.getByRole('button', { name: 'Filters' });
     expect(screen.getByRole('heading', { level: 1 }))
       .not.toContainElement(filters);
+  });
+
+  it('should render the controls after the title and before the eye, not in the title', () => {
+    renderSidenav({ eye, controls });
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    const period = screen.getByRole('button', { name: 'Period' });
+    const filters = screen.getByRole('button', { name: 'Filters' });
+    expect(heading).not.toContainElement(period);
+    expect(follows(heading, period)).toBe(true);
+    expect(follows(period, filters)).toBe(true);
+  });
+
+  it('should render the controls alone beside the title without an eye', () => {
+    renderSidenav({ controls });
+
+    const period = screen.getByRole('button', { name: 'Period' });
+    expect(screen.getByRole('heading', { level: 1 }))
+      .not.toContainElement(period);
+    expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
   });
 
   it('should show the spinner after the next caret, in its step but outside its link, while loading', () => {

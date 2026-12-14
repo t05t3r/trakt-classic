@@ -7,6 +7,7 @@ import { MOVIE_IDS_BODY } from '$mocks/data/sync/MOVIE_IDS_BODY.ts';
 import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { server } from '$mocks/server.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { serveRejectedToken } from '$test/beds/request/serveRejectedToken.ts';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, rawApiFetch } from './api.ts';
@@ -53,18 +54,12 @@ describe('api', () => {
       .toEqual([201]);
   });
 
-  it('should hand onResponse the original 401 when the refresh fails', async () => {
-    setToken({ value: 'rejected' });
-    server.use(
-      http.post(
-        SYNC_WATCHLIST_URL,
-        () => new HttpResponse(null, { status: 401 }),
-      ),
-      http.post(
-        '*/auth/refresh',
-        () => new HttpResponse(null, { status: 503 }),
-      ),
-    );
+  it('should hand onResponse only the original 401 when the refresh is unavailable', async () => {
+    serveRejectedToken({
+      method: 'post',
+      url: SYNC_WATCHLIST_URL,
+      refresh: () => new HttpResponse(null, { status: 503 }),
+    });
     const onResponse = vi.fn<(response: Response) => void>();
 
     await addToWatchlist(onResponse);
@@ -74,17 +69,11 @@ describe('api', () => {
   });
 
   it('should fire sessionExpired before onResponse sees the final 401', async () => {
-    setToken({ value: 'rejected' });
-    server.use(
-      http.post(
-        SYNC_WATCHLIST_URL,
-        () => new HttpResponse(null, { status: 401 }),
-      ),
-      http.post(
-        '*/auth/refresh',
-        () => new HttpResponse(null, { status: 401 }),
-      ),
-    );
+    serveRejectedToken({
+      method: 'post',
+      url: SYNC_WATCHLIST_URL,
+      refresh: () => new HttpResponse(null, { status: 401 }),
+    });
     const expired = { fired: false };
     const subscription = sessionExpired.subscribe(() => {
       expired.fired = true;
@@ -122,18 +111,15 @@ describe('api', () => {
   });
 
   it('should not abort the Session refresh on its signal', async () => {
-    setToken({ value: 'rejected' });
     const controller = new AbortController();
-    server.use(
-      http.post(
-        SYNC_WATCHLIST_URL,
-        () => new HttpResponse(null, { status: 401 }),
-      ),
-      http.post('*/auth/refresh', () => {
+    serveRejectedToken({
+      method: 'post',
+      url: SYNC_WATCHLIST_URL,
+      refresh: () => {
         controller.abort();
         return HttpResponse.json(RefreshResponseMock);
-      }),
-    );
+      },
+    });
 
     await expect(
       api({ signal: controller.signal }).sync.watchlist.add({
@@ -214,7 +200,7 @@ describe('rawApiFetch', () => {
     return new Headers(spy.mock.calls[0]?.[1]?.headers);
   }
 
-  it('should attach the Bearer token by default', async () => {
+  it("should attach the signed-in user's Bearer token", async () => {
     setToken({ value: 'user-token' });
     const fetch = spyFetch();
 
@@ -226,20 +212,5 @@ describe('rawApiFetch', () => {
     expect(requestHeaders(fetch).get('Authorization')).to.equal(
       'Bearer user-token',
     );
-  });
-
-  it('should send no Bearer token when authenticated is false', async () => {
-    // The slurm request must never carry the signed-in user's token, so a
-    // different account can never mix into an out-of-band authorized request.
-    setToken({ value: 'user-token' });
-    const fetch = spyFetch();
-
-    await rawApiFetch({
-      fetch: fetch as unknown as typeof globalThis.fetch,
-      path: '/x',
-      authenticated: false,
-    });
-
-    expect(requestHeaders(fetch).has('Authorization')).to.equal(false);
   });
 });

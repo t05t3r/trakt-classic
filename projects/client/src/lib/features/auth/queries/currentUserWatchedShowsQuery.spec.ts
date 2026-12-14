@@ -2,14 +2,12 @@ import { WatchedShowsMappedMock } from '$mocks/data/users/mapped/WatchedShowsMap
 import { WatchedShowsMinimalResponseMock } from '$mocks/data/users/response/WatchedShowsMinimalResponseMock.ts';
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import {
   currentUserWatchedShowsQuery,
@@ -34,20 +32,14 @@ describe('currentUserWatchedShowsQuery', () => {
   it('should request the most a page holds by default', async () => {
     const searches = recordSearches(WATCHED_SHOWS_URL, {});
 
-    await runQuery({
-      factory: () => createTestBedInfiniteQuery(currentUserWatchedShowsQuery()),
-      mapper: mapToEntries,
-    });
+    await readFetchedEntries(currentUserWatchedShowsQuery());
 
     expect(searches.map((search) => search.get('limit')))
       .to.deep.equal([String(MAX_PAGE_LIMIT)]);
   });
 
   it('should query for watched shows', async () => {
-    const result = await runQuery({
-      factory: () => createTestBedInfiniteQuery(currentUserWatchedShowsQuery()),
-      mapper: mapToEntries,
-    });
+    const result = await readFetchedEntries(currentUserWatchedShowsQuery());
 
     expect(result).to.deep.equal(WatchedShowsMappedMock);
   });

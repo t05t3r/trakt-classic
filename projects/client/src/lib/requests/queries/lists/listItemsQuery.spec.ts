@@ -10,7 +10,7 @@ import {
   type ListReadParams,
 } from '$test/beds/query/describeListReadQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
 import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
 import { describe, expect, it } from 'vitest';
 import { listItemsQuery, type ListItemsType } from './listItemsQuery.ts';
@@ -23,10 +23,8 @@ function items(list: ListRef) {
 }
 
 function readFirstPage(list: ListRef) {
-  return runQuery({
-    factory: () => createTestBedInfiniteQuery(items(list)()),
-    waitFor: ({ isFetched }) => isFetched,
-  }).then((result) => result.data?.pages);
+  return readFetchedResult(() => createTestBedInfiniteQuery(items(list)()))
+    .then((result) => result.data?.pages);
 }
 
 function observeItems(list: ListRef) {

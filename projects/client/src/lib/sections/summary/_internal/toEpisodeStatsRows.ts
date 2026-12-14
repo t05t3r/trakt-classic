@@ -19,7 +19,7 @@ type EpisodeStatsInput = {
 export function toEpisodeStatsRows(
   { episode, show, crew }: EpisodeStatsInput,
 ): ReadonlyArray<StatsRow> {
-  const rows: ReadonlyArray<StatsRow> = [
+  return [
     {
       key: 'aired',
       label: m.header_aired(),
@@ -48,6 +48,4 @@ export function toEpisodeStatsRows(
     },
     ...toMediaMetaRows({ media: show, studios: [] }),
   ];
-
-  return rows.filter((row) => row.values.length > 0);
 }

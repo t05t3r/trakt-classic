@@ -1,23 +1,40 @@
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useRowCount } from '$lib/stores/useRowCount.ts';
 import type {
   RecommendationsMovieResponse,
   RecommendationsShowResponse,
 } from '$lib/requests/models/RecommendationsResponse.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
+import { MOVIE_ONE_HIDE_URL } from '$mocks/data/recommendations/MOVIE_ONE_HIDE_URL.ts';
+import { MOVIE_ONE_HIDE_WRITE } from '$mocks/data/recommendations/MOVIE_ONE_HIDE_WRITE.ts';
+import { NO_RECOMMENDATIONS } from '$mocks/data/recommendations/NO_RECOMMENDATIONS.ts';
 import { RECOMMENDED_SHOWS_URL } from '$mocks/data/recommendations/RECOMMENDED_SHOWS_URL.ts';
 import { RECOMMENDED_MOVIES_URL } from '$mocks/data/recommendations/RECOMMENDED_MOVIES_URL.ts';
 import { server } from '$mocks/server.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { cards } from '$test/beds/dashboard/cards.ts';
+import { readyCards } from '$test/beds/dashboard/readyCards.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { holdHide } from '$test/beds/request/holdHide.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
+import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
+import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
+import { SILO_HIDE_TARGET } from '$mocks/data/media-actions/SILO_HIDE_TARGET.ts';
+import { SILO_HIDE_WRITE } from '$mocks/data/recommendations/SILO_HIDE_WRITE.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { recommendedMovies } from '$test/beds/request/recommendedMovies.ts';
+import { recommendedShows } from '$test/beds/request/recommendedShows.ts';
+import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
+import { useWaitForQueryFetching } from '$test/beds/query/useWaitForQueryFetching.ts';
+import { recommendedMoviesQuery } from '$lib/requests/queries/recommendations/recommendedMoviesQuery.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -29,38 +46,6 @@ const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
-
-function shows(count: number): RecommendationsShowResponse {
-  return Array.from({ length: count }, (_, index) => ({
-    show: {
-      ...ShowSiloResponseMock,
-      title: `Show ${index + 1}`,
-      ids: {
-        ...ShowSiloResponseMock.ids,
-        trakt: 1000 + index,
-        slug: `show-${index + 1}`,
-      },
-    },
-    score: 8.5,
-    sources: [],
-  }));
-}
-
-function movies(count: number): RecommendationsMovieResponse {
-  return Array.from({ length: count }, (_, index) => ({
-    movie: {
-      ...MovieHereticResponseMock,
-      title: `Movie ${index + 1}`,
-      ids: {
-        ...MovieHereticResponseMock.ids,
-        trakt: 2000 + index,
-        slug: `movie-${index + 1}`,
-      },
-    },
-    score: 8.5,
-    sources: [],
-  }));
-}
 
 type Answer = () => Response | Promise<Response>;
 
@@ -75,14 +60,16 @@ const json =
   (body: RecommendationsShowResponse | RecommendationsMovieResponse) => () =>
     HttpResponse.json(body);
 
-async function renderRegions() {
-  const { container, userLoaded } = renderComponent(RecommendationsSection, {
-    props: {},
-  });
+async function renderRegions<F = never>(factory?: () => F) {
+  const { container, userLoaded, hooks } = renderComponent(
+    RecommendationsSection,
+    { props: {}, factory },
+  );
   await userLoaded;
 
   return {
     container,
+    hooks,
     shows: await screen.findByRole('region', { name: 'Show Recommendations' }),
     movies: await screen.findByRole('region', {
       name: 'Movie Recommendations',
@@ -90,16 +77,61 @@ async function renderRegions() {
   };
 }
 
-function cells(region: HTMLElement) {
-  return region.querySelectorAll('.row-reveal-cell');
-}
+const CELL_SELECTOR = '.row-reveal-cell';
+
+const RECOMMENDED_MOVIES_QUERIES = {
+  queryKey: [recommendedMoviesQuery().queryKey.at(0)],
+};
 
 function openCells(region: HTMLElement) {
-  return region.querySelectorAll('.row-reveal-cell:not(.is-collapsed)');
+  return cards(region, `${CELL_SELECTOR}:not(.is-collapsed)`);
 }
 
-async function readyCells(region: HTMLElement, count: number) {
-  await waitFor(() => expect(cells(region)).toHaveLength(count));
+// A column with no cells may not have read yet, so an empty one waits for its text.
+async function readyColumn(region: HTMLElement, count: number) {
+  if (count === 0) {
+    await within(region).findByText(NO_RECOMMENDATIONS);
+    return;
+  }
+  await readyCards({ region, selector: CELL_SELECTOR, count });
+}
+
+// Serves that many recommended shows and movies, and waits for both columns' reads.
+async function renderReadyColumns<F = never>(
+  { shows, movies }: { shows: number; movies: number },
+  factory?: () => F,
+) {
+  serve({
+    shows: json(recommendedShows(shows)),
+    movies: json(recommendedMovies(movies)),
+  });
+  const regions = await renderRegions(factory);
+  await readyColumn(regions.shows, shows);
+  await readyColumn(regions.movies, movies);
+
+  return regions;
+}
+
+// No shows; the movies first, then every later movies read held on the refetch.
+function serveMoviesThenHold(
+  first: RecommendationsMovieResponse,
+  refetched: RecommendationsMovieResponse,
+) {
+  const refetch = holdResponse(() => HttpResponse.json(refetched));
+  const answers = [json(first)];
+  serve({
+    shows: json([]),
+    movies: () => (answers.shift() ?? refetch.answer)(),
+  });
+
+  return refetch;
+}
+
+// Marks Movie 1 of four watched, which starts the movies refetch.
+async function watchMovieOne(moviesRegion: HTMLElement) {
+  await readyColumn(moviesRegion, 4);
+  const watch = await settledButton('Mark "Movie 1" as watched', moviesRegion);
+  await userEvent.click(watch);
 }
 
 // The shared navigator sits under both columns, outside either column.
@@ -131,20 +163,7 @@ function titles(region: HTMLElement) {
 }
 
 function hideButton(region: HTMLElement, title: string) {
-  return within(region).getByRole('button', {
-    name: `Hide "${title}" from recommendations`,
-  });
-}
-
-// Holds the hide of the movie with this slug until its release or the test ends.
-function holdMovieHide(slug: string, failureStatus?: number) {
-  return holdRequest({
-    method: 'delete',
-    url: `http://localhost/recommendations/movies/${slug}`,
-    answer: failureStatus == null
-      ? undefined
-      : () => new HttpResponse(null, { status: failureStatus }),
-  });
+  return within(region).getByRole('button', { name: hideLabel(title) });
 }
 
 async function clickShared(name: 'less' | 'more') {
@@ -172,13 +191,8 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should show the community rating of a movie with no release date to a user who displays early ratings', async () => {
-    server.use(
-      http.get(
-        USER_SETTINGS_URL,
-        () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-      ),
-    );
-    const [movie] = movies(1);
+    serveEarlyRatings();
+    const [movie] = recommendedMovies(1);
     if (!movie) throw new Error('no movie');
     serve({
       shows: json([]),
@@ -195,7 +209,7 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should leave a compact gap under each help line', async () => {
-    const { shows, movies } = await renderRegions();
+    const { shows, movies } = await renderReadyColumns({ shows: 1, movies: 1 });
 
     expect(
       [shows, movies].map((region) =>
@@ -222,20 +236,16 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should open two rows of three in each column at first', async () => {
-    serve({ shows: json(shows(12)), movies: json(movies(12)) });
-    const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
-    await readyCells(showsRegion, 12);
-    await readyCells(moviesRegion, 12);
+    const { shows: showsRegion, movies: moviesRegion } =
+      await renderReadyColumns({ shows: 12, movies: 12 });
 
     expect(openCells(showsRegion)).toHaveLength(6);
     expect(openCells(moviesRegion)).toHaveLength(6);
   });
 
   it('should step both columns with the one navigator under them', async () => {
-    serve({ shows: json(shows(12)), movies: json(movies(12)) });
-    const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
-    await readyCells(showsRegion, 12);
-    await readyCells(moviesRegion, 12);
+    const { shows: showsRegion, movies: moviesRegion } =
+      await renderReadyColumns({ shows: 12, movies: 12 });
     await waitFor(() => expect(sharedButton('more')).toBeDefined());
 
     await clickShared('more');
@@ -250,10 +260,8 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should step from the longer column when the columns differ in length', async () => {
-    serve({ shows: json(shows(2)), movies: json(movies(12)) });
-    const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
-    await readyCells(showsRegion, 2);
-    await readyCells(moviesRegion, 12);
+    const { shows: showsRegion, movies: moviesRegion } =
+      await renderReadyColumns({ shows: 2, movies: 12 });
     await waitFor(() => expect(sharedButton('less')).toBeDefined());
 
     await clickShared('more');
@@ -268,12 +276,10 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should step the movies while the shows column is empty', async () => {
-    serve({ shows: json([]), movies: json(movies(12)) });
-    const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
-    await within(showsRegion).findByText(
-      'No recommendations yet. Rate a few things to get some.',
-    );
-    await readyCells(moviesRegion, 12);
+    const { movies: moviesRegion } = await renderReadyColumns({
+      shows: 0,
+      movies: 12,
+    });
     await waitFor(() => expect(sharedButton('more')).toBeDefined());
 
     await clickShared('more');
@@ -283,14 +289,14 @@ describe('section: RecommendationsSection', () => {
 
   it('should step the shows while the movies column failed', async () => {
     serve({
-      shows: json(shows(12)),
+      shows: json(recommendedShows(12)),
       movies: () => new HttpResponse(null, { status: 500 }),
     });
     const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
     expect(
       await within(moviesRegion).findByRole('button', { name: 'Retry' }),
     ).toBeVisible();
-    await readyCells(showsRegion, 12);
+    await readyColumn(showsRegion, 12);
     await waitFor(() => expect(sharedButton('more')).toBeDefined());
 
     await clickShared('more');
@@ -299,66 +305,27 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should render no navigator while neither column has items', async () => {
-    serve({ shows: json([]), movies: json([]) });
-    const { container, shows: showsRegion, movies: moviesRegion } =
-      await renderRegions();
-    await within(showsRegion).findByText(
-      'No recommendations yet. Rate a few things to get some.',
-    );
-    await within(moviesRegion).findByText(
-      'No recommendations yet. Rate a few things to get some.',
-    );
+    const { container } = await renderReadyColumns({ shows: 0, movies: 0 });
 
     expect(container.querySelector('.trakt-load-more')).toBeNull();
   });
 
-  it.each(REMOVALS)(
-    'should hand the focus to the shows section when the shared navigator leaves, where removal $removal',
-    async ({ emulate }) => {
-      const refetch = holdResponse(() => HttpResponse.json(movies(2)));
-      const answers = [json(movies(4)), refetch.answer];
-      serve({
-        shows: json([]),
-        movies: () => (answers.shift() ?? refetch.answer)(),
-      });
+  it.each(
+    REMOVALS.flatMap((removal) => [
+      {
+        ...removal,
+        when: 'the shared navigator leaves',
+        refetched: recommendedMovies(2),
+      },
+      { ...removal, when: 'neither column is ready', refetched: [] },
+    ]),
+  )(
+    'should hand the focus to the shows section when $when, where removal $removal',
+    async ({ emulate, refetched }) => {
+      const refetch = serveMoviesThenHold(recommendedMovies(4), refetched);
       const { shows: showsRegion, movies: moviesRegion } =
         await renderRegions();
-      await readyCells(moviesRegion, 4);
-      const watch = await settledButton(
-        'Mark "Movie 1" as watched',
-        moviesRegion,
-      );
-      await userEvent.click(watch);
-      await refetch.requested;
-      emulate();
-
-      const less = sharedButton('less');
-      if (!less) throw new Error('no shared less');
-      less.focus();
-      refetch.release();
-
-      await waitFor(() => expect(less.isConnected).toBe(false));
-      expect(document.activeElement).toBe(showsRegion);
-    },
-  );
-
-  it.each(REMOVALS)(
-    'should hand the focus to the shows section when neither column is ready, where removal $removal',
-    async ({ emulate }) => {
-      const refetch = holdResponse(() => HttpResponse.json([]));
-      const answers = [json(movies(4)), refetch.answer];
-      serve({
-        shows: json([]),
-        movies: () => (answers.shift() ?? refetch.answer)(),
-      });
-      const { shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
-      await readyCells(moviesRegion, 4);
-      const watch = await settledButton(
-        'Mark "Movie 1" as watched',
-        moviesRegion,
-      );
-      await userEvent.click(watch);
+      await watchMovieOne(moviesRegion);
       await refetch.requested;
       emulate();
 
@@ -378,11 +345,8 @@ describe('section: RecommendationsSection', () => {
     });
 
     it("should step both columns by two cards from either column's navigator", async () => {
-      serve({ shows: json(shows(12)), movies: json(movies(12)) });
       const { shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
-      await readyCells(showsRegion, 12);
-      await readyCells(moviesRegion, 12);
+        await renderReadyColumns({ shows: 12, movies: 12 });
       expect(openCells(showsRegion)).toHaveLength(4);
       await waitFor(() =>
         expect(phoneButton(moviesRegion, 'more')).not.toBeNull()
@@ -408,11 +372,8 @@ describe('section: RecommendationsSection', () => {
       );
       store.setRowCount(4);
       cleanup();
-      serve({ shows: json(shows(4)), movies: json(movies(12)) });
       const { shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
-      await readyCells(showsRegion, 4);
-      await readyCells(moviesRegion, 12);
+        await renderReadyColumns({ shows: 4, movies: 12 });
       expect(openCells(moviesRegion)).toHaveLength(8);
       await waitFor(() =>
         expect(phoneButton(showsRegion, 'less')).not.toBeNull()
@@ -427,11 +388,8 @@ describe('section: RecommendationsSection', () => {
     });
 
     it('should offer the same controls under both columns', async () => {
-      serve({ shows: json(shows(4)), movies: json(movies(12)) });
       const { shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
-      await readyCells(showsRegion, 4);
-      await readyCells(moviesRegion, 12);
+        await renderReadyColumns({ shows: 4, movies: 12 });
       await waitFor(() => expect(phoneControls(showsRegion)).toHaveLength(2));
 
       expect(phoneControls(showsRegion)).toEqual(['less', 'more']);
@@ -441,13 +399,8 @@ describe('section: RecommendationsSection', () => {
     // The room under a phone navigator is CSS keyed on these marks; the
     // shared navigator overhangs the section, so the section is never marked.
     it('should give a navigator and its room only to each column that shows cards', async () => {
-      serve({ shows: json([]), movies: json(movies(12)) });
       const { container, shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
-      await within(showsRegion).findByText(
-        'No recommendations yet. Rate a few things to get some.',
-      );
-      await readyCells(moviesRegion, 12);
+        await renderReadyColumns({ shows: 0, movies: 12 });
       await waitFor(() =>
         expect(phoneButton(moviesRegion, 'more')).not.toBeNull()
       );
@@ -465,11 +418,8 @@ describe('section: RecommendationsSection', () => {
     it.each(REMOVALS)(
       'should keep the focus in a phone navigator whose control leaves, where removal $removal',
       async ({ emulate }) => {
-        serve({ shows: json(shows(12)), movies: json(movies(12)) });
         const { shows: showsRegion, movies: moviesRegion } =
-          await renderRegions();
-        await readyCells(showsRegion, 12);
-        await readyCells(moviesRegion, 12);
+          await renderReadyColumns({ shows: 12, movies: 12 });
         await waitFor(() =>
           expect(phoneButton(showsRegion, 'less')).not.toBeNull()
         );
@@ -487,19 +437,12 @@ describe('section: RecommendationsSection', () => {
     it.each(REMOVALS)(
       "should hand the focus to the column's section when its phone navigator leaves, where removal $removal",
       async ({ emulate }) => {
-        const refetch = holdResponse(() => HttpResponse.json(movies(2)));
-        const answers = [json(movies(4)), refetch.answer];
-        serve({
-          shows: json([]),
-          movies: () => (answers.shift() ?? refetch.answer)(),
-        });
-        const { movies: moviesRegion } = await renderRegions();
-        await readyCells(moviesRegion, 4);
-        const watch = await settledButton(
-          'Mark "Movie 1" as watched',
-          moviesRegion,
+        const refetch = serveMoviesThenHold(
+          recommendedMovies(4),
+          recommendedMovies(2),
         );
-        await userEvent.click(watch);
+        const { movies: moviesRegion } = await renderRegions();
+        await watchMovieOne(moviesRegion);
         await refetch.requested;
         emulate();
 
@@ -515,12 +458,24 @@ describe('section: RecommendationsSection', () => {
   });
 
   describe('hide', () => {
+    // Hides Movie 1 of two on a fixed clock and waits for its write.
+    async function hideMovieOne() {
+      const standAt = fixNow();
+      const writes = recordWrites();
+      const { movies: moviesRegion } = await renderReadyColumns({
+        shows: 0,
+        movies: 2,
+      });
+
+      await userEvent.click(hideButton(moviesRegion, 'Movie 1'));
+      await waitFor(() => expect(writes).toEqual([MOVIE_ONE_HIDE_WRITE]));
+
+      return { writes, moviesRegion, standAt };
+    }
+
     it('should give each card a Hide row with a flipped glyph, named for its title', async () => {
-      serve({ shows: json(shows(1)), movies: json(movies(1)) });
       const { shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
-      await readyCells(showsRegion, 1);
-      await readyCells(moviesRegion, 1);
+        await renderReadyColumns({ shows: 1, movies: 1 });
 
       const hide = hideButton(showsRegion, 'Show 1');
 
@@ -534,10 +489,11 @@ describe('section: RecommendationsSection', () => {
     });
 
     it('should remove the card at once, before the hide lands', async () => {
-      const request = holdMovieHide('movie-1');
-      serve({ shows: json([]), movies: json(movies(2)) });
-      const { movies: moviesRegion } = await renderRegions();
-      await readyCells(moviesRegion, 2);
+      const request = holdHide(MOVIE_ONE_HIDE_URL);
+      const { movies: moviesRegion } = await renderReadyColumns({
+        shows: 0,
+        movies: 2,
+      });
 
       await userEvent.click(hideButton(moviesRegion, 'Movie 1'));
       await request.requested;
@@ -545,21 +501,65 @@ describe('section: RecommendationsSection', () => {
       expect(titles(moviesRegion)).toEqual(['Movie 2']);
     });
 
+    it('should ignore a click on the card that moved under it 499 ms after the last hide', async () => {
+      const { writes, moviesRegion, standAt } = await hideMovieOne();
+
+      standAt(499);
+      await userEvent.click(hideButton(moviesRegion, 'Movie 2'));
+      await waitNegativeClaim();
+
+      expect(writes).toEqual([MOVIE_ONE_HIDE_WRITE]);
+      expect(titles(moviesRegion)).toEqual(['Movie 2']);
+    });
+
+    it('should send the next hide 500 ms after the last hide', async () => {
+      const { writes, moviesRegion, standAt } = await hideMovieOne();
+
+      standAt(500);
+      await userEvent.click(hideButton(moviesRegion, 'Movie 2'));
+
+      await waitFor(() =>
+        expect(writes).toEqual([
+          MOVIE_ONE_HIDE_WRITE,
+          'DELETE /recommendations/movies/movie-2',
+        ])
+      );
+      expect(titles(moviesRegion)).toEqual([]);
+    });
+
+    it("should ignore a card's hide 499 ms after a quick icon's hide", async () => {
+      const standAt = fixNow();
+      const writes = recordWrites();
+      const { movies: moviesRegion } = await renderReadyColumns({
+        shows: 0,
+        movies: 2,
+      });
+      renderComponent(QuickActions, {
+        props: { target: SILO_ACTIONS_TARGET, hide: SILO_HIDE_TARGET },
+      });
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: hideLabel('Silo') }),
+      );
+      await waitFor(() => expect(writes).toEqual([SILO_HIDE_WRITE]));
+      standAt(499);
+      await userEvent.click(hideButton(moviesRegion, 'Movie 1'));
+      await waitNegativeClaim();
+
+      expect(writes).toEqual([SILO_HIDE_WRITE]);
+      expect(titles(moviesRegion)).toEqual(['Movie 1', 'Movie 2']);
+    });
+
     it('should render the refetch after the hide without the card', async () => {
       // Ids unchanged, so only the new title tells the refetch has landed.
-      const refetched = movies(2).map((entry) =>
+      const refetched = recommendedMovies(2).map((entry) =>
         entry.movie.ids.slug === 'movie-2'
           ? { ...entry, movie: { ...entry.movie, title: 'Movie 2, refetched' } }
           : entry
       );
-      const refetch = holdResponse(() => HttpResponse.json(refetched));
-      const answers = [json(movies(2)), refetch.answer];
-      serve({
-        shows: json([]),
-        movies: () => (answers.shift() ?? refetch.answer)(),
-      });
+      const refetch = serveMoviesThenHold(recommendedMovies(2), refetched);
       const { movies: moviesRegion } = await renderRegions();
-      await readyCells(moviesRegion, 2);
+      await readyColumn(moviesRegion, 2);
 
       await userEvent.click(hideButton(moviesRegion, 'Movie 1'));
       await refetch.requested;
@@ -572,37 +572,39 @@ describe('section: RecommendationsSection', () => {
     });
 
     it('should bring the card back and show the error toast when the hide fails', async () => {
-      const request = holdMovieHide('movie-1', 500);
-      serve({ shows: json([]), movies: json(movies(2)) });
-      const { movies: moviesRegion } = await renderRegions();
-      await readyCells(moviesRegion, 2);
+      const request = holdHide(MOVIE_ONE_HIDE_URL, 500);
+      const { movies: moviesRegion } = await renderReadyColumns({
+        shows: 0,
+        movies: 2,
+      });
 
       await userEvent.click(hideButton(moviesRegion, 'Movie 1'));
       await request.requested;
       request.release();
 
-      expect(
-        await within(screen.getByRole('status')).findByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
       await waitFor(() =>
         expect(titles(moviesRegion)).toEqual(['Movie 1', 'Movie 2'])
       );
     });
 
     it('should leave a title hidden before an unmount out of the next mount', async () => {
-      const request = holdMovieHide('movie-1');
-      serve({ shows: json([]), movies: json(movies(2)) });
-      const first = await renderRegions();
-      await readyCells(first.movies, 2);
+      const request = holdHide(MOVIE_ONE_HIDE_URL);
+      const first = await renderReadyColumns({ shows: 0, movies: 2 }, () => ({
+        waitForQueryFetching: useWaitForQueryFetching(),
+        waitForQueriesIdle: useWaitForQueriesIdle(),
+      }));
+      const { waitForQueryFetching, waitForQueriesIdle } = await first.hooks;
       await userEvent.click(hideButton(first.movies, 'Movie 1'));
       await request.requested;
       request.release();
+      // The hide settles once its invalidation's refetch has landed.
+      await waitForQueryFetching(RECOMMENDED_MOVIES_QUERIES);
+      await waitForQueriesIdle(RECOMMENDED_MOVIES_QUERIES);
 
       cleanup();
       const { movies: moviesRegion } = await renderRegions();
-      await readyCells(moviesRegion, 1);
+      await readyColumn(moviesRegion, 1);
 
       expect(titles(moviesRegion)).toEqual(['Movie 2']);
     });
@@ -610,10 +612,11 @@ describe('section: RecommendationsSection', () => {
     it.each(REMOVALS)(
       'should hand the focus to the column section when the hidden card leaves, where removal $removal',
       async ({ emulate }) => {
-        holdMovieHide('movie-1');
-        serve({ shows: json(shows(1)), movies: json(movies(2)) });
-        const { movies: moviesRegion } = await renderRegions();
-        await readyCells(moviesRegion, 2);
+        holdHide(MOVIE_ONE_HIDE_URL);
+        const { movies: moviesRegion } = await renderReadyColumns({
+          shows: 1,
+          movies: 2,
+        });
         emulate();
 
         const hide = hideButton(moviesRegion, 'Movie 1');
@@ -624,5 +627,19 @@ describe('section: RecommendationsSection', () => {
         expect(document.activeElement).toBe(moviesRegion);
       },
     );
+
+    it('should hide the card on a Space press', async () => {
+      const writes = recordWrites();
+      const { movies: moviesRegion } = await renderReadyColumns({
+        shows: 0,
+        movies: 2,
+      });
+
+      hideButton(moviesRegion, 'Movie 1').focus();
+      await userEvent.keyboard('[Space]');
+
+      await waitFor(() => expect(writes).toEqual([MOVIE_ONE_HIDE_WRITE]));
+      expect(titles(moviesRegion)).toEqual(['Movie 2']);
+    });
   });
 });

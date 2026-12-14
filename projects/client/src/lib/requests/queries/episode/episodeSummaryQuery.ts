@@ -13,8 +13,7 @@ type EpisodeSummaryParams = {
 const episodeSummaryRequest = (
   { fetch, slug, season, episode }: EpisodeSummaryParams,
 ) =>
-  // Unauthenticated, so the browser's request matches the server render's and reuses its response.
-  api({ fetch, authenticated: false })
+  api({ fetch })
     .shows
     .episode
     .summary({

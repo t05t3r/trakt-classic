@@ -1,3 +1,4 @@
+import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,9 +13,6 @@ const emissionsDuring = (act: () => void) => {
 
   return emissions.slice(1);
 };
-
-const messages = () =>
-  current().then((toasts) => toasts.map((toast) => toast.message));
 
 describe('store: useToasts', () => {
   beforeEach(() => {
@@ -32,7 +30,7 @@ describe('store: useToasts', () => {
     notify('first');
     notify('second');
 
-    expect(await messages()).toEqual(['second', 'first']);
+    expect(await toastMessages()).toEqual(['second', 'first']);
   });
 
   it('should dismiss each toast 6 s after its own notify', async () => {
@@ -43,16 +41,16 @@ describe('store: useToasts', () => {
     notify('second');
 
     vi.advanceTimersByTime(3999);
-    expect(await messages()).toEqual(['second', 'first']);
+    expect(await toastMessages()).toEqual(['second', 'first']);
 
     vi.advanceTimersByTime(1);
-    expect(await messages()).toEqual(['second']);
+    expect(await toastMessages()).toEqual(['second']);
 
     vi.advanceTimersByTime(1999);
-    expect(await messages()).toEqual(['second']);
+    expect(await toastMessages()).toEqual(['second']);
 
     vi.advanceTimersByTime(1);
-    expect(await messages()).toEqual([]);
+    expect(await toastMessages()).toEqual([]);
   });
 
   it('should remove only the dismissed toast', async () => {
@@ -65,7 +63,7 @@ describe('store: useToasts', () => {
 
     dismiss(second?.id ?? '');
 
-    expect(await messages()).toEqual(['third', 'first']);
+    expect(await toastMessages()).toEqual(['third', 'first']);
   });
 
   it('should emit nothing for an unknown id', () => {
@@ -83,7 +81,7 @@ describe('store: useToasts', () => {
     notify('third');
     notify('fourth');
 
-    expect(await messages()).toEqual(['fourth', 'third', 'second']);
+    expect(await toastMessages()).toEqual(['fourth', 'third', 'second']);
   });
 
   it('should emit nothing when an evicted toast would have expired', () => {
@@ -96,6 +94,64 @@ describe('store: useToasts', () => {
     notify('fourth');
 
     expect(emissionsDuring(() => vi.advanceTimersByTime(5000))).toEqual([]);
+  });
+
+  describe('a message already showing', () => {
+    it('should keep its toast in place rather than add one', async () => {
+      const { notify } = useToasts();
+      notify('first');
+      notify('second');
+      const before = await current();
+
+      notify('first');
+
+      expect(await current()).toEqual(before);
+    });
+
+    it('should evict no toast', async () => {
+      const { notify } = useToasts();
+      notify('first');
+      notify('second');
+      notify('third');
+
+      notify('first');
+
+      expect(await toastMessages()).toEqual(['third', 'second', 'first']);
+    });
+
+    it('should emit nothing', () => {
+      const { notify } = useToasts();
+      notify('first');
+
+      expect(emissionsDuring(() => notify('first'))).toEqual([]);
+    });
+
+    it('should restart its 6 s timer', async () => {
+      const { notify } = useToasts();
+      notify('first');
+      const shown = await current();
+      vi.advanceTimersByTime(4000);
+
+      notify('first');
+      vi.advanceTimersByTime(5999);
+      expect(await current()).toEqual(shown);
+
+      vi.advanceTimersByTime(1);
+      expect(await toastMessages()).toEqual([]);
+    });
+
+    it('should show a new toast once the first faded', async () => {
+      const { notify } = useToasts();
+      notify('first');
+      const faded = (await current()).at(0);
+      vi.advanceTimersByTime(6000);
+
+      notify('first');
+      const shown = await current();
+
+      expect(shown.map((toast) => toast.message)).toEqual(['first']);
+      expect(shown.at(0)?.id).not.toBe(faded?.id);
+    });
   });
 
   it('should leave no pending timer behind a dismissed toast', async () => {

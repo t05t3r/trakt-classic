@@ -8,7 +8,8 @@
   import ListItemsSection from './ListItemsSection.svelte';
   import type { ListItemsSectionReading } from './ListItemsSectionProps.ts';
   import ListReader from './ListReader.svelte';
-  import ReadingHold from './_internal/ReadingHold.svelte';
+  import ReadingHold from './ReadingHold.svelte';
+  import { type HeldReading, holdShownReading } from './_internal/holdShownReading.ts';
 
   const {
     values,
@@ -25,9 +26,9 @@
 {#if values}
   {@const current = values}
   <ListReader values={current} {read}>
-    {#snippet children(latest, key)}
-      <ReadingHold read={latest} values={current} {key}>
-        {#snippet children(held)}
+    {#snippet children(live, key)}
+      <ReadingHold {live} values={current} {key} hold={holdShownReading}>
+        {#snippet children(held: HeldReading<V, R>)}
           <UserCoverPage cover={held.shown.reading?.cover} {coverChoice}>
             <ListItemsSection
               reading={held.section}

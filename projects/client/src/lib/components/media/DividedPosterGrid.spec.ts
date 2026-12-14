@@ -1,3 +1,4 @@
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -121,14 +122,7 @@ describe('component: DividedPosterGrid', () => {
         expect(grids).toHaveLength(count);
         grids.forEach((grid) => {
           expect(grid).toHaveAttribute('data-phone-divider', 'none');
-          expect(grid.style.getPropertyValue('--poster-grid-columns-desktop'))
-            .toBe('4');
-          expect(grid.style.getPropertyValue('--poster-grid-columns-tablet-lg'))
-            .toBe('3');
-          expect(grid.style.getPropertyValue('--poster-grid-columns-tablet-sm'))
-            .toBe('2');
-          expect(grid.style.getPropertyValue('--poster-grid-columns-mobile'))
-            .toBe('1');
+          expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
         });
         expect(
           [...container.querySelectorAll('.poster-grid-cell')]
@@ -142,8 +136,7 @@ describe('component: DividedPosterGrid', () => {
 
       gridsOf(container).forEach((grid) => {
         expect(grid).toHaveAttribute('data-phone-divider', 'default');
-        expect(grid.style.getPropertyValue('--poster-grid-columns-desktop'))
-          .toBe('');
+        expect(posterGridColumns(grid)).toEqual(['', '', '', '']);
       });
     });
   });

@@ -3,12 +3,14 @@
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { useFavorite } from '$lib/features/media-actions/stores/useFavorite.ts';
+  import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
   import { useWatched } from '$lib/features/media-actions/stores/useWatched.ts';
   import { useWatchlist } from '$lib/features/media-actions/stores/useWatchlist.ts';
   import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
   import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
+  import IconBan from '@tabler/icons-svelte/icons/ban';
   import IconStarFilled from '@tabler/icons-svelte/icons/star-filled';
   import ListMenu from './ListMenu.svelte';
   import QuickIcon from './_internal/QuickIcon.svelte';
@@ -22,6 +24,7 @@
     target,
     size = 'full',
     favorite = false,
+    hide,
     historyId,
     playedAt,
     hasPlay,
@@ -61,6 +64,11 @@
     : undefined;
   const isFavorite = favoriteStore?.isFavorite;
   const favoritedAt = favoriteStore?.favoritedAt;
+
+  // Read once, like `favorite`, so only a strip made with a hide holds the store.
+  // svelte-ignore state_referenced_locally
+  const hideTarget = hide;
+  const hideStore = hideTarget ? useHideRecommendation() : undefined;
 
   // A Play exists whatever the watched history reads, so its card never adds another;
   // a partly watched show or season adds its unwatched episodes through Watch remaining.
@@ -171,6 +179,23 @@
               keepOpenOnPress: favoriteGate.isBlocked,
             }
           )}
+        />
+      {/if}
+      {#if hideTarget}
+        <QuickIcon
+          action="hide"
+          icon={IconBan}
+          label={m.button_label_hide_recommendation({ title: target.title })}
+          isSelected={false}
+          onclick={() => void hideStore?.hide(hideTarget)}
+          {@attach hint(() => ({
+            content:
+              hideTarget.type === 'movie'
+                ? m.tooltip_text_hide_movie()
+                : m.tooltip_text_hide_show(),
+            side: 'bottom',
+            isPassThrough: true,
+          }))}
         />
       {/if}
     </div>

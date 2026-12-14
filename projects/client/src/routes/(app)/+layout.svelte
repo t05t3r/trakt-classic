@@ -1,6 +1,7 @@
 <script lang="ts">
   import HintHost from '$lib/components/tooltip/HintHost.svelte';
   import AuthProvider from '$lib/features/auth/AuthProvider.svelte';
+  import AccountBox from '$lib/sections/errors/AccountBox.svelte';
   import Footer from '$lib/sections/footer/Footer.svelte';
   import Navbar from '$lib/sections/navbar/Navbar.svelte';
   import ToastRegion from '$lib/sections/navbar/ToastRegion.svelte';
@@ -9,6 +10,9 @@
 </script>
 
 <AuthProvider auth={data.auth}>
+  {#snippet failed(failure)}
+    <AccountBox {...failure} />
+  {/snippet}
   <div class="trakt-app-frame">
     <Navbar />
     <ToastRegion />
@@ -36,6 +40,12 @@
       isolation: isolate;
 
       @include fallback-focus-target;
+    }
+
+    /* Only an error page grows to fill the main area, so no other page's flow changes. */
+    .app-main:has(> :global(.trakt-error-page)) {
+      display: flex;
+      flex-direction: column;
     }
   }
 </style>

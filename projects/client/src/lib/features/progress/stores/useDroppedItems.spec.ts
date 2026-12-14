@@ -33,6 +33,7 @@ import { readyIdsOf } from '$test/beds/store/readyIdsOf.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { shownIdsOf } from '$test/beds/store/shownIdsOf.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
+import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { type DroppedItemsValues, useDroppedItems } from './useDroppedItems.ts';
 
@@ -40,7 +41,7 @@ const { by, how } = assertDefined(PROGRESS_SORTS.dropped.at(0));
 
 const VALUES: DroppedItemsValues = {
   filters: { view: 'dropped', sort: { by, how } },
-  watched: null,
+  hidesCompleted: false,
   page: 1,
 };
 
@@ -171,18 +172,21 @@ describe('store: useDroppedItems', () => {
     [
       {
         watched: 'fade',
+        hidesCompleted: false,
         rows: [[SILO.id, true], [DEVS.id, false]],
         itemCount: 2,
         stats: BOTH_STATS,
       },
       {
         watched: 'hide',
+        hidesCompleted: true,
         rows: [[DEVS.id, false]],
         itemCount: 1,
         stats: { completed: 5, aired: 8, minutesLeft: 150, shows: 1 },
       },
       {
         watched: null,
+        hidesCompleted: false,
         rows: [[SILO.id, false], [DEVS.id, false]],
         itemCount: 2,
         stats: BOTH_STATS,
@@ -190,10 +194,12 @@ describe('store: useDroppedItems', () => {
     ] as const,
   )(
     'should fade or hide the complete rows, and count and sum the rows it lists, under $watched',
-    async ({ watched, rows, itemCount, stats }) => {
+    async ({ watched, hidesCompleted, rows, itemCount, stats }) => {
       serveBothDropped();
       servePaged({ url: WATCHED_PROGRESS_URL, body: [DEVS_ROW, SILO_ROW] });
-      const { reading } = await renderStore(droppedItems({ watched }).store);
+      const { reading } = await renderStore(
+        droppedItems({ hidesCompleted }, valueObservable(watched)).store,
+      );
 
       const ready = await nextOf(statusOf(reading), 'ready');
 
@@ -204,13 +210,28 @@ describe('store: useDroppedItems', () => {
     },
   );
 
+  // The hide comes through the values, so the read it leaves keeps its pages.
+  it('should keep the complete rows while only the watched filter it is given hides them', async () => {
+    serveBothDropped();
+    servePaged({ url: WATCHED_PROGRESS_URL, body: [DEVS_ROW, SILO_ROW] });
+    const { reading } = await renderStore(
+      droppedItems({}, valueObservable('hide')).store,
+    );
+
+    expect(await readyIdsOf(reading)).toEqual([SILO.id, DEVS.id]);
+    expect(await readingOf(reading, 'itemCount')).toBe(2);
+  });
+
   it('should read the shared rows, with no hide_completed and the default sort, whatever the eye and the sort', async () => {
     const searches = recordSearches(WATCHED_PROGRESS_URL, []);
     const { reading, waitForLateRequests } = await renderStore(() => ({
-      ...droppedItems({
-        filters: { view: 'dropped', sort: { by: 'title', how: 'asc' } },
-        watched: 'hide',
-      }).store(),
+      ...droppedItems(
+        {
+          filters: { view: 'dropped', sort: { by: 'title', how: 'asc' } },
+          hidesCompleted: true,
+        },
+        valueObservable('hide'),
+      ).store(),
       waitForLateRequests: useWaitForLateRequests(),
     }));
 

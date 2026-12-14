@@ -14,36 +14,22 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { filtersPath } from '$test/beds/lists/filtersPath.ts';
+import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ProgressToolbar from './ProgressToolbar.svelte';
-import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
 
-type ToolbarScreen =
-  & Partial<Omit<ProgressToolbarProps, 'params'>>
-  & { filters?: string; search?: string };
-
-async function renderToolbar(
-  { filters = '', search = '', ...props }: ToolbarScreen = {},
-) {
-  const path = filters === '' ? PROGRESS_PATH : `${PROGRESS_PATH}/${filters}`;
-  openAt(`${path}${search}`);
-  const params = await renderStore(() =>
-    useProgressParams(valueObservable(filters))
-  );
-
-  return render(ProgressToolbar, {
-    props: { params, host: {}, ...props },
-  });
-}
+const renderToolbar = renderFiltersToolbar(ProgressToolbar, {
+  path: PROGRESS_PATH,
+  useParams: useProgressParams,
+  defaults: (params) => ({ params, host: {} }),
+});
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -82,8 +68,11 @@ describe('section: ProgressToolbar', () => {
 
         await pickMenuRadio(to);
 
-        const pushed = path === '' ? PROGRESS_PATH : `${PROGRESS_PATH}/${path}`;
-        await waitFor(() => expect(lastPush()).toBe(`${pushed}?fade=watched`));
+        await waitFor(() =>
+          expect(lastPush()).toBe(
+            `${filtersPath(PROGRESS_PATH, path)}?fade=watched`,
+          )
+        );
       },
     );
 

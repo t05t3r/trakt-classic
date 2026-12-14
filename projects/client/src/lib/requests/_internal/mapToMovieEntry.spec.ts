@@ -39,4 +39,13 @@ describe('mapToMovieEntry', () => {
 
     expect(movie.releaseDate).not.toBe(MAX_DATE);
   });
+
+  it('should drop a genre the API schema lacks, keeping the known ones', () => {
+    const movie = mapToMovieEntry({
+      ...MovieHereticResponseMock,
+      genres: ['history', 'tv-movie'],
+    });
+
+    expect(movie.genres).toEqual(['history']);
+  });
 });

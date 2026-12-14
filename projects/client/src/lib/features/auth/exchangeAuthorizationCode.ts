@@ -1,4 +1,5 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { RATE_LIMITED } from '$lib/utils/requests/RATE_LIMITED.ts';
 import type { createOAuthApp } from './createOAuthApp.ts';
 import { mapToSession } from './_internal/mapToSession.ts';
 import { postToAuthHost } from './_internal/postToAuthHost.ts';
@@ -41,7 +42,7 @@ export async function exchangeAuthorizationCode({
     });
     if (!response.ok) {
       response.body?.cancel().catch(NOOP_FN);
-      return response.status === 429
+      return response.status === RATE_LIMITED
         ? { kind: 'rate-limited' }
         : { kind: 'failed' };
     }

@@ -10,6 +10,7 @@ export type FanartCardMedia = Extract<
 export type FanartCardProps = {
   media: FanartCardMedia;
   href: Pathname;
+  droppedAt?: Date;
   // Links an episode's show name, which is plain text without it.
   showHref?: Pathname;
   image: Snippet;

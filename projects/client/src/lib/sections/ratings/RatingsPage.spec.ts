@@ -1,9 +1,11 @@
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsResponseMock.ts';
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
@@ -80,31 +82,15 @@ describe('section: RatingsPage', () => {
   });
 
   describe('card art', () => {
-    const cardArt = (container: HTMLElement) =>
-      [...container.querySelectorAll('.trakt-poster-card .trakt-lazy-image')]
-        .map((image) => image.getAttribute('data-kind'));
-
-    const grid = (container: HTMLElement) =>
-      assertDefined(
-        container.querySelector<HTMLElement>('.trakt-poster-grid'),
-        'RatingsPage drew no poster grid',
-      );
-
     it('should draw wide cards in 4, 3, 2 and 1 columns on Episodes, with no phone divider', async () => {
       const { container } = await renderPage({ filters: 'episodes/all' });
 
       await screen.findByRole('img', { name: 'Silo 1x01 screenshot' });
 
-      expect(cardArt(container)).toEqual(['fanart']);
-      expect(grid(container)).toHaveAttribute('data-phone-divider', 'none');
-      expect(
-        [
-          '--poster-grid-columns-desktop',
-          '--poster-grid-columns-tablet-lg',
-          '--poster-grid-columns-tablet-sm',
-          '--poster-grid-columns-mobile',
-        ].map((column) => grid(container).style.getPropertyValue(column)),
-      ).toEqual(['4', '3', '2', '1']);
+      const grid = posterGrid(container);
+      expect(cardArtOf(container)).toEqual(['fanart']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
+      expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
     });
 
     it('should keep posters on the mixed view', async () => {
@@ -112,8 +98,9 @@ describe('section: RatingsPage', () => {
 
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
 
-      expect(new Set(cardArt(container))).toEqual(new Set(['poster']));
-      expect(grid(container)).not.toHaveAttribute('data-phone-divider', 'none');
+      expect(new Set(cardArtOf(container))).toEqual(new Set(['poster']));
+      const grid = posterGrid(container);
+      expect(grid).not.toHaveAttribute('data-phone-divider', 'none');
     });
   });
 

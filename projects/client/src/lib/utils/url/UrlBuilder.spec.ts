@@ -1,9 +1,11 @@
 import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
+import { HISTORY_ITEM_URLS } from '$mocks/data/users/HISTORY_ITEM_URLS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
+import type { DiscoverPeriod } from '$lib/requests/models/DiscoverPeriod.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { UrlBuilder } from './UrlBuilder.ts';
 
@@ -11,6 +13,16 @@ describe('util: UrlBuilder', () => {
   describe('dashboard', () => {
     it('should point at the dashboard', () => {
       expect(UrlBuilder.dashboard()).to.equal('/dashboard');
+    });
+  });
+
+  describe('requests', () => {
+    it('should point at the requests page', () => {
+      expect(UrlBuilder.requests()).to.equal('/requests');
+    });
+
+    it('should keep the path literal in its type', () => {
+      expectTypeOf(UrlBuilder.requests).returns.toEqualTypeOf<'/requests'>();
     });
   });
 
@@ -104,18 +116,6 @@ describe('util: UrlBuilder', () => {
     expect(UrlBuilder).not.toHaveProperty('home');
   });
 
-  describe('showsTrending', () => {
-    it('should point at the trending shows', () => {
-      expect(UrlBuilder.showsTrending()).to.equal('/shows/trending');
-    });
-  });
-
-  describe('moviesTrending', () => {
-    it('should point at the trending movies', () => {
-      expect(UrlBuilder.moviesTrending()).to.equal('/movies/trending');
-    });
-  });
-
   describe('movie', () => {
     it("should point at the movie's page", () => {
       expect(UrlBuilder.movie('heretic-2024')).to.equal('/movies/heretic-2024');
@@ -150,26 +150,123 @@ describe('util: UrlBuilder', () => {
     });
   });
 
-  describe('recommended', () => {
-    it('should point at the show and movie recommendations', () => {
-      expect([UrlBuilder.recommended('show'), UrlBuilder.recommended('movie')])
-        .toEqual(['/shows/recommendations', '/movies/recommendations']);
+  describe('discoverList', () => {
+    it.each(
+      [
+        { view: { type: 'show', kind: 'trending' }, url: '/shows/trending' },
+        { view: { type: 'movie', kind: 'trending' }, url: '/movies/trending' },
+        {
+          view: { type: 'show', kind: 'recommendations' },
+          url: '/shows/recommendations',
+        },
+        {
+          view: { type: 'movie', kind: 'recommendations' },
+          url: '/movies/recommendations',
+        },
+        { view: { type: 'show', kind: 'popular' }, url: '/shows/popular' },
+        { view: { type: 'movie', kind: 'popular' }, url: '/movies/popular' },
+        {
+          view: { type: 'show', kind: 'anticipated' },
+          url: '/shows/anticipated',
+        },
+        {
+          view: { type: 'movie', kind: 'anticipated' },
+          url: '/movies/anticipated',
+        },
+        {
+          view: { type: 'movie', kind: 'boxoffice' },
+          url: '/movies/boxoffice',
+        },
+      ] as const,
+    )('should point $view.type $view.kind at $url', ({ view, url }) => {
+      expect(UrlBuilder.discoverList(view)).toBe(url);
     });
 
-    it('should keep the paths literal in its type', () => {
-      expectTypeOf(UrlBuilder.recommended).returns.toEqualTypeOf<
-        '/shows/recommendations' | '/movies/recommendations'
-      >();
+    it.each(
+      [
+        {
+          view: { type: 'show', kind: 'watched', period: 'daily' },
+          url: '/shows/watched/daily',
+        },
+        {
+          view: { type: 'show', kind: 'favorited', period: 'weekly' },
+          url: '/shows/favorited/weekly',
+        },
+        {
+          view: { type: 'movie', kind: 'watched', period: 'monthly' },
+          url: '/movies/watched/monthly',
+        },
+        {
+          view: { type: 'movie', kind: 'favorited', period: 'all' },
+          url: '/movies/favorited/all',
+        },
+      ] as const,
+    )('should put the $view.period period in $url', ({ view, url }) => {
+      expect(UrlBuilder.discoverList(view)).toBe(url);
+    });
+
+    it('should leave page 1 out of the URL', () => {
+      const url = UrlBuilder.discoverList({
+        type: 'show',
+        kind: 'popular',
+        page: 1,
+      });
+
+      expect(url).toBe('/shows/popular');
+    });
+
+    it.each(
+      [
+        { watched: 'fade', url: '/movies/trending?fade=watched' },
+        { watched: 'hide', url: '/movies/trending?hide=watched' },
+        { watched: null, url: '/movies/trending' },
+      ] as const,
+    )('should keep the eye at $watched in $url', ({ watched, url }) => {
+      expect(
+        UrlBuilder.discoverList({ type: 'movie', kind: 'trending', watched }),
+      ).toBe(url);
+    });
+
+    it('should put the page before the eye', () => {
+      expect(
+        UrlBuilder.discoverList({
+          type: 'movie',
+          kind: 'watched',
+          period: 'monthly',
+          page: 3,
+          watched: 'hide',
+        }),
+      ).toBe('/movies/watched/monthly?page=3&hide=watched');
+    });
+
+    it('should take no show box office', () => {
+      expectTypeOf({ type: 'show', kind: 'boxoffice' } as const).not
+        .toExtend<Parameters<typeof UrlBuilder.discoverList>[0]>();
     });
   });
 
   describe('top links', () => {
+    type DiscoverPath =
+      | '/shows/trending'
+      | '/shows/popular'
+      | '/shows/anticipated'
+      | '/shows/recommendations'
+      | `/shows/watched/${DiscoverPeriod}`
+      | `/shows/favorited/${DiscoverPeriod}`
+      | '/movies/trending'
+      | '/movies/popular'
+      | '/movies/anticipated'
+      | '/movies/recommendations'
+      | `/movies/watched/${DiscoverPeriod}`
+      | `/movies/favorited/${DiscoverPeriod}`
+      | '/movies/boxoffice';
+
     it('should keep every top-link path literal in its type', () => {
       expectTypeOf(UrlBuilder.dashboard).returns.toEqualTypeOf<'/dashboard'>();
-      expectTypeOf(UrlBuilder.showsTrending).returns
-        .toEqualTypeOf<'/shows/trending'>();
-      expectTypeOf(UrlBuilder.moviesTrending).returns
-        .toEqualTypeOf<'/movies/trending'>();
+      expectTypeOf(UrlBuilder.discoverList).returns.toEqualTypeOf<
+        | DiscoverPath
+        | `${DiscoverPath}?${string}`
+      >();
       expectTypeOf(UrlBuilder.calendar).returns.toEqualTypeOf<
         | '/calendars'
         | `/calendars/${string}`
@@ -270,6 +367,12 @@ describe('util: UrlBuilder', () => {
       expect(UrlBuilder.progress(params)).toBe(url);
     });
 
+    it('should leave page 1 out of the URL', () => {
+      expect(UrlBuilder.progress({ view: 'dropped', page: 1 })).toBe(
+        '/users/me/progress/dropped',
+      );
+    });
+
     it('should keep the path literal in its type', () => {
       type Path =
         | '/users/me/progress'
@@ -317,14 +420,7 @@ describe('util: UrlBuilder', () => {
   });
 
   describe('history', () => {
-    it.each(
-      [
-        { type: 'movie', url: '/users/me/history?movie=12' },
-        { type: 'episode', url: '/users/me/history?episode=12' },
-        { type: 'show', url: '/users/me/history/episodes?show=12' },
-        { type: 'season', url: '/users/me/history/episodes?season=12' },
-      ] as const,
-    )(
+    it.each(HISTORY_ITEM_URLS)(
       "should open a $type's plays at Classic's URL",
       ({ type, url }) => {
         expect(UrlBuilder.history.item({ type, id: 12 })).to.equal(url);

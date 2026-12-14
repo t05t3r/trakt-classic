@@ -1,14 +1,6 @@
 // @vitest-environment node
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
@@ -22,8 +14,13 @@ import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
 import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
 import { BlankSvgResponseMock } from '$mocks/data/images/response/BlankSvgResponseMock.ts';
 import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
+import { images } from '$mocks/handlers/images.ts';
 import { server } from '$mocks/server.ts';
+import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
+import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
 import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
+import { writeCachedFile } from '$test/beds/image/writeCachedFile.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { http, HttpResponse } from 'msw';
 import {
@@ -36,7 +33,6 @@ import {
   vi,
 } from 'vitest';
 import { sweepImageCache } from './_internal/sweepImageCache.ts';
-import { createImageCache } from './createImageCache.ts';
 import { createImageProxy } from './createImageProxy.ts';
 
 const avatarBareDotPath = 'users/015/331/014/avatars/large/83f8741ac7.';
@@ -88,12 +84,6 @@ let dir: string;
 let proxy: ReturnType<typeof createImageProxy>;
 let warn: MockInstance<typeof console.warn>;
 
-async function writeCachedFile(path: string, bytes: Uint8Array): Promise<void> {
-  const target = join(dir, path);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, bytes);
-}
-
 function requestImage(path: string, ifNoneMatch: string | Nil = null) {
   return proxy.serve({ path, session: SessionMappedMock, ifNoneMatch });
 }
@@ -106,17 +96,12 @@ async function readImage(path: string): Promise<Uint8Array> {
 
 beforeEach(async () => {
   warn = vi.spyOn(console, 'warn').mockImplementation(NOOP_FN);
-  dir = await mkdtemp(join(tmpdir(), 'image-proxy-'));
-  proxy = createImageProxy({
-    userAgent: OAuthAppMappedMock.userAgent,
-    imageOrigin: IMAGE_ORIGIN,
-    cache: createImageCache({ dir, maxBytes: 0, concurrency: 6 }),
-  });
+  dir = await makeCacheDir();
+  proxy = buildImageProxy({ dir });
 });
 
-afterEach(async () => {
+afterEach(() => {
   warn.mockRestore();
-  await rm(dir, { recursive: true, force: true });
 });
 
 describe('createImageProxy', () => {
@@ -131,11 +116,7 @@ describe('createImageProxy', () => {
       }),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(200);
     expect(userAgents).toEqual([OAuthAppMappedMock.userAgent]);
@@ -154,24 +135,20 @@ describe('createImageProxy', () => {
   });
 
   it('should reject a path outside the accepted shape', async () => {
-    const response = await proxy.serve({
-      path: 'not-a-valid-path',
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage('not-a-valid-path');
 
     expect(response.status).toBe(400);
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
   it('should serve an already-cached file without touching the origin', async () => {
-    await writeCachedFile(POSTER_PATH, OnePixelWebpResponseMock);
-
-    const response = await proxy.serve({
+    await writeCachedFile({
+      dir,
       path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
+      bytes: OnePixelWebpResponseMock,
     });
+
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/webp');
@@ -192,35 +169,19 @@ describe('createImageProxy', () => {
   });
 
   it('should fetch a miss from the origin, cache it, and serve the next request from disk', async () => {
-    const requests: Request[] = [];
-    server.use(
-      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, ({ request }) => {
-        requests.push(request);
-        return HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
-          headers: { 'content-type': 'image/webp' },
-        });
-      }),
-    );
+    const requests = await captureRequests(async () => {
+      const first = await requestImage(POSTER_PATH);
+      expect(first.status).toBe(200);
+      expect(new Uint8Array(await first.arrayBuffer())).toEqual(
+        OnePixelWebpResponseMock,
+      );
 
-    const first = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
-    expect(first.status).toBe(200);
-    expect(new Uint8Array(await first.arrayBuffer())).toEqual(
-      OnePixelWebpResponseMock,
-    );
+      const written = await readFile(join(dir, POSTER_PATH));
+      expect(new Uint8Array(written)).toEqual(OnePixelWebpResponseMock);
 
-    const written = await readFile(join(dir, POSTER_PATH));
-    expect(new Uint8Array(written)).toEqual(OnePixelWebpResponseMock);
-
-    const second = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
-    expect(second.status).toBe(200);
+      const second = await requestImage(POSTER_PATH);
+      expect(second.status).toBe(200);
+    }, { pathIncludes: POSTER_PATH });
 
     expect(requests).toHaveLength(1);
   });
@@ -234,19 +195,11 @@ describe('createImageProxy', () => {
       }),
     );
 
-    const first = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const first = await requestImage(POSTER_PATH);
     expect(first.status).toBe(404);
     expect(first.headers.get('cache-control')).toBe('private, max-age=3600');
 
-    const second = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const second = await requestImage(POSTER_PATH);
     expect(second.status).toBe(404);
     expect(second.headers.get('cache-control')).toBe(
       first.headers.get('cache-control'),
@@ -263,11 +216,7 @@ describe('createImageProxy', () => {
       ),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -289,11 +238,7 @@ describe('createImageProxy', () => {
       ),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -305,22 +250,14 @@ describe('createImageProxy', () => {
       http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () => HttpResponse.error()),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(504);
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
   it('should answer 304 for a matching If-None-Match without touching the disk', async () => {
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: `"${POSTER_PATH}"`,
-    });
+    const response = await requestImage(POSTER_PATH, `"${POSTER_PATH}"`);
 
     expect(response.status).toBe(304);
     expect(response.headers.get('etag')).toBe(`"${POSTER_PATH}"`);
@@ -331,13 +268,9 @@ describe('createImageProxy', () => {
   });
 
   it('should serve a bare-dot avatar path as image/jpeg sniffed from its bytes', async () => {
-    await writeCachedFile(avatarBareDotPath, jpegBytes);
+    await writeCachedFile({ dir, path: avatarBareDotPath, bytes: jpegBytes });
 
-    const response = await proxy.serve({
-      path: avatarBareDotPath,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(avatarBareDotPath);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/jpeg');
@@ -428,11 +361,7 @@ describe('createImageProxy', () => {
     });
 
     it('should answer 504 rather than throw when the image origin is malformed', async () => {
-      const malformed = createImageProxy({
-        userAgent: OAuthAppMappedMock.userAgent,
-        imageOrigin: 'not a url',
-        cache: createImageCache({ dir, maxBytes: 0, concurrency: 6 }),
-      });
+      const malformed = buildImageProxy({ dir, imageOrigin: 'not a url' });
 
       const response = await malformed.serve({
         path: AVATAR_PATH,
@@ -446,18 +375,6 @@ describe('createImageProxy', () => {
   });
 
   describe('for the root art form', () => {
-    function serveSharded(path: string) {
-      server.use(
-        http.get(
-          `${IMAGE_ORIGIN}/${path}`,
-          () =>
-            HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
-              headers: { 'content-type': 'image/webp' },
-            }),
-        ),
-      );
-    }
-
     it("should fetch it from the image origin's root", async () => {
       const urls = serveMediaRoot(
         new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]),
@@ -489,8 +406,6 @@ describe('createImageProxy', () => {
     ])(
       'should fetch the sharded %s from the image origin itself',
       async (_, path) => {
-        serveSharded(path);
-
         expect(await readImage(path)).toEqual(OnePixelWebpResponseMock);
       },
     );
@@ -537,7 +452,6 @@ describe('createImageProxy', () => {
       'should keep a sharded %s path whose first shard equals the id apart',
       async (_, artPath, sharded) => {
         serveMediaRoot(new Map([[artPath, jpegBytes]]));
-        serveSharded(sharded);
 
         expect(await readImage(artPath)).toEqual(jpegBytes);
         expect(await readImage(sharded)).toEqual(OnePixelWebpResponseMock);
@@ -636,36 +550,16 @@ describe('createImageProxy', () => {
   });
 
   it('should coalesce concurrent misses for the same path into a single origin fetch', async () => {
-    const requests: Request[] = [];
-    server.use(
-      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, ({ request }) => {
-        requests.push(request);
-        return HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
-          headers: { 'content-type': 'image/webp' },
-        });
-      }),
-    );
+    const requests = await captureRequests(async () => {
+      const responses = await Promise.all([
+        requestImage(POSTER_PATH),
+        requestImage(POSTER_PATH),
+        requestImage(POSTER_PATH),
+      ]);
 
-    const responses = await Promise.all([
-      proxy.serve({
-        path: POSTER_PATH,
-        session: SessionMappedMock,
-        ifNoneMatch: null,
-      }),
-      proxy.serve({
-        path: POSTER_PATH,
-        session: SessionMappedMock,
-        ifNoneMatch: null,
-      }),
-      proxy.serve({
-        path: POSTER_PATH,
-        session: SessionMappedMock,
-        ifNoneMatch: null,
-      }),
-    ]);
-
-    responses.forEach((response) => expect(response.status).toBe(200));
-    await Promise.all(responses.map((response) => response.arrayBuffer()));
+      responses.forEach((response) => expect(response.status).toBe(200));
+      await Promise.all(responses.map((response) => response.arrayBuffer()));
+    }, { pathIncludes: POSTER_PATH });
 
     expect(requests).toHaveLength(1);
   });
@@ -677,11 +571,7 @@ describe('createImageProxy', () => {
       answer: () => new HttpResponse(null, { status: 404 }),
     });
     const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
-    const pending = proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const pending = requestImage(POSTER_PATH);
 
     try {
       await held.requested;
@@ -721,11 +611,7 @@ describe('createImageProxy', () => {
       });
       arrived.release();
 
-      const pending = proxy.serve({
-        path: POSTER_PATH,
-        session: SessionMappedMock,
-        ifNoneMatch: null,
-      });
+      const pending = requestImage(POSTER_PATH);
       const settled = pending.then(() => true);
       await arrived.requested;
 
@@ -778,23 +664,13 @@ describe('createImageProxy', () => {
       expect(response.status).toBe(504);
       expect(await readdir(dir)).toEqual([]);
 
-      const requests: Request[] = [];
-      server.use(
-        http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, ({ request }) => {
-          requests.push(request);
-          return HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
-            headers: { 'content-type': 'image/webp' },
-          });
-        }),
-      );
+      // The default answer goes back over the held one.
+      server.use(...images);
+      const requests = await captureRequests(async () => {
+        const next = await requestImage(POSTER_PATH);
+        expect(next.status).toBe(200);
+      }, { pathIncludes: POSTER_PATH });
 
-      const next = await proxy.serve({
-        path: POSTER_PATH,
-        session: SessionMappedMock,
-        ifNoneMatch: null,
-      });
-
-      expect(next.status).toBe(200);
       expect(requests).toHaveLength(1);
     });
   });
@@ -810,11 +686,7 @@ describe('createImageProxy', () => {
       ),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(504);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -824,11 +696,7 @@ describe('createImageProxy', () => {
     // Pre-create a plain file where the cache needs a directory, so `mkdir` fails.
     await writeFile(join(dir, 'movies'), new Uint8Array(0));
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -845,11 +713,7 @@ describe('createImageProxy', () => {
       ),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -869,11 +733,7 @@ describe('createImageProxy', () => {
       ),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');
@@ -890,11 +750,7 @@ describe('createImageProxy', () => {
       ),
     );
 
-    const response = await proxy.serve({
-      path: POSTER_PATH,
-      session: SessionMappedMock,
-      ifNoneMatch: null,
-    });
+    const response = await requestImage(POSTER_PATH);
 
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');

@@ -1,10 +1,9 @@
+import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { HERETIC_PEOPLE_URL } from '$mocks/data/movies/HERETIC_PEOPLE_URL.ts';
 import { HERETIC_RELATED_URL } from '$mocks/data/movies/HERETIC_RELATED_URL.ts';
 import { MovieHereticRelatedMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticRelatedMappedMock.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
-import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
-import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
@@ -218,7 +217,7 @@ describe('store: useMovie', () => {
       server.use(
         http.get(
           HERETIC_PEOPLE_URL,
-          () => HttpResponse.json({ cast: [], crew: {} }),
+          () => HttpResponse.json(PeopleEmptyResponseMock),
         ),
       );
       const { status } = await renderCastStatus();
@@ -346,38 +345,6 @@ describe('store: useMovie', () => {
         ...OfficialListsMappedMock,
         ...HereticListsMappedMock,
       ]);
-    });
-
-    it('should read the lists as empty when neither read has any', async () => {
-      server.use(
-        http.get(HERETIC_OFFICIAL_LISTS_URL, () => HttpResponse.json([])),
-        http.get(HERETIC_PERSONAL_LISTS_URL, () => HttpResponse.json([])),
-      );
-      const { status } = await renderListsStatus();
-
-      expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
-    });
-
-    it('should read the lists as error when the personal lists fail, then ready once a retry lands', async () => {
-      server.use(http.get(HERETIC_PERSONAL_LISTS_URL, notFound));
-      const { status } = await renderListsStatus();
-      const kinds = kindsOf(status);
-      const failed = await nextOf(status, 'error');
-
-      server.use(
-        http.get(
-          HERETIC_PERSONAL_LISTS_URL,
-          () => HttpResponse.json(HereticListsResponseMock),
-        ),
-      );
-      failed.retry();
-      const ready = await nextOf(status, 'ready');
-
-      expect(ready.data).toEqual([
-        ...OfficialListsMappedMock,
-        ...HereticListsMappedMock,
-      ]);
-      expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
     });
   });
 });

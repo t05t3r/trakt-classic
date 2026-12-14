@@ -20,14 +20,12 @@ describe('component: SidenavCollapse', () => {
     [true, 'true', 'tabler-icon-arrows-diagonal-minimize-2'],
     [false, 'false', 'tabler-icon-arrows-diagonal'],
   ])(
-    'should mark the tab expanded %s, with its glyph and place for that state',
+    'should mark the tab expanded %s, with its glyph for that state',
     (expanded, ariaExpanded, glyph) => {
       const { tab } = renderTab(expanded);
 
       expect(tab).toHaveAttribute('aria-expanded', ariaExpanded);
       expect(tab.querySelector('svg')).toHaveClass(glyph);
-      // The class that moves the tab past the collapsed sidenav's end edge.
-      expect(tab.classList.contains('is-collapsed')).toBe(!expanded);
     },
   );
 

@@ -8,8 +8,6 @@ import { handle as handleI18n } from '$lib/features/i18n/handle.ts';
 import { handle as handleTheme } from '$lib/features/theme/handle.ts';
 import { createImageCache } from '$lib/features/image/createImageCache.ts';
 import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
-import { handle as handleLoadFetch } from '$lib/features/query/handle.ts';
-import { handleFetch as handleServerFetch } from '$lib/features/query/handleFetch.ts';
 import { assertRuntimeEnv } from '$lib/utils/env/assertRuntimeEnv.ts';
 import { parseEnvInt } from '$lib/utils/env/parseEnvInt.ts';
 import { parseEnvString } from '$lib/utils/env/parseEnvString.ts';
@@ -81,12 +79,9 @@ const handleRuntime: Handle = ({ event, resolve }) => {
   return resolve(event);
 };
 
-export const handleFetch = handleServerFetch;
-
 export const handle = sequence(
   handleRuntime,
   handleI18n,
   handleTheme,
   handleAuth,
-  handleLoadFetch,
 );

@@ -11,7 +11,8 @@ import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsR
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
 import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
@@ -43,10 +44,7 @@ function ratings({ type = 'all', rating = 'all', page }: ReadParams = {}) {
 }
 
 function readRatings(params?: ReadParams) {
-  return runQuery({
-    factory: () => createTestBedInfiniteQuery(ratings(params)),
-    mapper: mapToEntries,
-  });
+  return readFetchedEntries(ratings(params));
 }
 
 describe('userRatingsQuery', () => {
@@ -143,10 +141,9 @@ describe('userRatingsQuery', () => {
       itemCount: 100,
     });
 
-    const result = await runQuery({
-      factory: () => createTestBedInfiniteQuery(ratings({ page: 5 })),
-      waitFor: ({ isFetched }) => isFetched,
-    });
+    const result = await readFetchedResult(() =>
+      createTestBedInfiniteQuery(ratings({ page: 5 }))
+    );
 
     expect(result.data?.pages).toEqual([{
       entries: [],

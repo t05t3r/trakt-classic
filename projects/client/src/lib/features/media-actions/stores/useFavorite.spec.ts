@@ -5,15 +5,18 @@ import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SYNC_FAVORITES_REMOVE_URL } from '$mocks/data/sync/SYNC_FAVORITES_REMOVE_URL.ts';
 import { SYNC_FAVORITES_URL } from '$mocks/data/sync/SYNC_FAVORITES_URL.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { FAVORITED_SHOWS_URL } from '$mocks/data/users/FAVORITED_SHOWS_URL.ts';
 import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
 import { FavoritedMoviesMappedMock } from '$mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
 import { server } from '$mocks/server.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { createRenderBound } from '$test/beds/media-actions/createRenderBound.ts';
 import { describeKeptWrite } from '$test/beds/media-actions/describeKeptWrite.ts';
 import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
@@ -23,13 +26,14 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { screen, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { useFavorite } from './useFavorite.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const FAVORITES = mediaFavoritesQuery({
   slug: 'me',
@@ -80,22 +84,15 @@ describe('store: useFavorite', () => {
 
   it('should show the addition while the request is in flight, then settle', async () => {
     const { add, isFavorite, isUpdating } = await renderBound(DEVS);
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(SYNC_FAVORITES_URL, async ({ request }) => {
-        inFlight.push(
-          await request.json(),
-          await firstValueFrom(isFavorite),
-          await firstValueFrom(isUpdating),
-        );
-        return new HttpResponse(null, { status: 201 });
-      }),
-    );
+    const inFlight = recordBodies(SYNC_FAVORITES_URL, {
+      status: 201,
+      reads: [isFavorite, isUpdating],
+    });
 
     const requests = await captureRequests(() => add());
 
     expect(inFlight).toEqual([
-      { shows: [{ ids: { trakt: DEVS.id } }] },
+      showIdsBody(DEVS.id),
       true,
       true,
     ]);
@@ -109,16 +106,9 @@ describe('store: useFavorite', () => {
 
   it('should show the removal while the request is in flight', async () => {
     const { remove, isFavorite } = await renderBound(HERETIC);
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(
-        SYNC_FAVORITES_REMOVE_URL,
-        async ({ request }) => {
-          inFlight.push(await request.json(), await firstValueFrom(isFavorite));
-          return new HttpResponse(null, { status: 200 });
-        },
-      ),
-    );
+    const inFlight = recordBodies(SYNC_FAVORITES_REMOVE_URL, {
+      reads: [isFavorite],
+    });
 
     await remove();
 
@@ -141,11 +131,7 @@ describe('store: useFavorite', () => {
 
     expect(await firstValueFrom(isFavorite)).toBe(true);
     expect(await firstValueFrom(isUpdating)).toBe(false);
-    expect(
-      within(screen.getByRole('status')).getByText(
-        "Couldn't save. Try again.",
-      ),
-    ).toBeVisible();
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
 
   it('should settle a write while a list nothing shows still loads from before it, and read the list again at its next mount', async () => {
@@ -181,7 +167,7 @@ describe('store: useFavorite', () => {
 
     expect(added).toBe('resolved');
     expect(updating).toBe(false);
-    expect(requests).toEqual([`GET ${new URL(FAVORITES_READ_URL).pathname}`]);
+    expect(requests).toEqual([toRequestLabel('GET', FAVORITES_READ_URL)]);
   });
 
   it('should read a Target as not known while the favourites load', async () => {

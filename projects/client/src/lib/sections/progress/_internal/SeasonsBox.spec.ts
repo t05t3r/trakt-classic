@@ -69,6 +69,23 @@ async function openSeasonOne(box: HTMLElement) {
   await within(box).findByRole('link', { name: 'Season 1' });
 }
 
+async function openWithHiddenSeasons(box: HTMLElement) {
+  await openSeasonOne(box);
+  const hidden = await within(box).findByRole('button', {
+    name: '1 hidden season',
+  });
+  await userEvent.click(hidden);
+  await within(box).findByRole('link', { name: 'Season 2' });
+
+  return hidden;
+}
+
+async function expectFocusHeld(element: HTMLElement) {
+  await waitFor(() => expect(element).toHaveFocus());
+  await waitNegativeClaim();
+  expect(element).toHaveFocus();
+}
+
 const seasonToggle = (box: HTMLElement, season: number) =>
   within(box).getByRole('button', { name: `Episodes of season ${season}` });
 
@@ -77,11 +94,7 @@ async function unhideBeforeTheRead() {
   serveSiloHidingSeasonTwo();
   const unhide = holdPost(UNHIDE_PROGRESS_URL, 200);
   const { box, toggle, waitForLateRequests } = await renderBox();
-  await openSeasonOne(box);
-  await userEvent.click(
-    await within(box).findByRole('button', { name: '1 hidden season' }),
-  );
-  await within(box).findByRole('link', { name: 'Season 2' });
+  await openWithHiddenSeasons(box);
   serveSiloProgress(ShowSiloProgressResponseMock);
   await pressSeasonMenu({ box, season: 2, item: 'Unhide Season 2' });
   await unhide.requested;
@@ -164,33 +177,25 @@ describe('component: SeasonsBox', () => {
     expect(list).toHaveAttribute('aria-busy', 'false');
   });
 
-  it('should offer a retry when the progress fails, then list the seasons', async () => {
-    failOnce(SILO_PROGRESS_URL);
-    const { box, toggle } = await renderBox();
+  it.each([
+    ['progress', SILO_PROGRESS_URL],
+    ['seasons', SILO_SEASONS_URL],
+  ])(
+    'should offer a retry when the %s read fails, then list the seasons',
+    async (_, url) => {
+      failOnce(url);
+      const { box, toggle } = await renderBox();
 
-    await userEvent.click(toggle);
-    await userEvent.click(
-      await within(box).findByRole('button', { name: 'Retry' }),
-    );
+      await userEvent.click(toggle);
+      await userEvent.click(
+        await within(box).findByRole('button', { name: 'Retry' }),
+      );
 
-    await waitFor(() =>
-      expect(seasonLinks(box)).toEqual(['Season 1', 'Season 2'])
-    );
-  });
-
-  it('should offer a retry when the seasons fail, then list the seasons', async () => {
-    failOnce(SILO_SEASONS_URL);
-    const { box, toggle } = await renderBox();
-
-    await userEvent.click(toggle);
-    await userEvent.click(
-      await within(box).findByRole('button', { name: 'Retry' }),
-    );
-
-    await waitFor(() =>
-      expect(seasonLinks(box)).toEqual(['Season 1', 'Season 2'])
-    );
-  });
+      await waitFor(() =>
+        expect(seasonLinks(box)).toEqual(['Season 1', 'Season 2'])
+      );
+    },
+  );
 
   it('should say so when the progress lists no season', async () => {
     serveSiloProgress({ ...ShowSiloProgressResponseMock, seasons: [] });
@@ -409,9 +414,7 @@ describe('component: SeasonsBox', () => {
       const hiddenToggle = within(box).getByRole('button', {
         name: '1 hidden season',
       });
-      await waitFor(() => expect(hiddenToggle).toHaveFocus());
-      await waitNegativeClaim();
-      expect(hiddenToggle).toHaveFocus();
+      await expectFocusHeld(hiddenToggle);
       write.release();
     });
 
@@ -419,10 +422,7 @@ describe('component: SeasonsBox', () => {
       serveSiloHidingSeasonTwo();
       const write = holdPost(HIDE_PROGRESS_URL);
       const { box } = await renderBox();
-      await openSeasonOne(box);
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
+      await openWithHiddenSeasons(box);
       const menu = await waitForEnabled(
         await within(box).findByRole('button', { name: 'Season 1 actions' }),
       );
@@ -452,9 +452,7 @@ describe('component: SeasonsBox', () => {
       const menu = within(box).getByRole('button', {
         name: 'Season 1 actions',
       });
-      await waitFor(() => expect(menu).toHaveFocus());
-      await waitNegativeClaim();
-      expect(menu).toHaveFocus();
+      await expectFocusHeld(menu);
       expect(seasonLinks(box)).toEqual(['Season 1']);
     });
 
@@ -485,9 +483,7 @@ describe('component: SeasonsBox', () => {
       const hiddenToggle = within(box).getByRole('button', {
         name: '2 hidden seasons',
       });
-      await waitFor(() => expect(hiddenToggle).toHaveFocus());
-      await waitNegativeClaim();
-      expect(hiddenToggle).toHaveFocus();
+      await expectFocusHeld(hiddenToggle);
       write.release();
     });
 
@@ -506,9 +502,7 @@ describe('component: SeasonsBox', () => {
       const menu = within(box).getByRole('button', {
         name: 'Season 1 actions',
       });
-      await waitFor(() => expect(menu).toHaveFocus());
-      await waitNegativeClaim();
-      expect(menu).toHaveFocus();
+      await expectFocusHeld(menu);
       write.release();
     });
 
@@ -568,11 +562,7 @@ describe('component: SeasonsBox', () => {
       serveSiloHidingSeasonTwo();
       const write = holdPost(UNHIDE_PROGRESS_URL, 200);
       const { box, waitForLateRequests } = await renderBox();
-      await openSeasonOne(box);
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
-      await within(box).findByRole('link', { name: 'Season 2' });
+      await openWithHiddenSeasons(box);
 
       await pressSeasonMenu({ box, season: 2, item: 'Unhide Season 2' });
       await write.requested;
@@ -600,11 +590,7 @@ describe('component: SeasonsBox', () => {
       recordBodies(UNHIDE_PROGRESS_URL);
       const write = holdPost(HIDE_PROGRESS_URL);
       const { box } = await renderBox();
-      await openSeasonOne(box);
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
-      await within(box).findByRole('link', { name: 'Season 2' });
+      await openWithHiddenSeasons(box);
       serveSiloProgress(ShowSiloProgressResponseMock);
       await pressSeasonMenu({ box, season: 2, item: 'Unhide Season 2' });
       await waitFor(() =>
@@ -660,12 +646,7 @@ describe('component: SeasonsBox', () => {
     it('should leave its toggle pressed and the rows as they were when the hide of the last visible season is declined', async () => {
       serveSiloHidingSeasonTwo();
       const { box } = await renderBox();
-      await openSeasonOne(box);
-      const hidden = await within(box).findByRole('button', {
-        name: '1 hidden season',
-      });
-      await userEvent.click(hidden);
-      await within(box).findByRole('link', { name: 'Season 2' });
+      const hidden = await openWithHiddenSeasons(box);
 
       await pressSeasonMenu({ box, season: 1, item: 'Hide Season 1' });
       await answerDialog('Hide the whole show?', 'No');
@@ -678,11 +659,7 @@ describe('component: SeasonsBox', () => {
       serveSiloHidingSeasonTwo();
       const write = holdPost(UNHIDE_PROGRESS_URL, 500);
       const { box } = await renderBox();
-      await openSeasonOne(box);
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
-      await within(box).findByRole('link', { name: 'Season 2' });
+      await openWithHiddenSeasons(box);
       await pressSeasonMenu({ box, season: 2, item: 'Unhide Season 2' });
       await write.requested;
       const menu = within(box).getByRole('button', {
@@ -708,11 +685,7 @@ describe('component: SeasonsBox', () => {
       serveSiloHidingSeasonTwo();
       recordBodies(UNHIDE_PROGRESS_URL);
       const { box, toggle } = await renderBox();
-      await openSeasonOne(box);
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
-      await within(box).findByRole('link', { name: 'Season 2' });
+      await openWithHiddenSeasons(box);
       serveSiloProgress(ShowSiloProgressResponseMock);
       await pressSeasonMenu({ box, season: 2, item: 'Unhide Season 2' });
       await waitForEnabled(
@@ -737,10 +710,7 @@ describe('component: SeasonsBox', () => {
       serveSiloHidingSeasonTwo();
       const bodies = recordBodies(UNHIDE_PROGRESS_URL);
       const { box } = await renderBox();
-      await openSeasonOne(box);
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
+      await openWithHiddenSeasons(box);
 
       await pressSeasonMenu({ box, season: 2, item: 'Unhide Season 2' });
 

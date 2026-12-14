@@ -1,10 +1,12 @@
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
 import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
+import { answerOAuthToken } from '$mocks/data/auth/answerOAuthToken.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -54,7 +56,7 @@ describe('sessionPersistence', () => {
 
   it('should rotate as the OAuth App and hold the fresh pair', async () => {
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
-      answer: () => HttpResponse.json(OAuthTokenResponseMock),
+      answer: answerOAuthToken,
     });
     const event = authEvent();
     const session = { ...SessionMappedMock, refresh: 'rotate-success-refresh' };
@@ -98,7 +100,7 @@ describe('sessionPersistence', () => {
   });
 
   it.each([
-    ['rate limited', () => new HttpResponse(null, { status: 429 })],
+    ['rate limited', rateLimited()],
     ['unreachable', () => HttpResponse.error()],
   ])(
     'should keep the Session untouched when auth is %s',

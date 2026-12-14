@@ -174,7 +174,7 @@
     onkeydown={onKeydown}
     onmouseleave={restoreHover}
   >
-    {@render trigger(isOpen)}
+    {@render trigger()}
   </button>
 
   <div
@@ -216,9 +216,17 @@
       display: grid;
       padding: var(--ni-0);
       border: none;
+      border-start-start-radius: var(--border-radius-l);
+      border-start-end-radius: var(--border-radius-l);
       background: none;
       color: inherit;
+      text-shadow: var(--text-shadow-on-image);
       cursor: pointer;
+
+      &[aria-expanded='true'] {
+        background: var(--color-surface-menu);
+        text-shadow: none;
+      }
     }
 
     .nav-menu-panel {
@@ -249,6 +257,11 @@
     }
 
     @include for-mouse {
+      &:hover:not(.is-hover-suppressed) .nav-menu-trigger {
+        background: var(--color-surface-menu);
+        text-shadow: none;
+      }
+
       &:hover:not(.is-hover-suppressed) .nav-menu-panel[hidden] {
         display: grid;
       }

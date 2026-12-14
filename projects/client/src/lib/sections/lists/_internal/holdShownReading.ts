@@ -1,8 +1,10 @@
+import { settledReading } from '$lib/features/query/settledReading.ts';
 import type { ListItemsSectionReading } from '$lib/sections/lists/ListItemsSectionProps.ts';
-import type { ListReading } from '$lib/sections/lists/ListReaderProps.ts';
-
-// A page's values, which name the page they read.
-type PagedValues = Readonly<{ page: number }>;
+import {
+  holdPagedCounts,
+  type PagedValues,
+} from '$lib/sections/lists/holdPagedCounts.ts';
+import type { LiveReading } from '$lib/sections/lists/LiveReading.ts';
 
 type SectionReading = ListItemsSectionReading<unknown>;
 
@@ -13,39 +15,28 @@ export type ShownReading<V, R> = Readonly<{
   key: string;
 }>;
 
-// What the reader handed out, under the live values and their key.
-export type LiveReading<V, R> = Readonly<{
-  read: ListReading<R> | undefined;
-  values: V;
-  key: string;
-}>;
-
-export type HeldReading<V, R extends SectionReading> = Readonly<{
-  // What the grid and the cover show, and what the next call holds.
-  shown: ShownReading<V, R>;
-  // The live values' own reading, unread while the reader has none for their key.
-  live: R | undefined;
-  section: Pick<R, 'status' | 'pages'> | undefined;
-  // A later read is on its way while the shown reading stays.
-  pending: boolean;
-}>;
-
-// JSON drops an undefined field, so this is the values' key without their page.
-const keyWithoutPage = (values: PagedValues) =>
-  JSON.stringify({ ...values, page: undefined });
+export type HeldReading<V, R extends SectionReading> =
+  & Pick<LiveReading<V, R>, 'live'>
+  & Readonly<{
+    // What the grid and the cover show, and what the next call holds.
+    shown: ShownReading<V, R>;
+    section: Pick<R, 'status' | 'pages'> | undefined;
+    // A later read is on its way while the shown reading stays.
+    pending: boolean;
+  }>;
 
 // A later values' read leaves the cards on screen until it is no longer loading.
 export function holdShownReading<
   V extends PagedValues,
   R extends SectionReading,
 >(
-  held: ShownReading<V, R> | undefined,
-  { read, values, key }: LiveReading<V, R>,
+  before: Pick<HeldReading<V, R>, 'shown'> | undefined,
+  { live, values, key }: LiveReading<V, R>,
 ): HeldReading<V, R> {
-  const live = read?.key === key ? read.reading : undefined;
-  const isLiveLoading = !live || live.status.kind === 'loading';
+  const held = before?.shown;
+  const settled = settledReading(live);
 
-  if (held?.reading?.status.kind !== 'ready' || !isLiveLoading) {
+  if (held?.reading?.status.kind !== 'ready' || settled) {
     return {
       shown: { reading: live, values, key },
       live,
@@ -54,21 +45,16 @@ export function holdShownReading<
     };
   }
 
-  // The total holds across a page change alone, since any other change can move it.
-  const heldTotal = keyWithoutPage(held.values) === keyWithoutPage(values)
-    ? held.reading.pages.total
-    : undefined;
+  const { pages } = holdPagedCounts({
+    held: { values: held.values, counts: held.reading },
+    live,
+    values,
+  });
 
   return {
     shown: held,
     live,
-    section: {
-      status: held.reading.status,
-      pages: {
-        current: live?.pages.current ?? values.page,
-        total: live?.pages.total ?? heldTotal,
-      },
-    },
+    section: { status: held.reading.status, pages },
     pending: true,
   };
 }

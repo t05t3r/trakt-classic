@@ -3,6 +3,20 @@ import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 
+// A narrower `files` block replaces the rule's options, so each block repeats this pattern.
+const PARAGLIDE_MESSAGES = {
+  'regex': '(^|/)paraglide/messages(?:\\.js|/.*)?$',
+  'message':
+    "Import messages with `import * as m from '$lib/features/i18n/messages.ts'`.",
+};
+
+// Every file sits in a feature's or a component group's folder, where one `..` stays in the layer.
+const DEEP_RELATIVE = {
+  'regex': '(^|/)\\.\\./(.*/)?\\.\\.(/|$)',
+  'message':
+    'Always use aliases over deep relative paths: import through `$lib/`.',
+};
+
 export default ts.config(
   js.configs.recommended,
   ...ts.configs.recommended,
@@ -59,13 +73,7 @@ export default ts.config(
       'no-restricted-imports': [
         'error',
         {
-          'patterns': [
-            {
-              'regex': '(^|/)paraglide/messages(?:\\.js|/.*)?$',
-              'message':
-                "Import messages with `import * as m from '$lib/features/i18n/messages.ts'`.",
-            },
-          ],
+          'patterns': [PARAGLIDE_MESSAGES],
         },
       ],
     },
@@ -83,6 +91,44 @@ export default ts.config(
           'selector': 'ImportExpression',
           'message':
             "A lazy import() outside SvelteKit's loaders needs a reload-once vite:preloadError handler in hooks.client.ts first.",
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/lib/features/**'],
+    'rules': {
+      'no-restricted-imports': [
+        'error',
+        {
+          'patterns': [
+            PARAGLIDE_MESSAGES,
+            DEEP_RELATIVE,
+            {
+              'regex': '^\\$lib/sections/',
+              'message':
+                'Features never import sections: take the markup as a Snippet the route or section fills.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/lib/components/**'],
+    'rules': {
+      'no-restricted-imports': [
+        'error',
+        {
+          'patterns': [
+            PARAGLIDE_MESSAGES,
+            DEEP_RELATIVE,
+            {
+              'regex': '^\\$lib/features/(?!i18n/messages\\.ts$)',
+              'message':
+                'Components never import features: take the output as a Snippet or as data.',
+            },
+          ],
         },
       ],
     },

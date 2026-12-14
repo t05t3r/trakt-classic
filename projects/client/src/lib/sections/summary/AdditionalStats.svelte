@@ -9,7 +9,9 @@
   const { rows }: AdditionalStatsProps = $props();
 
   const hydrated = useHydrated();
-  const shown = $derived(rows.filter((row) => !row.zoned || $hydrated));
+  const shown = $derived(
+    rows.filter((row) => row.values.length > 0 && (!row.zoned || $hydrated)),
+  );
 </script>
 
 <!-- Whitespace between these nodes would render as text, so each value stays on one line. -->
@@ -54,12 +56,9 @@
     }
 
     .stats-label {
+      @include muted-heading-label;
+
       margin-inline-end: var(--ni-7);
-      color: var(--color-text-help);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-heading-muted);
-      font-weight: var(--font-weight-heading);
-      text-transform: uppercase;
     }
 
     .stats-link {

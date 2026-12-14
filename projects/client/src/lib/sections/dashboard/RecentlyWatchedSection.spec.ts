@@ -1,3 +1,5 @@
+import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
@@ -7,8 +9,6 @@ import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/Sh
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
@@ -20,9 +20,10 @@ import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
+import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
@@ -39,7 +40,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { ActivityHistoryResponse } from '@trakt/api';
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import RecentlyWatchedSection from './RecentlyWatchedSection.svelte';
 
@@ -132,12 +133,8 @@ describe('section: RecentlyWatchedSection', () => {
 
     const region = await renderSection(SECTION);
 
-    const heading = within(region).getByRole('heading', { level: 2 });
-    expect(region).toHaveAttribute('aria-busy', 'true');
-    expect(heading).toHaveTextContent('Recently Watched');
-    expect(pendingSpinnerOf(heading)).not.toBeNull();
+    expectLoadingHeader(region, 'Recently Watched');
     expect(region.querySelector('.help-text')).toBeNull();
-    expect(region.querySelector('.trakt-empty-state')).toBeNull();
     expect(cards(region, CARD_SELECTOR)).toEqual([]);
   });
 
@@ -302,8 +299,17 @@ describe('section: RecentlyWatchedSection', () => {
         expect(captionTags(episode))
           .toEqual(['Series Premiere', '31 Jan 2025 23:12'])
       );
-      expect(episode.querySelector('.caption .trakt-caption-tag'))
+      expect(captionLine(episode).querySelector('.trakt-caption-tag'))
         .toHaveTextContent('31 Jan 2025 23:12');
+    });
+
+    it("should seat an episode's tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
+      const { episode } = await readyFixtureCards();
+
+      emulateHydrated();
+
+      await waitFor(() => expect(captionTags(episode)).toHaveLength(2));
+      expect(captionTextOutsideTags(episode)).toBe('');
     });
 
     it("should caption a movie with the play's date only, once the page has hydrated", async () => {
@@ -391,25 +397,28 @@ describe('section: RecentlyWatchedSection', () => {
       expect(watch).toHaveClass('is-selected');
     });
 
-    it('should give a watched episode with no air or effective release date its selected watch icon and no community rating', async () => {
-      serve(() =>
-        pagedResponse({
-          body: datedPlays({
-            episode: { first_aired: null, effective_release_date: null },
-          }),
-        })
-      );
-      const { episode } = await readyFixtureCards();
+    it.each([
+      ['are absent', null],
+      ['do not parse', 'not a date'],
+    ])(
+      'should give a watched episode whose air and effective release dates %s its selected watch icon and no community rating',
+      async (_, date) => {
+        serve(() =>
+          pagedResponse({
+            body: datedPlays({
+              episode: { first_aired: date, effective_release_date: date },
+            }),
+          })
+        );
+        const { episode } = await readyFixtureCards();
 
-      const [watch] = await settledIcons(episode, 3);
+        const [watch] = await settledIcons(episode, 3);
 
-      expect(watch).toHaveAttribute(
-        'aria-label',
-        REMOVE_FREEDOM_DAY,
-      );
-      expect(watch).toHaveClass('is-selected');
-      expect(episode.querySelector('.trakt-community-rating')).toBeNull();
-    });
+        expect(watch).toHaveAttribute('aria-label', REMOVE_FREEDOM_DAY);
+        expect(watch).toHaveClass('is-selected');
+        expect(episode.querySelector('.trakt-community-rating')).toBeNull();
+      },
+    );
 
     it('should give a watched movie with no release date its selected watch icon and no community rating', async () => {
       const releases = recordSearches(HERETIC_RELEASES_URL, []);
@@ -433,12 +442,7 @@ describe('section: RecentlyWatchedSection', () => {
     });
 
     it('should show the community rating of a movie with no release date to a user who displays early ratings', async () => {
-      server.use(
-        http.get(
-          USER_SETTINGS_URL,
-          () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-        ),
-      );
+      serveEarlyRatings();
       serve(() =>
         pagedResponse({
           body: datedPlays({ movie: { released: null } }),
@@ -450,29 +454,6 @@ describe('section: RecentlyWatchedSection', () => {
 
       expect(movie.querySelector('.trakt-community-rating'))
         .toHaveTextContent('72%');
-    });
-
-    it('should give a watched episode whose air and effective release dates do not parse its selected watch icon and no community rating', async () => {
-      serve(() =>
-        pagedResponse({
-          body: datedPlays({
-            episode: {
-              first_aired: 'not a date',
-              effective_release_date: 'not a date',
-            },
-          }),
-        })
-      );
-      const { episode } = await readyFixtureCards();
-
-      const [watch] = await settledIcons(episode, 3);
-
-      expect(watch).toHaveAttribute(
-        'aria-label',
-        REMOVE_FREEDOM_DAY,
-      );
-      expect(watch).toHaveClass('is-selected');
-      expect(episode.querySelector('.trakt-community-rating')).toBeNull();
     });
 
     it.each(
@@ -535,7 +516,8 @@ describe('section: RecentlyWatchedSection', () => {
 
       const grid = region.querySelector('.trakt-row-reveal-grid');
       expect(grid).toHaveAttribute('data-variant', 'fanart');
-      expect(grid?.getAttribute('style')).toBe(
+      const cells = region.querySelector('.trakt-row-reveal-cells');
+      expect(cells?.getAttribute('style')).toBe(
         '--row-reveal-columns-desktop: 3; --row-reveal-columns-tablet: 2; --row-reveal-columns-mobile: 1;',
       );
     });

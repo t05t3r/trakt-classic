@@ -1,3 +1,4 @@
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import DateRangePopoverHost from '$test/beds/forms/DateRangePopoverHost.svelte';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
@@ -44,11 +45,6 @@ const openPopover = async () => {
 
 const openFromParent = () => openDialogByClick('Open', 'Date Range');
 
-const expectClosedOnTrigger = async () => {
-  await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-  expect(trigger()).toHaveFocus();
-};
-
 const renderPopover = (value = OPEN_VALUE) => {
   const onApply = vi.fn();
   const onClear = vi.fn();
@@ -82,7 +78,7 @@ describe('component: DateRangePopover', () => {
 
       await userEvent.click(button('Previous'));
 
-      await expectClosedOnTrigger();
+      await expectClosedOn(dialog, trigger);
       expect(onApply.mock.calls).toEqual([[{
         start: '2026-02-01',
         end: '2026-02-28',
@@ -126,7 +122,7 @@ describe('component: DateRangePopover', () => {
       await type(endField(), '2026-01-09');
       await userEvent.click(button('Apply'));
 
-      await expectClosedOnTrigger();
+      await expectClosedOn(dialog, trigger);
       expect(onApply.mock.calls).toEqual([[{
         start: '2026-01-05',
         end: '2026-01-09',
@@ -177,7 +173,7 @@ describe('component: DateRangePopover', () => {
       field().focus();
       await userEvent.keyboard('{Enter}');
 
-      await expectClosedOnTrigger();
+      await expectClosedOn(dialog, trigger);
       expect(onApply.mock.calls).toEqual([[{
         start: '2026-01-05',
         end: '',
@@ -190,7 +186,7 @@ describe('component: DateRangePopover', () => {
       await type(startField(), '2025-12-25');
 
       await userEvent.keyboard('{Escape}');
-      await expectClosedOnTrigger();
+      await expectClosedOn(dialog, trigger);
       await openPopover();
 
       expect(startField().value).toBe('2026-01-05');
@@ -204,7 +200,7 @@ describe('component: DateRangePopover', () => {
       });
       await openPopover();
       await userEvent.keyboard('{Escape}');
-      await expectClosedOnTrigger();
+      await expectClosedOn(dialog, trigger);
 
       await rerenderValue({ start: '2026-02-01', end: '' });
       await openPopover();
@@ -260,7 +256,7 @@ describe('component: DateRangePopover', () => {
       await openPopover();
       await type(startField(), '2025-12-25');
       await userEvent.keyboard('{Escape}');
-      await expectClosedOnTrigger();
+      await expectClosedOn(dialog, trigger);
 
       await openFromParent();
 
@@ -304,7 +300,7 @@ describe('component: DateRangePopover', () => {
 
     await userEvent.click(button('Clear'));
 
-    await expectClosedOnTrigger();
+    await expectClosedOn(dialog, trigger);
     expect(onClear).toHaveBeenCalledOnce();
     expect(onApply).not.toHaveBeenCalled();
   });
@@ -315,7 +311,7 @@ describe('component: DateRangePopover', () => {
 
     await userEvent.keyboard('{Escape}');
 
-    await expectClosedOnTrigger();
+    await expectClosedOn(dialog, trigger);
     await waitNegativeClaim();
     expect(onApply).not.toHaveBeenCalled();
     expect(onClear).not.toHaveBeenCalled();

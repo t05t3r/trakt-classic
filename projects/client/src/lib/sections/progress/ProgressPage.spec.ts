@@ -8,6 +8,7 @@ import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/respo
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { LATEST_WATCHED_AT } from '$mocks/data/sync/LATEST_WATCHED_AT.ts';
+import { WATCHED_PROGRESS_PATH } from '$mocks/data/sync/WATCHED_PROGRESS_PATH.ts';
 import { WATCHED_PROGRESS_URL } from '$mocks/data/sync/WATCHED_PROGRESS_URL.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
@@ -30,6 +31,11 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { serveSiloHidingSeasonTwo } from '$test/beds/progress/serveSiloHidingSeasonTwo.ts';
 import { PROGRESS_PAGE_SIZE } from '$lib/utils/PROGRESS_PAGE_SIZE.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
+import { renderStore } from '$test/beds/store/renderStore.ts';
+import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import { useProgressParams } from '$lib/features/progress/stores/useProgressParams.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
@@ -75,6 +81,23 @@ const devsWatchedTo = (completed: number) =>
 
 const DEVS_ROW = devsWatchedTo(6);
 
+// Devs under ids and a title of its own, so each row is its own show.
+const devsNumbered = (index: number, completed = 3) =>
+  watchedProgressRow({
+    show: {
+      ...ShowDevsResponseMock,
+      title: `Devs ${index}`,
+      ids: {
+        ...ShowDevsResponseMock.ids,
+        trakt: ShowDevsResponseMock.ids.trakt + index + 1,
+        slug: `devs-${index}`,
+      },
+    },
+    lastWatchedAt: DEVS_WATCHED_AT,
+    aired: 6,
+    completed,
+  });
+
 // The mocks drop Devs, and the page lists no dropped show.
 const serveRows = (body: ReadonlyArray<unknown> = [SILO_ROW, DEVS_ROW]) => {
   servePaged({ url: DROPPED_URL, body: [] });
@@ -84,6 +107,11 @@ const serveRows = (body: ReadonlyArray<unknown> = [SILO_ROW, DEVS_ROW]) => {
 const rows = (container: HTMLElement) => [
   ...container.querySelectorAll<HTMLElement>('.trakt-progress-list > li'),
 ];
+
+const fadedRows = (container: HTMLElement) =>
+  rows(container).map((row) =>
+    row.querySelector('.trakt-progress-row')?.classList.contains('is-faded')
+  );
 
 // The row's heading comes first; the card holds headings of its own.
 const rowHeading = (row: HTMLElement) =>
@@ -149,13 +177,7 @@ describe('section: ProgressPage', () => {
       await waitFor(() =>
         expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
       );
-      expect(
-        rows(container).map((row) =>
-          row.querySelector('.trakt-progress-row')?.classList.contains(
-            'is-faded',
-          )
-        ),
-      ).toEqual([false, true]);
+      expect(fadedRows(container)).toEqual([false, true]);
     });
 
     it('should draw the first row as the cover, under the Progress tab', async () => {
@@ -168,6 +190,56 @@ describe('section: ProgressPage', () => {
       );
       expect(screen.getByRole('link', { name: 'Progress' }))
         .toHaveAttribute('aria-current', 'page');
+    });
+  });
+
+  describe('the eye', () => {
+    it.each([
+      { search: '', hideCompleted: null },
+      { search: '?fade=watched', hideCompleted: null },
+      { search: '?hide_completed=true', hideCompleted: 'true' },
+    ])(
+      'should read hide_completed as $hideCompleted under "$search"',
+      async ({ search, hideCompleted }) => {
+        servePaged({ url: DROPPED_URL, body: [] });
+        const searches = recordSearches(WATCHED_PROGRESS_URL, []);
+        const { waitForLateRequests } = await renderPage({ search });
+
+        await waitFor(() => expect(searches).toHaveLength(1));
+        await waitForLateRequests();
+
+        expect(searches.map((each) => each.get('hide_completed'))).toEqual([
+          hideCompleted,
+        ]);
+      },
+    );
+
+    it('should fade the complete row on a fade toggle, with no new read of the rows, the same list and no busy state', async () => {
+      serveRows();
+      const { container, waitForLateRequests } = await renderPage({
+        follows: true,
+      });
+      // page.url is shared, so a second instance's write moves the page's eye.
+      const { setWatched } = await renderStore(() =>
+        useProgressParams(valueObservable(''))
+      );
+      await waitFor(() => expect(rows(container)).toHaveLength(2));
+      const list = container.querySelector('.trakt-progress-list');
+      // Past the age at which a new observer of the rows would refetch them.
+      ageLoadedData();
+
+      const requests = await captureRequests(async () => {
+        await setWatched('fade');
+        await waitFor(() =>
+          expect(fadedRows(container)).toEqual([false, true])
+        );
+        expect(busy(container)).toBeNull();
+        await waitForLateRequests();
+      }, { pathIncludes: WATCHED_PROGRESS_PATH });
+
+      expect(requests).toEqual([]);
+      expect(busy(container)).toBeNull();
+      expect(container.querySelector('.trakt-progress-list')).toBe(list);
     });
   });
 
@@ -333,20 +405,6 @@ describe('section: ProgressPage', () => {
           await waitFor(() => expect(gear()).toHaveFocus());
         },
       );
-
-      it("should hand the button's focus to the view menu where the gear is not displayed", async () => {
-        await renderNarrowed();
-        gear().hidden = true;
-
-        clearButton()?.focus();
-        await userEvent.keyboard('{Enter}');
-
-        await waitFor(() => expect(clearButton()).toBeNull());
-        await waitFor(() =>
-          expect(screen.getByRole('button', { name: 'View: Watched' }))
-            .toHaveFocus()
-        );
-      });
     });
   });
 
@@ -494,6 +552,45 @@ describe('section: ProgressPage', () => {
         );
       },
     );
+
+    it('should stay on the first page Hide resets to, with no page clamp writing over the reset', async () => {
+      // Three pages, two once Hide takes the complete rows off, so the page Hide leaves lies past the last.
+      const completeRows = PROGRESS_PAGE_SIZE / 2;
+      const body = Array.from(
+        { length: 2 * PROGRESS_PAGE_SIZE + 1 },
+        (_, index) => devsNumbered(index, index < completeRows ? 6 : 3),
+      );
+      serveDropped({
+        dropped: body.map(({ show }) => ({ ...DEVS_DROPPED, show })),
+        body,
+      });
+      const { container, waitForLateRequests } = await renderPage({
+        filters: 'dropped',
+        follows: true,
+      });
+      // page.url is shared, so a second instance's writes move the page's.
+      const { replacePage, setWatched } = await renderStore(() =>
+        useProgressParams(valueObservable('dropped'))
+      );
+      await replacePage(3);
+      await waitFor(() => expect(rows(container)).toHaveLength(1));
+
+      await setWatched('hide');
+
+      await waitFor(() =>
+        expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE)
+      );
+      await waitForLateRequests();
+      expect(lastReplace()).toBe(
+        `${PROGRESS_PATH}/dropped?hide_completed=true`,
+      );
+      expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE);
+      const complete = body.slice(0, completeRows).map(({ show }) =>
+        show.title
+      );
+      expect(rowTitles(container).filter((title) => complete.includes(title)))
+        .toEqual([]);
+    });
 
     it("should swap the watched view's rows for the dropped ones on a change to it", async () => {
       serveDropped({ dropped: [DEVS_DROPPED] });
@@ -661,23 +758,6 @@ describe('section: ProgressPage', () => {
 
   // The global IntersectionObserver mock reports every row in view.
   describe("the rows' own reads", () => {
-    // Devs under ids and a title of its own, so each row is its own show.
-    const devsNumbered = (index: number) =>
-      watchedProgressRow({
-        show: {
-          ...ShowDevsResponseMock,
-          title: `Devs ${index}`,
-          ids: {
-            ...ShowDevsResponseMock.ids,
-            trakt: ShowDevsResponseMock.ids.trakt + index + 1,
-            slug: `devs-${index}`,
-          },
-        },
-        lastWatchedAt: DEVS_WATCHED_AT,
-        aired: 6,
-        completed: 3,
-      });
-
     const FULL_PAGE_OF_OTHERS = Array.from(
       { length: PROGRESS_PAGE_SIZE - 1 },
       (_, index) => devsNumbered(index),

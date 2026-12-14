@@ -3,9 +3,8 @@ import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/
 import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { describePeopleQuery } from '$test/beds/query/describePeopleQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showPeopleQuery } from './showPeopleQuery.ts';
@@ -29,10 +28,7 @@ describe('showPeopleQuery', () => {
       }),
     );
 
-    await runQuery({
-      factory: () => createTestBedQuery(showPeopleQuery({ slug: 'silo/2023' })),
-      mapper: (response) => response?.data,
-    });
+    await readFetchedData(showPeopleQuery({ slug: 'silo/2023' }));
 
     expect(paths).toEqual(['/shows/silo%2F2023/people']);
   });

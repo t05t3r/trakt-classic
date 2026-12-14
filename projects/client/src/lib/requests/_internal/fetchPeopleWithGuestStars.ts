@@ -1,4 +1,5 @@
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
+import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
 import { peopleResponseSchema } from '@trakt/api';
 
 type PeopleScope =
@@ -27,10 +28,5 @@ export async function fetchPeopleWithGuestStars(
     path: `${path}?extended=images,guest_stars`,
   });
 
-  return response.ok
-    ? {
-      body: peopleResponseSchema.parse(await response.json()),
-      status: 200,
-    }
-    : { body: undefined, status: response.status };
+  return toParsedResponse({ response, schema: peopleResponseSchema });
 }

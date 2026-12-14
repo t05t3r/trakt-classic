@@ -1,26 +1,20 @@
 // @vitest-environment node
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
 import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
 import { AVATAR_URL } from '$mocks/data/images/AVATAR_URL.ts';
-import { IMAGE_ORIGIN } from '$mocks/data/images/IMAGE_ORIGIN.ts';
 import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
 import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
 import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
 import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { createImageCache } from '$lib/features/image/createImageCache.ts';
 import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
+import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
+import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
 import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
-import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { GET } from './+server.ts';
 
-let dir: string;
 let imageProxy: ReturnType<typeof createImageProxy>;
 
 type BuildEventParams = {
@@ -42,16 +36,7 @@ function buildEvent({ path, auth, headers = {} }: BuildEventParams) {
 }
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'image-proxy-route-'));
-  imageProxy = createImageProxy({
-    userAgent: OAuthAppMappedMock.userAgent,
-    imageOrigin: IMAGE_ORIGIN,
-    cache: createImageCache({ dir, maxBytes: 0, concurrency: 6 }),
-  });
-});
-
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true });
+  imageProxy = buildImageProxy({ dir: await makeCacheDir() });
 });
 
 describe('GET /img/[...path]', () => {
@@ -64,21 +49,14 @@ describe('GET /img/[...path]', () => {
   });
 
   it('should serve the path through the Image Proxy it was handed', async () => {
-    let originHits = 0;
-    server.use(
-      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () => {
-        originHits += 1;
-        return HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
-          headers: { 'content-type': 'image/webp' },
-        });
-      }),
-    );
-
     const event = buildEvent({ path: POSTER_PATH, auth: SessionMappedMock });
-    const response = await GET(event);
 
-    expect(response.status).toBe(200);
-    expect(originHits).toBe(1);
+    const requests = await captureRequests(async () => {
+      const response = await GET(event);
+      expect(response.status).toBe(200);
+    }, { pathIncludes: POSTER_PATH });
+
+    expect(requests).toHaveLength(1);
   });
 
   it('should pass If-None-Match through so a matching etag answers 304', async () => {

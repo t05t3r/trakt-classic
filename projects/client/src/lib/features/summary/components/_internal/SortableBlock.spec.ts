@@ -1,4 +1,7 @@
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import { fadeCellOf } from '$test/beds/media/fadeCellOf.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -78,13 +81,6 @@ function names() {
     .map((heading) => heading.textContent);
 }
 
-function cellOf(container: HTMLElement, name: string): HTMLElement {
-  const cell = [...container.querySelectorAll<HTMLElement>('.sortable-item')]
-    .find((found) => found.querySelector('h3')?.textContent === name);
-  if (!cell) throw new Error(`no cell named ${name}`);
-  return cell;
-}
-
 describe('component: SortableBlock', () => {
   it('should title the block with its title', () => {
     openAt(PATH);
@@ -114,11 +110,10 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     const { container } = renderBlock();
 
-    const grid = container.querySelector<HTMLElement>('.trakt-poster-grid');
+    const grid = posterGrid(container);
     expect(grid).toHaveAttribute('data-phone-divider', 'none');
     expect(grid).toHaveAttribute('data-phone-gaps', 'none');
-    expect(grid?.style.getPropertyValue('--poster-grid-columns-desktop'))
-      .toBe('1');
+    expect(posterGridColumns(grid)).toEqual(['1', '1', '1', '1']);
   });
 
   it('should list the sorts in their order with the selected one checked', async () => {
@@ -175,15 +170,15 @@ describe('component: SortableBlock', () => {
     openAt(`${PATH}?fade=watched`);
     const { container } = renderBlock();
 
-    expect(cellOf(container, 'Beta')).toHaveClass('is-faded');
-    expect(cellOf(container, 'Gamma')).not.toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Beta')).toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Gamma')).not.toHaveClass('is-faded');
   });
 
   it('should leave the items unfaded without a filter', () => {
     openAt(PATH);
     const { container } = renderBlock();
 
-    expect(cellOf(container, 'Beta')).not.toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Beta')).not.toHaveClass('is-faded');
   });
 
   it('should hide the watched items under Hide watched', () => {

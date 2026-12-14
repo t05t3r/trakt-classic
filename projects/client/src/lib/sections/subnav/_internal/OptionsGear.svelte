@@ -40,9 +40,7 @@
     }
 
     :global(.options-gear-icon) {
-      width: var(--icon-size-subnav);
-      height: var(--icon-size-subnav);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph;
     }
 
     // Ringed in the toolbar's surface, so it stands clear of the glyph.

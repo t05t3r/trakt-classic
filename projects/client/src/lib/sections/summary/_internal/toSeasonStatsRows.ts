@@ -15,7 +15,7 @@ type SeasonStatsInput = {
 export function toSeasonStatsRows(
   { season, show }: SeasonStatsInput,
 ): ReadonlyArray<StatsRow> {
-  const rows: ReadonlyArray<StatsRow> = [
+  return [
     {
       key: 'premiered',
       label: m.header_premiered(),
@@ -43,6 +43,4 @@ export function toSeasonStatsRows(
     },
     ...toMediaMetaRows({ media: show, studios: [] }),
   ];
-
-  return rows.filter((row) => row.values.length > 0);
 }

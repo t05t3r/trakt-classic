@@ -1,4 +1,6 @@
 import { goto } from '$app/navigation';
+import { SEASON_PATH } from '$mocks/data/navigation/SEASON_PATH.ts';
+import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -26,9 +28,6 @@ const EPISODES = {
     { by: 'votes', how: 'desc' },
   ],
 } as const;
-
-const SHOW_PATH = '/shows/silo';
-const SEASON_PATH = '/shows/silo/seasons/1';
 
 describe('store: useSortParam', () => {
   describe('with every sort descending by default', () => {

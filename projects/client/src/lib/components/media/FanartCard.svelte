@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
   import { toCardHeading } from './_internal/toCardHeading.ts';
@@ -10,6 +11,7 @@
   const {
     media,
     href,
+    droppedAt,
     showHref,
     image,
     caption,
@@ -20,6 +22,9 @@
     showLine = 'always',
     titles = 'always',
   }: FanartCardProps = $props();
+
+  const id = $props.id();
+  const badgesId = `${id}-badges`;
 
   let isInView = $state(false);
 
@@ -33,16 +38,30 @@
   data-variant={variant}
   data-titles={titles}
   data-show-line={showLine}
+  class:is-dropped={droppedAt != null}
   use:whenInViewport={() => (isInView = true)}
 >
   <div class="fanart" {@attach hint(() => tooltip)}>
     {@render badges?.()}
-    <a class="fanart-link" href={resolve(href)} aria-label={heading}>
+    <!-- Named by its own label, then by what its badge says. -->
+    <a
+      {id}
+      class="fanart-link"
+      href={resolve(href)}
+      aria-label={heading}
+      aria-labelledby="{id} {badgesId}"
+    >
       <div class="art">{@render image()}</div>
       {#if logo}
         <div class="media-logo">{@render logo()}</div>
       {/if}
       <div class="shadow"></div>
+      <!-- In the link, over the art and its shade, so it neither hides nor takes the link's press. -->
+      <span id={badgesId} class="fanart-badges">
+        {#if droppedAt}
+          <DroppedBadge {droppedAt} />
+        {/if}
+      </span>
     </a>
     <div class="titles">
       {#if caption}
@@ -105,6 +124,14 @@
       @include inset-focus-ring;
     }
 
+    .fanart-badges {
+      display: contents;
+    }
+
+    &.is-dropped .art :global(img) {
+      filter: var(--filter-dropped);
+    }
+
     &[data-variant='logo'] .art {
       opacity: var(--fanart-logo-dim);
     }
@@ -129,8 +156,8 @@
 
     .titles {
       position: absolute;
-      inset-block-end: var(--ni-10);
-      inset-inline-start: var(--ni-12);
+      inset-block-end: var(--art-caption-inset-block);
+      inset-inline-start: var(--art-caption-inset-inline);
     }
 
     &[data-titles='phone'] .titles,

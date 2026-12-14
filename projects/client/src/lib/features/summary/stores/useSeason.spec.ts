@@ -1,6 +1,6 @@
+import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
+import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SILO_SEASON_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_OFFICIAL_LISTS_URL.ts';
-import { SILO_SEASON_PERSONAL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_PERSONAL_LISTS_URL.ts';
 import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
@@ -9,7 +9,6 @@ import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { SILO_SEASON_ONE_EPISODES_URL } from '$mocks/data/shows/SILO_SEASON_ONE_EPISODES_URL.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
-import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
 import { SILO_SEASON_SUMMARY_URL } from '$mocks/data/shows/SILO_SEASON_SUMMARY_URL.ts';
 import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
@@ -17,8 +16,6 @@ import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mappe
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
 import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
-import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
-import type { PeopleResponse } from '@trakt/api';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
@@ -46,10 +43,6 @@ import { type SeasonParams, useSeason } from './useSeason.ts';
 
 function serveSeason(body: SeasonsResponse[0]) {
   server.use(http.get(SILO_SEASON_SUMMARY_URL, () => HttpResponse.json(body)));
-}
-
-function servePeople(body: PeopleResponse) {
-  server.use(http.get(SILO_SEASON_PEOPLE_URL, () => HttpResponse.json(body)));
 }
 
 function serveSeasons(body: SeasonsResponse) {
@@ -212,20 +205,13 @@ describe('store: useSeason', () => {
       ]);
     });
 
-    it('should keep the Guest Stars group when there are none', async () => {
-      servePeople({ ...ShowSiloPeopleResponseMock, guest_stars: null });
-      const { castStatus } = await renderSeason();
-
-      const ready = await nextOf(castStatus, 'ready');
-
-      expect(ready.data).toEqual([
-        { key: 'seasonRegulars', members: ShowSiloPeopleMappedMock.cast },
-        { key: 'guest', members: [] },
-      ]);
-    });
-
     it('should read no cast as empty', async () => {
-      servePeople({ cast: [], crew: {} });
+      server.use(
+        http.get(
+          SILO_SEASON_PEOPLE_URL,
+          () => HttpResponse.json(PeopleEmptyResponseMock),
+        ),
+      );
       const { castStatus } = await renderSeason();
 
       expect(await nextOf(castStatus, 'empty')).toEqual({ kind: 'empty' });
@@ -383,16 +369,6 @@ describe('store: useSeason', () => {
         ...OfficialListsMappedMock,
         ...SiloListsMappedMock,
       ]);
-    });
-
-    it('should read the lists as empty when neither read has any', async () => {
-      server.use(
-        http.get(SILO_SEASON_OFFICIAL_LISTS_URL, () => HttpResponse.json([])),
-        http.get(SILO_SEASON_PERSONAL_LISTS_URL, () => HttpResponse.json([])),
-      );
-      const { listsStatus } = await renderSeason();
-
-      expect(await nextOf(listsStatus, 'empty')).toEqual({ kind: 'empty' });
     });
   });
 

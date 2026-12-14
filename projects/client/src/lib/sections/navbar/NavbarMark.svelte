@@ -29,8 +29,8 @@
     }
 
     :global(svg) {
-      width: var(--ni-22);
-      height: var(--ni-22);
+      width: var(--icon-size-navbar);
+      height: var(--icon-size-navbar);
       stroke-width: var(--icon-stroke-chrome);
     }
   }

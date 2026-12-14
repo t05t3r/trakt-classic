@@ -1,4 +1,3 @@
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -24,21 +23,11 @@ const VALUES: RatingsItemsValues = {
   page: 1,
 };
 
-type RatingsItemsOptions = Partial<RatingsItemsValues> & {
-  filter?: WatchedFilter | null;
-};
-
-const ratingsItems = (
-  { filter = null, ...values }: RatingsItemsOptions = {},
-) =>
-  pagedItemsOf(
-    (props) => useRatingsItems({ ...props, watched: valueObservable(filter) }),
-    VALUES,
-  )(values);
+const ratingsItems = pagedItemsOf(useRatingsItems, VALUES);
 
 describe('store: useRatingsItems', () => {
   it("should read the page's ratings, each with its list item card", async () => {
-    const { reading } = await renderStore(ratingsItems().store);
+    const { reading } = await renderStore(ratingsItems({}).store);
 
     const ready = await nextOf(statusOf(reading), 'ready');
 
@@ -49,7 +38,7 @@ describe('store: useRatingsItems', () => {
   });
 
   it("should take the cover from the first rating's list item cover", async () => {
-    const { reading } = await renderStore(ratingsItems().store);
+    const { reading } = await renderStore(ratingsItems({}).store);
 
     expect(await readingOf(reading, 'cover')).toBe(
       toListItemCover(assertDefined(UserRatingsMappedMock.at(0))),
@@ -87,7 +76,7 @@ describe('store: useRatingsItems', () => {
 
   it('should fade the watched movie under the watched filter it is given', async () => {
     const { reading } = await renderSettledHistory(
-      ratingsItems({ filter: 'fade' }).store,
+      ratingsItems({}, valueObservable('fade')).store,
     );
 
     const ready = await nextOf(statusOf(reading), 'ready');

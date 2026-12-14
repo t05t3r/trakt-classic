@@ -2,6 +2,7 @@ import { authStateCookie } from '$lib/features/auth/authStateCookie.ts';
 import { sessionPersistence } from '$lib/features/auth/sessionPersistence.ts';
 import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
+import { answerOAuthToken } from '$mocks/data/auth/answerOAuthToken.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
@@ -47,7 +48,7 @@ describe('GET /auth/callback', () => {
         async ({ request }) => {
           userAgents.push(request.headers.get('user-agent'));
           exchangeBodies.push(await request.json() as Record<string, unknown>);
-          return HttpResponse.json(OAuthTokenResponseMock);
+          return answerOAuthToken();
         },
       ),
     );

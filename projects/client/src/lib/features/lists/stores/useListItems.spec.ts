@@ -59,6 +59,7 @@ import {
   type ListItemsValues,
   useListItems,
 } from './useListItems.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 type ListValues = ListItemsValues<(typeof LIST_TYPES.list)[number]>;
 type ItemsList = Parameters<typeof useListItems>[0]['list'];
@@ -660,7 +661,7 @@ describe('store: useListItems', () => {
         });
       }, { pathIncludes: '/favorites/' });
 
-      expect(requests).toEqual([`GET ${new URL(FAVORITES_READ_URL).pathname}`]);
+      expect(requests).toEqual([toRequestLabel('GET', FAVORITES_READ_URL)]);
     });
   });
 

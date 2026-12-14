@@ -89,28 +89,6 @@ describe('component: IconToggle', () => {
     expect(container.querySelector('button svg')).not.toBeNull();
   });
 
-  it.each([
-    { size: undefined, expected: 'toolbar' },
-    { size: 'toolbar' as const, expected: 'toolbar' },
-    { size: 'heading' as const, expected: 'heading' },
-  ])(
-    'should mark the glyph size $expected for a size of $size',
-    ({ size, expected }) => {
-      render(IconToggle, {
-        props: {
-          label: 'Direction',
-          pressed: false,
-          onToggle: vi.fn(),
-          size,
-          children: glyphSnippet,
-        },
-      });
-
-      expect(screen.getByRole('button', { name: 'Direction' }))
-        .toHaveAttribute('data-size', expected);
-    },
-  );
-
   // The pressed colour is CSS keyed on this mark.
   it.each([
     { pressedTint: undefined, expected: 'selected' },

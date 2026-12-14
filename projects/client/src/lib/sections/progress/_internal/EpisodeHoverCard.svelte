@@ -1,5 +1,6 @@
 <script lang="ts">
-  import ArtRibbon from '$lib/components/badges/ArtRibbon.svelte';
+  import ArtCornerTag from '$lib/components/badges/ArtCornerTag.svelte';
+  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
   import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
   import { isRatingShown } from '$lib/components/badges/isRatingShown.ts';
   import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
@@ -37,7 +38,7 @@
     <div class="hover-card-screenshot">
       <LazyImage {...toEpisodeScreenshot({ show, episode })} kind="fanart" />
       {#if square.state === 'next'}
-        <ArtRibbon>{m.tag_text_up_next()}</ArtRibbon>
+        <ArtCornerTag><CaptionTag>{m.tag_text_up_next()}</CaptionTag></ArtCornerTag>
       {/if}
     </div>
   {/if}

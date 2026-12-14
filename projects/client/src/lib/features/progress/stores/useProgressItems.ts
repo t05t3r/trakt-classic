@@ -1,3 +1,4 @@
+import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
 import type { ProgressReading } from '$lib/features/progress/ProgressReading.ts';
 import { useDroppedItems } from '$lib/features/progress/stores/useDroppedItems.ts';
@@ -13,22 +14,25 @@ export type ProgressItemsValues =
 
 type UseProgressItemsParams = {
   values: ProgressItemsValues;
+  watched: Observable<WatchedFilter | null>;
   replacePage: (page: number) => void;
 };
 
 export function useProgressItems(
-  { values: { filters, watched, show, page }, replacePage }:
+  { values: { filters, hidesCompleted, show, page }, watched, replacePage }:
     UseProgressItemsParams,
 ): Observable<ProgressReading> {
   if (filters.view === 'dropped') {
     return useDroppedItems({
-      values: { filters, watched, page },
+      values: { filters, hidesCompleted, page },
+      watched,
       replacePage,
     });
   }
 
   return useProgressList({
-    values: { filters, watched, show, page },
+    values: { filters, hidesCompleted, show, page },
+    watched,
     replacePage,
   });
 }

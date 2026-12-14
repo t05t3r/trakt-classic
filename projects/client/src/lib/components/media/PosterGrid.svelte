@@ -17,6 +17,8 @@
     columns: columnsProp,
     art,
     variant,
+    hasHeroPair,
+    trailing,
   }: PosterGridProps<T> = $props();
 
   const presetColumns = $derived.by((): PosterGridColumns | undefined => {
@@ -31,12 +33,15 @@
 
   const isPastTabletLimit = (index: number) =>
     tabletLimit != null && index >= tabletLimit;
+
+  const isHero = (index: number) => hasHeroPair === true && index < 2;
 </script>
 
 <ul
   class="trakt-poster-grid"
   role="list"
   data-variant={variant}
+  data-hero={hasHeroPair}
   data-phone-divider={phoneDivider}
   data-gaps={gaps}
   data-phone-gaps={phoneGaps}
@@ -50,10 +55,13 @@
     <li
       class="poster-grid-cell"
       class:is-past-tablet-limit={isPastTabletLimit(index)}
+      class:is-hero={isHero(index)}
     >
       {@render item(entry, art)}
     </li>
-  {/each}
+  {/each}{#if trailing}
+    <li class="poster-grid-trailing">{@render trailing()}</li>
+  {/if}
 </ul>
 
 <style lang="scss">
@@ -65,7 +73,10 @@
       var(--poster-columns-desktop)
     );
 
-    @include gutter-grid(var(--poster-grid-columns));
+    // A hero pair doubles the tracks, so a hero can take half a row at any count.
+    --poster-grid-tracks: var(--poster-grid-columns);
+
+    @include gutter-grid(var(--poster-grid-tracks));
 
     margin-block: var(--ni-0) var(--gap-l);
     padding: var(--ni-0);
@@ -143,16 +154,45 @@
 
       margin: var(--ni-0);
 
-      .poster-grid-cell {
-        margin-block-start: var(--ni-0);
-        padding-inline: var(--ni-0);
+      .poster-grid-cell,
+      .poster-grid-trailing {
         border-block-end: var(--border-thickness-xxs) solid
           var(--color-border-subtle);
         border-inline-end: var(--border-thickness-xxs) solid
           var(--color-border-subtle);
+      }
+
+      .poster-grid-cell {
+        margin-block-start: var(--ni-0);
+        padding-inline: var(--ni-0);
 
         @include for-mobile {
           border: none;
+        }
+      }
+
+      &[data-hero] {
+        --poster-grid-tracks: calc(var(--poster-grid-columns) * 2);
+
+        .poster-grid-cell {
+          grid-column: span 2;
+        }
+
+        .poster-grid-cell.is-hero {
+          grid-column: span var(--poster-grid-columns);
+
+          @include for-mobile {
+            grid-column: 1 / -1;
+          }
+        }
+      }
+
+      // Not a cell, so it keeps its end rule on phones.
+      .poster-grid-trailing {
+        grid-column: 1 / -1;
+
+        @include for-desktop-and-below {
+          border-block-end: none;
         }
       }
     }

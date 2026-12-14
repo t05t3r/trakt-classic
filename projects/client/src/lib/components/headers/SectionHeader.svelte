@@ -77,8 +77,7 @@
     }
 
     .section-title {
-      --pending-spinner-size: var(--icon-size-heading);
-      --pending-spinner-stroke: var(--icon-stroke-chrome);
+      @include control-spinner;
 
       flex: 1;
       min-width: var(--ni-0);
@@ -105,9 +104,10 @@
       @include heading-glyph(var(--heading-icon-width));
     }
 
-    // A flex box as tall as the glyph, top-aligned, adds no height to the line.
+    // A top-aligned flex box no taller than the line, so the glyph adds no height to it.
     .section-title-spinner {
       display: inline-flex;
+      max-block-size: 1lh;
       margin-inline-start: var(--ni-10);
       vertical-align: top;
     }

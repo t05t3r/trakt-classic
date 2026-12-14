@@ -15,6 +15,7 @@ export function toFailedStatus(
 
   return {
     kind: 'error',
-    retry: () => failed.forEach(({ retry }) => retry()),
+    retry: () => failed.forEach((status) => status.retry()),
+    isRateLimited: failed.some(({ isRateLimited }) => isRateLimited),
   };
 }

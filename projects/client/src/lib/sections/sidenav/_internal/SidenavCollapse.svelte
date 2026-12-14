@@ -13,7 +13,6 @@
 <button
   type="button"
   class="trakt-sidenav-collapse"
-  class:is-collapsed={!expanded}
   aria-label={label}
   aria-expanded={expanded}
   onclick={onToggle}
@@ -61,7 +60,7 @@
       }
     }
 
-    &.is-collapsed {
+    &[aria-expanded='false'] {
       inset-inline-start: auto;
       inset-inline-end: var(--ni-neg-44);
       background: var(--color-surface);

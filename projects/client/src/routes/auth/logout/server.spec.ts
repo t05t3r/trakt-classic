@@ -10,6 +10,19 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from './+server.ts';
 
+const logoutEvent = () =>
+  mockRequestEvent({
+    url: 'http://localhost/auth/logout',
+    locals: { oauthApp: OAuthAppMappedMock },
+  });
+
+function signedInLogoutEvent() {
+  const event = logoutEvent();
+  sessionPersistence.begin(event, SessionMappedMock);
+
+  return event;
+}
+
 describe('POST /auth/logout', () => {
   let clock = new Date('2026-01-01T00:00:00Z').getTime();
 
@@ -37,11 +50,7 @@ describe('POST /auth/logout', () => {
         },
       ),
     );
-    const event = mockRequestEvent({
-      url: 'http://localhost/auth/logout',
-      locals: { oauthApp: OAuthAppMappedMock },
-    });
-    sessionPersistence.begin(event, SessionMappedMock);
+    const event = signedInLogoutEvent();
 
     await expect(POST(event)).rejects.toMatchObject({
       status: 303,
@@ -68,11 +77,7 @@ describe('POST /auth/logout', () => {
           }),
       ),
     );
-    const event = mockRequestEvent({
-      url: 'http://localhost/auth/logout',
-      locals: { oauthApp: OAuthAppMappedMock },
-    });
-    sessionPersistence.begin(event, SessionMappedMock);
+    const event = signedInLogoutEvent();
 
     await expect(POST(event)).rejects.toMatchObject({
       status: 303,
@@ -92,10 +97,7 @@ describe('POST /auth/logout', () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const event = mockRequestEvent({
-      url: 'http://localhost/auth/logout',
-      locals: { oauthApp: OAuthAppMappedMock },
-    });
+    const event = logoutEvent();
 
     await expect(POST(event)).rejects.toMatchObject({
       status: 303,

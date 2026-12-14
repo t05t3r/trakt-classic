@@ -86,7 +86,7 @@
       {:else if status.kind === 'error'}
         <div class="list-items-state">
           <SectionError
-            retry={status.retry}
+            {status}
             fallback={body}
             describedBy={heading ? titleId : undefined}
           />

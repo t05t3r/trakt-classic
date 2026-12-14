@@ -6,7 +6,6 @@
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import { useCalendarWeek } from '$lib/features/calendar/stores/useCalendarWeek.ts';
   import { useWatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import SidenavFrame from '$lib/sections/sidenav/SidenavFrame.svelte';
@@ -60,15 +59,6 @@
 
 <PageTitle {title} />
 
-{#snippet eye()}
-  <WatchedFilterMenu
-    value={$filter}
-    onValueChange={set}
-    align="end"
-    glyph="filled"
-  />
-{/snippet}
-
 {#snippet description()}
   {#if line}<MessageWithBold message={line} />{/if}
 {/snippet}
@@ -88,7 +78,7 @@
   {prev}
   {next}
   loading={isLoading}
-  {eye}
+  eye={{ value: $filter, onValueChange: set }}
   description={line ? description : undefined}
   {nav}
   {bar}
@@ -100,7 +90,7 @@
     {@attach track}
   >
     {#if $reading.status.kind === 'error'}
-      <SectionError retry={$reading.status.retry} fallback={body} />
+      <SectionError status={$reading.status} fallback={body} />
     {:else}
       {#each $reading.days as day (day.key)}
         <CalendarDay {day} isPending={isLoading} />

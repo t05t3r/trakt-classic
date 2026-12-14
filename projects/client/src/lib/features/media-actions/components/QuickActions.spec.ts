@@ -6,6 +6,8 @@ import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HER
 import { REMOVE_SILO } from '$mocks/data/media-actions/REMOVE_SILO.ts';
 import { REMOVE_SILO_FAVORITE } from '$mocks/data/media-actions/REMOVE_SILO_FAVORITE.ts';
 import { WATCH_FIRST_TO_FAVORITE } from '$mocks/data/media-actions/WATCH_FIRST_TO_FAVORITE.ts';
+import { WATCH_REMAINING_PROMPT } from '$mocks/data/media-actions/WATCH_REMAINING_PROMPT.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
@@ -32,7 +34,6 @@ import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
-import { server } from '$mocks/server.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -44,12 +45,22 @@ import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
+import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
+import { serveAfterWrite } from '$test/beds/media-actions/serveAfterWrite.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
+import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
+import { HERETIC_HIDE_TARGET } from '$mocks/data/media-actions/HERETIC_HIDE_TARGET.ts';
+import { SILO_HIDE_TARGET } from '$mocks/data/media-actions/SILO_HIDE_TARGET.ts';
+import { SILO_HIDE_URL } from '$mocks/data/recommendations/SILO_HIDE_URL.ts';
+import { SILO_HIDE_WRITE } from '$mocks/data/recommendations/SILO_HIDE_WRITE.ts';
+import { HERETIC_HIDE_WRITE } from '$mocks/data/recommendations/HERETIC_HIDE_WRITE.ts';
+import { holdHide } from '$test/beds/request/holdHide.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
+import { firstValueFrom } from 'rxjs';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
 import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import QuickActionsHost from '$test/beds/media-actions/QuickActionsHost.svelte';
@@ -69,7 +80,6 @@ const REMOVE_MATRIX = 'Remove "The Matrix" from your History';
 const REMOVE_DEVS = 'Remove "Devs" from your History';
 const REMOVE_DEVS_SEASON = 'Remove "Season 1 of Devs" from your History';
 
-const WATCH_REMAINING_PROMPT = 'What would you like to do?';
 const REMOVE_ALL = { dialog: WATCH_REMAINING_PROMPT, button: 'Remove all' };
 
 // An episode count of 0 never reads watched, so a Play reads partly watched.
@@ -156,7 +166,7 @@ describe('component: QuickActions', () => {
       kind: 'show on the dropped shows',
       target: { ...DEVS_ACTIONS_TARGET, episode: { count: 30 } },
       remove: REMOVE_DEVS,
-      body: { shows: [{ ids: { trakt: DEVS.id } }] },
+      body: showIdsBody(DEVS.id),
     },
     {
       kind: 'season',
@@ -222,19 +232,9 @@ describe('component: QuickActions', () => {
   });
 
   it("should keep a partly watched show's icon filled while the history refetches", async () => {
-    const hasWritten = { value: false };
     // Returning nothing hands the request on to the default handler.
     const refetch = holdResponse(() => undefined);
-    server.use(
-      http.post(SYNC_HISTORY_URL, () => {
-        hasWritten.value = true;
-        return new HttpResponse(null, { status: 201 });
-      }),
-      http.get(WATCHED_SHOWS_URL, () => {
-        if (!hasWritten.value) return;
-        return refetch.answer();
-      }),
-    );
+    serveAfterWrite({ read: WATCHED_SHOWS_URL, answer: refetch.answer });
     renderComponent(QuickActionsHost, {
       props: { targets: [SILO_ACTIONS_TARGET, UNPLAYED_SILO_SEASON] },
     });
@@ -443,9 +443,7 @@ describe('component: QuickActions', () => {
         expect(screen.queryByRole('button', { name: 'Only this play' }))
           .toBeNull();
         await answerDialog(answer.dialog, answer.button);
-        await waitFor(() =>
-          expect(bodies).toEqual([{ shows: [{ ids: { trakt: SILO.id } }] }])
-        );
+        await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
       },
     );
 
@@ -733,19 +731,9 @@ describe('component: QuickActions', () => {
   });
 
   it('should keep a watched icon selected but inert, shown inert, and start nothing on a click, while the history refetches', async () => {
-    const hasWritten = { value: false };
     // Returning nothing hands the request on to the default handler.
     const refetch = holdResponse(() => undefined);
-    server.use(
-      http.post(SYNC_HISTORY_URL, () => {
-        hasWritten.value = true;
-        return new HttpResponse(null, { status: 201 });
-      }),
-      http.get(WATCHED_MOVIES_URL, () => {
-        if (!hasWritten.value) return;
-        return refetch.answer();
-      }),
-    );
+    serveAfterWrite({ read: WATCHED_MOVIES_URL, answer: refetch.answer });
     const writes = recordWrites();
     renderComponent(QuickActionsHost, {
       props: { targets: [HERETIC_ACTIONS_TARGET, MATRIX_ACTIONS_TARGET] },
@@ -867,19 +855,9 @@ describe('component: QuickActions', () => {
     ])(
       'should keep the icon of a $kind while the history refetches',
       async ({ target, name }) => {
-        const hasWritten = { value: false };
         // Returning nothing hands the request on to the default handler.
         const refetch = holdResponse(() => undefined);
-        server.use(
-          http.post(SYNC_HISTORY_URL, () => {
-            hasWritten.value = true;
-            return new HttpResponse(null, { status: 201 });
-          }),
-          http.get(WATCHED_SHOWS_URL, () => {
-            if (!hasWritten.value) return;
-            return refetch.answer();
-          }),
-        );
+        serveAfterWrite({ read: WATCHED_SHOWS_URL, answer: refetch.answer });
         renderComponent(QuickActionsHost, {
           props: { targets: [target, UNPLAYED_SILO_SEASON] },
         });
@@ -925,9 +903,7 @@ describe('component: QuickActions', () => {
       await settledButton(REMOVE_SILO_FAVORITE),
     );
 
-    await waitFor(() =>
-      expect(bodies).toEqual([{ shows: [{ ids: { trakt: SILO.id } }] }])
-    );
+    await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
   });
 
   describe('for a season', () => {
@@ -1003,9 +979,7 @@ describe('component: QuickActions', () => {
         await settledButton(REMOVE_SILO_FAVORITE),
       );
 
-      await waitFor(() =>
-        expect(bodies).toEqual([{ shows: [{ ids: { trakt: SILO.id } }] }])
-      );
+      await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
     });
   });
 
@@ -1091,7 +1065,152 @@ describe('component: QuickActions', () => {
     });
   });
 
-  it('should leave the favourite icon out unless the caller turns it on', async () => {
+  describe('the hide icon', () => {
+    const HIDE_SILO = hideLabel('Silo');
+    const HIDE_HERETIC = hideLabel('Heretic');
+
+    // Hides Silo on one strip, with Heretic's strip beside it, on a fixed clock.
+    async function hideSiloBesideHeretic() {
+      const standAt = fixNow();
+      const writes = recordWrites();
+      renderComponent(QuickActions, {
+        props: { target: SILO_ACTIONS_TARGET, hide: SILO_HIDE_TARGET },
+      });
+      renderComponent(QuickActions, {
+        props: { target: HERETIC_ACTIONS_TARGET, hide: HERETIC_HIDE_TARGET },
+      });
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: HIDE_SILO }),
+      );
+      await waitFor(() => expect(writes).toEqual([SILO_HIDE_WRITE]));
+
+      return { writes, standAt };
+    }
+
+    it('should sit last among the icons, after the favourite and before the metadata', async () => {
+      const metadata = createRawSnippet(() => ({
+        render: () => '<span>74%</span>',
+      }));
+      renderComponent(QuickActions, {
+        props: {
+          target: HERETIC_ACTIONS_TARGET,
+          favorite: true,
+          hide: HERETIC_HIDE_TARGET,
+          metadata,
+        },
+      });
+
+      await settledButton(REMOVE_HERETIC_FAVORITE);
+      expect(
+        screen.getAllByRole('button').map((icon) => icon.dataset.action),
+      ).toEqual(['watch', 'list', 'favorite', 'hide']);
+      expect(
+        follows(
+          button(HIDE_HERETIC),
+          screen.getByText('74%'),
+        ),
+      ).toBe(true);
+    });
+
+    it('should be named for its title, unselected, with the ban glyph flipped', async () => {
+      renderComponent(QuickActions, {
+        props: { target: SILO_ACTIONS_TARGET, hide: SILO_HIDE_TARGET },
+      });
+
+      const hide = await screen.findByRole('button', { name: HIDE_SILO });
+
+      expect(hide).not.toHaveClass('is-selected');
+      expect(hide.querySelector('svg')).toHaveClass(
+        'tabler-icon-ban',
+        'trakt-icon-mirrored',
+      );
+    });
+
+    it.each([
+      {
+        target: HERETIC_ACTIONS_TARGET,
+        hide: HERETIC_HIDE_TARGET,
+        text: 'Hide this movie',
+      },
+      {
+        target: SILO_ACTIONS_TARGET,
+        hide: SILO_HIDE_TARGET,
+        text: 'Hide this show',
+      },
+    ])(
+      'should read $text on hover over the hide icon of $target.title',
+      async ({ target, hide, text }) => {
+        renderComponent(QuickActions, { props: { target, hide } });
+        const icon = await screen.findByRole('button', {
+          name: hideLabel(target.title),
+        });
+
+        await userEvent.hover(icon);
+
+        await waitFor(() => expect(icon).toHaveAccessibleDescription(text));
+      },
+    );
+
+    it('should send the hide on a press and read the title hidden at once', async () => {
+      const request = holdHide(SILO_HIDE_URL);
+      const writes = recordWrites();
+      const { hooks } = renderComponent(QuickActions, {
+        props: { target: SILO_ACTIONS_TARGET, hide: SILO_HIDE_TARGET },
+        factory: useHideRecommendation,
+      });
+      const { isHidden } = await hooks;
+
+      await userEvent.click(
+        await screen.findByRole('button', { name: HIDE_SILO }),
+      );
+      await request.requested;
+
+      expect(writes).toEqual([SILO_HIDE_WRITE]);
+      expect((await firstValueFrom(isHidden))(SILO_HIDE_TARGET)).toBe(true);
+    });
+
+    it.each([
+      { key: 'Enter', press: '{Enter}' },
+      { key: 'Space', press: '[Space]' },
+    ])('should send the hide on a press of $key', async ({ press }) => {
+      const writes = recordWrites();
+      renderComponent(QuickActions, {
+        props: { target: SILO_ACTIONS_TARGET, hide: SILO_HIDE_TARGET },
+      });
+
+      (await screen.findByRole('button', { name: HIDE_SILO })).focus();
+      await userEvent.keyboard(press);
+
+      await waitFor(() => expect(writes).toEqual([SILO_HIDE_WRITE]));
+    });
+
+    it("should ignore a click on the next card's hide 499 ms after the last hide", async () => {
+      const { writes, standAt } = await hideSiloBesideHeretic();
+
+      standAt(499);
+      await userEvent.click(button(HIDE_HERETIC));
+      await waitNegativeClaim();
+
+      expect(writes).toEqual([SILO_HIDE_WRITE]);
+    });
+
+    it("should send the next card's hide 500 ms after the last hide", async () => {
+      const { writes, standAt } = await hideSiloBesideHeretic();
+
+      standAt(500);
+      await userEvent.click(button(HIDE_HERETIC));
+
+      await waitFor(() =>
+        expect(writes).toEqual([
+          SILO_HIDE_WRITE,
+          HERETIC_HIDE_WRITE,
+        ])
+      );
+    });
+  });
+
+  it('should leave the favourite and hide icons out unless the caller turns them on', async () => {
     renderComponent(QuickActions, {
       props: { target: HERETIC_ACTIONS_TARGET },
     });

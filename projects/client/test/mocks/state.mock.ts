@@ -1,4 +1,5 @@
 import { afterEach, vi } from 'vitest';
+import { openAt } from '$test/beds/url/openAt.ts';
 
 const page = vi.hoisted(() => ({
   get url() {
@@ -27,6 +28,6 @@ if (typeof window !== 'undefined') {
   const initialHref = window.location.href;
 
   afterEach(() => {
-    window.history.replaceState(null, '', initialHref);
+    openAt(initialHref);
   });
 }

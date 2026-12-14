@@ -17,9 +17,7 @@ import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfile
 import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
 import { RatedShowsResponseMock } from '$mocks/data/users/response/RatedShowsResponseMock.ts';
 import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShowsResponseMock.ts';
-import { DropShowResponseMock } from '$mocks/data/users/response/DropShowResponseMock.ts';
 import { ListItemIdsResponseMock } from '$mocks/data/users/response/ListItemIdsResponseMock.ts';
-import { RestoreShowResponseMock } from '$mocks/data/users/response/RestoreShowResponseMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { EpisodeActivityHistoryResponseMock } from '$mocks/data/users/response/EpisodeActivityHistoryResponseMock.ts';
 import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
@@ -46,8 +44,6 @@ import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { UNHIDE_PROGRESS_URL } from '$mocks/data/users/UNHIDE_PROGRESS_URL.ts';
-import { HideProgressResponseMock } from '$mocks/data/users/response/HideProgressResponseMock.ts';
-import { UnhideProgressResponseMock } from '$mocks/data/users/response/UnhideProgressResponseMock.ts';
 import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
@@ -72,19 +68,19 @@ export const users = [
   ),
   http.post(
     DROP_URL,
-    () => HttpResponse.json(DropShowResponseMock, { status: 201 }),
+    () => new HttpResponse(null, { status: 201 }),
   ),
   http.post(
     RESTORE_URL,
-    () => HttpResponse.json(RestoreShowResponseMock, { status: 200 }),
+    () => new HttpResponse(null, { status: 200 }),
   ),
   http.post(
     HIDE_PROGRESS_URL,
-    () => HttpResponse.json(HideProgressResponseMock, { status: 201 }),
+    () => new HttpResponse(null, { status: 201 }),
   ),
   http.post(
     UNHIDE_PROGRESS_URL,
-    () => HttpResponse.json(UnhideProgressResponseMock, { status: 200 }),
+    () => new HttpResponse(null, { status: 200 }),
   ),
   // No show hides a season unless a spec serves one.
   http.get(HIDE_PROGRESS_URL, () => HttpResponse.json([])),

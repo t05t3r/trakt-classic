@@ -6,7 +6,7 @@ describe('toWriteErrorMessage', () => {
     [
       {
         errorClass: 'rate-limited',
-        message: 'Trakt is rate limiting you. Try again shortly.',
+        message: 'Trakt is rate limiting you. Wait a moment.',
       },
       { errorClass: 'limit-reached', message: 'Your list is full.' },
       { errorClass: 'failed', message: "Couldn't save. Try again." },

@@ -3,12 +3,15 @@ import type {
   SectionStatus,
 } from '$lib/components/feedback/SectionStatus.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
+import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
 import { server } from '$mocks/server.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { useWaitForQueryPaused } from '$test/beds/query/useWaitForQueryPaused.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
+import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { http, HttpResponse } from 'msw';
@@ -39,27 +42,26 @@ const titlesQuery = (name: string) =>
     key: `sectionStatus-${name}`,
     invalidations: [],
     dependencies: [],
-    request: async ({ fetch }: ApiParams) => {
-      const response = await rawApiFetch({
-        fetch,
-        path: `/section-status/${name}`,
-      });
-      return {
-        status: response.status,
-        body: await response.json().catch(() => undefined),
-      };
-    },
-    mapper: ({ body }) => TitlesSchema.parse(body),
+    request: async ({ fetch }: ApiParams) =>
+      toParsedResponse({
+        response: await rawApiFetch({ fetch, path: `/section-status/${name}` }),
+        schema: TitlesSchema,
+      }),
+    mapper: ({ body }) => body ?? [],
     schema: TitlesSchema,
     ttl: null,
   })();
 
-function serve(name: string, answer: Titles | 'fail') {
+const FAILURES = { 'fail': notFound, 'rate-limited': rateLimited() };
+
+function serve(name: string, answer: Titles | keyof typeof FAILURES) {
   const requests: string[] = [];
   server.use(
     http.get(`http://localhost/section-status/${name}`, () => {
       requests.push(name);
-      return answer === 'fail' ? notFound() : HttpResponse.json(answer);
+      return typeof answer === 'string'
+        ? FAILURES[answer]()
+        : HttpResponse.json(answer);
     }),
   );
 
@@ -128,14 +130,10 @@ describe('toSectionStatus', () => {
 
   it('should read empty data as ready without an isEmpty', async () => {
     serve('never-empty', []);
-    const { readings } = await renderStore(() => ({
-      readings: createTestBedQuery(titlesQuery('never-empty')).pipe(
+    const status = await readSettled(() =>
+      createTestBedQuery(titlesQuery('never-empty')).pipe(
         map((result) => toSectionStatus({ result })),
-      ),
-    }));
-
-    const status = await firstValueFrom(
-      readings.pipe(filter(({ kind }) => kind !== 'loading')),
+      )
     );
 
     expect(status).toEqual({ kind: 'ready', data: [] });
@@ -143,19 +141,15 @@ describe('toSectionStatus', () => {
 
   it('should read selected empty data as ready without an isEmpty', async () => {
     serve('selected-never-empty', ['Hidden']);
-    const { readings } = await renderStore(() => ({
-      readings: createTestBedQuery(titlesQuery('selected-never-empty')).pipe(
+    const status = await readSettled(() =>
+      createTestBedQuery(titlesQuery('selected-never-empty')).pipe(
         map((result): NeverEmptyStatus<Titles> =>
           toSectionStatus({
             result,
             select: (data) => data.filter((title) => title !== 'Hidden'),
           })
         ),
-      ),
-    }));
-
-    const status = await firstValueFrom(
-      readings.pipe(filter(({ kind }) => kind !== 'loading')),
+      )
     );
 
     expect(status).toEqual({ kind: 'ready', data: [] });
@@ -168,8 +162,8 @@ describe('toSectionStatus', () => {
     'should select from %j before judging it empty: %j',
     async (titles, expected) => {
       serve('selected', titles);
-      const { readings } = await renderStore(() => ({
-        readings: createTestBedQuery(titlesQuery('selected')).pipe(
+      const status = await readSettled(() =>
+        createTestBedQuery(titlesQuery('selected')).pipe(
           map((result) =>
             toSectionStatus({
               result,
@@ -177,11 +171,7 @@ describe('toSectionStatus', () => {
               isEmpty: (shown) => shown.length === 0,
             })
           ),
-        ),
-      }));
-
-      const status = await firstValueFrom(
-        readings.pipe(filter(({ kind }) => kind !== 'loading')),
+        )
       );
 
       expect(status).toEqual(expected);
@@ -195,8 +185,8 @@ describe('toSectionStatus', () => {
     'should leave out of the ready data what a type guard judges empty, from %j: %j',
     async (titles, expected) => {
       serve('guarded', titles);
-      const { readings } = await renderStore(() => ({
-        readings: createTestBedQuery(titlesQuery('guarded')).pipe(
+      const status = await readSettled(() =>
+        createTestBedQuery(titlesQuery('guarded')).pipe(
           map((result): SectionStatus<string> =>
             toSectionStatus({
               result,
@@ -205,27 +195,67 @@ describe('toSectionStatus', () => {
               isEmpty: (title) => title === null,
             })
           ),
-        ),
-      }));
-
-      const status = await firstValueFrom(
-        readings.pipe(filter(({ kind }) => kind !== 'loading')),
+        )
       );
 
       expect(status).toEqual(expected);
     },
   );
 
-  it('should read error when the first fetch fails', async () => {
-    serve('failed', 'fail');
-    const { readings } = await renderStore(() => ({
-      readings: readSection('failed'),
+  it.each(
+    [
+      {
+        name: 'a failed first fetch',
+        answer: 'fail',
+        expected: {
+          kind: 'error',
+          retry: expect.any(Function),
+          isRateLimited: false,
+        },
+      },
+      {
+        name: 'a rate-limited first fetch',
+        answer: 'rate-limited',
+        expected: {
+          kind: 'error',
+          retry: expect.any(Function),
+          isRateLimited: true,
+        },
+      },
+    ] as const,
+  )(
+    'should read loading, then error, for $name',
+    async ({ answer, expected }) => {
+      const name = `failed-${answer}`;
+      const served = serve(name, answer);
+      const { readings } = await renderStore(() => ({
+        readings: readSection(name),
+      }));
+      const { kinds, next } = watch(readings);
+
+      const { status } = await next(isSettled);
+
+      expect(served).toEqual([name]);
+      expect(kinds).toEqual(['loading', 'error']);
+      expect(status).toStrictEqual(expected);
+    },
+  );
+
+  it('should keep reading the cached data when a rate-limited refetch fails', async () => {
+    serve('rate-limited-cached', ['Severance']);
+    const { readings, client } = await renderStore(() => ({
+      readings: readSection('rate-limited-cached'),
+      client: useQueryClient(),
     }));
     const { kinds, next } = watch(readings);
-
     await next(isSettled);
 
-    expect(kinds).toEqual(['loading', 'error']);
+    serve('rate-limited-cached', 'rate-limited');
+    await client.refetchQueries();
+    const { status } = await next(({ result }) => result.status === 'error');
+
+    expect(status).toEqual({ kind: 'ready', data: ['Severance'] });
+    expect(kinds).toEqual(['loading', 'ready']);
   });
 
   it.each([

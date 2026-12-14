@@ -1,6 +1,7 @@
 <script lang="ts">
-  import EpisodeTypeRibbon from '$lib/components/badges/EpisodeTypeRibbon.svelte';
+  import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
   import type { PosterCardSubtitles } from '$lib/components/media/PosterCardProps.ts';
+  import WatchedFade from '$lib/components/media/WatchedFade.svelte';
   import MediaPosterCard from './MediaPosterCard.svelte';
   import UserRatingCorner from './UserRatingCorner.svelte';
   import type { UserGridCardProps } from './UserGridCardProps.ts';
@@ -33,7 +34,7 @@
   const ratingTarget = $derived({ type: card.target.type, id: card.target.id });
 </script>
 
-<div class="trakt-user-grid-card" class:is-faded={isFaded}>
+<WatchedFade {isFaded}>
   <MediaPosterCard
     {card}
     poster={card.poster}
@@ -49,18 +50,8 @@
     {...shownSubtitles}
   >
     {#snippet badges()}
-      {#if card.episodeType}
-        <EpisodeTypeRibbon type={card.episodeType} />
-      {/if}
+      <EpisodeTypeCornerTag type={card.episodeType} />
       <UserRatingCorner target={ratingTarget} />
     {/snippet}
   </MediaPosterCard>
-</div>
-
-<style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
-  .trakt-user-grid-card.is-faded {
-    @include watched-fade;
-  }
-</style>
+</WatchedFade>

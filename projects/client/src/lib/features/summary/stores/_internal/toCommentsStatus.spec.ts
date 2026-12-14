@@ -1,9 +1,8 @@
+import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
 import { SILO_EPISODE_SUMMARY_URL } from '$mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
 import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { EpisodeSiloStatsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloStatsResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
@@ -16,11 +15,7 @@ import { toCommentsStatus } from './toCommentsStatus.ts';
 const renderEpisodeComments = () =>
   renderStore(() =>
     createTestBedQuery(
-      episodeStatsQuery({
-        slug: ShowSiloResponseMock.ids.slug,
-        season: EpisodeSiloResponseMock.season,
-        episode: EpisodeSiloResponseMock.number,
-      }),
+      episodeStatsQuery(SILO_EPISODE_PARAMS),
     ).pipe(map(toCommentsStatus))
   );
 

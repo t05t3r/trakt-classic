@@ -46,7 +46,7 @@
     >
       <span class="trakt-watched-filter-menu">
         <StruckGlyph struck={isActive}>
-          <Eye class="watched-filter-glyph" aria-hidden="true" />
+          <Eye aria-hidden="true" />
         </StruckGlyph>
       </span>
     </DropdownButton>
@@ -61,11 +61,5 @@
 <style lang="scss">
   .trakt-watched-filter-menu {
     display: inline-flex;
-
-    :global(.watched-filter-glyph) {
-      width: var(--icon-size-chrome-eye);
-      height: var(--icon-size-chrome-eye);
-      stroke-width: var(--icon-stroke-chrome);
-    }
   }
 </style>

@@ -8,26 +8,15 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { describeDisabledQuery } from '$test/beds/query/describeDisabledQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { readSettled } from '$test/beds/store/readSettled.ts';
-import { renderReads } from '$test/beds/store/renderReads.ts';
-import { combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { describe, expect, it } from 'vitest';
 import { showProgressQuery } from './showProgressQuery.ts';
 
 const runSiloProgress = () =>
-  runQuery({
-    factory: () =>
-      createTestBedQuery(
-        showProgressQuery({ slug: ShowSiloMappedMock.slug }),
-      ),
-    mapper: (response) => response?.data,
-  });
+  readFetchedData(showProgressQuery({ slug: ShowSiloMappedMock.slug }));
 
 describe('showProgressQuery', () => {
   it('should query progress for Silo (2023)', async () => {
@@ -116,13 +105,9 @@ describe('showProgressQuery', () => {
     );
 
     await runSiloProgress();
-    await runQuery({
-      factory: () =>
-        createTestBedQuery(
-          showProgressQuery({ slug: ShowSiloMappedMock.slug, hidden: true }),
-        ),
-      mapper: (response) => response?.data,
-    });
+    await readFetchedData(
+      showProgressQuery({ slug: ShowSiloMappedMock.slug, hidden: true }),
+    );
 
     expect(searches.map((search) => search.get('hidden')))
       .toEqual(['false', 'true']);
@@ -215,35 +200,11 @@ describe('showProgressQuery', () => {
     });
   });
 
-  describe('disabled', () => {
-    const siloData = (enabled?: boolean) =>
-      useQuery(showProgressQuery({ slug: ShowSiloMappedMock.slug, enabled }))
-        .pipe(map(({ data }) => data));
-
-    it('should send no request', async () => {
-      const requests = await captureRequests(async () => {
-        const { waitForLateRequests } = await renderReads(() =>
-          siloData(false)
-        );
-        await waitForLateRequests();
-      }, { pathIncludes: '/progress/watched' });
-
-      expect(requests).toEqual([]);
-    });
-
-    it('should read nothing while the show is uncached', async () => {
-      expect(await readSettled(() => siloData(false))).toBeUndefined();
-    });
-
-    it('should read the entry an enabled read of the show cached', async () => {
-      const read = await readSettled(() =>
-        combineLatest([siloData(), siloData(false)]).pipe(
-          map(([, disabled]) => disabled),
-        )
-      );
-
-      expect(read).toEqual(ShowSiloProgressMappedMock);
-    });
+  describeDisabledQuery({
+    query: (enabled) =>
+      showProgressQuery({ slug: ShowSiloMappedMock.slug, enabled }),
+    pathIncludes: '/progress/watched',
+    mapped: ShowSiloProgressMappedMock,
   });
 
   describe('invalidation', () => {

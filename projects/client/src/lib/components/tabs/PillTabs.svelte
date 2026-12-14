@@ -46,7 +46,6 @@
       <button
         type="button"
         class="pill-tab"
-        class:is-active={index === shownIndex}
         role="tab"
         id={tabId(index)}
         aria-selected={index === shownIndex}
@@ -126,7 +125,7 @@
         color var(--transition-default);
     }
 
-    .pill-tab.is-active {
+    .pill-tab[aria-selected='true'] {
       background: var(--color-accent);
       color: var(--color-text-primary);
 
@@ -150,7 +149,7 @@
         }
       }
 
-      .pill-tab.is-active:hover {
+      .pill-tab[aria-selected='true']:hover {
         background: var(--color-accent-hover);
       }
     }

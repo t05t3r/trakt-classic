@@ -19,7 +19,7 @@ type MovieStatsInput = {
 export function toMovieStatsRows(
   { movie, crew, studios }: MovieStatsInput,
 ): ReadonlyArray<StatsRow> {
-  const rows: ReadonlyArray<StatsRow> = [
+  return [
     {
       key: 'released',
       label: m.header_released(),
@@ -42,6 +42,4 @@ export function toMovieStatsRows(
     },
     ...toMediaMetaRows({ media: movie, studios }),
   ];
-
-  return rows.filter((row) => row.values.length > 0);
 }

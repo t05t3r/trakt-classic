@@ -254,4 +254,25 @@ describe('extractPageMeta', () => {
       });
     });
   });
+
+  describe('trending user count', () => {
+    const PAGE_HEADERS = {
+      'x-pagination-page': '1',
+      'x-pagination-page-count': '7',
+    };
+
+    it('should read the trending user count from its header', () => {
+      const result = extractPageMeta(
+        new Headers({ ...PAGE_HEADERS, 'x-trending-user-count': '421081' }),
+      );
+
+      expect(result).toHaveProperty('trendingUserCount', 421081);
+    });
+
+    it('should leave out the trending user count when its header is absent', () => {
+      const result = extractPageMeta(new Headers(PAGE_HEADERS));
+
+      expect(result).not.toHaveProperty('trendingUserCount');
+    });
+  });
 });

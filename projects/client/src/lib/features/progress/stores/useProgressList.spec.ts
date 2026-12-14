@@ -20,6 +20,7 @@ import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -32,8 +33,10 @@ import { pagedItemsOf } from '$test/beds/store/pagedItemsOf.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { readyIdsOf } from '$test/beds/store/readyIdsOf.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { renderWatchedChange } from '$test/beds/store/renderWatchedChange.ts';
 import { shownIdsOf } from '$test/beds/store/shownIdsOf.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
+import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { type ProgressListValues, useProgressList } from './useProgressList.ts';
 
@@ -41,7 +44,7 @@ const { by, how } = assertDefined(PROGRESS_SORTS.watched.at(0));
 
 const VALUES: ProgressListValues = {
   filters: { view: 'watched', sort: { by, how } },
-  watched: null,
+  hidesCompleted: false,
   show: null,
   page: 1,
 };
@@ -56,6 +59,13 @@ const OTHER = showOf(99);
 const SILO_ROW = watchedProgressRow({
   show: ShowSiloResponseMock,
   lastWatchedAt: LATEST_WATCHED_AT,
+});
+
+const OTHER_COMPLETE_ROW = watchedProgressRow({
+  show: OTHER,
+  lastWatchedAt: LATEST_WATCHED_AT,
+  aired: 8,
+  completed: 8,
 });
 
 const progressList = pagedItemsOf(useProgressList, VALUES);
@@ -163,12 +173,7 @@ describe('store: useProgressList', () => {
     servePaged({
       url: WATCHED_PROGRESS_URL,
       body: [
-        watchedProgressRow({
-          show: OTHER,
-          lastWatchedAt: LATEST_WATCHED_AT,
-          aired: 8,
-          completed: 8,
-        }),
+        OTHER_COMPLETE_ROW,
         watchedProgressRow({
           show: ShowSiloResponseMock,
           lastWatchedAt: LATEST_WATCHED_AT,
@@ -209,15 +214,12 @@ describe('store: useProgressList', () => {
             aired: 10,
             completed: 4,
           }),
-          watchedProgressRow({
-            show: OTHER,
-            lastWatchedAt: LATEST_WATCHED_AT,
-            aired: 8,
-            completed: 8,
-          }),
+          OTHER_COMPLETE_ROW,
         ],
       });
-      const { reading } = await renderStore(progressList({ watched }).store);
+      const { reading } = await renderStore(
+        progressList({}, valueObservable(watched)).store,
+      );
 
       const ready = await nextOf(statusOf(reading), 'ready');
 
@@ -227,15 +229,16 @@ describe('store: useProgressList', () => {
 
   it.each(
     [
-      { watched: 'hide', hideCompleted: 'true' },
-      { watched: 'fade', hideCompleted: undefined },
-      { watched: null, hideCompleted: undefined },
+      { hidesCompleted: true, hideCompleted: 'true' },
+      { hidesCompleted: false, hideCompleted: undefined },
     ] as const,
   )(
-    'should request the resolved sort, and hide_completed only under hide, under $watched',
-    async ({ watched, hideCompleted }) => {
+    'should request the resolved sort, and hide_completed only when it hides the complete rows, under hidesCompleted $hidesCompleted',
+    async ({ hidesCompleted, hideCompleted }) => {
       const searches = recordSearches(WATCHED_PROGRESS_URL, []);
-      const { reading } = await renderStore(progressList({ watched }).store);
+      const { reading } = await renderStore(
+        progressList({ hidesCompleted }).store,
+      );
 
       await readingOf(reading, 'entries');
       const [search] = searches.map((search) => Object.fromEntries(search));
@@ -449,5 +452,36 @@ describe('store: useProgressList', () => {
     await waitForLateRequests();
 
     expect(searches).toHaveLength(1);
+  });
+
+  describe('a watched filter change', () => {
+    // The server's hide comes only through the values.
+    it.each(
+      [
+        { watched: 'fade', faded: [false, true] },
+        { watched: 'hide', faded: [false, false] },
+      ] as const,
+    )(
+      'should fade the complete rows only under fade when $watched comes on, with no request',
+      async ({ watched: next, faded }) => {
+        servePaged({
+          url: WATCHED_PROGRESS_URL,
+          body: [SILO_ROW, OTHER_COMPLETE_ROW],
+        });
+        const { watched, statuses, waitForLateRequests } =
+          await renderWatchedChange(progressList);
+
+        const requests = await captureRequests(async () => {
+          watched.next(next);
+          await waitForLateRequests();
+        });
+
+        expect(requests).toEqual([]);
+        expect(statuses.at(-1)).toMatchObject({
+          kind: 'ready',
+          data: faded.map((isFaded) => ({ isFaded })),
+        });
+      },
+    );
   });
 });

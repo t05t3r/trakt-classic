@@ -1,36 +1,24 @@
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
 import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { currentUserSettingsQuery } from './currentUserSettingsQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
 describe('currentUserSettingsQuery', () => {
   it('should query for user profile', async () => {
-    const result = await runQuery({
-      factory: () => createTestBedQuery(currentUserSettingsQuery()),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(currentUserSettingsQuery());
 
     expect(result).to.deep.equal(ExtendedUserSettingsMappedMock);
   });
 
   it('should map the early ratings setting', async () => {
-    server.use(
-      http.get(
-        USER_SETTINGS_URL,
-        () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-      ),
-    );
+    serveEarlyRatings();
 
-    const result = await runQuery({
-      factory: () => createTestBedQuery(currentUserSettingsQuery()),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(currentUserSettingsQuery());
 
     expect(result).to.deep.equal({
       ...ExtendedUserSettingsMappedMock,
@@ -49,10 +37,7 @@ describe('currentUserSettingsQuery', () => {
       ),
     );
 
-    const result = await runQuery({
-      factory: () => createTestBedQuery(currentUserSettingsQuery()),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(currentUserSettingsQuery());
 
     expect(result).to.deep.equal({
       ...ExtendedUserSettingsMappedMock,

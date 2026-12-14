@@ -2,6 +2,7 @@
   import SharePie from '$lib/components/progress/SharePie.svelte';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
+  import StatRow from '$lib/components/stats/StatRow.svelte';
   import TooltipDetail from '$lib/components/tooltip/TooltipDetail.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
@@ -32,7 +33,7 @@
   <TooltipDetail text={countText.of({ count: remaining, unit: 'episodes' })} />
 {/snippet}
 
-<div class="trakt-progress-stats">
+<StatRow>
   {#if total > 0}
     <CountStat
       --count-stat-glyph-color="var(--color-action-watch)"
@@ -72,20 +73,4 @@
       label={m.text_progress_stat_announced()}
     />
   {/if}
-</div>
-
-<style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
-  .trakt-progress-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ni-5) var(--ni-20);
-
-    // Two by two, each stat keeping its word, since a phone shows no tooltip.
-    @include for-mobile {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(var(--ni-0), 1fr));
-    }
-  }
-</style>
+</StatRow>

@@ -1,4 +1,5 @@
 import type { PeopleResponse } from '@trakt/api';
+import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToMediaCrew } from './mapToMediaCrew.ts';
 
@@ -83,8 +84,6 @@ describe('mapToMediaCrew', () => {
   });
 
   it('should read a response without guest stars as none', () => {
-    const response: PeopleResponse = { cast: [], crew: {} };
-
-    expect(mapToMediaCrew(response).guestStars).toEqual([]);
+    expect(mapToMediaCrew(PeopleEmptyResponseMock).guestStars).toEqual([]);
   });
 });

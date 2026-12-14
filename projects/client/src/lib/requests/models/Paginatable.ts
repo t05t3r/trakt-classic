@@ -5,6 +5,7 @@ const PaginatedPageMetaSchema = z.object({
   current: z.number(),
   total: z.number(),
   itemCount: z.number().optional(),
+  trendingUserCount: z.number().optional(),
 });
 
 const InfinitePageMetaSchema = z.object({

@@ -1,16 +1,20 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
 import { describe, expect, it, vi } from 'vitest';
 import SectionError from './SectionError.svelte';
+import type { FailedStatus } from './SectionStatus.ts';
 
-function renderError(retry = vi.fn()) {
+function renderError(
+  status: FailedStatus = { kind: 'error', retry: vi.fn() },
+) {
   const fallback = mountElement('section');
   const title = mountElement('h2');
   title.id = 'pane-title';
   title.textContent = 'Recent';
   const rendered = render(SectionError, {
-    props: { retry, fallback, describedBy: title.id },
+    props: { status, fallback, describedBy: title.id },
   });
 
   return { ...rendered, fallback };
@@ -24,6 +28,15 @@ describe('component: SectionError', () => {
       .toBe("Couldn't load this section. Retry");
   });
 
+  it('should name the rate limit and still offer a retry when Trakt rate-limited the section', () => {
+    const { container } = renderError(RATE_LIMITED_STATUS);
+
+    expect(container.querySelector('.trakt-empty-state')?.textContent)
+      .toBe(
+        "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes. Retry",
+      );
+  });
+
   it('should describe the retry by the element it is given', () => {
     renderError();
 
@@ -31,9 +44,12 @@ describe('component: SectionError', () => {
       .toHaveAccessibleDescription('Recent');
   });
 
-  it('should call retry when the retry is pressed', async () => {
+  it.each([
+    { name: 'the retry', isRateLimited: undefined },
+    { name: 'the retry under the rate limit', isRateLimited: true },
+  ])('should call retry when $name is pressed', async ({ isRateLimited }) => {
     const retry = vi.fn();
-    renderError(retry);
+    renderError({ kind: 'error', retry, isRateLimited });
 
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 

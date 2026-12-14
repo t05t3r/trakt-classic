@@ -126,6 +126,23 @@
   cursor: pointer;
 }
 
+// The accent-filled primary action, on a link or a button.
+@mixin primary-button {
+  padding: var(--ni-6) var(--ni-12);
+  border: none;
+  border-radius: var(--border-radius-s);
+  background: var(--color-accent);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-button);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-accent-hover);
+  }
+}
+
 // A link in its surrounding text's colour that underlines only under a mouse hover.
 @mixin inherited-link-style {
   color: inherit;
@@ -160,21 +177,64 @@ $_episode-type-colors: (
 // background from the tag.
 @mixin caption-tag-box {
   display: inline-block;
+  // So a width cap holds the padding; no effect while the cap is none.
+  box-sizing: border-box;
+  // Hooks a tag on art sets to clip at its gutter; each default keeps the tag whole.
+  max-inline-size: var(--caption-tag-max-inline-size, none);
   // Hook a card sets to seat its tags on the title below them.
   margin-block: var(--ni-0) var(--caption-tag-margin-block-end, var(--ni-5));
   margin-inline: var(--ni-0) var(--ni-5);
   padding-block: var(--ni-3);
   padding-inline: var(--ni-5);
+  overflow: var(--caption-tag-overflow, visible);
   color: var(--color-text-primary);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-heading);
+  // Drawn only once the overflow hook clips the tag.
+  text-overflow: ellipsis;
+  vertical-align: var(--caption-tag-vertical-align, baseline);
+
+  @include label-font;
+}
+
+// Classic's external-link chip: its box, its colours and their hover swap.
+@mixin external-chip {
+  border: var(--border-thickness-xxs) solid
+    var(--color-external-chip-background);
+  border-radius: var(--border-radius-xs);
+  background: var(--color-external-chip-background);
+  color: var(--color-external-chip-text);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-default),
+    color var(--transition-default);
+
+  @include for-mouse {
+    &:hover {
+      background: var(--color-external-chip-background-hover);
+      color: var(--color-external-chip-text-hover);
+    }
+  }
 }
 
 // Classic's heavy heading face, for a figure, a link or a label set apart from body text.
 @mixin heavy-heading-font {
   font-family: var(--font-family-heading);
   font-weight: var(--font-weight-heading-heavy);
+}
+
+// Classic's label type, for a tag, a badge or a field label.
+@mixin label-font {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-heading);
+}
+
+// Classic's muted heading label: small, uppercase and in the help colour.
+@mixin muted-heading-label {
+  color: var(--color-text-help);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-heading-muted);
+  font-weight: var(--font-weight-heading);
+  text-transform: uppercase;
 }
 
 // The box of an `ellipsis` element: the class does the clipping, this makes room for it.
@@ -192,6 +252,19 @@ $_episode-type-colors: (
   margin-inline-end: var(--ni-10);
   stroke-width: var(--icon-stroke-chrome);
   vertical-align: top;
+}
+
+// A control's glyph, at the control icon size and the chrome stroke.
+@mixin control-glyph {
+  width: var(--icon-size-control);
+  height: var(--icon-size-control);
+  stroke-width: var(--icon-stroke-chrome);
+}
+
+// A pending spinner at a control glyph's size and stroke.
+@mixin control-spinner {
+  --pending-spinner-size: var(--icon-size-control);
+  --pending-spinner-stroke: var(--icon-stroke-chrome);
 }
 
 // A positioned link's focus ring, drawn inside its box; its content paints

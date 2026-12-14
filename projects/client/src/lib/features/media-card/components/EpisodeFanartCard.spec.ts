@@ -7,6 +7,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -89,6 +90,15 @@ describe('component: EpisodeFanartCard', () => {
     await waitFor(() =>
       expect(captionTags(card)).toEqual(['Season Finale', '30 Jun 2023 01:00'])
     );
+  });
+
+  it("should seat the type and the air time with nothing between them, so a tag's own end margin is the whole gap", async () => {
+    const card = await renderCard({ withAirDate: true });
+
+    emulateHydrated();
+
+    await waitFor(() => expect(captionTags(card)).toHaveLength(2));
+    expect(captionTextOutsideTags(card)).toBe('');
   });
 
   it("should show the episode's show line on phones only when asked", async () => {

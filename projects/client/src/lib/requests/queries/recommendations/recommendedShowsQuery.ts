@@ -1,12 +1,14 @@
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
+import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
 import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import type { LimitParams } from '$lib/requests/models/LimitParams.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { z } from 'zod';
 import { getRecommendedSearchParams } from '$lib/requests/_internal/getRecommendedSearchParams.ts';
+import { SHOW_DISCOVER_INVALIDATIONS } from '$lib/requests/_internal/SHOW_DISCOVER_INVALIDATIONS.ts';
 import { mapToRecommendationSource } from '$lib/requests/_internal/mapToRecommendationSource.ts';
 import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
 import { RecommendationSourceSchema } from '$lib/requests/models/RecommendationSource.ts';
@@ -34,20 +36,16 @@ const recommendedShowsRequest = async (
     path: `/shows/recommendations?${searchParams}`,
   });
 
-  return response.ok
-    ? {
-      body: RecommendationsShowResponseSchema.parse(await response.json()),
-      status: 200,
-    }
-    : { body: undefined, status: response.status };
+  return toParsedResponse({
+    response,
+    schema: RecommendationsShowResponseSchema,
+  });
 };
 
 export const recommendedShowsQuery = defineQuery({
   key: 'recommendedShows',
   invalidations: [
-    InvalidateAction.MarkAsWatched('show'),
-    InvalidateAction.Watchlisted('show'),
-    InvalidateAction.MarkAsWatched('episode'),
+    ...SHOW_DISCOVER_INVALIDATIONS,
     InvalidateAction.HideRecommended('show'),
   ],
   dependencies: (

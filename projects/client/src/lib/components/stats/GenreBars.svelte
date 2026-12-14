@@ -22,8 +22,6 @@
 
   const { genres }: GenreBarsProps = $props();
 
-  const PERCENT = 100;
-
   type CountLinkParams = {
     genre: string;
     tally: GenreCount | GenreBar['shows'];
@@ -66,7 +64,7 @@
       class="genre-bar"
       data-label={index % 2 === 1 ? 'below' : 'above'}
       data-rank={index + 1}
-      style:--share="{genre.share * PERCENT}%"
+      style:--share="{genre.share * 100}%"
     >
       <div class="genre-percentage">{toPercentage(genre.share)}</div>
       <div class="genre-label">

@@ -66,6 +66,19 @@ describe('util: countText', () => {
     ])('should word $name $word', ({ count, word }) => {
       expect(countText.word({ count, unit: 'lists' })).toBe(word);
     });
+
+    it.each(
+      [
+        { unit: 'reads', count: 1, word: 'read' },
+        { unit: 'reads', count: 171, word: 'reads' },
+        { unit: 'writes', count: 1, word: 'write' },
+        { unit: 'writes', count: 0, word: 'writes' },
+        { unit: 'requests', count: 1, word: 'request' },
+        { unit: 'requests', count: 184, word: 'requests' },
+      ] as const,
+    )('should word $count $unit $word', ({ unit, count, word }) => {
+      expect(countText.word({ count, unit })).toBe(word);
+    });
   });
 
   describe('of', () => {

@@ -1,4 +1,5 @@
 import { server } from '$mocks/server.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 type CaptureRequestsOptions = {
   pathIncludes?: string;
@@ -10,10 +11,9 @@ export async function captureRequests(
 ): Promise<string[]> {
   const requests: string[] = [];
   const record = ({ request }: { request: Request }) => {
-    const { pathname } = new URL(request.url);
-    if (!pathname.includes(pathIncludes)) return;
+    if (!new URL(request.url).pathname.includes(pathIncludes)) return;
 
-    requests.push(`${request.method} ${pathname}`);
+    requests.push(toRequestLabel(request.method, request.url));
   };
 
   server.events.on('request:start', record);

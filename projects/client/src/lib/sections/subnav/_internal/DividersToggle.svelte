@@ -26,6 +26,5 @@
 <style lang="scss">
   .trakt-dividers-toggle {
     display: inline-flex;
-    margin-block-start: var(--ni-2);
   }
 </style>

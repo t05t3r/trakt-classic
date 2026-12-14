@@ -1,5 +1,5 @@
 <script lang="ts">
-  import EpisodeTypeRibbon from '$lib/components/badges/EpisodeTypeRibbon.svelte';
+  import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
@@ -90,9 +90,7 @@
             showHref={card.showHref}
           >
             {#snippet badges()}
-              {#if card.episodeType}
-                <EpisodeTypeRibbon type={card.episodeType} />
-              {/if}
+              <EpisodeTypeCornerTag type={card.episodeType} />
             {/snippet}
           </MediaPosterCard>
         {/snippet}

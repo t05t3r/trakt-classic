@@ -41,8 +41,8 @@
 
 {#if withProfileMenu}
   <NavMenu label="Profile menu" items={profileItems}>
-    {#snippet trigger(isOpen)}
-      <span>Jane {isOpen ? 'open' : 'closed'}</span>
+    {#snippet trigger()}
+      <span>Jane</span>
     {/snippet}
     {#snippet action(row)}
       <button type="button" {...row}>Sign Out</button>

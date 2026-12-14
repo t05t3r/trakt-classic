@@ -28,6 +28,7 @@ import {
   type BuiltInListRow,
   useBuiltInListRows,
 } from './useBuiltInListRows.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const countOf = (row: Observable<BuiltInListRow>) =>
   readKnown(row.pipe(map(({ count }) => count)));
@@ -115,7 +116,7 @@ describe('store: useBuiltInListRows', () => {
         await thumbsOf(rows.favorites);
       }, { pathIncludes: '/favorites/all/' });
 
-      expect(requests).toEqual([`GET ${new URL(FAVORITES_READ_URL).pathname}`]);
+      expect(requests).toEqual([toRequestLabel('GET', FAVORITES_READ_URL)]);
     });
   });
 

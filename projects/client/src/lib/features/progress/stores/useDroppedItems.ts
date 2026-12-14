@@ -9,17 +9,19 @@ import type { Observable } from 'rxjs';
 
 export type DroppedItemsValues = Readonly<{
   filters: ProgressFilters<'dropped'>;
-  watched: WatchedFilter | null;
+  hidesCompleted: boolean;
   page: number;
 }>;
 
 type UseDroppedItemsParams = {
   values: DroppedItemsValues;
+  watched: Observable<WatchedFilter | null>;
   replacePage: (page: number) => void;
 };
 
 export function useDroppedItems(
-  { values: { filters, watched, page }, replacePage }: UseDroppedItemsParams,
+  { values: { filters, hidesCompleted, page }, watched, replacePage }:
+    UseDroppedItemsParams,
 ): Observable<ProgressReading> {
   const sort = toRequestSort(filters);
 
@@ -27,7 +29,7 @@ export function useDroppedItems(
     // The rows come from the shared read without hide_completed, so Hide filters them here.
     select: ({ dropped }) =>
       sortDroppedRows({
-        rows: watched === 'hide'
+        rows: hidesCompleted
           ? dropped.filter((row) => !isProgressComplete(row))
           : dropped,
         sort,

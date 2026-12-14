@@ -58,6 +58,19 @@ describe('section: ToastRegion', () => {
     expect(dismissButtons()).toHaveLength(2);
   });
 
+  it('should add no strip and announce nothing for a message already showing', async () => {
+    render(ToastRegion);
+    await notifyAll('first');
+    const region = screen.getByRole('status');
+    const strip = region.firstElementChild;
+
+    await notifyAll('first');
+
+    expect(region.children).toHaveLength(1);
+    expect(region.firstElementChild).toBe(strip);
+    expect(region.textContent?.trim()).toBe('first');
+  });
+
   it('should dismiss the strip whose button is clicked', async () => {
     render(ToastRegion);
     await notifyAll('first', 'second');

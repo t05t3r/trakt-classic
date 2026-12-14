@@ -14,6 +14,10 @@
     ...rest
   }: QuickIconProps = $props();
 
+  // Tabler's ban slashes the other way from Classic's, so the hide glyph flips.
+  const glyphClass = $derived(
+    action === 'hide' ? 'quick-icon-glyph trakt-icon-mirrored' : 'quick-icon-glyph',
+  );
   const isIgnoringClicks = $derived(isInert || isBlocked);
   // A pending icon's spinner already shows why it ignores clicks.
   const isShownInert = $derived(isInert && !isPending);
@@ -42,7 +46,7 @@
   {#if isPending}
     <PendingSpinner />
   {:else}
-    <Glyph class="quick-icon-glyph" aria-hidden="true" />
+    <Glyph class={glyphClass} aria-hidden="true" />
   {/if}
 </button>
 
@@ -74,6 +78,11 @@
 
     &[data-action='favorite'] {
       --quick-icon-color: var(--color-action-favorite);
+    }
+
+    &[data-action='hide'] {
+      --quick-icon-color: var(--color-action-ignore);
+      color: var(--color-action-ignore-icon);
     }
 
     // Drawn inside the box, so a strip at the viewport's edge keeps the ring on screen.

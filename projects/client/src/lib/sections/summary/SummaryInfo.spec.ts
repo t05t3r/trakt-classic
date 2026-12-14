@@ -154,8 +154,10 @@ describe('SummaryInfo', () => {
 
     viewport.enter(section);
 
-    await waitFor(() => expect(comments).toHaveClass('is-active'));
-    expect(await entry('Overview')).not.toHaveClass('is-active');
+    await waitFor(() =>
+      expect(comments).toHaveAttribute('aria-current', 'true')
+    );
+    expect(await entry('Overview')).not.toHaveAttribute('aria-current');
   });
 
   it('should mark no entry after the sidebar comes back until a section is in view', async () => {
@@ -165,7 +167,7 @@ describe('SummaryInfo', () => {
     const section = container.querySelector('#comments');
     if (!section) throw new Error('no comments section');
     viewport.enter(section);
-    await waitFor(() => expect(before).toHaveClass('is-active'));
+    await waitFor(() => expect(before).toHaveAttribute('aria-current', 'true'));
 
     setLayout('mobile');
     await waitFor(() =>
@@ -174,9 +176,11 @@ describe('SummaryInfo', () => {
     setLayout('desktop');
     const comments = await entry('1,233 Comments');
 
-    expect(comments).not.toHaveClass('is-active');
+    expect(comments).not.toHaveAttribute('aria-current');
     viewport.enter(section);
-    await waitFor(() => expect(comments).toHaveClass('is-active'));
+    await waitFor(() =>
+      expect(comments).toHaveAttribute('aria-current', 'true')
+    );
   });
 
   it("should scroll the URL hash's section into view on render", async () => {

@@ -7,8 +7,9 @@ import {
 import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
 import { toLineKey } from './toLineKey.ts';
 
-type BucketByLocalDateParams = {
-  entries: ReadonlyArray<CalendarEntry>;
+type BucketByLocalDateParams<T> = {
+  entries: ReadonlyArray<T>;
+  entryOf: (item: T) => CalendarEntry;
   start: Date;
   days: number;
 };
@@ -34,18 +35,18 @@ function byDayOrder(a: CalendarEntry, b: CalendarEntry): number {
     a.episode.number - b.episode.number;
 }
 
-export function bucketByLocalDate(
-  { entries, start, days }: BucketByLocalDateParams,
-): ReadonlyArray<WindowDay<CalendarEntry>> {
+export function bucketByLocalDate<T>(
+  { entries, entryOf, start, days }: BucketByLocalDateParams<T>,
+): ReadonlyArray<WindowDay<T>> {
   const windowDays = bucketByWindowDay({
-    items: entries.toSorted(byDayOrder),
-    dayOf: toDay,
+    items: entries.toSorted((a, b) => byDayOrder(entryOf(a), entryOf(b))),
+    dayOf: (item) => toDay(entryOf(item)),
     start,
     days,
   });
 
   return windowDays.map((day) => ({
     ...day,
-    items: dedupe(toLineKey, day.items),
+    items: dedupe((item) => toLineKey(entryOf(item)), day.items),
   }));
 }

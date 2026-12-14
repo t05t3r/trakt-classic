@@ -9,27 +9,31 @@ import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARG
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
+import { REFUSED_TOAST } from '$mocks/data/media-actions/REFUSED_TOAST.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
 import { WATCH_FIRST_TO_FAVORITE } from '$mocks/data/media-actions/WATCH_FIRST_TO_FAVORITE.ts';
+import { WATCH_REMAINING_PROMPT } from '$mocks/data/media-actions/WATCH_REMAINING_PROMPT.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
 import { SILO_WATCH_REMAINING_BODY } from '$mocks/data/sync/SILO_WATCH_REMAINING_BODY.ts';
 import { SYNC_FAVORITES_REMOVE_URL } from '$mocks/data/sync/SYNC_FAVORITES_REMOVE_URL.ts';
 import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
 import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
-import { server } from '$mocks/server.ts';
+import { dropBody } from '$mocks/data/users/dropBody.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { dateField } from '$test/beds/forms/dateField.ts';
@@ -45,16 +49,18 @@ import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
+import { serveAfterWrite } from '$test/beds/media-actions/serveAfterWrite.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import type { ComponentProps } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ActionColumn from './ActionColumn.svelte';
 import type { QuickActionsTarget } from './QuickActionsProps.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
@@ -70,7 +76,6 @@ const SILO_PLAYED = '27 Dec 2024 16:13';
 const DEVS_PLAYED = '27 Dec 2024 16:28';
 
 const REMOVE_PROMPT = 'Remove from history?';
-const WATCH_REMAINING_PROMPT = 'What would you like to do?';
 const DROP_PROMPT = 'When did you drop this?';
 const WATCH_PROMPT = 'When did you watch this?';
 
@@ -116,6 +121,18 @@ const settledMain = async (container: HTMLElement, index: number) => {
   return mainOf(container, index);
 };
 
+const expectClickIgnored = async (
+  container: HTMLElement,
+  writes: ReadonlyArray<string>,
+) => {
+  await userEvent.click(mainOf(container, 0));
+  await waitNegativeClaim();
+
+  expect(mainOf(container, 0)).toHaveAttribute('aria-disabled', 'true');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(writes).toEqual([]);
+};
+
 // The side controls ignore a press until their state is known.
 async function settledSide(name: string) {
   const control = await screen.findByRole('button', { name });
@@ -145,8 +162,6 @@ const readMoreRows = async () => {
   await openMore();
   return readMenuRows();
 };
-
-const pathOf = (url: string) => new URL(url).pathname;
 
 const applyField = async (name: string, value?: string) => {
   await waitFor(() => expect(dateField(name)).toHaveFocus());
@@ -457,13 +472,9 @@ describe('component: ActionColumn', () => {
         });
         await settledMain(container, 1);
 
-        await userEvent.click(mainOf(container, 0));
-        await waitNegativeClaim();
+        await expectClickIgnored(container, writes);
 
         expect(historyButton(container)).toEqual(NOT_WATCHED);
-        expect(mainOf(container, 0)).toHaveAttribute('aria-disabled', 'true');
-        expect(screen.queryByRole('dialog')).toBeNull();
-        expect(writes).toEqual([]);
       },
     );
   });
@@ -876,9 +887,7 @@ describe('component: ActionColumn', () => {
         await userEvent.click(await settledMain(container, 0));
         await answerDialog(WATCH_REMAINING_PROMPT, 'Remove all');
 
-        await waitFor(() =>
-          expect(bodies).toEqual([{ shows: [{ ids: { trakt: SILO.id } }] }])
-        );
+        await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
       },
     );
 
@@ -932,11 +941,7 @@ describe('component: ActionColumn', () => {
 
       await userEvent.click(main);
 
-      expect(
-        within(await screen.findByRole('status')).getByText(
-          'Your history changed. Try again.',
-        ),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(writes).toEqual([]);
     });
@@ -951,12 +956,7 @@ describe('component: ActionColumn', () => {
       });
       await settledMain(container, 1);
 
-      await userEvent.click(mainOf(container, 0));
-      await waitNegativeClaim();
-
-      expect(mainOf(container, 0)).toHaveAttribute('aria-disabled', 'true');
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(writes).toEqual([]);
+      await expectClickIgnored(container, writes);
     });
 
     it('should stay inert on a dropped show before progress is in', async () => {
@@ -1051,8 +1051,8 @@ describe('component: ActionColumn', () => {
       target: DEVS_ACTIONS_TARGET,
       progress: progressOf(0, 8),
     };
-    const DROP_WRITE = `POST ${pathOf(DROP_URL)}`;
-    const RESTORE_WRITE = `POST ${pathOf(RESTORE_URL)}`;
+    const DROP_WRITE = toRequestLabel('POST', DROP_URL);
+    const RESTORE_WRITE = toRequestLabel('POST', RESTORE_URL);
 
     const moreTrigger = () => screen.getByRole('button', { name: MORE });
     const openRestoreDialog = async () => {
@@ -1143,12 +1143,7 @@ describe('component: ActionColumn', () => {
       await applyField(DROP_PROMPT, '2026-01-15T12:00');
 
       await waitFor(() => expect(writes).toEqual([DROP_WRITE]));
-      expect(bodies).toEqual([{
-        shows: [{
-          ids: { trakt: SILO.id },
-          hidden_at: '2026-01-15T12:00:00.000Z',
-        }],
-      }]);
+      expect(bodies).toEqual([dropBody(SILO.id, '2026-01-15T12:00:00.000Z')]);
     });
 
     it('should write only once Restore show is confirmed', async () => {
@@ -1163,7 +1158,7 @@ describe('component: ActionColumn', () => {
 
       await waitFor(() => expect(writes).toEqual([RESTORE_WRITE]));
       expect(whileAsked).toEqual([]);
-      expect(bodies).toEqual([{ shows: [{ ids: { trakt: DEVS.id } }] }]);
+      expect(bodies).toEqual([showIdsBody(DEVS.id)]);
     });
 
     it('should write nothing when Restore show is declined', async () => {
@@ -1436,26 +1431,7 @@ describe('component: ActionColumn', () => {
 
       await userEvent.click(main);
 
-      expect(
-        within(await screen.findByRole('status')).getByText(
-          'Your history changed. Try again.',
-        ),
-      ).toBeVisible();
-    });
-
-    it('should stay inert, and start nothing on a click, before its progress is in', async () => {
-      const writes = recordWrites();
-      const { container } = renderComponent(ActionColumn, {
-        props: { target: SILO_SEASON_ACTIONS_TARGET, progress: LOADING_STATUS },
-      });
-      await settledMain(container, 1);
-
-      await userEvent.click(mainOf(container, 0));
-      await waitNegativeClaim();
-
-      expect(mainOf(container, 0)).toHaveAttribute('aria-disabled', 'true');
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(writes).toEqual([]);
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should read the plays of the specials, given no progress entry', async () => {
@@ -1508,17 +1484,7 @@ describe('component: ActionColumn', () => {
 
   describe("a movie's history button", () => {
     it('should keep its fill and count but stay inert, and start nothing on a click, once a refetch fails', async () => {
-      const hasWritten = { value: false };
-      server.use(
-        http.post(SYNC_HISTORY_URL, () => {
-          hasWritten.value = true;
-          return new HttpResponse(null, { status: 201 });
-        }),
-        http.get(WATCHED_MOVIES_URL, () => {
-          if (!hasWritten.value) return;
-          return notFound();
-        }),
-      );
+      serveAfterWrite({ read: WATCHED_MOVIES_URL, answer: notFound });
       const writes = recordWrites();
       const { container } = renderComponent(ActionColumn, {
         props: { target: HERETIC_ACTIONS_TARGET },

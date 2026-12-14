@@ -8,9 +8,10 @@ import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
+import { openAt } from '$test/beds/url/openAt.ts';
 import type { AfterNavigate, NavigationType } from '@sveltejs/kit';
 import { render, screen, waitFor } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
+import { type Component, createRawSnippet } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import NavigationProvider from './NavigationProvider.svelte';
 
@@ -46,9 +47,28 @@ function expectAddressBar(path: string) {
   expect(state).toBe(page.state);
 }
 
+async function navigateFromPopover(
+  Host: Component,
+  opener: string,
+) {
+  stubClientRects();
+  render(NavigationProvider, { props: { children } });
+  render(Host);
+  await openDialogByClick(opener, 'Your rating');
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
+  );
+
+  fireNavigation(beforeNavigate);
+
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog', { name: 'Your rating' })).toBeNull()
+  );
+}
+
 describe('component: NavigationProvider', () => {
   it('should put the redirect target in the address bar after a history step', () => {
-    window.history.replaceState(null, '', '/dashboard');
+    openAt('/dashboard');
     stubPageUrl('/', '?returnTo=%2Fdashboard');
 
     navigate('popstate');
@@ -67,7 +87,7 @@ describe('component: NavigationProvider', () => {
   )(
     'should put a target with %s in the address bar unchanged',
     (_, pathname, search) => {
-      window.history.replaceState(null, '', '/dashboard');
+      openAt('/dashboard');
       stubPageUrl(pathname, search);
 
       navigate('popstate');
@@ -77,7 +97,7 @@ describe('component: NavigationProvider', () => {
   );
 
   it('should leave the address bar alone when a history step lands where it points', () => {
-    window.history.replaceState(null, '', '/?returnTo=%2Fdashboard');
+    openAt('/?returnTo=%2Fdashboard');
 
     navigate('popstate');
 
@@ -85,7 +105,7 @@ describe('component: NavigationProvider', () => {
   });
 
   it('should leave the address bar alone after a navigation that is not a history step', () => {
-    window.history.replaceState(null, '', '/dashboard');
+    openAt('/dashboard');
     stubPageUrl('/', '?returnTo=%2Fdashboard');
 
     navigate('link');
@@ -111,40 +131,16 @@ describe('component: NavigationProvider', () => {
     });
 
     it('should close an open popover and focus its trigger', async () => {
-      stubClientRects();
-      render(NavigationProvider, { props: { children } });
-      render(PopoverHost);
-      await openDialogByClick('Rate', 'Your rating');
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-      );
+      await navigateFromPopover(PopoverHost, 'Rate');
 
-      fireNavigation(beforeNavigate);
-
-      await waitFor(() =>
-        expect(screen.queryByRole('dialog', { name: 'Your rating' }))
-          .toBeNull()
-      );
       const trigger = screen.getByRole('button', { name: 'Rate' });
       expect(trigger).toHaveFocus();
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('should close an open anchored popover and focus its anchor', async () => {
-      stubClientRects();
-      render(NavigationProvider, { props: { children } });
-      render(AnchoredPopoverHost);
-      await openDialogByClick('Open', 'Your rating');
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-      );
+      await navigateFromPopover(AnchoredPopoverHost, 'Open');
 
-      fireNavigation(beforeNavigate);
-
-      await waitFor(() =>
-        expect(screen.queryByRole('dialog', { name: 'Your rating' }))
-          .toBeNull()
-      );
       expect(screen.getByRole('button', { name: 'First anchor' }))
         .toHaveFocus();
     });

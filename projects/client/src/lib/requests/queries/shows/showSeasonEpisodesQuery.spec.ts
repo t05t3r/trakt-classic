@@ -2,24 +2,16 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { ShowSiloSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonEpisodesResponseMock.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { describe, expect, it } from 'vitest';
 import { showSeasonEpisodesQuery } from './showSeasonEpisodesQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
 describe('showSeasonEpisodesQuery', () => {
   it('should query season episodes for Silo (2023)', async () => {
-    const result = await runQuery({
-      factory: () =>
-        createTestBedQuery(
-          showSeasonEpisodesQuery({
-            slug: ShowSiloMappedMock.slug,
-            season:
-              assertDefined(ShowSiloSeasonEpisodesResponseMock.at(0)).season,
-          }),
-        ),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(showSeasonEpisodesQuery({
+      slug: ShowSiloMappedMock.slug,
+      season: assertDefined(ShowSiloSeasonEpisodesResponseMock.at(0)).season,
+    }));
 
     expect(result).to.deep.equal(ShowSiloSeasonEpisodesMappedMock);
   });

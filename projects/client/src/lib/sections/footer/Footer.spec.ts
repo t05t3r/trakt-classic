@@ -10,11 +10,11 @@ describe('component: Footer', () => {
       .toHaveAttribute('href', 'https://trakt.tv');
   });
 
-  it('should show the full attribution line', () => {
+  it("should show Trakt's not-endorsed disclaimer", () => {
     render(Footer);
 
     expect(screen.getByRole('paragraph')).toHaveTextContent(
-      /^Powered by Trakt\. Metadata and images are provided by Trakt\.$/,
+      /^Trakt Classic uses Trakt but is not endorsed or certified by Trakt\.$/,
     );
   });
 

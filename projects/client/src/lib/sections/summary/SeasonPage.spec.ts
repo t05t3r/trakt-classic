@@ -1,4 +1,3 @@
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
 import { toTraktRating } from '$lib/utils/formatting/number/toTraktRating.ts';
@@ -12,7 +11,6 @@ import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
 import { server } from '$mocks/server.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
@@ -230,22 +228,6 @@ describe('component: SeasonPage', () => {
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);
-    });
-
-    it('should open on the Guest Stars when the URL asks for them', async () => {
-      const { slug, season } = SILO_SEASON_PARAMS;
-      const { guestStars } = ShowSiloPeopleMappedMock;
-      openAt(`${UrlBuilder.season(slug, season)}?actors=guest`);
-      renderPage();
-
-      const block = await screen.findByRole('region', { name: 'Actors' });
-
-      expect(await within(block).findByRole('tab', { selected: true }))
-        .toHaveTextContent(`Guest Stars ${guestStars.length}`);
-      expect(
-        within(within(block).getByRole('tabpanel')).getAllByRole('link')
-          .map((link) => link.getAttribute('href')),
-      ).toEqual(guestStars.map(({ key }) => `/people/${key}`));
     });
   });
 

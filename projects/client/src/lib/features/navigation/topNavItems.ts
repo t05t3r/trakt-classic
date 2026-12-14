@@ -20,13 +20,13 @@ export const topNavItems: ReadonlyArray<NavItem> = [
   },
   {
     key: 'shows',
-    route: UrlBuilder.showsTrending(),
+    route: UrlBuilder.discoverList({ type: 'show', kind: 'trending' }),
     match: '/shows',
     label: m.text_nav_shows,
   },
   {
     key: 'movies',
-    route: UrlBuilder.moviesTrending(),
+    route: UrlBuilder.discoverList({ type: 'movie', kind: 'trending' }),
     match: '/movies',
     label: m.text_nav_movies,
   },

@@ -3,6 +3,7 @@
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
   import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
   import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
+  import { toShownDroppedAt } from './_internal/toShownDroppedAt.ts';
   import CardCommunityRating from './CardCommunityRating.svelte';
   import type { MediaFanartCardProps } from './MediaFanartCardProps.ts';
   import UserRatingCorner from './UserRatingCorner.svelte';
@@ -15,12 +16,16 @@
     showLine,
     titles,
     favorite,
+    hide,
     historyId,
     playedAt,
     variant,
     logo,
     isHeartHidden,
+    droppedAt,
   }: MediaFanartCardProps = $props();
+
+  const shownDroppedAt = $derived(toShownDroppedAt(card.media.type, droppedAt));
 </script>
 
 <!-- A plain img, not LazyImage: no placeholder exists for a logo. -->
@@ -43,6 +48,7 @@
     {titles}
     {variant}
     logo={logo ? logoImage : undefined}
+    droppedAt={shownDroppedAt}
   >
     {#snippet image()}
       <LazyImage src={fanart.src} alt={fanart.alt} kind="fanart" />
@@ -54,6 +60,7 @@
       <QuickActions
         target={card.target}
         {favorite}
+        {hide}
         {historyId}
         {playedAt}
         {status}

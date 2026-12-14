@@ -1,39 +1,21 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { server } from '$mocks/server.ts';
+import { setVisibility } from '$test/beds/environment/setVisibility.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
+import { probeQuery } from '$test/beds/query/probeQuery.ts';
 import { runQuery } from '$test/beds/query/runQuery.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
 
 const PATH = '/query-client/resumable';
 
-const resumableQuery = defineQuery({
+const resumableQuery = probeQuery({
   key: 'queryClientResumable',
-  invalidations: [],
-  dependencies: [],
-  request: async ({ fetch }: ApiParams) => {
-    const response = await rawApiFetch({ fetch, path: PATH });
-    return {
-      status: response.status,
-      body: await response.json(),
-    };
-  },
-  mapper: (response: { body: string }) => response.body,
-  schema: z.string(),
+  path: PATH,
   ttl: null,
+  invalidations: [],
 });
-
-function setVisibility(state: DocumentVisibilityState) {
-  Object.defineProperty(document, 'visibilityState', {
-    configurable: true,
-    get: () => state,
-  });
-  document.dispatchEvent(new Event('visibilitychange', { bubbles: true }));
-}
 
 function serveStatuses(
   statuses: number[],
@@ -63,40 +45,41 @@ function observeUntilPaused() {
 
 describe('QueryClientProvider', () => {
   afterEach(() => {
-    Reflect.deleteProperty(document, 'visibilityState');
     setNetwork('online');
   });
 
-  it('should resume a retry paused in a hidden tab once the tab is visible', async () => {
-    const statuses = [500, 200];
-    serveStatuses(statuses);
-    setVisibility('hidden');
+  it.each([
+    [
+      'in a hidden tab once the tab is visible',
+      (statuses: number[]) => {
+        serveStatuses(statuses);
+        setVisibility('hidden');
+      },
+      () => setVisibility('visible'),
+    ],
+    [
+      'offline once the browser is online',
+      (statuses: number[]) =>
+        serveStatuses(statuses, (status) => {
+          if (status === 500) setNetwork('offline');
+        }),
+      () => setNetwork('online'),
+    ],
+  ])(
+    'should resume a retry paused %s',
+    async (_, serve, resume) => {
+      const statuses = [500, 200];
+      serve(statuses);
 
-    const { paused, latest } = observeUntilPaused();
-    await paused;
-    expect(statuses).toEqual([200]);
+      const { paused, latest } = observeUntilPaused();
+      await paused;
+      expect(statuses).toEqual([200]);
 
-    setVisibility('visible');
+      resume();
 
-    await vi.waitFor(() => expect(latest()?.data).toBe('resumed'));
-    expect(latest()?.fetchStatus).toBe('idle');
-    expect(statuses).toEqual([]);
-  });
-
-  it('should resume a retry paused offline once the browser is online', async () => {
-    const statuses = [500, 200];
-    serveStatuses(statuses, (status) => {
-      if (status === 500) setNetwork('offline');
-    });
-
-    const { paused, latest } = observeUntilPaused();
-    await paused;
-    expect(statuses).toEqual([200]);
-
-    setNetwork('online');
-
-    await vi.waitFor(() => expect(latest()?.data).toBe('resumed'));
-    expect(latest()?.fetchStatus).toBe('idle');
-    expect(statuses).toEqual([]);
-  });
+      await vi.waitFor(() => expect(latest()?.data).toBe('resumed'));
+      expect(latest()?.fetchStatus).toBe('idle');
+      expect(statuses).toEqual([]);
+    },
+  );
 });

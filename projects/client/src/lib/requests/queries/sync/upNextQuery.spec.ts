@@ -7,9 +7,8 @@ import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/respo
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { UP_NEXT_URL } from '$mocks/data/sync/UP_NEXT_URL.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import type { UpNextResponse } from '@trakt/api';
 import { HttpResponse } from 'msw';
@@ -38,10 +37,7 @@ const DEVS_WITHOUT_RUNTIME: UpNextResponse = {
 };
 
 function readUpNext() {
-  return runQuery({
-    factory: () => createTestBedQuery(upNextQuery()),
-    waitFor: (result) => result.isFetched,
-  }).then((result) => result.data);
+  return readFetchedData(upNextQuery());
 }
 
 describe('upNextQuery', () => {

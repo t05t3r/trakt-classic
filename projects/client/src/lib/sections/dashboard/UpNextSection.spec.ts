@@ -1,4 +1,7 @@
+import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock.ts';
 import { UP_NEXT_URL } from '$mocks/data/sync/UP_NEXT_URL.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
@@ -6,10 +9,9 @@ import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsRes
 import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
+import { dropBody } from '$mocks/data/users/dropBody.ts';
 import { HiddenSeasonsAllSiloResponseMock } from '$mocks/data/users/response/HiddenSeasonsAllSiloResponseMock.ts';
 import { HiddenSeasonsResponseMock } from '$mocks/data/users/response/HiddenSeasonsResponseMock.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { server } from '$mocks/server.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
@@ -19,7 +21,8 @@ import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { observeMutations } from '$test/beds/dom/observeMutations.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { DATE_FIELD_CLOSES } from '$test/beds/forms/DATE_FIELD_CLOSES.ts';
@@ -40,11 +43,11 @@ import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
-import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { UpNextResponse } from '@trakt/api';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import UpNextSection from './UpNextSection.svelte';
 
 // The list icon renders only once a layout matches.
@@ -77,9 +80,9 @@ const CARD_SELECTOR = '.trakt-poster-card';
 // Thirteen shows fill two desktop rows of six and one more.
 const THREE_ROWS = Array.from({ length: 13 }, (_, index) => devsAt(index + 2));
 
-// One Devs card whose watch button takes a click.
-async function readyWatchButton() {
-  serveUpNext(() => HttpResponse.json([devsAt(2)]));
+// The section's one card, drawn for the rows served.
+async function readyCard(rows: ReadonlyArray<UpNextResponse>) {
+  serveUpNext(() => HttpResponse.json(rows));
   const region = await renderSection(SECTION);
   const [card] = await readyCards({
     region,
@@ -87,6 +90,27 @@ async function readyWatchButton() {
     count: 1,
   });
   if (!card) throw new Error('no card');
+
+  return { region, card };
+}
+
+// Devs at its second episode, with these air and release dates.
+function devsNextEpisode(
+  dates: Partial<Record<'first_aired' | 'effective_release_date', string>>,
+) {
+  const row = devsAt(2);
+  const { next_episode } = row.progress;
+  if (!next_episode) throw new Error('no next episode');
+
+  return {
+    ...row,
+    progress: { ...row.progress, next_episode: { ...next_episode, ...dates } },
+  };
+}
+
+// One Devs card whose watch button takes a click.
+async function readyWatchButton() {
+  const { region, card } = await readyCard([devsAt(2)]);
   const watch = await settledButton('Mark "Episode 2" as watched', card);
 
   return { region, card, watch };
@@ -134,18 +158,15 @@ describe('section: UpNextSection', () => {
 
     const region = await renderSection(SECTION);
 
-    const heading = within(region).getByRole('heading', { level: 2 });
-    expect(region).toHaveAttribute('aria-busy', 'true');
-    expect(heading).toHaveTextContent('Up Next');
-    expect(pendingSpinnerOf(heading)).not.toBeNull();
+    expectLoadingHeader(region, 'Up Next');
     expect(region.querySelector('.help-text'))
       .toHaveTextContent('Sorted by activity date.');
-    expect(region.querySelector('.trakt-empty-state')).toBeNull();
     expect(cards(region, CARD_SELECTOR)).toEqual([]);
   });
 
   it('should drop the gap under its help text', async () => {
     const region = await renderSection(SECTION);
+    await readyCards({ region, selector: CARD_SELECTOR, count: 1 });
 
     expect(region.querySelector('.trakt-section-header'))
       .toHaveAttribute('data-help-text-gap', 'none');
@@ -233,7 +254,7 @@ describe('section: UpNextSection', () => {
       await userEvent.click(less);
       cleanup();
       const seen = new Set<number>();
-      const observer = new MutationObserver(() => {
+      observeMutations(() => {
         const region = document.querySelector<HTMLElement>(
           '.trakt-up-next-section',
         );
@@ -241,12 +262,6 @@ describe('section: UpNextSection', () => {
           seen.add(collapsedCells(region).length);
         }
       });
-      observer.observe(document.body, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-      });
-      onTestFinished(() => observer.disconnect());
 
       const region = await renderSection(SECTION);
       await readyCards({ region, selector: CARD_SELECTOR, count: 13 });
@@ -280,14 +295,7 @@ describe('section: UpNextSection', () => {
     });
 
     it('should link the poster and title to the episode and the subtitle to its show', async () => {
-      serveUpNext(() => HttpResponse.json([SILO]));
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([SILO]);
 
       const poster = card.querySelector('a.poster');
       const title = assertDefined(
@@ -305,14 +313,7 @@ describe('section: UpNextSection', () => {
     });
 
     it('should put the Drop icon before the show name, inside the card', async () => {
-      serveUpNext(() => HttpResponse.json([SILO]));
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([SILO]);
 
       const subtitle = within(card).getByRole('heading', { level: 4 });
       const drop = within(subtitle).getByRole('button', {
@@ -325,14 +326,7 @@ describe('section: UpNextSection', () => {
 
     // A heading that clipped the ellipsis would clip its link's focus ring too.
     it('should clip a long show name on its link, not on the subtitle heading', async () => {
-      serveUpNext(() => HttpResponse.json([SILO]));
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([SILO]);
 
       const subtitle = within(card).getByRole('heading', { level: 4 });
       expect(subtitle).not.toHaveClass('ellipsis');
@@ -340,14 +334,7 @@ describe('section: UpNextSection', () => {
     });
 
     it('should show the show poster, the episode type and the progress bar linking to the show on the progress page', async () => {
-      serveUpNext(() => HttpResponse.json([SILO]));
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([SILO]);
 
       const progress = within(card).getByRole('link', {
         name: '0 of 20 episodes watched',
@@ -358,8 +345,9 @@ describe('section: UpNextSection', () => {
           'src',
           '/img/shows/000/180/770/posters/thumb/5312f1d1cf.jpg.webp',
         );
-      expect(card.querySelector('.trakt-art-ribbon'))
-        .toHaveTextContent('Series Premiere');
+      expect(
+        card.querySelector('.trakt-art-corner-tag .trakt-episode-type-tag'),
+      ).toHaveTextContent('Series Premiere');
       expect(progress).toHaveAttribute(
         'href',
         '/users/me/progress?show=180770',
@@ -369,35 +357,13 @@ describe('section: UpNextSection', () => {
     });
 
     it('should show the community rating of an unreleased episode to a user who displays early ratings', async () => {
-      server.use(
-        http.get(
-          USER_SETTINGS_URL,
-          () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-        ),
-      );
-      const row = devsAt(2);
-      const { next_episode } = row.progress;
-      if (!next_episode) throw new Error('no next episode');
-      serveUpNext(() =>
-        HttpResponse.json([{
-          ...row,
-          progress: {
-            ...row.progress,
-            next_episode: {
-              ...next_episode,
-              first_aired: '2999-01-01T00:00:00.000Z',
-              effective_release_date: '2999-01-01T00:00:00.000Z',
-            },
-          },
-        }])
-      );
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      serveEarlyRatings();
+      const { card } = await readyCard([
+        devsNextEpisode({
+          first_aired: '2999-01-01T00:00:00.000Z',
+          effective_release_date: '2999-01-01T00:00:00.000Z',
+        }),
+      ]);
 
       await within(card).findByRole('button', {
         name: 'Add or remove "Episode 2" from lists',
@@ -408,14 +374,7 @@ describe('section: UpNextSection', () => {
     });
 
     it('should give the card the smaller watch and list icons and the community rating, with no favourite', async () => {
-      serveUpNext(() => HttpResponse.json([devsAt(2)]));
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([devsAt(2)]);
 
       const icons = await waitFor(() => {
         const found = [...card.querySelectorAll('.trakt-quick-icon')];
@@ -436,28 +395,11 @@ describe('section: UpNextSection', () => {
     });
 
     it('should hide the community rating of an aired episode whose effective release date is still to come', async () => {
-      const row = devsAt(2);
-      const { next_episode } = row.progress;
-      if (!next_episode) throw new Error('no next episode');
-      serveUpNext(() =>
-        HttpResponse.json([{
-          ...row,
-          progress: {
-            ...row.progress,
-            next_episode: {
-              ...next_episode,
-              effective_release_date: '2999-01-01T00:00:00.000Z',
-            },
-          },
-        }])
-      );
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([
+        devsNextEpisode({
+          effective_release_date: '2999-01-01T00:00:00.000Z',
+        }),
+      ]);
 
       await waitFor(() =>
         expect(card.querySelectorAll('.trakt-quick-icon')).toHaveLength(2)
@@ -467,29 +409,12 @@ describe('section: UpNextSection', () => {
     });
 
     it('should show the community rating of an episode released before its air date', async () => {
-      const row = devsAt(2);
-      const { next_episode } = row.progress;
-      if (!next_episode) throw new Error('no next episode');
-      serveUpNext(() =>
-        HttpResponse.json([{
-          ...row,
-          progress: {
-            ...row.progress,
-            next_episode: {
-              ...next_episode,
-              first_aired: '2999-01-01T00:00:00.000Z',
-              effective_release_date: '2023-05-05T01:00:00.000Z',
-            },
-          },
-        }])
-      );
-      const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const { card } = await readyCard([
+        devsNextEpisode({
+          first_aired: '2999-01-01T00:00:00.000Z',
+          effective_release_date: '2023-05-05T01:00:00.000Z',
+        }),
+      ]);
 
       await within(card).findByRole('button', {
         name: 'Add or remove "Episode 2" from lists',
@@ -643,12 +568,9 @@ describe('section: UpNextSection', () => {
       await applyDateField();
 
       await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{
-            ids: { trakt: SILO.show.ids.trakt },
-            hidden_at: '2026-03-15T09:41:00.000Z',
-          }],
-        }])
+        expect(bodies).toEqual([
+          dropBody(SILO.show.ids.trakt, '2026-03-15T09:41:00.000Z'),
+        ])
       );
     });
 
@@ -660,11 +582,7 @@ describe('section: UpNextSection', () => {
       await waitFor(() => expect(silo.isConnected).toBe(false));
       drop.release();
 
-      expect(
-        await within(screen.getByRole('status')).findByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
       await waitFor(() =>
         expect(within(region).getByRole('link', { name: 'Silo' }))
           .toBeVisible()

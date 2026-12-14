@@ -9,16 +9,10 @@ type RawApiFetchParams = {
   fetch?: typeof fetch;
   path: string;
   init?: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> };
-  // Defaults to true (attach the signed-in user's Bearer token). Pass false for
-  // requests authorized out-of-band (e.g. the WebView `slurm` token): no Bearer
-  // is sent, so a different account's token can never mix with the request, and
-  // a 401 cannot tear down the web session.
-  authenticated?: boolean;
 };
 
 export type ApiParams = Omit<TraktApiOptions, 'apiKey' | 'environment'> & {
   environment?: HttpsUrl;
-  authenticated?: boolean;
   onResponse?: (response: Response) => void;
   signal?: AbortSignal;
 };
@@ -101,17 +95,13 @@ export const api = ({
   cancellationId,
   onResponse,
   signal,
-  authenticated = true,
 }: ApiParams = {}) =>
   keepZeroPathParams(traktApi({
     apiKey: TRAKT_CLIENT_ID,
     environment,
     // Applied outside the authenticated fetch so it never aborts a refresh.
     fetch: tapResponse(
-      withSignal(
-        authenticated ? createAuthenticatedFetch(fetch) : fetch,
-        signal,
-      ),
+      withSignal(createAuthenticatedFetch(fetch), signal),
       onResponse,
     ),
     cancellable,
@@ -123,13 +113,9 @@ export const rawApiFetch = ({
   fetch = globalThis.fetch,
   path,
   init,
-  authenticated = true,
 }: RawApiFetchParams) => {
   const { headers: additionalHeaders, ...restInit } = init ?? {};
-  // Unauthenticated requests use the bare fetch: no Bearer token, and none of
-  // the 401 re-authentication side effects that would sign out a web session.
-  const baseFetch = authenticated ? createAuthenticatedFetch(fetch) : fetch;
-  return baseFetch(`${environment}${path}`, {
+  return createAuthenticatedFetch(fetch)(`${environment}${path}`, {
     ...restInit,
     headers: {
       'trakt-api-version': '2',

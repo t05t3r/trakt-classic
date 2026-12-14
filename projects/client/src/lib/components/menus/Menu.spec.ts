@@ -1,3 +1,4 @@
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -47,8 +48,7 @@ describe('component: Menu', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Added Date' }));
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('added');
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
+    await expectClosedOn(menu, trigger);
   });
 
   it('should return focus to the trigger after an outside click closes the menu', async () => {
@@ -187,8 +187,7 @@ describe('component: Menu', () => {
       await userEvent.keyboard('{Enter}');
 
       expect(onSelect).toHaveBeenCalledExactlyOnceWith('added');
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
-      expect(trigger()).toHaveFocus();
+      await expectClosedOn(menu, trigger);
     });
 
     it('should close on Escape and focus the trigger', async () => {
@@ -197,8 +196,7 @@ describe('component: Menu', () => {
 
       await userEvent.keyboard('{Escape}');
 
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
-      expect(trigger()).toHaveFocus();
+      await expectClosedOn(menu, trigger);
     });
   });
 

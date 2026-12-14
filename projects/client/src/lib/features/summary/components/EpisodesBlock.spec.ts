@@ -1,4 +1,8 @@
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { fadeCells } from '$test/beds/media/fadeCells.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { SEASON_PATH } from '$mocks/data/navigation/SEASON_PATH.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { WatchedShowsSiloResponseMock } from '$mocks/data/users/response/WatchedShowsSiloResponseMock.ts';
@@ -24,8 +28,6 @@ import { describe, expect, it } from 'vitest';
 import type { EpisodesBlockProps } from './_internal/EpisodesBlockProps.ts';
 import EpisodesBlock from './EpisodesBlock.svelte';
 
-const SEASON_PATH = '/shows/silo/seasons/1';
-
 async function renderBlock(props: Partial<EpisodesBlockProps> = {}) {
   const rendered = renderComponent(EpisodesBlock, {
     props: {
@@ -49,18 +51,14 @@ function underInfo(row: HTMLElement): HTMLElement {
   return info;
 }
 
-function rows(container: HTMLElement): HTMLElement[] {
-  return [...container.querySelectorAll<HTMLElement>('.sortable-item')];
-}
-
 function rowTitles(container: HTMLElement) {
-  return rows(container).map((row) =>
+  return fadeCells(container).map((row) =>
     underInfo(row).querySelector('h3')?.textContent?.trim()
   );
 }
 
 function rowOf(container: HTMLElement, sxe: string): HTMLElement {
-  const row = rows(container).find((cell) =>
+  const row = fadeCells(container).find((cell) =>
     underInfo(cell).querySelector('h3')?.textContent?.trim().startsWith(sxe)
   );
   if (!row) throw new Error(`no row for ${sxe}`);
@@ -189,15 +187,8 @@ describe('component: EpisodesBlock', () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
 
-    const grid = container.querySelector<HTMLElement>('.trakt-poster-grid');
-    expect(
-      [
-        '--poster-grid-columns-desktop',
-        '--poster-grid-columns-tablet-lg',
-        '--poster-grid-columns-tablet-sm',
-        '--poster-grid-columns-mobile',
-      ].map((name) => grid?.style.getPropertyValue(name)),
-    ).toEqual(['1', '1', '1', '1']);
+    const grid = posterGrid(container);
+    expect(posterGridColumns(grid)).toEqual(['1', '1', '1', '1']);
     expect(grid).toHaveAttribute('data-phone-divider', 'none');
   });
 
@@ -206,8 +197,7 @@ describe('component: EpisodesBlock', () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
 
-    expect(container.querySelector('.trakt-poster-grid'))
-      .toHaveAttribute('data-phone-gaps', 'none');
+    expect(posterGrid(container)).toHaveAttribute('data-phone-gaps', 'none');
   });
 
   it("should keep each card's titles for phones", async () => {
@@ -237,7 +227,7 @@ describe('component: EpisodesBlock', () => {
     openAt(`${SEASON_PATH}?hide=watched`);
     const { container } = await renderBlock({ count: 10 });
 
-    await waitFor(() => expect(rows(container)).toHaveLength(8));
+    await waitFor(() => expect(fadeCells(container)).toHaveLength(8));
     expect(rowTitles(container).at(0)).toBe('1x03 Machines');
     expect(heading()).toHaveTextContent('10 Episodes');
   });
@@ -255,7 +245,7 @@ describe('component: EpisodesBlock', () => {
 
       await history.requested;
       await waitNegativeClaim();
-      const whileUnknown = rows(container).length;
+      const whileUnknown = fadeCells(container).length;
       history.release();
 
       await waitFor(() => shown(container));

@@ -2,13 +2,16 @@ import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_SEASON } from '$mocks/data/media-actions/SILO_SEASON.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
 import { server } from '$mocks/server.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { describeKeptWrite } from '$test/beds/media-actions/describeKeptWrite.ts';
 import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
 import { settleWithin } from '$test/beds/promise/settleWithin.ts';
@@ -24,7 +27,6 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { screen, within } from '@testing-library/svelte';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -33,6 +35,7 @@ import {
   useListMembership,
 } from './useListMembership.ts';
 import { usePersonalLists } from './usePersonalLists.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const LIST = assertDefined(PersonalListsMappedMock.at(0));
 const OTHER_LIST = { ...LIST, id: 6789, key: 'list-6789' };
@@ -138,28 +141,23 @@ describe('store: useListMembership', () => {
       list: LIST,
       ...SILO,
     });
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(ITEMS_URL, async ({ request }) => {
-        inFlight.push(
-          await request.json(),
-          await firstValueFrom(isListed),
-          await firstValueFrom(isUpdating),
-        );
+    const inFlight = recordBodies(ITEMS_URL, {
+      answer: () => {
         items.push(showItem(SILO.id));
         return new HttpResponse(null, { status: 201 });
-      }),
-    );
+      },
+      reads: [isListed, isUpdating],
+    });
 
     const requests = await captureRequests(() => add());
 
     expect(inFlight).toEqual([
-      { shows: [{ ids: { trakt: SILO.id } }] },
+      showIdsBody(SILO.id),
       true,
       true,
     ]);
     expect(requests).toEqual([
-      `POST ${new URL(ITEMS_URL).pathname}`,
+      toRequestLabel('POST', ITEMS_URL),
       `GET ${ITEMS_PATH}`,
     ]);
     expect(await firstValueFrom(isUpdating)).toBe(false);
@@ -240,11 +238,11 @@ describe('store: useListMembership', () => {
 
     const requests = await captureRequests(() => first.add());
 
-    expect(requests.at(0)).toBe(`POST ${new URL(ITEMS_URL).pathname}`);
+    expect(requests.at(0)).toBe(toRequestLabel('POST', ITEMS_URL));
     expect(requests.toSorted()).toEqual([
       'GET /users/me/lists',
       `GET ${ITEMS_PATH}`,
-      `POST ${new URL(ITEMS_URL).pathname}`,
+      toRequestLabel('POST', ITEMS_URL),
     ]);
   });
 
@@ -280,13 +278,9 @@ describe('store: useListMembership', () => {
 
   it('should show the removal while the request is in flight', async () => {
     const { remove, isListed } = await renderBound({ list: LIST, ...MATRIX });
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(`${ITEMS_URL}/remove`, async ({ request }) => {
-        inFlight.push(await request.json(), await firstValueFrom(isListed));
-        return new HttpResponse(null, { status: 200 });
-      }),
-    );
+    const inFlight = recordBodies(`${ITEMS_URL}/remove`, {
+      reads: [isListed],
+    });
 
     const requests = await captureRequests(() => remove());
 
@@ -295,7 +289,7 @@ describe('store: useListMembership', () => {
       false,
     ]);
     expect(requests).toEqual([
-      `POST ${new URL(ITEMS_URL).pathname}/remove`,
+      toRequestLabel('POST', `${ITEMS_URL}/remove`),
       `GET ${ITEMS_PATH}`,
     ]);
   });
@@ -325,11 +319,7 @@ describe('store: useListMembership', () => {
 
     expect(await firstValueFrom(isListed)).toBe(true);
     expect(await firstValueFrom(isUpdating)).toBe(false);
-    expect(
-      within(screen.getByRole('status')).getByText(
-        "Couldn't save. Try again.",
-      ),
-    ).toBeVisible();
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
 
   describe('loading signal', () => {

@@ -3,10 +3,13 @@ import { showSeasonSummaryQuery } from '$lib/requests/queries/shows/showSeasonSu
 import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
 import type { PageLoad } from './$types';
 
+// The summary reads carry the viewer's token, which the server never holds.
+export const ssr = false;
+
 export const load: PageLoad = async ({ parent, params, fetch }) => {
   const { queryClient } = await parent();
 
-  // The page renders only once both summaries are in, so the server HTML needs both.
+  // The page renders only once both summaries are in.
   await Promise.all([
     fetchPageQuery({
       queryClient,

@@ -1,12 +1,14 @@
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
+import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
 import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import type { LimitParams } from '$lib/requests/models/LimitParams.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { z } from 'zod';
 import { getRecommendedSearchParams } from '$lib/requests/_internal/getRecommendedSearchParams.ts';
+import { MOVIE_DISCOVER_INVALIDATIONS } from '$lib/requests/_internal/MOVIE_DISCOVER_INVALIDATIONS.ts';
 import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
 import { mapToRecommendationSource } from '$lib/requests/_internal/mapToRecommendationSource.ts';
 import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
@@ -34,19 +36,16 @@ const recommendedMoviesRequest = async (
     path: `/movies/recommendations?${searchParams}`,
   });
 
-  return response.ok
-    ? {
-      body: RecommendationsMovieResponseSchema.parse(await response.json()),
-      status: 200,
-    }
-    : { body: undefined, status: response.status };
+  return toParsedResponse({
+    response,
+    schema: RecommendationsMovieResponseSchema,
+  });
 };
 
 export const recommendedMoviesQuery = defineQuery({
   key: 'recommendedMovies',
   invalidations: [
-    InvalidateAction.Watchlisted('movie'),
-    InvalidateAction.MarkAsWatched('movie'),
+    ...MOVIE_DISCOVER_INVALIDATIONS,
     InvalidateAction.HideRecommended('movie'),
   ],
   dependencies: (

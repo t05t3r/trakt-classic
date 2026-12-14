@@ -28,6 +28,7 @@ export function toScheduleDays(
   const todayKey = formatLocalDate(today);
   const windowDays = bucketByLocalDate({
     entries: entries.flatMap(toLines),
+    entryOf: (line) => line,
     start,
     days,
   });

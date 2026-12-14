@@ -101,6 +101,14 @@ describe('toExternalRatings', () => {
     expect(ratings.map(({ key }) => key)).toEqual(['rt-critic']);
   });
 
+  it('should leave out the critic score when Rotten Tomatoes has none', () => {
+    const ratings = toExternalRatings({
+      rotten: { critic: null, audience: 0.7, url: RT_URL },
+    });
+
+    expect(ratings.map(({ key }) => key)).toEqual(['rt-audience']);
+  });
+
   it('should caption a source without votes with nothing', () => {
     const [mal] = toExternalRatings({
       mal: { rating: 7.4, votes: null, url: null },
@@ -125,7 +133,7 @@ describe('toExternalRatings', () => {
     expect(keysAt(1)).toEqual(['tmdb']);
   });
 
-  it('should give both Rotten Tomatoes scores the fresh logo from 60% and the rotten one under it', () => {
+  it('should give both Rotten Tomatoes scores the fresh logo from 60% and the rotten one under it, 0% included', () => {
     const logosAt = (score: number) =>
       toExternalRatings({ rotten: { critic: score, audience: score } })
         .map(({ logo }) => logo);
@@ -136,6 +144,10 @@ describe('toExternalRatings', () => {
       rtLogo(rtAudienceFreshLogo),
     ]);
     expect(logosAt(0.59)).toEqual([
+      rtLogo(rtCriticRottenLogo),
+      rtLogo(rtAudienceRottenLogo),
+    ]);
+    expect(logosAt(0)).toEqual([
       rtLogo(rtCriticRottenLogo),
       rtLogo(rtAudienceRottenLogo),
     ]);

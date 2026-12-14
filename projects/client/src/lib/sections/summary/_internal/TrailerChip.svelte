@@ -22,33 +22,17 @@
 
   .trakt-trailer-chip {
     .trailer-title {
+      @include muted-heading-label;
+
       margin: var(--ni-0) var(--ni-0) var(--ni-2);
-      color: var(--color-text-help);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-heading-muted);
-      font-weight: var(--font-weight-heading);
-      text-transform: uppercase;
     }
 
     .trailer-link {
       display: inline-flex;
       margin-block: var(--ni-0) var(--ni-10);
       margin-inline: var(--ni-0) var(--ni-10);
-      border: var(--border-thickness-xxs) solid var(--color-external-chip-background);
-      border-radius: var(--border-radius-xs);
-      background: var(--color-external-chip-background);
-      color: var(--color-external-chip-text);
-      text-decoration: none;
-      transition:
-        background-color var(--transition-default),
-        color var(--transition-default);
 
-      @include for-mouse {
-        &:hover {
-          background: var(--color-external-chip-background-hover);
-          color: var(--color-external-chip-text-hover);
-        }
-      }
+      @include external-chip;
     }
 
     .trailer-icon {

@@ -15,4 +15,13 @@ describe('mapToShowEntry', () => {
 
     expect(show.thumb.url).toBe('/img/shows/180770/medium/thumb.webp');
   });
+
+  it('should drop a genre the API schema lacks, keeping the known ones', () => {
+    const show = mapToShowEntry({
+      ...ShowSiloResponseMock,
+      genres: ['history', 'tv-movie'],
+    });
+
+    expect(show.genres).toEqual(['history']);
+  });
 });

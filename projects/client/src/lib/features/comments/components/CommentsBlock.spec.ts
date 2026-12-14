@@ -9,6 +9,7 @@ import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTION
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_TARGET } from '$mocks/data/comments/SILO_EPISODE_COMMENTS_TARGET.ts';
@@ -43,7 +44,6 @@ import { describe, expect, it } from 'vitest';
 import CommentsBlock from './CommentsBlock.svelte';
 import type { CommentsBlockProps } from './CommentsBlockProps.ts';
 
-const MOVIE_PATH = '/movies/heretic-2024';
 const LIKES_URL = `${HERETIC_COMMENTS_URL}/likes`;
 
 const MOVIE: CommentsBlockProps = {
@@ -319,6 +319,20 @@ describe('component: CommentsBlock', () => {
           },
           url: SILO_EPISODE_COMMENTS_URL,
         },
+        {
+          name: 'a complete show',
+          props: { ...SHOW, progress: COMPLETE_PROGRESS },
+          url: SILO_COMMENTS_URL,
+        },
+        {
+          name: 'a complete season',
+          props: {
+            target: SILO_SEASON_COMMENTS_TARGET,
+            media: SILO_SEASON_ACTIONS_TARGET,
+            progress: COMPLETE_PROGRESS,
+          },
+          url: SILO_SEASON_COMMENTS_URL,
+        },
       ] satisfies ReadonlyArray<
         { name: string; props: CommentsBlockProps; url: string }
       >,
@@ -332,30 +346,6 @@ describe('component: CommentsBlock', () => {
       await waitFor(async () =>
         expect(await statesOf(1)).toEqual(['revealed'])
       );
-    });
-
-    it.each(
-      [
-        { name: 'a complete show', props: SHOW, url: SILO_COMMENTS_URL },
-        {
-          name: 'a complete season',
-          props: {
-            target: SILO_SEASON_COMMENTS_TARGET,
-            media: SILO_SEASON_ACTIONS_TARGET,
-          },
-          url: SILO_SEASON_COMMENTS_URL,
-        },
-      ] satisfies ReadonlyArray<
-        { name: string; props: CommentsBlockProps; url: string }
-      >,
-    )('should reveal a spoiler on $name', async ({ props, url }) => {
-      openAt(MOVIE_PATH);
-      recordSearches(`${url}/likes`, [
-        commentResponse({ id: 1, variant: 'spoiler' }),
-      ]);
-      renderBlock({ ...props, progress: COMPLETE_PROGRESS });
-
-      expect(await statesOf(1)).toEqual(['revealed']);
     });
 
     it.each(

@@ -1,62 +1,54 @@
-import { render, screen, within } from '@testing-library/svelte';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { posterItem } from '$test/beds/pagination/posterItem.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import PosterGridRetentionHost from '$test/beds/media/PosterGridRetentionHost.svelte';
+import {
+  type NumberedPoster,
+  numberedPosters,
+} from '$test/beds/pagination/numberedPosters.ts';
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import PosterGrid from './PosterGrid.svelte';
-import type { PosterGridArt, PosterGridColumns } from './PosterGridProps.ts';
+import type { PosterGridArt, PosterGridProps } from './PosterGridProps.ts';
 
-type Poster = { id: number };
-
-function posters(count: number): Poster[] {
-  return Array.from({ length: count }, (_, index) => ({ id: index + 1 }));
-}
-
-const item = createRawSnippet((poster: () => Poster) => ({
-  render: () => `<span>Poster ${poster().id}</span>`,
-}));
-
-const key = (poster: Poster) => poster.id;
+const key = (poster: NumberedPoster) => poster.id;
 
 const artItem = createRawSnippet(
-  (_: () => Poster, art: () => PosterGridArt) => ({
+  (_: () => NumberedPoster, art: () => PosterGridArt) => ({
     render: () => `<span>${art() ?? 'No art'}</span>`,
   }),
 );
 
+const trailing = createRawSnippet(() => ({
+  render: () => '<a href="/shows/trending?page=2">Next page</a>',
+}));
+
+type GridProps = PosterGridProps<NumberedPoster>;
+
 function renderGrid(
-  props: {
-    items?: Poster[];
-    phoneDivider?: 'default' | 'none';
-    gaps?: 'default' | 'rows';
-    phoneGaps?: 'default' | 'none';
-    tabletLimit?: number;
-    columns?: PosterGridColumns;
-    art?: PosterGridArt;
-    variant?: 'frame';
-    item?: typeof artItem;
-  } = {},
+  props:
+    & Partial<Pick<GridProps, 'items' | 'item'>>
+    & DistributiveOmit<GridProps, 'items' | 'key' | 'item'> = {},
 ) {
-  const { items = posters(6), ...rest } = props;
-  const { container, rerender } = render(PosterGrid<Poster>, {
-    props: { items, key, item, ...rest },
+  const { items = numberedPosters(6), ...rest } = props;
+  const { container, rerender } = render(PosterGrid<NumberedPoster>, {
+    props: { items, key, item: posterItem, ...rest },
   });
-  const grid = container.querySelector<HTMLElement>('.trakt-poster-grid');
+  const grid = posterGrid(container);
   const cells = () => [...container.querySelectorAll('.poster-grid-cell')];
 
   return { grid, cells, rerender };
 }
 
-const COLUMN_PROPERTIES = [
-  '--poster-grid-columns-desktop',
-  '--poster-grid-columns-tablet-lg',
-  '--poster-grid-columns-tablet-sm',
-  '--poster-grid-columns-mobile',
-];
-
 const DESKTOP_XL_PROPERTY = '--poster-grid-columns-desktop-xl';
 
 describe('component: PosterGrid', () => {
   it('should list the items, one list item each', () => {
-    renderGrid({ items: posters(3) });
+    renderGrid({ items: numberedPosters(3) });
 
     const list = screen.getByRole('list');
     expect(
@@ -66,7 +58,7 @@ describe('component: PosterGrid', () => {
   });
 
   it('should render a cell for each item, in order', () => {
-    const { cells } = renderGrid({ items: posters(3) });
+    const { cells } = renderGrid({ items: numberedPosters(3) });
 
     expect(cells().map((cell) => cell.textContent)).toEqual([
       'Poster 1',
@@ -83,7 +75,7 @@ describe('component: PosterGrid', () => {
   });
 
   it("should keep each item's cell when the items reorder", async () => {
-    const items = posters(3);
+    const items = numberedPosters(3);
     const { cells, rerender } = renderGrid({ items });
     const first = screen.getByText('Poster 1').parentElement;
 
@@ -138,17 +130,13 @@ describe('component: PosterGrid', () => {
       columns: { desktop: 5, tabletLarge: 4, tabletSmall: 3, mobile: 2 },
     });
 
-    expect(
-      COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
-    ).toEqual(['5', '4', '3', '2']);
+    expect(posterGridColumns(grid)).toEqual(['5', '4', '3', '2']);
   });
 
   it('should set no column counts without columns', () => {
     const { grid } = renderGrid();
 
-    expect(
-      COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
-    ).toEqual(['', '', '', '']);
+    expect(posterGridColumns(grid)).toEqual(['', '', '', '']);
   });
 
   // The column count from 1600 is CSS keyed on this property.
@@ -163,7 +151,7 @@ describe('component: PosterGrid', () => {
       },
     });
 
-    expect(grid?.style.getPropertyValue(DESKTOP_XL_PROPERTY)).toBe('6');
+    expect(grid.style.getPropertyValue(DESKTOP_XL_PROPERTY)).toBe('6');
   });
 
   it('should set no column count from 1600 when the caller gives none', () => {
@@ -171,7 +159,7 @@ describe('component: PosterGrid', () => {
       columns: { desktop: 5, tabletLarge: 4, tabletSmall: 3, mobile: 2 },
     });
 
-    expect(grid?.style.getPropertyValue(DESKTOP_XL_PROPERTY)).toBe('');
+    expect(grid.style.getPropertyValue(DESKTOP_XL_PROPERTY)).toBe('');
   });
 
   // The frame's gutterless cells and their rules are CSS keyed on this mark.
@@ -191,11 +179,10 @@ describe('component: PosterGrid', () => {
     it('should lay the cells in 4, 3, 3, 2 and 1 columns with no phone divider', () => {
       const { grid } = renderGrid({ variant: 'frame' });
 
-      expect(
-        [DESKTOP_XL_PROPERTY, ...COLUMN_PROPERTIES].map((name) =>
-          grid?.style.getPropertyValue(name)
-        ),
-      ).toEqual(['4', '3', '3', '2', '1']);
+      expect([
+        grid.style.getPropertyValue(DESKTOP_XL_PROPERTY),
+        ...posterGridColumns(grid),
+      ]).toEqual(['4', '3', '3', '2', '1']);
       expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
 
@@ -207,22 +194,129 @@ describe('component: PosterGrid', () => {
         phoneDivider: 'default',
       });
 
-      expect(
-        [DESKTOP_XL_PROPERTY, ...COLUMN_PROPERTIES].map((name) =>
-          grid?.style.getPropertyValue(name)
-        ),
-      ).toEqual(['4', '3', '3', '2', '1']);
+      expect([
+        grid.style.getPropertyValue(DESKTOP_XL_PROPERTY),
+        ...posterGridColumns(grid),
+      ]).toEqual(['4', '3', '3', '2', '1']);
       expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
+  });
+
+  describe('hero pair', () => {
+    const heroes = (cells: Element[]) =>
+      cells.map((cell) => cell.classList.contains('is-hero'));
+
+    // The hero tracks and spans are CSS keyed on these marks.
+    it('should mark the grid and its first two cells only', () => {
+      const { grid, cells } = renderGrid({
+        variant: 'frame',
+        hasHeroPair: true,
+      });
+
+      expect(grid).toHaveAttribute('data-hero');
+      expect(heroes(cells())).toEqual([true, true, false, false, false, false]);
+    });
+
+    it('should mark no hero without the hero pair, as on the calendar', () => {
+      const { grid, cells } = renderGrid({ variant: 'frame' });
+
+      expect(grid).not.toHaveAttribute('data-hero');
+      expect(heroes(cells()).some(Boolean)).toBe(false);
+    });
+
+    it('should make the third card a hero, in its own cell, when the second leaves', async () => {
+      const items = numberedPosters(4);
+      const { cells, rerender } = renderGrid({
+        items,
+        variant: 'frame',
+        hasHeroPair: true,
+      });
+      const third = cells().at(2);
+
+      await rerender({ items: items.filter(({ id }) => id !== 2) });
+
+      expect(cells().at(1)).toBe(third);
+      expect(heroes(cells())).toEqual([true, true, false]);
+    });
+  });
+
+  describe('trailing cell', () => {
+    it('should render the trailing cell last, after every card', () => {
+      const { grid } = renderGrid({
+        items: numberedPosters(3),
+        variant: 'frame',
+        trailing,
+      });
+
+      const last = assertDefined(
+        grid.querySelector<HTMLElement>(':scope > li:last-child'),
+      );
+      expect(last).toHaveClass('poster-grid-trailing');
+      expect(within(last).getByRole('link', { name: 'Next page' }))
+        .toBeInTheDocument();
+    });
+
+    // Its full width and its rules are CSS keyed on this class, outside the cells' rules.
+    it('should keep the trailing cell out of the cards', () => {
+      const { grid, cells } = renderGrid({
+        items: numberedPosters(3),
+        variant: 'frame',
+        trailing,
+      });
+
+      expect(posterGridCells(grid)).toHaveLength(3);
+      expect(cells()).toHaveLength(3);
+    });
+
+    it('should render no trailing cell without one', () => {
+      const { grid } = renderGrid({ variant: 'frame' });
+
+      expect(grid.querySelector('.poster-grid-trailing')).toBeNull();
+    });
+  });
+
+  describe('a leaving card', () => {
+    const LEAVINGS = [
+      { leaving: 2, scenario: 'the third card when the second leaves' },
+      {
+        leaving: 4,
+        scenario:
+          'the card before the last, not the trailing cell, when the last leaves',
+      },
+    ];
+
+    it.each(
+      LEAVINGS.flatMap(({ leaving, scenario }) =>
+        REMOVALS.map(({ removal, emulate }) =>
+          [scenario, removal, leaving, emulate] as const
+        )
+      ),
+    )(
+      'should hand the focus to %s, where removal %s',
+      async (_scenario, _removal, leaving, emulate) => {
+        const items = numberedPosters(4);
+        const { rerender } = render(PosterGridRetentionHost, {
+          props: { items },
+        });
+        const card = screen.getByRole('button', { name: `Poster ${leaving}` });
+        emulate();
+
+        card.focus();
+        await rerender({ items: items.filter(({ id }) => id !== leaving) });
+
+        await waitFor(() =>
+          expect(screen.getByRole('button', { name: 'Poster 3' }))
+            .toHaveFocus()
+        );
+      },
+    );
   });
 
   describe('fanart art', () => {
     it('should lay the cells in 4, 3, 2 and 1 columns with no phone divider', () => {
       const { grid } = renderGrid({ art: 'fanart' });
 
-      expect(
-        COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
-      ).toEqual(['4', '3', '2', '1']);
+      expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
       expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
 
@@ -233,15 +327,13 @@ describe('component: PosterGrid', () => {
         phoneDivider: 'default',
       });
 
-      expect(
-        COLUMN_PROPERTIES.map((name) => grid?.style.getPropertyValue(name)),
-      ).toEqual(['4', '3', '2', '1']);
+      expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
       expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
 
     it('should hand each item the art', () => {
       const { cells } = renderGrid({
-        items: posters(2),
+        items: numberedPosters(2),
         art: 'fanart',
         item: artItem,
       });
@@ -253,7 +345,10 @@ describe('component: PosterGrid', () => {
     });
 
     it('should hand each item no art without it', () => {
-      const { cells } = renderGrid({ items: posters(2), item: artItem });
+      const { cells } = renderGrid({
+        items: numberedPosters(2),
+        item: artItem,
+      });
 
       expect(cells().map((cell) => cell.textContent)).toEqual([
         'No art',

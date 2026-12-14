@@ -3,8 +3,7 @@ import { MovieHereticReleasesResponseMock } from '$mocks/data/summary/movies/her
 import { MovieHereticReleasesMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticReleasesMappedMock.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { server } from '$mocks/server.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -15,19 +14,13 @@ function serveReleases(body: ReadonlyArray<unknown>) {
 }
 
 const readReleases = () =>
-  runQuery({
-    factory: () =>
-      createTestBedQuery(
-        movieReleasesQuery({ slug: MovieHereticMappedMock.slug }),
-      ),
-    waitFor: (result) => result?.isSuccess === true,
-  });
+  readFetchedData(movieReleasesQuery({ slug: MovieHereticMappedMock.slug }));
 
 describe('movieReleasesQuery', () => {
   it('should read the earliest release date of every country', async () => {
     const result = await readReleases();
 
-    expect(result.data).toEqual(MovieHereticReleasesMappedMock);
+    expect(result).toEqual(MovieHereticReleasesMappedMock);
   });
 
   it('should ask for the releases of every country', async () => {
@@ -49,7 +42,7 @@ describe('movieReleasesQuery', () => {
 
     const result = await readReleases();
 
-    expect(result.data).toEqual(MovieHereticReleasesMappedMock);
+    expect(result).toEqual(MovieHereticReleasesMappedMock);
   });
 
   it('should read null for a movie with no releases', async () => {
@@ -57,7 +50,7 @@ describe('movieReleasesQuery', () => {
 
     const result = await readReleases();
 
-    expect(result.data).toBeNull();
+    expect(result).toBeNull();
   });
 
   it('should keep its data fresh for 12 hours', () => {

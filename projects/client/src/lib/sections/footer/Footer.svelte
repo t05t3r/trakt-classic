@@ -1,6 +1,6 @@
 <script lang="ts">
-  import MessageWithLink from '$lib/components/link/MessageWithLink.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import TraktDisclaimer from './TraktDisclaimer.svelte';
 </script>
 
 <footer class="trakt-footer">
@@ -17,10 +17,7 @@
     </li>
   </ul>
   <p class="footer-attribution">
-    <MessageWithLink
-      message={m.text_powered_by_trakt_long()}
-      href="https://trakt.tv"
-    />
+    <TraktDisclaimer />
   </p>
 </footer>
 

@@ -14,8 +14,8 @@ import {
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
+import { DEVS_CARD } from '$mocks/data/media-card/DEVS_CARD.ts';
+import { DEVS_ID_MOVIE_CARD } from '$mocks/data/media-card/DEVS_ID_MOVIE_CARD.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { ActivityHistoryMappedMock } from '$mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
@@ -117,6 +117,25 @@ describe('store: usePagedItems', () => {
       });
     });
 
+    it('should pass the page meta through, trendingUserCount included', async () => {
+      serveHistory({
+        body: [],
+        page: 2,
+        pageCount: 3,
+        itemCount: 150,
+        trendingUserCount: 1234,
+      });
+      const { reading } = await readPage(2);
+
+      expect(await readingOf(reading, 'meta')).toEqual({
+        type: 'paginated',
+        current: 2,
+        total: 3,
+        itemCount: 150,
+        trendingUserCount: 1234,
+      });
+    });
+
     it('should replace a page past the last with the last page, reading loading until then', async () => {
       serveHistory({ body: [], page: 5, pageCount: 2, itemCount: 100 });
       const { reading, replacePage } = await readPage(5);
@@ -202,7 +221,7 @@ describe('store: usePagedItems', () => {
     it("should carry a dropped show's date on the show's card", async () => {
       serveHistory({ body: [HERETIC_ROW] });
       const { store } = historyItems({
-        toCard: () => toMediaCard({ type: 'show', show: ShowDevsMappedMock }),
+        toCard: () => DEVS_CARD.card,
       });
       const { reading, dropped } = await renderSettledHistory(store);
       await readKnown(dropped);
@@ -215,11 +234,7 @@ describe('store: usePagedItems', () => {
     it("should carry no date on a row that is not a show, though its id is a dropped show's", async () => {
       serveHistory({ body: [HERETIC_ROW] });
       const { store } = historyItems({
-        toCard: () =>
-          toMediaCard({
-            type: 'movie',
-            movie: { ...MovieHereticMappedMock, id: ShowDevsMappedMock.id },
-          }),
+        toCard: () => DEVS_ID_MOVIE_CARD.card,
       });
       const { reading, dropped } = await renderSettledHistory(store);
       await readKnown(dropped);

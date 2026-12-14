@@ -9,6 +9,7 @@
     type CountUnit,
     countText,
   } from '$lib/utils/formatting/number/countText.ts';
+  import { ratio } from '$lib/utils/number/ratio.ts';
   import type { Attachment } from 'svelte/attachments';
   import type {
     ChartDay,
@@ -20,7 +21,6 @@
   const { days }: DailyMinutesChartProps = $props();
 
   const SCALE_STEP = 10;
-  const PERCENT = 100;
 
   const top = $derived(
     Math.ceil(Math.max(0, ...days.map(({ minutes }) => minutes)) / SCALE_STEP) *
@@ -62,7 +62,7 @@
   }
 
   const heightOf = (minutes: number) =>
-    top === 0 ? 0 : (minutes / top) * PERCENT;
+    ratio({ value: minutes, total: top }) * 100;
 
   // Days are held by key, so a day keeps its state when the window moves.
   let hoveredKey = $state<string | undefined>(undefined);
@@ -137,7 +137,7 @@
       {@const lines = countLines(shown)}
       <div
         class="chart-tooltip-anchor"
-        style:--tooltip-x="{((shownIndex + 0.5) * PERCENT) / days.length}cqw"
+        style:--tooltip-x="{((shownIndex + 0.5) * 100) / days.length}cqw"
         style:--tooltip-y="{-heightOf(shown.minutes)}%"
       >
         <!-- Each bar's link name carries the tooltip's text. -->

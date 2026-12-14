@@ -17,6 +17,7 @@ import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
+import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -26,8 +27,8 @@ import HistoryGridCard from './HistoryGridCard.svelte';
 
 const WATCHED = '31 Jan 2025 23:12';
 
-function rowOf(entry: HistoryEntry, isFaded = false): HistoryRow {
-  return { entry, card: toListItemCard(entry), isFaded };
+function rowOf(entry: HistoryEntry): HistoryRow {
+  return { entry, card: toListItemCard(entry), isFaded: false };
 }
 
 async function renderCard(row: HistoryRow, art?: 'fanart') {
@@ -80,17 +81,10 @@ describe('component: HistoryGridCard', () => {
     });
   });
 
-  describe('badges', () => {
-    it("should badge a show card with its row's dropped date", async () => {
-      const container = await renderCard({
-        ...rowOf(SHOW_PLAYS),
-        droppedAt: new Date(2026, 2, 4, 21, 5),
-      });
-
-      expect(container.querySelector('.trakt-poster-card'))
-        .toHaveClass('is-dropped');
-    });
-  });
+  describeRowFlags(
+    '.trakt-poster-card',
+    (flags) => renderCard({ ...rowOf(SHOW_PLAYS), ...flags }),
+  );
 
   describe('watch icon', () => {
     it.each(
@@ -232,15 +226,6 @@ describe('component: HistoryGridCard', () => {
       await answerDialog('Remove from history?', 'Only this play');
 
       await waitFor(() => expect(bodies).toEqual([{ ids: [4242] }]));
-    });
-  });
-
-  describe('fade', () => {
-    it('should fade the card of a faded row', async () => {
-      const container = await renderCard(rowOf(MOVIE_PLAY, true));
-
-      expect(container.querySelector('.trakt-user-grid-card'))
-        .toHaveClass('is-faded');
     });
   });
 });

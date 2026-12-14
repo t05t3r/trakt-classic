@@ -1,6 +1,10 @@
 import type { MediaType } from '$lib/requests/models/MediaType.ts';
 import type { CrewPositions } from '$lib/requests/models/CrewPosition.ts';
 import type { CalendarView } from '$lib/requests/models/CalendarTab.ts';
+import type {
+  DiscoverPeriod,
+  DiscoverView,
+} from '$lib/requests/models/DiscoverPeriod.ts';
 import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
 import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
@@ -13,6 +17,7 @@ import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { buildParamString } from './buildParamString.ts';
+import { toPageSearch } from './toPageSearch.ts';
 import { toWatchedSearch } from './toWatchedSearch.ts';
 
 type LandingParams = {
@@ -80,6 +85,28 @@ function calendarPath(params?: CalendarUrlParams): CalendarPath {
   return start ? `${path}/${start}` : path;
 }
 
+type DiscoverListUrlParams = DiscoverView & {
+  page?: number;
+  watched?: WatchedFilter | null;
+};
+
+type PeriodView = Extract<DiscoverView, { period: DiscoverPeriod }>;
+
+type DiscoverPath =
+  | `/${MediaType}s/${Exclude<
+    DiscoverView['kind'],
+    PeriodView['kind'] | 'boxoffice'
+  >}`
+  | `/${MediaType}s/${PeriodView['kind']}/${DiscoverPeriod}`
+  | '/movies/boxoffice';
+
+function discoverPath(view: DiscoverView): DiscoverPath {
+  if (view.kind === 'boxoffice') return '/movies/boxoffice';
+  if ('period' in view) return `/${view.type}s/${view.kind}/${view.period}`;
+
+  return `/${view.type}s/${view.kind}`;
+}
+
 // Keeps the path literal in the type, as SvelteKit's resolve() requires.
 function withSearch<Path extends string>(
   path: Path,
@@ -128,13 +155,11 @@ export const UrlBuilder = {
         { [type]: String(id) },
       ),
   },
-  recommended: (type: MediaType): `/${MediaType}s/recommendations` =>
-    `/${type}s/recommendations`,
   progress: (params: ProgressUrlParams = {}) =>
     withSearch(progressPath(params), {
       hide_completed: params.hideCompleted ? 'true' : undefined,
       show: params.show?.toString(),
-      page: params.page?.toString(),
+      ...toPageSearch(params.page),
     }),
   ratings: (
     { type = 'all', rating = 'all' }: RatingsUrlParams = {},
@@ -153,16 +178,20 @@ export const UrlBuilder = {
     refresh: (): '/auth/refresh' => '/auth/refresh',
   },
   dashboard: (): '/dashboard' => '/dashboard',
-  showsTrending: (): '/shows/trending' => '/shows/trending',
   discover: (): '/discover' => '/discover',
+  discoverList: ({ page, watched, ...view }: DiscoverListUrlParams) =>
+    withSearch(discoverPath(view), {
+      ...toPageSearch(page),
+      ...toWatchedSearch(watched ?? null),
+    }),
   search: (): '/search' => '/search',
+  requests: (): '/requests' => '/requests',
   calendar: (params?: CalendarUrlParams) =>
     withSearch(calendarPath(params), toWatchedSearch(params?.watched ?? null)),
   show: (
     id: string,
     params: Record<string, string | number> = {},
   ): `/shows/${string}` => `/shows/${id}${buildParamString(params)}`,
-  moviesTrending: (): '/movies/trending' => '/movies/trending',
   movie: (
     id: string,
     params: Record<string, string | number> = {},

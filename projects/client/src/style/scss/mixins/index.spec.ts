@@ -52,26 +52,61 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should set a custom property to the colour of the episode type', async () => {
-    expect(
-      await compileRule('@include episode-type-color(--ribbon-color);'),
-    ).toContain(
-      'a[data-type=season_finale]{--ribbon-color:var(--color-episode-season-finale)}',
-    );
-  });
-
-  it("should draw a caption tag's box, its colour and a bottom margin hook left to the caller", async () => {
+  it("should draw a caption tag's box, its colour, and hooks left to the caller for its bottom margin, its width cap, its clip and its alignment", async () => {
     expect(await compileRule('@include caption-tag-box;')).toBe(
       [
         'a{display:inline-block;',
+        'box-sizing:border-box;',
+        'max-inline-size:var(--caption-tag-max-inline-size, none);',
         'margin-block:var(--ni-0) var(--caption-tag-margin-block-end, var(--ni-5));',
         'margin-inline:var(--ni-0) var(--ni-5);',
         'padding-block:var(--ni-3);',
         'padding-inline:var(--ni-5);',
+        'overflow:var(--caption-tag-overflow, visible);',
         'color:var(--color-text-primary);',
+        'text-overflow:ellipsis;',
+        'vertical-align:var(--caption-tag-vertical-align, baseline);',
         'font-family:var(--font-family-heading);',
         'font-size:var(--font-size-label);',
         'font-weight:var(--font-weight-heading)}',
+      ].join(''),
+    );
+  });
+
+  it("should set Classic's label type", async () => {
+    expect(await compileRule('@include label-font;')).toBe(
+      [
+        'a{font-family:var(--font-family-heading);',
+        'font-size:var(--font-size-label);',
+        'font-weight:var(--font-weight-heading)}',
+      ].join(''),
+    );
+  });
+
+  it('should set a muted heading label: small, uppercase and in the help colour', async () => {
+    expect(await compileRule('@include muted-heading-label;')).toBe(
+      [
+        'a{color:var(--color-text-help);',
+        'font-family:var(--font-family-heading);',
+        'font-size:var(--font-size-heading-muted);',
+        'font-weight:var(--font-weight-heading);',
+        'text-transform:uppercase}',
+      ].join(''),
+    );
+  });
+
+  it("should draw an external chip's box and colours, swapped under a mouse hover", async () => {
+    expect(await compileRule('@include external-chip;')).toBe(
+      [
+        'a{border:var(--border-thickness-xxs) solid var(--color-external-chip-background);',
+        'border-radius:var(--border-radius-xs);',
+        'background:var(--color-external-chip-background);',
+        'color:var(--color-external-chip-text);',
+        'text-decoration:none;',
+        'transition:background-color var(--transition-default),color var(--transition-default)}',
+        '@media(hover: hover)and (pointer: fine){a:hover{',
+        'background:var(--color-external-chip-background-hover);',
+        'color:var(--color-external-chip-text-hover)}}',
       ].join(''),
     );
   });
@@ -158,6 +193,25 @@ describe('style: mixins', () => {
         'margin-inline-end:var(--ni-10);',
         'stroke-width:var(--icon-stroke-chrome);',
         'vertical-align:top}',
+      ].join(''),
+    );
+  });
+
+  it("should size a control's glyph at the control icon size, with the chrome stroke", async () => {
+    expect(await compileRule('@include control-glyph;')).toBe(
+      [
+        'a{width:var(--icon-size-control);',
+        'height:var(--icon-size-control);',
+        'stroke-width:var(--icon-stroke-chrome)}',
+      ].join(''),
+    );
+  });
+
+  it("should size a control's pending spinner at the control icon size, with the chrome stroke", async () => {
+    expect(await compileRule('@include control-spinner;')).toBe(
+      [
+        'a{--pending-spinner-size: var(--icon-size-control);',
+        '--pending-spinner-stroke: var(--icon-stroke-chrome)}',
       ].join(''),
     );
   });

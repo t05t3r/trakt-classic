@@ -117,16 +117,6 @@ describe('component: PillTabs', () => {
     expect(shownTabId()).toBe(screen.getByRole('tab', { name: 'Crew' }).id);
   });
 
-  it('should mark only the active tab for the active pill style', () => {
-    renderTabs({ value: 'guest' });
-
-    expect(
-      screen.getAllByRole('tab').map((tab) =>
-        tab.classList.contains('is-active')
-      ),
-    ).toEqual([false, true, false]);
-  });
-
   it('should make the active tab the only one Tab reaches', () => {
     renderTabs({ value: 'guest' });
 
@@ -199,11 +189,6 @@ describe('component: PillTabs', () => {
         '0',
         '-1',
         '-1',
-      ]);
-      expect(tabs.map((tab) => tab.classList.contains('is-active'))).toEqual([
-        true,
-        false,
-        false,
       ]);
     });
 

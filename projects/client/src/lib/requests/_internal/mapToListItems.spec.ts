@@ -1,6 +1,8 @@
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { WATCHLIST_SHOW_ROW } from '$mocks/data/sync/WATCHLIST_SHOW_ROW.ts';
 import { UnairedSeasonWatchlistResponseMock } from '$mocks/data/users/response/UnairedSeasonWatchlistResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToListItems } from './mapToListItems.ts';
@@ -22,14 +24,18 @@ describe('mapToListItems', () => {
   });
 
   it('should drop a genre the API schema lacks from its movies and shows, keeping the known ones', () => {
-    const movieRow = WatchlistPreviewResponseMock.at(0);
-    const showRow = WatchlistPreviewResponseMock.at(2);
     const rows = [
       {
-        ...movieRow,
-        movie: { ...movieRow?.movie, genres: ['history', 'tv-movie'] },
+        ...WATCHLIST_MOVIE_ROW,
+        movie: {
+          ...WATCHLIST_MOVIE_ROW.movie,
+          genres: ['history', 'tv-movie'],
+        },
       },
-      { ...showRow, show: { ...showRow?.show, genres: ['tv-movie', 'drama'] } },
+      {
+        ...WATCHLIST_SHOW_ROW,
+        show: { ...WATCHLIST_SHOW_ROW.show, genres: ['tv-movie', 'drama'] },
+      },
     ];
 
     expect(mapToListItems(rows)).toEqual([

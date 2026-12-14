@@ -1,6 +1,7 @@
-import { sessionExpired } from '$lib/features/auth/sessionExpired.ts';
+import { expireSession } from '$lib/features/auth/sessionExpired.ts';
 import { RefreshResponseSchema } from '$lib/features/auth/models/RefreshResponseSchema.ts';
 import { getToken, setToken } from '$lib/features/auth/token.ts';
+import { recordRequest } from '$lib/features/request-stats/requestLog.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
 async function renewSession(
@@ -15,7 +16,7 @@ async function renewSession(
 
   if (response.status === 401) {
     setToken(null);
-    sessionExpired.next();
+    expireSession();
     return null;
   }
 
@@ -43,12 +44,27 @@ export function createAuthenticatedFetch<
         headers.set('Authorization', `Bearer ${token}`);
       }
 
-      return baseFetch(
+      // An aborted signal rejects the fetch before anything reaches Trakt.
+      const cancelled = init?.signal?.aborted === true;
+      const request = baseFetch(
         input,
         {
           ...init,
           headers,
         } as Parameters<T>[1],
+      );
+
+      if (cancelled) return request;
+
+      return request.then(
+        (response) => {
+          recordRequest({ method: init?.method, status: response.status });
+          return response;
+        },
+        (error: unknown) => {
+          recordRequest({ method: init?.method });
+          throw error;
+        },
       );
     };
 

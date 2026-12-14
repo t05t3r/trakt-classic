@@ -1,5 +1,6 @@
 import { currentUserRatingsQuery } from '$lib/features/auth/queries/currentUserRatingsQuery.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO_SEASON } from '$mocks/data/media-actions/SILO_SEASON.ts';
@@ -8,12 +9,12 @@ import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
 import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { RATED_SEASONS_URL } from '$mocks/data/users/RATED_SEASONS_URL.ts';
 import { server } from '$mocks/server.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { createRenderBound } from '$test/beds/media-actions/createRenderBound.ts';
 import { describeKeptWrite } from '$test/beds/media-actions/describeKeptWrite.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
-import { screen, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -36,17 +37,10 @@ describe('store: useRating', () => {
 
   it('should show the new rating while the request is in flight, then settle', async () => {
     const { rate, rating, isUpdating } = await renderBound(MATRIX);
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(SYNC_RATINGS_URL, async ({ request }) => {
-        inFlight.push(
-          await request.json(),
-          await firstValueFrom(rating),
-          await firstValueFrom(isUpdating),
-        );
-        return new HttpResponse(null, { status: 201 });
-      }),
-    );
+    const inFlight = recordBodies(SYNC_RATINGS_URL, {
+      status: 201,
+      reads: [rating, isUpdating],
+    });
 
     const requests = await captureRequests(() => rate(8));
 
@@ -61,16 +55,9 @@ describe('store: useRating', () => {
 
   it('should show no rating while its removal is in flight', async () => {
     const { remove, rating } = await renderBound(HERETIC);
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(
-        SYNC_RATINGS_REMOVE_URL,
-        async ({ request }) => {
-          inFlight.push(await request.json(), await firstValueFrom(rating));
-          return new HttpResponse(null, { status: 200 });
-        },
-      ),
-    );
+    const inFlight = recordBodies(SYNC_RATINGS_REMOVE_URL, {
+      reads: [rating],
+    });
 
     await remove();
 
@@ -125,11 +112,7 @@ describe('store: useRating', () => {
       await firstValueFrom(rating.pipe(filter((value) => value !== null))),
     ).toBe(10);
     expect(await firstValueFrom(isUpdating)).toBe(false);
-    expect(
-      within(screen.getByRole('status')).getByText(
-        "Couldn't save. Try again.",
-      ),
-    ).toBeVisible();
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
 
   describe('for a season', () => {

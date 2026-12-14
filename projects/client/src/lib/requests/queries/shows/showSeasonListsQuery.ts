@@ -1,38 +1,16 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToMediaListSummary } from '$lib/requests/_internal/mapToMediaListSummary.ts';
-import { toListsQuery } from '$lib/requests/_internal/toListsQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { ListsType } from '$lib/requests/models/ListsType.ts';
-import { MediaListSummarySchema } from '$lib/requests/models/MediaListSummary.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import {
+  defineMediaListsQuery,
+  type MediaListsParams,
+} from '$lib/requests/_internal/defineMediaListsQuery.ts';
 
-type ShowSeasonListsParams =
-  & { slug: string; season: number; type: ListsType }
-  & ApiParams;
+type ShowSeasonListsParams = { season: number } & MediaListsParams;
 
-const showSeasonListsRequest = (
-  { fetch, slug, season, type }: ShowSeasonListsParams,
-) =>
-  api({ fetch })
-    .shows
-    .season
-    .lists({
-      params: {
-        id: slug,
-        season,
-        type,
-        sort: 'popular',
-      },
-      query: toListsQuery(type),
-    });
-
-export const showSeasonListsQuery = defineQuery({
+export const showSeasonListsQuery = defineMediaListsQuery({
   key: 'showSeasonLists',
-  invalidations: [InvalidateAction.Listed],
-  dependencies: (params) => [params.slug, params.season, params.type],
-  request: showSeasonListsRequest,
-  mapper: (response) => response.body.map(mapToMediaListSummary),
-  schema: MediaListSummarySchema.array(),
-  ttl: time.minutes(30),
+  dependencies: (params: ShowSeasonListsParams) => [params.season],
+  route: ({ client, params, path, query }) =>
+    client.shows.season.lists({
+      params: { ...path, season: params.season },
+      query,
+    }),
 });

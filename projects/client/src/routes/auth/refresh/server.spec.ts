@@ -3,6 +3,7 @@ import { sessionPersistence } from '$lib/features/auth/sessionPersistence.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
 import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
+import { answerOAuthToken } from '$mocks/data/auth/answerOAuthToken.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
@@ -43,20 +44,16 @@ function refreshEvent({ body, refresh }: RefreshEventParams) {
 
 describe('POST /auth/refresh', () => {
   it('should answer 401 expired without a Session', async () => {
-    const tokenRequests: Request[] = [];
-    server.use(
-      http.post(OAUTH_TOKEN_URL, ({ request }) => {
-        tokenRequests.push(request);
-        return HttpResponse.json(OAuthTokenResponseMock);
-      }),
-    );
+    const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
+      answer: answerOAuthToken,
+    });
     const event = postEvent({ rejected: SessionMappedMock.access });
 
     const response = await POST(event);
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: 'expired' });
-    expect(tokenRequests).toEqual([]);
+    expect(tokenBodies).toEqual([]);
   });
 
   it('should reject a missing rejected access token without refreshing', async () => {
@@ -82,7 +79,7 @@ describe('POST /auth/refresh', () => {
 
   it('should refresh a rejected Session as the OAuth App', async () => {
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
-      answer: () => HttpResponse.json(OAuthTokenResponseMock),
+      answer: answerOAuthToken,
     });
     const { event, session } = refreshEvent({
       body: { rejected: SessionMappedMock.access },

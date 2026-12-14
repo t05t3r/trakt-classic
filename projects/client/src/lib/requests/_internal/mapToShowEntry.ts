@@ -5,6 +5,7 @@ import { findDefined } from '$lib/utils/string/findDefined.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
 import { type ShowResponse } from '@trakt/api';
 import type { ShowEntry } from '../models/ShowEntry.ts';
+import { isKnownGenre } from './isKnownGenre.ts';
 import { mapToColors } from './mapToColors.ts';
 import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
@@ -53,7 +54,7 @@ export function mapToShowEntry(
         placeholder: cover.url.thumb,
       }),
     },
-    genres: show.genres ?? [],
+    genres: (show.genres ?? []).filter(isKnownGenre),
     status: show.status ?? 'unknown',
     overview: show.overview ?? OVERVIEW_PLACEHOLDER,
     trailer: mapToTrailerUrl(show.trailer),

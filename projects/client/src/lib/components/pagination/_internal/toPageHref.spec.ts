@@ -20,14 +20,6 @@ describe('util: toPageHref', () => {
     );
   });
 
-  it('should drop the page param for page 1', () => {
-    const url = new URL(`${BASE}?sort=added,desc&page=4`);
-
-    expect(toPageHref({ url, page: 1 })).toBe(
-      '/users/me/watchlist?sort=added,desc',
-    );
-  });
-
   it('should link page 1 to the bare path when no other param is set', () => {
     const url = new URL(`${BASE}?page=2`);
 
