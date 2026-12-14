@@ -64,11 +64,14 @@
       >
         {#snippet item(entry)}
           {@const card = toRecentlyWatchedCard(entry)}
+          <!-- No whitespace between tags: Classic spaces them by their margin alone. -->
           {#snippet caption()}
-            {#if card.episodeType}
-              <EpisodeTypeTag type={card.episodeType} />
-            {/if}
-            <CaptionDateTag date={entry.watchedAt} pattern="d MMM yyyy HH:mm" />
+            {#if card.episodeType}<EpisodeTypeTag
+                type={card.episodeType}
+              />{/if}<CaptionDateTag
+              date={entry.watchedAt}
+              pattern="d MMM yyyy HH:mm"
+            />
           {/snippet}
           <MediaFanartCard
             {card}

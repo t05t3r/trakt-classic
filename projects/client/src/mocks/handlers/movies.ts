@@ -1,5 +1,20 @@
 import { http, HttpResponse } from 'msw';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
+import { MOVIE_TRENDING_URL } from '$mocks/data/movies/MOVIE_TRENDING_URL.ts';
+import { MOVIE_TRENDING_USER_COUNT } from '$mocks/data/movies/MOVIE_TRENDING_USER_COUNT.ts';
+import { MOVIE_POPULAR_URL } from '$mocks/data/movies/MOVIE_POPULAR_URL.ts';
+import { MOVIE_ANTICIPATED_URL } from '$mocks/data/movies/MOVIE_ANTICIPATED_URL.ts';
+import { MOVIE_BOX_OFFICE_URL } from '$mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
+import { MOVIE_WATCHED_URL } from '$mocks/data/movies/MOVIE_WATCHED_URL.ts';
+import { MOVIE_FAVORITED_URL } from '$mocks/data/movies/MOVIE_FAVORITED_URL.ts';
+import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { MoviesTrendingResponseMock } from '$mocks/data/movies/response/MoviesTrendingResponseMock.ts';
+import { MoviesPopularResponseMock } from '$mocks/data/movies/response/MoviesPopularResponseMock.ts';
+import { MoviesAnticipatedResponseMock } from '$mocks/data/movies/response/MoviesAnticipatedResponseMock.ts';
+import { MoviesBoxOfficeResponseMock } from '$mocks/data/movies/response/MoviesBoxOfficeResponseMock.ts';
+import { MoviesWatchedResponseMock } from '$mocks/data/movies/response/MoviesWatchedResponseMock.ts';
+import { MoviesFavoritedResponseMock } from '$mocks/data/movies/response/MoviesFavoritedResponseMock.ts';
 
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { OfficialListsResponseMock } from '$mocks/data/lists/response/OfficialListsResponseMock.ts';
@@ -12,6 +27,13 @@ import { MovieHereticRelatedResponseMock } from '$mocks/data/summary/movies/here
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { MovieHereticStatsResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticStatsResponseMock.ts';
 import { MovieStudiosResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieStudiosResponseMock.ts';
+
+// No releases, so the movie's own date decides: every `movie-<n>` a spec builds, as
+// `recommendedMovies` does, and The Batman of the watchlist fixtures.
+const NO_RELEASE_PATHS = [
+  'movie-:index',
+  assertDefined(WATCHLIST_MOVIE_ROW.movie).ids.slug,
+];
 
 export const movies = [
   http.get(
@@ -31,6 +53,12 @@ export const movies = [
     () => {
       return HttpResponse.json(MovieHereticReleasesResponseMock);
     },
+  ),
+  ...NO_RELEASE_PATHS.map((path) =>
+    http.get(
+      `http://localhost/movies/${path}/releases`,
+      () => HttpResponse.json([]),
+    )
   ),
   http.get(
     `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/stats`,
@@ -74,5 +102,40 @@ export const movies = [
       HttpResponse.json(MovieHereticCommentsResponseMock, {
         headers: pageHeaders(),
       }),
+  ),
+  http.get(
+    MOVIE_TRENDING_URL,
+    () =>
+      HttpResponse.json(MoviesTrendingResponseMock, {
+        headers: pageHeaders({ trendingUserCount: MOVIE_TRENDING_USER_COUNT }),
+      }),
+  ),
+  http.get(
+    MOVIE_POPULAR_URL,
+    () =>
+      HttpResponse.json(MoviesPopularResponseMock, { headers: pageHeaders() }),
+  ),
+  http.get(
+    MOVIE_ANTICIPATED_URL,
+    () =>
+      HttpResponse.json(MoviesAnticipatedResponseMock, {
+        headers: pageHeaders(),
+      }),
+  ),
+  http.get(
+    MOVIE_WATCHED_URL,
+    () =>
+      HttpResponse.json(MoviesWatchedResponseMock, { headers: pageHeaders() }),
+  ),
+  http.get(
+    MOVIE_FAVORITED_URL,
+    () =>
+      HttpResponse.json(MoviesFavoritedResponseMock, {
+        headers: pageHeaders(),
+      }),
+  ),
+  http.get(
+    MOVIE_BOX_OFFICE_URL,
+    () => HttpResponse.json(MoviesBoxOfficeResponseMock),
   ),
 ];

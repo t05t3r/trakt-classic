@@ -9,6 +9,10 @@
 
   const titleId = $props.id();
   const isLoading = $derived(status.kind === 'loading');
+  // A section's gap fits its ready content; every other state takes the default one.
+  const helpTextGap = $derived(
+    status.kind === 'ready' ? header.helpTextGap : 'default',
+  );
 
   let section: HTMLElement | undefined = $state();
 </script>
@@ -20,15 +24,18 @@
   aria-labelledby={label ? undefined : titleId}
   aria-busy={isLoading}
 >
+  {#snippet sectionHeader()}
+    <SectionHeader {...header} {helpTextGap} {titleId} loading={isLoading} />
+  {/snippet}
   {#if lead}
     <div class="section-state-header">
       {@render lead()}
       <div class="section-state-title">
-        <SectionHeader {...header} {titleId} loading={isLoading} />
+        {@render sectionHeader()}
       </div>
     </div>
   {:else}
-    <SectionHeader {...header} {titleId} loading={isLoading} />
+    {@render sectionHeader()}
   {/if}
   <StatusBody {status} fallback={section} describedBy={titleId}>
     {#snippet empty()}

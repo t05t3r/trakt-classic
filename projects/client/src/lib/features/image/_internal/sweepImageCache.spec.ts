@@ -1,15 +1,8 @@
 // @vitest-environment node
-import {
-  mkdir,
-  mkdtemp,
-  readdir,
-  rm,
-  utimes,
-  writeFile,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { sweepImageCache } from './sweepImageCache.ts';
 
 type WriteFileWithAgeParams = { path: string; bytes: number; ageMs: number };
@@ -27,11 +20,7 @@ describe('sweepImageCache', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'image-cache-sweep-'));
-  });
-
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    dir = await makeCacheDir();
   });
 
   it('should evict the oldest files first until at 90% of the budget', async () => {

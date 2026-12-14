@@ -3,21 +3,28 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { tick } from 'svelte';
+import { type ComponentProps, tick } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LoadMore from './LoadMore.svelte';
 
-function renderLoadMore(
-  { showLess = true, showMore = true }: {
-    showLess?: boolean;
-    showMore?: boolean;
-  } = {},
-) {
+type LoadMoreProps = ComponentProps<typeof LoadMore>;
+
+// Both controls shown unless overridden; `update` rerenders with these props changed.
+function renderLoadMore(overrides: Partial<LoadMoreProps> = {}) {
   const onless = vi.fn();
   const onmore = vi.fn();
-  render(LoadMore, { props: { showLess, showMore, onless, onmore } });
+  const props = {
+    showLess: true,
+    showMore: true,
+    onless,
+    onmore,
+    ...overrides,
+  };
+  const { container, rerender } = render(LoadMore, { props });
+  const update = (changed: Partial<LoadMoreProps>) =>
+    rerender({ ...props, ...changed });
 
-  return { onless, onmore };
+  return { container, onless, onmore, update };
 }
 
 describe('component: LoadMore', () => {
@@ -53,28 +60,16 @@ describe('component: LoadMore', () => {
   });
 
   it('should render nothing when neither control applies', () => {
-    const { container } = render(LoadMore, {
-      props: {
-        showLess: false,
-        showMore: false,
-        onless: vi.fn(),
-        onmore: vi.fn(),
-      },
+    const { container } = renderLoadMore({
+      showLess: false,
+      showMore: false,
     });
 
     expect(container.querySelector('.trakt-load-more')).toBeNull();
   });
 
   it('should carry the dark variant', () => {
-    const { container } = render(LoadMore, {
-      props: {
-        showLess: true,
-        showMore: true,
-        onless: vi.fn(),
-        onmore: vi.fn(),
-        variant: 'dark',
-      },
-    });
+    const { container } = renderLoadMore({ variant: 'dark' });
 
     expect(container.querySelector('.trakt-load-more')).toHaveAttribute(
       'data-variant',
@@ -88,16 +83,10 @@ describe('component: LoadMore', () => {
   ])(
     'should hand the focus from $focused to $remaining as $focused reaches its limit',
     async ({ focused, remaining, limit }) => {
-      const props = {
-        showLess: true,
-        showMore: true,
-        onless: vi.fn(),
-        onmore: vi.fn(),
-      };
-      const { rerender } = render(LoadMore, { props });
+      const { update } = renderLoadMore();
       screen.getByRole('button', { name: focused }).focus();
 
-      await rerender({ ...props, ...limit });
+      await update(limit);
       await tick();
 
       expect(screen.getByRole('button', { name: remaining })).toHaveFocus();
@@ -106,18 +95,12 @@ describe('component: LoadMore', () => {
 
   // jsdom does not scroll, so the spy shows the option that keeps the page still.
   it('should hand the focus on without scrolling to the remaining control', async () => {
-    const props = {
-      showLess: true,
-      showMore: true,
-      onless: vi.fn(),
-      onmore: vi.fn(),
-    };
-    const { rerender } = render(LoadMore, { props });
+    const { update } = renderLoadMore();
     const less = screen.getByRole('button', { name: 'less' });
     const focus = vi.spyOn(less, 'focus');
     screen.getByRole('button', { name: 'more' }).focus();
 
-    await rerender({ ...props, showMore: false });
+    await update({ showMore: false });
     await tick();
 
     expect(less).toHaveFocus();
@@ -150,72 +133,48 @@ describe('component: LoadMore', () => {
   });
 
   it('should leave the focus where it is when a control it is not on leaves', async () => {
-    const props = {
-      showLess: true,
-      showMore: true,
-      onless: vi.fn(),
-      onmore: vi.fn(),
-    };
-    const { rerender } = render(LoadMore, { props });
+    const { update } = renderLoadMore();
     screen.getByRole('button', { name: 'less' }).focus();
 
-    await rerender({ ...props, showMore: false });
+    await update({ showMore: false });
     await tick();
 
     expect(screen.getByRole('button', { name: 'less' })).toHaveFocus();
   });
 
   it('should leave focus moved elsewhere in the same tick as its control leaves', async () => {
-    const props = {
-      showLess: true,
-      showMore: true,
-      onless: vi.fn(),
-      onmore: vi.fn(),
-    };
-    const { rerender } = render(LoadMore, { props });
+    const { update } = renderLoadMore();
     const elsewhere = mountElement('button');
     screen.getByRole('button', { name: 'more' }).focus();
 
     elsewhere.focus();
-    await rerender({ ...props, showMore: false });
+    await update({ showMore: false });
 
     expect(elsewhere).toHaveFocus();
   });
 
   it('should give the focus back to a control that stays when an update drops it', async () => {
-    const props = {
-      showLess: true,
-      showMore: true,
-      onless: vi.fn(),
-      onmore: vi.fn(),
-    };
-    const { rerender } = render(LoadMore, { props });
+    const { update } = renderLoadMore();
     const more = screen.getByRole('button', { name: 'more' });
     more.focus();
 
     more.blur();
-    await rerender({ ...props, showLess: false });
+    await update({ showLess: false });
 
     expect(more).toHaveFocus();
   });
 
   // jsdom, as Firefox does, fires no focusout as the navigator leaves.
   it('should leave the focus on the page when the navigator comes back after leaving with it', async () => {
-    const props = {
-      showLess: true,
-      showMore: true,
-      onless: vi.fn(),
-      onmore: vi.fn(),
-    };
-    const { rerender } = render(LoadMore, { props });
+    const { update } = renderLoadMore();
     screen.getByRole('button', { name: 'more' }).focus();
 
-    await rerender({ ...props, showLess: false, showMore: false });
+    await update({ showLess: false, showMore: false });
     await tick();
     await userEvent.click(document.body);
     expect(document.body).toHaveFocus();
 
-    await rerender(props);
+    await update({ showLess: true, showMore: true });
     await tick();
 
     expect(document.body).toHaveFocus();

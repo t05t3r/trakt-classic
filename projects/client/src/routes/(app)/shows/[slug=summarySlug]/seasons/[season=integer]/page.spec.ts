@@ -6,23 +6,22 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
 import { describe, expect, it } from 'vitest';
-import { load } from './+page.ts';
+import { load, ssr } from './+page.ts';
 
 const SLUG = ShowSiloMappedMock.slug;
 const SEASON = SeasonSiloMappedMock.number;
 
-const runLoad = async (season = SEASON) => {
-  const { event, queryClient } = mockLoadEvent({
+const runLoad = (season = SEASON) =>
+  mockLoadEvent({
     load,
     params: { slug: SLUG, season: String(season) },
-  });
-
-  await load(event);
-
-  return queryClient;
-};
+  }).run();
 
 describe('load: season summary', () => {
+  it('should not render on the server', () => {
+    expect(ssr).toBe(false);
+  });
+
   it('should leave the season summary in the query cache for the page', async () => {
     const queryClient = await runLoad();
 

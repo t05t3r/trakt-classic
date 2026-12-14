@@ -189,11 +189,10 @@
       gap: var(--icon-button-gap);
     }
 
-    // Sized like the gear, since it stands in for no glyph of its own. Out of the row's
+    // Sized like the row's controls, since it stands in for no glyph of its own. Out of the row's
     // flow, so its coming and going moves nothing: before the stats, in the row's free space.
     .toolbar-spinner {
-      --pending-spinner-size: var(--icon-size-subnav);
-      --pending-spinner-stroke: var(--icon-stroke-chrome);
+      @include control-spinner;
 
       position: absolute;
       inset-block: var(--ni-0);

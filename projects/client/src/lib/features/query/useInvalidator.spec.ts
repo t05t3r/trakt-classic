@@ -1,6 +1,4 @@
 import { afterNavigate } from '$app/navigation';
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -13,6 +11,7 @@ import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
 import { settleWithin } from '$test/beds/promise/settleWithin.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
+import { probeQuery } from '$test/beds/query/probeQuery.ts';
 import { useWaitForQueryFetching } from '$test/beds/query/useWaitForQueryFetching.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForQueryPaused } from '$test/beds/query/useWaitForQueryPaused.ts';
@@ -33,7 +32,6 @@ import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { http, HttpResponse } from 'msw';
 import type { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { z } from 'zod';
 import { useInvalidator } from './useInvalidator.ts';
 import { useSnapshot } from './useSnapshot.ts';
 
@@ -43,35 +41,24 @@ const SECOND_PATH = '/invalidator/second';
 const FIRST_URL = `http://localhost${FIRST_PATH}`;
 const SECOND_URL = `http://localhost${SECOND_PATH}`;
 
-const invalidatedQuery = (
-  { key, path, ttl = null }: { key: string; path: string; ttl?: number | null },
-) =>
-  defineQuery({
-    key,
-    invalidations: [ACTION],
-    dependencies: [],
-    request: async ({ fetch }: ApiParams) => {
-      const response = await rawApiFetch({ fetch, path });
-      return { status: response.status, body: await response.json() };
-    },
-    mapper: (response: { body: string }) => response.body,
-    schema: z.string(),
-    ttl,
-  });
-
-const firstQuery = invalidatedQuery({
+const firstQuery = probeQuery({
   key: 'invalidatorFirst',
   path: FIRST_PATH,
+  ttl: null,
+  invalidations: [ACTION],
 });
-const secondQuery = invalidatedQuery({
+const secondQuery = probeQuery({
   key: 'invalidatorSecond',
   path: SECOND_PATH,
+  ttl: null,
+  invalidations: [ACTION],
 });
 // Fresh for longer than a spec runs, so only an invalidation sends a request at mount.
-const lastingQuery = invalidatedQuery({
+const lastingQuery = probeQuery({
   key: 'invalidatorLasting',
   path: FIRST_PATH,
   ttl: time.hours(1),
+  invalidations: [ACTION],
 });
 
 const LIST_ACTION = InvalidateAction.ListedIn(LIST_ID);
@@ -91,6 +78,16 @@ function serveGrownList(second: () => Response) {
   });
 
   return { requested: held.requested, release: held.release, requests };
+}
+
+type InvalidateAll = ReturnType<typeof useInvalidator>['invalidateAll'];
+
+// A further page fails, so the write leaves a wait for the list's next read.
+async function waitAfterFailedListRefetch(invalidateAll: InvalidateAll) {
+  serveGrownList(notFound).release();
+  return assertDefined(
+    await invalidateAll([LIST_ACTION], [LIST_QUERY.queryKey]),
+  );
 }
 
 function navigationRequests(
@@ -353,6 +350,25 @@ describe('useInvalidator', () => {
       return store;
     }
 
+    // The reader fails its refetch, so the write leaves a wait for its next read.
+    async function waitAfterFailedRefetch(
+      invalidateAll: InvalidateAll,
+    ) {
+      failOnce(FIRST_URL);
+      return assertDefined(
+        await invalidateAll([ACTION], [firstQuery().queryKey]),
+      );
+    }
+
+    async function dropReaderObservers(
+      waitForUnobserved: ReturnType<typeof useWaitForUnobserved>,
+    ) {
+      subscriptions.splice(0).forEach((subscription) =>
+        subscription.unsubscribe()
+      );
+      await waitForUnobserved({ queryKey: firstQuery().queryKey });
+    }
+
     // The reader's request is on its way with no observer when the write lands.
     async function holdUnobservedRead(
       { first, waitForUnobserved }: Awaited<
@@ -421,10 +437,7 @@ describe('useInvalidator', () => {
 
     it('should end the wait on a later read', async () => {
       const { invalidate, invalidateAll } = await renderReader();
-      failOnce(FIRST_URL);
-      const untilRead = assertDefined(
-        await invalidateAll([ACTION], [firstQuery().queryKey]),
-      );
+      const untilRead = await waitAfterFailedRefetch(invalidateAll);
 
       const waiting = untilRead();
       const beforeRead = await settleWithin(waiting, NEGATIVE_CLAIM_WINDOW);
@@ -437,16 +450,10 @@ describe('useInvalidator', () => {
 
     it('should end the wait on a remount that reads, not on the observer loss before it', async () => {
       const { invalidateAll, first, waitForUnobserved } = await renderReader();
-      failOnce(FIRST_URL);
-      const untilRead = assertDefined(
-        await invalidateAll([ACTION], [firstQuery().queryKey]),
-      );
+      const untilRead = await waitAfterFailedRefetch(invalidateAll);
 
       const waiting = untilRead();
-      subscriptions.splice(0).forEach((subscription) =>
-        subscription.unsubscribe()
-      );
-      await waitForUnobserved({ queryKey: firstQuery().queryKey });
+      await dropReaderObservers(waitForUnobserved);
       const unobserved = await settleWithin(waiting, NEGATIVE_CLAIM_WINDOW);
       subscriptions.push(first.subscribe());
 
@@ -456,10 +463,7 @@ describe('useInvalidator', () => {
 
     it('should resolve a wait for a reader cached with no observer, ended by the next mount that reads', async () => {
       const { invalidateAll, first, waitForUnobserved } = await renderReader();
-      subscriptions.splice(0).forEach((subscription) =>
-        subscription.unsubscribe()
-      );
-      await waitForUnobserved({ queryKey: firstQuery().queryKey });
+      await dropReaderObservers(waitForUnobserved);
 
       const untilRead = assertDefined(
         await invalidateAll([ACTION], [firstQuery().queryKey]),
@@ -474,10 +478,7 @@ describe('useInvalidator', () => {
 
     it('should end the wait for a reader with no observer on the read after the held answer from before the write', async () => {
       const store = await renderReader();
-      subscriptions.splice(0).forEach((subscription) =>
-        subscription.unsubscribe()
-      );
-      await store.waitForUnobserved({ queryKey: firstQuery().queryKey });
+      await dropReaderObservers(store.waitForUnobserved);
 
       await expectWaitEndsOnReadAfter(store);
     });
@@ -488,10 +489,7 @@ describe('useInvalidator', () => {
 
     it('should read a reader again once when two writes land during one of its requests', async () => {
       const store = await renderReader();
-      subscriptions.splice(0).forEach((subscription) =>
-        subscription.unsubscribe()
-      );
-      await store.waitForUnobserved({ queryKey: firstQuery().queryKey });
+      await dropReaderObservers(store.waitForUnobserved);
       const { beforeWrite, reread, requests } = await holdUnobservedRead(store);
 
       const writes = [ACTION, ACTION].map((action) =>
@@ -507,10 +505,7 @@ describe('useInvalidator', () => {
 
     it('should end the wait when the reader leaves the cache', async () => {
       const { invalidate, invalidateAll } = await renderReader();
-      failOnce(FIRST_URL);
-      const untilRead = assertDefined(
-        await invalidateAll([ACTION], [firstQuery().queryKey]),
-      );
+      const untilRead = await waitAfterFailedRefetch(invalidateAll);
 
       const waiting = untilRead();
       await invalidate(InvalidateAction.Auth);
@@ -599,10 +594,7 @@ describe('useInvalidator', () => {
 
     it('should end the wait on a later read', async () => {
       const { invalidate, invalidateAll } = await renderSnapshot();
-      serveGrownList(notFound).release();
-      const untilRead = assertDefined(
-        await invalidateAll([LIST_ACTION], [LIST_QUERY.queryKey]),
-      );
+      const untilRead = await waitAfterFailedListRefetch(invalidateAll);
 
       const waiting = untilRead();
       const beforeRead = await settleWithin(waiting, NEGATIVE_CLAIM_WINDOW);
@@ -617,10 +609,7 @@ describe('useInvalidator', () => {
     it('should end the wait on a remount that reads', async () => {
       const { invalidateAll, snapshot, subscription, waitForUnobserved } =
         await renderSnapshot();
-      serveGrownList(notFound).release();
-      const untilRead = assertDefined(
-        await invalidateAll([LIST_ACTION], [LIST_QUERY.queryKey]),
-      );
+      const untilRead = await waitAfterFailedListRefetch(invalidateAll);
 
       const waiting = untilRead();
       subscription.unsubscribe();
@@ -640,10 +629,7 @@ describe('useInvalidator', () => {
         waitForUnobserved,
         waitForLateRequests,
       } = await renderSnapshot();
-      serveGrownList(notFound).release();
-      const untilRead = assertDefined(
-        await invalidateAll([LIST_ACTION], [LIST_QUERY.queryKey]),
-      );
+      const untilRead = await waitAfterFailedListRefetch(invalidateAll);
       const waiting = untilRead();
       subscription.unsubscribe();
       await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });

@@ -14,6 +14,5 @@ export type SortControlsProps<K extends string> = {
   changed?: boolean;
   // Grouped with the direction, after it.
   toggles?: Snippet;
-  // Sets the controls in a heading's line rather than a toolbar's.
-  size?: 'heading';
+  font?: ChoiceMenuProps<K>['font'];
 };

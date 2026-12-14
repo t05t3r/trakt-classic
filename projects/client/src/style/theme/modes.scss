@@ -141,6 +141,8 @@
   --color-action-list: #0082ce;
   --color-action-favorite: #ff5f06;
   --color-action-watchnow: var(--shade-700);
+  --color-action-ignore: var(--shade-700);
+  --color-action-ignore-icon: var(--shade-300);
   --color-action-comment: #6e7a83;
   --color-action-subscribe: #cc0c52;
   --color-action-watch-darken: #9137b7;
@@ -183,7 +185,6 @@
   --color-episode-season-finale: #c30b50;
   --color-episode-series-finale: #a608a6;
   --color-episode-bonus: #7d19c4;
-  --episode-ribbon-opacity: 0.7;
   --color-tag-generic: var(--shade-700);
   --color-certification-border: var(--shade-10);
   --color-certification-background-hover: var(--shade-10);
@@ -226,7 +227,6 @@
   --line-height-corner-rating-sm: var(--ni-10);
   --line-height-rank-badge: 1.6;
   --line-height-sidenav-link: 1;
-  --episode-ribbon-letter-spacing: 0.03125rem;
   --font-size-h1: var(--ni-34);
   --font-size-greeting: var(--ni-34);
   --font-size-h2: var(--ni-24);
@@ -269,6 +269,9 @@
   --font-size-display: var(--ni-36);
   --font-size-dialog-title: var(--ni-16);
   --font-size-dialog-button: var(--ni-16);
+  --font-size-error-status: var(--ni-120);
+  --font-size-error-title: var(--ni-30);
+  --font-size-error-help: var(--ni-16);
 
   --gutter-half: var(--ni-10);
   --gutter-half-negative: var(--ni-neg-10);
@@ -353,6 +356,8 @@
 
   --aspect-poster: 2 / 3;
   --aspect-fanart: 16 / 9;
+  --art-caption-inset-block: var(--ni-10);
+  --art-caption-inset-inline: var(--ni-12);
   --poster-columns-mobile: 2;
   --poster-columns-tablet: 4;
   --poster-columns-desktop: 6;
@@ -392,6 +397,7 @@
   --genre-bar-height: var(--ni-30);
   --genre-bar-min-width: var(--ni-45);
   --genre-bars-padding-block-start: var(--ni-70);
+  --request-bar-height: var(--ni-10);
   --action-button-side-width: var(--ni-32);
   --headshot-width: var(--ni-86);
   --clamp-max-height: var(--ni-300);
@@ -429,7 +435,6 @@
   --icon-size-strip-heart: var(--ni-14);
   --icon-size-strip-heart-lg: var(--ni-16);
   --icon-size-rating-heart: var(--font-size-card-subtitle);
-  --icon-size-chrome-eye: var(--ni-21);
   --icon-size-sidenav-caret: var(--ni-20);
   --icon-width-sidenav-caret: var(--ni-10);
   --icon-size-sidenav-collapse: var(--ni-12);
@@ -438,14 +443,14 @@
   --icon-size-badge-dropped-sm: var(--ni-36);
   --icon-size-navigator: var(--ni-16);
   --icon-size-pagination: var(--ni-20);
-  --icon-size-subnav: var(--ni-20);
   --icon-size-menu-check: var(--ni-13);
   --icon-size-help-arrow: var(--ni-13);
   --icon-size-comment-watched: var(--ni-13);
   --icon-size-comment-replies: var(--font-size-small);
   --icon-size-title-row: var(--ni-14);
   --icon-size-seasons-box: var(--ni-10);
-  --icon-size-sort-direction: var(--ni-22);
+  --icon-size-control: var(--ni-22);
+  --icon-size-navbar: var(--ni-22);
   --icon-size-dropdown-caret: var(--ni-16);
   --icon-size-last-watched: var(--ni-16);
   --icon-size-stats: var(--ni-29);
@@ -493,6 +498,8 @@
   --suggestion-poster-width: var(--ni-30);
   --login-card-width: var(--ni-360);
   --login-card-offset: 15vh;
+  --error-page-width: var(--ni-700);
+  --error-page-fluid-width: 90%;
   --sidebar-poster-overlap: var(--ni-neg-190);
   --sidebar-poster-overlap-switcher: calc(var(--ni-neg-180) - var(--header-height));
   --summary-sidebar-top: calc(var(--header-height) + var(--ni-25));
@@ -543,7 +550,7 @@
     --icon-size-toolbar-stat: var(--ni-18);
     --toolbar-stat-glyph-gap: var(--ni-4);
     --toolbar-stat-gap: var(--ni-12);
-    --icon-size-sort-direction: var(--ni-19);
+    --icon-size-control: var(--ni-20);
     --menu-min-width: var(--ni-140);
     --header-padding-inline-end: 0;
     --font-size-h1: var(--ni-18);

@@ -9,8 +9,7 @@ type ShowSummaryParams = { slug: string } & ApiParams;
 const showSummaryRequest = (
   { fetch, slug }: ShowSummaryParams,
 ) =>
-  // Unauthenticated, so the browser's request matches the server render's and reuses its response.
-  api({ fetch, authenticated: false })
+  api({ fetch })
     .shows
     .summary({
       params: {

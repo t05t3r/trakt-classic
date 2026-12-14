@@ -1,3 +1,4 @@
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -14,8 +15,9 @@ import { openFlyoutIn } from './openFlyouts.ts';
 
 const trigger = () => screen.getByRole('button', { name: 'Rate' });
 const dialog = () => screen.queryByRole('dialog', { name: 'Your rating' });
-const openPopover = async () => {
-  const opened = await openDialogByClick('Rate', 'Your rating');
+const anchor = (name = 'First anchor') => screen.getByRole('button', { name });
+const openPopover = async (opener = 'Rate') => {
+  const opened = await openDialogByClick(opener, 'Your rating');
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
   );
@@ -77,34 +79,6 @@ describe('component: Popover', () => {
 
     expect(container.contains(trigger())).toBe(true);
     expect(container.contains(opened)).toBe(false);
-  });
-
-  it('should close on Escape and focus the trigger', async () => {
-    render(PopoverHost);
-    await openPopover();
-
-    await userEvent.keyboard('{Escape}');
-
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
-  });
-
-  it('should close on a press outside and focus the trigger', async () => {
-    render(PopoverHost);
-    await openPopover();
-
-    await closeFromOutside(dialog);
-    expect(trigger()).toHaveFocus();
-  });
-
-  it('should close on a press on another control and focus that control', async () => {
-    const other = mountElement('button');
-    render(PopoverHost);
-    await openPopover();
-
-    await closeFromOutside(dialog, other);
-
-    expect(other).toHaveFocus();
   });
 
   it('should focus the control around what a press landed on', async () => {
@@ -176,22 +150,6 @@ describe('component: Popover', () => {
     });
   });
 
-  it('should leave the focus on what a press on another control moved it to', async () => {
-    const other = mountElement('button');
-    const taker = mountElement('button');
-    other.addEventListener('pointerdown', () => focusPastTrap(taker), {
-      once: true,
-    });
-    render(PopoverHost);
-    await openPopover();
-
-    // bits-ui's focus scope remounts just after the open and focuses the content again on the next frame.
-    await nextFrame();
-    await closeFromOutside(dialog, other);
-
-    expect(taker).toHaveFocus();
-  });
-
   it('should focus another control when a press on it found no focus at all', async () => {
     const other = mountElement('button');
     render(PopoverHost);
@@ -213,8 +171,7 @@ describe('component: Popover', () => {
     focusPastTrap(taker);
     await userEvent.keyboard('{Escape}');
 
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
+    await expectClosedOn(dialog, trigger);
   });
 
   it('should close on a press on plain content and focus the trigger', async () => {
@@ -242,21 +199,7 @@ describe('component: Popover', () => {
     await pressLeavesItOpen();
     fireEvent.click(trigger());
 
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
-  });
-
-  it('should focus the trigger on Escape after a press on another control closed it', async () => {
-    const other = mountElement('button');
-    render(PopoverHost);
-    await openPopover();
-    await closeFromOutside(dialog, other);
-
-    await openPopover();
-    await userEvent.keyboard('{Escape}');
-
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
+    await expectClosedOn(dialog, trigger);
   });
 
   it('should focus the trigger on Escape when the focus was elsewhere at the open', async () => {
@@ -270,18 +213,7 @@ describe('component: Popover', () => {
     );
     await userEvent.keyboard('{Escape}');
 
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
-  });
-
-  it('should close when its content sets open to false and focus the trigger', async () => {
-    render(PopoverHost);
-    await openPopover();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Strong' }));
-
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
+    await expectClosedOn(dialog, trigger);
   });
 
   it.each(
@@ -308,87 +240,46 @@ describe('component: Popover', () => {
     expect(await openPopover()).toHaveAttribute('data-variant', shown);
   });
 
-  it('should hold as an open flyout of its trigger only while open', async () => {
-    const { container } = render(PopoverHost);
+  describe.each([
+    {
+      kind: 'on its trigger',
+      control: 'trigger',
+      renderHost: () => render(PopoverHost),
+      opener: 'Rate',
+      returnTo: trigger,
+    },
+    {
+      kind: 'on an anchor',
+      control: 'anchor',
+      renderHost: () => render(AnchoredPopoverHost),
+      opener: 'Open',
+      returnTo: () => anchor(),
+    },
+  ])('$kind', ({ control, renderHost, opener, returnTo }) => {
+    const open = () => openPopover(opener);
 
-    expect(openFlyoutIn(container)).toBeUndefined();
-
-    const opened = await openPopover();
-
-    expect(openFlyoutIn(container)?.control).toBe(trigger());
-    expect(openFlyoutIn(container)?.contains(opened)).toBe(true);
-
-    await userEvent.keyboard('{Escape}');
-
-    await waitFor(() => expect(openFlyoutIn(container)).toBeUndefined());
-  });
-
-  it('should close from the hold it gives the open flyouts and focus the trigger', async () => {
-    const { container } = render(PopoverHost);
-    await openPopover();
-
-    openFlyoutIn(container)?.close();
-
-    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-    expect(trigger()).toHaveFocus();
-  });
-
-  describe('anchored', () => {
-    const anchor = (name = 'First anchor') =>
-      screen.getByRole('button', { name });
-    const openAnchored = async () => {
-      const opened = await openDialogByClick('Open', 'Your rating');
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-      );
-      return opened;
-    };
-
-    it('should open from its parent with no trigger of its own', async () => {
-      render(AnchoredPopoverHost);
-
-      expect(dialog()).not.toBeInTheDocument();
-      expect(await openAnchored()).toBeVisible();
-      expect(anchor()).not.toHaveAttribute('aria-haspopup');
-      expect(anchor()).not.toHaveAttribute('aria-expanded');
-    });
-
-    it('should close on Escape and focus the anchor', async () => {
-      render(AnchoredPopoverHost);
-      await openAnchored();
+    it(`should close on Escape and focus the ${control}`, async () => {
+      renderHost();
+      await open();
 
       await userEvent.keyboard('{Escape}');
 
-      await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-      expect(anchor()).toHaveFocus();
+      await expectClosedOn(dialog, returnTo);
     });
 
-    it('should close on a press outside and focus the anchor', async () => {
-      render(AnchoredPopoverHost);
-      await openAnchored();
+    it(`should close on a press outside and focus the ${control}`, async () => {
+      renderHost();
+      await open();
 
       await closeFromOutside(dialog);
 
-      expect(anchor()).toHaveFocus();
-    });
-
-    it('should close on a press on the anchor and focus it', async () => {
-      render(AnchoredPopoverHost);
-      await openAnchored();
-
-      // bits-ui re-attaches its outside-press listener just after the open and drops a press made before it.
-      await waitFor(() => {
-        fireEvent.pointerDown(anchor(), { clientX: 1, clientY: 1 });
-        expect(dialog()).not.toBeInTheDocument();
-      });
-
-      expect(anchor()).toHaveFocus();
+      expect(returnTo()).toHaveFocus();
     });
 
     it('should close on a press on another control and focus that control', async () => {
       const other = mountElement('button');
-      render(AnchoredPopoverHost);
-      await openAnchored();
+      renderHost();
+      await open();
 
       await closeFromOutside(dialog, other);
 
@@ -401,8 +292,8 @@ describe('component: Popover', () => {
       other.addEventListener('pointerdown', () => focusPastTrap(taker), {
         once: true,
       });
-      render(AnchoredPopoverHost);
-      await openAnchored();
+      renderHost();
+      await open();
 
       // bits-ui's focus scope remounts just after the open and focuses the content again on the next frame.
       await nextFrame();
@@ -411,48 +302,35 @@ describe('component: Popover', () => {
       expect(taker).toHaveFocus();
     });
 
-    it('should focus the anchor on Escape after a press on another control closed it', async () => {
+    it(`should focus the ${control} on Escape after a press on another control closed it`, async () => {
       const other = mountElement('button');
-      render(AnchoredPopoverHost);
-      await openAnchored();
+      renderHost();
+      await open();
       await closeFromOutside(dialog, other);
 
-      await openAnchored();
+      await open();
       await userEvent.keyboard('{Escape}');
 
-      await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-      expect(anchor()).toHaveFocus();
+      await expectClosedOn(dialog, returnTo);
     });
 
-    it('should close when its content sets open to false and focus the anchor', async () => {
-      render(AnchoredPopoverHost);
-      await openAnchored();
+    it(`should close when its content sets open to false and focus the ${control}`, async () => {
+      renderHost();
+      await open();
 
       await userEvent.click(screen.getByRole('button', { name: 'Strong' }));
 
-      await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-      expect(anchor()).toHaveFocus();
+      await expectClosedOn(dialog, returnTo);
     });
 
-    it('should focus the anchor as it stands at the close', async () => {
-      const { rerender } = render(AnchoredPopoverHost);
-      await openAnchored();
-
-      await rerender({ isSwapped: true });
-      await userEvent.keyboard('{Escape}');
-
-      await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-      expect(anchor('Second anchor')).toHaveFocus();
-    });
-
-    it('should hold as an open flyout of its anchor only while open', async () => {
-      const { container } = render(AnchoredPopoverHost);
+    it(`should hold as an open flyout of its ${control} only while open`, async () => {
+      const { container } = renderHost();
 
       expect(openFlyoutIn(container)).toBeUndefined();
 
-      const opened = await openAnchored();
+      const opened = await open();
 
-      expect(openFlyoutIn(container)?.control).toBe(anchor());
+      expect(openFlyoutIn(container)?.control).toBe(returnTo());
       expect(openFlyoutIn(container)?.contains(opened)).toBe(true);
 
       await userEvent.keyboard('{Escape}');
@@ -460,13 +338,47 @@ describe('component: Popover', () => {
       await waitFor(() => expect(openFlyoutIn(container)).toBeUndefined());
     });
 
-    it('should close from the hold it gives the open flyouts', async () => {
-      const { container } = render(AnchoredPopoverHost);
-      await openAnchored();
+    it(`should close from the hold it gives the open flyouts and focus the ${control}`, async () => {
+      const { container } = renderHost();
+      await open();
 
       openFlyoutIn(container)?.close();
 
-      await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+      await expectClosedOn(dialog, returnTo);
+    });
+  });
+
+  describe('anchored', () => {
+    it('should open from its parent with no trigger of its own', async () => {
+      render(AnchoredPopoverHost);
+
+      expect(dialog()).not.toBeInTheDocument();
+      expect(await openPopover('Open')).toBeVisible();
+      expect(anchor()).not.toHaveAttribute('aria-haspopup');
+      expect(anchor()).not.toHaveAttribute('aria-expanded');
+    });
+
+    it('should close on a press on the anchor and focus it', async () => {
+      render(AnchoredPopoverHost);
+      await openPopover('Open');
+
+      // bits-ui re-attaches its outside-press listener just after the open and drops a press made before it.
+      await waitFor(() => {
+        fireEvent.pointerDown(anchor(), { clientX: 1, clientY: 1 });
+        expect(dialog()).not.toBeInTheDocument();
+      });
+
+      expect(anchor()).toHaveFocus();
+    });
+
+    it('should focus the anchor as it stands at the close', async () => {
+      const { rerender } = render(AnchoredPopoverHost);
+      await openPopover('Open');
+
+      await rerender({ isSwapped: true });
+      await userEvent.keyboard('{Escape}');
+
+      await expectClosedOn(dialog, () => anchor('Second anchor'));
     });
   });
 });

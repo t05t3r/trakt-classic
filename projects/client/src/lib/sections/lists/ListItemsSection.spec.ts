@@ -1,4 +1,5 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { follows } from '$test/beds/dom/follows.ts';
@@ -530,9 +531,7 @@ describe('section: ListItemsSection', () => {
       const bottom = screen.getByRole('navigation', {
         name: 'Pagination, bottom',
       });
-      const grid = assertDefined(
-        container.querySelector<HTMLElement>('.trakt-poster-grid'),
-      );
+      const grid = posterGrid(container);
 
       expect(follows(top, grid)).toBe(true);
       expect(top).not.toContainElement(grid);

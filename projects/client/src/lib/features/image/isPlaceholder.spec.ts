@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isPlaceholder } from './isPlaceholder.ts';
 import { PLACEHOLDERS } from './placeholders.ts';
+import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
 
 describe('isPlaceholder', () => {
   it('should recognise the poster Placeholder', () => {
@@ -17,9 +18,7 @@ describe('isPlaceholder', () => {
 
   it('should not treat an Image Proxy path as a Placeholder', () => {
     expect(
-      isPlaceholder(
-        '/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
-      ),
+      isPlaceholder(POSTER_SRC),
     ).toBe(false);
   });
 

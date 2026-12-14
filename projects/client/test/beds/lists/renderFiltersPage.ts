@@ -1,6 +1,7 @@
 import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
@@ -22,7 +23,7 @@ export function renderFiltersPage(
   return async (
     { filters = '', search = '', follows, show }: RenderFiltersPageParams = {},
   ) => {
-    const at: `/${string}` = filters === '' ? path : `${path}/${filters}`;
+    const at = filtersPath(path, filters);
     if (follows) {
       followReplaces(at);
     } else {

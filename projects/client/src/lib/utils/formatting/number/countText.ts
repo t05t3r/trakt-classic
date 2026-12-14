@@ -14,7 +14,10 @@ export type CountUnit =
   | 'replies'
   | 'items'
   | 'lists'
-  | 'watchProgressEpisodes';
+  | 'watchProgressEpisodes'
+  | 'reads'
+  | 'writes'
+  | 'requests';
 
 export type Count = { distinct: number; plays: number };
 
@@ -93,6 +96,18 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
   watchProgressEpisodes: {
     one: m.text_watch_progress_unit_one,
     other: m.text_watch_progress_unit_other,
+  },
+  reads: {
+    one: m.text_requests_reads_one,
+    other: m.text_requests_reads,
+  },
+  writes: {
+    one: m.text_requests_writes_one,
+    other: m.text_requests_writes,
+  },
+  requests: {
+    one: m.text_requests_unit_one,
+    other: m.text_requests_unit,
   },
 };
 

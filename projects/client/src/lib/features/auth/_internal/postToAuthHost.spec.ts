@@ -3,6 +3,7 @@ import { time } from '$lib/utils/timing/time.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { http, HttpResponse } from 'msw';
 import {
   afterEach,
@@ -110,7 +111,7 @@ describe('postToAuthHost', () => {
   });
 
   it('should warn of a refusal without the HTML flag when the answer is not HTML', async () => {
-    answerTokenWith(() => new HttpResponse(null, { status: 429 }));
+    answerTokenWith(rateLimited());
 
     const response = await postToAuthHost({
       app: OAuthAppMappedMock,
@@ -143,11 +144,20 @@ describe('postToAuthHost', () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  it('should warn of a failed request with its error code and rethrow', async () => {
-    const error = new TypeError('fetch failed', {
-      cause: { code: 'ECONNRESET' },
-    });
-
+  it.each([
+    {
+      case: 'with its error code',
+      error: new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } }),
+      warning: 'auth host: POST /oauth/revoke failed (ECONNRESET)',
+    },
+    {
+      case: 'without a code when it carries none',
+      error: new TypeError('fetch failed'),
+      warning: 'auth host: POST /oauth/revoke failed',
+    },
+  ])('should warn of a failed request $case and rethrow', async (
+    { error, warning },
+  ) => {
     await expect(postToAuthHost({
       app: OAuthAppMappedMock,
       fetch: failingFetch(error),
@@ -155,24 +165,7 @@ describe('postToAuthHost', () => {
       body: {},
     })).rejects.toBe(error);
 
-    expect(warn.mock.calls).toEqual([
-      ['auth host: POST /oauth/revoke failed (ECONNRESET)'],
-    ]);
-  });
-
-  it('should warn of a failed request without a code when it carries none', async () => {
-    const error = new TypeError('fetch failed');
-
-    await expect(postToAuthHost({
-      app: OAuthAppMappedMock,
-      fetch: failingFetch(error),
-      path: '/oauth/revoke',
-      body: {},
-    })).rejects.toBe(error);
-
-    expect(warn.mock.calls).toEqual([
-      ['auth host: POST /oauth/revoke failed'],
-    ]);
+    expect(warn.mock.calls).toEqual([[warning]]);
   });
 
   it('should warn of each error code on the same path within a minute', async () => {

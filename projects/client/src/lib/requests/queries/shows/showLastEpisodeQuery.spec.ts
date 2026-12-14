@@ -3,21 +3,16 @@ import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/ma
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloLastEpisodeResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloLastEpisodeResponseMock.ts';
 import { server } from '$mocks/server.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showLastEpisodeQuery } from './showLastEpisodeQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
 function readLastEpisode() {
-  return runQuery({
-    factory: () =>
-      createTestBedQuery(
-        showLastEpisodeQuery({ slug: ShowSiloMappedMock.slug }),
-      ),
-    waitFor: (result) => result.isFetched,
-  }).then((result) => result.data);
+  return readFetchedData(
+    showLastEpisodeQuery({ slug: ShowSiloMappedMock.slug }),
+  );
 }
 
 describe('showLastEpisodeQuery', () => {

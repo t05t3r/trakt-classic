@@ -1,12 +1,17 @@
-import { sessionExpired } from '$lib/features/auth/sessionExpired.ts';
+import { expireSession } from '$lib/features/auth/sessionExpired.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
+import { RATE_LIMITED_TOAST } from '$mocks/data/media-actions/RATE_LIMITED_TOAST.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { lookupPendingOverride } from '$test/beds/media-actions/lookupPendingOverride.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { currentUserRatingsQuery } from '$lib/features/auth/queries/currentUserRatingsQuery.ts';
@@ -17,7 +22,7 @@ import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts
 import { useWaitForQueryPaused } from '$test/beds/query/useWaitForQueryPaused.ts';
 import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
 import { settleWithin } from '$test/beds/promise/settleWithin.ts';
-import { screen } from '@testing-library/svelte';
+import { waitFor } from '@testing-library/svelte';
 import { http } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -205,9 +210,7 @@ describe('useOptimisticWrite', () => {
       value: 7,
       task: ({ onResponse }) => {
         tasks.push(7);
-        onResponse(
-          new Response(null, { status: 429, headers: { 'Retry-After': '1' } }),
-        );
+        onResponse(rateLimited(1)());
         return Promise.resolve();
       },
       invalidation: INVALIDATION,
@@ -226,7 +229,26 @@ describe('useOptimisticWrite', () => {
 
     expect(await Promise.all([first, second])).toEqual([false, true]);
     expect(tasks).toEqual([7, 3]);
-    expect(screen.getByRole('status').textContent).toBe('');
+    expect(toastTexts()).toEqual([]);
+  });
+
+  it('should add no second toast for a rate-limited write while the same toast shows', async () => {
+    const { run } = await renderStore(useOptimisticWrite);
+    useToasts().notify(RATE_LIMITED_TOAST);
+    await waitFor(() => expect(toastTexts()).toEqual([RATE_LIMITED_TOAST]));
+
+    const result = await run({
+      keys: [MOVIE_KEY],
+      value: 7,
+      task: ({ onResponse }) => {
+        onResponse(rateLimited(31)());
+        return Promise.resolve();
+      },
+      invalidation: INVALIDATION,
+    });
+
+    expect(result).toBe(false);
+    expect(toastTexts()).toEqual([RATE_LIMITED_TOAST]);
   });
 
   it('should post a write with no keys', async () => {
@@ -303,12 +325,11 @@ describe('useOptimisticWrite', () => {
 
     firstGate.reject(new TypeError('network'));
     const firstResult = await first;
-    const toast = await screen.findByText("Couldn't save. Try again.");
+    await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
     const afterFirst = await lookupPendingOverride(MOVIE_KEY);
     secondGate.resolve();
 
     expect([firstResult, await second]).toEqual([false, true]);
-    expect(toast).toBeVisible();
     expect(afterFirst).toEqual(expect.objectContaining({ value: 3 }));
   });
 
@@ -337,7 +358,7 @@ describe('useOptimisticWrite', () => {
 
     expect([await first, await second]).toEqual([true, false]);
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
-    expect(await screen.findByText("Couldn't save. Try again.")).toBeVisible();
+    await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
   });
 
   it('should take a write on a key once its earlier write settles', async () => {
@@ -448,12 +469,12 @@ describe('useOptimisticWrite', () => {
 
     expect(result).toBe(false);
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
-    expect(await screen.findByText("Couldn't save. Try again.")).toBeVisible();
+    await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
   });
 
   it('should roll back without a toast after an expired Session', async () => {
     const { run } = await renderStore(useOptimisticWrite);
-    sessionExpired.next();
+    expireSession();
 
     await run({
       keys: [MOVIE_KEY],
@@ -463,7 +484,7 @@ describe('useOptimisticWrite', () => {
     });
 
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
-    expect(screen.getByRole('status').textContent).toBe('');
+    expect(toastTexts()).toEqual([]);
   });
 
   describe('with a reader to keep its override until', () => {

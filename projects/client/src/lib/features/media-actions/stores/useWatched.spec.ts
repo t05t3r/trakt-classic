@@ -6,8 +6,10 @@ import { DEVS_FIRST_SEASON } from '$mocks/data/media-actions/DEVS_FIRST_SEASON.t
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
 import { DEVS_SHOW } from '$mocks/data/media-actions/DEVS_SHOW.ts';
 import { DEVS_SPECIALS_SEASON } from '$mocks/data/media-actions/DEVS_SPECIALS_SEASON.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { HERETIC_MOVIE_PROPS } from '$mocks/data/media-actions/HERETIC_MOVIE_PROPS.ts';
 import { NO_MOVIES } from '$mocks/data/media-actions/NO_MOVIES.ts';
+import { REFUSED_TOAST } from '$mocks/data/media-actions/REFUSED_TOAST.ts';
 import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { SILO_EPISODE } from '$mocks/data/media-actions/SILO_EPISODE.ts';
 import { SILO_FIRST_SEASON } from '$mocks/data/media-actions/SILO_FIRST_SEASON.ts';
@@ -16,6 +18,7 @@ import { SILO_SHOW_PROPS } from '$mocks/data/media-actions/SILO_SHOW_PROPS.ts';
 import { UNPLAYED_SHOW } from '$mocks/data/media-actions/UNPLAYED_SHOW.ts';
 import { UNPLAYED_SILO_EPISODE } from '$mocks/data/media-actions/UNPLAYED_SILO_EPISODE.ts';
 import { UNWATCHED_MOVIE } from '$mocks/data/media-actions/UNWATCHED_MOVIE.ts';
+import { WATCH_REMAINING_PROMPT } from '$mocks/data/media-actions/WATCH_REMAINING_PROMPT.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { ShowSiloProgressFirstSeasonTwoWatchedResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressFirstSeasonTwoWatchedResponseMock.ts';
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
@@ -23,6 +26,7 @@ import { SILO_FIRST_SEASON_WATCH_REMAINING_BODY } from '$mocks/data/sync/SILO_FI
 import { SILO_WATCH_REMAINING_BODY } from '$mocks/data/sync/SILO_WATCH_REMAINING_BODY.ts';
 import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
 import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { WatchedMoviesResponseMock } from '$mocks/data/users/response/WatchedMoviesResponseMock.ts';
 import { WatchedShowsSiloResponseMock } from '$mocks/data/users/response/WatchedShowsSiloResponseMock.ts';
@@ -32,6 +36,8 @@ import { WATCHED_SHOWS_QUERIES } from '$mocks/data/users/WATCHED_SHOWS_QUERIES.t
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
+import { serveAfterWrite } from '$test/beds/media-actions/serveAfterWrite.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { serveSiloHidingSeasonTwo } from '$test/beds/progress/serveSiloHidingSeasonTwo.ts';
 import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
@@ -41,6 +47,7 @@ import { useObserverApart } from '$test/beds/query/useObserverApart.ts';
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
+import { answerHeaderlessPages } from '$test/beds/request/answerHeaderlessPages.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -56,7 +63,7 @@ import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { screen, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import type { ShowProgressResponse } from '@trakt/api';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -80,10 +87,8 @@ const DEVS_EPISODE = {
 const SILO_FIRST_SEASON_PROMPT =
   'Mark all 10 aired episodes of "Season 1 of Silo" as watched? Episodes already watched get another play.';
 
-const REFUSED_TOAST = 'Your history changed. Try again.';
 const SILO_EPISODE_REMOVE_PROMPT =
   'Remove the play of "Silo 1x01" from your history?';
-const WATCH_REMAINING_PROMPT = 'What would you like to do?';
 const REMOVE_ANSWER = {
   dialog: 'Remove from history?',
   button: 'Remove from History',
@@ -102,6 +107,11 @@ const SILO_ALL_WATCHED: ShowProgressResponse = {
 };
 
 const OTHER_HISTORY_ID = 7002;
+
+// The movies history once a write adds a second play of Heretic.
+const TWO_HERETIC_PLAYS = {
+  916302: ['2024-12-27T16:15:28.000Z', '2026-10-03T09:00:00.000Z'],
+};
 
 const postsIn = (requests: ReadonlyArray<string>) =>
   requests.filter((request) => request.startsWith('POST'));
@@ -122,30 +132,6 @@ function recordRemovals(isWatched: Observable<boolean | undefined>) {
   );
 
   return removals;
-}
-
-// Once a write posts, the movies history holds a second play of Heretic.
-function serveSecondPlayAfterWrite() {
-  const hasWritten = { value: false };
-  server.use(
-    http.post(SYNC_HISTORY_URL, () => {
-      hasWritten.value = true;
-      return new HttpResponse(null, { status: 201 });
-    }),
-    http.get(WATCHED_MOVIES_URL, ({ request }) => {
-      const page = Number(
-        new URL(request.url).searchParams.get('page') ?? 1,
-      );
-      if (page > 1) return HttpResponse.json({});
-      if (!hasWritten.value) {
-        return HttpResponse.json(WatchedMoviesResponseMock);
-      }
-
-      return HttpResponse.json({
-        916302: ['2024-12-27T16:15:28.000Z', '2026-10-03T09:00:00.000Z'],
-      });
-    }),
-  );
 }
 
 function episodeStores() {
@@ -524,17 +510,10 @@ describe('store: useWatched', () => {
       const { add, isWatched, isUpdating } = await renderSettledHistory(() =>
         useWatched(UNWATCHED_MOVIE)
       );
-      const inFlight: unknown[] = [];
-      server.use(
-        http.post(SYNC_HISTORY_URL, async ({ request }) => {
-          inFlight.push(
-            await request.json(),
-            await firstValueFrom(isWatched),
-            await firstValueFrom(isUpdating),
-          );
-          return new HttpResponse(null, { status: 201 });
-        }),
-      );
+      const inFlight = recordBodies(SYNC_HISTORY_URL, {
+        status: 201,
+        reads: [isWatched, isUpdating],
+      });
 
       const requests = await captureRequests(() => add());
 
@@ -559,27 +538,13 @@ describe('store: useWatched', () => {
           waitForLateRequests: useWaitForLateRequests(),
         }),
       );
-      const hasWritten = { value: false };
-      server.use(
-        http.post(SYNC_HISTORY_URL, () => {
-          hasWritten.value = true;
-          return new HttpResponse(null, { status: 201 });
-        }),
-        http.get(WATCHED_MOVIES_URL, ({ request }) => {
-          const page = Number(
-            new URL(request.url).searchParams.get('page') ?? 1,
-          );
-          if (page > 1) return HttpResponse.json({});
-          if (!hasWritten.value) {
-            return HttpResponse.json(WatchedMoviesResponseMock);
-          }
-
-          return HttpResponse.json({
-            ...WatchedMoviesResponseMock,
-            [UNWATCHED_MOVIE.media.id]: ['2026-10-01T09:00:00.000Z'],
-          });
-        }),
-      );
+      serveAfterWrite({
+        read: WATCHED_MOVIES_URL,
+        answer: answerHeaderlessPages([{
+          ...WatchedMoviesResponseMock,
+          [UNWATCHED_MOVIE.media.id]: ['2026-10-01T09:00:00.000Z'],
+        }]),
+      });
       const states = collectDistinctStates(isWatched);
       await firstValueFrom(plays);
 
@@ -638,11 +603,7 @@ describe('store: useWatched', () => {
 
       expect(await firstValueFrom(isWatched)).toBe(false);
       expect(await firstValueFrom(isUpdating)).toBe(false);
-      expect(
-        within(screen.getByRole('status')).getByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     });
 
     it('should confirm a partly watched show with all its aired episodes', async () => {
@@ -774,11 +735,7 @@ describe('store: useWatched', () => {
 
         expect(requests).toContain('GET /shows/silo/progress/watched');
         expect(postsIn(requests)).toEqual([]);
-        expect(
-          within(screen.getByRole('status')).getByText(
-            "Couldn't save. Try again.",
-          ),
-        ).toBeVisible();
+        expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
       },
     );
   });
@@ -792,19 +749,9 @@ describe('store: useWatched', () => {
         }));
       const ratingsSubscription = ratings.subscribe();
       await readKnown(ratings);
-      const inFlight: unknown[] = [];
-      server.use(
-        http.post(
-          SYNC_HISTORY_REMOVE_URL,
-          async ({ request }) => {
-            inFlight.push(
-              await request.json(),
-              await firstValueFrom(isWatched),
-            );
-            return new HttpResponse(null, { status: 200 });
-          },
-        ),
-      );
+      const inFlight = recordBodies(SYNC_HISTORY_REMOVE_URL, {
+        reads: [isWatched],
+      });
 
       const requests = await captureRequests(async () => {
         const removed = removeOrWatchRemaining();
@@ -856,9 +803,7 @@ describe('store: useWatched', () => {
 
       expect(postsIn(requests)).toEqual([]);
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should send nothing and write no override when the confirmation is cancelled', async () => {
@@ -966,7 +911,7 @@ describe('store: useWatched', () => {
         await asked;
       });
 
-      expect(bodies).toStrictEqual([{ shows: [{ ids: { trakt: 180770 } }] }]);
+      expect(bodies).toStrictEqual([showIdsBody(180770)]);
       expect(progressReadsIn(requests)).toEqual([]);
     });
 
@@ -1077,9 +1022,7 @@ describe('store: useWatched', () => {
 
         expect(requests).toContain('GET /shows/silo/progress/watched');
         expect(postsIn(requests)).toEqual([]);
-        expect(
-          within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-        ).toBeVisible();
+        expect(toastTexts()).toEqual([REFUSED_TOAST]);
       },
     );
 
@@ -1101,11 +1044,7 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual([]);
-      expect(
-        within(screen.getByRole('status')).getByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     });
 
     it('should read no progress and say the history changed when a watched write is pending at Watch remaining', async () => {
@@ -1127,9 +1066,7 @@ describe('store: useWatched', () => {
 
       expect(postsIn(requests)).toEqual(['POST /sync/history']);
       expect(progressReadsIn(requests)).toEqual([]);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should post nothing and say the history changed when a watched write starts during the progress read', async () => {
@@ -1157,9 +1094,7 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual(['POST /sync/history']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should start nothing on a second call during the progress read, and read updating until the post settles', async () => {
@@ -1245,8 +1180,7 @@ describe('store: useWatched', () => {
       await answerDialog('Remove from history?', 'Only this play');
       await removed;
 
-      expect(await screen.findByText("Couldn't save. Try again."))
-        .toBeVisible();
+      await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
     });
 
     it.each([
@@ -1360,9 +1294,7 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual(['POST /sync/history/remove']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should send nothing and write no override on the cancel, X or Escape', async () => {
@@ -1415,7 +1347,10 @@ describe('store: useWatched', () => {
           first: useWatched(HERETIC_MOVIE_PROPS),
           second: useWatched(HERETIC_MOVIE_PROPS),
         }));
-        serveSecondPlayAfterWrite();
+        serveAfterWrite({
+          read: WATCHED_MOVIES_URL,
+          answer: answerHeaderlessPages([TWO_HERETIC_PLAYS]),
+        });
 
         const requests = await captureRequests(async () => {
           const removed = first.removePlay(HISTORY_ID);
@@ -1426,9 +1361,7 @@ describe('store: useWatched', () => {
         });
 
         expect(postsIn(requests)).toEqual(['POST /sync/history']);
-        expect(
-          within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-        ).toBeVisible();
+        expect(toastTexts()).toEqual([REFUSED_TOAST]);
       });
 
       it("should post behind another movie's pending write, which cannot change its count", async () => {
@@ -1485,19 +1418,9 @@ describe('store: useWatched', () => {
         show: useWatched(SILO_SHOW_PROPS),
         episode: useWatched(SILO_EPISODE),
       }));
-      const hasWritten = { value: false };
       // Returning nothing hands the request on to the default handler.
       const refetch = holdResponse(() => undefined);
-      server.use(
-        http.post(SYNC_HISTORY_URL, () => {
-          hasWritten.value = true;
-          return new HttpResponse(null, { status: 201 });
-        }),
-        http.get(WATCHED_SHOWS_URL, () => {
-          if (!hasWritten.value) return;
-          return refetch.answer();
-        }),
-      );
+      serveAfterWrite({ read: WATCHED_SHOWS_URL, answer: refetch.answer });
 
       const requests = await captureRequests(async () => {
         const added = show.add();
@@ -1578,11 +1501,7 @@ describe('store: useWatched', () => {
       await Promise.all([first, second]);
 
       expect(whileReading).toBe(true);
-      expect(
-        within(screen.getByRole('status')).getAllByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toHaveLength(1);
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
       expect(await firstValueFrom(isUpdating)).toBe(false);
     });
 
@@ -1616,7 +1535,7 @@ describe('store: useWatched', () => {
         'POST /sync/history',
       ]);
       expect(progressReadsIn(requests)).toHaveLength(1);
-      expect(screen.queryByText("Couldn't save. Try again.")).toBeNull();
+      expect(toastTexts()).toEqual([]);
     });
 
     it('should confirm once and write once when clicked again while the count loads', async () => {
@@ -1666,11 +1585,7 @@ describe('store: useWatched', () => {
       }));
 
     function expectFailedToast() {
-      expect(
-        within(screen.getByRole('status')).getByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     }
 
     it('should fail at once while the observed read is paused', async () => {
@@ -1779,7 +1694,7 @@ describe('store: useWatched', () => {
     });
   });
 
-  describe('while a show-level add confirms', () => {
+  describe('while a show or season add confirms', () => {
     it('should read not updating before the confirmation is answered', async () => {
       const { add, isUpdating } = await renderSettledHistory(() =>
         useWatched(SILO_SHOW_PROPS)
@@ -1795,21 +1710,25 @@ describe('store: useWatched', () => {
     });
 
     // The confirmation context refuses a second dialog while one is open.
-    it('should write once when added again while its confirmation is open', async () => {
-      const { add } = await renderSettledHistory(() =>
-        useWatched(SILO_SHOW_PROPS)
-      );
+    it.each([
+      { target: 'a show', props: SILO_SHOW_PROPS },
+      { target: 'a season', props: SILO_FIRST_SEASON },
+    ])(
+      'should write once when $target is added again while its confirmation is open',
+      async ({ props }) => {
+        const { add } = await renderSettledHistory(() => useWatched(props));
 
-      const requests = await captureRequests(async () => {
-        const first = add();
-        await screen.findByRole('dialog', { name: 'Mark as watched?' });
-        await add();
-        await answerDialog('Mark as watched?', 'Mark as Watched');
-        await first;
-      });
+        const requests = await captureRequests(async () => {
+          const first = add();
+          await screen.findByRole('dialog', { name: 'Mark as watched?' });
+          await add();
+          await answerDialog('Mark as watched?', 'Mark as Watched');
+          await first;
+        });
 
-      expect(postsIn(requests)).toEqual(['POST /sync/history']);
-    });
+        expect(postsIn(requests)).toEqual(['POST /sync/history']);
+      },
+    );
   });
 
   describe('while a write is pending', () => {
@@ -1888,7 +1807,10 @@ describe('store: useWatched', () => {
         first: useWatched(HERETIC_MOVIE_PROPS),
         second: useWatched(HERETIC_MOVIE_PROPS),
       }));
-      serveSecondPlayAfterWrite();
+      serveAfterWrite({
+        read: WATCHED_MOVIES_URL,
+        answer: answerHeaderlessPages([TWO_HERETIC_PLAYS]),
+      });
 
       const playsBeforeConfirm: number[] = [];
       const requests = await captureRequests(async () => {
@@ -1904,9 +1826,7 @@ describe('store: useWatched', () => {
 
       expect(playsBeforeConfirm).toEqual([2]);
       expect(postsIn(requests)).toEqual(['POST /sync/history']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should send nothing and show the refusal toast while an episode add of the show is in flight', async () => {
@@ -1931,9 +1851,7 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual(['POST /sync/history']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it("should wait for the history re-read of another episode's add, then post", async () => {
@@ -1983,9 +1901,7 @@ describe('store: useWatched', () => {
       await Promise.all([added, removed]);
 
       expect(writes).toEqual(['POST /sync/history']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it("should send nothing and show the refusal toast while its show's season add is in flight", async () => {
@@ -2006,9 +1922,7 @@ describe('store: useWatched', () => {
       await added;
 
       expect(writes).toEqual(['POST /sync/history']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
     it('should send nothing and show the refusal toast when the history is not known', async () => {
@@ -2026,9 +1940,7 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual(['POST /sync/history']);
-      expect(
-        within(screen.getByRole('status')).getByText(REFUSED_TOAST),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
   });
 
@@ -2171,22 +2083,6 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual([]);
-    });
-
-    it('should write once when added again while its confirmation is open', async () => {
-      const { add } = await renderSettledHistory(() =>
-        useWatched(SILO_FIRST_SEASON)
-      );
-
-      const requests = await captureRequests(async () => {
-        const first = add();
-        await screen.findByRole('dialog', { name: 'Mark as watched?' });
-        await add();
-        await answerDialog('Mark as watched?', 'Mark as Watched');
-        await first;
-      });
-
-      expect(postsIn(requests)).toEqual(['POST /sync/history']);
     });
 
     it('should ask about its partly watched season by its title and remove it as a top-level season on Remove all', async () => {

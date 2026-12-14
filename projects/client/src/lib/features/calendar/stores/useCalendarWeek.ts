@@ -1,10 +1,11 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { NeverEmptyStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import type { CalendarWeekDay } from '$lib/features/calendar/models/CalendarWeekDay.ts';
+import { toCalendarLine } from '$lib/features/calendar/toCalendarLine.ts';
 import { type WeekRange, weekRange } from '$lib/features/calendar/weekRange.ts';
 import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-import { withWatchedKnown } from '$lib/features/filters/withWatchedKnown.ts';
+import { toWatchedCards } from '$lib/features/filters/toWatchedCards.ts';
 import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useTaggedQuery } from '$lib/features/query/useTaggedQuery.ts';
@@ -42,7 +43,7 @@ export type WeekCount = Readonly<{
 }>;
 
 type WeekReading = Readonly<{
-  status: NeverEmptyStatus<ReadonlyArray<CalendarWeekDay>>;
+  status: SectionStatus<ReadonlyArray<CalendarWeekDay>>;
   days: ReadonlyArray<CalendarWeekDay>;
   count: WeekCount | null | undefined;
   isCountOfShownWeek: boolean;
@@ -60,13 +61,7 @@ function countShown(days: ReadonlyArray<CalendarWeekDay>): number {
 }
 
 function datedDays({ range, today }: Week): ReadonlyArray<CalendarWeekDay> {
-  return toCalendarDays({
-    entries: [],
-    start: range.start,
-    today,
-    filter: null,
-    history: null,
-  });
+  return toCalendarDays({ rows: [], start: range.start, today });
 }
 
 function toWeekCount(
@@ -136,26 +131,24 @@ export function useCalendarWeek(
       const shown = { ...latest, filter };
       if (!isSameWeek(read, latest)) return toWeekDraft(shown, LOADING_STATUS);
 
-      const history = $historyStatus.kind === 'ready'
-        ? $historyStatus.data
-        : null;
+      const rows = toWatchedCards({
+        status: toSectionStatus({
+          result,
+          select: (entries) => entries.map(toCalendarLine),
+        }),
+        filter,
+        historyStatus: $historyStatus,
+      });
+      if (rows.kind !== 'ready') return toWeekDraft(shown, rows);
+
       // The same week reached another way keeps its cached result, so the latest week gives today.
-      const days = toSectionStatus({
-        result,
-        select: (entries) =>
-          toCalendarDays({
-            entries,
-            start: latest.range.start,
-            today: latest.today,
-            filter,
-            history,
-          }),
+      const days = toCalendarDays({
+        rows: rows.data,
+        start: latest.range.start,
+        today: latest.today,
       });
 
-      return toWeekDraft(
-        shown,
-        withWatchedKnown({ status: days, filter, known: $historyStatus }),
-      );
+      return toWeekDraft(shown, { kind: 'ready', data: days });
     }),
     scan(keepLastCount),
     map(toWeekReading),

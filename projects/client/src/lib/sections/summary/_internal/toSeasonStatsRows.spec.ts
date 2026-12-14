@@ -22,6 +22,7 @@ describe('toSeasonStatsRows', () => {
         'Total Runtime',
         'Country',
         'Languages',
+        'Studios',
         'Genres',
       ]);
   });
@@ -67,16 +68,7 @@ describe('toSeasonStatsRows', () => {
       .toEqual([{ key: 'total-runtime', minutes: 519, alt: '(10 episodes)' }]);
   });
 
-  it("should name the show's country, languages and genres", () => {
-    const texts = (key: string) =>
-      rowOf(key)?.values.map((value) => 'text' in value && value.text);
-
-    expect(texts('country')).toEqual(['United States']);
-    expect(texts('languages')).toEqual(['English']);
-    expect(texts('genres')).toEqual(['Drama', 'Science Fiction']);
-  });
-
-  it('should skip each row whose value is empty', () => {
+  it('should give each row no values when its input is empty', () => {
     const season = {
       ...SeasonSiloMappedMock,
       airDate: MAX_DATE,
@@ -90,6 +82,7 @@ describe('toSeasonStatsRows', () => {
       genres: [],
     };
 
-    expect(toSeasonStatsRows({ season, show })).toEqual([]);
+    expect(toSeasonStatsRows({ season, show }).flatMap((row) => row.values))
+      .toEqual([]);
   });
 });

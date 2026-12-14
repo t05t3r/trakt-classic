@@ -9,7 +9,7 @@
 {#if status.kind === 'loading'}
   {@render pending?.()}
 {:else if status.kind === 'error'}
-  <SectionError retry={status.retry} {fallback} {describedBy} />
+  <SectionError {status} {fallback} {describedBy} />
 {:else if status.kind === 'empty'}
   {@render empty()}
 {:else}

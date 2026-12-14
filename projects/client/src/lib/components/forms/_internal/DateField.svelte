@@ -19,15 +19,16 @@
 </label>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-date-field {
     display: block;
 
     .date-field-label {
+      @include label-font;
+
       display: block;
       color: var(--color-text-muted);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-label);
-      font-weight: var(--font-weight-heading);
       text-transform: uppercase;
     }
 

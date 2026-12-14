@@ -9,7 +9,7 @@ export type NavMenuRow = {
 
 export type NavMenuProps<K extends string> = {
   label: string;
-  trigger: Snippet<[boolean]>;
+  trigger: Snippet;
   items: ReadonlyArray<NavItem<K>>;
   action?: Snippet<[NavMenuRow]>;
   slug?: string;

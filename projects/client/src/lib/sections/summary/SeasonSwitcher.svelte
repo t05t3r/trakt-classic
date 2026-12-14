@@ -22,7 +22,6 @@
             >
               <a
                 class="switcher-link"
-                class:is-current={entry.isCurrent}
                 href={resolve(entry.href)}
                 aria-current={entry.isCurrent ? 'page' : undefined}
               >
@@ -101,7 +100,7 @@
         }
       }
 
-      &.is-current {
+      &[aria-current='page'] {
         @include heavy-heading-font;
 
         color: var(--color-text-primary);

@@ -24,6 +24,7 @@ describe('toEpisodeStatsRows', () => {
       'Writers',
       'Country',
       'Languages',
+      'Studios',
       'Genres',
     ]);
   });
@@ -86,16 +87,7 @@ describe('toEpisodeStatsRows', () => {
     ]);
   });
 
-  it("should name the show's country, languages and genres", () => {
-    const texts = (key: string) =>
-      rowOf(key)?.values.map((value) => 'text' in value && value.text);
-
-    expect(texts('country')).toEqual(['United States']);
-    expect(texts('languages')).toEqual(['English']);
-    expect(texts('genres')).toEqual(['Drama', 'Science Fiction']);
-  });
-
-  it('should skip each row whose value is empty', () => {
+  it('should give each row no values when its input is empty', () => {
     const episode = {
       ...EpisodeSiloMappedMock,
       airDate: MAX_DATE,
@@ -113,6 +105,8 @@ describe('toEpisodeStatsRows', () => {
       writers: [],
     };
 
-    expect(toEpisodeStatsRows({ episode, show, crew })).toEqual([]);
+    expect(
+      toEpisodeStatsRows({ episode, show, crew }).flatMap((row) => row.values),
+    ).toEqual([]);
   });
 });

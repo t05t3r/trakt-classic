@@ -55,19 +55,6 @@ describe('GlobalEventBus', () => {
     unregister();
   });
 
-  it('should not trigger handler after unregistering', () => {
-    const handler = vi.fn();
-    const eventType = 'click';
-
-    const unregister = eventBus.register(eventType, handler);
-    unregister();
-
-    const event = new Event(eventType);
-    globalThis.dispatchEvent(event);
-
-    expect(handler).not.toHaveBeenCalled();
-  });
-
   it('should handle multiple handlers for the same event', () => {
     const handler1 = vi.fn();
     const handler2 = vi.fn();

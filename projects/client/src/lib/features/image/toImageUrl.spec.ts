@@ -1,3 +1,4 @@
+import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
 import { describe, expect, it } from 'vitest';
 import { toImageUrl } from './toImageUrl.ts';
 
@@ -11,7 +12,7 @@ describe('toImageUrl', () => {
           'https://media.trakt.tv/images/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
         placeholder,
       }),
-    ).toBe('/img/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp');
+    ).toBe(POSTER_SRC);
   });
 
   it('should keep Gravatar URLs, asking for a 404 on a missing avatar', () => {

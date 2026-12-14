@@ -1,24 +1,14 @@
+import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { EpisodeSiloRatingsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloRatingsMappedMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { describe, expect, it } from 'vitest';
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { episodeRatingQuery } from './episodeRatingQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
 describe('episodeRatingQuery', () => {
   it('should query for episode summary', async () => {
-    const result = await runQuery({
-      factory: () =>
-        createTestBedQuery(
-          episodeRatingQuery({
-            slug: ShowSiloResponseMock.ids.slug,
-            season: EpisodeSiloResponseMock.season,
-            episode: EpisodeSiloResponseMock.number,
-          }),
-        ),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(
+      episodeRatingQuery(SILO_EPISODE_PARAMS),
+    );
 
     expect(result).to.deep.equal(EpisodeSiloRatingsMappedMock);
   });

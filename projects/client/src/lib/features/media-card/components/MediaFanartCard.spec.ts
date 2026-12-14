@@ -6,14 +6,17 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_SILO } from '$mocks/data/media-actions/REMOVE_SILO.ts';
 import { REMOVE_SILO_FAVORITE } from '$mocks/data/media-actions/REMOVE_SILO_FAVORITE.ts';
+import { SILO_HIDE_TARGET } from '$mocks/data/media-actions/SILO_HIDE_TARGET.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { SILO_FIRST_EPISODE } from '$mocks/data/summary/shows/silo/SILO_FIRST_EPISODE.ts';
+import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -183,6 +186,27 @@ describe('component: MediaFanartCard', () => {
     expect(card.querySelector('.trakt-community-rating')).toBeNull();
   });
 
+  describe('dropped', () => {
+    it('should badge a show card with the date it was dropped', async () => {
+      const { card } = await renderCard({
+        ...SILO_SHOW,
+        droppedAt: DROPPED_AT,
+      });
+
+      expect(card).toHaveClass('is-dropped');
+      expect(within(card).getByRole('img', { name: /^Dropped on/ }))
+        .toBeInTheDocument();
+    });
+
+    it('should badge no movie card', async () => {
+      const { card } = await renderCard({ ...HERETIC, droppedAt: DROPPED_AT });
+
+      expect(card).not.toHaveClass('is-dropped');
+      expect(within(card).queryByRole('img', { name: /^Dropped on/ }))
+        .toBeNull();
+    });
+  });
+
   it('should set the caption above the titles', async () => {
     const { card } = await renderCard({ ...SILO_SHOW, caption });
 
@@ -194,6 +218,14 @@ describe('component: MediaFanartCard', () => {
 
     await settledButton(REMOVE_SILO_FAVORITE, card);
     expect(iconCount(card)).toBe(3);
+  });
+
+  it('should add the hide icon when given the recommendation to hide', async () => {
+    const { card } = await renderCard({ ...SILO_SHOW, hide: SILO_HIDE_TARGET });
+
+    expect(
+      await within(card).findByRole('button', { name: hideLabel('Silo') }),
+    ).toBeVisible();
   });
 
   it("should hand a Play's history id to the strip, whose watch removes that Play", async () => {

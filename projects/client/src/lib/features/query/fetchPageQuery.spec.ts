@@ -32,7 +32,7 @@ describe('fetchPageQuery', () => {
       .toEqual(MovieHereticMappedMock);
   });
 
-  it.each([404, 401, 503])(
+  it.each([404, 401, 429, 503])(
     'should raise the %d the request failed with',
     async (status) => {
       failingWith(status);

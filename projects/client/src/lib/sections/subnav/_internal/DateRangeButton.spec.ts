@@ -1,3 +1,4 @@
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { useHistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
 import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
@@ -245,8 +246,7 @@ describe('section: DateRangeButton', () => {
 
         await userEvent.click(button(name));
 
-        await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-        expect(trigger()).toHaveFocus();
+        await expectClosedOn(dialog, trigger);
       },
     );
   });

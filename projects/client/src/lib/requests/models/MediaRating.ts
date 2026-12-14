@@ -21,7 +21,7 @@ export const MediaRatingSchema = z.object({
     ),
   }).optional(),
   rotten: z.object({
-    critic: z.number(),
+    critic: z.number().nullish(),
     audience: z.number().nullish(),
     url: HttpsUrlSchema.nullish(),
   }).optional(),

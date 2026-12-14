@@ -5,7 +5,10 @@ import { useQuery } from '$lib/features/query/useQuery.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { upNextQuery } from '$lib/requests/queries/sync/upNextQuery.ts';
 import { DEVS_DROP_SHOW } from '$mocks/data/media-actions/DEVS_DROP_SHOW.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { SILO_DROP_SHOW } from '$mocks/data/media-actions/SILO_DROP_SHOW.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
+import { dropBody } from '$mocks/data/users/dropBody.ts';
 import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShowsResponseMock.ts';
 import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
@@ -13,6 +16,7 @@ import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { UP_NEXT_URL } from '$mocks/data/sync/UP_NEXT_URL.ts';
 import { server } from '$mocks/server.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { createRenderBound } from '$test/beds/media-actions/createRenderBound.ts';
 import { describeKeptWrite } from '$test/beds/media-actions/describeKeptWrite.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -95,27 +99,17 @@ describe('store: useDrop', () => {
   describe('drop', () => {
     it('should show the drop while the request is in flight, then settle', async () => {
       const { drop, isDropped, isUpdating } = await renderBound(SILO_DROP_SHOW);
-      const inFlight: unknown[] = [];
-      server.use(
-        http.post(
-          DROP_URL,
-          async ({ request }) => {
-            inFlight.push(
-              await request.json(),
-              await firstValueFrom(isDropped),
-              await firstValueFrom(isUpdating),
-            );
-            return new HttpResponse(null, { status: 201 });
-          },
-        ),
-      );
+      const inFlight = recordBodies(DROP_URL, {
+        status: 201,
+        reads: [isDropped, isUpdating],
+      });
 
       const requests = await captureRequests(async () => {
         expect(await drop()).toBe(true);
       });
 
       expect(inFlight).toEqual([
-        { shows: [{ ids: { trakt: SILO_DROP_SHOW.id } }] },
+        showIdsBody(SILO_DROP_SHOW.id),
         true,
         true,
       ]);
@@ -132,12 +126,9 @@ describe('store: useDrop', () => {
 
       expect(await drop(new Date('2026-01-15T12:00:00.000Z'))).toBe(true);
 
-      expect(bodies).toEqual([{
-        shows: [{
-          ids: { trakt: SILO_DROP_SHOW.id },
-          hidden_at: '2026-01-15T12:00:00.000Z',
-        }],
-      }]);
+      expect(bodies).toEqual([
+        dropBody(SILO_DROP_SHOW.id, '2026-01-15T12:00:00.000Z'),
+      ]);
     });
 
     it('should roll back and show the error toast when the request fails', async () => {
@@ -153,11 +144,7 @@ describe('store: useDrop', () => {
 
       expect(await firstValueFrom(isDropped)).toBe(false);
       expect(await firstValueFrom(isUpdating)).toBe(false);
-      expect(
-        within(screen.getByRole('status')).getByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     });
   });
 
@@ -197,20 +184,9 @@ describe('store: useDrop', () => {
       const { restore, isDropped, isUpdating } = await renderBound(
         DEVS_DROP_SHOW,
       );
-      const inFlight: unknown[] = [];
-      server.use(
-        http.post(
-          RESTORE_URL,
-          async ({ request }) => {
-            inFlight.push(
-              await request.json(),
-              await firstValueFrom(isDropped),
-              await firstValueFrom(isUpdating),
-            );
-            return new HttpResponse(null, { status: 200 });
-          },
-        ),
-      );
+      const inFlight = recordBodies(RESTORE_URL, {
+        reads: [isDropped, isUpdating],
+      });
 
       const requests = await captureRequests(async () => {
         const restoring = restore();
@@ -219,7 +195,7 @@ describe('store: useDrop', () => {
       });
 
       expect(inFlight).toEqual([
-        { shows: [{ ids: { trakt: DEVS_DROP_SHOW.id } }] },
+        showIdsBody(DEVS_DROP_SHOW.id),
         false,
         true,
       ]);
@@ -247,11 +223,7 @@ describe('store: useDrop', () => {
 
       expect(await firstValueFrom(isDropped)).toBe(true);
       expect(await firstValueFrom(isUpdating)).toBe(false);
-      expect(
-        within(screen.getByRole('status')).getByText(
-          "Couldn't save. Try again.",
-        ),
-      ).toBeVisible();
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     });
   });
 

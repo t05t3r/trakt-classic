@@ -6,10 +6,13 @@ import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { bucketByLocalDate } from './bucketByLocalDate.ts';
 
+const AS_IS = (entry: CalendarEntry) => entry;
+
 describe('bucketByLocalDate', () => {
   it('should keep a padded day key for every day of the range, empty days included', () => {
     const buckets = bucketByLocalDate({
       entries: [],
+      entryOf: AS_IS,
       start: new Date(2026, 8, 8),
       days: 3,
     });
@@ -28,6 +31,7 @@ describe('bucketByLocalDate', () => {
         episodeAt({ id: 2, airsAt: '2026-07-10T20:00:00.000Z' }),
         episodeAt({ id: 3, airsAt: '2026-07-10T08:00:00.000Z' }),
       ],
+      entryOf: AS_IS,
       start: new Date(2026, 6, 10),
       days: 1,
     });
@@ -43,6 +47,7 @@ describe('bucketByLocalDate', () => {
     function bucketOneDay(entries: ReadonlyArray<CalendarEntry>) {
       return entriesOf(bucketByLocalDate({
         entries,
+        entryOf: AS_IS,
         start: new Date(2026, 6, 10),
         days: 1,
       }));
@@ -98,6 +103,7 @@ describe('bucketByLocalDate', () => {
         movieOn(3, '2026-07-10'),
         movieOn(3, '2026-07-11'),
       ],
+      entryOf: AS_IS,
       start: new Date(2026, 6, 10),
       days: 2,
     });
@@ -115,6 +121,7 @@ describe('bucketByLocalDate', () => {
         episodeAt({ id: 2, airsAt: '2026-07-10T12:00:00.000Z' }),
         movieOn(3, '2026-07-12'),
       ],
+      entryOf: AS_IS,
       start: new Date(2026, 6, 10),
       days: 2,
     });
@@ -137,6 +144,7 @@ describe('bucketByLocalDate', () => {
 
       const buckets = bucketByLocalDate({
         entries,
+        entryOf: AS_IS,
         start: new Date(2026, 6, 9),
         days: 3,
       });
@@ -153,6 +161,7 @@ describe('bucketByLocalDate', () => {
 
       const buckets = bucketByLocalDate({
         entries,
+        entryOf: AS_IS,
         start: new Date(2026, 6, 9),
         days: 3,
       });
@@ -163,5 +172,33 @@ describe('bucketByLocalDate', () => {
         { key: '2026-07-11', entries: ['episode-2'] },
       ]);
     });
+  });
+
+  it('should bucket, order and dedupe each item by the entry entryOf reads from it', () => {
+    const rows = [
+      { item: movieOn(1, '2026-07-10'), isFaded: true },
+      {
+        item: episodeAt({ id: 2, airsAt: '2026-07-10T08:00:00.000Z' }),
+        isFaded: false,
+      },
+      { item: movieOn(1, '2026-07-10'), isFaded: false },
+    ];
+
+    const buckets = bucketByLocalDate({
+      entries: rows,
+      entryOf: ({ item }) => item,
+      start: new Date(2026, 6, 10),
+      days: 1,
+    });
+
+    expect(entriesOf(buckets)).toEqual([
+      {
+        key: '2026-07-10',
+        entries: [
+          { entry: 'episode-2', isFaded: false },
+          { entry: 'movie-1', isFaded: true },
+        ],
+      },
+    ]);
   });
 });

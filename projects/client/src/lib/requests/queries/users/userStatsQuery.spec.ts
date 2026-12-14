@@ -1,18 +1,14 @@
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { UserStatsMappedMock } from '$mocks/data/users/mapped/UserStatsMappedMock.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { describe, expect, it } from 'vitest';
 import { userStatsQuery } from './userStatsQuery.ts';
 
 describe('userStatsQuery', () => {
   it("should query the signed-in user's stats", async () => {
-    const result = await runQuery({
-      factory: () => createTestBedQuery(userStatsQuery({ slug: 'me' })),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(userStatsQuery({ slug: 'me' }));
 
     expect(result).toEqual(UserStatsMappedMock);
   });

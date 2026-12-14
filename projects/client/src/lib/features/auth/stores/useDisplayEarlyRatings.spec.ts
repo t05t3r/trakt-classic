@@ -1,10 +1,10 @@
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { firstValueFrom, map } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useDisplayEarlyRatings } from './useDisplayEarlyRatings.ts';
@@ -23,12 +23,7 @@ async function readSettled() {
 
 describe('store: useDisplayEarlyRatings', () => {
   it('should read true for a user who displays early ratings', async () => {
-    server.use(
-      http.get(
-        USER_SETTINGS_URL,
-        () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-      ),
-    );
+    serveEarlyRatings();
 
     expect(await readSettled()).toBe(true);
   });

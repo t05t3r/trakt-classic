@@ -1,3 +1,4 @@
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
@@ -23,11 +24,6 @@ const type = (value: string) => fireEvent.input(field(), { target: { value } });
 const openPopover = async () => {
   await openDialogByClick('Open', 'When was it?');
   await waitFor(() => expect(field()).toHaveFocus());
-};
-
-const expectClosedOnAnchor = async () => {
-  await waitFor(() => expect(dialog()).not.toBeInTheDocument());
-  expect(anchor()).toHaveFocus();
 };
 
 const renderPopover = () => {
@@ -84,7 +80,7 @@ describe('component: DateTimePopover', () => {
     renderPopover();
     await openPopover();
     await userEvent.keyboard('{Escape}');
-    await expectClosedOnAnchor();
+    await expectClosedOn(dialog, anchor);
 
     vi.setSystemTime(new Date('2026-03-15T10:05:00.000Z'));
     await openPopover();
@@ -100,7 +96,7 @@ describe('component: DateTimePopover', () => {
     await type('2026-01-15T12:00');
 
     await userEvent.keyboard('{Escape}');
-    await expectClosedOnAnchor();
+    await expectClosedOn(dialog, anchor);
     await openPopover();
 
     expect(field().value).toBe(NOW_MINUTE);
@@ -114,7 +110,7 @@ describe('component: DateTimePopover', () => {
 
       await applyDateField();
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       expect(onApply.mock.calls).toEqual([[
         new Date('2026-03-15T09:41:00.000Z'),
       ]]);
@@ -128,7 +124,7 @@ describe('component: DateTimePopover', () => {
       await type('2026-01-15T12:00');
       await applyDateField();
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       expect(onApply.mock.calls).toEqual([[
         new Date('2026-01-15T12:00:00.000Z'),
       ]]);
@@ -145,7 +141,7 @@ describe('component: DateTimePopover', () => {
       await type('2026-01-15T12:00');
       await applyDateField();
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       expect(onApply.mock.calls).toEqual([[
         new Date('2026-01-15T03:00:00.000Z'),
       ]]);
@@ -158,7 +154,7 @@ describe('component: DateTimePopover', () => {
 
       await userEvent.keyboard('{Enter}');
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       expect(onApply).toHaveBeenCalledOnce();
     });
 
@@ -210,7 +206,7 @@ describe('component: DateTimePopover', () => {
       await type('1900-01-01T00:00');
       await applyDateField();
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       expect(onApply.mock.calls).toEqual([[
         new Date('1900-01-01T00:00:00.000Z'),
       ]]);
@@ -232,7 +228,7 @@ describe('component: DateTimePopover', () => {
         await type('2026-03-15T10:03');
         await applyDateField();
 
-        await expectClosedOnAnchor();
+        await expectClosedOn(dialog, anchor);
         expect(onApply.mock.calls).toEqual([[
           new Date('2026-03-15T10:03:00.000Z'),
         ]]);
@@ -261,7 +257,7 @@ describe('component: DateTimePopover', () => {
 
       await fireEvent.submit(field().form ?? field());
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       await waitNegativeClaim();
       expect(reportValidity).not.toHaveBeenCalled();
       expect(onApply).toHaveBeenCalledOnce();
@@ -276,7 +272,7 @@ describe('component: DateTimePopover', () => {
 
       await close();
 
-      await expectClosedOnAnchor();
+      await expectClosedOn(dialog, anchor);
       await waitNegativeClaim();
       expect(onApply).not.toHaveBeenCalled();
     },

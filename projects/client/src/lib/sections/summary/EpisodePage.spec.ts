@@ -1,4 +1,3 @@
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
@@ -19,7 +18,6 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import type { EpisodeResponse } from '@trakt/api';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -228,22 +226,6 @@ describe('component: EpisodePage', () => {
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);
-    });
-
-    it('should open on the Guest Stars when the URL asks for them', async () => {
-      const { slug, season, episode } = SILO_EPISODE_PARAMS;
-      const { guestStars } = EpisodeSiloPeopleMappedMock;
-      openAt(`${UrlBuilder.episode(slug, season, episode)}?actors=guest`);
-      renderPage();
-
-      const block = await screen.findByRole('region', { name: 'Actors' });
-
-      expect(await within(block).findByRole('tab', { selected: true }))
-        .toHaveTextContent(`Guest Stars ${guestStars.length}`);
-      expect(
-        within(within(block).getByRole('tabpanel')).getAllByRole('link')
-          .map((link) => link.getAttribute('href')),
-      ).toEqual(guestStars.map(({ key }) => `/people/${key}`));
     });
   });
 

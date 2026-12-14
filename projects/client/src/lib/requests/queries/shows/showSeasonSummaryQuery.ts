@@ -12,8 +12,7 @@ type ShowSeasonSummaryParams = {
 const showSeasonSummaryRequest = (
   { fetch, slug, season }: ShowSeasonSummaryParams,
 ) =>
-  // Unauthenticated, so the browser's request matches the server render's and reuses its response.
-  api({ fetch, authenticated: false })
+  api({ fetch })
     .shows
     .season
     .info({

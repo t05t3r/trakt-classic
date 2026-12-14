@@ -1,7 +1,8 @@
 import { afterNavigate } from '$app/navigation';
-import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
@@ -37,7 +38,6 @@ export function describeKeptWrite(
   const renderKept = async () => {
     const bed = await renderStore(() => ({
       store: store(),
-      toasts: useToasts().toasts,
       invalidate: useInvalidator().invalidate,
       waitForLateRequests: useWaitForLateRequests(),
       waitForUnobserved: useWaitForUnobserved(),
@@ -69,13 +69,13 @@ export function describeKeptWrite(
 
   describe(name, () => {
     it('should keep the written value, not updating and with no toast, after its refetch fails', async () => {
-      const { before, result, shown, store, toasts } = await renderKept();
+      const { before, result, shown, store } = await renderKept();
 
       expect(before).toEqual(values.before);
       expect(result).toBe(true);
       expect(shown.value).toEqual(values.written);
       expect(await firstValueFrom(store.isUpdating)).toBe(false);
-      expect(await firstValueFrom(toasts)).toEqual([]);
+      expect(toastTexts()).toEqual([]);
     });
 
     it('should show the next read once a second invalidation reads', async () => {
@@ -140,7 +140,7 @@ export function describeKeptWrite(
     });
 
     it('should show the kept value again, with the failure toast, when a write in its place fails to post', async () => {
-      const { shown, store, toasts } = await renderKept();
+      const { shown, store } = await renderKept();
       const posting = holdPost(rewriteUrl, 500);
 
       const rewriting = store.rewrite();
@@ -149,8 +149,7 @@ export function describeKeptWrite(
 
       expect(await rewriting).toBe(false);
       expect(shown.value).toEqual(values.written);
-      expect((await firstValueFrom(toasts)).map(({ message }) => message))
-        .toEqual(["Couldn't save. Try again."]);
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     });
   });
 }

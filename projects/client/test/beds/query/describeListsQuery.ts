@@ -5,12 +5,12 @@ import type { ListsType } from '$lib/requests/models/ListsType.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
 import { OfficialListsResponseMock } from '$mocks/data/lists/response/OfficialListsResponseMock.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 type DescribeListsQueryProps<T> = {
   name: string;
@@ -27,11 +27,7 @@ export function describeListsQuery<T>({
   personal,
   officialUrl,
 }: DescribeListsQueryProps<T>) {
-  const readLists = (type: ListsType) =>
-    runQuery({
-      factory: () => createTestBedQuery(query(type)),
-      mapper: (response) => response?.data,
-    });
+  const readLists = (type: ListsType) => readFetchedData(query(type));
 
   describe(name, () => {
     it(`should query for the popular personal lists that contain ${subject}`, async () => {
@@ -78,7 +74,7 @@ export function describeListsQuery<T>({
 
       const requests = await invalidate(InvalidateAction.Listed);
 
-      expect(requests).toEqual([`GET ${new URL(personal.url).pathname}`]);
+      expect(requests).toEqual([toRequestLabel('GET', personal.url)]);
     });
 
     it('should not refetch when a list is liked', async () => {

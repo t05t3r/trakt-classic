@@ -1,9 +1,12 @@
 import { goto } from '$app/navigation';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useWatchedFilter } from './useWatchedFilter.ts';
 
 const HIDE_X = { param: 'hide_x', value: 'on' };
@@ -19,6 +22,30 @@ describe('store: useWatchedFilter', () => {
     const { filter: reading } = await renderStore(() => useWatchedFilter());
 
     expect(await readKnown(reading)).toBe(filter);
+  });
+
+  it.each([
+    { search: '', hides: false },
+    { search: '?fade=watched', hides: false },
+    { search: '?hide=watched', hides: true },
+    { search: '?fade=watched&hide=watched', hides: true },
+  ])('should read $search as hiding: $hides', async ({ search, hides }) => {
+    openAt(`/shows/silo${search}`);
+    const { hides: reading } = await renderStore(() => useWatchedFilter());
+
+    expect(await readKnown(reading)).toBe(hides);
+  });
+
+  it('should emit no change of hiding on a fade toggle', async () => {
+    followReplaces('/shows/silo');
+    const { filter, hides, set } = await renderStore(() => useWatchedFilter());
+    const seen = collectStates(hides);
+
+    await set('fade');
+    await vi.waitFor(async () => expect(await readKnown(filter)).toBe('fade'));
+    await waitNegativeClaim();
+
+    expect(seen).toEqual([false]);
   });
 
   it('should read hide when the URL holds both', async () => {

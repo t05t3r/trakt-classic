@@ -10,27 +10,26 @@ import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { http, HttpResponse, type HttpResponseResolver } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { load } from './+page.ts';
+import { load, ssr } from './+page.ts';
 
 const SLUG = ShowSiloMappedMock.slug;
 const SEASON = EpisodeSiloMappedMock.season;
 const EPISODE = EpisodeSiloMappedMock.number;
 
-const runLoad = async () => {
-  const { event, queryClient } = mockLoadEvent({
+const runLoad = () =>
+  mockLoadEvent({
     load,
     params: { slug: SLUG, season: String(SEASON), episode: String(EPISODE) },
-  });
-
-  await load(event);
-
-  return queryClient;
-};
+  }).run();
 
 const serveSummary = (answer: HttpResponseResolver) =>
   server.use(http.get(SILO_EPISODE_SUMMARY_URL, answer));
 
 describe('load: episode summary', () => {
+  it('should not render on the server', () => {
+    expect(ssr).toBe(false);
+  });
+
   it('should leave the episode summary in the query cache for the page', async () => {
     const queryClient = await runLoad();
 

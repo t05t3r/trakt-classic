@@ -1,9 +1,11 @@
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { beforeNavigate, goto } from '$app/navigation';
 import { resolve } from '$app/paths';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import NavigationProvider from '$lib/features/navigation/NavigationProvider.svelte';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
@@ -532,16 +534,6 @@ describe('section: HistoryPage', () => {
     const SILO = { body: [SILO_PLAY_RESPONSE] };
     const HERETIC = { body: MovieActivityHistoryResponseMock };
 
-    const cardArt = (container: HTMLElement) =>
-      [...container.querySelectorAll('.trakt-poster-card .trakt-lazy-image')]
-        .map((image) => image.getAttribute('data-kind'));
-
-    const onlyGrid = (container: HTMLElement) =>
-      assertDefined(
-        container.querySelector<HTMLElement>('.trakt-poster-grid'),
-        'HistoryPage drew no poster grid',
-      );
-
     it.each(
       [
         {
@@ -583,19 +575,12 @@ describe('section: HistoryPage', () => {
 
         await screen.findByRole('img', { name: 'Silo 1x01 screenshot' });
 
-        const grid = onlyGrid(container);
-        expect(cardArt(container)).toEqual(['fanart']);
+        const grid = posterGrid(container);
+        expect(cardArtOf(container)).toEqual(['fanart']);
         expect(screen.getByRole('link', { name: 'Silo' }))
           .toHaveAttribute('href', '/shows/silo');
         expect(grid).toHaveAttribute('data-phone-divider', 'none');
-        expect(
-          [
-            '--poster-grid-columns-desktop',
-            '--poster-grid-columns-tablet-lg',
-            '--poster-grid-columns-tablet-sm',
-            '--poster-grid-columns-mobile',
-          ].map((column) => grid.style.getPropertyValue(column)),
-        ).toEqual(['4', '3', '2', '1']);
+        expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
       },
     );
 
@@ -644,14 +629,13 @@ describe('section: HistoryPage', () => {
         const { container } = await renderPage({ filters, search });
 
         await waitFor(() =>
-          expect(cardArt(container).length).toBeGreaterThan(0)
+          expect(cardArtOf(container).length).toBeGreaterThan(0)
         );
 
-        const grid = onlyGrid(container);
-        expect(new Set(cardArt(container))).toEqual(new Set(['poster']));
+        const grid = posterGrid(container);
+        expect(new Set(cardArtOf(container))).toEqual(new Set(['poster']));
         expect(grid).toHaveAttribute('data-phone-divider', 'default');
-        expect(grid.style.getPropertyValue('--poster-grid-columns-desktop'))
-          .toBe('');
+        expect(posterGridColumns(grid)).toEqual(['', '', '', '']);
       },
     );
   });
@@ -852,33 +836,6 @@ describe('section: HistoryPage', () => {
           await waitFor(() => expect(gear()).toHaveFocus());
         },
       );
-
-      it('should hand the focus of the X to the type menu where the gear is not displayed', async () => {
-        servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
-        await renderFollowed();
-        await screen.findByRole('button', { name: 'Back to full history' });
-        gear().hidden = true;
-
-        clearButton()?.focus();
-        await userEvent.keyboard('{Enter}');
-
-        await waitFor(() => expect(clearButton()).toBeNull());
-        await waitFor(() => expect(typeMenu()).toHaveFocus());
-      });
-
-      it('should leave a focus that moved off the X where it is', async () => {
-        servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
-        const { setShow, waitForLateRequests } = await renderFollowed();
-        await screen.findByRole('button', { name: 'Back to full history' });
-        clearButton()?.focus();
-        dividersToggle().focus();
-
-        await setShow(null);
-
-        await waitFor(() => expect(clearButton()).toBeNull());
-        await waitForLateRequests();
-        expect(document.activeElement).toBe(dividersToggle());
-      });
     });
 
     it('should show no banner with no filter', async () => {

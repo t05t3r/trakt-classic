@@ -105,6 +105,15 @@ describe('AdditionalStats', () => {
     );
   });
 
+  it('should leave out a row with no values', () => {
+    const empty: StatsRow = { key: 'writers', label: 'Writers', values: [] };
+
+    render(AdditionalStats, { props: { rows: [empty, GENRES] } });
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.queryByText('Writers')).toBeNull();
+  });
+
   it('should render nothing without rows', () => {
     const { container } = render(AdditionalStats, { props: { rows: [] } });
 

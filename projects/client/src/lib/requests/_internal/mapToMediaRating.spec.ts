@@ -97,6 +97,44 @@ describe('util: mapToMediaRating', () => {
     expect(result.trakt).to.equal(undefined);
   });
 
+  describe('Rotten Tomatoes', () => {
+    const RT_URL = 'https://www.rottentomatoes.com/m/gotti_2018';
+
+    const rottenOf = (rating: number | null, userRating: number) =>
+      mapToMediaRating({
+        ...baseResponse,
+        rotten_tomatoes: { rating, user_rating: userRating, link: RT_URL },
+      }).rotten;
+
+    it('should map a 0% critic score as a score', () => {
+      expect(rottenOf(0, 45)).to.deep.equal({
+        critic: 0,
+        audience: 0.45,
+        url: RT_URL,
+      });
+    });
+
+    it('should leave out an audience score of 0, which the API sends when there is none', () => {
+      expect(rottenOf(92, 0)).to.deep.equal({
+        critic: 0.92,
+        audience: undefined,
+        url: RT_URL,
+      });
+    });
+
+    it('should keep the audience score when there is no critic score', () => {
+      expect(rottenOf(null, 70)).to.deep.equal({
+        critic: undefined,
+        audience: 0.7,
+        url: RT_URL,
+      });
+    });
+
+    it('should drop the block when both scores are missing', () => {
+      expect(rottenOf(null, 0)).to.equal(undefined);
+    });
+  });
+
   it('should treat a null MAL rating as absent (non-anime)', () => {
     const result = mapToMediaRating({
       ...baseResponse,

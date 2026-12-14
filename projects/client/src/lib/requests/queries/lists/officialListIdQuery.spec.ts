@@ -2,13 +2,12 @@ import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
 import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
 import { LIST_SEARCH_URL } from '$mocks/data/search/LIST_SEARCH_URL.ts';
 import { ListSearchResponseMock } from '$mocks/data/search/response/ListSearchResponseMock.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import type { SearchResultResponse } from '@trakt/api';
 import { describe, expect, it } from 'vitest';
 import { officialListIdQuery } from './officialListIdQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
 const SLUG = OfficialListSummaryResponseMock.ids.slug;
 
@@ -26,10 +25,7 @@ const OTHER_OFFICIAL_RESULT: SearchResultResponse = {
 };
 
 function readOfficialId(slug: string) {
-  return runQuery({
-    factory: () => createTestBedQuery(officialListIdQuery({ slug })),
-    waitFor: (result) => result.isFetched,
-  }).then((result) => result.data);
+  return readFetchedData(officialListIdQuery({ slug }));
 }
 
 describe('officialListIdQuery', () => {

@@ -1,4 +1,5 @@
 import type { StepLink } from '$lib/components/pagination/StepLink.ts';
+import type { WatchedFilterMenuProps } from '$lib/features/filters/WatchedFilterMenuProps.ts';
 import type { Snippet } from 'svelte';
 
 export type SidenavFrameProps = {
@@ -6,7 +7,9 @@ export type SidenavFrameProps = {
   prev?: StepLink;
   next?: StepLink;
   loading?: boolean;
-  eye?: Snippet;
+  eye?: Pick<WatchedFilterMenuProps, 'value' | 'onValueChange'>;
+  // Drawn before the eye, on its line at the title's end.
+  controls?: Snippet;
   description?: Snippet;
   nav?: Snippet;
   children: Snippet;

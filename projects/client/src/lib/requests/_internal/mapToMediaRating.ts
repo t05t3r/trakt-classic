@@ -49,14 +49,23 @@ export function mapToMediaRating(
   };
 
   const mapRottenRating = () => {
+    const toShare = (score: number | Nil) =>
+      score == null ? undefined : score / 100;
+
     const { rotten_tomatoes: rotten } = ratings;
-    if (!rotten?.rating) {
+    if (!rotten) {
+      return;
+    }
+
+    // The API sends 0, not null, for a missing audience score.
+    const audience = rotten.user_rating || null;
+    if (rotten.rating == null && audience == null) {
       return;
     }
 
     return {
-      critic: rotten.rating / 100,
-      audience: rotten.user_rating && rotten.user_rating / 100,
+      critic: toShare(rotten.rating),
+      audience: toShare(audience),
       url: prependHttps(rotten.link),
     };
   };

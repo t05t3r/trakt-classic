@@ -1,7 +1,12 @@
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { fadeCellOf } from '$test/beds/media/fadeCellOf.ts';
+import { fadeCells } from '$test/beds/media/fadeCells.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
@@ -22,7 +27,6 @@ import SeasonsBlock from './SeasonsBlock.svelte';
 // The list icon renders only once a layout matches.
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
-const SHOW_PATH = '/shows/silo';
 // A season's counts come from each test; its stats play no part.
 const SEASON_PROGRESS = assertDefined(ShowSiloProgressMappedMock.seasons.at(0));
 
@@ -47,13 +51,6 @@ function heading() {
 function cardTitles() {
   return screen.getAllByRole('heading', { level: 3 })
     .map((title) => title.textContent?.trim());
-}
-
-function cardOf(container: HTMLElement, title: string): HTMLElement {
-  const card = [...container.querySelectorAll<HTMLElement>('.sortable-item')]
-    .find((cell) => cell.querySelector('h3')?.textContent?.trim() === title);
-  if (!card) throw new Error(`no card titled ${title}`);
-  return card;
 }
 
 describe('component: SeasonsBlock', () => {
@@ -122,29 +119,22 @@ describe('component: SeasonsBlock', () => {
     openAt(SHOW_PATH);
     const { container } = await renderBlock();
 
-    const grid = container.querySelector<HTMLElement>('.trakt-poster-grid');
-    expect(
-      [
-        '--poster-grid-columns-desktop',
-        '--poster-grid-columns-tablet-lg',
-        '--poster-grid-columns-tablet-sm',
-        '--poster-grid-columns-mobile',
-      ].map((name) => grid?.style.getPropertyValue(name)),
-    ).toEqual(['5', '4', '3', '2']);
+    const grid = posterGrid(container);
+    expect(posterGridColumns(grid)).toEqual(['5', '4', '3', '2']);
   });
 
   it('should link a card to its season and print its episode count', async () => {
     openAt(SHOW_PATH);
     const { container } = await renderBlock();
 
-    const card = cardOf(container, 'Season 3');
+    const card = fadeCellOf(container, 'Season 3');
     expect(
       within(card).getAllByRole('link', { name: /Season 3$/ })
         .map((link) => link.getAttribute('href')),
     ).toEqual(['/shows/silo/seasons/3', '/shows/silo/seasons/3']);
     expect(within(card).getByRole('heading', { level: 4 }))
       .toHaveTextContent(/^1 episode$/);
-    expect(cardOf(container, 'Season 1').querySelector('h4'))
+    expect(fadeCellOf(container, 'Season 1').querySelector('h4'))
       .toHaveTextContent(/^10 episodes$/);
   });
 
@@ -160,7 +150,7 @@ describe('component: SeasonsBlock', () => {
     openAt(SHOW_PATH);
     const { container } = await renderBlock();
 
-    const rated = cardOf(container, 'Season 1');
+    const rated = fadeCellOf(container, 'Season 1');
     const corner = await within(rated).findByRole('img', {
       name: 'Your rating: 8',
     });
@@ -180,7 +170,7 @@ describe('component: SeasonsBlock', () => {
       },
     });
 
-    const specialsCard = cardOf(container, 'Specials');
+    const specialsCard = fadeCellOf(container, 'Specials');
     await within(specialsCard).findByRole('button', {
       name: 'Add or remove "Specials of Silo" from lists',
     });
@@ -191,7 +181,7 @@ describe('component: SeasonsBlock', () => {
         'Add or remove "Specials of Silo" from lists',
       ]);
     expect(
-      within(cardOf(container, 'Season 1')).getByRole('button', {
+      within(fadeCellOf(container, 'Season 1')).getByRole('button', {
         name: 'Mark "Season 1 of Silo" as watched',
       }),
     ).toHaveAttribute('data-action', 'watch');
@@ -201,7 +191,9 @@ describe('component: SeasonsBlock', () => {
     openAt(SHOW_PATH);
     const { container } = await renderBlock();
 
-    const bar = within(cardOf(container, 'Season 2')).getByRole('progressbar');
+    const bar = within(fadeCellOf(container, 'Season 2')).getByRole(
+      'progressbar',
+    );
     expect(bar).toHaveAccessibleName('1 of 7 episodes watched');
     expect(bar).toHaveAttribute('aria-valuenow', '14');
   });
@@ -225,7 +217,7 @@ describe('component: SeasonsBlock', () => {
       },
     });
 
-    const card = cardOf(container, 'Season 1');
+    const card = fadeCellOf(container, 'Season 1');
     expect(within(card).queryByRole('progressbar')).toBeNull();
     expect(card.querySelector('.titles')).toHaveClass('has-progress');
   });
@@ -239,7 +231,7 @@ describe('component: SeasonsBlock', () => {
       },
     });
 
-    const card = cardOf(container, 'Specials');
+    const card = fadeCellOf(container, 'Specials');
     expect(within(card).queryByRole('progressbar')).toBeNull();
     expect(card.querySelector('.titles')).toHaveClass('has-progress');
   });
@@ -248,9 +240,9 @@ describe('component: SeasonsBlock', () => {
     openAt(`${SHOW_PATH}?fade=watched`);
     const { container } = await renderBlock();
 
-    expect(cardOf(container, 'Season 1')).toHaveClass('is-faded');
-    expect(cardOf(container, 'Season 2')).not.toHaveClass('is-faded');
-    expect(cardOf(container, 'Season 3')).not.toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Season 2')).not.toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Season 3')).not.toHaveClass('is-faded');
   });
 
   it('should not count a season with no aired episodes as watched', async () => {
@@ -272,7 +264,7 @@ describe('component: SeasonsBlock', () => {
       },
     });
 
-    expect(cardOf(container, 'Season 3')).not.toHaveClass('is-faded');
+    expect(fadeCellOf(container, 'Season 3')).not.toHaveClass('is-faded');
   });
 
   it('should hide the watched seasons and keep the count', async () => {
@@ -319,8 +311,8 @@ describe('component: SeasonsBlock', () => {
       openAt(`${SHOW_PATH}?fade=watched`);
       const { container } = await renderBlock(watchedProps);
 
-      expect(cardOf(container, 'Season 1')).toHaveClass('is-faded');
-      expect(cardOf(container, 'Specials')).not.toHaveClass('is-faded');
+      expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded');
+      expect(fadeCellOf(container, 'Specials')).not.toHaveClass('is-faded');
     });
 
     it('should never hide the specials under Hide watched', async () => {
@@ -338,7 +330,7 @@ describe('component: SeasonsBlock', () => {
         progress: LOADING_STATUS,
       });
 
-      expect(container.querySelectorAll('.sortable-item')).toHaveLength(0);
+      expect(fadeCells(container)).toHaveLength(0);
     });
 
     it('should offer Retry on a failed progress read, and retry it', async () => {

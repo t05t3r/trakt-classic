@@ -1,7 +1,12 @@
 import { WriteError } from '$lib/features/media-actions/WriteError.ts';
+import { DEFAULT_RETRY_AFTER_SECONDS } from '$lib/utils/requests/DEFAULT_RETRY_AFTER_SECONDS.ts';
+import { MAX_RETRY_AFTER_SECONDS } from '$lib/utils/requests/MAX_RETRY_AFTER_SECONDS.ts';
+import { parseRetryAfter } from '$lib/utils/requests/parseRetryAfter.ts';
+import { RATE_LIMITED } from '$lib/utils/requests/RATE_LIMITED.ts';
+import { time } from '$lib/utils/timing/time.ts';
 import type { Observable } from 'rxjs';
-import { MAX_RETRY_AFTER_SECONDS } from './MAX_RETRY_AFTER_SECONDS.ts';
 import { WRITE_ATTEMPT_TIMEOUT_MS } from './WRITE_ATTEMPT_TIMEOUT_MS.ts';
+import { WRITE_GAP_MS } from './WRITE_GAP_MS.ts';
 
 export type WriteTask = (
   params: { onResponse: (response: Response) => void; signal: AbortSignal },
@@ -12,21 +17,23 @@ export type WriteQueue = {
   dispose: () => void;
 };
 
-export type CreateWriteQueueParams = { sessionExpired$: Observable<void> };
+export type CreateWriteQueueParams = {
+  sessionExpired$: Observable<void>;
+  gapMs?: number;
+};
 
 type Attempt =
   | { ok: true }
   | { ok: false; status?: number; retryAfter?: number };
 
 const LIMIT_REACHED = 420;
-const RATE_LIMITED = 429;
-const DEFAULT_RETRY_AFTER_SECONDS = 2;
 
-function parseRetryAfter(value: string | null): number | undefined {
-  if (value === null || value.trim() === '') return;
-
-  const seconds = Number(value);
-  return Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
+function isRateLimited(
+  attempt: Attempt,
+): attempt is Extract<Attempt, { ok: false }> & {
+  status: typeof RATE_LIMITED;
+} {
+  return !attempt.ok && attempt.status === RATE_LIMITED;
 }
 
 type SettleWithinParams = {
@@ -87,12 +94,7 @@ function toWriteError(
 ): WriteError | undefined {
   if (attempt.ok) return;
   if (closed) return sessionExpiredError();
-  if (attempt.status === RATE_LIMITED) {
-    return new WriteError({
-      class: 'rate-limited',
-      retryAfter: attempt.retryAfter,
-    });
-  }
+  if (isRateLimited(attempt)) return rateLimitedError(attempt);
   if (attempt.status === LIMIT_REACHED) {
     return new WriteError({ class: 'limit-reached' });
   }
@@ -100,15 +102,23 @@ function toWriteError(
   return new WriteError({ class: 'failed' });
 }
 
+function rateLimitedError({ retryAfter }: { retryAfter?: number }): WriteError {
+  return new WriteError({ class: 'rate-limited', retryAfter });
+}
+
 function sessionExpiredError(): WriteError {
   return new WriteError({ class: 'session-expired' });
 }
 
 export function createWriteQueue(
-  { sessionExpired$ }: CreateWriteQueueParams,
+  { sessionExpired$, gapMs = WRITE_GAP_MS }: CreateWriteQueueParams,
 ): WriteQueue {
   const closeListeners = new Set<() => void>();
-  const state = { closed: false, tail: Promise.resolve() };
+  const state: { closed: boolean; tail: Promise<void>; nextStartAt: number } = {
+    closed: false,
+    tail: Promise.resolve(),
+    nextStartAt: 0,
+  };
 
   const close = () => {
     state.closed = true;
@@ -116,18 +126,50 @@ export function createWriteQueue(
     closeListeners.clear();
   };
 
-  const waitUnlessClosed = (seconds: number) =>
+  const waitUnlessClosed = (ms: number) =>
     new Promise<void>((resolve) => {
-      if (state.closed) return resolve();
+      if (state.closed || ms <= 0) return resolve();
 
       const wake = () => {
         clearTimeout(timeout);
         closeListeners.delete(wake);
         resolve();
       };
-      const timeout = setTimeout(wake, seconds * 1000);
+      const timeout = setTimeout(wake, ms);
       closeListeners.add(wake);
     });
+
+  // Past the cap a write fails at once, so no wait outlasts it or overflows the timer.
+  const waitForStart = async ({ retryAfter }: { retryAfter?: number } = {}) => {
+    if (state.closed) throw sessionExpiredError();
+
+    const wait = state.nextStartAt - performance.now();
+    if (wait > time.seconds(MAX_RETRY_AFTER_SECONDS)) {
+      throw rateLimitedError({ retryAfter });
+    }
+
+    await waitUnlessClosed(wait);
+    if (state.closed) throw sessionExpiredError();
+
+    state.nextStartAt = performance.now() + gapMs;
+  };
+
+  // A 429 pauses every write behind it, not only its own retry.
+  const pauseAfter = (attempt: Attempt) => {
+    if (!isRateLimited(attempt)) return;
+
+    const retryAfter = attempt.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
+    state.nextStartAt = Math.max(
+      state.nextStartAt,
+      performance.now() + time.seconds(retryAfter),
+    );
+  };
+
+  const runAndPause = async (task: WriteTask) => {
+    const result = await runAttempt(task);
+    pauseAfter(result);
+    return result;
+  };
 
   const settle = (attempt: Attempt) => {
     const error = toWriteError(attempt, state.closed);
@@ -135,16 +177,12 @@ export function createWriteQueue(
   };
 
   const execute = async (task: WriteTask) => {
-    const first = await runAttempt(task);
-    if (first.ok || first.status !== RATE_LIMITED) return settle(first);
+    await waitForStart();
+    const first = await runAndPause(task);
+    if (!isRateLimited(first)) return settle(first);
 
-    const wait = first.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
-    if (wait > MAX_RETRY_AFTER_SECONDS) return settle(first);
-
-    await waitUnlessClosed(wait);
-    if (state.closed) throw sessionExpiredError();
-
-    return settle(await runAttempt(task));
+    await waitForStart(first);
+    return settle(await runAndPause(task));
   };
 
   const enqueue = (task: WriteTask) => {

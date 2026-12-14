@@ -76,6 +76,24 @@ const SILO_HISTORY = assertDefined(
   WatchedShowsMappedMock.find(({ id }) => id === SILO_SHOW_PROPS.media.id),
 );
 
+async function statesWhileRefetching(field: 'hasPlay' | 'hasPlayHeld') {
+  const { played, unplayed, writer } = await renderSettledHistory(() => ({
+    played: useWatchedState(HERETIC_MOVIE_PROPS),
+    unplayed: useWatchedState(UNWATCHED_MOVIE),
+    writer: useWatched(OTHER_UNWATCHED_MOVIE),
+  }));
+  const playedStates = collectDistinctStates(played[field]);
+  const unplayedStates = collectDistinctStates(unplayed[field]);
+  const refetch = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
+
+  const added = writer.add();
+  await refetch.requested;
+  refetch.release();
+  await added;
+
+  return { playedStates, unplayedStates };
+}
+
 async function readIsWatched(props: ExtendedMediaStoreProps) {
   const { isWatched } = await renderSettledHistory(() =>
     useWatchedState(props)
@@ -542,19 +560,9 @@ describe('store: useWatchedState', () => {
     });
 
     it('should read not known for a Play and for no Play while the history refetches', async () => {
-      const { played, unplayed, writer } = await renderSettledHistory(() => ({
-        played: useWatchedState(HERETIC_MOVIE_PROPS),
-        unplayed: useWatchedState(UNWATCHED_MOVIE),
-        writer: useWatched(OTHER_UNWATCHED_MOVIE),
-      }));
-      const playedStates = collectDistinctStates(played.hasPlay);
-      const unplayedStates = collectDistinctStates(unplayed.hasPlay);
-      const refetch = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-
-      const added = writer.add();
-      await refetch.requested;
-      refetch.release();
-      await added;
+      const { playedStates, unplayedStates } = await statesWhileRefetching(
+        'hasPlay',
+      );
 
       expect(playedStates).toEqual([true, undefined, true]);
       expect(unplayedStates).toEqual([false, undefined, false]);
@@ -572,19 +580,9 @@ describe('store: useWatchedState', () => {
     });
 
     it('should keep the last known Play and no Play while the history refetches', async () => {
-      const { played, unplayed, writer } = await renderSettledHistory(() => ({
-        played: useWatchedState(HERETIC_MOVIE_PROPS),
-        unplayed: useWatchedState(UNWATCHED_MOVIE),
-        writer: useWatched(OTHER_UNWATCHED_MOVIE),
-      }));
-      const playedStates = collectDistinctStates(played.hasPlayHeld);
-      const unplayedStates = collectDistinctStates(unplayed.hasPlayHeld);
-      const refetch = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-
-      const added = writer.add();
-      await refetch.requested;
-      refetch.release();
-      await added;
+      const { playedStates, unplayedStates } = await statesWhileRefetching(
+        'hasPlayHeld',
+      );
 
       expect(playedStates).toEqual([true]);
       expect(unplayedStates).toEqual([false]);

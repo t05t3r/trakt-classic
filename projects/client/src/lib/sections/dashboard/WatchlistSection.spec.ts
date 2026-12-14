@@ -1,24 +1,26 @@
+import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useRowCount } from '$lib/stores/useRowCount.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
 import { SYNC_WATCHLIST_REMOVE_URL } from '$mocks/data/sync/SYNC_WATCHLIST_REMOVE_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { cards } from '$test/beds/dashboard/cards.ts';
 import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
+import { movieReleasesQuery } from '$lib/requests/queries/movies/movieReleasesQuery.ts';
 import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -30,9 +32,9 @@ const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 type WatchlistResponse = typeof WatchlistPreviewResponseMock;
 
-const BATMAN = assertDefined(WatchlistPreviewResponseMock.at(0));
-
-const UNRELEASED_BATMAN_LIST: WatchlistResponse = [BATMAN].map((item) =>
+const UNRELEASED_BATMAN_LIST: WatchlistResponse = [WATCHLIST_MOVIE_ROW].map((
+  item,
+) =>
   item.movie
     ? { ...item, movie: { ...item.movie, released: '2999-01-01' } }
     : item
@@ -41,7 +43,7 @@ const UNRELEASED_BATMAN_LIST: WatchlistResponse = [BATMAN].map((item) =>
 // Eighteen copies of the first movie fill the three desktop rows of six.
 const EIGHTEEN_ITEMS: WatchlistResponse = Array.from(
   { length: 18 },
-  (_, index) => ({ ...BATMAN, id: index + 1, rank: index + 1 }),
+  (_, index) => ({ ...WATCHLIST_MOVIE_ROW, id: index + 1, rank: index + 1 }),
 );
 
 // One route serves the strip's preview and the ids-only watchlist Snapshot.
@@ -75,6 +77,35 @@ async function readyFixtureCards() {
   return { region, movie, show, season, episode };
 }
 
+const BATMAN_RELEASES_QUERIES = {
+  queryKey: movieReleasesQuery({
+    slug: assertDefined(WATCHLIST_MOVIE_ROW.movie).ids.slug,
+  })
+    .queryKey,
+};
+
+// The unreleased movie's card, once any releases read it started has landed, so none leaks into the next case.
+async function readyUnreleasedBatman() {
+  serve(() => pagedResponse({ body: UNRELEASED_BATMAN_LIST }));
+  const { region, hooks } = await renderSection({
+    ...SECTION,
+    factory: () => ({ waitForQueriesIdle: useWaitForQueriesIdle() }),
+  });
+  const [movie] = await readyCards({
+    region,
+    selector: CARD_SELECTOR,
+    count: 1,
+  });
+  if (!movie) throw new Error('no card');
+
+  await within(movie).findByRole('button', {
+    name: 'Add or remove "The Batman" from lists',
+  });
+  await hooks.waitForQueriesIdle(BATMAN_RELEASES_QUERIES);
+
+  return movie;
+}
+
 function seeMore(region: HTMLElement) {
   return within(region).getByRole('link', { name: /on your watchlist$/ });
 }
@@ -94,13 +125,9 @@ describe('section: WatchlistSection', () => {
 
       const region = await renderSection(SECTION);
 
-      const heading = within(region).getByRole('heading', { level: 2 });
-      expect(region).toHaveAttribute('aria-busy', 'true');
-      expect(heading).toHaveTextContent('Watchlist');
-      expect(pendingSpinnerOf(heading)).not.toBeNull();
+      expectLoadingHeader(region, 'Watchlist');
       expect(region.querySelector('.help-text'))
         .toHaveTextContent('Sorted by Rank');
-      expect(region.querySelector('.trakt-empty-state')).toBeNull();
       expect(cards(region, CARD_SELECTOR)).toEqual([]);
     });
 
@@ -114,6 +141,7 @@ describe('section: WatchlistSection', () => {
 
     it('should drop the gap under its help text', async () => {
       const region = await renderSection(SECTION);
+      await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
 
       expect(region.querySelector('.trakt-section-header'))
         .toHaveAttribute('data-help-text-gap', 'none');
@@ -271,13 +299,14 @@ describe('section: WatchlistSection', () => {
       );
     });
 
-    it('should mark an episode card with its type ribbon, and no other card', async () => {
+    it('should tag an episode card with its type, and no other card', async () => {
       const { region, episode } = await readyFixtureCards();
 
-      expect(region.querySelectorAll('.trakt-art-ribbon'))
+      expect(region.querySelectorAll('.trakt-episode-type-tag'))
         .toHaveLength(1);
-      expect(episode.querySelector('.trakt-art-ribbon'))
-        .toHaveTextContent('Series Premiere');
+      expect(
+        episode.querySelector('.trakt-art-corner-tag .trakt-episode-type-tag'),
+      ).toHaveTextContent('Series Premiere');
     });
 
     it('should give a movie card the smaller watch and list icons and the community rating', async () => {
@@ -305,7 +334,7 @@ describe('section: WatchlistSection', () => {
       serve(
         () =>
           pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 }),
-        () => [BATMAN],
+        () => [WATCHLIST_MOVIE_ROW],
       );
       const { movie } = await readyFixtureCards();
 
@@ -340,41 +369,14 @@ describe('section: WatchlistSection', () => {
     });
 
     it('should hide the community rating of an unreleased movie', async () => {
-      serve(() => pagedResponse({ body: UNRELEASED_BATMAN_LIST }));
-      const region = await renderSection(SECTION);
-      const [movie] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!movie) throw new Error('no card');
-
-      await within(movie).findByRole('button', {
-        name: 'Add or remove "The Batman" from lists',
-      });
+      const movie = await readyUnreleasedBatman();
 
       expect(movie.querySelector('.trakt-community-rating')).toBeNull();
     });
 
     it('should show the community rating of an unreleased movie to a user who displays early ratings', async () => {
-      server.use(
-        http.get(
-          USER_SETTINGS_URL,
-          () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-        ),
-      );
-      serve(() => pagedResponse({ body: UNRELEASED_BATMAN_LIST }));
-      const region = await renderSection(SECTION);
-      const [movie] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!movie) throw new Error('no card');
-
-      await within(movie).findByRole('button', {
-        name: 'Add or remove "The Batman" from lists',
-      });
+      serveEarlyRatings();
+      const movie = await readyUnreleasedBatman();
 
       expect(movie.querySelector('.trakt-community-rating'))
         .toHaveTextContent('80%');
@@ -422,8 +424,8 @@ describe('section: WatchlistSection', () => {
 
       const grid = region.querySelector('.trakt-row-reveal-grid');
       expect(grid).toHaveAttribute('data-variant', 'posters');
-      expect(grid).toHaveAttribute('data-bottom-gap', 'default');
-      expect(grid?.getAttribute('style')).toBe(
+      const cells = region.querySelector('.trakt-row-reveal-cells');
+      expect(cells?.getAttribute('style')).toBe(
         '--row-reveal-columns-desktop: 6; --row-reveal-columns-tablet: 4; --row-reveal-columns-mobile: 2;',
       );
     });

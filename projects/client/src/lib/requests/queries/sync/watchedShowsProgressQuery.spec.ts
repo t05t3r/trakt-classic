@@ -11,15 +11,14 @@ import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import {
   type WatchedShowsProgressParams,
@@ -42,21 +41,13 @@ const SORTED_PARAMS: WatchedShowsProgressParams = {
   hideCompleted: true,
 };
 
-function readEntries(params?: WatchedShowsProgressParams) {
-  return runQuery({
-    factory: () =>
-      createTestBedInfiniteQuery(watchedShowsProgressQuery(params)),
-    mapper: mapToEntries,
-  });
-}
-
 async function readWithSearches(params?: WatchedShowsProgressParams) {
   const searches = recordSearches(
     WATCHED_PROGRESS_URL,
     WatchedProgressResponseMock,
   );
 
-  const entries = await readEntries(params);
+  const entries = await readFetchedEntries(watchedShowsProgressQuery(params));
 
   return {
     entries,
@@ -148,7 +139,7 @@ describe('watchedShowsProgressQuery', () => {
         ],
       });
 
-      expect(await readEntries()).toEqual([
+      expect(await readFetchedEntries(watchedShowsProgressQuery())).toEqual([
         expect.objectContaining({
           show: ShowDevsMappedMock,
           lastWatchedAt: null,

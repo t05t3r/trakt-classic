@@ -8,13 +8,15 @@ import type { Observable } from 'rxjs';
 
 export type ProgressListValues = Readonly<{
   filters: ProgressFilters<'watched'>;
-  watched: WatchedFilter | null;
+  // Hide reads the rows with hide_completed: a read of its own.
+  hidesCompleted: boolean;
   show: number | null;
   page: number;
 }>;
 
 type UseProgressListParams = {
   values: ProgressListValues;
+  watched: Observable<WatchedFilter | null>;
   replacePage: (page: number) => void;
 };
 
@@ -22,7 +24,7 @@ const undatedRank = ({ lastWatchedAt }: WatchedShowProgress) =>
   Number(lastWatchedAt === null);
 
 export function useProgressList(
-  { values: { filters, watched, show, page }, replacePage }:
+  { values: { filters, hidesCompleted, show, page }, watched, replacePage }:
     UseProgressListParams,
 ): Observable<ProgressReading> {
   const sort = toRequestSort(filters);
@@ -32,7 +34,7 @@ export function useProgressList(
     params: {
       sortBy: sort.by,
       sortHow: sort.how,
-      hideCompleted: watched === 'hide',
+      hideCompleted: hidesCompleted,
     },
     select: ({ watched: rows }) => {
       const shown = show === null

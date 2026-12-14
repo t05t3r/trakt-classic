@@ -6,7 +6,6 @@
     label,
     pressed,
     onToggle,
-    size = 'toolbar',
     pressedTint = 'selected',
     children,
   }: IconToggleProps = $props();
@@ -17,7 +16,6 @@
   class="trakt-icon-toggle"
   aria-label={label}
   aria-pressed={pressed}
-  data-size={size}
   data-pressed-tint={pressedTint}
   onclick={onToggle}
   {@attach hint(() => ({ content: label }))}
@@ -26,6 +24,8 @@
 </button>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-icon-toggle {
     display: inline-flex;
     padding: var(--ni-0);
@@ -40,14 +40,7 @@
     }
 
     :global(svg) {
-      width: var(--icon-size-sort-direction);
-      height: var(--icon-size-sort-direction);
-      stroke-width: var(--icon-stroke-chrome);
-    }
-
-    &[data-size='heading'] :global(svg) {
-      width: var(--icon-size-heading);
-      height: var(--icon-size-heading);
+      @include control-glyph;
     }
   }
 </style>

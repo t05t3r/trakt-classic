@@ -1,26 +1,14 @@
-import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
+import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
-import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import type { JsonBodyType } from 'msw';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
-
-type CommentPages = Paginatable<MediaComment>;
 
 type DescribeCommentsQueryProps = {
   name: string;
   subject: string;
-  query: () => CreateInfiniteQueryOptions<
-    CommentPages,
-    Error,
-    InfiniteData<CommentPages>,
-    QueryKey,
-    number
-  >;
+  query: () => InfiniteQuery<MediaComment>;
   url: string;
   response: JsonBodyType;
   mapped: ReadonlyArray<MediaComment>;
@@ -34,11 +22,7 @@ export function describeCommentsQuery({
   response,
   mapped,
 }: DescribeCommentsQueryProps) {
-  const readComments = () =>
-    runQuery({
-      factory: () => createTestBedInfiniteQuery(query()),
-      mapper: mapToEntries,
-    });
+  const readComments = () => readFetchedEntries(query());
 
   describe(name, () => {
     it(`should query for comments on ${subject}`, async () => {

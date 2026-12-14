@@ -1,16 +1,30 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { navigating } from '$test/mocks/navigating.svelte.ts';
-import type { NavigationType } from '@sveltejs/kit';
+import type { NavigationTarget, NavigationType } from '@sveltejs/kit';
 import { onTestFinished } from 'vitest';
 
-// The mocked `navigating` shows a navigation in flight until the spec lands or cancels it.
+function toTarget(path: string): NavigationTarget {
+  return {
+    params: null,
+    route: { id: null },
+    url: new URL(path, window.location.href),
+    scroll: null,
+  };
+}
+
+// The mocked `navigating` shows a navigation in flight, to `path` when given, until the spec lands or cancels it.
 export function startNavigation(
   type: Exclude<NavigationType, 'enter'> = 'link',
+  path?: string,
 ) {
   const complete = Promise.withResolvers<void>();
   // As in SvelteKit, a cancelled navigation's rejection is handled off the chain.
   complete.promise.catch(NOOP_FN);
-  const shown = { type, complete: complete.promise };
+  const shown = {
+    type,
+    to: path === undefined ? null : toTarget(path),
+    complete: complete.promise,
+  };
   navigating.shown = shown;
   // SvelteKit clears `navigating` before the code awaiting `complete` runs.
   const land = () => {

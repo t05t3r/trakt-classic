@@ -48,29 +48,24 @@ describe('action: scrollActiveItemIntoView', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it('should scroll the strip smoothly to an item that becomes current', async () => {
-    setMotion('full');
-    const { scrollTo, eighth } = renderStrip();
+  it.each(
+    [
+      ['smoothly', 'full', 'smooth'],
+      ['instantly', 'reduced', 'instant'],
+    ] as const,
+  )(
+    'should scroll the strip %s to an item that becomes current under %s motion',
+    async (_, motion, behavior) => {
+      setMotion(motion);
+      const { scrollTo, eighth } = renderStrip();
 
-    const action = attach(eighth, false);
-    action.update(true);
-    await nextFrame();
+      const action = attach(eighth, false);
+      action.update(true);
+      await nextFrame();
 
-    expect(scrollTo.mock.calls).toEqual([[{ left: 272, behavior: 'smooth' }]]);
-  });
-
-  it('should scroll the strip instantly to an item that becomes current when motion is reduced', async () => {
-    setMotion('reduced');
-    const { scrollTo, eighth } = renderStrip();
-
-    const action = attach(eighth, false);
-    action.update(true);
-    await nextFrame();
-
-    expect(scrollTo.mock.calls).toEqual([
-      [{ left: 272, behavior: 'instant' }],
-    ]);
-  });
+      expect(scrollTo.mock.calls).toEqual([[{ left: 272, behavior }]]);
+    },
+  );
 
   it('should scroll the strip instantly once motion becomes reduced', async () => {
     setMotion('full');

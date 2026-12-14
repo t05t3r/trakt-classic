@@ -7,7 +7,6 @@ import { useHistoryParams } from '$lib/features/history/stores/useHistoryParams.
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
@@ -18,50 +17,32 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import HistoryToolbar from './HistoryToolbar.svelte';
-import type { HistoryToolbarProps } from './_internal/HistoryToolbarProps.ts';
 
 const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-type ToolbarScreen =
-  & Partial<Omit<HistoryToolbarProps, 'params'>>
-  & { filters?: string; search?: string };
-
-async function renderToolbar(
-  { filters = '', search = '', ...props }: ToolbarScreen = {},
-) {
-  const path = filters === '' ? HISTORY_PATH : `${HISTORY_PATH}/${filters}`;
-  openAt(`${path}${search}`);
-  const params = await renderStore(() =>
-    useHistoryParams(valueObservable(filters))
-  );
-
-  const toolbarProps: HistoryToolbarProps = {
+const renderToolbar = renderFiltersToolbar(HistoryToolbar, {
+  path: HISTORY_PATH,
+  useParams: useHistoryParams,
+  defaults: (params) => ({
     params,
     dividers: useDividers(),
     itemCount: undefined,
     totals: undefined,
     host: {},
-    ...props,
-  };
-  const rendered = renderComponent(HistoryToolbar, { props: toolbarProps });
-  await rendered.userLoaded;
-
-  return { ...rendered, props: toolbarProps };
-}
+  }),
+});
 
 const button = (name: string) => screen.getByRole('button', { name });
 

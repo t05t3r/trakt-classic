@@ -6,25 +6,24 @@ import { http, HttpResponse, type HttpResponseResolver } from 'msw';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
 import { describe, expect, it } from 'vitest';
-import { load } from './+page.ts';
+import { load, ssr } from './+page.ts';
 
 const SLUG = ShowSiloMappedMock.slug;
 
-const runLoad = async () => {
-  const { event, queryClient } = mockLoadEvent({
+const runLoad = () =>
+  mockLoadEvent({
     load,
     params: { slug: SLUG },
-  });
-
-  await load(event);
-
-  return queryClient;
-};
+  }).run();
 
 const serveSummary = (answer: HttpResponseResolver) =>
   server.use(http.get(SILO_SUMMARY_URL, answer));
 
 describe('load: show summary', () => {
+  it('should not render on the server', () => {
+    expect(ssr).toBe(false);
+  });
+
   it('should leave the summary in the query cache for the page', async () => {
     const queryClient = await runLoad();
 

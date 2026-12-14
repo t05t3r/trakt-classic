@@ -92,12 +92,17 @@ describe('component: SortControls', () => {
     expect(onReverse).toHaveBeenCalledOnce();
   });
 
-  it('should size the menu and the direction for a heading', () => {
-    renderControls({ size: 'heading' });
+  it.each([
+    { font: undefined, expected: 'body' },
+    { font: 'heading' as const, expected: 'heading' },
+  ])(
+    'should set the sort menu in the $expected font for a font of $font',
+    ({ font, expected }) => {
+      renderControls({ font });
 
-    expect(button('Sort by: Title')).toHaveAttribute('data-font', 'heading');
-    expect(button('Direction')).toHaveAttribute('data-size', 'heading');
-  });
+      expect(button('Sort by: Title')).toHaveAttribute('data-font', expected);
+    },
+  );
 
   it.each([true, false])(
     'should draw the sort menu in the accent while changed is %s',

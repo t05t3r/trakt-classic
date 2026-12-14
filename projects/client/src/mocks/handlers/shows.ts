@@ -1,8 +1,18 @@
 import { http, HttpResponse } from 'msw';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
+import { SHOW_TRENDING_URL } from '$mocks/data/shows/SHOW_TRENDING_URL.ts';
+import { SHOW_TRENDING_USER_COUNT } from '$mocks/data/shows/SHOW_TRENDING_USER_COUNT.ts';
+import { SHOW_POPULAR_URL } from '$mocks/data/shows/SHOW_POPULAR_URL.ts';
+import { SHOW_ANTICIPATED_URL } from '$mocks/data/shows/SHOW_ANTICIPATED_URL.ts';
+import { SHOW_WATCHED_URL } from '$mocks/data/shows/SHOW_WATCHED_URL.ts';
+import { SHOW_FAVORITED_URL } from '$mocks/data/shows/SHOW_FAVORITED_URL.ts';
+import { ShowsTrendingResponseMock } from '$mocks/data/shows/response/ShowsTrendingResponseMock.ts';
+import { ShowsPopularResponseMock } from '$mocks/data/shows/response/ShowsPopularResponseMock.ts';
+import { ShowsAnticipatedResponseMock } from '$mocks/data/shows/response/ShowsAnticipatedResponseMock.ts';
+import { ShowsWatchedResponseMock } from '$mocks/data/shows/response/ShowsWatchedResponseMock.ts';
+import { ShowsFavoritedResponseMock } from '$mocks/data/shows/response/ShowsFavoritedResponseMock.ts';
 
 import { OfficialListsResponseMock } from '$mocks/data/lists/response/OfficialListsResponseMock.ts';
-import { EpisodeSiloCommentsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloCommentsResponseMock.ts';
 import { EpisodeSiloPeopleResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloPeopleResponseMock.ts';
 import { ShowSiloCommentsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloCommentsResponseMock.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
@@ -141,7 +151,7 @@ export const shows = [
   http.get(
     `${SILO_EPISODE_COMMENTS_URL}/:sort`,
     () =>
-      HttpResponse.json(EpisodeSiloCommentsResponseMock, {
+      HttpResponse.json(ShowSiloCommentsResponseMock, {
         headers: pageHeaders(),
       }),
   ),
@@ -215,6 +225,37 @@ export const shows = [
     `${SILO_COMMENTS_URL}/:sort`,
     () =>
       HttpResponse.json(ShowSiloCommentsResponseMock, {
+        headers: pageHeaders(),
+      }),
+  ),
+  http.get(
+    SHOW_TRENDING_URL,
+    () =>
+      HttpResponse.json(ShowsTrendingResponseMock, {
+        headers: pageHeaders({ trendingUserCount: SHOW_TRENDING_USER_COUNT }),
+      }),
+  ),
+  http.get(
+    SHOW_POPULAR_URL,
+    () =>
+      HttpResponse.json(ShowsPopularResponseMock, { headers: pageHeaders() }),
+  ),
+  http.get(
+    SHOW_ANTICIPATED_URL,
+    () =>
+      HttpResponse.json(ShowsAnticipatedResponseMock, {
+        headers: pageHeaders(),
+      }),
+  ),
+  http.get(
+    SHOW_WATCHED_URL,
+    () =>
+      HttpResponse.json(ShowsWatchedResponseMock, { headers: pageHeaders() }),
+  ),
+  http.get(
+    SHOW_FAVORITED_URL,
+    () =>
+      HttpResponse.json(ShowsFavoritedResponseMock, {
         headers: pageHeaders(),
       }),
   ),

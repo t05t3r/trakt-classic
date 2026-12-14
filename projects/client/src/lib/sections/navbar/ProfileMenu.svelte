@@ -24,8 +24,8 @@
     items={profileMenuItems}
     slug={$profile?.slug}
   >
-    {#snippet trigger(isOpen)}
-      <span class="profile-trigger" class:is-open={isOpen}>
+    {#snippet trigger()}
+      <span class="profile-trigger">
         {#if $profile}
           <span class="profile-name bold ellipsis">
             {$profile.username}
@@ -77,22 +77,7 @@
       // Its menu's rows start at the same inset.
       padding-inline: var(--menu-padding-inline);
       box-sizing: border-box;
-      border-start-start-radius: var(--border-radius-l);
-      border-start-end-radius: var(--border-radius-l);
       color: var(--color-text-primary);
-      text-shadow: var(--text-shadow-on-image);
-
-      &.is-open {
-        background: var(--color-surface-menu);
-        text-shadow: none;
-      }
-    }
-
-    @include for-mouse {
-      &:hover .profile-trigger {
-        background: var(--color-surface-menu);
-        text-shadow: none;
-      }
     }
 
     .profile-name {

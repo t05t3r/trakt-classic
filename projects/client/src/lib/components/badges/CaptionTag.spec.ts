@@ -17,17 +17,13 @@ describe('component: CaptionTag', () => {
     expect(tag).toHaveAttribute('data-color', 'accent');
   });
 
-  it('should carry the list colour', () => {
-    render(CaptionTag, { props: { children, color: 'list' } });
+  it.each(['list', 'generic', 'favorite'] as const)(
+    'should carry the %s colour',
+    (color) => {
+      render(CaptionTag, { props: { children, color } });
 
-    expect(screen.getByText('6 Jul 2026 20:04').parentElement)
-      .toHaveAttribute('data-color', 'list');
-  });
-
-  it('should carry the generic colour', () => {
-    render(CaptionTag, { props: { children, color: 'generic' } });
-
-    expect(screen.getByText('6 Jul 2026 20:04').parentElement)
-      .toHaveAttribute('data-color', 'generic');
-  });
+      expect(screen.getByText('6 Jul 2026 20:04').parentElement)
+        .toHaveAttribute('data-color', color);
+    },
+  );
 });

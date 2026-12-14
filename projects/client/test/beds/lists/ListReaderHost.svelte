@@ -15,11 +15,11 @@
 </script>
 
 <ListReader {values} {read}>
-  {#snippet children(latest, key)}
+  {#snippet children(live, key)}
     <button type="button" onclick={() => (isOpen = !isOpen)}>
       {isOpen ? 'Open' : 'Closed'}
     </button>
-    <output aria-label="Reading">{latest?.reading}</output>
-    <output aria-label="Keys">{latest?.key} under {key}</output>
+    <output aria-label="Reading">{live}</output>
+    <output aria-label="Key">{key}</output>
   {/snippet}
 </ListReader>

@@ -1,3 +1,7 @@
+import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
+import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -5,7 +9,8 @@ import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
-import { render, screen } from '@testing-library/svelte';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ChoiceMenu from './ChoiceMenu.svelte';
 import type { ChoiceMenuProps } from './_internal/ChoiceMenuProps.ts';
@@ -32,11 +37,14 @@ type ChoiceOverrides<P = ChoiceProps> = P extends ChoiceProps
 
 function renderMenu(props: ChoiceOverrides = {}) {
   const onChange = vi.fn();
-  render(ChoiceMenu<Kind>, { props: { ...PROPS, onChange, ...props } });
+  renderComponent(ChoiceMenu<Kind>, {
+    props: { ...PROPS, onChange, ...props },
+  });
   return { onChange };
 }
 
 const openMenu = (name: string) => openMenuByClick(name, 'Type');
+const trigger = () => screen.getByRole('button', { name: 'Type: Shows' });
 
 beforeEach(() => {
   stubClientRects();
@@ -48,6 +56,13 @@ describe('component: ChoiceMenu', () => {
 
     expect(screen.getByRole('button', { name: 'Type: Shows' }))
       .toHaveTextContent(/^Shows$/);
+  });
+
+  it('should give a labelled trigger the boxed look and no tooltip', () => {
+    renderMenu();
+
+    expect(trigger()).toHaveAttribute('data-variant', 'default');
+    expect(readHint(trigger())).toBeUndefined();
   });
 
   it('should list the choices in their order with the current one checked', async () => {
@@ -115,6 +130,43 @@ describe('component: ChoiceMenu', () => {
     expect(menu).toHaveAttribute('data-limited');
   });
 
+  it.each(['start', 'end'] as const)(
+    'should pass its %s alignment to the menu',
+    async (align) => {
+      renderMenu({ align });
+
+      const menu = await openMenu('Type: Shows');
+
+      expect(menu).toHaveAttribute('data-align', align);
+    },
+  );
+
+  describe('with an icon', () => {
+    it('should show the icon and the caret alone on an icon trigger, named through its trigger label', () => {
+      renderMenu({ icon: glyphSnippet });
+
+      expect(trigger()).toHaveAttribute('data-variant', 'icon');
+      expect(glyphClasses(trigger())).toEqual([
+        'glyph',
+        expect.stringContaining('tabler-icon-chevron-down'),
+      ]);
+      expect(trigger()).toHaveTextContent(/^$/);
+    });
+
+    it('should show the current choice in its tooltip', async () => {
+      renderMenu({ icon: glyphSnippet });
+
+      expect(await hoverTooltipLines(trigger())).toEqual(['Shows']);
+    });
+
+    it('should give no tooltip while the value matches no choice', () => {
+      renderMenu({ icon: glyphSnippet, value: 'movie', choices: [] });
+
+      expect(readHint(screen.getByRole('button', { name: 'Type:' })))
+        .toBeUndefined();
+    });
+  });
+
   describe('with an All row', () => {
     it('should list the All row first and check it under no choice', async () => {
       renderMenu({ value: null, all: 'All Types' });
@@ -146,14 +198,20 @@ describe('component: ChoiceMenu', () => {
     });
   });
 
-  it.each([true, false])(
-    'should draw the trigger in the accent while changed is %s',
-    (changed) => {
-      renderMenu({ changed });
+  it.each(
+    [
+      { kind: 'text', icon: undefined },
+      { kind: 'icon', icon: glyphSnippet },
+    ].flatMap((triggerKind) =>
+      [true, false].map((changed) => ({ ...triggerKind, changed }))
+    ),
+  )(
+    'should draw the $kind trigger in the accent while changed is $changed',
+    ({ icon, changed }) => {
+      renderMenu({ icon, changed });
 
       expect(isTriggerChanged('Type: Shows')).toBe(changed);
-      expect(screen.getByRole('button', { name: 'Type: Shows' }))
-        .toHaveAttribute('data-selected-tint', 'accent');
+      expect(trigger()).toHaveAttribute('data-selected-tint', 'accent');
     },
   );
 });

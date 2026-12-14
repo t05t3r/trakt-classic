@@ -17,12 +17,12 @@
   const { filters }: { filters: string } = $props();
 
   const toEmptyText = (
-    { filters, show, watched }: ProgressItemsValues,
+    { filters, show, hidesCompleted }: ProgressItemsValues,
   ) => {
     if (show !== null) return m.text_progress_empty_show();
     // Hide filters the dropped rows before they are read, so an empty read cannot tell why.
     if (filters.view === 'dropped') return m.list_placeholder_dropped_shows();
-    if (watched === 'hide') return m.text_progress_empty_hidden();
+    if (hidesCompleted) return m.text_progress_empty_hidden();
 
     return m.text_progress_empty_watched();
   };
@@ -30,7 +30,7 @@
   const params = useProgressParams(fromRune(() => filters));
   const values = combineLatest({
     filters: params.filters,
-    watched: params.watched,
+    hidesCompleted: params.hidesCompleted,
     show: params.show,
     page: params.page,
   });
@@ -38,7 +38,11 @@
   // Every read emits on subscribe, so the dropped view's values never meet the watched view's
   // reading; the page holds the watched rows, busy, until the dropped read is ready.
   const readItems = (current: ProgressItemsValues) =>
-    useProgressItems({ values: current, replacePage: params.replacePage });
+    useProgressItems({
+      values: current,
+      watched: params.watched,
+      replacePage: params.replacePage,
+    });
 
   const pageTitle = $derived(
     $values?.filters.view === 'dropped'

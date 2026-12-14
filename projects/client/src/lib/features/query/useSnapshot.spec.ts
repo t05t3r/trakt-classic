@@ -15,6 +15,7 @@ import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
@@ -193,12 +194,12 @@ describe('useSnapshot', () => {
 
 type IdsStatus = SectionStatus<ReadonlyArray<number>>;
 
-function failItems() {
+function failItems(answer: () => Response = notFound) {
   const requests: string[] = [];
   server.use(
     http.get(ITEMS_URL, ({ request }) => {
       requests.push(request.url);
-      return notFound();
+      return answer();
     }),
   );
 
@@ -417,24 +418,47 @@ describe('useSnapshotStatus', () => {
       expect(retryReads.at(-1)).toEqual({
         kind: 'error',
         retry: expect.any(Function),
+        isRateLimited: false,
       });
     });
   });
 
-  it('should keep reading ready when a refetch after a settled read fails', async () => {
-    serveOnePage([481]);
-    const { invalidate, waitForQueriesIdle, status } = await statusStore();
-    const reads = collectStates(status);
-    const kinds = kindsOf(status);
-    await nextOf(status, 'ready');
-    const requests = failItems();
+  it.each([
+    { name: 'fails', answer: notFound },
+    { name: 'is rate-limited', answer: rateLimited() },
+  ])(
+    'should keep reading ready when a refetch after a settled read $name',
+    async ({ answer }) => {
+      serveOnePage([481]);
+      const { invalidate, waitForQueriesIdle, status } = await statusStore();
+      const reads = collectStates(status);
+      const kinds = kindsOf(status);
+      await nextOf(status, 'ready');
+      const requests = failItems(answer);
 
-    await invalidate(ACTION);
-    await waitForQueriesIdle({ queryKey: QUERY_KEY });
+      await invalidate(ACTION);
+      await waitForQueriesIdle({ queryKey: QUERY_KEY });
+
+      expect(requests).toHaveLength(1);
+      expect(reads.at(-1)).toEqual({ kind: 'ready', data: [481] });
+      expect(kinds).toEqual(['loading', 'ready']);
+    },
+  );
+
+  it('should read loading, then a rate-limited error, for a rate-limited first page', async () => {
+    const requests = failItems(rateLimited());
+    const { status } = await statusStore();
+    const kinds = kindsOf(status);
+
+    const failed = await nextOf(status, 'error');
 
     expect(requests).toHaveLength(1);
-    expect(reads.at(-1)).toEqual({ kind: 'ready', data: [481] });
-    expect(kinds).toEqual(['loading', 'ready']);
+    expect(kinds).toEqual(['loading', 'error']);
+    expect(failed).toStrictEqual({
+      kind: 'error',
+      retry: expect.any(Function),
+      isRateLimited: true,
+    });
   });
 
   it('should select once for the same entries however often the status changes', async () => {

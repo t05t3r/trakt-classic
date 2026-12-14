@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
-  import EpisodeTypeRibbon from '$lib/components/badges/EpisodeTypeRibbon.svelte';
+  import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
@@ -99,7 +99,7 @@
             showHref={card.showHref}
           >
             {#snippet badges()}
-              <EpisodeTypeRibbon type={entry.type} />
+              <EpisodeTypeCornerTag type={entry.type} />
             {/snippet}
             {#snippet progress()}
               {@const label = m.progress_label_episodes_watched({

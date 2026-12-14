@@ -1,5 +1,6 @@
 import HintHost from '$lib/components/tooltip/HintHost.svelte';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { cardActions } from '$test/beds/media/cardActions.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -74,6 +75,49 @@ function renderCard(props: Partial<FanartCardProps> = {}) {
 }
 
 describe('component: FanartCard', () => {
+  describe('dropped', () => {
+    it('should mark a dropped card, to grey its art, and badge the date inside the art link', () => {
+      const { root } = renderCard({
+        media: { type: 'show', title: 'Slow Horses' },
+        href: '/shows/slow-horses',
+        droppedAt: DROPPED_AT,
+      });
+
+      expect(root).toHaveClass('is-dropped');
+      expect(artLink()).toContainElement(
+        screen.getByRole('img', { name: /^Dropped on/ }),
+      );
+    });
+
+    it('should leave a card without a drop date unmarked and unbadged', () => {
+      const { root } = renderCard();
+
+      expect(root).not.toHaveClass('is-dropped');
+      expect(screen.queryByRole('img', { name: /^Dropped on/ })).toBeNull();
+    });
+
+    it("should name a dropped card's art link by its title, then the drop date", () => {
+      renderCard({
+        media: { type: 'show', title: 'Slow Horses' },
+        href: '/shows/slow-horses',
+        droppedAt: DROPPED_AT,
+      });
+
+      expect(artLink()).toHaveAccessibleName(
+        'Slow Horses Dropped on 1 Feb 2024 12:00',
+      );
+    });
+
+    it('should name the art link of a card that is not dropped by its title alone', () => {
+      renderCard({
+        media: { type: 'show', title: 'Slow Horses' },
+        href: '/shows/slow-horses',
+      });
+
+      expect(artLink()).toHaveAccessibleName('Slow Horses');
+    });
+  });
+
   describe('titles', () => {
     it('should title a movie with its year after the name, linked to the movie', () => {
       const { root } = renderCard();

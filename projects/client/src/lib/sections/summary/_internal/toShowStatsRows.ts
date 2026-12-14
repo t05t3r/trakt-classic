@@ -21,7 +21,7 @@ const CREATOR_JOB = 'Creator';
 export function toShowStatsRows(
   { show, crew, studios }: ShowStatsInput,
 ): ReadonlyArray<StatsRow> {
-  const rows: ReadonlyArray<StatsRow> = [
+  return [
     {
       key: 'airs',
       label: m.header_airs(),
@@ -54,6 +54,4 @@ export function toShowStatsRows(
     },
     ...toMediaMetaRows({ media: show, studios }),
   ];
-
-  return rows.filter((row) => row.values.length > 0);
 }

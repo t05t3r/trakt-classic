@@ -1,9 +1,11 @@
 import { time } from '$lib/utils/timing/time.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
+import { answerOAuthToken } from '$mocks/data/auth/answerOAuthToken.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -17,7 +19,7 @@ describe('createSessionRotator', () => {
       http.post(OAUTH_TOKEN_URL, async ({ request }) => {
         userAgents.push(request.headers.get('user-agent'));
         tokenBodies.push(await request.json() as Record<string, unknown>);
-        return HttpResponse.json(OAuthTokenResponseMock);
+        return answerOAuthToken();
       }),
     );
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
@@ -60,10 +62,7 @@ describe('createSessionRotator', () => {
     });
 
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => new HttpResponse(null, { status: 429 }),
-      ),
+      http.post(OAUTH_TOKEN_URL, rateLimited()),
     );
     const unavailable = await rotator.rotate({
       access: 'access',
@@ -96,7 +95,7 @@ describe('createSessionRotator', () => {
 
   it('should coalesce concurrent rotations of the same Session into a single origin call', async () => {
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
-      answer: () => HttpResponse.json(OAuthTokenResponseMock),
+      answer: answerOAuthToken,
     });
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
     const session = {
@@ -117,7 +116,7 @@ describe('createSessionRotator', () => {
 
   it('should reuse a settled success for a sequential rotation of the same Session', async () => {
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
-      answer: () => HttpResponse.json(OAuthTokenResponseMock),
+      answer: answerOAuthToken,
     });
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
     const session = {
@@ -142,7 +141,7 @@ describe('createSessionRotator', () => {
     const start = new Date('2026-01-01T00:00:00Z').getTime();
     vi.setSystemTime(start);
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
-      answer: () => HttpResponse.json(OAuthTokenResponseMock),
+      answer: answerOAuthToken,
     });
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
     const session = {
@@ -170,7 +169,7 @@ describe('createSessionRotator', () => {
     server.use(
       http.post(OAUTH_TOKEN_URL, () => {
         calls += 1;
-        return new HttpResponse(null, { status: 429 });
+        return rateLimited()();
       }),
     );
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });

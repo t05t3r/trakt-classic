@@ -3,14 +3,12 @@ import { FavoritedShowsMappedMock } from '$mocks/data/users/mapped/FavoritedShow
 import { FavoritedMoviesResponseMock } from '$mocks/data/users/response/FavoritedMoviesResponseMock.ts';
 import { FAVORITES_SEGMENTS } from '$mocks/data/users/FAVORITES_SEGMENTS.ts';
 import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import {
   describeListReadQuery,
   type ListReadParams,
 } from '$test/beds/query/describeListReadQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import {
   type FavoritesType,
@@ -24,10 +22,7 @@ function favorites(params?: FavoritesParams) {
 }
 
 function readFavorites(params?: FavoritesParams) {
-  return runQuery({
-    factory: () => createTestBedInfiniteQuery(favorites(params)),
-    mapper: mapToEntries,
-  });
+  return readFetchedEntries(favorites(params));
 }
 
 describeListReadQuery({

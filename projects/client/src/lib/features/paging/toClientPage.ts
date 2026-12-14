@@ -28,6 +28,7 @@ export function toClientPage<E, C extends PagedCard>(
       itemCount: undefined,
       cover: undefined,
       entries: undefined,
+      meta: undefined,
     };
   }
 
@@ -45,5 +46,6 @@ export function toClientPage<E, C extends PagedCard>(
     itemCount: all.length,
     cover: toFirstCover(entries, toCover),
     entries,
+    meta: undefined,
   };
 }

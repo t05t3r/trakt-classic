@@ -1,6 +1,6 @@
 import type { CommentResponse } from '@trakt/api';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { EpisodeSiloCommentsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloCommentsResponseMock.ts';
+import { ShowSiloCommentsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloCommentsResponseMock.ts';
 import { UserProfileHarryResponseMock } from '$mocks/data/users/response/UserProfileHarryResponseMock.ts';
 
 export const EpisodeSiloCommentReplyResponseMock: CommentResponse[] = [
@@ -14,7 +14,7 @@ export const EpisodeSiloCommentReplyResponseMock: CommentResponse[] = [
     },
     'spoiler': false,
     'review': false,
-    'parent_id': assertDefined(EpisodeSiloCommentsResponseMock.at(0)).id,
+    'parent_id': assertDefined(ShowSiloCommentsResponseMock.at(0)).id,
     'created_at': '2023-03-11T06:25:15.000Z',
     'updated_at': '2023-03-11T06:25:15.000Z',
     'replies': 0,

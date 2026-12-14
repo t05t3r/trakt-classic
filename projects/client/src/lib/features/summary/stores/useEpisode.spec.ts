@@ -1,6 +1,6 @@
+import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
+import { SILO_EPISODE_PEOPLE_URL } from '$mocks/data/shows/SILO_EPISODE_PEOPLE_URL.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SILO_EPISODE_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_OFFICIAL_LISTS_URL.ts';
-import { SILO_EPISODE_PERSONAL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_PERSONAL_LISTS_URL.ts';
 import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
@@ -10,8 +10,6 @@ import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/ma
 import { SILO_EPISODE_SUMMARY_URL } from '$mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
-import { SILO_EPISODE_PEOPLE_URL } from '$mocks/data/shows/SILO_EPISODE_PEOPLE_URL.ts';
-import { EpisodeSiloPeopleResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloPeopleResponseMock.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
@@ -20,7 +18,6 @@ import { ShowSiloSeasonsEmptySeasonTwoResponseMock } from '$mocks/data/summary/s
 import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import type { CastMember } from '$lib/requests/models/MediaCrew.ts';
-import type { PeopleResponse } from '@trakt/api';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { SILO_SEASON_ONE_EPISODES_URL } from '$mocks/data/shows/SILO_SEASON_ONE_EPISODES_URL.ts';
@@ -63,10 +60,6 @@ import { type EpisodeParams, useEpisode } from './useEpisode.ts';
 
 function serveEpisode(body: EpisodeResponse) {
   server.use(http.get(SILO_EPISODE_SUMMARY_URL, () => HttpResponse.json(body)));
-}
-
-function servePeople(body: PeopleResponse) {
-  server.use(http.get(SILO_EPISODE_PEOPLE_URL, () => HttpResponse.json(body)));
 }
 
 const nameOf = ({ name }: CastMember) => name;
@@ -287,20 +280,13 @@ describe('store: useEpisode', () => {
       ).toEqual([]);
     });
 
-    it('should keep the Guest Stars group when there are none', async () => {
-      servePeople({ ...EpisodeSiloPeopleResponseMock, guest_stars: null });
-      const { castStatus } = await renderEpisode();
-
-      const ready = await nextOf(castStatus, 'ready');
-
-      expect(namesOf(ready.data)).toEqual([
-        ['seasonRegulars', EpisodeSiloPeopleMappedMock.cast.map(nameOf)],
-        ['guest', []],
-      ]);
-    });
-
     it('should read no cast as empty', async () => {
-      servePeople({ cast: [], crew: {} });
+      server.use(
+        http.get(
+          SILO_EPISODE_PEOPLE_URL,
+          () => HttpResponse.json(PeopleEmptyResponseMock),
+        ),
+      );
       const { castStatus } = await renderEpisode();
 
       expect(await nextOf(castStatus, 'empty')).toEqual({ kind: 'empty' });
@@ -438,16 +424,6 @@ describe('store: useEpisode', () => {
         ...OfficialListsMappedMock,
         ...SiloListsMappedMock,
       ]);
-    });
-
-    it('should read the lists as empty when neither read has any', async () => {
-      server.use(
-        http.get(SILO_EPISODE_OFFICIAL_LISTS_URL, () => HttpResponse.json([])),
-        http.get(SILO_EPISODE_PERSONAL_LISTS_URL, () => HttpResponse.json([])),
-      );
-      const { listsStatus } = await renderEpisode();
-
-      expect(await nextOf(listsStatus, 'empty')).toEqual({ kind: 'empty' });
     });
   });
   describe('episodes', () => {

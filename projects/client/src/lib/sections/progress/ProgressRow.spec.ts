@@ -116,7 +116,7 @@ describe('component: ProgressRow', () => {
     );
     expect(row.querySelector('.row-no-aired'))
       .toHaveTextContent(/^No episodes have aired yet\.$/);
-    expect(row.querySelector('.trakt-progress-stats')).toBeNull();
+    expect(row.querySelector('.trakt-stat-row')).toBeNull();
   });
 
   // On a phone the status menu wraps to its own line, while the year stays beside the title.
@@ -157,7 +157,7 @@ describe('component: ProgressRow', () => {
     const row = await renderRow();
 
     const stats = assertDefined(
-      row.querySelector<HTMLElement>('.row-info .trakt-progress-stats'),
+      row.querySelector<HTMLElement>('.row-info .trakt-stat-row'),
     );
     expect(stats.previousElementSibling).toHaveClass('row-bar');
     expect(stats).toHaveTextContent(
@@ -170,7 +170,7 @@ describe('component: ProgressRow', () => {
 
     const pill = within(row).getByRole('link', { name: /^Last watched/ });
     expect(pill).toHaveTextContent(/^Last watched 1x05 "Episode 5"$/);
-    expect(pill.previousElementSibling).toHaveClass('trakt-progress-stats');
+    expect(pill.previousElementSibling).toHaveClass('trakt-stat-row');
     expect(pill.nextElementSibling).toHaveClass('trakt-seasons-controls');
   });
 
@@ -344,7 +344,7 @@ describe('component: ProgressRow', () => {
       expect(rowCard(row)).toHaveAttribute('data-type', 'show')
     );
     expect(row.querySelector('.row-no-aired')).toBeNull();
-    expect(row.querySelector('.trakt-progress-stats')).not.toBeNull();
+    expect(row.querySelector('.trakt-stat-row')).not.toBeNull();
     expect(row.querySelector('.trakt-last-watched-pill'))
       .toHaveTextContent(/ 6 days ago$/);
   });
@@ -460,7 +460,7 @@ describe('component: ProgressRow', () => {
         .not.toBeNull();
       expect(within(row).getByRole('progressbar'))
         .toHaveAttribute('aria-valuenow', '100');
-      expect(row.querySelector('.trakt-progress-stats'))
+      expect(row.querySelector('.trakt-stat-row'))
         .not.toHaveTextContent(/left$/);
       expect(rowCard(row)).toHaveAttribute('data-type', 'show');
       expect(await within(row).findByRole('button', { name: 'Dropped' }))

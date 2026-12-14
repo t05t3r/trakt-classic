@@ -7,8 +7,8 @@
 
 <div class="trakt-mobile-menu">
   <NavMenu label={m.button_label_menu()} items={topNavItems}>
-    {#snippet trigger(isOpen)}
-      <span class="mobile-menu-icon" class:is-open={isOpen}>
+    {#snippet trigger()}
+      <span class="mobile-menu-icon">
         <IconMenu2 class="mobile-menu-glyph" aria-hidden="true" />
       </span>
     {/snippet}
@@ -26,24 +26,12 @@
       place-items: center;
       width: var(--ni-40);
       height: var(--ni-40);
-      border-start-start-radius: var(--border-radius-l);
-      border-start-end-radius: var(--border-radius-l);
       color: var(--color-text-primary);
-
-      &.is-open {
-        background: var(--color-surface-menu);
-      }
-    }
-
-    @include for-mouse {
-      &:hover .mobile-menu-icon {
-        background: var(--color-surface-menu);
-      }
     }
 
     :global(.mobile-menu-glyph) {
-      width: var(--ni-22);
-      height: var(--ni-22);
+      width: var(--icon-size-navbar);
+      height: var(--icon-size-navbar);
       stroke-width: var(--icon-stroke-chrome);
     }
 

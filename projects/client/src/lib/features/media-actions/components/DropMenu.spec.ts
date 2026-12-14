@@ -1,3 +1,4 @@
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { pendingOverrides } from '$lib/features/media-actions/_internal/pendingOverrides.ts';
 import type { DropStoreProps } from '$lib/features/media-actions/stores/useDrop.ts';
@@ -5,19 +6,20 @@ import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { DEVS_DROP_SHOW } from '$mocks/data/media-actions/DEVS_DROP_SHOW.ts';
 import { SILO_DROP_SHOW } from '$mocks/data/media-actions/SILO_DROP_SHOW.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
+import { dropBody } from '$mocks/data/users/dropBody.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
-import { DATE_FIELD_CLOSES } from '$test/beds/forms/DATE_FIELD_CLOSES.ts';
 import { dateField } from '$test/beds/forms/dateField.ts';
 import { dateFieldDialog } from '$test/beds/forms/dateFieldDialog.ts';
+import { describeDateFieldMenu } from '$test/beds/forms/describeDateFieldMenu.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
@@ -34,6 +36,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import DropMenu from './DropMenu.svelte';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const DROP_NAME = 'Flag show "Silo" as dropped';
 const RESTORE_NAME = 'Restore show "Devs"';
@@ -74,6 +77,30 @@ async function dropFromKeyboard(control: HTMLElement) {
   await userEvent.keyboard('{Enter}');
   await waitFor(() => expect(field()).toHaveFocus());
   await applyDateField();
+}
+
+// Each way to drop: Apply on the field a click opened, or the keyboard's default.
+const DROP_PATHS = [
+  {
+    path: 'a click',
+    applyDrop: async () => {
+      await openField();
+      await applyDateField();
+    },
+  },
+  {
+    path: 'the keyboard',
+    applyDrop: async () => {
+      renderComponent(DropMenu, { props: { show: SILO_DROP_SHOW } });
+      await dropFromKeyboard(await settledControl(DROP_NAME));
+    },
+  },
+];
+
+// Restore through the control, then confirm in the dialog.
+async function confirmRestore(container?: HTMLElement) {
+  await userEvent.click(await settledControl(RESTORE_NAME, container));
+  await answerDialog('Restore this show?', 'Yes, restore it!');
 }
 
 beforeEach(() => {
@@ -133,52 +160,25 @@ describe('component: DropMenu', () => {
   });
 
   describe('on Drop', () => {
-    it('should send the current minute on Apply at the default', async () => {
-      fixNow(new Date('2026-03-15T09:41:27.000Z'));
-      const bodies = recordBodies(DROP_URL, { status: 201 });
-      await openField();
-
-      await applyDateField();
-
-      await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{
-            ids: { trakt: SILO_DROP_SHOW.id },
-            hidden_at: '2026-03-15T09:41:00.000Z',
-          }],
-        }])
-      );
-      await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
-    });
-
-    it('should send a past date on Apply', async () => {
-      const bodies = recordBodies(DROP_URL, { status: 201 });
-      await openField();
-
-      await fireEvent.input(field(), { target: { value: '2026-01-15T12:00' } });
-      await applyDateField();
-
-      await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{
-            ids: { trakt: SILO_DROP_SHOW.id },
-            hidden_at: '2026-01-15T12:00:00.000Z',
-          }],
-        }])
-      );
-    });
-
-    it('should write nothing for a future date and stay open', async () => {
-      fixNow(new Date('2026-03-15T09:41:27.000Z'));
-      const writes = recordWrites();
-      await openField();
-
-      await fireEvent.input(field(), { target: { value: '2026-03-15T09:42' } });
-      await applyDateField();
-      await waitNegativeClaim();
-
-      expect(writes).toEqual([]);
-      expect(fieldDialog()).toBeVisible();
+    describeDateFieldMenu({
+      name: 'its date field',
+      label: 'When did you drop this?',
+      trigger,
+      open: async () => {
+        const writes = recordWrites();
+        const drop = holdPost(DROP_URL);
+        await openField();
+        // The drop's bodies, then every other write as `METHOD /path`, so a stray one fails the case.
+        return () => [
+          ...drop.bodies,
+          ...writes.filter((write) =>
+            write !== toRequestLabel('POST', DROP_URL)
+          ),
+        ];
+      },
+      appliedAt: (date) => dropBody(SILO_DROP_SHOW.id, date.toISOString()),
+      focusAfterApply: () =>
+        screen.findByRole('button', { name: 'Restore show "Silo"' }),
     });
 
     // bits-ui drops a press made before its outside-press listener is on.
@@ -239,33 +239,6 @@ describe('component: DropMenu', () => {
         .toBe(true);
     });
 
-    it('should keep the icon inert while the field is open', async () => {
-      await openField();
-      const icon = await trigger();
-
-      expect(icon).toHaveAttribute('aria-disabled', 'true');
-
-      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-      await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
-
-      expect(icon).not.toHaveAttribute('aria-disabled');
-    });
-
-    it.each(DATE_FIELD_CLOSES)(
-      'should return the focus to the icon on $name and write nothing',
-      async ({ close }) => {
-        const writes = recordWrites();
-        await openField();
-
-        await close();
-
-        await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
-        expect(await trigger()).toHaveFocus();
-        await waitNegativeClaim();
-        expect(writes).toEqual([]);
-      },
-    );
-
     it('should close, write nothing and focus Restore when the show turns dropped', async () => {
       const writes = recordWrites();
       await openField();
@@ -287,8 +260,7 @@ describe('component: DropMenu', () => {
 
       holdDropOverride(false);
 
-      await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
-      expect(await trigger()).toHaveFocus();
+      await expectClosedOn(fieldDialog, trigger);
       await waitNegativeClaim();
       expect(writes).toEqual([]);
     });
@@ -322,38 +294,6 @@ describe('component: DropMenu', () => {
 
       expect(fieldDialog()).not.toBeInTheDocument();
     });
-
-    it.each(REMOVALS)(
-      'should hand the focus to Restore on Apply, where removal $removal',
-      async ({ emulate }) => {
-        emulate();
-        holdRequest({ method: 'post', url: DROP_URL });
-        await openField();
-
-        await applyDateField();
-
-        const restore = await screen.findByRole('button', {
-          name: 'Restore show "Silo"',
-        });
-        await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
-        await waitFor(() => expect(document.activeElement).toBe(restore));
-      },
-    );
-
-    it('should hand the focus back to Drop when a dated drop fails', async () => {
-      const write = holdPost(DROP_URL, 500);
-      await openField();
-      await applyDateField();
-      const restore = await screen.findByRole('button', {
-        name: 'Restore show "Silo"',
-      });
-      await waitFor(() => expect(document.activeElement).toBe(restore));
-
-      write.release();
-
-      const drop = await settledControl(DROP_NAME);
-      await waitFor(() => expect(document.activeElement).toBe(drop));
-    });
   });
 
   describe('the status variant', () => {
@@ -368,6 +308,13 @@ describe('component: DropMenu', () => {
     async function openStatus(name: string) {
       await userEvent.click(await settledControl(name));
       return screen.findByRole('menu', { name });
+    }
+
+    async function openStatusField() {
+      renderStatus(SILO_DROP_SHOW, { isComplete: false });
+      await openStatus('Watching');
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Drop' }));
+      await waitFor(() => expect(field()).toHaveFocus());
     }
 
     const statusDot = (button: HTMLElement) =>
@@ -416,33 +363,24 @@ describe('component: DropMenu', () => {
 
     it('should open the date field on Drop and write nothing', async () => {
       const writes = recordWrites();
-      renderStatus(SILO_DROP_SHOW, { isComplete: false });
-      await openStatus('Watching');
 
-      await userEvent.click(screen.getByRole('menuitem', { name: 'Drop' }));
+      await openStatusField();
 
-      await waitFor(() => expect(field()).toHaveFocus());
       await waitNegativeClaim();
       expect(writes).toEqual([]);
     });
 
     it('should drop the show at the applied date', async () => {
       const bodies = recordBodies(DROP_URL, { status: 201 });
-      renderStatus(SILO_DROP_SHOW, { isComplete: false });
-      await openStatus('Watching');
-      await userEvent.click(screen.getByRole('menuitem', { name: 'Drop' }));
-      await waitFor(() => expect(field()).toHaveFocus());
+      await openStatusField();
 
       await fireEvent.input(field(), { target: { value: '2026-01-15T12:00' } });
       await applyDateField();
 
       await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{
-            ids: { trakt: SILO_DROP_SHOW.id },
-            hidden_at: '2026-01-15T12:00:00.000Z',
-          }],
-        }])
+        expect(bodies).toEqual([
+          dropBody(SILO_DROP_SHOW.id, '2026-01-15T12:00:00.000Z'),
+        ])
       );
     });
 
@@ -489,9 +427,7 @@ describe('component: DropMenu', () => {
       await answerDialog('Restore this show?', 'Yes, restore it!');
 
       await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{ ids: { trakt: DEVS_DROP_SHOW.id } }],
-        }])
+        expect(bodies).toEqual([showIdsBody(DEVS_DROP_SHOW.id)])
       );
     });
   });
@@ -517,13 +453,10 @@ describe('component: DropMenu', () => {
       const bodies = recordBodies(RESTORE_URL);
       renderComponent(DropMenu, { props: { show: DEVS_DROP_SHOW } });
 
-      await userEvent.click(await settledControl(RESTORE_NAME));
-      await answerDialog('Restore this show?', 'Yes, restore it!');
+      await confirmRestore();
 
       await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{ ids: { trakt: DEVS_DROP_SHOW.id } }],
-        }])
+        expect(bodies).toEqual([showIdsBody(DEVS_DROP_SHOW.id)])
       );
     });
 
@@ -542,8 +475,7 @@ describe('component: DropMenu', () => {
     it('should keep Drop shut while the restore is saved', async () => {
       const saving = holdPost(RESTORE_URL, 200);
       renderComponent(DropMenu, { props: { show: DEVS_DROP_SHOW } });
-      await userEvent.click(await settledControl(RESTORE_NAME));
-      await answerDialog('Restore this show?', 'Yes, restore it!');
+      await confirmRestore();
       await saving.requested;
 
       const icon = await screen.findByRole('button', {
@@ -558,18 +490,22 @@ describe('component: DropMenu', () => {
   });
 
   describe('across the swap of Drop and Restore', () => {
-    it.each(REMOVALS)(
-      'should hand the focus from Drop to Restore, where removal $removal',
-      async ({ emulate }) => {
+    it.each(
+      REMOVALS.flatMap((removal) =>
+        DROP_PATHS.map((path) => ({ ...removal, ...path }))
+      ),
+    )(
+      'should hand the focus from Drop to Restore on a drop from $path, where removal $removal',
+      async ({ emulate, applyDrop }) => {
         emulate();
         holdRequest({ method: 'post', url: DROP_URL });
-        renderComponent(DropMenu, { props: { show: SILO_DROP_SHOW } });
 
-        await dropFromKeyboard(await settledControl(DROP_NAME));
+        await applyDrop();
 
         const restore = await screen.findByRole('button', {
           name: 'Restore show "Silo"',
         });
+        await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
         await waitFor(() => expect(document.activeElement).toBe(restore));
       },
     );
@@ -593,20 +529,23 @@ describe('component: DropMenu', () => {
       },
     );
 
-    it.each([
-      ...REMOVALS.map(({ removal, emulate }) => ({
-        outcome: `fails, where removal ${removal}`,
-        status: 500,
-        emulate,
-      })),
-      { outcome: 'is ignored', status: 201, emulate: NOOP_FN },
-    ])(
-      'should hand the focus back to Drop when the drop $outcome',
-      async ({ status, emulate }) => {
+    it.each(
+      [
+        ...REMOVALS.map(({ removal, emulate }) => ({
+          outcome: `fails, where removal ${removal}`,
+          status: 500,
+          emulate,
+        })),
+        { outcome: 'is ignored', status: 201, emulate: NOOP_FN },
+      ].flatMap((outcome) =>
+        DROP_PATHS.map((path) => ({ ...outcome, ...path }))
+      ),
+    )(
+      'should hand the focus back to Drop when a drop from $path $outcome',
+      async ({ status, emulate, applyDrop }) => {
         emulate();
         const write = holdPost(DROP_URL, status);
-        renderComponent(DropMenu, { props: { show: SILO_DROP_SHOW } });
-        await dropFromKeyboard(await settledControl(DROP_NAME));
+        await applyDrop();
         const restore = await screen.findByRole('button', {
           name: 'Restore show "Silo"',
         });
@@ -625,8 +564,7 @@ describe('component: DropMenu', () => {
         emulate();
         const write = holdPost(RESTORE_URL, 500);
         renderComponent(DropMenu, { props: { show: DEVS_DROP_SHOW } });
-        await userEvent.click(await settledControl(RESTORE_NAME));
-        await answerDialog('Restore this show?', 'Yes, restore it!');
+        await confirmRestore();
         const drop = await screen.findByRole('button', {
           name: 'Flag show "Devs" as dropped',
         });
@@ -660,10 +598,7 @@ describe('component: DropMenu', () => {
       onTestFinished(() => {
         document.removeEventListener('focusin', recordFocus);
       });
-      await userEvent.click(
-        await settledControl(RESTORE_NAME, accepted.container),
-      );
-      await answerDialog('Restore this show?', 'Yes, restore it!');
+      await confirmRestore(accepted.container);
       const declinedDrop = await within(declined.container).findByRole(
         'button',
         { name: 'Flag show "Devs" as dropped' },

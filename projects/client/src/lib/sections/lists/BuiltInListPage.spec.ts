@@ -1,3 +1,6 @@
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -238,23 +241,6 @@ describe('section: BuiltInListPage', () => {
     });
 
     describe('episode cards', () => {
-      const cardArt = (container: HTMLElement) =>
-        [...container.querySelectorAll('.trakt-poster-card .trakt-lazy-image')]
-          .map((image) => image.getAttribute('data-kind'));
-
-      const onlyGrid = (container: HTMLElement) =>
-        assertDefined(
-          container.querySelector<HTMLElement>('.trakt-poster-grid'),
-        );
-
-      const columnsOf = (grid: HTMLElement) =>
-        [
-          '--poster-grid-columns-desktop',
-          '--poster-grid-columns-tablet-lg',
-          '--poster-grid-columns-tablet-sm',
-          '--poster-grid-columns-mobile',
-        ].map((column) => grid.style.getPropertyValue(column));
-
       it('should draw wide cards in 4, 3, 2 and 1 columns on Episodes, with no phone divider', async () => {
         const { container } = await renderPage({ search: '?display=episode' });
 
@@ -262,12 +248,12 @@ describe('section: BuiltInListPage', () => {
           name: 'House of the Dragon 1x01 screenshot',
         });
 
-        const grid = onlyGrid(container);
-        expect(cardArt(container)).toEqual(['fanart']);
+        const grid = posterGrid(container);
+        expect(cardArtOf(container)).toEqual(['fanart']);
         expect(screen.getByRole('link', { name: 'House of the Dragon' }))
           .toHaveAttribute('href', '/shows/house-of-the-dragon');
         expect(grid).toHaveAttribute('data-phone-divider', 'none');
-        expect(columnsOf(grid)).toEqual(['4', '3', '2', '1']);
+        expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
       });
 
       it.each([
@@ -279,13 +265,13 @@ describe('section: BuiltInListPage', () => {
           const { container } = await renderPage({ search });
 
           await waitFor(() =>
-            expect(cardArt(container).length).toBeGreaterThan(0)
+            expect(cardArtOf(container).length).toBeGreaterThan(0)
           );
 
-          const grid = onlyGrid(container);
-          expect(new Set(cardArt(container))).toEqual(new Set(['poster']));
+          const grid = posterGrid(container);
+          expect(new Set(cardArtOf(container))).toEqual(new Set(['poster']));
           expect(grid).toHaveAttribute('data-phone-divider', 'default');
-          expect(columnsOf(grid)).toEqual(['', '', '', '']);
+          expect(posterGridColumns(grid)).toEqual(['', '', '', '']);
         },
       );
     });

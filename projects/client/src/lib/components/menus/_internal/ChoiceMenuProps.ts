@@ -1,5 +1,5 @@
 import type DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-import type { ComponentProps } from 'svelte';
+import type { ComponentProps, Snippet } from 'svelte';
 import type { MenuProps } from './MenuProps.ts';
 
 type ChoiceMenuFrame<K extends string> = {
@@ -13,6 +13,9 @@ type ChoiceMenuFrame<K extends string> = {
   onRepick?: () => void;
   font?: ComponentProps<typeof DropdownButton>['font'];
   isLimited?: MenuProps['isLimited'];
+  align?: MenuProps['align'];
+  // Drawn on the trigger in place of the shown label, which moves to its tooltip.
+  icon?: Snippet;
   // Off its page's default, so its trigger takes the accent.
   changed?: boolean;
 };

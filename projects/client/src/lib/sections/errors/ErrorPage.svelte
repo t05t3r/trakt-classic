@@ -1,21 +1,41 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import type { ErrorPageProps } from './_internal/ErrorPageProps.ts';
 
-  const { status, frame }: { status: number; frame: 'shell' | 'bare' } =
-    $props();
+  const {
+    frame,
+    status,
+    help,
+    retry = () => window.location.reload(),
+    homeHref,
+  }: ErrorPageProps = $props();
 
-  const isNotFound = $derived(status === 404);
-  const title = $derived(
-    isNotFound ? m.error_text_not_found_title() : m.error_text_generic_title(),
+  type ErrorCopy = { title: () => string; help: () => string };
+
+  const COPY: ReadonlyMap<number, ErrorCopy> = new Map([
+    [404, {
+      title: m.error_text_not_found_title,
+      help: m.error_text_not_found_help,
+    }],
+    [429, {
+      title: m.error_text_rate_limited_title,
+      help: m.error_text_rate_limited_help,
+    }],
+  ]);
+  const GENERIC_COPY: ErrorCopy = {
+    title: m.error_text_generic_title,
+    help: m.error_text_generic_help,
+  };
+
+  const copy = $derived(
+    status === undefined ? GENERIC_COPY : COPY.get(status) ?? GENERIC_COPY,
   );
-  const help = $derived(
-    isNotFound ? m.error_text_not_found_help() : m.error_text_generic_help(),
-  );
+  const title = $derived(copy.title());
+  const helpLine = $derived(help ?? copy.help());
+  // A missing page stays missing, however often it is asked for.
+  const hasRetry = $derived(status !== 404);
 </script>
 
 <PageTitle {title} />
@@ -25,42 +45,112 @@
   data-frame={frame}
   aria-labelledby="error-page-title"
 >
-  <ContainerPage>
-    <h2 id="error-page-title">{title}</h2>
-    <EmptyState>
-      {help}
-      <a
-        class="error-page-link"
-        href={resolve(
-          frame === 'shell' ? UrlBuilder.dashboard() : UrlBuilder.landing(),
-        )}
-      >
-        {m.button_text_go_to_dashboard()}
-      </a>
-    </EmptyState>
-  </ContainerPage>
+  <div class="error-page-head">
+    {#if status !== undefined}
+      <div class="error-page-status" aria-hidden="true">{status}</div>
+    {/if}
+    <h1 id="error-page-title">{title}</h1>
+  </div>
+  <div class="error-page-body">
+    <p class="error-page-help">{helpLine}</p>
+    <div class="error-page-actions">
+      {#if hasRetry}
+        <button type="button" class="error-page-retry" onclick={() => retry()}>
+          <span class="bold">{m.button_text_retry()}</span>
+        </button>
+      {/if}
+      {#if homeHref}
+        <a
+          class="error-page-link"
+          data-variant={hasRetry ? 'text' : 'primary'}
+          href={resolve(homeHref)}
+        >
+          <span class="bold">{m.button_text_go_to_dashboard()}</span>
+        </a>
+      {/if}
+    </div>
+  </div>
 </section>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
+  // Classic's 404 splits at its vertical middle: the status above, the way out below.
   .trakt-error-page {
-    padding-block-end: var(--gutter);
-    background: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-background);
+    text-align: center;
 
     &[data-frame='shell'] {
-      padding-block-start: calc(var(--ni-30) + var(--header-height));
+      flex-grow: 1;
+      padding-block-start: var(--header-height);
     }
 
     &[data-frame='bare'] {
-      padding-block-start: var(--login-card-offset);
+      min-height: var(--page-min-height);
     }
 
-    h2 {
-      margin-block: var(--ni-20) var(--ni-10);
-      color: var(--color-text-primary);
+    .error-page-head,
+    .error-page-body {
+      flex: 1 1 0;
+      box-sizing: border-box;
+      width: var(--error-page-fluid-width);
+      max-width: var(--error-page-width);
+      margin-inline: auto;
     }
 
-    .error-page-link {
+    .error-page-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .error-page-body {
+      border-block-start: var(--border-thickness-xxs) solid
+        var(--color-border-strong);
+    }
+
+    .error-page-status,
+    h1 {
+      font-family: var(--font-family-heading);
+      font-weight: var(--font-weight-heading);
+      line-height: var(--line-height-heading);
+    }
+
+    .error-page-status {
+      font-size: var(--font-size-error-status);
+    }
+
+    h1 {
+      margin-block: var(--ni-20) var(--ni-30);
+      font-size: var(--font-size-error-title);
+    }
+
+    .error-page-help {
+      margin-block: var(--ni-30);
+      font-family: var(--font-family-body);
+      font-size: var(--font-size-error-help);
+      line-height: var(--line-height-text);
+    }
+
+    .error-page-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ni-20);
+    }
+
+    .error-page-retry,
+    .error-page-link[data-variant='primary'] {
+      @include primary-button;
+    }
+
+    .error-page-link[data-variant='text'] {
       color: var(--color-link);
+      font-size: var(--font-size-button);
+      text-decoration: none;
     }
   }
 </style>

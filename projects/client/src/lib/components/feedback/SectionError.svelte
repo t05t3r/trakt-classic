@@ -5,14 +5,14 @@
   import EmptyState from './EmptyState.svelte';
   import type { SectionErrorProps } from './SectionErrorProps.ts';
 
-  const { retry, fallback, describedBy }: SectionErrorProps = $props();
+  const { status, fallback, describedBy }: SectionErrorProps = $props();
 
   const retention = createFocusRetention();
 
   // Remembered on the press, since a Safari click leaves the focus on the body.
   const retryInPlace = (button: HTMLButtonElement) => {
     retention.remember(button);
-    retry();
+    status.retry();
   };
 
   // A pressed retry may unmount its own button, so the fallback holds the focus it drops.
@@ -21,7 +21,9 @@
 </script>
 
 <EmptyState>
-  {m.error_text_section_load()}
+  {status.isRateLimited
+    ? m.error_text_section_rate_limited()
+    : m.error_text_section_load()}
   <button
     type="button"
     class="section-error-retry"

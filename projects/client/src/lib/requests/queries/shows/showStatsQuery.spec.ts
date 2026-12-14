@@ -1,19 +1,14 @@
 import { ShowSiloStatsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloStatsMappedMock.ts';
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { describe, expect, it } from 'vitest';
 import { showStatsQuery } from './showStatsQuery.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
 describe('showStatsQuery', () => {
   it('should query stats for Silo (2023)', async () => {
-    const result = await runQuery({
-      factory: () =>
-        createTestBedQuery(
-          showStatsQuery({ slug: ShowSiloResponseMock.ids.slug }),
-        ),
-      mapper: (response) => response?.data,
-    });
+    const result = await readFetchedData(
+      showStatsQuery({ slug: ShowSiloResponseMock.ids.slug }),
+    );
 
     expect(result).to.deep.equal(ShowSiloStatsMappedMock);
   });

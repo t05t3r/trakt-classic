@@ -1,9 +1,6 @@
-import type { CalendarWeekDay } from '$lib/features/calendar/models/CalendarWeekDay.ts';
 import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
 import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
-import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
-import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
-import { USER_HISTORY } from '$mocks/data/users/USER_HISTORY.ts';
+import { calendarDayItem } from '$test/beds/calendar/calendarDayItem.ts';
 import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
 import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
 import { movieOn } from '$test/beds/calendar/movieOn.ts';
@@ -15,58 +12,41 @@ type ToDaysParams = Partial<Parameters<typeof toCalendarDays>[0]>;
 
 const WEEK_START = '2026-07-06';
 
-const WATCHED_EPISODE = SILO_EPISODE_ACTIONS_TARGET.id;
-
-// Tuesday holds only a watched episode; Thursday a watched and an unwatched movie.
-const WATCHED_ENTRIES = [
-  episodeAt({ id: WATCHED_EPISODE, airsAt: '2026-07-07T12:00:00.000Z' }),
-  movieOn(HERETIC.id, '2026-07-09'),
-  movieOn(4, '2026-07-09'),
-];
-
 // Read at call time, so a zone a test sets applies to the start.
 function toDays(params: ToDaysParams = {}) {
   return toCalendarDays({
-    entries: [],
+    rows: [],
     start: parseLocalDate(WEEK_START),
     today: parseLocalDate(WEEK_START),
-    filter: null,
-    history: null,
     ...params,
   });
-}
-
-function itemsOf(days: ReadonlyArray<CalendarWeekDay>) {
-  return days
-    .filter(({ items }) => items.length > 0)
-    .map(({ key, items }) => ({
-      key,
-      items: items.map(({ item, isFaded }) => ({
-        entry: toLineKey(item),
-        isFaded,
-      })),
-    }));
 }
 
 describe('toCalendarDays', () => {
   it('should read the seven days from the start, dropping the entries outside them', () => {
     const days = toDays({
-      entries: [
+      rows: [
         episodeAt({ id: 1, airsAt: '2026-07-05T23:00:00.000Z' }),
         episodeAt({ id: 2, airsAt: '2026-07-06T00:00:00.000Z' }),
         movieOn(3, '2026-07-12'),
         movieOn(4, '2026-07-13'),
-      ],
+      ].map((entry) => calendarDayItem(entry)),
     });
 
     expect(entriesOf(days)).toEqual([
-      { key: '2026-07-06', entries: ['episode-2'] },
+      {
+        key: '2026-07-06',
+        entries: [{ entry: 'episode-2', isFaded: false }],
+      },
       { key: '2026-07-07', entries: [] },
       { key: '2026-07-08', entries: [] },
       { key: '2026-07-09', entries: [] },
       { key: '2026-07-10', entries: [] },
       { key: '2026-07-11', entries: [] },
-      { key: '2026-07-12', entries: ['movie-3'] },
+      {
+        key: '2026-07-12',
+        entries: [{ entry: 'movie-3', isFaded: false }],
+      },
     ]);
   });
 
@@ -89,44 +69,18 @@ describe('toCalendarDays', () => {
       setTimeZone(zone);
 
       const days = toDays({
-        entries: [
+        rows: [
           episodeAt({ id: 1, airsAt: inside }),
           episodeAt({ id: 2, airsAt: outside }),
-        ],
+        ].map((entry) => calendarDayItem(entry)),
       });
 
       expect(entriesOf(days).filter(({ entries }) => entries.length > 0))
-        .toEqual([{ key: day, entries: ['episode-1'] }]);
+        .toEqual([
+          { key: day, entries: [{ entry: 'episode-1', isFaded: false }] },
+        ]);
     },
   );
-
-  it("should carry each entry's card, under the eye too", () => {
-    const days = toDays({
-      entries: [
-        episodeAt({ id: 1, airsAt: '2026-07-08T01:00:00.000Z' }),
-        movieOn(2, '2026-07-08'),
-      ],
-      filter: 'fade',
-      history: USER_HISTORY,
-    });
-
-    expect(
-      days.flatMap(({ items }) =>
-        items.map(({ item, card }) => ({
-          entry: toLineKey(item),
-          title: card.media.title,
-          href: card.href,
-        }))
-      ),
-    ).toEqual([
-      {
-        entry: 'episode-1',
-        title: 'Freedom Day',
-        href: '/shows/silo/seasons/1/episodes/1',
-      },
-      { entry: 'movie-2', title: 'Heretic', href: '/movies/heretic-2024' },
-    ]);
-  });
 
   it.each([
     ['today', 'UTC', '2026-07-08T12:00:00.000Z', ['2026-07-08']],
@@ -151,85 +105,35 @@ describe('toCalendarDays', () => {
       .toEqual(keys);
   });
 
-  it('should fade the watched entries under fade', () => {
+  it("should carry each row's card and fade into its day", () => {
     const days = toDays({
-      entries: WATCHED_ENTRIES,
-      filter: 'fade',
-      history: USER_HISTORY,
+      rows: [
+        calendarDayItem(
+          episodeAt({ id: 1, airsAt: '2026-07-08T01:00:00.000Z' }),
+          true,
+        ),
+        calendarDayItem(movieOn(2, '2026-07-09')),
+      ],
     });
 
-    expect(itemsOf(days)).toEqual([
+    expect(
+      days.filter(({ items }) => items.length > 0).map(({ key, items }) => ({
+        key,
+        lines: items.map(({ item, card, isFaded }) => ({
+          entry: toLineKey(item),
+          title: card.media.title,
+          isFaded,
+        })),
+      })),
+    ).toEqual([
       {
-        key: '2026-07-07',
-        items: [{ entry: `episode-${WATCHED_EPISODE}`, isFaded: true }],
+        key: '2026-07-08',
+        lines: [{ entry: 'episode-1', title: 'Freedom Day', isFaded: true }],
       },
       {
         key: '2026-07-09',
-        items: [
-          { entry: 'movie-4', isFaded: false },
-          { entry: `movie-${HERETIC.id}`, isFaded: true },
-        ],
+        lines: [{ entry: 'movie-2', title: 'Heretic', isFaded: false }],
       },
-    ]);
-  });
-
-  it('should hide the watched entries under hide, keeping the day it empties', () => {
-    const days = toDays({
-      entries: WATCHED_ENTRIES,
-      filter: 'hide',
-      history: USER_HISTORY,
-    });
-
-    expect(entriesOf(days).at(1)).toEqual({ key: '2026-07-07', entries: [] });
-    expect(itemsOf(days)).toEqual([
-      { key: '2026-07-09', items: [{ entry: 'movie-4', isFaded: false }] },
-    ]);
-  });
-
-  it.each(['fade', 'hide'] as const)(
-    'should count nothing as watched under %s while the history is null',
-    (filter) => {
-      const days = toDays({ entries: WATCHED_ENTRIES, filter, history: null });
-
-      expect(itemsOf(days)).toEqual([
-        {
-          key: '2026-07-07',
-          items: [{ entry: `episode-${WATCHED_EPISODE}`, isFaded: false }],
-        },
-        {
-          key: '2026-07-09',
-          items: [
-            { entry: 'movie-4', isFaded: false },
-            { entry: `movie-${HERETIC.id}`, isFaded: false },
-          ],
-        },
-      ]);
-    },
-  );
-
-  it.each([
-    ['a movie by its own id', movieOn(WATCHED_EPISODE, '2026-07-07')],
-    [
-      'an episode by its own id',
-      episodeAt({ id: HERETIC.id, airsAt: '2026-07-07T12:00:00.000Z' }),
-    ],
-    [
-      "an episode by its show's id",
-      episodeAt({
-        id: WATCHED_EPISODE,
-        airsAt: '2026-07-07T12:00:00.000Z',
-        showId: HERETIC.id,
-      }),
-    ],
-  ])('should check %s against the history', (_, entry) => {
-    const days = toDays({
-      entries: [entry],
-      filter: 'fade',
-      history: USER_HISTORY,
-    });
-
-    expect(itemsOf(days).flatMap(({ items }) => items)).toEqual([
-      { entry: toLineKey(entry), isFaded: false },
     ]);
   });
 });

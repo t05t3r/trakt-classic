@@ -10,7 +10,12 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
+import { fadeCells } from '$test/beds/media/fadeCells.ts';
+import { describeRowFade } from '$test/beds/media-card/describeRowFade.ts';
+import { captionLine } from '$test/beds/media-card/captionLine.ts';
+import { captionTagColors } from '$test/beds/media-card/captionTagColors.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import CalendarCard from './CalendarCard.svelte';
@@ -20,21 +25,29 @@ const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 const SILO_LOGO = assertDefined(SILO_CALENDAR_EPISODE.show.logo).url.medium;
 
-async function renderCard(
-  { entry, isFaded }: { entry: CalendarEntry; isFaded: boolean },
-) {
+type CardProps = { entry: CalendarEntry; isFaded: boolean };
+
+async function renderContainer({ entry, isFaded }: CardProps) {
   const { container, userLoaded } = renderComponent(CalendarCard, {
     props: { card: toCalendarCard(entry), isFaded },
   });
   await userLoaded;
 
-  return assertDefined(
-    container.querySelector<HTMLElement>('.trakt-calendar-card'),
-  );
+  return container;
+}
+
+async function renderCard(props: CardProps) {
+  const container = await renderContainer(props);
+
+  return assertDefined(fadeCells(container).at(0));
 }
 
 describe('component: CalendarCard', () => {
   beforeEach(() => setLayout('desktop'));
+
+  describeRowFade(({ isFaded }) =>
+    renderContainer({ entry: SILO_CALENDAR_EPISODE, isFaded })
+  );
 
   it("should tag an episode with its type, its air time and its show's network, in that order", async () => {
     emulateHydrated();
@@ -51,8 +64,19 @@ describe('component: CalendarCard', () => {
         'Apple TV+',
       ])
     );
-    expect(card.querySelector('.caption')?.lastElementChild)
-      .toHaveAttribute('data-color', 'generic');
+    expect(captionTagColors(card)).toEqual([null, 'accent', 'generic']);
+  });
+
+  it("should seat the episode's tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
+    emulateHydrated();
+
+    const card = await renderCard({
+      entry: SILO_CALENDAR_EPISODE,
+      isFaded: false,
+    });
+
+    await waitFor(() => expect(captionTags(card)).toHaveLength(3));
+    expect(captionTextOutsideTags(card)).toBe('');
   });
 
   it("should leave a show with no network out of the episode's tags", async () => {
@@ -103,10 +127,7 @@ describe('component: CalendarCard', () => {
           'Apple TV+',
         ])
       );
-      const caption = assertDefined(
-        card.querySelector<HTMLElement>('.caption'),
-      );
-      expect(within(caption).queryByRole('button')).toBeNull();
+      expect(within(captionLine(card)).queryByRole('button')).toBeNull();
     },
   );
 
@@ -137,13 +158,4 @@ describe('component: CalendarCard', () => {
     expect(card.querySelector('a.fanart-link .media-logo img'))
       .toHaveAttribute('src', SILO_LOGO);
   });
-
-  it.each([{ isFaded: true }, { isFaded: false }])(
-    'should carry the faded state class only when faded (isFaded: $isFaded)',
-    async ({ isFaded }) => {
-      const card = await renderCard({ entry: SILO_CALENDAR_EPISODE, isFaded });
-
-      expect(card.classList.contains('is-faded')).toBe(isFaded);
-    },
-  );
 });

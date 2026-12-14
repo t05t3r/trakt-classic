@@ -237,6 +237,14 @@
       "default": "Watch it first to favorite it",
       "description": "Tooltip and end of the accessible name of a blocked Add to Favorites control, on a detail page or a card, whose title the user has not watched yet."
     },
+    "tooltip_text_hide_movie": {
+      "default": "Hide this movie",
+      "description": "Tooltip of a recommended movie card's hide icon, which hides the movie from the user's recommendations."
+    },
+    "tooltip_text_hide_show": {
+      "default": "Hide this show",
+      "description": "Tooltip of a recommended show card's hide icon, which hides the show from the user's recommendations."
+    },
     "tooltip_text_not_released_yet": {
       "default": "Not released yet",
       "description": "Tooltip and part of the accessible name of a blocked watch control: the title has not been released, so it cannot be marked as watched yet."
@@ -1345,8 +1353,8 @@
       "default": "Nothing",
       "description": "Cancel button of the dialog shown for a partly watched show or season; it closes the dialog and changes nothing."
     },
-    "error_text_write_rate_limited": {
-      "default": "Trakt is rate limiting you. Try again shortly.",
+    "error_text_rate_limited": {
+      "default": "Trakt is rate limiting you. Wait a moment.",
       "description": "Toast shown when Trakt rate-limits a change the user made, such as marking watched or rating."
     },
     "error_text_write_limit_reached": {
@@ -1363,7 +1371,7 @@
     },
     "text_app_name": {
       "default": "Trakt Classic",
-      "description": "Product name placeholder used in the login page and document title."
+      "description": "Product name placeholder used in the login page, the document title and the Trakt disclaimer."
     },
     "page_title_document": {
       "default": "{title} · {app}",
@@ -1389,10 +1397,6 @@
       "default": "Sign in with Trakt",
       "description": "Button text that starts the Trakt authorization flow."
     },
-    "text_powered_by_trakt": {
-      "default": "powered by Trakt",
-      "description": "Required footer attribution on the Login Page."
-    },
     "error_text_auth_denied": {
       "default": "Sign-in was cancelled on Trakt.",
       "description": "Login error after the viewer cancels authorization."
@@ -1415,7 +1419,7 @@
     },
     "error_text_auth_unavailable": {
       "default": "Your Trakt account could not be loaded. Try again in a moment.",
-      "description": "Error shown in the gated app when the current-user request fails."
+      "description": "Help line of the account box, the full-page error shown in place of the signed-in app when the current-user request fails for any reason other than a rate limit."
     },
     "text_dashboard": {
       "default": "Dashboard",
@@ -1435,11 +1439,19 @@
     },
     "error_text_generic_title": {
       "default": "Something went wrong",
-      "description": "Heading and document title of the error page for any error other than not found."
+      "description": "Heading and document title of the error page for any error other than not found or a rate limit, and of the account box when the current-user request fails for any reason other than a rate limit."
     },
     "error_text_generic_help": {
       "default": "Try again in a moment.",
-      "description": "Help line on the error page for any error other than not found."
+      "description": "Help line on the error page for any error other than not found or a rate limit."
+    },
+    "error_text_rate_limited_title": {
+      "default": "Too many requests",
+      "description": "Heading and document title of the error page when Trakt rate-limited the page's load, and of the account box when Trakt rate-limited the current-user request."
+    },
+    "error_text_rate_limited_help": {
+      "default": "Trakt is rate limiting you. Try again in a few minutes.",
+      "description": "Help line on the error page when Trakt rate-limited the page's load, and in the account box when Trakt rate-limited the current-user request."
     },
     "button_text_go_to_dashboard": {
       "default": "Go to dashboard",
@@ -1530,9 +1542,14 @@
       "default": "Source",
       "description": "Footer link to this client's source code repository."
     },
-    "text_powered_by_trakt_long": {
-      "default": "Powered by <a>Trakt</a>. Metadata and images are provided by Trakt.",
-      "description": "Required footer attribution on every signed-in page; the <a> part links to trakt.tv."
+    "text_trakt_disclaimer": {
+      "default": "{app} uses <a>Trakt</a> but is not endorsed or certified by Trakt.",
+      "description": "The disclaimer Trakt's API Use Policy asks for, in the footer of every signed-in page and on the Login Page: the app's name, then the sentence, whose <a> part links to trakt.tv.",
+      "variables": {
+        "app": {
+          "type": "string"
+        }
+      }
     },
     "text_relative_time_past_seconds": {
       "default": "a few seconds ago",
@@ -1691,6 +1708,10 @@
     "error_text_section_load": {
       "default": "Couldn't load this section.",
       "description": "Text in a section's box when its content failed to load; a retry button follows it."
+    },
+    "error_text_section_rate_limited": {
+      "default": "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes.",
+      "description": "Text in a section's box when Trakt rate-limited its content's load; a retry button follows it."
     },
     "text_dashboard_title_up_next": {
       "default": "Up Next",
@@ -2079,7 +2100,7 @@
     },
     "text_dashboard_empty_recommendations": {
       "default": "No recommendations yet. Rate a few things to get some.",
-      "description": "Text in each dashboard recommendations box when it has no recommendations."
+      "description": "Text in each dashboard recommendations box, and on a recommendations page, when it has no recommendations."
     },
     "progress_label_episodes_watched": {
       "default": "{completed} of {total} episodes watched",
@@ -2823,6 +2844,78 @@
       "default": "Lists",
       "description": "Label of any other count of personal lists on the lists index's toolbar, read after the number and shown as its tooltip."
     },
+    "page_title_requests": {
+      "default": "Requests",
+      "description": "Document-title label for the requests page at /requests, which counts the requests this browser sent to Trakt in the last 10 minutes."
+    },
+    "text_requests_title": {
+      "default": "Requests to Trakt",
+      "description": "Heading of the requests page's totals, above the reads, writes and rate limited counts."
+    },
+    "text_requests_help": {
+      "default": "This browser, last {minutes} minutes: {requests}",
+      "description": "Help line under the requests page's 'Requests to Trakt' heading; minutes is the length of the window, as in '10', and requests is the count of every request in the window with its unit word, as in '184 requests'.",
+      "variables": {
+        "minutes": {
+          "type": "number"
+        },
+        "requests": {
+          "type": "string"
+        }
+      }
+    },
+    "text_requests_unit_one": {
+      "default": "request",
+      "description": "Unit word after a count of one in the requests page's help line, as in '1 request'."
+    },
+    "text_requests_unit": {
+      "default": "requests",
+      "description": "Unit word after any other count in the requests page's help line, as in '184 requests'."
+    },
+    "text_requests_reads_one": {
+      "default": "read",
+      "description": "Label after a count of one read (GET) request on the requests page's totals row, as in '1 read'."
+    },
+    "text_requests_reads": {
+      "default": "reads",
+      "description": "Label after any other count of read (GET) requests on the requests page's totals row, as in '171 reads'."
+    },
+    "text_requests_writes_one": {
+      "default": "write",
+      "description": "Label after a count of one write request (any method other than GET) on the requests page's totals row, as in '1 write'."
+    },
+    "text_requests_writes": {
+      "default": "writes",
+      "description": "Label after any other count of write requests (any method other than GET) on the requests page's totals row, as in '13 writes'."
+    },
+    "text_requests_rate_limited": {
+      "default": "rate limited",
+      "description": "Label after the count of requests Trakt answered with 429 on the requests page's totals row, as in '2 rate limited'."
+    },
+    "text_requests_per_minute": {
+      "default": "Per minute",
+      "description": "Heading of the requests page's table of the last 10 minutes, one row per minute."
+    },
+    "text_requests_newest_last": {
+      "default": "Newest last",
+      "description": "Help line under the requests page's 'Per minute' heading: the table lists the oldest minute first and the current one last."
+    },
+    "header_requests_minute": {
+      "default": "Minute",
+      "description": "Column header of the requests page's per-minute table: the minute a row counts, as in '14:32'."
+    },
+    "header_requests_reads": {
+      "default": "Reads",
+      "description": "Column header of the requests page's per-minute table: the read (GET) requests sent in that minute."
+    },
+    "header_requests_writes": {
+      "default": "Writes",
+      "description": "Column header of the requests page's per-minute table: the write requests (any method other than GET) sent in that minute."
+    },
+    "header_requests_limited": {
+      "default": "Limited",
+      "description": "Column header of the requests page's per-minute table: the requests Trakt answered with 429 in that minute."
+    },
     "text_history_plays_one": {
       "default": "Play",
       "description": "Label of the history toolbar's play count of one, read after the number and shown as its tooltip."
@@ -2978,6 +3071,304 @@
     "text_recently_aired": {
       "default": "Recently Aired",
       "description": "Heading over the show page's cards for its last aired episodes, in the Recent Episodes block."
+    },
+    "text_discover_nav_trending": {
+      "default": "Trending",
+      "description": "Sidenav link on the shows and movies discover pages to the trending list of the page's type."
+    },
+    "text_discover_nav_recommendations": {
+      "default": "Recommendations",
+      "description": "Sidenav link on the shows and movies discover pages to the user's recommendations of the page's type."
+    },
+    "text_discover_nav_anticipated": {
+      "default": "Anticipated",
+      "description": "Sidenav link on the shows and movies discover pages to the most anticipated list of the page's type."
+    },
+    "text_discover_nav_popular": {
+      "default": "Popular",
+      "description": "Sidenav link on the shows and movies discover pages to the popular list of the page's type."
+    },
+    "text_discover_nav_favorited": {
+      "default": "Favorited",
+      "description": "Sidenav link on the shows and movies discover pages to the most favorited list of the page's type, for the current period on a watched or favorited page and the last 7 days elsewhere."
+    },
+    "text_discover_nav_watched": {
+      "default": "Watched",
+      "description": "Sidenav link on the shows and movies discover pages to the most watched list of the page's type, for the current period on a watched or favorited page and the last 7 days elsewhere."
+    },
+    "text_discover_nav_box_office": {
+      "default": "Box Office",
+      "description": "Sidenav link on the movies discover pages to the weekend box office list. The shows pages have no such link."
+    },
+    "text_caption_watchers": {
+      "default": "{count} watchers",
+      "description": "Tag above a card's title on the trending and watched shows and movies pages. count is the grouped number of people watching the title right now on the trending pages, and of people who watched it in the page's period on the watched pages.",
+      "variables": {
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "text_caption_lists": {
+      "default": "{count} lists",
+      "description": "Tag above a card's title on the anticipated shows and movies pages. count is the grouped number of lists the title appears on.",
+      "variables": {
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "text_caption_plays": {
+      "default": "{count} plays",
+      "description": "Tag above a card's title on the watched shows and movies pages, after its watchers. count is the grouped number of times the title was played in the page's period.",
+      "variables": {
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "text_caption_favorited": {
+      "default": "{count} people favorited",
+      "description": "Tag above a card's title on the favorited shows and movies pages. count is the grouped number of people who favorited the title in the page's period.",
+      "variables": {
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "text_caption_revenue": {
+      "default": "${amount}",
+      "description": "Tag above a card's title on the weekend box office movies page. amount is the grouped number of US dollars the movie grossed last weekend; the $ stays before it.",
+      "variables": {
+        "amount": {
+          "type": "string"
+        }
+      }
+    },
+    "text_trending_count_line_shows": {
+      "default": "<b>{watchers}</b> watchers of <b>{count}</b> shows!",
+      "description": "Line under the trending shows page's heading. watchers is the grouped number of people watching shows right now and count the grouped number of shows they are watching. The <b> tags wrap the numbers as a bold highlight - keep them when translating.",
+      "variables": {
+        "watchers": {
+          "type": "string"
+        },
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "text_trending_count_line_movies": {
+      "default": "<b>{watchers}</b> watchers of <b>{count}</b> movies!",
+      "description": "Line under the trending movies page's heading. watchers is the grouped number of people watching movies right now and count the grouped number of movies they are watching. The <b> tags wrap the numbers as a bold highlight - keep them when translating.",
+      "variables": {
+        "watchers": {
+          "type": "string"
+        },
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "text_trending_description": {
+      "default": "What everyone is watching right now.",
+      "description": "Line under the trending shows and movies pages' heading while either count of the count line is unknown."
+    },
+    "text_popular_description_shows": {
+      "default": "The most popular shows for <b>all time</b>.",
+      "description": "Line under the popular shows page's heading. The <b> tags wrap the period as a bold highlight - keep them when translating."
+    },
+    "text_popular_description_movies": {
+      "default": "The most popular movies for <b>all time</b>.",
+      "description": "Line under the popular movies page's heading. The <b> tags wrap the period as a bold highlight - keep them when translating."
+    },
+    "text_anticipated_description_shows": {
+      "default": "The most anticipated shows based on the number of lists a show appears on.",
+      "description": "Line under the anticipated shows page's heading."
+    },
+    "text_anticipated_description_movies": {
+      "default": "The most anticipated movies based on the number of lists a movie appears on.",
+      "description": "Line under the anticipated movies page's heading."
+    },
+    "text_recommendations_description": {
+      "default": "Recommendations from the Trakt community.",
+      "description": "Line under the heading of the recommended shows and movies pages."
+    },
+    "text_box_office_description": {
+      "default": "Top 10 grossing movies in the U.S. box office last weekend. Updated every Monday morning.",
+      "description": "Line under the weekend box office movies page's heading."
+    },
+    "text_watched_description_shows": {
+      "default": "The most watched shows for <b>{period}</b>. Sorted by number of unique watchers.",
+      "description": "Line under the watched shows page's heading. period is the list's period as a phrase, such as 'the last 7 days' or 'all time'. The <b> tags wrap the period as a bold highlight - keep them when translating.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "text_watched_description_movies": {
+      "default": "The most watched movies for <b>{period}</b>. Sorted by number of unique watchers.",
+      "description": "Line under the watched movies page's heading. period is the list's period as a phrase, such as 'the last 7 days' or 'all time'. The <b> tags wrap the period as a bold highlight - keep them when translating.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "text_favorited_description_shows": {
+      "default": "The most favorited shows for <b>{period}</b>.",
+      "description": "Line under the favorited shows page's heading. period is the list's period as a phrase, such as 'the last 7 days' or 'all time'. The <b> tags wrap the period as a bold highlight - keep them when translating.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "text_favorited_description_movies": {
+      "default": "The most favorited movies for <b>{period}</b>.",
+      "description": "Line under the favorited movies page's heading. period is the list's period as a phrase, such as 'the last 7 days' or 'all time'. The <b> tags wrap the period as a bold highlight - keep them when translating.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "text_period_daily": {
+      "default": "the last day",
+      "description": "The daily period as a phrase in the document title of the watched and favorited shows and movies pages and in the line under their heading, as in 'Most watched shows for the last day' and 'The most watched shows for the last day.'"
+    },
+    "text_period_weekly": {
+      "default": "the last 7 days",
+      "description": "The weekly period as a phrase in the document title of the watched and favorited shows and movies pages and in the line under their heading, as in 'Most watched shows for the last 7 days' and 'The most watched shows for the last 7 days.'"
+    },
+    "text_period_monthly": {
+      "default": "the last 30 days",
+      "description": "The monthly period as a phrase in the document title of the watched and favorited shows and movies pages and in the line under their heading, as in 'Most watched shows for the last 30 days' and 'The most watched shows for the last 30 days.'"
+    },
+    "text_period_all": {
+      "default": "all time",
+      "description": "The all period as a phrase in the document title of the watched and favorited shows and movies pages and in the line under their heading, as in 'Most watched shows for all time' and 'The most watched shows for all time.'"
+    },
+    "label_period": {
+      "default": "Period",
+      "description": "Accessible name of the period menu on the watched and favorited shows and movies pages, which lists Last Day, Last 7 Days, Last 30 Days and All Time."
+    },
+    "button_label_period": {
+      "default": "Period: {period}",
+      "description": "Accessible name of the button that opens the period menu on the watched and favorited shows and movies pages; period is the selected period's visible label, as in 'Period: Last 7 Days'.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "option_text_period_daily": {
+      "default": "Last Day",
+      "description": "Row of the period menu on the watched and favorited shows and movies pages, and its button's text while it is selected, that shows the list for the last day."
+    },
+    "option_text_period_weekly": {
+      "default": "Last 7 Days",
+      "description": "Row of the period menu on the watched and favorited shows and movies pages, and its button's text while it is selected, that shows the list for the last 7 days."
+    },
+    "option_text_period_monthly": {
+      "default": "Last 30 Days",
+      "description": "Row of the period menu on the watched and favorited shows and movies pages, and its button's text while it is selected, that shows the list for the last 30 days."
+    },
+    "option_text_period_all": {
+      "default": "All Time",
+      "description": "Row of the period menu on the watched and favorited shows and movies pages, and its button's text while it is selected, that shows the list for all time."
+    },
+    "text_sidenav_shows": {
+      "default": "Shows",
+      "description": "Heading of the sidenav on every shows list page, such as trending or popular shows."
+    },
+    "text_sidenav_movies": {
+      "default": "Movies",
+      "description": "Heading of the sidenav on every movies list page, such as trending or popular movies."
+    },
+    "text_sidenav_group_trakt": {
+      "default": "Trakt",
+      "description": "Label of the shows and movies list pages' sidenav group of links to Trakt's lists of the page's type."
+    },
+    "text_discover_empty_list": {
+      "default": "Nothing here right now.",
+      "description": "Shown in place of the cards on a shows or movies list page, such as trending, when the list has no titles."
+    },
+    "text_discover_empty_box_office": {
+      "default": "No box office data this week.",
+      "description": "Shown in place of the cards on the weekend box office movies page when the box office list has no movies."
+    },
+    "page_title_trending_shows": {
+      "default": "Trending shows",
+      "description": "Document title of the trending shows page."
+    },
+    "page_title_trending_movies": {
+      "default": "Trending movies",
+      "description": "Document title of the trending movies page."
+    },
+    "page_title_popular_shows": {
+      "default": "Popular shows",
+      "description": "Document title of the popular shows page."
+    },
+    "page_title_popular_movies": {
+      "default": "Popular movies",
+      "description": "Document title of the popular movies page."
+    },
+    "page_title_anticipated_shows": {
+      "default": "Anticipated shows",
+      "description": "Document title of the most anticipated shows page."
+    },
+    "page_title_anticipated_movies": {
+      "default": "Anticipated movies",
+      "description": "Document title of the most anticipated movies page."
+    },
+    "page_title_recommendations_shows": {
+      "default": "Recommended shows",
+      "description": "Document title of the recommended shows page."
+    },
+    "page_title_recommendations_movies": {
+      "default": "Recommended movies",
+      "description": "Document title of the recommended movies page."
+    },
+    "page_title_box_office": {
+      "default": "Weekend Box Office",
+      "description": "Document title of the weekend box office movies page."
+    },
+    "page_title_watched_shows": {
+      "default": "Most watched shows for {period}",
+      "description": "Document title of the most watched shows page. period is the page's period as a phrase, such as 'the last 7 days' or 'all time'.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "page_title_watched_movies": {
+      "default": "Most watched movies for {period}",
+      "description": "Document title of the most watched movies page. period is the page's period as a phrase, such as 'the last 7 days' or 'all time'.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "page_title_favorited_shows": {
+      "default": "Most favorited shows for {period}",
+      "description": "Document title of the most favorited shows page. period is the page's period as a phrase, such as 'the last 7 days' or 'all time'.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
+    },
+    "page_title_favorited_movies": {
+      "default": "Most favorited movies for {period}",
+      "description": "Document title of the most favorited movies page. period is the page's period as a phrase, such as 'the last 7 days' or 'all time'.",
+      "variables": {
+        "period": {
+          "type": "string"
+        }
+      }
     }
   }
 }

@@ -1,10 +1,9 @@
-import { genreOptionSchema } from '@trakt/api';
 import { z } from 'zod';
+import { isKnownGenre } from './isKnownGenre.ts';
 
-// Trakt sends genres the SDK's enum lacks (`tv-movie`), which it refuses.
 const OwnGenresSchema = z.object({
   genres: z.array(z.unknown()).transform((genres) =>
-    genres.filter((genre) => genreOptionSchema.safeParse(genre).success)
+    genres.filter(isKnownGenre)
   ),
 }).passthrough();
 

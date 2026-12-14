@@ -32,10 +32,10 @@ export const MovieHereticRatingsResponseMock: RatingsResponse = {
     'link': 'https://www.imdb.com/title/tt28015403/criticreviews',
   },
   'rotten_tomatoes': {
-    'rating': 0,
+    'rating': null,
     'user_rating': 0,
     'link': 'https://www.rottentomatoes.com/m/heretic_2023',
-    'state': null,
-    'user_state': null,
+    'state': 'unrated',
+    'user_state': 'unrated',
   },
 };

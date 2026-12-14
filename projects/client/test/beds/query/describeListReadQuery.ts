@@ -1,16 +1,12 @@
 import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
-import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
+import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
 import type { SortBy } from '$lib/models/SortBy.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
-import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import type { JsonBodyType } from 'msw';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 
 export type ListReadParams<T extends string> = {
@@ -24,13 +20,7 @@ type DescribeListReadQueryProps<T extends string, E> = {
   name: string;
   list: string;
   segments: ReadonlyArray<T>;
-  query: (params: ListReadParams<T>) => CreateInfiniteQueryOptions<
-    Paginatable<E>,
-    Error,
-    InfiniteData<Paginatable<E>>,
-    QueryKey,
-    number
-  >;
+  query: (params: ListReadParams<T>) => InfiniteQuery<E>;
   url: string;
   response: JsonBodyType;
 };
@@ -44,10 +34,7 @@ export function describeListReadQuery<T extends string, E>({
   response,
 }: DescribeListReadQueryProps<T, E>) {
   const readList = (params: ListReadParams<T> = {}) =>
-    runQuery({
-      factory: () => createTestBedInfiniteQuery(query(params)),
-      mapper: mapToEntries,
-    });
+    readFetchedEntries(query(params));
 
   const prefix = new URL(url).pathname.replace(/\/:type\/.*$/, '');
 

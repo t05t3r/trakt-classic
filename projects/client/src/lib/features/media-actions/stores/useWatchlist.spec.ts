@@ -1,6 +1,7 @@
 import { currentUserWatchlistQuery } from '$lib/features/auth/queries/currentUserWatchlistQuery.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
@@ -10,7 +11,9 @@ import { WatchlistAllResponseMock } from '$mocks/data/sync/response/WatchlistAll
 import { SYNC_WATCHLIST_REMOVE_URL } from '$mocks/data/sync/SYNC_WATCHLIST_REMOVE_URL.ts';
 import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { server } from '$mocks/server.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { createRenderBound } from '$test/beds/media-actions/createRenderBound.ts';
 import { describeKeptWrite } from '$test/beds/media-actions/describeKeptWrite.ts';
 import { listedAtOf } from '$test/beds/media-actions/listedAtOf.ts';
@@ -23,7 +26,6 @@ import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { screen, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { filter, firstValueFrom, skip } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
@@ -84,22 +86,15 @@ describe('store: useWatchlist', () => {
 
   it('should show the addition while the request is in flight, then settle', async () => {
     const { add, isWatchlisted, isUpdating } = await renderBound(DEVS);
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(SYNC_WATCHLIST_URL, async ({ request }) => {
-        inFlight.push(
-          await request.json(),
-          await firstValueFrom(isWatchlisted),
-          await firstValueFrom(isUpdating),
-        );
-        return new HttpResponse(null, { status: 201 });
-      }),
-    );
+    const inFlight = recordBodies(SYNC_WATCHLIST_URL, {
+      status: 201,
+      reads: [isWatchlisted, isUpdating],
+    });
 
     const requests = await captureRequests(() => add());
 
     expect(inFlight).toEqual([
-      { shows: [{ ids: { trakt: DEVS.id } }] },
+      showIdsBody(DEVS.id),
       true,
       true,
     ]);
@@ -143,19 +138,9 @@ describe('store: useWatchlist', () => {
 
   it('should show the removal while the request is in flight', async () => {
     const { remove, isWatchlisted } = await renderBound(MATRIX);
-    const inFlight: unknown[] = [];
-    server.use(
-      http.post(
-        SYNC_WATCHLIST_REMOVE_URL,
-        async ({ request }) => {
-          inFlight.push(
-            await request.json(),
-            await firstValueFrom(isWatchlisted),
-          );
-          return new HttpResponse(null, { status: 200 });
-        },
-      ),
-    );
+    const inFlight = recordBodies(SYNC_WATCHLIST_REMOVE_URL, {
+      reads: [isWatchlisted],
+    });
 
     await remove();
 
@@ -204,11 +189,7 @@ describe('store: useWatchlist', () => {
 
     expect(await firstValueFrom(isWatchlisted)).toBe(true);
     expect(await firstValueFrom(isUpdating)).toBe(false);
-    expect(
-      within(screen.getByRole('status')).getByText(
-        "Couldn't save. Try again.",
-      ),
-    ).toBeVisible();
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
 
   describe('loading signal', () => {

@@ -10,14 +10,15 @@ import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/Movie
 import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
-import { calendarCards } from '$test/beds/calendar/calendarCards.ts';
 import { holdCalendarRows } from '$test/beds/calendar/holdCalendarRows.ts';
 import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
+import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -49,11 +50,6 @@ const separators = (container: HTMLElement) => [
 
 const weekOf = (container: HTMLElement) =>
   container.querySelector('.trakt-calendar-week');
-
-const hrefsOf = (name: string) =>
-  screen.getAllByRole('link', { name }).map((link) =>
-    link.getAttribute('href')
-  );
 
 function renderPage(week: Week = THIS_WEEK) {
   return renderComponent(CalendarPage, { props: { week } });
@@ -222,8 +218,8 @@ describe('section: CalendarPage', () => {
       serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
       const { container } = renderPage();
 
-      await waitFor(() => expect(calendarCards(container)).toHaveLength(2));
-      expect(calendarCards(container)).toEqual([
+      await waitFor(() => expect(posterCards(container)).toHaveLength(2));
+      expect(posterCards(container)).toEqual([
         { name: 'The Matrix', isFaded: false },
         { name: 'Heretic', isFaded: true },
       ]);

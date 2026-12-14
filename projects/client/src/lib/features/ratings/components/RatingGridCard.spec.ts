@@ -9,6 +9,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
+import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { screen } from '@testing-library/svelte';
@@ -23,8 +24,8 @@ function entryOfType(type: RatingRow['entry']['type']) {
   );
 }
 
-function rowOf(entry: RatingRow['entry'], isFaded = false): RatingRow {
-  return { entry, card: toListItemCard(entry), isFaded };
+function rowOf(entry: RatingRow['entry']): RatingRow {
+  return { entry, card: toListItemCard(entry), isFaded: false };
 }
 
 async function renderCard(row: RatingRow, art?: 'fanart') {
@@ -138,17 +139,10 @@ describe('component: RatingGridCard', () => {
     });
   });
 
-  describe('badges', () => {
-    it("should badge a show card with its row's dropped date", async () => {
-      const container = await renderCard({
-        ...rowOf(entryOfType('show')),
-        droppedAt: new Date(2026, 2, 4, 21, 5),
-      });
-
-      expect(container.querySelector('.trakt-poster-card'))
-        .toHaveClass('is-dropped');
-    });
-  });
+  describeRowFlags(
+    '.trakt-poster-card',
+    (flags) => renderCard({ ...rowOf(entryOfType('show')), ...flags }),
+  );
 
   describe('watch icon', () => {
     it('should read selected and ask with the count, with no single-play choice', async () => {
@@ -165,15 +159,6 @@ describe('component: RatingGridCard', () => {
       ).toBeVisible();
       expect(screen.queryByRole('button', { name: 'Only this play' }))
         .not.toBeInTheDocument();
-    });
-  });
-
-  describe('fade', () => {
-    it('should fade the card of a faded row', async () => {
-      const container = await renderCard(rowOf(entryOfType('movie'), true));
-
-      expect(container.querySelector('.trakt-user-grid-card'))
-        .toHaveClass('is-faded');
     });
   });
 });

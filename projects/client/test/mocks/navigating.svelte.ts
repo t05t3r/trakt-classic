@@ -1,17 +1,20 @@
 import type { Navigation } from '@sveltejs/kit';
 
-type ShownNavigation = Pick<Navigation, 'type' | 'complete'>;
+type ShownNavigation = Pick<Navigation, 'type' | 'to' | 'complete'>;
 
-// As in SvelteKit, `type` and `complete` read the navigation shown, so an effect sees it start and end.
+// As in SvelteKit, `type`, `to` and `complete` read the navigation shown, so an effect sees it start and end.
 export const navigating = new (class {
   shown = $state.raw<ShownNavigation | null>(null);
   readonly from = null;
-  readonly to = null;
   readonly willUnload = null;
   readonly delta = null;
 
   get type() {
     return this.shown?.type ?? null;
+  }
+
+  get to() {
+    return this.shown?.to ?? null;
   }
 
   get complete() {

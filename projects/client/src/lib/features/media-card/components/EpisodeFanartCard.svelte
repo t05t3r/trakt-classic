@@ -18,11 +18,12 @@
   const screenshot = $derived(toEpisodeScreenshot({ show, episode }));
 </script>
 
+<!-- No whitespace between tags: Classic spaces them by their margin alone. -->
 {#snippet caption()}
-  <EpisodeTypeTag type={episode.type} />
-  {#if withAirDate}
-    <CaptionDateTag date={episode.airDate} pattern="d MMM yyyy HH:mm" />
-  {/if}
+  <EpisodeTypeTag type={episode.type} />{#if withAirDate}<CaptionDateTag
+      date={episode.airDate}
+      pattern="d MMM yyyy HH:mm"
+    />{/if}
 {/snippet}
 
 <MediaFanartCard {card} fanart={screenshot} {caption} {showLine} {titles} />

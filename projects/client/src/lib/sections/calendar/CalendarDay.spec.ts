@@ -1,22 +1,17 @@
 import type { CalendarWeekDay } from '$lib/features/calendar/models/CalendarWeekDay.ts';
-import { toCalendarCard } from '$lib/features/calendar/toCalendarCard.ts';
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
 import { MONDAY } from '$mocks/data/calendars/MONDAY.ts';
 import { SILO_CALENDAR_EPISODE } from '$test/beds/calendar/SILO_CALENDAR_EPISODE.ts';
-import { calendarCards } from '$test/beds/calendar/calendarCards.ts';
+import { calendarDayItem } from '$test/beds/calendar/calendarDayItem.ts';
 import { movieOn } from '$test/beds/calendar/movieOn.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import CalendarDay from './CalendarDay.svelte';
 
 const MOVIE = movieOn(3, '2026-07-06');
-
-function dayItem(item: CalendarEntry, isFaded = false) {
-  return { item, card: toCalendarCard(item), isFaded };
-}
 
 function weekDay(
   items: CalendarWeekDay['items'],
@@ -35,7 +30,10 @@ function renderDay(day: CalendarWeekDay, isPending?: boolean) {
 
 describe('section: CalendarDay', () => {
   describe('with entries', () => {
-    const ITEMS = [dayItem(SILO_CALENDAR_EPISODE), dayItem(MOVIE, true)];
+    const ITEMS = [
+      calendarDayItem(SILO_CALENDAR_EPISODE),
+      calendarDayItem(MOVIE, true),
+    ];
 
     it("should head the day with its date, then lay out the day's cards", () => {
       const { container } = renderDay(weekDay(ITEMS));
@@ -44,7 +42,7 @@ describe('section: CalendarDay', () => {
       expect(heading).toHaveTextContent(/^6 July Monday$/);
       expect(follows(heading, screen.getByRole('list'))).toBe(true);
       expect(heading).not.toContainElement(screen.getByRole('list'));
-      expect(calendarCards(container)).toEqual([
+      expect(posterCards(container)).toEqual([
         { name: '1x01 Freedom Day', isFaded: false },
         { name: 'Heretic', isFaded: true },
       ]);
@@ -100,7 +98,7 @@ describe('section: CalendarDay', () => {
   });
 
   it('should head the day with its date and show no empty box while pending', () => {
-    renderDay(weekDay([dayItem(SILO_CALENDAR_EPISODE)]), true);
+    renderDay(weekDay([calendarDayItem(SILO_CALENDAR_EPISODE)]), true);
 
     expect(screen.getByRole('heading', { level: 2 }))
       .toHaveTextContent(/^6 July Monday$/);

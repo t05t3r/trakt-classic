@@ -19,4 +19,17 @@ describe('toRegularsGroups', () => {
         { key: 'guest', members: guestStars },
       ]);
   });
+
+  it.each([
+    { none: 'guest stars', cast, guestStars: [] },
+    { none: 'regulars', cast: [], guestStars },
+  ])(
+    'should keep both groups when there are no $none',
+    ({ cast, guestStars }) => {
+      expect(toRegularsGroups('regulars')({ cast, guestStars })).toEqual([
+        { key: 'regulars', members: cast },
+        { key: 'guest', members: guestStars },
+      ]);
+    },
+  );
 });

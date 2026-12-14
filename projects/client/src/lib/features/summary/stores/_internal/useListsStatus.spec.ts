@@ -4,6 +4,7 @@ import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsM
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
 import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
+import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { server } from '$mocks/server.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
@@ -18,6 +19,7 @@ import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { useListsStatus } from './useListsStatus.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const listsQuery = (type: ListsType) =>
   movieListsQuery({ slug: MovieHereticMappedMock.slug, type });
@@ -83,7 +85,7 @@ describe('useListsStatus', () => {
     });
 
     expect(requests).toEqual([
-      `GET ${new URL(HERETIC_PERSONAL_LISTS_URL).pathname}`,
+      toRequestLabel('GET', HERETIC_PERSONAL_LISTS_URL),
     ]);
   });
 
@@ -107,6 +109,28 @@ describe('useListsStatus', () => {
     officialRefetch.release();
     personalRefetch.release();
     await waitForLateRequests();
+  });
+
+  it('should read as error when a read fails, then ready once a retry lands', async () => {
+    serveFailure(HERETIC_PERSONAL_LISTS_URL);
+    const { status } = await renderListsStatus();
+    const kinds = kindsOf(status);
+    const failed = await nextOf(status, 'error');
+
+    server.use(
+      http.get(
+        HERETIC_PERSONAL_LISTS_URL,
+        () => HttpResponse.json(HereticListsResponseMock),
+      ),
+    );
+    failed.retry();
+    const ready = await nextOf(status, 'ready');
+
+    expect(ready.data).toEqual([
+      ...OfficialListsMappedMock,
+      ...HereticListsMappedMock,
+    ]);
+    expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
   });
 
   it('should read as empty only when both reads are empty', async () => {

@@ -1,11 +1,24 @@
-import { SHOW_IDS_BODY } from '$mocks/data/sync/SHOW_IDS_BODY.ts';
+import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { UNHIDE_PROGRESS_URL } from '$mocks/data/users/UNHIDE_PROGRESS_URL.ts';
+import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { hideRequest } from './hideRequest.ts';
+
+describeWriteRequest({
+  name: 'hideRequest',
+  request: (options) =>
+    hideRequest({
+      section: 'dropped',
+      mode: 'add',
+      body: showIdsBody(1),
+      ...options,
+    }),
+  status: 201,
+});
 
 describe('hideRequest', () => {
   it.each(
@@ -26,35 +39,8 @@ describe('hideRequest', () => {
   }) => {
     const bodies = recordBodies(url);
 
-    await hideRequest({ section, mode, body: SHOW_IDS_BODY });
+    await hideRequest({ section, mode, body: showIdsBody(1) });
 
-    expect(bodies).toEqual([SHOW_IDS_BODY]);
-  });
-
-  it('should hand onResponse the final response', async () => {
-    recordBodies(DROP_URL, { status: 201 });
-    const onResponse = vi.fn<(response: Response) => void>();
-
-    await hideRequest({
-      section: 'dropped',
-      mode: 'add',
-      body: SHOW_IDS_BODY,
-      onResponse,
-    });
-
-    expect(onResponse.mock.calls.map(([response]) => response.status))
-      .toEqual([201]);
-  });
-
-  it('should abort the request on its signal', async () => {
-    const controller = new AbortController();
-    controller.abort();
-
-    await expect(hideRequest({
-      section: 'progress_watched',
-      mode: 'remove',
-      body: SHOW_IDS_BODY,
-      signal: controller.signal,
-    })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(bodies).toEqual([showIdsBody(1)]);
   });
 });

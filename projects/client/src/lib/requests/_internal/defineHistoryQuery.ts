@@ -7,6 +7,7 @@ import type { DateRangeParams } from '$lib/requests/models/DateRangeParams.ts';
 import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
 import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
 import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
+import type { RowsResponse } from '$lib/requests/models/RowsResponse.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import type { ZodType } from 'zod';
@@ -31,19 +32,8 @@ function toHistoryQuery(
   };
 }
 
-type HistoryRoutes = ReturnType<typeof api>['users']['history'];
-
-type FailureStatus = Exclude<
-  Awaited<ReturnType<HistoryRoutes['all']>>['status'],
-  200
->;
-
-type HistoryResponse<TRow> =
-  | { status: 200; body: TRow[]; headers: Headers }
-  | { status: FailureStatus; body: unknown; headers: Headers };
-
 type HistoryRouteProps = {
-  history: HistoryRoutes;
+  history: ReturnType<typeof api>['users']['history'];
   slug: string;
   itemId: number | undefined;
   query: ReturnType<typeof toHistoryQuery>;
@@ -57,7 +47,7 @@ type DefineHistoryQueryProps<
   key: string;
   invalidations: ReadonlyArray<InvalidateActionOptions>;
   itemId: (params: TParams) => number | undefined;
-  route: (props: HistoryRouteProps) => Promise<HistoryResponse<TRow>>;
+  route: (props: HistoryRouteProps) => Promise<RowsResponse<TRow>>;
   mapEntries: (rows: TRow[]) => TEntry[];
   entrySchema: ZodType<TEntry>;
 };

@@ -1,3 +1,4 @@
+import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -14,10 +15,7 @@ import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
 import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
 import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
@@ -28,7 +26,6 @@ import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import SummaryRatings from './SummaryRatings.svelte';
 import type { SummaryRatingsProps } from './SummaryRatingsProps.ts';
@@ -132,12 +129,7 @@ describe('component: SummaryRatings', () => {
     });
 
     it('should show before the release to a user who displays early ratings', async () => {
-      server.use(
-        http.get(
-          USER_SETTINGS_URL,
-          () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
-        ),
-      );
+      serveEarlyRatings();
       renderRatings({ earliestReleaseDate: UNRELEASED });
 
       expect(await screen.findByText('72%')).toBeVisible();

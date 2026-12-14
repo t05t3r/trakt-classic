@@ -13,11 +13,13 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { followPushes } from '$test/beds/url/followPushes.ts';
+import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts';
+import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { BehaviorSubject, type Observable } from 'rxjs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { useProgressParams } from './useProgressParams.ts';
@@ -298,15 +300,10 @@ describe('store: useProgressParams', () => {
     it('should run a press made during another navigation once it lands on the progress page', async () => {
       page.route.id = PROGRESS_ROUTE;
       const { reverseSort } = await renderAt(WATCHED_TITLE);
-      const navigation = startNavigation();
 
-      const pushed = reverseSort();
-      await waitNegativeClaim();
-      const beforeLanding = vi.mocked(goto).mock.calls.length;
-      navigation.land();
-      await pushed;
+      const calls = await gotoCallsBeforeLanding(reverseSort);
 
-      expect(beforeLanding).toBe(0);
+      expect(calls).toBe(0);
       expect(lastPush()).toBe(
         UrlBuilder.progress({
           view: 'watched',
@@ -384,7 +381,7 @@ describe('store: useProgressParams', () => {
         },
       ] as const,
     )(
-      'should drop the page from $search in the replace that sets $filter',
+      'should replace $search with $next on setting $filter',
       async ({ search, filter, next }) => {
         const { setWatched } = await renderAt(WATCHED_TITLE, search);
 
@@ -396,33 +393,54 @@ describe('store: useProgressParams', () => {
         );
       },
     );
+  });
 
-    it.each(
-      [
-        {
-          search: '?show=12&page=3',
-          filter: 'fade',
-          next: '?show=12&page=3&fade=watched',
-        },
-        {
-          search: '?show=12&fade=watched&page=3',
-          filter: null,
-          next: '?show=12&page=3',
-        },
-      ] as const,
-    )(
-      'should keep the page from $search in the replace that sets $filter',
-      async ({ search, filter, next }) => {
-        const { setWatched } = await renderAt(WATCHED_TITLE, search);
+  describe('hidesCompleted', () => {
+    it.each([
+      { at: WATCHED_TITLE, search: '', hides: false },
+      { at: WATCHED_TITLE, search: '?fade=watched', hides: false },
+      { at: WATCHED_TITLE, search: '?hide_completed=true', hides: true },
+      { at: DROPPED_HIDDEN, search: '', hides: false },
+      { at: DROPPED_HIDDEN, search: '?fade=watched', hides: false },
+      { at: DROPPED_HIDDEN, search: '?hide_completed=true', hides: true },
+    ])(
+      'should read $search on the $at.view view as $hides',
+      async ({ at, search, hides }) => {
+        const params = await renderAt(at, search);
 
-        await setWatched(filter);
-
-        expectOneReplace();
-        expect(lastReplace()).toBe(
-          `${UrlBuilder.progress(WATCHED_TITLE)}${next}`,
-        );
+        expect(await readKnown(params.hidesCompleted)).toBe(hides);
       },
     );
+
+    const followSetWatched = async (
+      { at, to }: { at: ProgressFilters; to: 'fade' | 'hide' },
+    ) => {
+      const path = UrlBuilder.progress(at);
+      followReplaces(path);
+      const params = await renderParams(segmentsOf(path));
+      const seen = collectStates(params.hidesCompleted);
+
+      await params.setWatched(to);
+      await vi.waitFor(async () =>
+        expect(await readKnown(params.watched)).toBe(to)
+      );
+      await waitNegativeClaim();
+
+      return seen;
+    };
+
+    it.each([WATCHED_TITLE, DROPPED_HIDDEN])(
+      'should emit no change on fade on the $view view',
+      async (at) => {
+        expect(await followSetWatched({ at, to: 'fade' })).toEqual([false]);
+      },
+    );
+
+    it('should emit the hide on the dropped view', async () => {
+      const seen = await followSetWatched({ at: DROPPED_HIDDEN, to: 'hide' });
+
+      expect(seen).toEqual([false, true]);
+    });
   });
 
   describe('show', () => {

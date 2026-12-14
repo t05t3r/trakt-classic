@@ -43,14 +43,26 @@ const rootAndMedia = (css: string) => {
 };
 
 describe('style: modes', () => {
-  it("should set the list subnav at Classic's description surface and 20px gear", async () => {
-    const { root, media } = rootAndMedia(await compileModes());
+  it("should set the list subnav at Classic's description surface", async () => {
+    const root = rootBlock(await compileModes());
 
     expect(root).toContain(
       '--color-surface-list-description: var(--shade-870);',
     );
-    expect(root).toContain('--icon-size-subnav: var(--ni-20);');
-    expect(media).not.toContain('--icon-size-subnav');
+  });
+
+  it('should size the icon controls 22px, and 20px on phones', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--icon-size-control: var(--ni-22);');
+    expect(media).toContain('--icon-size-control: var(--ni-20);');
+  });
+
+  it("should size the navbar's glyphs 22px at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--icon-size-navbar: var(--ni-22);');
+    expect(media).not.toContain('--icon-size-navbar');
   });
 
   it("should size the progress row's glyphs to Classic's ink", async () => {
@@ -65,6 +77,23 @@ describe('style: modes', () => {
 
     expect(root).toContain('--color-sidenav-collapse: var(--shade-640);');
     expect(root).toContain('--color-prev-next-disabled: var(--shade-760);');
+  });
+
+  it("should draw the hide icon's idle glyph in #aaa over its #555 hover fill, as Classic's watch-now", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-action-ignore-icon: var(--shade-300);');
+    expect(root).toContain('--color-action-ignore: var(--shade-700);');
+  });
+
+  it("should size the error page after Classic's 404: a 120px status, a 30px title, a 16px help line and a 700px column", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--font-size-error-status: var(--ni-120);');
+    expect(root).toContain('--font-size-error-title: var(--ni-30);');
+    expect(root).toContain('--font-size-error-help: var(--ni-16);');
+    expect(root).toContain('--error-page-width: var(--ni-700);');
+    expect(root).toContain('--error-page-fluid-width: 90%;');
   });
 
   it.each(METACRITIC_LOGOS)(

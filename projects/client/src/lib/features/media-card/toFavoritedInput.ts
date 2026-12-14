@@ -7,7 +7,9 @@ export type FavoritedInput = Extract<
 >;
 
 // Only a show carries a total runtime, so it tells the two apart.
-export function toFavoritedInput({ item }: FavoritedEntry): FavoritedInput {
+export function toFavoritedInput(
+  { item }: Pick<FavoritedEntry, 'item'>,
+): FavoritedInput {
   return 'totalRuntime' in item
     ? { type: 'show', show: item }
     : { type: 'movie', movie: item };

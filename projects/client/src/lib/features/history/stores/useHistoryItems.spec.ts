@@ -37,7 +37,11 @@ import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
 import { describe, expect, it, vi } from 'vitest';
-import { type HistoryItemsValues, useHistoryItems } from './useHistoryItems.ts';
+import {
+  type HistoryItemsValues,
+  type HistoryRow,
+  useHistoryItems,
+} from './useHistoryItems.ts';
 
 const VALUES: HistoryItemsValues = {
   type: 'all',
@@ -76,6 +80,39 @@ const DEVS_ROW = { ...SILO_PLAY_RESPONSE, id: 2, show: ShowDevsResponseMock };
 const GROUPED = { type: 'shows', genres: 'drama' } as const;
 
 const historyItems = pagedItemsOf(useHistoryItems, VALUES);
+
+const showRowsOf = (rows: ReadonlyArray<HistoryRow>) =>
+  rows.map(({ entry, card }) => ({
+    watchedAt: entry.watchedAt,
+    id: entry.id,
+    target: [card.target.type, card.target.id],
+  }));
+
+const SILO_THEN_DEVS_ROWS = [
+  {
+    watchedAt: new Date(LATEST_WATCHED_AT),
+    id: undefined,
+    target: ['show', ShowSiloMappedMock.id],
+  },
+  {
+    watchedAt: new Date(LATER),
+    id: undefined,
+    target: ['show', ShowDevsMappedMock.id],
+  },
+];
+
+// Each row's target beside its drop date, read once the dropped shows are known.
+async function droppedDatesOf(values: Partial<HistoryItemsValues>) {
+  const { reading, dropped } = await renderSettledHistory(() => ({
+    ...historyItems(values).store(),
+    dropped: useUser().dropped,
+  }));
+  await readKnown(dropped);
+
+  const ready = await nextOf(statusOf(reading), 'ready');
+
+  return ready.data.map(({ card, droppedAt }) => [card.target.id, droppedAt]);
+}
 
 function readSearch(url: string, values: Partial<HistoryItemsValues>) {
   const searches = recordSearches(url, []);
@@ -247,19 +284,7 @@ describe('store: useHistoryItems', () => {
       const ready = await nextOf(statusOf(reading), 'ready');
 
       expect(kinds).toEqual(['loading', 'ready']);
-      expect(ready.data.map(({ entry }) => entry.watchedAt)).toEqual([
-        new Date(LATEST_WATCHED_AT),
-        new Date(LATER),
-      ]);
-      expect(ready.data.map(({ entry }) => entry.id)).toEqual([
-        undefined,
-        undefined,
-      ]);
-      expect(ready.data.map(({ card }) => [card.target.type, card.target.id]))
-        .toEqual([
-          ['show', ShowSiloMappedMock.id],
-          ['show', ShowDevsMappedMock.id],
-        ]);
+      expect(showRowsOf(ready.data)).toEqual(SILO_THEN_DEVS_ROWS);
     });
 
     it('should count the shows, on one page', async () => {
@@ -406,18 +431,10 @@ describe('store: useHistoryItems', () => {
 
     it("should carry a dropped show's date on the row whose target is that show", async () => {
       servePaged({ url: HISTORY_SHOWS_URL, body: [DEVS_ROW] });
-      const { reading, dropped } = await renderSettledHistory(() => ({
-        ...historyItems({ ...GROUPED }).store(),
-        dropped: useUser().dropped,
-      }));
-      await readKnown(dropped);
 
-      const ready = await nextOf(statusOf(reading), 'ready');
-
-      expect(ready.data.map(({ card, droppedAt }) => [
-        card.target.id,
-        droppedAt,
-      ])).toEqual([[ShowDevsMappedMock.id, DROPPED_AT]]);
+      expect(await droppedDatesOf(GROUPED)).toEqual([
+        [ShowDevsMappedMock.id, DROPPED_AT],
+      ]);
     });
   });
 
@@ -455,19 +472,7 @@ describe('store: useHistoryItems', () => {
         await waitForLateRequests();
 
         expect(kinds).toEqual(['loading', 'ready']);
-        expect(ready.data.map(({ entry }) => entry.watchedAt)).toEqual([
-          new Date(LATEST_WATCHED_AT),
-          new Date(LATER),
-        ]);
-        expect(ready.data.map(({ entry }) => entry.id)).toEqual([
-          undefined,
-          undefined,
-        ]);
-        expect(ready.data.map(({ card }) => [card.target.type, card.target.id]))
-          .toEqual([
-            ['show', ShowSiloMappedMock.id],
-            ['show', ShowDevsMappedMock.id],
-          ]);
+        expect(showRowsOf(ready.data)).toEqual(SILO_THEN_DEVS_ROWS);
         expect(await readingOf(reading, 'itemCount')).toBe(2);
       }, { pathIncludes: '/history' });
 
@@ -508,18 +513,10 @@ describe('store: useHistoryItems', () => {
           }),
         ],
       });
-      const { reading, dropped } = await renderSettledHistory(() => ({
-        ...historyItems({ type: 'shows' }).store(),
-        dropped: useUser().dropped,
-      }));
-      await readKnown(dropped);
 
-      const ready = await nextOf(statusOf(reading), 'ready');
-
-      expect(ready.data.map(({ card, droppedAt }) => [
-        card.target.id,
-        droppedAt,
-      ])).toEqual([[ShowDevsMappedMock.id, DROPPED_AT]]);
+      expect(await droppedDatesOf({ type: 'shows' })).toEqual([
+        [ShowDevsMappedMock.id, DROPPED_AT],
+      ]);
     });
   });
 });

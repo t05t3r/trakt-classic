@@ -121,16 +121,28 @@ const EPISODE_IDS = new Map([
   [DEVS_SLUG, episodeIdsOf(ShowDevsSeasonEpisodesMappedMock)],
 ]);
 
-// Every season episode list the block reads until it is ready and no read is left.
-async function readSeasonLists() {
+// Renders the block on a slug that starts at `first`; `visit` moves it and waits until it is ready and no read is left.
+async function renderOnSlug(first = SLUG) {
+  const slug$ = new BehaviorSubject(first);
   const { status, waitForLateRequests } = await renderStore(() => ({
-    status: useRecentEpisodes(valueObservable(SLUG)),
+    status: useRecentEpisodes(slug$),
     waitForLateRequests: useWaitForLateRequests(),
   }));
-  return captureRequests(async () => {
+  const settle = async () => {
     await nextOf(status, 'ready');
     await waitForLateRequests();
-  }, SEASON_LISTS);
+  };
+  const visit = (slug: string) => {
+    slug$.next(slug);
+    return settle();
+  };
+  return { slug$, status, waitForLateRequests, settle, visit };
+}
+
+// Every season episode list the block reads until it is ready and no read is left.
+async function readSeasonLists() {
+  const { settle } = await renderOnSlug();
+  return captureRequests(settle, SEASON_LISTS);
 }
 
 function renderRecentEpisodes() {
@@ -138,6 +150,21 @@ function renderRecentEpisodes() {
 }
 
 type HeldRead = { url: string; query: { queryKey: QueryKey } };
+
+const SEASONS_READ: HeldRead = {
+  url: SILO_SEASONS_URL,
+  query: showSeasonsQuery({ slug: SLUG }),
+};
+
+const SEASON_ONE_READ: HeldRead = {
+  url: SILO_SEASON_ONE_EPISODES_URL,
+  query: showSeasonEpisodesQuery({ slug: SLUG, season: 1 }),
+};
+
+const LOADING_UNTIL_LANDED = {
+  whileHeld: ['loading'],
+  landed: ['loading', 'ready'],
+};
 
 // The kinds read while one request is held, once every other query is idle, and once it lands.
 async function kindsAroundHold({ url, query }: HeldRead) {
@@ -180,10 +207,7 @@ describe('store: useRecentEpisodes', () => {
         () => new HttpResponse(null, { status: 204 }),
       ),
     );
-    const { status, waitForLateRequests } = await renderStore(() => ({
-      status: useRecentEpisodes(valueObservable(SLUG)),
-      waitForLateRequests: useWaitForLateRequests(),
-    }));
+    const { status, waitForLateRequests } = await renderOnSlug();
 
     const requests = await captureRequests(async () => {
       expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
@@ -237,19 +261,33 @@ describe('store: useRecentEpisodes', () => {
       url: SILO_PROGRESS_URL,
       query: showProgressQuery({ slug: SLUG }),
     },
-    {
-      read: "the last episode's season",
-      url: SILO_SEASON_ONE_EPISODES_URL,
-      query: showSeasonEpisodesQuery({ slug: SLUG, season: 1 }),
-    },
+    { read: "the last episode's season", ...SEASON_ONE_READ },
   ])('should read loading until $read settles', async (held) => {
-    const { whileHeld, landed } = await kindsAroundHold(held);
-
-    expect(whileHeld).toEqual(['loading']);
-    expect(landed).toEqual(['loading', 'ready']);
+    expect(await kindsAroundHold(held)).toEqual(LOADING_UNTIL_LANDED);
   });
 
   describe('while nothing is watched', () => {
+    const READS = [
+      { read: 'the seasons', ...SEASONS_READ },
+      { read: "the first season's list", ...SEASON_ONE_READ },
+    ];
+
+    // Hides every regular season, beside a season list that holds the specials.
+    function serveSiloHidingEverySeason() {
+      serveSiloProgress({
+        ...NOTHING_WATCHED,
+        aired: 0,
+        seasons: [],
+        hidden_seasons: ShowSiloSeasonsResponseMock,
+      });
+      server.use(
+        http.get(
+          SILO_SEASONS_URL,
+          () => HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock),
+        ),
+      );
+    }
+
     it("should take the first season's episode 1 for Up Next", async () => {
       serveSiloProgress(NOTHING_WATCHED);
       const status = await renderRecentEpisodes();
@@ -300,18 +338,7 @@ describe('store: useRecentEpisodes', () => {
     });
 
     it("should read no specials' list when the progress hides every regular season", async () => {
-      serveSiloProgress({
-        ...NOTHING_WATCHED,
-        aired: 0,
-        seasons: [],
-        hidden_seasons: ShowSiloSeasonsResponseMock,
-      });
-      server.use(
-        http.get(
-          SILO_SEASONS_URL,
-          () => HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock),
-        ),
-      );
+      serveSiloHidingEverySeason();
 
       expect(await readSeasonLists()).toEqual([
         'GET /shows/silo/seasons/1',
@@ -319,18 +346,7 @@ describe('store: useRecentEpisodes', () => {
     });
 
     it('should hold no Up next card while the progress hides every regular season', async () => {
-      serveSiloProgress({
-        ...NOTHING_WATCHED,
-        aired: 0,
-        seasons: [],
-        hidden_seasons: ShowSiloSeasonsResponseMock,
-      });
-      server.use(
-        http.get(
-          SILO_SEASONS_URL,
-          () => HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock),
-        ),
-      );
+      serveSiloHidingEverySeason();
       const status = await renderRecentEpisodes();
 
       const ready = await nextOf(status, 'ready');
@@ -351,31 +367,14 @@ describe('store: useRecentEpisodes', () => {
       });
     });
 
-    it.each([
-      {
-        read: 'the seasons',
-        url: SILO_SEASONS_URL,
-        query: showSeasonsQuery({ slug: SLUG }),
-      },
-      {
-        read: "the first season's list",
-        url: SILO_SEASON_ONE_EPISODES_URL,
-        query: showSeasonEpisodesQuery({ slug: SLUG, season: 1 }),
-      },
-    ])('should read loading until $read settles', async (held) => {
+    it.each(READS)('should read loading until $read settles', async (held) => {
       serveSiloProgress(NOTHING_WATCHED);
       serveLastInSeasonTwo();
 
-      const { whileHeld, landed } = await kindsAroundHold(held);
-
-      expect(whileHeld).toEqual(['loading']);
-      expect(landed).toEqual(['loading', 'ready']);
+      expect(await kindsAroundHold(held)).toEqual(LOADING_UNTIL_LANDED);
     });
 
-    it.each([
-      { read: 'the seasons', url: SILO_SEASONS_URL },
-      { read: "the first season's list", url: SILO_SEASON_ONE_EPISODES_URL },
-    ])(
+    it.each(READS)(
       "should leave out Up Next and the previous season's episodes when $read fails",
       async ({ url }) => {
         serveSiloProgress(NOTHING_WATCHED);
@@ -391,26 +390,6 @@ describe('store: useRecentEpisodes', () => {
         });
       },
     );
-
-    it('should read ready in the same call when the slug returns to it', async () => {
-      serveSiloProgress(NOTHING_WATCHED);
-      serveWatchedDevs({ ...ShowDevsProgressResponseMock, completed: 0 });
-      const slug$ = new BehaviorSubject(SLUG);
-      const { status, waitForLateRequests } = await renderStore(() => ({
-        status: useRecentEpisodes(slug$),
-        waitForLateRequests: useWaitForLateRequests(),
-      }));
-      const kinds = kindsOf(status);
-      await nextOf(status, 'ready');
-      await waitForLateRequests();
-      slug$.next(DEVS_SLUG);
-      await nextOf(status, 'ready');
-      await waitForLateRequests();
-
-      slug$.next(SLUG);
-
-      expect(kinds.at(-1)).toBe('ready');
-    });
   });
 
   it("should read only the last episode's season once an episode is watched and the last is its season's third", async () => {
@@ -420,6 +399,11 @@ describe('store: useRecentEpisodes', () => {
   });
 
   describe("when the last episode is its season's second", () => {
+    const READS = [
+      { read: 'the seasons', ...SEASONS_READ },
+      { read: "the previous season's list", ...SEASON_ONE_READ },
+    ];
+
     it("should fill the row from the previous season's list", async () => {
       serveLastInSeasonTwo();
       const status = await renderRecentEpisodes();
@@ -502,30 +486,13 @@ describe('store: useRecentEpisodes', () => {
       expect(kinds).toEqual(['loading']);
     });
 
-    it.each([
-      {
-        read: 'the seasons',
-        url: SILO_SEASONS_URL,
-        query: showSeasonsQuery({ slug: SLUG }),
-      },
-      {
-        read: "the previous season's list",
-        url: SILO_SEASON_ONE_EPISODES_URL,
-        query: showSeasonEpisodesQuery({ slug: SLUG, season: 1 }),
-      },
-    ])('should read loading until $read settles', async (held) => {
+    it.each(READS)('should read loading until $read settles', async (held) => {
       serveLastInSeasonTwo();
 
-      const { whileHeld, landed } = await kindsAroundHold(held);
-
-      expect(whileHeld).toEqual(['loading']);
-      expect(landed).toEqual(['loading', 'ready']);
+      expect(await kindsAroundHold(held)).toEqual(LOADING_UNTIL_LANDED);
     });
 
-    it.each([
-      { read: 'the seasons', url: SILO_SEASONS_URL },
-      { read: "the previous season's list", url: SILO_SEASON_ONE_EPISODES_URL },
-    ])(
+    it.each(READS)(
       "should leave out the previous season's episodes when $read fails",
       async ({ url }) => {
         serveLastInSeasonTwo();
@@ -579,19 +546,13 @@ describe('store: useRecentEpisodes', () => {
 
   it('should read each ready status from the show whose slug it was read for', async () => {
     serveWatchedDevs();
-    const slug$ = new BehaviorSubject(SLUG);
-    const { status, waitForLateRequests } = await renderStore(() => ({
-      status: useRecentEpisodes(slug$),
-      waitForLateRequests: useWaitForLateRequests(),
-    }));
+    const { slug$, status, waitForLateRequests, settle, visit } =
+      await renderOnSlug();
     const reads = collectDistinctStates(
       status.pipe(map((read) => ({ slug: slug$.value, read }))),
     );
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
-    slug$.next(DEVS_SLUG);
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
+    await settle();
+    await visit(DEVS_SLUG);
 
     slug$.next(SLUG);
     await waitForLateRequests();
@@ -615,16 +576,11 @@ describe('store: useRecentEpisodes', () => {
     serveWatchedDevs();
     serveDevsLastInSeasonTwo();
     serveSiloProgress(NOTHING_WATCHED);
-    const slug$ = new BehaviorSubject(DEVS_SLUG);
-    const { status, waitForLateRequests } = await renderStore(() => ({
-      status: useRecentEpisodes(slug$),
-      waitForLateRequests: useWaitForLateRequests(),
-    }));
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
-    slug$.next(SLUG);
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
+    const { slug$, waitForLateRequests, settle, visit } = await renderOnSlug(
+      DEVS_SLUG,
+    );
+    await settle();
+    await visit(SLUG);
 
     const requests = await captureRequests(async () => {
       slug$.next(DEVS_SLUG);
@@ -634,40 +590,39 @@ describe('store: useRecentEpisodes', () => {
     expect(requests).toEqual([]);
   });
 
-  it('should read ready in the same call when the slug returns to a show it has read', async () => {
-    serveWatchedDevs();
-    const slug$ = new BehaviorSubject(SLUG);
-    const { status, waitForLateRequests } = await renderStore(() => ({
-      status: useRecentEpisodes(slug$),
-      waitForLateRequests: useWaitForLateRequests(),
-    }));
-    const kinds = kindsOf(status);
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
-    slug$.next(DEVS_SLUG);
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
+  it.each([
+    { progress: 'watched', serve: () => serveWatchedDevs() },
+    {
+      progress: 'with nothing watched',
+      serve: () => {
+        serveSiloProgress(NOTHING_WATCHED);
+        serveWatchedDevs({ ...ShowDevsProgressResponseMock, completed: 0 });
+      },
+    },
+  ])(
+    'should read ready in the same call when the slug returns to a show it has read, $progress',
+    async ({ serve }) => {
+      serve();
+      const { slug$, status, settle, visit } = await renderOnSlug();
+      const kinds = kindsOf(status);
+      await settle();
+      await visit(DEVS_SLUG);
 
-    slug$.next(SLUG);
+      slug$.next(SLUG);
 
-    expect(kinds.at(-1)).toBe('ready');
-  });
+      expect(kinds.at(-1)).toBe('ready');
+    },
+  );
 
   it('should read no list of the show it left once the slug changes', async () => {
     serveWatchedDevs();
-    const slug$ = new BehaviorSubject(SLUG);
-    const { status, waitForLateRequests } = await renderStore(() => ({
-      status: useRecentEpisodes(slug$),
-      waitForLateRequests: useWaitForLateRequests(),
-    }));
+    const { slug$, status, waitForLateRequests, settle, visit } =
+      await renderOnSlug();
     const kinds = kindsOf(status);
-    await nextOf(status, 'ready');
-    await waitForLateRequests();
+    await settle();
 
     const requests = await captureRequests(async () => {
-      slug$.next(DEVS_SLUG);
-      await nextOf(status, 'ready');
-      await waitForLateRequests();
+      await visit(DEVS_SLUG);
       slug$.next(SLUG);
       await waitForLateRequests();
     }, SEASON_LISTS);

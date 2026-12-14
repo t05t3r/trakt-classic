@@ -118,16 +118,14 @@ const tmdbOf = ({ tmdb }: ExternalRatings): Items =>
     : [];
 
 const rottenCriticOf = ({ rotten }: ExternalRatings): Items =>
-  rotten
-    ? [{
-      key: 'rt-critic',
-      label: m.text_rating_source_rt(),
-      value: toPercentage(rotten.critic, languageTag()),
-      caption: m.text_rating_source_rt_critics(),
-      url: rotten.url,
-      logo: RT_CRITIC_LOGOS[freshnessOf(rotten.critic)],
-    }]
-    : [];
+  rotten?.critic == null ? [] : [{
+    key: 'rt-critic',
+    label: m.text_rating_source_rt(),
+    value: toPercentage(rotten.critic, languageTag()),
+    caption: m.text_rating_source_rt_critics(),
+    url: rotten.url,
+    logo: RT_CRITIC_LOGOS[freshnessOf(rotten.critic)],
+  }];
 
 const rottenAudienceOf = ({ rotten }: ExternalRatings): Items =>
   rotten?.audience == null ? [] : [{

@@ -4,8 +4,7 @@ import { ListItemIdsMappedMock } from '$mocks/data/users/mapped/ListItemIdsMappe
 import { server } from '$mocks/server.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { userListItemIdsQuery } from './userListItemIdsQuery.ts';
@@ -25,10 +24,7 @@ describe('userListItemIdsQuery', () => {
       ),
     );
 
-    await runQuery({
-      factory: () => createTestBedInfiniteQuery(userListItemIdsQuery(LIST)),
-      mapper: mapToEntries,
-    });
+    await readFetchedEntries(userListItemIdsQuery(LIST));
 
     expect(requestedUrls.map((url) => url.pathname)).toEqual([
       '/users/me/lists/4321/items/movie,show,season,episode',
@@ -42,10 +38,7 @@ describe('userListItemIdsQuery', () => {
   });
 
   it('should map each item to its own type and trakt id', async () => {
-    const result = await runQuery({
-      factory: () => createTestBedInfiniteQuery(userListItemIdsQuery(LIST)),
-      mapper: mapToEntries,
-    });
+    const result = await readFetchedEntries(userListItemIdsQuery(LIST));
 
     expect(result).toEqual(ListItemIdsMappedMock);
   });

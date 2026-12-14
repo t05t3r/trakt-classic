@@ -1,5 +1,6 @@
 import { isLaterPage } from '$lib/features/view-params/isLaterPage.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
+import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
 import { map, type Observable } from 'rxjs';
 import { useViewParam } from './useViewParam.ts';
 
@@ -21,11 +22,7 @@ export function usePageParam(): PageParamWrites {
 
   // A page the URL moved to after the call is the user's, so the replace leaves it.
   const replacePage: PageParam['replacePage'] = (page) =>
-    set((shown, made) =>
-      shown.page === made.page
-        ? { page: page === FIRST_PAGE ? null : String(page) }
-        : {}
-    );
+    set((shown, made) => shown.page === made.page ? toPageSearch(page) : {});
 
   return {
     page: values.pipe(

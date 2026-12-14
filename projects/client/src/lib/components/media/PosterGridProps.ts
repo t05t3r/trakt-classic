@@ -11,23 +11,34 @@ export type PosterGridColumns = Readonly<{
 
 export type PosterGridArt = 'fanart' | undefined;
 
-export type PosterGridProps<T> = {
-  items: ReadonlyArray<T>;
-  key: (item: T) => string | number;
-  // Handed the grid's art, so a card draws what the columns are laid out for.
-  item: Snippet<[T, PosterGridArt]>;
-  // The 1px divider between a phone row's two posters.
-  phoneDivider?: 'default' | 'none';
-  // The 20px above each cell and below the grid; 'rows' keeps it only between rows.
-  gaps?: 'default' | 'rows';
-  // 'none' stacks the rows flush at phone width; the grid keeps 20px above them.
-  phoneGaps?: 'default' | 'none';
-  // Cells past this index are hidden at tablet width, as Classic's related row.
-  tabletLimit?: number;
-  // Omitted, the grid takes the global poster column counts.
-  columns?: PosterGridColumns;
-  // Wide cards: fanart's column counts and no phone divider, over `columns` and `phoneDivider`.
-  art?: PosterGridArt;
-  // The sidenav frame's gutterless ruled cells: its column counts and no phone divider, over `art`'s.
-  variant?: 'frame';
-};
+type PosterGridVariant =
+  | { variant?: undefined; hasHeroPair?: never; trailing?: never }
+  | {
+    // The sidenav frame's gutterless ruled cells: its column counts and no phone divider, over `art`'s.
+    variant: 'frame';
+    // The first two cells take half a row each, by position.
+    hasHeroPair?: true;
+    // A full-width last cell after the items, outside them.
+    trailing?: Snippet;
+  };
+
+export type PosterGridProps<T> =
+  & {
+    items: ReadonlyArray<T>;
+    key: (item: T) => string | number;
+    // Handed the grid's art, so a card draws what the columns are laid out for.
+    item: Snippet<[T, PosterGridArt]>;
+    // The 1px divider between a phone row's two posters.
+    phoneDivider?: 'default' | 'none';
+    // The 20px above each cell and below the grid; 'rows' keeps it only between rows.
+    gaps?: 'default' | 'rows';
+    // 'none' stacks the rows flush at phone width; the grid keeps 20px above them.
+    phoneGaps?: 'default' | 'none';
+    // Cells past this index are hidden at tablet width, as Classic's related row.
+    tabletLimit?: number;
+    // Omitted, the grid takes the global poster column counts.
+    columns?: PosterGridColumns;
+    // Wide cards: fanart's column counts and no phone divider, over `columns` and `phoneDivider`.
+    art?: PosterGridArt;
+  }
+  & PosterGridVariant;

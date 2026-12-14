@@ -37,6 +37,8 @@
 </button>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-dropdown-button {
     display: inline-flex;
     align-items: center;
@@ -62,6 +64,12 @@
       border-radius: var(--border-radius-none);
       background: var(--color-surface-menu);
       color: var(--color-text-tertiary);
+    }
+
+    // A `glyph` keeps the size of its menu's glyph column.
+    &[data-variant='icon']
+      :global(svg:not(.dropdown-button-caret, .trakt-menu-glyph svg)) {
+      @include control-glyph;
     }
 
     &.is-selected[data-selected-tint='selected'] {

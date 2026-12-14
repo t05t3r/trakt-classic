@@ -9,8 +9,7 @@ type MovieSummaryParams = { slug: string } & ApiParams;
 const movieSummaryRequest = (
   { fetch, slug }: MovieSummaryParams,
 ) =>
-  // Unauthenticated, so the browser's request matches the server render's and reuses its response.
-  api({ fetch, authenticated: false })
+  api({ fetch })
     .movies
     .summary({
       params: {

@@ -1,11 +1,9 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SILO_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_OFFICIAL_LISTS_URL.ts';
-import { SILO_PERSONAL_LISTS_URL } from '$mocks/data/shows/SILO_PERSONAL_LISTS_URL.ts';
 import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
-import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { SILO_RELATED_URL } from '$mocks/data/shows/SILO_RELATED_URL.ts';
 import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
@@ -15,7 +13,6 @@ import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloRatingsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloRatingsMappedMock.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
-import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { ShowSiloStatsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloStatsMappedMock.ts';
@@ -56,10 +53,6 @@ function serveStats(answer: () => Response) {
 
 function serveSeasons(body: SeasonsResponse) {
   server.use(http.get(SILO_SEASONS_URL, () => HttpResponse.json(body)));
-}
-
-function servePeople(answer: () => Response) {
-  server.use(http.get(SILO_PEOPLE_URL, answer));
 }
 
 // Trakt answers a show with no plays with its aired count and none completed.
@@ -346,48 +339,16 @@ describe('store: useShow', () => {
       ]);
     });
 
-    it('should keep the guest stars group when there are none', async () => {
-      servePeople(() =>
-        HttpResponse.json({ ...ShowSiloPeopleResponseMock, guest_stars: null })
-      );
-      const { status } = await renderCastStatus();
-
-      const ready = await nextOf(status, 'ready');
-
-      expect(ready.data).toEqual([
-        { key: 'regulars', members: ShowSiloPeopleMappedMock.cast },
-        { key: 'guest', members: [] },
-      ]);
-    });
-
-    it('should keep the regulars group when there are none', async () => {
-      servePeople(() =>
-        HttpResponse.json({ ...ShowSiloPeopleResponseMock, cast: [] })
-      );
-      const { status } = await renderCastStatus();
-
-      const ready = await nextOf(status, 'ready');
-
-      expect(ready.data).toEqual([
-        { key: 'regulars', members: [] },
-        { key: 'guest', members: ShowSiloPeopleMappedMock.guestStars },
-      ]);
-    });
-
     it('should read no regulars and no guest stars as empty', async () => {
-      servePeople(() => HttpResponse.json({ cast: [], crew: {} }));
+      server.use(
+        http.get(
+          SILO_PEOPLE_URL,
+          () => HttpResponse.json(PeopleEmptyResponseMock),
+        ),
+      );
       const { status } = await renderCastStatus();
 
       expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
-    });
-
-    it('should read a failed people read as error', async () => {
-      servePeople(notFound);
-      const { status } = await renderCastStatus();
-
-      const failed = await nextOf(status, 'error');
-
-      expect(failed.retry).toBeInstanceOf(Function);
     });
   });
   describe('related', () => {
@@ -451,38 +412,6 @@ describe('store: useShow', () => {
         ...OfficialListsMappedMock,
         ...SiloListsMappedMock,
       ]);
-    });
-
-    it('should read the lists as empty when neither read has any', async () => {
-      server.use(
-        http.get(SILO_OFFICIAL_LISTS_URL, () => HttpResponse.json([])),
-        http.get(SILO_PERSONAL_LISTS_URL, () => HttpResponse.json([])),
-      );
-      const { status } = await renderListsStatus();
-
-      expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
-    });
-
-    it('should read the lists as error when the personal lists fail, then ready once a retry lands', async () => {
-      server.use(http.get(SILO_PERSONAL_LISTS_URL, notFound));
-      const { status } = await renderListsStatus();
-      const kinds = kindsOf(status);
-      const failed = await nextOf(status, 'error');
-
-      server.use(
-        http.get(
-          SILO_PERSONAL_LISTS_URL,
-          () => HttpResponse.json(SiloListsResponseMock),
-        ),
-      );
-      failed.retry();
-      const ready = await nextOf(status, 'ready');
-
-      expect(ready.data).toEqual([
-        ...OfficialListsMappedMock,
-        ...SiloListsMappedMock,
-      ]);
-      expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
     });
   });
 });

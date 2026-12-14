@@ -15,7 +15,7 @@
     onReverse,
     changed,
     toggles,
-    size,
+    font,
   }: SortControlsProps<K> = $props();
 </script>
 
@@ -27,7 +27,7 @@
     {choices}
     onChange={onSelect}
     {onRepick}
-    font={size}
+    {font}
     {changed}
   />
   <div class="toolbar-toggles">
@@ -36,7 +36,6 @@
         label={m.button_label_sort_direction()}
         {pressed}
         onToggle={onReverse}
-        {size}
       >
         {#if pressed}
           <IconArrowUp aria-hidden="true" />

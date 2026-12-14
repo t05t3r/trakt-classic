@@ -1,8 +1,9 @@
 import { WriteError } from '$lib/features/media-actions/WriteError.ts';
+import { MAX_RETRY_AFTER_SECONDS } from '$lib/utils/requests/MAX_RETRY_AFTER_SECONDS.ts';
+import { time } from '$lib/utils/timing/time.ts';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWriteQueue, type WriteTask } from './createWriteQueue.ts';
-import { MAX_RETRY_AFTER_SECONDS } from './MAX_RETRY_AFTER_SECONDS.ts';
 import { WRITE_ATTEMPT_TIMEOUT_MS } from './WRITE_ATTEMPT_TIMEOUT_MS.ts';
 
 type Answer = { status: number; headers?: Record<string, string> };
@@ -54,13 +55,16 @@ describe('createWriteQueue', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  function setup() {
+  function setup({ gapMs }: { gapMs?: number } = {}) {
     const sessionExpired$ = new Subject<void>();
-    return { queue: createWriteQueue({ sessionExpired$ }), sessionExpired$ };
+    return {
+      queue: createWriteQueue({ sessionExpired$, gapMs }),
+      sessionExpired$,
+    };
   }
 
   it('should run tasks strictly one after another', async () => {
-    const { queue } = setup();
+    const { queue } = setup({ gapMs: 0 });
     const first = deferred();
     const started: string[] = [];
 
@@ -152,7 +156,7 @@ describe('createWriteQueue', () => {
     });
 
     it('should run the next task after one fails', async () => {
-      const { queue } = setup();
+      const { queue } = setup({ gapMs: 0 });
       const next = answering({ status: 201 });
 
       const failed = queue.enqueue(answering({ status: 500 }).task);
@@ -333,7 +337,7 @@ describe('createWriteQueue', () => {
     });
 
     it('should hold the next task until the retry settles', async () => {
-      const { queue } = setup();
+      const { queue } = setup({ gapMs: 0 });
       const next = answering({ status: 201 });
 
       const first = queue.enqueue(
@@ -350,25 +354,94 @@ describe('createWriteQueue', () => {
       expect(await first).toBeUndefined();
       expect(await second).toBeUndefined();
     });
+
+    it.each<{ name: string; headers: Record<string, string>; wait: number }>([
+      { name: 'its Retry-After', headers: { 'Retry-After': '5' }, wait: 5000 },
+      { name: '2 s without Retry-After', headers: {}, wait: 2000 },
+    ])(
+      'should start the write behind a write that failed with a 429 after the pause of the 429 its retry got, $name',
+      async ({ headers, wait }) => {
+        const { queue } = setup();
+        const next = answering({ status: 201 });
+
+        const failed = queue.enqueue(answering({ status: 429, headers }).task)
+          .catch((error) => error);
+        const done = queue.enqueue(next.task);
+        await vi.advanceTimersByTimeAsync(wait);
+
+        expect(await failed).toMatchObject({ class: 'rate-limited' });
+
+        await vi.advanceTimersByTimeAsync(wait - 1);
+
+        expect(next.calls.count).toBe(0);
+
+        await vi.advanceTimersByTimeAsync(1);
+
+        expect(next.calls.count).toBe(1);
+        await expect(done).resolves.toBeUndefined();
+      },
+    );
+
+    it('should reject a write that would start more than 30 s out at once as rate-limited without running it', async () => {
+      const { queue } = setup();
+      const queued = answering({ status: 201 });
+      const later = answering({ status: 201 });
+
+      const failed = queue.enqueue(
+        answering({
+          status: 429,
+          headers: { 'Retry-After': `${MAX_RETRY_AFTER_SECONDS + 1}` },
+        }).task,
+      ).catch((error) => error);
+      const queuedDone = queue.enqueue(queued.task).catch((error) => error);
+      await flush();
+
+      expect(await failed).toMatchObject({ class: 'rate-limited' });
+      expect(await queuedDone).toMatchObject({ class: 'rate-limited' });
+
+      const laterDone = queue.enqueue(later.task).catch((error) => error);
+      await flush();
+
+      expect(await laterDone).toMatchObject({ class: 'rate-limited' });
+
+      await vi.advanceTimersByTimeAsync(
+        time.seconds(MAX_RETRY_AFTER_SECONDS + 1),
+      );
+
+      expect(queued.calls.count).toBe(0);
+      expect(later.calls.count).toBe(0);
+    });
   });
 
   describe('timeout', () => {
-    it('should reject a hung task as failed and run the next task', async () => {
-      const { queue } = setup();
-      const next = answering({ status: 201 });
+    it.each<{ name: string; task: WriteTask }>([
+      { name: 'a hung task', task: hanging },
+      {
+        name: 'a timeout after a recorded 503',
+        task: ({ onResponse }) => {
+          onResponse(new Response(null, { status: 503 }));
+          return hanging();
+        },
+      },
+    ])(
+      'should reject $name as failed and run the next task',
+      async ({ task }) => {
+        const { queue } = setup();
+        const next = answering({ status: 201 });
 
-      const hung = queue.enqueue(hanging).catch((error) => error);
-      const done = queue.enqueue(next.task);
-      await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS - 1);
+        const hung = queue.enqueue(task).catch((error) => error);
+        const done = queue.enqueue(next.task);
+        await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS - 1);
 
-      expect(next.calls.count).toBe(0);
+        expect(next.calls.count).toBe(0);
 
-      await vi.advanceTimersByTimeAsync(1);
+        await vi.advanceTimersByTimeAsync(1);
 
-      expect(await hung).toMatchObject({ class: 'failed' });
-      await expect(done).resolves.toBeUndefined();
-      expect(next.calls.count).toBe(1);
-    });
+        expect(await hung).toMatchObject({ class: 'failed' });
+        await expect(done).resolves.toBeUndefined();
+        expect(next.calls.count).toBe(1);
+      },
+    );
 
     it('should abort the signal of a timed-out attempt', async () => {
       const { queue } = setup();
@@ -426,26 +499,6 @@ describe('createWriteQueue', () => {
 
       expect(calls.count).toBe(2);
       expect(await done).toBeUndefined();
-    });
-
-    it('should reject a timeout after a recorded 503 as failed and run the next task', async () => {
-      const { queue } = setup();
-      const next = answering({ status: 201 });
-
-      const hung = queue.enqueue(({ onResponse }) => {
-        onResponse(new Response(null, { status: 503 }));
-        return hanging();
-      }).catch((error) => error);
-      const done = queue.enqueue(next.task);
-      await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS - 1);
-
-      expect(next.calls.count).toBe(0);
-
-      await vi.advanceTimersByTimeAsync(1);
-
-      expect(await hung).toMatchObject({ class: 'failed' });
-      await expect(done).resolves.toBeUndefined();
-      expect(next.calls.count).toBe(1);
     });
 
     it('should not abort a task that settles in time', async () => {
@@ -550,6 +603,13 @@ describe('createWriteQueue', () => {
         outcome: respondWith({ status: 429, headers: { 'Retry-After': '1' } }),
       },
       {
+        name: 'a 429 past the cap',
+        outcome: respondWith({
+          status: 429,
+          headers: { 'Retry-After': `${MAX_RETRY_AFTER_SECONDS + 1}` },
+        }),
+      },
+      {
         name: 'a throw',
         outcome: () => Promise.reject(new TypeError('network')),
       },
@@ -605,6 +665,132 @@ describe('createWriteQueue', () => {
       await vi.advanceTimersByTimeAsync(MAX_RETRY_AFTER_SECONDS * 1000);
 
       expect(calls.count).toBe(1);
+    });
+  });
+
+  describe('gap', () => {
+    it('should start a write no sooner than 1000 ms after the one before it started', async () => {
+      const { queue } = setup();
+      const settling = deferred();
+      const next = answering({ status: 201 });
+
+      const first = queue.enqueue(() => settling.promise);
+      const second = queue.enqueue(next.task);
+      await vi.advanceTimersByTimeAsync(200);
+      settling.resolve();
+      await first;
+      await vi.advanceTimersByTimeAsync(799);
+
+      expect(next.calls.count).toBe(0);
+
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(next.calls.count).toBe(1);
+      await expect(second).resolves.toBeUndefined();
+    });
+
+    it('should start a write enqueued 1500 ms after the one before it at once', async () => {
+      const { queue } = setup();
+      const next = answering({ status: 201 });
+
+      await queue.enqueue(() => Promise.resolve());
+      await vi.advanceTimersByTimeAsync(1500);
+      const done = queue.enqueue(next.task);
+      await flush();
+
+      expect(next.calls.count).toBe(1);
+      await expect(done).resolves.toBeUndefined();
+    });
+
+    it('should not count the gap wait toward the attempt timeout', async () => {
+      const { queue } = setup();
+      const late = ({ onResponse }: { onResponse: OnResponse }) =>
+        new Promise<void>((resolve) => {
+          setTimeout(
+            () => resolve(respondWith({ status: 201 })(onResponse)),
+            WRITE_ATTEMPT_TIMEOUT_MS - 1,
+          );
+        });
+
+      const first = queue.enqueue(() => Promise.resolve());
+      const done = queue.enqueue(late).catch((error) => error);
+      await vi.advanceTimersByTimeAsync(1000 + WRITE_ATTEMPT_TIMEOUT_MS - 1);
+
+      await expect(first).resolves.toBeUndefined();
+      expect(await done).toBeUndefined();
+    });
+
+    it('should retry a 429 with a Retry-After of 0 no sooner than 1000 ms after the attempt started', async () => {
+      const { queue } = setup();
+      const { task, calls } = answering(
+        { status: 429, headers: { 'Retry-After': '0' } },
+        { status: 201 },
+      );
+
+      const done = queue.enqueue(task).catch((error) => error);
+      await vi.advanceTimersByTimeAsync(999);
+
+      expect(calls.count).toBe(1);
+
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(calls.count).toBe(2);
+      expect(await done).toBeUndefined();
+    });
+
+    it('should start the write behind a retry no sooner than 1000 ms after the retry started', async () => {
+      const { queue } = setup();
+      const retried = answering({ status: 429 }, { status: 201 });
+      const next = answering({ status: 201 });
+
+      const first = queue.enqueue(retried.task).catch((error) => error);
+      const second = queue.enqueue(next.task).catch((error) => error);
+      await vi.advanceTimersByTimeAsync(2000);
+
+      expect(retried.calls.count).toBe(2);
+
+      await vi.advanceTimersByTimeAsync(999);
+
+      expect(next.calls.count).toBe(0);
+
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(next.calls.count).toBe(1);
+      expect(await first).toBeUndefined();
+      expect(await second).toBeUndefined();
+    });
+
+    it('should reject a write waiting for its gap as session-expired at once without running it', async () => {
+      const { queue, sessionExpired$ } = setup();
+      const waiting = answering({ status: 201 });
+
+      await queue.enqueue(() => Promise.resolve());
+      const done = queue.enqueue(waiting.task).catch((error) => error);
+      await vi.advanceTimersByTimeAsync(500);
+      sessionExpired$.next();
+
+      expect(await done).toMatchObject({ class: 'session-expired' });
+
+      await vi.advanceTimersByTimeAsync(1000);
+
+      expect(waiting.calls.count).toBe(0);
+    });
+
+    it('should hold the gap at 1000 ms when the clock steps back between starts', async () => {
+      const { queue } = setup();
+      const next = answering({ status: 201 });
+
+      await queue.enqueue(() => Promise.resolve());
+      vi.setSystemTime(Date.now() - time.minutes(10));
+      const done = queue.enqueue(next.task);
+      await vi.advanceTimersByTimeAsync(999);
+
+      expect(next.calls.count).toBe(0);
+
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(next.calls.count).toBe(1);
+      await expect(done).resolves.toBeUndefined();
     });
   });
 

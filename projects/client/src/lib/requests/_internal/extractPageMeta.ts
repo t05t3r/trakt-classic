@@ -9,7 +9,7 @@ function parseValue(headerValue: string | null): number {
 }
 
 // Unlike the page values, a count of zero is meaningful, so it is not clamped.
-function parseItemCount(headerValue: string | null): number | undefined {
+function parseCount(headerValue: string | null): number | undefined {
   const parsed = parseInt(headerValue ?? '');
   return isNaN(parsed) ? undefined : parsed;
 }
@@ -26,11 +26,15 @@ export function extractPageMeta(headers: Headers): PageMeta {
 
   const current = parseValue(headers.get('x-pagination-page'));
   const total = parseValue(pageCountHeader);
+  const trendingUserCount = parseCount(
+    headers.get('x-trending-user-count'),
+  );
 
   return {
     type: 'paginated',
     current: Math.min(current, total),
     total,
-    itemCount: parseItemCount(headers.get('x-pagination-item-count')),
+    itemCount: parseCount(headers.get('x-pagination-item-count')),
+    ...(trendingUserCount === undefined ? {} : { trendingUserCount }),
   };
 }

@@ -5,12 +5,10 @@ import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/Sh
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_SEASONS_URL } from '$mocks/data/users/HISTORY_SEASONS_URL.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import type { ActivityHistoryResponse } from '@trakt/api';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 import { activityHistoryQuery } from './activityHistoryQuery.ts';
 
@@ -44,27 +42,12 @@ function serve(body: ActivityHistoryResponse[]) {
 }
 
 function readHistory() {
-  return runQuery({
-    factory: () =>
-      createTestBedInfiniteQuery(
-        activityHistoryQuery({ slug: 'me', limit: 10 }),
-      ),
-    waitFor: (result) => result.isFetched,
-    mapper: (result) => result,
-  }).then(mapToEntries);
+  return readFetchedEntries(activityHistoryQuery({ slug: 'me', limit: 10 }));
 }
 
 describe('activityHistoryQuery', () => {
   it('should query watched episodes and movies', async () => {
-    const result = await runQuery({
-      factory: () =>
-        createTestBedInfiniteQuery(
-          activityHistoryQuery({ slug: 'me', limit: 10 }),
-        ),
-      mapper: mapToEntries,
-    });
-
-    expect(result).toEqual(ActivityHistoryMappedMock);
+    expect(await readHistory()).toEqual(ActivityHistoryMappedMock);
   });
 
   it('should skip a row without its movie or episode', async () => {
@@ -90,17 +73,9 @@ describe('activityHistoryQuery', () => {
       body: ActivityHistoryResponseMock,
     });
     const read = () =>
-      runQuery({
-        factory: () =>
-          createTestBedInfiniteQuery(
-            activityHistoryQuery({
-              slug: 'me',
-              limit: 10,
-              seasonId,
-            }),
-          ),
-        mapper: mapToEntries,
-      });
+      readFetchedEntries(
+        activityHistoryQuery({ slug: 'me', limit: 10, seasonId }),
+      );
 
     const requests = await captureRequests(
       async () => expect(await read()).toEqual(ActivityHistoryMappedMock),

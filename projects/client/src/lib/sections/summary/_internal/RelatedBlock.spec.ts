@@ -1,4 +1,5 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
@@ -77,7 +78,7 @@ describe('section: RelatedBlock', () => {
     renderBlock({ kind: 'ready', data: RELATED });
 
     const region = await screen.findByRole('region', { name: REGION_NAME });
-    const grid = region.querySelector('.trakt-poster-grid');
+    const grid = posterGrid(region);
     const cells = [...region.querySelectorAll('.poster-grid-cell')];
 
     expect(grid).toHaveAttribute('data-phone-divider', 'default');

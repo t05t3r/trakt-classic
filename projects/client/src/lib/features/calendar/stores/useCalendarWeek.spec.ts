@@ -1,4 +1,3 @@
-import type { CalendarWeekDay } from '$lib/features/calendar/models/CalendarWeekDay.ts';
 import { weekRange } from '$lib/features/calendar/weekRange.ts';
 import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { CalendarView } from '$lib/requests/models/CalendarTab.ts';
@@ -9,8 +8,11 @@ import { MY_SHOWS_AND_MOVIES } from '$mocks/data/calendars/MY_SHOWS_AND_MOVIES.t
 import { NEXT_WEEK } from '$mocks/data/calendars/NEXT_WEEK.ts';
 import { NEXT_WEEK_ROW } from '$mocks/data/calendars/NEXT_WEEK_ROW.ts';
 import { CalendarMoviesResponseMock } from '$mocks/data/calendars/response/CalendarMoviesResponseMock.ts';
+import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { THIS_WEEK } from '$mocks/data/calendars/THIS_WEEK.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
 import { holdCalendarRows } from '$test/beds/calendar/holdCalendarRows.ts';
 import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
@@ -99,18 +101,6 @@ function countRead({ status, count, isCountOfShownWeek }: Reading): string {
   const week = isCountOfShownWeek ? 'shown week' : 'other week';
 
   return `${status.kind}, ${counted}, ${week}`;
-}
-
-function shownOf(days: ReadonlyArray<CalendarWeekDay>) {
-  return days
-    .filter(({ items }) => items.length > 0)
-    .map(({ key, items }) => ({
-      key,
-      items: items.map(({ item, isFaded }) => ({
-        title: item.kind === 'movie' ? item.movie.title : item.show.title,
-        isFaded,
-      })),
-    }));
 }
 
 function renderWeek(
@@ -563,16 +553,16 @@ describe('store: useCalendarWeek', () => {
     it.each(
       [
         [null, [
-          { title: 'The Matrix', isFaded: false },
-          { title: 'Heretic', isFaded: false },
+          { entry: MovieMatrixMappedMock.key, isFaded: false },
+          { entry: MovieHereticMappedMock.key, isFaded: false },
         ]],
         ['fade', [
-          { title: 'The Matrix', isFaded: false },
-          { title: 'Heretic', isFaded: true },
+          { entry: MovieMatrixMappedMock.key, isFaded: false },
+          { entry: MovieHereticMappedMock.key, isFaded: true },
         ]],
-        ['hide', [{ title: 'The Matrix', isFaded: false }]],
+        ['hide', [{ entry: MovieMatrixMappedMock.key, isFaded: false }]],
       ] as const,
-    )('should show the watched movie under %s as %j', async (
+    )('should show the watched movie under %s', async (
       filter,
       items,
     ) => {
@@ -581,7 +571,26 @@ describe('store: useCalendarWeek', () => {
 
       const ready = await nextOf(statusOf(reading), 'ready');
 
-      expect(shownOf(ready.data)).toEqual([{ key: '2024-11-08', items }]);
+      expect(
+        entriesOf(ready.data).filter(({ entries }) => entries.length > 0),
+      ).toEqual([{ key: '2024-11-08', entries: items }]);
+    });
+
+    it('should keep the day hide empties of its one watched movie in the seven days, with no entries', async () => {
+      serveCalendarRows(CalendarMoviesResponseMock);
+      const { reading } = await readWeek({ filter: 'hide' });
+
+      const ready = await nextOf(statusOf(reading), 'ready');
+
+      expect(entriesOf(ready.data)).toEqual([
+        { key: '2024-11-06', entries: [] },
+        { key: '2024-11-07', entries: [] },
+        { key: '2024-11-08', entries: [] },
+        { key: '2024-11-09', entries: [] },
+        { key: '2024-11-10', entries: [] },
+        { key: '2024-11-11', entries: [] },
+        { key: '2024-11-12', entries: [] },
+      ]);
     });
   });
 });

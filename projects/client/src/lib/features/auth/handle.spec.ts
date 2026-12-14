@@ -1,6 +1,7 @@
 import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
+import { answerOAuthToken } from '$mocks/data/auth/answerOAuthToken.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
@@ -57,7 +58,7 @@ describe('auth handle', () => {
 
   it('should rotate an expiring Session on an HTML navigation as the OAuth App', async () => {
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
-      answer: () => HttpResponse.json(OAuthTokenResponseMock),
+      answer: answerOAuthToken,
     });
     const event = htmlEvent();
     sessionPersistence.begin(event, {
@@ -77,13 +78,9 @@ describe('auth handle', () => {
   });
 
   it('should not rotate a fresh Session on an HTML navigation', async () => {
-    const tokenRequests: Request[] = [];
-    server.use(
-      http.post(OAUTH_TOKEN_URL, ({ request }) => {
-        tokenRequests.push(request);
-        return HttpResponse.json(OAuthTokenResponseMock);
-      }),
-    );
+    const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
+      answer: answerOAuthToken,
+    });
     const session = {
       access: 'fresh-access',
       refresh: 'fresh-refresh',
@@ -94,18 +91,14 @@ describe('auth handle', () => {
 
     await handle({ event, resolve: vi.fn(() => new Response()) });
 
-    expect(tokenRequests).toEqual([]);
+    expect(tokenBodies).toEqual([]);
     expect(event.locals.auth).toEqual(session);
   });
 
   it('should not rotate an expiring Session on a request that is not an HTML navigation', async () => {
-    const tokenRequests: Request[] = [];
-    server.use(
-      http.post(OAUTH_TOKEN_URL, ({ request }) => {
-        tokenRequests.push(request);
-        return HttpResponse.json(OAuthTokenResponseMock);
-      }),
-    );
+    const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
+      answer: answerOAuthToken,
+    });
     const session = {
       access: 'expiring-access',
       refresh: 'expiring-refresh',
@@ -116,7 +109,7 @@ describe('auth handle', () => {
 
     await handle({ event, resolve: vi.fn(() => new Response()) });
 
-    expect(tokenRequests).toEqual([]);
+    expect(tokenBodies).toEqual([]);
     expect(event.locals.auth).toEqual(session);
     expect(sessionPersistence.read(event)).toEqual(session);
   });

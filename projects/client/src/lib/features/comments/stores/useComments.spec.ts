@@ -3,6 +3,7 @@ import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.
 import { SILO_SEASON_COMMENTS_TARGET } from '$mocks/data/comments/SILO_SEASON_COMMENTS_TARGET.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
+import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_TARGET } from '$mocks/data/comments/SILO_EPISODE_COMMENTS_TARGET.ts';
@@ -34,8 +35,8 @@ import { filter, firstValueFrom, map, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { CommentsReveal } from '../_internal/revealComments.ts';
 import { type CommentsTarget, useComments } from './useComments.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
-const MOVIE_PATH = '/movies/heretic-2024';
 const LIKES_URL = `${HERETIC_COMMENTS_URL}/likes`;
 const NEWEST_URL = `${HERETIC_COMMENTS_URL}/newest`;
 
@@ -375,7 +376,7 @@ describe('store: useComments', () => {
       await waitForLateRequests();
     });
 
-    expect(requests).toEqual([`GET ${new URL(LIKES_URL).pathname}`]);
+    expect(requests).toEqual([toRequestLabel('GET', LIKES_URL)]);
   });
 
   it('should send one request for page two when more is pressed again while it loads', async () => {
@@ -398,7 +399,7 @@ describe('store: useComments', () => {
       await waitForLateRequests();
     });
 
-    expect(requests).toEqual([`GET ${new URL(LIKES_URL).pathname}`]);
+    expect(requests).toEqual([toRequestLabel('GET', LIKES_URL)]);
   });
 
   it('should read a failed page two as ready with more, and fetch it on the next more', async () => {
@@ -440,8 +441,8 @@ describe('store: useComments', () => {
       await revealed(status, 20);
     });
 
-    expect(failed).toEqual([`GET ${new URL(LIKES_URL).pathname}`]);
-    expect(retried).toEqual([`GET ${new URL(LIKES_URL).pathname}`]);
+    expect(failed).toEqual([toRequestLabel('GET', LIKES_URL)]);
+    expect(retried).toEqual([toRequestLabel('GET', LIKES_URL)]);
     expect((await revealed(status, 20)).ids).toEqual(ids(1, 20));
   });
 

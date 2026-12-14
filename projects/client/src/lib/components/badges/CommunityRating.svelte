@@ -67,10 +67,9 @@
       }
     }
 
-    &[data-variant='smaller'] {
+    &[data-variant='smaller'],
+    &[data-variant='inline'] {
       gap: var(--ni-4);
-      font-size: var(--font-size-stat-sm);
-      line-height: var(--line-height-stat-sm);
 
       :global(.community-rating-heart) {
         width: var(--icon-size-strip-heart);
@@ -78,14 +77,13 @@
       }
     }
 
-    &[data-variant='inline'] {
-      gap: var(--ni-4);
-      font: inherit;
+    &[data-variant='smaller'] {
+      font-size: var(--font-size-stat-sm);
+      line-height: var(--line-height-stat-sm);
+    }
 
-      :global(.community-rating-heart) {
-        width: var(--icon-size-strip-heart);
-        height: var(--icon-size-strip-heart);
-      }
+    &[data-variant='inline'] {
+      font: inherit;
     }
 
     &[data-variant='summary'] {

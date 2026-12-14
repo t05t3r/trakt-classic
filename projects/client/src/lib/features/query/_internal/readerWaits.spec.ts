@@ -1,11 +1,10 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { server } from '$mocks/server.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
+import { probeQuery } from '$test/beds/query/probeQuery.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -14,7 +13,6 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { z } from 'zod';
 import { useQueryClient } from './queryClientContext.ts';
 import { rereadWaitingReaders, trackReaderWait } from './readerWaits.ts';
 
@@ -22,17 +20,11 @@ const ACTION = InvalidateAction.Rated('movie');
 const PATH = '/reader-waits/reader';
 const URL = `http://localhost${PATH}`;
 
-const readerQuery = defineQuery({
+const readerQuery = probeQuery({
   key: 'readerWaitsReader',
-  invalidations: [ACTION],
-  dependencies: [],
-  request: async ({ fetch }: ApiParams) => {
-    const response = await rawApiFetch({ fetch, path: PATH });
-    return { status: response.status, body: await response.json() };
-  },
-  mapper: (response: { body: string }) => response.body,
-  schema: z.string(),
+  path: PATH,
   ttl: time.minutes(15),
+  invalidations: [ACTION],
 });
 
 async function renderReader() {

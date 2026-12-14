@@ -74,7 +74,7 @@ describe('toShowStatsRows', () => {
     ]);
   });
 
-  it('should skip each row whose value is empty', () => {
+  it('should give each row no values when its input is empty', () => {
     const show = {
       ...ShowSiloMappedMock,
       airDate: MAX_DATE,
@@ -87,6 +87,8 @@ describe('toShowStatsRows', () => {
     };
     const crew = { ...ShowSiloPeopleMappedMock, creators: [] };
 
-    expect(toShowStatsRows({ show, crew, studios: [] })).toEqual([]);
+    expect(
+      toShowStatsRows({ show, crew, studios: [] }).flatMap((row) => row.values),
+    ).toEqual([]);
   });
 });

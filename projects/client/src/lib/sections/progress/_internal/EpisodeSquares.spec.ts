@@ -85,14 +85,14 @@ describe('component: EpisodeSquares', () => {
     );
     expect(within(tooltipOf(square)).getByRole('img'))
       .toHaveAccessibleName('Silo 2x02 screenshot');
-    expect(
-      tooltipOf(square).querySelector(
-        '.hover-card-screenshot > .trakt-art-ribbon',
-      ),
-    ).toHaveTextContent(/^Up next$/);
+    const tag = tooltipOf(square).querySelector(
+      '.hover-card-screenshot > .trakt-art-corner-tag > .trakt-caption-tag',
+    );
+    expect(tag).toHaveTextContent(/^Up next$/);
+    expect(tag).toHaveAttribute('data-color', 'accent');
   });
 
-  it("should strip no other episode's screenshot", async () => {
+  it("should tag no other episode's screenshot", async () => {
     const list = await renderSquares();
     const [watched, , unwatched] = within(list).getAllByRole('link');
 
@@ -100,8 +100,9 @@ describe('component: EpisodeSquares', () => {
     await waitFor(() =>
       expect(watched).toHaveAccessibleDescription(/2x01 Freedom Day/)
     );
-    expect(tooltipOf(assertDefined(watched)).querySelector('.trakt-art-ribbon'))
-      .toBeNull();
+    expect(
+      tooltipOf(assertDefined(watched)).querySelector('.trakt-caption-tag'),
+    ).toBeNull();
 
     await userEvent.unhover(assertDefined(watched));
     await userEvent.hover(assertDefined(unwatched));
@@ -109,7 +110,7 @@ describe('component: EpisodeSquares', () => {
       expect(unwatched).toHaveAccessibleDescription(/2x03 Machines/)
     );
     expect(
-      tooltipOf(assertDefined(unwatched)).querySelector('.trakt-art-ribbon'),
+      tooltipOf(assertDefined(unwatched)).querySelector('.trakt-caption-tag'),
     ).toBeNull();
   });
 

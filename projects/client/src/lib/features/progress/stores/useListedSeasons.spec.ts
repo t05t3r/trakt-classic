@@ -130,6 +130,19 @@ const SEASON_TWO_ALONE: SiloSeasonsServe = {
   hidden: [2],
 };
 
+async function renderSettledHidingSeasonTwo() {
+  const showsHidden$ = new BehaviorSubject(false);
+  const { seasons, hiddenRead, waitForQueriesIdle } = await renderStore(() => ({
+    ...silo({ showsHidden$, hidden: hiddenOf([SILO_HIDDEN_SEASON]) }),
+    waitForQueriesIdle: useWaitForQueriesIdle(),
+  }));
+  const reads = collectDistinctStates(seasons);
+  const hiddenReads = collectDistinctStates(hiddenRead);
+  await waitForQueriesIdle();
+
+  return { showsHidden$, reads, hiddenReads, waitForQueriesIdle };
+}
+
 describe('store: useListedSeasons', () => {
   it("should list each season's progress with its season Target", async () => {
     const status = await readSiloSettled();
@@ -439,16 +452,8 @@ describe('store: useListedSeasons', () => {
 
   it('should read the shown hidden seasons as an error when every season fails, still listing the shown seasons', async () => {
     serveSiloHidingSeasonTwo();
-    const showsHidden$ = new BehaviorSubject(false);
-    const { seasons, hiddenRead, waitForQueriesIdle } = await renderStore(
-      () => ({
-        ...silo({ showsHidden$, hidden: hiddenOf([SILO_HIDDEN_SEASON]) }),
-        waitForQueriesIdle: useWaitForQueriesIdle(),
-      }),
-    );
-    const reads = collectDistinctStates(seasons);
-    const hiddenReads = collectDistinctStates(hiddenRead);
-    await waitForQueriesIdle();
+    const { showsHidden$, reads, hiddenReads, waitForQueriesIdle } =
+      await renderSettledHidingSeasonTwo();
     failOnce(SILO_PROGRESS_URL);
 
     showsHidden$.next(true);
@@ -457,6 +462,7 @@ describe('store: useListedSeasons', () => {
     expect(hiddenReads.at(-1)).toEqual({
       kind: 'error',
       retry: expect.any(Function),
+      isRateLimited: false,
     });
     expect(numbersOf(reads.at(-1))).toEqual([1]);
   });
@@ -492,14 +498,8 @@ describe('store: useListedSeasons', () => {
 
   it('should read as empty while every season is hidden, and list them once shown', async () => {
     serveSiloSeasons(SEASON_TWO_ALONE);
-    const showsHidden$ = new BehaviorSubject(false);
-    const { seasons, waitForQueriesIdle } = await renderStore(() => ({
-      seasons: silo({ showsHidden$, hidden: hiddenOf([SILO_HIDDEN_SEASON]) })
-        .seasons,
-      waitForQueriesIdle: useWaitForQueriesIdle(),
-    }));
-    const reads = collectDistinctStates(seasons);
-    await waitForQueriesIdle();
+    const { showsHidden$, reads, waitForQueriesIdle } =
+      await renderSettledHidingSeasonTwo();
     const whileNotShown = reads.at(-1);
 
     showsHidden$.next(true);
@@ -514,14 +514,7 @@ describe('store: useListedSeasons', () => {
 
   it('should list none, not read as empty, while every season is hidden and the hidden seasons, shown, still load', async () => {
     serveSiloSeasons(SEASON_TWO_ALONE);
-    const showsHidden$ = new BehaviorSubject(false);
-    const { seasons, waitForQueriesIdle } = await renderStore(() => ({
-      seasons: silo({ showsHidden$, hidden: hiddenOf([SILO_HIDDEN_SEASON]) })
-        .seasons,
-      waitForQueriesIdle: useWaitForQueriesIdle(),
-    }));
-    const reads = collectDistinctStates(seasons);
-    await waitForQueriesIdle();
+    const { showsHidden$, reads } = await renderSettledHidingSeasonTwo();
     const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
 
     showsHidden$.next(true);
@@ -533,16 +526,8 @@ describe('store: useListedSeasons', () => {
 
   it('should wait for the hidden seasons, listing the shown ones meanwhile', async () => {
     serveSiloHidingSeasonTwo();
-    const showsHidden$ = new BehaviorSubject(false);
-    const { seasons, hiddenRead, waitForQueriesIdle } = await renderStore(
-      () => ({
-        ...silo({ showsHidden$, hidden: hiddenOf([SILO_HIDDEN_SEASON]) }),
-        waitForQueriesIdle: useWaitForQueriesIdle(),
-      }),
-    );
-    const reads = collectDistinctStates(seasons);
-    const hiddenReads = collectDistinctStates(hiddenRead);
-    await waitForQueriesIdle();
+    const { showsHidden$, reads, hiddenReads, waitForQueriesIdle } =
+      await renderSettledHidingSeasonTwo();
     const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
 
     showsHidden$.next(true);

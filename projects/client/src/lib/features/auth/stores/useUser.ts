@@ -56,7 +56,7 @@ function toWatchlistSnapshot(
 }
 
 // No anonymous branch: it runs only under a Session, and its readers render while it loads.
-// `user` keeps the whole query result: callers need `.isError`/`.refetch()`.
+// `user` keeps the whole query result: callers need its pending state, its error and `.refetch()`.
 function createUseUserInstance() {
   const userQuerySignal = useQuery(currentUserSettingsQuery());
   const ratingsQuerySignal = useQuery(currentUserRatingsQuery());

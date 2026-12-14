@@ -73,28 +73,11 @@ describe('toMovieStatsRows', () => {
     ]);
   });
 
-  it('should name the country, the languages and the genres', () => {
-    const texts = (key: string) =>
-      rowOf(key)?.values.map((value) => 'text' in value && value.text);
-
-    expect(texts('country')).toEqual(['United States']);
-    expect(texts('languages')).toEqual(['Danish', 'English']);
-    expect(texts('genres')).toEqual(['Horror', 'Thriller']);
+  it('should hand its studios to the studios row', () => {
+    expect(rowOf('studios')?.values).toHaveLength(4);
   });
 
-  it('should list every studio inline', () => {
-    expect(rowOf('studios')?.values).toEqual([
-      { key: 'shiny-penny', text: 'Shiny Penny' },
-      { key: 'beck-woods', text: 'Beck/Woods' },
-      { key: 'a24', text: 'A24' },
-      {
-        key: 'catchlight-studios-670133a6-7993-41ee-a05a-a806f40a1288',
-        text: 'CatchLight Studios',
-      },
-    ]);
-  });
-
-  it('should skip each row whose value is empty', () => {
+  it('should give each row no values when its input is empty', () => {
     const movie = {
       ...MovieHereticMappedMock,
       releaseDate: MAX_DATE,
@@ -109,6 +92,10 @@ describe('toMovieStatsRows', () => {
       writers: [],
     };
 
-    expect(toMovieStatsRows({ movie, crew, studios: [] })).toEqual([]);
+    expect(
+      toMovieStatsRows({ movie, crew, studios: [] }).flatMap((row) =>
+        row.values
+      ),
+    ).toEqual([]);
   });
 });

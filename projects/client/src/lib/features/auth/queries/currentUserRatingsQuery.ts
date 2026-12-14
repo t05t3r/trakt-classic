@@ -1,5 +1,6 @@
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { api, type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
+import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { toMap } from '$lib/utils/array/toMap.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -107,12 +108,7 @@ const currentUserRatedSeasonsRequest = async ({ fetch }: ApiParams) => {
     path: '/users/me/ratings/seasons',
   });
 
-  return response.ok
-    ? {
-      body: RatedSeasonsResponseSchema.parse(await response.json()),
-      status: 200,
-    }
-    : { body: undefined, status: response.status };
+  return toParsedResponse({ response, schema: RatedSeasonsResponseSchema });
 };
 
 const UserRatingsSchema = z.object({

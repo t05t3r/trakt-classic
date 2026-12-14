@@ -18,7 +18,6 @@
       <li class="sidebar-section">
         <a
           class="sidebar-section-link"
-          class:is-active={isActive}
           href="#{section.id}"
           aria-current={isActive ? 'true' : undefined}
         >
@@ -75,18 +74,15 @@
     }
 
     .sidebar-section-link {
+      @include muted-heading-label;
+
       display: block;
       padding-block: var(--ni-7);
-      color: var(--color-text-help);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-heading-muted);
-      font-weight: var(--font-weight-heading);
       line-height: var(--line-height-text);
       text-decoration: none;
-      text-transform: uppercase;
       transition: color var(--transition-default);
 
-      &.is-active {
+      &[aria-current='true'] {
         color: var(--color-link);
       }
 
@@ -110,24 +106,11 @@
       margin-block-start: var(--ni-6);
       margin-inline-start: var(--ni-6);
       padding: var(--ni-3) var(--ni-5);
-      border: var(--border-thickness-xxs) solid var(--color-external-chip-background);
-      border-radius: var(--border-radius-xs);
-      background: var(--color-external-chip-background);
-      color: var(--color-external-chip-text);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-small);
       font-weight: var(--font-weight-heading-light);
-      text-decoration: none;
-      transition:
-        background-color var(--transition-default),
-        color var(--transition-default);
 
-      @include for-mouse {
-        &:hover {
-          background: var(--color-external-chip-background-hover);
-          color: var(--color-external-chip-text-hover);
-        }
-      }
+      @include external-chip;
     }
   }
 </style>

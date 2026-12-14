@@ -1,27 +1,17 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
+import { describe, expect, it } from 'vitest';
 import { hideRecommendedShowRequest } from './hideRecommendedShowRequest.ts';
+
+describeWriteRequest({
+  name: 'hideRecommendedShowRequest',
+  request: (options) =>
+    hideRecommendedShowRequest({ slug: 'silo', ...options }),
+  status: 204,
+});
 
 describe('hideRecommendedShowRequest', () => {
   it('should resolve void once the hide lands', async () => {
     await expect(hideRecommendedShowRequest({ slug: 'silo' })).resolves
       .toBeUndefined();
-  });
-
-  it('should hand onResponse the final response', async () => {
-    const onResponse = vi.fn<(response: Response) => void>();
-
-    await hideRecommendedShowRequest({ slug: 'silo', onResponse });
-
-    expect(onResponse.mock.calls.map(([response]) => response.status))
-      .toEqual([204]);
-  });
-
-  it('should abort the request on its signal', async () => {
-    const controller = new AbortController();
-    controller.abort();
-
-    await expect(
-      hideRecommendedShowRequest({ slug: 'silo', signal: controller.signal }),
-    ).rejects.toMatchObject({ name: 'AbortError' });
   });
 });

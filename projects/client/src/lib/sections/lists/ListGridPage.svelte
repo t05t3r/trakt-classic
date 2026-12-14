@@ -63,11 +63,11 @@
       values={toShareValues(current, reading)}
       read={({ count }) => reading?.watched(count) ?? EMPTY}
     >
-      {#snippet children(latest, key)}
+      {#snippet children(watched)}
         <ListStatsToolbar
           {params}
           hasWatchedShare={list.hasWatchedShare}
-          watched={latest?.key === key ? latest.reading : undefined}
+          {watched}
           {reading}
           {host}
         />

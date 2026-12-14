@@ -78,7 +78,7 @@ describe('toDisplayName', () => {
     });
 
     it('should fall back to the code', () => {
-      vi.spyOn(Intl, 'DisplayNames').mockImplementation(() => {
+      vi.spyOn(Intl, 'DisplayNames').mockImplementation(function () {
         throw new Error('Missing locale data for ');
       });
 

@@ -3,6 +3,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { dispatchPageShow } from '$test/beds/url/dispatchPageShow.ts';
+import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts';
 import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -35,6 +36,17 @@ function holdReplaces() {
     vi.mocked(goto).mockReset();
   });
   return held;
+}
+
+// The caller holds the replaces first, so the set stays in flight.
+async function startFirstSet() {
+  openAt('/movies/heretic-2024');
+  const { set } = await renderViewParam();
+
+  const first = set({ actors: 'guest' });
+  await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+
+  return { set, first };
 }
 
 describe('store: useViewParam', () => {
@@ -164,11 +176,7 @@ describe('store: useViewParam', () => {
 
   it('should drop a queued set once the pathname has changed', async () => {
     const held = holdReplaces();
-    openAt('/movies/heretic-2024');
-    const { set } = await renderViewParam();
-
-    const first = set({ actors: 'guest' });
-    await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+    const { set, first } = await startFirstSet();
     const sets = Promise.all([first, set({ comments: 'likes' })]);
     openAt('/shows/silo?q=a%20b&flag');
     held.resolve();
@@ -180,11 +188,7 @@ describe('store: useViewParam', () => {
 
   it('should replace a queued set by a set made on another page', async () => {
     const held = holdReplaces();
-    openAt('/movies/heretic-2024');
-    const { set } = await renderViewParam();
-
-    const first = set({ actors: 'guest' });
-    await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+    const { set, first } = await startFirstSet();
     const queued = set({ comments: 'likes' });
     openAt('/shows/silo');
     const sets = Promise.all([first, queued, set({ actors: 'guest' })]);
@@ -198,15 +202,10 @@ describe('store: useViewParam', () => {
   it('should run a set made during a navigation once it lands', async () => {
     openAt('/movies/heretic-2024');
     const { set } = await renderViewParam();
-    const navigation = startNavigation();
 
-    const queued = set({ actors: 'guest' });
-    await waitNegativeClaim();
-    const beforeLanding = vi.mocked(goto).mock.calls.length;
-    navigation.land();
-    await queued;
+    const calls = await gotoCallsBeforeLanding(() => set({ actors: 'guest' }));
 
-    expect(beforeLanding).toBe(0);
+    expect(calls).toBe(0);
     expect(lastReplace()).toBe('/movies/heretic-2024?actors=guest');
   });
 
@@ -242,11 +241,7 @@ describe('store: useViewParam', () => {
 
   it('should merge a burst of sets behind a replace into one replace', async () => {
     const held = holdFirstNavigation();
-    openAt('/movies/heretic-2024');
-    const { set } = await renderViewParam();
-
-    const first = set({ actors: 'guest' });
-    await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+    const { set, first } = await startFirstSet();
     const burst = Promise.all([
       set({ actors: 'regular' }),
       set({ comments: 'likes' }),
@@ -266,11 +261,7 @@ describe('store: useViewParam', () => {
 
   it('should keep a queued key that a later set leaves undefined', async () => {
     const held = holdFirstNavigation();
-    openAt('/movies/heretic-2024');
-    const { set } = await renderViewParam();
-
-    const first = set({ actors: 'guest' });
-    await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+    const { set, first } = await startFirstSet();
     const burst = Promise.all([
       set({ comments: 'likes' }),
       set({ actors: 'regular', comments: undefined }),
@@ -310,11 +301,7 @@ describe('store: useViewParam', () => {
 
   it('should hand an updater the values the sets before it leave', async () => {
     const held = holdFirstNavigation();
-    openAt('/movies/heretic-2024');
-    const { set } = await renderViewParam();
-
-    const first = set({ actors: 'guest' });
-    await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
+    const { set, first } = await startFirstSet();
     const burst = Promise.all([
       set({ comments: 'likes' }),
       set(({ actors, comments }) => ({

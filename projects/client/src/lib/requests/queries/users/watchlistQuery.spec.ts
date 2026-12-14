@@ -10,10 +10,9 @@ import {
   type ListReadParams,
 } from '$test/beds/query/describeListReadQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
 import { describe, expect, it } from 'vitest';
 import { watchlistQuery, type WatchlistType } from './watchlistQuery.ts';
 
@@ -24,10 +23,7 @@ function watchlist(params?: WatchlistParams) {
 }
 
 function readWatchlist(params?: WatchlistParams) {
-  return runQuery({
-    factory: () => createTestBedInfiniteQuery(watchlist(params)),
-    mapper: mapToEntries,
-  });
+  return readFetchedEntries(watchlist(params));
 }
 
 describeListReadQuery({

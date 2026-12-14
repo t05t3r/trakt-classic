@@ -1,3 +1,4 @@
+import { setWatchedDroppingPage } from '$lib/features/filters/setWatchedDroppingPage.ts';
 import {
   useWatchedFilter,
   type WatchedFilter,
@@ -33,6 +34,7 @@ import {
 export type ProgressParams = PageParam & {
   filters: Observable<ProgressFilters>;
   watched: Observable<WatchedFilter | null>;
+  hidesCompleted: Observable<boolean>;
   show: Observable<number | null>;
   setView(view: ProgressView): Promise<void>;
   selectSort(by: ProgressSortBy<ProgressView>): Promise<void>;
@@ -82,17 +84,10 @@ export function useProgressParams(
       return next && UrlBuilder.progress(next);
     });
 
-  // Hiding changes which rows each page holds; a fade changes none.
-  const setWatched = async (filter: WatchedFilter | null) => {
-    const isHiding = await firstValueFrom(watched.filter) === 'hide';
-    const write = watched.set(filter);
-
-    return isHiding === (filter === 'hide') ? write : withPageDropped(write);
-  };
-
   return {
     filters: current,
     watched: watched.filter,
+    hidesCompleted: watched.hides,
     // `show` filters the watched view only.
     show: combineLatest({ shown: current, values: show.values }).pipe(
       map(({ shown, values }) =>
@@ -108,7 +103,8 @@ export function useProgressParams(
       pushSort((_sort, sorts) => sorts.find((each) => each.by === by)),
     reverseSort: () =>
       pushSort(({ by, how }) => ({ by, how: flipDirection(how) })),
-    setWatched,
+    setWatched: (filter) =>
+      setWatchedDroppingPage({ watched, withPageDropped, filter }),
     clearShow: () => withPageDropped(show.set({ show: null })),
     page,
     replacePage,

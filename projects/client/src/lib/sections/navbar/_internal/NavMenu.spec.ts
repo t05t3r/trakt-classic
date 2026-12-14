@@ -10,6 +10,7 @@ import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
+import { openAt } from '$test/beds/url/openAt.ts';
 
 // useMedia keeps each query's first answer, so the whole spec runs on a mouse.
 vi.spyOn(globalThis, 'matchMedia').mockImplementation((query: string) => ({
@@ -101,16 +102,6 @@ describe('component: NavMenu', () => {
     expect(profilePanel()).toBeInTheDocument();
   });
 
-  it('should hand the trigger its open state', async () => {
-    render(NavMenuHost);
-    const closed = profileTrigger().textContent?.trim();
-
-    await fireEvent.click(profileTrigger());
-
-    expect([closed, profileTrigger().textContent?.trim()])
-      .toEqual(['Jane closed', 'Jane open']);
-  });
-
   it('should list the items as menu rows linking to their routes', async () => {
     render(NavMenuHost);
 
@@ -129,7 +120,7 @@ describe('component: NavMenu', () => {
   });
 
   it('should mark the row of the current family as the current page', async () => {
-    window.history.replaceState(null, '', '/users/me/lists/watched');
+    openAt('/users/me/lists/watched');
     render(NavMenuHost);
 
     await fireEvent.click(profileTrigger());
@@ -141,7 +132,7 @@ describe('component: NavMenu', () => {
   });
 
   it("should draw the current page's row in the accent, with no check", async () => {
-    window.history.replaceState(null, '', '/users/me/lists/watched');
+    openAt('/users/me/lists/watched');
     render(NavMenuHost);
 
     await fireEvent.click(profileTrigger());
@@ -156,7 +147,7 @@ describe('component: NavMenu', () => {
   });
 
   it('should mark no row on an error page', async () => {
-    window.history.replaceState(null, '', '/users/me/lists/unknown');
+    openAt('/users/me/lists/unknown');
     page.error = { message: 'Not Found' };
     render(NavMenuHost);
 

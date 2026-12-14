@@ -1,5 +1,8 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
@@ -15,10 +18,13 @@ const episodeTitle = createRawSnippet((title: () => string) => ({
   render: () => `<span>${title()}</span>`,
 }));
 
-function renderSection(status: SectionStatus<string>, title = 'Up Next') {
+function renderSection(
+  status: SectionStatus<string>,
+  header: Partial<SectionStateProps<string>['header']> = {},
+) {
   return render(SectionState<string>, {
     props: {
-      header: { title, icon: IconPlayerTrackNext },
+      header: { title: 'Up Next', icon: IconPlayerTrackNext, ...header },
       status,
       emptyText: EMPTY_TEXT,
       children: episodeTitle,
@@ -139,6 +145,15 @@ describe('component: SectionState', () => {
       expect(container.querySelector('.trakt-empty-state')?.textContent)
         .toBe("Couldn't load this section. Retry");
       expect(screen.queryByText(EMPTY_TEXT)).toBeNull();
+    });
+
+    it('should name the rate limit when Trakt rate-limited the section', () => {
+      const { container } = renderSection(RATE_LIMITED_STATUS);
+
+      expect(container.querySelector('.trakt-empty-state')?.textContent)
+        .toBe(
+          "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes. Retry",
+        );
     });
 
     it('should describe the retry by the section title', () => {
@@ -275,7 +290,9 @@ describe('component: SectionState', () => {
       const retryUpNext = vi.fn();
       const retryWatchlist = vi.fn();
       renderSection({ kind: 'error', retry: retryUpNext });
-      renderSection({ kind: 'error', retry: retryWatchlist }, 'Watchlist');
+      renderSection({ kind: 'error', retry: retryWatchlist }, {
+        title: 'Watchlist',
+      });
 
       await userEvent.click(
         screen.getByRole('button', { name: 'Retry', description: 'Watchlist' }),
@@ -297,6 +314,37 @@ describe('component: SectionState', () => {
       expect(container.querySelector('.trakt-empty-state')).toBeNull();
       expect(screen.getByRole('region')).toHaveAttribute('aria-busy', 'false');
     });
+  });
+
+  describe('help text gap', () => {
+    function helpTextGapOf(container: HTMLElement) {
+      return container.querySelector('.trakt-section-header')
+        ?.getAttribute('data-help-text-gap');
+    }
+
+    it.each(['compact', 'none'] as const)(
+      "should give the header the section's %s gap while ready",
+      (helpTextGap) => {
+        const { container } = renderSection(
+          { kind: 'ready', data: 'Our History' },
+          { helpTextGap },
+        );
+
+        expect(helpTextGapOf(container)).toBe(helpTextGap);
+      },
+    );
+
+    it.each([
+      { state: 'on error', status: FAILED_STATUS },
+      { state: 'when empty', status: EMPTY_STATUS },
+    ])(
+      'should give the header the default gap $state',
+      ({ status }) => {
+        const { container } = renderSection(status, { helpTextGap: 'none' });
+
+        expect(helpTextGapOf(container)).toBe('default');
+      },
+    );
   });
 
   describe('empty text', () => {

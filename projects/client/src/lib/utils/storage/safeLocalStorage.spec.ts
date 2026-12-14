@@ -1,11 +1,34 @@
-import { describe, expect, it, vi } from 'vitest';
+import { importWithBrowser } from '$test/beds/environment/importWithBrowser.ts';
+import { describe, expect, it, onTestFinished } from 'vitest';
+
+function loadSafeLocalStorage(browser: boolean) {
+  return importWithBrowser({
+    browser,
+    load: () => import('./safeLocalStorage.ts'),
+  });
+}
+
+function replaceLocalStorage(descriptor: PropertyDescriptor) {
+  const originalDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'localStorage',
+  );
+  onTestFinished(() => {
+    if (originalDescriptor) {
+      Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
+      return;
+    }
+    Reflect.deleteProperty(globalThis, 'localStorage');
+  });
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    ...descriptor,
+  });
+}
 
 describe('safeLocalStorage', () => {
   it('should return a working storage when localStorage is available', async () => {
-    vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
-
-    const { safeLocalStorage } = await import('./safeLocalStorage.ts');
+    const { safeLocalStorage } = await loadSafeLocalStorage(true);
 
     safeLocalStorage.setItem('test-key', 'test-value');
     expect(safeLocalStorage.getItem('test-key')).toBe('test-value');
@@ -13,58 +36,28 @@ describe('safeLocalStorage', () => {
   });
 
   it('should fall back to a noop storage when accessing localStorage throws', async () => {
-    vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
-
-    const originalDescriptor = Object.getOwnPropertyDescriptor(
-      globalThis,
-      'localStorage',
-    );
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
+    replaceLocalStorage({
       get() {
         throw new Error('SecurityError: localStorage is blocked');
       },
     });
 
-    const { safeLocalStorage } = await import('./safeLocalStorage.ts');
+    const { safeLocalStorage } = await loadSafeLocalStorage(true);
 
     expect(safeLocalStorage.getItem('test-key')).toBeNull();
     expect(() => safeLocalStorage.setItem('test-key', 'x')).not.toThrow();
-
-    if (originalDescriptor) {
-      Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
-    }
   });
 
   it('should fall back to a noop storage when localStorage is null', async () => {
-    vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: true }));
+    replaceLocalStorage({ value: null, writable: true });
 
-    const originalDescriptor = Object.getOwnPropertyDescriptor(
-      globalThis,
-      'localStorage',
-    );
-    Object.defineProperty(globalThis, 'localStorage', {
-      configurable: true,
-      value: null,
-      writable: true,
-    });
-
-    const { safeLocalStorage } = await import('./safeLocalStorage.ts');
+    const { safeLocalStorage } = await loadSafeLocalStorage(true);
 
     expect(safeLocalStorage.getItem('test-key')).toBeNull();
-
-    if (originalDescriptor) {
-      Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
-    }
   });
 
   it('should return a noop storage in non-browser environments', async () => {
-    vi.resetModules();
-    vi.doMock('$app/environment', () => ({ browser: false }));
-
-    const { safeLocalStorage } = await import('./safeLocalStorage.ts');
+    const { safeLocalStorage } = await loadSafeLocalStorage(false);
 
     expect(safeLocalStorage.getItem('any')).toBeNull();
     safeLocalStorage.setItem('any', 'value');

@@ -3,7 +3,7 @@ import type { HTMLButtonAttributes } from 'svelte/elements';
 
 export type QuickIconProps =
   & {
-    action: 'watch' | 'list' | 'favorite';
+    action: 'watch' | 'list' | 'favorite' | 'hide';
     icon: Icon;
     label: string;
     isSelected: boolean;

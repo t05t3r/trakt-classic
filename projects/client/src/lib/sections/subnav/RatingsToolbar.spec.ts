@@ -15,42 +15,22 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import RatingsToolbar from './RatingsToolbar.svelte';
-import type { RatingsToolbarProps } from './_internal/RatingsToolbarProps.ts';
 
-type ToolbarScreen =
-  & Partial<Omit<RatingsToolbarProps, 'params'>>
-  & { filters?: string; search?: string };
-
-async function renderToolbar(
-  { filters = '', search = '', ...props }: ToolbarScreen = {},
-) {
-  const path = filters === '' ? RATINGS_PATH : `${RATINGS_PATH}/${filters}`;
-  openAt(`${path}${search}`);
-  const params = await renderStore(() =>
-    useRatingsParams(valueObservable(filters))
-  );
-
-  return render(RatingsToolbar, {
-    props: {
-      params,
-      dividers: useDividers(),
-      host: {},
-      ...props,
-    },
-  });
-}
+const renderToolbar = renderFiltersToolbar(RatingsToolbar, {
+  path: RATINGS_PATH,
+  useParams: useRatingsParams,
+  defaults: (params) => ({ params, dividers: useDividers(), host: {} }),
+});
 
 const button = (name: string) => screen.getByRole('button', { name });
 

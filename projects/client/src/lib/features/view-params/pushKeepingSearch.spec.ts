@@ -5,6 +5,7 @@ import { SHOW_ROUTE } from '$mocks/data/navigation/SHOW_ROUTE.ts';
 import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
 import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
@@ -61,15 +62,12 @@ describe('util: pushKeepingSearch', () => {
 
   it('should push only once the navigation in flight lands', async () => {
     openAt(`${HISTORY_PATH}?genres=drama`);
-    const navigation = startNavigation();
 
-    const pushed = pushKeepingSearch(`${HISTORY_PATH}/movies`);
-    await waitNegativeClaim();
-    const beforeLanding = vi.mocked(goto).mock.calls.length;
-    navigation.land();
-    await pushed;
+    const calls = await gotoCallsBeforeLanding(() =>
+      pushKeepingSearch(`${HISTORY_PATH}/movies`)
+    );
 
-    expect(beforeLanding).toBe(0);
+    expect(calls).toBe(0);
     expect(lastPush()).toBe(`${HISTORY_PATH}/movies?genres=drama`);
   });
 

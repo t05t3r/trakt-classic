@@ -1,6 +1,9 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { CastGroup } from '$lib/features/summary/_internal/CastGroup.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
+import { SEASON_PATH } from '$mocks/data/navigation/SEASON_PATH.ts';
+import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
 import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -13,10 +16,6 @@ import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { CastBlockProps } from './_internal/CastBlockProps.ts';
 import CastBlock from './CastBlock.svelte';
-
-const SHOW_PATH = '/shows/silo';
-const MOVIE_PATH = '/movies/heretic-2024';
-const SEASON_PATH = '/shows/silo/seasons/1';
 
 const SHOW_GROUPS: ReadonlyArray<CastGroup> = [
   { key: 'regulars', members: ShowSiloPeopleMappedMock.cast },

@@ -62,7 +62,7 @@
           content: rangeText ?? m.button_label_date_range(),
         }))}
       >
-        <IconCalendar class="date-range-glyph" aria-hidden="true" />
+        <IconCalendar aria-hidden="true" />
       </DropdownButton>
     {/snippet}
   </DateRangePopover>
@@ -71,12 +71,5 @@
 <style lang="scss">
   .trakt-date-range-button {
     display: inline-flex;
-    margin-block-start: var(--ni-neg-2);
-
-    :global(.date-range-glyph) {
-      width: var(--icon-size-sort-direction);
-      height: var(--icon-size-sort-direction);
-      stroke-width: var(--icon-stroke-chrome);
-    }
   }
 </style>

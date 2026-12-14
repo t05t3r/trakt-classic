@@ -43,7 +43,7 @@ export type ListItemsValues<T extends ListDisplayType> = Readonly<{
 export type ListItemsRow = PagedRow<ListEntry, ListItemCard>;
 
 type ListItemsReading =
-  & Omit<PagedReading<ListEntry, ListItemCard>, 'entries'>
+  & Omit<PagedReading<ListEntry, ListItemCard>, 'entries' | 'meta'>
   & Readonly<{
     // The runtime of the page's items, the hidden ones included.
     minutes: number | undefined;

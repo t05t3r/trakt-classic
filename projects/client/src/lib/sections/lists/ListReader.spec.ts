@@ -15,7 +15,7 @@ const A = { key: 'a' };
 const B = { key: 'b' };
 
 const readingOf = () => screen.getByRole('status', { name: 'Reading' });
-const keysOf = () => screen.getByRole('status', { name: 'Keys' });
+const keyOf = () => screen.getByRole('status', { name: 'Key' });
 
 const readStreams = () => {
   const streams = new Map<string, BehaviorSubject<string>>();
@@ -57,7 +57,7 @@ describe('ListReader', () => {
     expect(streams.get('a')?.observed).toBe(false);
   });
 
-  it("should hand its children a reading with its own read's key, and the live key", async () => {
+  it("should hand its children only the live values' own reading, and the live key", async () => {
     const streams = new Map<string, Subject<string>>();
     const read = ({ key }: Values) => {
       const stream = new Subject<string>();
@@ -65,19 +65,24 @@ describe('ListReader', () => {
       return stream;
     };
     const { rerender } = render(ListReaderHost, { props: { values: A, read } });
+
+    expect(readingOf()).toHaveTextContent(/^$/);
+
     streams.get('a')?.next('Reading a');
     await tick();
 
+    expect(readingOf()).toHaveTextContent('Reading a');
+
     await rerender({ values: B });
 
-    expect(readingOf()).toHaveTextContent('Reading a');
-    expect(keysOf()).toHaveTextContent('{"key":"a"} under {"key":"b"}');
+    expect(readingOf()).toHaveTextContent(/^$/);
+    expect(keyOf()).toHaveTextContent('{"key":"b"}');
 
     streams.get('b')?.next('Reading b');
     await tick();
 
     expect(readingOf()).toHaveTextContent('Reading b');
-    expect(keysOf()).toHaveTextContent('{"key":"b"} under {"key":"b"}');
+    expect(keyOf()).toHaveTextContent('{"key":"b"}');
   });
 
   it('should not read again on equal values', async () => {

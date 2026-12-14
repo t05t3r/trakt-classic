@@ -13,7 +13,10 @@ import '$test/mocks/scrollTo.mock.ts';
 import '$test/mocks/state.mock.ts';
 import '$test/mocks/variables.mock.ts';
 import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
+import { resetSessionExpired } from '$lib/features/auth/sessionExpired.ts';
+import { resetHideWindow } from '$lib/features/media-actions/resetHideWindow.ts';
 import { resetPendingOverrides } from '$lib/features/media-actions/resetPendingOverrides.ts';
+import { clearRequestLog } from '$lib/features/request-stats/requestLog.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
 import { server } from '$mocks/server.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
@@ -36,6 +39,12 @@ afterEach(() => {
 });
 // A write pending or kept at a test's end, a Hide included, would leak its override into the next.
 afterEach(() => resetPendingOverrides());
+// A Hide accepted at a test's end would ignore the next test's Hide within the window.
+afterEach(() => resetHideWindow());
+// An expired Session at a test's end would reach the next test's listeners.
+afterEach(() => resetSessionExpired());
+// Every request a test sends is logged, and an unsaved entry or pending flush would outlive it.
+afterEach(() => clearRequestLog());
 // An observer a test never disconnects would take a later test's resize.
 afterEach(() => RESIZE_OBSERVERS.clear());
 // A stored preference or invalidation marker would carry into the next test.
