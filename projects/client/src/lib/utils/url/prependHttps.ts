@@ -23,5 +23,5 @@ export function prependHttps(
     return trimmed.replace('http://', 'https://') as HttpsUrl;
   }
 
-  return `https://${trimmed}` as HttpsUrl;
+  return `https://${trimmed}`;
 }

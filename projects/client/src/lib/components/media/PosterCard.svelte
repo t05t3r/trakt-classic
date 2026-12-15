@@ -13,7 +13,6 @@
     media,
     href,
     droppedAt,
-    strip = 'recessed',
     image,
     tooltipLine,
     rank,
@@ -51,7 +50,6 @@
 <div
   class="trakt-poster-card"
   data-type={media.type}
-  data-strip={strip}
   class:is-dropped={droppedAt != null}
   use:whenInViewport={() => (isInView = true)}
 >
@@ -179,10 +177,6 @@
       position: relative;
       min-height: var(--quick-icons-height-sm);
       background: var(--color-surface-recessed);
-    }
-
-    &[data-strip='overlay'] .poster-strip {
-      background: var(--color-overlay-dark-60);
     }
 
     // Its own formatting root keeps the title's top margin inside it.

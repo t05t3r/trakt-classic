@@ -1,11 +1,9 @@
 <script lang="ts">
   import * as m from '$lib/features/i18n/messages.ts';
-  import { appendClassList } from '$lib/utils/actions/appendClassList.ts';
   import { observeResize } from '$lib/utils/actions/observeResize.ts';
   import type { Snippet } from 'svelte';
 
-  const { children, classList = '' }: { children: Snippet; classList?: string } =
-    $props();
+  const { children }: { children: Snippet } = $props();
 
   let content: HTMLElement | undefined = $state();
   let isOverflowing = $state(false);
@@ -30,7 +28,6 @@
     class="clamped-content"
     class:is-clamped={!isExpanded}
     tabindex="-1"
-    use:appendClassList={classList}
     use:observeResize={measureOverflow}
   >
     {@render children()}

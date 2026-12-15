@@ -1,4 +1,3 @@
-import { OVERVIEW_PLACEHOLDER } from '$lib/requests/OVERVIEW_PLACEHOLDER.ts';
 import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
@@ -57,7 +56,7 @@ export function mapToMovieEntry(
     },
     genres: (movie.genres ?? []).filter(isKnownGenre),
     status: movie.status ?? 'unknown',
-    overview: movie.overview ?? OVERVIEW_PLACEHOLDER,
+    overview: movie.overview ?? '',
     trailer: mapToTrailerUrl(movie.trailer),
     /**
      * Duplicate for compat with other entities.

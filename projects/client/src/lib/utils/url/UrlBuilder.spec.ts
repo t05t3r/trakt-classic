@@ -140,16 +140,6 @@ describe('util: UrlBuilder', () => {
     });
   });
 
-  describe('discover', () => {
-    it('should point at the discover hub', () => {
-      expect(UrlBuilder.discover()).to.equal('/discover');
-    });
-
-    it('should take no params', () => {
-      expectTypeOf(UrlBuilder.discover).parameters.toEqualTypeOf<[]>();
-    });
-  });
-
   describe('discoverList', () => {
     it.each(
       [
@@ -273,7 +263,6 @@ describe('util: UrlBuilder', () => {
         | `/calendars?${string}`
         | `/calendars/${string}?${string}`
       >();
-      expectTypeOf(UrlBuilder.discover).returns.toEqualTypeOf<'/discover'>();
     });
   });
 

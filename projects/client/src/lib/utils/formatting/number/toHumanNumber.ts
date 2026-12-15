@@ -6,10 +6,10 @@ import type {
 
 export function toHumanNumber(
   value: number,
-  locale: AvailableLocale | AvailableLanguage | string = 'en',
+  locale: AvailableLocale | AvailableLanguage = 'en',
 ) {
   const formatter = Intl.NumberFormat(
-    getIntlLocale(locale as AvailableLanguage),
+    getIntlLocale(locale),
     {
       notation: 'compact',
       maximumFractionDigits: 1,

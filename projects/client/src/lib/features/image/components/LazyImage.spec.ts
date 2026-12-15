@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
@@ -43,10 +44,9 @@ describe('component: LazyImage', () => {
       props: POSTER_PROPS,
     });
 
-    const image = container.querySelector('img.image');
-    expect(image).not.toBeNull();
-
-    await fireEvent.error(image as HTMLImageElement);
+    await fireEvent.error(
+      assertDefined(container.querySelector('img.image')),
+    );
 
     const root = container.querySelector('.trakt-lazy-image');
     expect(root).toHaveClass('is-failed');
@@ -186,9 +186,9 @@ describe('component: LazyImage', () => {
 
       expect(container.querySelector('.loading-indicator')).not.toBeNull();
 
-      const image = container.querySelector('img.image');
-      expect(image).not.toBeNull();
-      await fireEvent.error(image as HTMLImageElement);
+      await fireEvent.error(
+        assertDefined(container.querySelector('img.image')),
+      );
 
       expect(container.querySelector('.loading-indicator')).toBeNull();
     });
@@ -225,9 +225,9 @@ describe('component: LazyImage', () => {
         props: POSTER_PROPS,
       });
 
-      const firstImage = container.querySelector('img.image');
-      expect(firstImage).not.toBeNull();
-      await fireEvent.error(firstImage as HTMLImageElement);
+      await fireEvent.error(
+        assertDefined(container.querySelector('img.image')),
+      );
       expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
         'is-failed',
       );

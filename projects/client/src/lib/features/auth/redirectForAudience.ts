@@ -35,7 +35,7 @@ function redirectMissingSession(
 ) {
   if (hasAuthSession(session)) return;
 
-  throw redirect(
+  redirect(
     307,
     UrlBuilder.landing({
       returnTo: pathAndSearch,
@@ -47,7 +47,7 @@ function redirectMissingSession(
 function redirectSession({ session, returnTo }: PublicAudienceParams) {
   if (!hasAuthSession(session)) return;
 
-  throw redirect(307, signedInTarget(returnTo));
+  redirect(307, signedInTarget(returnTo));
 }
 
 export function redirectForAudience(params: RedirectForAudienceParams) {

@@ -32,11 +32,14 @@
       count: toGroupedNumber(members.length),
     }));
 
-  const groupOf = (groups: ReadonlyArray<CastGroup>, key: string | null) =>
+  const groupOf = (
+    groups: ReadonlyArray<CastGroup>,
+    key: CastGroupKey | null,
+  ) =>
     groups.find((group) => group.key === key);
 
   const shownKey = (groups: ReadonlyArray<CastGroup>) =>
-    (groupOf(groups, $tab) ?? groups.at(0))?.key ?? '';
+    (groupOf(groups, $tab) ?? groups.at(0))?.key;
 
   const episodesOf = ({ episodeCount }: CastMember) =>
     episodeCount === undefined
@@ -47,12 +50,6 @@
   const toTooltipDetail = (member: CastMember) =>
     [member.characterName, episodesOf(member)].filter(Boolean).join('\n') ||
     undefined;
-
-  const selectTab = (groups: ReadonlyArray<CastGroup>, value: string) => {
-    const group = groupOf(groups, value);
-    if (!group) return;
-    select(group.key);
-  };
 </script>
 
 <div class="trakt-cast-block">
@@ -66,7 +63,7 @@
         label={m.list_title_actors()}
         tabs={toTabs(groups)}
         value={shownKey(groups)}
-        onValueChange={(value) => selectTab(groups, value)}
+        onValueChange={select}
       >
         {#snippet children(value)}
           {@const members = groupOf(groups, value)?.members ?? []}

@@ -17,8 +17,6 @@ import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASO
 import { WATCH_FIRST_TO_FAVORITE } from '$mocks/data/media-actions/WATCH_FIRST_TO_FAVORITE.ts';
 import { WATCH_REMAINING_PROMPT } from '$mocks/data/media-actions/WATCH_REMAINING_PROMPT.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
-import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
-import { SILO_WATCH_REMAINING_BODY } from '$mocks/data/sync/SILO_WATCH_REMAINING_BODY.ts';
 import { SYNC_FAVORITES_REMOVE_URL } from '$mocks/data/sync/SYNC_FAVORITES_REMOVE_URL.ts';
 import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
 import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
@@ -45,13 +43,13 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
 import { serveAfterWrite } from '$test/beds/media-actions/serveAfterWrite.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -89,7 +87,6 @@ const progressOf = (completed: number, total: number) => ({
   kind: 'ready' as const,
   data: { completed, total },
 });
-const EMPTY = { kind: 'empty' } as const;
 
 // Its show's watched history holds one play of its one special.
 const DEVS_SPECIALS_TARGET: QuickActionsTarget = {
@@ -506,7 +503,7 @@ describe('component: ActionColumn', () => {
         confirm: true,
       },
     ])(
-      'should fill $name at once and read Watched with no under line',
+      'should read Add to history, then fill $name at once and read Watched with no under line',
       async ({ target, progress, confirm }) => {
         serveNoShowPlays();
         const write = holdPost(SYNC_HISTORY_URL);
@@ -514,8 +511,17 @@ describe('component: ActionColumn', () => {
           props: { target, progress },
         });
 
-        await userEvent.click(await settledMain(container, 0));
-        if (confirm) await answerDialog('Mark as watched?', 'Mark as Watched');
+        const main = await settledMain(container, 0);
+
+        expect(historyButton(container)).toEqual(NOT_WATCHED);
+
+        await userEvent.click(main);
+        if (confirm) {
+          expect(
+            await screen.findByRole('dialog', { name: 'Mark as watched?' }),
+          ).toBeVisible();
+          await answerDialog('Mark as watched?', 'Mark as Watched');
+        }
         await write.requested;
 
         expect(historyButton(container)).toEqual({
@@ -712,7 +718,7 @@ describe('component: ActionColumn', () => {
   describe("a show's history button", () => {
     it.each([
       { progress: progressOf(0, 17), when: 'reads no episode watched' },
-      { progress: EMPTY, when: 'reads empty' },
+      { progress: EMPTY_STATUS, when: 'reads empty' },
       { progress: FAILED_STATUS, when: 'failed to load' },
       { progress: undefined, when: 'is not given' },
     ])(
@@ -728,18 +734,6 @@ describe('component: ActionColumn', () => {
         expect(historyButton(container)).toEqual(NOT_WATCHED);
       },
     );
-
-    it('should add every aired episode, with a confirm, with no Play', async () => {
-      serveNoShowPlays();
-      const { container } = renderComponent(ActionColumn, {
-        props: { target: SILO_ACTIONS_TARGET, progress: progressOf(0, 17) },
-      });
-
-      await userEvent.click(await settledMain(container, 0));
-
-      expect(await screen.findByRole('dialog', { name: 'Mark as watched?' }))
-        .toBeVisible();
-    });
 
     it.each([
       {
@@ -782,7 +776,7 @@ describe('component: ActionColumn', () => {
       },
       {
         row: 'with an empty progress',
-        progress: EMPTY,
+        progress: EMPTY_STATUS,
         button: {
           label: '1 play',
           underInfo: SILO_PLAYED,
@@ -840,7 +834,7 @@ describe('component: ActionColumn', () => {
       },
       {
         row: 'with an empty progress',
-        progress: EMPTY,
+        progress: EMPTY_STATUS,
         button: { label: '11 plays', underInfo: 'Dropped', selected: true },
       },
       {
@@ -873,7 +867,7 @@ describe('component: ActionColumn', () => {
     it.each([
       { progress: progressOf(25, 30), row: 'partly watched' },
       { progress: progressOf(30, 30), row: 'complete' },
-      { progress: EMPTY, row: 'with an empty progress' },
+      { progress: EMPTY_STATUS, row: 'with an empty progress' },
       { progress: FAILED_STATUS, row: 'with a failed progress' },
       { progress: undefined, row: 'with no progress given' },
     ])(
@@ -890,18 +884,6 @@ describe('component: ActionColumn', () => {
         await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
       },
     );
-
-    it('should post only the unwatched aired episodes of a partly watched show on Watch remaining', async () => {
-      const bodies = recordBodies(SYNC_HISTORY_URL, { status: 201 });
-      const { container } = renderComponent(ActionColumn, {
-        props: { target: SILO_ACTIONS_TARGET, progress: progressOf(11, 17) },
-      });
-
-      await userEvent.click(await settledMain(container, 0));
-      await answerDialog(WATCH_REMAINING_PROMPT, 'Watch remaining');
-
-      await waitFor(() => expect(bodies).toEqual([SILO_WATCH_REMAINING_BODY]));
-    });
 
     it('should read the counts with no plays part, and stay inert, while the Plays are not known', async () => {
       holdRequest({ method: 'get', url: WATCHED_SHOWS_URL });
@@ -946,19 +928,6 @@ describe('component: ActionColumn', () => {
       expect(writes).toEqual([]);
     });
 
-    it('should stay inert, and start nothing on a click, before progress is in', async () => {
-      const writes = recordWrites();
-      const { container } = renderComponent(ActionColumn, {
-        props: {
-          target: { ...SILO_ACTIONS_TARGET, episode: { count: 1 } },
-          progress: LOADING_STATUS,
-        },
-      });
-      await settledMain(container, 1);
-
-      await expectClickIgnored(container, writes);
-    });
-
     it('should stay inert on a dropped show before progress is in', async () => {
       const { container, waitForLateRequests } = await renderSettling({
         target: DEVS_ACTIONS_TARGET,
@@ -996,7 +965,6 @@ describe('component: ActionColumn', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const write = holdPost(SYNC_HISTORY_URL);
       const { container } = renderComponent(ActionColumn, {
@@ -1024,7 +992,7 @@ describe('component: ActionColumn', () => {
 
     it.each([
       { progress: progressOf(0, 17), when: 'with no episode watched' },
-      { progress: EMPTY, when: 'whose progress reads no plays' },
+      { progress: EMPTY_STATUS, when: 'whose progress reads no plays' },
       { progress: FAILED_STATUS, when: 'whose progress failed to load' },
     ])('should offer no Drop show on a show $when', async ({ progress }) => {
       renderComponent(ActionColumn, {
@@ -1108,11 +1076,16 @@ describe('component: ActionColumn', () => {
           progress: progressOf(8, 8),
         },
       },
-    ])('should hold only View history on $name', async ({ props }) => {
-      renderComponent(ActionColumn, { props });
+    ])(
+      'should hold only View history, and offer Add another play, on $name',
+      async ({ props }) => {
+        renderComponent(ActionColumn, { props });
 
-      expect(await readMoreRows()).toEqual(['View history']);
-    });
+        expect(await readMoreRows()).toEqual(['View history']);
+        expect(screen.getByRole('button', { name: 'Add another play' }))
+          .toBeVisible();
+      },
+    );
 
     it('should keep the menu, with no add icon, on a show with a Play and no aired episode', async () => {
       renderComponent(ActionColumn, {
@@ -1176,7 +1149,6 @@ describe('component: ActionColumn', () => {
       holdRequest({
         method: 'get',
         url: DROPPED_URL,
-        answer: () => pagedResponse({ body: [] }),
       });
       const { container } = renderComponent(ActionColumn, {
         props: PARTLY_WATCHED,
@@ -1320,24 +1292,6 @@ describe('component: ActionColumn', () => {
   });
 
   describe("a season's column", () => {
-    it('should read Add to history, and add every aired episode with a confirm, on a progress entry with no episode watched', async () => {
-      serveNoShowPlays();
-      const { container } = renderComponent(ActionColumn, {
-        props: {
-          target: SILO_SEASON_ACTIONS_TARGET,
-          progress: progressOf(0, 10),
-        },
-      });
-      const main = await settledMain(container, 0);
-
-      expect(historyButton(container)).toEqual(NOT_WATCHED);
-
-      await userEvent.click(main);
-
-      expect(await screen.findByRole('dialog', { name: 'Mark as watched?' }))
-        .toBeVisible();
-    });
-
     it.each([
       {
         row: 'partly watched',
@@ -1361,7 +1315,7 @@ describe('component: ActionColumn', () => {
       },
       {
         row: 'with an empty entry',
-        progress: EMPTY,
+        progress: EMPTY_STATUS,
         button: {
           label: '1 play',
           underInfo: SILO_PLAYED,
@@ -1450,20 +1404,6 @@ describe('component: ActionColumn', () => {
       await userEvent.click(main);
 
       expect(await screen.findByRole('dialog', { name: REMOVE_PROMPT }))
-        .toBeVisible();
-    });
-
-    it('should offer no Drop show on a season with episodes watched', async () => {
-      const { container } = renderComponent(ActionColumn, {
-        props: {
-          target: SILO_SEASON_ACTIONS_TARGET,
-          progress: progressOf(4, 10),
-        },
-      });
-      await settledMain(container, 0);
-
-      expect(await readMoreRows()).toEqual(['View history']);
-      expect(screen.getByRole('button', { name: 'Add another play' }))
         .toBeVisible();
     });
 

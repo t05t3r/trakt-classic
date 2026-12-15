@@ -31,6 +31,7 @@ import { listGenreCountQuery } from '$lib/requests/queries/lists/listGenreCountQ
 import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
 import { watchlistQuery } from '$lib/requests/queries/users/watchlistQuery.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
+import { sum } from '$lib/utils/number/sum.ts';
 import { map, type Observable, shareReplay } from 'rxjs';
 
 export type ListItemsValues<T extends ListDisplayType> = Readonly<{
@@ -189,7 +190,7 @@ function toReading({ paged, values }: ReadingParams): ListItemsReading {
     status,
     pages,
     itemCount,
-    minutes: entries?.reduce((sum, entry) => sum + toItemRuntime(entry), 0),
+    minutes: entries ? sum(entries.map(toItemRuntime)) : undefined,
     cover,
     isFiltered: values.type !== null || values.genre !== null ||
       isHiddenAll(paged),

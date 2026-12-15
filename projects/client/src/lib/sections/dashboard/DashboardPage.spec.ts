@@ -5,10 +5,11 @@ import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DashboardPage from './DashboardPage.svelte';
 
 const SECTIONS = [
@@ -94,12 +95,7 @@ async function renderPage() {
 
 describe('section: DashboardPage', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(NOW);
   });
 
   it('should title the document Dashboard', async () => {

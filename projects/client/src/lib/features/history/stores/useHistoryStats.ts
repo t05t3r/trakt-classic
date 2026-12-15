@@ -6,6 +6,7 @@ import type {
 import type { UserStats } from '$lib/requests/models/UserStats.ts';
 import { userStatsQuery } from '$lib/requests/queries/users/userStatsQuery.ts';
 import { hasDateRange } from '$lib/utils/date/hasDateRange.ts';
+import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
 import {
   combineLatest,
   distinctUntilChanged,
@@ -33,7 +34,7 @@ const STATS_OF: Record<HistoryTypeFilter, (stats: UserStats) => HistoryStats> =
 const isSameStats = (
   a: HistoryStats | null | undefined,
   b: HistoryStats | null | undefined,
-) => a === b || (!!a && !!b && a.items === b.items && a.plays === b.plays);
+) => a === b || (!!a && !!b && isShallowEqual(a, b));
 
 // Undefined while the stats load; null where they show no figure: under a filter, or failed.
 export function useHistoryStats(

@@ -6,8 +6,10 @@ import { OAUTH_REVOKE_URL } from '$mocks/data/auth/OAUTH_REVOKE_URL.ts';
 import { server } from '$mocks/server.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
+import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { POST } from './+server.ts';
 
 const logoutEvent = () =>
@@ -29,23 +31,18 @@ describe('POST /auth/logout', () => {
   // The auth host's warn throttle outlives a test, so each test starts past the last one's window.
   beforeEach(() => {
     clock += time.minutes(2);
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(clock);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(new Date(clock));
   });
 
   it('should revoke the access token as the OAuth App, end the Session, and return to Login Page', async () => {
-    const revokeBodies: Array<Record<string, unknown>> = [];
+    const revokeBodies: unknown[] = [];
     const userAgents: Array<string | null> = [];
     server.use(
       http.post(
         OAUTH_REVOKE_URL,
         async ({ request }) => {
           userAgents.push(request.headers.get('user-agent'));
-          revokeBodies.push(await request.json() as Record<string, unknown>);
+          revokeBodies.push(await request.json());
           return new HttpResponse(null, { status: 204 });
         },
       ),
@@ -90,20 +87,14 @@ describe('POST /auth/logout', () => {
   });
 
   it('should end the Session and return to Login Page without a revoke when no Session is held', async () => {
-    const revokeRequests: Request[] = [];
-    server.use(
-      http.post(OAUTH_REVOKE_URL, ({ request }) => {
-        revokeRequests.push(request);
-        return new HttpResponse(null, { status: 204 });
-      }),
-    );
+    const writes = recordWrites();
     const event = logoutEvent();
 
     await expect(POST(event)).rejects.toMatchObject({
       status: 303,
       location: '/',
     });
-    expect(revokeRequests).toEqual([]);
+    expect(writes).toEqual([]);
     expect(event.locals.auth).toBeNull();
   });
 });

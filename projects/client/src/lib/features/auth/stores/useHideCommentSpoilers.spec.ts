@@ -43,8 +43,6 @@ describe('store: useHideCommentSpoilers', () => {
     const settings = holdRequest({
       method: 'get',
       url: USER_SETTINGS_URL,
-      answer: () =>
-        HttpResponse.json(HideCommentSpoilersUserSettingsResponseMock),
     });
     const hideCommentSpoilers = await renderStore(useHideCommentSpoilers);
 
@@ -57,8 +55,6 @@ describe('store: useHideCommentSpoilers', () => {
     holdRequest({
       method: 'get',
       url: USER_SETTINGS_URL,
-      answer: () =>
-        HttpResponse.json(HideCommentSpoilersUserSettingsResponseMock),
     });
     const hideCommentSpoilers = await renderStore(useHideCommentSpoilers, null);
 

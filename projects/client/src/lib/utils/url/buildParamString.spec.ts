@@ -36,6 +36,17 @@ describe('buildParamString', () => {
     expect(buildParamString(params)).toBe('?count=42&ratio=3.14');
   });
 
+  it('should convert booleans to strings', () => {
+    const params = {
+      ignore_watched: false,
+      ignore_watchlisted: true,
+    };
+
+    expect(buildParamString(params)).toBe(
+      '?ignore_watched=false&ignore_watchlisted=true',
+    );
+  });
+
   it('should return empty string if all values are undefined or null', () => {
     const params = {
       page: undefined,

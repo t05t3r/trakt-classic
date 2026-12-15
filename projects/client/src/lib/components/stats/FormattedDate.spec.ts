@@ -1,7 +1,8 @@
 import { time } from '$lib/utils/timing/time.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import FormattedDate from './FormattedDate.svelte';
 
 const NOW = new Date('2026-07-07T06:04:00Z');
@@ -9,11 +10,7 @@ const WATCHED_AT = new Date(NOW.getTime() - time.hours(10));
 
 describe('component: FormattedDate', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(NOW);
   });
 
   it('should show the date in the given pattern', () => {

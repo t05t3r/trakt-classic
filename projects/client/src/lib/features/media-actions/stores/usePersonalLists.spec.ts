@@ -83,7 +83,6 @@ describe('store: usePersonalLists', () => {
       holdRequest({
         method: 'get',
         url: LISTS_URL,
-        answer: () => pagedResponse({ body: PersonalListsResponseMock }),
       });
       const { lists } = await renderStore(() => usePersonalLists());
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import { useBoxOfficeCards } from '$lib/features/discover/stores/useBoxOfficeCards.ts';
   import { useDiscoverParams } from '$lib/features/discover/stores/useDiscoverParams.ts';
   import { useWatchedCards } from '$lib/features/filters/stores/useWatchedCards.ts';
@@ -18,7 +17,7 @@
 
 <DiscoverListPage
   {view}
-  status={$status ?? LOADING_STATUS}
+  status={$status}
   emptyText={m.text_discover_empty_box_office()}
   eye={{ value: $watched, onValueChange: setWatched }}
 />

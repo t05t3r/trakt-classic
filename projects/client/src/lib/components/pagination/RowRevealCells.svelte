@@ -1,7 +1,6 @@
 <script lang="ts" generics="T">
   import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
   import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { untrack } from 'svelte';
   import type { RowReveal } from './RowReveal.ts';
   import { createFocusKeeper } from './_internal/createFocusKeeper.ts';
   import type { RowRevealCellsProps } from './_internal/RowRevealCellsProps.ts';
@@ -62,7 +61,7 @@
     void items;
     void revealed.visibleCount;
     const grid = root;
-    const fallback = grid && untrack(() => grid.closest('section'));
+    const fallback = grid?.closest('section');
 
     return () => focusKeeper.settle(fallback);
   });

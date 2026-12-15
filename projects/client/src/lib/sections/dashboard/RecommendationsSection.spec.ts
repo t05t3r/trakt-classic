@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useRowCount } from '$lib/stores/useRowCount.ts';
@@ -142,8 +143,10 @@ function sharedButton(name: 'less' | 'more') {
 
 // A phone navigator sits in its column, under the column's section.
 function columnOf(region: HTMLElement) {
-  const column = region.closest<HTMLElement>('.recommendations-column');
-  if (!column) throw new Error('no column');
+  const column = assertDefined(
+    region.closest<HTMLElement>('.recommendations-column'),
+    'no column',
+  );
   return column;
 }
 
@@ -167,8 +170,7 @@ function hideButton(region: HTMLElement, title: string) {
 }
 
 async function clickShared(name: 'less' | 'more') {
-  const button = sharedButton(name);
-  if (!button) throw new Error(`no shared ${name}`);
+  const button = assertDefined(sharedButton(name), `no shared ${name}`);
   await userEvent.click(button);
 }
 
@@ -192,8 +194,7 @@ describe('section: RecommendationsSection', () => {
 
   it('should show the community rating of a movie with no release date to a user who displays early ratings', async () => {
     serveEarlyRatings();
-    const [movie] = recommendedMovies(1);
-    if (!movie) throw new Error('no movie');
+    const movie = assertDefined(recommendedMovies(1).at(0), 'no movie');
     serve({
       shows: json([]),
       movies: json([{ ...movie, movie: { ...movie.movie, released: null } }]),
@@ -329,8 +330,7 @@ describe('section: RecommendationsSection', () => {
       await refetch.requested;
       emulate();
 
-      const less = sharedButton('less');
-      if (!less) throw new Error('no shared less');
+      const less = assertDefined(sharedButton('less'), 'no shared less');
       less.focus();
       refetch.release();
 
@@ -353,14 +353,18 @@ describe('section: RecommendationsSection', () => {
       );
       expect(sharedButton('more')).toBeUndefined();
 
-      const showsMore = phoneButton(showsRegion, 'more');
-      if (!showsMore) throw new Error('no shows more');
+      const showsMore = assertDefined(
+        phoneButton(showsRegion, 'more'),
+        'no shows more',
+      );
       await userEvent.click(showsMore);
       expect(openCells(showsRegion)).toHaveLength(6);
       expect(openCells(moviesRegion)).toHaveLength(6);
 
-      const moviesLess = phoneButton(moviesRegion, 'less');
-      if (!moviesLess) throw new Error('no movies less');
+      const moviesLess = assertDefined(
+        phoneButton(moviesRegion, 'less'),
+        'no movies less',
+      );
       await userEvent.click(moviesLess);
       expect(openCells(showsRegion)).toHaveLength(4);
       expect(openCells(moviesRegion)).toHaveLength(4);
@@ -379,8 +383,10 @@ describe('section: RecommendationsSection', () => {
         expect(phoneButton(showsRegion, 'less')).not.toBeNull()
       );
 
-      const showsLess = phoneButton(showsRegion, 'less');
-      if (!showsLess) throw new Error('no shows less');
+      const showsLess = assertDefined(
+        phoneButton(showsRegion, 'less'),
+        'no shows less',
+      );
       await userEvent.click(showsLess);
 
       expect(openCells(moviesRegion)).toHaveLength(6);
@@ -446,8 +452,10 @@ describe('section: RecommendationsSection', () => {
         await refetch.requested;
         emulate();
 
-        const less = phoneButton(moviesRegion, 'less');
-        if (!less) throw new Error('no movies less');
+        const less = assertDefined(
+          phoneButton(moviesRegion, 'less'),
+          'no movies less',
+        );
         less.focus();
         refetch.release();
 

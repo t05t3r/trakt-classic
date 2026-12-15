@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { UNPLAYED_SILO_SEASON } from '$mocks/data/media-actions/UNPLAYED_SILO_SEASON.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
@@ -37,7 +38,7 @@ async function renderRow(
       show: ShowSiloMappedMock,
       isExpanded: false,
       controls: 'season-episodes',
-      ontoggle: () => {},
+      ontoggle: NOOP_FN,
       ...props,
     },
   });

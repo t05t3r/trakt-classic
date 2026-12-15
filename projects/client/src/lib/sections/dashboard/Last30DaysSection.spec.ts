@@ -1,9 +1,11 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { server } from '$mocks/server.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -12,14 +14,16 @@ import { within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { ActivityHistoryResponse } from '@trakt/api';
 import { http } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import Last30DaysSection from './Last30DaysSection.svelte';
 
 // The fixture's two plays fall on the window's second to last day.
 const NOW = new Date('2025-02-01T12:00:00.000Z');
 
-const [EPISODE_PLAY] = ActivityHistoryResponseMock;
-if (!EPISODE_PLAY) throw new Error('ActivityHistoryResponseMock is empty');
+const EPISODE_PLAY = assertDefined(
+  ActivityHistoryResponseMock.at(0),
+  'ActivityHistoryResponseMock is empty',
+);
 
 function serve(answer: () => Response | Promise<Response>) {
   server.use(http.get(HISTORY_URL, answer));
@@ -51,12 +55,7 @@ async function emptyRegion() {
 
 describe('section: Last30DaysSection', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(NOW);
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(NOW);
   });
 
   it('should hold the header with its spinner, no help line and no body while loading', async () => {
@@ -161,8 +160,7 @@ describe('section: Last30DaysSection', () => {
         'href',
         '/users/me/history?start_at=2025-01-31&days=1',
       );
-      const plot = day.closest('div');
-      if (!plot) throw new Error('no chart plot');
+      const plot = assertDefined(day.closest('div'), 'no chart plot');
       expect(within(plot).getAllByRole('link')).toHaveLength(30);
     });
 
@@ -188,9 +186,14 @@ describe('section: Last30DaysSection', () => {
       const region = await renderSection(SECTION);
       await within(region).findByRole('link', { name: 'Drama: 1 episode' });
 
-      const chart = region.querySelector('.trakt-daily-minutes-chart');
-      const genres = region.querySelector('.trakt-genre-bars');
-      if (!chart || !genres) throw new Error('no chart or genre bars');
+      const chart = assertDefined(
+        region.querySelector('.trakt-daily-minutes-chart'),
+        'no chart or genre bars',
+      );
+      const genres = assertDefined(
+        region.querySelector('.trakt-genre-bars'),
+        'no chart or genre bars',
+      );
 
       expect(follows(chart, genres)).toBe(true);
     });

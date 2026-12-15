@@ -21,7 +21,7 @@ export const handle: Handle = ({ event, resolve }) => {
   const locale = setLocale(getPreferredLocale(event.request.headers));
   const direction = getTextDirection(locale);
 
-  return localeStorage.run({ locale: locale as Locale }, () =>
+  return localeStorage.run({ locale }, () =>
     resolve(event, {
       transformPageChunk({ html, done }) {
         if (!done) return html;

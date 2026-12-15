@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { submitLogout } from './submitLogout.ts';
 
@@ -10,7 +11,7 @@ describe('submitLogout', () => {
   it('should submit a full-navigation logout form', () => {
     const submit = vi
       .spyOn(HTMLFormElement.prototype, 'submit')
-      .mockImplementation(() => {});
+      .mockImplementation(NOOP_FN);
 
     submitLogout();
 

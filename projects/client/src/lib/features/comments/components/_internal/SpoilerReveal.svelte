@@ -24,8 +24,7 @@
   // Before the update, while the button that leaves can still hold the focus.
   $effect.pre(() => {
     if (!revealed) return;
-    const leaving = untrack(() => button);
-    const heldFocus = leaving != null && leaving === document.activeElement;
+    const heldFocus = untrack(() => button) === document.activeElement;
     wasRevealed = true;
     if (heldFocus) void focusContent();
   });

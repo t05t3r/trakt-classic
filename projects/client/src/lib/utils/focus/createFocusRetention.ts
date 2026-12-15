@@ -100,7 +100,7 @@ export function createFocusRetention(
     const isLost = active === document.body || region.contains(active);
     if (!isLost) return;
 
-    if (fallback?.isConnected) holdFallbackFocus(fallback);
+    holdFallbackFocus(fallback);
   };
 
   return { track, remember, forgetLater, settle };

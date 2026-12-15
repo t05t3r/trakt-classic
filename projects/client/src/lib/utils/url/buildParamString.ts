@@ -1,5 +1,5 @@
 export function buildParamString(
-  params: Record<string, string | number | Nil>,
+  params: Record<string, string | number | boolean | Nil>,
 ): string {
   const values = Object
     .entries(params)

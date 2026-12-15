@@ -34,17 +34,6 @@ function answering(...answers: ReadonlyArray<Answer>) {
   return { task, calls };
 }
 
-function deferred() {
-  const handle: { resolve: () => void } = {
-    resolve: () => undefined,
-  };
-  const promise = new Promise<void>((resolve) => {
-    handle.resolve = resolve;
-  });
-
-  return { promise, resolve: () => handle.resolve() };
-}
-
 function hanging(): Promise<void> {
   return new Promise(() => undefined);
 }
@@ -65,7 +54,7 @@ describe('createWriteQueue', () => {
 
   it('should run tasks strictly one after another', async () => {
     const { queue } = setup({ gapMs: 0 });
-    const first = deferred();
+    const first = Promise.withResolvers<void>();
     const started: string[] = [];
 
     const firstDone = queue.enqueue(() => {
@@ -556,7 +545,7 @@ describe('createWriteQueue', () => {
   describe('expired Session', () => {
     it('should reject pending tasks at once without running them', async () => {
       const { queue, sessionExpired$ } = setup();
-      const inFlight = deferred();
+      const inFlight = Promise.withResolvers<void>();
       const pending = answering({ status: 201 });
 
       const first = queue.enqueue(() => inFlight.promise);
@@ -671,7 +660,7 @@ describe('createWriteQueue', () => {
   describe('gap', () => {
     it('should start a write no sooner than 1000 ms after the one before it started', async () => {
       const { queue } = setup();
-      const settling = deferred();
+      const settling = Promise.withResolvers<void>();
       const next = answering({ status: 201 });
 
       const first = queue.enqueue(() => settling.promise);

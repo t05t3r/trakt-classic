@@ -56,8 +56,10 @@ function renderCard(props: Partial<PosterCardProps> = {}) {
     },
   });
 
-  const root = container.querySelector<HTMLElement>('.trakt-poster-card');
-  if (!root) throw new Error('PosterCard rendered no root');
+  const root = assertDefined(
+    container.querySelector<HTMLElement>('.trakt-poster-card'),
+    'PosterCard rendered no root',
+  );
 
   return { root, posterLink: root.querySelector('a.poster') };
 }
@@ -469,17 +471,10 @@ describe('component: PosterCard', () => {
         .toExtend<PosterCardProps>();
     });
 
-    it('should keep the strip, recessed by default, before the card is in view', () => {
+    it('should keep the strip before the card is in view', () => {
       const { root } = renderCard({ actions: cardActions });
 
-      expect(root).toHaveAttribute('data-strip', 'recessed');
       expect(root.querySelector('.poster-strip')).not.toBeNull();
-    });
-
-    it('should carry the overlay strip variant', () => {
-      const { root } = renderCard({ strip: 'overlay' });
-
-      expect(root).toHaveAttribute('data-strip', 'overlay');
     });
 
     it('should carry the media type', () => {

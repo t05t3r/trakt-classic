@@ -71,7 +71,7 @@ export const init = () => {
 
 // The one place the build-time null is guarded: no request is served while prerendering.
 const handleRuntime: Handle = ({ event, resolve }) => {
-  if (!runtime) throw error(500);
+  if (!runtime) error(500);
   event.locals.oauthApp = runtime.oauthApp;
   event.locals.imageProxy = runtime.imageProxy;
   event.locals.sessionRotator = runtime.sessionRotator;

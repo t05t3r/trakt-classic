@@ -31,12 +31,6 @@ describe('ClampedText', () => {
     expect(screen.getByText(TEXT)).toBeInTheDocument();
   });
 
-  it('should apply the class list to the box that holds the text', () => {
-    render(ClampedText, { props: { children, classList: 'custom-class' } });
-
-    expect(textBox()).toHaveClass('custom-class');
-  });
-
   it('should clamp the text', () => {
     render(ClampedText, { props: { children } });
 

@@ -2,7 +2,6 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import ConfirmationProvider from '$lib/features/confirmation/ConfirmationProvider.svelte';
   import ErrorProvider from '$lib/features/errors/ErrorProvider.svelte';
-  import FeatureFlagProvider from '$lib/features/feature-flag/FeatureFlagProvider.svelte';
   import WriteQueueProvider from '$lib/features/media-actions/WriteQueueProvider.svelte';
   import NavigationProvider from '$lib/features/navigation/NavigationProvider.svelte';
   import QueryClientProvider from '$lib/features/query/QueryClientProvider.svelte';
@@ -24,11 +23,9 @@
   <QueryClientProvider client={data.queryClient}>
     <WriteQueueProvider>
       <ConfirmationProvider>
-        <FeatureFlagProvider>
-          <NavigationProvider>
-            {@render children()}
-          </NavigationProvider>
-        </FeatureFlagProvider>
+        <NavigationProvider>
+          {@render children()}
+        </NavigationProvider>
       </ConfirmationProvider>
     </WriteQueueProvider>
   </QueryClientProvider>

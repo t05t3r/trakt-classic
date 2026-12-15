@@ -1,5 +1,3 @@
-import { assertDefined } from '../assert/assertDefined.ts';
-
 type EventHandler<T extends Event> = (event: T) => void;
 
 class GlobalEventBus {
@@ -21,17 +19,14 @@ class GlobalEventBus {
     eventType: Type,
     handler: EventHandler<WindowEventMap[Type]>,
   ): () => void {
-    if (!this.handlers.has(eventType)) {
-      this.handlers.set(eventType, new Set());
+    const registered = this.handlers.get(eventType);
+    const handlers = registered ?? new Set<EventHandler<Event>>();
+    if (!registered) {
+      this.handlers.set(eventType, handlers);
       globalThis.addEventListener(eventType, this._dispatch);
     }
 
-    const ref = assertDefined(
-      this.handlers.get(eventType),
-      'Handler should be defined',
-    );
-
-    ref.add(handler as EventHandler<Event>);
+    handlers.add(handler as EventHandler<Event>);
 
     return () => this._unregister(eventType, handler);
   }
@@ -45,18 +40,14 @@ class GlobalEventBus {
     eventType: Type,
     handler: EventHandler<WindowEventMap[Type]>,
   ): void {
-    if (this.handlers.has(eventType)) {
-      const handlers = assertDefined(
-        this.handlers.get(eventType),
-        'Handler should be defined',
-      );
-      handlers.delete(handler as EventHandler<Event>);
+    const handlers = this.handlers.get(eventType);
+    if (!handlers) return;
 
-      if (handlers.size === 0) {
-        this.handlers.delete(eventType);
-        globalThis.removeEventListener(eventType, this._dispatch);
-      }
-    }
+    handlers.delete(handler as EventHandler<Event>);
+    if (handlers.size > 0) return;
+
+    this.handlers.delete(eventType);
+    globalThis.removeEventListener(eventType, this._dispatch);
   }
 }
 

@@ -1,4 +1,5 @@
 import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 
 type HoldHashSectionParams = {
   sections: ReadonlyArray<Element>;
@@ -28,7 +29,7 @@ function findSection({ sections, hash }: HoldHashSectionParams) {
 // top until a scroll the hold did not make: the reader or a restore took over.
 export function holdHashSection(params: HoldHashSectionParams): () => void {
   const section = findSection(params);
-  if (!section) return () => {};
+  if (!section) return NOOP_FN;
 
   let heldAt = 0;
   const scroll = () => {

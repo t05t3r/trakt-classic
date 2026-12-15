@@ -1,12 +1,3 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { FakeMediaQueryList } from '$test/beds/css/FakeMediaQueryList.ts';
 
-(globalThis as Record<string, unknown>).matchMedia = function () {
-  return {
-    matches: false,
-    media: '',
-    onchange: null,
-    addEventListener: NOOP_FN,
-    removeEventListener: NOOP_FN,
-    dispatchEvent: NOOP_FN,
-  };
-};
+globalThis.matchMedia = (query) => new FakeMediaQueryList(query, () => false);

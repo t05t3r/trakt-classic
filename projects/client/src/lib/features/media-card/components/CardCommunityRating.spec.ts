@@ -12,7 +12,6 @@ import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -71,7 +70,6 @@ describe('component: CardCommunityRating', () => {
     const settings = holdRequest({
       method: 'get',
       url: USER_SETTINGS_URL,
-      answer: () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
     });
     renderRatings();
 

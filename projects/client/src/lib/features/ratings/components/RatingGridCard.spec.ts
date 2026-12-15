@@ -4,6 +4,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { UserRatingsMappedMock } from '$mocks/data/users/mapped/UserRatingsMappedMock.ts';
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
@@ -113,9 +114,7 @@ describe('component: RatingGridCard', () => {
         'fanart',
       );
 
-      expect(
-        container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind'),
-      ).toBe('fanart');
+      expect(cardArtOf(container)).toEqual(['fanart']);
       expect(screen.getByRole('heading', { level: 3 }))
         .toHaveTextContent('1x01 Freedom Day');
       expect(cardLines(container)).toEqual(['Silo', '7 — Good']);

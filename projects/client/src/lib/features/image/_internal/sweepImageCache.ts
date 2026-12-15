@@ -1,5 +1,6 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { sum } from '$lib/utils/number/sum.ts';
 import { time } from '$lib/utils/timing/time.ts';
 
 const TEMP_FILE_MAX_AGE_MS = time.minutes(10);
@@ -44,16 +45,18 @@ type FilesToEvictParams = {
   targetBytes: number;
 };
 
+type EvictState = { bytesLeft: number; toEvict: ReadonlyArray<FileInfo> };
+
 function filesToEvict(
   { oldestFirst, totalBytes, targetBytes }: FilesToEvictParams,
 ): ReadonlyArray<FileInfo> {
-  return oldestFirst.reduce(
+  return oldestFirst.reduce<EvictState>(
     (state, file) =>
       state.bytesLeft <= targetBytes ? state : {
         bytesLeft: state.bytesLeft - file.size,
         toEvict: [...state.toEvict, file],
       },
-    { bytesLeft: totalBytes, toEvict: [] as ReadonlyArray<FileInfo> },
+    { bytesLeft: totalBytes, toEvict: [] },
   ).toEvict;
 }
 
@@ -68,7 +71,7 @@ export async function sweepImageCache(
   if (maxBytes <= 0) return;
 
   const cached = files.filter((file) => !isTempFile(file));
-  const totalBytes = cached.reduce((sum, file) => sum + file.size, 0);
+  const totalBytes = sum(cached.map((file) => file.size));
   if (totalBytes <= maxBytes) return;
 
   const oldestFirst = [...cached].sort((a, b) => a.mtimeMs - b.mtimeMs);

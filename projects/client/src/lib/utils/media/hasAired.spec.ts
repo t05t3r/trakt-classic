@@ -1,17 +1,13 @@
 import type { MediaStatus } from '$lib/requests/models/MediaStatus.ts';
 import { addDays } from '$lib/utils/date/addDays.ts';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fixNow } from '$test/beds/date/fixNow.ts';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { hasAired } from './hasAired.ts';
 
 describe('hasAired', () => {
   beforeEach(() => {
     // Freeze time to keep buffer boundary assertions deterministic.
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2024-01-15T12:00:00Z'));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(new Date('2024-01-15T12:00:00Z'));
   });
 
   describe('for movies', () => {

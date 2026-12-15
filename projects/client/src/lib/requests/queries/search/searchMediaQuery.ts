@@ -29,9 +29,9 @@ export type MediaResult = z.infer<typeof MediaResultSchema>;
 export type MediaSearchResult = z.infer<typeof MediaSearchResultSchema>;
 
 function isGarbage(value: MediaEntry): boolean {
-  const isReleased = value?.status === 'released';
-  const isInvalidRelease = isReleased && value?.year == null;
-  const hasNoGenres = !value?.genres.length;
+  const isReleased = value.status === 'released';
+  const isInvalidRelease = isReleased && value.year == null;
+  const hasNoGenres = !value.genres.length;
 
   return isInvalidRelease ||
     hasNoGenres;

@@ -73,7 +73,7 @@ function trackUrlReads(
 type MockFunction<T> = T & Mock;
 export type MockRequestEvent<
   T extends Record<string, string> = Record<string, string>,
-> = Exclude<RequestEvent<T>, 'cookies'> & {
+> = RequestEvent<T> & {
   cookies: {
     get: MockFunction<(name: string) => string | null>;
     set: MockFunction<

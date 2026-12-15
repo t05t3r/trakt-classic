@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
@@ -52,8 +53,7 @@ describe('section: RelatedBlock', () => {
     const cards = [
       ...region.querySelectorAll<HTMLElement>('.trakt-poster-card'),
     ];
-    const [first] = cards;
-    if (!first) throw new Error('no card');
+    const first = assertDefined(cards.at(0), 'no card');
 
     expect(cards).toHaveLength(6);
     expect(

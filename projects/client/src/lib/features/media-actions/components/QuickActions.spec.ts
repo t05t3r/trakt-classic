@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
@@ -1222,14 +1223,13 @@ describe('component: QuickActions', () => {
   });
 
   it.each([
-    { state: 'known', hold: () => {} },
+    { state: 'known', hold: NOOP_FN },
     {
       state: 'not known',
       hold: () =>
         holdRequest({
           method: 'get',
           url: WATCHLIST_URL,
-          answer: () => pagedResponse({ body: [] }),
         }),
     },
   ])(

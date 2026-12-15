@@ -1,10 +1,8 @@
 import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { HttpResponse } from 'msw';
 import { firstValueFrom, map } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useDisplayEarlyRatings } from './useDisplayEarlyRatings.ts';
@@ -36,7 +34,6 @@ describe('store: useDisplayEarlyRatings', () => {
     const settings = holdRequest({
       method: 'get',
       url: USER_SETTINGS_URL,
-      answer: () => HttpResponse.json(EarlyRatingsUserSettingsResponseMock),
     });
     const displayEarlyRatings = await renderStore(useDisplayEarlyRatings);
 

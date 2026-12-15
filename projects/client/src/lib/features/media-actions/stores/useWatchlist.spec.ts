@@ -197,7 +197,6 @@ describe('store: useWatchlist', () => {
       holdRequest({
         method: 'get',
         url: WATCHLIST_URL,
-        answer: () => pagedResponse({ body: [] }),
       });
       const { isWatchlisted } = await renderStore(() => useWatchlist(MATRIX));
 

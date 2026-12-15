@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
   import { DropdownMenu } from 'bits-ui';
   import MenuRow from './MenuRow.svelte';
   import type { MenuItemProps } from './_internal/MenuItemProps.ts';
@@ -27,7 +28,7 @@
   <!-- The caller owns the state: a select reports it and never flips it here. -->
   <DropdownMenu.CheckboxItem
     class="trakt-menu-item"
-    bind:checked={() => checked === true, () => {}}
+    bind:checked={() => checked === true, NOOP_FN}
     {onSelect}
     {closeOnSelect}
   >

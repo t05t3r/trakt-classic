@@ -520,7 +520,7 @@ describe('CommentCard', () => {
     });
   });
 
-  it.each(['block', 'hub', 'reply'] as const)(
+  it.each(['block', 'reply'] as const)(
     'should set the %s placement on the card',
     (placement) => {
       const { container } = renderCard({ placement });

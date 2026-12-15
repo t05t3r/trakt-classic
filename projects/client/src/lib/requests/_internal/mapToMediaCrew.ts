@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import type {
   CastMember,
   CrewMember,
@@ -41,20 +42,21 @@ function toCastMember(
 export function mapToMediaCrew(
   response: PeopleResponse | undefined,
 ): MediaCrew {
-  if (response == null) {
-    throw new Error('People response body is missing');
-  }
+  const people = assertDefined(
+    response,
+    'People response body is missing',
+  );
 
   return {
-    directors: (response.crew?.directing ?? [])
+    directors: (people.crew?.directing ?? [])
       .map(toCrewMember),
-    writers: (response.crew?.writing ?? [])
+    writers: (people.crew?.writing ?? [])
       .map(toCrewMember),
-    creators: (response.crew?.['created by'] ?? [])
+    creators: (people.crew?.['created by'] ?? [])
       .map(toCrewMember),
-    cast: (response.cast ?? [])
+    cast: (people.cast ?? [])
       .map(toCastMember),
-    guestStars: (response.guest_stars ?? [])
+    guestStars: (people.guest_stars ?? [])
       .map(toCastMember),
   };
 }

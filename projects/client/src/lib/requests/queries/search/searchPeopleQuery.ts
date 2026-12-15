@@ -31,7 +31,7 @@ function isGarbage(value: PersonSummary): boolean {
     'production',
   ];
 
-  return !relevantPositions.includes(value?.knownFor ?? 'unknown');
+  return !relevantPositions.includes(value.knownFor ?? 'unknown');
 }
 
 function mapToSearchResultEntry(

@@ -33,6 +33,7 @@ import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
+import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { screen, within } from '@testing-library/svelte';
@@ -75,9 +76,7 @@ async function renderBesideUpNext(show: DropStoreProps) {
     shown.unsubscribe();
     upNext.unsubscribe();
   });
-  await firstValueFrom(
-    bed.isDropped.pipe(filter((value) => value !== undefined)),
-  );
+  await readKnown(bed.isDropped);
   await waitForSuccess(bed.upNext);
 
   return { ...bed, upNext };
@@ -232,7 +231,6 @@ describe('store: useDrop', () => {
       holdRequest({
         method: 'get',
         url: DROPPED_URL,
-        answer: () => pagedResponse({ body: [] }),
       });
       const { isDropped } = await renderStore(() => useDrop(DEVS_DROP_SHOW));
 

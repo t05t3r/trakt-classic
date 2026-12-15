@@ -6,6 +6,7 @@ import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mappe
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { movieOn } from '$test/beds/calendar/movieOn.ts';
 import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
@@ -15,7 +16,7 @@ import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import type { HotReleaseResponse } from '@trakt/api';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useUpcomingSchedule } from './useUpcomingSchedule.ts';
 
 // Yesterday's date, the window's last day and the day after the window.
@@ -42,12 +43,7 @@ function readSchedule() {
 
 describe('store: useUpcomingSchedule', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2023-05-04T12:00:00.000Z'));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
+    fixNow(new Date('2023-05-04T12:00:00.000Z'));
   });
 
   it("should read the calendar over 21 days from yesterday's date", async () => {

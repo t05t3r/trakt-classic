@@ -178,7 +178,6 @@ export const UrlBuilder = {
     refresh: (): '/auth/refresh' => '/auth/refresh',
   },
   dashboard: (): '/dashboard' => '/dashboard',
-  discover: (): '/discover' => '/discover',
   discoverList: ({ page, watched, ...view }: DiscoverListUrlParams) =>
     withSearch(discoverPath(view), {
       ...toPageSearch(page),

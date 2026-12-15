@@ -75,4 +75,22 @@ describe('util: holdFallbackFocus', () => {
     expect(focused).toBe(true);
     expect(target).toHaveAttribute('tabindex', '0');
   });
+
+  it('should do nothing without a target', () => {
+    const active = document.activeElement;
+
+    holdFallbackFocus(undefined);
+
+    expect(document.activeElement).toBe(active);
+  });
+
+  it('should leave a target that left the page untouched', () => {
+    const target = document.createElement('main');
+    const focus = vi.spyOn(target, 'focus');
+
+    holdFallbackFocus(target);
+
+    expect(focus).not.toHaveBeenCalled();
+    expect(target).not.toHaveAttribute('tabindex');
+  });
 });

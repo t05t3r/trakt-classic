@@ -2,7 +2,7 @@ import type { Pathname } from '$app/types';
 import * as m from '$lib/features/i18n/messages.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
-export type NavKey = 'dashboard' | 'shows' | 'movies' | 'calendar' | 'discover';
+export type NavKey = 'dashboard' | 'shows' | 'movies' | 'calendar';
 
 export type NavItem<K extends string = NavKey> = {
   key: K;
@@ -35,11 +35,5 @@ export const topNavItems: ReadonlyArray<NavItem> = [
     route: UrlBuilder.calendar(),
     match: '/calendars',
     label: m.text_nav_calendar,
-  },
-  {
-    key: 'discover',
-    route: UrlBuilder.discover(),
-    match: '/discover',
-    label: m.text_nav_discover,
   },
 ];

@@ -327,7 +327,6 @@ describe('store: useListMembership', () => {
       holdRequest({
         method: 'get',
         url: `${ITEMS_URL}*`,
-        answer: () => pagedResponse({ body: [] }),
       });
       const { isListed } = await renderStore(() =>
         useListMembership({ list: LIST, ...MATRIX })

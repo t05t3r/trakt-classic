@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
@@ -149,8 +150,10 @@ describe('SummaryInfo', () => {
     setLayout('desktop');
     const { container } = renderInfo();
     const comments = await entry('1,233 Comments');
-    const section = container.querySelector('#comments');
-    if (!section) throw new Error('no comments section');
+    const section = assertDefined(
+      container.querySelector('#comments'),
+      'no comments section',
+    );
 
     viewport.enter(section);
 
@@ -164,8 +167,10 @@ describe('SummaryInfo', () => {
     setLayout('desktop');
     const { container } = renderInfo();
     const before = await entry('1,233 Comments');
-    const section = container.querySelector('#comments');
-    if (!section) throw new Error('no comments section');
+    const section = assertDefined(
+      container.querySelector('#comments'),
+      'no comments section',
+    );
     viewport.enter(section);
     await waitFor(() => expect(before).toHaveAttribute('aria-current', 'true'));
 

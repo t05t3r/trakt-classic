@@ -24,10 +24,9 @@
 </script>
 
 {#if values}
-  {@const current = values}
-  <ListReader values={current} {read}>
+  <ListReader {values} {read}>
     {#snippet children(live, key)}
-      <ReadingHold {live} values={current} {key} hold={holdShownReading}>
+      <ReadingHold {live} {values} {key} hold={holdShownReading}>
         {#snippet children(held: HeldReading<V, R>)}
           <UserCoverPage cover={held.shown.reading?.cover} {coverChoice}>
             <ListItemsSection
@@ -35,11 +34,11 @@
               pending={held.pending}
               {heading}
               {cellSelector}
-              emptyText={emptyText(current, held.live)}
+              emptyText={emptyText(values, held.live)}
             >
               {#snippet toolbar(host)}
                 {@render pageToolbar({
-                  values: current,
+                  values,
                   reading: held.live,
                   host,
                 })}

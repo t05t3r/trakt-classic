@@ -3,6 +3,7 @@
   import MenuItem from '$lib/components/menus/MenuItem.svelte';
   import Popover from '$lib/components/menus/Popover.svelte';
   import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
+  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
   import type { NumberedPoster } from '$test/beds/pagination/numberedPosters.ts';
   import { numberedRowReveal } from '$test/beds/pagination/numberedRowReveal.ts';
 
@@ -33,7 +34,7 @@
         <button type="button" {...props}>Menu {poster.id}</button>
       {/snippet}
 
-      <MenuItem onSelect={() => {}}>Right now {poster.id}</MenuItem>
+      <MenuItem onSelect={NOOP_FN}>Right now {poster.id}</MenuItem>
     </Menu>
   {/if}
 {/snippet}

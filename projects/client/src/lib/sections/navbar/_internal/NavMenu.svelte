@@ -1,7 +1,4 @@
 <script lang="ts" module>
-  // Module-level, so opening one menu closes whichever menu was open before.
-  let closeOpenMenu: (() => void) | undefined;
-
   type NextRowIndexParams = { key: string; index: number; count: number };
 
   function nextRowIndex(
@@ -36,7 +33,6 @@
     clickOutside,
     type ClickOutsideEventDetail,
   } from '$lib/utils/actions/clickOutside.ts';
-  import { onDestroy } from 'svelte';
   import { fromAction } from 'svelte/attachments';
   import type { NavMenuProps, NavMenuRow } from './NavMenuProps.ts';
 
@@ -66,19 +62,8 @@
     }),
   );
 
-  const release = () => {
-    if (closeOpenMenu === close) closeOpenMenu = undefined;
-  };
-
   const close = () => {
     isOpen = false;
-    release();
-  };
-
-  const open = () => {
-    if (closeOpenMenu !== close) closeOpenMenu?.();
-    closeOpenMenu = close;
-    isOpen = true;
   };
 
   const isMouseClick = (event: MouseEvent) => {
@@ -93,9 +78,7 @@
     // Hover already shows the menu to a mouse, so only a tap or a key toggles it.
     if ($isMouse && isMouseClick(event)) return;
 
-    if (isOpen) return close();
-
-    open();
+    isOpen = !isOpen;
   };
 
   // The pointer still rests on the row it clicked, so hover would keep the panel shown.
@@ -103,7 +86,6 @@
     close();
     isHoverSuppressed = root?.matches(':hover') ?? false;
   });
-  onDestroy(release);
 
   const restoreHover = () => {
     isHoverSuppressed = false;

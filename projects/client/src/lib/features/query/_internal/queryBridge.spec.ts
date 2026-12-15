@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { createStateWriter } from '$test/beds/svelte/createStateWriter.svelte.ts';
@@ -67,7 +68,7 @@ describe('queryBridge', () => {
 
     teardown.push(runInDerived(() => {
       subscriptions.push(
-        queryBridge<string, Error>(buildOptions, client).subscribe(() => {}),
+        queryBridge<string, Error>(buildOptions, client).subscribe(NOOP_FN),
       );
       return true;
     }));

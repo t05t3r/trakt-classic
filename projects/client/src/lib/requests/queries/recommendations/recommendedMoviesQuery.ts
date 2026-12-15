@@ -33,7 +33,7 @@ const recommendedMoviesRequest = async (
 
   const response = await rawApiFetch({
     fetch,
-    path: `/movies/recommendations?${searchParams}`,
+    path: `/movies/recommendations${searchParams}`,
   });
 
   return toParsedResponse({

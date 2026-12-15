@@ -2,9 +2,10 @@ import { movieSummaryQuery } from '$lib/requests/queries/movies/movieSummaryQuer
 import { HERETIC_SUMMARY_URL } from '$mocks/data/movies/HERETIC_SUMMARY_URL.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { server } from '$mocks/server.ts';
-import { http, HttpResponse, type HttpResponseResolver } from 'msw';
+import { http, type HttpResponseResolver } from 'msw';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { describe, expect, it } from 'vitest';
 import { load, ssr } from './+page.ts';
 
@@ -32,7 +33,7 @@ describe('load: movie summary', () => {
   });
 
   it('should raise a 404 for a slug the API does not know', async () => {
-    serveSummary(() => new HttpResponse(null, { status: 404 }));
+    serveSummary(notFound);
 
     expect(await httpErrorStatus(runLoad)).toBe(404);
   });

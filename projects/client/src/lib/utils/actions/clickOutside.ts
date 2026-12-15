@@ -14,10 +14,10 @@ export function clickOutside(node: HTMLElement) {
   };
 
   function handleClick(e: MouseEvent) {
-    if (!e.target) return;
-    if (e.target instanceof Node && node.contains(e.target as Node)) return;
+    if (!(e.target instanceof Node)) return;
+    if (node.contains(e.target)) return;
 
-    dispatch(e.target as Node);
+    dispatch(e.target);
   }
 
   function handleKeyDown(e: KeyboardEvent) {

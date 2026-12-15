@@ -3,5 +3,4 @@ export const TOP_NAV_LINKS = [
   ['Shows', '/shows/trending'],
   ['Movies', '/movies/trending'],
   ['Calendar', '/calendars'],
-  ['Discover', '/discover'],
 ] as const;

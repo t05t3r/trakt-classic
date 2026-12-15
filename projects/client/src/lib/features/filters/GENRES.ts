@@ -25,4 +25,4 @@ export const GENRES: ReadonlyArray<Genre> = [
   'thriller',
   'war',
   'western',
-] as const;
+];

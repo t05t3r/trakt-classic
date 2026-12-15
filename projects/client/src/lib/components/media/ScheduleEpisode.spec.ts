@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -35,10 +36,10 @@ const MOANA: ScheduleEpisodeProps = {
 function renderEntry(props: ScheduleEpisodeProps) {
   const { container } = render(ScheduleEpisode, { props });
 
-  const root = container.querySelector<HTMLElement>('.trakt-schedule-episode');
-  if (!root) throw new Error('ScheduleEpisode rendered no root');
-
-  return root;
+  return assertDefined(
+    container.querySelector<HTMLElement>('.trakt-schedule-episode'),
+    'ScheduleEpisode rendered no root',
+  );
 }
 
 function textOf(element: Element | null) {

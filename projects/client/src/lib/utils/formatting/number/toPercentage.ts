@@ -6,9 +6,9 @@ import type {
 
 export function toPercentage(
   value: number,
-  locale: AvailableLocale | AvailableLanguage | string = 'en',
+  locale: AvailableLocale | AvailableLanguage = 'en',
 ) {
-  return new Intl.NumberFormat(getIntlLocale(locale as AvailableLanguage), {
+  return new Intl.NumberFormat(getIntlLocale(locale), {
     style: 'percent',
     maximumFractionDigits: 0,
   }).format(value);

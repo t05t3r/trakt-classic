@@ -1,9 +1,12 @@
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import { sum } from '$lib/utils/number/sum.ts';
 
 export function countWatchedEpisodes(
   playsPerSeason: ReadonlyMap<number, number>,
 ): number {
-  return [...playsPerSeason.entries()]
-    .filter(([season]) => season !== SPECIALS)
-    .reduce((sum, [, count]) => sum + count, 0);
+  return sum(
+    [...playsPerSeason.entries()]
+      .filter(([season]) => season !== SPECIALS)
+      .map(([, count]) => count),
+  );
 }
