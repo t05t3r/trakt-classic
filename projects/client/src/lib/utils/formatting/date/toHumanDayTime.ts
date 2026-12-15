@@ -8,6 +8,7 @@ const DAYS_INDEX: Record<string, number> = {
   Saturday: 6,
 };
 import { getIntlLocale } from '$lib/features/i18n/getIntlLocale.ts';
+import { time } from '$lib/utils/timing/time.ts';
 import type {
   AvailableLanguage,
   AvailableLocale,
@@ -17,7 +18,7 @@ type ToHumanDayTimeProps = {
   day: string;
   time: string;
   timezone: string;
-  locale: AvailableLocale | AvailableLanguage | string;
+  locale: AvailableLocale | AvailableLanguage;
   now?: Date;
 };
 
@@ -82,13 +83,17 @@ function toZoneOffsetMs(
  * in the user's browser timezone, the day localized to the provided locale and
  * the time as a 24-hour HH:mm.
  */
-export function toHumanDayTime(
-  { day, time, timezone, locale, now = new Date() }: ToHumanDayTimeProps,
-): { day: string; time: string } | undefined {
+export function toHumanDayTime({
+  day,
+  time: wallTime,
+  timezone,
+  locale,
+  now = new Date(),
+}: ToHumanDayTimeProps): { day: string; time: string } | undefined {
   const dayIndex = DAYS_INDEX[day];
   if (dayIndex == null) return;
 
-  const [hourStr, minuteStr] = time.split(':');
+  const [hourStr, minuteStr] = wallTime.split(':');
   const hour = Number(hourStr);
   const minute = Number(minuteStr);
   if (!Number.isFinite(hour) || !Number.isFinite(minute)) return;
@@ -97,8 +102,8 @@ export function toHumanDayTime(
   // hour:minute on the target day. Using the current week ensures the
   // timezone offset calculation reflects the active DST state.
   const sundayMs = recentSunday(now);
-  const refDayMs = sundayMs + dayIndex * 86_400_000;
-  const refUtcMs = refDayMs + hour * 3_600_000 + minute * 60_000;
+  const refDayMs = sundayMs + time.days(dayIndex);
+  const refUtcMs = refDayMs + time.hours(hour) + time.minutes(minute);
 
   // The wall time taken as UTC can sit on the other side of a daylight-saving
   // switch from the slot, so the offset is read again at the first estimate.
@@ -111,12 +116,12 @@ export function toHumanDayTime(
   const utcDate = new Date(refUtcMs - offsetMs);
 
   const dayStr = new Intl.DateTimeFormat(
-    getIntlLocale(locale as AvailableLanguage),
+    getIntlLocale(locale),
     { weekday: 'long' },
   )
     .format(utcDate);
   const timeStr = new Intl.DateTimeFormat(
-    getIntlLocale(locale as AvailableLanguage),
+    getIntlLocale(locale),
     {
       hour: '2-digit',
       minute: '2-digit',

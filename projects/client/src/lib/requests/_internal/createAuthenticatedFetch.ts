@@ -30,15 +30,15 @@ async function renewSession(
   return responseToken.data.token;
 }
 
-export function createAuthenticatedFetch<
-  T extends typeof fetch,
->(baseFetch: T): T {
-  return (function authenticatedFetch(
-    input: Parameters<T>[0],
-    init?: Parameters<T>[1],
+export function createAuthenticatedFetch(
+  baseFetch: typeof fetch,
+): typeof fetch {
+  return function authenticatedFetch(
+    input: RequestInfo | URL,
+    init?: RequestInit,
   ): Promise<Response> {
     const send = (token: string | Nil) => {
-      const headers = new Headers(init?.headers || {});
+      const headers = new Headers(init?.headers);
 
       if (token) {
         headers.set('Authorization', `Bearer ${token}`);
@@ -46,13 +46,7 @@ export function createAuthenticatedFetch<
 
       // An aborted signal rejects the fetch before anything reaches Trakt.
       const cancelled = init?.signal?.aborted === true;
-      const request = baseFetch(
-        input,
-        {
-          ...init,
-          headers,
-        } as Parameters<T>[1],
-      );
+      const request = baseFetch(input, { ...init, headers });
 
       if (cancelled) return request;
 
@@ -77,5 +71,5 @@ export function createAuthenticatedFetch<
         renewed == null || renewed === token ? response : send(renewed)
       );
     });
-  }) as unknown as T;
+  };
 }

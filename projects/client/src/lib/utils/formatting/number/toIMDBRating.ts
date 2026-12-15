@@ -7,13 +7,13 @@ import type {
 const formatterCache = new Map<string, Intl.NumberFormat>();
 
 function getFormatter(
-  locale: AvailableLocale | AvailableLanguage | string,
+  locale: AvailableLocale | AvailableLanguage,
 ): Intl.NumberFormat {
   const cached = formatterCache.get(locale);
   if (cached) return cached;
 
   const formatter = new Intl.NumberFormat(
-    getIntlLocale(locale as AvailableLanguage),
+    getIntlLocale(locale),
     {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
@@ -26,7 +26,7 @@ function getFormatter(
 
 export function toIMDBRating(
   rating: number,
-  locale: AvailableLocale | AvailableLanguage | string,
+  locale: AvailableLocale | AvailableLanguage,
 ): string {
   return getFormatter(locale).format(rating);
 }

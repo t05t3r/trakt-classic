@@ -7,7 +7,6 @@ import { numberedRowReveal } from '$test/beds/pagination/numberedRowReveal.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { blurOnMoveAndRemoval } from '$test/beds/focus/blurOnMoveAndRemoval.ts';
 import { honourInert } from '$test/beds/focus/honourInert.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import MenuHost from '$test/beds/menus/MenuHost.svelte';
@@ -116,11 +115,6 @@ async function renderMenuGrid({ ids, rowCount, isPopover }: {
 
 const menuOf = (id: number) =>
   screen.queryByRole('menu', { name: `Menu ${id}` });
-
-const MOVES = [
-  { move: 'drops it with no event', emulate: () => {} },
-  { move: 'blurs it', emulate: blurOnMoveAndRemoval },
-];
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -260,8 +254,8 @@ describe('component: RowRevealGrid', () => {
   });
 
   describe('focus', () => {
-    it.each(MOVES)(
-      'should give the focus back to a moved control, where a move $move',
+    it.each(REMOVALS)(
+      'should give the focus back to a moved control, where a move $removal',
       async ({ emulate }) => {
         const { update } = await renderFocusGrid({
           ids: [1, 2, 3],

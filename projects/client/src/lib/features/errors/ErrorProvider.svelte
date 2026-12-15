@@ -16,7 +16,7 @@
 <svelte:window
   onerror={(event) => {
     const caught = event.error;
-    if (!(caught && caught instanceof Error)) return;
+    if (!(caught instanceof Error)) return;
 
     // Frames from our own code always reference the app's hostname.
     const isExternalNoise = !caught.stack?.includes(window.location.hostname) ||

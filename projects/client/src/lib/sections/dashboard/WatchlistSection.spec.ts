@@ -67,12 +67,15 @@ const CARD_SELECTOR = '.trakt-poster-card';
 // The fixture's movie, movie, show, show, season and episode cards.
 async function readyFixtureCards() {
   const region = await renderSection(SECTION);
-  const [movie, , show, , season, episode] = await readyCards({
+  const ready = await readyCards({
     region,
     selector: CARD_SELECTOR,
     count: 6,
   });
-  if (!movie || !show || !season || !episode) throw new Error('no cards');
+  const movie = assertDefined(ready.at(0), 'no cards');
+  const show = assertDefined(ready.at(2), 'no cards');
+  const season = assertDefined(ready.at(4), 'no cards');
+  const episode = assertDefined(ready.at(5), 'no cards');
 
   return { region, movie, show, season, episode };
 }
@@ -91,12 +94,14 @@ async function readyUnreleasedBatman() {
     ...SECTION,
     factory: () => ({ waitForQueriesIdle: useWaitForQueriesIdle() }),
   });
-  const [movie] = await readyCards({
-    region,
-    selector: CARD_SELECTOR,
-    count: 1,
-  });
-  if (!movie) throw new Error('no card');
+  const movie = assertDefined(
+    (await readyCards({
+      region,
+      selector: CARD_SELECTOR,
+      count: 1,
+    })).at(0),
+    'no card',
+  );
 
   await within(movie).findByRole('button', {
     name: 'Add or remove "The Batman" from lists',

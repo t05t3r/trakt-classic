@@ -1,4 +1,6 @@
-export function holdFallbackFocus(target: HTMLElement): void {
+export function holdFallbackFocus(target: HTMLElement | Nil): void {
+  if (!target?.isConnected) return;
+
   if (!target.hasAttribute('tabindex')) addTabindexWhileFocused(target);
   target.focus({ preventScroll: true });
 }

@@ -6,10 +6,6 @@ import {
 import { openFlyoutIn } from '$lib/components/menus/openFlyouts.ts';
 import { holdFallbackFocus } from '$lib/utils/focus/holdFallbackFocus.ts';
 
-function handOn(fallback: HTMLElement | Nil) {
-  if (fallback?.isConnected) holdFallbackFocus(fallback);
-}
-
 const NAVIGATOR = '.trakt-load-more';
 
 const RETENTION: FlyoutRetentionOptions = {
@@ -25,7 +21,7 @@ const RETENTION: FlyoutRetentionOptions = {
 
     flyout.close();
     // close() restores focus once Svelte flushes it, so the hand-off follows.
-    queueMicrotask(() => handOn(fallback));
+    queueMicrotask(() => holdFallbackFocus(fallback));
     return true;
   },
 };

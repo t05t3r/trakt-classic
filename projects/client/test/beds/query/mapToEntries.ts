@@ -6,5 +6,5 @@ type PaginatedResponse<T> = {
 };
 
 export function mapToEntries<T>(response: PaginatedResponse<T>) {
-  return response?.data?.pages.flatMap((page) => page.entries);
+  return response.data?.pages.flatMap((page) => page.entries);
 }

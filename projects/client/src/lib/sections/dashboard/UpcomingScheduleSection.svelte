@@ -1,6 +1,5 @@
 <script lang="ts">
   import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import ScheduleEpisode from '$lib/components/media/ScheduleEpisode.svelte';
@@ -125,7 +124,7 @@
       helpText: scheduleHelp,
       tools,
     }}
-    status={$schedule ?? LOADING_STATUS}
+    status={$schedule}
     emptyText={m.text_dashboard_empty_schedule()}
   >
     {#snippet children(days)}

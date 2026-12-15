@@ -53,8 +53,10 @@ import UpNextSection from './UpNextSection.svelte';
 // The list icon renders only once a layout matches.
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
-const SILO = UpNextResponseMock.at(0);
-if (!SILO) throw new Error('UpNextResponseMock has no Silo row');
+const SILO = assertDefined(
+  UpNextResponseMock.at(0),
+  'UpNextResponseMock has no Silo row',
+);
 
 // Devs with the episodes before `number` watched; the mocks hold no play of it.
 function devsAt(number: number): UpNextResponse {
@@ -84,12 +86,14 @@ const THREE_ROWS = Array.from({ length: 13 }, (_, index) => devsAt(index + 2));
 async function readyCard(rows: ReadonlyArray<UpNextResponse>) {
   serveUpNext(() => HttpResponse.json(rows));
   const region = await renderSection(SECTION);
-  const [card] = await readyCards({
-    region,
-    selector: CARD_SELECTOR,
-    count: 1,
-  });
-  if (!card) throw new Error('no card');
+  const card = assertDefined(
+    (await readyCards({
+      region,
+      selector: CARD_SELECTOR,
+      count: 1,
+    })).at(0),
+    'no card',
+  );
 
   return { region, card };
 }
@@ -99,8 +103,10 @@ function devsNextEpisode(
   dates: Partial<Record<'first_aired' | 'effective_release_date', string>>,
 ) {
   const row = devsAt(2);
-  const { next_episode } = row.progress;
-  if (!next_episode) throw new Error('no next episode');
+  const next_episode = assertDefined(
+    row.progress.next_episode,
+    'no next episode',
+  );
 
   return {
     ...row,
@@ -126,12 +132,14 @@ async function openSiloDropField(entries = [devsAt(2), SILO]) {
     ...SECTION,
     factory: useWaitForLateRequests,
   });
-  const silo = (await readyCards({
-    region,
-    selector: CARD_SELECTOR,
-    count: entries.length,
-  })).find((card) => within(card).queryByRole('link', { name: 'Silo' }));
-  if (!silo) throw new Error('no Silo card');
+  const silo = assertDefined(
+    (await readyCards({
+      region,
+      selector: CARD_SELECTOR,
+      count: entries.length,
+    })).find((card) => within(card).queryByRole('link', { name: 'Silo' })),
+    'no Silo card',
+  );
   const trigger = within(silo).getByRole('button', {
     name: 'Flag show "Silo" as dropped',
   });
@@ -143,8 +151,10 @@ async function openSiloDropField(entries = [devsAt(2), SILO]) {
 }
 
 async function readyDevsWatchButton(region: HTMLElement, silo: HTMLElement) {
-  const devs = cards(region, CARD_SELECTOR).find((card) => card !== silo);
-  if (!devs) throw new Error('no Devs card');
+  const devs = assertDefined(
+    cards(region, CARD_SELECTOR).find((card) => card !== silo),
+    'no Devs card',
+  );
   const watch = await settledButton('Mark "Episode 2" as watched', devs);
 
   return watch;

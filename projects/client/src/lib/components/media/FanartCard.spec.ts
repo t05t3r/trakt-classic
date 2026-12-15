@@ -68,8 +68,10 @@ function renderCard(props: Partial<FanartCardProps> = {}) {
     },
   });
 
-  const root = container.querySelector('.trakt-fanart-card');
-  if (!root) throw new Error('FanartCard rendered no root');
+  const root = assertDefined(
+    container.querySelector('.trakt-fanart-card'),
+    'FanartCard rendered no root',
+  );
 
   return { root, fanart: assertDefined(root.querySelector('.fanart')) };
 }

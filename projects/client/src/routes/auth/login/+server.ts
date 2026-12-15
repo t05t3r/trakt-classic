@@ -9,5 +9,5 @@ export const GET: RequestHandler = async ({ cookies, locals, url }) => {
     await createAuthorizationRequest({ app: oauthApp });
   authStateCookie.write(cookies, { nonce, codeVerifier, returnTo });
 
-  throw redirect(302, authorizeUrl);
+  redirect(302, authorizeUrl);
 };

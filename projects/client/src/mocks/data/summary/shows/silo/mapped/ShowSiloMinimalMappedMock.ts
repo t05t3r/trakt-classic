@@ -1,6 +1,5 @@
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { OVERVIEW_PLACEHOLDER } from '$lib/requests/OVERVIEW_PLACEHOLDER.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 
 export const ShowSiloMinimalMappedMock: ShowEntry = {
@@ -21,7 +20,7 @@ export const ShowSiloMinimalMappedMock: ShowEntry = {
   'id': 180770,
   'key': 'show-180770',
   'languages': undefined,
-  'overview': OVERVIEW_PLACEHOLDER,
+  'overview': '',
   'poster': {
     'url': {
       'medium': PLACEHOLDERS.poster,

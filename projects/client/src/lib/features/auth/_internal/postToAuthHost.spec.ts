@@ -3,6 +3,7 @@ import { time } from '$lib/utils/timing/time.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { http, HttpResponse } from 'msw';
 import {
@@ -45,14 +46,12 @@ describe('postToAuthHost', () => {
   // The warn throttle outlives a test, so each test starts past the last one's window.
   beforeEach(() => {
     clock += time.minutes(2);
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(clock);
+    fixNow(new Date(clock));
     warn = vi.spyOn(console, 'warn').mockImplementation(NOOP_FN);
   });
 
   afterEach(() => {
     warn.mockRestore();
-    vi.useRealTimers();
   });
 
   it.each(['/oauth/token', '/oauth/revoke'] as const)(

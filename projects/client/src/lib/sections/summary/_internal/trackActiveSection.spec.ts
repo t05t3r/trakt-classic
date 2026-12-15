@@ -1,3 +1,5 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { nextFrame } from '$test/beds/promise/nextFrame.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { trackActiveSection } from './trackActiveSection.ts';
@@ -14,10 +16,6 @@ function setViewportHeight(height: number) {
   });
 }
 
-function nextFrame() {
-  return new Promise((resolve) => requestAnimationFrame(resolve));
-}
-
 function sectionOf(id: string) {
   const section = document.createElement('section');
   section.id = id;
@@ -25,9 +23,10 @@ function sectionOf(id: string) {
 }
 
 function pageEnd(): HTMLElement {
-  const end = document.querySelector<HTMLElement>('[data-page-end]');
-  if (!end) throw new Error('no page end');
-  return end;
+  return assertDefined(
+    document.querySelector<HTMLElement>('[data-page-end]'),
+    'no page end',
+  );
 }
 
 // The page end's top in the viewport once the page has scrolled as far as it

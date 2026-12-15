@@ -161,7 +161,7 @@ export function defineInfiniteQuery<
       initialPageParam: requestParams.page ?? 1,
       // Pages by the requested page, since a response may lack its page header.
       getNextPageParam: (lastPage, _allPages, lastPageParam) => {
-        const { page, entries } = lastPage as Paginatable<TEntry>;
+        const { page, entries }: Paginatable<TEntry> = lastPage;
         const hasMore = page.type === 'infinite'
           ? entries.length > 0
           : lastPageParam < page.total;

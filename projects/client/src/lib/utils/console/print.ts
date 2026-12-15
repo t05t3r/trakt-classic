@@ -30,8 +30,6 @@ const targetToColorMap: Record<LogLevel | PrintTarget, string> = {
   [PrintTarget.Monitor]: Colors.Green,
 };
 
-let inGroup = false;
-
 const PRODUCTION_TARGETS: Array<LogLevel | PrintTarget> = [
   LogLevel.Warn,
   LogLevel.Error,
@@ -39,21 +37,13 @@ const PRODUCTION_TARGETS: Array<LogLevel | PrintTarget> = [
 
 export function print(
   target: LogLevel | PrintTarget,
-  method: 'log' | 'info' | 'warn' | 'error' | 'debug' | 'group' | 'groupEnd',
+  method: 'info' | 'error',
   ...args: unknown[]
 ) {
   // Skip if we're in production unless we're targeting
   // it specifically
   if (IS_PROD && !PRODUCTION_TARGETS.includes(target)) {
     return;
-  }
-
-  // Special handling for Safari and group
-  if (method === 'group') {
-    if (/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
-      console[method](...args);
-      return;
-    }
   }
 
   const styles = [
@@ -64,13 +54,5 @@ export function print(
     'padding: 2px 0.5em',
   ];
 
-  const logPrefix = inGroup ? [] : [`%c${target}`, styles.join(';')];
-  console[method](...logPrefix, ...args);
-
-  if (method === 'group') {
-    inGroup = true;
-  }
-  if (method === 'groupEnd') {
-    inGroup = false;
-  }
+  console[method](`%c${target}`, styles.join(';'), ...args);
 }

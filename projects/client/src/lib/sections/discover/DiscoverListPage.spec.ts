@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { toDiscoverCard } from '$lib/features/discover/toDiscoverCard.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WATCHED_WEEKLY } from '$mocks/data/discover/WATCHED_WEEKLY.ts';
@@ -43,7 +44,7 @@ const PROPS: DiscoverListPageProps = {
   status: { kind: 'ready', data: ROWS },
   emptyText: 'No titles in this list.',
   steps: PAGE_TWO,
-  eye: { value: null, onValueChange: () => undefined },
+  eye: { value: null, onValueChange: NOOP_FN },
 };
 
 function renderPage(overrides: Partial<DiscoverListPageProps> = {}) {
@@ -112,7 +113,7 @@ describe('section: DiscoverListPage', () => {
   it('should link the trending, recommendations, anticipated, popular, favorited and watched lists of its type, the current one selected, keeping the eye', () => {
     renderPage({
       view: { type: 'show', kind: 'popular' },
-      eye: { value: 'hide', onValueChange: () => undefined },
+      eye: { value: 'hide', onValueChange: NOOP_FN },
     });
 
     const nav = screen.getByRole('navigation', { name: 'Trakt' });
@@ -145,7 +146,7 @@ describe('section: DiscoverListPage', () => {
   });
 
   it('should show the period menu of a period list beside the title, before the eye', () => {
-    renderPage({ view: WATCHED_WEEKLY, onPeriodChange: () => undefined });
+    renderPage({ view: WATCHED_WEEKLY, onPeriodChange: NOOP_FN });
 
     const heading = screen.getByRole('heading', { level: 1 });
     const trigger = screen.getByRole('button', { name: 'Period: Last 7 Days' });
@@ -174,7 +175,7 @@ describe('section: DiscoverListPage', () => {
     {
       list: 'a list with no period',
       view: PROPS.view,
-      onPeriodChange: () => undefined,
+      onPeriodChange: NOOP_FN,
     },
     {
       list: 'a period list given no setter',

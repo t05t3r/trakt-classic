@@ -1,5 +1,4 @@
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { OVERVIEW_PLACEHOLDER } from '$lib/requests/OVERVIEW_PLACEHOLDER.ts';
 import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
 import { findDefined } from '$lib/utils/string/findDefined.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
@@ -50,13 +49,13 @@ export function mapToShowEntry(
     colors: mapToColors(show.colors?.poster),
     thumb: {
       url: toImageUrl({
-        url: findDefined(thumbCandidate),
+        url: thumbCandidate,
         placeholder: cover.url.thumb,
       }),
     },
     genres: (show.genres ?? []).filter(isKnownGenre),
     status: show.status ?? 'unknown',
-    overview: show.overview ?? OVERVIEW_PLACEHOLDER,
+    overview: show.overview ?? '',
     trailer: mapToTrailerUrl(show.trailer),
     /**
      * Duplicate for compat with other entities.

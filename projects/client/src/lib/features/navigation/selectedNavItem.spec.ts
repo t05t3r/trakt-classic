@@ -31,7 +31,6 @@ describe('selectedNavItem', () => {
       ['/movies/top-gun-maverick-2022', 'movies'],
       ['/calendars', 'calendar'],
       ['/calendars/my/shows', 'calendar'],
-      ['/discover', 'discover'],
     ])('should select the link of %s', (pathname, key) => {
       expect(selectedAt(pathname)).toBe(key);
     });

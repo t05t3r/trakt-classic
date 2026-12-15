@@ -30,8 +30,7 @@
     priorFocus?.focus({ preventScroll: true });
     if (document.activeElement !== document.body) return;
 
-    const main = document.querySelector('main');
-    if (main) holdFallbackFocus(main);
+    holdFallbackFocus(document.querySelector('main'));
   };
 
   const refocus = async (index: number) => {

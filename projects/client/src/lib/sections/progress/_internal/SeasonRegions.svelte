@@ -1,5 +1,6 @@
 <script lang="ts">
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { sum } from '$lib/utils/number/sum.ts';
   import SeasonHover from './SeasonHover.svelte';
   import type { SeasonRegionsProps } from './SeasonRegionsProps.ts';
 
@@ -16,9 +17,7 @@
       .map((season, index, aired) => ({
         season,
         ticks: {
-          start: aired
-            .slice(0, index)
-            .reduce((sum, { total }) => sum + total, 0),
+          start: sum(aired.slice(0, index).map(({ total }) => total)),
           length: season.total,
         },
       })),

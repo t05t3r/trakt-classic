@@ -46,9 +46,10 @@ function heading() {
 }
 
 function underInfo(row: HTMLElement): HTMLElement {
-  const info = row.querySelector<HTMLElement>('.under-info');
-  if (!info) throw new Error('no title box in the row');
-  return info;
+  return assertDefined(
+    row.querySelector<HTMLElement>('.under-info'),
+    'no title box in the row',
+  );
 }
 
 function rowTitles(container: HTMLElement) {
@@ -58,11 +59,12 @@ function rowTitles(container: HTMLElement) {
 }
 
 function rowOf(container: HTMLElement, sxe: string): HTMLElement {
-  const row = fadeCells(container).find((cell) =>
-    underInfo(cell).querySelector('h3')?.textContent?.trim().startsWith(sxe)
+  return assertDefined(
+    fadeCells(container).find((cell) =>
+      underInfo(cell).querySelector('h3')?.textContent?.trim().startsWith(sxe)
+    ),
+    `no row for ${sxe}`,
   );
-  if (!row) throw new Error(`no row for ${sxe}`);
-  return row;
 }
 
 function siloHistory() {
@@ -263,7 +265,6 @@ describe('component: EpisodesBlock', () => {
       const refetch = holdRequest({
         method: 'get',
         url: WATCHED_SHOWS_URL,
-        answer: siloHistory,
       });
 
       await userEvent.click(

@@ -109,7 +109,6 @@ describe('component: ListMenu', () => {
       holdRequest({
         method: 'get',
         url: LISTS_EXACT_URL,
-        answer: () => pagedResponse({ body: [] }),
       });
       renderComponent(ListMenuHost, { props: MATRIX });
       const menu = await openMenu();

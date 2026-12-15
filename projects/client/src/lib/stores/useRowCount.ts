@@ -15,7 +15,7 @@ function readStoredCount(
     & Omit<UseRowCountProps, 'key'>
     & { storageKey: string },
 ): number {
-  const stored = Number(safeLocalStorage.getItem(storageKey) ?? Number.NaN);
+  const stored = Number(safeLocalStorage.getItem(storageKey));
   if (!Number.isInteger(stored)) return defaultCount;
   if (stored < 1 || stored > rowMax) return defaultCount;
 

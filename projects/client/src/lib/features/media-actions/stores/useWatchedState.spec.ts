@@ -63,7 +63,6 @@ function holdHistory() {
   holdRequest({
     method: 'get',
     url: WATCHED_MOVIES_URL,
-    answer: () => pagedResponse({ body: WatchedMoviesResponseMock }),
   });
 }
 

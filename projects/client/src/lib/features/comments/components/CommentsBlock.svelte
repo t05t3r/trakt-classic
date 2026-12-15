@@ -10,8 +10,9 @@
   import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
   import { useWatchedState } from '$lib/features/media-actions/stores/useWatchedState.ts';
   import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
-  import { CommentSortTypeSchema } from '$lib/requests/models/CommentSortType.ts';
+  import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
   import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
+  import type { ComponentProps } from 'svelte';
   import type { CommentsReveal } from '../_internal/revealComments.ts';
   import { useComments } from '../stores/useComments.ts';
   import CommentThread from './_internal/CommentThread.svelte';
@@ -19,7 +20,7 @@
 
   type ShownComments = { data: CommentsReveal; treatAsSpoiler: boolean };
 
-  const TABS = [
+  const TABS: ComponentProps<typeof PillTabs<CommentSortType>>['tabs'] = [
     {
       value: 'likes',
       text: m.text_comments_tab_likes(),
@@ -45,12 +46,6 @@
   // Keyed by its Target at the caller, so the store made here serves the block's whole life.
   // svelte-ignore state_referenced_locally
   const { sort, select, status, more, less } = useComments(target);
-
-  const selectTab = (value: string) => {
-    const parsed = CommentSortTypeSchema.safeParse(value);
-    if (!parsed.success) return;
-    void select(parsed.data);
-  };
 
   const airedEpisodes = $derived(airedEpisodesOf(media));
 
@@ -83,7 +78,7 @@
     label={m.text_comments_title()}
     tabs={TABS}
     value={$sort}
-    onValueChange={selectTab}
+    onValueChange={select}
   >
     <!-- The shown tab names the pane, so it describes the pane's retry too. -->
     {#snippet children(_sort, tabId)}

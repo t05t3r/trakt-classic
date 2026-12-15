@@ -1,8 +1,8 @@
-<script lang="ts">
+<script lang="ts" generics="K extends string">
   import { toRovingIndex } from '$lib/utils/events/toRovingIndex.ts';
   import type { PillTabsProps } from './_internal/PillTabsProps.ts';
 
-  const { label, tabs, value, onValueChange, children }: PillTabsProps =
+  const { label, tabs, value, onValueChange, children }: PillTabsProps<K> =
     $props();
 
   const id = $props.id();

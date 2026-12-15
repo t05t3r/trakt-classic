@@ -13,7 +13,7 @@ const LETTERBOXD_MAX_RATING = 5;
  */
 export function toLetterboxdRating(
   rating: number,
-  locale: AvailableLocale | AvailableLanguage | string,
+  locale: AvailableLocale | AvailableLanguage,
 ): string {
   const value = toIMDBRating(rating, locale);
   const max = toGroupedNumber(LETTERBOXD_MAX_RATING, locale);

@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
@@ -19,7 +20,7 @@ const NEXT = { href: '/shows/trending?page=3', label: 'Next page' } as const;
 // Page 1 of a paged list: the side is there, with no link.
 const FIRST_PAGE_PREV = { href: null, label: 'Previous page' } as const;
 
-const eye = { value: null, onValueChange: () => undefined };
+const eye = { value: null, onValueChange: NOOP_FN };
 
 const description = createRawSnippet(() => ({
   render: () => '<span><b>11,629</b> people watching</span>',
@@ -37,7 +38,7 @@ function renderSidenav(overrides: Partial<SidenavProps> = {}) {
   return renderComponent(Sidenav, {
     props: {
       title: 'Shows',
-      collapse: { expanded: true, onToggle: () => undefined },
+      collapse: { expanded: true, onToggle: NOOP_FN },
       ...overrides,
     },
   });
@@ -253,7 +254,7 @@ describe('component: Sidenav', () => {
   });
 
   it('should hand the tab its state', () => {
-    renderSidenav({ collapse: { expanded: false, onToggle: () => undefined } });
+    renderSidenav({ collapse: { expanded: false, onToggle: NOOP_FN } });
 
     expect(screen.getByRole('button', { name: 'Toggle sidebar' }))
       .toHaveAttribute('aria-expanded', 'false');
@@ -272,7 +273,7 @@ describe('component: Sidenav', () => {
 
   it('should not mark itself collapsed while expanded', () => {
     const { container } = renderSidenav({
-      collapse: { expanded: true, onToggle: () => undefined },
+      collapse: { expanded: true, onToggle: NOOP_FN },
     });
 
     expect(container.querySelector('.trakt-sidenav'))
@@ -281,7 +282,7 @@ describe('component: Sidenav', () => {
 
   it('should mark itself collapsed while not expanded', () => {
     const { container } = renderSidenav({
-      collapse: { expanded: false, onToggle: () => undefined },
+      collapse: { expanded: false, onToggle: NOOP_FN },
     });
 
     expect(container.querySelector('.trakt-sidenav'))

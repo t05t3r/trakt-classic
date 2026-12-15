@@ -145,9 +145,7 @@ export function useInvalidator() {
 
     const hasAuth = actions.includes(InvalidateAction.Auth);
 
-    if (hasAuth) {
-      await client.removeQueries();
-    }
+    if (hasAuth) client.removeQueries();
 
     const predicate = (query: Query) =>
       hasAuth || actions.some((action) => query.queryKey.includes(action));

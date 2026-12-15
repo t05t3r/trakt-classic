@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { toRemoveRatingsPayload } from './toRemoveRatingsPayload.ts';
 
 describe('toRemoveRatingsPayload', () => {
-  it('should create a top-level season payload', () => {
-    const result = toRemoveRatingsPayload('season', [7]);
+  it.each(
+    [
+      ['movie', 'movies'],
+      ['show', 'shows'],
+      ['season', 'seasons'],
+      ['episode', 'episodes'],
+    ] as const,
+  )('should create a top-level %s payload', (type, key) => {
+    const result = toRemoveRatingsPayload(type, [7]);
 
     expect(result).toEqual({
-      seasons: [{ ids: { trakt: 7 } }],
+      [key]: [{ ids: { trakt: 7 } }],
     });
   });
 });

@@ -8,8 +8,5 @@
 </script>
 
 <WriteQueueProvider>
-  <StoreRunner
-    factory={getWriteQueueContext}
-    output={(value) => output(value as WriteQueue)}
-  />
+  <StoreRunner run={() => output(getWriteQueueContext())} />
 </WriteQueueProvider>

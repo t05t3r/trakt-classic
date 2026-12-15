@@ -1,20 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
 
-// useMedia keeps each query's first answer, so touch gets its own spec file.
-vi.spyOn(globalThis, 'matchMedia').mockImplementation((query: string) => ({
-  matches: false,
-  media: query,
-  onchange: null,
-  addListener: vi.fn(),
-  removeListener: vi.fn(),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-  dispatchEvent: vi.fn(),
-}));
-
+// The global matchMedia mock matches no query, so NavMenu reads a touch device.
 describe('component: NavMenu on a touch device', () => {
   it('should open on a tap and close on the next', async () => {
     render(NavMenuHost);

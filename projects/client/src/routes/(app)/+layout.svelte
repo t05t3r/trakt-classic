@@ -31,7 +31,6 @@
   .trakt-app-frame {
     display: flex;
     flex-direction: column;
-    min-height: var(--page-min-height);
     min-height: 100dvh;
 
     /* Page content paints under the fixed header whatever its own z-index. */

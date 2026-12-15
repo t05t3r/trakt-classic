@@ -179,7 +179,6 @@ describe('useSnapshot', () => {
       const { release } = holdRequest({
         method: 'get',
         url: ITEMS_URL,
-        answer: () => pagedResponse({ body: [movieListItem(481)] }),
       });
 
       const invalidation = invalidate(ACTION);

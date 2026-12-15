@@ -32,7 +32,6 @@ describe('safeLocalStorage', () => {
 
     safeLocalStorage.setItem('test-key', 'test-value');
     expect(safeLocalStorage.getItem('test-key')).toBe('test-value');
-    safeLocalStorage.removeItem('test-key');
   });
 
   it('should fall back to a noop storage when accessing localStorage throws', async () => {

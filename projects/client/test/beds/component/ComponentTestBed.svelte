@@ -6,8 +6,8 @@
 </script>
 
 <TestProvider onUserLoaded={input.onUserLoaded}>
-  {#if input.factory}
-    <StoreRunner factory={input.factory} output={input.onFactoryOutput} />
+  {#if input.run}
+    <StoreRunner run={input.run} />
   {/if}
   <input.component {...input.componentProps} />
 </TestProvider>

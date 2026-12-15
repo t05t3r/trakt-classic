@@ -8,6 +8,7 @@ import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mappe
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
@@ -78,20 +79,20 @@ async function renderCard(props: MediaPosterCardProps) {
   await userLoaded;
 
   return waitFor(() => {
-    const root = container.querySelector<HTMLElement>('.trakt-poster-card');
-    if (!root) throw new Error('MediaPosterCard rendered no poster card');
-
-    return root;
+    return assertDefined(
+      container.querySelector<HTMLElement>('.trakt-poster-card'),
+      'MediaPosterCard rendered no poster card',
+    );
   });
 }
 
 // The card fills its strip once it is in view.
 function findPart(root: Element, selector: string) {
   return waitFor(() => {
-    const part = root.querySelector<HTMLElement>(selector);
-    if (!part) throw new Error(`MediaPosterCard drew no ${selector}`);
-
-    return part;
+    return assertDefined(
+      root.querySelector<HTMLElement>(selector),
+      `MediaPosterCard drew no ${selector}`,
+    );
   });
 }
 
@@ -215,16 +216,14 @@ describe('component: MediaPosterCard', () => {
       const image = screen.getByRole('img', { name: FANART.alt });
       expect(image).toHaveAttribute('src', FANART.src);
       expect(root.querySelector('a.poster')).toContainElement(image);
-      expect(root.querySelector('.trakt-lazy-image'))
-        .toHaveAttribute('data-kind', 'fanart');
+      expect(cardArtOf(root)).toEqual(['fanart']);
       expect(screen.queryByRole('img', { name: /poster/ })).toBeNull();
     });
 
     it('should keep the poster without fanart', async () => {
       const root = await renderCard(DRAGON_EPISODE);
 
-      expect(root.querySelector('.trakt-lazy-image'))
-        .toHaveAttribute('data-kind', 'poster');
+      expect(cardArtOf(root)).toEqual(['poster']);
     });
 
     it('should keep the quick-icons and rate from the percentage', async () => {

@@ -6,6 +6,7 @@ import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { activityHistoryQuery } from '$lib/requests/queries/users/activityHistoryQuery.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
@@ -48,13 +49,11 @@ function readLast30Days() {
 
 describe('store: useLast30Days', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2025-02-01T12:00:00.000Z'));
+    fixNow(new Date('2025-02-01T12:00:00.000Z'));
   });
 
   afterEach(() => {
     setNetwork('online');
-    vi.useRealTimers();
   });
 
   it("should read the window's history as ready", async () => {

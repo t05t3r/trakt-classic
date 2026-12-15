@@ -1,10 +1,10 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { toFailedStatus } from './toFailedStatus.ts';
 
-const EMPTY: SectionStatus<never> = { kind: 'empty' };
 const READY: SectionStatus<string> = { kind: 'ready', data: 'known' };
 
 const failed = (retry: () => void): SectionStatus<never> => ({
@@ -14,7 +14,8 @@ const failed = (retry: () => void): SectionStatus<never> => ({
 
 describe('toFailedStatus', () => {
   it('should read no failure when no read failed', () => {
-    expect(toFailedStatus([LOADING_STATUS, EMPTY, READY])).toBeUndefined();
+    expect(toFailedStatus([LOADING_STATUS, EMPTY_STATUS, READY]))
+      .toBeUndefined();
   });
 
   it('should read no failure for no reads', () => {

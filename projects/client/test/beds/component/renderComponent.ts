@@ -18,8 +18,7 @@ export function renderComponent<T extends Record<string, unknown>, F = never>(
     props: {
       component,
       componentProps: props,
-      factory,
-      onFactoryOutput: hooks.resolve,
+      run: factory && (() => hooks.resolve(factory())),
       onUserLoaded: userLoaded.resolve,
     },
   });

@@ -11,6 +11,7 @@
   import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
   import { toPlayMinutes } from '$lib/features/history/toPlayMinutes.ts';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
   import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
@@ -65,7 +66,7 @@
         />
       {/snippet}
       {#snippet band(item)}
-        {#key JSON.stringify(item)}
+        {#key toTargetKey(item.type, item.id)}
           <HistoryItemBanner
             {item}
             entry={reading?.entries?.at(0)}

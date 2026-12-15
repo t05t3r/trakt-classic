@@ -1,6 +1,5 @@
 <script lang="ts">
   import ClampedText from '$lib/components/text/ClampedText.svelte';
-  import { OVERVIEW_PLACEHOLDER } from '$lib/requests/OVERVIEW_PLACEHOLDER.ts';
   import AdditionalStats from '$lib/sections/summary/AdditionalStats.svelte';
   import type { SummaryOverviewProps } from './SummaryOverviewProps.ts';
   import TrailerChip from './TrailerChip.svelte';
@@ -20,7 +19,7 @@
     {#if tagline}
       <p class="overview-tagline">{tagline}</p>
     {/if}
-    {#if overview && overview !== OVERVIEW_PLACEHOLDER}
+    {#if overview}
       <div class="overview-text">
         <ClampedText>
           <p>{overview}</p>

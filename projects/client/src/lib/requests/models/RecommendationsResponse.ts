@@ -73,5 +73,4 @@ export type RecommendationsResponse = z.infer<
   typeof RecommendationsResponseSchema
 >;
 
-export type Subgenre = z.infer<typeof SubgenreSchema>;
 export type Source = z.infer<typeof SourceSchema>;

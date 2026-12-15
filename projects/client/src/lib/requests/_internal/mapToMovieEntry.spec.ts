@@ -48,4 +48,13 @@ describe('mapToMovieEntry', () => {
 
     expect(movie.genres).toEqual(['history']);
   });
+
+  it('should map a missing overview to an empty one', () => {
+    const movie = mapToMovieEntry({
+      ...MovieHereticResponseMock,
+      overview: null,
+    });
+
+    expect(movie.overview).toBe('');
+  });
 });

@@ -9,7 +9,7 @@ function toGravatarUrl(url: string): ImageUrl {
   const gravatar = new URL(url);
   gravatar.searchParams.set('d', '404');
 
-  return gravatar.toString() as ImageUrl;
+  return gravatar.toString();
 }
 
 export function resolveImageUrl(url: string | Nil): ImageUrl | undefined {

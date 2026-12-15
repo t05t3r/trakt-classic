@@ -1,4 +1,3 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import type { ActionReturn } from 'svelte/action';
 
 type Callback = () => void;
@@ -36,10 +35,6 @@ export function whenInViewport(
   element: HTMLElement,
   callback: Callback,
 ): ActionReturn<undefined> {
-  if (!element) {
-    return { destroy: NOOP_FN };
-  }
-
   const pool = getPool({ threshold: 0.1 });
   pool.callbacks.set(element, callback);
   pool.observer.observe(element);

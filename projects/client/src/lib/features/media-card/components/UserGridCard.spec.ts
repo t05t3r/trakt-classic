@@ -4,6 +4,7 @@ import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
 import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
@@ -55,9 +56,6 @@ describe('component: UserGridCard', () => {
   });
 
   describe('fanart', () => {
-    const artKind = (container: HTMLElement) =>
-      container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind');
-
     it("should draw an episode's screenshot in place of the poster, its show linked under the title", async () => {
       const container = await renderCard(itemOfType('episode'), {
         art: 'fanart',
@@ -72,7 +70,7 @@ describe('component: UserGridCard', () => {
         'src',
         '/img/episodes/004/735/526/screenshots/thumb/d16aaf0607.jpg.webp',
       );
-      expect(artKind(container)).toBe('fanart');
+      expect(cardArtOf(container)).toEqual(['fanart']);
       expect(cardLines(container)).toEqual(['House of the Dragon', 'Played']);
       expect(screen.getByRole('link', { name: 'House of the Dragon' }))
         .toHaveAttribute('href', '/shows/house-of-the-dragon');
@@ -83,7 +81,7 @@ describe('component: UserGridCard', () => {
       async (type) => {
         const container = await renderCard(itemOfType(type), { art: 'fanart' });
 
-        expect(artKind(container)).toBe('poster');
+        expect(cardArtOf(container)).toEqual(['poster']);
       },
     );
 
@@ -92,7 +90,7 @@ describe('component: UserGridCard', () => {
         lines: [LINE],
       });
 
-      expect(artKind(container)).toBe('poster');
+      expect(cardArtOf(container)).toEqual(['poster']);
       expect(cardLines(container)).toEqual(['Played']);
     });
   });

@@ -4,17 +4,15 @@
   import StoreRunner from "$test/beds/store/_internal/StoreRunner.svelte";
 
   const {
-    factory,
-    output,
+    run,
     session,
   }: {
-    factory: () => unknown;
-    output: (value: unknown) => void;
+    run: () => unknown;
     session?: Session | null;
   } = $props();
 </script>
 
 <!-- TODO: add more providers here as we expand test suite -->
 <TestProvider {session}>
-  <StoreRunner {factory} {output} />
+  <StoreRunner {run} />
 </TestProvider>

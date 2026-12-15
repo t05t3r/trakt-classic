@@ -2,14 +2,13 @@
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
-  import { LOCALE_MAP } from '$lib/utils/formatting/date/LOCALE_MAP.ts';
-  import { format } from 'date-fns/format';
+  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
 
   const { droppedAt }: { droppedAt: Date } = $props();
 
   const label = $derived(
     m.tooltip_text_dropped_on({
-      date: format(droppedAt, 'd MMM yyyy HH:mm', { locale: LOCALE_MAP.en }),
+      date: toHumanPatternDate(droppedAt, 'd MMM yyyy HH:mm'),
     }),
   );
 </script>

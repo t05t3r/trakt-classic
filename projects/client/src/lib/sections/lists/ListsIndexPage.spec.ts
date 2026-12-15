@@ -10,7 +10,6 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
@@ -104,7 +103,6 @@ describe('section: ListsIndexPage', () => {
       holdRequest({
         method: 'get',
         url: LISTS_URL,
-        answer: () => pagedResponse({ body: PersonalListsResponseMock }),
       });
       const container = await renderPage();
 
@@ -151,7 +149,6 @@ describe('section: ListsIndexPage', () => {
       holdRequest({
         method: 'get',
         url: LISTS_URL,
-        answer: () => pagedResponse({ body: PersonalListsResponseMock }),
       });
       const container = await renderPage();
 

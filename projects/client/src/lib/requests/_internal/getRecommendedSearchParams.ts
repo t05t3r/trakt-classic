@@ -1,3 +1,4 @@
+import { buildParamString } from '$lib/utils/url/buildParamString.ts';
 import type { FilterParam } from '../models/FilterParams.ts';
 import type { LimitParams } from '../models/LimitParams.ts';
 
@@ -8,16 +9,10 @@ type RecommendedProps = LimitParams & {
 export function getRecommendedSearchParams(
   { limit, filterParams }: RecommendedProps,
 ) {
-  const params = {
+  return buildParamString({
     extended: 'full,images',
     limit,
     ...filterParams,
     ignore_watchlisted: true,
-  };
-
-  const definedParams = Object.entries(params)
-    .filter(([, value]) => value !== undefined)
-    .map(([key, value]) => [key, String(value)]);
-
-  return new URLSearchParams(definedParams);
+  });
 }

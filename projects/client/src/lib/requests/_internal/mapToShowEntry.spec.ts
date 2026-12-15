@@ -24,4 +24,13 @@ describe('mapToShowEntry', () => {
 
     expect(show.genres).toEqual(['history']);
   });
+
+  it('should map a missing overview to an empty one', () => {
+    const show = mapToShowEntry({
+      ...ShowSiloResponseMock,
+      overview: null,
+    });
+
+    expect(show.overview).toBe('');
+  });
 });

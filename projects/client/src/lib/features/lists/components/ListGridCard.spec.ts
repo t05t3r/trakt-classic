@@ -2,6 +2,7 @@ import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
 import type { ListItem } from '$lib/requests/models/ListItem.ts';
 import type { SortBy } from '$lib/models/SortBy.ts';
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
@@ -157,9 +158,6 @@ describe('component: ListGridCard', () => {
   );
 
   describe('fanart', () => {
-    const artKind = (container: HTMLElement) =>
-      container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind');
-
     it("should draw an episode's screenshot, then its show linked and the sort value", async () => {
       const { container } = await renderCard({
         entry: itemOfType('episode'),
@@ -167,7 +165,7 @@ describe('component: ListGridCard', () => {
         art: 'fanart',
       });
 
-      expect(artKind(container)).toBe('fanart');
+      expect(cardArtOf(container)).toEqual(['fanart']);
       expect(cardLines(container)).toEqual(['House of the Dragon', '7,477']);
     });
   });

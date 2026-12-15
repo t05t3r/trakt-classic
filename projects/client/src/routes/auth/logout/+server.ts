@@ -13,5 +13,5 @@ export const POST: RequestHandler = async (event) => {
     });
   }
   sessionPersistence.end(event);
-  throw redirect(303, UrlBuilder.landing());
+  redirect(303, UrlBuilder.landing());
 };

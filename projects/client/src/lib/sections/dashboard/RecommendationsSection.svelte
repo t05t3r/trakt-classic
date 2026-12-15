@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Pathname } from '$app/types';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
@@ -62,8 +61,8 @@
     defaultCount: DEFAULT_ROW_COUNT,
   });
 
-  const showsStatus = $derived($showCards ?? LOADING_STATUS);
-  const moviesStatus = $derived($movieCards ?? LOADING_STATUS);
+  const showsStatus = $derived($showCards);
+  const moviesStatus = $derived($movieCards);
 
   let showsReveal = $state<RowReveal>();
   let moviesReveal = $state<RowReveal>();

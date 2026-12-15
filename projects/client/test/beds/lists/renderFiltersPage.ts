@@ -1,5 +1,6 @@
 import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -7,7 +8,6 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import type { Component } from 'svelte';
-import { expect } from 'vitest';
 
 type RenderFiltersPageParams =
   | { filters?: string; search?: string; follows?: never; show?: never }
@@ -32,9 +32,11 @@ export function renderFiltersPage(
     // One store for every set of the render; only a page that follows its replaces reads them.
     const showParam = follows ? await renderStore(useShowParam) : undefined;
     const setShow = async (id: number | null) => {
-      expect(showParam, 'setShow needs a page rendered with follows')
-        .toBeDefined();
-      await showParam?.set({ show: id === null ? null : String(id) });
+      const param = assertDefined(
+        showParam,
+        'setShow needs a page rendered with follows',
+      );
+      await param.set({ show: id === null ? null : String(id) });
     };
     if (show !== undefined) await setShow(show);
     const { container, rerender, userLoaded, hooks } = renderComponent(page, {

@@ -9,14 +9,17 @@ type RunQueryProps<T> = {
 
 export function runQuery<T>({
   factory,
-  waitFor,
+  waitFor = (response) => !!response,
 }: RunQueryProps<T>): Promise<T> {
   return new Promise((resolve) =>
     render(QueryTestBed, {
       props: {
-        factory,
-        waitFor: waitFor as ((response: unknown) => boolean) | undefined,
-        output: (value: unknown) => resolve(value as T),
+        run: () =>
+          factory().subscribe((result) => {
+            if (!waitFor(result)) return;
+
+            resolve(result);
+          }),
       },
     })
   );

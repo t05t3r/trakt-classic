@@ -249,23 +249,6 @@
       vertical-align: middle;
     }
 
-    // The hub lays the card on its fanart and pins the header to the pane's foot.
-    &[data-placement='hub'] {
-      background: transparent;
-
-      .comment-header {
-        position: absolute;
-        inset-block-end: var(--ni-0);
-        box-sizing: border-box;
-        width: 100%;
-        background: var(--color-surface-recessed);
-      }
-
-      .comment-body {
-        padding: var(--ni-20) var(--ni-30) var(--ni-80);
-      }
-    }
-
     @include for-mobile {
       padding-block-end: var(--ni-15);
 
@@ -273,8 +256,7 @@
         margin-inline-start: var(--ni-0);
       }
 
-      // Every placement takes the phone padding, the hub's included.
-      &[data-placement] .comment-body {
+      .comment-body {
         padding-block: var(--ni-10);
         padding-inline: var(--ni-20) var(--ni-10);
       }
@@ -285,10 +267,6 @@
 
       &[data-placement='block'] .comment-header {
         padding-inline-end: var(--ni-10);
-      }
-
-      &[data-placement='hub'] {
-        padding-block-end: var(--ni-70);
       }
     }
   }

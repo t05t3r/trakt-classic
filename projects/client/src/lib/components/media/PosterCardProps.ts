@@ -37,8 +37,6 @@ export type PosterCardProps =
     media: PosterCardMedia;
     href: Pathname;
     droppedAt?: Date;
-    // The quick-icons strip's background, which differs per page.
-    strip?: 'recessed' | 'overlay';
     image: Snippet;
     // A last dimmer line in the poster's tooltip.
     tooltipLine?: string;

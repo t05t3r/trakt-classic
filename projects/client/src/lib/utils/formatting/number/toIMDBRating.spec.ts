@@ -4,17 +4,17 @@ import { toIMDBRating } from './toIMDBRating.ts';
 describe('toIMDBRating', () => {
   it('should round up to a single decimal place', () => {
     // Replicates the specific IMDb bug
-    expect(toIMDBRating(9.0888, 'en-US')).toBe('9.1');
-    expect(toIMDBRating(8.16, 'en-US')).toBe('8.2');
+    expect(toIMDBRating(9.0888, 'en')).toBe('9.1');
+    expect(toIMDBRating(8.16, 'en')).toBe('8.2');
   });
 
   it('should round down to a single decimal place', () => {
-    expect(toIMDBRating(8.14, 'en-US')).toBe('8.1');
+    expect(toIMDBRating(8.14, 'en')).toBe('8.1');
   });
 
   it('should pad exact integers with a trailing zero', () => {
-    expect(toIMDBRating(9, 'en-US')).toBe('9.0');
-    expect(toIMDBRating(8.0, 'en-US')).toBe('8.0');
+    expect(toIMDBRating(9, 'en')).toBe('9.0');
+    expect(toIMDBRating(8.0, 'en')).toBe('8.0');
   });
 
   it('should respect locale-specific decimal separators', () => {

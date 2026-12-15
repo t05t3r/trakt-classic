@@ -10,6 +10,7 @@ import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQuery.ts';
 import { watchlistPreviewQuery } from '$lib/requests/queries/sync/watchlistPreviewQuery.ts';
+import { sum } from '$lib/utils/number/sum.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
 type Posters = MediaListSummary['posters'];
@@ -27,7 +28,7 @@ type Lists = Readonly<Record<string, ReadonlyMap<number, unknown>>>;
 function countOf(lists: Lists | undefined): number | undefined {
   if (!lists) return undefined;
 
-  return Object.values(lists).reduce((sum, list) => sum + list.size, 0);
+  return sum(Object.values(lists).map(({ size }) => size));
 }
 
 function toRow(

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import DailyMinutesChart from '$lib/components/stats/DailyMinutesChart.svelte';
@@ -21,7 +20,7 @@
   const last30Days = useLast30Days();
 
   const status: SectionStatus<Last30Days> = $derived(
-    $last30Days ?? LOADING_STATUS,
+    $last30Days,
   );
   const totals = $derived(
     status.kind === 'ready' ? status.data.totals : undefined,

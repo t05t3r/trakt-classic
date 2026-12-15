@@ -40,14 +40,14 @@ function callbackEvent(
 
 describe('GET /auth/callback', () => {
   it('should exchange a verified code with the OAuth App callback URL, clear the state cookie and redirect to returnTo', async () => {
-    const exchangeBodies: Array<Record<string, unknown>> = [];
+    const exchangeBodies: unknown[] = [];
     const userAgents: Array<string | null> = [];
     server.use(
       http.post(
         OAUTH_TOKEN_URL,
         async ({ request }) => {
           userAgents.push(request.headers.get('user-agent'));
-          exchangeBodies.push(await request.json() as Record<string, unknown>);
+          exchangeBodies.push(await request.json());
           return answerOAuthToken();
         },
       ),

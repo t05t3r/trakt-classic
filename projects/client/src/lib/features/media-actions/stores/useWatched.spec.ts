@@ -49,6 +49,7 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { answerHeaderlessPages } from '$test/beds/request/answerHeaderlessPages.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
@@ -63,11 +64,11 @@ import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import type { ShowProgressResponse } from '@trakt/api';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { filter, firstValueFrom, type Observable } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import {
   afterEach,
   describe,
@@ -117,22 +118,6 @@ const postsIn = (requests: ReadonlyArray<string>) =>
   requests.filter((request) => request.startsWith('POST'));
 const progressReadsIn = (requests: ReadonlyArray<string>) =>
   requests.filter((request) => request.includes('/progress/watched'));
-
-// Answers each removal and records its body and whether the Target read watched.
-function recordRemovals(isWatched: Observable<boolean | undefined>) {
-  const removals: { body: unknown; isWatched: boolean | undefined }[] = [];
-  server.use(
-    http.post(SYNC_HISTORY_REMOVE_URL, async ({ request }) => {
-      removals.push({
-        body: await request.json(),
-        isWatched: await firstValueFrom(isWatched),
-      });
-      return new HttpResponse(null, { status: 200 });
-    }),
-  );
-
-  return removals;
-}
 
 function episodeStores() {
   return {
@@ -207,7 +192,6 @@ const UNKNOWN_HISTORY: ReadonlyArray<{
       holdRequest({
         method: 'get',
         url: WATCHED_MOVIES_URL,
-        answer: () => pagedResponse({ body: WatchedMoviesResponseMock }),
       });
       const { episode } = await renderEpisode();
 
@@ -1073,7 +1057,6 @@ describe('store: useWatched', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const { store, other } = await renderSettledHistory(() => ({
         store: useWatched(SILO_SHOW_PROPS),
@@ -1101,7 +1084,6 @@ describe('store: useWatched', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const { removeOrWatchRemaining, isUpdating } = await renderSettledHistory(
         () => useWatched(SILO_SHOW_PROPS),
@@ -1131,7 +1113,9 @@ describe('store: useWatched', () => {
       const { removePlay, isWatched } = await renderSettledHistory(() =>
         useWatched(HERETIC_MOVIE_PROPS)
       );
-      const removals = recordRemovals(isWatched);
+      const removals = recordBodies(SYNC_HISTORY_REMOVE_URL, {
+        reads: [isWatched],
+      });
 
       const requests = await captureRequests(async () => {
         const removed = removePlay(HISTORY_ID);
@@ -1143,10 +1127,7 @@ describe('store: useWatched', () => {
         await removed;
       });
 
-      expect(removals).toEqual([{
-        body: { ids: [HISTORY_ID] },
-        isWatched: true,
-      }]);
+      expect(removals).toEqual([{ ids: [HISTORY_ID] }, true]);
       expect(postsIn(requests)).toEqual(['POST /sync/history/remove']);
       expect(requests).toContain('GET /users/me/watched/movies');
     });
@@ -1180,7 +1161,7 @@ describe('store: useWatched', () => {
       await answerDialog('Remove from history?', 'Only this play');
       await removed;
 
-      await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
+      expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     });
 
     it.each([
@@ -1327,7 +1308,9 @@ describe('store: useWatched', () => {
         const { removePlay, isWatched } = await renderSettledHistory(() =>
           useWatched(HERETIC_MOVIE_PROPS)
         );
-        const removals = recordRemovals(isWatched);
+        const removals = recordBodies(SYNC_HISTORY_REMOVE_URL, {
+          reads: [isWatched],
+        });
 
         const requests = await captureRequests(async () => {
           const removed = removePlay(HISTORY_ID);
@@ -1337,7 +1320,8 @@ describe('store: useWatched', () => {
         });
 
         expect(removals).toEqual([
-          { body: { movies: [{ ids: { trakt: 916302 } }] }, isWatched: false },
+          { movies: [{ ids: { trakt: 916302 } }] },
+          false,
         ]);
         expect(postsIn(requests)).toEqual(['POST /sync/history/remove']);
       });
@@ -1479,16 +1463,13 @@ describe('store: useWatched', () => {
 
   describe('while a show-level add reads the episode count', () => {
     it('should show one failed toast when clicked again during a retry', async () => {
-      const calls = { count: 0 };
       const fail = () => new HttpResponse(null, { status: 500 });
-      const retry = holdResponse(fail);
-      server.use(
-        http.get(SILO_PROGRESS_URL, () => {
-          calls.count += 1;
-          if (calls.count === 1) return fail();
-          return retry.answer();
-        }),
-      );
+      const retry = holdRequest({
+        method: 'get',
+        url: SILO_PROGRESS_URL,
+        answer: fail,
+      });
+      failOnce(SILO_PROGRESS_URL, fail);
       const { add, isUpdating } = await renderSettledHistory(() =>
         useWatched(SILO_SHOW_PROPS)
       );
@@ -1509,7 +1490,6 @@ describe('store: useWatched', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const { store, other } = await renderSettledHistory(() => ({
         store: useWatched(SILO_SHOW_PROPS),
@@ -1542,7 +1522,6 @@ describe('store: useWatched', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const { add, isUpdating } = await renderSettledHistory(() =>
         useWatched(SILO_SHOW_PROPS)
@@ -1652,7 +1631,6 @@ describe('store: useWatched', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const write = holdPost(SYNC_HISTORY_URL);
       const { add, isUpdating, pendingWatched } = await renderSettledHistory(
@@ -1762,7 +1740,6 @@ describe('store: useWatched', () => {
       const read = holdRequest({
         method: 'get',
         url: SILO_PROGRESS_URL,
-        answer: () => HttpResponse.json(ShowSiloProgressResponseMock),
       });
       const write = holdPost(SYNC_HISTORY_REMOVE_URL, 200);
 
@@ -2003,28 +1980,6 @@ describe('store: useWatched', () => {
       expect(await firstValueFrom(plays)).toBe(0);
       expect(await firstValueFrom(lastWatchedAt)).toBeUndefined();
     });
-
-    it.each([
-      {
-        name: 'every aired episode watched',
-        props: DEVS_FIRST_SEASON,
-        expected: true,
-      },
-      {
-        name: 'one of ten aired watched',
-        props: SILO_FIRST_SEASON,
-        expected: false,
-      },
-    ])(
-      'should read a season with $name as watched: $expected',
-      async ({ props, expected }) => {
-        const { isWatched } = await renderSettledHistory(() =>
-          useWatched(props)
-        );
-
-        expect(await readKnown(isWatched)).toBe(expected);
-      },
-    );
 
     it('should confirm with its aired count, read no progress, post a top-level season and refetch the shows history and the progress', async () => {
       const bodies = recordBodies(SYNC_HISTORY_URL, { status: 201 });

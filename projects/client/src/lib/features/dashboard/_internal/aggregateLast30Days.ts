@@ -12,6 +12,7 @@ import {
   bucketByWindowDay,
   type WindowDay,
 } from '$lib/utils/date/bucketByWindowDay.ts';
+import { sum } from '$lib/utils/number/sum.ts';
 
 type AggregateLast30DaysParams = {
   entries: ReadonlyArray<ActivityHistory>;
@@ -22,7 +23,7 @@ type AggregateLast30DaysParams = {
 const SHOWN_GENRES = 10;
 
 function sumMinutes(plays: ReadonlyArray<ActivityHistory>): number {
-  return plays.reduce((total, play) => total + toPlayMinutes(play), 0);
+  return sum(plays.map(toPlayMinutes));
 }
 
 const isEpisodePlay = (play: ActivityHistory): play is EpisodeActivityHistory =>

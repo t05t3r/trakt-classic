@@ -1473,10 +1473,6 @@
       "default": "Calendar",
       "description": "Navbar top link to the calendars."
     },
-    "text_nav_discover": {
-      "default": "Discover",
-      "description": "Navbar top link to the discover hub."
-    },
     "label_main_navigation": {
       "default": "Main",
       "description": "Accessible label of the navbar's top links."

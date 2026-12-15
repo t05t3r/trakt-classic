@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -27,7 +28,7 @@ const PROPS: Omit<Extract<ChoiceProps, { all?: undefined }>, 'changed'> = {
     { value: 'movie', label: 'Movies' },
     { value: 'show', label: 'Shows' },
   ],
-  onChange: () => {},
+  onChange: NOOP_FN,
 };
 
 // Taken per shape, so an override keeps `value` paired with its `all`.

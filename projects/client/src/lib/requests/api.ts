@@ -5,14 +5,14 @@ import { IS_PREVIEW } from '$lib/utils/IS_PREVIEW.ts';
 import { traktApi, type TraktApiOptions } from '@trakt/api';
 
 type RawApiFetchParams = {
-  environment?: HttpsUrl;
+  environment?: TraktApiOptions['environment'];
   fetch?: typeof fetch;
   path: string;
   init?: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> };
 };
 
 export type ApiParams = Omit<TraktApiOptions, 'apiKey' | 'environment'> & {
-  environment?: HttpsUrl;
+  environment?: TraktApiOptions['environment'];
   onResponse?: (response: Response) => void;
   signal?: AbortSignal;
 };
@@ -20,16 +20,16 @@ export type ApiParams = Omit<TraktApiOptions, 'apiKey' | 'environment'> & {
 const IS_DEV = TRAKT_MODE.startsWith('development');
 const IS_TEST = TRAKT_MODE.startsWith('test');
 
-const ENV = (() => {
+const ENV = ((): TraktApiOptions['environment'] => {
   if (IS_DEV || IS_PREVIEW) {
     return ClientEnvironment.development as unknown as HttpsUrl;
   }
 
   if (IS_TEST) {
-    return ClientEnvironment.test as unknown as HttpsUrl;
+    return ClientEnvironment.test;
   }
 
-  return TRAKT_TARGET_ENVIRONMENT as unknown as HttpsUrl;
+  return TRAKT_TARGET_ENVIRONMENT;
 })();
 
 const TRAKT_CLIENT_ID = env.PUBLIC_TRAKT_CLIENT_ID ?? '';

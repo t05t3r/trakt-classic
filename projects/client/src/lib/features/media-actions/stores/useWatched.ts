@@ -34,7 +34,6 @@ import {
 } from 'rxjs';
 import { overlapsTarget } from '../_internal/overlapsTarget.ts';
 import { pendingOverrides } from '../_internal/pendingOverrides.ts';
-import { toWriteErrorMessage } from '../_internal/toWriteErrorMessage.ts';
 import {
   type OptimisticWrite,
   useOptimisticWrite,
@@ -162,10 +161,7 @@ export function useWatched(props: WatchedStoreProps) {
     return sum(entries.map(({ progress }) => progress.total));
   };
 
-  const notifyFailed = () => {
-    const message = toWriteErrorMessage('failed');
-    if (message) notify(message);
-  };
+  const notifyFailed = () => notify(m.error_text_write_failed());
 
   const notifyHistoryChanged = () =>
     notify(m.error_text_write_history_changed());

@@ -1,4 +1,3 @@
-import { OVERVIEW_PLACEHOLDER } from '$lib/requests/OVERVIEW_PLACEHOLDER.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -32,13 +31,10 @@ describe('SummaryOverview', () => {
     expect(container.querySelector('.overview-tagline')).toBeNull();
   });
 
-  it('should leave out the overview placeholder', () => {
-    const { container } = render(SummaryOverview, {
-      props: { overview: OVERVIEW_PLACEHOLDER },
-    });
+  it('should show any non-empty overview, TBD included', () => {
+    render(SummaryOverview, { props: { overview: 'TBD' } });
 
-    expect(screen.queryByText(OVERVIEW_PLACEHOLDER)).toBeNull();
-    expect(container.querySelector('.trakt-clamped-text')).toBeNull();
+    expect(screen.getByText('TBD')).toBeInTheDocument();
   });
 
   it('should leave out an empty overview', () => {

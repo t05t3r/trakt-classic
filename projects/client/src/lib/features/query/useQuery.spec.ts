@@ -275,7 +275,6 @@ describe('store: useQuery', () => {
       const held = holdRequest({
         method: 'get',
         url: `http://localhost/probe/${key}`,
-        answer: () => HttpResponse.json(key),
       });
       ageLoadedData();
 

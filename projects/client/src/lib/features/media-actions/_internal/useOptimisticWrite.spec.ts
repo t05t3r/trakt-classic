@@ -325,7 +325,7 @@ describe('useOptimisticWrite', () => {
 
     firstGate.reject(new TypeError('network'));
     const firstResult = await first;
-    await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
     const afterFirst = await lookupPendingOverride(MOVIE_KEY);
     secondGate.resolve();
 
@@ -358,7 +358,7 @@ describe('useOptimisticWrite', () => {
 
     expect([await first, await second]).toEqual([true, false]);
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
-    await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
 
   it('should take a write on a key once its earlier write settles', async () => {
@@ -469,7 +469,7 @@ describe('useOptimisticWrite', () => {
 
     expect(result).toBe(false);
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
-    await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
+    expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
 
   it('should roll back without a toast after an expired Session', async () => {

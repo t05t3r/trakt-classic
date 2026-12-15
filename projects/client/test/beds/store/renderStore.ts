@@ -9,9 +9,8 @@ export function renderStore<T>(
   return new Promise((resolve) =>
     render(StoreTestBed, {
       props: {
-        factory,
+        run: () => resolve(factory()),
         session,
-        output: (value: unknown) => resolve(value as T),
       },
     })
   );

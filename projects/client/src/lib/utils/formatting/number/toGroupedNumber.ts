@@ -6,9 +6,9 @@ import type {
 
 export function toGroupedNumber(
   value: number,
-  locale: AvailableLocale | AvailableLanguage | string = 'en',
+  locale: AvailableLocale | AvailableLanguage = 'en',
 ) {
-  return new Intl.NumberFormat(getIntlLocale(locale as AvailableLanguage), {
+  return new Intl.NumberFormat(getIntlLocale(locale), {
     maximumFractionDigits: 0,
   }).format(value);
 }

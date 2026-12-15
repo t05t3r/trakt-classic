@@ -5,20 +5,21 @@ import { answerOAuthToken } from '$mocks/data/auth/answerOAuthToken.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
+import { fixNow } from '$test/beds/date/fixNow.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createSessionRotator } from './createSessionRotator.ts';
 
 describe('createSessionRotator', () => {
   it('should refresh as the OAuth App and map the response to a Session', async () => {
-    const tokenBodies: Array<Record<string, unknown>> = [];
+    const tokenBodies: unknown[] = [];
     const userAgents: Array<string | null> = [];
     server.use(
       http.post(OAUTH_TOKEN_URL, async ({ request }) => {
         userAgents.push(request.headers.get('user-agent'));
-        tokenBodies.push(await request.json() as Record<string, unknown>);
+        tokenBodies.push(await request.json());
         return answerOAuthToken();
       }),
     );
@@ -134,12 +135,7 @@ describe('createSessionRotator', () => {
   });
 
   it('should reuse a settled success for under a minute and reach the origin again once it is a minute old', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-    const start = new Date('2026-01-01T00:00:00Z').getTime();
-    vi.setSystemTime(start);
+    const standAt = fixNow();
     const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
       answer: answerOAuthToken,
     });
@@ -151,12 +147,12 @@ describe('createSessionRotator', () => {
     };
 
     await rotator.rotate(session);
-    vi.setSystemTime(start + time.minutes(1) - 1);
+    standAt(time.minutes(1) - 1);
     await rotator.rotate(session);
 
     expect(tokenBodies).toHaveLength(1);
 
-    vi.setSystemTime(start + time.minutes(1));
+    standAt(time.minutes(1));
     const later = await rotator.rotate(session);
 
     expect(tokenBodies).toHaveLength(2);
@@ -165,13 +161,9 @@ describe('createSessionRotator', () => {
 
   it('should not cache a failed rotation, so a sequential retry reaches the origin again', async () => {
     silenceWarnings();
-    let calls = 0;
-    server.use(
-      http.post(OAUTH_TOKEN_URL, () => {
-        calls += 1;
-        return rateLimited()();
-      }),
-    );
+    const tokenBodies = recordBodies(OAUTH_TOKEN_URL, {
+      answer: rateLimited(),
+    });
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
     const session = {
       access: 'access',
@@ -182,7 +174,7 @@ describe('createSessionRotator', () => {
     const first = await rotator.rotate(session);
     const second = await rotator.rotate(session);
 
-    expect(calls).toBe(2);
+    expect(tokenBodies).toHaveLength(2);
     expect(first).toEqual({ kind: 'unavailable' });
     expect(second).toEqual({ kind: 'unavailable' });
   });

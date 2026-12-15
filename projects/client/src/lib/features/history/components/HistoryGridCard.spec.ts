@@ -10,6 +10,7 @@ import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
 import { MOVIE_PLAY } from '$mocks/data/users/MOVIE_PLAY.ts';
 import { NO_DATE } from '$mocks/data/users/NO_DATE.ts';
 import { SHOW_PLAYS } from '$mocks/data/users/SHOW_PLAYS.ts';
+import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
@@ -184,13 +185,10 @@ describe('component: HistoryGridCard', () => {
   });
 
   describe('fanart', () => {
-    const artKind = (container: HTMLElement) =>
-      container.querySelector('.trakt-lazy-image')?.getAttribute('data-kind');
-
     it('should set the title, then the show linked, then the watched time', async () => {
       const container = await renderCard(rowOf(EPISODE_PLAY), 'fanart');
 
-      expect(artKind(container)).toBe('fanart');
+      expect(cardArtOf(container)).toEqual(['fanart']);
       expect(screen.getByRole('heading', { level: 3 }))
         .toHaveTextContent('1x01 Freedom Day');
       expect(cardLines(container)).toEqual(['Silo', WATCHED]);

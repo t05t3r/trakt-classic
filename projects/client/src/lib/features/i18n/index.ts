@@ -2,6 +2,7 @@ import type { Locale } from '$lib/paraglide/runtime.js';
 import {
   baseLocale,
   getLocale as _getLocale,
+  locales,
   setLocale as _setLocale,
 } from '$lib/paraglide/runtime.js';
 import { availableLocales } from '$lib/features/i18n/availableLocales.ts';
@@ -52,10 +53,8 @@ type AvailableRegion = ExtractRegion<AvailableLocale>;
 
 const defaultLocale = baseLocale;
 
-function sanitizeLocale(locale: string): AvailableLocale {
-  return availableLocales.includes(locale as AvailableLocale)
-    ? locale as AvailableLocale
-    : defaultLocale;
+function sanitizeLocale(locale: string): Locale {
+  return locales.find((known) => known === locale) ?? defaultLocale;
 }
 
 function splitLanguageTag(languageTag: AvailableLocale): {
@@ -87,12 +86,10 @@ function getLocale() {
   return _getLocale();
 }
 
-export const setLocale = (locale: string): AvailableLocale => {
+export const setLocale = (locale: string): Locale => {
   const sanitizedLocale = sanitizeLocale(locale);
 
-  // Paraglide's own locale union is narrower than the account locale, so the
-  // cast is the deliberate seam between the two.
-  _setLocale(sanitizedLocale as Locale, { reload: false });
+  _setLocale(sanitizedLocale, { reload: false });
   return sanitizedLocale;
 };
 

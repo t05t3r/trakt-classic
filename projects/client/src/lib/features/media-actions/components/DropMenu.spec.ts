@@ -28,7 +28,6 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
@@ -130,7 +129,6 @@ describe('component: DropMenu', () => {
     holdRequest({
       method: 'get',
       url: DROPPED_URL,
-      answer: () => pagedResponse({ body: [] }),
     });
     renderComponent(DropMenu, { props: { show: SILO_DROP_SHOW } });
     const icon = await trigger();

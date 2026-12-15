@@ -10,7 +10,7 @@ import type { SidenavNavItem } from './SidenavNavProps.ts';
 const ITEMS: ReadonlyArray<SidenavNavItem> = [
   { label: 'Trending', href: '/shows/trending', selected: false },
   { label: 'Popular', href: '/shows/popular', selected: true },
-  { label: 'Trends', href: '/discover#trends', selected: false },
+  { label: 'Seasons', href: '/shows/silo#seasons', selected: false },
 ];
 
 const STRIP_LAYOUT = { itemWidth: 40, viewWidth: 100 };
@@ -45,12 +45,12 @@ describe('component: SidenavNav', () => {
     expect(links.map((link) => link.textContent?.trim())).toEqual([
       'Trending',
       'Popular',
-      'Trends',
+      'Seasons',
     ]);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/shows/trending',
       '/shows/popular',
-      '/discover#trends',
+      '/shows/silo#seasons',
     ]);
   });
 

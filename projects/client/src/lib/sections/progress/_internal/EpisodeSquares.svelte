@@ -17,7 +17,7 @@
 </script>
 
 <ul class="trakt-episode-squares" role="list">
-  {#each $squares ?? [] as square (square.number)}
+  {#each $squares as square (square.number)}
     {#snippet hoverCard()}
       <EpisodeHoverCard {show} season={season.number} {square} />
     {/snippet}

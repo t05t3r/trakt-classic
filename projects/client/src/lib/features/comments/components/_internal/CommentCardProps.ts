@@ -3,7 +3,7 @@ import type { Snippet } from 'svelte';
 
 export type CommentCardProps = {
   comment: MediaComment;
-  placement: 'block' | 'hub' | 'reply';
+  placement: 'block' | 'reply';
   airedEpisodes?: number | Nil;
   replyCount?: Snippet;
   // An id for the card's heading, so what belongs to the comment can point at it.

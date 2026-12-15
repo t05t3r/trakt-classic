@@ -20,7 +20,6 @@
 
 <div class="trakt-lists-index-rows">
   {#if $user}
-    {@const owner = $user}
     {#each KEYS as key (key)}
       {@const { title, description, href } = BUILT_IN_LISTS[key]}
       <MediaListRow
@@ -28,7 +27,7 @@
           name: title(),
           description: description(),
           type: key,
-          user: owner,
+          user: $user,
           ...rows[key],
         }}
         href={href(slug)}

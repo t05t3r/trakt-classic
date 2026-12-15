@@ -73,6 +73,9 @@ export type UserRatingEntry = z.infer<typeof UserRatingEntrySchema>;
 
 const SUPPORTED_RATING_TYPES = ['movie', 'show', 'episode', 'season'] as const;
 type SupportedRatingType = typeof SUPPORTED_RATING_TYPES[number];
+const SUPPORTED_RATING_TYPE_SET: ReadonlySet<string> = new Set(
+  SUPPORTED_RATING_TYPES,
+);
 type SupportedRatingResponse = Extract<
   RatedItemResponse,
   { type: SupportedRatingType }
@@ -80,8 +83,7 @@ type SupportedRatingResponse = Extract<
 
 const isSupportedRating = (
   item: RatedItemResponse,
-): item is SupportedRatingResponse =>
-  (SUPPORTED_RATING_TYPES as ReadonlyArray<string>).includes(item.type);
+): item is SupportedRatingResponse => SUPPORTED_RATING_TYPE_SET.has(item.type);
 
 const RatedSeasonRowSchema = z.preprocess(
   withoutNullSeasonAirDate,

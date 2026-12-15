@@ -14,7 +14,6 @@ import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
 import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
 import { BlankSvgResponseMock } from '$mocks/data/images/response/BlankSvgResponseMock.ts';
 import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
-import { images } from '$mocks/handlers/images.ts';
 import { server } from '$mocks/server.ts';
 import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
 import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
@@ -22,6 +21,7 @@ import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
 import { writeCachedFile } from '$test/beds/image/writeCachedFile.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { http, HttpResponse } from 'msw';
 import {
   afterEach,
@@ -191,7 +191,7 @@ describe('createImageProxy', () => {
     server.use(
       http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, ({ request }) => {
         requests.push(request);
-        return new HttpResponse(null, { status: 404 });
+        return notFound();
       }),
     );
 
@@ -568,7 +568,7 @@ describe('createImageProxy', () => {
     const held = holdRequest({
       method: 'get',
       url: `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-      answer: () => new HttpResponse(null, { status: 404 }),
+      answer: notFound,
     });
     const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
     const pending = requestImage(POSTER_PATH);
@@ -664,8 +664,8 @@ describe('createImageProxy', () => {
       expect(response.status).toBe(504);
       expect(await readdir(dir)).toEqual([]);
 
-      // The default answer goes back over the held one.
-      server.use(...images);
+      // Drops the held answer, so the default one serves the next request.
+      server.resetHandlers();
       const requests = await captureRequests(async () => {
         const next = await requestImage(POSTER_PATH);
         expect(next.status).toBe(200);

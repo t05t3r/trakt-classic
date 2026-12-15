@@ -1,28 +1,21 @@
 import { afterNavigate } from '$app/navigation';
 import { page } from '$app/state';
-import type { AfterNavigate } from '@sveltejs/kit';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 
-// useMedia keeps each query's first answer, so the whole spec runs on a mouse.
-vi.spyOn(globalThis, 'matchMedia').mockImplementation((query: string) => ({
-  matches: query === WELL_KNOWN_MEDIA_QUERY.mouse,
-  media: query,
-  onchange: null,
-  addListener: vi.fn(),
-  removeListener: vi.fn(),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn(),
-  dispatchEvent: vi.fn(),
-}));
+// The whole spec runs on a mouse.
+const setLayout = fakeLayouts({ mouse: WELL_KNOWN_MEDIA_QUERY.mouse });
+setLayout('mouse');
 
 const profileTrigger = () =>
   screen.getByRole('button', { name: 'Profile menu' });
@@ -363,18 +356,15 @@ describe('component: NavMenu', () => {
     render(NavMenuHost);
     await fireEvent.click(profileTrigger());
 
-    const [onNavigate] = vi.mocked(afterNavigate).mock.calls.at(0) ?? [];
-    onNavigate?.({} as AfterNavigate);
+    fireNavigation(afterNavigate);
     await tick();
 
-    expect(onNavigate).toBeDefined();
     expect(profilePanel()).not.toBeInTheDocument();
   });
 
   describe('hover after a navigation', () => {
     const navigate = async () => {
-      const [onNavigate] = vi.mocked(afterNavigate).mock.calls.at(0) ?? [];
-      onNavigate?.({} as AfterNavigate);
+      fireNavigation(afterNavigate);
       await tick();
     };
 

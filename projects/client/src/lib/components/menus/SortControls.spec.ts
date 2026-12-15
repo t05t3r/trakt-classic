@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -18,9 +19,9 @@ const PROPS: SortControlsProps<Sort> = {
     { value: 'title', label: 'Title' },
     { value: 'added', label: 'Added Date' },
   ],
-  onSelect: () => {},
+  onSelect: NOOP_FN,
   pressed: false,
-  onReverse: () => {},
+  onReverse: NOOP_FN,
 };
 
 const toggles = createRawSnippet(() => ({

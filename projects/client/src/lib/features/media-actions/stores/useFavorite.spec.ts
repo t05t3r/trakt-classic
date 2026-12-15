@@ -174,7 +174,6 @@ describe('store: useFavorite', () => {
     holdRequest({
       method: 'get',
       url: 'http://localhost/users/me/favorites/*',
-      answer: () => HttpResponse.json([]),
     });
     const { isFavorite } = await renderStore(() => useFavorite(HERETIC));
 

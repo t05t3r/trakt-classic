@@ -84,12 +84,13 @@ async function readyFixtureCards() {
     ...SECTION,
     factory: useWaitForLateRequests,
   });
-  const [episode, movie] = await readyCards({
+  const ready = await readyCards({
     region,
     selector: CARD_SELECTOR,
     count: 2,
   });
-  if (!episode || !movie) throw new Error('no cards');
+  const episode = assertDefined(ready.at(0), 'no cards');
+  const movie = assertDefined(ready.at(1), 'no cards');
 
   return { region, episode, movie, waitForLateRequests };
 }
@@ -277,12 +278,14 @@ describe('section: RecentlyWatchedSection', () => {
       };
       serve(() => pagedResponse({ body: [play] }));
       const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const card = assertDefined(
+        (await readyCards({
+          region,
+          selector: CARD_SELECTOR,
+          count: 1,
+        })).at(0),
+        'no card',
+      );
 
       expect(card.querySelector('img:not(.placeholder)')).toBeNull();
       expect(card.querySelector('a.fanart-link'))
@@ -329,12 +332,14 @@ describe('section: RecentlyWatchedSection', () => {
       holdRequest({ method: 'get', url: WATCHED_SHOWS_URL });
       serve(() => pagedResponse({ body: [siloPlay(1)] }));
       const region = await renderSection(SECTION);
-      const [card] = await readyCards({
-        region,
-        selector: CARD_SELECTOR,
-        count: 1,
-      });
-      if (!card) throw new Error('no card');
+      const card = assertDefined(
+        (await readyCards({
+          region,
+          selector: CARD_SELECTOR,
+          count: 1,
+        })).at(0),
+        'no card',
+      );
       const button = await within(card).findByRole('button', {
         name: /^\d+%/,
       });
@@ -557,8 +562,10 @@ describe('section: RecentlyWatchedSection', () => {
       const region = await renderSection(SECTION);
       const fourth =
         (await readyCards({ region, selector: CARD_SELECTOR, count: 9 })).at(3);
-      const link = fourth?.querySelector<HTMLElement>('a.fanart-link');
-      if (!link) throw new Error('no fourth card');
+      const link = assertDefined(
+        fourth?.querySelector<HTMLElement>('a.fanart-link'),
+        'no fourth card',
+      );
       await userEvent.click(
         within(region).getByRole('button', { name: 'more' }),
       );

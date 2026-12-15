@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte";
   import TestProvider from "$test/beds/_internal/TestProvider.svelte";
-  import QueryRunner from "$test/beds/query/_internal/QueryRunner.svelte";
+  import StoreRunner from "$test/beds/store/_internal/StoreRunner.svelte";
 
-  const props: ComponentProps<typeof QueryRunner> = $props();
+  const props: ComponentProps<typeof StoreRunner> = $props();
 </script>
 
 <TestProvider>
-  <QueryRunner {...props} />
+  <StoreRunner {...props} />
 </TestProvider>
