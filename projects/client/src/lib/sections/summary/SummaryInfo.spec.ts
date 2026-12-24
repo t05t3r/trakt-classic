@@ -5,13 +5,15 @@ import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import type { InfoSection } from './InfoSection.ts';
@@ -38,6 +40,16 @@ const SECTIONS: ReadonlyArray<InfoSection> = [
     content: content('The comments'),
   },
   { id: 'lists', label: 'Lists', content: content('The lists') },
+];
+
+const SECTIONS_WITH_MORE: ReadonlyArray<InfoSection> = [
+  ...SECTIONS.slice(0, 2),
+  {
+    id: 'lists',
+    label: 'Lists',
+    more: { href: '/movies/heretic-2024/lists/all', label: 'See all lists' },
+    content: content('The lists'),
+  },
 ];
 
 const LINKS: ReadonlyArray<ExternalLink> = [
@@ -163,6 +175,84 @@ describe('SummaryInfo', () => {
     expect(await entry('Overview')).not.toHaveAttribute('aria-current');
   });
 
+  it('should link an entry that has its own href there', async () => {
+    setLayout('desktop');
+    renderInfo([
+      ...SECTIONS.slice(0, 2),
+      {
+        id: 'lists',
+        label: 'Lists',
+        href: '/movies/heretic-2024/lists',
+        content: content('The lists'),
+      },
+    ]);
+
+    expect(await entry('Lists'))
+      .toHaveAttribute('href', '/movies/heretic-2024/lists');
+    expect(await entry('Overview')).toHaveAttribute('href', '#overview');
+  });
+
+  it("should end an entry with its icon link, after the entry's own link", async () => {
+    setLayout('desktop');
+    renderInfo(SECTIONS_WITH_MORE);
+
+    const icon = await entry('See all lists');
+    expect(icon).toHaveAttribute('href', '/movies/heretic-2024/lists/all');
+    expect(icon).toHaveTextContent(/^$/);
+    expect(follows(await entry('Lists'), icon)).toBe(true);
+    expectDirectionalIcon(icon.querySelector('svg'));
+  });
+
+  // The current link's state colours the icon link right after it.
+  it("should put the icon link right after its current entry's link", async () => {
+    setLayout('desktop');
+    renderComponent(SummaryInfo, {
+      props: {
+        ...infoProps(),
+        sections: SECTIONS_WITH_MORE,
+        activeId: 'lists',
+      },
+    });
+
+    const lists = await entry('Lists');
+    expect(lists).toHaveAttribute('aria-current', 'true');
+    expect(lists.nextElementSibling).toBe(await entry('See all lists'));
+  });
+
+  it('should end an entry with no icon link when it has none', async () => {
+    setLayout('desktop');
+    renderInfo();
+
+    await entry('Lists');
+    const [entries] = screen.getAllByRole('list');
+
+    expect(
+      within(assertDefined(entries)).getAllByRole('link').map((
+        { textContent },
+      ) => textContent?.trim()),
+    ).toEqual(['Overview', '1,233 Comments', 'Lists']);
+  });
+
+  it('should mark the given entry current, whatever section is in view', async () => {
+    setLayout('desktop');
+    const { container } = renderComponent(SummaryInfo, {
+      props: { ...infoProps(), activeId: 'lists' },
+    });
+    const lists = await entry('Lists');
+    expect(lists).toHaveAttribute('aria-current', 'true');
+
+    viewport.enter(
+      assertDefined(
+        container.querySelector('#comments'),
+        'no comments section',
+      ),
+    );
+    await waitNegativeClaim();
+
+    expect(lists).toHaveAttribute('aria-current', 'true');
+    expect(await entry('1,233 Comments')).not.toHaveAttribute('aria-current');
+  });
+
   it('should mark no entry after the sidebar comes back until a section is in view', async () => {
     setLayout('desktop');
     const { container } = renderInfo();
@@ -270,6 +360,49 @@ describe('SummaryInfo', () => {
     expect(container.querySelector('#info-wrapper')).not.toHaveClass(
       'has-switcher',
     );
+  });
+
+  describe('a band', () => {
+    const band = createRawSnippet(() => ({
+      render: () => '<section aria-label="Toolbar"></section>',
+    }));
+
+    it('should render the band above the grid', async () => {
+      setLayout('desktop');
+      const { container } = renderComponent(SummaryInfo, {
+        props: { ...infoProps(), band },
+      });
+      await entry('Overview');
+
+      const grid = assertDefined(
+        container.querySelector<HTMLElement>("[data-layout='grid']"),
+        'no grid',
+      );
+      const toolbar = screen.getByRole('region', { name: 'Toolbar' });
+      expect(follows(toolbar, grid)).toBe(true);
+      expect(toolbar).not.toContainElement(grid);
+    });
+
+    // The sidebar's poster sits higher by the band's height, so it keeps its place over the hero.
+    it('should mark the info wrapper as holding a band', async () => {
+      setLayout('desktop');
+      const { container } = renderComponent(SummaryInfo, {
+        props: { ...infoProps(), band },
+      });
+      await entry('Overview');
+
+      expect(container.querySelector('#info-wrapper')).toHaveClass('has-band');
+    });
+
+    it('should not mark the info wrapper without a band', async () => {
+      setLayout('desktop');
+      const { container } = renderInfo();
+      await entry('Overview');
+
+      expect(container.querySelector('#info-wrapper')).not.toHaveClass(
+        'has-band',
+      );
+    });
   });
 
   it('should not render the sidebar on phones', async () => {

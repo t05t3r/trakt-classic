@@ -5,14 +5,14 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import type { Component } from 'svelte';
 
 type RenderFiltersPageParams =
   | { filters?: string; search?: string; follows?: never; show?: never }
-  // page.url then follows each replace, the one that sets the show included.
-  | { filters?: string; search?: never; follows: true; show?: number };
+  // page.url then follows each replace from `search`, the one that sets the show included.
+  | { filters?: string; search?: `?${string}`; follows: true; show?: number };
 
 const useShowParam = () => useViewParam({ show: ITEM_ID });
 
@@ -21,13 +21,13 @@ export function renderFiltersPage(
   path: `/${string}`,
 ) {
   return async (
-    { filters = '', search = '', follows, show }: RenderFiltersPageParams = {},
+    { filters = '', search, follows, show }: RenderFiltersPageParams = {},
   ) => {
     const at = filtersPath(path, filters);
     if (follows) {
-      followReplaces(at);
+      followNavigations(at, search);
     } else {
-      openAt(`${at}${search}`);
+      openAt(`${at}${search ?? ''}`);
     }
     // One store for every set of the render; only a page that follows its replaces reads them.
     const showParam = follows ? await renderStore(useShowParam) : undefined;

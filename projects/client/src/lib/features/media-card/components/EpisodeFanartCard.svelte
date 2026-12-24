@@ -11,7 +11,7 @@
     episode,
     withAirDate = false,
     showLine = 'never',
-    titles,
+    cardTitle,
   }: EpisodeFanartCardProps = $props();
 
   const card = $derived(toMediaCard({ type: 'episode', show, episode }));
@@ -26,4 +26,4 @@
     />{/if}
 {/snippet}
 
-<MediaFanartCard {card} fanart={screenshot} {caption} {showLine} {titles} />
+<MediaFanartCard {card} fanart={screenshot} {caption} {showLine} {cardTitle} />

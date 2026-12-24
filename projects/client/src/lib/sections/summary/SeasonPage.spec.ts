@@ -1,20 +1,22 @@
+import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
+import { SILO_SEASON_ALL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_ALL_LISTS_URL.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
 import { toTraktRating } from '$lib/utils/formatting/number/toTraktRating.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
-import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { server } from '$mocks/server.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -27,10 +29,6 @@ const setLayout = fakeLayouts({
 
 const historyButton = () =>
   screen.findByRole('button', { name: /^100% watched/ });
-
-function findBreadcrumb() {
-  return screen.findByRole('heading', { level: 2, name: 'Silo' });
-}
 
 function serveSeasonsWithSpecials() {
   server.use(
@@ -88,6 +86,7 @@ describe('component: SeasonPage', () => {
       expect(within(crumb).getByRole('link', { name: 'Silo' }))
         .toHaveAttribute('href', '/shows/silo');
       expect(crumb).toHaveTextContent(/^Silo$/);
+      expect(crumb.querySelector('[aria-current]')).toBeNull();
     });
 
     it("should draw the show's fanart behind the title", async () => {
@@ -157,13 +156,12 @@ describe('component: SeasonPage', () => {
         .toHaveTextContent('1x01 Freedom Day');
     });
 
-    it('should count the lists in the sidebar', async () => {
-      const lists = toGroupedNumber(SeasonSiloStatsMappedMock.lists);
-      renderPage();
-
-      expect(await screen.findByRole('link', { name: `${lists} Lists` }))
-        .toHaveAttribute('href', '#lists');
-    });
+    it("should count every list holding the season in the sidebar, its icon on the page of every type, and link the block to the shown type's page", () =>
+      expectSidebarListsCount({
+        allListsUrl: SILO_SEASON_ALL_LISTS_URL,
+        path: '/shows/silo/seasons/1',
+        renderPage,
+      }));
 
     it("should link the season's poster to the show", async () => {
       const { container } = renderPage();
@@ -222,9 +220,7 @@ describe('component: SeasonPage', () => {
 
       expect(await within(block).findByRole('tab', { selected: true }))
         .toHaveTextContent(`Season Regulars ${cast.length}`);
-      expect(
-        within(block).getAllByRole('tab').map((tab) => tab.textContent?.trim()),
-      ).toEqual([
+      expect(tabTexts(block)).toEqual([
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);

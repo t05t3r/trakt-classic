@@ -24,7 +24,10 @@ export type OptimisticWrite = {
   keepUntil?: ReadonlyArray<QueryKey> | 'session';
 };
 
-type BoundArgs = Pick<OptimisticWrite, 'keys' | 'invalidation' | 'keepUntil'>;
+type BoundArgs = Pick<
+  OptimisticWrite,
+  'keys' | 'invalidation' | 'keepUntil' | 'supersede'
+>;
 type CallArgs = Pick<OptimisticWrite, 'value' | 'task'>;
 
 export function useOptimisticWrite() {

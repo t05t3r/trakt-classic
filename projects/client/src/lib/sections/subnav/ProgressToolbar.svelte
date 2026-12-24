@@ -14,8 +14,8 @@
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
-  import ItemCountStat from './ItemCountStat.svelte';
-  import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
+  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from './_internal/PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
   import SubnavToolbar from './SubnavToolbar.svelte';
@@ -83,7 +83,7 @@
           unit: 'episodes',
         })}
       />
-      <ItemCountStat itemCount={totals.shows} unit="shows" wideLabel />
+      <ItemCountStat itemCount={totals.shows} unit="shows" labelShown="wide" />
     {/if}
   {/snippet}
   {#snippet options()}

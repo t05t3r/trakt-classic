@@ -6,6 +6,7 @@ import type {
   HistoryItemType,
 } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
+import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
 import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
 import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
 import {
@@ -39,8 +40,6 @@ export type HistoryParams = PageParam & {
 const GENRE_SLUG = /^[a-z0-9-]+$/;
 
 const isGenreSlug = (value: string) => GENRE_SLUG.test(value);
-
-const ANY_VALUE = { values: () => true, fallback: null };
 
 const NO_ITEM = { movie: null, episode: null, show: null, season: null };
 

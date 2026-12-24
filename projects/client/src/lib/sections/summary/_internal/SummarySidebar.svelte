@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
+  import SeeMoreIcon from '$lib/components/headers/SeeMoreIcon.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import SummaryPosterImage from './SummaryPosterImage.svelte';
@@ -18,7 +20,7 @@
       <li class="sidebar-section">
         <a
           class="sidebar-section-link"
-          href="#{section.id}"
+          href={section.href ? resolve(section.href) : `#${section.id}`}
           aria-current={isActive ? 'true' : undefined}
         >
           {section.count === undefined
@@ -28,6 +30,15 @@
               unit: section.label,
             })}
         </a>
+        {#if section.more}
+          <a
+            class="sidebar-section-more"
+            href={resolve(section.more.href)}
+            aria-label={section.more.label}
+          >
+            <SeeMoreIcon />
+          </a>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -69,28 +80,38 @@
       margin: var(--ni-10) var(--ni-0) var(--ni-0);
 
       .sidebar-section {
+        display: flex;
+        align-items: center;
         border-block-end: var(--border-thickness-xxs) solid var(--color-border);
       }
     }
 
-    .sidebar-section-link {
+    .sidebar-section-link,
+    .sidebar-section-more {
       @include muted-heading-label;
 
-      display: block;
       padding-block: var(--ni-7);
       line-height: var(--line-height-text);
-      text-decoration: none;
-      transition: color var(--transition-default);
+    }
+
+    .sidebar-section-link {
+      flex: 1;
+      display: block;
 
       &[aria-current='true'] {
         color: var(--color-link);
       }
 
-      @include for-mouse {
-        &:hover {
-          color: var(--color-text-primary);
-        }
-      }
+      // Its hover is as specific as the current rule above, so it has to come later to win.
+      @include tinted-link-style(var(--color-text-primary));
+    }
+
+    // Padded at its start too, its icon alone too narrow a target.
+    .sidebar-section-more {
+      @include tinted-link-style;
+
+      display: inline-flex;
+      padding-inline-start: var(--ni-6);
     }
 
     .sidebar-links {

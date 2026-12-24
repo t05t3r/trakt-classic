@@ -1,7 +1,5 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
-  import { hasEpisodeTypeTag } from '$lib/components/badges/hasEpisodeTypeTag.ts';
   import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import CountTitle from '$lib/components/text/CountTitle.svelte';
@@ -91,13 +89,10 @@
       {@const airLine = toAirLine(episode)}
       <div class="episode-row" data-layout="grid">
         <div class="episode-card" data-grid-column>
-          <EpisodeFanartCard {show} {episode} titles="phone" />
+          <EpisodeFanartCard {show} {episode} cardTitle="phone" />
         </div>
         <div class="under-info" data-grid-column>
           <div class="titles">
-            {#if hasEpisodeTypeTag(episode.type)}
-              <div class="type-tag"><EpisodeTypeTag type={episode.type} /></div>
-            {/if}
             <h3 class="episode-title">
               <a
                 class="title-link"
@@ -115,11 +110,9 @@
             {/if}
           </div>
           {#if episode.overview}
-            <div class="overview">
-              <ClampedText>
-                <p>{episode.overview}</p>
-              </ClampedText>
-            </div>
+            <ClampedText fit="container">
+              <p>{episode.overview}</p>
+            </ClampedText>
           {/if}
         </div>
       </div>
@@ -148,6 +141,12 @@
     .under-info {
       --grid-column-span-tablet: var(--episode-info-column-span-tablet);
       --grid-column-span-desktop: var(--episode-info-column-span-desktop);
+      --clamp-shade-color: var(--color-surface);
+
+      display: flex;
+      flex-direction: column;
+      // Clear of the card's quick-icons strip, the overview ends at the image's bottom.
+      padding-block-end: var(--quick-icons-height);
 
       @include for-mobile {
         display: none;
@@ -155,14 +154,11 @@
     }
 
     .titles {
+      margin-block-end: var(--ni-15);
       margin-inline-start: var(--ni-neg-20);
       padding-block: var(--ni-10) var(--ni-8);
       padding-inline: var(--ni-20) var(--ni-0);
       background: var(--color-surface-menu);
-    }
-
-    .type-tag {
-      line-height: var(--line-height-heading);
     }
 
     .episode-title {
@@ -171,14 +167,9 @@
     }
 
     .title-link {
-      color: var(--color-text-primary);
-      text-decoration: none;
-    }
+      @include inherited-link-style;
 
-    @include for-mouse {
-      .title-link:hover {
-        text-decoration: underline;
-      }
+      color: var(--color-text-primary);
     }
 
     .title-sxe {
@@ -187,12 +178,6 @@
 
     .air-line {
       font-size: var(--font-size-small);
-    }
-
-    .overview {
-      --clamp-shade-color: var(--color-surface);
-
-      margin-block-start: var(--ni-15);
     }
   }
 </style>

@@ -4,7 +4,9 @@ import type {
 } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 
-// Distributive, so the bare type is a union that a check on `view` narrows.
-export type ProgressFilters<V extends ProgressView = ProgressView> = V extends
-  ProgressView ? Readonly<{ view: V; sort: SortParam<ProgressSortBy<V>> }>
-  : never;
+// A union over the views, so a check on `view` narrows the sort's names.
+export type ProgressFilters = {
+  [V in ProgressView]: Readonly<
+    { view: V; sort: SortParam<ProgressSortBy<V>> }
+  >;
+}[ProgressView];

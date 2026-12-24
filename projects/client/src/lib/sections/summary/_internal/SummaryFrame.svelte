@@ -65,12 +65,17 @@
       count: stats?.comments,
       content: commentsContent,
     },
-    {
+    // A title on no list has no lists block to link.
+    ...(lists.status.kind === 'empty' || lists.count === 0 ? [] : [{
       id: 'lists',
-      label: m.page_title_lists(),
-      count: stats?.lists,
+      label: countText.word({ count: lists.count, unit: 'lists' }),
+      count: lists.count,
+      more: {
+        href: lists.urlOf('all'),
+        label: m.link_text_lists_see_all(),
+      },
       content: listsContent,
-    },
+    }]),
   ]);
 </script>
 
@@ -96,7 +101,7 @@
 {/snippet}
 
 {#snippet listsContent()}
-  <ListsBlock status={lists} />
+  <ListsBlock status={lists.status} urlOf={lists.urlOf} target={media} />
 {/snippet}
 
 {#snippet mobilePoster()}

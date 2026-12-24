@@ -1,6 +1,6 @@
 <script lang="ts">
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import type { PrevNextNavProps } from '$lib/components/pagination/PrevNextNavProps.ts';
+  import { toPageSteps } from '$lib/components/pagination/toPageSteps.ts';
   import {
     type DiscoverListReading,
     type DiscoverListValues,
@@ -12,9 +12,8 @@
     type HeldCounts,
     holdSettledCounts,
   } from '$lib/sections/lists/holdSettledCounts.ts';
-  import ListReader from '$lib/sections/lists/ListReader.svelte';
+  import ListReader from '$lib/features/query/ListReader.svelte';
   import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import DiscoverListPage from './DiscoverListPage.svelte';
   import type { DiscoverPagedPageProps } from './DiscoverPagedPageProps.ts';
@@ -39,21 +38,6 @@
 
   const read = (current: DiscoverListValues) =>
     useDiscoverList({ values: current, watched, replacePage });
-
-  const toSteps = (
-    { current, total }: DiscoverListReading['pages'],
-  ): PrevNextNavProps => ({
-    prev: {
-      href: current > FIRST_PAGE ? $pageHref(current - 1) : null,
-      label: m.button_label_previous_page(),
-    },
-    next: {
-      href: total !== undefined && current < total
-        ? $pageHref(current + 1)
-        : null,
-      label: m.button_label_next_page(),
-    },
-  });
 </script>
 
 <ListReader {values} {read}>
@@ -68,7 +52,7 @@
           meta={counts.meta}
           status={live?.status ?? LOADING_STATUS}
           emptyText={m.text_discover_empty_list()}
-          steps={toSteps(counts.pages)}
+          steps={toPageSteps({ pages: counts.pages, hrefOf: $pageHref })}
           eye={{ value: $watched, onValueChange: setWatched }}
           onPeriodChange={setPeriod}
         />

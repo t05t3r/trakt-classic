@@ -1,6 +1,7 @@
+import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
+import { SILO_EPISODE_ALL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_ALL_LISTS_URL.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
 import { SILO_EPISODE_SUMMARY_URL } from '$mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
@@ -10,13 +11,14 @@ import { SILO_SEASON_ONE_EPISODES_URL } from '$mocks/data/shows/SILO_SEASON_ONE_
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
 import { EpisodeSiloPeopleMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
-import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { follows } from '$test/beds/dom/follows.ts';
+import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
+import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
+import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import type { EpisodeResponse } from '@trakt/api';
@@ -32,10 +34,6 @@ const setLayout = fakeLayouts({
 
 function serveEpisode(body: EpisodeResponse) {
   server.use(http.get(SILO_EPISODE_SUMMARY_URL, () => HttpResponse.json(body)));
-}
-
-function findBreadcrumb() {
-  return screen.findByRole('heading', { level: 2, name: /^Silo:/ });
 }
 
 function findSwitcher() {
@@ -94,20 +92,18 @@ describe('component: EpisodePage', () => {
 
       const crumb = await findBreadcrumb();
 
-      expect(within(crumb).getByRole('link', { name: 'Silo:' }))
+      expect(within(crumb).getByRole('link', { name: 'Silo' }))
         .toHaveAttribute('href', '/shows/silo');
       expect(within(crumb).getByRole('link', { name: 'Season 1' }))
         .toHaveAttribute('href', '/shows/silo/seasons/1');
-      expect(crumb).toHaveTextContent(/^Silo: Season 1$/);
+      expect(crumb).toHaveTextContent(/^Silo\s?\/\s?Season 1$/);
+      expect(crumb.querySelector('[aria-current]')).toBeNull();
     });
 
-    it('should tag a premiere above the breadcrumb', async () => {
+    it('should tag a premiere after the breadcrumb, in its bar', async () => {
       renderPage();
 
-      const crumb = await findBreadcrumb();
-      const tag = screen.getByText('Series Premiere');
-
-      expect(follows(tag, crumb)).toBe(true);
+      expectTagAfterBreadcrumb(await findBreadcrumb(), 'Series Premiere');
     });
 
     it('should tag no regular episode', async () => {
@@ -163,13 +159,12 @@ describe('component: EpisodePage', () => {
   });
 
   describe('the info column', () => {
-    it('should count the lists in the sidebar', async () => {
-      const lists = toGroupedNumber(EpisodeSiloStatsMappedMock.lists);
-      renderPage();
-
-      expect(await screen.findByRole('link', { name: `${lists} Lists` }))
-        .toHaveAttribute('href', '#lists');
-    });
+    it("should count every list holding the episode in the sidebar, its icon on the page of every type, and link the block to the shown type's page", () =>
+      expectSidebarListsCount({
+        allListsUrl: SILO_EPISODE_ALL_LISTS_URL,
+        path: '/shows/silo/seasons/1/episodes/1',
+        renderPage,
+      }));
 
     it("should link the season's poster to the season", async () => {
       const { container } = renderPage();
@@ -220,9 +215,7 @@ describe('component: EpisodePage', () => {
 
       expect(await within(block).findByRole('tab', { selected: true }))
         .toHaveTextContent(`Season Regulars ${cast.length}`);
-      expect(
-        within(block).getAllByRole('tab').map((tab) => tab.textContent?.trim()),
-      ).toEqual([
+      expect(tabTexts(block)).toEqual([
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);

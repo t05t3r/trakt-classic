@@ -136,6 +136,7 @@ describe('component: DropdownButton', () => {
   it.each([
     { variant: undefined, expected: 'default' },
     { variant: 'icon' as const, expected: 'icon' },
+    { variant: 'title' as const, expected: 'title' },
   ])('should take the $expected look', ({ variant, expected }) => {
     render(DropdownButton, {
       props: { label: 'Filters', variant, children: glyphSnippet },
@@ -143,6 +144,21 @@ describe('component: DropdownButton', () => {
 
     expect(button('Filters')).toHaveAttribute('data-variant', expected);
   });
+
+  it.each([
+    { variant: 'default' as const, wraps: false },
+    { variant: 'icon' as const, wraps: false },
+    { variant: 'title' as const, wraps: true },
+  ])(
+    'should let its label wrap only in the title look, here $variant',
+    ({ variant, wraps }) => {
+      render(DropdownButton, {
+        props: { label: 'Type', variant, children: menuLabel },
+      });
+
+      expect(button('Type').classList.contains('no-wrap')).toBe(!wraps);
+    },
+  );
 
   it.each([
     { font: undefined, expected: 'body' },

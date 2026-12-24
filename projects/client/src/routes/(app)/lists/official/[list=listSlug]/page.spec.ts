@@ -1,3 +1,5 @@
+import { listSummaryQuery } from '$lib/requests/queries/lists/listSummaryQuery.ts';
+import { time } from '$lib/utils/timing/time.ts';
 import { LIST_PAGE_SEARCH } from '$mocks/data/lists/LIST_PAGE_SEARCH.ts';
 import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
 import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
@@ -9,6 +11,8 @@ import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/Offi
 import { OwnerlessListSummaryResponseMock } from '$mocks/data/lists/response/OwnerlessListSummaryResponseMock.ts';
 import { LIST_SEARCH_URL } from '$mocks/data/search/LIST_SEARCH_URL.ts';
 import { server } from '$mocks/server.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -19,12 +23,14 @@ import { load } from './+page.ts';
 const SLUG = OfficialListSummaryResponseMock.ids.slug;
 const ID = `${OFFICIAL_LIST.id}`;
 
-const eventFor = (list: string) =>
+const loadFor = (list: string) =>
   mockLoadEvent({
     load,
     params: { list },
     url: `http://localhost${LIST_PAGE_SEARCH}`,
-  }).event;
+  });
+
+const eventFor = (list: string) => loadFor(list).event;
 
 const runLoad = async (list: string) => load(eventFor(list));
 
@@ -52,6 +58,44 @@ describe('load: official List', () => {
       });
     },
   );
+
+  it.each([
+    { name: 'slug', param: SLUG, url: OFFICIAL_LIST_SLUG_URL },
+    { name: 'id', param: ID, url: OFFICIAL_LIST_URL },
+  ])(
+    "should send one summary request for a $name and leave the summary where the page reads it by the List's id",
+    async ({ param, url }) => {
+      const { run, queryClient } = loadFor(param);
+
+      const requests = await captureRequests(run, { pathIncludes: '/lists/' });
+
+      expect(requests).toEqual([toRequestLabel('GET', url)]);
+      expect(
+        queryClient.getQueryData(
+          listSummaryQuery({ list: OFFICIAL_LIST }).queryKey,
+        ),
+      ).toEqual(OfficialListSummaryMappedMock);
+    },
+  );
+
+  it("should leave the slug's fetch time on the summary the page reads by the List's id", async () => {
+    const { run, queryClient } = loadFor(SLUG);
+    const slugKey = listSummaryQuery({
+      list: { kind: 'official', id: SLUG },
+    }).queryKey;
+    const fetchedAt = Date.now() - time.minutes(10);
+    queryClient.setQueryData(slugKey, OfficialListSummaryMappedMock, {
+      updatedAt: fetchedAt,
+    });
+
+    await run();
+
+    expect(
+      queryClient.getQueryState(
+        listSummaryQuery({ list: OFFICIAL_LIST }).queryKey,
+      )?.dataUpdatedAt,
+    ).toBe(fetchedAt);
+  });
 
   it('should raise a 404 for a List the API answers with no content', async () => {
     serveSlugSummary(() => new HttpResponse(null, { status: 204 }));

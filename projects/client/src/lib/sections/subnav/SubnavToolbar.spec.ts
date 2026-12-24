@@ -421,6 +421,26 @@ describe('section: SubnavToolbar', () => {
     });
   });
 
+  describe('without stats', () => {
+    const NO_STATS = { figures: undefined, stats: undefined };
+
+    it('should render the start, the options and the end', () => {
+      const { container } = renderToolbar(NO_STATS);
+
+      expect(root(container)).toHaveTextContent(/^Start Options End$/);
+    });
+
+    it("should keep the stats box, which holds the host's spinner", () => {
+      const { container } = renderToolbar({
+        ...NO_STATS,
+        host: { loading: true },
+      });
+
+      expect(pendingSpinnerOf(container)?.closest('.toolbar-stats'))
+        .toBeTruthy();
+    });
+  });
+
   describe('off the default', () => {
     it('should dot no gear while every control in the panel is at its default', () => {
       renderHost();

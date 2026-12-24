@@ -12,7 +12,7 @@
   import type { SeasonsListProps } from './SeasonsListProps.ts';
   import type { SeasonExpansion } from './toggleSeasonExpansion.ts';
 
-  const { show, describedBy, info }: SeasonsBoxProps = $props();
+  const { show, describedBy, canHide, info }: SeasonsBoxProps = $props();
 
   const listId = $props.id();
 
@@ -101,6 +101,7 @@
     <SeasonsList
       {show}
       {describedBy}
+      {canHide}
       {expansion}
       seasons={listing.seasons}
       hiddenRead={listing.hiddenRead}

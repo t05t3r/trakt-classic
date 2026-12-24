@@ -1,3 +1,6 @@
+import { SILO_SEASON_ALL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_ALL_LISTS_URL.ts';
+import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
+import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
 import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
@@ -360,15 +363,25 @@ describe('store: useSeason', () => {
   });
 
   describe('lists', () => {
-    it('should read the official lists, then the personal ones', async () => {
+    it('should read the official and the personal lists apart', async () => {
       const { listsStatus } = await renderSeason();
 
       const ready = await nextOf(listsStatus, 'ready');
 
-      expect(ready.data).toEqual([
-        ...OfficialListsMappedMock,
-        ...SiloListsMappedMock,
-      ]);
+      expect(ready.data).toEqual({
+        official: { lists: OfficialListsMappedMock, count: undefined },
+        personal: { lists: SiloListsMappedMock, count: undefined },
+      });
+    });
+
+    it('should count every list of any type that holds the season', async () => {
+      await expectListsCount({
+        url: SILO_SEASON_ALL_LISTS_URL,
+        body: SiloListsResponseMock,
+        itemCount: 2,
+        useCount: () =>
+          useSeason(valueObservable(SILO_SEASON_PARAMS)).listsCount,
+      });
     });
   });
 

@@ -35,15 +35,14 @@
     align-items: center;
 
     .navbar-link {
+      @include tinted-link-style;
+
       margin-inline: var(--ni-neg-4);
       padding: var(--ni-10) var(--ni-16);
       color: var(--color-text-primary);
       font-size: var(--font-size-nav);
-      text-decoration: none;
       text-shadow: var(--text-shadow-on-image);
-      transition: color var(--transition-default);
 
-      &:hover,
       &[aria-current='page'] {
         color: var(--color-link);
       }

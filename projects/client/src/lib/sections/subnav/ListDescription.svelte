@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
 
@@ -9,7 +10,7 @@
   <ContainerPage>
     <div class="list-description-text">
       <ClampedText>
-        <p class="list-description-paragraph">{text}</p>
+        <MarkdownBody markdown={text} />
       </ClampedText>
     </div>
   </ContainerPage>
@@ -25,12 +26,12 @@
     line-height: var(--line-height-text);
 
     .list-description-text {
-      padding-block-start: var(--ni-10);
-    }
+      padding-block: var(--ni-10);
 
-    .list-description-paragraph {
-      margin-block: var(--ni-0) var(--ni-10);
-      margin-inline: var(--ni-0);
+      // The page's text size, set on every paragraph, would beat the size it inherits.
+      :global(p) {
+        font-size: inherit;
+      }
     }
   }
 </style>

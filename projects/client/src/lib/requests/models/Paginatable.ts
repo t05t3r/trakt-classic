@@ -6,6 +6,8 @@ const PaginatedPageMetaSchema = z.object({
   total: z.number(),
   itemCount: z.number().optional(),
   trendingUserCount: z.number().optional(),
+  // The List's total runtime in minutes.
+  listTotalRuntime: z.number().optional(),
 });
 
 const InfinitePageMetaSchema = z.object({

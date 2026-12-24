@@ -1,30 +1,39 @@
-import type { ListResponse } from '@trakt/api';
-import { type ListPrivacy, ListPrivacySchema } from '../models/ListPrivacy.ts';
-import { type ListType, ListTypeSchema } from '../models/ListType.ts';
+import { listResponseSchema } from '@trakt/api';
+import { z } from 'zod';
+import { ListPrivacySchema } from '../models/ListPrivacy.ts';
+import { ListTypeSchema } from '../models/ListType.ts';
 import type { MediaListSummary } from '../models/MediaListSummary.ts';
+import { SortDirectionSchema } from '../models/SortDirection.ts';
 import { mapToPoster } from './mapToPoster.ts';
-import { mapToUserProfile } from './mapToUserProfile.ts';
+import { mapToUserProfile, ProfileFieldsSchema } from './mapToUserProfile.ts';
+import { parsedOr } from './parsedOr.ts';
 
-function mapToType(type: string): ListType {
-  const parsed = ListTypeSchema.safeParse(type);
-  if (parsed.success) {
-    return parsed.data;
-  }
+// The fields a row reads, loose where its mapping takes any string.
+export const ListSummaryFieldsSchema = listResponseSchema.pick({
+  name: true,
+  description: true,
+  display_numbers: true,
+  allow_comments: true,
+  item_count: true,
+  total_runtime: true,
+  comment_count: true,
+  likes: true,
+  ids: true,
+  images: true,
+}).extend({
+  privacy: z.string(),
+  type: z.string(),
+  sort_by: z.string(),
+  sort_how: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  user: ProfileFieldsSchema,
+});
 
-  return 'personal';
-}
-
-function mapToPrivacy(privacy: string): ListPrivacy {
-  const parsed = ListPrivacySchema.safeParse(privacy);
-  if (parsed.success) {
-    return parsed.data;
-  }
-
-  return 'public';
-}
+export type ListSummaryFields = z.infer<typeof ListSummaryFieldsSchema>;
 
 export function mapToMediaListSummary(
-  listResponse: ListResponse,
+  listResponse: ListSummaryFields,
 ): MediaListSummary {
   return {
     id: listResponse.ids.trakt,
@@ -35,13 +44,29 @@ export function mapToMediaListSummary(
     user: mapToUserProfile(listResponse.user),
     count: listResponse.item_count,
     likeCount: listResponse.likes,
+    commentCount: listResponse.comment_count,
+    allowComments: listResponse.allow_comments,
+    createdAt: new Date(listResponse.created_at),
     updatedAt: new Date(listResponse.updated_at),
-    sortHow: listResponse.sort_how,
+    sortHow: parsedOr({
+      schema: SortDirectionSchema,
+      value: listResponse.sort_how,
+      fallback: 'asc',
+    }),
     sortBy: listResponse.sort_by,
     posters: (listResponse.images?.posters ?? [])
       .map((poster) => mapToPoster({ poster: [poster] })),
-    type: mapToType(listResponse.type),
-    privacy: mapToPrivacy(listResponse.privacy),
+    type: parsedOr({
+      schema: ListTypeSchema,
+      value: listResponse.type,
+      fallback: 'personal',
+    }),
+    privacy: parsedOr({
+      schema: ListPrivacySchema,
+      value: listResponse.privacy,
+      fallback: 'public',
+    }),
     displayNumbers: listResponse.display_numbers,
+    totalRuntime: listResponse.total_runtime,
   };
 }

@@ -1,28 +1,50 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import Certification from '$lib/components/badges/Certification.svelte';
+  import SegmentBar from '$lib/components/link/SegmentBar.svelte';
+  import * as m from '$lib/features/i18n/messages.ts';
   import HeroBackdrop from '$lib/features/image/components/HeroBackdrop.svelte';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import { useHydrated } from '$lib/utils/hydration/hydration.ts';
+  import HeroTag from './_internal/HeroTag.svelte';
   import type { SummaryHeroProps } from './_internal/SummaryHeroProps.ts';
 
   const {
     backdrop,
     title,
+    titleHref,
     sxe,
     year,
     yearZoned,
     certification,
-    breadcrumb,
-    premiere,
+    current,
+    crumbs = [],
+    tag,
     poster,
     ratings,
     neighbours,
   }: SummaryHeroProps = $props();
 
   const hydrated = useHydrated();
+  const hasPages = $derived(Boolean(current) || crumbs.length > 0);
 </script>
 
-<section class="trakt-summary-hero">
+{#snippet titleText()}
+  {#if sxe}
+    {sxe}
+    <span class="hero-title-main">{title}</span>
+  {:else}
+    {title}
+  {/if}
+{/snippet}
+
+{#snippet heroTag()}
+  {#if tag}
+    <div class="hero-bar-tags"><HeroTag {...tag} /></div>
+  {/if}
+{/snippet}
+
+<section class="trakt-summary-hero" class:has-ratings={ratings !== undefined}>
   <HeroBackdrop src={backdrop} position="hero" />
   <div class="hero-shade"></div>
   {#if neighbours}
@@ -35,19 +57,32 @@
     <ContainerPage>
       <div data-layout="grid">
         <div class="hero-title-column" data-grid-column>
-          {#if premiere}
-            <div class="hero-premiere">{@render premiere()}</div>
+          <!-- A second copy, shown on phones alone, in place of the bar's. -->
+          {#if hasPages && tag}
+            <div class="hero-mobile-tags">
+              <SegmentBar
+                label={m.label_breadcrumb_navigation()}
+                links={[]}
+                end={heroTag}
+              />
+            </div>
           {/if}
-          {#if breadcrumb}
-            <h2 class="hero-breadcrumb">{@render breadcrumb()}</h2>
+          {#if hasPages || tag}
+            <div class="hero-bar">
+              <SegmentBar
+                label={m.label_breadcrumb_navigation()}
+                {current}
+                links={crumbs}
+                end={heroTag}
+              />
+            </div>
           {/if}
           <!-- No whitespace between the year and the chip: the chip's margin is the whole gap. -->
           <h1 class="hero-title" data-variant={sxe ? 'episode' : undefined}>
-            {#if sxe}
-              {sxe}
-              <span class="hero-title-main">{title}</span>
+            {#if titleHref}
+              <a class="hero-link" href={resolve(titleHref)}>{@render titleText()}</a>
             {:else}
-              {title}
+              {@render titleText()}
             {/if}
             {#if year != null && (!yearZoned || $hydrated)}
               <span class="hero-year">{year}</span>
@@ -88,7 +123,8 @@
       inset-block-end: var(--ni-70);
     }
 
-    .hero-mobile-poster {
+    .hero-mobile-poster,
+    .hero-mobile-tags {
       display: none;
     }
 
@@ -112,25 +148,20 @@
       @include summary-info-column;
     }
 
-    .hero-breadcrumb {
-      margin: var(--ni-0) var(--ni-0) var(--ni-5);
-      color: var(--color-text-secondary);
-      font-size: var(--font-size-hero-breadcrumb);
-      font-weight: var(--font-weight-heading);
-      line-height: var(--line-height-heading);
-      text-shadow: var(--text-shadow-on-image);
+    .hero-bar {
+      margin-block-end: var(--ni-8);
+    }
 
-      :global(a) {
-        color: var(--color-text-secondary);
-        text-decoration: none;
-        transition: color var(--transition-default);
-      }
+    .hero-bar-tags {
+      display: flex;
+      flex: none;
+    }
 
-      @include for-mouse {
-        :global(a:hover) {
-          color: var(--color-accent);
-        }
-      }
+    // A linked title keeps its heading's colour until hovered.
+    .hero-link {
+      @include tinted-link-style(var(--color-accent));
+
+      color: inherit;
     }
 
     .hero-title {
@@ -139,10 +170,6 @@
       font-weight: var(--font-weight-heading);
       line-height: var(--line-height-hero-title);
       text-shadow: var(--text-shadow-on-image);
-    }
-
-    .hero-premiere {
-      line-height: var(--line-height-heading);
     }
 
     .hero-title[data-variant='episode'] .hero-title-main {
@@ -180,6 +207,30 @@
       // The column clears the poster's slot whether or not a poster fills it.
       .hero-title-column {
         margin-inline-start: var(--ni-80);
+      }
+
+      .hero-mobile-tags {
+        display: block;
+        margin-block-end: var(--ni-2);
+
+        & + .hero-bar .hero-bar-tags {
+          display: none;
+        }
+      }
+
+      .hero-bar {
+        margin-block-end: var(--ni-6);
+      }
+    }
+
+    // With no ratings bar, the title and the shade drop into its place at every width.
+    &:not(.has-ratings) {
+      .hero-shade {
+        inset-block-end: var(--ni-0);
+      }
+
+      .hero-title-block {
+        inset-block-end: var(--ni-10);
       }
     }
   }

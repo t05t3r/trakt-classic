@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListReader from '$lib/sections/lists/ListReader.svelte';
+  import ListReader from '$lib/features/query/ListReader.svelte';
   import type { Observable } from 'rxjs';
 
   type HostValues = Readonly<{ key: string }>;

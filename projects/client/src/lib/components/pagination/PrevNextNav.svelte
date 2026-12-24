@@ -40,19 +40,16 @@
       display: flex;
       align-items: center;
       gap: var(--ni-5);
-      color: var(--color-link);
-      text-decoration: none;
+    }
+
+    // A step to nowhere has no `href`, so it takes no hover.
+    :global(.prev-next-step[href]) {
+      @include content-link-style;
     }
 
     :global(.prev-next-step[aria-disabled='true']) {
       color: var(--color-prev-next-disabled);
       cursor: default;
-    }
-
-    @include for-mouse {
-      :global(.prev-next-step[href]:hover) {
-        text-decoration: underline;
-      }
     }
 
     :global(.prev-next-icon) {

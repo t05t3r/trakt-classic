@@ -19,6 +19,7 @@
     actions,
     badges,
     progress,
+    chips,
     showHref,
     showLead,
     subtitle,
@@ -30,7 +31,10 @@
 
   let isInView = $state(false);
 
-  const tooltip = $derived(toCardTooltip(media, tooltipLine));
+  const tooltip = $derived({
+    ...toCardTooltip(media, tooltipLine),
+    isPassThrough: true,
+  });
   const heading = $derived(toCardHeading(media));
   const showTitle = $derived('show' in media ? media.show : undefined);
   const posterLabel = $derived(
@@ -56,29 +60,42 @@
   {#if rank}
     <div class="poster-rank">{@render rank()}</div>
   {/if}
-  <!-- Named by its own label, then by what its badges say. -->
-  <!-- The tooltip opens outside the poster, over links whose press it must not take. -->
-  <a
-    {id}
-    class="poster"
-    href={resolve(href)}
-    aria-label={posterLabel}
-    aria-labelledby="{id} {badgesId}"
-    {@attach hint(() => ({ ...tooltip, isPassThrough: true }))}
-  >
-    {@render image()}
-    <span id={badgesId} class="poster-badges">
-      {@render badges?.()}
-      {#if droppedAt}
-        <DroppedBadge {droppedAt} />
+  {#if media.type === 'person'}
+    <!-- The name links to the same page. -->
+    <a
+      class="poster"
+      href={resolve(href)}
+      tabindex="-1"
+      aria-hidden="true"
+      {@attach hint(() => tooltip)}
+    >
+      {@render image()}
+    </a>
+  {:else}
+    <!-- Named by its own label, then by what its badges say. -->
+    <!-- The tooltip opens outside the poster, over links whose press it must not take. -->
+    <a
+      {id}
+      class="poster"
+      href={resolve(href)}
+      aria-label={posterLabel}
+      aria-labelledby="{id} {badgesId}"
+      {@attach hint(() => tooltip)}
+    >
+      {@render image()}
+      <span id={badgesId} class="poster-badges">
+        {@render badges?.()}
+        {#if droppedAt}
+          <DroppedBadge {droppedAt} />
+        {/if}
+      </span>
+    </a>
+    <div class="poster-strip">
+      {#if isInView && actions}
+        {@render actions()}
       {/if}
-    </span>
-  </a>
-  <div class="poster-strip">
-    {#if isInView && actions}
-      {@render actions()}
-    {/if}
-  </div>
+    </div>
+  {/if}
   <div class="titles" class:has-progress={progress != null}>
     {#if progress}
       <div class="card-progress">{@render progress()}</div>
@@ -86,7 +103,7 @@
     <!-- The tooltip opens over the strip's icons, whose press it must not take. -->
     <h3
       class="card-title"
-      {@attach hint(() => ({ content: heading, isPassThrough: true }))}
+      {@attach hint(() => tooltip)}
     >
       <a class="title-link ellipsis" href={resolve(href)}>
         {#if media.type === 'episode'}
@@ -100,6 +117,9 @@
         {/if}
       </a>
     </h3>
+    {#if chips}
+      <div class="card-chips">{@render chips()}</div>
+    {/if}
     {#if show}
       <h4 class="card-subtitle">
         {#if showLead}
@@ -135,10 +155,9 @@
     position: relative;
 
     .poster-rank {
-      position: absolute;
-      inset-block-start: var(--ni-neg-11);
+      @include rank-overhang;
+
       left: 50%;
-      z-index: var(--layer-raised);
       transform: translateX(-50%);
     }
 
@@ -208,15 +227,11 @@
     .title-link,
     .show-link {
       @include clipped-inline-box;
-      text-decoration: none;
+      @include inherited-link-style;
     }
 
     .title-link {
       color: var(--color-text-primary);
-    }
-
-    .show-link {
-      color: inherit;
     }
 
     .show-row {
@@ -239,6 +254,49 @@
       font-weight: var(--font-weight-heading-light);
       font-size: var(--font-size-card-subtitle);
       line-height: var(--line-height-card-subtitle);
+    }
+
+    // Each chip leaves a gap after it, so a gap as wide before the row centres it.
+    .card-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-block-start: var(--ni-5);
+      // Beside the margin each chip leaves under it.
+      padding-block-end: var(--ni-5);
+      padding-inline-start: var(--ni-5);
+    }
+
+    &[data-type='person'] {
+      .titles {
+        margin-block-end: var(--ni-0);
+      }
+
+      .card-title {
+        margin-block-start: var(--ni-8);
+        font-size: var(--font-size-text);
+      }
+
+      // The ring drawn on the headshot takes this colour.
+      .poster {
+        color: inherit;
+      }
+
+      // No part of a person's card changes under a hover.
+      .title-link:hover {
+        text-decoration: none;
+      }
+
+      // The name is the one tab stop, and its ring shows on the headshot.
+      .title-link:focus-visible {
+        outline: none;
+      }
+
+      &:has(.title-link:focus-visible) .poster::after {
+        @include focus-ring-copy(auto);
+
+        outline-offset: var(--ni-neg-1);
+      }
     }
   }
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ClearButton from '$lib/components/buttons/ClearButton.svelte';
+  import FilterBanner from '$lib/components/headers/FilterBanner.svelte';
   import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
   import type { HistoryEntry } from '$lib/features/history/stores/useHistoryItems.ts';
   import * as m from '$lib/features/i18n/messages.ts';
@@ -56,78 +56,56 @@
   const names = $derived(shown && toNames(item, shown));
 </script>
 
-<div class="trakt-history-item-banner">
+{#snippet image()}
   {#if !isEmpty}
     <div class="banner-image">
       <LazyImage src={shown && toImage(item, shown)} alt="" kind="fanart" />
     </div>
   {/if}
-  <div class="banner-text">
-    <span class="banner-line">
-      {isEmpty ? m.text_history_item_empty() : LINES[item.type]()}
-    </span>
-    {#if names?.parent}
-      <span class="banner-parent">{names.parent}</span>
-    {/if}
-    {#if names}
-      <span class="banner-title">
-        <span class="banner-name">{names.name}</span>
-        {#if names.year}
-          <span class="banner-year">{names.year}</span>
-        {/if}
-      </span>
-    {/if}
-  </div>
-  <ClearButton label={m.link_label_history_all()} onclick={onClear} />
-</div>
+{/snippet}
+
+{#snippet above()}
+  {#if names?.parent}
+    <span class="banner-parent">{names.parent}</span>
+  {/if}
+{/snippet}
+
+{#snippet after()}
+  {#if names?.year}
+    <span class="banner-year">{names.year}</span>
+  {/if}
+{/snippet}
+
+<FilterBanner
+  line={isEmpty ? m.text_history_item_empty() : LINES[item.type]()}
+  name={names?.name}
+  clearLabel={m.link_label_history_all()}
+  {onClear}
+  {image}
+  {above}
+  {after}
+/>
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  .trakt-history-item-banner {
-    display: flex;
-    align-items: center;
-    gap: var(--ni-20);
+  .banner-image {
+    flex-shrink: 0;
+    overflow: hidden;
+    width: var(--ni-120);
+    border-radius: var(--border-radius-l);
 
-    .banner-image {
-      flex-shrink: 0;
-      overflow: hidden;
-      width: var(--ni-120);
-      border-radius: var(--border-radius-l);
-
-      @include for-mobile {
-        width: var(--ni-80);
-      }
+    @include for-mobile {
+      width: var(--ni-80);
     }
+  }
 
-    .banner-text {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: var(--ni-2);
-      min-width: var(--ni-0);
-    }
+  .banner-parent {
+    font-size: var(--font-size-button);
+  }
 
-    .banner-line {
-      color: var(--color-text-help);
-      font-size: var(--font-size-tag);
-      letter-spacing: var(--ni-1);
-      text-transform: uppercase;
-    }
-
-    .banner-parent {
-      font-size: var(--font-size-button);
-    }
-
-    .banner-name {
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-h3);
-      font-weight: var(--font-weight-heading);
-    }
-
-    .banner-year {
-      color: var(--color-text-help);
-      font-size: var(--font-size-small);
-    }
+  .banner-year {
+    color: var(--color-text-help);
+    font-size: var(--font-size-small);
   }
 </style>

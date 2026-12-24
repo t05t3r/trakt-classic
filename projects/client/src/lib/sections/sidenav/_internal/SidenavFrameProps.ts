@@ -4,6 +4,8 @@ import type { Snippet } from 'svelte';
 
 export type SidenavFrameProps = {
   title: string;
+  // A menu that stands as the heading line, between the carets, with the title above it.
+  titleMenu?: Snippet;
   prev?: StepLink;
   next?: StepLink;
   loading?: boolean;

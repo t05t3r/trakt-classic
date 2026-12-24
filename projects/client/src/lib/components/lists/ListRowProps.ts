@@ -5,12 +5,17 @@ export type ListRowProps = {
   name: string;
   // Links the name and the poster fan; without it both render plain.
   href?: Pathname;
-  owner: string | Snippet;
+  // At the title row's end.
+  tags?: Snippet;
+  // The owner's line, under the title row.
+  owner: Snippet;
+  // Markdown.
   description: string;
-  // Blank while it is undefined.
-  count?: number;
   posters: Snippet;
-  avatar: Snippet;
-  // A detail page's row: on phones, no description and no gap between rows.
-  variant?: 'summary';
+  // Over the front poster's top edge, outside the fan's link.
+  rank?: number;
+  // The stats row, at the foot of the row.
+  stats: Snippet;
+  // At the stats row's end.
+  actions?: Snippet;
 };

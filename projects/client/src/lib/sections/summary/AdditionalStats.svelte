@@ -62,15 +62,9 @@
     }
 
     .stats-link {
-      color: var(--color-text-primary);
-      text-decoration: none;
-      transition: color var(--transition-default);
+      @include tinted-link-style;
 
-      @include for-mouse {
-        &:hover {
-          color: var(--color-link);
-        }
-      }
+      color: var(--color-text-primary);
     }
 
     .stats-alt {

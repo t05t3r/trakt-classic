@@ -245,7 +245,7 @@ describe('CommentCard', () => {
         const { container } = renderCard({ comment: commentWithGif() });
 
         expect(gif()).toHaveAttribute('src', GIF_URL);
-        expect(container.querySelector('.trakt-comment-markdown'))
+        expect(container.querySelector('.trakt-markdown-body'))
           .toBeInTheDocument();
       });
 
@@ -261,7 +261,7 @@ describe('CommentCard', () => {
         });
 
         expect(gif()).toBeInTheDocument();
-        expect(container.querySelector('.trakt-comment-markdown'))
+        expect(container.querySelector('.trakt-markdown-body'))
           .not.toBeInTheDocument();
       });
 

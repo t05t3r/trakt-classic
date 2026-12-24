@@ -11,7 +11,11 @@ import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
+import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
 import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
+import { OFFICIAL_LIST_ITEMS_URL } from '$mocks/data/lists/OFFICIAL_LIST_ITEMS_URL.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { OfficialListItemsResponseMock } from '$mocks/data/lists/response/OfficialListItemsResponseMock.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
@@ -42,7 +46,9 @@ import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
+import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
@@ -52,7 +58,7 @@ import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { waitFor } from '@testing-library/svelte';
 import { http, type JsonBodyType } from 'msw';
-import { map, type Observable } from 'rxjs';
+import { BehaviorSubject, map, type Observable, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {
   type ListItems,
@@ -89,6 +95,7 @@ function itemsStore(values: Partial<ListValues> = {}) {
 type ItemsOf<T extends ListDisplayType = ListDisplayType> = {
   list: ItemsList;
   types: ReadonlyArray<T>;
+  totalRuntime?: Observable<number | null | undefined>;
 };
 
 const FAVORITES: ItemsOf<(typeof LIST_TYPES.favorites)[number]> = {
@@ -97,7 +104,7 @@ const FAVORITES: ItemsOf<(typeof LIST_TYPES.favorites)[number]> = {
 };
 
 function renderList<T extends ListDisplayType>(
-  { list, types }: ItemsOf<T>,
+  { list, types, totalRuntime }: ItemsOf<T>,
   values: Partial<ListItemsValues<NoInfer<T>>> = {},
 ) {
   return renderSettledHistory(() =>
@@ -105,6 +112,7 @@ function renderList<T extends ListDisplayType>(
       list,
       params: useListParams({ types }),
       values: { ...DEFAULT_LIST_VALUES, ...values },
+      totalRuntime,
     })
   );
 }
@@ -175,6 +183,15 @@ function genreGrid() {
     pageCount: 9,
     itemCount: 999,
   });
+}
+
+// The reading once the page has landed, its runtimes summed.
+function landedReading(reading: Observable<Reading>) {
+  return readKnown(
+    reading.pipe(
+      map((current) => current.minutes === undefined ? undefined : current),
+    ),
+  );
 }
 
 function readyRows(reading: Observable<Reading>) {
@@ -416,6 +433,130 @@ describe('store: useListItems', () => {
       expect(await readingOf(reading, 'cover')).toBe(
         itemOfType('movie').entry.cover.url.full,
       );
+    });
+  });
+
+  describe("the List's runtime", () => {
+    const OFFICIAL = { list: OFFICIAL_LIST, types: LIST_TYPES.list } as const;
+
+    it("should read the List's runtime from the total it is given", async () => {
+      openAt(OFFICIAL_LIST_PAGE_PATH);
+      const { reading } = await renderList({
+        ...OFFICIAL,
+        totalRuntime: of(11768),
+      });
+
+      expect(await readingOf(reading, 'listMinutes')).toBe(11768);
+    });
+
+    it("should follow the List's runtime as its total changes", async () => {
+      openAt(OFFICIAL_LIST_PAGE_PATH);
+      const total = new BehaviorSubject<number | null | undefined>(11768);
+      const { reading } = await renderList({
+        ...OFFICIAL,
+        totalRuntime: total,
+      });
+      const listMinutes = collectDistinctStates(
+        reading.pipe(map((read) => read.listMinutes)),
+      );
+      expect(await readingOf(reading, 'listMinutes')).toBe(11768);
+
+      total.next(11600);
+
+      expect(listMinutes.at(-1)).toBe(11600);
+    });
+
+    it("should read nothing new when the List's total comes again unchanged", async () => {
+      openAt(OFFICIAL_LIST_PAGE_PATH);
+      const total = new BehaviorSubject<number | null | undefined>(11768);
+      const { reading } = await renderList({
+        ...OFFICIAL,
+        totalRuntime: total,
+      });
+      await landedReading(reading);
+      const reads = collectStates(reading);
+      const before = reads.length;
+
+      total.next(11768);
+      await waitNegativeClaim();
+
+      expect(reads).toHaveLength(before);
+    });
+
+    it("should read the List's runtime from the page's header without a total", async () => {
+      openAt(WATCHLIST_PATH);
+      servePaged({
+        url: USER_WATCHLIST_URL,
+        body: WatchlistPreviewResponseMock,
+        listTotalRuntime: 13168,
+      });
+      const { reading } = await renderItems();
+
+      expect(await readingOf(reading, 'listMinutes')).toBe(13168);
+    });
+
+    it("should prefer the total it is given over the page's header", async () => {
+      openAt(OFFICIAL_LIST_PAGE_PATH);
+      servePaged({
+        url: OFFICIAL_LIST_ITEMS_URL,
+        body: OfficialListItemsResponseMock,
+        listTotalRuntime: 999,
+      });
+      const { reading } = await renderList({
+        ...OFFICIAL,
+        totalRuntime: of(11768),
+      });
+
+      expect(await readingOf(reading, 'listMinutes')).toBe(11768);
+    });
+
+    it('should read no List runtime under a type', async () => {
+      openAt(OFFICIAL_LIST_PAGE_PATH);
+      const { reading } = await renderList(
+        { ...OFFICIAL, totalRuntime: of(11768) },
+        { type: 'movie' },
+      );
+
+      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+    });
+
+    it('should read no List runtime under a genre', async () => {
+      openAt(OFFICIAL_LIST_PAGE_PATH);
+      serveGenre({
+        url: OFFICIAL_LIST_ITEMS_URL,
+        grid: () => pagedResponse({ body: OfficialListItemsResponseMock }),
+        count: countOf(3),
+      });
+      const { reading } = await renderList(
+        { ...OFFICIAL, totalRuntime: of(11768) },
+        { genre: 'drama' },
+      );
+
+      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+    });
+
+    it('should read no List runtime when hide leaves none of the page', async () => {
+      openAt(`${WATCHLIST_PATH}?hide=watched`);
+      servePaged({
+        url: USER_WATCHLIST_URL,
+        body: [WATCHED_MOVIE_ROW],
+        listTotalRuntime: 177,
+      });
+      const { reading } = await renderItems();
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+    });
+
+    it('should read no List runtime without a total or a header, the page still summed', async () => {
+      openAt(WATCHLIST_PATH);
+      const { reading } = await renderItems();
+
+      const landed = await landedReading(reading);
+
+      expect(landed.minutes).toBe(3090);
+      expect(landed.listMinutes).toBeUndefined();
     });
   });
 

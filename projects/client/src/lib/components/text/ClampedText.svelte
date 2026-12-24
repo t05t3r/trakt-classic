@@ -1,49 +1,71 @@
 <script lang="ts">
   import * as m from '$lib/features/i18n/messages.ts';
   import { observeResize } from '$lib/utils/actions/observeResize.ts';
+  import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
   import type { Snippet } from 'svelte';
 
-  const { children }: { children: Snippet } = $props();
+  const {
+    fit = 'height',
+    children,
+  }: {
+    // `container` fills the space its parent, a definite-height flex column,
+    // leaves, from 768px up; phones keep the height cap.
+    fit?: 'height' | 'container';
+    children: Snippet;
+  } = $props();
 
   let content: HTMLElement | undefined = $state();
+  let root: HTMLElement | undefined = $state();
   let isOverflowing = $state(false);
   let isExpanded = $state(false);
 
   const isTruncated = $derived(isOverflowing && !isExpanded);
 
+  // An expanded box has no cap to overflow, so its last clamped reading holds for Read less.
   const measureOverflow = (node: HTMLElement) => {
+    if (isExpanded) return;
     isOverflowing = node.scrollHeight > node.clientHeight;
   };
 
-  // The button leaves once pressed, so the focus moves to the text it revealed.
-  const expand = () => {
-    isExpanded = true;
-    content?.focus({ preventScroll: true });
+  // A clamped box keeps its size as its text reflows, so the text's own resize re-measures it.
+  const measureContent = () => {
+    if (!content) return;
+    measureOverflow(content);
+  };
+
+  // The page keeps its scroll as a long text collapses, which can leave the text far above the viewport.
+  const toggle = async () => {
+    isExpanded = !isExpanded;
+    if (isExpanded) return;
+
+    await scrollIntoViewAfterTick(root);
   };
 </script>
 
-<div class="trakt-clamped-text">
+<div bind:this={root} class="trakt-clamped-text" data-fit={fit}>
   <div
     bind:this={content}
     class="clamped-content"
     class:is-clamped={!isExpanded}
-    tabindex="-1"
+    class:is-contained={fit === 'container' && !isExpanded}
     use:observeResize={measureOverflow}
   >
-    {@render children()}
+    <div use:observeResize={measureContent}>
+      {@render children()}
+    </div>
     {#if isTruncated}
       <div class="clamped-shade"></div>
     {/if}
   </div>
 
-  {#if isTruncated}
+  {#if isOverflowing}
     <button
       type="button"
       class="read-more-button"
-      aria-expanded="false"
-      onclick={expand}
+      aria-expanded={isExpanded}
+      onclick={toggle}
     >
-      {m.button_label_read_more()}
+      {isExpanded ? m.button_label_read_less() : m.button_label_read_more()}
     </button>
   {/if}
 </div>
@@ -52,11 +74,11 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-clamped-text {
+    // Scrolled back into view after Read less, it stops below the fixed navbar.
+    scroll-margin-block-start: var(--header-height);
+
     .clamped-content {
       position: relative;
-
-      /* It takes focus only from script, once Read more leaves. */
-      @include fallback-focus-target;
 
       &.is-clamped {
         max-height: var(--clamp-max-height);
@@ -81,6 +103,38 @@
 
     .read-more-button {
       @include link-button;
+      @include content-link-style;
+    }
+
+    // Sized by its container, the text reads no height of its own, so the root
+    // never shrinks below Read more's line.
+    &[data-fit='container'] {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+
+      .clamped-content.is-contained {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        contain: size;
+      }
+
+      // A column stretches its items, which would centre the label and widen its hit area.
+      .read-more-button {
+        align-self: flex-start;
+      }
+
+      @include for-mobile {
+        display: block;
+        flex: none;
+
+        .clamped-content.is-contained {
+          flex: none;
+          max-height: var(--clamp-max-height);
+          contain: none;
+        }
+      }
     }
   }
 </style>

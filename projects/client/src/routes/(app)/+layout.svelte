@@ -1,6 +1,7 @@
 <script lang="ts">
   import HintHost from '$lib/components/tooltip/HintHost.svelte';
   import AuthProvider from '$lib/features/auth/AuthProvider.svelte';
+  import SearchProvider from '$lib/features/search/SearchProvider.svelte';
   import AccountBox from '$lib/sections/errors/AccountBox.svelte';
   import Footer from '$lib/sections/footer/Footer.svelte';
   import Navbar from '$lib/sections/navbar/Navbar.svelte';
@@ -13,14 +14,16 @@
   {#snippet failed(failure)}
     <AccountBox {...failure} />
   {/snippet}
-  <div class="trakt-app-frame">
-    <Navbar />
-    <ToastRegion />
-    <main class="app-main">
-      {@render children()}
-    </main>
-    <Footer />
-  </div>
+  <SearchProvider>
+    <div class="trakt-app-frame">
+      <Navbar />
+      <ToastRegion />
+      <main class="app-main">
+        {@render children()}
+      </main>
+      <Footer />
+    </div>
+  </SearchProvider>
   <HintHost />
 </AuthProvider>
 

@@ -5,12 +5,16 @@
     LIST_TYPES,
     type ListDisplayType,
   } from '$lib/features/lists/LIST_TYPES.ts';
+  import { isOwnList } from '$lib/features/lists/isOwnList.ts';
   import { useListItems } from '$lib/features/lists/stores/useListItems.ts';
   import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
   import { toListDefaultSort } from '$lib/features/lists/toListDefaultSort.ts';
+  import { useQuery } from '$lib/features/query/useQuery.ts';
   import type { ListRef } from '$lib/requests/models/ListRef.ts';
   import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+  import { listSummaryQuery } from '$lib/requests/queries/lists/listSummaryQuery.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import { map } from 'rxjs';
   import ListGridPage from '../ListGridPage.svelte';
   import type {
     ListGridDescriptor,
@@ -33,6 +37,12 @@
 
   const { settings } = useUser();
 
+  // Keyed by its List, so the live summary query made here serves the grid's whole life.
+  // svelte-ignore state_referenced_locally
+  const totalRuntime = useQuery(listSummaryQuery({ list })).pipe(
+    map(({ data }) => data?.totalRuntime),
+  );
+
   type Placement = Readonly<{
     href: ListGridDescriptor['heading']['href'];
     ownerCover: ListGridPageProps<ListDisplayType>['ownerCover'];
@@ -50,7 +60,7 @@
     }
 
     // A personal List's route loads the settings before the page renders, so their slug is known.
-    const isOwn = list.user === $settings?.slug;
+    const isOwn = isOwnList(list.user, $settings?.slug);
 
     return {
       href: UrlBuilder.users(list.user).lists(list.slug),
@@ -65,12 +75,19 @@
     hasRank: summary.displayNumbers,
     hasFavorite: false,
     hasWatchedShare: true,
+    socialCounts: summary,
   });
 </script>
 
 <ListGridPage
   {params}
-  read={(values) => useListItems({ list, params, values })}
+  read={(values) =>
+    useListItems({
+      list,
+      params,
+      values,
+      totalRuntime,
+    })}
   list={descriptor}
   {ownerCover}
 />

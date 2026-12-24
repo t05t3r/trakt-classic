@@ -1,3 +1,5 @@
+import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
+import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
 import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
@@ -5,6 +7,7 @@ import { MovieHereticStatsResponseMock } from '$mocks/data/summary/movies/hereti
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { server } from '$mocks/server.ts';
@@ -12,11 +15,14 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
+import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
+import { serveCreditScenes } from '$test/beds/summary/serveCreditScenes.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -33,7 +39,12 @@ const HERETIC_SLUG = MovieHereticResponseMock.ids.slug;
 const MATRIX_SLUG = MovieMatrixResponseMock.ids.slug;
 
 function renderPage(slug = HERETIC_SLUG) {
-  return renderComponent(MoviePage, { props: { slug } });
+  const page = renderComponent(MoviePage, {
+    props: { slug },
+    factory: useWaitForLateRequests,
+  });
+
+  return { ...page, waitForLateRequests: async () => (await page.hooks)() };
 }
 
 // Only the summary is served; the rest of its reads fail at once.
@@ -170,26 +181,55 @@ describe('component: MoviePage', () => {
       );
       renderPage();
 
-      const crumb = await screen.findByRole('heading', {
-        level: 2,
-        name: 'Heretic Collection',
-      });
+      const crumb = await findBreadcrumb();
 
+      expect(crumb).toHaveTextContent(/^Heretic Collection$/);
       expect(within(crumb).getByRole('link'))
         .toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
+      expect(crumb.querySelector('[aria-current]')).toBeNull();
+    });
+  });
+
+  describe('the credit scenes', () => {
+    it('should tag the movie in a bar with no breadcrumb when it is in no collection', async () => {
+      serveCreditScenes();
+      const { container, waitForLateRequests } = renderPage();
+
+      await screen.findByRole('heading', { level: 1 });
+      await waitForLateRequests();
+
+      expect(container.querySelector('.hero-bar'))
+        .toHaveTextContent(/^Post Credits ×2/);
+      expect(screen.queryByRole('navigation', { name: 'Breadcrumb' }))
+        .toBeNull();
     });
   });
 
   describe('the lists block', () => {
-    it('should count the lists in the sidebar', async () => {
+    it("should count every list holding the movie in the sidebar, its icon on the page of every type, and link the block to the shown type's page", () =>
+      expectSidebarListsCount({
+        allListsUrl: HERETIC_ALL_LISTS_URL,
+        path: '/movies/heretic-2024',
+        renderPage: () => {
+          setLayout('desktop');
+          renderPage();
+        },
+      }));
+
+    it('should drop the block and its sidebar entry once neither type holds the movie', async () => {
+      server.use(
+        http.get(HERETIC_OFFICIAL_LISTS_URL, () => HttpResponse.json([])),
+        http.get(HERETIC_PERSONAL_LISTS_URL, () => HttpResponse.json([])),
+      );
       setLayout('desktop');
-      renderComponent(MoviePage, {
-        props: { slug: MovieHereticResponseMock.ids.slug },
-      });
+      renderPage();
+      await screen.findByRole('link', { name: '68 Comments' });
 
-      const entry = await screen.findByRole('link', { name: '14,650 Lists' });
-
-      expect(entry).toHaveAttribute('href', '#lists');
+      await waitFor(() =>
+        expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull()
+      );
+      expect(screen.queryByRole('region', { name: 'Popular Lists' }))
+        .toBeNull();
     });
   });
 });

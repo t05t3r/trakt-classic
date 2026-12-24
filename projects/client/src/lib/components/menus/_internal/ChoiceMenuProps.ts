@@ -7,14 +7,19 @@ type ChoiceMenuFrame<K extends string> = {
   label: string;
   // The trigger's accessible name, built around the shown label.
   triggerLabel: (shown: string) => string;
-  // A choice's value is never `''`, which the All row holds.
-  choices: ReadonlyArray<{ value: K; label: string }>;
+  // The trigger's visible text, `triggerLabel` by default; the accessible name contains it.
+  triggerText?: (shown: string) => string;
+  // An `icon` takes the icon look whatever this is.
+  variant?: 'default' | 'title';
+  // A choice's value is never `''`, which the All row holds. Each run of
+  // choices sharing a `group` is listed under that heading.
+  choices: ReadonlyArray<{ value: K; label: string; group?: string }>;
   // Picking the checked row reports through `onRepick`, if given, not `onChange`.
   onRepick?: () => void;
   font?: ComponentProps<typeof DropdownButton>['font'];
   isLimited?: MenuProps['isLimited'];
   align?: MenuProps['align'];
-  // Drawn on the trigger in place of the shown label, which moves to its tooltip.
+  // Drawn on the trigger in place of its text; the shown label moves to its tooltip.
   icon?: Snippet;
   // Off its page's default, so its trigger takes the accent.
   changed?: boolean;

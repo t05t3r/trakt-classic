@@ -30,6 +30,10 @@ const controls = createRawSnippet(() => ({
   render: () => '<button>Period</button>',
 }));
 
+const titleMenu = createRawSnippet(() => ({
+  render: () => '<button>Type: People</button>',
+}));
+
 const nav = createRawSnippet(() => ({
   render: () => '<nav>Trakt</nav>',
 }));
@@ -44,12 +48,15 @@ function renderSidenav(overrides: Partial<SidenavProps> = {}) {
   });
 }
 
-// Svelte's block anchors are comments, which render nothing.
-const pastComments = (
+// Svelte's block anchors are comments and empty texts, which render nothing.
+const isAnchor = (node: Node) =>
+  node.nodeType === Node.COMMENT_NODE ||
+  (node.nodeType === Node.TEXT_NODE && node.textContent === '');
+
+const pastAnchors = (
   node: Node | null,
   step: (node: Node) => Node | null,
-): Node | null =>
-  node?.nodeType === Node.COMMENT_NODE ? pastComments(step(node), step) : node;
+): Node | null => node && isAnchor(node) ? pastAnchors(step(node), step) : node;
 
 const stepOf = (container: HTMLElement, rel: 'prev' | 'next') =>
   assertDefined(
@@ -103,9 +110,9 @@ describe('component: Sidenav', () => {
 
       const heading = screen.getByRole('heading', { level: 1 });
 
-      expect(pastComments(heading.previousSibling, (n) => n.previousSibling))
+      expect(pastAnchors(heading.previousSibling, (n) => n.previousSibling))
         .toBe(stepOf(container, 'prev'));
-      expect(pastComments(heading.nextSibling, (n) => n.nextSibling))
+      expect(pastAnchors(heading.nextSibling, (n) => n.nextSibling))
         .toBe(stepOf(container, 'next'));
     },
   );
@@ -115,9 +122,9 @@ describe('component: Sidenav', () => {
 
     const heading = screen.getByRole('heading', { level: 1 });
 
-    expect(pastComments(heading.previousSibling, (n) => n.previousSibling))
+    expect(pastAnchors(heading.previousSibling, (n) => n.previousSibling))
       .toBeNull();
-    expect(pastComments(heading.nextSibling, (n) => n.nextSibling))
+    expect(pastAnchors(heading.nextSibling, (n) => n.nextSibling))
       .toBe(stepOf(container, 'next'));
   });
 
@@ -287,5 +294,68 @@ describe('component: Sidenav', () => {
 
     expect(container.querySelector('.trakt-sidenav'))
       .toHaveClass('is-collapsed');
+  });
+
+  describe('with a title menu', () => {
+    const menuTrigger = () =>
+      screen.getByRole('button', { name: 'Type: People' });
+
+    it('should put the title, named by its text alone, above the line that holds the menu', () => {
+      const { container } = renderSidenav({
+        titleMenu,
+        prev: PREV,
+        next: NEXT,
+      });
+
+      const heading = screen.getByRole('heading', { level: 1 });
+      const line = assertDefined(container.querySelector('.sidenav-title'));
+      expect(heading).toHaveAccessibleName('Shows');
+      expect(line).not.toContainElement(heading);
+      expect(follows(heading, line)).toBe(true);
+      expect(line).toContainElement(menuTrigger());
+    });
+
+    it('should put the menu between the carets, the controls and the eye after them', () => {
+      renderSidenav({ titleMenu, prev: PREV, next: NEXT, controls, eye });
+
+      const inOrder = [
+        screen.getByRole('link', { name: 'Previous page' }),
+        menuTrigger(),
+        screen.getByRole('link', { name: 'Next page' }),
+        screen.getByRole('button', { name: 'Period' }),
+        screen.getByRole('button', { name: 'Filters' }),
+      ];
+      inOrder.slice(1).forEach((control, index) =>
+        expect(follows(assertDefined(inOrder.at(index)), control)).toBe(true)
+      );
+    });
+
+    it('should show the spinner after the menu, while loading with no next caret', () => {
+      const { container } = renderSidenav({ titleMenu, loading: true });
+
+      const spinner = assertDefined(pendingSpinnerOf(container), 'No spinner');
+      expect(follows(menuTrigger(), spinner)).toBe(true);
+    });
+
+    // The collapsed class hides everything but the title, so a trigger inside it would take focus.
+    it('should keep the menu out of the title, under the collapsed class, while collapsed', () => {
+      const { container } = renderSidenav({
+        titleMenu,
+        collapse: { expanded: false, onToggle: NOOP_FN },
+      });
+
+      expect(container.querySelector('.trakt-sidenav.is-collapsed'))
+        .toContainElement(menuTrigger());
+      expect(screen.getByRole('heading', { level: 1 }))
+        .not.toContainElement(menuTrigger());
+    });
+  });
+
+  it('should keep the title in its line, with no menu beside it, without a title menu', () => {
+    const { container } = renderSidenav({ prev: PREV, next: NEXT });
+
+    const line = container.querySelector('.sidenav-title');
+    expect(line).toContainElement(screen.getByRole('heading', { level: 1 }));
+    expect(line).not.toHaveClass('has-menu');
   });
 });

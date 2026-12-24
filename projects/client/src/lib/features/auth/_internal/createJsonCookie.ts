@@ -1,4 +1,4 @@
-import { safeJsonParse } from '$lib/utils/json/safeJsonParse.ts';
+import { parseJsonWith } from '$lib/utils/json/parseJsonWith.ts';
 import type { Cookies } from '@sveltejs/kit';
 import type { z } from 'zod';
 
@@ -18,11 +18,6 @@ type CreateJsonCookieParams<Schema extends z.ZodTypeAny> = {
 export function createJsonCookie<Schema extends z.ZodTypeAny>(
   { name, schema, options }: CreateJsonCookieParams<Schema>,
 ) {
-  const parse = (value: string): z.infer<Schema> | null => {
-    const result = schema.safeParse(safeJsonParse<unknown>(value, null));
-    return result.success ? result.data : null;
-  };
-
   const clear = (cookies: Cookies) => {
     cookies.delete(name, { path: options.path });
   };
@@ -33,7 +28,7 @@ export function createJsonCookie<Schema extends z.ZodTypeAny>(
     read(cookies: Cookies): z.infer<Schema> | null {
       const raw = cookies.get(name);
       if (!raw) return null;
-      const value = parse(raw);
+      const value = parseJsonWith(raw, schema);
       if (value === null) clear(cookies);
       return value;
     },

@@ -40,6 +40,7 @@
 
   .section-error-retry {
     @include link-button;
+    @include content-link-style;
 
     text-decoration: underline;
   }

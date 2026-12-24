@@ -1,7 +1,10 @@
-import { screen } from '@testing-library/svelte';
+import { within } from '@testing-library/svelte';
 
 export function readMenuRows(
   role: 'menuitem' | 'menuitemradio' = 'menuitem',
+  scope: HTMLElement = document.body,
 ): ReadonlyArray<string | undefined> {
-  return screen.getAllByRole(role).map((row) => row.textContent?.trim());
+  return within(scope)
+    .getAllByRole(role)
+    .map((row) => row.textContent?.trim());
 }

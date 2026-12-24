@@ -5,4 +5,4 @@
   const { params }: PageProps = $props();
 </script>
 
-<ListsIndexPage slug={params.user} />
+<ListsIndexPage slug={params.user} view="personal" />

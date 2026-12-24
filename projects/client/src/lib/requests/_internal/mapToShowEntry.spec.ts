@@ -33,4 +33,25 @@ describe('mapToShowEntry', () => {
 
     expect(show.overview).toBe('');
   });
+
+  it('should map the date of its latest aired episode', () => {
+    const show = mapToShowEntry({
+      ...ShowSiloResponseMock,
+      last_aired: '2025-01-17T02:00:00.000Z',
+    });
+
+    expect(show.lastAiredAt).toEqual(new Date('2025-01-17T02:00:00.000Z'));
+  });
+
+  it.each([null, undefined])(
+    'should map a latest aired date of %s to none',
+    (lastAired) => {
+      const show = mapToShowEntry({
+        ...ShowSiloResponseMock,
+        last_aired: lastAired,
+      });
+
+      expect(show.lastAiredAt).toBeUndefined();
+    },
+  );
 });

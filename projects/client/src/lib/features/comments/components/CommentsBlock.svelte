@@ -23,10 +23,10 @@
   const TABS: ComponentProps<typeof PillTabs<CommentSortType>>['tabs'] = [
     {
       value: 'likes',
-      text: m.text_comments_tab_likes(),
+      label: m.text_comments_tab_likes(),
       count: m.text_comments_tab_all_time(),
     },
-    { value: 'newest', text: m.text_comments_tab_recent() },
+    { value: 'newest', label: m.text_comments_tab_recent() },
   ];
 
   // A movie or an episode has none, so its cards read the author's plays.

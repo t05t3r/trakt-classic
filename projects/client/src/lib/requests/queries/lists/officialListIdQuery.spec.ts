@@ -33,7 +33,7 @@ describe('officialListIdQuery', () => {
     expect(await readOfficialId(SLUG)).toBe(OFFICIAL_LIST.id);
   });
 
-  it("should search the Lists for the slug's words, fifty at most", async () => {
+  it("should search the Lists for the slug's words, a hundred at most", async () => {
     const searches = recordSearches(LIST_SEARCH_URL, ListSearchResponseMock);
 
     const requests = await captureRequests(() => readOfficialId(SLUG), {
@@ -42,7 +42,7 @@ describe('officialListIdQuery', () => {
 
     expect(requests).toEqual(['GET /search/list']);
     expect(searches.map((search) => Object.fromEntries(search))).toEqual([
-      expect.objectContaining({ query: 'heretic collection', limit: '50' }),
+      expect.objectContaining({ query: 'heretic collection', limit: '100' }),
     ]);
   });
 

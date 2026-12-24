@@ -57,7 +57,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-last-watched-pill {
-    @include inherited-link-style;
+    @include content-link-style;
 
     display: flex;
     column-gap: var(--ni-6);
@@ -67,7 +67,6 @@
     padding-block: var(--ni-6);
     padding-inline: var(--ni-12);
     border: var(--ni-1) solid var(--color-link);
-    color: var(--color-link);
     font-size: var(--font-size-button);
 
     strong {

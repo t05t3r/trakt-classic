@@ -17,6 +17,7 @@ describe('util: toHumanPatternDate', () => {
     expect(toHumanPatternDate(DATE, 'EEEE')).toBe('Monday');
     expect(toHumanPatternDate(DATE, 'd')).toBe('6');
     expect(toHumanPatternDate(DATE, 'HH:mm')).toBe('20:04');
+    expect(toHumanPatternDate(DATE, 'MMM d')).toBe('Jul 6');
     expect(toHumanPatternDate(DATE, 'MMMM d')).toBe('July 6');
     expect(toHumanPatternDate(DATE, 'MMMM')).toBe('July');
   });

@@ -1,4 +1,5 @@
 import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
@@ -13,7 +14,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { followPushes } from '$test/beds/url/followPushes.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
@@ -24,14 +25,14 @@ import { BehaviorSubject, type Observable } from 'rxjs';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import { useProgressParams } from './useProgressParams.ts';
 
-const WATCHED_TITLE: ProgressFilters<'watched'> = {
+const WATCHED_TITLE = {
   view: 'watched',
   sort: { by: 'title', how: 'desc' },
-};
-const DROPPED_HIDDEN: ProgressFilters<'dropped'> = {
+} as const satisfies ProgressFilters;
+const DROPPED_HIDDEN = {
   view: 'dropped',
   sort: { by: 'hidden', how: 'asc' },
-};
+} as const satisfies ProgressFilters;
 
 function renderParams(filters = '') {
   return renderStore(() => useProgressParams(valueObservable(filters)));
@@ -82,10 +83,10 @@ describe('store: useProgressParams', () => {
   });
 
   describe('setView', () => {
-    it('should push the bare dropped view, keep hide and fade and drop show and page', async () => {
+    it('should push the bare dropped view, keep hide and fade and drop show, list and page', async () => {
       const { setView } = await renderAt(
         WATCHED_TITLE,
-        '?hide_completed=true&show=12&page=3&fade=watched',
+        '?hide_completed=true&show=12&list=me%2Fwatchlist&page=3&fade=watched',
       );
 
       await setView('dropped');
@@ -416,7 +417,7 @@ describe('store: useProgressParams', () => {
       { at, to }: { at: ProgressFilters; to: 'fade' | 'hide' },
     ) => {
       const path = UrlBuilder.progress(at);
-      followReplaces(path);
+      followNavigations(path);
       const params = await renderParams(segmentsOf(path));
       const seen = collectStates(params.hidesCompleted);
 
@@ -476,6 +477,131 @@ describe('store: useProgressParams', () => {
           UrlBuilder.progress(WATCHED_TITLE)
         }?hide_completed=true&fade=watched`,
       );
+    });
+  });
+
+  describe('narrowing', () => {
+    const NARROWED = '?show=12&list=harry_du_bois%2F5678';
+    const BOTH = {
+      show: 12,
+      list: { kind: 'personal', user: 'harry_du_bois', slug: '5678' },
+    };
+
+    it('should read null with neither the show nor the list', async () => {
+      const params = await renderAt(WATCHED_TITLE);
+
+      expect(await readKnown(params.narrowing)).toBeNull();
+    });
+
+    it('should clear the show and the list in one emission when one URL change clears both', async () => {
+      followNavigations(PROGRESS_PATH, NARROWED);
+      const params = await renderParams();
+      const seen = collectStates(params.narrowing);
+
+      await goto(resolve(PROGRESS_PATH));
+      await vi.waitFor(() => expect(seen.at(-1)).toBeNull());
+
+      expect(seen).toEqual([BOTH, null]);
+    });
+
+    it('should emit no change while another param changes', async () => {
+      followNavigations(PROGRESS_PATH, NARROWED);
+      const params = await renderParams();
+      const seen = collectStates(params.narrowing);
+
+      await params.setWatched('fade');
+      await vi.waitFor(async () =>
+        expect(await readKnown(params.watched)).toBe('fade')
+      );
+      await waitNegativeClaim();
+
+      expect(seen).toEqual([BOTH]);
+    });
+
+    it('should emit no change on a change of sort', async () => {
+      openAt(`${PROGRESS_PATH}${NARROWED}`);
+      const filters = new BehaviorSubject('');
+      const params = await renderStore(() => useProgressParams(filters));
+      const seen = collectStates(params.narrowing);
+
+      filters.next('watched/title/desc');
+      await waitNegativeClaim();
+
+      expect(seen).toEqual([BOTH]);
+    });
+  });
+
+  describe('list', () => {
+    it.each([
+      { search: '', list: null },
+      { search: '?list=me%2Fwatchlist', list: 'watchlist' },
+      { search: '?list=me/favorites', list: 'favorites' },
+      {
+        search: '?list=harry_du_bois%2F5678',
+        list: { kind: 'personal', user: 'harry_du_bois', slug: '5678' },
+      },
+      { search: '?list=2345', list: { kind: 'official', id: 2345 } },
+      { search: '?list=someone%2Fwatchlist', list: null },
+      { search: '?list=0', list: null },
+    ])('should read $search as $list', async ({ search, list }) => {
+      const params = await renderAt(WATCHED_TITLE, search);
+
+      expect(await readKnown(params.list)).toEqual(list);
+    });
+
+    it('should read null on the dropped view', async () => {
+      const params = await renderAt(DROPPED_HIDDEN, '?list=me%2Fwatchlist');
+
+      expect(await readKnown(params.list)).toBeNull();
+    });
+
+    it('should read null once for two unreadable values in a row', async () => {
+      followNavigations(PROGRESS_PATH, '?list=someone%2Fwatchlist');
+      const params = await renderParams();
+      const seen = collectStates(params.list);
+
+      await goto(resolve(`${PROGRESS_PATH}?list=0&fade=watched`));
+      await vi.waitFor(async () =>
+        expect(await readKnown(params.watched)).toBe('fade')
+      );
+      await waitNegativeClaim();
+
+      expect(seen).toEqual([null]);
+    });
+
+    it('should emit no change while another param changes', async () => {
+      const path = UrlBuilder.progress(WATCHED_TITLE);
+      followNavigations(path, '?list=harry_du_bois%2F5678');
+      const params = await renderParams(segmentsOf(path));
+      const seen = collectStates(params.list);
+
+      await params.setWatched('fade');
+      await vi.waitFor(async () =>
+        expect(await readKnown(params.watched)).toBe('fade')
+      );
+      await waitNegativeClaim();
+
+      expect(seen).toEqual([
+        { kind: 'personal', user: 'harry_du_bois', slug: '5678' },
+      ]);
+    });
+
+    it('should clear the list and the page in one replace and keep the rest', async () => {
+      const { clearList } = await renderAt(
+        WATCHED_TITLE,
+        '?hide_completed=true&show=12&list=me%2Fwatchlist&page=3&fade=watched',
+      );
+
+      await clearList();
+
+      expectOneReplace();
+      const url = new URL(lastReplace(), 'http://localhost');
+      expect(url.pathname).toBe(UrlBuilder.progress(WATCHED_TITLE));
+      expect(Object.fromEntries(url.searchParams)).toEqual({
+        hide_completed: 'true',
+        show: '12',
+        fade: 'watched',
+      });
     });
   });
 

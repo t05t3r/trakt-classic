@@ -34,8 +34,9 @@
     column-gap: var(--header-gap);
     height: var(--header-height);
     padding-block: var(--ni-0);
+    // bits-ui's scroll lock removes the page's scrollbar, which widens the header by its width.
     padding-inline: var(--header-padding-inline-start)
-      var(--header-padding-inline-end);
+      calc(var(--header-padding-inline-end) + var(--scrollbar-width, 0px));
     box-sizing: border-box;
     background: var(--color-header-background);
     backdrop-filter: blur(var(--blur-header));
@@ -58,7 +59,7 @@
     }
 
     @include for-mobile {
-      grid-template-columns: var(--ni-32) 1fr auto;
+      grid-template-columns: var(--header-mark-width) 1fr auto;
 
       .navbar-links {
         display: none;

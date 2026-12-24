@@ -15,7 +15,8 @@ import { combineLatest, map, type Observable } from 'rxjs';
 
 type Posters = MediaListSummary['posters'];
 
-export type BuiltInListRow = { count?: number; posters: Posters };
+// Either field is undefined until its read lands.
+export type BuiltInListRow = { count?: number; posters?: Posters };
 
 export type BuiltInListRows = {
   watchlist: Observable<BuiltInListRow>;
@@ -33,7 +34,7 @@ function countOf(lists: Lists | undefined): number | undefined {
 
 function toRow(
   counted: Observable<Lists | undefined>,
-  fanned: Observable<Posters>,
+  fanned: Observable<Posters | undefined>,
 ): Observable<BuiltInListRow> {
   return combineLatest([counted, fanned]).pipe(
     map(([lists, posters]) => ({ count: countOf(lists), posters })),
@@ -43,7 +44,7 @@ function toRow(
 export function useBuiltInListRows(): BuiltInListRows {
   const { watchlist, favorites } = useUser();
   const preview = useQuery(watchlistPreviewQuery()).pipe(
-    map((result) => result.data?.entries ?? []),
+    map((result) => result.data?.entries),
   );
   // The Favorites page's own page 1, so the fan shares its cache entry.
   const favoritesFirstPage = useInfiniteQuery(
@@ -51,18 +52,18 @@ export function useBuiltInListRows(): BuiltInListRows {
       ...toFavoritesReadParams(DEFAULT_LIST_VALUES),
       page: DEFAULT_LIST_VALUES.page,
     }),
-  ).pipe(map((result) => result.data?.pages.at(0)?.entries ?? []));
+  ).pipe(map((result) => result.data?.pages.at(0)?.entries));
 
   return {
     watchlist: toRow(
       watchlist,
-      preview.pipe(map((entries) => entries.map(toListItemPoster))),
+      preview.pipe(map((entries) => entries?.map(toListItemPoster))),
     ),
     favorites: toRow(
       favorites,
       favoritesFirstPage.pipe(
         map((entries) =>
-          entries.map((entry) => toListItemPoster(toFavoritedInput(entry)))
+          entries?.map((entry) => toListItemPoster(toFavoritedInput(entry)))
         ),
       ),
     ),

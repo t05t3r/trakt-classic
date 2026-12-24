@@ -1,3 +1,4 @@
+import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
 import { goto } from '$app/navigation';
 import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -62,7 +63,7 @@ describe('store: usePageParam', () => {
     openAt(`${HISTORY_PATH}?genres=drama&page=5`);
     const { withPageDropped, set } = await renderStore(() => ({
       ...usePageParam(),
-      ...useViewParam({ genres: { values: () => true, fallback: null } }),
+      ...useViewParam({ genres: ANY_VALUE }),
     }));
 
     await withPageDropped(set({ genres: 'horror' }));
@@ -75,7 +76,7 @@ describe('store: usePageParam', () => {
     openAt(`${HISTORY_PATH}?genres=drama&page=5`);
     const { withPageDropped, set } = await renderStore(() => ({
       ...usePageParam(),
-      ...useViewParam({ genres: { values: () => true, fallback: null } }),
+      ...useViewParam({ genres: ANY_VALUE }),
     }));
     const navigation = startNavigation();
 

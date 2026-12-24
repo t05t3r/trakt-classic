@@ -5,6 +5,7 @@ import { calendarDayItem } from '$test/beds/calendar/calendarDayItem.ts';
 import { movieOn } from '$test/beds/calendar/movieOn.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { screen } from '@testing-library/svelte';
@@ -54,6 +55,15 @@ describe('section: CalendarDay', () => {
 
       expect(screen.getByRole('list'))
         .toHaveAttribute('data-variant', 'frame');
+    });
+
+    // The column counts and the phone divider are CSS keyed on these marks.
+    it('should lay the cards out in 4, 3, 3, 2 and 1 columns with no phone divider', () => {
+      renderDay(weekDay(ITEMS));
+      const grid = screen.getByRole('list');
+
+      expect(frameGridColumns(grid)).toEqual(['4', '3', '3', '2', '1']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
 
     it("should keep each entry's card when the day's entries reorder", async () => {

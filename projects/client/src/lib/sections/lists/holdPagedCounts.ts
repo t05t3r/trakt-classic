@@ -3,7 +3,7 @@ import type {
   PagedReading,
 } from '$lib/features/paging/stores/usePagedItems.ts';
 import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
-import { valuesKey } from '$lib/sections/lists/valuesKey.ts';
+import { valuesKey } from '$lib/features/query/valuesKey.ts';
 
 // A page's values, which name the page they read.
 export type PagedValues = Readonly<{ page: number }>;

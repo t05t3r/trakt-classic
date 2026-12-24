@@ -16,7 +16,11 @@ const items = createRawSnippet((names: () => ReadonlyArray<string>) => ({
   render: () => `<p>${names().join(', ')}</p>`,
 }));
 
-type FrameOptions = { describedBy?: string; hasSpinner?: boolean };
+type FrameOptions = {
+  describedBy?: string;
+  hasSpinner?: boolean;
+  fallback?: HTMLElement;
+};
 
 function renderFrame(
   status: SectionStatus<ReadonlyArray<string>>,
@@ -74,15 +78,29 @@ describe('component: StatusFrame', () => {
     expect(button).toHaveAccessibleDescription('Shout by User 1');
   });
 
-  it('should hold the focus in the frame while a pressed retry reloads it', async () => {
+  const pressRetryAndReload = async (options: FrameOptions = {}) => {
     const retry = vi.fn();
-    const { frame, rerender } = renderFrame({ kind: 'error', retry });
+    const { frame, rerender } = renderFrame({ kind: 'error', retry }, options);
 
     screen.getByRole('button', { name: 'Retry' }).focus();
     await userEvent.keyboard('{Enter}');
     await rerender({ status: { kind: 'loading' } });
 
     expect(retry).toHaveBeenCalledOnce();
+    return frame;
+  };
+
+  it('should hold the focus in the frame while a pressed retry reloads it', async () => {
+    const frame = await pressRetryAndReload();
+
     expect(frame).toHaveFocus();
+  });
+
+  it('should hand the focus a pressed retry drops to the fallback it is given', async () => {
+    const field = mountElement('input');
+
+    await pressRetryAndReload({ fallback: field });
+
+    expect(field).toHaveFocus();
   });
 });

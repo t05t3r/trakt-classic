@@ -28,7 +28,7 @@ import {
   type PagedResponseParams,
 } from '$test/beds/request/pagedResponse.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -52,7 +52,7 @@ async function renderPage(
   { list = 'watchlist', search = '', follows }: RenderPageParams = {},
 ) {
   if (follows) {
-    followReplaces(PATHS[list]);
+    followNavigations(PATHS[list]);
   } else {
     openAt(`${PATHS[list]}${search}`);
   }
@@ -372,17 +372,12 @@ describe('section: BuiltInListPage', () => {
     });
 
     it('should show no watched share and read no later page for one', async () => {
-      const searches: URLSearchParams[] = [];
-      server.use(
-        http.get(USER_WATCHLIST_URL, ({ request }) => {
-          searches.push(new URL(request.url).searchParams);
-          return pagedResponse({
-            body: WatchlistPreviewResponseMock,
-            pageCount: 3,
-            itemCount: 250,
-          });
-        }),
-      );
+      const searches = recordSearches(USER_WATCHLIST_URL, () =>
+        pagedResponse({
+          body: WatchlistPreviewResponseMock,
+          pageCount: 3,
+          itemCount: 250,
+        }));
       const { waitForLateRequests } = await renderPage();
       await waitFor(() =>
         expect(countStat('Items')).toHaveTextContent(/^250 Items$/)
@@ -419,6 +414,20 @@ describe('section: BuiltInListPage', () => {
       await waitFor(() =>
         expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/)
       );
+    });
+
+    it('should hand the toolbar no likes or comments', async () => {
+      serveWatchlist({
+        body: PartlyWatchedWatchlistResponseMock,
+        itemCount: 3,
+      });
+      await renderPage();
+
+      await waitFor(() =>
+        expect(countStat('Items')).toHaveTextContent(/^3 Items$/)
+      );
+      expect(queryCountStat('Likes')).toBeNull();
+      expect(queryCountStat('Comments')).toBeNull();
     });
   });
 });

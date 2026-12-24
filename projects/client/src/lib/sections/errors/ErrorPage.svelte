@@ -148,9 +148,9 @@
     }
 
     .error-page-link[data-variant='text'] {
-      color: var(--color-link);
+      @include content-link-style;
+
       font-size: var(--font-size-button);
-      text-decoration: none;
     }
   }
 </style>

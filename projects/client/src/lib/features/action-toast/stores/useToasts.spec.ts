@@ -33,6 +33,19 @@ describe('store: useToasts', () => {
     expect(await toastMessages()).toEqual(['second', 'first']);
   });
 
+  it('should hold a toast in the error tone unless told otherwise', async () => {
+    const { notify } = useToasts();
+
+    notify('first');
+    notify('second', 'success');
+
+    expect((await current()).map(({ message, tone }) => ({ message, tone })))
+      .toEqual([
+        { message: 'second', tone: 'success' },
+        { message: 'first', tone: 'error' },
+      ]);
+  });
+
   it('should dismiss each toast 6 s after its own notify', async () => {
     const { notify } = useToasts();
 

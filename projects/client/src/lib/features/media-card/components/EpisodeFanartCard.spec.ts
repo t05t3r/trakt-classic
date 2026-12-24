@@ -8,6 +8,7 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
+import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -31,9 +32,7 @@ async function renderCard(props: Partial<EpisodeFanartCardProps> = {}) {
     },
   });
   await userLoaded;
-  return assertDefined(container.querySelector<HTMLElement>(
-    '.trakt-fanart-card',
-  ));
+  return fanartCardOf(container);
 }
 
 describe('component: EpisodeFanartCard', () => {

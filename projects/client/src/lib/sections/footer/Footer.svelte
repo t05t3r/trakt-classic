@@ -38,15 +38,11 @@
     }
 
     .footer-link {
+      @include tinted-link-style;
+
       color: var(--color-text-primary);
       font-size: var(--font-size-small);
-      text-decoration: none;
       text-transform: uppercase;
-      transition: color var(--transition-default);
-
-      &:hover {
-        color: var(--color-link);
-      }
     }
 
     .footer-attribution {

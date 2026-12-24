@@ -9,6 +9,7 @@ type ListedSeasons = ReturnType<typeof useListedSeasons>;
 export type SeasonsListProps = {
   show: ShowEntry;
   describedBy?: string;
+  canHide: boolean;
   expansion: SeasonExpansion;
   onexpansion: (next: SeasonExpansion) => void;
   // The box's listing, read only while the box is open.

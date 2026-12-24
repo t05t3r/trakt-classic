@@ -15,10 +15,19 @@ export type CountStatProps = CountStatGlyph & {
   size?: 'lg';
   // The tooltip's dimmer line under the label.
   underCount?: string;
-  // Shows the label beside the value on wide screens, not only as the tooltip.
-  wideLabel?: boolean;
-  // `row` shows the label after the value at every width, as words of a line.
+  // Shows the label beside the value above 991px, from 768px or at every
+  // width; unset, at every width on a row and otherwise only as the tooltip.
+  labelShown?: 'wide' | 'tablet' | 'always';
+  // `row` reads the label as words of a line.
   variant?: 'row';
   // The tooltip in place of the label; a row stat shows a tooltip only with one.
   hint?: string | Snippet;
+  // Makes the stat a toggle button, named by its value and label.
+  onToggle?: () => void;
+  // The toggle's state.
+  pressed?: boolean;
+  // A toggle's write runs: a spinner stands in for the glyph.
+  busy?: boolean;
+  // Ignores presses but keeps its look, as while the toggle's state loads.
+  isInert?: boolean;
 };

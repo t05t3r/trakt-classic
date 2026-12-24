@@ -1,15 +1,18 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
+import { countStatLabels } from '$test/beds/stats/countStatLabels.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
 import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
 import type { ResolvedPathname } from '$app/types';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import { LIST_SOCIAL_COUNTS } from '$mocks/data/lists/LIST_SOCIAL_COUNTS.ts';
 import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
@@ -22,12 +25,14 @@ import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ListStatsToolbar from './ListStatsToolbar.svelte';
@@ -73,20 +78,21 @@ async function renderToolbar(
   }: ToolbarValues & ToolbarScreen = {},
 ) {
   if (follows) {
-    followReplaces(path);
+    followNavigations(path);
   } else {
     openAt(`${path}${search}`);
   }
   const params = await renderStore(() => useListParams({ types, defaultSort }));
-
-  return render(ListStatsToolbar<WatchlistType>, {
-    props: {
-      params,
-      hasWatchedShare: true,
-      host: {},
-      ...props,
-    },
+  const toolbarProps = { params, hasWatchedShare: true, host: {}, ...props };
+  const rendered = renderComponent(ListStatsToolbar<WatchlistType>, {
+    props: toolbarProps,
   });
+
+  return {
+    ...rendered,
+    rerender: (next: ToolbarValues) =>
+      rendered.rerender({ ...toolbarProps, ...next }),
+  };
 }
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -122,7 +128,7 @@ describe('section: ListStatsToolbar', () => {
     it('should show the type the URL holds', async () => {
       await renderToolbar({ search: '?display=season' });
 
-      expect(button('Type: Seasons')).toHaveTextContent(/^Seasons$/);
+      expect(button('Type: Seasons')).toHaveTextContent(/^Type: Seasons$/);
     });
 
     it('should write a picked type', async () => {
@@ -349,6 +355,24 @@ describe('section: ListStatsToolbar', () => {
       expect(queryCountStat('Runtime')).toBeNull();
     });
 
+    it("should show the List's own runtime over the page's sum", async () => {
+      await renderToolbar({
+        reading: { ...ONE_PAGE, listMinutes: 150 },
+        watched: SHARE,
+      });
+
+      expect(countStat('Runtime')).toHaveTextContent(/^2h 30m Runtime$/);
+    });
+
+    it("should show the List's own runtime past one page", async () => {
+      await renderToolbar({
+        reading: { ...PAGED, listMinutes: 150 },
+        watched: SHARE,
+      });
+
+      expect(countStat('Runtime')).toHaveTextContent(/^2h 30m Runtime$/);
+    });
+
     it("should show a List's stats past one page without waiting on its page", async () => {
       await renderToolbar({
         reading: { ...PAGED, status: LOADING_STATUS, minutes: undefined },
@@ -375,6 +399,63 @@ describe('section: ListStatsToolbar', () => {
       expect(countStat('Runtime')).toBeInTheDocument();
       expect(queryCountStat('Watched')).toBeNull();
       expect(queryCountStat('Items')).toBeNull();
+    });
+
+    describe("a List's likes and comments", () => {
+      it('should show the likes, then the comments, after the items', async () => {
+        const { container } = await renderToolbar({
+          reading: ONE_PAGE,
+          watched: SHARE,
+          socialCounts: LIST_SOCIAL_COUNTS,
+        });
+
+        expect(countStatLabels(container).slice(-3))
+          .toEqual(['Items', 'Likes', 'Comments']);
+        expect(countStat('Likes')).toHaveTextContent(/^4,161 Likes$/);
+        expect(countStat('Comments')).toHaveTextContent(/^2 Comments$/);
+      });
+
+      it('should leave their words to the tooltip, as the other stats', async () => {
+        await renderToolbar({
+          reading: ONE_PAGE,
+          watched: SHARE,
+          socialCounts: LIST_SOCIAL_COUNTS,
+        });
+
+        expect(countStat('Likes')).not.toHaveAttribute('data-label');
+        expect(countStat('Comments')).not.toHaveAttribute('data-label');
+      });
+
+      it('should like the List from its likes stat', async () => {
+        const writes = recordWrites();
+        await renderToolbar({
+          reading: ONE_PAGE,
+          watched: SHARE,
+          socialCounts: LIST_SOCIAL_COUNTS,
+        });
+
+        await userEvent.click(await settledButton('4,161 Likes'));
+
+        await waitFor(() =>
+          expect(writes).toEqual([
+            `POST /lists/${LIST_SOCIAL_COUNTS.id}/like`,
+          ])
+        );
+      });
+
+      it('should show neither without the counts, as on the Watchlist and Favorites', async () => {
+        await renderToolbar({ reading: ONE_PAGE, watched: SHARE });
+
+        expect(countStat('Items')).toBeInTheDocument();
+        expect(queryCountStat('Likes')).toBeNull();
+        expect(queryCountStat('Comments')).toBeNull();
+      });
+
+      it('should hold them back with the other stats while the items load', async () => {
+        await renderToolbar({ socialCounts: LIST_SOCIAL_COUNTS });
+
+        expect(queryCountStat('Likes')).toBeNull();
+      });
     });
 
     it('should show no stat once the read fails', async () => {

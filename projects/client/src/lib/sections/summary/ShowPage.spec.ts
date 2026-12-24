@@ -1,3 +1,5 @@
+import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
+import { SILO_ALL_LISTS_URL } from '$mocks/data/shows/SILO_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
 import { SILO_LAST_EPISODE_URL } from '$mocks/data/shows/SILO_LAST_EPISODE_URL.ts';
@@ -7,6 +9,7 @@ import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
@@ -41,6 +44,16 @@ function serveDevs() {
 }
 
 describe('component: ShowPage', () => {
+  it('should head the page with no breadcrumb bar', async () => {
+    setLayout('desktop');
+    const { container } = renderPage();
+
+    await screen.findByRole('heading', { level: 1 });
+
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
+    expect(container.querySelector('.hero-bar')).toBeNull();
+  });
+
   describe('the actors', () => {
     it('should follow Recent Episodes with the Actors section in the sidebar', async () => {
       setLayout('desktop');
@@ -68,11 +81,8 @@ describe('component: ShowPage', () => {
 
       const block = await screen.findByRole('region', { name: 'Actors' });
 
-      expect(
-        (await within(block).findAllByRole('tab')).map((tab) =>
-          tab.textContent?.trim()
-        ),
-      ).toEqual(['Series Regulars 13', 'Guest Stars 2']);
+      await within(block).findAllByRole('tab');
+      expect(tabTexts(block)).toEqual(['Series Regulars 13', 'Guest Stars 2']);
     });
 
     it('should land on the Actors section when the URL opens on it', async () => {
@@ -118,6 +128,16 @@ describe('component: ShowPage', () => {
 
     expect(follows(tagline, overview)).toBe(true);
   });
+
+  it("should count every list holding the show in the sidebar, its icon on the page of every type, and link the block to the shown type's page", () =>
+    expectSidebarListsCount({
+      allListsUrl: SILO_ALL_LISTS_URL,
+      path: '/shows/silo',
+      renderPage: () => {
+        setLayout('desktop');
+        renderPage();
+      },
+    }));
 
   // The next show's summary is in the cache, as a navigation's load leaves it.
   it("should start the next show's overview clamped", async () => {

@@ -6,6 +6,7 @@ type WatchedProgressRowParams<T> = Readonly<{
   aired?: number;
   completed?: number;
   minutesLeft?: number;
+  plays?: number;
   nextEpisode?: EpisodeResponse;
 }>;
 
@@ -17,6 +18,7 @@ export function watchedProgressRow<T>(
     aired = 0,
     completed = 0,
     minutesLeft = 0,
+    plays = 0,
     nextEpisode,
   }: WatchedProgressRowParams<T>,
 ) {
@@ -27,7 +29,11 @@ export function watchedProgressRow<T>(
       completed,
       last_watched_at: lastWatchedAt,
       reset_at: null,
-      stats: { play_count: 0, minutes_watched: 0, minutes_left: minutesLeft },
+      stats: {
+        play_count: plays,
+        minutes_watched: 0,
+        minutes_left: minutesLeft,
+      },
       next_episode: nextEpisode ?? null,
       last_episode: null,
     },

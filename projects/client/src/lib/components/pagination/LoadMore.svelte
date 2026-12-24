@@ -1,9 +1,9 @@
 <script lang="ts">
   import * as m from '$lib/features/i18n/messages.ts';
   import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
+  import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
-  import { tick } from 'svelte';
   import type { LoadMoreProps } from './_internal/LoadMoreProps.ts';
 
   const { showLess, showMore, onless, onmore, variant }: LoadMoreProps =
@@ -16,8 +16,7 @@
   // the focus moves without scrolling, so the pill is brought back here.
   const less = async () => {
     onless();
-    await tick();
-    navigator?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    await scrollIntoViewAfterTick(navigator);
   };
 
   // A control that reached its limit leaves, so the other one takes its focus.

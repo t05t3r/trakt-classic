@@ -3,6 +3,7 @@
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import { GENRES } from '$lib/features/filters/GENRES.ts';
   import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
+  import ListSocialStats from '$lib/features/lists/components/ListSocialStats.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { isListSortKey } from '$lib/features/lists/isListSortKey.ts';
   import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
@@ -16,12 +17,12 @@
   import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
-  import ItemCountStat from './ItemCountStat.svelte';
+  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
   import type {
     ListStatsReading,
     ListStatsToolbarProps,
   } from './_internal/ListStatsToolbarProps.ts';
-  import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
+  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from './_internal/PanelSortControls.svelte';
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
@@ -49,7 +50,7 @@
     label: SORT_LABELS[by](),
   }));
 
-  const { params, hasWatchedShare, watched, reading, host }:
+  const { params, hasWatchedShare, watched, reading, socialCounts, host }:
     ListStatsToolbarProps<T> = $props();
 
   const sort = $derived(params.sort);
@@ -78,7 +79,10 @@
   );
 
   // Undefined while it may still land; null for no runtime.
-  const toRuntime = ({ status, pages, minutes }: ListStatsReading) => {
+  const toRuntime = (
+    { status, pages, minutes, listMinutes }: ListStatsReading,
+  ) => {
+    if (listMinutes !== undefined) return listMinutes;
     if (status.kind === 'error') return null;
     if (pages.total === undefined) return undefined;
     // Past one page, the loaded items are not the List, so no runtime shows.
@@ -147,6 +151,9 @@
     {/if}
     {#if items !== null}
       <ItemCountStat itemCount={items} />
+    {/if}
+    {#if socialCounts}
+      <ListSocialStats counts={socialCounts} />
     {/if}
   {/snippet}
   {#snippet options()}

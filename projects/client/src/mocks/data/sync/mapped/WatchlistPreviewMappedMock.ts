@@ -247,6 +247,7 @@ export const WatchlistPreviewMappedMock: ListItem[] = [
         'wikipedia': 'Slow_Horses',
       },
       'updatedAt': new Date('2026-10-09T17:59:40.000Z'),
+      'lastAiredAt': new Date('2026-10-07T04:00:00.000Z'),
     },
   },
   {
@@ -334,6 +335,7 @@ export const WatchlistPreviewMappedMock: ListItem[] = [
         'wikipedia': 'Shōgun_(2024_TV_series)',
       },
       'updatedAt': new Date('2026-09-28T15:19:06.000Z'),
+      'lastAiredAt': new Date('2024-04-23T04:00:00.000Z'),
     },
   },
   {
@@ -450,6 +452,7 @@ export const WatchlistPreviewMappedMock: ListItem[] = [
           'wikipedia': 'Silo_(TV_series)',
         },
         'updatedAt': new Date('2026-10-07T19:54:55.000Z'),
+        'lastAiredAt': new Date('2026-09-04T01:00:00.000Z'),
       },
     },
   },
@@ -574,6 +577,7 @@ export const WatchlistPreviewMappedMock: ListItem[] = [
           'wikipedia': 'House_of_the_Dragon',
         },
         'updatedAt': new Date('2026-10-09T16:13:59.000Z'),
+        'lastAiredAt': new Date('2026-08-10T01:00:00.000Z'),
       },
     },
   },

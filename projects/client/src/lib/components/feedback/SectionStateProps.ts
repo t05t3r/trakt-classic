@@ -11,11 +11,13 @@ type SectionStateContent<T> =
 
 export type SectionStateProps<T> =
   & {
-    header: Omit<SectionHeaderProps, 'loading' | 'titleId'>;
+    // Its `loading` spins the header while a part of the content loads, the section ready.
+    header: Omit<SectionHeaderProps, 'titleId'>;
     // Rendered before the header, in its row.
     lead?: Snippet;
     // Names the section in place of its title, for a title that does not name the whole section.
     label?: string;
-    children?: Snippet<[T]>;
+    // Takes the title's id too, for a retry of its own that the title describes.
+    children?: Snippet<[data: T, titleId: string]>;
   }
   & SectionStateContent<T>;

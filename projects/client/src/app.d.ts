@@ -191,9 +191,11 @@ declare global {
     }
 
     interface IntrinsicElements {
-      'svelte:window': {
-        onerror?: (event: ErrorEvent) => void;
-      };
+      'svelte:window':
+        & Omit<import('svelte/elements').SvelteWindowAttributes, 'onerror'>
+        & {
+          onerror?: (event: ErrorEvent) => void;
+        };
     }
   }
 }

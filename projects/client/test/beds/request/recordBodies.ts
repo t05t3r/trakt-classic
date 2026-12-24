@@ -24,7 +24,9 @@ export function recordBodies(
   const bodies: unknown[] = [];
   server.use(
     http.post(url, async ({ request }) => {
-      const body = await request.json();
+      // A write with no body, such as a List like, records undefined.
+      const text = await request.text();
+      const body: unknown = text === '' ? undefined : JSON.parse(text);
       const readings = await Promise.all(
         reads.map((read) => firstValueFrom(read)),
       );

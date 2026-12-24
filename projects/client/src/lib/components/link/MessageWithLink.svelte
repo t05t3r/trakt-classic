@@ -27,11 +27,9 @@
 {/if}
 
 <style lang="scss">
-  .trakt-message-link {
-    color: inherit;
+  @use '$style/scss/mixins/index' as *;
 
-    &:hover {
-      color: var(--color-link);
-    }
+  .trakt-message-link {
+    @include content-link-style;
   }
 </style>

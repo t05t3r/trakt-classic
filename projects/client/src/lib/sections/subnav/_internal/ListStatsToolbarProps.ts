@@ -1,3 +1,4 @@
+import type { ListSocialStatsProps } from '$lib/features/lists/components/ListSocialStatsProps.ts';
 import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
 import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
 import type { WatchedPercentage } from '$lib/features/lists/stores/useWatchedPercentage.ts';
@@ -9,6 +10,8 @@ export type ListStatsReading =
   & Readonly<{
     // The total runtime of the loaded items.
     minutes: number | undefined;
+    // The whole List's runtime, shown in place of the loaded items' wherever known.
+    listMinutes?: number;
   }>;
 
 export type ListStatsToolbarProps<T extends ListDisplayType> = {
@@ -19,5 +22,7 @@ export type ListStatsToolbarProps<T extends ListDisplayType> = {
   watched?: WatchedPercentage | null;
   // The live values' reading; no stat shows until it is known.
   reading?: ListStatsReading;
+  // A List's likes and comments, shown after the items; a Built-in list has none.
+  socialCounts?: ListSocialStatsProps['counts'];
   host: ToolbarHost;
 };

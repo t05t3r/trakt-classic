@@ -1,9 +1,12 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { COMPLETE_PROGRESS } from '$mocks/data/comments/COMPLETE_PROGRESS.ts';
 import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
 import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
+import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
+import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
@@ -30,6 +33,9 @@ const setLayout = fakeLayouts({
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
+const LISTS_URL_OF = (type: TitleListsType) =>
+  UrlBuilder.titleLists(UrlBuilder.movie(MovieHereticMappedMock.slug), type);
+
 const FRAME: SummaryFrameProps = {
   media: HERETIC_ACTIONS_TARGET,
   pageTitle: 'Heretic (2024)',
@@ -47,7 +53,7 @@ const FRAME: SummaryFrameProps = {
   overview: { overview: MovieHereticMappedMock.overview },
   links: [],
   cast: { kind: 'empty' },
-  lists: { kind: 'empty' },
+  lists: { status: LOADING_STATUS, urlOf: LISTS_URL_OF, count: undefined },
   comments: { status: { kind: 'empty' }, target: HERETIC_COMMENTS_TARGET },
 };
 
@@ -109,12 +115,29 @@ describe('component: SummaryFrame', () => {
       ]);
     });
 
-    it('should count the comments and the lists in the sidebar', async () => {
-      renderFrame();
+    it('should count the comments and the lists of every type in the sidebar, the lists linked to the page of every type too', async () => {
+      renderFrame({ lists: { ...FRAME.lists, count: 875 } });
 
       expect(await screen.findByRole('link', { name: '68 Comments' }))
         .toHaveAttribute('href', '#comments');
-      expect(screen.getByRole('link', { name: '14,650 Lists' }))
+      expect(screen.getByRole('link', { name: '875 Lists' }))
+        .toHaveAttribute('href', '#lists');
+      expect(screen.getByRole('link', { name: 'See all lists' }))
+        .toHaveAttribute('href', '/movies/heretic-2024/lists/all');
+    });
+
+    it("should name the lists entry Lists, with no count, until the lists' count is known", async () => {
+      renderFrame();
+
+      expect(await screen.findByRole('link', { name: 'Lists' }))
+        .toHaveAttribute('href', '#lists');
+      expect(screen.queryByRole('link', { name: '14,650 Lists' })).toBeNull();
+    });
+
+    it('should count a single list in the singular', async () => {
+      renderFrame({ lists: { ...FRAME.lists, count: 1 } });
+
+      expect(await screen.findByRole('link', { name: '1 List' }))
         .toHaveAttribute('href', '#lists');
     });
 
@@ -125,22 +148,59 @@ describe('component: SummaryFrame', () => {
         .toHaveAttribute('href', '#comments');
     });
 
-    it('should show the lists in their order, under #lists', async () => {
+    it('should show the lists of the default type under #lists', async () => {
       renderFrame({
         lists: {
-          kind: 'ready',
-          data: [...OfficialListsMappedMock, ...HereticListsMappedMock],
+          status: {
+            kind: 'ready',
+            data: {
+              official: { lists: OfficialListsMappedMock, count: undefined },
+              personal: { lists: HereticListsMappedMock, count: undefined },
+            },
+          },
+          urlOf: LISTS_URL_OF,
+          count: undefined,
         },
       });
-      const block = await screen.findByRole('region', { name: 'Lists' });
+      const block = await screen.findByRole('region', {
+        name: 'Popular Lists',
+      });
 
       const names = await within(block).findAllByRole('heading', { level: 3 });
 
       expect(block.closest('section#lists')).not.toBeNull();
       expect(names.map(({ textContent }) => textContent?.trim())).toEqual([
         'Official list',
-        'Heretics only',
       ]);
+    });
+
+    it('should drop the lists block and its sidebar entry when no list of either type holds the title', async () => {
+      const { container } = renderFrame({
+        lists: {
+          status: { kind: 'empty' },
+          urlOf: LISTS_URL_OF,
+          count: undefined,
+        },
+      });
+
+      expect(await screen.findByRole('link', { name: 'Actors' }))
+        .toHaveAttribute('href', '#actors');
+      expect(sectionIds(container)).toEqual(['overview', 'actors', 'comments']);
+      expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Popular Lists' }))
+        .toBeNull();
+    });
+
+    it('should drop the lists block and its sidebar entry when no list of any type holds the title', async () => {
+      const { container } = renderFrame({
+        lists: { ...FRAME.lists, count: 0 },
+      });
+
+      expect(await screen.findByRole('link', { name: 'Actors' }))
+        .toHaveAttribute('href', '#actors');
+      expect(sectionIds(container)).toEqual(['overview', 'actors', 'comments']);
+      expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'See all lists' })).toBeNull();
     });
   });
 
@@ -207,6 +267,20 @@ describe('component: SummaryFrame', () => {
         ])
       );
     });
+  });
+
+  // A detail page keeps its title and shade above the ratings bar, and no toolbar band.
+  it('should keep the detail frame: a rated hero, no band and the Lists entry on its anchor', async () => {
+    const { container } = renderFrame();
+
+    await screen.findByRole('link', { name: 'Actors' });
+
+    expect(container.querySelector('.trakt-summary-hero'))
+      .toHaveClass('has-ratings');
+    expect(container.querySelector('#info-wrapper'))
+      .not.toHaveClass('has-band');
+    expect(screen.getByRole('link', { name: 'Lists' }))
+      .toHaveAttribute('href', '#lists');
   });
 
   it('should follow one progress in the history button and the comments', async () => {

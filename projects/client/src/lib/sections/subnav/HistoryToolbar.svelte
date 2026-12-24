@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toChoices } from '$lib/components/menus/toChoices.ts';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import { HISTORY_TYPES } from '$lib/features/history/HISTORY_TYPES.ts';
   import RenderFor from '$lib/guards/RenderFor.svelte';
@@ -8,12 +9,12 @@
   import DateRangeButton from './_internal/DateRangeButton.svelte';
   import DividersToggle from './_internal/DividersToggle.svelte';
   import type { HistoryToolbarProps } from './_internal/HistoryToolbarProps.ts';
-  import ItemCountStat from './ItemCountStat.svelte';
-  import { toTypeChoices } from './_internal/toTypeChoices.ts';
+  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
 
-  const TYPE_CHOICES = toTypeChoices(HISTORY_TYPES);
+  const TYPE_CHOICES = toChoices(HISTORY_TYPES, TYPE_LABELS);
 
   const { params, dividers, itemCount, totals, host }: HistoryToolbarProps =
     $props();
@@ -45,7 +46,7 @@
   {/snippet}
   {#snippet stats({ items, plays })}
     {#if items !== null}
-      <ItemCountStat itemCount={items} wideLabel />
+      <ItemCountStat itemCount={items} labelShown="wide" />
     {/if}
     {#if plays !== null}
       <CountStat
@@ -53,7 +54,7 @@
         size="lg"
         value={toGroupedNumber(plays)}
         label={countText.word({ count: plays, unit: 'playsTitle' })}
-        wideLabel
+        labelShown="wide"
       />
     {/if}
   {/snippet}

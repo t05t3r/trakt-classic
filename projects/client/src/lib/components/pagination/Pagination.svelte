@@ -98,7 +98,11 @@
       font-size: var(--font-size-pagination);
       font-weight: var(--font-weight-heading-light);
       line-height: var(--line-height-text);
-      text-decoration: none;
+    }
+
+    // The dots and an arrow to nowhere have no `href`, so they take no hover.
+    :global(.pagination-entry[href]) {
+      @include tinted-link-style;
     }
 
     .pagination-entry[aria-current='page'] {
@@ -111,10 +115,6 @@
     }
 
     @include for-mouse {
-      :global(.pagination-entry[href]:hover) {
-        color: var(--color-link);
-      }
-
       .pagination-entry[aria-current='page']:hover {
         background: var(--color-accent-hover);
         color: var(--color-text-primary);

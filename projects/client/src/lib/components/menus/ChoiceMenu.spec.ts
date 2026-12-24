@@ -11,7 +11,7 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ChoiceMenu from './ChoiceMenu.svelte';
 import type { ChoiceMenuProps } from './_internal/ChoiceMenuProps.ts';
@@ -52,11 +52,11 @@ beforeEach(() => {
 });
 
 describe('component: ChoiceMenu', () => {
-  it('should show the current choice, named through its trigger label', () => {
+  it('should show the current choice through its trigger label, its name', () => {
     renderMenu();
 
     expect(screen.getByRole('button', { name: 'Type: Shows' }))
-      .toHaveTextContent(/^Shows$/);
+      .toHaveTextContent(/^Type: Shows$/);
   });
 
   it('should give a labelled trigger the boxed look and no tooltip', () => {
@@ -64,6 +64,19 @@ describe('component: ChoiceMenu', () => {
 
     expect(trigger()).toHaveAttribute('data-variant', 'default');
     expect(readHint(trigger())).toBeUndefined();
+  });
+
+  it('should show its trigger text in place of its trigger label, which still names it', () => {
+    renderMenu({ triggerText: (shown) => shown });
+
+    expect(trigger()).toHaveTextContent(/^Shows$/);
+    expect(readHint(trigger())).toBeUndefined();
+  });
+
+  it('should give its trigger the title look', () => {
+    renderMenu({ variant: 'title' });
+
+    expect(trigger()).toHaveAttribute('data-variant', 'title');
   });
 
   it('should list the choices in their order with the current one checked', async () => {
@@ -154,6 +167,12 @@ describe('component: ChoiceMenu', () => {
       expect(trigger()).toHaveTextContent(/^$/);
     });
 
+    it('should keep the icon trigger over the title look', () => {
+      renderMenu({ icon: glyphSnippet, variant: 'title' });
+
+      expect(trigger()).toHaveAttribute('data-variant', 'icon');
+    });
+
     it('should show the current choice in its tooltip', async () => {
       renderMenu({ icon: glyphSnippet });
 
@@ -197,6 +216,112 @@ describe('component: ChoiceMenu', () => {
 
       expect(onChange).not.toHaveBeenCalled();
     });
+  });
+
+  describe('with grouped choices', () => {
+    type View = 'personal' | 'liked-personal' | 'liked-official';
+
+    const GROUPED: ChoiceMenuProps<View>['choices'] = [
+      { value: 'personal', label: 'Personal', group: 'Lists' },
+      { value: 'liked-personal', label: 'Personal', group: 'Liked' },
+      { value: 'liked-official', label: 'Official', group: 'Liked' },
+    ];
+
+    function renderGrouped(all?: string) {
+      const onChange = vi.fn();
+      const rows = all === undefined
+        ? { value: 'personal' as const, onChange }
+        : { value: null, all, onChange };
+      renderComponent(ChoiceMenu<View>, {
+        props: {
+          label: 'View',
+          triggerLabel: (shown) => `View: ${shown}`,
+          choices: GROUPED,
+          ...rows,
+        },
+      });
+      return { onChange };
+    }
+
+    it('should list each run under its heading, named by it', async () => {
+      renderGrouped();
+
+      await openMenuByClick('View: Personal', 'View');
+
+      expect(screen.getByText('Lists')).toBeInTheDocument();
+      expect(screen.getByText('Liked')).toBeInTheDocument();
+      expect(readMenuRows(
+        'menuitemradio',
+        screen.getByRole('group', { name: 'Lists' }),
+      )).toEqual(['Personal']);
+      expect(readMenuRows(
+        'menuitemradio',
+        screen.getByRole('group', { name: 'Liked' }),
+      )).toEqual(['Personal', 'Official']);
+    });
+
+    it('should put a separator between the runs', async () => {
+      renderGrouped();
+
+      await openMenuByClick('View: Personal', 'View');
+
+      expect(screen.getAllByRole('separator')).toHaveLength(1);
+    });
+
+    it('should check one row across the groups', async () => {
+      renderGrouped();
+
+      await openMenuByClick('View: Personal', 'View');
+
+      expect(readMenuRows('menuitemradio'))
+        .toEqual(['Personal', 'Personal', 'Official']);
+      expect(readCheckedMenuRow()).toBe('Personal');
+      expect(
+        within(screen.getByRole('group', { name: 'Lists' }))
+          .getByRole('menuitemradio'),
+      ).toHaveAttribute('aria-checked', 'true');
+    });
+
+    it('should report a choice picked from another group', async () => {
+      const { onChange } = renderGrouped();
+      await openMenuByClick('View: Personal', 'View');
+
+      await pickMenuRadio('Official');
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('liked-official');
+    });
+
+    it('should lead with the All row, under no heading', async () => {
+      renderGrouped('All Lists');
+
+      await openMenuByClick('View: All Lists', 'View');
+
+      expect(readMenuRows('menuitemradio'))
+        .toEqual(['All Lists', 'Personal', 'Personal', 'Official']);
+      expect(readCheckedMenuRow()).toBe('All Lists');
+      expect(readMenuRows(
+        'menuitemradio',
+        screen.getByRole('group', { name: 'Lists' }),
+      )).toEqual(['Personal']);
+      expect(readMenuRows(
+        'menuitemradio',
+        screen.getByRole('group', { name: 'Liked' }),
+      )).toEqual(['Personal', 'Official']);
+      expect(screen.getAllByRole('separator')).toHaveLength(2);
+    });
+  });
+
+  it('should draw no heading or separator for ungrouped choices', async () => {
+    renderMenu({ all: 'All Types' });
+
+    await openMenu('Type: Shows');
+
+    expect(screen.queryByRole('separator')).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole('group').map((group) =>
+        group.getAttribute('aria-labelledby')
+      ),
+    ).toEqual([null]);
   });
 
   it.each(

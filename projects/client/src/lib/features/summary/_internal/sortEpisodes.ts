@@ -1,6 +1,6 @@
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import { isKnownDate } from '$lib/utils/date/isKnownDate.ts';
+import { toKnownTime } from '$lib/utils/date/toKnownTime.ts';
 import { sortByValue } from '$lib/utils/sort/sortByValue.ts';
 import { EPISODES_SORT } from './EPISODES_SORT.ts';
 
@@ -20,9 +20,8 @@ function toSortValue(
   if (by === 'number') return episode.number;
   if (by === 'rating') return episode.rating ?? null;
   if (by === 'votes') return episode.votes ?? null;
-  if (!isKnownDate(episode.airDate)) return null;
 
-  return episode.airDate.getTime();
+  return toKnownTime(episode.airDate);
 }
 
 export function sortEpisodes(

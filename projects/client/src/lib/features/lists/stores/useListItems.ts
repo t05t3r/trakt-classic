@@ -26,13 +26,22 @@ import {
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
+import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
 import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQuery.ts';
 import { listGenreCountQuery } from '$lib/requests/queries/lists/listGenreCountQuery.ts';
 import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
 import { watchlistQuery } from '$lib/requests/queries/users/watchlistQuery.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { sum } from '$lib/utils/number/sum.ts';
-import { map, type Observable, shareReplay } from 'rxjs';
+import {
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  type Observable,
+  of,
+  shareReplay,
+} from 'rxjs';
 
 export type ListItemsValues<T extends ListDisplayType> = Readonly<{
   sort: SortParam<string>;
@@ -48,6 +57,8 @@ type ListItemsReading =
   & Readonly<{
     // The runtime of the page's items, the hidden ones included.
     minutes: number | undefined;
+    // The whole List's runtime, when the API gives it and no filter applies.
+    listMinutes: number | undefined;
     // A type or genre filter, or a hide that left none of the page's items.
     isFiltered: boolean;
   }>;
@@ -62,6 +73,8 @@ type UseListItemsParams = {
   list: 'watchlist' | 'favorites' | ListRef;
   params: Pick<ListParams<ListDisplayType>, 'watched' | 'replacePage'>;
   values: ListItemsValues<ListDisplayType>;
+  // The List's own total, as its summary carries it through each refetch.
+  totalRuntime?: Observable<MediaListSummary['totalRuntime']>;
 };
 
 type Arm = {
@@ -181,30 +194,44 @@ function useListArm({ list, params, values }: UseListItemsParams): Arm {
 type ReadingParams = {
   paged: PagedReading<ListEntry, ListItemCard>;
   values: ListItemsValues<ListDisplayType>;
+  totalRuntime: MediaListSummary['totalRuntime'];
 };
 
-function toReading({ paged, values }: ReadingParams): ListItemsReading {
-  const { status, pages, itemCount, cover, entries } = paged;
+function toReading(
+  { paged, values, totalRuntime }: ReadingParams,
+): ListItemsReading {
+  const { status, pages, itemCount, cover, entries, meta } = paged;
+  const isFiltered = values.type !== null || values.genre !== null ||
+    isHiddenAll(paged);
 
   return {
     status,
     pages,
     itemCount,
     minutes: entries ? sum(entries.map(toItemRuntime)) : undefined,
+    // A filtered read shows part of the List, so the List's total is not its runtime.
+    listMinutes: isFiltered
+      ? undefined
+      : (totalRuntime ?? toPaginatedMeta(meta)?.listTotalRuntime),
     cover,
-    isFiltered: values.type !== null || values.genre !== null ||
-      isHiddenAll(paged),
+    isFiltered,
   };
 }
 
 export function useListItems(
-  { list, params, values }: UseListItemsParams,
+  { list, params, values, totalRuntime }: UseListItemsParams,
 ): ListItems {
   const arm = useListArm({ list, params, values });
 
   return {
-    reading: arm.reading.pipe(
-      map((paged) => toReading({ paged, values })),
+    reading: combineLatest([
+      arm.reading,
+      // An unchanged total would read the List again for nothing.
+      totalRuntime?.pipe(distinctUntilChanged()) ?? of(undefined),
+    ]).pipe(
+      map(([paged, total]) =>
+        toReading({ paged, values, totalRuntime: total })
+      ),
       shareReplay({ bufferSize: 1, refCount: true }),
     ),
     watched: arm.watched,

@@ -6,9 +6,9 @@ import { describe, expect, it, vi } from 'vitest';
 import PillTabs from './PillTabs.svelte';
 
 const TABS = [
-  { value: 'regulars', text: 'Series Regulars', count: '24' },
-  { value: 'guest', text: 'Guest Stars', count: '112' },
-  { value: 'crew', text: 'Crew' },
+  { value: 'regulars', label: 'Series Regulars', count: '24' },
+  { value: 'guest', label: 'Guest Stars', count: '112' },
+  { value: 'crew', label: 'Crew' },
 ];
 
 const children = createRawSnippet((value: () => string) => ({
@@ -144,9 +144,9 @@ describe('component: PillTabs', () => {
   it('should show the count text beside each tab given one, an empty one included', () => {
     renderTabs({
       tabs: [
-        { value: 'recent', text: 'Recent', count: '30 Days' },
-        { value: 'all', text: 'All', count: '' },
-        { value: 'crew', text: 'Crew' },
+        { value: 'recent', label: 'Recent', count: '30 Days' },
+        { value: 'all', label: 'All', count: '' },
+        { value: 'crew', label: 'Crew' },
       ],
       value: 'recent',
     });
@@ -161,7 +161,7 @@ describe('component: PillTabs', () => {
 
   it('should render a single tab as a tablist of one', () => {
     renderTabs({
-      tabs: [{ value: 'cast', text: 'Cast', count: '9' }],
+      tabs: [{ value: 'cast', label: 'Cast', count: '9' }],
       value: 'cast',
     });
 

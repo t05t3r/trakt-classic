@@ -1,78 +1,66 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import Pill from '$lib/components/badges/Pill.svelte';
+  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
   import ListRow from '$lib/components/lists/ListRow.svelte';
-  import PosterStack from '$lib/components/media/PosterStack.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
+  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { dedupe } from '$lib/utils/array/dedupe.ts';
-  import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
+  import ListRowActions from './_internal/ListRowActions.svelte';
+  import ListOwner from './ListOwner.svelte';
+  import ListPosterFan from './ListPosterFan.svelte';
+  import ListSocialStats from './ListSocialStats.svelte';
   import type { MediaListRowProps } from './MediaListRowProps.ts';
 
-  const { list, href, avatarHref, variant }: MediaListRowProps = $props();
+  const {
+    list,
+    href,
+    progress,
+    avatarHref,
+    tags: ownerTags,
+    rank,
+  }: MediaListRowProps = $props();
 
-  // The fan keys its posters by image, which a list may repeat and a show shares with its episodes.
-  const fan = $derived(dedupe((poster) => poster.url.thumb, list.posters));
+  // An empty list, or a Built-in whose count is not known, has no progress to view.
+  const progressShown = $derived((list.count ?? 0) > 0 ? progress : undefined);
 </script>
 
-{#snippet byOwner()}
-  <MessageWithBold
-    message={m.text_lists_by({ name: toDisplayableName(list.user) })}
-  />
+{#snippet owner()}
+  <ListOwner user={list.user} {avatarHref} />
 {/snippet}
 
-{#snippet officialOwner()}
-  <Pill>{m.text_lists_official_owner()}</Pill>
+{#snippet tags()}
+  {#if list.type === 'official'}
+    <CaptionTag>{m.text_lists_official_owner()}</CaptionTag>
+  {/if}
+  {#if list.privacy === 'private'}
+    <CaptionTag color="generic">{m.text_private()}</CaptionTag>
+  {/if}
+  {@render ownerTags?.()}
+{/snippet}
+
+{#snippet stats()}
+  <ItemCountStat itemCount={list.count} labelShown="tablet" />
+  {#if list.likeCount !== undefined}
+    <ListSocialStats counts={list} labelShown="tablet" />
+  {/if}
+{/snippet}
+
+{#snippet actions()}
+  {#if href}
+    <ListRowActions {href} name={list.name} progress={progressShown} />
+  {/if}
 {/snippet}
 
 {#snippet posters()}
-  <PosterStack items={fan} key={(poster) => poster.url.thumb}>
-    {#snippet poster(entry)}
-      <LazyImage src={entry.url.thumb} alt="" kind="poster" />
-    {/snippet}
-  </PosterStack>
-{/snippet}
-
-{#snippet avatarImage()}
-  <LazyImage src={list.user.avatar.url} alt="" kind="avatar" />
-{/snippet}
-
-{#snippet avatar()}
-  {#if avatarHref}
-    <!-- A placeholder avatar drops the image that carries an alt, so the link carries the name. -->
-    <a
-      class="media-list-row-avatar-link"
-      href={resolve(avatarHref)}
-      aria-label={toDisplayableName(list.user)}
-    >
-      {@render avatarImage()}
-    </a>
-  {:else}
-    {@render avatarImage()}
-  {/if}
+  <ListPosterFan posters={list.posters} count={list.count} />
 {/snippet}
 
 <ListRow
   name={list.name}
   {href}
-  owner={list.type === 'official' ? officialOwner : byOwner}
+  {tags}
+  {owner}
   description={list.description}
-  count={list.count}
   {posters}
-  {avatar}
-  {variant}
+  {rank}
+  {stats}
+  actions={href ? actions : undefined}
 />
-
-<style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
-  .media-list-row-avatar-link {
-    position: relative;
-    display: block;
-    border-radius: var(--border-radius-round);
-
-    // Drawn inside the box, round as the avatar that clips it.
-    @include inset-focus-ring;
-  }
-</style>

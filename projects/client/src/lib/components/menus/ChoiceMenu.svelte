@@ -1,7 +1,9 @@
 <script lang="ts" generics="K extends string">
   import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { DropdownMenu } from 'bits-ui';
   import Menu from './Menu.svelte';
+  import MenuGroup from './MenuGroup.svelte';
   import MenuItem from './MenuItem.svelte';
   import MenuRadioGroup from './MenuRadioGroup.svelte';
   import type { ChoiceMenuProps } from './_internal/ChoiceMenuProps.ts';
@@ -11,6 +13,8 @@
   const {
     label,
     triggerLabel,
+    triggerText = triggerLabel,
+    variant,
     value,
     choices,
     all,
@@ -29,6 +33,23 @@
       : (choices.find((choice) => choice.value === value)?.label ?? ''),
   );
 
+  type Row = { value: string; label: string; group?: string };
+  type Run = { group?: string; rows: ReadonlyArray<Row> };
+
+  const toRuns = (rows: ReadonlyArray<Row>): ReadonlyArray<Run> =>
+    rows.reduce<ReadonlyArray<Run>>((runs, row) => {
+      const last = runs.at(-1);
+      if (!last || last.group !== row.group) {
+        return [...runs, { group: row.group, rows: [row] }];
+      }
+      return [...runs.slice(0, -1), { ...last, rows: [...last.rows, row] }];
+    }, []);
+
+  // The All row leads, so it joins a leading run without a heading.
+  const runs = $derived(
+    toRuns([...(all === undefined ? [] : [{ value: ALL, label: all }]), ...choices]),
+  );
+
   // The group reports `null` when the checked row is picked again.
   const select = (next: string | null) => {
     if (next === null) return onRepick?.();
@@ -40,12 +61,20 @@
   };
 </script>
 
+{#snippet radios(rows: ReadonlyArray<Row>)}
+  <MenuRadioGroup value={value ?? ALL} onValueChange={select}>
+    {#each rows as row (row.value)}
+      <MenuItem radio={row.value}>{row.label}</MenuItem>
+    {/each}
+  </MenuRadioGroup>
+{/snippet}
+
 <Menu {label} {isLimited} {align}>
   {#snippet trigger({ props })}
     <DropdownButton
       {...props}
       label={triggerLabel(shown)}
-      variant={icon ? 'icon' : 'default'}
+      variant={icon ? 'icon' : variant}
       {font}
       selected={changed}
       selectedTint="accent"
@@ -54,17 +83,28 @@
       {#if icon}
         {@render icon()}
       {:else}
-        {shown}
+        {triggerText(shown)}
       {/if}
     </DropdownButton>
   {/snippet}
 
-  <MenuRadioGroup value={value ?? ALL} onValueChange={select}>
-    {#if all !== undefined}
-      <MenuItem radio={ALL}>{all}</MenuItem>
+  {#each runs as run, index (run.rows.at(0)?.value)}
+    {#if index > 0}
+      <DropdownMenu.Separator class="trakt-choice-menu-separator" />
     {/if}
-    {#each choices as choice (choice.value)}
-      <MenuItem radio={choice.value}>{choice.label}</MenuItem>
-    {/each}
-  </MenuRadioGroup>
+    <!-- bits-ui names a radio group by a heading inside it, so the heading wraps it instead. -->
+    {#if run.group === undefined}
+      {@render radios(run.rows)}
+    {:else}
+      <MenuGroup heading={run.group}>{@render radios(run.rows)}</MenuGroup>
+    {/if}
+  {/each}
 </Menu>
+
+<style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
+  :global(.trakt-choice-menu-separator) {
+    @include menu-divider;
+  }
+</style>

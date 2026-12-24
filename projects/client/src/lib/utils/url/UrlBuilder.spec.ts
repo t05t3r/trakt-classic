@@ -4,6 +4,7 @@ import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import { HISTORY_ITEM_URLS } from '$mocks/data/users/HISTORY_ITEM_URLS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import type { SearchTypeSegment } from '$lib/requests/models/SearchType.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import type { DiscoverPeriod } from '$lib/requests/models/DiscoverPeriod.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -31,8 +32,80 @@ describe('util: UrlBuilder', () => {
       expect(UrlBuilder.search()).to.equal('/search');
     });
 
-    it('should keep the path literal in its type', () => {
-      expectTypeOf(UrlBuilder.search).returns.toEqualTypeOf<'/search'>();
+    it.each(
+      [
+        { type: 'media', url: '/search?query=silo' },
+        { type: 'shows', url: '/search/shows?query=silo' },
+        { type: 'movies', url: '/search/movies?query=silo' },
+        { type: 'people', url: '/search/people?query=silo' },
+        { type: 'lists', url: '/search/lists?query=silo' },
+      ] as const,
+    )('should put the type $type in $url', ({ type, url }) => {
+      expect(UrlBuilder.search({ type, query: 'silo' })).toBe(url);
+    });
+
+    it('should put a term with no type under Shows & Movies', () => {
+      expect(UrlBuilder.search({ query: 'fast & furious' }))
+        .toBe('/search?query=fast+%26+furious');
+    });
+
+    it('should trim the term', () => {
+      expect(UrlBuilder.search({ query: '  silo ' }))
+        .toBe('/search?query=silo');
+    });
+
+    it('should put the page after the term', () => {
+      expect(UrlBuilder.search({ type: 'people', query: 'silo', page: 3 }))
+        .toBe('/search/people?query=silo&page=3');
+    });
+
+    it('should leave an empty term and page 1 out of the URL', () => {
+      expect(UrlBuilder.search({ type: 'lists', query: '', page: 1 }))
+        .toBe('/search/lists');
+    });
+
+    it.each(
+      [
+        { watched: 'fade', url: '/search/shows?query=silo&fade=watched' },
+        { watched: 'hide', url: '/search/shows?query=silo&hide=watched' },
+        { watched: null, url: '/search/shows?query=silo' },
+      ] as const,
+    )('should keep the eye at $watched in $url', ({ watched, url }) => {
+      expect(UrlBuilder.search({ type: 'shows', query: 'silo', watched }))
+        .toBe(url);
+    });
+
+    it.each(
+      [
+        { listsType: 'official', url: '/search/lists?type=official&page=2' },
+        { listsType: 'personal', url: '/search/lists?type=personal&page=2' },
+        { listsType: 'all', url: '/search/lists?page=2' },
+      ] as const,
+    )(
+      'should put the $listsType lists of no term in $url',
+      ({ listsType, url }) => {
+        expect(UrlBuilder.search({ type: 'lists', listsType, page: 2 }))
+          .toBe(url);
+      },
+    );
+
+    it('should leave the lists type out beside a term', () => {
+      const params = { type: 'lists', listsType: 'official' } as const;
+
+      expect(UrlBuilder.search({ ...params, query: 'silo' }))
+        .toBe('/search/lists?query=silo');
+    });
+
+    it('should put the page before the eye', () => {
+      expect(UrlBuilder.search({ query: 'silo', page: 3, watched: 'hide' }))
+        .toBe('/search?query=silo&page=3&hide=watched');
+    });
+
+    it('should keep every path literal in its type', () => {
+      type Path = '/search' | `/search/${SearchTypeSegment}`;
+
+      expectTypeOf(UrlBuilder.search).returns
+        .toEqualTypeOf<Path | `${Path}?${string}`>();
     });
   });
 
@@ -273,11 +346,15 @@ describe('util: UrlBuilder', () => {
         UrlBuilder.progress(),
         UrlBuilder.ratings(),
         UrlBuilder.lists.home(),
+        UrlBuilder.lists.liked(),
+        UrlBuilder.lists.likedOfficial(),
       ]).toEqual([
         '/users/me/history',
         '/users/me/progress',
         '/users/me/ratings',
         '/users/me/lists',
+        '/users/me/liked-lists',
+        '/users/me/liked-lists/official',
       ]);
     });
 
@@ -296,6 +373,10 @@ describe('util: UrlBuilder', () => {
         >();
       expectTypeOf(UrlBuilder.lists.home).returns
         .toEqualTypeOf<'/users/me/lists'>();
+      expectTypeOf(UrlBuilder.lists.liked).returns
+        .toEqualTypeOf<'/users/me/liked-lists'>();
+      expectTypeOf(UrlBuilder.lists.likedOfficial).returns
+        .toEqualTypeOf<'/users/me/liked-lists/official'>();
     });
   });
 
@@ -354,6 +435,39 @@ describe('util: UrlBuilder', () => {
       ] as const,
     )('should put the filters of $url in its search', ({ params, url }) => {
       expect(UrlBuilder.progress(params)).toBe(url);
+    });
+
+    describe('list filter', () => {
+      const parse = (url: string) => new URL(url, 'http://localhost');
+
+      it.each(
+        [
+          { list: 'watchlist', param: 'me/watchlist' },
+          { list: 'favorites', param: 'me/favorites' },
+          {
+            list: { kind: 'personal', user: 'harry_du_bois', slug: '5678' },
+            param: 'harry_du_bois/5678',
+          },
+          { list: { kind: 'official', id: 2345 }, param: '2345' },
+        ] as const,
+      )('should narrow the progress to the list $param', ({ list, param }) => {
+        const url = parse(UrlBuilder.progress({ list }));
+
+        expect(url.pathname).toBe('/users/me/progress');
+        expect(Object.fromEntries(url.searchParams)).toEqual({ list: param });
+      });
+
+      it('should keep the list beside the show focus and the page', () => {
+        const url = parse(
+          UrlBuilder.progress({ list: 'watchlist', show: 180770, page: 2 }),
+        );
+
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+          list: 'me/watchlist',
+          show: '180770',
+          page: '2',
+        });
+      });
     });
 
     it('should leave page 1 out of the URL', () => {
@@ -573,6 +687,50 @@ describe('util: UrlBuilder', () => {
     it('should keep the path literal in its type', () => {
       expectTypeOf(UrlBuilder.season).returns
         .toEqualTypeOf<`/shows/${string}/seasons/${number}`>();
+    });
+  });
+
+  describe('title lists', () => {
+    const TITLES = [
+      { title: UrlBuilder.movie('heretic-2024'), path: '/movies/heretic-2024' },
+      { title: UrlBuilder.show('silo'), path: '/shows/silo' },
+      { title: UrlBuilder.season('silo', 0), path: '/shows/silo/seasons/0' },
+      {
+        title: UrlBuilder.episode('silo', 1, 2),
+        path: '/shows/silo/seasons/1/episodes/2',
+      },
+    ];
+
+    it.each(TITLES)(
+      "should point at $path's personal lists with no type segment",
+      ({ title, path }) => {
+        expect(UrlBuilder.titleLists(title)).toBe(`${path}/lists`);
+        expect(UrlBuilder.titleLists(title, 'personal')).toBe(`${path}/lists`);
+      },
+    );
+
+    it.each(['official', 'me', 'all'] as const)(
+      'should put the %s type in the path',
+      (type) => {
+        expect(TITLES.map(({ title }) => UrlBuilder.titleLists(title, type)))
+          .toEqual(TITLES.map(({ path }) => `${path}/lists/${type}`));
+      },
+    );
+
+    it('should keep the path literal in its type', () => {
+      expectTypeOf(UrlBuilder.titleLists(UrlBuilder.movie('heretic-2024')))
+        .toEqualTypeOf<
+          | `/movies/${string}/lists`
+          | `/movies/${string}/lists/${'official' | 'all' | 'me'}`
+        >();
+      expectTypeOf(UrlBuilder.titleLists(UrlBuilder.episode('silo', 1, 2)))
+        .toEqualTypeOf<
+          | `/shows/${string}/seasons/${number}/episodes/${number}/lists`
+          | `/shows/${string}/seasons/${number}/episodes/${number}/lists/${
+            | 'official'
+            | 'all'
+            | 'me'}`
+        >();
     });
   });
 

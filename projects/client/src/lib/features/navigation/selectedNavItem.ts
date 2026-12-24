@@ -32,5 +32,7 @@ export function selectedNavItem<K extends string>(
 
   const path = asSignedInUser(pathname, slug);
 
-  return items.find((item) => isInFamily(path, item.match))?.key;
+  return items.find((item) =>
+    [item.match].flat().some((match) => isInFamily(path, match))
+  )?.key;
 }

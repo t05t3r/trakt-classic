@@ -134,7 +134,7 @@ describe('component: RatingGridCard', () => {
         await hoverTooltipLines(
           assertDefined(container.querySelector('a.poster')),
         ),
-      ).toEqual(['Silo', '1x01 "Freedom Day"', '16 Jan 2025 17:40']);
+      ).toEqual(['Silo (2023)', '1x01 "Freedom Day"', '16 Jan 2025 17:40']);
     });
   });
 

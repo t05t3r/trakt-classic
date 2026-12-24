@@ -2,15 +2,16 @@
   import SeasonsBox from '$lib/sections/progress/_internal/SeasonsBox.svelte';
   import type { ComponentProps } from 'svelte';
 
-  type Props = Omit<ComponentProps<typeof SeasonsBox>, 'info'> & {
+  type Props = Omit<ComponentProps<typeof SeasonsBox>, 'info' | 'canHide'> & {
+    canHide?: boolean;
     isMounted?: boolean;
   };
 
-  const { isMounted = true, ...props }: Props = $props();
+  const { canHide = true, isMounted = true, ...props }: Props = $props();
 </script>
 
 {#if isMounted}
-  <SeasonsBox {...props}>
+  <SeasonsBox {canHide} {...props}>
     {#snippet info(controls)}
       {@render controls()}
     {/snippet}

@@ -1,5 +1,7 @@
 import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
+import { toastTone } from '$test/beds/feedback/toastTone.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +9,7 @@ import ToastRegion from './ToastRegion.svelte';
 
 const notifyAll = async (...messages: ReadonlyArray<string>) => {
   const { notify } = useToasts();
-  messages.forEach(notify);
+  messages.forEach((message) => notify(message));
   await tick();
 };
 
@@ -56,6 +58,20 @@ describe('section: ToastRegion', () => {
 
     expect(screen.getByRole('status').textContent).toMatch(/second.*first/s);
     expect(dismissButtons()).toHaveLength(2);
+  });
+
+  it("should draw each strip in its toast's tone", async () => {
+    render(ToastRegion);
+    const { notify } = useToasts();
+
+    notify('Failed.');
+    notify('Copied.', 'success');
+    await tick();
+
+    expect(toastTexts(toastTone)).toEqual([
+      'success',
+      'error',
+    ]);
   });
 
   it('should add no strip and announce nothing for a message already showing', async () => {

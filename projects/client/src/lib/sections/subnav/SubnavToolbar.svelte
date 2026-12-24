@@ -95,7 +95,7 @@
       <!-- Kept while the figures load, as it holds the row's layout. -->
       <div class="toolbar-stats">
         {#if shown !== undefined}
-          {@render stats(shown)}
+          {@render stats?.(shown)}
         {/if}
         {#if host?.loading}
           <span class="toolbar-spinner"><PendingSpinner /></span>
@@ -133,16 +133,17 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-subnav-toolbar {
-    padding-block: var(--ni-15);
+    padding-block: var(--toolbar-padding-block);
     background: var(--color-surface-recessed);
 
-    // As tall as a start's dropdowns, so a row keeps its height while its
-    // content loads and on a toolbar with no start.
+    // As tall as a start's dropdowns, so it keeps its height with no start or while loading.
+    // A host may start it further in with `--subnav-row-start`, at a column of its page.
     .toolbar-row {
       display: flex;
       column-gap: var(--icon-button-gap);
       align-items: center;
-      min-block-size: var(--ni-34);
+      min-block-size: var(--toolbar-row-height);
+      margin-inline-start: var(--subnav-row-start, var(--ni-0));
     }
 
     // Wider screens lay the panel's controls into the row: the start, the
@@ -161,12 +162,11 @@
     }
 
     .toolbar-stats {
-      --count-stat-font-size: var(--font-size-subnav-stat);
+      @include toolbar-stats;
 
       position: relative;
       display: flex;
       align-items: center;
-      gap: var(--toolbar-stat-gap);
       // With the row's gap, as far from what follows as the stats are apart.
       margin-inline-end: calc(
         var(--toolbar-stat-gap) - var(--icon-button-gap)
@@ -214,9 +214,6 @@
       }
 
       .toolbar-stats {
-        --count-stat-glyph-size: var(--icon-size-toolbar-stat);
-        --count-stat-gap: var(--toolbar-stat-glyph-gap);
-
         flex: 1;
         flex-wrap: wrap;
         min-width: var(--ni-0);

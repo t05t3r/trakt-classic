@@ -1,5 +1,4 @@
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
 import { mapToEpisodeEntry } from '$lib/requests/_internal/mapToEpisodeEntry.ts';
 import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
@@ -12,8 +11,9 @@ import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
 import { ShowProgressSchema } from '$lib/requests/models/ShowProgress.ts';
+import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { time } from '$lib/utils/timing/time.ts';
-import type { UpNextResponse, UpNextSortOption } from '@trakt/api';
+import type { UpNextResponse } from '@trakt/api';
 import { z } from 'zod';
 
 const WatchedShowProgressSchema = ShowProgressSchema.extend({
@@ -25,32 +25,7 @@ const WatchedShowProgressSchema = ShowProgressSchema.extend({
 });
 export type WatchedShowProgress = z.infer<typeof WatchedShowProgressSchema>;
 
-export type WatchedShowsProgressParams =
-  & Pick<PaginationParams, 'page'>
-  & ApiParams
-  & {
-    sortBy?: UpNextSortOption;
-    sortHow?: SortDirection;
-    hideCompleted?: boolean;
-  };
-
-const DEFAULT_PARAMS = {
-  page: 1,
-  sortBy: 'added',
-  sortHow: 'desc',
-  hideCompleted: false,
-} as const;
-
-// A call without params and one at the defaults share one request and one key.
-function withDefaults(params: WatchedShowsProgressParams) {
-  return {
-    ...params,
-    page: params.page ?? DEFAULT_PARAMS.page,
-    sortBy: params.sortBy ?? DEFAULT_PARAMS.sortBy,
-    sortHow: params.sortHow ?? DEFAULT_PARAMS.sortHow,
-    hideCompleted: params.hideCompleted ?? DEFAULT_PARAMS.hideCompleted,
-  };
-}
+type WatchedShowsProgressParams = Pick<PaginationParams, 'page'> & ApiParams;
 
 function mapToWatchedShowProgress(
   { show, progress }: UpNextResponse,
@@ -69,12 +44,10 @@ function mapToWatchedShowProgress(
   };
 }
 
-const watchedShowsProgressRequest = (params: WatchedShowsProgressParams) => {
-  const { fetch, page, sortBy, sortHow, hideCompleted } = withDefaults(
-    params,
-  );
-
-  return api({ fetch })
+const watchedShowsProgressRequest = (
+  { fetch, page = FIRST_PAGE }: WatchedShowsProgressParams,
+) =>
+  api({ fetch })
     .sync
     .progress
     .watched({
@@ -82,25 +55,20 @@ const watchedShowsProgressRequest = (params: WatchedShowsProgressParams) => {
         extended: 'full,images',
         page,
         limit: MAX_PAGE_LIMIT,
-        sort_by: sortBy,
-        sort_how: sortHow,
-        ...(hideCompleted ? { hide_completed: true } : {}),
+        sort_by: 'added',
+        sort_how: 'desc',
       },
     });
-};
 
 export const watchedShowsProgressQuery = defineInfiniteQuery({
   key: 'watchedShowsProgress',
   invalidations: [
     InvalidateAction.MarkAsWatched('show'),
     InvalidateAction.MarkAsWatched('episode'),
+    InvalidateAction.Watchlisted('show'),
     InvalidateAction.HideProgress,
   ],
-  dependencies: (params: WatchedShowsProgressParams) => {
-    const { page, sortBy, sortHow, hideCompleted } = withDefaults(params);
-
-    return [page, sortBy, sortHow, hideCompleted];
-  },
+  dependencies: ({ page = FIRST_PAGE }: WatchedShowsProgressParams) => [page],
   request: watchedShowsProgressRequest,
   mapper: (response) => ({
     entries: response.body.map(mapToWatchedShowProgress),

@@ -39,6 +39,18 @@
       "default": "Mid-Season Finale",
       "description": "Text for the tag that indicates the last episode before a mid-season break. Shown on episode detail surfaces."
     },
+    "tag_text_post_credits": {
+      "default": "Post Credits",
+      "description": "Text for the tag that indicates a movie with a scene after its credits. Shown with the title on the movie's detail page and its title lists page."
+    },
+    "tag_text_during_credits": {
+      "default": "During Credits",
+      "description": "Text for the tag that indicates a movie with a scene during its credits. Shown with the title on the movie's detail page and its title lists page."
+    },
+    "tag_text_during_and_post_credits": {
+      "default": "Post Credits ×2",
+      "description": "Text for the tag that indicates a movie with scenes both during and after its credits; the ×2 counts the two. Shown with the title on the movie's detail page and its title lists page."
+    },
     "button_text_mark_as_watched": {
       "default": "Mark as Watched",
       "description": "Text for the button that allows users to mark a movie, episode, or show as watched."
@@ -209,9 +221,9 @@
         }
       }
     },
-    "tooltip_text_movie_title_year": {
+    "tooltip_text_title_year": {
       "default": "{title} ({year})",
-      "description": "Tooltip on a movie's poster card, giving the movie's title followed by its release year in parentheses.",
+      "description": "First line of a card's tooltip, followed by the year in parentheses: a movie's title and year, or a show's, on its own card and on its seasons' and episodes' cards.",
       "variables": {
         "title": {
           "type": "string"
@@ -248,6 +260,18 @@
     "tooltip_text_not_released_yet": {
       "default": "Not released yet",
       "description": "Tooltip and part of the accessible name of a blocked watch control: the title has not been released, so it cannot be marked as watched yet."
+    },
+    "tooltip_text_post_credits": {
+      "default": "A scene after the credits",
+      "description": "Tooltip and hidden text for screen readers of a movie's Post Credits tag."
+    },
+    "tooltip_text_during_credits": {
+      "default": "A scene during the credits",
+      "description": "Tooltip and hidden text for screen readers of a movie's During Credits tag."
+    },
+    "tooltip_text_during_and_post_credits": {
+      "default": "Scenes during and after the credits",
+      "description": "Tooltip and hidden text for screen readers of a movie's Post Credits ×2 tag."
     },
     "button_label_blocked_action": {
       "default": "{action}, {reason}",
@@ -367,7 +391,16 @@
     },
     "page_title_lists": {
       "default": "Lists",
-      "description": "Title for the lists page, the heading of a movie's, show's, season's or episode's lists block on its detail page, and that block's sidebar link, which a count precedes once known, as in '52,448 Lists'."
+      "description": "Title for the lists page, and the current page of a title lists page's breadcrumb, plain text ahead of the links to the title's ancestors and alone on a show's."
+    },
+    "page_title_title_lists": {
+      "default": "Lists: {media}",
+      "description": "Document-title label for the title lists page, which lists the lists holding a movie, show, season or episode; media is the document title of the title's own page, as in 'Lists: Oppenheimer (2023)', 'Lists: FROM Season 4' or 'Lists: FROM 4x01 \"The Arrival\"'.",
+      "variables": {
+        "media": {
+          "type": "string"
+        }
+      }
     },
     "header_director": {
       "default": "Director",
@@ -448,6 +481,58 @@
     "button_text_trailer": {
       "default": "Trailer",
       "description": "Text for the button that allows users to watch a movie or show trailer."
+    },
+    "translated_value_position_acting": {
+      "default": "Acting",
+      "description": "Value for the person who acted in a movie or show, keep language specifics in mind."
+    },
+    "translated_value_position_production": {
+      "default": "Production",
+      "description": "Value for the person who worked in the production department, keep language specifics in mind."
+    },
+    "translated_value_position_art": {
+      "default": "Art",
+      "description": "Value for the person who worked in the art department, keep language specifics in mind."
+    },
+    "translated_value_position_crew": {
+      "default": "Crew",
+      "description": "Value for the person who was a member of the crew, keep language specifics in mind."
+    },
+    "translated_value_position_costume___make_up": {
+      "default": "Costume & Make-Up",
+      "description": "Value for the person who worked in the costume & make-up department, keep language specifics in mind."
+    },
+    "translated_value_position_directing": {
+      "default": "Directing",
+      "description": "Value for the person who worked in the directing department, keep language specifics in mind."
+    },
+    "translated_value_position_writing": {
+      "default": "Writing",
+      "description": "Value for the person who worked in the writing department, keep language specifics in mind."
+    },
+    "translated_value_position_sound": {
+      "default": "Sound",
+      "description": "Value for the person who worked in the sound department, keep language specifics in mind."
+    },
+    "translated_value_position_camera": {
+      "default": "Camera",
+      "description": "Value for the person who worked in the camera department, keep language specifics in mind."
+    },
+    "translated_value_position_lighting": {
+      "default": "Lighting",
+      "description": "Value for the person who worked in the lighting department, keep language specifics in mind."
+    },
+    "translated_value_position_visual_effects": {
+      "default": "Visual Effects",
+      "description": "Value for the person who worked in the visual effects department, keep language specifics in mind."
+    },
+    "translated_value_position_editing": {
+      "default": "Editing",
+      "description": "Value for the person who worked in the editing department, keep language specifics in mind."
+    },
+    "translated_value_position_created_by": {
+      "default": "Created By",
+      "description": "Value for the person who created a show, keep language specifics in mind."
     },
     "translated_value_status_released": {
       "default": "Released",
@@ -731,7 +816,7 @@
     },
     "button_label_close": {
       "default": "Close",
-      "description": "Aria-label for close buttons, like dialogs, sidebars, etc."
+      "description": "Aria-label for close buttons, like dialogs, sidebars, etc., and the text of the button at the foot of the search panel, after the Esc key."
     },
     "text_spoiler": {
       "default": "Spoilers",
@@ -766,6 +851,10 @@
           "type": "string"
         }
       }
+    },
+    "button_label_read_less": {
+      "default": "Read less",
+      "description": "Text of the button under an expanded clamped text, such as an overview or a list description, that clamps it again."
     },
     "button_label_read_more": {
       "default": "Read more",
@@ -860,11 +949,11 @@
     },
     "button_text_shows": {
       "default": "Shows",
-      "description": "Text for the button that allows users to toggle shows in the watchlist, and the Shows row of a list, history or ratings toolbar's type menu, which shows only that screen's shows."
+      "description": "Text for the button that allows users to toggle shows in the watchlist, and the Shows row of a list, history or ratings toolbar's type menu, which shows only that screen's shows; and the label of the search type that finds shows, read after 'in' as in 'in Shows'."
     },
     "button_text_movies": {
       "default": "Movies",
-      "description": "Text for the button that allows users to toggle movies in the watchlist, and the Movies row of a list, history or ratings toolbar's type menu, which shows only that screen's movies."
+      "description": "Text for the button that allows users to toggle movies in the watchlist, and the Movies row of a list, history or ratings toolbar's type menu, which shows only that screen's movies; and the label of the search type that finds movies, read after 'in' as in 'in Movies'."
     },
     "error_text_unexpected_error_short": {
       "default": "Uh oh... this wasn't planned. If this keeps happening, please contact Trakt support.",
@@ -877,6 +966,32 @@
     "button_label_dismiss": {
       "default": "Dismiss",
       "description": "Aria-label for the button that allows users to dismiss prompts and toasts."
+    },
+    "button_label_share": {
+      "default": "Share",
+      "description": "Tooltip for the button on a list row that copies the list's link to the clipboard."
+    },
+    "button_label_share_list": {
+      "default": "Share \"{name}\"",
+      "description": "Aria-label for the button on a list row that copies the list's link to the clipboard.",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "button_label_view_watched_progress": {
+      "default": "View watched progress",
+      "description": "Tooltip for the link on a list row to the user's progress page, narrowed to the list's shows."
+    },
+    "button_label_view_list_watched_progress": {
+      "default": "View watched progress for \"{name}\"",
+      "description": "Aria-label for the link on a list row to the user's progress page, narrowed to the list's shows.",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     },
     "text_season_activity": {
       "default": "{rangeLabel} of {title}",
@@ -901,6 +1016,44 @@
     "tag_text_dropped": {
       "default": "Dropped",
       "description": "Text for the tag that is shown for dropped shows. This should be as short as possible."
+    },
+    "tag_text_movie": {
+      "default": "Movie",
+      "description": "Tag on a movie's row in the search panel."
+    },
+    "tag_text_show": {
+      "default": "Show",
+      "description": "Tag on a show's row in the search panel."
+    },
+    "tag_text_person": {
+      "default": "Person",
+      "description": "Tag on a person's row in the search panel."
+    },
+    "tag_text_list": {
+      "default": "List",
+      "description": "Tag on a user's list in the search panel; an official list's reads 'Official List'."
+    },
+    "tag_text_age": {
+      "default": "Age {age}",
+      "description": "Chip of a living person in the search results, with their age in whole years, as in 'Age 64'. This should be as short as possible.",
+      "variables": {
+        "age": {
+          "type": "number",
+          "description": "The person's age in whole years.",
+          "required": true
+        }
+      }
+    },
+    "tag_text_died": {
+      "default": "Died {date}",
+      "description": "Chip of a person who has died in the search results, with the day of their death, as in 'Died 3 Dec 2021'.",
+      "variables": {
+        "date": {
+          "type": "string",
+          "description": "The day the person died, as in 3 Dec 2021.",
+          "required": true
+        }
+      }
     },
     "button_text_mark_as_watched_now": {
       "default": "Just now",
@@ -1047,7 +1200,7 @@
     },
     "button_text_sort_added_date": {
       "default": "Added Date",
-      "description": "Text for the button that allows users to sort items by the date they were added."
+      "description": "Text for the button that allows users to sort items by the date they were added, and row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by when they were created, latest first."
     },
     "button_text_sort_watched_date": {
       "default": "Watched Date",
@@ -1204,9 +1357,21 @@
       "default": "This show isn't in your watched progress.",
       "description": "Shown in place of the progress page's rows when the page is narrowed to one show that matches none of the watched rows, such as a dropped show or a complete show while complete shows are hidden."
     },
+    "text_progress_empty_list": {
+      "default": "No show from this list is in your progress.",
+      "description": "Shown in place of the progress page's rows when the page is narrowed to a list that holds none of the watched rows, and no single show is set."
+    },
     "button_text_progress_all": {
       "default": "Back to all shows",
       "description": "Text of the button in the band under the progress toolbar while the page is narrowed to one show, which clears that show and lists every show again."
+    },
+    "text_progress_list_filter": {
+      "default": "Displaying shows from this list",
+      "description": "First line of the progress page's banner while the page is narrowed to one list, shown uppercase."
+    },
+    "link_label_progress_list_all": {
+      "default": "Back to all shows in progress",
+      "description": "Tooltip and accessible name of the X on the progress page's banner, which clears the filter to one list and lists every show in progress again."
     },
     "text_private": {
       "default": "Private",
@@ -1365,6 +1530,10 @@
       "default": "Couldn't save. Try again.",
       "description": "Toast shown when a change the user made, such as marking watched or rating, could not be saved."
     },
+    "error_text_copy_link_failed": {
+      "default": "Couldn't copy the link.",
+      "description": "Toast shown when the Share button on a list row could not copy the list's link to the clipboard."
+    },
     "error_text_write_history_changed": {
       "default": "Your history changed. Try again.",
       "description": "Toast shown when a removal from history is not sent, because their watch history changed, is still saving another change, could not be read after they confirmed, or holds no plays of a title a detail page's button shows as watched; also shown when Watch remaining on a partly watched show or season is not sent, because another change is still saving or no unwatched aired episode is left to mark."
@@ -1509,6 +1678,10 @@
       "default": "Profile",
       "description": "Accessible label of the profile tabs under the user cover."
     },
+    "label_breadcrumb_navigation": {
+      "default": "Breadcrumb",
+      "description": "Accessible label of the breadcrumb bar above the title on a movie's, season's or episode's detail page and on every title lists page."
+    },
     "button_label_profile_menu": {
       "default": "{username}'s menu",
       "description": "Accessible label of the navbar's profile menu button and of the menu it opens; contains the signed-in user's username, which the button shows.",
@@ -1528,11 +1701,209 @@
     },
     "text_search_placeholder": {
       "default": "Is it me you're looking for?",
-      "description": "Placeholder of the navbar's search field."
+      "description": "Placeholder of the search field, in the header's search panel and on the search results page."
     },
     "input_label_search": {
       "default": "Search",
-      "description": "Aria-label for the navbar's search input."
+      "description": "Accessible name of the search field, of the header's search icon and of the search panel the icon opens."
+    },
+    "button_label_search_clear": {
+      "default": "Clear",
+      "description": "Text of the pill inside the search field, in the header's search panel and on the search results page, which empties the field. This should be as short as possible."
+    },
+    "text_search_results": {
+      "default": "Search results",
+      "description": "Heading of the search results page, above the menu of the type it searches."
+    },
+    "text_search_prompt": {
+      "default": "Search for shows, movies, people and lists.",
+      "description": "Shown in place of the results on the search results page while it has no term, or a term too short to search."
+    },
+    "text_search_empty": {
+      "default": "No results for “{query}”.",
+      "description": "Shown in place of the results on the search results page when nothing matches the term.",
+      "variables": {
+        "query": {
+          "type": "string",
+          "description": "The term searched for.",
+          "required": true
+        }
+      }
+    },
+    "page_title_search": {
+      "default": "Search",
+      "description": "Document title of the search results page while it has no term, or a term too short to search."
+    },
+    "page_title_search_results": {
+      "default": "Results for {query}",
+      "description": "Document title of the search results page of a term.",
+      "variables": {
+        "query": {
+          "type": "string",
+          "description": "The term searched for.",
+          "required": true
+        }
+      }
+    },
+    "text_search_type_people": {
+      "default": "People",
+      "description": "Label of the search type that finds people, read after 'in' as in 'in People'."
+    },
+    "text_search_type_lists": {
+      "default": "Lists",
+      "description": "Label of the search type that finds lists, read after 'in' as in 'in Lists'."
+    },
+    "text_search_recent_type": {
+      "default": "in {type}",
+      "description": "Muted text naming the type searched, after the term of a recent search, as in 'silo in People', where a search of shows and movies together shows none, and after 'View all 12 results' in the search panel.",
+      "variables": {
+        "type": {
+          "type": "string",
+          "description": "The search type's label, as in People.",
+          "required": true
+        }
+      }
+    },
+    "button_label_remove_recent_search": {
+      "default": "Remove {search} from Recent",
+      "description": "Tooltip and accessible name of the X that removes one of the recent searches, listed under the heading 'Recent'.",
+      "variables": {
+        "search": {
+          "type": "string",
+          "description": "The whole text of the search's row, as in 'silo in People', or 'silo' for a search of shows and movies together.",
+          "required": true
+        }
+      }
+    },
+    "text_search_panel_results": {
+      "default": "Results",
+      "description": "Heading over the first results of a term in the search panel."
+    },
+    "text_search_panel_trending": {
+      "default": "Most searched",
+      "description": "Heading over the most searched shows or movies in the search panel, shown while its field is empty."
+    },
+    "text_search_panel_birthdays": {
+      "default": "Birthdays this month",
+      "description": "Heading over the people with a birthday left this month in the search panel, shown on People while its field is empty."
+    },
+    "text_search_panel_popular_lists": {
+      "default": "Popular lists",
+      "description": "Heading over the most popular lists of users in the search panel, shown on Lists while its field is empty."
+    },
+    "text_search_panel_popular_official_lists": {
+      "default": "Popular official lists",
+      "description": "Heading over the most popular official lists in the search panel, shown on Lists while its field is empty."
+    },
+    "text_search_panel_view_all": {
+      "default": "View all <b>{count}</b> {unit}",
+      "description": "Link under the first results in the search panel to the page of all of them, as in 'View all 12 results', followed by 'in Shows' or another type.",
+      "variables": {
+        "count": {
+          "type": "string",
+          "description": "How many results there are, as in 12, or 50+ above 50.",
+          "required": true
+        },
+        "unit": {
+          "type": "string",
+          "description": "The singular or plural word for a result.",
+          "required": true
+        }
+      }
+    },
+    "text_search_panel_count_capped": {
+      "default": "{limit}+",
+      "description": "Count of search results above the most the search panel spells out, as in '50+'.",
+      "variables": {
+        "limit": {
+          "type": "string",
+          "description": "The most it spells out, 50.",
+          "required": true
+        }
+      }
+    },
+    "text_search_panel_view_all_lists": {
+      "default": "View all <b>popular lists</b>",
+      "description": "Link under the popular lists in the search panel to the page of all of them."
+    },
+    "text_search_panel_view_all_official_lists": {
+      "default": "View all <b>official lists</b>",
+      "description": "Link under the popular official lists in the search panel to the page of all of them."
+    },
+    "text_search_panel_no_match": {
+      "default": "No matches for “{query}”.",
+      "description": "Line in the search panel when nothing matches the typed term.",
+      "variables": {
+        "query": {
+          "type": "string",
+          "description": "The term searched for.",
+          "required": true
+        }
+      }
+    },
+    "text_search_panel_hint_move": {
+      "default": "Move",
+      "description": "Key hint at the foot of the search panel, after the Up and Down keys, which move the highlight over its rows. This should be as short as possible."
+    },
+    "text_search_panel_hint_column": {
+      "default": "Column",
+      "description": "Key hint at the foot of the search panel, after the Left and Right keys, which move the highlight to its other column. This should be as short as possible."
+    },
+    "text_search_panel_hint_open": {
+      "default": "Open",
+      "description": "Key hint at the foot of the search panel, after the Enter key, which opens the highlighted row. This should be as short as possible."
+    },
+    "text_search_panel_hint_new_tab": {
+      "default": "New tab",
+      "description": "Key hint at the foot of the search panel, after Cmd or Ctrl and the Enter key, which open the highlighted row in a new tab. This should be as short as possible."
+    },
+    "text_search_panel_hint_remove_recent": {
+      "default": "Remove recent",
+      "description": "Key hint at the foot of the search panel, after the Backspace key, which removes the highlighted recent search. This should be as short as possible."
+    },
+    "text_key_up": {
+      "default": "Up",
+      "description": "Accessible name of the up arrow key, drawn as an arrow."
+    },
+    "text_key_down": {
+      "default": "Down",
+      "description": "Accessible name of the down arrow key, drawn as an arrow."
+    },
+    "text_key_left": {
+      "default": "Left",
+      "description": "Accessible name of the left arrow key, drawn as an arrow."
+    },
+    "text_key_right": {
+      "default": "Right",
+      "description": "Accessible name of the right arrow key, drawn as an arrow."
+    },
+    "text_key_enter": {
+      "default": "Enter",
+      "description": "Accessible name of the Enter key, drawn as its arrow."
+    },
+    "text_key_command": {
+      "default": "Cmd",
+      "description": "The Command key of a Mac keyboard, as short as on a keycap."
+    },
+    "text_key_control": {
+      "default": "Ctrl",
+      "description": "The Control key, as short as on a keycap."
+    },
+    "text_key_backspace": {
+      "default": "Backspace",
+      "description": "Accessible name of the Backspace key, drawn as its glyph."
+    },
+    "text_key_escape": {
+      "default": "Esc",
+      "description": "The Escape key, as short as on a keycap."
+    },
+    "text_search_count_one": {
+      "default": "result",
+      "description": "Unit word of a count of one search result, read after the number, as in '1 result'."
+    },
+    "text_search_count": {
+      "default": "results",
+      "description": "Unit word of any other count of search results, read after the number, as in '120 results'."
     },
     "text_footer_source": {
       "default": "Source",
@@ -1771,7 +2142,7 @@
     },
     "text_calendar_tab_shows_movies": {
       "default": "Shows & Movies",
-      "description": "Calendar sidenav link to the Shows & Movies calendar, in the My group."
+      "description": "Calendar sidenav link to the Shows & Movies calendar, in the My group; and the label of the search type that finds shows and movies together."
     },
     "text_calendar_tab_shows": {
       "default": "Shows",
@@ -2323,15 +2694,6 @@
         }
       }
     },
-    "text_breadcrumb_show": {
-      "default": "{show}:",
-      "description": "Link to the show at the start of the breadcrumb above an episode's detail-page title, followed by a link to the episode's season, as the 'FROM:' in 'FROM: Season 4'; show is the show's title.",
-      "variables": {
-        "show": {
-          "type": "string"
-        }
-      }
-    },
     "text_certification_g": {
       "default": "All Ages",
       "description": "Tooltip of the G certification chip after the year in the detail-page title of a movie, a show, a season or an episode, the last two showing their show's certification: the certification's description."
@@ -2406,11 +2768,11 @@
     },
     "text_comments_title_one": {
       "default": "Comment",
-      "description": "Label of a movie's, show's, season's or episode's comments sidebar link on its detail page when it has one comment, after the count, as in '1 Comment'."
+      "description": "Label of a movie's, show's, season's or episode's comments sidebar link on its detail page when it has one comment, after the count, as in '1 Comment'. Also the label of a list's comments stat of one on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
     },
     "text_comments_title": {
       "default": "Comments",
-      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'."
+      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
     },
     "text_comments_empty": {
       "default": "No comments yet.",
@@ -2426,7 +2788,7 @@
     },
     "text_comments_tab_recent": {
       "default": "Recent",
-      "description": "Pill tab of a detail page's comments block that shows the newest comments first."
+      "description": "Pill tab of a detail page's comments block that shows the newest comments first; and heading over the user's recent searches."
     },
     "text_comment_shout": {
       "default": "Shout by <b>{name}</b>",
@@ -2537,11 +2899,11 @@
     },
     "label_sort_by": {
       "default": "Sort by",
-      "description": "Accessible name of the sort menu on a show page's seasons block, which lists Number, Rating and Air date, on a season page's episodes block, which lists Number, Air date, Rating and Votes, on a list toolbar, which lists Rank, Added Date, Title, Release Date, Runtime, Popularity, Rating, Votes and My Rating, or on a history or ratings toolbar, which lists Watched Date or Rated Date alone."
+      "description": "Accessible name of the sort menu on a show page's seasons block, which lists Number, Rating and Air date, on a season page's episodes block, which lists Number, Air date, Rating and Votes, on a list toolbar, which lists Rank, Added Date, Title, Release Date, Runtime, Popularity, Rating, Votes and My Rating, or on a history or ratings toolbar, which lists Watched Date or Rated Date alone, or on the title lists page, which lists Popularity, Reactions, Comments, Items, Added Date and Updated Date."
     },
     "button_label_sort_by": {
       "default": "Sort by: {sort}",
-      "description": "Accessible name of the button that opens the sort menu on a show page's seasons block, a season page's episodes block or a list, history or ratings toolbar; sort is the selected sort's visible label, as in 'Sort by: Number'.",
+      "description": "Accessible name of the button that opens the sort menu on a show page's seasons block, a season page's episodes block, a list, history or ratings toolbar or the title lists page; sort is the selected sort's visible label, as in 'Sort by: Number'.",
       "variables": {
         "sort": {
           "type": "string"
@@ -2667,7 +3029,23 @@
     },
     "button_text_sort_popularity": {
       "default": "Popularity",
-      "description": "Row of a list toolbar's sort menu that orders the List's items, or of the watched progress page's that orders the shows, by how popular they are on Trakt."
+      "description": "Row of a list toolbar's sort menu that orders the List's items, of the watched progress page's that orders the shows, or of the title lists page's that orders the lists holding the movie, show, season or episode, by how popular they are on Trakt."
+    },
+    "button_text_sort_reactions": {
+      "default": "Reactions",
+      "description": "Row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by how many likes they have."
+    },
+    "button_text_sort_comments": {
+      "default": "Comments",
+      "description": "Row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by how many comments they have."
+    },
+    "button_text_sort_items": {
+      "default": "Items",
+      "description": "Row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by how many items they hold."
+    },
+    "button_text_sort_updated_date": {
+      "default": "Updated Date",
+      "description": "Row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by when they were last updated, latest first."
     },
     "text_episodes_empty": {
       "default": "No episodes yet.",
@@ -2822,23 +3200,51 @@
     },
     "text_lists_official_owner": {
       "default": "Official List",
-      "description": "Owner line under an official list's name, in place of an owner's name: in a list row, and under \"Trakt\" on the official list's cover."
+      "description": "Tag at the end of an official list's title row in a list row, the line under \"Trakt\" on the official list's cover, and the type tag of an official list's row in the search panel."
     },
     "text_lists_items_one": {
       "default": "Item",
-      "description": "Label of an item count of one on a toolbar, read after the number and shown as its tooltip."
+      "description": "Label of an item count of one on a list row or a toolbar, read after the number. It is the stat's tooltip, and shows beside the number too on a list row from 768px up and on the history and ratings toolbars above 991px."
     },
     "text_lists_items": {
       "default": "Items",
-      "description": "Label of an item count on a list row or a toolbar, read after the number and shown as its tooltip."
+      "description": "Label of an item count on a list row or a toolbar, read after the number. It is the stat's tooltip, and shows beside the number too on a list row from 768px up and on the history and ratings toolbars above 991px."
+    },
+    "text_lists_likes_one": {
+      "default": "Like",
+      "description": "Label of a like count of one on a list's likes stat, on a list row or a list's toolbar, read after the number, so the like toggle's name reads as in '1 Like'. It shows beside the number too on a list row from 768px up."
+    },
+    "text_lists_likes": {
+      "default": "Likes",
+      "description": "Label of any other like count on a list's likes stat, on a list row or a list's toolbar, read after the number, so the like toggle's name reads as in '801 Likes'. It shows beside the number too on a list row from 768px up."
+    },
+    "tooltip_text_like_list": {
+      "default": "Like list",
+      "description": "Tooltip of a list's likes stat, on a list row or a list's toolbar, while the user does not like the list; pressing the stat likes it."
+    },
+    "tooltip_text_unlike_list": {
+      "default": "Unlike list",
+      "description": "Tooltip of a list's likes stat, on a list row or a list's toolbar, while the user likes the list; pressing the stat takes the like back."
+    },
+    "text_lists_tag_me": {
+      "default": "Me",
+      "description": "Tag at the end of a list row's title row on a list the viewer owns, in a detail page's lists block and on the title lists page; the lists index tags none."
+    },
+    "text_lists_tag_vip": {
+      "default": "VIP",
+      "description": "Read, not shown, after the owner's name on a list row whose owner is a Trakt VIP."
+    },
+    "text_lists_no_items": {
+      "default": "No items yet",
+      "description": "Text in a list row's empty poster box, shown when the list holds no items."
     },
     "text_lists_unit_one": {
       "default": "List",
-      "description": "Label of a count of one personal list on the lists index's toolbar, read after the number and shown as its tooltip."
+      "description": "Unit word of a count of one list: read after the number, and shown as its tooltip, on the lists index's toolbar; shown after it in the sidebar's Lists entry of a detail page and of the title lists page, and in the link of a detail page's lists block, as in 'All 1 List'."
     },
     "text_lists_unit": {
       "default": "Lists",
-      "description": "Label of any other count of personal lists on the lists index's toolbar, read after the number and shown as its tooltip."
+      "description": "Unit word of any other count of lists: read after the number, and shown as its tooltip, on the lists index's toolbar; shown after it in the sidebar's Lists entry of a detail page and of the title lists page, alone while the count is unknown, and in the link of a detail page's lists block, as in 'All 59,822 Lists'."
     },
     "page_title_requests": {
       "default": "Requests",
@@ -2984,11 +3390,11 @@
     },
     "label_list_type": {
       "default": "Type",
-      "description": "Accessible name of a toolbar's type menu, whose rows vary by toolbar."
+      "description": "Accessible name of a toolbar's type menu, whose rows vary by toolbar, of the type menu of a detail page's lists block, which lists Official, Personal and Mine, of the title lists page's, which lists All Types, Official, Personal and Mine, and of the search results page's, which lists Shows & Movies, Shows, Movies, People and Lists, as do the type pills in the header's search panel, which this names too."
     },
     "button_label_list_type": {
       "default": "Type: {type}",
-      "description": "Accessible name of the button that opens a toolbar's type menu; type is the selected type's visible label, as in 'Type: All Types'.",
+      "description": "Accessible name of the button that opens a toolbar's, a detail page's lists block's, the title lists page's or the search results page's type menu; type is the selected type's visible label, as in 'Type: All Types', 'Type: Official' or 'Type: Shows & Movies'.",
       "variables": {
         "type": {
           "type": "string"
@@ -2997,7 +3403,7 @@
     },
     "button_text_type_all": {
       "default": "All Types",
-      "description": "Row of a list, history or ratings toolbar's type menu, and its button's text while it is selected, that shows that screen's items of every type."
+      "description": "Row of a list, history or ratings toolbar's type menu, and its button's text while it is selected, that shows that screen's items of every type; and row of the title lists page's type menu that shows the lists of every type holding the movie, show, season or episode."
     },
     "button_text_type_seasons": {
       "default": "Seasons",
@@ -3044,17 +3450,86 @@
       "default": "You have no personal lists yet. Create one on trakt.tv.",
       "description": "Shown under the Built-in rows of the lists index when the user has no personal lists."
     },
+    "text_lists_empty_liked_personal": {
+      "default": "You have no liked personal lists yet.",
+      "description": "Shown in place of the rows of the lists index's Liked Personal view when the user has liked no personal lists."
+    },
+    "text_lists_empty_liked_official": {
+      "default": "You have no liked official lists yet.",
+      "description": "Shown in place of the rows of the lists index's Liked Official view when the user has liked no official lists."
+    },
+    "label_lists_view": {
+      "default": "View",
+      "description": "Accessible name of the lists index toolbar's view menu, which lists Personal under Lists, and Personal and Official under Liked."
+    },
+    "button_label_lists_view": {
+      "default": "{group}: {view}",
+      "description": "Text and accessible name of the button that opens the lists index toolbar's view menu, or the lists menu of the search results page; group is the selected view's group heading, always Lists on the search results page, and view its row's label, as in 'Lists: Personal', 'Liked: Official' or 'Lists: All lists'.",
+      "variables": {
+        "group": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        }
+      }
+    },
+    "text_lists_view_group_lists": {
+      "default": "Lists",
+      "description": "Heading of the lists index view menu's group of the user's own lists, drawn in capitals, and the group's name on the menu's button, as in 'Lists: Personal'; and accessible name of the lists menu of the search results page, and its name on that menu's button."
+    },
+    "text_lists_view_group_liked": {
+      "default": "Liked",
+      "description": "Heading of the lists index view menu's group of the lists the user has liked, drawn in capitals, and the group's name on the menu's button, as in 'Liked: Official'."
+    },
+    "text_lists_view_all": {
+      "default": "All lists",
+      "description": "Row of the lists menu of the search results page, and its button's text after 'Lists: ' while it is selected, that shows the popular lists of every kind."
+    },
+    "text_lists_view_personal": {
+      "default": "Personal",
+      "description": "Row of the lists index view menu, under Lists and under Liked, that shows personal lists: the user's own or those the user has liked; and row of a detail page's lists block type menu, and of the title lists page's type menu, that shows the personal lists holding the movie, show, season or episode; and row of the lists menu of the search results page, that shows the popular personal lists."
+    },
+    "text_lists_view_official": {
+      "default": "Official",
+      "description": "Row of the lists index view menu, under Liked, that shows the official lists the user has liked; and row of a detail page's lists block type menu, and of the title lists page's type menu, that shows the official lists holding the movie, show, season or episode; and row of the lists menu of the search results page, that shows the popular official lists."
+    },
     "text_lists_empty_list": {
       "default": "This list is empty.",
       "description": "Shown in place of a personal or official list's grid when the list holds no items."
     },
     "text_lists_empty_filtered": {
       "default": "Nothing matches these filters.",
-      "description": "Shown in place of a list's grid when its type or genre filter, or hiding watched items, leaves no items to show, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter, or hiding watched items, leaves no ratings to show."
+      "description": "Shown in place of a list's grid when its type or genre filter, or hiding watched items, leaves no items to show, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, of the ratings page's grid when its type or rating filter, or hiding watched items, leaves no ratings to show, and of the search results page's grid when hiding watched items leaves no results to show on its page."
     },
     "text_lists_block_empty": {
       "default": "Not on any lists yet.",
-      "description": "Shown in a detail page's lists block when the movie, show, season or episode is on no official or personal list."
+      "description": "Shown in a detail page's lists block, and on the title lists page, when the movie, show, season or episode is on no list of the type its type menu shows: Official, Personal, Mine (the viewer's own lists) or, on the page, All."
+    },
+    "text_lists_view_mine": {
+      "default": "Mine",
+      "description": "Row of a detail page's lists block type menu, and of the title lists page's type menu, that shows the viewer's own personal lists holding the movie, show, season or episode."
+    },
+    "link_text_lists_all": {
+      "default": "All {lists}",
+      "description": "Link in the header of a detail page's lists block to the title lists page of the type the block shows; lists is the type's count with its unit word, grouped with commas, as in 'All 59,822 Lists' or 'All 1 List'.",
+      "variables": {
+        "lists": {
+          "type": "string"
+        }
+      }
+    },
+    "link_text_lists_see_all": {
+      "default": "See all lists",
+      "description": "Link to a title lists page: in the header of a detail page's lists block, to the type the block shows, when that type's count is unknown; under the title lists page's empty state off All, to the page of every type; also the name of the icon link that ends a detail page's sidebar Lists entry, to the page of every type."
+    },
+    "list_title_popular_lists": {
+      "default": "Popular Lists",
+      "description": "Heading of a movie's, show's, season's or episode's lists block on its detail page, which shows the most popular official or personal lists holding it."
+    },
+    "text_lists_link_copied": {
+      "default": "Link copied to your clipboard!",
+      "description": "Toast shown when the Share button on a list row copied the list's link to the clipboard."
     },
     "text_sidebar_recent_episodes": {
       "default": "Recent Episodes",

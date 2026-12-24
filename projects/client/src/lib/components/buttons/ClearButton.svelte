@@ -3,7 +3,12 @@
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { ClearButtonProps } from './_internal/ClearButtonProps.ts';
 
-  const { label, isLabelShown = false, onclick }: ClearButtonProps = $props();
+  const {
+    label,
+    isLabelShown = false,
+    variant = 'default',
+    onclick,
+  }: ClearButtonProps = $props();
 
   // Shown, the label is the button's text and names it.
   const name = $derived(isLabelShown ? undefined : label);
@@ -18,6 +23,7 @@
   type="button"
   class="trakt-clear-button"
   data-label={isLabelShown ? 'shown' : 'hidden'}
+  data-variant={variant}
   aria-label={name}
   {onclick}
   {@attach hint(() => isLabelShown ? undefined : { content: label })}
@@ -55,6 +61,14 @@
       height: var(--ni-40);
       border: var(--border-thickness-xxs) solid var(--color-border);
       border-radius: var(--border-radius-round);
+    }
+
+    // It takes only its glyph's room; the press area reaches past it.
+    &[data-label='hidden'][data-variant='ringless'] {
+      width: var(--ni-24);
+      height: var(--ni-24);
+      margin: var(--ni-neg-4);
+      border: none;
     }
 
     &[data-label='shown'] {

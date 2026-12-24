@@ -6,6 +6,7 @@
   import { useRating } from '$lib/features/media-actions/stores/useRating.ts';
   import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
   import { toRatingLabel } from '$lib/features/media-actions/toRatingLabel.ts';
+  import { hasShortcutModifier } from '$lib/utils/events/hasShortcutModifier.ts';
   import { toRovingIndex } from '$lib/utils/events/toRovingIndex.ts';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
   import type {
@@ -81,8 +82,7 @@
     event: KeyboardEvent & { currentTarget: HTMLButtonElement },
     value: number,
   ) => {
-    // A modified key belongs to the browser: Alt+ArrowLeft is Back.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (hasShortcutModifier(event)) return;
 
     const next = toRovingIndex({
       key: event.key,

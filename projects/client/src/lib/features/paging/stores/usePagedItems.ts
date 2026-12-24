@@ -20,6 +20,7 @@ import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
+import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
 import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
 import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
 import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
@@ -99,8 +100,9 @@ const NO_COUNTS: PageCounts = {
   isPending: false,
 };
 
-function countsOfMeta(meta: PageMeta | undefined): PageCounts {
-  if (meta?.type !== 'paginated') return NO_COUNTS;
+function countsOfMeta(page: PageMeta | undefined): PageCounts {
+  const meta = toPaginatedMeta(page);
+  if (meta === undefined) return NO_COUNTS;
 
   return { itemCount: meta.itemCount, pageCount: meta.total, isPending: false };
 }

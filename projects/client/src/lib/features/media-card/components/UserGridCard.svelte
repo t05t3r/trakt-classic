@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ArtCornerTag from '$lib/components/badges/ArtCornerTag.svelte';
   import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
   import type { PosterCardSubtitles } from '$lib/components/media/PosterCardProps.ts';
   import WatchedFade from '$lib/components/media/WatchedFade.svelte';
@@ -9,6 +10,7 @@
   const {
     card,
     isFaded,
+    caption,
     art,
     droppedAt,
     rank,
@@ -50,7 +52,11 @@
     {...shownSubtitles}
   >
     {#snippet badges()}
-      <EpisodeTypeCornerTag type={card.episodeType} />
+      {#if caption}
+        <ArtCornerTag>{@render caption()}</ArtCornerTag>
+      {:else}
+        <EpisodeTypeCornerTag type={card.episodeType} />
+      {/if}
       <UserRatingCorner target={ratingTarget} />
     {/snippet}
   </MediaPosterCard>

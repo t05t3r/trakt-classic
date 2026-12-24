@@ -1,26 +1,28 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import CountStat from '$lib/components/stats/CountStat.svelte';
+  import RankBadge from '$lib/components/badges/RankBadge.svelte';
+  import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import IconFile from '@tabler/icons-svelte/icons/file';
   import type { ListRowProps } from './ListRowProps.ts';
 
   const {
     name,
     href,
+    tags,
     owner,
     description,
-    count,
     posters,
-    avatar,
-    variant,
+    rank,
+    stats,
+    actions,
   }: ListRowProps = $props();
 </script>
 
-<div class="trakt-list-row" data-variant={variant}>
+<div class="trakt-list-row">
   <div class="list-row-posters">
+    {#if rank !== undefined}
+      <div class="list-row-rank"><RankBadge {rank} /></div>
+    {/if}
     {#if href}
       <!-- The list name links to the same page. -->
       <a
@@ -36,36 +38,32 @@
     {/if}
   </div>
   <div class="list-row-info">
-    <div class="list-row-header">
-      <div class="list-row-avatar">{@render avatar()}</div>
-      <div class="list-row-names">
-        <h3 class="list-row-name">
-          {#if href}
-            <a class="list-row-name-link" href={resolve(href)}>{name}</a>
-          {:else}
-            {name}
-          {/if}
-        </h3>
-        <h4 class="list-row-owner">
-          {#if typeof owner === 'string'}{owner}{:else}{@render owner()}{/if}
-        </h4>
-      </div>
-      <div class="list-row-interactions no-wrap">
-        <!-- A count not yet known stays blank, so its label reads alone. -->
-        <CountStat
-          icon={IconFile}
-          value={count === undefined ? '' : toGroupedNumber(count)}
-          label={m.text_lists_items()}
-        />
-      </div>
+    <div class="list-row-title">
+      <h3 class="list-row-name">
+        {#if href}
+          <a class="list-row-name-link" href={resolve(href)}>{name}</a>
+        {:else}
+          {name}
+        {/if}
+      </h3>
+      {#if tags}
+        <div class="list-row-tags">{@render tags()}</div>
+      {/if}
     </div>
+    {@render owner()}
     {#if description}
       <div class="list-row-overview">
-        <ClampedText>
-          <p class="list-row-description">{description}</p>
+        <ClampedText fit="container">
+          <MarkdownBody markdown={description} />
         </ClampedText>
       </div>
     {/if}
+    <div class="list-row-stats">
+      {@render stats()}
+      {#if actions}
+        <div class="list-row-actions">{@render actions()}</div>
+      {/if}
+    </div>
   </div>
 </div>
 
@@ -74,119 +72,103 @@
 
   .trakt-list-row {
     display: flex;
-    padding-block-start: var(--ni-20);
+    gap: var(--gap-l);
+    padding-block: var(--gap-l);
+    border-block-end: var(--border-thickness-xxs) solid
+      var(--color-border-subtle);
 
+    // Places the rank, which sits outside the collage's clip.
     .list-row-posters {
+      position: relative;
       flex: none;
+    }
+
+    // As wide as the front poster at rest, so the rank centres on it; the box
+    // lets the pointer through to the posters it covers.
+    .list-row-rank {
+      @include rank-overhang;
+
+      pointer-events: none;
+      inset-inline-start: var(--ni-0);
+      display: flex;
+      justify-content: center;
+      width: var(--poster-stack-poster-width);
     }
 
     .list-row-fan-link {
       display: block;
     }
 
+    // Stretched to the collage's height, it gives the description what the
+    // title, owner and stats leave.
     .list-row-info {
-      flex: 1;
-      min-width: var(--ni-0);
-      margin-inline-start: var(--ni-20);
-    }
-
-    // The header's surface reaches back to the poster fan.
-    .list-row-header {
       display: flex;
-      align-items: flex-start;
-      margin-inline-start: var(--ni-neg-20);
-      padding: var(--ni-10) var(--ni-20);
-      background: var(--color-surface-menu);
-    }
-
-    .list-row-avatar {
-      @include ringed-avatar;
-
-      flex: none;
-      width: var(--avatar-size-m);
-      height: var(--avatar-size-m);
-    }
-
-    .list-row-names {
       flex: 1;
+      flex-direction: column;
+      gap: var(--gap-xs);
       min-width: var(--ni-0);
-      padding-inline-start: var(--ni-12);
     }
 
-    .list-row-name,
-    .list-row-owner {
-      margin: var(--ni-2) var(--ni-0) var(--ni-0);
-      line-height: var(--line-height-heading);
+    .list-row-title {
+      display: flex;
+      gap: var(--gap-s);
+      align-items: flex-start;
     }
 
     .list-row-name {
+      flex: 1;
+      min-width: var(--ni-0);
+      margin: var(--ni-0);
       font-size: var(--font-size-h2-compact);
       font-weight: var(--font-weight-heading);
+      line-height: var(--line-height-heading);
     }
 
     .list-row-name-link {
       @include inherited-link-style;
     }
 
-    .list-row-owner {
-      font-size: var(--font-size-small);
-
-      // The owner's name takes the heading weight, not the browser's bolder.
-      :global(b) {
-        font-weight: var(--font-weight-heading);
-      }
-    }
-
-    .list-row-interactions {
+    .list-row-tags {
       flex: none;
-      margin-block-start: var(--ni-12);
     }
 
     .list-row-overview {
       --clamp-shade-color: var(--color-surface);
 
-      margin-block: var(--ni-20);
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      color: var(--color-text-tertiary);
+      font-size: var(--font-size-text);
+      line-height: var(--line-height-text);
       overflow-wrap: break-word;
     }
 
-    .list-row-description {
-      margin: var(--ni-0);
+    .list-row-stats {
+      @include toolbar-stats;
+
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-block-start: auto;
     }
 
-    // Phones stack the fan above the info and the count under the names.
+    .list-row-actions {
+      margin-inline-start: auto;
+    }
+
+    // Phones stack the collage above the info.
     @include for-mobile {
-      display: block;
-      padding-block: var(--ni-20);
+      flex-direction: column;
+      gap: var(--gap-m);
 
-      .list-row-info {
-        margin-inline-start: var(--ni-0);
-      }
-
-      .list-row-header {
-        flex-wrap: wrap;
-        margin-inline-start: var(--ni-0);
-        padding-inline-start: var(--ni-10);
-      }
-
-      .list-row-interactions {
-        flex: 1 1 100%;
-        margin-inline-start: var(--ni-35);
+      .list-row-rank {
+        width: var(--poster-stack-poster-width-mobile);
       }
 
       .list-row-overview {
-        margin: var(--ni-10) var(--ni-10) var(--ni-0);
-      }
-
-      &[data-variant='summary'] {
-        padding-block-end: var(--ni-0);
-      }
-
-      &[data-variant='summary'] .list-row-overview {
-        display: none;
-      }
-
-      &[data-variant='summary']:not(:first-child) {
-        padding-block-start: var(--ni-0);
+        display: block;
+        flex: none;
       }
     }
   }

@@ -1,10 +1,12 @@
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
 import type { ListItem } from '$lib/requests/models/ListItem.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
 import { REMOVE_HERETIC_PLAY_PROMPT } from '$mocks/data/media-actions/REMOVE_HERETIC_PLAY_PROMPT.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
+import { cornerTags } from '$test/beds/media/cornerTags.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
@@ -19,6 +21,8 @@ import UserGridCard from './UserGridCard.svelte';
 import type { UserGridCardProps } from './UserGridCardProps.ts';
 
 const LINE = createRawSnippet(() => ({ render: () => '<span>Played</span>' }));
+
+const CAPTION = createRawSnippet(() => ({ render: () => '<b>1h 51m</b>' }));
 
 async function renderCard(
   entry: ListItem,
@@ -110,6 +114,33 @@ describe('component: UserGridCard', () => {
           REMOVE_HERETIC_PLAY_PROMPT,
         ),
       ).toBeVisible();
+    });
+  });
+
+  describe('caption', () => {
+    const posterLink = (container: HTMLElement) =>
+      assertDefined(container.querySelector('a.poster'), 'No poster link');
+
+    it("should set the caption it is given in the art's corner", async () => {
+      const container = await renderCard(itemOfType('movie'), {
+        caption: CAPTION,
+      });
+
+      expect(cornerTags(posterLink(container))).toEqual(['1h 51m']);
+    });
+
+    it('should draw no corner tag on a movie card without a caption', async () => {
+      const container = await renderCard(itemOfType('movie'));
+
+      expect(cornerTags(posterLink(container))).toEqual([]);
+    });
+
+    it("should set the caption in place of an episode's type", async () => {
+      const container = await renderCard(itemOfType('episode'), {
+        caption: CAPTION,
+      });
+
+      expect(cornerTags(posterLink(container))).toEqual(['1h 51m']);
     });
   });
 

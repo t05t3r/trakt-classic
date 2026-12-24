@@ -24,6 +24,6 @@ export type FanartCardProps = {
   variant?: 'logo';
   // An episode's show line: 'never' where the show is already known, 'phone' below 768px only.
   showLine?: 'always' | 'phone' | 'never';
-  // 'phone' shows the titles over the art below 768px only, for a caller that sets them beside the card.
-  titles?: 'always' | 'phone';
+  // 'phone' shows the title over the art below 768px only, for a caller that sets it beside the card; the caption shows always.
+  cardTitle?: 'always' | 'phone';
 };

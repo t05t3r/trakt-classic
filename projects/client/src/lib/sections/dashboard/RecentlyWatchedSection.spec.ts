@@ -182,22 +182,19 @@ describe('section: RecentlyWatchedSection', () => {
 
   describe('cards', () => {
     it('should request the first page of nine plays only', async () => {
-      const requests: URL[] = [];
-      serve(({ request }) => {
-        requests.push(new URL(request.url));
-        return pagedResponse({
-          body: ActivityHistoryResponseMock,
-          pageCount: 3,
-        });
-      });
+      const searches = recordSearches(
+        HISTORY_URL,
+        () =>
+          pagedResponse({ body: ActivityHistoryResponseMock, pageCount: 3 }),
+      );
 
       const region = await renderSection(SECTION);
       await readyCards({ region, selector: CARD_SELECTOR, count: 2 });
 
       expect(
-        requests.map((url) => ({
-          page: url.searchParams.get('page'),
-          limit: url.searchParams.get('limit'),
+        searches.map((search) => ({
+          page: search.get('page'),
+          limit: search.get('limit'),
         })),
       ).toEqual([{ page: '1', limit: '9' }]);
     });

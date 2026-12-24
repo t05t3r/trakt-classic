@@ -12,7 +12,7 @@
   import { combineLatest, EMPTY, map } from 'rxjs';
   import type { ListGridPageProps } from './ListGridPageProps.ts';
   import ListItemsPage from './ListItemsPage.svelte';
-  import ListReader from './ListReader.svelte';
+  import ListReader from '$lib/features/query/ListReader.svelte';
 
   const { params, read, list, ownerCover }: ListGridPageProps<T> = $props();
 
@@ -67,6 +67,7 @@
         <ListStatsToolbar
           {params}
           hasWatchedShare={list.hasWatchedShare}
+          socialCounts={list.socialCounts}
           {watched}
           {reading}
           {host}

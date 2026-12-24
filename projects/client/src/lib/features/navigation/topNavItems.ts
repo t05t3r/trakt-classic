@@ -7,7 +7,8 @@ export type NavKey = 'dashboard' | 'shows' | 'movies' | 'calendar';
 export type NavItem<K extends string = NavKey> = {
   key: K;
   route: Pathname;
-  match: `/${string}`;
+  // The path family that selects it, or each of several.
+  match: `/${string}` | ReadonlyArray<`/${string}`>;
   label: () => string;
 };
 

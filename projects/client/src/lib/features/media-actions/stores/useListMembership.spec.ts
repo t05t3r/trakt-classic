@@ -1,6 +1,6 @@
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
+import { ownListItemIdsQuery } from '$lib/requests/queries/lists/ownListItemIdsQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
@@ -8,6 +8,7 @@ import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_SEASON } from '$mocks/data/media-actions/SILO_SEASON.ts';
 import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
+import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
 import { server } from '$mocks/server.ts';
@@ -25,6 +26,7 @@ import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
+import { showListItem } from '$test/beds/request/showListItem.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
@@ -39,13 +41,8 @@ import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const LIST = assertDefined(PersonalListsMappedMock.at(0));
 const OTHER_LIST = { ...LIST, id: 6789, key: 'list-6789' };
-const ITEMS_URL = `http://localhost/users/me/lists/${LIST.id}/items`;
+const ITEMS_URL = listItemsUrl(LIST.id);
 const ITEMS_PATH = `/users/me/lists/${LIST.id}/items/movie,show,season,episode`;
-
-const showItem = (id: number) => ({
-  type: 'show',
-  show: { ids: { trakt: id } },
-});
 
 // A bound surface keeps the snapshot query active, so a write refetches it.
 async function renderBound(props: ListMembershipStoreProps) {
@@ -109,7 +106,9 @@ describe('store: useListMembership', () => {
       http.get(`${ITEMS_URL}*`, ({ request }) => {
         const page = new URL(request.url).searchParams.get('page') ?? '1';
         return pagedResponse({
-          body: page === '1' ? [movieListItem(MATRIX.id)] : [showItem(SILO.id)],
+          body: page === '1'
+            ? [movieListItem(MATRIX.id)]
+            : [showListItem(SILO.id)],
           page: Number(page),
           pageCount: 2,
         });
@@ -122,8 +121,8 @@ describe('store: useListMembership', () => {
 
   it('should read membership per list', async () => {
     servePaged({
-      url: `http://localhost/users/me/lists/${OTHER_LIST.id}/items*`,
-      body: [showItem(SILO.id)],
+      url: `${listItemsUrl(OTHER_LIST.id)}*`,
+      body: [showListItem(SILO.id)],
     });
     const inList = await renderBound({ list: LIST, ...MATRIX });
     const inOtherList = await renderBound({ list: OTHER_LIST, ...MATRIX });
@@ -143,7 +142,7 @@ describe('store: useListMembership', () => {
     });
     const inFlight = recordBodies(ITEMS_URL, {
       answer: () => {
-        items.push(showItem(SILO.id));
+        items.push(showListItem(SILO.id));
         return new HttpResponse(null, { status: 201 });
       },
       reads: [isListed, isUpdating],
@@ -175,7 +174,7 @@ describe('store: useListMembership', () => {
         return refetch.answer();
       }),
       http.post(ITEMS_URL, () => {
-        items.push(showItem(SILO.id));
+        items.push(showListItem(SILO.id));
         posted.done = true;
         return new HttpResponse(null, { status: 201 });
       }),
@@ -225,7 +224,7 @@ describe('store: useListMembership', () => {
       await firstValueFrom(first.isUpdating),
       await firstValueFrom(first.isListed),
     ];
-    items.push(showItem(SILO.id));
+    items.push(showListItem(SILO.id));
     refetch.release();
 
     expect([await added, secondAdded]).toEqual([true, true]);
@@ -390,7 +389,7 @@ describe('store: useListMembership', () => {
       });
       return { value: isListed, isUpdating, write: add, rewrite: remove };
     },
-    reader: userListItemIdsQuery({ userId: 'me', listId: LIST.id }).queryKey,
+    reader: ownListItemIdsQuery(LIST.id).queryKey,
     refetchUrl: `${ITEMS_URL}*`,
     invalidation: InvalidateAction.ListedIn(LIST.id),
     rewriteUrl: `${ITEMS_URL}/remove`,

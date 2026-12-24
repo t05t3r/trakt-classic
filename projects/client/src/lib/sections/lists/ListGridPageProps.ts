@@ -1,3 +1,4 @@
+import type { ListSocialStatsProps } from '$lib/features/lists/components/ListSocialStatsProps.ts';
 import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
 import type {
   ListItems,
@@ -17,6 +18,8 @@ export type ListGridDescriptor = Readonly<{
   hasFavorite: boolean;
   // Whether the toolbar shows the watched share.
   hasWatchedShare: boolean;
+  // A List's likes and comments for the toolbar; a Built-in list has none.
+  socialCounts?: ListSocialStatsProps['counts'];
 }>;
 
 export type ListGridPageProps<T extends ListDisplayType> = {

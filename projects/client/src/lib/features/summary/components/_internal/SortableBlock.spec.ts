@@ -1,4 +1,5 @@
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import { listRowNames } from '$test/beds/lists/listRowNames.ts';
 import { fadeCellOf } from '$test/beds/media/fadeCellOf.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
@@ -76,11 +77,6 @@ function renderBlock(
   });
 }
 
-function names() {
-  return screen.queryAllByRole('heading', { level: 3 })
-    .map((heading) => heading.textContent);
-}
-
 describe('component: SortableBlock', () => {
   it('should title the block with its title', () => {
     openAt(PATH);
@@ -94,16 +90,16 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     renderBlock();
 
-    expect(names()).toEqual(['Gamma', 'Beta', 'Alpha']);
+    expect(listRowNames()).toEqual(['Gamma', 'Beta', 'Alpha']);
   });
 
   it('should sort the items as the URL asks', () => {
     openAt(`${PATH}?things=name,asc`);
     renderBlock();
 
-    expect(names()).toEqual(['Alpha', 'Beta', 'Gamma']);
+    expect(listRowNames()).toEqual(['Alpha', 'Beta', 'Gamma']);
     expect(screen.getByRole('button', { name: 'Sort by: Name' }))
-      .toHaveTextContent(/^Name$/);
+      .toHaveTextContent(/^Sort by: Name$/);
   });
 
   it('should lay the grid out with the columns, key, divider and phone gaps it is given', () => {
@@ -185,7 +181,7 @@ describe('component: SortableBlock', () => {
     openAt(`${PATH}?hide=watched`);
     renderBlock();
 
-    expect(names()).toEqual(['Gamma', 'Alpha']);
+    expect(listRowNames()).toEqual(['Gamma', 'Alpha']);
   });
 
   it('should keep the header alone when Hide watched hides every item', () => {

@@ -121,7 +121,7 @@ describe('toMediaCard', () => {
     const card = toMediaCard({ type: 'season', ...itemOfType('season').entry });
 
     expect(card).toEqual({
-      media: { type: 'season', show: 'Silo', number: 3 },
+      media: { type: 'season', show: 'Silo', showYear: 2023, number: 3 },
       href: '/shows/silo/seasons/3',
       showHref: '/shows/silo',
       target: {
@@ -162,6 +162,7 @@ describe('toMediaCard', () => {
       media: {
         type: 'episode',
         show: 'House of the Dragon',
+        showYear: 2022,
         season: 1,
         number: 1,
         title: 'The Heirs of the Dragon',

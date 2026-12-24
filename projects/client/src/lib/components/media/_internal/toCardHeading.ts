@@ -8,6 +8,8 @@ export function toCardHeading(media: PosterCardMedia): string {
       return episodeLabel(media);
     case 'season':
       return seasonLabel(media.number);
+    case 'person':
+      return media.name;
     default:
       return media.title;
   }

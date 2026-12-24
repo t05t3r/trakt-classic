@@ -9,7 +9,8 @@ import { showListsQuery } from './showListsQuery.ts';
 describeListsQuery({
   name: 'showListsQuery',
   subject: 'Silo (2023)',
-  query: (type) => showListsQuery({ slug: ShowSiloMappedMock.slug, type }),
+  query: (params) =>
+    showListsQuery({ slug: ShowSiloMappedMock.slug, ...params }),
   personal: {
     url: SILO_PERSONAL_LISTS_URL,
     response: SiloListsResponseMock,

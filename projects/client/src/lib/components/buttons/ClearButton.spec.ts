@@ -35,6 +35,24 @@ describe('component: ClearButton', () => {
       expect(button()).not.toHaveAttribute('title');
     });
 
+    it.each(
+      [
+        { scenario: 'a ring by default', variant: undefined, drawn: 'default' },
+        {
+          scenario: 'no ring when asked',
+          variant: 'ringless',
+          drawn: 'ringless',
+        },
+      ] as const,
+    )('should draw $scenario', ({ variant, drawn }) => {
+      render(ClearButton, {
+        props: { label: LABEL, variant, onclick: vi.fn() },
+      });
+
+      expect(button()).toHaveAttribute('data-variant', drawn);
+      expect(button()).toHaveAccessibleName(LABEL);
+    });
+
     it('should call its handler when pressed', async () => {
       const onclick = vi.fn();
       render(ClearButton, { props: { label: LABEL, onclick } });

@@ -1,12 +1,8 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import SectionError from '$lib/components/feedback/SectionError.svelte';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
-  import PrevNextNav from '$lib/components/pagination/PrevNextNav.svelte';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
+  import FrameGrid from '$lib/sections/sidenav/FrameGrid.svelte';
   import SidenavFrame from '$lib/sections/sidenav/SidenavFrame.svelte';
   import SidenavNav from '$lib/sections/sidenav/SidenavNav.svelte';
   import DiscoverCard from './_internal/DiscoverCard.svelte';
@@ -25,14 +21,6 @@
     eye,
     onPeriodChange,
   }: DiscoverListPageProps = $props();
-
-  let body: HTMLElement | undefined = $state();
-
-  // The cards are drawn from the status, so each new status is an update.
-  const track = createCellRetention({
-    body: () => body,
-    update: () => status,
-  });
 
   const isLoading = $derived(status.kind === 'loading');
   const heading = $derived(
@@ -57,10 +45,6 @@
   <SidenavNav label={m.text_sidenav_group_trakt()} items={navItems} />
 {/snippet}
 
-{#snippet trailing()}
-  {#if steps}<PrevNextNav {...steps} />{/if}
-{/snippet}
-
 <SidenavFrame
   title={heading}
   prev={steps?.prev}
@@ -71,50 +55,23 @@
   description={sentence}
   {nav}
 >
-  <div
-    class="trakt-discover-list"
-    aria-busy={isLoading}
-    bind:this={body}
-    {@attach track}
+  <!-- The empty and error boxes sit as the frame's first row. -->
+  <FrameGrid
+    {status}
+    {emptyText}
+    {steps}
+    key={(row) => row.card.target.id}
+    art="fanart"
+    hasHeroPair
+    --frame-grid-state-margin="var(--ni-10)"
   >
-    {#if status.kind === 'error'}
-      <div class="discover-list-state">
-        <SectionError {status} fallback={body} />
-      </div>
-    {:else if status.kind === 'empty'}
-      <div class="discover-list-state">
-        <EmptyState>{emptyText}</EmptyState>
-      </div>
-    {:else if status.kind === 'ready'}
-      <PosterGrid
-        items={status.data}
-        key={(row) => row.card.target.id}
-        variant="frame"
-        hasHeroPair
-        trailing={steps ? trailing : undefined}
-      >
-        {#snippet item(row)}
-          <DiscoverCard
-            card={row.card}
-            isFaded={row.isFaded}
-            droppedAt={row.droppedAt}
-            hide={row.hide}
-          />
-        {/snippet}
-      </PosterGrid>
-    {/if}
-  </div>
+    {#snippet item(row)}
+      <DiscoverCard
+        card={row.card}
+        isFaded={row.isFaded}
+        droppedAt={row.droppedAt}
+        hide={row.hide}
+      />
+    {/snippet}
+  </FrameGrid>
 </SidenavFrame>
-
-<style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
-  .trakt-discover-list {
-    @include fallback-focus-target;
-  }
-
-  // The empty and error boxes sit as the frame's first row.
-  .discover-list-state {
-    margin: var(--ni-10);
-  }
-</style>

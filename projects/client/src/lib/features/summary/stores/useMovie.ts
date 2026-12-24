@@ -1,6 +1,5 @@
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { ListsType } from '$lib/requests/models/ListsType.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import { moviePeopleQuery } from '$lib/requests/queries/movies/moviePeopleQuery.ts';
@@ -19,6 +18,8 @@ import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
 import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCastGroups } from './_internal/toCastGroups.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
+import type { ToListsQuery } from './_internal/ToListsQuery.ts';
+import { useListsCount } from './_internal/useListsCount.ts';
 import { useListsStatus } from './_internal/useListsStatus.ts';
 
 // A catalogue List's slug ends in -collection, yet it is no film's collection.
@@ -46,9 +47,9 @@ export function useMovie(slug$: Observable<string>) {
   );
   const stats = useQuery(slug$.pipe(map((slug) => movieStatsQuery({ slug }))));
   const crew = useQuery(slug$.pipe(map((slug) => moviePeopleQuery({ slug }))));
-  const listsQueryOf = (type: ListsType) =>
-    slug$.pipe(map((slug) => movieListsQuery({ slug, type })));
-  const officialLists = useQuery(listsQueryOf('official'));
+  const toListsQuery: ToListsQuery = (read) =>
+    slug$.pipe(map((slug) => movieListsQuery({ slug, ...read })));
+  const officialLists = useQuery(toListsQuery({ type: 'official' }));
   const ratings = useQuery(
     slug$.pipe(map((slug) => movieRatingQuery({ slug }))),
   );
@@ -70,7 +71,9 @@ export function useMovie(slug$: Observable<string>) {
         toSectionStatus({ result, select: toCastGroups, isEmpty: hasNoMembers })
       ),
     ),
-    collection: officialLists.pipe(map(($lists) => toCollection($lists.data))),
+    collection: officialLists.pipe(
+      map(($lists) => toCollection($lists.data?.entries)),
+    ),
     ratings: ratings.pipe(map(($ratings) => $ratings.data)),
     earliestReleaseDate: combineLatest([movie, releases]).pipe(
       map(([$movie, $releases]) => {
@@ -88,6 +91,7 @@ export function useMovie(slug$: Observable<string>) {
         toSectionStatus({ result, select: toRelatedCards, isEmpty })
       ),
     ),
-    listsStatus: useListsStatus(listsQueryOf),
+    listsStatus: useListsStatus(toListsQuery),
+    listsCount: useListsCount(toListsQuery),
   };
 }

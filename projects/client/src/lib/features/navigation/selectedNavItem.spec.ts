@@ -77,6 +77,24 @@ describe('selectedNavItem', () => {
       .toBe('dashboard');
   });
 
+  it('should select an item under any of its families', () => {
+    const items: ReadonlyArray<NavItem<'lists'>> = [
+      {
+        key: 'lists',
+        route: '/users/me/lists',
+        match: ['/users/me/lists', '/users/me/liked-lists'],
+        label: () => '',
+      },
+    ];
+
+    expect(
+      ['/users/me/lists', '/users/me/liked-lists/official', '/users/me/liked']
+        .map((pathname) =>
+          selectedNavItem({ pathname, hasError: false, items })
+        ),
+    ).toEqual(['lists', 'lists', undefined]);
+  });
+
   it('should select the key of items outside the top links', () => {
     const selected: 'history' | 'lists' | undefined = selectedNavItem({
       pathname: '/users/me/lists/watched',

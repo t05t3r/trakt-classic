@@ -14,10 +14,12 @@
 </a>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-navbar-mark {
     display: grid;
     place-items: center;
-    width: var(--ni-32);
+    width: var(--header-mark-width);
     height: var(--ni-32);
     border-radius: var(--border-radius-l);
     background: var(--color-accent);
@@ -29,9 +31,7 @@
     }
 
     :global(svg) {
-      width: var(--icon-size-navbar);
-      height: var(--icon-size-navbar);
-      stroke-width: var(--icon-stroke-chrome);
+      @include navbar-glyph;
     }
   }
 </style>

@@ -1,16 +1,16 @@
 import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
+import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
+import { toProgressReading } from '$lib/features/progress/_internal/toProgressReading.ts';
 import type { ProgressReading } from '$lib/features/progress/ProgressReading.ts';
-import { useDroppedItems } from '$lib/features/progress/stores/useDroppedItems.ts';
 import {
-  type ProgressListValues,
-  useProgressList,
-} from '$lib/features/progress/stores/useProgressList.ts';
-import type { Observable } from 'rxjs';
+  type ProgressRowsValues,
+  useProgressRows,
+} from '$lib/features/progress/stores/_internal/useProgressRows.ts';
+import { combineLatest, map, type Observable } from 'rxjs';
 
 export type ProgressItemsValues =
-  & Omit<ProgressListValues, 'filters'>
-  & Readonly<{ filters: ProgressFilters }>;
+  & ProgressRowsValues
+  & Readonly<{ page: number }>;
 
 type UseProgressItemsParams = {
   values: ProgressItemsValues;
@@ -19,20 +19,14 @@ type UseProgressItemsParams = {
 };
 
 export function useProgressItems(
-  { values: { filters, hidesCompleted, show, page }, watched, replacePage }:
-    UseProgressItemsParams,
+  { values: { page, ...values }, watched, replacePage }: UseProgressItemsParams,
 ): Observable<ProgressReading> {
-  if (filters.view === 'dropped') {
-    return useDroppedItems({
-      values: { filters, hidesCompleted, page },
-      watched,
-      replacePage,
-    });
-  }
+  // The rows are filtered and sorted before the eye joins, so a fade toggle does neither again.
+  const reading = combineLatest([useProgressRows(values), watched]).pipe(
+    map(([status, filter]) =>
+      toProgressReading({ status, watched: filter, page })
+    ),
+  );
 
-  return useProgressList({
-    values: { filters, hidesCompleted, show, page },
-    watched,
-    replacePage,
-  });
+  return withPageClamp({ reading, page, replacePage });
 }

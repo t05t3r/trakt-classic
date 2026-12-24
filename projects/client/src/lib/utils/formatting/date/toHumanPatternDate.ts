@@ -12,6 +12,7 @@ export type DatePattern =
   | 'd MMMM yyyy HH:mm'
   | 'EEEE'
   | 'HH:mm'
+  | 'MMM d'
   | 'MMMM'
   | 'MMMM d';
 

@@ -9,5 +9,5 @@ export type EpisodeFanartCardProps = {
   withAirDate?: boolean;
   // 'never' by default, as the show is known where the card sits.
   showLine?: FanartCardProps['showLine'];
-  titles?: FanartCardProps['titles'];
+  cardTitle?: FanartCardProps['cardTitle'];
 };

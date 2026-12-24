@@ -1,3 +1,4 @@
+import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
@@ -747,7 +748,6 @@ describe('section: HistoryPage', () => {
     });
 
     describe('the banner across reads', () => {
-      const ITEM_ONLY = { values: () => true, fallback: null };
       const bannerName = () =>
         screen.queryByText('Silo', { selector: '.banner-name' });
 
@@ -808,7 +808,7 @@ describe('section: HistoryPage', () => {
         expect(await screen.findByText('Silo', { selector: '.banner-name' }))
           .toBeVisible();
         const range = await renderStore(() =>
-          useViewParam({ start_at: ITEM_ONLY })
+          useViewParam({ start_at: ANY_VALUE })
         );
 
         await range.set({ start_at: '2026-06-07' });
@@ -842,7 +842,7 @@ describe('section: HistoryPage', () => {
       const { container } = await renderPage();
 
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
-      expect(container.querySelector('.trakt-history-item-banner')).toBeNull();
+      expect(container.querySelector('.trakt-filter-banner')).toBeNull();
     });
   });
 

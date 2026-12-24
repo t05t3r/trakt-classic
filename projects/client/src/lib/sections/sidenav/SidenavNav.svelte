@@ -1,17 +1,17 @@
-<script lang="ts">
+<script lang="ts" generics="T extends SidenavNavItem">
   import { resolve } from '$app/paths';
   import { scrollActiveItemIntoView } from '$lib/utils/actions/scrollActiveItemIntoView.ts';
   import IconChevronUp from '@tabler/icons-svelte/icons/chevron-up';
-  import type { SidenavNavProps } from './SidenavNavProps.ts';
+  import type { SidenavNavItem, SidenavNavProps } from './SidenavNavProps.ts';
 
-  const { label, items }: SidenavNavProps = $props();
+  const { label, items, action }: SidenavNavProps<T> = $props();
 
   const labelId = $props.id();
 
   let isExpanded = $state(true);
 </script>
 
-<!-- The links are the nav's own children, so the selected one scrolls the nav itself. -->
+<!-- The rows are the nav's own children, so the selected one scrolls the nav itself. -->
 <nav class="trakt-sidenav-nav" aria-labelledby={labelId}>
   <h3 id={labelId} class="sidenav-nav-heading">
     <button
@@ -28,15 +28,26 @@
     </button>
   </h3>
   {#if isExpanded}
-    {#each items as item (item.href)}
-      <a
-        class="sidenav-nav-link"
-        href={resolve(item.href)}
-        aria-current={item.selected ? 'page' : undefined}
-        use:scrollActiveItemIntoView={item.selected}
+    {#each items as item, index (item.href)}
+      <div
+        class="sidenav-nav-row"
+        use:scrollActiveItemIntoView={item.selected && index}
       >
-        {item.label}
-      </a>
+        <a
+          class="sidenav-nav-link"
+          href={resolve(item.href)}
+          aria-current={item.selected ? 'page' : undefined}
+          data-sveltekit-replacestate={item.replaceState ? '' : undefined}
+        >
+          {item.label}
+          {#if item.detail}
+            <span class="sidenav-nav-detail">{item.detail}</span>
+          {/if}
+        </a>
+        {#if action}
+          <span class="sidenav-nav-action">{@render action(item)}</span>
+        {/if}
+      </div>
     {/each}
   {/if}
 </nav>
@@ -48,14 +59,10 @@
     margin-block-start: var(--ni-24);
 
     .sidenav-nav-heading {
-      @include heavy-heading-font;
+      @include sidenav-heading-look;
 
       margin: var(--ni-0) var(--ni-0) var(--ni-10);
       padding-block-end: var(--ni-5);
-      color: var(--color-text-heading-muted);
-      font-size: var(--font-size-heading-muted);
-      line-height: var(--line-height-heading);
-      text-transform: uppercase;
     }
 
     // Centred, so the chevron does not sit on the baseline and stretch the line.
@@ -79,21 +86,46 @@
       transition: transform var(--transition-fast);
     }
 
-    .sidenav-nav-link {
-      @include inherited-link-style;
-
-      display: block;
+    .sidenav-nav-row {
+      display: flex;
+      align-items: flex-start;
       margin-block-end: var(--ni-10);
-      color: var(--color-text-primary);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-sidenav-link);
       font-weight: var(--font-weight-heading-light);
       line-height: var(--line-height-sidenav-link);
+    }
+
+    .sidenav-nav-link {
+      @include inherited-link-style;
+
+      flex: auto;
+      min-inline-size: 0;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
 
       &[aria-current='page'] {
         color: var(--color-link);
         font-weight: var(--font-weight-heading);
       }
+    }
+
+    .sidenav-nav-detail {
+      color: var(--color-text-muted);
+      font-weight: var(--font-weight-heading-light);
+    }
+
+    // As tall as one line, so the control stays centred on the first of a wrapped label.
+    .sidenav-nav-action {
+      display: flex;
+      flex: none;
+      align-items: center;
+      block-size: 1lh;
+      padding-inline-start: var(--ni-10);
+    }
+
+    .sidenav-nav-row {
+      @include row-control-on-hover('.sidenav-nav-action');
     }
 
     // One strip per group, the first and last padded apart from the title and the frame.
@@ -125,10 +157,16 @@
         display: none;
       }
 
-      .sidenav-nav-link {
-        display: inline-block;
+      // As wide as its text, so a long label never runs under the row after it.
+      .sidenav-nav-row {
+        display: inline-flex;
+        inline-size: max-content;
         margin-block: var(--ni-0);
         margin-inline: var(--ni-0) var(--ni-10);
+      }
+
+      .sidenav-nav-action {
+        padding-inline-start: var(--ni-4);
       }
     }
   }

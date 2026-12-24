@@ -1,6 +1,6 @@
-import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
+import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
 import { ITEMS_URL } from '$mocks/data/users/ITEMS_URL.ts';
-import { LIST_ID } from '$mocks/data/users/LIST_ID.ts';
+import { LIST_REF } from '$mocks/data/users/LIST_REF.ts';
 import { server } from '$mocks/server.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
@@ -35,7 +35,7 @@ describe('useAllPagesInfiniteQuery', () => {
     );
     const { query, waitForLateRequests } = await renderStore(() => ({
       query: useAllPagesInfiniteQuery(
-        userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+        listItemIdsQuery({ list: LIST_REF }),
       ),
       waitForLateRequests: useWaitForLateRequests(),
     }));

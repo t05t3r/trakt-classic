@@ -1,3 +1,6 @@
+import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
+import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
+import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
 import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { HERETIC_PEOPLE_URL } from '$mocks/data/movies/HERETIC_PEOPLE_URL.ts';
 import { HERETIC_RELATED_URL } from '$mocks/data/movies/HERETIC_RELATED_URL.ts';
@@ -336,15 +339,25 @@ describe('store: useMovie', () => {
       }));
     }
 
-    it('should read the official lists, then the personal ones', async () => {
+    it('should read the official and the personal lists apart', async () => {
       const { status } = await renderListsStatus();
 
       const ready = await nextOf(status, 'ready');
 
-      expect(ready.data).toEqual([
-        ...OfficialListsMappedMock,
-        ...HereticListsMappedMock,
-      ]);
+      expect(ready.data).toEqual({
+        official: { lists: OfficialListsMappedMock, count: undefined },
+        personal: { lists: HereticListsMappedMock, count: undefined },
+      });
+    });
+
+    it('should count every list of any type that holds the movie', async () => {
+      await expectListsCount({
+        url: HERETIC_ALL_LISTS_URL,
+        body: HereticListsResponseMock,
+        itemCount: 169,
+        useCount: () =>
+          useMovie(valueObservable(MovieHereticMappedMock.slug)).listsCount,
+      });
     });
   });
 });

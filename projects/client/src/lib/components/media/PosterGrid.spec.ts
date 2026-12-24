@@ -1,6 +1,7 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { posterItem } from '$test/beds/pagination/posterItem.ts';
+import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import PosterGridRetentionHost from '$test/beds/media/PosterGridRetentionHost.svelte';
@@ -177,12 +178,9 @@ describe('component: PosterGrid', () => {
 
   describe('frame variant', () => {
     it('should lay the cells in 4, 3, 3, 2 and 1 columns with no phone divider', () => {
-      const { grid } = renderGrid({ variant: 'frame' });
+      const { grid } = renderGrid({ variant: 'frame', art: 'fanart' });
 
-      expect([
-        grid.style.getPropertyValue(DESKTOP_XL_PROPERTY),
-        ...posterGridColumns(grid),
-      ]).toEqual(['4', '3', '3', '2', '1']);
+      expect(frameGridColumns(grid)).toEqual(['4', '3', '3', '2', '1']);
       expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
 
@@ -194,10 +192,15 @@ describe('component: PosterGrid', () => {
         phoneDivider: 'default',
       });
 
-      expect([
-        grid.style.getPropertyValue(DESKTOP_XL_PROPERTY),
-        ...posterGridColumns(grid),
-      ]).toEqual(['4', '3', '3', '2', '1']);
+      expect(frameGridColumns(grid)).toEqual(['4', '3', '3', '2', '1']);
+      expect(grid).toHaveAttribute('data-phone-divider', 'none');
+    });
+
+    // With no count set, the CSS takes the global poster column counts.
+    it('should set no column counts and no phone divider without art', () => {
+      const { grid } = renderGrid({ variant: 'frame' });
+
+      expect(frameGridColumns(grid)).toEqual(['', '', '', '', '']);
       expect(grid).toHaveAttribute('data-phone-divider', 'none');
     });
   });
@@ -217,7 +220,7 @@ describe('component: PosterGrid', () => {
       expect(heroes(cells())).toEqual([true, true, false, false, false, false]);
     });
 
-    it('should mark no hero without the hero pair, as on the calendar', () => {
+    it('should mark no hero without the hero pair', () => {
       const { grid, cells } = renderGrid({ variant: 'frame' });
 
       expect(grid).not.toHaveAttribute('data-hero');

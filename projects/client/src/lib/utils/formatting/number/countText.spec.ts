@@ -67,6 +67,24 @@ describe('util: countText', () => {
       expect(countText.word({ count, unit: 'lists' })).toBe(word);
     });
 
+    it.each([
+      { name: 'one like', count: 1, title: 'Like' },
+      { name: 'no likes', count: 0, title: 'Likes' },
+      { name: '250 likes', count: 250, title: 'Likes' },
+      { name: 'an unknown count', count: undefined, title: 'Likes' },
+    ])('should title $name $title', ({ count, title }) => {
+      expect(countText.word({ count, unit: 'likes' })).toBe(title);
+    });
+
+    it.each([
+      { name: 'one result', count: 1, word: 'result' },
+      { name: 'no results', count: 0, word: 'results' },
+      { name: '120 results', count: 120, word: 'results' },
+      { name: 'an unknown count', count: undefined, word: 'results' },
+    ])('should word $name $word', ({ count, word }) => {
+      expect(countText.word({ count, unit: 'results' })).toBe(word);
+    });
+
     it.each(
       [
         { unit: 'reads', count: 1, word: 'read' },

@@ -3,13 +3,16 @@ import {
   useWatchedFilter,
   type WatchedFilter,
 } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
 import { toProgressFilters } from '$lib/features/progress/_internal/toProgressFilters.ts';
+import { toProgressList } from '$lib/features/progress/_internal/toProgressList.ts';
 import {
   PROGRESS_SORTS,
   type ProgressSortBy,
   type ProgressView,
 } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
+import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
 import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
 import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
 import {
@@ -21,6 +24,7 @@ import type {
   SortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
 import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import {
@@ -31,16 +35,25 @@ import {
   type Observable,
 } from 'rxjs';
 
+type ProgressNarrowing = Readonly<{
+  show: number | null;
+  list: ProgressListFilter | null;
+}>;
+
 export type ProgressParams = PageParam & {
   filters: Observable<ProgressFilters>;
   watched: Observable<WatchedFilter | null>;
   hidesCompleted: Observable<boolean>;
   show: Observable<number | null>;
+  list: Observable<ProgressListFilter | null>;
+  // Both filters at once, null while neither applies.
+  narrowing: Observable<ProgressNarrowing | null>;
   setView(view: ProgressView): Promise<void>;
   selectSort(by: ProgressSortBy<ProgressView>): Promise<void>;
   reverseSort(): Promise<void>;
   setWatched(filter: WatchedFilter | null): Promise<void>;
   clearShow(): Promise<void>;
+  clearList(): Promise<void>;
 };
 
 // Generic, so each view's arm gets back a sort of its own names; undefined is no change.
@@ -50,6 +63,20 @@ type SortChange = <K extends string>(
 ) => SortParam<K> | undefined;
 
 const HIDE_COMPLETED = { param: 'hide_completed', value: 'true' };
+
+const NOT_NARROWED = { show: null, list: null } as const;
+
+const toShow = (value: string | null) => value === null ? null : Number(value);
+
+const toList = (value: string | null) =>
+  value === null ? null : toProgressList(value);
+
+function toNarrowing(
+  values: Readonly<Record<'show' | 'list', string | null>>,
+): ProgressNarrowing | null {
+  const narrowing = { show: toShow(values.show), list: toList(values.list) };
+  return narrowing.show === null && narrowing.list === null ? null : narrowing;
+}
 
 const isSamePath = (a: ProgressFilters, b: ProgressFilters) =>
   UrlBuilder.progress(a) === UrlBuilder.progress(b);
@@ -72,11 +99,24 @@ export function useProgressParams(
 ): ProgressParams {
   const { page, replacePage, withPageDropped } = usePageParam();
   const watched = useWatchedFilter(HIDE_COMPLETED);
-  const show = useViewParam({ show: ITEM_ID });
+  const narrowed = useViewParam({ show: ITEM_ID, list: ANY_VALUE });
   const current = filters.pipe(
     map(toProgressFilters),
     distinctUntilChanged(isSamePath),
   );
+
+  // `show` and `list` filter the watched view only; one URL change moves both in one emission.
+  const watchedValues = combineLatest({
+    shown: current,
+    values: narrowed.values,
+  }).pipe(
+    map(({ shown, values }) =>
+      shown.view === 'watched' ? values : NOT_NARROWED
+    ),
+    distinctUntilChanged(isShallowEqual),
+  );
+  const onWatchedView = (key: 'show' | 'list') =>
+    watchedValues.pipe(map((values) => values[key]), distinctUntilChanged());
 
   const pushSort = (change: SortChange) =>
     pushKeepingSearch(async () => {
@@ -88,24 +128,23 @@ export function useProgressParams(
     filters: current,
     watched: watched.filter,
     hidesCompleted: watched.hides,
-    // `show` filters the watched view only.
-    show: combineLatest({ shown: current, values: show.values }).pipe(
-      map(({ shown, values }) =>
-        shown.view === 'watched' && values.show !== null
-          ? Number(values.show)
-          : null
-      ),
-      distinctUntilChanged(),
-    ),
+    show: onWatchedView('show').pipe(map(toShow)),
+    // Two values it cannot read both read null.
+    list: onWatchedView('list').pipe(map(toList), distinctUntilChanged()),
+    narrowing: watchedValues.pipe(map(toNarrowing)),
     setView: (view) =>
-      pushKeepingSearch(UrlBuilder.progress({ view }), { show: null }),
+      pushKeepingSearch(UrlBuilder.progress({ view }), {
+        show: null,
+        list: null,
+      }),
     selectSort: (by) =>
       pushSort((_sort, sorts) => sorts.find((each) => each.by === by)),
     reverseSort: () =>
       pushSort(({ by, how }) => ({ by, how: flipDirection(how) })),
     setWatched: (filter) =>
       setWatchedDroppingPage({ watched, withPageDropped, filter }),
-    clearShow: () => withPageDropped(show.set({ show: null })),
+    clearShow: () => withPageDropped(narrowed.set({ show: null })),
+    clearList: () => withPageDropped(narrowed.set({ list: null })),
     page,
     replacePage,
   };

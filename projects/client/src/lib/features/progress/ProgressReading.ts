@@ -5,7 +5,11 @@ import type { WatchedShowProgress } from '$lib/requests/queries/sync/watchedShow
 
 export type ProgressListEntry =
   & WatchedShowProgress
-  & Readonly<{ hiddenAt?: Date }>;
+  & Readonly<{
+    hiddenAt?: Date;
+    // Built from a List's item, since the served progress lacks the show.
+    isAdded?: true;
+  }>;
 
 export type ProgressReading =
   & PagedReading<ProgressListEntry, MediaCard<'show'>>

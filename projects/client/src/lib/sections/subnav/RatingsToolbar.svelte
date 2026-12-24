@@ -1,18 +1,19 @@
 <script lang="ts">
+  import { toChoices } from '$lib/components/menus/toChoices.ts';
   import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { RATING_VALUES } from '$lib/features/media-actions/RATING_VALUES.ts';
   import { toRatingLabel } from '$lib/features/media-actions/toRatingLabel.ts';
   import { RATINGS_TYPES } from '$lib/features/ratings/RATINGS_TYPES.ts';
   import DividersToggle from './_internal/DividersToggle.svelte';
-  import ItemCountStat from './ItemCountStat.svelte';
-  import PanelChoiceMenu from './_internal/PanelChoiceMenu.svelte';
+  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import type { RatingsToolbarProps } from './_internal/RatingsToolbarProps.ts';
-  import { toTypeChoices } from './_internal/toTypeChoices.ts';
+  import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
 
-  const TYPE_CHOICES = toTypeChoices(RATINGS_TYPES);
+  const TYPE_CHOICES = toChoices(RATINGS_TYPES, TYPE_LABELS);
 
   const RATING_CHOICES = RATING_VALUES.toReversed().map((value) => ({
     value,
@@ -40,7 +41,7 @@
   {/snippet}
   {#snippet stats(count)}
     {#if count !== null}
-      <ItemCountStat itemCount={count} wideLabel />
+      <ItemCountStat itemCount={count} labelShown="wide" />
     {/if}
   {/snippet}
   {#snippet options()}

@@ -2,6 +2,7 @@ import HintHost from '$lib/components/tooltip/HintHost.svelte';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { cardActions } from '$test/beds/media/cardActions.ts';
+import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -68,10 +69,7 @@ function renderCard(props: Partial<FanartCardProps> = {}) {
     },
   });
 
-  const root = assertDefined(
-    container.querySelector('.trakt-fanart-card'),
-    'FanartCard rendered no root',
-  );
+  const root = fanartCardOf(container);
 
   return { root, fanart: assertDefined(root.querySelector('.fanart')) };
 }
@@ -126,6 +124,10 @@ describe('component: FanartCard', () => {
 
       const title = screen.getByRole('heading', { level: 3 });
       expect(title).toHaveTextContent('The Batman 2022');
+      // The part a hover underlines.
+      expect(title.querySelector('.title-name')).toHaveTextContent(
+        /^The Batman$/,
+      );
       expect(title.querySelector('.year')).toHaveTextContent('2022');
       expect(title.querySelector('a')).toHaveAttribute(
         'href',
@@ -147,6 +149,9 @@ describe('component: FanartCard', () => {
 
       const title = screen.getByRole('heading', { level: 3 });
       expect(title.querySelector('b')).toHaveTextContent('1x05');
+      expect(title.querySelector('.title-name')).toHaveTextContent(
+        '1x05 What to Expect on Your Trip',
+      );
       expect(title.querySelector('a')).toHaveAttribute('href', EPISODE_HREF);
       expect(showLineOf(root)).toHaveTextContent("Widow's Bay");
     });
@@ -241,7 +246,9 @@ describe('component: FanartCard', () => {
         '/shows/i-will-find-you',
       );
       expect(showLineOf(root)).toBeNull();
-      expect(await hoverTooltipLines(fanart)).toEqual(['I Will Find You']);
+      expect(await hoverTooltipLines(fanart)).toEqual([
+        'I Will Find You (2026)',
+      ]);
     });
 
     it('should title a show without a year by its name alone', () => {
@@ -280,27 +287,27 @@ describe('component: FanartCard', () => {
     });
   });
 
-  // Hiding the titles off phones is CSS keyed on this attribute.
-  describe('titles option', () => {
-    it('should show the titles at every width by default', () => {
+  // Hiding the title off phones is CSS keyed on this attribute.
+  describe('card title option', () => {
+    it('should show the title at every width by default', () => {
       const { root } = renderCard();
 
-      expect(root).toHaveAttribute('data-titles', 'always');
+      expect(root).toHaveAttribute('data-card-title', 'always');
     });
 
-    it('should mark the titles for phones only when asked, still rendering them', () => {
+    it('should mark the title for phones only when asked, still rendering it and the caption', () => {
       const { root } = renderCard({
         media: EPISODE,
         href: EPISODE_HREF,
         caption,
-        titles: 'phone',
+        cardTitle: 'phone',
       });
 
       expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
         '1x05 What to Expect on Your Trip',
       );
       expect(screen.getByText('6 Jul 2026 20:04')).toBeInTheDocument();
-      expect(root).toHaveAttribute('data-titles', 'phone');
+      expect(root).toHaveAttribute('data-card-title', 'phone');
     });
   });
 
@@ -317,7 +324,22 @@ describe('component: FanartCard', () => {
         ['The Batman'],
       ],
       [
+        'show',
+        { type: 'show', title: 'Slow Horses', year: 2022 },
+        ['Slow Horses (2022)'],
+      ],
+      [
+        'show without a year',
+        { type: 'show', title: 'Slow Horses' },
+        ['Slow Horses'],
+      ],
+      [
         'episode',
+        { ...EPISODE, showYear: 2026 },
+        ["Widow's Bay (2026)", '1x05 "What to Expect on Your Trip"'],
+      ],
+      [
+        "episode without its show's year",
         EPISODE,
         ["Widow's Bay", '1x05 "What to Expect on Your Trip"'],
       ],

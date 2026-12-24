@@ -1,6 +1,6 @@
 import type { ListsType } from './ListsType.ts';
 
-type PersonalListRef = Readonly<{
+export type PersonalListRef = Readonly<{
   kind: Extract<ListsType, 'personal'>;
   user: string;
   slug: string;

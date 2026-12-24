@@ -9,7 +9,7 @@ import { showSeasonListsQuery } from './showSeasonListsQuery.ts';
 describeListsQuery({
   name: 'showSeasonListsQuery',
   subject: 'a season of Silo (2023)',
-  query: (type) => showSeasonListsQuery({ ...SILO_SEASON_PARAMS, type }),
+  query: (params) => showSeasonListsQuery({ ...SILO_SEASON_PARAMS, ...params }),
   personal: {
     url: SILO_SEASON_PERSONAL_LISTS_URL,
     response: SiloListsResponseMock,

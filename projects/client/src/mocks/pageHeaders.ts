@@ -3,6 +3,7 @@ export type PageHeadersParams = {
   pageCount?: number;
   itemCount?: number;
   trendingUserCount?: number;
+  listTotalRuntime?: number;
 };
 
 function countHeader(name: string, count: number | undefined) {
@@ -10,13 +11,19 @@ function countHeader(name: string, count: number | undefined) {
 }
 
 export function pageHeaders(
-  { page = 1, pageCount = 1, itemCount, trendingUserCount }: PageHeadersParams =
-    {},
+  {
+    page = 1,
+    pageCount = 1,
+    itemCount,
+    trendingUserCount,
+    listTotalRuntime,
+  }: PageHeadersParams = {},
 ): Record<string, string> {
   return {
     'x-pagination-page': String(page),
     'x-pagination-page-count': String(pageCount),
     ...countHeader('x-pagination-item-count', itemCount),
     ...countHeader('x-trending-user-count', trendingUserCount),
+    ...countHeader('x-list-total-runtime', listTotalRuntime),
   };
 }
