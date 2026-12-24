@@ -69,13 +69,11 @@
     block-size: var(--quick-icons-height-sm);
 
     .list-row-action {
+      @include button-reset;
+
       display: grid;
       place-items: center;
       block-size: 100%;
-      padding: var(--ni-0);
-      border: none;
-      background: none;
-      cursor: pointer;
     }
 
     .list-row-share {

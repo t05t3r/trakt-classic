@@ -1,14 +1,13 @@
 import * as m from '$lib/features/i18n/messages.ts';
 import type {
+  SortEntry,
   SortList,
-  SortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
 import type { UpNextSortOption } from '@trakt/api';
 
-// `how` is the URL's direction; an inverted sort orders the rows by the other one.
 type ProgressSort<K extends string> =
-  & SortParam<K>
-  & Readonly<{ label: () => string; inverted?: true }>;
+  & SortEntry<K>
+  & Readonly<{ label: () => string }>;
 
 export const PROGRESS_SORTS = {
   watched: [

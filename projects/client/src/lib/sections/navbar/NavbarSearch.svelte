@@ -53,17 +53,15 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-navbar-search {
+    @include button-reset;
+
     justify-self: start;
     display: grid;
     place-items: center;
     width: var(--ni-40);
     height: var(--ni-40);
-    padding: var(--ni-0);
-    border: none;
     border-radius: var(--border-radius-l);
-    background: none;
     color: var(--color-text-primary);
-    cursor: pointer;
 
     &[aria-expanded='true'] {
       background: var(--color-surface-menu);

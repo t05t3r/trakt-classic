@@ -41,17 +41,15 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-dropdown-button {
+    @include button-reset;
+
     display: inline-flex;
     align-items: center;
-    padding: var(--ni-0);
-    border: none;
-    background: none;
     color: var(--color-text-primary);
     font-family: var(--font-family-body);
     font-size: var(--font-size-button);
     font-weight: var(--font-weight-body);
     line-height: var(--line-height-text);
-    cursor: pointer;
     transition: color var(--transition-default);
 
     &[data-font='heading'] {

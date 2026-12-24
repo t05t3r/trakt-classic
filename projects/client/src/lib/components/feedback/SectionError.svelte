@@ -39,9 +39,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .section-error-retry {
-    @include link-button;
-    @include content-link-style;
-
-    text-decoration: underline;
+    @include button-reset;
+    @include content-link-style($underlined: true);
   }
 </style>

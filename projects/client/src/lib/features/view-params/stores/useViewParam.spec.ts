@@ -9,7 +9,8 @@ import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { reloadFirstNavigation } from '$test/beds/url/reloadFirstNavigation.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import type { Observable } from 'rxjs';
+import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
 import { useViewParam } from './useViewParam.ts';
 
 const SPEC = {
@@ -50,6 +51,35 @@ async function startFirstSet() {
 }
 
 describe('store: useViewParam', () => {
+  describe('typing', () => {
+    const typed = expectTypeOf(() =>
+      useViewParam(
+        {
+          sort: { values: ['likes', 'items'], fallback: 'likes' },
+          lists: { values: ['official', 'me'], fallback: null },
+          ...PREDICATE_SPEC,
+        } as const,
+      )
+    ).returns;
+
+    it('should type a list of values as one of them or its fallback, and a predicate as any string', () => {
+      typed.toHaveProperty('values').toEqualTypeOf<
+        Observable<
+          Readonly<{
+            sort: 'likes' | 'items';
+            lists: 'official' | 'me' | null;
+            season: string | null;
+          }>
+        >
+      >();
+    });
+
+    it('should set any string', () => {
+      typed.toHaveProperty('set')
+        .toBeCallableWith({ sort: 'any', lists: 'any', season: null });
+    });
+  });
+
   it('should read each key from the URL', async () => {
     openAt('/movies/heretic-2024?actors=guest&comments=recent');
     const { values } = await renderViewParam();

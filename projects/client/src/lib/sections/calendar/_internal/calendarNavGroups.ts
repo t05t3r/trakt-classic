@@ -1,4 +1,3 @@
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import * as m from '$lib/features/i18n/messages.ts';
 import {
   AllCalendarTabSchema,
@@ -11,12 +10,14 @@ import type {
   SidenavNavItem,
   SidenavNavProps,
 } from '$lib/sections/sidenav/SidenavNavProps.ts';
+import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
 type CalendarNavParams = {
   view: CalendarView;
   segment: string | undefined;
-  watched: WatchedFilter | null;
+  // The page the links stand on.
+  url: URL;
 };
 
 type CalendarNavGroup = SidenavNavProps & { target: CalendarTarget };
@@ -33,11 +34,14 @@ const TAB_LABELS: Readonly<Record<CalendarTab, () => string>> = {
 };
 
 export function calendarNavGroups(
-  { view, segment, watched }: CalendarNavParams,
+  { view, segment, url }: CalendarNavParams,
 ): ReadonlyArray<CalendarNavGroup> {
   const toItem = (link: CalendarView): SidenavNavItem => ({
     label: TAB_LABELS[link.tab](),
-    href: UrlBuilder.calendar({ ...link, start: segment, watched }),
+    href: toHrefKeepingSearch({
+      url,
+      path: UrlBuilder.calendar({ ...link, start: segment }),
+    }),
     selected: link.target === view.target && link.tab === view.tab,
   });
 

@@ -211,17 +211,34 @@ describe('section: SearchResultsPage', () => {
       expect(cornerTags(container)).toEqual(['15 episodes', '1h 51m']);
     });
 
-    it('should link the pages either side from the title and the bottom, the eye kept', async () => {
+    it('should link the pages either side from the title and the bottom, the eye and a param the page does not know kept', async () => {
       serveResults({ page: 2, pageCount: 3 });
-      await renderReady('?query=the+last&page=2&fade=watched', '/search/shows');
+      await renderReady(
+        '?query=the+last&page=2&fade=watched&ref=feed',
+        '/search/shows',
+      );
 
       expect(hrefsOf('Previous page')).toEqual([
-        '/search/shows?query=the+last&fade=watched',
-        '/search/shows?query=the+last&fade=watched',
+        '/search/shows?query=the+last&fade=watched&ref=feed',
+        '/search/shows?query=the+last&fade=watched&ref=feed',
       ]);
       expect(hrefsOf('Next page')).toEqual([
-        '/search/shows?query=the+last&page=3&fade=watched',
-        '/search/shows?query=the+last&page=3&fade=watched',
+        '/search/shows?query=the+last&page=3&fade=watched&ref=feed',
+        '/search/shows?query=the+last&page=3&fade=watched&ref=feed',
+      ]);
+    });
+
+    it('should trim a padded term in the links to the pages either side', async () => {
+      serveResults({ page: 2, pageCount: 3 });
+      await renderReady('?query=+silo+&page=2');
+
+      expect(hrefsOf('Previous page')).toEqual([
+        '/search?query=silo',
+        '/search?query=silo',
+      ]);
+      expect(hrefsOf('Next page')).toEqual([
+        '/search?query=silo&page=3',
+        '/search?query=silo&page=3',
       ]);
     });
 

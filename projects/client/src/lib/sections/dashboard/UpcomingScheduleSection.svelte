@@ -223,5 +223,12 @@
         border-block-end: var(--ni-1) solid var(--color-border);
       }
     }
+
+    // The help line already spaces the first date.
+    .schedule-near-column .schedule-day:first-child .schedule-day-heading {
+      @include for-mobile {
+        margin-block-start: var(--ni-0);
+      }
+    }
   }
 </style>

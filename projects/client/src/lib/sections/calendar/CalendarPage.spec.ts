@@ -303,27 +303,27 @@ describe('section: CalendarPage', () => {
   });
 
   describe('links', () => {
-    it("should link the carets and the week links to the weeks either side, keeping the eye's hide", () => {
-      openAt('/calendars?hide=watched');
+    it("should link the carets and the week links to the weeks either side, keeping the eye's hide and a param the page does not know", () => {
+      openAt('/calendars?hide=watched&ref=feed');
       renderPage();
 
       expect(hrefsOf('Previous week')).toEqual([
-        '/calendars/my/shows-movies/2024-10-30?hide=watched',
-        '/calendars/my/shows-movies/2024-10-30?hide=watched',
+        '/calendars/my/shows-movies/2024-10-30?hide=watched&ref=feed',
+        '/calendars/my/shows-movies/2024-10-30?hide=watched&ref=feed',
       ]);
       expect(hrefsOf('Next week')).toEqual([
-        '/calendars/my/shows-movies/2024-11-13?hide=watched',
-        '/calendars/my/shows-movies/2024-11-13?hide=watched',
+        '/calendars/my/shows-movies/2024-11-13?hide=watched&ref=feed',
+        '/calendars/my/shows-movies/2024-11-13?hide=watched&ref=feed',
       ]);
     });
 
-    it("should link each tab to the same week, keeping the eye's fade", () => {
-      openAt('/calendars/movies/2024-11-13?fade=watched');
+    it("should link each tab to the same week, keeping the eye's fade and a param the page does not know", () => {
+      openAt('/calendars/movies/2024-11-13?fade=watched&ref=feed');
       renderPage({ target: 'all', tab: 'movies', start: '2024-11-13' });
 
       expect(hrefsOf('Premieres')).toEqual([
-        '/calendars/my/premieres/2024-11-13?fade=watched',
-        '/calendars/premieres/2024-11-13?fade=watched',
+        '/calendars/my/premieres/2024-11-13?fade=watched&ref=feed',
+        '/calendars/premieres/2024-11-13?fade=watched&ref=feed',
       ]);
     });
 

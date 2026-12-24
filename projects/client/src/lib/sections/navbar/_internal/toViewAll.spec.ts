@@ -1,8 +1,9 @@
 import type { SuggestionsValues } from '$lib/features/search/stores/useSearchSuggestions.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { toViewAll } from './toViewAll.ts';
 
-const HOME = new URL('http://localhost/');
+const HOME = urlAt('/');
 const SILO: SuggestionsValues = { type: 'shows', term: 'silo' };
 const LISTS: SuggestionsValues = { type: 'lists', term: '' };
 
@@ -51,7 +52,7 @@ describe('util: toViewAll', () => {
   );
 
   it('should replace the results page it stands on', () => {
-    const url = new URL('http://localhost/search/shows?query=dark');
+    const url = urlAt('/search/shows?query=dark');
 
     expect(
       toViewAll({

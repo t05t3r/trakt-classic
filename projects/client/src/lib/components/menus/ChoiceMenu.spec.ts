@@ -11,7 +11,7 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
-import { screen, within } from '@testing-library/svelte';
+import { screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ChoiceMenu from './ChoiceMenu.svelte';
 import type { ChoiceMenuProps } from './_internal/ChoiceMenuProps.ts';
@@ -276,10 +276,8 @@ describe('component: ChoiceMenu', () => {
       expect(readMenuRows('menuitemradio'))
         .toEqual(['Personal', 'Personal', 'Official']);
       expect(readCheckedMenuRow()).toBe('Personal');
-      expect(
-        within(screen.getByRole('group', { name: 'Lists' }))
-          .getByRole('menuitemradio'),
-      ).toHaveAttribute('aria-checked', 'true');
+      expect(readCheckedMenuRow(screen.getByRole('group', { name: 'Lists' })))
+        .toBe('Personal');
     });
 
     it('should report a choice picked from another group', async () => {

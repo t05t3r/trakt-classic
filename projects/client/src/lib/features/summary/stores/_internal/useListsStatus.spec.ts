@@ -1,14 +1,13 @@
 import type { ListsType } from '$lib/requests/models/ListsType.ts';
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-import { movieListsQuery } from '$lib/requests/queries/movies/movieListsQuery.ts';
 import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
 import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
+import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETIC_LISTS_BY_TYPE.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
 import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
 import { OfficialListsResponseMock } from '$mocks/data/lists/response/OfficialListsResponseMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { server } from '$mocks/server.ts';
+import { movieListsQueryOf } from '$test/beds/lists/movieListsQueryOf.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -24,13 +23,12 @@ import { describe, expect, it } from 'vitest';
 import { useListsStatus } from './useListsStatus.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
-const listsQuery = (type: ApiListsType) =>
-  movieListsQuery({ slug: MovieHereticMappedMock.slug, type });
-
 async function renderListsStatus() {
   const { status, waitForQueriesIdle, waitForLateRequests } = await renderStore(
     () => ({
-      status: useListsStatus(({ type }) => valueObservable(listsQuery(type))),
+      status: useListsStatus(({ type }) =>
+        valueObservable(movieListsQueryOf({ type }))
+      ),
       waitForQueriesIdle: useWaitForQueriesIdle(),
       waitForLateRequests: useWaitForLateRequests(),
     }),
@@ -40,12 +38,11 @@ async function renderListsStatus() {
     status,
     waitForLateRequests,
     waitForSettled: (type: ListsType) =>
-      waitForQueriesIdle({ queryKey: listsQuery(type).queryKey }),
+      waitForQueriesIdle({ queryKey: movieListsQueryOf({ type }).queryKey }),
   };
 }
 
-const serveNoLists = (url: string) =>
-  server.use(http.get(url, () => HttpResponse.json([])));
+const serveNoLists = (url: string) => servePaged({ url, body: [] });
 
 const serveFailure = (url: string) => server.use(http.get(url, notFound));
 
@@ -129,10 +126,7 @@ describe('useListsStatus', () => {
     failed.retry();
     const ready = await nextOf(status, 'ready');
 
-    expect(ready.data).toEqual({
-      official: { lists: OfficialListsMappedMock, count: undefined },
-      personal: { lists: HereticListsMappedMock, count: undefined },
-    });
+    expect(ready.data).toEqual(HERETIC_LISTS_BY_TYPE);
     expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
   });
 
@@ -149,10 +143,7 @@ describe('useListsStatus', () => {
 
     const ready = await nextOf(status, 'ready');
 
-    expect(ready.data).toEqual({
-      official: { lists: OfficialListsMappedMock, count: undefined },
-      personal: { lists: HereticListsMappedMock, count: undefined },
-    });
+    expect(ready.data).toEqual(HERETIC_LISTS_BY_TYPE);
   });
 
   it("should read each type's count from its page headers", async () => {
@@ -181,15 +172,15 @@ describe('useListsStatus', () => {
       empty: 'official',
       url: HERETIC_OFFICIAL_LISTS_URL,
       data: {
+        ...HERETIC_LISTS_BY_TYPE,
         official: { lists: [], count: undefined },
-        personal: { lists: HereticListsMappedMock, count: undefined },
       },
     },
     {
       empty: 'personal',
       url: HERETIC_PERSONAL_LISTS_URL,
       data: {
-        official: { lists: OfficialListsMappedMock, count: undefined },
+        ...HERETIC_LISTS_BY_TYPE,
         personal: { lists: [], count: undefined },
       },
     },

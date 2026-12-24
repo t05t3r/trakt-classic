@@ -8,10 +8,12 @@ export type ActionButtonProps = {
   underInfo?: string;
   // Drawn as a bar along the bottom edge; the label says it, so a screen reader hears it once.
   percent?: number;
-  // `undefined` while the state loads: shown unselected, and clicks are ignored.
+  // `undefined` while the state loads: shown unselected, dimmed unless updating, and clicks are ignored.
   selected?: boolean;
   isUpdating?: boolean;
-  // Ignores clicks but keeps showing `selected`, as while a value it needs loads.
+  // As an `undefined` `selected`, but keeps showing `selected`: a value the button needs is not known yet.
+  isUnknown?: boolean;
+  // Ignores clicks but keeps its look, as while the last known state it shows may be out of date.
   isInert?: boolean;
   // Ignores clicks and dimmed, with the reason in a tooltip below it and at the end of its name.
   blockedReason?: string;

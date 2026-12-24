@@ -33,6 +33,8 @@
 
   // Hangs off the sidenav's start edge, past its end edge once collapsed.
   .trakt-sidenav-collapse {
+    @include button-reset;
+
     position: absolute;
     inset-block-start: var(--ni-neg-7);
     inset-inline-start: var(--ni-neg-21);
@@ -42,14 +44,10 @@
     box-sizing: border-box;
     inline-size: var(--ni-22);
     block-size: var(--ni-30);
-    padding: var(--ni-0);
     padding-inline-start: var(--ni-5);
-    border: none;
     border-start-end-radius: var(--border-radius-m);
     border-end-end-radius: var(--border-radius-m);
-    background: none;
     color: var(--color-sidenav-collapse);
-    cursor: pointer;
     // Stays shown while the collapsed sidenav around it hides.
     visibility: visible;
     transition: color var(--transition-default);

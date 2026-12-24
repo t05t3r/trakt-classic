@@ -13,6 +13,7 @@
     percent,
     selected,
     isUpdating = false,
+    isUnknown = false,
     isInert = false,
     blockedReason,
     onclick,
@@ -20,9 +21,10 @@
   }: ActionButtonProps = $props();
 
   const isBlocked = $derived(blockedReason !== undefined);
-  const isIgnoringClicks = $derived(
-    selected === undefined || isInert || isBlocked,
-  );
+  const isNotKnown = $derived(selected === undefined || isUnknown);
+  const isIgnoringClicks = $derived(isNotKnown || isInert || isBlocked);
+  // A spinner or a reason already shows why the button ignores clicks.
+  const isShownInert = $derived(isNotKnown && !isUpdating && !isBlocked);
 
   const handleClick = () => {
     if (isIgnoringClicks) return;
@@ -36,6 +38,7 @@
   data-color={color}
   class:is-selected={selected === true}
   class:is-blocked={isBlocked}
+  class:is-inert={isShownInert}
 >
   <button
     type="button"
@@ -118,17 +121,14 @@
       color: var(--color-text-primary);
     }
 
-    &.is-blocked {
-      opacity: var(--action-blocked-opacity);
-
-      // Shown in full under keyboard focus, so the ring keeps its full contrast.
-      &:has(.action-button-main:focus-visible) {
-        opacity: 1;
-      }
+    &.is-blocked,
+    &.is-inert {
+      // The side icons keep their own cursor, so only the main button takes the blocked one.
+      @include blocked-control(':has(:focus-visible)', $cursor: null);
     }
 
     @include for-mouse {
-      &:not(.is-blocked):hover {
+      &:not(.is-blocked):not(.is-inert):hover {
         --action-side-background: var(
           --color-action-side-background-active
         );
@@ -138,24 +138,23 @@
         color: var(--color-text-primary);
       }
 
-      &.is-selected:hover {
+      &.is-selected:not(.is-inert):hover {
         background: var(--action-button-darken);
       }
     }
 
     .action-button-main {
+      @include button-reset;
+
       display: flex;
       flex: 1;
       min-width: var(--ni-0);
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: inherit;
       text-align: start;
-      cursor: pointer;
     }
 
-    &.is-blocked .action-button-main {
+    &.is-blocked .action-button-main,
+    &.is-inert .action-button-main {
       cursor: not-allowed;
     }
 

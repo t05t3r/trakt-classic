@@ -3,6 +3,7 @@ import { FOREIGN_LIST_PAGE_PATH } from '$mocks/data/lists/FOREIGN_LIST_PAGE_PATH
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+layout.ts';
 
@@ -10,7 +11,7 @@ const SLUG = ExtendedUserSettingsMappedMock.slug;
 
 // The params SvelteKit decodes from a path, `list` being the segment after `lists/`.
 const eventFor = (path: string) => {
-  const url = new URL(path, 'http://localhost');
+  const url = urlAt(path);
   const [, , user, tab, list] = url.pathname.split('/');
   const { event } = mockLoadEvent({
     load,

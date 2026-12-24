@@ -40,10 +40,9 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-clear-button {
-    padding: var(--ni-0);
-    background: none;
+    @include button-reset;
+
     color: var(--color-text-help);
-    cursor: pointer;
     transition: color var(--transition-default);
 
     @include for-mouse {
@@ -75,7 +74,6 @@
       display: inline-flex;
       align-items: center;
       gap: var(--ni-8);
-      border: none;
       font-size: var(--font-size-button);
     }
 

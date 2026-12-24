@@ -14,7 +14,7 @@
 
   // Keyed by its Target at the caller, so the store made here serves its whole life.
   // svelte-ignore state_referenced_locally
-  const { hasPlay } = useWatchedState(toWatchedProps(target));
+  const { hasPlayHeld } = useWatchedState(toWatchedProps(target));
 </script>
 
-{@render children($hasPlay)}
+{@render children($hasPlayHeld)}

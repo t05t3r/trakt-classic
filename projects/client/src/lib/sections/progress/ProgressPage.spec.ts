@@ -51,6 +51,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { useProgressParams } from '$lib/features/progress/stores/useProgressParams.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { SILO_COMPLETE_ROW } from '$test/beds/request/SILO_COMPLETE_ROW.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
@@ -921,13 +922,13 @@ describe('section: ProgressPage', () => {
       });
       const { container, waitForLateRequests } = await renderPage({
         filters: 'dropped',
+        search: '?page=3',
         follows: true,
       });
-      // page.url is shared, so a second instance's writes move the page's.
-      const { replacePage, setWatched } = await renderStore(() =>
+      // page.url is shared, so a second instance's write moves the page's.
+      const { setWatched } = await renderStore(() =>
         useProgressParams(valueObservable('dropped'))
       );
-      await replacePage(3);
       await waitFor(() => expect(rows(container)).toHaveLength(1));
 
       await setWatched('hide');
@@ -1010,13 +1011,6 @@ describe('section: ProgressPage', () => {
   describe('a row that leaves', () => {
     // Silo's last aired episode is next, so watching it completes the show.
     const SILO_LAST_ROW = siloWatchedTo(9);
-
-    const SILO_COMPLETE_ROW = watchedProgressRow({
-      show: ShowSiloResponseMock,
-      lastWatchedAt: LATEST_WATCHED_AT,
-      aired: 10,
-      completed: 10,
-    });
 
     const DEVS_LEFT_ROW = devsWatchedTo(3);
 

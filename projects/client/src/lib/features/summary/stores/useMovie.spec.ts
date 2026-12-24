@@ -6,13 +6,12 @@ import { HERETIC_PEOPLE_URL } from '$mocks/data/movies/HERETIC_PEOPLE_URL.ts';
 import { HERETIC_RELATED_URL } from '$mocks/data/movies/HERETIC_RELATED_URL.ts';
 import { MovieHereticRelatedMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticRelatedMappedMock.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
-import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
+import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETIC_LISTS_BY_TYPE.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { BehaviorSubject } from 'rxjs';
 import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
-import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
 import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
@@ -32,6 +31,7 @@ import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.
 import { settleWithin } from '$test/beds/promise/settleWithin.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -282,40 +282,27 @@ describe('store: useMovie', () => {
       useMovie(valueObservable(MovieHereticMappedMock.slug)).collection;
 
     it('should read the official list whose slug ends in -collection', async () => {
-      server.use(
-        http.get(
-          HERETIC_OFFICIAL_LISTS_URL,
-          () => HttpResponse.json(HereticCollectionListsResponseMock),
-        ),
-      );
+      servePaged({
+        url: HERETIC_OFFICIAL_LISTS_URL,
+        body: HereticCollectionListsResponseMock,
+      });
 
       expect(await readSettled(readCollection))
         .toEqual(OfficialListSummaryMappedMock);
     });
 
     it('should skip The Criterion Collection for the collection after it', async () => {
-      server.use(
-        http.get(
-          HERETIC_OFFICIAL_LISTS_URL,
-          () =>
-            HttpResponse.json([
-              CRITERION,
-              ...HereticCollectionListsResponseMock,
-            ]),
-        ),
-      );
+      servePaged({
+        url: HERETIC_OFFICIAL_LISTS_URL,
+        body: [CRITERION, ...HereticCollectionListsResponseMock],
+      });
 
       expect(await readSettled(readCollection))
         .toEqual(OfficialListSummaryMappedMock);
     });
 
     it('should read no collection when The Criterion Collection is the only one', async () => {
-      server.use(
-        http.get(
-          HERETIC_OFFICIAL_LISTS_URL,
-          () => HttpResponse.json([CRITERION]),
-        ),
-      );
+      servePaged({ url: HERETIC_OFFICIAL_LISTS_URL, body: [CRITERION] });
 
       expect(await readSettled(readCollection)).toBeUndefined();
     });
@@ -344,10 +331,7 @@ describe('store: useMovie', () => {
 
       const ready = await nextOf(status, 'ready');
 
-      expect(ready.data).toEqual({
-        official: { lists: OfficialListsMappedMock, count: undefined },
-        personal: { lists: HereticListsMappedMock, count: undefined },
-      });
+      expect(ready.data).toEqual(HERETIC_LISTS_BY_TYPE);
     });
 
     it('should count every list of any type that holds the movie', async () => {

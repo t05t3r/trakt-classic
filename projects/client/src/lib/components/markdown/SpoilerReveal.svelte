@@ -85,13 +85,10 @@
     }
 
     .reveal-button {
+      @include button-reset;
+
       position: absolute;
       inset: 0;
-
-      padding: var(--ni-0);
-      border: none;
-      background: none;
-      cursor: pointer;
     }
   }
 </style>

@@ -3,8 +3,9 @@ import { ownListItemIdsQuery } from '$lib/requests/queries/lists/ownListItemIdsQ
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
+import { WATCH_NEXT_ITEMS_URL } from '$mocks/data/users/WATCH_NEXT_ITEMS_URL.ts';
+import { WATCH_NEXT_LIST_ID } from '$mocks/data/users/WATCH_NEXT_LIST_ID.ts';
 import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
-import { WATCH_NEXT_LIST_RESPONSE } from '$mocks/data/users/WATCH_NEXT_LIST_RESPONSE.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 import { server } from '$mocks/server.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
@@ -21,8 +22,6 @@ import { describe, expect, it } from 'vitest';
 import { useMineLists } from './useMineLists.ts';
 
 const LISTED_ID = LIST_RESPONSE.ids.trakt;
-const UNLISTED_ID = WATCH_NEXT_LIST_RESPONSE.ids.trakt;
-const UNLISTED_ITEMS_URL = listItemsUrl(UNLISTED_ID);
 
 function renderMine(ids: ReadonlyArray<number>, target: TargetId = MATRIX) {
   return renderStore(() => ({
@@ -35,7 +34,7 @@ function renderMine(ids: ReadonlyArray<number>, target: TargetId = MATRIX) {
 describe('store: useMineLists', () => {
   it('should read the ids of the Lists that hold the target', async () => {
     serveEmptyWatchNext();
-    const { status } = await renderMine([LISTED_ID, UNLISTED_ID]);
+    const { status } = await renderMine([LISTED_ID, WATCH_NEXT_LIST_ID]);
 
     const ready = await nextOf(status, 'ready');
 
@@ -61,10 +60,10 @@ describe('store: useMineLists', () => {
   });
 
   it('should read as loading until every List has settled', async () => {
-    holdRequest({ method: 'get', url: `${UNLISTED_ITEMS_URL}*` });
+    holdRequest({ method: 'get', url: WATCH_NEXT_ITEMS_URL });
     const { status, waitForQueriesIdle } = await renderMine([
       LISTED_ID,
-      UNLISTED_ID,
+      WATCH_NEXT_LIST_ID,
     ]);
     const kinds = kindsOf(status);
 
@@ -76,15 +75,15 @@ describe('store: useMineLists', () => {
   });
 
   it('should read as error when a read fails, retrying only that read', async () => {
-    server.use(http.get(`${UNLISTED_ITEMS_URL}*`, notFound));
+    server.use(http.get(WATCH_NEXT_ITEMS_URL, notFound));
     const { status, waitForLateRequests } = await renderMine([
       LISTED_ID,
-      UNLISTED_ID,
+      WATCH_NEXT_LIST_ID,
     ]);
     const failed = await nextOf(status, 'error');
     const refetch = holdRequest({
       method: 'get',
-      url: `${UNLISTED_ITEMS_URL}*`,
+      url: WATCH_NEXT_ITEMS_URL,
     });
 
     const requests = await captureRequests(async () => {
@@ -97,7 +96,7 @@ describe('store: useMineLists', () => {
     expect(requests).toEqual([
       toRequestLabel(
         'GET',
-        `${UNLISTED_ITEMS_URL}/movie,show,season,episode`,
+        `${listItemsUrl(WATCH_NEXT_LIST_ID)}/movie,show,season,episode`,
       ),
     ]);
   });

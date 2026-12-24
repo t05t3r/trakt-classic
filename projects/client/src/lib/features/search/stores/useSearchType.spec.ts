@@ -2,7 +2,6 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import type { Pathname } from '$app/types';
 import type { SearchType } from '$lib/requests/models/SearchType.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -57,19 +56,35 @@ describe('store: useSearchType', () => {
 
     it.each(
       [
-        { change: "another type's page", type: 'movies', query: 'silo' },
-        { change: 'the default page', type: 'media', query: 'silo' },
-        { change: 'a new term', type: 'shows', query: 'dune' },
-        { change: 'page 2', type: 'shows', query: 'silo', page: 2 },
+        {
+          change: "another type's page",
+          path: '/search/movies?query=silo',
+          shown: 'movies',
+        },
+        {
+          change: 'the default page',
+          path: '/search?query=silo',
+          shown: 'media',
+        },
+        {
+          change: 'a new term',
+          path: '/search/shows?query=dune',
+          shown: 'shows',
+        },
+        {
+          change: 'page 2',
+          path: '/search/shows?query=silo&page=2',
+          shown: 'shows',
+        },
       ] as const,
     )(
       "should take the page's type again once a navigation lands on $change",
-      async ({ change: _, ...search }) => {
+      async ({ path, shown }) => {
         const type = await renderPicked('people');
 
-        await land(UrlBuilder.search(search));
+        await land(path);
 
-        expect(await readKnown(type)).toBe(search.type);
+        expect(await readKnown(type)).toBe(shown);
       },
     );
 

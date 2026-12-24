@@ -10,5 +10,5 @@ export type SectionHeaderProps = {
   helpText?: Snippet;
   size?: 'default' | 'compact';
   spacing?: 'default' | 'wide' | 'compact';
-  helpTextGap?: 'default' | 'compact' | 'none';
+  helpTextGap?: 'default' | 'none';
 };

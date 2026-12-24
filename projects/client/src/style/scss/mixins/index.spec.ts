@@ -205,6 +205,16 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should underline a content link at rest when asked', async () => {
+    const titleLink = await compileRule('@include inherited-link-style;');
+
+    expect(
+      await compileRule('@include content-link-style($underlined: true);'),
+    ).toBe(
+      `${titleLink}a{color:var(--color-link);text-decoration:underline}`,
+    );
+  });
+
   it('should fade a tinted link to the link colour under a mouse hover, with no underline', async () => {
     expect(await compileRule('@include tinted-link-style;')).toBe(
       [
@@ -423,6 +433,19 @@ describe('style: mixins', () => {
       [
         'a{opacity:var(--action-blocked-opacity);cursor:not-allowed}',
         'a:focus-visible{opacity:1}',
+      ].join(''),
+    );
+  });
+
+  it('should dim a box whose part takes the focus and the cursor', async () => {
+    expect(
+      await compileRule(
+        "@include blocked-control(':has(:focus-visible)', $cursor: null);",
+      ),
+    ).toBe(
+      [
+        'a{opacity:var(--action-blocked-opacity)}',
+        'a:has(:focus-visible){opacity:1}',
       ].join(''),
     );
   });

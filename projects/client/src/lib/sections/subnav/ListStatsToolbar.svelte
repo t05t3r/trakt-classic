@@ -7,7 +7,6 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import { isListSortKey } from '$lib/features/lists/isListSortKey.ts';
   import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
-  import { isDefaultSort } from '$lib/features/view-params/isDefaultSort.ts';
   import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
   import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
   import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
@@ -54,11 +53,10 @@
     ListStatsToolbarProps<T> = $props();
 
   const sort = $derived(params.sort);
+  const sortFacts = $derived(params.sortFacts);
   const type = $derived(params.type);
   const genre = $derived(params.genre);
   const watchedFilter = $derived(params.watched);
-
-  const isSortChanged = $derived(!isDefaultSort($sort, params.sorts));
 
   // A List's own sort in a key the menu lacks leads the menu as List order.
   const sortChoices = $derived.by(() => {
@@ -163,7 +161,7 @@
       onSelect={params.selectSort}
       pressed={$sort.how === 'desc'}
       onReverse={params.reverseSort}
-      changed={isSortChanged}
+      changed={!$sortFacts.isDefault}
     />
   {/snippet}
   {#snippet end()}

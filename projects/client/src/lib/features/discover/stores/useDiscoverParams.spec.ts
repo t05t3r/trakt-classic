@@ -74,21 +74,4 @@ describe('store: useDiscoverParams', () => {
 
     expect(goto).not.toHaveBeenCalled();
   });
-
-  it.each([
-    { page: 3, href: '/movies/watched/weekly?page=3&fade=watched' },
-    { page: 1, href: '/movies/watched/weekly?fade=watched' },
-  ])(
-    'should give page $page the href $href',
-    async ({ page, href }) => {
-      const { pageHref } = await renderAt(
-        WATCHED_WEEKLY,
-        '?page=2&fade=watched',
-      );
-
-      const hrefOf = await readKnown(pageHref);
-
-      expect(hrefOf(page)).toBe(href);
-    },
-  );
 });

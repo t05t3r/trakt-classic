@@ -450,6 +450,23 @@ describe('component: RatingPopover', () => {
       expect(button).toHaveAttribute('aria-disabled', 'true');
     });
 
+    it("should keep the open picker's trigger live, closing the picker on a press, once the Play is gone", async () => {
+      const { rerender } = renderComponent(RatingPopoverHost, {
+        props: { target: MATRIX, hasPlay: true },
+      });
+      const button = await trigger();
+      await userEvent.click(button);
+      await screen.findByRole('dialog');
+
+      await rerender({ target: MATRIX, hasPlay: false });
+      const disabledWhileOpen = button.getAttribute('aria-disabled');
+      await userEvent.click(button);
+
+      expect(disabledWhileOpen).toBeNull();
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(gate()).toEqual(BLOCKED);
+    });
+
     it('should block a stored rating with no Play while the ratings load', async () => {
       const ratings = holdRequest({ method: 'get', url: RATED_MOVIES_URL });
       renderComponent(RatingPopoverHost, {

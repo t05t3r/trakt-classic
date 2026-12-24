@@ -101,12 +101,11 @@
   }
 }
 
-// A button with no box of its own, in the link colour.
-@mixin link-button {
+// A button with no box of its own.
+@mixin button-reset {
   padding: var(--ni-0);
   border: none;
   background: none;
-  color: var(--color-link);
   cursor: pointer;
 }
 
@@ -140,11 +139,15 @@
   }
 }
 
-// A link in the link colour, underlined only under a mouse hover.
-@mixin content-link-style {
+// A link in the link colour, underlined under a mouse hover, and at rest too when `$underlined`.
+@mixin content-link-style($underlined: false) {
   @include inherited-link-style;
 
   color: var(--color-link);
+
+  @if $underlined {
+    text-decoration: underline;
+  }
 }
 
 // A link in a colour of its own, which the caller sets, that a mouse hover fades to another.
@@ -458,13 +461,13 @@ $_episode-type-colors: (
   }
 }
 
-// A control that refuses input until a precondition holds, its reason given elsewhere.
-// It keeps focus, so it shows in full under keyboard focus to keep the ring at full contrast.
-@mixin blocked-control {
+// A control that refuses input until a precondition holds, in full under keyboard focus for its ring's contrast.
+// A box whose parts take the focus and the cursor passes `$focused` and a null `$cursor`.
+@mixin blocked-control($focused: ':focus-visible', $cursor: not-allowed) {
   opacity: var(--action-blocked-opacity);
-  cursor: not-allowed;
+  cursor: $cursor;
 
-  &:focus-visible {
+  &#{$focused} {
     opacity: 1;
   }
 }

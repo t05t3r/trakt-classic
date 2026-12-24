@@ -173,12 +173,10 @@ describe('component: MoviePage', () => {
 
   describe('the collection crumb', () => {
     it('should link the crumb to the collection by its id', async () => {
-      server.use(
-        http.get(
-          HERETIC_OFFICIAL_LISTS_URL,
-          () => HttpResponse.json(HereticCollectionListsResponseMock),
-        ),
-      );
+      servePaged({
+        url: HERETIC_OFFICIAL_LISTS_URL,
+        body: HereticCollectionListsResponseMock,
+      });
       renderPage();
 
       const crumb = await findBreadcrumb();
@@ -217,10 +215,8 @@ describe('component: MoviePage', () => {
       }));
 
     it('should drop the block and its sidebar entry once neither type holds the movie', async () => {
-      server.use(
-        http.get(HERETIC_OFFICIAL_LISTS_URL, () => HttpResponse.json([])),
-        http.get(HERETIC_PERSONAL_LISTS_URL, () => HttpResponse.json([])),
-      );
+      servePaged({ url: HERETIC_OFFICIAL_LISTS_URL, body: [] });
+      servePaged({ url: HERETIC_PERSONAL_LISTS_URL, body: [] });
       setLayout('desktop');
       renderPage();
       await screen.findByRole('link', { name: '68 Comments' });

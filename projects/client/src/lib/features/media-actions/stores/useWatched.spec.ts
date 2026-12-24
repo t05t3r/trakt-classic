@@ -325,27 +325,26 @@ describe('store: useWatched', () => {
   describe('has a Play', () => {
     it.each(
       [
-        { name: 'a movie', props: UNWATCHED_MOVIE, read: 'hasPlay' },
+        { name: 'a movie', props: UNWATCHED_MOVIE },
         {
           name: "an episode's show",
           props: { ...SILO_EPISODE, show: UNPLAYED_SHOW },
-          read: 'hasShowPlay',
         },
       ] as const,
     )(
       'should read a Play for $name while its own add writes, until the history says otherwise',
-      async ({ props, read }) => {
+      async ({ props }) => {
         const write = holdPost(SYNC_HISTORY_URL);
         const store = await renderSettledHistory(() => useWatched(props));
 
         const added = store.add();
         await write.requested;
-        const whileWriting = await firstValueFrom(store[read]);
+        const whileWriting = await firstValueFrom(store.hasShowPlay);
         write.release();
         await added;
 
         expect(whileWriting).toBe(true);
-        expect(await firstValueFrom(store[read])).toBe(false);
+        expect(await firstValueFrom(store.hasShowPlay)).toBe(false);
       },
     );
 
@@ -395,7 +394,7 @@ describe('store: useWatched', () => {
         await answerDialog(answer.dialog, answer.button);
         await write.requested;
         const whileWriting = [
-          await firstValueFrom(store.hasPlay),
+          await firstValueFrom(store.hasPlayHeld),
           await firstValueFrom(store.hasShowPlay),
         ];
         write.release();
@@ -410,28 +409,26 @@ describe('store: useWatched', () => {
         {
           name: 'a movie',
           props: HERETIC_MOVIE_PROPS,
-          read: 'hasPlay',
           url: WATCHED_MOVIES_URL,
           type: 'movie',
         },
         {
           name: "an episode's show",
           props: SILO_EPISODE,
-          read: 'hasShowPlay',
           url: WATCHED_SHOWS_URL,
           type: 'episode',
         },
       ] as const,
     )(
       'should read not known for $name once its own remove fails while the history refetches',
-      async ({ props, read, url, type }) => {
+      async ({ props, url, type }) => {
         const write = holdPost(SYNC_HISTORY_REMOVE_URL, 500);
         const store = await renderSettledHistory(() => ({
           ...useWatched(props),
           invalidate: useInvalidator().invalidate,
         }));
 
-        const states = collectDistinctStates(store[read]);
+        const states = collectDistinctStates(store.hasShowPlay);
 
         const removed = store.removeOrWatchRemaining();
         await answerDialog('Remove from history?', 'Remove from History');
@@ -442,7 +439,7 @@ describe('store: useWatched', () => {
         write.release();
         await removed;
         refetch.release();
-        await readKnown(store[read]);
+        await readKnown(store.hasShowPlay);
 
         expect(states).toEqual([true, false, undefined, true]);
       },
@@ -453,26 +450,24 @@ describe('store: useWatched', () => {
         {
           name: 'a movie',
           props: UNWATCHED_MOVIE,
-          read: 'hasPlay',
           url: WATCHED_MOVIES_URL,
           queries: WATCHED_MOVIES_QUERIES,
         },
         {
           name: "an episode's show",
           props: { ...SILO_EPISODE, show: UNPLAYED_SHOW },
-          read: 'hasShowPlay',
           url: WATCHED_SHOWS_URL,
           queries: WATCHED_SHOWS_QUERIES,
         },
       ] as const,
     )(
       'should read not known for $name once its own add lands and the history refetch fails',
-      async ({ props, read, url, queries }) => {
+      async ({ props, url, queries }) => {
         const store = await renderSettledHistory(() => ({
           ...useWatched(props),
           waitForQueriesIdle: useWaitForQueriesIdle(),
         }));
-        const states = collectDistinctStates(store[read]);
+        const states = collectDistinctStates(store.hasShowPlay);
         const failed = holdRequest({
           method: 'get',
           url,

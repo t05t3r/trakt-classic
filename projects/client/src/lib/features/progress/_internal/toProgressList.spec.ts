@@ -1,12 +1,11 @@
 import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { toProgressList } from './toProgressList.ts';
 
 const listParamOf = (list: ProgressListFilter) =>
-  new URL(UrlBuilder.progress({ list }), 'http://localhost').searchParams.get(
-    'list',
-  ) ?? '';
+  urlAt(UrlBuilder.progress({ list })).searchParams.get('list') ?? '';
 
 describe('util: toProgressList', () => {
   it.each<ProgressListFilter>([

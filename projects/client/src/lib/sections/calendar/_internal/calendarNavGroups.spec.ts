@@ -1,4 +1,5 @@
 import { MY_SHOWS_AND_MOVIES } from '$mocks/data/calendars/MY_SHOWS_AND_MOVIES.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { calendarNavGroups } from './calendarNavGroups.ts';
 
@@ -14,7 +15,7 @@ describe('util: calendarNavGroups', () => {
     const groups = calendarNavGroups({
       view: MY_SHOWS_AND_MOVIES,
       segment: undefined,
-      watched: null,
+      url: urlAt('/calendars'),
     });
 
     expect(
@@ -56,7 +57,11 @@ describe('util: calendarNavGroups', () => {
 
   it("should link each tab to its route on today's week", () => {
     expect(
-      hrefsOf({ view: MY_SHOWS_AND_MOVIES, segment: undefined, watched: null }),
+      hrefsOf({
+        view: MY_SHOWS_AND_MOVIES,
+        segment: undefined,
+        url: urlAt('/calendars'),
+      }),
     ).toEqual([
       {
         label: 'My',
@@ -91,7 +96,7 @@ describe('util: calendarNavGroups', () => {
       hrefsOf({
         view: MY_SHOWS_AND_MOVIES,
         segment: '2026-07-14',
-        watched: null,
+        url: urlAt('/calendars/my/shows-movies/2026-07-14'),
       }),
     ).toEqual([
       {
@@ -127,15 +132,29 @@ describe('util: calendarNavGroups', () => {
       ['fade', '?fade=watched'],
       ['hide', '?hide=watched'],
     ] as const,
-  )('should keep the eye at %s on every link', (watched, search) => {
+  )('should keep the eye at %s on every link', (_, search) => {
     const hrefs = hrefsOf({
       view: MY_SHOWS_AND_MOVIES,
       segment: '2026-07-14',
-      watched,
+      url: urlAt(`/calendars/my/shows-movies/2026-07-14${search}`),
     }).flatMap(({ hrefs }) => hrefs);
 
     expect(hrefs).toHaveLength(15);
     expect(hrefs.filter((href) => href.endsWith(`/2026-07-14${search}`)))
+      .toEqual(hrefs);
+  });
+
+  it("should keep the eye on today's week, the bare calendar's link included", () => {
+    const hrefs = hrefsOf({
+      view: MY_SHOWS_AND_MOVIES,
+      segment: undefined,
+      url: urlAt('/calendars?hide=watched'),
+    }).flatMap(({ hrefs }) => hrefs);
+
+    expect(hrefs).toHaveLength(15);
+    expect(hrefs).toContain('/calendars?hide=watched');
+    expect(hrefs).toContain('/calendars/dvd?hide=watched');
+    expect(hrefs.filter((href) => href.endsWith('?hide=watched')))
       .toEqual(hrefs);
   });
 
@@ -149,7 +168,7 @@ describe('util: calendarNavGroups', () => {
     const selected = calendarNavGroups({
       view,
       segment: undefined,
-      watched: null,
+      url: urlAt('/calendars'),
     })
       .flatMap(({ label: groupLabel, items }) =>
         items

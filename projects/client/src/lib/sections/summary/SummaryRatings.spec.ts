@@ -1,6 +1,5 @@
 import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
@@ -15,15 +14,16 @@ import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
 import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
 import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
-import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
+import { HISTORY_REFETCHES } from '$test/beds/media-actions/HISTORY_REFETCHES.ts';
+import { holdHistoryRefetch } from '$test/beds/media-actions/holdHistoryRefetch.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
+import { UNREAD_HISTORIES } from '$test/beds/media-actions/UNREAD_HISTORIES.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -326,21 +326,25 @@ describe('component: SummaryRatings', () => {
       );
     });
 
-    it('should open nothing, with no reason, while the history is not known', async () => {
-      stubClientRects();
-      holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      const { userLoaded } = renderRatings();
-      await userLoaded;
-      const trigger = await slot(PROMPT);
+    it.each(UNREAD_HISTORIES)(
+      'should open nothing, dimmed with no reason, $when',
+      async ({ serve }) => {
+        stubClientRects();
+        serve();
+        const { userLoaded } = renderRatings();
+        await userLoaded;
+        const trigger = await slot(PROMPT);
 
-      await userEvent.click(trigger);
+        await userEvent.click(trigger);
 
-      await waitNegativeClaim();
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(trigger).toHaveAttribute('aria-disabled', 'true');
-      expect(trigger).not.toHaveAttribute('title');
-      expect(trigger).not.toHaveClass('is-blocked');
-    });
+        await waitNegativeClaim();
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
+        expect(trigger).not.toHaveAttribute('title');
+        expect(trigger).toHaveClass('is-inert');
+        expect(trigger).not.toHaveClass('is-blocked');
+      },
+    );
 
     it("should keep the open picker's trigger live, closing the picker on a press, while the history refetches", async () => {
       stubClientRects();
@@ -352,24 +356,56 @@ describe('component: SummaryRatings', () => {
       const trigger = await settledSlot(PROMPT);
       await userEvent.click(trigger);
       await screen.findByRole('dialog');
-      const refetch = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
 
-      const invalidation = (await invalidate)(
-        InvalidateAction.MarkAsWatched('movie'),
-      );
-      await refetch.requested;
-      await waitNegativeClaim();
+      const settle = await holdHistoryRefetch({ invalidate, type: 'movie' });
       const disabledWhileRefetching = trigger.getAttribute('aria-disabled');
       await userEvent.click(trigger);
 
       expect(disabledWhileRefetching).toBeNull();
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-      expect(trigger).toHaveAttribute('aria-disabled', 'true');
+      expect(trigger).not.toHaveAttribute('aria-disabled');
       expect(trigger).not.toHaveAttribute('title');
       expect(trigger).not.toHaveClass('is-blocked');
-      refetch.release();
-      await invalidation;
+      await settle();
     });
+
+    it.each(HISTORY_REFETCHES)(
+      'should stay open to a press on a title with a Play $when',
+      async ({ refetch }) => {
+        stubClientRects();
+        serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
+        const { hooks: invalidate } = renderComponent(SummaryRatings, {
+          props: MOVIE,
+          factory: () => useInvalidator().invalidate,
+        });
+        const trigger = await settledSlot(PROMPT);
+
+        await refetch({ invalidate, type: 'movie' });
+
+        expect(trigger).not.toHaveClass('is-inert');
+        expect(trigger).not.toHaveAttribute('aria-disabled');
+        await userEvent.click(trigger);
+        expect(await screen.findByRole('dialog')).toBeVisible();
+      },
+    );
+
+    it.each(HISTORY_REFETCHES)(
+      'should stay blocked, its reason in its name, on a title with no Play $when',
+      async ({ refetch }) => {
+        const { hooks: invalidate } = renderComponent(SummaryRatings, {
+          props: MOVIE,
+          factory: () => useInvalidator().invalidate,
+        });
+        const trigger = await slot(`Rate this movie, ${WATCH_FIRST_TO_RATE}`);
+
+        await refetch({ invalidate, type: 'movie' });
+
+        expect(trigger).toHaveClass('is-blocked');
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
+        expect(trigger)
+          .toHaveAccessibleName(`Rate this movie, ${WATCH_FIRST_TO_RATE}`);
+      },
+    );
   });
 
   describe('the captions', () => {

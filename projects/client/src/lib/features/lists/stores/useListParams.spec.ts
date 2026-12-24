@@ -264,6 +264,21 @@ describe('store: useListParams', () => {
       expect(await readKnown(params.sort)).toEqual(LIST_DEFAULT_SORT);
     });
 
+    it.each([
+      { search: '', isReversed: false, isDefault: true },
+      { search: '?sort=title,asc', isReversed: true, isDefault: false },
+      { search: '?sort=rank,asc', isReversed: false, isDefault: false },
+    ])(
+      'should read "$search" as reversed: $isReversed and the default: $isDefault',
+      async ({ search, isReversed, isDefault }) => {
+        openAt(`${WATCHLIST_PATH}${search}`);
+        const params = await renderParamsAtListDefault();
+
+        expect(await readKnown(params.sortFacts))
+          .toMatchObject({ isReversed, isDefault });
+      },
+    );
+
     it('should write a Rank pick as rank ascending and read it back', async () => {
       followNavigations(WATCHLIST_PATH);
       const params = await renderParamsAtListDefault();

@@ -24,8 +24,13 @@ import type {
   SortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import {
+  type SortFacts,
+  toSortFacts,
+} from '$lib/features/view-params/toSortFacts.ts';
 import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
 import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
+import { HIDE_COMPLETED } from '$lib/utils/url/HIDE_COMPLETED.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import {
   combineLatest,
@@ -42,6 +47,7 @@ type ProgressNarrowing = Readonly<{
 
 export type ProgressParams = PageParam & {
   filters: Observable<ProgressFilters>;
+  sortFacts: Observable<SortFacts>;
   watched: Observable<WatchedFilter | null>;
   hidesCompleted: Observable<boolean>;
   show: Observable<number | null>;
@@ -61,8 +67,6 @@ type SortChange = <K extends string>(
   sort: SortParam<K>,
   sorts: SortList<SortParam<K>>,
 ) => SortParam<K> | undefined;
-
-const HIDE_COMPLETED = { param: 'hide_completed', value: 'true' };
 
 const NOT_NARROWED = { show: null, list: null } as const;
 
@@ -126,6 +130,10 @@ export function useProgressParams(
 
   return {
     filters: current,
+    sortFacts: current.pipe(
+      map(({ view, sort }) => toSortFacts(sort, PROGRESS_SORTS[view])),
+      distinctUntilChanged(isShallowEqual),
+    ),
     watched: watched.filter,
     hidesCompleted: watched.hides,
     show: onWatchedView('show').pipe(map(toShow)),

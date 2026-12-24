@@ -60,9 +60,9 @@ describe('store: useSortParam', () => {
       'should read $search as reversed: $reversed',
       async ({ search, reversed }) => {
         openAt(`${SHOW_PATH}${search}`);
-        const { isReversed } = await renderStore(() => useSortParam(SEASONS));
+        const { facts } = await renderStore(() => useSortParam(SEASONS));
 
-        expect(await readKnown(isReversed)).toBe(reversed);
+        expect((await readKnown(facts)).isReversed).toBe(reversed);
       },
     );
 
@@ -141,9 +141,9 @@ describe('store: useSortParam', () => {
       "should read $search as reversed: $reversed against its sort's own default",
       async ({ search, reversed }) => {
         openAt(`${SEASON_PATH}${search}`);
-        const { isReversed } = await renderStore(() => useSortParam(EPISODES));
+        const { facts } = await renderStore(() => useSortParam(EPISODES));
 
-        expect(await readKnown(isReversed)).toBe(reversed);
+        expect((await readKnown(facts)).isReversed).toBe(reversed);
       },
     );
 

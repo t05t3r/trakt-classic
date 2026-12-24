@@ -1,9 +1,8 @@
-import { movieListsQuery } from '$lib/requests/queries/movies/movieListsQuery.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { HERETIC_LIKES_LISTS_URL } from '$mocks/data/movies/HERETIC_LIKES_LISTS_URL.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
+import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
+import { movieListsQueryOf } from '$test/beds/lists/movieListsQueryOf.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -21,15 +20,9 @@ import {
   useMediaListsPage,
 } from './useMediaListsPage.ts';
 
-const LISTS_PATH = UrlBuilder.titleLists(
-  UrlBuilder.movie(MovieHereticMappedMock.slug),
-);
+const LISTS_PATH = movieListsPath();
 
-const usePage = () =>
-  useMediaListsPage({
-    listsQueryOf: (params) =>
-      movieListsQuery({ slug: MovieHereticMappedMock.slug, ...params }),
-  });
+const usePage = () => useMediaListsPage({ listsQueryOf: movieListsQueryOf });
 
 const renderPage = () => renderStore(usePage);
 
@@ -138,11 +131,11 @@ describe('store: useMediaListsPage', () => {
       });
     });
 
-    it('should replace a page past the last with the last, loading until it lands', async () => {
+    it('should replace a page past the last, a page count of 0, with page 1, loading until it lands', async () => {
       openAt(`${LISTS_PATH}?sort=likes&page=5`);
       recordSearches(
         HERETIC_LIKES_LISTS_URL,
-        () => pagedResponse({ body: [], page: 5, pageCount: 2, itemCount: 40 }),
+        () => pagedResponse({ body: [], page: 5, pageCount: 0, itemCount: 0 }),
       );
       const { reading } = await renderRead({
         type: 'personal',
@@ -152,7 +145,7 @@ describe('store: useMediaListsPage', () => {
       const kinds = kindsOf(statusOf(reading));
 
       await vi.waitFor(() =>
-        expect(lastReplace()).toBe(`${LISTS_PATH}?sort=likes&page=2`)
+        expect(lastReplace()).toBe(`${LISTS_PATH}?sort=likes`)
       );
       expect(kinds).toEqual(['loading']);
     });

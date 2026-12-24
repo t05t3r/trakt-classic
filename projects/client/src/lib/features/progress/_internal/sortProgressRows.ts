@@ -8,7 +8,7 @@ type ProgressRowSort = SortParam<ProgressSortBy<ProgressView>>;
 
 type SortProgressRowsParams = {
   rows: ReadonlyArray<ProgressListEntry>;
-  // The resolved sort, not the URL's direction.
+  // Its direction is the one on screen, not the URL's.
   sort: ProgressRowSort;
 };
 

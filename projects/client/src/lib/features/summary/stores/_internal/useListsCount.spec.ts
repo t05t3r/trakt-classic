@@ -1,10 +1,9 @@
-import { movieListsQuery } from '$lib/requests/queries/movies/movieListsQuery.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
+import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
+import { movieListsQueryOf } from '$test/beds/lists/movieListsQueryOf.ts';
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -19,12 +18,8 @@ import { describe, expect, it } from 'vitest';
 import { useMediaListsPage } from '../useMediaListsPage.ts';
 import { useListsCount } from './useListsCount.ts';
 
-const SLUG = MovieHereticMappedMock.slug;
-
 const useCount = () =>
-  useListsCount((params) =>
-    valueObservable(movieListsQuery({ slug: SLUG, ...params }))
-  );
+  useListsCount((params) => valueObservable(movieListsQueryOf(params)));
 
 describe('useListsCount', () => {
   it('should count the lists of every type from the page headers', async () => {
@@ -48,14 +43,13 @@ describe('useListsCount', () => {
   });
 
   it("should send the read the All page's first page sends, so the two share it", async () => {
-    openAt(UrlBuilder.titleLists(UrlBuilder.movie(SLUG), 'all'));
+    openAt(movieListsPath('all'));
 
     const requests = await captureRequests(async () => {
       const { count, reading, waitForQueriesIdle } = await renderStore(() => ({
         count: useCount(),
-        reading: useMediaListsPage({
-          listsQueryOf: (params) => movieListsQuery({ slug: SLUG, ...params }),
-        }).read({ type: 'all', sort: 'popular', page: 1 }),
+        reading: useMediaListsPage({ listsQueryOf: movieListsQueryOf })
+          .read({ type: 'all', sort: 'popular', page: 1 }),
         waitForQueriesIdle: useWaitForQueriesIdle(),
       }));
       collectStates(count);

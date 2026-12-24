@@ -29,15 +29,14 @@
 
   // `ActionButton` sets the colours except the strip's own hover background.
   .trakt-action-side-icon {
+    @include button-reset;
+
     display: grid;
     flex: 1;
     place-items: center;
     width: var(--action-button-side-width);
-    padding: var(--ni-0);
-    border: none;
     background: var(--action-side-background);
     color: var(--action-side-color);
-    cursor: pointer;
     transition:
       background var(--transition-default),
       color var(--transition-default);

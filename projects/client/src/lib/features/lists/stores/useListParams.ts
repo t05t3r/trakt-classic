@@ -11,17 +11,20 @@ import {
   usePageParam,
 } from '$lib/features/view-params/stores/usePageParam.ts';
 import {
+  type SortEntry,
   type SortList,
   type SortParam,
   useSortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import type { SortFacts } from '$lib/features/view-params/toSortFacts.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
 export type ListParams<T extends ListDisplayType> = PageParam & {
   types: ReadonlyArray<T>;
   sort: Observable<SortParam<string>>;
-  sorts: SortList<SortParam<string>>;
+  sortFacts: Observable<SortFacts>;
+  sorts: SortList<SortEntry<string>>;
   type: Observable<T | null>;
   genre: Observable<string | null>;
   watched: Observable<WatchedFilter | null>;
@@ -39,7 +42,7 @@ export function useListParams<T extends ListDisplayType>(
   },
 ): ListParams<T> {
   // The default leads, so a bare URL reads it, and its key keeps one entry.
-  const sorts: SortList<SortParam<string>> = [
+  const sorts: SortList<SortEntry<string>> = [
     defaultSort,
     ...LIST_SORT.sorts.filter(({ by }) => by !== defaultSort.by),
   ];
@@ -54,9 +57,10 @@ export function useListParams<T extends ListDisplayType>(
   return {
     types,
     sort: sorting.sort,
+    sortFacts: sorting.facts,
     sorts,
     type: values.pipe(
-      map(({ display }) => types.find((type) => type === display) ?? null),
+      map(({ display }) => display),
       distinctUntilChanged(),
     ),
     genre: values.pipe(map(({ genres }) => genres), distinctUntilChanged()),

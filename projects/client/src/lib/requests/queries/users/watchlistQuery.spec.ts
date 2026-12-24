@@ -1,6 +1,7 @@
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
 import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { WATCHLIST_SEGMENTS } from '$mocks/data/users/WATCHLIST_SEGMENTS.ts';
@@ -66,23 +67,18 @@ describe('watchlistQuery', () => {
   });
 
   describe('invalidation', () => {
-    it.each([
-      InvalidateAction.Watchlisted('movie'),
-      InvalidateAction.Watchlisted('show'),
-      InvalidateAction.Watchlisted('season'),
-      InvalidateAction.Watchlisted('episode'),
-      InvalidateAction.MarkAsWatched('movie'),
-      InvalidateAction.MarkAsWatched('show'),
-      InvalidateAction.MarkAsWatched('episode'),
-    ])('should refetch on %s', async (action) => {
-      const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(watchlist())
-      );
+    it.each(WATCHLIST_REFETCH_ACTIONS)(
+      'should refetch on %s',
+      async (action) => {
+        const invalidate = await observeInvalidation(() =>
+          createTestBedInfiniteQuery(watchlist())
+        );
 
-      expect(await invalidate(action)).toEqual([
-        `GET ${WATCHLIST_PATH}/all/rank/asc`,
-      ]);
-    });
+        expect(await invalidate(action)).toEqual([
+          `GET ${WATCHLIST_PATH}/all/rank/asc`,
+        ]);
+      },
+    );
 
     it.each([
       InvalidateAction.Favorited('movie'),

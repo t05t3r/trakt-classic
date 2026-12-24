@@ -22,7 +22,7 @@
 
   // Each caller passes a constant sort spec, so the store made here serves the block's whole life.
   // svelte-ignore state_referenced_locally
-  const { sort, isReversed, select, reverse } = useSortParam(spec);
+  const { sort, facts, select, reverse } = useSortParam(spec);
   const { filter, set: setFilter } = useWatchedFilter();
 
   const sortedStatus = $derived.by(() => {
@@ -54,7 +54,7 @@
       value={$sort.by}
       choices={sortChoices}
       onSelect={select}
-      pressed={$isReversed}
+      pressed={$facts.isReversed}
       onReverse={reverse}
       font="heading"
     >

@@ -102,7 +102,7 @@
     }
 
     .read-more-button {
-      @include link-button;
+      @include button-reset;
       @include content-link-style;
     }
 

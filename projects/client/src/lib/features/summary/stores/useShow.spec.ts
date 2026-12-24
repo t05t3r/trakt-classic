@@ -5,8 +5,7 @@ import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmpt
 import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
-import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
+import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { SILO_RELATED_URL } from '$mocks/data/shows/SILO_RELATED_URL.ts';
 import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
@@ -411,10 +410,7 @@ describe('store: useShow', () => {
 
       const ready = await nextOf(status, 'ready');
 
-      expect(ready.data).toEqual({
-        official: { lists: OfficialListsMappedMock, count: undefined },
-        personal: { lists: SiloListsMappedMock, count: undefined },
-      });
+      expect(ready.data).toEqual(SILO_LISTS_BY_TYPE);
     });
 
     it('should count every list of any type that holds the show', async () => {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page as currentPage } from '$app/state';
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import { toPageSteps } from '$lib/components/pagination/toPageSteps.ts';
   import {
@@ -15,6 +16,9 @@
   import ListReader from '$lib/features/query/ListReader.svelte';
   import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
+  import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import DiscoverListPage from './DiscoverListPage.svelte';
   import type { DiscoverPagedPageProps } from './DiscoverPagedPageProps.ts';
 
@@ -27,7 +31,6 @@
     hidesWatched,
     setWatched,
     setPeriod,
-    pageHref,
   } = useDiscoverParams(fromRune(() => view));
 
   const values = $derived({
@@ -35,6 +38,13 @@
     page: $page,
     hidesWatched: $hidesWatched,
   });
+
+  const hrefOf = (target: number) =>
+    toHrefKeepingSearch({
+      url: currentPage.url,
+      path: UrlBuilder.discoverList(view),
+      params: toPageSearch(target),
+    });
 
   const read = (current: DiscoverListValues) =>
     useDiscoverList({ values: current, watched, replacePage });
@@ -52,7 +62,7 @@
           meta={counts.meta}
           status={live?.status ?? LOADING_STATUS}
           emptyText={m.text_discover_empty_list()}
-          steps={toPageSteps({ pages: counts.pages, hrefOf: $pageHref })}
+          steps={toPageSteps({ pages: counts.pages, hrefOf })}
           eye={{ value: $watched, onValueChange: setWatched }}
           onPeriodChange={setPeriod}
         />

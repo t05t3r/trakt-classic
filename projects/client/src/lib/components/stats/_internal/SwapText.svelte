@@ -22,17 +22,16 @@
 {/if}
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-swap-text {
     display: inline;
     margin: var(--ni-0);
-    padding: var(--ni-0);
-    border: none;
-    background: none;
     color: inherit;
     text-align: inherit;
 
     &[type='button'] {
-      cursor: pointer;
+      @include button-reset;
     }
   }
 </style>

@@ -1,4 +1,9 @@
+import {
+  type SortFacts,
+  toSortFacts,
+} from '$lib/features/view-params/toSortFacts.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
+import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
 import { DIRECTIONS } from '$lib/utils/sort/DIRECTIONS.ts';
 import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
@@ -9,15 +14,20 @@ export type SortParam<K extends string> = Readonly<{
   how: SortDirection;
 }>;
 
+// `how` is the URL's direction; an inverted sort orders the rows by the other one.
+export type SortEntry<K extends string> =
+  & SortParam<K>
+  & Readonly<{ inverted?: true }>;
+
 // Each key at its own default direction; the first is the default sort.
-export type SortList<S extends SortParam<string>> = readonly [
+export type SortList<S extends SortEntry<string>> = readonly [
   S,
   ...ReadonlyArray<S>,
 ];
 
 export type SortParamSpec<K extends string> = Readonly<{
   param: string;
-  sorts: SortList<SortParam<K>>;
+  sorts: SortList<SortEntry<K>>;
 }>;
 
 const toValue = <K extends string>({ by, how }: SortParam<K>) => `${by},${how}`;
@@ -26,22 +36,16 @@ export function useSortParam<K extends string>(
   { param, sorts }: SortParamSpec<K>,
 ): {
   sort: Observable<SortParam<K>>;
-  isReversed: Observable<boolean>;
+  facts: Observable<SortFacts>;
   select(by: K): Promise<void>;
   reverse(): Promise<void>;
 } {
   const [fallback] = sorts;
-  const defaults: ReadonlyMap<K, SortDirection> = new Map(
-    sorts.map(({ by, how }) => [by, how]),
-  );
-  const defaultOf = (by: K) => defaults.get(by) ?? fallback.how;
+  const defaultOf = (by: K) =>
+    sorts.find((each) => each.by === by)?.how ?? fallback.how;
 
   const all: ReadonlyArray<SortParam<K>> = sorts.flatMap(({ by }) =>
     DIRECTIONS.map((how) => ({ by, how }))
-  );
-  // The view param types its value as nullable, so a null reads as a miss.
-  const byValue: ReadonlyMap<string | null, SortParam<K>> = new Map(
-    all.map((sort) => [toValue(sort), sort]),
   );
 
   const { values, set } = useViewParam({
@@ -50,19 +54,19 @@ export function useSortParam<K extends string>(
 
   const write = (next: SortParam<K>) => set({ [param]: toValue(next) });
 
-  const toSort = (params: Readonly<Record<string, string | null>>) =>
-    byValue.get(params[param] ?? null) ?? fallback;
+  const toSort = (params: Readonly<Record<string, string>>) =>
+    all.find((sort) => toValue(sort) === params[param]) ?? fallback;
 
   const sort = values.pipe(map(toSort), distinctUntilChanged());
 
-  const isReversed = sort.pipe(
-    map(({ by, how }) => how !== defaultOf(by)),
-    distinctUntilChanged(),
+  const facts = sort.pipe(
+    map((shown) => toSortFacts(shown, sorts)),
+    distinctUntilChanged(isShallowEqual),
   );
 
   return {
     sort,
-    isReversed,
+    facts,
     select: (by) => write({ by, how: defaultOf(by) }),
     // Flips the sort as the sets before it leave it, not as the URL still reads.
     reverse: () =>

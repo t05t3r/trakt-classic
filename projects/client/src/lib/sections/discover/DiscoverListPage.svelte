@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
@@ -26,7 +27,7 @@
   const heading = $derived(
     view.type === 'show' ? m.text_sidenav_shows() : m.text_sidenav_movies(),
   );
-  const navItems = $derived(discoverNavItems({ view, watched: eye.value }));
+  const navItems = $derived(discoverNavItems({ view, url: page.url }));
 </script>
 
 <PageTitle title={toDiscoverTitle(view)} />

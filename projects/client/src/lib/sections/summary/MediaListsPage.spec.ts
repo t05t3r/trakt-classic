@@ -13,8 +13,6 @@ import { userEvent } from '@testing-library/user-event';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
-import { movieListsQuery } from '$lib/requests/queries/movies/movieListsQuery.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { HERETIC_LIKES_LISTS_URL } from '$mocks/data/movies/HERETIC_LIKES_LISTS_URL.ts';
 import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
@@ -30,6 +28,8 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
 import { listRowNamed } from '$test/beds/lists/listRowNamed.ts';
 import { listRowNames } from '$test/beds/lists/listRowNames.ts';
+import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
+import { movieListsQueryOf } from '$test/beds/lists/movieListsQueryOf.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -55,9 +55,6 @@ import type { MediaListsPageProps } from './MediaListsPageProps.ts';
 
 const SLUG = MovieHereticMappedMock.slug;
 
-const urlOf = (type: TitleListsType, slug: string = SLUG) =>
-  UrlBuilder.titleLists(UrlBuilder.movie(slug), type);
-
 // Nothing is in view, so only the page itself marks a sidebar entry current.
 controlViewport();
 
@@ -70,8 +67,8 @@ function pageProps(
   return {
     head: toMovieHead({ movie }),
     type,
-    listsQueryOf: (params) => movieListsQuery({ slug: movie.slug, ...params }),
-    urlOf: (next) => urlOf(next, movie.slug),
+    listsQueryOf: (params) => movieListsQueryOf(params, movie.slug),
+    urlOf: (next) => movieListsPath(next, movie.slug),
   };
 }
 
@@ -92,7 +89,7 @@ const pagers = () =>
 beforeEach(() => {
   stubClientRects();
   setLayout('desktop');
-  openAt(urlOf('personal'));
+  openAt(movieListsPath('personal'));
 });
 
 describe('section: MediaListsPage', () => {
@@ -113,7 +110,7 @@ describe('section: MediaListsPage', () => {
   });
 
   it("should show the type's lists, read 30 a page by the chosen sort", async () => {
-    openAt(`${urlOf('personal')}?sort=likes`);
+    openAt(`${movieListsPath('personal')}?sort=likes`);
     const searches = recordSearches(
       HERETIC_LIKES_LISTS_URL,
       HereticListsResponseMock,
@@ -176,7 +173,7 @@ describe('section: MediaListsPage', () => {
     const LATER_LIST = [SECOND_LIST_RESPONSE.name];
 
     async function renderFirstPage(): Promise<Rendered> {
-      followNavigations(resolve(urlOf('personal')));
+      followNavigations(resolve(movieListsPath('personal')));
       servePaged({
         url: HERETIC_PERSONAL_LISTS_URL,
         body: HereticListsResponseMock,
@@ -213,13 +210,13 @@ describe('section: MediaListsPage', () => {
       {
         change: 'page',
         url: HERETIC_PERSONAL_LISTS_URL,
-        move: () => goto(resolve(`${urlOf('personal')}?page=2`)),
+        move: () => goto(resolve(`${movieListsPath('personal')}?page=2`)),
         lands: { rows: LATER_LIST, entry: '40 Lists', pagers: 2 },
       },
       {
         change: 'sort',
         url: HERETIC_LIKES_LISTS_URL,
-        move: () => goto(resolve(`${urlOf('personal')}?sort=likes`)),
+        move: () => goto(resolve(`${movieListsPath('personal')}?sort=likes`)),
         lands: { rows: LATER_LIST, entry: '40 Lists', pagers: 2 },
       },
       {
@@ -298,7 +295,7 @@ describe('section: MediaListsPage', () => {
       renderPage();
 
       const entry = await screen.findByRole('link', { name: '912 Lists' });
-      expect(entry).toHaveAttribute('href', urlOf('personal'));
+      expect(entry).toHaveAttribute('href', movieListsPath('personal'));
       expect(entry).toHaveAttribute('aria-current', 'true');
     });
 
@@ -308,7 +305,7 @@ describe('section: MediaListsPage', () => {
       await screen.findByRole('heading', { name: FIRST_LIST });
 
       expect(screen.getByRole('link', { name: 'Lists' }))
-        .toHaveAttribute('href', urlOf('personal'));
+        .toHaveAttribute('href', movieListsPath('personal'));
     });
   });
 
@@ -330,20 +327,20 @@ describe('section: MediaListsPage', () => {
     });
 
     it('should light off Personal', () => {
-      openAt(urlOf('official'));
+      openAt(movieListsPath('official'));
       renderPage('official');
 
       expect(isTriggerChanged('Type: Official')).toBe(true);
     });
 
     it("should push the picked type's page, keeping the sort and dropping the page", async () => {
-      openAt(`${urlOf('personal')}?sort=likes&page=2`);
+      openAt(`${movieListsPath('personal')}?sort=likes&page=2`);
       renderPage();
 
       await openMenuByClick('Type: Personal', 'Type');
       await pickMenuRadio('All Types');
 
-      expect(lastPush()).toBe(`${urlOf('all')}?sort=likes`);
+      expect(lastPush()).toBe(`${movieListsPath('all')}?sort=likes`);
     });
 
     it("should push the new title's page when a navigation to another title lands before the pick", async () => {
@@ -352,12 +349,14 @@ describe('section: MediaListsPage', () => {
 
       await openMenuByClick('Type: Personal', 'Type');
       await pickMenuRadio('Official');
-      openAt(urlOf('personal', MovieMatrixMappedMock.slug));
+      openAt(movieListsPath('personal', MovieMatrixMappedMock.slug));
       await rerender(pageProps('personal', MovieMatrixMappedMock));
       land();
 
       await waitFor(() => expect(goto).toHaveBeenCalledOnce());
-      expect(lastPush()).toBe(urlOf('official', MovieMatrixMappedMock.slug));
+      expect(lastPush()).toBe(
+        movieListsPath('official', MovieMatrixMappedMock.slug),
+      );
     });
   });
 
@@ -369,7 +368,7 @@ describe('section: MediaListsPage', () => {
     ) =>
       landNavigations({
         onLanded: () => {
-          openAt(urlOf(type));
+          openAt(movieListsPath(type));
           void rerender(pageProps(type));
           flushSync();
         },
@@ -384,7 +383,7 @@ describe('section: MediaListsPage', () => {
       'should focus the Type menu once $row is picked from $trigger, the gear hidden',
       async ({ from, to, trigger, row }) => {
         hideByStyle('.trakt-options-gear');
-        openAt(urlOf(from));
+        openAt(movieListsPath(from));
         landOn(to, renderPage(from));
 
         await openMenuByClick(`Type: ${trigger}`, 'Type');
@@ -417,17 +416,17 @@ describe('section: MediaListsPage', () => {
     });
 
     it('should replace the sort in the URL, dropping the page, and light off Popularity', async () => {
-      openAt(`${urlOf('personal')}?page=2`);
+      openAt(`${movieListsPath('personal')}?page=2`);
       renderPage();
 
       await openMenuByClick('Sort by: Popularity', 'Sort by');
       await pickMenuRadio('Reactions');
 
-      expect(lastReplace()).toBe(`${urlOf('personal')}?sort=likes`);
+      expect(lastReplace()).toBe(`${movieListsPath('personal')}?sort=likes`);
     });
 
     it('should light the trigger off Popularity', () => {
-      openAt(`${urlOf('personal')}?sort=likes`);
+      openAt(`${movieListsPath('personal')}?sort=likes`);
       renderPage();
 
       expect(isTriggerChanged('Sort by: Reactions')).toBe(true);
@@ -448,7 +447,7 @@ describe('section: MediaListsPage', () => {
       for (const name of ['Pagination, top', 'Pagination, bottom']) {
         const nav = screen.getByRole('navigation', { name });
         expect(within(nav).getByRole('link', { name: '2' }))
-          .toHaveAttribute('href', `${urlOf('personal')}?page=2`);
+          .toHaveAttribute('href', `${movieListsPath('personal')}?page=2`);
       }
     });
 
@@ -465,7 +464,7 @@ describe('section: MediaListsPage', () => {
   describe('Mine', () => {
     // The default ids mock lists the Matrix in every List.
     it("should show the viewer's Lists that hold the title, with no pager", async () => {
-      openAt(urlOf('me'));
+      openAt(movieListsPath('me'));
       const { container } = renderComponent(MediaListsPage, {
         props: pageProps('me', MovieMatrixMappedMock),
       });
@@ -475,11 +474,14 @@ describe('section: MediaListsPage', () => {
       expect(listRowNames()).toEqual([LIST_RESPONSE.name]);
       expect(container.querySelector('.trakt-pagination')).toBeNull();
       expect(screen.getByRole('link', { name: '1 List' }))
-        .toHaveAttribute('href', urlOf('me', MovieMatrixMappedMock.slug));
+        .toHaveAttribute(
+          'href',
+          movieListsPath('me', MovieMatrixMappedMock.slug),
+        );
     });
 
     it("should tag the viewer's Lists Me", async () => {
-      openAt(urlOf('me'));
+      openAt(movieListsPath('me'));
       servePaged({
         url: LISTS_EXACT_URL,
         body: [{
@@ -496,7 +498,7 @@ describe('section: MediaListsPage', () => {
     });
 
     it("should sort the viewer's Lists by the chosen sort, over the viewer's order", async () => {
-      openAt(`${urlOf('me')}?sort=likes`);
+      openAt(`${movieListsPath('me')}?sort=likes`);
       servePaged({
         url: LISTS_EXACT_URL,
         body: [LIST_RESPONSE, SECOND_LIST_RESPONSE],
@@ -514,7 +516,7 @@ describe('section: MediaListsPage', () => {
     });
 
     it("should read no page of the type's lists", async () => {
-      openAt(urlOf('me'));
+      openAt(movieListsPath('me'));
 
       const requests = await captureRequests(async () => {
         renderPage('me');
@@ -533,11 +535,11 @@ describe('section: MediaListsPage', () => {
       expect(await screen.findByText(/Not on any lists yet\./))
         .toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'See all lists' }))
-        .toHaveAttribute('href', urlOf('all'));
+        .toHaveAttribute('href', movieListsPath('all'));
     });
 
     it('should link no other page on All', async () => {
-      openAt(urlOf('all'));
+      openAt(movieListsPath('all'));
       servePaged({
         url: HERETIC_ALL_LISTS_URL,
         body: [],
@@ -550,7 +552,7 @@ describe('section: MediaListsPage', () => {
     });
 
     it("should say the title is on none of the viewer's Lists", async () => {
-      openAt(urlOf('me'));
+      openAt(movieListsPath('me'));
       servePaged({ url: LISTS_EXACT_URL, body: [] });
       renderPage('me');
 

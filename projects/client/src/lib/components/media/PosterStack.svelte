@@ -96,9 +96,7 @@
       line-height: var(--line-height-text);
 
       :global(.poster-stack-empty-glyph) {
-        width: var(--icon-size-control);
-        height: var(--icon-size-control);
-        stroke-width: var(--icon-stroke-chrome);
+        @include control-glyph;
       }
     }
 

@@ -68,7 +68,9 @@
         {#snippet children(value)}
           {@const members = groupOf(groups, value)?.members ?? []}
           {#if members.length === 0}
-            <EmptyState>{m.text_cast_empty()}</EmptyState>
+            <div class="cast-empty">
+              <EmptyState>{m.text_cast_empty()}</EmptyState>
+            </div>
           {:else}
             <ul class="cast-cells" role="list">
               {#each members as member (member.key)}
@@ -104,6 +106,10 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-cast-block {
+    .cast-empty {
+      margin-block-start: var(--ni-20);
+    }
+
     .cast-cells {
       display: flex;
       margin: var(--ni-20) var(--ni-0);

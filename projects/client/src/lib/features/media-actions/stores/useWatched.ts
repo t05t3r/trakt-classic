@@ -420,7 +420,6 @@ export function useWatched(props: WatchedStoreProps) {
     plays: reads.plays,
     watchedEpisodes: reads.watchedEpisodes,
     lastWatchedAt: reads.lastWatchedAt,
-    hasPlay: reads.hasPlay,
     hasPlayHeld: reads.hasPlayHeld,
     hasShowPlay: reads.hasShowPlay,
     isUpdating,

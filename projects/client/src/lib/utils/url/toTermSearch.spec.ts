@@ -9,7 +9,7 @@ describe('util: toTermSearch', () => {
     });
   });
 
-  it.each(['   ', '', undefined])(
+  it.each(['   ', ''])(
     'should clear the term for %j',
     (term) => {
       expect(toTermSearch(term)).toEqual({ query: null, type: null });

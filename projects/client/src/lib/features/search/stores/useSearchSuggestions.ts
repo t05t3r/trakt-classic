@@ -2,6 +2,7 @@ import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useInfiniteQuery, useQuery } from '$lib/features/query/useQuery.ts';
+import type { ListsType } from '$lib/requests/models/ListsType.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
 import type {
@@ -45,7 +46,7 @@ export type SuggestionsValues = Readonly<{
 }>;
 
 export type SuggestionsSection = Readonly<{
-  source: 'results' | 'trending' | 'birthdays' | 'personal' | 'official';
+  source: 'results' | 'trending' | 'birthdays' | ListsType;
   status: SectionStatus<ReadonlyArray<SearchSuggestion>>;
   // How many hits the term has in all; the results alone have one.
   count?: number;
@@ -137,7 +138,7 @@ const readBirthdays = (): SectionRead =>
     })),
   );
 
-const readPopular = (type: 'personal' | 'official'): SectionRead =>
+const readPopular = (type: ListsType): SectionRead =>
   readPage(popularListsQuery({ type, ...FIRST_FIVE }), toListHit).pipe(
     map(({ status }) => ({ source: type, status })),
   );

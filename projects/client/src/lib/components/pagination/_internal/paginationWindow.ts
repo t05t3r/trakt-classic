@@ -9,27 +9,27 @@ export type PaginationWindow = Readonly<{
   slots: ReadonlyArray<PaginationSlot>;
 }>;
 
-const WINDOW_REACH = 2;
-const WINDOW_WIDTH = WINDOW_REACH * 2 + 1;
+type PaginationWindowParams = Readonly<{
+  current: number;
+  count: number;
+  reach: number;
+  edges: number;
+}>;
 
 function shownPages(
-  { current, count }: { current: number; count: number },
+  { current, count, reach, edges }: PaginationWindowParams,
 ): ReadonlyArray<number> {
+  const width = reach * 2 + 1;
   const start = clamp({
-    value: current - WINDOW_REACH,
+    value: current - reach,
     min: 1,
-    max: Math.max(1, count - WINDOW_WIDTH + 1),
+    max: Math.max(1, count - width + 1),
   });
-  const end = Math.min(start + WINDOW_WIDTH - 1, count);
-  const around = Array.from(
-    { length: end - start + 1 },
-    (_, index) => start + index,
-  );
-  const edges = [1, 2, count - 1, count];
 
-  return [...new Set([...edges, ...around])]
-    .filter((page) => page >= 1 && page <= count)
-    .toSorted((a, b) => a - b);
+  return Array.from({ length: count }, (_, index) => index + 1).filter((page) =>
+    page <= edges || page > count - edges ||
+    (page >= start && page < start + width)
+  );
 }
 
 function pageSlot(page: number): PaginationSlot {
@@ -49,10 +49,10 @@ function slotsBetween(
 }
 
 export function paginationWindow(
-  { current, count }: { current: number; count: number },
+  { current, count, reach, edges }: PaginationWindowParams,
 ): PaginationWindow {
   const clamped = clamp({ value: current, min: 1, max: count });
-  const pages = shownPages({ current: clamped, count });
+  const pages = shownPages({ current: clamped, count, reach, edges });
   const slots = pages.flatMap((page, index) => [
     ...slotsBetween({
       previous: index === 0 ? undefined : pages.at(index - 1),

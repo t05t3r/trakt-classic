@@ -2,6 +2,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
+import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
@@ -344,9 +345,8 @@ describe('section: SubnavToolbar', () => {
         await userEvent.click(gear());
         const trigger = screen.getByRole('button', { name: /^Genre: / });
         await openMenuFromKeyboard(trigger, 'All Genres');
-        await userEvent.click(screen.getByRole('menuitemradio', { name: row }));
+        await pickMenuRadio(row);
 
-        await waitFor(() => expect(isMenuOpen('Genre')).toBe(false));
         expect(onGenre).toHaveBeenCalledExactlyOnceWith(written);
       },
     );
