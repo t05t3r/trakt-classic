@@ -1,100 +1,44 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
+import {
+  defineSearchQuery,
+  type SearchQueryParams,
+} from '$lib/requests/_internal/defineSearchQuery.ts';
 import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
 import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { MediaEntrySchema } from '$lib/requests/models/MediaEntry.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
+import type { MediaSearchType } from '$lib/requests/models/SearchType.ts';
+import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
 import type { SearchResultResponse } from '@trakt/api';
-import z from 'zod';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
+import { z } from 'zod';
 
-type SearchParams = {
-  query: string;
-  limit: number;
-  type?: MediaType;
-} & ApiParams;
-
-const MediaResultSchema = z.object({
-  score: z.number(),
-}).merge(MediaEntrySchema);
-
-const MediaSearchResultSchema = z.object({
-  type: z.literal('media'),
-  items: MediaResultSchema.array(),
-});
-
-export type MediaResult = z.infer<typeof MediaResultSchema>;
-export type MediaSearchResult = z.infer<typeof MediaSearchResultSchema>;
-
-function isGarbage(value: MediaEntry): boolean {
-  const isReleased = value.status === 'released';
-  const isInvalidRelease = isReleased && value.year == null;
-  const hasNoGenres = !value.genres.length;
-
-  return isInvalidRelease ||
-    hasNoGenres;
-}
-
-function mapToSearchResultEntry(
-  item: SearchResultResponse,
-): MediaResult {
-  const { type } = item;
-  switch (type) {
-    case 'show':
-      return {
-        score: item.score,
-        ...mapToShowEntry(assertDefined(item.show)),
-      };
-    case 'movie':
-      return {
-        score: item.score,
-        ...mapToMovieEntry(assertDefined(item.movie)),
-      };
-    default:
-      throw new Error(`Unsupported type for media search: ${type}`);
-  }
-}
-
-const searchRequest = (
-  { query, type, limit, fetch }: SearchParams,
-) => {
-  const queryParams = {
-    query,
-    limit,
-  };
-
-  const types = type ?? 'movie,show';
-
-  return api({ fetch })
-    .search
-    .query({
-      query: {
-        ...queryParams,
-        extended: 'full,images',
-      },
-      params: { type: types },
-    });
+type SearchMediaParams = SearchQueryParams & {
+  type: MediaSearchType;
 };
 
-export const searchMediaQuery = defineQuery({
+export const MediaSearchHitSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('movie'), movie: MovieEntrySchema }),
+  z.object({ type: z.literal('show'), show: ShowEntrySchema }),
+]);
+
+export type MediaSearchHit = z.infer<typeof MediaSearchHitSchema>;
+
+const API_TYPES = {
+  media: 'movie,show',
+  shows: 'show',
+  movies: 'movie',
+} as const;
+
+export function mapToMediaSearchHit(
+  { movie, show }: Pick<SearchResultResponse, 'type' | 'movie' | 'show'>,
+): MediaSearchHit | undefined {
+  if (movie) return { type: 'movie', movie: mapToMovieEntry(movie) };
+  if (show) return { type: 'show', show: mapToShowEntry(show) };
+
+  return undefined;
+}
+
+export const searchMediaQuery = defineSearchQuery({
   key: 'searchMedia',
-  invalidations: [],
-  dependencies: (
-    params,
-  ) => [params.query, params.type, params.limit],
-  request: searchRequest,
-  mapper: (response) => {
-    return {
-      type: 'media' as const,
-      items: response
-        .body
-        .map(mapToSearchResultEntry)
-        .filter((value) => !isGarbage(value)),
-    };
-  },
-  schema: MediaSearchResultSchema,
-  ttl: time.minutes(30),
-  retry: 0,
+  apiType: ({ type }: SearchMediaParams) => API_TYPES[type],
+  mapHit: mapToMediaSearchHit,
+  entrySchema: MediaSearchHitSchema,
 });

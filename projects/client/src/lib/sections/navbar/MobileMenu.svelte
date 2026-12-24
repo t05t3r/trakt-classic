@@ -30,9 +30,7 @@
     }
 
     :global(.mobile-menu-glyph) {
-      width: var(--icon-size-navbar);
-      height: var(--icon-size-navbar);
-      stroke-width: var(--icon-stroke-chrome);
+      @include navbar-glyph;
     }
 
     @include for-mobile {

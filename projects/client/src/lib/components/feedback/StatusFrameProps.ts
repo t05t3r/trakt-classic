@@ -10,4 +10,6 @@ export type StatusFrameProps<T> = {
   describedBy?: string;
   // Off when the caller shows the loading elsewhere; the frame still reads busy.
   hasSpinner?: boolean;
+  // Takes the focus a pressed retry drops; the frame does when omitted.
+  fallback?: HTMLElement;
 };

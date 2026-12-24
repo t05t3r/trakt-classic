@@ -9,7 +9,7 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
@@ -153,7 +153,7 @@ describe('section: DateRangeButton', () => {
     });
 
     it('should show the new days when it opens after the range changed', async () => {
-      followReplaces(HISTORY_PATH);
+      followNavigations(HISTORY_PATH);
       const params = await renderButton();
       await openPopover();
       await closePopover();
@@ -199,7 +199,7 @@ describe('section: DateRangeButton', () => {
 
     it('should tick the preset on the range once it lands', async () => {
       fixNow(new Date(2026, 5, 15));
-      followReplaces(HISTORY_PATH);
+      followNavigations(HISTORY_PATH);
       await renderButton();
       await openPopover();
 

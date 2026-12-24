@@ -1,19 +1,16 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
   import EpisodesBlock from '$lib/features/summary/components/EpisodesBlock.svelte';
   import {
     type SeasonParams,
     useSeason,
   } from '$lib/features/summary/stores/useSeason.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import type { AnchoredSection } from './_internal/SummaryFrameProps.ts';
-  import { toExternalLinks } from './_internal/toExternalLinks.ts';
+  import { toSeasonHead } from './_internal/toSeasonHead.ts';
   import { toSeasonStatsRows } from './_internal/toSeasonStatsRows.ts';
   import { toSwitcherEntries } from './_internal/toSwitcherEntries.ts';
 
@@ -34,16 +31,19 @@
     seasons,
     neighbours: seasonNeighbours,
     listsStatus,
+    listsCount,
   } = useSeason(fromRune(() => ({ slug, season: seasonNumber })));
 
-  const showHref = $derived(UrlBuilder.show(slug));
-
-  const title = $derived(seasonLabel(seasonNumber));
-  const posterTitle = $derived(seasonLabel(seasonNumber, $show?.title));
-
-  const media = $derived(
+  const head = $derived(
     $season && $show
-      ? toMediaCard({ type: 'season', show: $show, season: $season }).target
+      ? toSeasonHead({
+        slug,
+        number: seasonNumber,
+        show: $show,
+        season: $season,
+        year: $year,
+        poster: $seasonPoster,
+      })
       : undefined,
   );
 
@@ -58,12 +58,6 @@
   ]);
 </script>
 
-{#snippet breadcrumb()}
-  {#if $show}
-    <a href={resolve(showHref)}>{$show.title}</a>
-  {/if}
-{/snippet}
-
 {#snippet episodesContent()}
   {#if $show}
     <EpisodesBlock
@@ -74,24 +68,14 @@
   {/if}
 {/snippet}
 
-{#if $season && $show && media}
+{#if $season && $show && head}
   <SummaryFrame
-    {media}
-    pageTitle={m.page_title_season({ show: $show.title, season: title })}
-    hero={{
-      backdrop: $show.cover.url.full,
-      title,
-      year: $year,
-      yearZoned: true,
-      certification: $show.certification,
-      breadcrumb,
-    }}
+    {...head}
     neighbours={{
       ...$seasonNeighbours,
       previousLabel: m.button_label_previous_season(),
       nextLabel: m.button_label_next_season(),
     }}
-    poster={{ src: $seasonPoster, title: posterTitle, href: showHref }}
     stats={$stats}
     ratings={{
       rating: $seasonRatings,
@@ -102,12 +86,6 @@
       overview: $season.overview ?? '',
     }}
     progress={$progressStatus}
-    links={toExternalLinks({
-      type: 'season',
-      imdbId: $show.imdbId,
-      tmdbId: $show.tmdbId,
-      season: $season.number,
-    })}
     switcher={{
       label: m.label_switcher_season(),
       entries: toSwitcherEntries({
@@ -118,7 +96,12 @@
       }),
     }}
     cast={$castStatus}
-    lists={$listsStatus}
+    lists={{
+      status: $listsStatus,
+      urlOf: (type) =>
+        UrlBuilder.titleLists(UrlBuilder.season(slug, seasonNumber), type),
+      count: $listsCount,
+    }}
     comments={{
       status: $commentsStatus,
       target: { type: 'season', slug: $show.slug, season: $season.number },

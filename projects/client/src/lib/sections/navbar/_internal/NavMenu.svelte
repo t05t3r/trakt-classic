@@ -1,26 +1,3 @@
-<script lang="ts" module>
-  type NextRowIndexParams = { key: string; index: number; count: number };
-
-  function nextRowIndex(
-    { key, index, count }: NextRowIndexParams,
-  ): number | undefined {
-    if (count === 0) return undefined;
-
-    switch (key) {
-      case 'ArrowDown':
-        return (index + 1) % count;
-      case 'ArrowUp':
-        return index <= 0 ? count - 1 : index - 1;
-      case 'Home':
-        return 0;
-      case 'End':
-        return count - 1;
-      default:
-        return undefined;
-    }
-  }
-</script>
-
 <script lang="ts" generics="K extends string">
   import { afterNavigate } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -33,6 +10,7 @@
     clickOutside,
     type ClickOutsideEventDetail,
   } from '$lib/utils/actions/clickOutside.ts';
+  import { nextRowIndex } from '$lib/utils/events/nextRowIndex.ts';
   import { fromAction } from 'svelte/attachments';
   import type { NavMenuProps, NavMenuRow } from './NavMenuProps.ts';
 
@@ -255,8 +233,7 @@
     }
 
     .nav-menu-divider {
-      margin-block: var(--ni-9);
-      border-block-start: var(--ni-1) solid var(--divider-rule);
+      @include menu-divider;
     }
 
     .nav-menu-panel :global(.nav-menu-row) {

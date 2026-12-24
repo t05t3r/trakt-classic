@@ -1,7 +1,7 @@
-import type { WatchedShowProgress } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
+import type { ProgressListEntry } from '$lib/features/progress/ProgressReading.ts';
 
 export type ProgressRowProps = {
-  row: WatchedShowProgress;
+  row: ProgressListEntry;
   isFaded?: boolean;
   droppedAt?: Date;
 };

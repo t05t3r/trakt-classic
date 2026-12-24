@@ -1,41 +1,78 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MEDIA_SEARCH_URL } from '$mocks/data/search/MEDIA_SEARCH_URL.ts';
-import { SearchMediaMappedMock } from '$mocks/data/search/mapped/SearchMediaMappedMock.ts';
+import { SearchHereticMappedMock } from '$mocks/data/search/mapped/SearchHereticMappedMock.ts';
+import { SearchSiloMappedMock } from '$mocks/data/search/mapped/SearchSiloMappedMock.ts';
+import { MEDIA_HITS } from '$mocks/data/search/MEDIA_HITS.ts';
+import { MEDIA_HITS_RESPONSE } from '$mocks/data/search/MEDIA_HITS_RESPONSE.ts';
 import { SearchHereticResponseMock } from '$mocks/data/search/response/SearchHereticResponseMock.ts';
+import { SearchSiloResponseMock } from '$mocks/data/search/response/SearchSiloResponseMock.ts';
+import { SEARCH_URL } from '$mocks/data/search/SEARCH_URL.ts';
+import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { http, HttpResponse } from 'msw';
+import { describeSearchQuery } from '$test/beds/query/describeSearchQuery.ts';
+import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
 import { describe, expect, it } from 'vitest';
 import { searchMediaQuery } from './searchMediaQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+
+describeSearchQuery({
+  name: 'searchMediaQuery: Shows & Movies',
+  query: (params) => searchMediaQuery({ type: 'media', ...params }),
+  path: '/search/movie,show',
+  response: MEDIA_HITS_RESPONSE,
+  mapped: MEDIA_HITS,
+});
+
+describeSearchQuery({
+  name: 'searchMediaQuery: Shows',
+  query: (params) => searchMediaQuery({ type: 'shows', ...params }),
+  path: '/search/show',
+  response: SearchSiloResponseMock,
+  mapped: SearchSiloMappedMock,
+});
+
+describeSearchQuery({
+  name: 'searchMediaQuery: Movies',
+  query: (params) => searchMediaQuery({ type: 'movies', ...params }),
+  path: '/search/movie',
+  response: SearchHereticResponseMock,
+  mapped: SearchHereticMappedMock,
+});
 
 describe('searchMediaQuery', () => {
-  it('should query for searched items', async () => {
-    const result = await readFetchedData(searchMediaQuery({
-      query: MovieHereticResponseMock.title,
-      limit: 50,
-    }));
+  it('should keep a released movie with no year and no genre', async () => {
+    servePaged({
+      url: SEARCH_URL,
+      body: [{
+        type: 'movie',
+        score: 1,
+        movie: {
+          ...MovieHereticResponseMock,
+          year: null,
+          genres: ['tv-movie'],
+        },
+      }],
+    });
 
-    expect(result).to.deep.equal(SearchMediaMappedMock);
-  });
-
-  it('should drop a movie whose only genre is one the API schema lacks', async () => {
-    server.use(
-      http.get(MEDIA_SEARCH_URL, () =>
-        HttpResponse.json([
-          {
-            ...assertDefined(SearchHereticResponseMock.at(0)),
-            movie: { ...MovieHereticResponseMock, genres: ['tv-movie'] },
-          },
-          ...SearchHereticResponseMock,
-        ])),
+    const hits = await readFetchedEntries(
+      searchMediaQuery({ query: 'heretic', type: 'movies', limit: 36 }),
     );
 
-    const result = await readFetchedData(searchMediaQuery({
-      query: MovieHereticResponseMock.title,
-      limit: 50,
-    }));
+    expect(hits).toEqual([{
+      type: 'movie',
+      movie: { ...MovieHereticMappedMock, year: null, genres: [] },
+    }]);
+  });
 
-    expect(result).to.deep.equal(SearchMediaMappedMock);
+  it.each(
+    [
+      ['media', 'shows'],
+      ['media', 'movies'],
+      ['shows', 'movies'],
+    ] as const,
+  )('should cache %s and %s apart', (type, other) => {
+    const params = { query: 'heretic', limit: 36 };
+
+    expect(searchMediaQuery({ ...params, type }).queryKey).not.toEqual(
+      searchMediaQuery({ ...params, type: other }).queryKey,
+    );
   });
 });

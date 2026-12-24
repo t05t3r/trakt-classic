@@ -121,7 +121,9 @@ describe('section: RatingsToolbar', () => {
     it('should show the rating the path holds', async () => {
       await renderToolbar({ filters: 'all/8' });
 
-      expect(button('Rating: 8 - Great')).toHaveTextContent(/^8 - Great$/);
+      expect(button('Rating: 8 - Great')).toHaveTextContent(
+        /^Rating: 8 - Great$/,
+      );
     });
 
     it('should push a picked rating, keeping the type and the search but the page', async () => {

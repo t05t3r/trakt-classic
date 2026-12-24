@@ -1,3 +1,4 @@
+import type { Pathname } from '$app/types';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { NeighbourLinksProps } from '$lib/components/pagination/NeighbourLinksProps.ts';
 import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
@@ -5,6 +6,7 @@ import type CastBlock from '$lib/features/summary/components/CastBlock.svelte';
 import type ListsBlock from '$lib/features/summary/components/ListsBlock.svelte';
 import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
 import type { MediaStats } from '$lib/requests/models/MediaStats.ts';
+import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
 import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
 import type { SeasonSwitcherProps } from '$lib/sections/summary/SeasonSwitcherProps.ts';
 import type {
@@ -18,6 +20,12 @@ import type RelatedBlock from './RelatedBlock.svelte';
 import type { SummaryCommentsProps } from './SummaryCommentsProps.ts';
 import type { SummaryHeroProps } from './SummaryHeroProps.ts';
 import type { SummaryOverviewProps } from './SummaryOverviewProps.ts';
+
+// What a title's pages share above and beside their content.
+export type SummaryHead = Pick<
+  SummaryFrameProps,
+  'media' | 'pageTitle' | 'hero' | 'poster' | 'links'
+>;
 
 export type AnchoredSection = InfoSection & { after: 'overview' | 'actors' };
 
@@ -34,7 +42,12 @@ export type SummaryFrameProps = {
   links: ReadonlyArray<ExternalLink>;
   switcher?: SeasonSwitcherProps;
   cast: ComponentProps<typeof CastBlock>['status'];
-  lists: ComponentProps<typeof ListsBlock>['status'];
+  lists: Omit<ComponentProps<typeof ListsBlock>, 'target' | 'urlOf'> & {
+    // The title lists page of a type.
+    urlOf: (type: TitleListsType) => Pathname;
+    // How many lists of any type hold the title, unknown until read.
+    count: number | undefined;
+  };
   related?: ComponentProps<typeof RelatedBlock>['status'];
   comments: Omit<SummaryCommentsProps, 'media' | 'progress'>;
   extra?: ReadonlyArray<AnchoredSection>;

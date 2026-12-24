@@ -28,7 +28,7 @@
   const toTabs = (groups: ReadonlyArray<CastGroup>) =>
     groups.map(({ key, members }) => ({
       value: key,
-      text: TAB_LABELS[key](),
+      label: TAB_LABELS[key](),
       count: toGroupedNumber(members.length),
     }));
 

@@ -15,6 +15,7 @@ import '$test/mocks/variables.mock.ts';
 import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
 import { resetSessionExpired } from '$lib/features/auth/sessionExpired.ts';
 import { resetHideWindow } from '$lib/features/media-actions/resetHideWindow.ts';
+import { resetListLikeCounts } from '$lib/features/media-actions/resetListLikeCounts.ts';
 import { resetPendingOverrides } from '$lib/features/media-actions/resetPendingOverrides.ts';
 import { clearRequestLog } from '$lib/features/request-stats/requestLog.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
@@ -41,6 +42,8 @@ afterEach(() => {
 afterEach(() => resetPendingOverrides());
 // A Hide accepted at a test's end would ignore the next test's Hide within the window.
 afterEach(() => resetHideWindow());
+// A like count stepped at a test's end would show over the next test's read of that List.
+afterEach(() => resetListLikeCounts());
 // An expired Session at a test's end would reach the next test's listeners.
 afterEach(() => resetSessionExpired());
 // Every request a test sends is logged, and an unsaved entry or pending flush would outlive it.

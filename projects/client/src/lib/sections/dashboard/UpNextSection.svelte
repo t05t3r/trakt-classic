@@ -50,7 +50,7 @@
       : { kind: 'ready', data: entries };
   };
 
-  // resolve() takes one route literal at a time, and a Pathname stands for any of them.
+  // Typed as a Pathname, since resolve() rejects the union of paths UrlBuilder.progress returns.
   const progressHrefOf = (showId: number): Pathname =>
     UrlBuilder.progress({ show: showId });
 

@@ -22,4 +22,34 @@ describe('mapToMediaListSummary', () => {
       expect(mapped.displayNumbers).toBe(displayNumbers);
     },
   );
+
+  it('should map the comment count', () => {
+    const mapped = mapToMediaListSummary({ ...SILOS, comment_count: 17 });
+
+    expect(mapped.commentCount).toBe(17);
+  });
+
+  it.each([true, false])(
+    'should map whether the list allows comments (%s)',
+    (allowComments) => {
+      const mapped = mapToMediaListSummary({
+        ...SILOS,
+        allow_comments: allowComments,
+      });
+
+      expect(mapped.allowComments).toBe(allowComments);
+    },
+  );
+
+  it.each([11768, 0, null])(
+    "should map the List's total runtime (%s)",
+    (totalRuntime) => {
+      const mapped = mapToMediaListSummary({
+        ...SILOS,
+        total_runtime: totalRuntime,
+      });
+
+      expect(mapped.totalRuntime).toBe(totalRuntime);
+    },
+  );
 });

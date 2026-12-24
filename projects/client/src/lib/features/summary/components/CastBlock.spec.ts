@@ -7,6 +7,7 @@ import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
 import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
@@ -44,10 +45,6 @@ function cellLinks() {
 
 function selectedTab() {
   return screen.getByRole('tab', { selected: true });
-}
-
-function tabTexts() {
-  return screen.getAllByRole('tab').map((tab) => tab.textContent?.trim());
 }
 
 describe('component: CastBlock', () => {

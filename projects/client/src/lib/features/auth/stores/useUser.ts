@@ -1,11 +1,12 @@
 import type { DroppedProgressEntry } from '$lib/requests/models/ProgressEntry.ts';
 import { map } from 'rxjs';
-import { getContext, setContext } from 'svelte';
+import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import {
   useSnapshot,
   useSnapshotStatus,
 } from '$lib/features/query/useSnapshot.ts';
+import { getOrCreateContext } from '$lib/utils/store/getOrCreateContext.ts';
 import { currentUserDroppedQuery } from '../queries/currentUserDroppedQuery.ts';
 import { currentUserFavoritesQuery } from '../queries/currentUserFavoritesQuery.ts';
 import { currentUserRatingsQuery } from '../queries/currentUserRatingsQuery.ts';
@@ -63,6 +64,7 @@ function createUseUserInstance() {
   const favoritesQuerySignal = useQuery(currentUserFavoritesQuery());
   const { history, historyStatus } = useCurrentUserHistory();
   const droppedQuery = currentUserDroppedQuery();
+  const watchlistQuery = currentUserWatchlistQuery();
 
   return {
     user: userQuerySignal,
@@ -71,9 +73,15 @@ function createUseUserInstance() {
     historyStatus,
     ratings: ratingsQuerySignal.pipe(map((query) => query.data)),
     favorites: favoritesQuerySignal.pipe(map((query) => query.data)),
-    watchlist: useSnapshot(currentUserWatchlistQuery(), {
+    favoritesStatus: favoritesQuerySignal.pipe(
+      map((result) => toSectionStatus({ result })),
+    ),
+    watchlist: useSnapshot(watchlistQuery, {
       select: toWatchlistSnapshot,
       whileUnsettled: 'hold',
+    }),
+    watchlistStatus: useSnapshotStatus(watchlistQuery, {
+      select: toWatchlistSnapshot,
     }),
     dropped: useSnapshot(droppedQuery, {
       select: toDroppedSnapshot,
@@ -91,12 +99,5 @@ function createUseUserInstance() {
 // returns the same set of observables instead of spawning fresh
 // `useQuery(...)` setups.
 export function useUser(): UseUserInstance {
-  const existing = getContext<UseUserInstance | undefined>(
-    USE_USER_CONTEXT_KEY,
-  );
-  if (existing) return existing;
-
-  const instance = createUseUserInstance();
-  setContext(USE_USER_CONTEXT_KEY, instance);
-  return instance;
+  return getOrCreateContext(USE_USER_CONTEXT_KEY, createUseUserInstance);
 }

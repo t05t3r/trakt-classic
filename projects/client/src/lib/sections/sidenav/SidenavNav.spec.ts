@@ -1,8 +1,11 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { lastScroll } from '$test/beds/layout/lastScroll.ts';
 import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
+import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import SidenavNav from './SidenavNav.svelte';
 import type { SidenavNavItem } from './SidenavNavProps.ts';
@@ -22,6 +25,16 @@ function group() {
 function toggle() {
   return within(group()).getByRole('button', { name: 'Trakt' });
 }
+
+const rowOf = (control: HTMLElement) =>
+  assertDefined(
+    control.closest<HTMLElement>('.sidenav-nav-row'),
+    'No row holds the control',
+  );
+
+const action = createRawSnippet((item: () => SidenavNavItem) => ({
+  render: () => `<button>Remove ${item().label}</button>`,
+}));
 
 const days = (selected: number): ReadonlyArray<SidenavNavItem> =>
   Array.from({ length: 10 }, (_, index) => ({
@@ -63,6 +76,71 @@ describe('component: SidenavNav', () => {
       'page',
       null,
     ]);
+  });
+
+  it("should read an item's detail after its label, apart from it", () => {
+    render(SidenavNav, {
+      props: {
+        label: 'Trakt',
+        items: [
+          { label: 'silo', detail: 'in People', href: '/', selected: false },
+          { label: 'devs', href: '/shows/devs', selected: false },
+        ],
+      },
+    });
+
+    const [detailed, bare] = within(group()).getAllByRole('link');
+    expect(detailed).toHaveAccessibleName('silo in People');
+    expect(detailed?.querySelector('.sidenav-nav-detail'))
+      .toHaveTextContent(/^in People$/);
+    expect(bare).toHaveAccessibleName('devs');
+    expect(bare?.querySelector('.sidenav-nav-detail')).toBeNull();
+  });
+
+  it('should replace the history entry only for an item that asks for it', () => {
+    render(SidenavNav, {
+      props: {
+        label: 'Trakt',
+        items: [
+          { label: 'silo', href: '/', selected: false, replaceState: true },
+          {
+            label: 'devs',
+            href: '/shows/devs',
+            selected: false,
+            replaceState: false,
+          },
+          { label: 'lost', href: '/shows/lost', selected: false },
+        ],
+      },
+    });
+
+    expect(
+      within(group()).getAllByRole('link')
+        .map((link) => link.getAttribute('data-sveltekit-replacestate')),
+    ).toEqual(['', null, null]);
+  });
+
+  it("should put each item's action in its row, after its link", () => {
+    render(SidenavNav, { props: { label: 'Trakt', items: ITEMS, action } });
+
+    const rows = within(group()).getAllByRole('link').map(rowOf);
+    expect(
+      rows.map((row) =>
+        [...row.children].map((child) => child.textContent?.trim())
+      ),
+    ).toEqual([
+      ['Trending', 'Remove Trending'],
+      ['Popular', 'Remove Popular'],
+      ['Seasons', 'Remove Seasons'],
+    ]);
+  });
+
+  it('should hold the link alone in each row without an action', () => {
+    render(SidenavNav, { props: { label: 'Trakt', items: ITEMS } });
+
+    const links = within(group()).getAllByRole('link');
+    expect(links.map((link) => [...rowOf(link).children]))
+      .toEqual(links.map((link) => [link]));
   });
 
   it('should show the links under an expanded toggle', () => {
@@ -114,9 +192,50 @@ describe('component: SidenavNav', () => {
 
     const strip = screen.getByRole('navigation', { name: 'Calendar' });
     const selected = within(strip).getByRole('link', { current: 'page' });
-    expect(lastScroll({ scrollTo, item: selected, ...STRIP_LAYOUT })).toEqual({
+    expect(
+      lastScroll({ scrollTo, item: rowOf(selected), ...STRIP_LAYOUT }),
+    ).toEqual({
       scrolledParent: true,
       inView: true,
     });
+    expect(rowOf(selected).parentElement).toBe(strip);
+  });
+
+  it('should scroll the strip to the selected link once it moves to the front', async () => {
+    const scrollTo = stubRowLayout(STRIP_LAYOUT);
+    const { rerender } = render(SidenavNav, {
+      props: { label: 'Calendar', items: days(1) },
+    });
+    await rerender({ items: days(8) });
+    await nextFrame();
+
+    await rerender({
+      items: days(8).toSorted((a, b) =>
+        Number(b.selected) - Number(a.selected)
+      ),
+    });
+    await nextFrame();
+
+    const selected = screen.getByRole('link', { current: 'page' });
+    expect(
+      lastScroll({ scrollTo, item: rowOf(selected), ...STRIP_LAYOUT }),
+    ).toEqual({ scrolledParent: true, inView: true });
+  });
+
+  it('should leave a strip scrolled by hand while the selected link keeps its place', async () => {
+    const scrollTo = stubRowLayout(STRIP_LAYOUT);
+    const { rerender } = render(SidenavNav, {
+      props: { label: 'Calendar', items: days(8) },
+    });
+    await nextFrame();
+    screen.getByRole('navigation', { name: 'Calendar' }).scrollLeft = 0;
+    scrollTo.mockClear();
+
+    await rerender({
+      items: days(8).map((item) => ({ ...item, detail: 'today' })),
+    });
+    await waitNegativeClaim();
+
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

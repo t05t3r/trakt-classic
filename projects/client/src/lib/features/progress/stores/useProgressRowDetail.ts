@@ -1,6 +1,6 @@
 import type { NeverEmptyStatus } from '$lib/components/feedback/SectionStatus.ts';
+import { useHiddenSeasonShowIds } from '$lib/features/progress/stores/_internal/useHiddenSeasonShowIds.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type {
   SeasonProgress,
   ShowProgressDetail,
@@ -8,7 +8,6 @@ import type {
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
 import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
 import type { WatchedShowProgress } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
-import { hiddenSeasonsQuery } from '$lib/requests/queries/users/hiddenSeasonsQuery.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { getLatestDate } from '$lib/utils/date/getLatestDate.ts';
 import { isSameMinute } from '$lib/utils/date/isSameMinute.ts';
@@ -42,11 +41,7 @@ function hidesSeasons(status: ShowIdsStatus, id: number): boolean {
 }
 
 function useHidesSeasons(show$: Observable<ShowEntry>): Observable<boolean> {
-  const showIds = useSnapshotStatus(hiddenSeasonsQuery(), {
-    select: (entries) => new Set(entries.map(({ showId }) => showId)),
-  });
-
-  return combineLatest([show$, showIds]).pipe(
+  return combineLatest([show$, useHiddenSeasonShowIds()]).pipe(
     map(([{ id }, status]) => hidesSeasons(status, id)),
     distinctUntilChanged(),
   );

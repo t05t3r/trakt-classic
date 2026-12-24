@@ -9,7 +9,7 @@ import { episodeListsQuery } from './episodeListsQuery.ts';
 describeListsQuery({
   name: 'episodeListsQuery',
   subject: 'a Silo (2023) episode',
-  query: (type) => episodeListsQuery({ ...SILO_EPISODE_PARAMS, type }),
+  query: (params) => episodeListsQuery({ ...SILO_EPISODE_PARAMS, ...params }),
   personal: {
     url: SILO_EPISODE_PERSONAL_LISTS_URL,
     response: SiloListsResponseMock,

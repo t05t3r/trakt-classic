@@ -6,6 +6,7 @@
   import ConfirmationProvider from '$lib/features/confirmation/ConfirmationProvider.svelte';
   import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
   import QueryClientProvider from '$lib/features/query/QueryClientProvider.svelte';
+  import SearchProvider from '$lib/features/search/SearchProvider.svelte';
   import WriteQueueProvider from '$lib/features/media-actions/WriteQueueProvider.svelte';
   import AccountBox from '$lib/sections/errors/AccountBox.svelte';
   import ToastRegion from '$lib/sections/navbar/ToastRegion.svelte';
@@ -39,7 +40,9 @@
         {#if onUserLoaded}
           <UserLoadedProbe onLoaded={onUserLoaded} />
         {/if}
-        {@render children()}
+        <SearchProvider>
+          {@render children()}
+        </SearchProvider>
         <HintHost />
       </AuthProvider>
     </ConfirmationProvider>

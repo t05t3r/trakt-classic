@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import { parseJsonWith } from '$lib/utils/json/parseJsonWith.ts';
 import { safeJsonParse } from '$lib/utils/json/safeJsonParse.ts';
 import { RATE_LIMITED } from '$lib/utils/requests/RATE_LIMITED.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
@@ -67,13 +68,8 @@ const storedKeys = () =>
     (_, index) => safeLocalStorage.key(index),
   ).filter((key): key is string => key?.startsWith(KEY_PREFIX) === true);
 
-const readKey = (key: string): ReadonlyArray<RequestEntry> => {
-  const parsed = EntriesSchema.safeParse(
-    safeJsonParse<unknown>(safeLocalStorage.getItem(key), null),
-  );
-
-  return parsed.success ? parsed.data : [];
-};
+const readKey = (key: string): ReadonlyArray<RequestEntry> =>
+  parseJsonWith(safeLocalStorage.getItem(key), EntriesSchema) ?? [];
 
 const readEntries = () => [
   ...storedKeys().flatMap(readKey),

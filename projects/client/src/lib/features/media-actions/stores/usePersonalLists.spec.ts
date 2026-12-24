@@ -4,13 +4,15 @@ import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
 import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
+import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
+import { WATCH_NEXT_LIST_RESPONSE } from '$mocks/data/users/WATCH_NEXT_LIST_RESPONSE.ts';
 import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
 import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
+import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
@@ -19,16 +21,10 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { usePersonalLists } from './usePersonalLists.ts';
-
-const listResponse = (id: number, name: string) => ({
-  ...LIST_RESPONSE,
-  name,
-  ids: { trakt: id, slug: `list-${id}` },
-});
 
 const toNames = (lists: ReadonlyArray<MediaListSummary> | undefined) =>
   lists?.map((list) => list.name);
@@ -41,12 +37,9 @@ describe('store: usePersonalLists', () => {
   });
 
   it('should ask for the lists in rank order, 100 to a page', async () => {
-    const searches: URLSearchParams[] = [];
-    server.use(
-      http.get(LISTS_URL, ({ request }) => {
-        searches.push(new URL(request.url).searchParams);
-        return pagedResponse({ body: PersonalListsResponseMock });
-      }),
+    const searches = recordSearches(
+      LISTS_URL,
+      () => pagedResponse({ body: PersonalListsResponseMock }),
     );
     const { lists } = await renderStore(() => usePersonalLists());
 
@@ -62,10 +55,10 @@ describe('store: usePersonalLists', () => {
   it('should read every page in the order the API returns', async () => {
     serveTwoPages({
       url: LISTS_URL,
-      first: [listResponse(6789, 'Watch next')],
+      first: [WATCH_NEXT_LIST_RESPONSE],
       second: () =>
         pagedResponse({
-          body: [listResponse(1234, 'Favourites')],
+          body: [LIST_RESPONSE],
           page: 2,
           pageCount: 2,
         }),
@@ -74,7 +67,7 @@ describe('store: usePersonalLists', () => {
 
     expect(toNames(await readKnown(lists))).toEqual([
       'Watch next',
-      'Favourites',
+      'My personal list',
     ]);
   });
 
@@ -117,14 +110,14 @@ describe('store: usePersonalLists', () => {
       await readKnown(lists);
       const secondPage = holdResponse(() =>
         pagedResponse({
-          body: [listResponse(1234, 'Favourites')],
+          body: [SECOND_LIST_RESPONSE],
           page: 2,
           pageCount: 2,
         })
       );
       serveTwoPages({
         url: LISTS_URL,
-        first: [listResponse(6789, 'Watch next')],
+        first: [WATCH_NEXT_LIST_RESPONSE],
         second: secondPage.answer,
       });
 
@@ -138,11 +131,11 @@ describe('store: usePersonalLists', () => {
       );
 
       expect(toNames(whileFetching)).toEqual(['My personal list']);
-      expect(toNames(refetched)).toEqual(['Watch next', 'Favourites']);
+      expect(toNames(refetched)).toEqual(['Watch next', 'Rewatch']);
       expect(states.map(toNames)).toEqual([
         undefined,
         ['My personal list'],
-        ['Watch next', 'Favourites'],
+        ['Watch next', 'Rewatch'],
       ]);
     });
   });

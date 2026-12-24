@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 const IdsSchema = z.object({ trakt: z.number() });
 
-// `@trakt/api` types every entry of this route as a show.
+// `@trakt/api` leaves `season` and `show` nullish on every hidden entry, whatever its `type`.
 export const HiddenSeasonResponseSchema = z.object({
   hidden_at: z.string().nullish(),
   type: z.literal('season'),

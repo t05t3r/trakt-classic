@@ -4,6 +4,7 @@ import {
   numberedPosters,
 } from '$test/beds/pagination/numberedPosters.ts';
 import { numberedRowReveal } from '$test/beds/pagination/numberedRowReveal.ts';
+import { posterControls } from '$test/beds/pagination/posterControls.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
@@ -49,11 +50,6 @@ async function renderGrid(
   await screen.findByText('Poster 1');
 }
 
-const controls = createRawSnippet((poster: () => NumberedPoster) => ({
-  render: () =>
-    `<div><button>Watch ${poster().id}</button><button>List ${poster().id}</button></div>`,
-}));
-
 // A cell whose expanded control opens a panel of its own, not a menu, so it
 // does not hold the cell once focus left it.
 const openDisclosure = createRawSnippet((poster: () => NumberedPoster) => ({
@@ -64,10 +60,10 @@ const openDisclosure = createRawSnippet((poster: () => NumberedPoster) => ({
 // A grid of cells with two buttons each, whose items and rows the test sets,
 // in a section that takes the focus a leaving control hands on.
 async function renderFocusGrid(
-  { ids, rowCount, item = controls }: {
+  { ids, rowCount, item = posterControls }: {
     ids: ReadonlyArray<number>;
     rowCount: number;
-    item?: typeof controls;
+    item?: typeof posterControls;
   },
 ) {
   const props = (ids: ReadonlyArray<number>, rowCount: number) => ({

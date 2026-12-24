@@ -125,8 +125,7 @@
     }
 
     .cover-name {
-      color: var(--color-text-primary);
-      text-decoration: none;
+      @include inherited-link-style;
     }
 
     .cover-subtitle {

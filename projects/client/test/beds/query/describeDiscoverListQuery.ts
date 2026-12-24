@@ -7,10 +7,10 @@ import {
 } from '$lib/requests/models/DiscoverPeriod.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { describeIgnoreWatched } from '$test/beds/query/describeIgnoreWatched.ts';
+import { describePageMapping } from '$test/beds/query/describePageMapping.ts';
 import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 
@@ -58,15 +58,11 @@ export function describeDiscoverListQuery<E>(
       keyOf: (filter) => query({ period: 'weekly', filter }).queryKey,
     });
 
-    it('should map a page', async () => {
-      servePaged({ url, body: response, page: 2, pageCount: 3, itemCount: 99 });
-
-      const page = await readPage({ page: 2 });
-
-      expect(page).toEqual({
-        entries: mapped,
-        page: { type: 'paginated', current: 2, total: 3, itemCount: 99 },
-      });
+    describePageMapping({
+      url,
+      response,
+      mapped,
+      pageTwo: query({ period: 'weekly', page: 2 }),
     });
 
     if (trendingUserCount !== undefined) {

@@ -1,4 +1,5 @@
 <script lang="ts" generics="K extends string">
+  import { hasShortcutModifier } from '$lib/utils/events/hasShortcutModifier.ts';
   import { toRovingIndex } from '$lib/utils/events/toRovingIndex.ts';
   import type { PillTabsProps } from './_internal/PillTabsProps.ts';
 
@@ -18,8 +19,7 @@
     event: KeyboardEvent & { currentTarget: HTMLButtonElement },
     from: number,
   ) => {
-    // A modified key belongs to the browser: Alt+ArrowLeft is Back.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (hasShortcutModifier(event)) return;
 
     const isRtl = event.currentTarget.matches(':dir(rtl)');
     const target = toRovingIndex({
@@ -54,7 +54,7 @@
         onclick={() => onValueChange(tab.value)}
         onkeydown={(event) => onKeydown(event, index)}
       >
-        {tab.text}
+        {tab.label}
         {#if tab.count !== undefined}
           <span class="pill-tab-count">{tab.count}</span>
         {/if}
@@ -89,20 +89,8 @@
     .pill-tab {
       margin-block-start: var(--ni-5);
       margin-inline-end: var(--ni-7);
-      padding-block: var(--ni-3) var(--ni-2);
-      padding-inline: var(--ni-6);
-      border: none;
-      border-radius: var(--border-radius-xs);
-      background: var(--color-pill-background);
-      color: var(--color-text-tertiary);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-small);
-      font-weight: var(--font-weight-heading-light);
-      line-height: var(--line-height-tag);
-      cursor: pointer;
-      transition:
-        background var(--transition-default),
-        color var(--transition-default);
+
+      @include pill-button;
     }
 
     .pill-tab-count {
@@ -138,15 +126,10 @@
 
     // After the active rules, so a hovered active tab takes the hover count.
     @include for-mouse {
-      .pill-tab:hover {
-        background: var(--color-pill-background-hover);
-        color: var(--color-text-primary);
-
-        .pill-tab-count {
-          border-color: var(--color-pill-count-background-hover);
-          background: var(--color-pill-count-background-hover);
-          color: var(--color-pill-count-text);
-        }
+      .pill-tab:hover .pill-tab-count {
+        border-color: var(--color-pill-count-background-hover);
+        background: var(--color-pill-count-background-hover);
+        color: var(--color-pill-count-text);
       }
 
       .pill-tab[aria-selected='true']:hover {

@@ -58,6 +58,12 @@ describe('style: modes', () => {
     expect(media).toContain('--icon-size-control: var(--ni-20);');
   });
 
+  it("should give the header's end padding a unit on phones, which calc() needs", async () => {
+    const { media } = rootAndMedia(await compileModes());
+
+    expect(media).toContain('--header-padding-inline-end: var(--ni-0);');
+  });
+
   it("should size the navbar's glyphs 22px at every width", async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
@@ -94,6 +100,68 @@ describe('style: modes', () => {
     expect(root).toContain('--font-size-error-help: var(--ni-16);');
     expect(root).toContain('--error-page-width: var(--ni-700);');
     expect(root).toContain('--error-page-fluid-width: 90%;');
+  });
+
+  it('should clamp a read-more text at 200px under a 40px shade', async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--clamp-max-height: var(--ni-200);');
+    expect(root).toContain('--clamp-shade-height: var(--ni-40);');
+  });
+
+  it("should colour the list row's Me tag and its striped slots", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-tag-me: #3d8b3d;');
+    expect(root).toContain('--color-poster-stack-stripe: var(--shade-850);');
+    expect(root).toContain('--color-poster-stack-slot: var(--shade-880);');
+  });
+
+  it("should stripe the list row's empty slots at 135deg", async () => {
+    expect(rootBlock(await compileModes())).toContain(
+      '--poster-stack-stripe-angle: 135deg;',
+    );
+  });
+
+  it("should ring a VIP owner's avatar on a list row in the VIP colour", async () => {
+    expect(rootBlock(await compileModes())).toContain(
+      '--color-avatar-ring-vip: var(--color-vip);',
+    );
+  });
+
+  it('should draw the segment bar as a dark translucent pill, its current segment darker', async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain(
+      '--color-segment-bar-border: rgb(255 255 255 / 28%);',
+    );
+    expect(root).toContain(
+      '--color-segment-bar-divider: rgb(255 255 255 / 22%);',
+    );
+    expect(root).toContain(
+      '--color-segment-bar-background: rgb(17 17 17 / 72%);',
+    );
+    expect(root).toContain('--color-segment-bar-background-current: #0c0c0c;');
+  });
+
+  it("should colour a movie's credit scenes tag #111 on #f2f2f2", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-credits-tag-background: #f2f2f2;');
+    expect(root).toContain('--color-credits-tag-text: var(--shade-920);');
+  });
+
+  it('should size the segment bar 24px with its 1px borders at every width, its text 13px, and 12px on phones', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--line-height-segment-bar: var(--ni-22);');
+    expect(root).toContain('--font-size-segment-bar: var(--ni-13);');
+    expect(root).toContain('--segment-bar-padding-inline: var(--ni-8);');
+    expect(root).toContain('--segment-bar-slash-margin: var(--ni-neg-4);');
+    expect(media).toContain('--font-size-segment-bar: var(--ni-12);');
+    expect(media).not.toContain('--line-height-segment-bar');
+    expect(media).not.toContain('--segment-bar-padding-inline');
+    expect(media).not.toContain('--segment-bar-slash-margin');
   });
 
   it.each(METACRITIC_LOGOS)(

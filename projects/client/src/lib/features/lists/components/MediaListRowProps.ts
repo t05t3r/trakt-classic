@@ -1,18 +1,33 @@
 import type { Pathname } from '$app/types';
-import type { ListRowProps } from '$lib/components/lists/ListRowProps.ts';
+import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import type { UserProfile } from '$lib/requests/models/UserProfile.ts';
+import type { Snippet } from 'svelte';
+import type { ListOwnerProps } from './ListOwnerProps.ts';
+import type { ListSocialStatsProps } from './ListSocialStatsProps.ts';
+
+type SocialCounts = ListSocialStatsProps['counts'];
 
 export type MediaListRowProps = {
+  // A Built-in list has no likes, comments or privacy of its own.
   list:
-    & Pick<MediaListSummary, 'name' | 'description' | 'posters' | 'type'>
+    & Pick<MediaListSummary, 'name' | 'description' | 'type'>
+    & Partial<Pick<MediaListSummary, 'privacy'>>
+    & (SocialCounts | { [Key in keyof SocialCounts]?: never })
     & {
       // Blank while it is undefined.
       count?: number;
-      user: Pick<UserProfile, 'username' | 'name' | 'avatar'>;
+      // Undefined until known.
+      posters?: MediaListSummary['posters'];
+      user: ListOwnerProps['user'];
     };
+  // Links the name and the fan, and offers Share.
   href?: Pathname;
+  // Offered once the list is known to hold items.
+  progress?: ProgressListFilter;
   // Links the owner's avatar; without it the avatar renders plain.
   avatarHref?: Pathname;
-  variant?: ListRowProps['variant'];
+  // After the row's own tags.
+  tags?: Snippet;
+  // Badged over the poster fan.
+  rank?: number;
 };

@@ -15,13 +15,11 @@ export const load: PageLoad = async (
   { parent, params, url, untrack, fetch },
 ) => {
   const { queryClient } = await parent();
-  const summary = await fetchPageQuery({
-    queryClient,
-    query: listSummaryQuery({
-      list: { kind: 'official', id: params.list },
-      fetch,
-    }),
+  const summaryQuery = listSummaryQuery({
+    list: { kind: 'official', id: params.list },
+    fetch,
   });
+  const summary = await fetchPageQuery({ queryClient, query: summaryQuery });
 
   if (summary.type !== 'official') {
     const href = await findOfficialRouteRedirect({
@@ -42,5 +40,9 @@ export const load: PageLoad = async (
 
   // The param may be a slug, while an official ListRef and its link take the numeric id.
   const list: ListRef = { kind: 'official', id: summary.id };
+  // The page reads the summary by that id, so a slug's read lands there, aging from its fetch.
+  queryClient.setQueryData(listSummaryQuery({ list }).queryKey, summary, {
+    updatedAt: queryClient.getQueryState(summaryQuery.queryKey)?.dataUpdatedAt,
+  });
   return { list, summary };
 };

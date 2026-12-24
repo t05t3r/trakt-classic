@@ -5,7 +5,7 @@ import type {
 } from '$lib/features/view-params/stores/useSortParam.ts';
 import type { UpNextSortOption } from '@trakt/api';
 
-// `how` is the URL's direction; an inverted sort requests the other one.
+// `how` is the URL's direction; an inverted sort orders the rows by the other one.
 type ProgressSort<K extends string> =
   & SortParam<K>
   & Readonly<{ label: () => string; inverted?: true }>;

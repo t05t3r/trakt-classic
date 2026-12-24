@@ -1,11 +1,12 @@
 import { afterNavigate } from '$app/navigation';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
+import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { ITEMS_URL } from '$mocks/data/users/ITEMS_URL.ts';
 import { LIST_ID } from '$mocks/data/users/LIST_ID.ts';
+import { LIST_REF } from '$mocks/data/users/LIST_REF.ts';
 import { server } from '$mocks/server.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
@@ -62,7 +63,7 @@ const lastingQuery = probeQuery({
 });
 
 const LIST_ACTION = InvalidateAction.ListedIn(LIST_ID);
-const LIST_QUERY = userListItemIdsQuery({ userId: 'me', listId: LIST_ID });
+const LIST_QUERY = listItemIdsQuery({ list: LIST_REF });
 
 // The second page waits for the spec, so the wait can be read while it loads.
 function serveGrownList(second: () => Response) {

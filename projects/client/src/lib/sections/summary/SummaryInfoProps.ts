@@ -22,4 +22,8 @@ export type SummaryInfoProps = {
   links: ReadonlyArray<ExternalLink>;
   sections: ReadonlyArray<InfoSection>;
   switcher?: Snippet;
+  // The current section, given in place of the one the scroll reaches.
+  activeId?: string;
+  // A toolbar above the grid, its row lined up with the info column.
+  band?: Snippet;
 };

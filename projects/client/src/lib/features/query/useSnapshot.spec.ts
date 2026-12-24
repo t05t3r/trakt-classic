@@ -3,9 +3,10 @@ import type {
   SectionStatus,
 } from '$lib/components/feedback/SectionStatus.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
+import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
 import { ITEMS_URL } from '$mocks/data/users/ITEMS_URL.ts';
 import { LIST_ID } from '$mocks/data/users/LIST_ID.ts';
+import { LIST_REF } from '$mocks/data/users/LIST_REF.ts';
 import { server } from '$mocks/server.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
@@ -37,7 +38,7 @@ import {
 } from './useSnapshot.ts';
 
 const ACTION = InvalidateAction.ListedIn(LIST_ID);
-const QUERY_KEY = userListItemIdsQuery({ userId: 'me', listId: LIST_ID })
+const QUERY_KEY = listItemIdsQuery({ list: LIST_REF })
   .queryKey;
 
 function serveOnePage(ids: ReadonlyArray<number>) {
@@ -64,11 +65,11 @@ function snapshotStore(whileUnsettled: 'hold' | 'unknown' = 'hold') {
     client: useQueryClient(),
     waitForUnobserved: useWaitForUnobserved(),
     first: useSnapshot(
-      userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+      listItemIdsQuery({ list: LIST_REF }),
       { select: idsOf, whileUnsettled },
     ),
     second: useSnapshot(
-      userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+      listItemIdsQuery({ list: LIST_REF }),
       { select: idsOf, whileUnsettled },
     ),
   }));
@@ -210,11 +211,11 @@ function statusStore(select = idsOf) {
     ...useInvalidator(),
     waitForQueriesIdle: useWaitForQueriesIdle(),
     status: useSnapshotStatus(
-      userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+      listItemIdsQuery({ list: LIST_REF }),
       { select, isEmpty: (ids) => ids.length === 0 },
     ),
     second: useSnapshotStatus(
-      userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+      listItemIdsQuery({ list: LIST_REF }),
       { select, isEmpty: (ids) => ids.length === 0 },
     ),
   }));
@@ -280,7 +281,7 @@ describe('useSnapshotStatus', () => {
     function neverEmptyStore() {
       return renderStore(() => ({
         status: useSnapshotStatus(
-          userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+          listItemIdsQuery({ list: LIST_REF }),
           { select: idsOf },
         ),
       }));
@@ -316,7 +317,7 @@ describe('useSnapshotStatus', () => {
     > = { select: idsOf };
     const { status } = await renderStore(() => ({
       status: useSnapshotStatus(
-        userListItemIdsQuery({ userId: 'me', listId: LIST_ID }),
+        listItemIdsQuery({ list: LIST_REF }),
         snapshot,
       ),
     }));

@@ -4,6 +4,7 @@ import { pageHeaders } from '$mocks/pageHeaders.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
+import { FOREIGN_LIST_ID_URL } from '$mocks/data/lists/FOREIGN_LIST_ID_URL.ts';
 import { FOREIGN_LIST_ITEMS_URL } from '$mocks/data/lists/FOREIGN_LIST_ITEMS_URL.ts';
 import { FOREIGN_LIST_URL } from '$mocks/data/lists/FOREIGN_LIST_URL.ts';
 import { ForeignListItemsResponseMock } from '$mocks/data/lists/response/ForeignListItemsResponseMock.ts';
@@ -14,6 +15,7 @@ import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mappe
 import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
+import { LikedListsResponseMock } from '$mocks/data/users/response/LikedListsResponseMock.ts';
 import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
 import { RatedShowsResponseMock } from '$mocks/data/users/response/RatedShowsResponseMock.ts';
 import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShowsResponseMock.ts';
@@ -40,6 +42,7 @@ import { HISTORY_EPISODES_URL } from '$mocks/data/users/HISTORY_EPISODES_URL.ts'
 import { HISTORY_MOVIES_URL } from '$mocks/data/users/HISTORY_MOVIES_URL.ts';
 import { HISTORY_SHOWS_URL } from '$mocks/data/users/HISTORY_SHOWS_URL.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
+import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
 import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
@@ -209,7 +212,19 @@ export const users = [
       }),
   ),
   http.get(
+    LIKED_LISTS_URL,
+    () =>
+      HttpResponse.json(LikedListsResponseMock, {
+        headers: pageHeaders(),
+      }),
+  ),
+  http.get(
     FOREIGN_LIST_URL,
+    () => HttpResponse.json(ForeignListSummaryResponseMock),
+  ),
+  // A progress link names the List by its numeric id.
+  http.get(
+    FOREIGN_LIST_ID_URL,
     () => HttpResponse.json(ForeignListSummaryResponseMock),
   ),
   http.get(FOREIGN_LIST_ITEMS_URL, ({ request }) => {

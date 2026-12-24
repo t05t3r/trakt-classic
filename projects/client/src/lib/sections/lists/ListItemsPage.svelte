@@ -7,9 +7,9 @@
   import type { ListItemsPageProps, RowOf } from './ListItemsPageProps.ts';
   import ListItemsSection from './ListItemsSection.svelte';
   import type { ListItemsSectionReading } from './ListItemsSectionProps.ts';
-  import ListReader from './ListReader.svelte';
+  import ListReader from '$lib/features/query/ListReader.svelte';
   import ReadingHold from './ReadingHold.svelte';
-  import { type HeldReading, holdShownReading } from './_internal/holdShownReading.ts';
+  import { type HeldReading, holdShownReading } from './holdShownReading.ts';
 
   const {
     values,

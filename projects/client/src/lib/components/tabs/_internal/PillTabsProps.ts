@@ -2,7 +2,7 @@ import type { Snippet } from 'svelte';
 
 type PillTab<K extends string> = {
   value: K;
-  text: string;
+  label: string;
   // Formatted by the caller: a number, or a label such as "30 Days".
   count?: string;
 };

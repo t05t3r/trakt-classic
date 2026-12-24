@@ -39,8 +39,6 @@
 </ul>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
   .trakt-episode-squares {
     display: flex;
     flex-wrap: wrap;
@@ -51,8 +49,6 @@
   }
 
   .episode-square {
-    @include inherited-link-style;
-
     display: flex;
     align-items: center;
     justify-content: center;
@@ -64,6 +60,7 @@
     color: var(--color-text-primary);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-heading);
+    text-decoration: none;
 
     &[data-state='watched'] {
       background-color: var(--color-action-watch);

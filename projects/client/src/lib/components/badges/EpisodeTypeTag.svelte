@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
-  import { EPISODE_TYPE_TEXT } from './_internal/EPISODE_TYPE_TEXT.ts';
+  import { EPISODE_TYPE_TEXT } from './EPISODE_TYPE_TEXT.ts';
 
   const { type }: { type: EpisodeType } = $props();
 

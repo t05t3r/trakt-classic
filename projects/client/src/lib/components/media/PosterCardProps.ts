@@ -4,14 +4,16 @@ import type { Snippet } from 'svelte';
 export type PosterCardMedia =
   | { type: 'movie'; title: string; year?: number }
   | { type: 'show'; title: string; year?: number }
-  | { type: 'season'; show: string; number: number }
+  | { type: 'season'; show: string; showYear?: number; number: number }
   | {
     type: 'episode';
     show: string;
+    showYear?: number;
     season: number;
     number: number;
     title: string;
-  };
+  }
+  | { type: 'person'; name: string };
 
 // Each snippet clips its own overflow: the heading around it clips nothing.
 export type PosterCardSubtitles =
@@ -38,12 +40,14 @@ export type PosterCardProps =
     href: Pathname;
     droppedAt?: Date;
     image: Snippet;
-    // A last dimmer line in the poster's tooltip.
+    // A last dimmer line in the card's tooltip.
     tooltipLine?: string;
     // Centred over the poster's top edge, outside the poster link.
     rank?: Snippet;
     actions?: Snippet;
     badges?: Snippet;
     progress?: Snippet;
+    // Tags under the title, each with the gap a CaptionTag leaves after it.
+    chips?: Snippet;
   }
   & PosterCardSubtitles;

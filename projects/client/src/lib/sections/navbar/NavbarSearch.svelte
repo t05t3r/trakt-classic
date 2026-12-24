@@ -1,71 +1,82 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
+  import { beforeNavigate } from '$app/navigation';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
+  import { isSearchShortcut } from './_internal/isSearchShortcut.ts';
+  import SearchPanel from './_internal/SearchPanel.svelte';
+
+  let isOpen = $state(false);
+  let term = $state('');
+  let trigger: HTMLButtonElement | undefined = $state();
+
+  const open = () => {
+    isOpen = true;
+  };
+
+  const openFromTrigger = () => {
+    // Safari does not focus a pressed button, and the close returns the focus to what held it.
+    trigger?.focus();
+    open();
+  };
+
+  const openFromShortcut = (event: KeyboardEvent) => {
+    // The slash that opened the panel may still be held once the focus is in the field.
+    if (isOpen && event.repeat && event.key === '/') event.preventDefault();
+    if (!isSearchShortcut(event)) return;
+
+    event.preventDefault();
+    open();
+  };
+
+  beforeNavigate(() => {
+    isOpen = false;
+  });
 </script>
 
-<form
+<svelte:window onkeydown={openFromShortcut} />
+
+<button
+  bind:this={trigger}
   class="trakt-navbar-search"
-  role="search"
-  action={resolve(UrlBuilder.search())}
-  method="get"
+  type="button"
+  aria-haspopup="dialog"
+  aria-expanded={isOpen}
+  aria-label={m.input_label_search()}
+  onclick={openFromTrigger}
 >
-  <IconSearch class="navbar-search-glyph" aria-hidden="true" />
-  <input
-    class="navbar-search-input"
-    type="search"
-    name="query"
-    placeholder={m.text_search_placeholder()}
-    aria-label={m.input_label_search()}
-  />
-</form>
+  <IconSearch aria-hidden="true" />
+</button>
+
+<SearchPanel bind:open={isOpen} bind:term />
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
   .trakt-navbar-search {
-    position: relative;
     justify-self: start;
+    display: grid;
+    place-items: center;
+    width: var(--ni-40);
+    height: var(--ni-40);
+    padding: var(--ni-0);
+    border: none;
+    border-radius: var(--border-radius-l);
+    background: none;
+    color: var(--color-text-primary);
+    cursor: pointer;
 
-    :global(.navbar-search-glyph) {
-      position: absolute;
-      inset-block-start: var(--ni-15);
-      inset-inline-start: var(--ni-14);
-      width: var(--ni-14);
-      height: var(--ni-14);
-      color: var(--color-text-primary);
-      stroke-width: var(--icon-stroke-chrome);
-      pointer-events: none;
+    &[aria-expanded='true'] {
+      background: var(--color-surface-menu);
     }
 
-    .navbar-search-input {
-      width: var(--search-width);
-      height: var(--search-height);
-      padding-block: var(--ni-0);
-      padding-inline: var(--ni-40) var(--ni-16);
-      box-sizing: border-box;
-      border: none;
-      border-radius: var(--border-radius-l);
-      background: var(--color-overlay-light);
-      backdrop-filter: blur(var(--blur-header));
-      color: var(--color-text-primary);
-      font-size: var(--font-size-nav);
-      line-height: var(--search-height);
-      appearance: none;
-
-      &::placeholder {
-        color: var(--color-text-tertiary);
-        opacity: 1;
-      }
-
-      &::-webkit-search-cancel-button {
-        appearance: none;
+    @include for-mouse {
+      &:hover {
+        background: var(--color-surface-menu);
       }
     }
 
-    @include for-desktop-lg-and-below {
-      display: none;
+    :global(svg) {
+      @include navbar-glyph;
     }
   }
 </style>

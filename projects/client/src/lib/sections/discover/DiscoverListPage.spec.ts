@@ -8,17 +8,17 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { pageMetaOf } from '$test/beds/lists/pageMetaOf.ts';
 import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
+import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { screen, within } from '@testing-library/svelte';
-import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import DiscoverListPage from './DiscoverListPage.svelte';
 import type { DiscoverListPageProps } from './DiscoverListPageProps.ts';
@@ -54,7 +54,7 @@ function renderPage(overrides: Partial<DiscoverListPageProps> = {}) {
 }
 
 const bodyOf = (container: HTMLElement) =>
-  assertDefined(container.querySelector<HTMLElement>('.trakt-discover-list'));
+  assertDefined(container.querySelector<HTMLElement>('.trakt-frame-grid'));
 
 describe('section: DiscoverListPage', () => {
   it.each(
@@ -212,6 +212,15 @@ describe('section: DiscoverListPage', () => {
     );
   });
 
+  // The column counts and the phone divider are CSS keyed on these marks.
+  it('should lay the cards out in 4, 3, 3, 2 and 1 columns with no phone divider', () => {
+    const { container } = renderPage();
+
+    const grid = posterGrid(container);
+    expect(frameGridColumns(grid)).toEqual(['4', '3', '3', '2', '1']);
+    expect(grid).toHaveAttribute('data-phone-divider', 'none');
+  });
+
   it('should give the Hide icon to each card whose row carries the recommendation to hide', async () => {
     const [heretic, matrix] = ROWS;
     renderPage({
@@ -247,6 +256,17 @@ describe('section: DiscoverListPage', () => {
     expect(container.querySelector('.trakt-poster-grid')).toBeNull();
   });
 
+  it('should read busy only while the page loads', async () => {
+    const { container, rerender } = renderPage({ status: { kind: 'loading' } });
+    const busy = () => container.querySelectorAll('[aria-busy="true"]');
+
+    expect(busy()).toHaveLength(1);
+
+    await rerender(PROPS);
+
+    expect(busy()).toHaveLength(0);
+  });
+
   it('should show the empty box, with the text its composer gives, when the list is empty', () => {
     const { container } = renderPage({ status: { kind: 'empty' } });
 
@@ -255,39 +275,16 @@ describe('section: DiscoverListPage', () => {
     expect(container.querySelector('.trakt-poster-grid')).toBeNull();
   });
 
-  it('should show the error box with a retry that runs the read again, its focus held on the body', async () => {
-    const retry = vi.fn();
-    const { container, rerender } = renderPage({
-      status: { kind: 'error', retry },
-    });
+  // The 10px around the box are CSS keyed on this class and this property.
+  it.each([
+    { box: 'empty', status: { kind: 'empty' } } as const,
+    { box: 'error', status: FAILED_STATUS },
+  ])('should inset the $box box by 10px', ({ status }) => {
+    const { container } = renderPage({ status });
 
-    expect(screen.getByText("Couldn't load this section.")).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await rerender({ ...PROPS, status: { kind: 'loading' } });
-
-    expect(retry).toHaveBeenCalledOnce();
-    expect(bodyOf(container)).toHaveFocus();
+    const body = bodyOf(container);
+    expect(body).toHaveClass('is-state');
+    expect(getComputedStyle(body).getPropertyValue('--frame-grid-state-margin'))
+      .toBe('var(--ni-10)');
   });
-
-  it.each(REMOVALS)(
-    "should hand the focus to the next card's first control when a card leaves, where removal $removal",
-    async ({ emulate }) => {
-      const { container, rerender } = renderPage();
-      const [leaving, staying] = posterGridCells(container);
-      const control = assertDefined(
-        within(assertDefined(leaving)).getAllByRole('link').at(0),
-      );
-      emulate();
-
-      control.focus();
-      await rerender({
-        ...PROPS,
-        status: { kind: 'ready', data: ROWS.slice(1) },
-      });
-
-      expect(leaving?.isConnected).toBe(false);
-      expect(within(assertDefined(staying)).getAllByRole('link').at(0))
-        .toHaveFocus();
-    },
-  );
 });

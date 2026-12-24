@@ -4,7 +4,7 @@ import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts'
 import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
 import { addToListRequest } from '$lib/requests/queries/users/addToListRequest.ts';
 import { removeFromListRequest } from '$lib/requests/queries/users/removeFromListRequest.ts';
-import { userListItemIdsQuery } from '$lib/requests/queries/users/userListItemIdsQuery.ts';
+import { ownListItemIdsQuery } from '$lib/requests/queries/lists/ownListItemIdsQuery.ts';
 import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';
@@ -25,10 +25,7 @@ export function useListMembership(
     listId: list.id,
   } as const;
   const body = toBulkPayload(type, [id]);
-  const listItemsQuery = userListItemIdsQuery({
-    userId: 'me',
-    listId: list.id,
-  });
+  const listItemsQuery = ownListItemIdsQuery(list.id);
   const listedKeys$ = useSnapshot(listItemsQuery, {
     select: (items) =>
       new Set(items.map((item) => toTargetKey(item.type, item.id))),

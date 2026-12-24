@@ -17,6 +17,7 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
+import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -61,8 +62,7 @@ async function renderCard(props: MediaFanartCardProps) {
     { props },
   );
   await userLoaded;
-  const cardNow = () =>
-    assertDefined(container.querySelector<HTMLElement>('.trakt-fanart-card'));
+  const cardNow = () => fanartCardOf(container);
 
   return { card: cardNow(), cardNow, rerender };
 }
@@ -142,15 +142,15 @@ describe('component: MediaFanartCard', () => {
     expect(card).toHaveAttribute('data-show-line', 'always');
   });
 
-  it('should pass the show line and titles options to the card', async () => {
+  it('should pass the show line and card title options to the card', async () => {
     const { card } = await renderCard({
       ...SILO_EPISODE,
       showLine: 'phone',
-      titles: 'phone',
+      cardTitle: 'phone',
     });
 
     expect(card).toHaveAttribute('data-show-line', 'phone');
-    expect(card).toHaveAttribute('data-titles', 'phone');
+    expect(card).toHaveAttribute('data-card-title', 'phone');
   });
 
   it('should leave the art undimmed, with no logo, by default', async () => {

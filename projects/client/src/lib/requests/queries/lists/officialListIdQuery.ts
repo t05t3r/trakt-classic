@@ -6,8 +6,8 @@ import z from 'zod';
 
 type OfficialListIdParams = { slug: string } & ApiParams;
 
-// The search answers at most 50 results to one request, whatever limit it is asked for.
-const SEARCH_LIMIT = 50;
+// The search caps a request at 50 rows only without a token, and ours carry one.
+const SEARCH_LIMIT = 100;
 
 const officialListIdRequest = ({ fetch, slug }: OfficialListIdParams) =>
   api({ fetch }).search.query({

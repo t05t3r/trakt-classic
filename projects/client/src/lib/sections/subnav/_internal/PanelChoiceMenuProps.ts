@@ -8,7 +8,7 @@ type PanelChoiceMenuFrame<K extends string> =
   >
   & {
     // Never holds `allValue`.
-    choices: ReadonlyArray<{ value: K; label: string }>;
+    choices: ComponentProps<typeof ChoiceMenu<K>>['choices'];
   };
 
 // Only the All row, labelled by `all`, picks `allValue`, so without one a change is always a choice.

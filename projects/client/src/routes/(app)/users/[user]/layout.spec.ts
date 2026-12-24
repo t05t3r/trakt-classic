@@ -60,7 +60,25 @@ describe('load: users layout', () => {
     ).toBe(404);
   });
 
+  it.each(['liked-lists', 'liked-lists/official'])(
+    "should redirect me's %s to the signed-in user's slug",
+    async (tab) => {
+      await expect(load(eventFor(`/users/me/${tab}`))).rejects
+        .toMatchObject({ status: 307, location: `/users/${SLUG}/${tab}` });
+    },
+  );
+
+  it.each(['liked-lists', 'liked-lists/official'])(
+    "should pass the signed-in user's own %s",
+    async (tab) => {
+      await expect(load(eventFor(`/users/${SLUG}/${tab}`))).resolves
+        .toBeUndefined();
+    },
+  );
+
   it.each([
+    'liked-lists',
+    'liked-lists/official',
     'watchlist',
     'favorites',
     'history',

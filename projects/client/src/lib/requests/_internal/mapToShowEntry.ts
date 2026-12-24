@@ -83,5 +83,6 @@ export function mapToShowEntry(
     homepage: prependHttps(show.homepage),
     socialMedia: mapToSocialMedia(show),
     updatedAt: show.updated_at ? new Date(show.updated_at) : undefined,
+    lastAiredAt: show.last_aired ? new Date(show.last_aired) : undefined,
   };
 }

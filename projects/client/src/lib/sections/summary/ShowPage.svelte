@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
   import RecentEpisodesBlock from '$lib/features/summary/components/RecentEpisodesBlock.svelte';
   import SeasonsBlock from '$lib/features/summary/components/SeasonsBlock.svelte';
   import { useRecentEpisodes } from '$lib/features/summary/stores/useRecentEpisodes.ts';
@@ -9,7 +9,7 @@
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import type { AnchoredSection } from './_internal/SummaryFrameProps.ts';
-  import { toExternalLinks } from './_internal/toExternalLinks.ts';
+  import { toShowHead } from './_internal/toShowHead.ts';
   import { toShowStatsRows } from './_internal/toShowStatsRows.ts';
 
   const { slug }: { slug: string } = $props();
@@ -28,6 +28,7 @@
     earliestReleaseDate,
     relatedStatus,
     listsStatus,
+    listsCount,
   } = useShow(fromRune(() => slug));
   const recentEpisodesStatus = useRecentEpisodes(fromRune(() => slug));
 
@@ -52,9 +53,7 @@
     }],
   );
 
-  const media = $derived(
-    $show ? toMediaCard({ type: 'show', show: $show }).target : undefined,
-  );
+  const head = $derived($show ? toShowHead({ show: $show }) : undefined);
 </script>
 
 {#snippet recentEpisodesContent()}
@@ -74,17 +73,9 @@
   {/if}
 {/snippet}
 
-{#if $show && media}
+{#if $show && head}
   <SummaryFrame
-    {media}
-    pageTitle={m.page_title_show({ title: $show.title })}
-    hero={{
-      backdrop: $show.cover.url.full,
-      title: $show.title,
-      year: $show.year,
-      certification: $show.certification,
-    }}
-    poster={{ src: $show.poster.url.thumb, title: $show.title }}
+    {...head}
     stats={$stats}
     ratings={{
       rating: $showRatings,
@@ -97,9 +88,12 @@
       trailer: $show.trailer,
     }}
     progress={$progressStatus}
-    links={toExternalLinks({ ...$show, type: 'show' })}
     cast={$castStatus}
-    lists={$listsStatus}
+    lists={{
+      status: $listsStatus,
+      urlOf: (type) => UrlBuilder.titleLists(UrlBuilder.show(slug), type),
+      count: $listsCount,
+    }}
     related={$relatedStatus}
     comments={{
       status: $commentsStatus,

@@ -1,3 +1,4 @@
+import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
 import { goto } from '$app/navigation';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
@@ -8,7 +9,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -138,11 +139,11 @@ describe('store: useHistoryParams', () => {
     });
 
     it('should fall back to the path once the filter is cleared', async () => {
-      followReplaces(HISTORY_PATH);
+      followNavigations(HISTORY_PATH);
       const { params, setMovie } = await renderStore(() => ({
         params: useHistoryParams(valueObservable('')),
         setMovie: useViewParam({
-          movie: { values: () => true, fallback: null },
+          movie: ANY_VALUE,
         }).set,
       }));
       const types = collectStates(params.type);
@@ -230,11 +231,11 @@ describe('store: useHistoryParams', () => {
     });
 
     it('should emit a new range only when a range param changes', async () => {
-      followReplaces(HISTORY_PATH);
+      followNavigations(HISTORY_PATH);
       const { params, setStart } = await renderStore(() => ({
         params: useHistoryParams(valueObservable('')),
         setStart: useViewParam({
-          start_at: { values: () => true, fallback: null },
+          start_at: ANY_VALUE,
         }).set,
       }));
       const ranges = collectStates(params.range);
@@ -325,7 +326,7 @@ describe('store: useHistoryParams', () => {
     });
 
     it('should read the written range back', async () => {
-      followReplaces(HISTORY_PATH);
+      followNavigations(HISTORY_PATH);
       const params = await renderParams();
       const ranges = collectStates(params.range);
 

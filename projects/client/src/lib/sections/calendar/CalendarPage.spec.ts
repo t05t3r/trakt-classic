@@ -27,7 +27,7 @@ import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
@@ -154,7 +154,7 @@ describe('section: CalendarPage', () => {
 
   it('should title the document Calendar while the history loads under a newly picked hide', async () => {
     stubClientRects();
-    followReplaces('/calendars');
+    followNavigations('/calendars');
     serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
     const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
     renderPage();

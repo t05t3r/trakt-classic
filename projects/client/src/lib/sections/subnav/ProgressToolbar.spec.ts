@@ -48,7 +48,7 @@ describe('section: ProgressToolbar', () => {
         await renderToolbar({ filters });
 
         expect(button(`View: ${view}`)).toHaveTextContent(
-          new RegExp(`^${view}$`),
+          new RegExp(`^View: ${view}$`),
         );
         await openMenuByClick(`View: ${view}`, 'View');
 

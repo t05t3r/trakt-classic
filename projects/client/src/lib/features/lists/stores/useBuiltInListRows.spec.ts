@@ -22,7 +22,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { http } from 'msw';
-import { filter, firstValueFrom, map, type Observable } from 'rxjs';
+import { firstValueFrom, map, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {
   type BuiltInListRow,
@@ -33,13 +33,9 @@ import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 const countOf = (row: Observable<BuiltInListRow>) =>
   readKnown(row.pipe(map(({ count }) => count)));
 
-const thumbsOf = (row: Observable<BuiltInListRow>) =>
-  firstValueFrom(
-    row.pipe(
-      map(({ posters }) => posters.map((poster) => poster.url.thumb)),
-      filter((thumbs) => thumbs.length > 0),
-    ),
-  );
+const thumbsOf = async (row: Observable<BuiltInListRow>) =>
+  (await readKnown(row.pipe(map(({ posters }) => posters))))
+    .map((poster) => poster.url.thumb);
 
 describe('store: useBuiltInListRows', () => {
   describe('watchlist', () => {
@@ -50,23 +46,30 @@ describe('store: useBuiltInListRows', () => {
       expect(await countOf(watchlist)).toBe(4);
     });
 
-    it('should read the row at once, blank while the watchlist loads', async () => {
+    it('should read the row at once, its count and posters unknown while the watchlist loads', async () => {
       holdRequest({ method: 'get', url: WATCHLIST_URL });
       const { watchlist } = await renderStore(() => useBuiltInListRows());
 
       expect(await firstValueFrom(watchlist)).toEqual({
         count: undefined,
-        posters: [],
+        posters: undefined,
       });
     });
 
-    it('should leave the row blank when the watchlist fails', async () => {
+    it('should leave the posters unknown when the watchlist fails', async () => {
       server.use(http.get(WATCHLIST_URL, notFound));
 
       expect(await readSettled(() => useBuiltInListRows().watchlist)).toEqual({
         count: undefined,
-        posters: [],
+        posters: undefined,
       });
+    });
+
+    it('should read no posters for an empty watchlist', async () => {
+      servePaged({ url: WATCHLIST_URL, body: [] });
+      const { watchlist } = await renderStore(() => useBuiltInListRows());
+
+      expect(await thumbsOf(watchlist)).toEqual([]);
     });
 
     it("should fan the preview's posters in rank order, an episode's its show's", async () => {

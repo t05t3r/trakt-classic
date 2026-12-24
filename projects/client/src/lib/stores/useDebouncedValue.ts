@@ -1,21 +1,13 @@
-import {
-  debounceTime,
-  distinctUntilChanged,
-  merge,
-  share,
-  skip,
-  Subject,
-  take,
-} from 'rxjs';
+import { debounceAfterFirst } from '$lib/utils/store/debounceAfterFirst.ts';
+import { distinctUntilChanged, Subject } from 'rxjs';
 
 export function useDebouncedValue<T>(delay: number) {
   const value = new Subject<T | Nil>();
 
-  const shared = value.pipe(share());
-  const debounced = merge(
-    shared.pipe(take(1)),
-    shared.pipe(skip(1), debounceTime(delay)),
-  ).pipe(distinctUntilChanged());
+  const debounced = value.pipe(
+    debounceAfterFirst(delay),
+    distinctUntilChanged(),
+  );
 
   return {
     subscribe: debounced.subscribe.bind(debounced),

@@ -1,3 +1,4 @@
+import type { ProgressListEntry } from '$lib/features/progress/ProgressReading.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
@@ -152,6 +153,62 @@ describe('component: ProgressRow', () => {
         .toHaveAttribute('aria-haspopup', 'menu');
     },
   );
+
+  describe('a row added for a show never started', () => {
+    // Nothing watched of Silo, which the served progress lacks.
+    const ADDED_ROW: ProgressListEntry = {
+      ...SILO_WATCHED_PROGRESS,
+      completed: 0,
+      plays: 0,
+      minutesWatched: 0,
+      lastWatchedAt: null,
+      nextEpisode: null,
+      lastEpisode: null,
+      isAdded: true,
+    };
+
+    it('should draw the show at 0%, with its own card and no last episode watched', async () => {
+      const row = await renderRow({ row: ADDED_ROW });
+
+      expect(within(row).getByRole('progressbar'))
+        .toHaveAttribute('aria-valuenow', '0');
+      expect(row.querySelector('.trakt-stat-row'))
+        .toHaveTextContent(/^0 \/ 17 watched 0 plays 0m watched /);
+      expect(row.querySelector('.trakt-last-watched-pill')).toBeNull();
+      expect(rowCard(row)).toHaveAttribute('data-type', 'show');
+    });
+
+    it.each([
+      {
+        name: 'an added row',
+        menus: 'no status menu and no season menu',
+        row: ADDED_ROW,
+        statuses: 0,
+        seasonMenus: 0,
+      },
+      {
+        name: 'a served row',
+        menus: 'its status menu and a menu per season',
+        row: SILO_WATCHED_PROGRESS,
+        statuses: 1,
+        seasonMenus: 2,
+      },
+    ])(
+      'should give $name $menus',
+      async ({ row: entry, statuses, seasonMenus }) => {
+        const row = await renderRow({ row: entry });
+
+        await openSeasons(row);
+
+        expect(within(row).queryAllByRole('button', { name: 'Watching' }))
+          .toHaveLength(statuses);
+        expect(
+          within(row).queryAllByRole('button', { name: /^Season \d actions$/ }),
+        )
+          .toHaveLength(seasonMenus);
+      },
+    );
+  });
 
   it("should line up the row's stats under its bar", async () => {
     const row = await renderRow();

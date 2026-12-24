@@ -7,7 +7,7 @@ type PartitionByDroppedParams<T> = {
   isPending: PendingDropLookup;
 };
 
-export type DroppedPartition<T> = Readonly<{
+type DroppedPartition<T> = Readonly<{
   watched: ReadonlyArray<T>;
   dropped: ReadonlyArray<T & { hiddenAt: Date }>;
 }>;

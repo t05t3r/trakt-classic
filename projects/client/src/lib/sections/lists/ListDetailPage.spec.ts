@@ -146,6 +146,35 @@ describe('section: ListDetailPage', () => {
     );
   });
 
+  it("should show the List's runtime from its summary's latest read, not the one it was handed", async () => {
+    servePaged({
+      url: FOREIGN.summaryRead.url,
+      body: { ...FOREIGN.summaryRead.response, total_runtime: 125 },
+    });
+    await renderPage({
+      ...FOREIGN,
+      summary: { ...FOREIGN.summary, totalRuntime: 90 },
+    });
+
+    await waitFor(() =>
+      expect(countStat('Runtime')).toHaveTextContent(/^2h 5m Runtime$/)
+    );
+  });
+
+  it("should hand the toolbar the List's likes and comments", async () => {
+    servePaged({
+      url: FOREIGN.itemsRead.url,
+      body: PartlyWatchedWatchlistResponseMock,
+      itemCount: 3,
+    });
+    await renderPage(FOREIGN);
+
+    await waitFor(() =>
+      expect(countStat('Likes')).toHaveTextContent(/^892 Likes$/)
+    );
+    expect(countStat('Comments')).toHaveTextContent(/^2 Comments$/);
+  });
+
   it('should show the empty text for an empty List', async () => {
     servePaged({ url: FOREIGN.itemsRead.url, body: [] });
     await renderPage(FOREIGN);

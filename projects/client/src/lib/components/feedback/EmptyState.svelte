@@ -21,5 +21,6 @@
     font-size: var(--font-size-text);
     font-style: italic;
     line-height: var(--line-height-text);
+    overflow-wrap: anywhere;
   }
 </style>

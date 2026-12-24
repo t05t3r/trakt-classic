@@ -13,6 +13,7 @@
 
   const {
     title,
+    titleMenu,
     prev,
     next,
     loading = false,
@@ -63,44 +64,67 @@
   </span>
 {/snippet}
 
+{#snippet prevSide()}
+  {#if prev?.href}
+    {@render step({
+      href: prev.href,
+      label: prev.label,
+      rel: 'prev',
+      caret: IconCaretLeftFilled,
+      glyphBox: PREV_GLYPH_BOX,
+    })}
+  {:else if prev}
+    <!-- Held empty, so the title starts at the same x on every page of a paged list. -->
+    <span class="sidenav-page-step" data-rel="prev" aria-hidden="true"></span>
+  {/if}
+{/snippet}
+
+{#snippet nextSide()}
+  {#if next?.href}
+    {@render step({
+      href: next.href,
+      label: next.label,
+      rel: 'next',
+      caret: IconCaretRightFilled,
+      glyphBox: NEXT_GLYPH_BOX,
+      after: loading ? spinner : undefined,
+    })}
+  {/if}
+  {#if loading && !next?.href}
+    {@render spinner()}
+  {/if}
+{/snippet}
+
+{#snippet end()}
+  {#if eye || controls}
+    <div class="sidenav-title-end">
+      <span class="sidenav-title-controls">
+        {@render controls?.()}
+        {#if eye}
+          <WatchedFilterMenu {...eye} align="end" glyph="filled" />
+        {/if}
+      </span>
+    </div>
+  {/if}
+{/snippet}
+
 <div class="trakt-sidenav" class:is-collapsed={!collapse.expanded}>
-  <div class="sidenav-title">
-    <!-- Flush to the title, so no word space shifts it or widens a caret's gap. -->
-    {#if prev?.href}
-      {@render step({
-        href: prev.href,
-        label: prev.label,
-        rel: 'prev',
-        caret: IconCaretLeftFilled,
-        glyphBox: PREV_GLYPH_BOX,
-      })}
-    {:else if prev}
-      <!-- Held empty, so the title starts at the same x on every page of a paged list. -->
-      <span class="sidenav-page-step" data-rel="prev" aria-hidden="true"></span>
-    {/if}<h1 class="sidenav-heading">{title}</h1>{#if next?.href}
-      {@render step({
-        href: next.href,
-        label: next.label,
-        rel: 'next',
-        caret: IconCaretRightFilled,
-        glyphBox: NEXT_GLYPH_BOX,
-        after: loading ? spinner : undefined,
-      })}
-    {/if}
-    {#if loading && !next?.href}
-      {@render spinner()}
-    {/if}
-    {#if eye || controls}
-      <div class="sidenav-title-end">
-        <span class="sidenav-title-controls">
-          {@render controls?.()}
-          {#if eye}
-            <WatchedFilterMenu {...eye} align="end" glyph="filled" />
-          {/if}
-        </span>
-      </div>
-    {/if}
-  </div>
+  {#if titleMenu}
+    <h1 class="sidenav-label">{title}</h1>
+    <div class="sidenav-title has-menu">
+      <!-- Each side is a line box in the title's font, which centres its caret on the x-height. -->
+      <div class="sidenav-title-side">{@render prevSide()}</div>
+      <div class="sidenav-title-menu">{@render titleMenu()}</div>
+      <div class="sidenav-title-side">{@render nextSide()}</div>
+      {@render end()}
+    </div>
+  {:else}
+    <div class="sidenav-title">
+      <!-- Flush to the title, so no word space shifts it or widens a caret's gap. -->
+      {@render prevSide()}<h1 class="sidenav-heading">{title}</h1>{@render nextSide()}
+      {@render end()}
+    </div>
+  {/if}
   <div class="sidenav-description">
     {#if description}
       <h2 class="sidenav-subheading">{@render description()}</h2>
@@ -120,7 +144,8 @@
       transition: visibility 0s linear var(--transition-default);
 
       // The page's only h1 stays in the accessibility tree; the slide puts it off-screen.
-      .sidenav-heading {
+      .sidenav-heading,
+      .sidenav-label {
         visibility: visible;
       }
     }
@@ -156,6 +181,12 @@
       display: inline;
       margin: var(--ni-0);
       font: inherit;
+    }
+
+    .sidenav-label {
+      @include sidenav-heading-look;
+
+      margin: var(--ni-0);
     }
 
     .sidenav-spinner {
@@ -210,20 +241,57 @@
         padding-inline: var(--sidenav-caret-gap) var(--ni-10);
       }
 
-      // Out of flow at the link's end, so loading moves nothing; the link's end padding is its gap from the caret.
+      // The link's end padding is its gap from the caret.
       .sidenav-spinner {
-        position: absolute;
-        inset-block: var(--ni-0);
-        inset-inline-start: 100%;
-        display: flex;
         margin-inline-start: var(--ni-0);
-        align-items: center;
       }
+    }
+
+    // Out of flow at the end of the caret's link or the title menu, so loading moves nothing.
+    .sidenav-page-step[data-rel='next'] .sidenav-spinner,
+    .sidenav-title-menu + .sidenav-title-side > .sidenav-spinner {
+      position: absolute;
+      inset-block: var(--ni-0);
+      inset-inline-start: 100%;
+      display: flex;
+      align-items: center;
     }
 
     // In the title's font, so its line box is the title's and the controls sit on the carets' line.
     .sidenav-title-end {
       float: inline-end;
+    }
+
+    // A row, so a long menu wraps beside its carets rather than below them.
+    .sidenav-title.has-menu {
+      display: flex;
+      align-items: flex-start;
+
+      .sidenav-title-side,
+      .sidenav-title-end {
+        flex: none;
+      }
+
+      .sidenav-title-menu {
+        min-inline-size: 0;
+      }
+
+      // On the menu's last line, where the spinner has nothing after it to cover.
+      .sidenav-title-menu + .sidenav-title-side {
+        // A spinner with no caret is out of flow here, so the empty side needs a line of height to centre it.
+        position: relative;
+        align-self: flex-end;
+        min-block-size: 1lh;
+
+        > .sidenav-spinner {
+          margin-inline-start: var(--ni-2);
+        }
+      }
+
+      .sidenav-title-end {
+        margin-inline-start: auto;
+        padding-inline-start: var(--ni-10);
+      }
     }
 
     // Positioned for the collapse tab's offsets, with no box of its own.

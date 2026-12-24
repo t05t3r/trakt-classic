@@ -29,6 +29,7 @@ import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { siloUnderId } from '$test/beds/request/siloUnderId.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { pagedItemsOf } from '$test/beds/store/pagedItemsOf.ts';
@@ -336,10 +337,7 @@ describe('store: useHistoryItems', () => {
       const ROWS = Array.from({ length: SHOW_COUNT }, (_, index) => ({
         ...SILO_PLAY_RESPONSE,
         id: index + 1,
-        show: {
-          ...ShowSiloResponseMock,
-          ids: { ...ShowSiloResponseMock.ids, trakt: index + 1 },
-        },
+        show: siloUnderId(index + 1),
       }));
 
       it.each([
@@ -448,10 +446,7 @@ describe('store: useHistoryItems', () => {
             lastWatchedAt: LATER,
           }),
           watchedProgressRow({
-            show: {
-              ...ShowSiloResponseMock,
-              ids: { ...ShowSiloResponseMock.ids, trakt: 99 },
-            },
+            show: siloUnderId(99),
             lastWatchedAt: null,
           }),
           watchedProgressRow({

@@ -19,7 +19,8 @@
 <button
   {...rest}
   type="button"
-  class="trakt-dropdown-button no-wrap"
+  class="trakt-dropdown-button"
+  class:no-wrap={variant !== 'title'}
   class:is-selected={selected}
   data-selected-tint={selectedTint}
   data-variant={variant}
@@ -66,6 +67,13 @@
       color: var(--color-text-tertiary);
     }
 
+    // Not a flex row, so a wrapped label's caret follows its last word.
+    &[data-variant='title'] {
+      display: inline-block;
+      font: inherit;
+      text-align: start;
+    }
+
     // A `glyph` keeps the size of its menu's glyph column.
     &[data-variant='icon']
       :global(svg:not(.dropdown-button-caret, .trakt-menu-glyph svg)) {
@@ -84,6 +92,7 @@
       flex-shrink: 0;
       width: var(--icon-size-dropdown-caret);
       height: var(--icon-size-dropdown-caret);
+      vertical-align: middle;
     }
   }
 </style>

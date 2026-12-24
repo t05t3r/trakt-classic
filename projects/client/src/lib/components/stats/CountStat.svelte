@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import type { CountStatProps } from './CountStatProps.ts';
 
@@ -9,24 +10,30 @@
     label,
     size,
     underCount,
-    wideLabel = false,
     variant,
+    labelShown = variant === 'row' ? 'always' : undefined,
     hint: ownHint,
+    onToggle,
+    pressed = false,
+    busy = false,
+    isInert = false,
   }: CountStatProps = $props();
 
+  const handleToggle = () => {
+    if (isInert) return;
+
+    onToggle?.();
+  };
+
   const tooltip = $derived(ownHint ?? (variant === 'row' ? undefined : label));
+  const toHint = () =>
+    tooltip === undefined ? undefined : { content: tooltip, detail: underCount };
 </script>
 
-<span
-  class="trakt-count-stat"
-  data-size={size}
-  data-label={wideLabel ? 'wide' : undefined}
-  data-variant={variant}
-  {@attach hint(() =>
-    tooltip === undefined ? undefined : { content: tooltip, detail: underCount }
-  )}
->
-  {#if glyph}
+{#snippet content()}
+  {#if busy}
+    <PendingSpinner />
+  {:else if glyph}
     {@render glyph('count-stat-glyph')}
   {:else if Glyph}
     <Glyph class="count-stat-glyph" aria-hidden="true" />
@@ -39,16 +46,50 @@
     {/if}
   </span>
   <span class="count-stat-label">{label}</span>
-  <!-- The tooltip shows it; read here too, since the stat takes no focus. -->
+  <!-- The tooltip shows it; read here too, for a stat that takes no focus. -->
   {#if underCount}
     <span class="count-stat-under-count">{underCount}</span>
   {/if}
-</span>
+{/snippet}
+
+{#if onToggle}
+  <button
+    type="button"
+    class="trakt-count-stat"
+    aria-pressed={pressed}
+    aria-busy={busy}
+    aria-disabled={isInert}
+    onclick={handleToggle}
+    data-size={size}
+    data-label={labelShown}
+    data-variant={variant}
+    {@attach hint(toHint)}
+  >
+    {@render content()}
+  </button>
+{:else}
+  <span
+    class="trakt-count-stat"
+    data-size={size}
+    data-label={labelShown}
+    data-variant={variant}
+    {@attach hint(toHint)}
+  >
+    {@render content()}
+  </span>
+{/if}
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
   .trakt-count-stat {
+    --count-stat-glyph-shown-size: var(
+      --count-stat-glyph-size,
+      var(--icon-size-count-stat)
+    );
+    --pending-spinner-size: var(--count-stat-glyph-shown-size);
+    --pending-spinner-stroke: var(--icon-stroke-chrome);
+
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -60,17 +101,49 @@
 
     :global(.count-stat-glyph) {
       flex: none;
-      width: var(--count-stat-glyph-size, var(--icon-size-count-stat));
-      height: var(--count-stat-glyph-size, var(--icon-size-count-stat));
+      width: var(--count-stat-glyph-shown-size);
+      height: var(--count-stat-glyph-shown-size);
       stroke-width: var(--icon-stroke-chrome);
     }
 
-    &[data-size='lg'] :global(.count-stat-glyph) {
-      width: var(--count-stat-glyph-size, var(--icon-size-count-stat-lg));
-      height: var(--count-stat-glyph-size, var(--icon-size-count-stat-lg));
+    :global(.trakt-pending-spinner) {
+      flex: none;
     }
 
-    &:not([data-label='wide'], [data-variant='row']) .count-stat-label {
+    &[data-size='lg'] {
+      --count-stat-glyph-shown-size: var(
+        --count-stat-glyph-size,
+        var(--icon-size-count-stat-lg)
+      );
+    }
+
+    &:is(button) {
+      padding: var(--ni-0);
+      border: none;
+      background: none;
+      cursor: pointer;
+      transition: color var(--transition-default);
+
+      @include for-mouse {
+        &:hover {
+          color: var(--color-text-primary);
+        }
+      }
+
+      // A phone's tap target, as tall as a list row's actions, that grows no line.
+      @include for-mobile {
+        &::before {
+          content: '';
+          position: absolute;
+          inset-block-start: 50%;
+          inset-inline: var(--ni-0);
+          block-size: var(--quick-icons-height-sm);
+          transform: translateY(-50%);
+        }
+      }
+    }
+
+    &:not([data-label]) .count-stat-label {
       @include visually-hidden;
     }
 
@@ -97,7 +170,13 @@
     }
 
     @include for-tablet-sm-and-below {
-      &:not([data-variant='row']) .count-stat-label {
+      &[data-label='wide'] .count-stat-label {
+        @include visually-hidden;
+      }
+    }
+
+    @include for-mobile {
+      &[data-label='tablet'] .count-stat-label {
         @include visually-hidden;
       }
     }

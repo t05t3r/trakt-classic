@@ -11,7 +11,7 @@ import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { JsonBodyType } from 'msw';
@@ -137,7 +137,7 @@ export function describeUnpagedDiscoverPage<V extends DiscoverView>({
     });
 
     it('should show the error box, whose retry reads the list again', async () => {
-      followReplaces(page.path);
+      followNavigations(page.path);
       failOnce(page.url);
       const { container } = renderComponent(page.component, {
         props: { view: page.view },

@@ -1,5 +1,5 @@
 import type { LiveReading } from '$lib/sections/lists/LiveReading.ts';
-import { valuesKey } from '$lib/sections/lists/valuesKey.ts';
+import { valuesKey } from '$lib/features/query/valuesKey.ts';
 
 // The live values' own reading, under their key.
 export function liveReadingOf<V, R>(

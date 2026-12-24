@@ -4,7 +4,7 @@
   import { useRecommendationCards } from '$lib/features/discover/stores/useRecommendationCards.ts';
   import { useWatchedCards } from '$lib/features/filters/stores/useWatchedCards.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import ListReader from '$lib/sections/lists/ListReader.svelte';
+  import ListReader from '$lib/features/query/ListReader.svelte';
   import { DISCOVER_PAGE_SIZE } from '$lib/utils/DISCOVER_PAGE_SIZE.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import DiscoverListPage from './DiscoverListPage.svelte';

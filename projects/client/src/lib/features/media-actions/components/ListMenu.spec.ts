@@ -4,7 +4,10 @@ import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
+import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
+import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
+import { WATCH_NEXT_LIST_RESPONSE } from '$mocks/data/users/WATCH_NEXT_LIST_RESPONSE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
@@ -17,6 +20,7 @@ import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
+import { serveEmptyWatchNext } from '$test/beds/request/serveEmptyWatchNext.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -27,26 +31,14 @@ const setLayout = fakeLayouts({
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-const UNLISTED_ID = 6789;
-const NEW_LIST_ID = 6790;
+const UNLISTED_ID = WATCH_NEXT_LIST_RESPONSE.ids.trakt;
 
-// The default ids mock lists the Matrix in every list; this one lists nothing.
 function serveLists() {
   servePaged({
     url: LISTS_EXACT_URL,
-    body: [
-      LIST_RESPONSE,
-      {
-        ...LIST_RESPONSE,
-        name: 'Watch next',
-        ids: { trakt: UNLISTED_ID, slug: 'watch-next' },
-      },
-    ],
+    body: [LIST_RESPONSE, WATCH_NEXT_LIST_RESPONSE],
   });
-  servePaged({
-    url: `http://localhost/users/me/lists/${UNLISTED_ID}/items*`,
-    body: [],
-  });
+  serveEmptyWatchNext();
 }
 
 const row = (name: string) => screen.getByRole('menuitemcheckbox', { name });
@@ -171,7 +163,7 @@ describe('component: ListMenu', () => {
     it.each([
       {
         name: 'Watch next',
-        url: `http://localhost/users/me/lists/${UNLISTED_ID}/items*`,
+        url: `${listItemsUrl(UNLISTED_ID)}*`,
       },
       {
         name: 'Watchlist',
@@ -205,9 +197,7 @@ describe('component: ListMenu', () => {
     );
 
     it('should flip a row on click, before its write lands', async () => {
-      const write = holdPost(
-        `http://localhost/users/me/lists/${UNLISTED_ID}/items`,
-      );
+      const write = holdPost(listItemsUrl(UNLISTED_ID));
       const writes = recordWrites();
       renderComponent(ListMenuHost, { props: MATRIX });
       await openMenu();
@@ -232,23 +222,17 @@ describe('component: ListMenu', () => {
       servePaged({
         url: LISTS_EXACT_URL,
         body: [
-          {
-            ...LIST_RESPONSE,
-            name: 'Up next',
-            ids: { trakt: NEW_LIST_ID, slug: 'up-next' },
-          },
+          SECOND_LIST_RESPONSE,
           LIST_RESPONSE,
-          {
-            ...LIST_RESPONSE,
-            name: 'Watch next',
-            ids: { trakt: UNLISTED_ID, slug: 'watch-next' },
-          },
+          WATCH_NEXT_LIST_RESPONSE,
         ],
       });
 
       const before = await settledRow('My personal list', true);
       await userEvent.click(before);
-      await screen.findByRole('menuitemcheckbox', { name: 'Up next' });
+      await screen.findByRole('menuitemcheckbox', {
+        name: SECOND_LIST_RESPONSE.name,
+      });
 
       expect(row('My personal list')).toBe(before);
       // Its items read lists the Matrix, so true again means the write settled.

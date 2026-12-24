@@ -20,7 +20,7 @@
     logo,
     variant,
     showLine = 'always',
-    titles = 'always',
+    cardTitle = 'always',
   }: FanartCardProps = $props();
 
   const id = $props.id();
@@ -36,7 +36,7 @@
   class="trakt-fanart-card"
   data-type={media.type}
   data-variant={variant}
-  data-titles={titles}
+  data-card-title={cardTitle}
   data-show-line={showLine}
   class:is-dropped={droppedAt != null}
   use:whenInViewport={() => (isInView = true)}
@@ -75,7 +75,7 @@
             class:is-visually-hidden={logo !== undefined}
           >
             {#if showHref && !logo}
-              <a class="title-link" href={resolve(showHref)}>{media.show}</a>
+              <a class="show-link" href={resolve(showHref)}>{media.show}</a>
             {:else}
               {media.show}
             {/if}
@@ -83,13 +83,15 @@
         {/if}
         <a class="title-link" href={resolve(href)}>
           {#if media.type === 'episode'}
-            <EpisodeTitle
-              season={media.season}
-              number={media.number}
-              title={media.title}
-            />
+            <span class="title-name">
+              <EpisodeTitle
+                season={media.season}
+                number={media.number}
+                title={media.title}
+              />
+            </span>
           {:else}
-            {media.title}
+            <span class="title-name">{media.title}</span>
             {#if media.year != null}
               <span class="year">{media.year}</span>
             {/if}
@@ -160,7 +162,7 @@
       inset-inline-start: var(--art-caption-inset-inline);
     }
 
-    &[data-titles='phone'] .titles,
+    &[data-card-title='phone'] .card-title,
     &[data-show-line='phone'] .show-title {
       display: none;
 
@@ -197,11 +199,18 @@
       font-size: var(--font-size-card-title-lg);
     }
 
-    .title-link {
+    .show-link {
       @include inherited-link-style;
     }
 
+    .title-link {
+      // On the title alone: an underline on the link would run under the year.
+      @include inherited-link-style('.title-name');
+    }
+
     .year {
+      // Chromium drops the space before an inline year from the link's accessible name.
+      display: inline-block;
       color: var(--color-text-tertiary);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-text);

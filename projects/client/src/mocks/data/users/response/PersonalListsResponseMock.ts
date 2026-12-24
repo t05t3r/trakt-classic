@@ -9,6 +9,7 @@ export const PersonalListsResponseMock: ListResponse[] = [
     ...SILO_LIST,
     'name': 'My personal list',
     'description': 'I made this',
+    'total_runtime': 900,
     'ids': {
       'trakt': 5678,
       'slug': 'my-personal-list',

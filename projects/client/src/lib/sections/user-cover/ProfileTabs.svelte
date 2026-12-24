@@ -30,13 +30,14 @@
     text-align: center;
 
     .profile-tab {
+      @include tinted-link-style;
+
       position: relative;
       display: inline-block;
       padding-inline: var(--profile-tab-padding-inline);
       color: var(--color-text-primary);
       font-family: var(--font-family-heading);
       line-height: var(--tab-bar-height);
-      text-decoration: none;
 
       // Drawn inside the box, so the bar's clipped edges keep the ring whole.
       @include inset-focus-ring;

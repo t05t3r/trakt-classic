@@ -1,0 +1,92 @@
+import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { render, screen, within } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import SegmentBar from './SegmentBar.svelte';
+
+const LINKS = [
+  { href: '/shows/silo', label: 'Silo' },
+  { href: '/shows/silo/seasons/1', label: 'Season 1' },
+] as const;
+
+const bar = () => screen.getByRole('navigation', { name: 'Breadcrumb' });
+
+describe('component: SegmentBar', () => {
+  it('should link each segment in order, a slash hidden from assistive technology between them', () => {
+    render(SegmentBar, { props: { label: 'Breadcrumb', links: LINKS } });
+
+    const links = within(bar()).getAllByRole('link');
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')]))
+      .toEqual([
+        ['Silo', '/shows/silo'],
+        ['Season 1', '/shows/silo/seasons/1'],
+      ]);
+    expect(bar()).toHaveTextContent(/^Silo\s?\/\s?Season 1$/);
+    expect(within(bar()).getByText('/')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('should put no slash beside a lone link', () => {
+    render(SegmentBar, {
+      props: { label: 'Breadcrumb', links: LINKS.slice(0, 1) },
+    });
+
+    expect(bar()).toHaveTextContent(/^Silo$/);
+  });
+
+  it('should lead with the current page as plain text, and no slash after it', () => {
+    render(SegmentBar, {
+      props: { label: 'Breadcrumb', current: 'Lists', links: LINKS },
+    });
+
+    const current = within(bar()).getByText('Lists');
+    expect(current).toHaveAttribute('aria-current', 'page');
+    expect(current.closest('a')).toBeNull();
+    expect(bar()).toHaveTextContent(/^Lists\s?Silo\s?\/\s?Season 1$/);
+  });
+
+  it('should mark no page as current when none is given', () => {
+    const { container } = render(SegmentBar, {
+      props: { label: 'Breadcrumb', links: LINKS },
+    });
+
+    expect(container.querySelector('[aria-current]')).toBeNull();
+  });
+
+  it.each([undefined, 'Lists'])(
+    'should shorten only the first link, with the current page %s',
+    (current) => {
+      const { container } = render(SegmentBar, {
+        props: { label: 'Breadcrumb', current, links: LINKS },
+      });
+
+      expect(
+        [...container.querySelectorAll('.ellipsis')].map((segment) =>
+          segment.textContent
+        ),
+      ).toEqual(['Silo']);
+    },
+  );
+
+  it('should end with the content given, after the navigation and outside it', () => {
+    const { container } = render(SegmentBar, {
+      props: { label: 'Breadcrumb', links: LINKS, end: glyphSnippet },
+    });
+
+    const end = assertDefined(
+      container.querySelector<SVGElement>('.glyph'),
+    );
+    expect(follows(bar(), end)).toBe(true);
+    expect(bar()).not.toContainElement(end);
+  });
+
+  it('should frame the content given alone, with no navigation, when there is no page to name', () => {
+    const { container } = render(SegmentBar, {
+      props: { label: 'Breadcrumb', links: [], end: glyphSnippet },
+    });
+
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(container.querySelector('.trakt-segment-bar > .glyph'))
+      .not.toBeNull();
+  });
+});

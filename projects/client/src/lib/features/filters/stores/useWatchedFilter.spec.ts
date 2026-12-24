@@ -3,7 +3,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
@@ -37,7 +37,7 @@ describe('store: useWatchedFilter', () => {
   });
 
   it('should emit no change of hiding on a fade toggle', async () => {
-    followReplaces('/shows/silo');
+    followNavigations('/shows/silo');
     const { filter, hides, set } = await renderStore(() => useWatchedFilter());
     const seen = collectStates(hides);
 

@@ -1,3 +1,4 @@
+import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { http, HttpResponse } from 'msw';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
 import { MOVIE_TRENDING_URL } from '$mocks/data/movies/MOVIE_TRENDING_URL.ts';
@@ -94,6 +95,12 @@ export const movies = [
     `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/lists/official/popular*`,
     () => {
       return HttpResponse.json(OfficialListsResponseMock);
+    },
+  ),
+  http.get(
+    `${HERETIC_ALL_LISTS_URL}*`,
+    () => {
+      return HttpResponse.json(HereticListsResponseMock);
     },
   ),
   http.get(

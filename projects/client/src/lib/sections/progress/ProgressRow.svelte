@@ -58,7 +58,7 @@
     {/if}
   </a>
 
-  <SeasonsBox show={row.show} describedBy={titleId}>
+  <SeasonsBox show={row.show} describedBy={titleId} canHide={!row.isAdded}>
     {#snippet info(seasonsControls)}
       <div
         class="row-info"
@@ -77,15 +77,18 @@
               <span class="row-year">{row.show.year}</span>
             {/if}
           </div>
-          <!-- The menu reads its show once, so another show gets another menu. -->
-          {#key row.show.id}
-            <DropMenu
-              show={{ id: row.show.id, title: row.show.title }}
-              variant="status"
-              status={{ isComplete: isProgressComplete(row), droppedAt }}
-              describedBy={titleId}
-            />
-          {/key}
+          <!-- Trakt never lists a show neither watched nor watchlisted as dropped. -->
+          {#if !row.isAdded}
+            <!-- The menu reads its show once, so another show gets another menu. -->
+            {#key row.show.id}
+              <DropMenu
+                show={{ id: row.show.id, title: row.show.title }}
+                variant="status"
+                status={{ isComplete: isProgressComplete(row), droppedAt }}
+                describedBy={titleId}
+              />
+            {/key}
+          {/if}
         </div>
 
         <div class="row-bar">

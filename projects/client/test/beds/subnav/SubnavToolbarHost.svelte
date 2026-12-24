@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PanelChoiceMenu from '$lib/sections/subnav/_internal/PanelChoiceMenu.svelte';
+  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from '$lib/sections/subnav/_internal/PanelSortControls.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
   import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';

@@ -1,3 +1,6 @@
+import { SILO_ALL_LISTS_URL } from '$mocks/data/shows/SILO_ALL_LISTS_URL.ts';
+import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
+import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
 import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
@@ -403,15 +406,25 @@ describe('store: useShow', () => {
       }));
     }
 
-    it('should read the official lists, then the personal ones', async () => {
+    it('should read the official and the personal lists apart', async () => {
       const { status } = await renderListsStatus();
 
       const ready = await nextOf(status, 'ready');
 
-      expect(ready.data).toEqual([
-        ...OfficialListsMappedMock,
-        ...SiloListsMappedMock,
-      ]);
+      expect(ready.data).toEqual({
+        official: { lists: OfficialListsMappedMock, count: undefined },
+        personal: { lists: SiloListsMappedMock, count: undefined },
+      });
+    });
+
+    it('should count every list of any type that holds the show', async () => {
+      await expectListsCount({
+        url: SILO_ALL_LISTS_URL,
+        body: SiloListsResponseMock,
+        itemCount: 424,
+        useCount: () =>
+          useShow(valueObservable(ShowSiloMappedMock.slug)).listsCount,
+      });
     });
   });
 });

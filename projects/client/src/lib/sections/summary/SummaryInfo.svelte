@@ -8,10 +8,19 @@
   import { trackActiveSection } from './_internal/trackActiveSection.ts';
   import type { SummaryInfoProps } from './SummaryInfoProps.ts';
 
-  const { poster, links, sections, switcher }: SummaryInfoProps = $props();
+  const {
+    poster,
+    links,
+    sections,
+    switcher,
+    activeId: givenId,
+    band,
+  }: SummaryInfoProps = $props();
 
   let infoColumn: HTMLElement | undefined = $state();
-  let activeId: string | undefined = $state();
+  let spiedId: string | undefined = $state();
+
+  const activeId = $derived(givenId ?? spiedId);
 
   // A count that lands does not restart the tracking; a new or removed section does.
   const sectionIds = $derived(sections.map(({ id }) => id).join(' '));
@@ -24,12 +33,12 @@
     );
 
     // A new tracker marks nothing until a section reaches the line.
-    activeId = undefined;
+    spiedId = undefined;
 
     return trackActiveSection({
       sections: blocks,
       line: () => Number.parseFloat(getComputedStyle(sidebar).top) || 0,
-      onChange: (id) => (activeId = id),
+      onChange: (id) => (spiedId = id),
     });
   };
 
@@ -48,14 +57,22 @@
   id="info-wrapper"
   class="trakt-summary-info"
   class:has-switcher={switcher !== undefined}
+  class:has-band={band !== undefined}
 >
   {#if switcher}
     {@render switcher()}
   {/if}
+  {#if band}
+    <div class="info-band">{@render band()}</div>
+  {/if}
   <ContainerPage>
     <div class="info-grid" data-layout="grid">
       <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
-        <div class="info-sidebar" data-grid-column {@attach spySections}>
+        <div
+          class="info-sidebar"
+          data-grid-column
+          {@attach givenId === undefined && spySections}
+        >
           <SummarySidebar {poster} {links} {sections} {activeId} />
         </div>
       </RenderFor>
@@ -121,6 +138,44 @@
 
     &.has-switcher .info-sidebar {
       margin-block-start: var(--sidebar-poster-overlap-switcher);
+    }
+
+    &.has-band {
+      .info-sidebar {
+        margin-block-start: var(--sidebar-poster-overlap-band);
+      }
+
+      // Rows, a pager or a state bring their own gap under the band.
+      // The section's end margin collapses with a pager's or a state's, so only one shows.
+      .info-column {
+        margin-block: var(--ni-0);
+      }
+
+      .info-section {
+        margin-block-end: var(--ni-20);
+
+        @include for-mobile {
+          margin-block-end: var(--ni-0);
+        }
+      }
+    }
+
+    // The info column's start in the band's row, which spans the container.
+    .info-band {
+      // Unset on a phone, as the span is, so the row starts at the band's own start.
+      --subnav-row-start: calc(
+        (100% + var(--gutter)) *
+          (var(--grid-column-count) - var(--info-band-column-span)) /
+          var(--grid-column-count)
+      );
+
+      @include for-tablet-sm {
+        --info-band-column-span: var(--summary-info-column-span-tablet);
+      }
+
+      @include for-tablet-lg-and-above {
+        --info-band-column-span: var(--summary-info-column-span-desktop);
+      }
     }
   }
 </style>

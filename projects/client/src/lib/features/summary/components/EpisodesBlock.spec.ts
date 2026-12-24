@@ -1,6 +1,8 @@
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { fadeCells } from '$test/beds/media/fadeCells.ts';
+import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { SEASON_PATH } from '$mocks/data/navigation/SEASON_PATH.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
@@ -202,13 +204,15 @@ describe('component: EpisodesBlock', () => {
     expect(posterGrid(container)).toHaveAttribute('data-phone-gaps', 'none');
   });
 
-  it("should keep each card's titles for phones", async () => {
+  it("should keep each card's title for phones", async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
 
     const cards = container.querySelectorAll('.trakt-fanart-card');
     expect(cards).toHaveLength(10);
-    expect([...cards].every((card) => card.matches('[data-titles="phone"]')))
+    expect(
+      [...cards].every((card) => card.matches('[data-card-title="phone"]')),
+    )
       .toBe(true);
   });
 
@@ -306,23 +310,21 @@ describe('component: EpisodesBlock', () => {
     ).toHaveAttribute('href', '/shows/silo/seasons/1/episodes/2');
   });
 
-  it("should tag the row with the episode's type", async () => {
+  it("should tag the row's card, not its info column, with the episode's type", async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
+    const row = rowOf(container, '1x01');
 
-    expect(underInfo(rowOf(container, '1x01'))).toHaveTextContent(
-      'Series Premiere',
-    );
+    expect(captionTags(fanartCardOf(row))).toEqual(['Series Premiere']);
+    expect(underInfo(row)).not.toHaveTextContent('Series Premiere');
   });
 
-  it('should render no tag box on an episode with no tag', async () => {
+  it('should render no tag on an episode with no tag', async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
+    const row = rowOf(container, '1x02');
 
-    expect(underInfo(rowOf(container, '1x01')).querySelector('.type-tag'))
-      .not.toBeNull();
-    expect(underInfo(rowOf(container, '1x02')).querySelector('.type-tag'))
-      .toBeNull();
+    expect(captionTags(fanartCardOf(row))).toEqual([]);
   });
 
   it('should print when the episode aired and its runtime once the app hydrates', async () => {
@@ -376,5 +378,14 @@ describe('component: EpisodesBlock', () => {
     expect(underInfo(rowOf(container, '1x02'))).toHaveTextContent(
       SECOND.overview,
     );
+  });
+
+  it("should clamp the overview to the space beside the episode's image", async () => {
+    openAt(SEASON_PATH);
+    const { container } = await renderBlock();
+
+    expect(
+      underInfo(rowOf(container, '1x02')).querySelector('.trakt-clamped-text'),
+    ).toHaveAttribute('data-fit', 'container');
   });
 });

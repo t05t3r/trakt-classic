@@ -1,5 +1,6 @@
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
-import { countStat } from '$test/beds/stats/countStat.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -10,19 +11,22 @@ const posters = createRawSnippet(() => ({
   render: () => '<img class="fan" src="/img/poster.webp" alt="" />',
 }));
 
-const avatar = createRawSnippet(() => ({
-  render: () => '<img src="/img/avatar.webp" alt="" />',
+const owner = createRawSnippet(() => ({
+  render: () => '<span class="owner">by <b>Dracid</b></span>',
+}));
+
+const stats = createRawSnippet(() => ({
+  render: () => '<span class="stat">2 Items</span>',
 }));
 
 function renderRow(props: Partial<ListRowProps> = {}) {
   return render(ListRow, {
     props: {
       name: 'Top Gun Collection',
-      owner: 'Official List',
+      owner,
       description: 'Every Top Gun film.',
-      count: 2,
       posters,
-      avatar,
+      stats,
       ...props,
     },
   });
@@ -68,40 +72,18 @@ describe('component: ListRow', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
-  it('should show an owner given as a string', () => {
-    renderRow({ owner: 'Official List' });
+  it('should show the owner under the name, before the description', () => {
+    const { container } = renderRow();
 
-    expect(screen.getByRole('heading', { name: 'Official List' }))
-      .toBeInTheDocument();
-  });
+    const owner = assertDefined(container.querySelector('.owner'));
 
-  it('should show an owner given as a snippet', () => {
-    const owner = createRawSnippet(() => ({
-      render: () => '<span>by <b>Dracid</b></span>',
-    }));
-
-    renderRow({ owner });
-
-    expect(screen.getByRole('heading', { name: 'by Dracid' }))
-      .toBeInTheDocument();
-  });
-
-  it('should show the item count, grouped, labelled Items', () => {
-    renderRow({ count: 1190 });
-
-    expect(countStat('Items')).toHaveTextContent(/^1,190 Items$/);
-  });
-
-  it('should show a count of 0 as 0', () => {
-    renderRow({ count: 0 });
-
-    expect(countStat('Items')).toHaveTextContent(/^0 Items$/);
-  });
-
-  it('should leave the item count blank while it is not known', () => {
-    renderRow({ count: undefined });
-
-    expect(countStat('Items')).toHaveTextContent(/^Items$/);
+    expect(
+      follows(
+        screen.getByRole('heading', { name: 'Top Gun Collection' }),
+        owner,
+      ),
+    ).toBe(true);
+    expect(follows(owner, screen.getByText('Every Top Gun film.'))).toBe(true);
   });
 
   it('should show the description, clamped', () => {
@@ -117,17 +99,106 @@ describe('component: ListRow', () => {
     expect(container.querySelector('.list-row-overview')).toBeNull();
   });
 
-  it('should take no variant by default', () => {
-    const { container } = renderRow();
+  it('should render the description as Markdown', () => {
+    renderRow({ description: 'Every **Top Gun** film.' });
 
-    expect(container.querySelector('.trakt-list-row'))
-      .not.toHaveAttribute('data-variant');
+    expect(screen.getByText('Top Gun').tagName).toBe('STRONG');
   });
 
-  it("should mark the detail page's variant, which drops the description and the row gap on phones", () => {
-    const { container } = renderRow({ variant: 'summary' });
+  it('should clamp the description to the space the row leaves it', () => {
+    const { container } = renderRow();
 
-    expect(container.querySelector('.trakt-list-row'))
-      .toHaveAttribute('data-variant', 'summary');
+    expect(container.querySelector('.trakt-clamped-text'))
+      .toHaveAttribute('data-fit', 'container');
+  });
+
+  it('should show the tags after the name', () => {
+    const tags = createRawSnippet(() => ({
+      render: () => '<span class="tag">Official List</span>',
+    }));
+
+    const { container } = renderRow({ tags });
+
+    const name = screen.getByRole('heading', { name: 'Top Gun Collection' });
+
+    expect(follows(name, assertDefined(container.querySelector('.tag'))))
+      .toBe(true);
+  });
+
+  it('should show the stats under the description', () => {
+    const { container } = renderRow();
+
+    expect(
+      follows(
+        screen.getByText('Every Top Gun film.'),
+        assertDefined(container.querySelector('.stat')),
+      ),
+    ).toBe(true);
+  });
+
+  it("should show the actions at the stats row's end, after the stats", () => {
+    const actions = createRawSnippet(() => ({
+      render: () => '<button class="action">Share</button>',
+    }));
+
+    const { container } = renderRow({ actions });
+
+    const stat = assertDefined(container.querySelector('.stat'));
+    const action = assertDefined(
+      container.querySelector<HTMLElement>('.action'),
+    );
+
+    expect(follows(stat, action)).toBe(true);
+    expect(stat.closest('.list-row-stats')).toContainElement(action);
+  });
+
+  describe('with a rank', () => {
+    const RANK = 4;
+
+    const rankBadge = (container: HTMLElement) => {
+      const badge = assertDefined(
+        container.querySelector<HTMLElement>('.trakt-rank-badge'),
+      );
+      expect(badge.textContent?.trim()).toBe(String(RANK));
+      return badge;
+    };
+
+    it('should set the rank before the fan link, outside it and the fan', () => {
+      const { container } = renderRow({
+        rank: RANK,
+        href: OFFICIAL_LIST_PAGE_PATH,
+      });
+
+      const badge = rankBadge(container);
+      const fanLink = assertDefined(
+        container.querySelector('img.fan')?.closest('a'),
+      );
+
+      expect(fanLink).not.toContainElement(badge);
+      expect(follows(badge, fanLink)).toBe(true);
+    });
+
+    it('should set the rank before a plain fan', () => {
+      const { container } = renderRow({ rank: RANK });
+
+      expect(
+        follows(
+          rankBadge(container),
+          assertDefined(container.querySelector('img.fan')),
+        ),
+      ).toBe(true);
+    });
+
+    it('should leave out the rank slot by default', () => {
+      const { container } = renderRow();
+
+      expect(container.querySelector('.list-row-rank')).toBeNull();
+    });
+  });
+
+  it('should render no actions box without actions', () => {
+    const { container } = renderRow();
+
+    expect(container.querySelector('.list-row-actions')).toBeNull();
   });
 });

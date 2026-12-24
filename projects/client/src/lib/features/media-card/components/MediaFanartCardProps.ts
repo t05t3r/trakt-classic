@@ -13,7 +13,7 @@ export type MediaFanartCardProps = {
   // Drawn in the strip in place of its icons.
   status?: QuickActionsProps['status'];
   showLine?: FanartCardProps['showLine'];
-  titles?: FanartCardProps['titles'];
+  cardTitle?: FanartCardProps['cardTitle'];
   // Read once, when the strip is made, as `QuickActions` reads it.
   favorite?: boolean;
   // Read once, when the strip is made, as `QuickActions` reads it.

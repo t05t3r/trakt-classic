@@ -1,6 +1,9 @@
 <script lang="ts">
   import CornerRating from '$lib/components/badges/CornerRating.svelte';
   import Pill from '$lib/components/badges/Pill.svelte';
+  import { hasSpoilerTag } from '$lib/components/markdown/hasSpoilerTag.ts';
+  import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
+  import SpoilerReveal from '$lib/components/markdown/SpoilerReveal.svelte';
   import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
@@ -9,12 +12,9 @@
   import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
-  import { hasSpoilerTag } from '../_internal/marked/hasSpoilerTag.ts';
   import { toWatchedStat } from '../_internal/toWatchedStat.ts';
   import type { CommentCardProps } from './_internal/CommentCardProps.ts';
   import CommentGif from './_internal/CommentGif.svelte';
-  import CommentMarkdown from './_internal/CommentMarkdown.svelte';
-  import SpoilerReveal from './_internal/SpoilerReveal.svelte';
 
   const {
     comment,
@@ -89,7 +89,7 @@
   {#snippet body()}
     {#if hasText}
       <ClampedText>
-        <CommentMarkdown markdown={comment.comment} />
+        <MarkdownBody markdown={comment.comment} />
       </ClampedText>
     {/if}
     {#if comment.gif && hasSpoilerTag(comment.comment)}

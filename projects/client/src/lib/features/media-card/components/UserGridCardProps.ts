@@ -5,7 +5,12 @@ import type { Snippet } from 'svelte';
 import type { MediaPosterCardProps } from './MediaPosterCardProps.ts';
 
 export type UserGridCardProps =
-  & { card: ListItemCard; isFaded: boolean }
+  & {
+    card: ListItemCard;
+    isFaded: boolean;
+    // Tagged in the art's corner, in place of the episode's type.
+    caption?: Snippet;
+  }
   & Pick<
     MediaPosterCardProps,
     | 'droppedAt'

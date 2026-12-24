@@ -1,7 +1,6 @@
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
-import { server } from '$mocks/server.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -15,8 +14,8 @@ import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts
 import { useWaitForQueryPaused } from '$test/beds/query/useWaitForQueryPaused.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
+import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLast30Days } from './useLast30Days.ts';
 
@@ -27,15 +26,7 @@ function serveHistory(
   answer: () => Response = () =>
     pagedResponse({ body: ActivityHistoryResponseMock }),
 ) {
-  const searches: URLSearchParams[] = [];
-  server.use(
-    http.get(HISTORY_URL, ({ request }) => {
-      searches.push(new URL(request.url).searchParams);
-      return answer();
-    }),
-  );
-
-  return searches;
+  return recordSearches(HISTORY_URL, answer);
 }
 
 function readLast30Days() {

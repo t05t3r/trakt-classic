@@ -3,13 +3,17 @@
   import PosterGrid from '$lib/components/media/PosterGrid.svelte';
   import type { NumberedPoster } from '$test/beds/pagination/numberedPosters.ts';
 
-  const { items }: { items: ReadonlyArray<NumberedPoster> } = $props();
+  const { items, fallback }: {
+    items: ReadonlyArray<NumberedPoster>;
+    fallback?: HTMLElement;
+  } = $props();
 
   let body: HTMLElement | undefined = $state();
 
   const track = createCellRetention({
     body: () => body,
     update: () => items,
+    fallback: () => fallback,
   });
 </script>
 

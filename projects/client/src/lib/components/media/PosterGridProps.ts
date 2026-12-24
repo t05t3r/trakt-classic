@@ -14,7 +14,7 @@ export type PosterGridArt = 'fanart' | undefined;
 type PosterGridVariant =
   | { variant?: undefined; hasHeroPair?: never; trailing?: never }
   | {
-    // The sidenav frame's gutterless ruled cells: its column counts and no phone divider, over `art`'s.
+    // The sidenav frame's gutterless ruled cells, with no phone divider, over `phoneDivider`.
     variant: 'frame';
     // The first two cells take half a row each, by position.
     hasHeroPair?: true;
@@ -38,7 +38,7 @@ export type PosterGridProps<T> =
     tabletLimit?: number;
     // Omitted, the grid takes the global poster column counts.
     columns?: PosterGridColumns;
-    // Wide cards: fanart's column counts and no phone divider, over `columns` and `phoneDivider`.
+    // Wide cards: fanart's column counts, or the frame's own in a frame, and no phone divider, over `columns` and `phoneDivider`.
     art?: PosterGridArt;
   }
   & PosterGridVariant;

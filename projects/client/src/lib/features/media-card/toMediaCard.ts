@@ -87,7 +87,12 @@ export function toMediaCard(input: MediaCardInput): MediaCard {
     case 'season': {
       const { season, show } = input;
       return {
-        media: { type: 'season', show: show.title, number: season.number },
+        media: {
+          type: 'season',
+          show: show.title,
+          showYear: show.year ?? undefined,
+          number: season.number,
+        },
         href: UrlBuilder.season(show.slug, season.number),
         showHref: UrlBuilder.show(show.slug),
         target: {
@@ -109,6 +114,7 @@ export function toMediaCard(input: MediaCardInput): MediaCard {
         media: {
           type: 'episode',
           show: show.title,
+          showYear: show.year ?? undefined,
           season: episode.season,
           number: episode.number,
           title: episode.title,

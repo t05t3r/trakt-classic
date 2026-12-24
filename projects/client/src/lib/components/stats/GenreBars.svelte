@@ -162,9 +162,9 @@
     }
 
     .genre-count {
+      @include inherited-link-style;
+
       display: block;
-      color: inherit;
-      text-decoration: none;
     }
 
     .genre-count-separator {

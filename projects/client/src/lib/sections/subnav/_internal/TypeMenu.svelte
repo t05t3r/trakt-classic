@@ -1,6 +1,6 @@
 <script lang="ts" generics="K extends string, A extends string | null">
   import * as m from '$lib/features/i18n/messages.ts';
-  import PanelChoiceMenu from './PanelChoiceMenu.svelte';
+  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import { TYPE_LABELS } from './TYPE_LABELS.ts';
   import type { TypeMenuProps } from './TypeMenuProps.ts';
 

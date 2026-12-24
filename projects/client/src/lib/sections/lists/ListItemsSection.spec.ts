@@ -10,6 +10,8 @@ import ListItemsSectionHost from '$test/beds/lists/ListItemsSectionHost.svelte';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { expectEscapeClosesPanel } from '$test/beds/subnav/expectEscapeClosesPanel.ts';
+import { toolbarSpinnerOf } from '$test/beds/subnav/toolbarSpinnerOf.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -43,10 +45,6 @@ const card = (name: string) => screen.getByRole('button', { name });
 
 const gear = () => screen.getByRole('button', { name: 'Options' });
 const toolbar = () => screen.getByTestId('toolbar');
-const toolbarSpinner = (container: HTMLElement) =>
-  pendingSpinnerOf(
-    assertDefined(container.querySelector('.trakt-subnav-toolbar')),
-  );
 
 describe('section: ListItemsSection', () => {
   beforeEach(() => {
@@ -57,12 +55,9 @@ describe('section: ListItemsSection', () => {
     it('should close the panel on Escape and return the focus to the gear', async () => {
       render(ListItemsSectionHost, { props: { status: READY } });
 
-      await userEvent.click(gear());
-      screen.getByRole('link', { name: 'Watchlist' }).focus();
-      await userEvent.keyboard('{Escape}');
-
-      expect(gear()).toHaveAttribute('aria-expanded', 'false');
-      expect(gear()).toHaveFocus();
+      await expectEscapeClosesPanel(
+        screen.getByRole('link', { name: 'Watchlist' }),
+      );
     });
 
     it('should leave the panel open on an Escape from a focused element outside the section', async () => {
@@ -114,7 +109,7 @@ describe('section: ListItemsSection', () => {
       });
 
       const heading = screen.getByRole('heading', { level: 2 });
-      expect(toolbarSpinner(container)).not.toBeNull();
+      expect(toolbarSpinnerOf(container)).not.toBeNull();
       expect(pendingSpinnerOf(heading)).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(container.querySelector('.trakt-poster-grid')).toBeNull();
@@ -126,7 +121,7 @@ describe('section: ListItemsSection', () => {
       });
 
       const heading = screen.getByRole('heading', { level: 2 });
-      expect(toolbarSpinner(container)).not.toBeNull();
+      expect(toolbarSpinnerOf(container)).not.toBeNull();
       expect(pendingSpinnerOf(heading)).toBeNull();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(card('Heretic')).toBeVisible();
@@ -293,7 +288,7 @@ describe('section: ListItemsSection', () => {
         props: { status: LOADING_STATUS, isTitled: false },
       });
 
-      expect(toolbarSpinner(container)).not.toBeNull();
+      expect(toolbarSpinnerOf(container)).not.toBeNull();
     });
 
     it('should show the pending spinner in the toolbar, over the cards, while a later read is pending', () => {
@@ -301,14 +296,14 @@ describe('section: ListItemsSection', () => {
         props: { ...UNTITLED, isPending: true },
       });
 
-      expect(toolbarSpinner(container)).not.toBeNull();
+      expect(toolbarSpinnerOf(container)).not.toBeNull();
       expect(card('Heretic')).toBeVisible();
     });
 
     it('should show no pending spinner in the toolbar once ready', () => {
       const { container } = render(ListItemsSectionHost, { props: UNTITLED });
 
-      expect(toolbarSpinner(container)).toBeNull();
+      expect(toolbarSpinnerOf(container)).toBeNull();
     });
 
     it('should offer a retry described by no title when the items fail', () => {

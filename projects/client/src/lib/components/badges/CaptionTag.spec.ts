@@ -17,7 +17,7 @@ describe('component: CaptionTag', () => {
     expect(tag).toHaveAttribute('data-color', 'accent');
   });
 
-  it.each(['list', 'generic', 'favorite'] as const)(
+  it.each(['list', 'generic', 'favorite', 'me', 'light'] as const)(
     'should carry the %s colour',
     (color) => {
       render(CaptionTag, { props: { children, color } });

@@ -116,24 +116,49 @@ describe('component: PosterCard', () => {
       ],
       [
         'show',
+        { type: 'show', title: 'Slow Horses', year: 2022 },
+        'Slow Horses',
+        ['Slow Horses (2022)'],
+      ],
+      [
+        'show without a year',
         { type: 'show', title: 'Slow Horses' },
         'Slow Horses',
         ['Slow Horses'],
       ],
       [
         'season',
+        { type: 'season', show: 'Silo', showYear: 2023, number: 3 },
+        'Season 3',
+        ['Silo (2023)', 'Season 3'],
+      ],
+      [
+        "season without its show's year",
         { type: 'season', show: 'Silo', number: 3 },
         'Season 3',
         ['Silo', 'Season 3'],
       ],
       [
         'specials season',
-        { type: 'season', show: 'Silo', number: 0 },
+        { type: 'season', show: 'Silo', showYear: 2023, number: 0 },
         'Specials',
-        ['Silo', 'Specials'],
+        ['Silo (2023)', 'Specials'],
       ],
       [
         'episode',
+        {
+          type: 'episode',
+          show: "Widow's Bay",
+          showYear: 2026,
+          season: 1,
+          number: 6,
+          title: 'Our History',
+        },
+        '1x06 Our History',
+        ["Widow's Bay (2026)", '1x06 "Our History"'],
+      ],
+      [
+        "episode without its show's year",
         {
           type: 'episode',
           show: "Widow's Bay",
@@ -145,7 +170,7 @@ describe('component: PosterCard', () => {
         ["Widow's Bay", '1x06 "Our History"'],
       ],
     ])(
-      'should title a %s card, its full-title tooltip, its poster tooltip and its poster link',
+      'should title a %s card and its poster link, with one tooltip on its poster and its title',
       async (_, media, heading, tooltip) => {
         stubClientRects();
         const { posterLink } = renderCard({ media });
@@ -161,8 +186,7 @@ describe('component: PosterCard', () => {
         expect(await hoverTooltipLines(assertDefined(posterLink)))
           .toEqual(tooltip);
         expect(posterLink).not.toHaveAttribute('title');
-        await userEvent.hover(title);
-        await waitFor(() => expect(title).toHaveAccessibleDescription(heading));
+        expect(await hoverTooltipLines(title)).toEqual(tooltip);
         expect(title).not.toHaveAttribute('title');
       },
     );
@@ -180,15 +204,18 @@ describe('component: PosterCard', () => {
       expect(readHint(assertDefined(posterLink))?.isPassThrough).toBe(true);
     });
 
-    it("should set a line as its poster tooltip's last line", async () => {
+    it("should set a line as its tooltip's last line, on its poster and its title", async () => {
       stubClientRects();
       const { posterLink } = renderCard({
         media: { type: 'movie', title: 'The Batman', year: 2022 },
         tooltipLine: '16 Jan 2025 17:39',
       });
 
+      const tooltip = ['The Batman (2022)', '16 Jan 2025 17:39'];
       expect(await hoverTooltipLines(assertDefined(posterLink)))
-        .toEqual(['The Batman (2022)', '16 Jan 2025 17:39']);
+        .toEqual(tooltip);
+      expect(await hoverTooltipLines(screen.getByRole('heading', { level: 3 })))
+        .toEqual(tooltip);
     });
 
     it("should show its poster tooltip on the poster link's focus, and none on its title link's", async () => {
@@ -335,6 +362,81 @@ describe('component: PosterCard', () => {
         .not.toExtend<PosterCardProps>();
       expectTypeOf<Base & Show & { subtitle: Snippet }>().not
         .toExtend<PosterCardProps>();
+    });
+  });
+
+  describe('person', () => {
+    const PERSON: Partial<PosterCardProps> = {
+      media: { type: 'person', name: 'Hugh Grant' },
+      href: '/people/hugh-grant',
+    };
+
+    const chips = createRawSnippet(() => ({
+      render: () => '<span>Age 66</span>',
+    }));
+
+    it('should link the headshot to the person, out of the tab order', () => {
+      const { posterLink } = renderCard(PERSON);
+
+      expect(posterLink?.querySelector('img')).toBeInTheDocument();
+      expect(posterLink).toHaveAttribute('href', '/people/hugh-grant');
+      expect(posterLink).toHaveAttribute('tabindex', '-1');
+      expect(posterLink).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('should announce one link, the name', () => {
+      renderCard(PERSON);
+
+      const name = screen.getByRole('heading', { level: 3 });
+      expect(screen.getAllByRole('link')).toEqual([
+        within(name).getByRole('link', { name: 'Hugh Grant' }),
+      ]);
+      expect(within(name).getByRole('link'))
+        .toHaveAttribute('href', '/people/hugh-grant');
+    });
+
+    it('should take one Tab, on the name', async () => {
+      renderCard(PERSON);
+
+      await userEvent.tab();
+      expect(screen.getByRole('link', { name: 'Hugh Grant' })).toHaveFocus();
+
+      await userEvent.tab();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('should show the name as the tooltip of the headshot and the name', async () => {
+      stubClientRects();
+      const { posterLink } = renderCard(PERSON);
+
+      expect(await hoverTooltipLines(assertDefined(posterLink)))
+        .toEqual(['Hugh Grant']);
+      expect(
+        await hoverTooltipLines(screen.getByRole('heading', { level: 3 })),
+      ).toEqual(['Hugh Grant']);
+    });
+
+    it('should draw no strip', () => {
+      const { root } = renderCard(PERSON);
+
+      expect(root.querySelector('.poster-strip')).toBeNull();
+    });
+
+    it('should set the chips under the name', () => {
+      const { root } = renderCard({ ...PERSON, chips });
+
+      expect(
+        Array.from(
+          root.querySelectorAll('.titles > *'),
+          (child) => child.textContent.trim(),
+        ),
+      ).toEqual(['Hugh Grant', 'Age 66']);
+    });
+
+    it('should show the name alone without chips', () => {
+      const { root } = renderCard(PERSON);
+
+      expect(root.querySelector('.titles')?.children).toHaveLength(1);
     });
   });
 

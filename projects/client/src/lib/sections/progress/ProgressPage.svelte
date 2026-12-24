@@ -1,25 +1,30 @@
 <script lang="ts">
   import ClearButton from '$lib/components/buttons/ClearButton.svelte';
+  import FilterBanner from '$lib/components/headers/FilterBanner.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import ListOwner from '$lib/features/lists/components/ListOwner.svelte';
+  import ListPosterFan from '$lib/features/lists/components/ListPosterFan.svelte';
   import {
     type ProgressItemsValues,
     useProgressItems,
   } from '$lib/features/progress/stores/useProgressItems.ts';
+  import { useProgressListRow } from '$lib/features/progress/stores/useProgressListRow.ts';
   import { useProgressParams } from '$lib/features/progress/stores/useProgressParams.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
   import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
   import ProgressToolbar from '$lib/sections/subnav/ProgressToolbar.svelte';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { combineLatest } from 'rxjs';
+  import { combineLatest, filter } from 'rxjs';
   import ProgressRow from './ProgressRow.svelte';
 
   const { filters }: { filters: string } = $props();
 
   const toEmptyText = (
-    { filters, show, hidesCompleted }: ProgressItemsValues,
+    { filters, show, list, hidesCompleted }: ProgressItemsValues,
   ) => {
     if (show !== null) return m.text_progress_empty_show();
+    if (list !== null) return m.text_progress_empty_list();
     // Hide filters the dropped rows before they are read, so an empty read cannot tell why.
     if (filters.view === 'dropped') return m.list_placeholder_dropped_shows();
     if (hidesCompleted) return m.text_progress_empty_hidden();
@@ -32,11 +37,17 @@
     filters: params.filters,
     hidesCompleted: params.hidesCompleted,
     show: params.show,
+    list: params.list,
     page: params.page,
   });
+  const { narrowing } = params;
+
+  const listRow = useProgressListRow(
+    params.list.pipe(filter((list) => list !== null)),
+  );
 
   // Every read emits on subscribe, so the dropped view's values never meet the watched view's
-  // reading; the page holds the watched rows, busy, until the dropped read is ready.
+  // reading; the page holds the rows it shows, busy, until a List's read is ready.
   const readItems = (current: ProgressItemsValues) =>
     useProgressItems({
       values: current,
@@ -60,17 +71,43 @@
   emptyText={toEmptyText}
   cellSelector=".trakt-progress-list > li"
 >
-  {#snippet toolbar({ values: current, reading, host })}
-    <ToolbarFilterBand filter={current.show}>
+  {#snippet toolbar({ reading, host })}
+    <ToolbarFilterBand filter={$narrowing ?? null}>
       {#snippet toolbar()}
         <ProgressToolbar {params} stats={reading?.stats} {host} />
       {/snippet}
-      {#snippet band()}
-        <ClearButton
-          label={m.button_text_progress_all()}
-          isLabelShown
-          onclick={params.clearShow}
-        />
+      {#snippet band({ show, list })}
+        <div class="progress-filter-band">
+          {#if list !== null}
+            <div class="progress-list-banner">
+              <FilterBanner
+                line={m.text_progress_list_filter()}
+                name={$listRow?.name}
+                clearLabel={m.link_label_progress_list_all()}
+                onClear={params.clearList}
+              >
+                {#snippet image()}
+                  <ListPosterFan
+                    posters={$listRow?.posters}
+                    count={$listRow?.count}
+                  />
+                {/snippet}
+                {#snippet below()}
+                  {#if $listRow}
+                    <ListOwner user={$listRow.user} />
+                  {/if}
+                {/snippet}
+              </FilterBanner>
+            </div>
+          {/if}
+          {#if show !== null}
+            <ClearButton
+              label={m.button_text_progress_all()}
+              isLabelShown
+              onclick={params.clearShow}
+            />
+          {/if}
+        </div>
       {/snippet}
     </ToolbarFilterBand>
   {/snippet}
@@ -90,6 +127,18 @@
 </ListItemsPage>
 
 <style lang="scss">
+  // The List's banner and the show's button stack while both narrow the page.
+  .progress-filter-band {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ni-20);
+
+    .progress-list-banner {
+      align-self: stretch;
+    }
+  }
+
   .trakt-progress-list {
     margin: var(--ni-0);
     padding: var(--ni-0);

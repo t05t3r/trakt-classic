@@ -1,0 +1,40 @@
+<script lang="ts">
+  import { page } from '$app/state';
+  import Pagination from '$lib/components/pagination/Pagination.svelte';
+  import * as m from '$lib/features/i18n/messages.ts';
+  import type { ListPaginationProps } from './ListPaginationProps.ts';
+
+  const LABELS = {
+    top: m.label_pagination_navigation_top,
+    bottom: m.label_pagination_navigation_bottom,
+  };
+
+  const { pages, position }: ListPaginationProps = $props();
+</script>
+
+{#if pages.total !== undefined && pages.total > 1}
+  <div class="trakt-list-pagination" data-position={position}>
+    <Pagination
+      current={pages.current}
+      total={pages.total}
+      url={page.url}
+      label={LABELS[position]()}
+    />
+  </div>
+{/if}
+
+<style lang="scss">
+  .trakt-list-pagination {
+    padding-block-end: var(--ni-6);
+
+    &[data-position='top'] {
+      margin-block-start: var(--ni-20);
+    }
+
+    // The caller may set the bottom block's gap above with `--list-pagination-bottom-offset`.
+    &[data-position='bottom'] {
+      margin-block: var(--list-pagination-bottom-offset, var(--ni-0))
+        var(--ni-20);
+    }
+  }
+</style>

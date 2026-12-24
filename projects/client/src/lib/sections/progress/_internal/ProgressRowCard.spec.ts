@@ -6,6 +6,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
@@ -27,8 +28,7 @@ async function renderCard(props: Partial<ProgressRowCardProps> = {}) {
     },
   );
   await userLoaded;
-  const cardNow = () =>
-    assertDefined(container.querySelector<HTMLElement>('.trakt-fanart-card'));
+  const cardNow = () => fanartCardOf(container);
 
   return { card: cardNow(), cardNow, rerender };
 }

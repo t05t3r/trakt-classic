@@ -90,15 +90,9 @@
     }
 
     .switcher-link {
-      color: var(--color-text-help);
-      text-decoration: none;
-      transition: color var(--transition-default);
+      @include tinted-link-style(var(--color-accent));
 
-      @include for-mouse {
-        &:hover {
-          color: var(--color-accent);
-        }
-      }
+      color: var(--color-text-help);
 
       &[aria-current='page'] {
         @include heavy-heading-font;

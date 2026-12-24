@@ -1,4 +1,4 @@
-import { toListHref } from '$lib/features/lists/toListHref.ts';
+import { toListLinks } from '$lib/features/lists/toListLinks.ts';
 import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import { listSummaryQuery } from '$lib/requests/queries/lists/listSummaryQuery.ts';
@@ -22,7 +22,9 @@ export const load: PageLoad = async (
   });
 
   // A List reached by its id moves to its slug's page, so the address names it as its links do.
-  const href = params.list === summary.slug ? undefined : toListHref(summary);
+  const href = params.list === summary.slug
+    ? undefined
+    : toListLinks(summary)?.href;
   if (href) {
     redirect(
       307,

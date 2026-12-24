@@ -22,6 +22,7 @@ import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -32,7 +33,7 @@ import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -125,8 +126,7 @@ describe('component: CommentsBlock', () => {
     renderBlock();
 
     expect(await shown(3)).toEqual(ids(1, 3));
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.trim()))
-      .toEqual(['Likes All Time', 'Recent']);
+    expect(tabTexts()).toEqual(['Likes All Time', 'Recent']);
     expect(screen.getByRole('tab', { selected: true }))
       .toHaveTextContent('Likes All Time');
   });
@@ -154,7 +154,7 @@ describe('component: CommentsBlock', () => {
   });
 
   it('should switch to Recent with a replace and show its own first three', async () => {
-    followReplaces(MOVIE_PATH);
+    followNavigations(MOVIE_PATH);
     serveLikes();
     recordSearches(`${HERETIC_COMMENTS_URL}/newest`, commentPage({ page: 3 }));
     renderBlock();

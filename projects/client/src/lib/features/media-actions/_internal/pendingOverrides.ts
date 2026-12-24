@@ -13,7 +13,8 @@ export type PendingOverrideAction =
   | 'favorite'
   | 'drop'
   | 'hide'
-  | 'hideProgress';
+  | 'hideProgress'
+  | 'like';
 
 export type PendingOverrideKey = {
   action: PendingOverrideAction;

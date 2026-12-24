@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isKnownGenre } from './isKnownGenre.ts';
+import { parsedOr } from './parsedOr.ts';
 
 const OwnGenresSchema = z.object({
   genres: z.array(z.unknown()).transform((genres) =>
@@ -7,13 +8,8 @@ const OwnGenresSchema = z.object({
   ),
 }).passthrough();
 
-function parsedOr(schema: z.ZodTypeAny, value: unknown): unknown {
-  const parsed = schema.safeParse(value);
-  return parsed.success ? parsed.data : value;
-}
-
 function withOwnKnownGenres(value: unknown): unknown {
-  return parsedOr(OwnGenresSchema, value);
+  return parsedOr({ schema: OwnGenresSchema, value, fallback: value });
 }
 
 const MediaMembersSchema = z.object({
@@ -22,5 +18,10 @@ const MediaMembersSchema = z.object({
 }).partial().passthrough();
 
 export function withKnownGenres(value: unknown): unknown {
-  return parsedOr(MediaMembersSchema, withOwnKnownGenres(value));
+  const withOwn = withOwnKnownGenres(value);
+  return parsedOr({
+    schema: MediaMembersSchema,
+    value: withOwn,
+    fallback: withOwn,
+  });
 }

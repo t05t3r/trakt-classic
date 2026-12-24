@@ -1,12 +1,14 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
+  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
   import { useUser } from '$lib/features/auth/stores/useUser.ts';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { BUILT_IN_LISTS } from '$lib/features/lists/BUILT_IN_LISTS.ts';
   import MediaListRow from '$lib/features/lists/components/MediaListRow.svelte';
-  import { toListHref } from '$lib/features/lists/toListHref.ts';
+  import { toBuiltInListRow } from '$lib/features/lists/toBuiltInListRow.ts';
+  import { toListLinks } from '$lib/features/lists/toListLinks.ts';
+  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-  import { BUILT_IN_LISTS } from './_internal/BUILT_IN_LISTS.ts';
+  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
   import type { ListsIndexRowsProps } from './ListsIndexRowsProps.ts';
 
   const KEYS = ['watchlist', 'favorites'] as const;
@@ -18,53 +20,51 @@
   const rows = $derived({ watchlist: $watchlist, favorites: $favorites });
 </script>
 
-<div class="trakt-lists-index-rows">
+{#snippet lead()}
   {#if $user}
     {#each KEYS as key (key)}
-      {@const { title, description, href } = BUILT_IN_LISTS[key]}
+      {@const { title, description, href, tagColor } = BUILT_IN_LISTS[key]}
+      {#snippet tags()}
+        <CaptionTag color={tagColor}>{title()}</CaptionTag>
+      {/snippet}
       <MediaListRow
         list={{
-          name: title(),
+          ...toBuiltInListRow({ key, user: $user, row: rows[key] }),
           description: description(),
           type: key,
-          user: $user,
-          ...rows[key],
         }}
         href={href(slug)}
+        progress={key}
         avatarHref={UrlBuilder.dashboard()}
+        {tags}
       />
     {/each}
   {/if}
   <hr class="lists-index-rule" />
-  <div class="lists-index-personal" class:is-state={$status.kind !== 'ready'}>
-    <StatusFrame status={$status} hasSpinner={false}>
-      {#snippet empty()}
-        <EmptyState>{m.text_lists_empty_personal()}</EmptyState>
-      {/snippet}
-      {#snippet children(lists)}
-        {#each lists as list (list.id)}
-          <MediaListRow
-            {list}
-            href={toListHref(list)}
-            avatarHref={UrlBuilder.dashboard()}
-          />
-        {/each}
-      {/snippet}
-    </StatusFrame>
-  </div>
-</div>
+{/snippet}
+
+{#snippet row(list: MediaListSummary, index: number)}
+  {@const links = toListLinks(list)}
+  <MediaListRow
+    {list}
+    href={links?.href}
+    progress={links?.progress}
+    avatarHref={UrlBuilder.dashboard()}
+    rank={index + 1}
+  />
+{/snippet}
+
+<ListRowsFrame
+  status={$status}
+  empty={m.text_lists_empty_personal()}
+  {lead}
+  {row}
+/>
 
 <style lang="scss">
-  .trakt-lists-index-rows {
-    .lists-index-rule {
-      margin: var(--ni-20) var(--ni-0) var(--ni-0);
-      border: none;
-      border-block-start: var(--border-thickness-xxs) solid var(--color-border);
-    }
-
-    // A row brings its own gap above; a state stands in for the rows, so it takes the same.
-    .lists-index-personal.is-state {
-      margin-block: var(--ni-20);
-    }
+  .lists-index-rule {
+    margin: var(--ni-20) var(--ni-0) var(--ni-0);
+    border: none;
+    border-block-start: var(--border-thickness-xxs) solid var(--color-border);
   }
 </style>

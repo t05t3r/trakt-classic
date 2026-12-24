@@ -1,6 +1,7 @@
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import { FOREIGN_LIST } from '$mocks/data/lists/FOREIGN_LIST.ts';
 import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
+import { describePersonalListCacheEntries } from '$test/beds/query/describePersonalListCacheEntries.ts';
 import type { QueryKey } from '@tanstack/query-core';
 import { describe, expect, it } from 'vitest';
 
@@ -14,17 +15,9 @@ export function describeListCacheEntries(
 ) {
   const keyOf = (list: ListRef) => query(list).queryKey;
 
+  describePersonalListCacheEntries({ name, query });
+
   describe(name, () => {
-    it("should cache two owners' lists of one slug apart", () => {
-      expect(keyOf({ ...FOREIGN_LIST, user: 'other' }))
-        .not.toEqual(keyOf(FOREIGN_LIST));
-    });
-
-    it('should cache two lists of one owner apart', () => {
-      expect(keyOf({ ...FOREIGN_LIST, slug: 'other' }))
-        .not.toEqual(keyOf(FOREIGN_LIST));
-    });
-
     it('should cache two official lists apart', () => {
       expect(keyOf({ ...OFFICIAL_LIST, id: OFFICIAL_LIST.id + 1 }))
         .not.toEqual(keyOf(OFFICIAL_LIST));

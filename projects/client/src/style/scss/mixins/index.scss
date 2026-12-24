@@ -101,22 +101,6 @@
   }
 }
 
-@mixin default-link-style {
-  text-decoration-color: var(--color-link-active);
-
-  &,
-  &:visited {
-    color: var(--color-foreground);
-  }
-
-  @include for-mouse {
-    &:hover,
-    &:focus-visible {
-      color: var(--color-link-active);
-    }
-  }
-}
-
 // A button with no box of its own, in the link colour.
 @mixin link-button {
   padding: var(--ni-0);
@@ -143,14 +127,34 @@
   }
 }
 
-// A link in its surrounding text's colour that underlines only under a mouse hover.
-@mixin inherited-link-style {
+// A link in its surrounding text's colour, unless the caller sets one, that a mouse hover
+// underlines: whole, or only its `$part`, a selector, where the rest of it stays plain.
+@mixin inherited-link-style($part: null) {
   color: inherit;
   text-decoration: none;
 
   @include for-mouse {
-    &:hover {
+    &:hover #{$part} {
       text-decoration: underline;
+    }
+  }
+}
+
+// A link in the link colour, underlined only under a mouse hover.
+@mixin content-link-style {
+  @include inherited-link-style;
+
+  color: var(--color-link);
+}
+
+// A link in a colour of its own, which the caller sets, that a mouse hover fades to another.
+@mixin tinted-link-style($hover-color: var(--color-link)) {
+  text-decoration: none;
+  transition: color var(--transition-default);
+
+  @include for-mouse {
+    &:hover {
+      color: $hover-color;
     }
   }
 }
@@ -195,6 +199,37 @@ $_episode-type-colors: (
   @include label-font;
 }
 
+// A pill's look: a count beside a title, or a button at rest.
+@mixin pill-look {
+  padding-block: var(--ni-3) var(--ni-2);
+  padding-inline: var(--ni-6);
+  border-radius: var(--border-radius-xs);
+  background: var(--color-pill-background);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-heading-light);
+  line-height: var(--line-height-tag);
+}
+
+// A pill that is a button, with its hover.
+@mixin pill-button {
+  @include pill-look;
+
+  border: none;
+  cursor: pointer;
+  transition:
+    background var(--transition-default),
+    color var(--transition-default);
+
+  @include for-mouse {
+    &:hover {
+      background: var(--color-pill-background-hover);
+      color: var(--color-text-primary);
+    }
+  }
+}
+
 // Classic's external-link chip: its box, its colours and their hover swap.
 @mixin external-chip {
   border: var(--border-thickness-xxs) solid
@@ -237,6 +272,29 @@ $_episode-type-colors: (
   text-transform: uppercase;
 }
 
+// The sidenav's heading look, which menus take for their group headings too.
+@mixin sidenav-heading-look {
+  @include heavy-heading-font;
+
+  color: var(--color-text-heading-muted);
+  font-size: var(--font-size-heading-muted);
+  line-height: var(--line-height-heading);
+  text-transform: uppercase;
+}
+
+// The rule that parts a menu's groups.
+@mixin menu-divider {
+  margin-block: var(--ni-9);
+  border-block-start: var(--border-thickness-xxs) solid var(--divider-rule);
+}
+
+// Classic's rank badge hangs half its height over the art's top edge.
+@mixin rank-overhang {
+  position: absolute;
+  inset-block-start: var(--ni-neg-11);
+  z-index: var(--layer-raised);
+}
+
 // The box of an `ellipsis` element: the class does the clipping, this makes room for it.
 @mixin clipped-inline-box {
   display: inline-block;
@@ -261,10 +319,39 @@ $_episode-type-colors: (
   stroke-width: var(--icon-stroke-chrome);
 }
 
+// A glyph in the header, at the navbar icon size and the chrome stroke.
+@mixin navbar-glyph {
+  width: var(--icon-size-navbar);
+  height: var(--icon-size-navbar);
+  stroke-width: var(--icon-stroke-chrome);
+}
+
+// The `CountStat`s of a list toolbar's stats, set on the box that lays them out.
+@mixin toolbar-stats {
+  --count-stat-font-size: var(--font-size-subnav-stat);
+
+  gap: var(--toolbar-stat-gap);
+
+  @include for-mobile {
+    --count-stat-glyph-size: var(--icon-size-toolbar-stat);
+    --count-stat-gap: var(--toolbar-stat-glyph-gap);
+  }
+}
+
 // A pending spinner at a control glyph's size and stroke.
 @mixin control-spinner {
   --pending-spinner-size: var(--icon-size-control);
   --pending-spinner-stroke: var(--icon-stroke-chrome);
+}
+
+// A focus ring over the content of a positioned box, drawn by the box's pseudo-element.
+@mixin focus-ring-copy($outline) {
+  content: '';
+  position: absolute;
+  inset: var(--ni-0);
+  z-index: var(--layer-raised);
+  outline: $outline;
+  pointer-events: none;
 }
 
 // A positioned link's focus ring, drawn inside its box; its content paints
@@ -275,14 +362,10 @@ $_episode-type-colors: (
   }
 
   &:focus-visible::after {
-    content: '';
-    position: absolute;
-    inset: var(--ni-0);
+    @include focus-ring-copy(inherit);
+
     border-radius: inherit;
-    z-index: var(--layer-raised);
-    outline: inherit;
     outline-offset: inherit;
-    pointer-events: none;
   }
 }
 
@@ -312,6 +395,15 @@ $_episode-type-colors: (
     minmax(var(--grid-column-track-min), var(--grid-column-track-max))
   );
   margin-inline: var(--gutter-half-negative);
+}
+
+// A row's control, hidden by opacity alone, so Tab still reaches it.
+@mixin row-control-on-hover($control) {
+  @include for-mouse {
+    &:not(:hover, :has(:focus-visible)) #{$control} {
+      opacity: 0;
+    }
+  }
 }
 
 // Classic runs its phone poster and fanart cells edge to edge.

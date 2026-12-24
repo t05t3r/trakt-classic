@@ -1,50 +1,65 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
 import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
+import type { ListsByType } from '$lib/features/summary/_internal/ListsByType.ts';
 import type { ListsType } from '$lib/requests/models/ListsType.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { combineLatest, type Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import type { ToListsQuery } from './ToListsQuery.ts';
 
-type Lists = ReadonlyArray<MediaListSummary>;
+type ListsPage = Paginatable<MediaListSummary>;
 
-type ListsStatus = SectionStatus<Lists>;
+type ListsResult = QueryObserverResult<ListsPage>;
 
-type ListsResult = QueryObserverResult<Lists>;
+type TypeLists = ListsByType[ListsType];
 
-const listsOf = (status: ListsStatus) =>
-  status.kind === 'ready' ? status.data : [];
+const NO_LISTS: TypeLists = { lists: [], count: undefined };
+
+const toTypeLists = ({ entries, page }: ListsPage): TypeLists => ({
+  lists: entries,
+  count: toPaginatedMeta(page)?.itemCount,
+});
+
+const readTypeLists = (result: ListsResult) =>
+  toSectionStatus({ result, select: toTypeLists });
+
+const listsOf = (status: SectionStatus<TypeLists>) =>
+  status.kind === 'ready' ? status.data : NO_LISTS;
 
 function toListsStatus(
-  results: readonly [official: ListsResult, personal: ListsResult],
-): ListsStatus {
-  const reads = results.map((result) => toSectionStatus({ result, isEmpty }));
+  [official, personal]: readonly [ListsResult, ListsResult],
+): SectionStatus<ListsByType> {
+  const officialRead = readTypeLists(official);
+  const personalRead = readTypeLists(personal);
+  const reads = [officialRead, personalRead];
 
   if (reads.some(({ kind }) => kind === 'loading')) return LOADING_STATUS;
 
   const failed = toFailedStatus(reads);
   if (failed) return failed;
 
-  const lists = reads.flatMap(listsOf);
+  const data = {
+    official: listsOf(officialRead),
+    personal: listsOf(personalRead),
+  };
 
-  return lists.length === 0
+  return isEmpty(data.official.lists) && isEmpty(data.personal.lists)
     ? { kind: 'empty' }
-    : { kind: 'ready', data: lists };
+    : { kind: 'ready', data };
 }
 
-// Query options are invariant in their data, so this takes the lists queries' mutable array.
-type ListsQuery = CreateQueryOptions<MediaListSummary[], Error>;
-
 export function useListsStatus(
-  toQuery: (type: ListsType) => Observable<ListsQuery>,
-): Observable<ListsStatus> {
+  toQuery: ToListsQuery,
+): Observable<SectionStatus<ListsByType>> {
   return combineLatest([
-    useQuery(toQuery('official')),
-    useQuery(toQuery('personal')),
+    useQuery(toQuery({ type: 'official' })),
+    useQuery(toQuery({ type: 'personal' })),
   ]).pipe(map(toListsStatus));
 }

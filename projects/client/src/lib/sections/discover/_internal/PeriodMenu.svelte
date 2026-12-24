@@ -1,5 +1,6 @@
 <script lang="ts">
   import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
+  import { toChoices } from '$lib/components/menus/toChoices.ts';
   import { DEFAULT_DISCOVER_PERIOD } from '$lib/features/discover/DEFAULT_DISCOVER_PERIOD.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import {
@@ -15,10 +16,7 @@
   }: { value: DiscoverPeriod; onChange: (period: DiscoverPeriod) => void } =
     $props();
 
-  const CHOICES = DiscoverPeriodSchema.options.map((period) => ({
-    value: period,
-    label: PERIOD_LABELS[period](),
-  }));
+  const CHOICES = toChoices(DiscoverPeriodSchema.options, PERIOD_LABELS);
 </script>
 
 <ChoiceMenu

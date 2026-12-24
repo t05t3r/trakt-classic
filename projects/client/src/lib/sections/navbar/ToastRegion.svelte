@@ -67,7 +67,11 @@
   aria-atomic="false"
 >
   {#each entries as toast (toast.id)}
-    <Toast message={toast.message} onDismiss={() => dismiss(toast.id)} />
+    <Toast
+      message={toast.message}
+      tone={toast.tone}
+      onDismiss={() => dismiss(toast.id)}
+    />
   {/each}
 </div>
 
@@ -75,7 +79,12 @@
   .trakt-toast-region {
     position: fixed;
     inset-block-start: var(--header-height);
-    inset-inline: var(--ni-0);
+    inset-inline: var(--ni-0) var(--header-padding-inline-end);
     z-index: var(--layer-top);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    // The region spans the page's width, so its empty space lets clicks through.
+    pointer-events: none;
   }
 </style>

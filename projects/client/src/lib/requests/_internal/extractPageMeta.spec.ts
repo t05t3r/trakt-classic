@@ -275,4 +275,33 @@ describe('extractPageMeta', () => {
       expect(result).not.toHaveProperty('trendingUserCount');
     });
   });
+
+  describe('list total runtime', () => {
+    const PAGE_HEADERS = {
+      'x-pagination-page': '1',
+      'x-pagination-page-count': '7',
+    };
+
+    it("should read the List's total runtime from its header", () => {
+      const result = extractPageMeta(
+        new Headers({ ...PAGE_HEADERS, 'x-list-total-runtime': '11768' }),
+      );
+
+      expect(result).toHaveProperty('listTotalRuntime', 11768);
+    });
+
+    it('should keep a total runtime of zero', () => {
+      const result = extractPageMeta(
+        new Headers({ ...PAGE_HEADERS, 'x-list-total-runtime': '0' }),
+      );
+
+      expect(result).toHaveProperty('listTotalRuntime', 0);
+    });
+
+    it('should leave out the total runtime when its header is absent', () => {
+      const result = extractPageMeta(new Headers(PAGE_HEADERS));
+
+      expect(result).not.toHaveProperty('listTotalRuntime');
+    });
+  });
 });

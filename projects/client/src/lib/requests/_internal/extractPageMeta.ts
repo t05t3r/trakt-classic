@@ -29,6 +29,7 @@ export function extractPageMeta(headers: Headers): PageMeta {
   const trendingUserCount = parseCount(
     headers.get('x-trending-user-count'),
   );
+  const listTotalRuntime = parseCount(headers.get('x-list-total-runtime'));
 
   return {
     type: 'paginated',
@@ -36,5 +37,6 @@ export function extractPageMeta(headers: Headers): PageMeta {
     total,
     itemCount: parseCount(headers.get('x-pagination-item-count')),
     ...(trendingUserCount === undefined ? {} : { trendingUserCount }),
+    ...(listTotalRuntime === undefined ? {} : { listTotalRuntime }),
   };
 }

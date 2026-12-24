@@ -5,7 +5,7 @@
     color = 'accent',
     children,
   }: {
-    color?: 'accent' | 'list' | 'generic' | 'favorite';
+    color?: 'accent' | 'list' | 'generic' | 'favorite' | 'me' | 'light';
     children: Snippet;
   } = $props();
 </script>
@@ -32,6 +32,15 @@
 
     &[data-color='favorite'] {
       background-color: var(--color-action-favorite);
+    }
+
+    &[data-color='me'] {
+      background-color: var(--color-tag-me);
+    }
+
+    &[data-color='light'] {
+      background-color: var(--color-tag-light);
+      color: var(--color-tag-light-text);
     }
   }
 </style>

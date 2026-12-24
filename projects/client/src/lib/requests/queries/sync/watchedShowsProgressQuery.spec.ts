@@ -20,10 +20,7 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { describe, expect, it } from 'vitest';
-import {
-  type WatchedShowsProgressParams,
-  watchedShowsProgressQuery,
-} from './watchedShowsProgressQuery.ts';
+import { watchedShowsProgressQuery } from './watchedShowsProgressQuery.ts';
 
 const DEVS_DATE = '2025-01-30T20:00:00.000Z';
 const SILO_ROW = watchedProgressRow({
@@ -35,19 +32,13 @@ const DEVS_ROW = watchedProgressRow({
   lastWatchedAt: DEVS_DATE,
 });
 
-const SORTED_PARAMS: WatchedShowsProgressParams = {
-  sortBy: 'title',
-  sortHow: 'asc',
-  hideCompleted: true,
-};
-
-async function readWithSearches(params?: WatchedShowsProgressParams) {
+async function readWithSearches() {
   const searches = recordSearches(
     WATCHED_PROGRESS_URL,
     WatchedProgressResponseMock,
   );
 
-  const entries = await readFetchedEntries(watchedShowsProgressQuery(params));
+  const entries = await readFetchedEntries(watchedShowsProgressQuery());
 
   return {
     entries,
@@ -80,48 +71,13 @@ describe('watchedShowsProgressQuery', () => {
 
     it('should share one key with a call at the explicit defaults', () => {
       expect(watchedShowsProgressQuery().queryKey).toEqual(
-        watchedShowsProgressQuery({
-          page: 1,
-          sortBy: 'added',
-          sortHow: 'desc',
-          hideCompleted: false,
-        }).queryKey,
+        watchedShowsProgressQuery({ page: 1 }).queryKey,
       );
     });
   });
 
-  describe('at a sorted, hide-completed set', () => {
-    it('should ask for its sort, hiding the completed shows', async () => {
-      const { searches } = await readWithSearches(SORTED_PARAMS);
-
-      expect(searches).toEqual([
-        expect.objectContaining({
-          extended: 'full,images',
-          limit: String(MAX_PAGE_LIMIT),
-          page: '1',
-          sort_by: 'title',
-          sort_how: 'asc',
-          hide_completed: 'true',
-        }),
-      ]);
-    });
-
-    it('should map each row as at the default params', async () => {
-      const { entries } = await readWithSearches(SORTED_PARAMS);
-
-      expect(entries).toEqual(WatchedProgressMappedMock);
-    });
-  });
-
-  it.each(
-    [
-      { sortBy: 'title' },
-      { sortHow: 'asc' },
-      { hideCompleted: true },
-      { page: 2 },
-    ] as const,
-  )('should have a key of its own at %o alone', (params) => {
-    expect(watchedShowsProgressQuery(params).queryKey).not.toEqual(
+  it('should have a key of its own at another page', () => {
+    expect(watchedShowsProgressQuery({ page: 2 }).queryKey).not.toEqual(
       watchedShowsProgressQuery().queryKey,
     );
   });
@@ -176,6 +132,7 @@ describe('watchedShowsProgressQuery', () => {
   it.each([
     InvalidateAction.MarkAsWatched('show'),
     InvalidateAction.MarkAsWatched('episode'),
+    InvalidateAction.Watchlisted('show'),
     InvalidateAction.HideProgress,
   ])('should refetch on %s', async (action) => {
     const invalidate = await observeInvalidation(() =>

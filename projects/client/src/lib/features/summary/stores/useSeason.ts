@@ -29,6 +29,8 @@ import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toAirYear } from './_internal/toAirYear.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
+import type { ToListsQuery } from './_internal/ToListsQuery.ts';
+import { useListsCount } from './_internal/useListsCount.ts';
 import { useListsStatus } from './_internal/useListsStatus.ts';
 
 export type SeasonParams = {
@@ -94,6 +96,8 @@ export function useSeason(params$: Observable<SeasonParams>) {
     params$,
     ({ slug }) => showSeasonsQuery({ slug }),
   );
+  const toListsQuery: ToListsQuery = (read) =>
+    params$.pipe(map((params) => showSeasonListsQuery({ ...params, ...read })));
 
   return {
     season: season.pipe(map(($season) => $season.data)),
@@ -141,8 +145,7 @@ export function useSeason(params$: Observable<SeasonParams>) {
     neighbours: combineLatest([params$, seasons]).pipe(
       map(([params, $seasons]) => toSeasonNeighbours(params, $seasons)),
     ),
-    listsStatus: useListsStatus((type) =>
-      params$.pipe(map((params) => showSeasonListsQuery({ ...params, type })))
-    ),
+    listsStatus: useListsStatus(toListsQuery),
+    listsCount: useListsCount(toListsQuery),
   };
 }

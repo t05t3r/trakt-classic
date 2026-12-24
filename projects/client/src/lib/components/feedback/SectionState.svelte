@@ -8,7 +8,9 @@
     SectionStateProps<T> = $props();
 
   const titleId = $props.id();
-  const isLoading = $derived(status.kind === 'loading');
+  const isLoading = $derived(
+    status.kind === 'loading' || header.loading === true,
+  );
   // A section's gap fits its ready content; every other state takes the default one.
   const helpTextGap = $derived(
     status.kind === 'ready' ? header.helpTextGap : 'default',
@@ -25,7 +27,12 @@
   aria-busy={isLoading}
 >
   {#snippet sectionHeader()}
-    <SectionHeader {...header} {helpTextGap} {titleId} loading={isLoading} />
+    <SectionHeader
+      {...header}
+      {helpTextGap}
+      {titleId}
+      loading={isLoading}
+    />
   {/snippet}
   {#if lead}
     <div class="section-state-header">
@@ -42,7 +49,7 @@
       <EmptyState>{emptyText}</EmptyState>
     {/snippet}
     {#snippet children(data)}
-      {@render content?.(data)}
+      {@render content?.(data, titleId)}
     {/snippet}
   </StatusBody>
 </section>

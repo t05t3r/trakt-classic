@@ -28,7 +28,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { http } from 'msw';
 import { filter, firstValueFrom, map, type Observable } from 'rxjs';
@@ -244,7 +244,7 @@ describe('store: useComments', () => {
   });
 
   it('should open each tab at three, its own first page', async () => {
-    followReplaces(MOVIE_PATH);
+    followNavigations(MOVIE_PATH);
     serveLikes();
     recordSearches(NEWEST_URL, commentPage({ page: 3 }));
     const { sort, status, more, select } = await readComments();
@@ -267,7 +267,7 @@ describe('store: useComments', () => {
   });
 
   it('should show none of the old tab after a tab switch', async () => {
-    followReplaces(MOVIE_PATH);
+    followNavigations(MOVIE_PATH);
     serveLikes();
     recordSearches(NEWEST_URL, commentPage({ page: 3 }));
     const { status, more, select } = await readComments();

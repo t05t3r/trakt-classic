@@ -11,7 +11,7 @@
     "npm:@fontsource-variable/figtree@5.3.0": "5.3.0",
     "npm:@fontsource/varela-round@5.3.0": "5.3.0",
     "npm:@inlang/paraglide-js@2.29.3": "2.29.3_eslint@10.14.0_typescript@5.9.3_vite@8.3.6_esbuild@0.28.2_sass-embedded@1.107.1",
-    "npm:@jsr/trakt__api@0.7.17": "0.7.17_openapi3-ts@4.6.2",
+    "npm:@jsr/trakt__api@0.11.0": "0.11.0_openapi3-ts@4.6.3",
     "npm:@sveltejs/adapter-node@5.5.8": "5.5.8_@sveltejs+kit@2.70.4_@sveltejs+vite-plugin-svelte@7.3.1_esbuild@0.28.2_sass-embedded@1.107.1_svelte@5.57.3_typescript@5.9.3_vite@8.3.6",
     "npm:@sveltejs/kit@2.70.4": "2.70.4_@sveltejs+vite-plugin-svelte@7.3.1_svelte@5.57.3_typescript@5.9.3_vite@8.3.6_esbuild@0.28.2_sass-embedded@1.107.1",
     "npm:@sveltejs/vite-plugin-svelte@7.3.1": "7.3.1_svelte@5.57.3_vite@8.3.6_esbuild@0.28.2_sass-embedded@1.107.1",
@@ -75,7 +75,7 @@
     "@adobe/css-tools@4.5.0": {
       "integrity": "sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q=="
     },
-    "@anatine/zod-openapi@2.2.8_openapi3-ts@4.6.2_zod@3.25.76": {
+    "@anatine/zod-openapi@2.2.8_openapi3-ts@4.6.3_zod@3.25.76": {
       "integrity": "sha512-iyM8mB556KdiZ6a1GTZ67ACLnJakU1hrzzXoh7PLaReldAdMq88MlZn/Ir/U56/TBuQctBhh/4seo0b0B343uw==",
       "dependencies": [
         "openapi3-ts",
@@ -718,14 +718,14 @@
         "@jridgewell/sourcemap-codec"
       ]
     },
-    "@jsr/trakt__api@0.7.17_openapi3-ts@4.6.2": {
-      "integrity": "sha512-oJGVcxn4ck+Uccv1voC3Hbknymymo6xYV1U8IM2fFnF2NNZpBxZ+CikIcWa7uMG7tOP5GQ3W0GP8pwUhf+WQtg==",
+    "@jsr/trakt__api@0.11.0_openapi3-ts@4.6.3": {
+      "integrity": "sha512-TrlK/QZynqcENqcwWubOwdgxE7GNFg571dLzv9Xn86cFh7ZL3DYlCqkOnb8PjIfJT7WNvVeJUTPefhaHF2uVHg==",
       "dependencies": [
         "@anatine/zod-openapi",
         "@ts-rest/core",
         "zod"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/trakt__api/0.7.17.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/trakt__api/0.11.0.tgz"
     },
     "@keyv/bigmap@1.3.1_keyv@5.6.0": {
       "integrity": "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==",
@@ -2555,8 +2555,8 @@
     "obug@2.2.1": {
       "integrity": "sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q=="
     },
-    "openapi3-ts@4.6.2": {
-      "integrity": "sha512-gyyil3DweqhXiEhTqtAs9wwRLfWHmetwhI4kmM5Rn0d6gtmK863Ki7qqbQnp9+Wwlqoe3B1LFWj7kMp5ctE4rQ==",
+    "openapi3-ts@4.6.3": {
+      "integrity": "sha512-3KUUWpzGY/SAZ3zejYxP/0wz3gR14MW6m4jDTrNup9/AjnpcQ2MLwa9pcfNx/LXrkZBJYDqVF7reSxmuPfsjKw==",
       "dependencies": [
         "yaml@2.9.1"
       ]
@@ -3167,7 +3167,8 @@
       "integrity": "sha512-LgO3D9yZJjApUiuUfl9iFAwrtaX4+lok3wJIqttGoKCHlWUqHqbQpnxCf82L8FjgKsh4iGo78hqJwgL8F6To2A=="
     },
     "tldts-core@7.4.20": {
-      "integrity": "sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A=="
+      "integrity": "sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A==",
+      "deprecated": true
     },
     "tldts@7.4.19": {
       "integrity": "sha512-48dH6aSpQnpbzDUc4vIQZ1VjB8tkK+e8c1yx05/SZK+rkssgjEOlxDd/yU8/a4vGYQ9vRgJr9dwMq9TJ0b3X2Q==",
@@ -3487,7 +3488,7 @@
             "npm:@fontsource-variable/figtree@5.3.0",
             "npm:@fontsource/varela-round@5.3.0",
             "npm:@inlang/paraglide-js@2.29.3",
-            "npm:@jsr/trakt__api@0.7.17",
+            "npm:@jsr/trakt__api@0.11.0",
             "npm:@sveltejs/adapter-node@5.5.8",
             "npm:@sveltejs/kit@2.70.4",
             "npm:@sveltejs/vite-plugin-svelte@7.3.1",

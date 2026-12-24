@@ -4,7 +4,7 @@ import type { NavItem } from './topNavItems.ts';
 
 export type UserNavKey = 'history' | 'progress' | 'ratings' | 'lists';
 
-// Each page's route is also the path family that selects it.
+// Each page's route is also a path family that selects it.
 const HISTORY = UrlBuilder.history.home();
 const PROGRESS = UrlBuilder.progress();
 const RATINGS = UrlBuilder.ratings();
@@ -32,7 +32,7 @@ export const userNavItems: ReadonlyArray<NavItem<UserNavKey>> = [
   {
     key: 'lists',
     route: LISTS,
-    match: LISTS,
+    match: [LISTS, UrlBuilder.lists.liked()],
     label: m.text_nav_lists,
   },
 ];

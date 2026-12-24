@@ -1,23 +1,13 @@
 <script lang="ts">
-  import * as m from "$lib/features/i18n/messages.ts";
-  import IconX from "@tabler/icons-svelte/icons/x";
   import { tabStopOnOverflow } from "$lib/utils/actions/tabStopOnOverflow.ts";
-  import { firstTabbable } from "$lib/utils/focus/firstTabbable.ts";
+  import { focusInside } from "$lib/utils/focus/focusInside.ts";
   import { Dialog } from "bits-ui";
+  import DialogClose from "./DialogClose.svelte";
   import type { ModalProps } from "./_internal/ModalProps.ts";
 
   const { title, onClose, children, footer }: ModalProps = $props();
 
   let content: HTMLElement | null = $state(null);
-
-  // A hint opening with the dialog pauses its focus trap, which then skips the first focus.
-  const focusInside = (event: Event) => {
-    event.preventDefault();
-    requestAnimationFrame(() => {
-      if (!content || content.contains(document.activeElement)) return;
-      (firstTabbable(content) ?? content).focus({ preventScroll: true });
-    });
-  };
 </script>
 
 <Dialog.Root
@@ -34,11 +24,9 @@
       bind:ref={content}
       class="trakt-modal"
       interactOutsideBehavior="close"
-      onOpenAutoFocus={focusInside}
+      onOpenAutoFocus={(event) => focusInside(event, content)}
     >
-      <Dialog.Close class="modal-close" aria-label={m.button_label_close()}>
-        <IconX class="modal-close-glyph" aria-hidden="true" />
-      </Dialog.Close>
+      <DialogClose />
       <Dialog.Title>
         {#snippet child({ props })}
           <h2 {...props} class="modal-title">{title}</h2>
@@ -88,23 +76,10 @@
     box-shadow: var(--shadow-modal);
     animation: fade-in var(--transition-increment) linear;
 
-    :global(.modal-close) {
+    :global(.trakt-dialog-close) {
       position: absolute;
       top: var(--ni-neg-5);
       inset-inline-end: var(--ni-neg-5);
-      display: grid;
-      place-items: center;
-      padding: var(--ni-10);
-      border: none;
-      background: none;
-      color: var(--color-modal-close);
-      cursor: pointer;
-    }
-
-    :global(.modal-close-glyph) {
-      width: var(--ni-16);
-      height: var(--ni-16);
-      stroke-width: var(--icon-stroke-chrome);
     }
 
     :global(.modal-title) {
@@ -137,7 +112,7 @@
     @include for-short-viewport {
       overflow-y: auto;
 
-      :global(.modal-close) {
+      :global(.trakt-dialog-close) {
         top: 0;
         inset-inline-end: 0;
       }

@@ -5,7 +5,7 @@ import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -265,7 +265,7 @@ describe('store: useListParams', () => {
     });
 
     it('should write a Rank pick as rank ascending and read it back', async () => {
-      followReplaces(WATCHLIST_PATH);
+      followNavigations(WATCHLIST_PATH);
       const params = await renderParamsAtListDefault();
 
       await params.selectSort('rank');

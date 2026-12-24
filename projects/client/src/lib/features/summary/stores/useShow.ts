@@ -20,6 +20,8 @@ import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
 import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
+import type { ToListsQuery } from './_internal/ToListsQuery.ts';
+import { useListsCount } from './_internal/useListsCount.ts';
 import { useListsStatus } from './_internal/useListsStatus.ts';
 
 const toRelatedCards = (
@@ -51,6 +53,8 @@ export function useShow(slug$: Observable<string>) {
   const related = useQuery(
     slug$.pipe(map((slug) => showRelatedQuery({ slug }))),
   );
+  const toListsQuery: ToListsQuery = (read) =>
+    slug$.pipe(map((slug) => showListsQuery({ slug, ...read })));
 
   return {
     show: show.pipe(map(($show) => $show.data)),
@@ -91,8 +95,7 @@ export function useShow(slug$: Observable<string>) {
         toSectionStatus({ result, select: toRelatedCards, isEmpty })
       ),
     ),
-    listsStatus: useListsStatus((type) =>
-      slug$.pipe(map((slug) => showListsQuery({ slug, type })))
-    ),
+    listsStatus: useListsStatus(toListsQuery),
+    listsCount: useListsCount(toListsQuery),
   };
 }

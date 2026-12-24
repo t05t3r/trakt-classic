@@ -9,6 +9,7 @@
     children,
     describedBy,
     hasSpinner = true,
+    fallback,
   }: StatusFrameProps<T> = $props();
 
   let frame: HTMLElement | undefined = $state();
@@ -28,7 +29,7 @@
     {empty}
     {children}
     {describedBy}
-    fallback={frame}
+    fallback={fallback ?? frame}
     pending={hasSpinner ? spinner : undefined}
   />
 </div>

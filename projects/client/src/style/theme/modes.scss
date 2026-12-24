@@ -25,7 +25,6 @@
   --color-button-cancel-background-hover: var(--shade-740);
 
   --color-background: var(--shade-930);
-  --color-foreground: var(--shade-10);
   --color-surface: var(--shade-900);
   --color-surface-recessed: var(--shade-910);
   --color-surface-sunken: var(--shade-920);
@@ -49,7 +48,6 @@
   --color-sidenav-collapse: var(--shade-640);
   --color-prev-next-disabled: var(--shade-760);
   --color-link: var(--purple-300);
-  --color-link-active: var(--color-link);
   --color-toggle-selected: var(--color-link);
   --color-border: var(--shade-760);
   --color-border-subtle: var(--shade-850);
@@ -67,6 +65,7 @@
   --color-avatar-ring: var(--shade-750);
   --color-avatar-ring-header: var(--shade-40);
   --color-avatar-ring-header-vip: var(--color-vip);
+  --color-avatar-ring-vip: var(--color-vip);
   --color-avatar-ring-l: var(--shade-10);
   --color-private-label-background: var(--shade-350);
   --color-cover-tint: transparent;
@@ -185,6 +184,18 @@
   --color-episode-series-finale: #a608a6;
   --color-episode-bonus: #7d19c4;
   --color-tag-generic: var(--shade-700);
+  --color-tag-me: #3d8b3d;
+  --color-tag-light: var(--shade-10);
+  --color-tag-light-text: var(--shade-930);
+  --color-poster-stack-stripe: var(--shade-850);
+  --color-poster-stack-slot: var(--shade-880);
+  --color-segment-bar-border: rgb(255 255 255 / 28%);
+  --color-segment-bar-divider: rgb(255 255 255 / 22%);
+  --color-segment-bar-background: rgb(17 17 17 / 72%);
+  --color-segment-bar-background-current: #0c0c0c;
+  --color-segment-bar-slash: var(--shade-450);
+  --color-credits-tag-background: #f2f2f2;
+  --color-credits-tag-text: var(--shade-920);
   --color-certification-border: var(--shade-10);
   --color-certification-background-hover: var(--shade-10);
   --color-certification-text-hover: var(--shade-930);
@@ -218,6 +229,8 @@
   --line-height-hero-rating: 1;
   --line-height-day-month: 0.8;
   --line-height-switcher: var(--ni-50);
+  // The bar's height less its frame's borders.
+  --line-height-segment-bar: var(--ni-22);
   --line-height-stat: var(--ni-40);
   --line-height-stat-sm: var(--ni-34);
   --line-height-action-label: var(--ni-34);
@@ -231,7 +244,7 @@
   --font-size-h2: var(--ni-24);
   --font-size-h2-compact: var(--ni-18);
   --font-size-title-bar: var(--font-size-h2-compact);
-  --font-size-hero-breadcrumb: var(--ni-18);
+  --font-size-segment-bar: var(--ni-13);
   --font-size-hero-year: var(--ni-25);
   --font-size-hero-rating: var(--ni-18);
   --font-size-rating-question: var(--ni-14);
@@ -262,7 +275,12 @@
   --font-size-stat-sm: var(--ni-14);
   --font-size-stats-strip: var(--ni-14);
   --font-size-subnav-stat: var(--font-size-small);
+  --segment-bar-padding-inline: var(--ni-8);
+  --segment-bar-slash-margin: var(--ni-neg-4);
   --toolbar-stat-gap: var(--ni-15);
+  --toolbar-padding-block: var(--ni-15);
+  // As tall as a start's dropdowns.
+  --toolbar-row-height: var(--ni-34);
   // Between two icon buttons side by side, in a toolbar or beside a heading.
   --icon-button-gap: var(--ni-10);
   --font-size-display: var(--ni-36);
@@ -327,11 +345,11 @@
   --container-lg: var(--ni-1160);
   --header-height: var(--ni-65);
   --header-height-mobile: var(--ni-60);
+  --header-mark-width: var(--ni-32);
   --header-gap: var(--ni-24);
   --header-padding-inline-start: var(--ni-32);
   --header-padding-inline-end: var(--ni-16);
   --search-height: var(--ni-42);
-  --search-width: var(--ni-250);
   --sidenav-width: var(--ni-300);
   --sidenav-offset-collapsed: var(--ni-neg-300);
   --hero-height: calc(var(--ni-500) + var(--header-height));
@@ -399,8 +417,8 @@
   --request-bar-height: var(--ni-10);
   --action-button-side-width: var(--ni-32);
   --headshot-width: var(--ni-86);
-  --clamp-max-height: var(--ni-300);
-  --clamp-shade-height: var(--ni-100);
+  --clamp-max-height: var(--ni-200);
+  --clamp-shade-height: var(--ni-40);
   --rank-badge-size: var(--ni-22);
   --corner-rating-size: var(--ni-30);
   --corner-rating-size-sm: var(--ni-24);
@@ -448,6 +466,7 @@
   --icon-size-seasons-box: var(--ni-10);
   --icon-size-control: var(--ni-22);
   --icon-size-navbar: var(--ni-22);
+  --icon-size-search-panel: var(--ni-16);
   --icon-size-dropdown-caret: var(--ni-16);
   --icon-size-last-watched: var(--ni-16);
   --icon-size-stats: var(--ni-29);
@@ -490,15 +509,27 @@
   --rating-heart-padding-inline: var(--ni-4);
   --rating-heart-press-offset: var(--ni-2);
   --rating-slot-min-width: var(--ni-175);
-  --search-type-width: var(--ni-140);
-  --suggestion-row-height: var(--ni-54);
-  --suggestion-poster-width: var(--ni-30);
+  --search-panel-width: var(--ni-800);
+  // The search icon's own inline start, which the panel hangs from.
+  --search-panel-inset-inline-start: calc(
+    var(--header-padding-inline-start) + var(--header-mark-width) +
+      var(--header-gap)
+  );
+  // Five result rows' height, so what follows stays put as they land.
+  --search-panel-pending-height: var(--ni-350);
+  --search-panel-key-size: var(--ni-20);
+  --search-result-poster-width: var(--ni-40);
   --login-card-width: var(--ni-360);
   --login-card-offset: 15vh;
   --error-page-width: var(--ni-700);
   --error-page-fluid-width: 90%;
   --sidebar-poster-overlap: var(--ni-neg-190);
   --sidebar-poster-overlap-switcher: calc(var(--ni-neg-180) - var(--header-height));
+  // A toolbar band sits where the ratings bar would, so the poster rises past both.
+  --sidebar-poster-overlap-band: calc(
+    var(--sidebar-poster-overlap) + var(--ratings-bar-height) -
+      2 * var(--toolbar-padding-block) - var(--toolbar-row-height)
+  );
   --summary-sidebar-top: calc(var(--header-height) + var(--ni-25));
   --summary-section-scroll-margin: calc(var(--header-height) + var(--ni-5));
   --related-min-height: var(--ni-432);
@@ -507,6 +538,7 @@
   --poster-stack-height: var(--ni-180);
   --poster-stack-poster-width: var(--ni-120);
   --poster-stack-sliver-width: var(--ni-32);
+  --poster-stack-stripe-angle: 135deg;
   --poster-stack-poster-width-mobile: 20%;
 
   @include for-desktop-lg-and-below {
@@ -549,9 +581,9 @@
     --toolbar-stat-gap: var(--ni-12);
     --icon-size-control: var(--ni-20);
     --menu-min-width: var(--ni-140);
-    --header-padding-inline-end: 0;
+    --header-padding-inline-end: var(--ni-0);
     --font-size-h1: var(--ni-18);
-    --font-size-hero-breadcrumb: var(--ni-14);
+    --font-size-segment-bar: var(--ni-12);
     --font-size-hero-year: var(--ni-14);
     --font-size-switcher: var(--ni-13);
     --line-height-switcher: var(--ni-40);

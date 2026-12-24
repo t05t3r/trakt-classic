@@ -1,30 +1,115 @@
 <script lang="ts">
+  import { page } from '$app/state';
+  import type { Pathname, RouteId } from '$app/types';
   import * as m from '$lib/features/i18n/messages.ts';
+  import MediaListRow from '$lib/features/lists/components/MediaListRow.svelte';
   import { useBuiltInListRows } from '$lib/features/lists/stores/useBuiltInListRows.ts';
+  import {
+    type LikedListType,
+    useLikedLists,
+  } from '$lib/features/lists/stores/useLikedLists.ts';
+  import { toListLinks } from '$lib/features/lists/toListLinks.ts';
   import { usePersonalLists } from '$lib/features/media-actions/stores/usePersonalLists.ts';
   import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
-  import ItemCountStat from '$lib/sections/subnav/ItemCountStat.svelte';
+  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
+  import { pushPanelPick } from '$lib/sections/subnav/pushPanelPick.ts';
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
+  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
+  import type { ListsIndexPageProps, ListsIndexView } from './ListsIndexPageProps.ts';
   import ListsIndexRows from './ListsIndexRows.svelte';
 
-  const { slug }: { slug: string } = $props();
+  type View<K extends ListsIndexView> = {
+    value: K;
+    group: string;
+    label: string;
+    path: Pathname;
+    route: RouteId;
+    liked?: { type: LikedListType; empty: string };
+  };
+
+  const PAGE_ID = 'trakt-lists-index-page';
+
+  const LISTS = m.text_lists_view_group_lists();
+  const LIKED = m.text_lists_view_group_liked();
+
+  const VIEWS = {
+    personal: {
+      value: 'personal',
+      group: LISTS,
+      label: m.text_lists_view_personal(),
+      path: UrlBuilder.lists.home(),
+      route: '/(app)/users/[user]/lists',
+    },
+    'liked-personal': {
+      value: 'liked-personal',
+      group: LIKED,
+      label: m.text_lists_view_personal(),
+      path: UrlBuilder.lists.liked(),
+      route: '/(app)/users/[user]/liked-lists',
+      liked: { type: 'personal', empty: m.text_lists_empty_liked_personal() },
+    },
+    'liked-official': {
+      value: 'liked-official',
+      group: LIKED,
+      label: m.text_lists_view_official(),
+      path: UrlBuilder.lists.likedOfficial(),
+      route: '/(app)/users/[user]/liked-lists/official',
+      liked: { type: 'official', empty: m.text_lists_empty_liked_official() },
+    },
+  } as const satisfies { [K in ListsIndexView]: View<K> };
+
+  const VIEW_CHOICES = Object.values(VIEWS).map(({ value, label, group }) => ({
+    value,
+    label,
+    group,
+  }));
+
+  const { slug, view }: ListsIndexPageProps = $props();
 
   const { watchlist, favorites, cover } = useBuiltInListRows();
-  const { status } = usePersonalLists();
+  // Each route passes a constant view, so the lists read here serve the page's whole life.
+  // svelte-ignore state_referenced_locally
+  const shown = VIEWS[view];
+  const liked = 'liked' in shown ? shown.liked : undefined;
+  const { status } = liked ? useLikedLists(liked.type) : usePersonalLists();
+
+  let root: HTMLElement | undefined = $state();
+
+  // Each view is a route of its own, so a pick remounts the page. The landed URL
+  // may name the user by slug, so only the route tells which view it is.
+  const pickView = (next: ListsIndexView) =>
+    pushPanelPick({
+      path: VIEWS[next].path,
+      isLanded: () => page.route.id === VIEWS[next].route,
+      root: () => document.getElementById(PAGE_ID),
+    });
 </script>
 
 <PageTitle title={m.page_title_lists()} />
 
 <UserCoverPage cover={$cover} coverChoice={{ selected: 'lists' }}>
-  <div class="trakt-lists-index-page">
+  <div id={PAGE_ID} class="trakt-lists-index-page" bind:this={root}>
     <SubnavToolbar
-      host={{ loading: $status.kind === 'loading' }}
+      host={{ loading: $status.kind === 'loading', escapeScope: root }}
       figures={toKnownFigure($status, (lists) => lists.length)}
     >
+      {#snippet start()}
+        <PanelChoiceMenu
+          label={m.label_lists_view()}
+          triggerLabel={(label) =>
+            m.button_label_lists_view({ group: shown.group, view: label })}
+          value={view}
+          choices={VIEW_CHOICES}
+          onChange={pickView}
+          changed={view !== 'personal'}
+        />
+      {/snippet}
       {#snippet stats(count)}
         {#if count !== null}
           <ItemCountStat
@@ -32,13 +117,26 @@
             unit="lists"
             icon={IconAlignLeft}
             size="lg"
-            wideLabel
+            labelShown="wide"
           />
         {/if}
       {/snippet}
     </SubnavToolbar>
     <ContainerPage>
-      <ListsIndexRows builtIns={{ watchlist, favorites }} {status} {slug} />
+      {#if liked}
+        <ListRowsFrame status={$status} empty={liked.empty}>
+          {#snippet row(list)}
+            {@const links = toListLinks(list)}
+            <MediaListRow
+              {list}
+              href={links?.href}
+              progress={links?.progress}
+            />
+          {/snippet}
+        </ListRowsFrame>
+      {:else}
+        <ListsIndexRows builtIns={{ watchlist, favorites }} {status} {slug} />
+      {/if}
     </ContainerPage>
   </div>
 </UserCoverPage>

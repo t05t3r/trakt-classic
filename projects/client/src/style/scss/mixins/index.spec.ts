@@ -73,6 +73,42 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a pill's box, its type and its colours", async () => {
+    expect(await compileRule('@include pill-look;')).toBe(
+      [
+        'a{padding-block:var(--ni-3) var(--ni-2);',
+        'padding-inline:var(--ni-6);',
+        'border-radius:var(--border-radius-xs);',
+        'background:var(--color-pill-background);',
+        'color:var(--color-text-tertiary);',
+        'font-family:var(--font-family-heading);',
+        'font-size:var(--font-size-small);',
+        'font-weight:var(--font-weight-heading-light);',
+        'line-height:var(--line-height-tag)}',
+      ].join(''),
+    );
+  });
+
+  it('should draw a pressed pill as a pill whose colours change under a mouse', async () => {
+    const pill = await compileRule('@include pill-look;');
+
+    expect(await compileRule('@include pill-button;')).toBe(
+      [
+        pill.replace(
+          '}',
+          [
+            ';border:none;cursor:pointer;',
+            'transition:background var(--transition-default),',
+            'color var(--transition-default)}',
+          ].join(''),
+        ),
+        '@media(hover: hover)and (pointer: fine){',
+        'a:hover{background:var(--color-pill-background-hover);',
+        'color:var(--color-text-primary)}}',
+      ].join(''),
+    );
+  });
+
   it("should set Classic's label type", async () => {
     expect(await compileRule('@include label-font;')).toBe(
       [
@@ -95,6 +131,38 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should set the sidenav heading look: heavy, small, uppercase and in the muted heading colour', async () => {
+    expect(await compileRule('@include sidenav-heading-look;')).toBe(
+      [
+        'a{font-family:var(--font-family-heading);',
+        'font-weight:var(--font-weight-heading-heavy);',
+        'color:var(--color-text-heading-muted);',
+        'font-size:var(--font-size-heading-muted);',
+        'line-height:var(--line-height-heading);',
+        'text-transform:uppercase}',
+      ].join(''),
+    );
+  });
+
+  it("should draw a menu divider: a thin rule in the divider's colour, 9px above and below", async () => {
+    expect(await compileRule('@include menu-divider;')).toBe(
+      [
+        'a{margin-block:var(--ni-9);',
+        'border-block-start:var(--border-thickness-xxs) solid var(--divider-rule)}',
+      ].join(''),
+    );
+  });
+
+  it('should hang a rank half its height over the top edge, above the art', async () => {
+    expect(await compileRule('@include rank-overhang;')).toBe(
+      [
+        'a{position:absolute;',
+        'inset-block-start:var(--ni-neg-11);',
+        'z-index:var(--layer-raised)}',
+      ].join(''),
+    );
+  });
+
   it("should draw an external chip's box and colours, swapped under a mouse hover", async () => {
     expect(await compileRule('@include external-chip;')).toBe(
       [
@@ -111,6 +179,50 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should keep a title link's own text colour, underlined under a mouse hover", async () => {
+    expect(await compileRule('@include inherited-link-style;')).toBe(
+      [
+        'a{color:inherit;text-decoration:none}',
+        '@media(hover: hover)and (pointer: fine){a:hover{text-decoration:underline}}',
+      ].join(''),
+    );
+  });
+
+  it('should underline only the part of a title link it is given', async () => {
+    expect(await compileRule("@include inherited-link-style('.name');")).toBe(
+      [
+        'a{color:inherit;text-decoration:none}',
+        '@media(hover: hover)and (pointer: fine){a:hover .name{text-decoration:underline}}',
+      ].join(''),
+    );
+  });
+
+  it('should draw a content link as a title link in the link colour', async () => {
+    const titleLink = await compileRule('@include inherited-link-style;');
+
+    expect(await compileRule('@include content-link-style;')).toBe(
+      `${titleLink}a{color:var(--color-link)}`,
+    );
+  });
+
+  it('should fade a tinted link to the link colour under a mouse hover, with no underline', async () => {
+    expect(await compileRule('@include tinted-link-style;')).toBe(
+      [
+        'a{text-decoration:none;transition:color var(--transition-default)}',
+        '@media(hover: hover)and (pointer: fine){a:hover{color:var(--color-link)}}',
+      ].join(''),
+    );
+  });
+
+  it('should fade a tinted link to the hover colour it is given', async () => {
+    expect(await compileRule('@include tinted-link-style(var(--hover));')).toBe(
+      [
+        'a{text-decoration:none;transition:color var(--transition-default)}',
+        '@media(hover: hover)and (pointer: fine){a:hover{color:var(--hover)}}',
+      ].join(''),
+    );
+  });
+
   it('should set the heavy heading font', async () => {
     expect(await compileRule('@include heavy-heading-font;')).toBe(
       'a{font-family:var(--font-family-heading);font-weight:var(--font-weight-heading-heavy)}',
@@ -123,6 +235,19 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should draw the outline given above the box, letting presses through', async () => {
+    expect(await compileRule('@include focus-ring-copy(auto);')).toBe(
+      [
+        'a{content:"";',
+        'position:absolute;',
+        'inset:var(--ni-0);',
+        'z-index:var(--layer-raised);',
+        'outline:auto;',
+        'pointer-events:none}',
+      ].join(''),
+    );
+  });
+
   it('should draw the focus ring inside the box, rounded as the box, with a copy above the content', async () => {
     expect(await compileRule('@include inset-focus-ring;')).toBe(
       [
@@ -130,11 +255,11 @@ describe('style: mixins', () => {
         'a:focus-visible::after{content:"";',
         'position:absolute;',
         'inset:var(--ni-0);',
-        'border-radius:inherit;',
         'z-index:var(--layer-raised);',
         'outline:inherit;',
-        'outline-offset:inherit;',
-        'pointer-events:none}',
+        'pointer-events:none;',
+        'border-radius:inherit;',
+        'outline-offset:inherit}',
       ].join(''),
     );
   });
@@ -153,6 +278,16 @@ describe('style: mixins', () => {
         'margin-inline:var(--gutter-half-negative)}',
       ].join(''),
     );
+  });
+
+  it("should hide a row's control with a mouse, but under the pointer or a keyboard focus", async () => {
+    expect(await compileRule("@include row-control-on-hover('.control');"))
+      .toBe(
+        [
+          '@media(hover: hover)and (pointer: fine){',
+          'a:not(:hover,:has(:focus-visible)) .control{opacity:0}}',
+        ].join(''),
+      );
   });
 
   it('should set phone cells gutterless', async () => {
@@ -203,6 +338,18 @@ describe('style: mixins', () => {
         'a{width:var(--icon-size-control);',
         'height:var(--icon-size-control);',
         'stroke-width:var(--icon-stroke-chrome)}',
+      ].join(''),
+    );
+  });
+
+  it("should set a list toolbar's stats: their type, their gap, and on phones the toolbar's glyph size and glyph gap", async () => {
+    expect(await compileRule('@include toolbar-stats;')).toBe(
+      [
+        'a{--count-stat-font-size: var(--font-size-subnav-stat);',
+        'gap:var(--toolbar-stat-gap)}',
+        '@media(max-width: 767px){a{',
+        '--count-stat-glyph-size: var(--icon-size-toolbar-stat);',
+        '--count-stat-gap: var(--toolbar-stat-glyph-gap)}}',
       ].join(''),
     );
   });

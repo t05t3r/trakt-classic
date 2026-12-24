@@ -9,16 +9,35 @@ import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
 import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
+import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import { isListRef } from '$lib/requests/models/isListRef.ts';
+import type { SearchType } from '$lib/requests/models/SearchType.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
+import type {
+  ApiListsType,
+  TitleListsSegment,
+  TitleListsType,
+} from '$lib/requests/models/TitleListsType.ts';
 import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { buildParamString } from './buildParamString.ts';
+import { SIGNED_IN_ALIAS } from './SIGNED_IN_ALIAS.ts';
 import { toPageSearch } from './toPageSearch.ts';
+import { toTermSearch } from './toTermSearch.ts';
 import { toWatchedSearch } from './toWatchedSearch.ts';
+
+type SearchUrlParams = {
+  type?: SearchType;
+  // The kind of popular lists; a term drops it.
+  listsType?: ApiListsType;
+  query?: string;
+  page?: number;
+  watched?: WatchedFilter | null;
+};
 
 type LandingParams = {
   returnTo?: string;
@@ -43,8 +62,17 @@ type ProgressSortParams =
 type ProgressUrlParams = ProgressSortParams & {
   hideCompleted?: boolean;
   show?: number;
+  list?: ProgressListFilter;
   page?: number;
 };
+
+function toListParam(list: ProgressListFilter | undefined) {
+  if (!list) return undefined;
+  if (!isListRef(list)) return `${SIGNED_IN_ALIAS}/${list}`;
+  if (list.kind === 'official') return String(list.id);
+
+  return `${list.user}/${list.slug}`;
+}
 
 type ProgressPath =
   | '/users/me/progress'
@@ -116,6 +144,9 @@ function withSearch<Path extends string>(
   return search ? `${path}?${search}` : path;
 }
 
+// The path of a movie, show, season or episode page.
+export type TitlePath = `/${MediaType}s/${string}`;
+
 type TmdbSeasonParams = {
   id: string;
   season: number;
@@ -159,6 +190,7 @@ export const UrlBuilder = {
     withSearch(progressPath(params), {
       hide_completed: params.hideCompleted ? 'true' : undefined,
       show: params.show?.toString(),
+      list: toListParam(params.list),
       ...toPageSearch(params.page),
     }),
   ratings: (
@@ -183,7 +215,15 @@ export const UrlBuilder = {
       ...toPageSearch(page),
       ...toWatchedSearch(watched ?? null),
     }),
-  search: (): '/search' => '/search',
+  // Shows & Movies, the default type, is the bare path.
+  search: (
+    { type = 'media', listsType, query, page, watched }: SearchUrlParams = {},
+  ) =>
+    withSearch(type === 'media' ? '/search' : `/search/${type}`, {
+      ...toTermSearch(query, listsType),
+      ...toPageSearch(page),
+      ...toWatchedSearch(watched ?? null),
+    }),
   requests: (): '/requests' => '/requests',
   calendar: (params?: CalendarUrlParams) =>
     withSearch(calendarPath(params), toWatchedSearch(params?.watched ?? null)),
@@ -205,6 +245,12 @@ export const UrlBuilder = {
     episode: number,
   ): `/shows/${string}/seasons/${number}/episodes/${number}` =>
     `/shows/${id}/seasons/${season}/episodes/${episode}`,
+  // Personal, the default type, is the bare path.
+  titleLists: <Title extends TitlePath>(
+    title: Title,
+    type: TitleListsType = 'personal',
+  ): `${Title}/lists` | `${Title}/lists/${TitleListsSegment}` =>
+    type === 'personal' ? `${title}/lists` : `${title}/lists/${type}`,
   users: (id: string) => ({
     lists: (slug: string): `/users/${string}/lists/${string}` =>
       `/users/${id}/lists/${slug}`,
@@ -213,6 +259,9 @@ export const UrlBuilder = {
     official: (id: number): `/lists/official/${number}` =>
       `/lists/official/${id}`,
     home: (): '/users/me/lists' => '/users/me/lists',
+    liked: (): '/users/me/liked-lists' => '/users/me/liked-lists',
+    likedOfficial: (): '/users/me/liked-lists/official' =>
+      '/users/me/liked-lists/official',
     watchlist: (user: string): `/users/${string}/watchlist` =>
       `/users/${user}/watchlist`,
     favorites: (user: string): `/users/${string}/favorites` =>

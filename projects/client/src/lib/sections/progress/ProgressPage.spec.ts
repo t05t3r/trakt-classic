@@ -3,6 +3,14 @@ import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { FOREIGN_LIST_BY_ID } from '$mocks/data/lists/FOREIGN_LIST_BY_ID.ts';
+import { FOREIGN_LIST_ID_ITEMS_URL } from '$mocks/data/lists/FOREIGN_LIST_ID_ITEMS_URL.ts';
+import { FOREIGN_LIST_ID_URL } from '$mocks/data/lists/FOREIGN_LIST_ID_URL.ts';
+import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
+import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
+import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
+import { OFFICIAL_LIST_ITEMS_URL } from '$mocks/data/lists/OFFICIAL_LIST_ITEMS_URL.ts';
+import { server } from '$mocks/server.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
@@ -19,17 +27,23 @@ import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShow
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { posterStackSources } from '$test/beds/media/posterStackSources.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { movieListItem } from '$test/beds/request/movieListItem.ts';
+import { showListItem } from '$test/beds/request/showListItem.ts';
 import { serveSiloHidingSeasonTwo } from '$test/beds/progress/serveSiloHidingSeasonTwo.ts';
 import { PROGRESS_PAGE_SIZE } from '$lib/utils/PROGRESS_PAGE_SIZE.ts';
+import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
@@ -42,6 +56,7 @@ import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import ProgressPage from './ProgressPage.svelte';
 
@@ -127,8 +142,20 @@ const titleLink = (row: HTMLElement) =>
 const EMPTY_WATCHED = "You haven't started any shows yet.";
 const EMPTY_HIDDEN = 'Every show is complete — nothing to hide.';
 const EMPTY_SHOW = "This show isn't in your watched progress.";
+const EMPTY_LIST = 'No show from this list is in your progress.';
 const EMPTY_DROPPED = "You haven't dropped any shows.";
-const EMPTY_TEXTS = [EMPTY_WATCHED, EMPTY_HIDDEN, EMPTY_SHOW, EMPTY_DROPPED];
+const EMPTY_TEXTS = [
+  EMPTY_WATCHED,
+  EMPTY_HIDDEN,
+  EMPTY_SHOW,
+  EMPTY_LIST,
+  EMPTY_DROPPED,
+];
+
+const LIST_SEARCH = `?list=${
+  encodeURIComponent(`${FOREIGN_LIST_BY_ID.user}/${FOREIGN_LIST_BY_ID.slug}`)
+}` as const;
+const LIST_CLEAR = 'Back to all shows in progress';
 
 const clearButton = () =>
   screen.queryByRole('button', { name: 'Back to all shows' });
@@ -151,6 +178,20 @@ const expectLoading = (container: HTMLElement) => {
 };
 
 describe('section: ProgressPage', () => {
+  const renderListed = async () => {
+    serveRows();
+    const page = await renderPage({ follows: true });
+    // page.url is shared, so a second instance's write moves the page's eye.
+    const { setWatched } = await renderStore(() =>
+      useProgressParams(valueObservable(''))
+    );
+    await waitFor(() =>
+      expect(rowTitles(page.container)).toEqual(['Silo', 'Devs'])
+    );
+
+    return { ...page, setWatched };
+  };
+
   it('should title the document Progress', async () => {
     await renderPage();
 
@@ -160,8 +201,8 @@ describe('section: ProgressPage', () => {
   });
 
   describe('rows', () => {
-    it('should list a row for each watched show, in the served order, with no title bar', async () => {
-      serveRows();
+    it('should list a row for each watched show, the last watched first, with no title bar', async () => {
+      serveRows([DEVS_ROW, SILO_ROW]);
       const { container } = await renderPage();
 
       await waitFor(() =>
@@ -195,35 +236,31 @@ describe('section: ProgressPage', () => {
 
   describe('the eye', () => {
     it.each([
-      { search: '', hideCompleted: null },
-      { search: '?fade=watched', hideCompleted: null },
-      { search: '?hide_completed=true', hideCompleted: 'true' },
+      { search: '', titles: ['Silo', 'Devs'] },
+      { search: '?fade=watched', titles: ['Silo', 'Devs'] },
+      { search: '?hide_completed=true', titles: ['Silo'] },
     ])(
-      'should read hide_completed as $hideCompleted under "$search"',
-      async ({ search, hideCompleted }) => {
+      'should list $titles from one read of every row under "$search"',
+      async ({ search, titles }) => {
         servePaged({ url: DROPPED_URL, body: [] });
-        const searches = recordSearches(WATCHED_PROGRESS_URL, []);
-        const { waitForLateRequests } = await renderPage({ search });
+        const searches = recordSearches(
+          WATCHED_PROGRESS_URL,
+          () => pagedResponse({ body: [SILO_ROW, DEVS_ROW] }),
+        );
+        const { container, waitForLateRequests } = await renderPage({ search });
 
-        await waitFor(() => expect(searches).toHaveLength(1));
+        await waitFor(() => expect(rowTitles(container)).toEqual(titles));
         await waitForLateRequests();
 
-        expect(searches.map((each) => each.get('hide_completed'))).toEqual([
-          hideCompleted,
-        ]);
+        expect(rowTitles(container)).toEqual(titles);
+        expect(searches.map((each) => each.get('hide_completed')))
+          .toEqual([null]);
       },
     );
 
     it('should fade the complete row on a fade toggle, with no new read of the rows, the same list and no busy state', async () => {
-      serveRows();
-      const { container, waitForLateRequests } = await renderPage({
-        follows: true,
-      });
-      // page.url is shared, so a second instance's write moves the page's eye.
-      const { setWatched } = await renderStore(() =>
-        useProgressParams(valueObservable(''))
-      );
-      await waitFor(() => expect(rows(container)).toHaveLength(2));
+      const { container, waitForLateRequests, setWatched } =
+        await renderListed();
       const list = container.querySelector('.trakt-progress-list');
       // Past the age at which a new observer of the rows would refetch them.
       ageLoadedData();
@@ -243,13 +280,59 @@ describe('section: ProgressPage', () => {
     });
   });
 
+  describe('a change of the rows listed', () => {
+    type Listed = Awaited<ReturnType<typeof renderListed>>;
+
+    it.each([
+      {
+        name: 'Hide taking the complete row off',
+        change: ({ setWatched }: Listed) => setWatched('hide'),
+        titles: ['Silo'],
+      },
+      {
+        name: 'another sort',
+        change: ({ rerender }: Listed) =>
+          rerender({ filters: 'watched/title/asc' }),
+        titles: ['Devs', 'Silo'],
+      },
+      {
+        name: 'the reversed sort',
+        change: ({ rerender }: Listed) =>
+          rerender({ filters: 'watched/added/desc' }),
+        titles: ['Devs', 'Silo'],
+      },
+    ])(
+      'should show $name with no new read of the rows',
+      async ({ change, titles }) => {
+        const listed = await renderListed();
+        const { container, waitForLateRequests } = listed;
+
+        const requests = await captureRequests(async () => {
+          await change(listed);
+          await waitFor(() => expect(rowTitles(container)).toEqual(titles));
+          await waitForLateRequests();
+        }, { pathIncludes: WATCHED_PROGRESS_PATH });
+
+        expect(requests).toEqual([]);
+        expect(rowTitles(container)).toEqual(titles);
+        expect(busy(container)).toBeNull();
+      },
+    );
+  });
+
   describe('states', () => {
     it.each([
       { name: 'no show', search: '', body: [], text: EMPTY_WATCHED },
       {
-        name: 'no show left to hide',
+        name: 'no show while hiding',
         search: '?hide_completed=true',
         body: [],
+        text: EMPTY_HIDDEN,
+      },
+      {
+        name: 'every show complete while hiding',
+        search: '?hide_completed=true',
+        body: [DEVS_ROW],
         text: EMPTY_HIDDEN,
       },
       {
@@ -264,8 +347,31 @@ describe('section: ProgressPage', () => {
         body: [SILO_ROW],
         text: EMPTY_SHOW,
       },
+      {
+        name: 'a list holding no row',
+        search: LIST_SEARCH,
+        body: [SILO_ROW],
+        text: EMPTY_LIST,
+      },
+      {
+        name: 'a list holding no row while hiding',
+        search: `${LIST_SEARCH}&hide_completed=true`,
+        body: [SILO_ROW],
+        text: EMPTY_LIST,
+      },
+      {
+        name: 'a show matching no row in a list holding no row',
+        search: `${LIST_SEARCH}&show=4242`,
+        body: [SILO_ROW],
+        text: EMPTY_SHOW,
+      },
     ])('should give its own copy for $name', async ({ search, body, text }) => {
       serveRows(body);
+      // A movie that shares the show's id lists no show.
+      servePaged({
+        url: FOREIGN_LIST_ID_ITEMS_URL,
+        body: [movieListItem(SILO.id)],
+      });
       await renderPage({ search });
 
       expect(await screen.findByText(text)).toBeVisible();
@@ -408,6 +514,300 @@ describe('section: ProgressPage', () => {
     });
   });
 
+  describe('the list filter', () => {
+    const DEVS_ID = ShowDevsResponseMock.ids.trakt;
+
+    const serveDevsListRows = () => {
+      serveRows();
+      servePaged({
+        url: FOREIGN_LIST_ID_ITEMS_URL,
+        body: [showListItem(DEVS_ID)],
+      });
+    };
+
+    it('should narrow the rows to the shows the list holds', async () => {
+      serveDevsListRows();
+      const { container } = await renderPage({ search: LIST_SEARCH });
+
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
+      expect(clearButton()).toBeNull();
+    });
+
+    it('should narrow the rows to the show and the list together', async () => {
+      serveDevsListRows();
+      const { container } = await renderPage({
+        search: `${LIST_SEARCH}&show=${SILO.id}`,
+      });
+
+      // Each filter alone keeps a row: the show keeps Silo, the list keeps Devs.
+      expect(await screen.findByText(EMPTY_SHOW)).toBeVisible();
+      expect(rows(container)).toEqual([]);
+      expect(clearButton()).toBeVisible();
+    });
+
+    it("should show no stat once the list's read fails, the unfiltered page's stats known", async () => {
+      serveRows();
+      await renderPage({ follows: true });
+      await waitFor(() =>
+        expect(countStat('shows')).toHaveTextContent(/^2 shows$/)
+      );
+      servePaged({ url: FOREIGN_LIST_ID_ITEMS_URL, body: [] });
+      failOnce(FOREIGN_LIST_ID_ITEMS_URL);
+
+      await goto(resolve(`${PROGRESS_PATH}${LIST_SEARCH}`));
+
+      expect(await screen.findByRole('button', { name: 'Retry' }))
+        .toBeInTheDocument();
+      expectNoStats();
+    });
+
+    it("should keep the unfiltered page's rows and stats, busy, until the list's read is ready", async () => {
+      serveRows();
+      const { container } = await renderPage({ follows: true });
+      await waitFor(() => expect(rows(container)).toHaveLength(2));
+      const unfiltered = rows(container);
+      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
+      servePaged({ url: FOREIGN_LIST_ID_ITEMS_URL, body: [] });
+      const read = holdRequest({
+        method: 'get',
+        url: FOREIGN_LIST_ID_ITEMS_URL,
+      });
+
+      await goto(resolve(`${PROGRESS_PATH}${LIST_SEARCH}`));
+      await read.requested;
+      await waitNegativeClaim();
+
+      const held = rows(container);
+      expect(held).toHaveLength(unfiltered.length);
+      unfiltered.forEach((row, index) => expect(held.at(index)).toBe(row));
+      expect(busy(container)).not.toBeNull();
+      expect(screen.queryByText(EMPTY_LIST)).toBeNull();
+      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
+
+      read.release();
+
+      expect(await screen.findByText(EMPTY_LIST)).toBeVisible();
+      expect(rows(container)).toHaveLength(0);
+      expect(busy(container)).toBeNull();
+    });
+
+    it('should give a show of the list never started a row, with a status menu only once a watch has it served', async () => {
+      const bravo = { title: 'Bravo', aired_episodes: 6 };
+      const item = showListItem(7, bravo);
+      serveRows([DEVS_ROW]);
+      servePaged({
+        url: FOREIGN_LIST_ID_ITEMS_URL,
+        body: [showListItem(DEVS_ID), item],
+      });
+      const { container } = await renderPage({ search: LIST_SEARCH });
+      await waitFor(() =>
+        expect(rowTitles(container)).toEqual(['Devs', 'Bravo'])
+      );
+      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
+      const [devs, added] = rows(container).map((row) => within(row));
+      expect(
+        await assertDefined(devs).findByRole('button', { name: 'Caught Up' }),
+      )
+        .toBeVisible();
+      expect(assertDefined(added).queryByRole('button', { name: 'Watching' }))
+        .toBeNull();
+
+      const row = assertDefined(rows(container).at(1));
+      const watch = await settledButton('Mark "Bravo" as watched', row);
+      serveRows([
+        watchedProgressRow({
+          show: item.show,
+          lastWatchedAt: LATEST_WATCHED_AT,
+          aired: 6,
+          completed: 6,
+        }),
+        DEVS_ROW,
+      ]);
+      await userEvent.click(watch);
+      await answerDialog('Mark as watched?', 'Mark as Watched');
+
+      expect(await within(row).findByRole('button', { name: 'Caught Up' }))
+        .toBeVisible();
+      expect(rowTitles(container)).toEqual(['Bravo', 'Devs']);
+    });
+
+    it('should not narrow the dropped view', async () => {
+      servePaged({ url: DROPPED_URL, body: DroppedShowsResponseMock });
+      servePaged({ url: WATCHED_PROGRESS_URL, body: [SILO_ROW, DEVS_ROW] });
+      servePaged({
+        url: FOREIGN_LIST_ID_ITEMS_URL,
+        body: [showListItem(SILO.id)],
+      });
+      const { container } = await renderPage({
+        filters: 'dropped',
+        search: LIST_SEARCH,
+      });
+
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
+    });
+
+    describe('the banner', () => {
+      const LINE = 'Displaying shows from this list';
+
+      const banner = async () =>
+        assertDefined(
+          (await screen.findByText(LINE)).closest<HTMLElement>(
+            '.trakt-filter-banner',
+          ),
+        );
+
+      const listName = async () =>
+        (await screen.findByText(/./, { selector: '.banner-name' }))
+          .textContent;
+
+      const stripedSlots = (element: HTMLElement) =>
+        element.querySelectorAll('.poster-stack-slot').length;
+
+      it('should name a personal List, credit its owner and fan its posters, striping the slots its count leaves', async () => {
+        const posters = ForeignListSummaryMappedMock.posters.slice(0, 2);
+        server.use(
+          http.get(FOREIGN_LIST_ID_URL, () =>
+            HttpResponse.json({
+              ...ForeignListSummaryResponseMock,
+              images: {
+                posters: ForeignListSummaryResponseMock.images?.posters
+                  ?.slice(0, 2),
+              },
+            })),
+        );
+        serveDevsListRows();
+        await renderPage({ search: LIST_SEARCH });
+
+        expect(await listName()).toBe('Digitally Released Series');
+        const shown = await banner();
+        expect(
+          within(shown).getByRole('heading', { name: /^by Harry Du Bois/ }),
+        )
+          .toBeVisible();
+        await waitFor(() =>
+          expect(posterStackSources(shown))
+            .toEqual(posters.map(({ url }) => url.thumb))
+        );
+        expect(stripedSlots(shown)).toBe(3);
+      });
+
+      it("should show no count of the List's items", async () => {
+        serveDevsListRows();
+        await renderPage({ search: LIST_SEARCH });
+
+        expect(await listName()).toBe('Digitally Released Series');
+        const shown = await banner();
+        await waitFor(() => expect(posterStackSources(shown)).not.toEqual([]));
+        expect(shown.textContent).not.toMatch(/\d/);
+      });
+
+      it('should keep the line, the X and an empty fan, with no name or owner, once the summary read fails', async () => {
+        server.use(http.get(FOREIGN_LIST_ID_URL, notFound));
+        serveDevsListRows();
+        const { container, waitForLateRequests } = await renderPage({
+          search: LIST_SEARCH,
+        });
+        await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
+        await waitForLateRequests();
+
+        const shown = await banner();
+        expect(within(shown).getByRole('button', { name: LIST_CLEAR }))
+          .toBeVisible();
+        expect(posterStackSources(shown)).toEqual([]);
+        expect(stripedSlots(shown)).toBe(0);
+        expect(shown.querySelector('.banner-name')).toBeNull();
+        expect(within(shown).queryByRole('heading', { name: /^by / }))
+          .toBeNull();
+      });
+
+      it('should name an official List and credit it to Trakt', async () => {
+        serveRows();
+        servePaged({
+          url: OFFICIAL_LIST_ITEMS_URL,
+          body: [showListItem(SILO.id)],
+        });
+        const { container } = await renderPage({
+          search: `?list=${OFFICIAL_LIST.id}`,
+        });
+
+        await waitFor(() => expect(rowTitles(container)).toEqual(['Silo']));
+        expect(await listName()).toBe('Heretic Collection');
+        expect(
+          within(await banner()).getByRole('heading', { name: 'by Trakt' }),
+        )
+          .toBeVisible();
+      });
+
+      it('should name the watchlist and credit it to the viewer', async () => {
+        serveRows();
+        await renderPage({
+          search: `?list=${encodeURIComponent('me/watchlist')}`,
+        });
+
+        expect(await listName()).toBe('Watchlist');
+        expect(
+          within(await banner()).getByRole('heading', {
+            name: /^by Harry Du Bois/,
+          }),
+        ).toBeVisible();
+      });
+
+      it('should replace the URL without the list and the page, keeping the rest', async () => {
+        serveDevsListRows();
+        await renderPage({
+          search: `${LIST_SEARCH}&page=2&hide_completed=true`,
+        });
+
+        await userEvent.click(
+          await screen.findByRole('button', { name: LIST_CLEAR }),
+        );
+
+        await waitFor(() =>
+          expect(lastReplace()).toBe(`${PROGRESS_PATH}?hide_completed=true`)
+        );
+      });
+
+      it('should stack the banner over the button that clears the show while both filters apply', async () => {
+        serveRows();
+        servePaged({
+          url: FOREIGN_LIST_ID_ITEMS_URL,
+          body: [showListItem(SILO.id), showListItem(DEVS_ID)],
+        });
+        await renderPage({ search: `${LIST_SEARCH}&show=${SILO.id}` });
+
+        const listClear = await screen.findByRole('button', {
+          name: LIST_CLEAR,
+        });
+        const showClear = assertDefined(clearButton());
+
+        expect(follows(listClear, showClear)).toBe(true);
+        expect(await banner()).not.toContainElement(showClear);
+      });
+
+      it.each(REMOVALS)(
+        "should hand the X's focus to the phone gear once cleared, where removal $removal",
+        async ({ emulate }) => {
+          emulate();
+          serveDevsListRows();
+          const { container } = await renderPage({
+            follows: true,
+            search: LIST_SEARCH,
+          });
+          await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
+
+          screen.getByRole('button', { name: LIST_CLEAR }).focus();
+          await userEvent.keyboard('{Enter}');
+
+          await waitFor(() =>
+            expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
+          );
+          expect(screen.queryByRole('button', { name: LIST_CLEAR })).toBeNull();
+          await waitFor(() => expect(gear()).toHaveFocus());
+        },
+      );
+    });
+  });
+
   describe('the dropped view', () => {
     const DEVS_DROPPED = assertDefined(DroppedShowsResponseMock.at(0));
 
@@ -444,51 +844,6 @@ describe('section: ProgressPage', () => {
         .toBeVisible();
       expectLoading(container);
       expectNoStats();
-    });
-
-    it("should show no stat once the dropped read fails, the watched view's stats known", async () => {
-      serveRows();
-      // Hide reads a page of its own, so the dropped view's read is a new one, which fails.
-      const { rerender } = await renderPage({ search: '?hide_completed=true' });
-      await waitFor(() =>
-        expect(countStat('shows')).toHaveTextContent(/^2 shows$/)
-      );
-      failOnce(WATCHED_PROGRESS_URL);
-
-      await rerender({ filters: 'dropped' });
-
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toBeInTheDocument();
-      expectNoStats();
-    });
-
-    it("should keep the watched view's rows and stats under Hide, busy, until the dropped read is ready", async () => {
-      serveRows();
-      // Hide reads a page of its own, so the dropped view's read is a new one, which the hold keeps.
-      const { container, rerender } = await renderPage({
-        search: '?hide_completed=true',
-      });
-      await waitFor(() => expect(rows(container)).toHaveLength(2));
-      const watched = rows(container);
-      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
-      const read = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
-
-      await rerender({ filters: 'dropped' });
-      await read.requested;
-      await waitNegativeClaim();
-
-      const held = rows(container);
-      expect(held).toHaveLength(watched.length);
-      watched.forEach((row, index) => expect(held.at(index)).toBe(row));
-      expect(busy(container)).not.toBeNull();
-      expect(screen.queryByText(EMPTY_DROPPED)).toBeNull();
-      expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
-
-      read.release();
-
-      expect(await screen.findByText(EMPTY_DROPPED)).toBeVisible();
-      expect(rows(container)).toHaveLength(0);
-      expect(busy(container)).toBeNull();
     });
 
     it('should list a row for each dropped show, by Watched Date, and sum them', async () => {
@@ -656,6 +1011,13 @@ describe('section: ProgressPage', () => {
     // Silo's last aired episode is next, so watching it completes the show.
     const SILO_LAST_ROW = siloWatchedTo(9);
 
+    const SILO_COMPLETE_ROW = watchedProgressRow({
+      show: ShowSiloResponseMock,
+      lastWatchedAt: LATEST_WATCHED_AT,
+      aired: 10,
+      completed: 10,
+    });
+
     const DEVS_LEFT_ROW = devsWatchedTo(3);
 
     it.each(REMOVALS)(
@@ -672,7 +1034,7 @@ describe('section: ProgressPage', () => {
         const watch = await settledButton('Mark "Episode 10" as watched', silo);
         emulate();
 
-        serveRows([DEVS_LEFT_ROW]);
+        serveRows([SILO_COMPLETE_ROW, DEVS_LEFT_ROW]);
         watch.focus();
         await userEvent.keyboard('{Enter}');
 

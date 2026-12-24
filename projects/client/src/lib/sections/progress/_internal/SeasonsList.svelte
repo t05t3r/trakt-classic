@@ -11,6 +11,7 @@
   const {
     show,
     describedBy,
+    canHide,
     expansion,
     onexpansion,
     seasons,
@@ -52,14 +53,16 @@
                 onexpansion(toggleSeasonExpansion({ expansion, season }))}
             >
               {#snippet menu()}
-                <SeasonMenu
-                  number={season}
-                  isHidden={row.isHidden}
-                  hides={row.hides}
-                  {isUpdating}
-                  {onhide}
-                  {onunhide}
-                />
+                {#if canHide}
+                  <SeasonMenu
+                    number={season}
+                    isHidden={row.isHidden}
+                    hides={row.hides}
+                    {isUpdating}
+                    {onhide}
+                    {onunhide}
+                  />
+                {/if}
               {/snippet}
             </SeasonRow>
             <!-- A season with no aired episode has no toggle, so its announced ones show from the start. -->

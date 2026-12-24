@@ -4,29 +4,31 @@ import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
 import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
 import type { PosterCardMedia } from '../PosterCardProps.ts';
 
+function toTitleWithYear(title: string, year?: number): string {
+  if (year == null) return title;
+  return m.tooltip_text_title_year({ title, year });
+}
+
 function toMediaTooltip(media: PosterCardMedia): Hint {
   switch (media.type) {
     case 'movie':
-      return {
-        content: media.year == null
-          ? media.title
-          : m.tooltip_text_movie_title_year({
-            title: media.title,
-            year: media.year,
-          }),
-      };
     case 'show':
-      return { content: media.title };
+      return { content: toTitleWithYear(media.title, media.year) };
     case 'season':
-      return { content: media.show, detail: seasonLabel(media.number) };
+      return {
+        content: toTitleWithYear(media.show, media.showYear),
+        detail: seasonLabel(media.number),
+      };
     case 'episode':
       return {
-        content: media.show,
+        content: toTitleWithYear(media.show, media.showYear),
         detail: m.tooltip_text_episode_sxe_title({
           sxe: episodeSxeLabel(media),
           title: media.title,
         }),
       };
+    case 'person':
+      return { content: media.name };
   }
 }
 

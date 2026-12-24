@@ -66,7 +66,7 @@ describe('section: HistoryToolbar', () => {
     it('should show the type the path holds', async () => {
       await renderToolbar({ filters: 'episodes' });
 
-      expect(button('Type: Episodes')).toHaveTextContent(/^Episodes$/);
+      expect(button('Type: Episodes')).toHaveTextContent(/^Type: Episodes$/);
     });
 
     it('should push a picked type, keeping the search but the page', async () => {

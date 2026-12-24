@@ -22,12 +22,13 @@
   }: PosterGridProps<T> = $props();
 
   const presetColumns = $derived.by((): PosterGridColumns | undefined => {
-    if (variant === 'frame') return FRAME_COLUMNS;
-    if (art === 'fanart') return FANART_COLUMNS;
-    return undefined;
+    if (art !== 'fanart') return undefined;
+    return variant === 'frame' ? FRAME_COLUMNS : FANART_COLUMNS;
   });
   const phoneDivider = $derived(
-    presetColumns ? 'none' : (phoneDividerProp ?? 'default'),
+    variant === 'frame' || presetColumns
+      ? 'none'
+      : (phoneDividerProp ?? 'default'),
   );
   const columns = $derived(presetColumns ?? columnsProp);
 

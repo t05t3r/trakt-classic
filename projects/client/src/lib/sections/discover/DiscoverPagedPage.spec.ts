@@ -18,7 +18,7 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { serveDiscoverPage } from '$test/beds/request/serveDiscoverPage.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
-import { followReplaces } from '$test/beds/url/followReplaces.svelte.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -31,7 +31,7 @@ type View = DiscoverPagedPageProps['view'];
 const TRENDING_MOVIES: View = { type: 'movie', kind: 'trending' };
 
 function openList(search: `?${string}` | '' = '') {
-  followReplaces('/movies/trending', search);
+  followNavigations('/movies/trending', search);
 }
 
 function renderPage(view: View = TRENDING_MOVIES) {

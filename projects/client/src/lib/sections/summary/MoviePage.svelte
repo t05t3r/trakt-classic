@@ -1,12 +1,9 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
   import { useMovie } from '$lib/features/summary/stores/useMovie.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
-  import { toExternalLinks } from './_internal/toExternalLinks.ts';
+  import { toMovieHead } from './_internal/toMovieHead.ts';
   import { toMovieStatsRows } from './_internal/toMovieStatsRows.ts';
 
   const { slug }: { slug: string } = $props();
@@ -23,33 +20,17 @@
     earliestReleaseDate,
     relatedStatus,
     listsStatus,
+    listsCount,
   } = useMovie(fromRune(() => slug));
 
-  const media = $derived(
-    $movie ? toMediaCard({ type: 'movie', movie: $movie }).target : undefined,
+  const head = $derived(
+    $movie ? toMovieHead({ movie: $movie, collection: $collection }) : undefined,
   );
 </script>
 
-{#snippet collectionCrumb()}
-  {#if $collection}
-    <a href={resolve(UrlBuilder.lists.official($collection.id))}>{$collection.name}</a>
-  {/if}
-{/snippet}
-
-{#if $movie && media}
+{#if $movie && head}
   <SummaryFrame
-    {media}
-    pageTitle={$movie.year == null
-    ? $movie.title
-    : m.page_title_movie({ title: $movie.title, year: $movie.year })}
-    hero={{
-      backdrop: $movie.cover.url.full,
-      title: $movie.title,
-      year: $movie.year,
-      certification: $movie.certification,
-      breadcrumb: $collection ? collectionCrumb : undefined,
-    }}
-    poster={{ src: $movie.poster.url.thumb, title: $movie.title }}
+    {...head}
     stats={$stats}
     ratings={{
       rating: $movieRatings,
@@ -61,9 +42,12 @@
       overview: $movie.overview,
       trailer: $movie.trailer,
     }}
-    links={toExternalLinks({ ...$movie, type: 'movie' })}
     cast={$castStatus}
-    lists={$listsStatus}
+    lists={{
+      status: $listsStatus,
+      urlOf: (type) => UrlBuilder.titleLists(UrlBuilder.movie(slug), type),
+      count: $listsCount,
+    }}
     related={$relatedStatus}
     comments={{
       status: $commentsStatus,

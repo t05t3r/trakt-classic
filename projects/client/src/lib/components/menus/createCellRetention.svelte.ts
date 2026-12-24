@@ -6,14 +6,16 @@ import { createFlyoutRetention } from './createFlyoutRetention.ts';
 export type CellRetentionOptions = {
   // The cells' selector, read at each update; a PosterGrid's cells when it gives none or an empty one.
   cellSelector?: () => string | undefined;
-  // The element the cells sit in, which holds the focus when no cell can.
+  // The element the cells sit in.
   body: () => HTMLElement | undefined;
+  // Holds the focus when no cell can; the body when it gives none.
+  fallback?: () => HTMLElement | undefined;
   // Read so that each change of it is an update the cells are kept across.
   update: () => unknown;
 };
 
 export function createCellRetention(
-  { cellSelector, body, update }: CellRetentionOptions,
+  { cellSelector, body, fallback, update }: CellRetentionOptions,
 ): Attachment<HTMLElement> {
   const selector = () => cellSelector?.() || POSTER_GRID_CELLS;
 
@@ -73,7 +75,7 @@ export function createCellRetention(
 
   $effect(() => {
     void update();
-    retention.settle(body());
+    retention.settle(fallback?.() ?? body());
   });
 
   return retention.track;

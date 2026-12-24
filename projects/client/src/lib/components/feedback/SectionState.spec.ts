@@ -127,6 +127,28 @@ describe('component: SectionState', () => {
     });
   });
 
+  describe('while a part of its content loads', () => {
+    it('should spin after the title and keep the content', () => {
+      renderSection({ kind: 'ready', data: 'Freedom Day' }, { loading: true });
+
+      const heading = screen.getByRole('heading', { level: 2 });
+      expect(pendingSpinnerOf(heading)).not.toBeNull();
+      expect(screen.getByText('Freedom Day')).toBeInTheDocument();
+    });
+
+    it('should mark the section busy', () => {
+      renderSection({ kind: 'ready', data: 'Freedom Day' }, { loading: true });
+
+      expect(screen.getByRole('region')).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('should not spin once the content is in', () => {
+      renderSection({ kind: 'ready', data: 'Freedom Day' }, { loading: false });
+
+      expect(pendingSpinnerOf(screen.getByRole('region'))).toBeNull();
+    });
+  });
+
   describe('when empty', () => {
     it('should show the empty text in the empty box, without a spinner', () => {
       const { container } = renderSection({ kind: 'empty' });

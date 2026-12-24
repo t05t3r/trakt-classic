@@ -95,8 +95,9 @@
     }
 
     .title-link {
+      @include inherited-link-style;
+
       color: var(--color-text-primary);
-      text-decoration: none;
     }
 
     .schedule-episode-line {
@@ -105,8 +106,9 @@
     }
 
     .episode-link {
+      @include inherited-link-style;
+
       color: var(--color-text-tertiary);
-      text-decoration: none;
     }
 
     .episode-sxe {

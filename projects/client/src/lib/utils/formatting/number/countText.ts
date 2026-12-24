@@ -13,11 +13,13 @@ export type CountUnit =
   | 'comments'
   | 'replies'
   | 'items'
+  | 'likes'
   | 'lists'
   | 'watchProgressEpisodes'
   | 'reads'
   | 'writes'
-  | 'requests';
+  | 'requests'
+  | 'results';
 
 export type Count = { distinct: number; plays: number };
 
@@ -89,6 +91,10 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
     one: m.text_lists_items_one,
     other: m.text_lists_items,
   },
+  likes: {
+    one: m.text_lists_likes_one,
+    other: m.text_lists_likes,
+  },
   lists: {
     one: m.text_lists_unit_one,
     other: m.text_lists_unit,
@@ -108,6 +114,10 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
   requests: {
     one: m.text_requests_unit_one,
     other: m.text_requests_unit,
+  },
+  results: {
+    one: m.text_search_count_one,
+    other: m.text_search_count,
   },
 };
 

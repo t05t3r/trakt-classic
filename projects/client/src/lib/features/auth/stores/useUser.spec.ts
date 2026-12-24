@@ -1,3 +1,4 @@
+import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
@@ -6,6 +7,7 @@ import { SILO_SEASON } from '$mocks/data/media-actions/SILO_SEASON.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
+import { FAVORITED_SHOWS_URL } from '$mocks/data/users/FAVORITED_SHOWS_URL.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { server } from '$mocks/server.ts';
 import { listedAtOf } from '$test/beds/media-actions/listedAtOf.ts';
@@ -20,11 +22,14 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http } from 'msw';
+import type { Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useUser } from './useUser.ts';
 
 const SILO_EPISODE_1_ID = 5165667;
 const LISTED_AT = '2024-01-01T12:00:00.000Z';
+
+type ShowsData = { shows: ReadonlyMap<number, unknown> };
 
 describe('store: useUser', () => {
   describe('settings', () => {
@@ -116,14 +121,6 @@ describe('store: useUser', () => {
       expect(kinds).toEqual(['loading']);
     });
 
-    it('should read the dropped show ids, with their dropped dates, as ready', async () => {
-      const { droppedStatus } = await renderStore(useUser);
-
-      const ready = await nextOf(droppedStatus, 'ready');
-
-      expect([...ready.data.shows]).toEqual([[DEVS.id, DROPPED_AT]]);
-    });
-
     it('should read no dropped shows as ready, never as empty', async () => {
       servePaged({ url: DROPPED_URL, body: [] });
       const { droppedStatus } = await renderStore(useUser);
@@ -134,18 +131,54 @@ describe('store: useUser', () => {
       expect(kinds).toEqual(['loading', 'ready']);
       expect(ready.data.shows.size).toBe(0);
     });
+  });
 
-    it('should read a failed read as error, and read again on retry', async () => {
-      failOnce(DROPPED_URL);
-      const { droppedStatus } = await renderStore(useUser);
-      const kinds = kindsOf(droppedStatus);
+  describe('show statuses', () => {
+    const ROWS = [
+      {
+        status: 'droppedStatus',
+        url: DROPPED_URL,
+        shows: [[DEVS.id, DROPPED_AT]],
+      },
+      {
+        status: 'watchlistStatus',
+        url: WATCHLIST_URL,
+        shows: [[SILO.id, listedAtOf(SILO)]],
+      },
+      {
+        status: 'favoritesStatus',
+        url: FAVORITED_SHOWS_URL,
+        shows: [[SILO.id, expect.anything()]],
+      },
+    ] as const;
 
-      const failed = await nextOf(droppedStatus, 'error');
-      failed.retry();
-      const ready = await nextOf(droppedStatus, 'ready');
+    it.each(ROWS)(
+      'should read $status as ready with its show ids',
+      async ({ status, shows }) => {
+        const store = await renderStore(useUser);
+        const read: Observable<SectionStatus<ShowsData>> = store[status];
 
-      expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
-      expect([...ready.data.shows]).toEqual([[DEVS.id, DROPPED_AT]]);
-    });
+        const ready = await nextOf(read, 'ready');
+
+        expect([...ready.data.shows]).toEqual(shows);
+      },
+    );
+
+    it.each(ROWS)(
+      'should read a failed read of $status as error, and read again on retry',
+      async ({ status, url, shows }) => {
+        failOnce(url);
+        const store = await renderStore(useUser);
+        const read: Observable<SectionStatus<ShowsData>> = store[status];
+        const kinds = kindsOf(read);
+
+        const failed = await nextOf(read, 'error');
+        failed.retry();
+        const ready = await nextOf(read, 'ready');
+
+        expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
+        expect([...ready.data.shows]).toEqual(shows);
+      },
+    );
   });
 });
