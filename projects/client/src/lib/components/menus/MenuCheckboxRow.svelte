@@ -30,14 +30,12 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-menu-checkbox-row {
+    @include button-reset;
+
     display: block;
     width: 100%;
-    padding: var(--ni-0);
-    border: none;
-    background: none;
     color: inherit;
     text-align: start;
-    cursor: pointer;
 
     &:focus-visible {
       outline: none;

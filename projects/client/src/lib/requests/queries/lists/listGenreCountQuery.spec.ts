@@ -3,6 +3,7 @@ import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
 import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
+import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
 import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { WATCHLIST_SEGMENTS } from '$mocks/data/users/WATCHLIST_SEGMENTS.ts';
@@ -115,30 +116,25 @@ describe('listGenreCountQuery', () => {
   });
 
   describe('invalidation', () => {
-    it.each([
-      InvalidateAction.Watchlisted('movie'),
-      InvalidateAction.Watchlisted('show'),
-      InvalidateAction.Watchlisted('season'),
-      InvalidateAction.Watchlisted('episode'),
-    ])('should refetch on %s', async (action) => {
+    it.each(WATCHLIST_REFETCH_ACTIONS)(
+      'should refetch on %s',
+      async (action) => {
+        const invalidate = await observeInvalidation(() =>
+          createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
+        );
+
+        expect(await invalidate(action)).toEqual([
+          `GET ${WATCHLIST_PATH}/all/rank/asc`,
+        ]);
+      },
+    );
+
+    it('should not refetch when a show is favorited', async () => {
       const invalidate = await observeInvalidation(() =>
         createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
       );
 
-      expect(await invalidate(action)).toEqual([
-        `GET ${WATCHLIST_PATH}/all/rank/asc`,
-      ]);
-    });
-
-    it.each([
-      InvalidateAction.MarkAsWatched('movie'),
-      InvalidateAction.Favorited('show'),
-    ])('should not refetch on %s', async (action) => {
-      const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
-      );
-
-      expect(await invalidate(action)).toEqual([]);
+      expect(await invalidate(InvalidateAction.Favorited('show'))).toEqual([]);
     });
   });
 

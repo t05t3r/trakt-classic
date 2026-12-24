@@ -27,13 +27,11 @@
 
   // Wider screens show the toolbar's controls inline, so only a phone toggles them.
   .trakt-options-gear {
+    @include button-reset;
+
     position: relative;
     display: none;
-    padding: var(--ni-0);
-    border: none;
-    background: none;
     color: inherit;
-    cursor: pointer;
 
     @include for-mobile {
       display: flex;

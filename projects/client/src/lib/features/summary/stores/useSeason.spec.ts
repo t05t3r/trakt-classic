@@ -3,8 +3,7 @@ import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/S
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
 import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
-import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
+import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
 import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
@@ -368,10 +367,7 @@ describe('store: useSeason', () => {
 
       const ready = await nextOf(listsStatus, 'ready');
 
-      expect(ready.data).toEqual({
-        official: { lists: OfficialListsMappedMock, count: undefined },
-        personal: { lists: SiloListsMappedMock, count: undefined },
-      });
+      expect(ready.data).toEqual(SILO_LISTS_BY_TYPE);
     });
 
     it('should count every list of any type that holds the season', async () => {

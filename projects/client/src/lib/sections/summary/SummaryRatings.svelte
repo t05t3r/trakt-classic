@@ -58,6 +58,7 @@
                         class="ratings-user"
                         class:is-rated={isRated}
                         class:is-blocked={gate.isBlocked}
+                        class:is-inert={gate.isInert}
                         aria-label={gate.blockedReason
                         ? m.button_label_blocked_action({
                           action: rateThis,
@@ -187,16 +188,14 @@
 
     // Classic's slot is plain text, so the button drops its own chrome.
     .ratings-user {
+      @include button-reset;
+
       display: flex;
       align-items: flex-start;
       gap: var(--ni-7);
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: inherit;
       text-align: start;
       min-width: var(--rating-slot-min-width);
-      cursor: pointer;
 
       :global(.ratings-user-heart) {
         flex-shrink: 0;
@@ -215,7 +214,8 @@
         color: var(--color-text-primary);
       }
 
-      &.is-blocked {
+      &.is-blocked,
+      &.is-inert {
         @include blocked-control;
       }
     }

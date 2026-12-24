@@ -1,4 +1,3 @@
-import type { Pathname } from '$app/types';
 import { setWatchedDroppingPage } from '$lib/features/filters/setWatchedDroppingPage.ts';
 import {
   useWatchedFilter,
@@ -14,14 +13,13 @@ import type {
   DiscoverView,
 } from '$lib/requests/models/DiscoverPeriod.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-import { combineLatest, firstValueFrom, map, type Observable } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 
 export type DiscoverParams = PageParam & {
   watched: Observable<WatchedFilter | null>;
   hidesWatched: Observable<boolean>;
   setWatched(filter: WatchedFilter | null): Promise<void>;
   setPeriod(period: DiscoverPeriod): Promise<void>;
-  pageHref: Observable<(page: number) => Pathname>;
 };
 
 export function useDiscoverParams(
@@ -45,10 +43,5 @@ export function useDiscoverParams(
           ? UrlBuilder.discoverList({ ...shown, period })
           : undefined;
       }),
-    pageHref: combineLatest({ shown: view, filter: watched.filter }).pipe(
-      map(({ shown, filter }) => (page: number) =>
-        UrlBuilder.discoverList({ ...shown, page, watched: filter })
-      ),
-    ),
   };
 }

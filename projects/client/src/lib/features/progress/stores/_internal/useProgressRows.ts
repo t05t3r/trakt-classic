@@ -18,12 +18,13 @@ import {
   type ListShows,
   toListRows,
 } from '$lib/features/progress/_internal/toListRows.ts';
-import { toResolvedSort } from '$lib/features/progress/_internal/toResolvedSort.ts';
+import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
 import type { ProgressListEntry } from '$lib/features/progress/ProgressReading.ts';
 import { useListShows } from '$lib/features/progress/stores/_internal/useListShows.ts';
 import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
+import { toSortFacts } from '$lib/features/view-params/toSortFacts.ts';
 import {
   type WatchedShowProgress,
   watchedShowsProgressQuery,
@@ -80,11 +81,14 @@ function toRowsStatus(
     isPending,
   });
 
+  const { view, sort } = filters;
+  const { direction } = toSortFacts(sort, PROGRESS_SORTS[view]);
+
   return {
     kind: 'ready',
     data: sortProgressRows({
-      rows: partition[filters.view],
-      sort: toResolvedSort(filters),
+      rows: partition[view],
+      sort: { by: sort.by, how: direction },
     }),
   };
 }

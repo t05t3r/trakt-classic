@@ -7,28 +7,16 @@
 
   const {
     itemCount,
-    labelShown,
     unit = 'items',
     icon = IconFile,
-    size,
-    hint,
-    onToggle,
-    pressed,
-    busy,
-    isInert,
+    ...stat
   }: ItemCountStatProps = $props();
 </script>
 
 <!-- A count not yet known stays blank, so its label reads alone. -->
 <CountStat
+  {...stat}
   {icon}
-  {size}
   value={itemCount === undefined ? '' : toGroupedNumber(itemCount)}
   label={countText.word({ count: itemCount, unit })}
-  {labelShown}
-  {hint}
-  {onToggle}
-  {pressed}
-  {busy}
-  {isInert}
 />

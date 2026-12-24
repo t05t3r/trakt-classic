@@ -1,12 +1,15 @@
 <script lang="ts">
   import * as m from '$lib/features/i18n/messages.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '$lib/stores/css/useMedia.ts';
+  import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
+  import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
   import type { Icon } from '@tabler/icons-svelte';
   import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
   import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
   import IconDots from '@tabler/icons-svelte/icons/dots';
   import PaginationStep from './_internal/PaginationStep.svelte';
   import { paginationWindow } from './_internal/paginationWindow.ts';
-  import { toPageHref } from './_internal/toPageHref.ts';
   import type { PaginationProps } from './PaginationProps.ts';
 
   type PaginationEnd = 'previous' | 'next';
@@ -18,6 +21,12 @@
     next: { label: m.button_label_next_page, icon: IconArrowRight },
   };
 
+  // The arrows open the neighbours the narrow window drops.
+  const WINDOWS = {
+    narrow: { reach: 0, edges: 1 },
+    wide: { reach: 2, edges: 2 },
+  };
+
   const {
     current,
     total,
@@ -25,11 +34,23 @@
     label = m.label_pagination_navigation(),
   }: PaginationProps = $props();
 
-  const shown = $derived(paginationWindow({ current, count: total }));
+  const isNarrow = useMedia(WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow);
+  const shown = $derived(
+    paginationWindow({
+      current,
+      count: total,
+      ...($isNarrow ? WINDOWS.narrow : WINDOWS.wide),
+    }),
+  );
   const previous = $derived(shown.current > 1 ? shown.current - 1 : null);
   const next = $derived(shown.current < total ? shown.current + 1 : null);
 
-  const hrefTo = (target: number) => toPageHref({ url, page: target });
+  const hrefTo = (target: number) =>
+    toHrefKeepingSearch({
+      url,
+      path: url.pathname,
+      params: toPageSearch(target),
+    });
 </script>
 
 {#snippet end(direction: PaginationEnd, target: number | null)}

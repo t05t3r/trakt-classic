@@ -1,7 +1,7 @@
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
-import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
+import { WATCH_NEXT_ITEMS_URL } from '$mocks/data/users/WATCH_NEXT_ITEMS_URL.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
 import { WATCH_NEXT_LIST_RESPONSE } from '$mocks/data/users/WATCH_NEXT_LIST_RESPONSE.ts';
@@ -17,9 +17,6 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { screen } from '@testing-library/svelte';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
-
-const UNLISTED_ID = WATCH_NEXT_LIST_RESPONSE.ids.trakt;
-const UNLISTED_ITEMS_URL = `${listItemsUrl(UNLISTED_ID)}*`;
 
 function serveThreeLists() {
   servePaged({
@@ -74,7 +71,7 @@ describe('component: MineLists', () => {
 
   it("should read as loading while a List's items load", async () => {
     serveThreeLists();
-    const held = holdRequest({ method: 'get', url: UNLISTED_ITEMS_URL });
+    const held = holdRequest({ method: 'get', url: WATCH_NEXT_ITEMS_URL });
     renderComponent(MineListsHost, { props: { target: MATRIX } });
 
     await held.requested;
@@ -84,7 +81,7 @@ describe('component: MineLists', () => {
 
   it("should read as error when a List's items fail, and retry them", async () => {
     serveThreeLists();
-    server.use(http.get(UNLISTED_ITEMS_URL, notFound));
+    server.use(http.get(WATCH_NEXT_ITEMS_URL, notFound));
     renderComponent(MineListsHost, { props: { target: MATRIX } });
 
     const retry = await screen.findByRole('button', { name: 'Retry' });
@@ -124,7 +121,7 @@ describe('component: MineLists', () => {
   it('should start no new read when only another field of the target changes', async () => {
     const retitled = { ...MATRIX, title: 'The Matrix' };
     serveThreeLists();
-    server.use(http.get(UNLISTED_ITEMS_URL, notFound));
+    server.use(http.get(WATCH_NEXT_ITEMS_URL, notFound));
     const { rerender } = renderComponent(MineListsHost, {
       props: { target: MATRIX },
     });

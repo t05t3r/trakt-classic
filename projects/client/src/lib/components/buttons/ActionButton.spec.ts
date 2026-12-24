@@ -13,6 +13,7 @@ function renderActionButton(
   props: {
     selected?: boolean;
     isUpdating?: boolean;
+    isUnknown?: boolean;
     isInert?: boolean;
     blockedReason?: string;
     underInfo?: string;
@@ -108,10 +109,15 @@ describe('component: ActionButton', () => {
     },
   );
 
-  it.each([true, false])(
-    'should ignore a click while inert, selected %s',
-    async (selected) => {
-      const { onclick } = renderActionButton({ selected, isInert: true });
+  it.each([
+    { state: 'inert', props: { selected: true, isInert: true } },
+    { state: 'inert', props: { selected: false, isInert: true } },
+    { state: 'unknown', props: { selected: true, isUnknown: true } },
+    { state: 'unknown', props: { selected: false, isUnknown: true } },
+  ])(
+    'should ignore a click while $state, selected $props.selected',
+    async ({ props }) => {
+      const { onclick } = renderActionButton(props);
 
       await userEvent.click(mainButton());
 
@@ -120,11 +126,57 @@ describe('component: ActionButton', () => {
     },
   );
 
-  it('should keep showing its selected state while inert', () => {
-    const { root } = renderActionButton({ selected: true, isInert: true });
+  it.each([
+    { state: 'inert', props: { isInert: true } },
+    { state: 'unknown', props: { isUnknown: true } },
+  ])('should keep showing its selected state while $state', ({ props }) => {
+    const { root } = renderActionButton({ selected: true, ...props });
 
     expect(root).toHaveClass('is-selected');
   });
+
+  // The dimming is CSS keyed on this class; a spinner or a reason already shows why.
+  it.each(
+    [
+      {
+        when: 'its state is unknown',
+        props: { selected: undefined },
+        isDimmed: true,
+      },
+      {
+        when: 'a value it needs is unknown',
+        props: { selected: true, isUnknown: true },
+        isDimmed: true,
+      },
+      {
+        when: 'inert',
+        props: { selected: true, isInert: true },
+        isDimmed: false,
+      },
+      { when: 'open to a click', props: { selected: false }, isDimmed: false },
+      {
+        when: 'updating',
+        props: { selected: true, isUnknown: true, isUpdating: true },
+        isDimmed: false,
+      },
+      {
+        when: 'blocked',
+        props: {
+          selected: false,
+          isUnknown: true,
+          blockedReason: 'Not released yet',
+        },
+        isDimmed: false,
+      },
+    ],
+  )(
+    'should set the inert mark while $when to $isDimmed',
+    ({ props, isDimmed }) => {
+      const { root } = renderActionButton(props);
+
+      expect(root?.classList.contains('is-inert')).toBe(isDimmed);
+    },
+  );
 
   describe('while blocked', () => {
     it('should ignore a click and keep the focus, with its reason in a tooltip and at the end of its name', async () => {

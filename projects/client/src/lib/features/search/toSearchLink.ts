@@ -1,9 +1,10 @@
 import type { Pathname } from '$app/types';
 import type { SearchType } from '$lib/requests/models/SearchType.ts';
 import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
+import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
+import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
 import { toTermSearch } from '$lib/utils/url/toTermSearch.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-import { withSearchParams } from '$lib/utils/url/withSearchParams.ts';
 import { toSearchPathType } from './_internal/toSearchPathType.ts';
 import { toTypeWrite } from './_internal/toTypeWrite.ts';
 
@@ -12,6 +13,8 @@ type ToSearchLinkParams = {
   // All lists when omitted.
   listsType?: ApiListsType;
   query: string;
+  // The first page when omitted.
+  page?: number;
   // The page the link stands on.
   url: URL;
 };
@@ -23,17 +26,18 @@ export type SearchLink = {
 
 // A search page's params carry over, such as its fade; any other page's are its own.
 export function toSearchLink(
-  { type, listsType, query, url }: ToSearchLinkParams,
+  { type, listsType, query, page, url }: ToSearchLinkParams,
 ): SearchLink {
   const path = UrlBuilder.search({ type });
-  const { search } = withSearchParams({
+  const href = toHrefKeepingSearch({
     url: toSearchPathType(url.pathname) ? url : new URL(path, url),
+    path,
     params: {
       ...toTypeWrite(type),
       ...toTermSearch(query, listsType),
-      page: null,
+      ...toPageSearch(page),
     },
   });
 
-  return { href: `${path}${search}`, replaceState: url.pathname === path };
+  return { href, replaceState: url.pathname === path };
 }

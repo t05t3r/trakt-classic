@@ -65,6 +65,7 @@
             type="button"
             class="trakt-card-community-rating"
             class:is-blocked={gate.isBlocked}
+            class:is-inert={gate.isInert}
             aria-label={toName({ percent: shownRating.percent, gate, hover })}
             {@attach hint(() =>
               isOpen || gate.isInert ? undefined : {
@@ -108,12 +109,13 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-card-community-rating {
-    @include link-button;
+    @include button-reset;
 
     display: flex;
     color: inherit;
 
-    &.is-blocked {
+    &.is-blocked,
+    &.is-inert {
       @include blocked-control;
     }
   }

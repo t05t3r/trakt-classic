@@ -4,6 +4,8 @@ import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
+import { WATCH_NEXT_ITEMS_URL } from '$mocks/data/users/WATCH_NEXT_ITEMS_URL.ts';
+import { WATCH_NEXT_LIST_ID } from '$mocks/data/users/WATCH_NEXT_LIST_ID.ts';
 import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
@@ -30,8 +32,6 @@ const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
-
-const UNLISTED_ID = WATCH_NEXT_LIST_RESPONSE.ids.trakt;
 
 function serveLists() {
   servePaged({
@@ -125,7 +125,7 @@ describe('component: ListMenu', () => {
         name: 'Watch next',
         target: MATRIX,
         checked: false,
-        write: `POST /users/me/lists/${UNLISTED_ID}/items`,
+        write: `POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items`,
       },
       {
         name: 'My personal list',
@@ -163,7 +163,7 @@ describe('component: ListMenu', () => {
     it.each([
       {
         name: 'Watch next',
-        url: `${listItemsUrl(UNLISTED_ID)}*`,
+        url: WATCH_NEXT_ITEMS_URL,
       },
       {
         name: 'Watchlist',
@@ -197,7 +197,7 @@ describe('component: ListMenu', () => {
     );
 
     it('should flip a row on click, before its write lands', async () => {
-      const write = holdPost(listItemsUrl(UNLISTED_ID));
+      const write = holdPost(listItemsUrl(WATCH_NEXT_LIST_ID));
       const writes = recordWrites();
       renderComponent(ListMenuHost, { props: MATRIX });
       await openMenu();
@@ -207,7 +207,9 @@ describe('component: ListMenu', () => {
       await waitFor(() =>
         expect(row('Watch next')).toHaveAttribute('aria-checked', 'true')
       );
-      expect(writes).toEqual([`POST /users/me/lists/${UNLISTED_ID}/items`]);
+      expect(writes).toEqual([
+        `POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items`,
+      ]);
 
       // Its items read still lists nothing, so false again means it settled.
       write.release();
@@ -292,7 +294,9 @@ describe('component: ListMenu', () => {
       );
 
       await waitFor(() =>
-        expect(writes).toEqual([`POST /users/me/lists/${UNLISTED_ID}/items`])
+        expect(writes).toEqual([
+          `POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items`,
+        ])
       );
       expect(dialog()).toBeVisible();
     });

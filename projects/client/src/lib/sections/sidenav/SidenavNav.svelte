@@ -67,11 +67,10 @@
 
     // Centred, so the chevron does not sit on the baseline and stretch the line.
     .sidenav-nav-toggle {
+      @include button-reset;
+
       display: inline-flex;
       align-items: center;
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: inherit;
       text-transform: inherit;
       cursor: row-resize;

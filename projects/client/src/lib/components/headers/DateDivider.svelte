@@ -45,15 +45,14 @@
     line-height: var(--line-height-heading);
 
     .date-divider-toggle {
+      @include button-reset;
+
       position: relative;
       display: block;
       width: 100%;
       margin: var(--ni-0);
-      padding: var(--ni-0);
       padding-block-end: var(--ni-2);
-      border: none;
       border-block-end: var(--border-thickness-xxs) solid var(--divider-rule);
-      background: none;
       color: var(--color-text-primary);
       text-align: start;
       cursor: row-resize;

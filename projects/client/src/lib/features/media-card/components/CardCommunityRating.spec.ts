@@ -6,7 +6,6 @@ import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTION
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { WATCH_FIRST_TO_RATE } from '$mocks/data/media-actions/WATCH_FIRST_TO_RATE.ts';
 import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
@@ -16,7 +15,9 @@ import { server } from '$mocks/server.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import CardCommunityRatingHost from '$test/beds/media-card/CardCommunityRatingHost.svelte';
+import { holdHistoryRefetch } from '$test/beds/media-actions/holdHistoryRefetch.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
+import { UNREAD_HISTORIES } from '$test/beds/media-actions/UNREAD_HISTORIES.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -215,20 +216,24 @@ describe('component: CardCommunityRating', () => {
       );
     });
 
-    it('should refuse a press with no reason while the history is not known', async () => {
-      holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      const { userLoaded } = renderCard();
-      await userLoaded;
-      const button = await control();
+    it.each(UNREAD_HISTORIES)(
+      'should refuse a press, dimmed with no reason, $when',
+      async ({ serve }) => {
+        serve();
+        const { userLoaded } = renderCard();
+        await userLoaded;
+        const button = await control();
 
-      await userEvent.click(button);
-      await waitNegativeClaim();
+        await userEvent.click(button);
+        await waitNegativeClaim();
 
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(button).toHaveAttribute('aria-disabled', 'true');
-      expect(button).not.toHaveClass('is-blocked');
-      expect(readHint(button)).toBeUndefined();
-    });
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(button).toHaveAttribute('aria-disabled', 'true');
+        expect(button).toHaveClass('is-inert');
+        expect(button).not.toHaveClass('is-blocked');
+        expect(readHint(button)).toBeUndefined();
+      },
+    );
 
     it.each(
       [
@@ -303,41 +308,26 @@ describe('component: CardCommunityRating', () => {
     });
 
     describe('through a refetch of the history', () => {
-      const renderRefetched = async (props: Partial<Card> = {}) => {
+      const renderRefetched = () => {
         const { hooks: invalidate } = renderComponent(CardCommunityRatingHost, {
           props: {
-            cards: [{
-              rating: RELEASED,
-              target: MATRIX_ACTIONS_TARGET,
-              ...props,
-            }],
+            cards: [{ rating: RELEASED, target: MATRIX_ACTIONS_TARGET }],
           },
           factory: () => useInvalidator().invalidate,
         });
 
-        return async () => {
-          const refetch = holdRequest({
-            method: 'get',
-            url: WATCHED_MOVIES_URL,
-          });
-          const invalidation = (await invalidate)(
-            InvalidateAction.MarkAsWatched('movie'),
-          );
-          await refetch.requested;
-          await waitNegativeClaim();
-
-          return { refetch, invalidation };
-        };
+        return () => holdHistoryRefetch({ invalidate, type: 'movie' });
       };
 
       it('should keep an open tooltip and take a press, with a Play', async () => {
         serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
-        const refetching = await renderRefetched();
+        const refetching = renderRefetched();
         const button = await settledControl();
         await hoverReads(button, 'Rate this movie');
 
         await refetching();
 
+        expect(button).not.toHaveClass('is-inert');
         expect(button).not.toHaveAttribute('aria-disabled');
         expect(button).toHaveAccessibleDescription('Rate this movie');
         await userEvent.click(button);
@@ -346,7 +336,7 @@ describe('component: CardCommunityRating', () => {
 
       it('should keep a blocked control dimmed, its reason up', async () => {
         serveMoviePlays([]);
-        const refetching = await renderRefetched();
+        const refetching = renderRefetched();
         const button = await control();
         await waitFor(() => expect(button).toHaveClass('is-blocked'));
         await hoverReads(button, WATCH_FIRST_TO_RATE);

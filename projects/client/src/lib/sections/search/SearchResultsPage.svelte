@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page as currentPage } from '$app/state';
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import { toPageSteps } from '$lib/components/pagination/toPageSteps.ts';
@@ -17,6 +18,7 @@
     type SearchResultsValues,
     toResultsValues,
   } from '$lib/features/search/toResultsValues.ts';
+  import { toSearchLink } from '$lib/features/search/toSearchLink.ts';
   import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
   import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
@@ -27,7 +29,6 @@
   } from '$lib/sections/lists/holdSettledCounts.ts';
   import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
   import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import SearchFrame from './_internal/SearchFrame.svelte';
   import SearchListsMenu from './_internal/SearchListsMenu.svelte';
   import SearchResults from './_internal/SearchResults.svelte';
@@ -71,13 +72,13 @@
     useSearchResults({ values: current, watched: filter, replacePage });
 
   const hrefOf = (target: number) =>
-    UrlBuilder.search({
+    toSearchLink({
       type,
-      listsType: popular,
-      query: term,
+      listsType: $listsType,
+      query: $query,
       page: target,
-      watched: isMedia ? $filter : null,
-    });
+      url: currentPage.url,
+    }).href;
 
   // The URL replace keeps the scroll, so the page goes to the top before it.
   const sendTerm = (sent: string) => {

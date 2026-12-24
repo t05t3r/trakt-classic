@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import SectionError from '$lib/components/feedback/SectionError.svelte';
   import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
   import PrevNextNav from '$lib/components/pagination/PrevNextNav.svelte';
@@ -12,6 +13,7 @@
   import SidenavNav from '$lib/sections/sidenav/SidenavNav.svelte';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { splitBold } from '$lib/utils/string/splitBold.ts';
+  import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import { calendarNavGroups } from './_internal/calendarNavGroups.ts';
   import { toCountLine } from './_internal/toCountLine.ts';
@@ -46,14 +48,17 @@
   );
 
   const stepTo = (start: string | undefined, label: string): StepLink => ({
-    href: UrlBuilder.calendar({ ...week, start, watched: $filter }),
+    href: toHrefKeepingSearch({
+      url: page.url,
+      path: UrlBuilder.calendar({ ...week, start }),
+    }),
     label,
   });
   const prev = $derived(stepTo($range.prev, m.text_calendar_previous_week()));
   const next = $derived(stepTo($range.next, m.text_calendar_next_week()));
 
   const navGroups = $derived(
-    calendarNavGroups({ view: week, segment: $range.segment, watched: $filter }),
+    calendarNavGroups({ view: week, segment: $range.segment, url: page.url }),
   );
 </script>
 

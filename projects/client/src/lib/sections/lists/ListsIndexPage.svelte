@@ -4,20 +4,19 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import MediaListRow from '$lib/features/lists/components/MediaListRow.svelte';
   import { useBuiltInListRows } from '$lib/features/lists/stores/useBuiltInListRows.ts';
-  import {
-    type LikedListType,
-    useLikedLists,
-  } from '$lib/features/lists/stores/useLikedLists.ts';
+  import { useLikedLists } from '$lib/features/lists/stores/useLikedLists.ts';
   import { toListLinks } from '$lib/features/lists/toListLinks.ts';
   import { usePersonalLists } from '$lib/features/media-actions/stores/usePersonalLists.ts';
   import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
+  import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
+  import type { ListsType } from '$lib/requests/models/ListsType.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
   import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import { pushPanelPick } from '$lib/sections/subnav/pushPanelPick.ts';
+  import { firstPanelControl } from '$lib/sections/subnav/firstPanelControl.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
   import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
@@ -30,7 +29,7 @@
     label: string;
     path: Pathname;
     route: RouteId;
-    liked?: { type: LikedListType; empty: string };
+    liked?: { type: ListsType; empty: string };
   };
 
   const PAGE_ID = 'trakt-lists-index-page';
@@ -81,14 +80,20 @@
 
   let root: HTMLElement | undefined = $state();
 
-  // Each view is a route of its own, so a pick remounts the page. The landed URL
-  // may name the user by slug, so only the route tells which view it is.
-  const pickView = (next: ListsIndexView) =>
-    pushPanelPick({
-      path: VIEWS[next].path,
-      isLanded: () => page.route.id === VIEWS[next].route,
-      root: () => document.getElementById(PAGE_ID),
-    });
+  // Each view is a route of its own, so a landed pick remounts the page, which drops the focus.
+  const pickView = async (next: ListsIndexView) => {
+    const { path, route } = VIEWS[next];
+    await pushKeepingSearch(path);
+
+    // goto resolves even when another navigation overtook it. The landed URL may
+    // name the user by slug, so only the route tells which view it is.
+    if (page.route.id !== route) return;
+    // Focus off the body was moved by the user.
+    if (document.activeElement !== document.body) return;
+
+    const landed = document.getElementById(PAGE_ID);
+    if (landed) firstPanelControl(landed)?.focus();
+  };
 </script>
 
 <PageTitle title={m.page_title_lists()} />

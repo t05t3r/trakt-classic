@@ -149,23 +149,22 @@
 </Popover>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-rating-popover {
     display: flex;
 
     .rating-heart {
+      @include button-reset;
+
       display: flex;
       align-items: center;
       box-sizing: border-box;
       inline-size: var(--rating-heart-width);
       block-size: var(--rating-heart-height);
-      padding-block: 0;
       padding-inline: var(--rating-heart-padding-inline);
       overflow: hidden;
-
-      border: none;
-      background: none;
       color: var(--color-rating-heart-unchecked);
-      cursor: pointer;
 
       &:active {
         position: relative;

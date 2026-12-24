@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { extractPageMeta } from './extractPageMeta.ts';
 
+const PAGE_HEADERS = {
+  'x-pagination-page': '1',
+  'x-pagination-page-count': '7',
+};
+
 describe('extractPageMeta', () => {
   it('should extract paginated page meta from headers with valid values', () => {
     const headers = new Headers({
@@ -208,11 +213,7 @@ describe('extractPageMeta', () => {
   describe('item count', () => {
     function pageMetaWithItemCount(itemCount: string) {
       return extractPageMeta(
-        new Headers({
-          'x-pagination-page': '1',
-          'x-pagination-page-count': '7',
-          'x-pagination-item-count': itemCount,
-        }),
+        new Headers({ ...PAGE_HEADERS, 'x-pagination-item-count': itemCount }),
       );
     }
 
@@ -230,12 +231,7 @@ describe('extractPageMeta', () => {
     });
 
     it('should leave the item count unknown when its header is absent', () => {
-      const result = extractPageMeta(
-        new Headers({
-          'x-pagination-page': '1',
-          'x-pagination-page-count': '7',
-        }),
-      );
+      const result = extractPageMeta(new Headers(PAGE_HEADERS));
 
       expect(result).toEqual({
         type: 'paginated',
@@ -256,11 +252,6 @@ describe('extractPageMeta', () => {
   });
 
   describe('trending user count', () => {
-    const PAGE_HEADERS = {
-      'x-pagination-page': '1',
-      'x-pagination-page-count': '7',
-    };
-
     it('should read the trending user count from its header', () => {
       const result = extractPageMeta(
         new Headers({ ...PAGE_HEADERS, 'x-trending-user-count': '421081' }),
@@ -277,11 +268,6 @@ describe('extractPageMeta', () => {
   });
 
   describe('list total runtime', () => {
-    const PAGE_HEADERS = {
-      'x-pagination-page': '1',
-      'x-pagination-page-count': '7',
-    };
-
     it("should read the List's total runtime from its header", () => {
       const result = extractPageMeta(
         new Headers({ ...PAGE_HEADERS, 'x-list-total-runtime': '11768' }),

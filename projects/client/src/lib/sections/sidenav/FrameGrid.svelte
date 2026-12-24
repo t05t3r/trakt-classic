@@ -1,5 +1,6 @@
 <script lang="ts" generics="T">
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
+  import { isBoxStatus } from '$lib/components/feedback/isBoxStatus.ts';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
   import PosterGrid from '$lib/components/media/PosterGrid.svelte';
   import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
@@ -23,7 +24,7 @@
 
 <div
   class="trakt-frame-grid"
-  class:is-state={status.kind === 'empty' || status.kind === 'error'}
+  class:is-state={isBoxStatus(status)}
   bind:this={body}
   {@attach track}
 >

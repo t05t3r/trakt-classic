@@ -117,11 +117,10 @@
 
       // The ring's room, taken back so the button moves nothing around it.
       :global(.key-hint) {
+        @include button-reset;
+
         margin: var(--ni-neg-5) var(--ni-neg-6);
         padding: var(--ni-5) var(--ni-6);
-        border: none;
-        background: none;
-        cursor: pointer;
       }
 
       @include for-mouse {

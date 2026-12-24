@@ -118,10 +118,8 @@
     }
 
     &:is(button) {
-      padding: var(--ni-0);
-      border: none;
-      background: none;
-      cursor: pointer;
+      @include button-reset;
+
       transition: color var(--transition-default);
 
       @include for-mouse {

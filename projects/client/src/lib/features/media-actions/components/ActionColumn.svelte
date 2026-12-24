@@ -46,7 +46,6 @@
     pendingWatched,
     plays,
     lastWatchedAt,
-    hasPlay,
     hasPlayHeld,
   } = watched;
   const isWatchUpdating = watched.isUpdating;
@@ -62,7 +61,7 @@
   const favoriteGate = $derived(
     toPlayGate({
       isSet: $isFavorite,
-      hasPlay: $hasPlay,
+      hasPlay: $hasPlayHeld,
       reason: m.tooltip_text_watch_first_to_favorite(),
     }),
   );
@@ -183,6 +182,7 @@
     percent={shownWatchProgress?.percent}
     selected={isHistorySelected}
     isUpdating={$isWatchUpdating}
+    isUnknown={$hasPlayHeld === undefined}
     isInert={!$isWatchedKnown || $isWatchUpdating}
     blockedReason={isHistoryBlocked
     ? m.tooltip_text_not_released_yet()
@@ -216,7 +216,7 @@
       : undefined}
       selected={$isFavorite}
       isUpdating={$isFavoriteUpdating}
-      isInert={favoriteGate.isInert}
+      isUnknown={favoriteGate.isInert}
       blockedReason={favoriteGate.blockedReason}
       onclick={toggleFavorite}
     />

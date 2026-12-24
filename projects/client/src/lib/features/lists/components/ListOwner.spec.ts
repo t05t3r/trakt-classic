@@ -23,9 +23,37 @@ describe('component: ListOwner', () => {
   it("should read VIP after a VIP owner's name, hidden from view", () => {
     render(ListOwner, { props: { user: VIP } });
 
-    expect(screen.getByRole('heading', { name: 'by Harry Du Bois VIP' }))
-      .toContainElement(screen.getByText('VIP'));
-    expect(screen.getByText('VIP')).toHaveClass('owner-vip');
+    const owner = screen.getByRole('heading', { name: 'by Harry Du Bois VIP' });
+    const vip = screen.getByText('VIP');
+
+    expect(owner).toContainElement(vip);
+    expect(vip).toHaveClass('owner-vip');
+    expect(follows(assertDefined(owner.querySelector('b')), vip)).toBe(true);
+  });
+
+  it('should not read VIP for an owner who is not one', () => {
+    render(ListOwner, { props: { user: REGULAR } });
+
+    expect(screen.queryByText('VIP')).toBeNull();
+  });
+
+  it.each([
+    { tier: 'vip', user: VIP },
+    { tier: 'regular', user: REGULAR },
+  ])('should ring the avatar in the $tier tier', ({ tier, user }) => {
+    const { container } = render(ListOwner, { props: { user } });
+
+    expect(avatarImage(container)?.closest('[data-tier]'))
+      .toHaveAttribute('data-tier', tier);
+  });
+
+  it("should show the owner's avatar, not as a link", () => {
+    const { container } = render(ListOwner, { props: { user: REGULAR } });
+
+    const avatar = avatarImage(container);
+
+    expect(avatar).toHaveAttribute('src', REGULAR.avatar.url);
+    expect(avatar?.closest('a')).toBeNull();
   });
 
   it("should link the avatar, named with the owner's display name", () => {
@@ -33,7 +61,9 @@ describe('component: ListOwner', () => {
       props: { user: REGULAR, avatarHref: UrlBuilder.dashboard() },
     });
 
-    expect(avatarImage(container)?.closest('a'))
-      .toBe(screen.getByRole('link', { name: 'Harry Du Bois' }));
+    const link = screen.getByRole('link', { name: 'Harry Du Bois' });
+
+    expect(link).toHaveAttribute('href', '/dashboard');
+    expect(avatarImage(container)?.closest('a')).toBe(link);
   });
 });

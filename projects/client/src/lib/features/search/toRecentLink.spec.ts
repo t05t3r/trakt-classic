@@ -1,7 +1,8 @@
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { toRecentLink } from './toRecentLink.ts';
 
-const DASHBOARD = new URL('http://localhost/dashboard');
+const DASHBOARD = urlAt('/dashboard');
 
 describe('util: toRecentLink', () => {
   it('should label a Shows & Movies search with its bare term', () => {
@@ -52,9 +53,7 @@ describe('util: toRecentLink', () => {
   );
 
   it("should replace the entry and keep the page's eye on the search's own type", () => {
-    const url = new URL(
-      'http://localhost/search/shows?query=dune&hide=watched',
-    );
+    const url = urlAt('/search/shows?query=dune&hide=watched');
 
     expect(toRecentLink({ term: 'silo', type: 'shows' }, url)).toMatchObject({
       href: '/search/shows?query=silo&hide=watched',

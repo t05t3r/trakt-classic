@@ -1,5 +1,5 @@
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
-import { WATCHLISTED_INVALIDATIONS } from '$lib/requests/_internal/WATCHLISTED_INVALIDATIONS.ts';
+import { WATCHLIST_INVALIDATIONS } from '$lib/requests/_internal/WATCHLIST_INVALIDATIONS.ts';
 import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
 import { getListItemsInvalidations } from '$lib/requests/_internal/getListItemsInvalidations.ts';
 import { getListDependencies } from '$lib/requests/_internal/getListDependencies.ts';
@@ -44,7 +44,7 @@ const listGenreCountRequest = (
 };
 
 function toInvalidations(list: ListRef | undefined) {
-  if (!list) return WATCHLISTED_INVALIDATIONS;
+  if (!list) return WATCHLIST_INVALIDATIONS;
 
   return getListItemsInvalidations(list);
 }

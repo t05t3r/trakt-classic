@@ -25,12 +25,14 @@ import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
+import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { expectEscapeClosesPanel } from '$test/beds/subnav/expectEscapeClosesPanel.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
+import SubnavToolbarHost from '$test/beds/subnav/SubnavToolbarHost.svelte';
 import { toolbarSpinnerOf } from '$test/beds/subnav/toolbarSpinnerOf.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { goto } from '$app/navigation';
@@ -44,7 +46,13 @@ import { landNavigations } from '$test/beds/url/landNavigations.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { userEvent } from '@testing-library/user-event';
-import { cleanup, screen, waitFor, within } from '@testing-library/svelte';
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ListsIndexPage from './ListsIndexPage.svelte';
 import type { ListsIndexView } from './ListsIndexPageProps.ts';
@@ -242,10 +250,8 @@ describe('section: ListsIndexPage', () => {
           screen.getByRole('group', { name: 'Liked' }),
         )).toEqual(['Personal', 'Official']);
         expect(readCheckedMenuRow()).toBe(row);
-        expect(
-          within(screen.getByRole('group', { name: group }))
-            .getByRole('menuitemradio', { name: row }),
-        ).toHaveAttribute('aria-checked', 'true');
+        expect(readCheckedMenuRow(screen.getByRole('group', { name: group })))
+          .toBe(row);
       },
     );
 
@@ -277,14 +283,23 @@ describe('section: ListsIndexPage', () => {
         await renderPage(view);
         await openMenuByClick(trigger, 'View');
 
-        await userEvent.click(
-          within(screen.getByRole('group', { name: group }))
-            .getByRole('menuitemradio', { name: row }),
-        );
+        await pickMenuRadio(row, screen.getByRole('group', { name: group }));
 
         await waitFor(() => expect(lastPush()).toBe(path));
       },
     );
+
+    it('should keep the current search on a pick, the page dropped', async () => {
+      openAt('/users/me/lists?genres=drama&page=2');
+      await renderPage();
+      await openMenuByClick('Lists: Personal', 'View');
+
+      await pickMenuRadio('Official');
+
+      await waitFor(() =>
+        expect(lastPush()).toBe('/users/me/liked-lists/official?genres=drama')
+      );
+    });
 
     describe('focus after a pick', () => {
       // Each view is a route of its own, and the users layout redirects `me` to the slug.
@@ -329,10 +344,15 @@ describe('section: ListsIndexPage', () => {
 
       const pickLiked = async (row: string) => {
         await openMenuByClick('Lists: Personal', 'View');
-        await userEvent.click(
-          within(screen.getByRole('group', { name: 'Liked' }))
-            .getByRole('menuitemradio', { name: row }),
+        await pickMenuRadio(row, screen.getByRole('group', { name: 'Liked' }));
+      };
+
+      const pickOfficialAndSettle = async () => {
+        await pickLiked('Official');
+        await waitFor(() =>
+          expect(lastPush()).toBe('/users/me/liked-lists/official')
         );
+        await waitNegativeClaim();
       };
 
       it("should focus the new page's view menu trigger once the pick lands, the gear hidden", async () => {
@@ -371,11 +391,7 @@ describe('section: ListsIndexPage', () => {
           onRemounted: () => outside.focus(),
         });
 
-        await pickLiked('Official');
-        await waitFor(() =>
-          expect(lastPush()).toBe('/users/me/liked-lists/official')
-        );
-        await waitNegativeClaim();
+        await pickOfficialAndSettle();
 
         expect(outside).toHaveFocus();
       });
@@ -385,14 +401,27 @@ describe('section: ListsIndexPage', () => {
         const trigger = screen.getByRole('button', { name: 'Lists: Personal' });
         remountOnPick({ view: 'personal' });
 
-        await pickLiked('Official');
-        await waitFor(() =>
-          expect(lastPush()).toBe('/users/me/liked-lists/official')
-        );
-        await waitNegativeClaim();
+        await pickOfficialAndSettle();
 
         expect(trigger).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Lists: Personal' }))
+          .toBeInTheDocument();
+        expect(document.activeElement).toBe(document.body);
+      });
+
+      it('should leave the focus alone when the landed page has no root', async () => {
+        await renderPage();
+        landNavigations({
+          onLanded: () => {
+            page.route.id = ROUTES['liked-official'].id;
+            cleanup();
+            render(SubnavToolbarHost);
+          },
+        });
+
+        await pickOfficialAndSettle();
+
+        expect(screen.getByRole('button', { name: 'Options' }))
           .toBeInTheDocument();
         expect(document.activeElement).toBe(document.body);
       });
@@ -446,7 +475,7 @@ describe('section: ListsIndexPage', () => {
       },
     );
 
-    it("should draw a liked row's likes under the filled thumb-up and link no avatar", async () => {
+    it('should link no avatar on a liked row', async () => {
       const container = await renderPage('liked-personal');
 
       await screen.findByRole('heading', {
@@ -454,9 +483,6 @@ describe('section: ListsIndexPage', () => {
         name: 'Digitally Released Series',
       });
 
-      expect(glyphClasses(countStat('Likes'))).toEqual([
-        expect.stringContaining('tabler-icon-thumb-up-filled'),
-      ]);
       expect(container.querySelector('.owner-avatar-link')).toBeNull();
     });
 

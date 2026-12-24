@@ -8,7 +8,6 @@
     PROGRESS_SORTS,
     type ProgressView,
   } from '$lib/features/progress/PROGRESS_SORTS.ts';
-  import { isDefaultSort } from '$lib/features/view-params/isDefaultSort.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { toFlooredPercentage } from '$lib/utils/formatting/number/toFlooredPercentage.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
@@ -29,12 +28,10 @@
   const { params, stats: sums, host }: ProgressToolbarProps = $props();
 
   const filters = $derived(params.filters);
+  const sortFacts = $derived(params.sortFacts);
   const watched = $derived(params.watched);
 
   const isViewChanged = $derived($filters.view !== DEFAULT_PROGRESS_VIEW);
-  const isSortChanged = $derived(
-    !isDefaultSort($filters.sort, PROGRESS_SORTS[$filters.view]),
-  );
 
   const sortChoices = $derived(
     PROGRESS_SORTS[$filters.view].map(({ by, label }) => ({
@@ -93,7 +90,7 @@
       onSelect={params.selectSort}
       pressed={$filters.sort.how === 'desc'}
       onReverse={params.reverseSort}
-      changed={isSortChanged}
+      changed={!$sortFacts.isDefault}
     />
   {/snippet}
   {#snippet end()}

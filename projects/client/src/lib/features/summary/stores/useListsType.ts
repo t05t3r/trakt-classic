@@ -3,7 +3,7 @@ import {
   type TitleListsType,
   TitleListsTypeSchema,
 } from '$lib/requests/models/TitleListsType.ts';
-import { distinctUntilChanged, map, type Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 
 export type BlockListsType = Exclude<TitleListsType, 'all'>;
 
@@ -23,10 +23,7 @@ export function useListsType(): {
 
   return {
     types: TYPES,
-    pick: values.pipe(
-      map(({ lists }) => TYPES.find((type) => type === lists) ?? null),
-      distinctUntilChanged(),
-    ),
+    pick: values.pipe(map(({ lists }) => lists)),
     // The title's default never reaches the URL.
     select: (type, fallback) => set({ lists: type === fallback ? null : type }),
   };

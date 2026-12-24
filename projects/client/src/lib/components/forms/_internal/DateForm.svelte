@@ -57,7 +57,7 @@
     }
 
     .date-form-dismiss {
-      @include link-button;
+      @include button-reset;
       @include content-link-style;
 
       margin-inline-start: var(--ni-15);

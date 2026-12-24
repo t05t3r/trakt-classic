@@ -69,19 +69,17 @@
     transform: translateX(-50%);
 
     .load-more-control {
+      @include button-reset;
+
       display: inline-block;
       margin-block: var(--ni-4);
       margin-inline: var(--ni-6);
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: var(--color-text-primary);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-label);
       font-weight: var(--font-weight-heading-light);
       text-transform: uppercase;
       opacity: var(--navigator-item-opacity);
-      cursor: pointer;
       transition:
         color var(--transition-default),
         opacity var(--transition-default);

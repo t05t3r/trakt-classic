@@ -110,7 +110,7 @@
     }
 
     .season-toggle {
-      @include link-button;
+      @include button-reset;
 
       display: inline-flex;
       color: var(--color-text-primary);

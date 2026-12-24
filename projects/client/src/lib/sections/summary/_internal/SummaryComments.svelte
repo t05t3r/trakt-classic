@@ -26,6 +26,9 @@
 
   // On phones Classic holds the next section 20px further off, whatever this one shows.
   .trakt-summary-comments {
+    // That padding would keep the box's end margin from merging with the next heading's.
+    --section-state-margin-end: var(--ni-0);
+
     @include for-mobile {
       padding-block-end: var(--ni-20);
     }

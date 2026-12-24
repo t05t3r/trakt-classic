@@ -271,7 +271,6 @@ export function useWatchedState(props: ExtendedMediaStoreProps) {
     plays,
     lastWatchedAt,
     watchedEpisodes,
-    hasPlay,
     hasPlayHeld,
     hasShowPlay,
     isUpdating,

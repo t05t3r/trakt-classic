@@ -4,7 +4,6 @@ import { time } from '$lib/utils/timing/time.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
@@ -37,6 +36,7 @@ import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { dateField } from '$test/beds/forms/dateField.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
+import { UNREAD_HISTORIES } from '$test/beds/media-actions/UNREAD_HISTORIES.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -46,6 +46,8 @@ import { notFound } from '$test/beds/request/notFound.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
+import { HISTORY_REFETCHES } from '$test/beds/media-actions/HISTORY_REFETCHES.ts';
+import { holdHistoryRefetch } from '$test/beds/media-actions/holdHistoryRefetch.ts';
 import { serveAfterWrite } from '$test/beds/media-actions/serveAfterWrite.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
@@ -109,6 +111,10 @@ const mainOf = (container: HTMLElement, index: number) => {
   }
   return main;
 };
+
+// The dimming of a state not known is CSS keyed on this class.
+const isDimmed = (container: HTMLElement, index: number) =>
+  mainOf(container, index).parentElement?.classList.contains('is-inert');
 
 // A known state reads `aria-disabled` false.
 const settledMain = async (container: HTMLElement, index: number) => {
@@ -460,7 +466,7 @@ describe('component: ActionColumn', () => {
         heldUrl: undefined,
       },
     ])(
-      'should read outlined Add to history, and ignore a click, on $name',
+      'should read outlined Add to history, dimmed, and ignore a click, on $name',
       async ({ target, progress, heldUrl }) => {
         if (heldUrl) holdRequest({ method: 'get', url: heldUrl });
         const writes = recordWrites();
@@ -472,6 +478,24 @@ describe('component: ActionColumn', () => {
         await expectClickIgnored(container, writes);
 
         expect(historyButton(container)).toEqual(NOT_WATCHED);
+        expect(isDimmed(container, 0)).toBe(true);
+      },
+    );
+
+    it.each(UNREAD_HISTORIES)(
+      'should dim the history and favorites buttons, giving no reason, $when',
+      async ({ serve }) => {
+        serve();
+        const { container } = renderComponent(ActionColumn, {
+          props: { target: MATRIX_ACTIONS_TARGET },
+        });
+        await settledMain(container, 1);
+        await waitNegativeClaim();
+
+        expect([0, 1, 2].map((index) => isDimmed(container, index)))
+          .toEqual([true, false, true]);
+        expect(mainOf(container, 2)).toHaveAttribute('aria-disabled', 'true');
+        expect(mainOf(container, 2)).toHaveAccessibleName('Add to Favorites');
       },
     );
   });
@@ -885,7 +909,7 @@ describe('component: ActionColumn', () => {
       },
     );
 
-    it('should read the counts with no plays part, and stay inert, while the Plays are not known', async () => {
+    it('should read the counts with no plays part, dimmed and inert, while the Plays are not known', async () => {
       holdRequest({ method: 'get', url: WATCHED_SHOWS_URL });
       const writes = recordWrites();
       const { container } = renderComponent(ActionColumn, {
@@ -902,6 +926,7 @@ describe('component: ActionColumn', () => {
         selected: true,
         bar: '83',
       });
+      expect(isDimmed(container, 0)).toBe(true);
       expect(mainOf(container, 0)).toHaveAttribute('aria-disabled', 'true');
       expect(writes).toEqual([]);
     });
@@ -1423,6 +1448,28 @@ describe('component: ActionColumn', () => {
   });
 
   describe("a movie's history button", () => {
+    it.each(HISTORY_REFETCHES)(
+      'should keep its look, not dimmed, and ignore a click $when',
+      async ({ refetch }) => {
+        const writes = recordWrites();
+        const { container, hooks: invalidate } = renderComponent(ActionColumn, {
+          props: { target: HERETIC_ACTIONS_TARGET },
+          factory: () => useInvalidator().invalidate,
+        });
+        await settledMain(container, 0);
+
+        await refetch({ invalidate, type: 'movie' });
+
+        expect(historyButton(container)).toEqual({
+          label: '1 play',
+          underInfo: HERETIC_PLAYED,
+          selected: true,
+        });
+        expect(isDimmed(container, 0)).toBe(false);
+        await expectClickIgnored(container, writes);
+      },
+    );
+
     it('should keep its fill and count but stay inert, and start nothing on a click, once a refetch fails', async () => {
       serveAfterWrite({ read: WATCHED_MOVIES_URL, answer: notFound });
       const writes = recordWrites();
@@ -1551,17 +1598,11 @@ describe('component: ActionColumn', () => {
         await settledMain(container, 0);
         const shown = { label, underInfo, selected: true, bar: '37' };
         expect(historyButton(container)).toEqual(shown);
-        const refetch = holdRequest({ method: 'get', url: WATCHED_SHOWS_URL });
 
-        const invalidation = (await invalidate)(
-          InvalidateAction.MarkAsWatched('show'),
-        );
-        await refetch.requested;
-        await waitNegativeClaim();
+        const settle = await holdHistoryRefetch({ invalidate, type: 'show' });
 
         expect(historyButton(container)).toEqual(shown);
-        refetch.release();
-        await invalidation;
+        await settle();
       },
     );
   });
@@ -1640,5 +1681,44 @@ describe('component: ActionColumn', () => {
       await waitFor(() => expect(writes).toEqual([write]));
       expect(mainOf(container, 2)).not.toHaveAccessibleName(/Watch it first/);
     });
+
+    it.each(HISTORY_REFETCHES)(
+      'should stay open to an add on a movie with a Play $when',
+      async ({ refetch }) => {
+        serveMoviePlays([MATRIX_ACTIONS_TARGET.id]);
+        const writes = recordWrites();
+        const { container, hooks: invalidate } = renderComponent(ActionColumn, {
+          props: { target: MATRIX_ACTIONS_TARGET },
+          factory: () => useInvalidator().invalidate,
+        });
+        await settledMain(container, 2);
+
+        await refetch({ invalidate, type: 'movie' });
+
+        expect(isDimmed(container, 2)).toBe(false);
+        await userEvent.click(mainOf(container, 2));
+        await waitFor(() => expect(writes).toEqual(['POST /sync/favorites']));
+      },
+    );
+
+    it.each(HISTORY_REFETCHES)(
+      'should stay blocked, its reason in its name, on a movie with no Play $when',
+      async ({ refetch }) => {
+        const { container, hooks: invalidate } = renderComponent(ActionColumn, {
+          props: { target: MATRIX_ACTIONS_TARGET },
+          factory: () => useInvalidator().invalidate,
+        });
+        const blockedName = `Add to Favorites, ${WATCH_FIRST_TO_FAVORITE}`;
+        await waitFor(() =>
+          expect(mainOf(container, 2)).toHaveAccessibleName(blockedName)
+        );
+
+        await refetch({ invalidate, type: 'movie' });
+
+        expect(mainOf(container, 2).parentElement).toHaveClass('is-blocked');
+        expect(mainOf(container, 2)).toHaveAttribute('aria-disabled', 'true');
+        expect(mainOf(container, 2)).toHaveAccessibleName(blockedName);
+      },
+    );
   });
 });

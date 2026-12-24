@@ -2,13 +2,12 @@ import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
-import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DashboardPage from './DashboardPage.svelte';
 
@@ -267,7 +266,7 @@ describe('section: DashboardPage', () => {
 
   it('should leave the hero without a poster wall when Up Next and the Watchlist are empty', async () => {
     serveUpNext(() => new HttpResponse(null, { status: 204 }));
-    server.use(http.get(WATCHLIST_URL, () => HttpResponse.json([])));
+    servePaged({ url: WATCHLIST_URL, body: [] });
     const container = await renderPage();
 
     const upNext = screen.getByRole('region', { name: 'Up Next' });

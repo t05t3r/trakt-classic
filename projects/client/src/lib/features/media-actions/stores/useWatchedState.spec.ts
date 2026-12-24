@@ -75,7 +75,7 @@ const SILO_HISTORY = assertDefined(
   WatchedShowsMappedMock.find(({ id }) => id === SILO_SHOW_PROPS.media.id),
 );
 
-async function statesWhileRefetching(field: 'hasPlay' | 'hasPlayHeld') {
+async function statesWhileRefetching(field: 'hasShowPlay' | 'hasPlayHeld') {
   const { played, unplayed, writer } = await renderSettledHistory(() => ({
     played: useWatchedState(HERETIC_MOVIE_PROPS),
     unplayed: useWatchedState(UNWATCHED_MOVIE),
@@ -507,11 +507,11 @@ describe('store: useWatchedState', () => {
         { name: string; props: WatchedStoreProps; expected: boolean }
       >,
     )('should read $expected for $name', async ({ props, expected }) => {
-      const { hasPlay } = await renderSettledHistory(() =>
+      const { hasPlayHeld } = await renderSettledHistory(() =>
         useWatchedState(props)
       );
 
-      expect(await firstValueFrom(hasPlay)).toBe(expected);
+      expect(await firstValueFrom(hasPlayHeld)).toBe(expected);
     });
 
     it.each(
@@ -538,12 +538,12 @@ describe('store: useWatchedState', () => {
     )(
       "should read its own and its show's Play for $name",
       async ({ props, expected }) => {
-        const { hasPlay, hasShowPlay } = await renderSettledHistory(() =>
+        const { hasPlayHeld, hasShowPlay } = await renderSettledHistory(() =>
           useWatchedState(props)
         );
 
         expect([
-          await firstValueFrom(hasPlay),
+          await firstValueFrom(hasPlayHeld),
           await firstValueFrom(hasShowPlay),
         ]).toEqual(expected);
       },
@@ -551,16 +551,16 @@ describe('store: useWatchedState', () => {
 
     it('should read not known while the history is not known', async () => {
       holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      const { hasPlay } = await renderStore(() =>
+      const { hasShowPlay } = await renderStore(() =>
         useWatchedState(HERETIC_MOVIE_PROPS)
       );
 
-      expect(await firstValueFrom(hasPlay)).toBeUndefined();
+      expect(await firstValueFrom(hasShowPlay)).toBeUndefined();
     });
 
     it('should read not known for a Play and for no Play while the history refetches', async () => {
       const { playedStates, unplayedStates } = await statesWhileRefetching(
-        'hasPlay',
+        'hasShowPlay',
       );
 
       expect(playedStates).toEqual([true, undefined, true]);
@@ -702,7 +702,6 @@ describe('store: useWatchedState', () => {
         store.plays,
         store.lastWatchedAt,
         store.watchedEpisodes,
-        store.hasPlay,
         store.hasPlayHeld,
         store.hasShowPlay,
         store.isUpdating,

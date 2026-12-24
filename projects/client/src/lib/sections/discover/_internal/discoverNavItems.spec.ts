@@ -1,3 +1,4 @@
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { discoverNavItems } from './discoverNavItems.ts';
 
@@ -56,16 +57,22 @@ describe('util: discoverNavItems', () => {
         ],
       },
     ] as const,
-  )("should link the $type lists in Classic's order", ({ type, items }) => {
-    expect(
-      discoverNavItems({ view: { type, kind: 'trending' }, watched: null }),
-    ).toEqual(items);
-  });
+  )(
+    "should link the $type lists in Classic's order, the page dropped",
+    ({ type, items }) => {
+      expect(
+        discoverNavItems({
+          view: { type, kind: 'trending' },
+          url: urlAt(`/${type}s/trending?page=2`),
+        }),
+      ).toEqual(items);
+    },
+  );
 
   it("should select the current list's link", () => {
     const items = discoverNavItems({
       view: { type: 'movie', kind: 'popular' },
-      watched: null,
+      url: urlAt('/movies/popular'),
     });
 
     expect(items.map(({ label, selected }) => ({ label, selected }))).toEqual([
@@ -82,7 +89,7 @@ describe('util: discoverNavItems', () => {
   it('should select the Box Office link on the box office list', () => {
     const items = discoverNavItems({
       view: { type: 'movie', kind: 'boxoffice' },
-      watched: null,
+      url: urlAt('/movies/boxoffice'),
     });
 
     expect(items.map(({ href, selected }) => ({ href, selected }))).toEqual([
@@ -101,26 +108,29 @@ describe('util: discoverNavItems', () => {
       ['fade', '?fade=watched'],
       ['hide', '?hide=watched'],
     ] as const,
-  )('should keep the eye at %s on every link', (watched, search) => {
-    const items = discoverNavItems({
-      view: { type: 'show', kind: 'watched', period: 'monthly' },
-      watched,
-    });
+  )(
+    'should keep the eye at %s on every link, its page dropped',
+    (_, search) => {
+      const items = discoverNavItems({
+        view: { type: 'show', kind: 'watched', period: 'monthly' },
+        url: urlAt(`/shows/watched/monthly${search}&page=3`),
+      });
 
-    expect(items.map(({ href }) => href)).toEqual([
-      `/shows/trending${search}`,
-      `/shows/recommendations${search}`,
-      `/shows/anticipated${search}`,
-      `/shows/popular${search}`,
-      `/shows/favorited/monthly${search}`,
-      `/shows/watched/monthly${search}`,
-    ]);
-  });
+      expect(items.map(({ href }) => href)).toEqual([
+        `/shows/trending${search}`,
+        `/shows/recommendations${search}`,
+        `/shows/anticipated${search}`,
+        `/shows/popular${search}`,
+        `/shows/favorited/monthly${search}`,
+        `/shows/watched/monthly${search}`,
+      ]);
+    },
+  );
 
   it('should select the Recommendations link on a recommendations list', () => {
     const items = discoverNavItems({
       view: { type: 'show', kind: 'recommendations' },
-      watched: null,
+      url: urlAt('/shows/recommendations'),
     });
 
     expect(items.filter(({ selected }) => selected)).toEqual([
@@ -135,7 +145,7 @@ describe('util: discoverNavItems', () => {
   it("should carry a period list's period on the Favorited and Watched links, selecting its own", () => {
     const items = discoverNavItems({
       view: { type: 'movie', kind: 'favorited', period: 'daily' },
-      watched: null,
+      url: urlAt('/movies/favorited/daily'),
     });
 
     expect(

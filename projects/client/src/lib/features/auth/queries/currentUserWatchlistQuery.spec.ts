@@ -1,6 +1,6 @@
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { WatchlistAllMappedMock } from '$mocks/data/sync/mapped/WatchlistAllMappedMock.ts';
+import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
@@ -27,26 +27,15 @@ describe('currentUserWatchlistQuery', () => {
     expect(result).toEqual(WatchlistAllMappedMock);
   });
 
-  it.each([
-    ['movie is watchlisted', InvalidateAction.Watchlisted('movie')],
-    ['show is watchlisted', InvalidateAction.Watchlisted('show')],
-    ['season is watchlisted', InvalidateAction.Watchlisted('season')],
-    ['episode is watchlisted', InvalidateAction.Watchlisted('episode')],
-    ['movie is marked watched', InvalidateAction.MarkAsWatched('movie')],
-    ['show is marked watched', InvalidateAction.MarkAsWatched('show')],
-    ['episode is marked watched', InvalidateAction.MarkAsWatched('episode')],
-  ])(
-    'should refetch when a %s',
-    async (_, action) => {
-      const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(currentUserWatchlistQuery())
-      );
+  it.each(WATCHLIST_REFETCH_ACTIONS)('should refetch on %s', async (action) => {
+    const invalidate = await observeInvalidation(() =>
+      createTestBedInfiniteQuery(currentUserWatchlistQuery())
+    );
 
-      const requests = await invalidate(action);
+    const requests = await invalidate(action);
 
-      expect(requests).toEqual(['GET /sync/watchlist/all/rank/asc']);
-    },
-  );
+    expect(requests).toEqual(['GET /sync/watchlist/all/rank/asc']);
+  });
 
   it('should cache each start page apart', () => {
     expect(currentUserWatchlistQuery({ page: 2 }).queryKey)

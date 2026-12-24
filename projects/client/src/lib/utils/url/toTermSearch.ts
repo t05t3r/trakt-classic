@@ -5,10 +5,10 @@ type TermSearch = Readonly<{ query: string | null; type: string | null }>;
 
 // Null clears a param; a term searches lists of every type, so it clears that type.
 export function toTermSearch(
-  term: string | Nil,
+  term: string,
   listsType: ApiListsType = DEFAULT_LISTS_TYPE,
 ): TermSearch {
-  const query = term?.trim() || null;
+  const query = term.trim() || null;
 
   return {
     query,

@@ -10,6 +10,7 @@ import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
 import type { RowsResponse } from '$lib/requests/models/RowsResponse.ts';
 import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
 import { time } from '$lib/utils/timing/time.ts';
+import { DEFAULT_MEDIA_LISTS_SORT } from '$lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
 import type { ListResponse } from '@trakt/api';
 
 // Without a limit: three personal lists; official or all lists at the page size the API defaults to.
@@ -24,7 +25,9 @@ export type MediaListsParams = {
   limit?: number;
 } & ApiParams;
 
-function toListsPath({ slug, type, sort = 'popular' }: MediaListsParams) {
+function toListsPath(
+  { slug, type, sort = DEFAULT_MEDIA_LISTS_SORT }: MediaListsParams,
+) {
   return { id: slug, type, sort };
 }
 

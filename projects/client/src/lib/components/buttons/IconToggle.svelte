@@ -27,12 +27,10 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-icon-toggle {
+    @include button-reset;
+
     display: inline-flex;
-    padding: var(--ni-0);
-    border: none;
-    background: none;
     color: var(--color-text-primary);
-    cursor: pointer;
     transition: color var(--transition-default);
 
     &[aria-pressed='true'][data-pressed-tint='selected'] {

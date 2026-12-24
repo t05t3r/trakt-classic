@@ -77,12 +77,10 @@
     }
 
     .comment-replies-toggle {
-      padding: var(--ni-0);
-      border: none;
-      background: none;
+      @include button-reset;
+
       color: var(--color-count);
       text-transform: inherit;
-      cursor: pointer;
     }
 
     :global(.comment-replies-glyph) {

@@ -9,10 +9,7 @@ import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { SECOND_PERSONAL_MEDIA_LIST } from '$mocks/data/lists/SECOND_PERSONAL_MEDIA_LIST.ts';
 import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
-import type { BlockListsType } from '$lib/features/summary/stores/useListsType.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
 import { server } from '$mocks/server.ts';
@@ -27,6 +24,7 @@ import { follows } from '$test/beds/dom/follows.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { pendingSpinnersOf } from '$test/beds/feedback/pendingSpinnersOf.ts';
 import { listRowNames } from '$test/beds/lists/listRowNames.ts';
+import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
 import { progressLinkList } from '$test/beds/lists/progressLinkList.ts';
 import { avatarImage } from '$test/beds/media/avatarImage.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -60,12 +58,9 @@ const BOTH_TYPES = {
   personal: [PERSONAL_MEDIA_LIST],
 };
 
-const urlOf = (type: BlockListsType) =>
-  UrlBuilder.titleLists(UrlBuilder.movie(MovieHereticMappedMock.slug), type);
-
 function renderBlock(status: SectionStatus<ListsByType>) {
   return renderComponent(ListsBlock, {
-    props: { status, target: MATRIX, urlOf },
+    props: { status, target: MATRIX, urlOf: movieListsPath },
   });
 }
 
@@ -386,7 +381,7 @@ describe('component: ListsBlock', () => {
       renderLists(BOTH_TYPES, { official: 12, personal: 59822 });
 
       expect(screen.getByRole('link', { name: 'All 12 Lists' }))
-        .toHaveAttribute('href', urlOf('official'));
+        .toHaveAttribute('href', movieListsPath('official'));
     });
 
     it('should count the personal lists, grouped, when they are shown', () => {
@@ -394,7 +389,7 @@ describe('component: ListsBlock', () => {
       renderLists(BOTH_TYPES, { official: 12, personal: 59822 });
 
       expect(screen.getByRole('link', { name: 'All 59,822 Lists' }))
-        .toHaveAttribute('href', urlOf('personal'));
+        .toHaveAttribute('href', movieListsPath('personal'));
     });
 
     it('should count one list in the singular', () => {
@@ -409,14 +404,14 @@ describe('component: ListsBlock', () => {
       renderLists(BOTH_TYPES);
 
       expect(await screen.findByRole('link', { name: 'All 1 List' }))
-        .toHaveAttribute('href', urlOf('me'));
+        .toHaveAttribute('href', movieListsPath('me'));
     });
 
     it('should read See all lists when the count is unknown', () => {
       renderLists(BOTH_TYPES);
 
       expect(screen.getByRole('link', { name: 'See all lists' }))
-        .toHaveAttribute('href', urlOf('official'));
+        .toHaveAttribute('href', movieListsPath('official'));
     });
 
     it('should show no link when the shown type has no lists', () => {
@@ -485,7 +480,7 @@ describe('component: ListsBlock', () => {
       .toBeInTheDocument();
     // The block's own link to the title lists page is the only one.
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href')))
-      .toEqual([urlOf('personal')]);
+      .toEqual([movieListsPath('personal')]);
   });
 
   it.each([

@@ -1,3 +1,4 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
@@ -10,6 +11,7 @@ import {
 } from '$test/beds/pagination/numberedPosters.ts';
 import { posterControls } from '$test/beds/pagination/posterControls.ts';
 import { posterItem } from '$test/beds/pagination/posterItem.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -95,7 +97,7 @@ describe('section: FrameGrid', () => {
   });
 
   it('should read busy, with no spinner and no grid, while it loads', () => {
-    const { container, body } = renderGrid({ status: { kind: 'loading' } });
+    const { container, body } = renderGrid({ status: LOADING_STATUS });
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(pendingSpinnerOf(container)).toBeNull();
@@ -103,7 +105,7 @@ describe('section: FrameGrid', () => {
   });
 
   it('should show its empty text in place of the grid', () => {
-    const { container, body } = renderGrid({ status: { kind: 'empty' } });
+    const { container, body } = renderGrid({ status: EMPTY_STATUS });
 
     expect(body).toHaveTextContent(/^No posters\.$/);
     expect(container.querySelector('.trakt-poster-grid')).toBeNull();
@@ -112,9 +114,9 @@ describe('section: FrameGrid', () => {
   // The box's margin, which a caller sets, is CSS keyed on this class.
   it.each(
     [
-      { status: { kind: 'empty' }, isState: true },
+      { status: EMPTY_STATUS, isState: true },
       { status: FAILED_STATUS, isState: true },
-      { status: { kind: 'loading' }, isState: false },
+      { status: LOADING_STATUS, isState: false },
       { status: PROPS.status, isState: false },
     ] as const,
   )(
@@ -134,7 +136,7 @@ describe('section: FrameGrid', () => {
 
     expect(screen.getByText("Couldn't load this section.")).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await showStatus({ kind: 'loading' });
+    await showStatus(LOADING_STATUS);
 
     expect(retry).toHaveBeenCalledOnce();
     expect(body).toHaveFocus();

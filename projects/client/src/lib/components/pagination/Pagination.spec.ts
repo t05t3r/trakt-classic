@@ -1,21 +1,40 @@
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { render, screen, within } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { tick } from 'svelte';
+import { beforeEach, describe, expect, it } from 'vitest';
 import Pagination from './Pagination.svelte';
 
-function urlAt(search = '') {
-  return new URL(`http://localhost${WATCHLIST_PATH}${search}`);
-}
+const setLayout = fakeLayouts({
+  wide: null,
+  narrow: WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow,
+});
 
 function pagination() {
   return screen.getByRole('navigation', { name: 'Pagination' });
 }
 
+function linkNames() {
+  return within(pagination()).getAllByRole('link').map((link) =>
+    link.getAttribute('aria-label') ?? link.textContent?.trim()
+  );
+}
+
 describe('component: Pagination', () => {
+  beforeEach(() => {
+    setLayout('wide');
+  });
+
   it('should link each shown page, keeping the other params', () => {
     render(Pagination, {
-      props: { current: 2, total: 3, url: urlAt('?sort=added,desc&page=2') },
+      props: {
+        current: 2,
+        total: 3,
+        url: urlAt(`${WATCHLIST_PATH}?sort=added,desc&page=2`),
+      },
     });
 
     const nav = pagination();
@@ -31,7 +50,7 @@ describe('component: Pagination', () => {
 
   it('should mark only the current page as the current one', () => {
     render(Pagination, {
-      props: { current: 2, total: 3, url: urlAt('?page=2') },
+      props: { current: 2, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=2`) },
     });
 
     const nav = pagination();
@@ -47,7 +66,7 @@ describe('component: Pagination', () => {
 
   it('should link the arrows to the pages either side of the current one', () => {
     render(Pagination, {
-      props: { current: 2, total: 3, url: urlAt('?page=2') },
+      props: { current: 2, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=2`) },
     });
 
     const nav = pagination();
@@ -61,7 +80,9 @@ describe('component: Pagination', () => {
   });
 
   it('should disable the previous arrow on the first page', () => {
-    render(Pagination, { props: { current: 1, total: 3, url: urlAt() } });
+    render(Pagination, {
+      props: { current: 1, total: 3, url: urlAt(WATCHLIST_PATH) },
+    });
 
     const previous = within(pagination()).getByRole('link', {
       name: 'Previous page',
@@ -74,7 +95,7 @@ describe('component: Pagination', () => {
 
   it('should disable the next arrow on the last page', () => {
     render(Pagination, {
-      props: { current: 3, total: 3, url: urlAt('?page=3') },
+      props: { current: 3, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=3`) },
     });
 
     const next = within(pagination()).getByRole('link', { name: 'Next page' });
@@ -89,7 +110,11 @@ describe('component: Pagination', () => {
     'should render no anchor without an href on page %i of 2',
     (current) => {
       const { container } = render(Pagination, {
-        props: { current, total: 2, url: urlAt(`?page=${current}`) },
+        props: {
+          current,
+          total: 2,
+          url: urlAt(`${WATCHLIST_PATH}?page=${current}`),
+        },
       });
 
       expect(container.querySelectorAll('a:not([href])')).toHaveLength(0);
@@ -98,13 +123,10 @@ describe('component: Pagination', () => {
 
   it('should fold a long run of pages into a gap with no link', () => {
     const { container } = render(Pagination, {
-      props: { current: 1, total: 13, url: urlAt() },
+      props: { current: 1, total: 13, url: urlAt(WATCHLIST_PATH) },
     });
 
-    const names = within(pagination()).getAllByRole('link').map((link) =>
-      link.getAttribute('aria-label') ?? link.textContent?.trim()
-    );
-    expect(names).toEqual([
+    expect(linkNames()).toEqual([
       'Previous page',
       '1',
       '2',
@@ -120,9 +142,57 @@ describe('component: Pagination', () => {
     expect(gap?.closest('li')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  describe('on page 12 of 23', () => {
+    const NARROW_LINKS = ['Previous page', '1', '12', '23', 'Next page'];
+    const WIDE_LINKS = [
+      'Previous page',
+      '1',
+      '2',
+      '10',
+      '11',
+      '12',
+      '13',
+      '14',
+      '22',
+      '23',
+      'Next page',
+    ];
+
+    const renderMiddlePage = () =>
+      render(Pagination, {
+        props: {
+          current: 12,
+          total: 23,
+          url: urlAt(`${WATCHLIST_PATH}?page=12`),
+        },
+      });
+
+    it('should draw only the first, current and last page between both arrows on small tablets and below', () => {
+      setLayout('narrow');
+      const { container } = renderMiddlePage();
+
+      expect(linkNames()).toEqual(NARROW_LINKS);
+      expect(container.querySelectorAll('svg.tabler-icon-dots'))
+        .toHaveLength(2);
+    });
+
+    it('should draw the same wide window before and after a switch to a narrow screen', async () => {
+      renderMiddlePage();
+      expect(linkNames()).toEqual(WIDE_LINKS);
+
+      setLayout('narrow');
+      await tick();
+      expect(linkNames()).toEqual(NARROW_LINKS);
+
+      setLayout('wide');
+      await tick();
+      expect(linkNames()).toEqual(WIDE_LINKS);
+    });
+  });
+
   it('should mark its arrows as directional and hide them from assistive technology', () => {
     const { container } = render(Pagination, {
-      props: { current: 2, total: 3, url: urlAt('?page=2') },
+      props: { current: 2, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=2`) },
     });
 
     const left = container.querySelector('svg.tabler-icon-arrow-left');
@@ -132,7 +202,11 @@ describe('component: Pagination', () => {
 
   it('should treat a current page past the total as the last page', () => {
     render(Pagination, {
-      props: { current: 20, total: 13, url: urlAt('?page=20') },
+      props: {
+        current: 20,
+        total: 13,
+        url: urlAt(`${WATCHLIST_PATH}?page=20`),
+      },
     });
 
     const nav = pagination();
@@ -148,7 +222,12 @@ describe('component: Pagination', () => {
 
   it('should name the navigation by the label it is handed', () => {
     render(Pagination, {
-      props: { current: 1, total: 3, url: urlAt(), label: 'Pagination, top' },
+      props: {
+        current: 1,
+        total: 3,
+        url: urlAt(WATCHLIST_PATH),
+        label: 'Pagination, top',
+      },
     });
 
     expect(screen.getByRole('navigation', { name: 'Pagination, top' }))
@@ -157,7 +236,7 @@ describe('component: Pagination', () => {
 
   it.each([1, 0])('should render nothing for a total of %i', (total) => {
     const { container } = render(Pagination, {
-      props: { current: 1, total, url: urlAt() },
+      props: { current: 1, total, url: urlAt(WATCHLIST_PATH) },
     });
 
     expect(container.children).toHaveLength(0);

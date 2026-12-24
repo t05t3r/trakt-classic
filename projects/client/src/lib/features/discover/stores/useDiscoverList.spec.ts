@@ -110,13 +110,13 @@ describe('store: useDiscoverList', () => {
     },
   );
 
-  it('should replace a page past the last with the last page, reading loading until then', async () => {
-    servePaged({ url: MOVIE_TRENDING_URL, body: [], page: 5, pageCount: 2 });
+  it('should replace a page past the last, a page count of 0, with page 1, reading loading until then', async () => {
+    servePaged({ url: MOVIE_TRENDING_URL, body: [], page: 5, pageCount: 0 });
     const { store, replacePage } = discoverList({ page: 5 });
     const { reading } = await renderStore(store);
     const kinds = kindsOf(statusOf(reading));
 
-    await waitFor(() => expect(replacePage).toHaveBeenCalledWith(2));
+    await waitFor(() => expect(replacePage).toHaveBeenCalledWith(1));
 
     expect(kinds).toEqual(['loading']);
   });

@@ -209,7 +209,7 @@ describe('section: RecommendationsSection', () => {
       .toHaveTextContent('72%');
   });
 
-  it('should leave a compact gap under each help line', async () => {
+  it('should leave no gap of its own under each help line', async () => {
     const { shows, movies } = await renderReadyColumns({ shows: 1, movies: 1 });
 
     expect(
@@ -218,7 +218,7 @@ describe('section: RecommendationsSection', () => {
           'data-help-text-gap',
         )
       ),
-    ).toEqual(['compact', 'compact']);
+    ).toEqual(['none', 'none']);
   });
 
   it('should link each column to its recommendations page by a name holding its visible text', async () => {

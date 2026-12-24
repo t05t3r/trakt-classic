@@ -4,7 +4,6 @@ import { ShowSiloMinimalResponseMock } from '$mocks/data/summary/shows/silo/resp
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { HiddenSeasonsAllSiloResponseMock } from '$mocks/data/users/response/HiddenSeasonsAllSiloResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { imageHrefs } from '$test/beds/media/imageHrefs.ts';
@@ -13,7 +12,7 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { waitFor } from '@testing-library/svelte';
 import type { UpNextResponse } from '@trakt/api';
-import { http, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import HeroPosterWall from './HeroPosterWall.svelte';
 
@@ -61,7 +60,7 @@ function renderWall(
 ) {
   serveUpNext(answer);
   if (!withWatchlist) {
-    server.use(http.get(WATCHLIST_URL, () => HttpResponse.json([])));
+    servePaged({ url: WATCHLIST_URL, body: [] });
   }
   const { container } = renderComponent(HeroPosterWall, { props: {} });
   return container;

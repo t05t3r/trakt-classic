@@ -52,6 +52,7 @@ import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { showListItem } from '$test/beds/request/showListItem.ts';
 import { siloUnderId } from '$test/beds/request/siloUnderId.ts';
+import { SILO_COMPLETE_ROW } from '$test/beds/request/SILO_COMPLETE_ROW.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { pagedItemsOf } from '$test/beds/store/pagedItemsOf.ts';
@@ -101,18 +102,18 @@ const SILO_STARTED_ROW = watchedProgressRow({
   minutesLeft: 300,
 });
 
-const SILO_COMPLETE_ROW = watchedProgressRow({
-  show: ShowSiloResponseMock,
-  lastWatchedAt: LATEST_WATCHED_AT,
-  aired: 10,
-  completed: 10,
-});
-
 const OTHER_COMPLETE_ROW = watchedProgressRow({
   show: OTHER,
   lastWatchedAt: LATEST_WATCHED_AT,
   aired: 8,
   completed: 8,
+});
+
+const OTHER_STARTED_ROW = watchedProgressRow({
+  show: OTHER,
+  lastWatchedAt: LATEST_WATCHED_AT,
+  aired: 6,
+  completed: 2,
 });
 
 const DEVS_ROW = watchedProgressRow({
@@ -121,6 +122,13 @@ const DEVS_ROW = watchedProgressRow({
   aired: 8,
   completed: 5,
   minutesLeft: 150,
+});
+
+const DEVS_LATEST_ROW = watchedProgressRow({
+  show: ShowDevsResponseMock,
+  lastWatchedAt: LATEST_WATCHED_AT,
+  aired: 8,
+  completed: 5,
 });
 
 const progressItems = pagedItemsOf(useProgressItems, VALUES);
@@ -507,39 +515,54 @@ describe('store: useProgressItems', () => {
       });
 
       describe('under each sort', () => {
-        // Every value of the added show lies between the served shows', but for the ones only a watch gives.
-        const LOW = watchedProgressRow({
+        // Every value of the added show lies between two served shows', but for the ones only a watch gives.
+        // Each sort orders the rows its own way, so the order shows which one ran.
+        const ALPHA_ROW = watchedProgressRow({
           show: siloUnderId(1, {
             title: 'Alpha',
-            first_aired: '2020-01-01T00:00:00.000Z',
-            last_aired: '2020-06-01T00:00:00.000Z',
-            votes: 10,
+            first_aired: '2021-01-01T00:00:00.000Z',
+            last_aired: '2022-06-01T00:00:00.000Z',
+            votes: 40,
             runtime: 20,
           }),
           lastWatchedAt: '2025-01-10T10:00:00.000Z',
-          aired: 10,
+          aired: 19,
           completed: 9,
-          minutesLeft: 20,
+          minutesLeft: 200,
           plays: 9,
         });
-        const HIGH = watchedProgressRow({
+        const CHARLIE_ROW = watchedProgressRow({
           show: siloUnderId(3, {
             title: 'Charlie',
-            first_aired: '2024-01-01T00:00:00.000Z',
-            last_aired: '2024-06-01T00:00:00.000Z',
-            votes: 30,
+            first_aired: '2019-01-01T00:00:00.000Z',
+            last_aired: '2025-06-01T00:00:00.000Z',
+            votes: 10,
             runtime: 60,
           }),
           lastWatchedAt: '2025-01-20T10:00:00.000Z',
-          aired: 50,
+          aired: 32,
           completed: 20,
-          minutesLeft: 1800,
+          minutesLeft: 720,
           plays: 20,
+        });
+        const DELTA_ROW = watchedProgressRow({
+          show: siloUnderId(4, {
+            title: 'Delta',
+            first_aired: '2022-01-01T00:00:00.000Z',
+            last_aired: '2024-06-01T00:00:00.000Z',
+            votes: 30,
+            runtime: 30,
+          }),
+          lastWatchedAt: '2025-01-05T10:00:00.000Z',
+          aired: 16,
+          completed: 12,
+          minutesLeft: 120,
+          plays: 12,
         });
         const ADDED = showListItem(2, {
           title: 'The Bravo',
-          first_aired: '2022-01-01T00:00:00.000Z',
-          last_aired: '2022-06-01T00:00:00.000Z',
+          first_aired: '2020-01-01T00:00:00.000Z',
+          last_aired: '2023-06-01T00:00:00.000Z',
           votes: 20,
           runtime: 40,
           aired_episodes: 6,
@@ -549,21 +572,29 @@ describe('store: useProgressItems', () => {
         it.each(
           [
             // The URL's direction, which Watched Date inverts.
-            { by: 'added', asc: [3, 1, 2], desc: [1, 3, 2] },
-            { by: 'title', asc: [1, 2, 3], desc: [3, 2, 1] },
-            { by: 'released', asc: [1, 2, 3], desc: [3, 2, 1] },
-            { by: 'premiered', asc: [1, 2, 3], desc: [3, 2, 1] },
-            { by: 'popularity', asc: [1, 2, 3], desc: [3, 2, 1] },
-            { by: 'episodes', asc: [1, 2, 3], desc: [3, 2, 1] },
-            { by: 'time', asc: [1, 2, 3], desc: [3, 2, 1] },
-            { by: 'plays', asc: [2, 1, 3], desc: [3, 1, 2] },
-            { by: 'runtime', asc: [1, 2, 3], desc: [3, 2, 1] },
+            { by: 'added', asc: [3, 1, 4, 2], desc: [4, 1, 3, 2] },
+            { by: 'title', asc: [1, 2, 3, 4], desc: [4, 3, 2, 1] },
+            { by: 'released', asc: [1, 2, 4, 3], desc: [3, 4, 2, 1] },
+            { by: 'premiered', asc: [3, 2, 1, 4], desc: [4, 1, 2, 3] },
+            { by: 'popularity', asc: [3, 2, 4, 1], desc: [1, 4, 2, 3] },
+            { by: 'episodes', asc: [4, 2, 1, 3], desc: [3, 1, 2, 4] },
+            { by: 'time', asc: [4, 1, 2, 3], desc: [3, 2, 1, 4] },
+            { by: 'plays', asc: [2, 1, 4, 3], desc: [3, 4, 1, 2] },
+            { by: 'runtime', asc: [1, 4, 2, 3], desc: [3, 2, 4, 1] },
           ] as const,
         )(
           'should place the added row among the served ones by $by, both ways',
           async ({ by, asc, desc }) => {
-            servePaged({ url: WATCHED_PROGRESS_URL, body: [HIGH, LOW] });
-            serveListed(ADDED, showListItem(1), showListItem(3));
+            servePaged({
+              url: WATCHED_PROGRESS_URL,
+              body: [ALPHA_ROW, CHARLIE_ROW, DELTA_ROW],
+            });
+            serveListed(
+              ADDED,
+              showListItem(1),
+              showListItem(3),
+              showListItem(4),
+            );
             const { ascending, descending } = await renderStore(() => ({
               ascending: foreignList({
                 filters: { view: 'watched', sort: { by, how: 'asc' } },
@@ -790,15 +821,7 @@ describe('store: useProgressItems', () => {
     async ({ watched, faded }) => {
       servePaged({
         url: WATCHED_PROGRESS_URL,
-        body: [
-          watchedProgressRow({
-            show: ShowSiloResponseMock,
-            lastWatchedAt: LATEST_WATCHED_AT,
-            aired: 10,
-            completed: 4,
-          }),
-          OTHER_COMPLETE_ROW,
-        ],
+        body: [SILO_STARTED_ROW, OTHER_COMPLETE_ROW],
       });
       const { reading } = await renderStore(
         progressItems({}, valueObservable(watched)).store,
@@ -861,21 +884,7 @@ describe('store: useProgressItems', () => {
   it('should leave a dropped show and a show whose Drop is pending, or kept after a failed refetch, out of the rows and the sums', async () => {
     servePaged({
       url: WATCHED_PROGRESS_URL,
-      body: [
-        watchedProgressRow({
-          show: ShowDevsResponseMock,
-          lastWatchedAt: LATEST_WATCHED_AT,
-          aired: 8,
-          completed: 5,
-        }),
-        SILO_COMPLETE_ROW,
-        watchedProgressRow({
-          show: OTHER,
-          lastWatchedAt: LATEST_WATCHED_AT,
-          aired: 6,
-          completed: 2,
-        }),
-      ],
+      body: [DEVS_LATEST_ROW, SILO_COMPLETE_ROW, OTHER_STARTED_ROW],
     });
     const rows = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
     const dropping = holdPost(DROP_URL);
@@ -915,20 +924,7 @@ describe('store: useProgressItems', () => {
   it('should list a dropped show whose Restore is pending, and sum it', async () => {
     servePaged({
       url: WATCHED_PROGRESS_URL,
-      body: [
-        watchedProgressRow({
-          show: ShowDevsResponseMock,
-          lastWatchedAt: LATEST_WATCHED_AT,
-          aired: 8,
-          completed: 5,
-        }),
-        watchedProgressRow({
-          show: OTHER,
-          lastWatchedAt: LATEST_WATCHED_AT,
-          aired: 6,
-          completed: 2,
-        }),
-      ],
+      body: [DEVS_LATEST_ROW, OTHER_STARTED_ROW],
     });
     const rows = holdRequest({ method: 'get', url: WATCHED_PROGRESS_URL });
     const restoring = holdPost(RESTORE_URL);
@@ -1132,10 +1128,24 @@ describe('store: useProgressItems', () => {
     const DROPPED_VALUES: ProgressItemsValues = { ...VALUES, filters: DROPPED };
     const droppedItems = pagedItemsOf(useProgressItems, DROPPED_VALUES);
 
-    const serveBothDropped = () =>
+    // With Devs and Silo, it gives each sort an order of its own.
+    const ALPHA = siloUnderId(1, { title: 'Alpha' });
+    const ALPHA_ROW = watchedProgressRow({
+      show: ALPHA,
+      lastWatchedAt: '2025-01-20T10:00:00.000Z',
+    });
+    const ALPHA_DROPPED = {
+      ...SILO_DROPPED,
+      hidden_at: '2023-01-01T12:00:00.000Z',
+      show: ALPHA,
+    };
+
+    const serveBothDropped = (
+      ...others: ReadonlyArray<typeof SILO_DROPPED>
+    ) =>
       servePaged({
         url: DROPPED_URL,
-        body: [...DroppedShowsResponseMock, SILO_DROPPED],
+        body: [...DroppedShowsResponseMock, SILO_DROPPED, ...others],
       });
 
     it('should read rows with no dropped show among them as empty, with nothing summed', async () => {
@@ -1156,24 +1166,39 @@ describe('store: useProgressItems', () => {
       [
         {
           sort: { by: 'added', how: 'asc' },
-          served: [DEVS_ROW, SILO_COMPLETE_ROW],
-          ids: [SILO.id, DEVS.id],
+          served: [DEVS_ROW, ALPHA_ROW, SILO_COMPLETE_ROW],
+          ids: [SILO.id, ALPHA.ids.trakt, DEVS.id],
         },
         {
           sort: { by: 'added', how: 'desc' },
-          served: [SILO_COMPLETE_ROW, DEVS_ROW],
-          ids: [DEVS.id, SILO.id],
+          served: [SILO_COMPLETE_ROW, ALPHA_ROW, DEVS_ROW],
+          ids: [DEVS.id, ALPHA.ids.trakt, SILO.id],
         },
         {
           sort: { by: 'hidden', how: 'desc' },
-          served: [SILO_COMPLETE_ROW, DEVS_ROW],
-          ids: [DEVS.id, SILO.id],
+          served: [ALPHA_ROW, SILO_COMPLETE_ROW, DEVS_ROW],
+          ids: [DEVS.id, SILO.id, ALPHA.ids.trakt],
+        },
+        {
+          sort: { by: 'hidden', how: 'asc' },
+          served: [DEVS_ROW, SILO_COMPLETE_ROW, ALPHA_ROW],
+          ids: [ALPHA.ids.trakt, SILO.id, DEVS.id],
+        },
+        {
+          sort: { by: 'title', how: 'asc' },
+          served: [SILO_COMPLETE_ROW, DEVS_ROW, ALPHA_ROW],
+          ids: [ALPHA.ids.trakt, DEVS.id, SILO.id],
+        },
+        {
+          sort: { by: 'title', how: 'desc' },
+          served: [ALPHA_ROW, DEVS_ROW, SILO_COMPLETE_ROW],
+          ids: [SILO.id, DEVS.id, ALPHA.ids.trakt],
         },
       ] as const,
     )(
       'should reorder the rows served by the resolved sort, under $sort.by $sort.how',
       async ({ sort, served, ids }) => {
-        serveBothDropped();
+        serveBothDropped(ALPHA_DROPPED);
         servePaged({ url: WATCHED_PROGRESS_URL, body: served });
         const { reading } = await renderStore(
           droppedItems({ filters: { view: 'dropped', sort } }).store,

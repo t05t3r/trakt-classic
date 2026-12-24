@@ -32,6 +32,12 @@
       padding-block-end: var(--ni-10);
     }
 
+    // Their own space below is enough for an empty or error box.
+    &[data-section='schedule'],
+    &[data-section='recommendations'] {
+      --section-state-margin-end: var(--ni-0);
+    }
+
     &[data-section='schedule'] {
       min-height: var(--ni-380);
       padding-block-end: var(--ni-30);

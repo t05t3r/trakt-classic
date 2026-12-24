@@ -35,6 +35,7 @@
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
   import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
+  import { DEFAULT_MEDIA_LISTS_SORT } from '$lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
   import type { MediaListsPageProps } from './MediaListsPageProps.ts';
   import MobilePoster from './MobilePoster.svelte';
   import SummaryHero from './SummaryHero.svelte';
@@ -147,7 +148,7 @@
           value={$sort}
           choices={SORT_CHOICES}
           onChange={selectSort}
-          changed={$sort !== 'popular'}
+          changed={$sort !== DEFAULT_MEDIA_LISTS_SORT}
         />
       {/snippet}
     </SubnavToolbar>
@@ -219,10 +220,9 @@
     --list-pagination-bottom-offset: var(--ni-20);
 
     .see-all-lists {
-      @include content-link-style;
+      @include content-link-style($underlined: true);
 
       font-style: normal;
-      text-decoration: underline;
     }
   }
 </style>

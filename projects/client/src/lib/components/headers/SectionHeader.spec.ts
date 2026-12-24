@@ -153,7 +153,6 @@ describe('component: SectionHeader', () => {
       [undefined, 'default'],
       ['default', 'default'],
       ['none', 'none'],
-      ['compact', 'compact'],
     ] as const,
   )(
     'should mark help text gap %s on its root as %s',

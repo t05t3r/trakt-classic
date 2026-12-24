@@ -165,7 +165,7 @@
         title,
         icon,
         helpText,
-        helpTextGap: 'compact',
+        helpTextGap: 'none',
         tools: seeMoreLink,
       }}
       {status}
@@ -285,14 +285,12 @@
 
     // A button sets its own colour, so it takes the subtitle's muted text.
     .recommendations-hide {
+      @include button-reset;
+
       display: inline-flex;
       align-items: center;
       vertical-align: top;
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: inherit;
-      cursor: pointer;
 
       :global(.recommendations-hide-glyph) {
         flex-shrink: 0;

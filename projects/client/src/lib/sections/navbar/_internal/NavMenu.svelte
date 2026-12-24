@@ -173,15 +173,13 @@
     position: relative;
 
     .nav-menu-trigger {
+      @include button-reset;
+
       display: grid;
-      padding: var(--ni-0);
-      border: none;
       border-start-start-radius: var(--border-radius-l);
       border-start-end-radius: var(--border-radius-l);
-      background: none;
       color: inherit;
       text-shadow: var(--text-shadow-on-image);
-      cursor: pointer;
 
       &[aria-expanded='true'] {
         background: var(--color-surface-menu);
@@ -237,14 +235,12 @@
     }
 
     .nav-menu-panel :global(.nav-menu-row) {
+      @include button-reset;
+
       display: block;
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: var(--color-text-primary);
       text-align: start;
       text-decoration: none;
-      cursor: pointer;
 
       // The accent background would swallow the current row's accent.
       &:hover,

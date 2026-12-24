@@ -53,16 +53,14 @@
     }
 
     .toast-dismiss {
+      @include button-reset;
+
       display: grid;
       flex-shrink: 0;
       place-items: center;
       width: var(--ni-24);
       height: var(--ni-24);
-      padding: var(--ni-0);
-      border: none;
-      background: none;
       color: inherit;
-      cursor: pointer;
     }
 
     :global(.toast-dismiss-glyph) {

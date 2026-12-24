@@ -16,11 +16,9 @@ import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 import { toTypeWrite } from '../_internal/toTypeWrite.ts';
 
-const LISTS_TYPES = ApiListsTypeSchema.options;
-
 const SPEC = {
   query: ANY_VALUE,
-  type: { values: LISTS_TYPES, fallback: DEFAULT_LISTS_TYPE },
+  type: { values: ApiListsTypeSchema.options, fallback: DEFAULT_LISTS_TYPE },
 };
 
 type SearchParams = PageParam & {
@@ -30,10 +28,6 @@ type SearchParams = PageParam & {
   setListsType(listsType: ApiListsType): Promise<void>;
   setType(type: SearchType): Promise<void>;
 };
-
-function toListsType(type: string | null): ApiListsType {
-  return LISTS_TYPES.find((value) => value === type) ?? DEFAULT_LISTS_TYPE;
-}
 
 export function useSearchParams(): SearchParams {
   const { page, replacePage, withPageDropped } = usePageParam();
@@ -45,13 +39,13 @@ export function useSearchParams(): SearchParams {
       distinctUntilChanged(),
     ),
     listsType: values.pipe(
-      map(({ type }) => toListsType(type)),
+      map(({ type }) => type),
       distinctUntilChanged(),
     ),
     page,
     setQuery: (term) =>
       withPageDropped(
-        set(({ type }) => toTermSearch(term, toListsType(type))),
+        set(({ type }) => toTermSearch(term, type)),
       ),
     setListsType: (listsType) => withPageDropped(set({ type: listsType })),
     setType: (type) =>

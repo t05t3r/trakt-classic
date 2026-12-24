@@ -1,13 +1,14 @@
 import { DEFAULT_DISCOVER_PERIOD } from '$lib/features/discover/DEFAULT_DISCOVER_PERIOD.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import * as m from '$lib/features/i18n/messages.ts';
 import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
 import type { SidenavNavItem } from '$lib/sections/sidenav/SidenavNavProps.ts';
+import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
 type DiscoverNavParams = {
   view: DiscoverView;
-  watched: WatchedFilter | null;
+  // The page the links stand on.
+  url: URL;
 };
 
 type DiscoverNavRow = {
@@ -53,7 +54,7 @@ const ROWS: ReadonlyArray<DiscoverNavRow> = [
 ];
 
 export function discoverNavItems(
-  { view, watched }: DiscoverNavParams,
+  { view, url }: DiscoverNavParams,
 ): ReadonlyArray<SidenavNavItem> {
   return ROWS.flatMap(({ label, linkFor }) => {
     const link = linkFor(view);
@@ -61,7 +62,11 @@ export function discoverNavItems(
 
     return [{
       label: label(),
-      href: UrlBuilder.discoverList({ ...link, watched }),
+      href: toHrefKeepingSearch({
+        url,
+        path: UrlBuilder.discoverList(link),
+        params: { page: null },
+      }),
       selected: link.kind === view.kind,
     }];
   });

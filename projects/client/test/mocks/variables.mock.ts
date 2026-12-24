@@ -1,15 +1,29 @@
-import { BehaviorSubject } from 'rxjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { vi } from 'vitest';
 
-export const urlProxy = new BehaviorSubject(new URL('https://example.com'));
+const VARIABLES = join(
+  import.meta.dirname,
+  '../../src/style/scss/variables',
+);
 
-vi.mock('$style/scss/variables/index.module.scss', () => ({
-  default: {
-    'breakpoint-desktop': '1337px',
-    'breakpoint-mobile': '1337px',
-    'breakpoint-tablet-lg-max': '1337px',
-    'breakpoint-tablet-lg-min': '1337px',
-    'breakpoint-tablet-sm-max': '1337px',
-    'breakpoint-tablet-sm-min': '1337px',
-  },
-}));
+const readPairs = (file: string, pair: RegExp) =>
+  Array.from(
+    readFileSync(join(VARIABLES, file), 'utf8').matchAll(pair),
+    ([, name = '', value = '']) => [name, value] as const,
+  );
+
+// Vitest empties every `.scss` import, so the module's exports are read from its text.
+vi.mock('$style/scss/variables/index.module.scss', () => {
+  const widths = new Map(readPairs('index.scss', /^\$([\w-]+): (\w+);$/gm));
+  const exported = readPairs(
+    'index.module.scss',
+    /^ +([\w-]+): \$([\w-]+);$/gm,
+  );
+
+  return {
+    default: Object.fromEntries(
+      exported.map(([key, variable]) => [key, widths.get(variable)]),
+    ),
+  };
+});

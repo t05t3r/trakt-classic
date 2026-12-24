@@ -183,14 +183,12 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-drop-menu {
+    @include button-reset;
+
     display: inline-flex;
     flex-shrink: 0;
     margin-inline-end: var(--ni-5);
-    padding: var(--ni-0);
-    border: none;
-    background: none;
     color: var(--color-text-help);
-    cursor: pointer;
     transition: color var(--transition-default);
 
     :global(.drop-menu-glyph) {

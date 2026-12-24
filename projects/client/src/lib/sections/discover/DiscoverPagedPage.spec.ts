@@ -3,6 +3,7 @@ import { resolve } from '$app/paths';
 import { DISCOVER_LISTS } from '$mocks/data/discover/DISCOVER_LISTS.ts';
 import { WATCHED_WEEKLY } from '$mocks/data/discover/WATCHED_WEEKLY.ts';
 import { MOVIE_TRENDING_URL } from '$mocks/data/movies/MOVIE_TRENDING_URL.ts';
+import { MOVIE_WATCHED_URL } from '$mocks/data/movies/MOVIE_WATCHED_URL.ts';
 import { MoviesTrendingResponseMock } from '$mocks/data/movies/response/MoviesTrendingResponseMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
@@ -116,6 +117,23 @@ describe('section: DiscoverPagedPage', () => {
     expect(hrefsOf('Next page')).toEqual([
       '/movies/trending?page=3',
       '/movies/trending?page=3',
+    ]);
+  });
+
+  it('should keep the eye, the period and a param the page does not know in the links to the pages either side, page 1 without a page', async () => {
+    followNavigations(
+      '/movies/watched/weekly',
+      '?page=2&fade=watched&ref=feed',
+    );
+    servePaged({ url: MOVIE_WATCHED_URL, body: [], page: 2, pageCount: 3 });
+    renderPage(WATCHED_WEEKLY);
+    await screen.findByText('Nothing here right now.');
+
+    expect(hrefsOf('Previous page')).toEqual([
+      '/movies/watched/weekly?fade=watched&ref=feed',
+    ]);
+    expect(hrefsOf('Next page')).toEqual([
+      '/movies/watched/weekly?page=3&fade=watched&ref=feed',
     ]);
   });
 

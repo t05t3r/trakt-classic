@@ -2,10 +2,8 @@ import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
 import { queueNavigation } from '$lib/features/view-params/queueNavigation.svelte.ts';
-import {
-  type SearchParamWrite,
-  withSearchParams,
-} from '$lib/utils/url/withSearchParams.ts';
+import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
+import type { SearchParamWrite } from '$lib/utils/url/withSearchParams.ts';
 
 type Path = `/${string}`;
 
@@ -25,10 +23,11 @@ export function pushKeepingSearch(
     const target = typeof path === 'string' ? path : await path();
     if (target === undefined) return;
 
-    const { search } = withSearchParams({
+    const href = toHrefKeepingSearch({
       url: page.url,
+      path: target,
       params: { ...write, page: null },
     });
-    return goto(resolve(`${target}${search}`), { keepFocus: true });
+    return goto(resolve(href), { keepFocus: true });
   });
 }

@@ -3,8 +3,7 @@ import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/S
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
 import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { SILO_EPISODE_PEOPLE_URL } from '$mocks/data/shows/SILO_EPISODE_PEOPLE_URL.ts';
-import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import { SiloListsMappedMock } from '$mocks/data/summary/shows/silo/mapped/SiloListsMappedMock.ts';
+import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
 import { EpisodeSiloPeopleMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
@@ -423,10 +422,7 @@ describe('store: useEpisode', () => {
 
       const ready = await nextOf(listsStatus, 'ready');
 
-      expect(ready.data).toEqual({
-        official: { lists: OfficialListsMappedMock, count: undefined },
-        personal: { lists: SiloListsMappedMock, count: undefined },
-      });
+      expect(ready.data).toEqual(SILO_LISTS_BY_TYPE);
     });
 
     it('should count every list of any type that holds the episode', async () => {

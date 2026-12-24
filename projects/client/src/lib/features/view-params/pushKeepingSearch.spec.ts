@@ -9,6 +9,7 @@ import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { pushKeepingSearch } from './pushKeepingSearch.ts';
 
@@ -54,7 +55,7 @@ describe('util: pushKeepingSearch', () => {
 
     await pushKeepingSearch(`${HISTORY_PATH}/movies`);
 
-    const { searchParams } = new URL(lastPush(), 'http://localhost');
+    const { searchParams } = urlAt(lastPush());
 
     expect(searchParams.get('q')).toBe('[id]/(group)');
     expect(searchParams.get('start_at')).toBe('2026-04-11T00:00:00 03:00');

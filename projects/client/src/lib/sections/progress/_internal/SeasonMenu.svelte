@@ -63,7 +63,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-season-menu {
-    @include link-button;
+    @include button-reset;
 
     display: inline-flex;
     flex: none;

@@ -16,6 +16,10 @@ type RouteProps = {
 };
 
 type DescribeTitleListsRouteProps = {
+  load: unknown;
+  // The `load` of the title's own page.
+  titleLoad: unknown;
+  ssr: boolean;
   // Renders the route's page with these props, its type undefined on the bare path.
   renderRoute: (props: RouteProps) => unknown;
   // The title's `lists/<type>/popular` requests.
@@ -24,10 +28,15 @@ type DescribeTitleListsRouteProps = {
 };
 
 export function describeTitleListsRoute(
-  { renderRoute, personalListsUrl, officialListsUrl }:
+  { load, titleLoad, ssr, renderRoute, personalListsUrl, officialListsUrl }:
     DescribeTitleListsRouteProps,
 ) {
   describe('title lists route', () => {
+    it("should load as the title's own page does, never on the server", () => {
+      expect(load).toBe(titleLoad);
+      expect(ssr).toBe(false);
+    });
+
     it.each(
       [
         { type: undefined, shown: 'personal', list: LIST_RESPONSE.name },

@@ -15,16 +15,16 @@
 </Dialog.Close>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   :global(.trakt-dialog-close) {
+    @include button-reset;
+
     display: grid;
     place-items: center;
     width: var(--ni-36);
     height: var(--ni-36);
-    padding: 0;
-    border: none;
-    background: none;
     color: var(--color-modal-close);
-    cursor: pointer;
 
     :global(.dialog-close-glyph) {
       width: var(--ni-16);

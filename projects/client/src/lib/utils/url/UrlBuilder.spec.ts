@@ -3,6 +3,7 @@ import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts'
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import { HISTORY_ITEM_URLS } from '$mocks/data/users/HISTORY_ITEM_URLS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { urlAt } from '$test/beds/url/urlAt.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import type { SearchTypeSegment } from '$lib/requests/models/SearchType.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
@@ -34,78 +35,19 @@ describe('util: UrlBuilder', () => {
 
     it.each(
       [
-        { type: 'media', url: '/search?query=silo' },
-        { type: 'shows', url: '/search/shows?query=silo' },
-        { type: 'movies', url: '/search/movies?query=silo' },
-        { type: 'people', url: '/search/people?query=silo' },
-        { type: 'lists', url: '/search/lists?query=silo' },
+        { type: 'media', url: '/search' },
+        { type: 'shows', url: '/search/shows' },
+        { type: 'movies', url: '/search/movies' },
+        { type: 'people', url: '/search/people' },
+        { type: 'lists', url: '/search/lists' },
       ] as const,
     )('should put the type $type in $url', ({ type, url }) => {
-      expect(UrlBuilder.search({ type, query: 'silo' })).toBe(url);
-    });
-
-    it('should put a term with no type under Shows & Movies', () => {
-      expect(UrlBuilder.search({ query: 'fast & furious' }))
-        .toBe('/search?query=fast+%26+furious');
-    });
-
-    it('should trim the term', () => {
-      expect(UrlBuilder.search({ query: '  silo ' }))
-        .toBe('/search?query=silo');
-    });
-
-    it('should put the page after the term', () => {
-      expect(UrlBuilder.search({ type: 'people', query: 'silo', page: 3 }))
-        .toBe('/search/people?query=silo&page=3');
-    });
-
-    it('should leave an empty term and page 1 out of the URL', () => {
-      expect(UrlBuilder.search({ type: 'lists', query: '', page: 1 }))
-        .toBe('/search/lists');
-    });
-
-    it.each(
-      [
-        { watched: 'fade', url: '/search/shows?query=silo&fade=watched' },
-        { watched: 'hide', url: '/search/shows?query=silo&hide=watched' },
-        { watched: null, url: '/search/shows?query=silo' },
-      ] as const,
-    )('should keep the eye at $watched in $url', ({ watched, url }) => {
-      expect(UrlBuilder.search({ type: 'shows', query: 'silo', watched }))
-        .toBe(url);
-    });
-
-    it.each(
-      [
-        { listsType: 'official', url: '/search/lists?type=official&page=2' },
-        { listsType: 'personal', url: '/search/lists?type=personal&page=2' },
-        { listsType: 'all', url: '/search/lists?page=2' },
-      ] as const,
-    )(
-      'should put the $listsType lists of no term in $url',
-      ({ listsType, url }) => {
-        expect(UrlBuilder.search({ type: 'lists', listsType, page: 2 }))
-          .toBe(url);
-      },
-    );
-
-    it('should leave the lists type out beside a term', () => {
-      const params = { type: 'lists', listsType: 'official' } as const;
-
-      expect(UrlBuilder.search({ ...params, query: 'silo' }))
-        .toBe('/search/lists?query=silo');
-    });
-
-    it('should put the page before the eye', () => {
-      expect(UrlBuilder.search({ query: 'silo', page: 3, watched: 'hide' }))
-        .toBe('/search?query=silo&page=3&hide=watched');
+      expect(UrlBuilder.search({ type })).toBe(url);
     });
 
     it('should keep every path literal in its type', () => {
-      type Path = '/search' | `/search/${SearchTypeSegment}`;
-
       expectTypeOf(UrlBuilder.search).returns
-        .toEqualTypeOf<Path | `${Path}?${string}`>();
+        .toEqualTypeOf<'/search' | `/search/${SearchTypeSegment}`>();
     });
   });
 
@@ -144,39 +86,6 @@ describe('util: UrlBuilder', () => {
       ] as const,
     )('should point $view at $url from a start', ({ view, url }) => {
       expect(UrlBuilder.calendar({ ...view, start: '2026-07-14' })).toBe(url);
-    });
-
-    it.each(
-      [
-        {
-          watched: 'fade',
-          url: '/calendars/my/shows-movies/2026-07-14?fade=watched',
-        },
-        {
-          watched: 'hide',
-          url: '/calendars/my/shows-movies/2026-07-14?hide=watched',
-        },
-        { watched: null, url: '/calendars/my/shows-movies/2026-07-14' },
-      ] as const,
-    )('should keep the eye at $watched in $url', ({ watched, url }) => {
-      expect(
-        UrlBuilder.calendar({
-          target: 'my',
-          tab: 'shows-movies',
-          start: '2026-07-14',
-          watched,
-        }),
-      ).toBe(url);
-    });
-
-    it.each(
-      [
-        { view: { target: 'my', tab: 'shows-movies' }, url: '/calendars' },
-        { view: { target: 'all', tab: 'dvd' }, url: '/calendars/dvd' },
-      ] as const,
-    )('should keep the eye on $url with no start', ({ view, url }) => {
-      expect(UrlBuilder.calendar({ ...view, watched: 'hide' }))
-        .toBe(`${url}?hide=watched`);
     });
 
     it('should take no All · Shows & Movies', () => {
@@ -268,40 +177,6 @@ describe('util: UrlBuilder', () => {
       expect(UrlBuilder.discoverList(view)).toBe(url);
     });
 
-    it('should leave page 1 out of the URL', () => {
-      const url = UrlBuilder.discoverList({
-        type: 'show',
-        kind: 'popular',
-        page: 1,
-      });
-
-      expect(url).toBe('/shows/popular');
-    });
-
-    it.each(
-      [
-        { watched: 'fade', url: '/movies/trending?fade=watched' },
-        { watched: 'hide', url: '/movies/trending?hide=watched' },
-        { watched: null, url: '/movies/trending' },
-      ] as const,
-    )('should keep the eye at $watched in $url', ({ watched, url }) => {
-      expect(
-        UrlBuilder.discoverList({ type: 'movie', kind: 'trending', watched }),
-      ).toBe(url);
-    });
-
-    it('should put the page before the eye', () => {
-      expect(
-        UrlBuilder.discoverList({
-          type: 'movie',
-          kind: 'watched',
-          period: 'monthly',
-          page: 3,
-          watched: 'hide',
-        }),
-      ).toBe('/movies/watched/monthly?page=3&hide=watched');
-    });
-
     it('should take no show box office', () => {
       expectTypeOf({ type: 'show', kind: 'boxoffice' } as const).not
         .toExtend<Parameters<typeof UrlBuilder.discoverList>[0]>();
@@ -326,16 +201,10 @@ describe('util: UrlBuilder', () => {
 
     it('should keep every top-link path literal in its type', () => {
       expectTypeOf(UrlBuilder.dashboard).returns.toEqualTypeOf<'/dashboard'>();
-      expectTypeOf(UrlBuilder.discoverList).returns.toEqualTypeOf<
-        | DiscoverPath
-        | `${DiscoverPath}?${string}`
-      >();
-      expectTypeOf(UrlBuilder.calendar).returns.toEqualTypeOf<
-        | '/calendars'
-        | `/calendars/${string}`
-        | `/calendars?${string}`
-        | `/calendars/${string}?${string}`
-      >();
+      expectTypeOf(UrlBuilder.discoverList).returns
+        .toEqualTypeOf<DiscoverPath>();
+      expectTypeOf(UrlBuilder.calendar).returns
+        .toEqualTypeOf<'/calendars' | `/calendars/${string}`>();
     });
   });
 
@@ -438,8 +307,6 @@ describe('util: UrlBuilder', () => {
     });
 
     describe('list filter', () => {
-      const parse = (url: string) => new URL(url, 'http://localhost');
-
       it.each(
         [
           { list: 'watchlist', param: 'me/watchlist' },
@@ -451,14 +318,14 @@ describe('util: UrlBuilder', () => {
           { list: { kind: 'official', id: 2345 }, param: '2345' },
         ] as const,
       )('should narrow the progress to the list $param', ({ list, param }) => {
-        const url = parse(UrlBuilder.progress({ list }));
+        const url = urlAt(UrlBuilder.progress({ list }));
 
         expect(url.pathname).toBe('/users/me/progress');
         expect(Object.fromEntries(url.searchParams)).toEqual({ list: param });
       });
 
       it('should keep the list beside the show focus and the page', () => {
-        const url = parse(
+        const url = urlAt(
           UrlBuilder.progress({ list: 'watchlist', show: 180770, page: 2 }),
         );
 

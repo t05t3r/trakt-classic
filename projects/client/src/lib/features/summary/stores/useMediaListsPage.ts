@@ -14,13 +14,15 @@ import {
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
 import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-import { distinctUntilChanged, identity, map, type Observable } from 'rxjs';
+import { DEFAULT_MEDIA_LISTS_SORT } from '$lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
+import { identity, map, type Observable } from 'rxjs';
 import { TITLE_LISTS_PAGE_SIZE } from './_internal/TITLE_LISTS_PAGE_SIZE.ts';
 
-const SORTS = MediaListsSortSchema.options;
-
 const SPEC = {
-  sort: { values: SORTS, fallback: 'popular' },
+  sort: {
+    values: MediaListsSortSchema.options,
+    fallback: DEFAULT_MEDIA_LISTS_SORT,
+  },
 };
 
 type ListsPage = Paginatable<MediaListSummary>;
@@ -52,10 +54,7 @@ export function useMediaListsPage({ listsQueryOf }: UseMediaListsPageParams): {
   const { page, replacePage, withPageDropped } = usePageParam();
 
   return {
-    sort: values.pipe(
-      map(({ sort }) => SORTS.find((value) => value === sort) ?? 'popular'),
-      distinctUntilChanged(),
-    ),
+    sort: values.pipe(map(({ sort }) => sort)),
     page,
     // Popularity, the fallback, never reaches the URL.
     selectSort: (sort) => withPageDropped(set({ sort })),

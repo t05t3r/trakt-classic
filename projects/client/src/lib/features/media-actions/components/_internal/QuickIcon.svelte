@@ -55,6 +55,8 @@
 
   // The caller sets the slot and glyph sizes, for its strip or its toggle.
   .trakt-quick-icon {
+    @include button-reset;
+
     --quick-icon-color: var(--color-action-watch);
     --pending-spinner-size: var(--quick-icon-glyph-size);
     --pending-spinner-stroke: var(--icon-stroke-strip);
@@ -63,11 +65,7 @@
     place-items: center;
     width: var(--quick-icon-slot-width);
     height: var(--quick-icon-slot-height);
-    padding: var(--ni-0);
-    border: none;
-    background: transparent;
     color: var(--quick-icon-color);
-    cursor: pointer;
     transition:
       background var(--transition-default),
       color var(--transition-default);

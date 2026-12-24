@@ -18,6 +18,7 @@ import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import DiscoverListPage from './DiscoverListPage.svelte';
@@ -110,11 +111,9 @@ describe('section: DiscoverListPage', () => {
     expect(hrefsOf('Next page')).toEqual([null]);
   });
 
-  it('should link the trending, recommendations, anticipated, popular, favorited and watched lists of its type, the current one selected, keeping the eye', () => {
-    renderPage({
-      view: { type: 'show', kind: 'popular' },
-      eye: { value: 'hide', onValueChange: NOOP_FN },
-    });
+  it('should link the trending, recommendations, anticipated, popular, favorited and watched lists of its type, the current one selected, keeping the eye and a param the page does not know', () => {
+    openAt('/shows/popular?hide=watched&ref=feed');
+    renderPage({ view: { type: 'show', kind: 'popular' } });
 
     const nav = screen.getByRole('navigation', { name: 'Trakt' });
     expect(
@@ -123,12 +122,12 @@ describe('section: DiscoverListPage', () => {
         link.getAttribute('href'),
       ]),
     ).toEqual([
-      ['Trending', '/shows/trending?hide=watched'],
-      ['Recommendations', '/shows/recommendations?hide=watched'],
-      ['Anticipated', '/shows/anticipated?hide=watched'],
-      ['Popular', '/shows/popular?hide=watched'],
-      ['Favorited', '/shows/favorited/weekly?hide=watched'],
-      ['Watched', '/shows/watched/weekly?hide=watched'],
+      ['Trending', '/shows/trending?hide=watched&ref=feed'],
+      ['Recommendations', '/shows/recommendations?hide=watched&ref=feed'],
+      ['Anticipated', '/shows/anticipated?hide=watched&ref=feed'],
+      ['Popular', '/shows/popular?hide=watched&ref=feed'],
+      ['Favorited', '/shows/favorited/weekly?hide=watched&ref=feed'],
+      ['Watched', '/shows/watched/weekly?hide=watched&ref=feed'],
     ]);
     expect(within(nav).getByRole('link', { current: 'page' }))
       .toHaveTextContent('Popular');

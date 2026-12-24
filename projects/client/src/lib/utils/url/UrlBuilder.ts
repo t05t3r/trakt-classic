@@ -6,7 +6,6 @@ import type {
   DiscoverView,
 } from '$lib/requests/models/DiscoverPeriod.ts';
 import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
 import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
@@ -15,29 +14,21 @@ import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import { isListRef } from '$lib/requests/models/isListRef.ts';
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
+import type {
+  SearchType,
+  SearchTypeSegment,
+} from '$lib/requests/models/SearchType.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import type {
-  ApiListsType,
   TitleListsSegment,
   TitleListsType,
 } from '$lib/requests/models/TitleListsType.ts';
 import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { buildParamString } from './buildParamString.ts';
+import { HIDE_COMPLETED } from './HIDE_COMPLETED.ts';
 import { SIGNED_IN_ALIAS } from './SIGNED_IN_ALIAS.ts';
 import { toPageSearch } from './toPageSearch.ts';
-import { toTermSearch } from './toTermSearch.ts';
-import { toWatchedSearch } from './toWatchedSearch.ts';
-
-type SearchUrlParams = {
-  type?: SearchType;
-  // The kind of popular lists; a term drops it.
-  listsType?: ApiListsType;
-  query?: string;
-  page?: number;
-  watched?: WatchedFilter | null;
-};
 
 type LandingParams = {
   returnTo?: string;
@@ -93,10 +84,7 @@ function progressPath(params: ProgressSortParams): ProgressPath {
     : '/users/me/progress';
 }
 
-type CalendarUrlParams = CalendarView & {
-  start?: string;
-  watched?: WatchedFilter | null;
-};
+type CalendarUrlParams = CalendarView & { start?: string };
 
 type CalendarPath = '/calendars' | `/calendars/${string}`;
 
@@ -112,11 +100,6 @@ function calendarPath(params?: CalendarUrlParams): CalendarPath {
     : `/calendars/my/${tab}`;
   return start ? `${path}/${start}` : path;
 }
-
-type DiscoverListUrlParams = DiscoverView & {
-  page?: number;
-  watched?: WatchedFilter | null;
-};
 
 type PeriodView = Extract<DiscoverView, { period: DiscoverPeriod }>;
 
@@ -188,7 +171,9 @@ export const UrlBuilder = {
   },
   progress: (params: ProgressUrlParams = {}) =>
     withSearch(progressPath(params), {
-      hide_completed: params.hideCompleted ? 'true' : undefined,
+      [HIDE_COMPLETED.param]: params.hideCompleted
+        ? HIDE_COMPLETED.value
+        : undefined,
       show: params.show?.toString(),
       list: toListParam(params.list),
       ...toPageSearch(params.page),
@@ -210,23 +195,14 @@ export const UrlBuilder = {
     refresh: (): '/auth/refresh' => '/auth/refresh',
   },
   dashboard: (): '/dashboard' => '/dashboard',
-  discoverList: ({ page, watched, ...view }: DiscoverListUrlParams) =>
-    withSearch(discoverPath(view), {
-      ...toPageSearch(page),
-      ...toWatchedSearch(watched ?? null),
-    }),
+  discoverList: discoverPath,
   // Shows & Movies, the default type, is the bare path.
   search: (
-    { type = 'media', listsType, query, page, watched }: SearchUrlParams = {},
-  ) =>
-    withSearch(type === 'media' ? '/search' : `/search/${type}`, {
-      ...toTermSearch(query, listsType),
-      ...toPageSearch(page),
-      ...toWatchedSearch(watched ?? null),
-    }),
+    { type = 'media' }: { type?: SearchType } = {},
+  ): '/search' | `/search/${SearchTypeSegment}` =>
+    type === 'media' ? '/search' : `/search/${type}`,
   requests: (): '/requests' => '/requests',
-  calendar: (params?: CalendarUrlParams) =>
-    withSearch(calendarPath(params), toWatchedSearch(params?.watched ?? null)),
+  calendar: calendarPath,
   show: (
     id: string,
     params: Record<string, string | number> = {},

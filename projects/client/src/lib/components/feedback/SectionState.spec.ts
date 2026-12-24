@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
@@ -8,6 +9,7 @@ import userEvent from '@testing-library/user-event';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
+import { LOADING_STATUS } from './LOADING_STATUS.ts';
 import SectionState from './SectionState.svelte';
 import type { SectionStateProps } from './SectionStateProps.ts';
 import type { SectionStatus } from './SectionStatus.ts';
@@ -338,27 +340,45 @@ describe('component: SectionState', () => {
     });
   });
 
+  // The space above and below the box is CSS keyed on this class.
+  it.each(
+    [
+      { status: EMPTY_STATUS, isState: true },
+      { status: FAILED_STATUS, isState: true },
+      { status: LOADING_STATUS, isState: false },
+      { status: { kind: 'ready', data: 'Our History' }, isState: false },
+    ] as const,
+  )(
+    'should set the state mark of a body whose status is $status.kind to $isState',
+    ({ status, isState }) => {
+      const { container } = renderSection(status);
+
+      const body = assertDefined(
+        container.querySelector('.section-state-body'),
+      );
+      expect(body.classList.contains('is-state')).toBe(isState);
+    },
+  );
+
   describe('help text gap', () => {
     function helpTextGapOf(container: HTMLElement) {
       return container.querySelector('.trakt-section-header')
         ?.getAttribute('data-help-text-gap');
     }
 
-    it.each(['compact', 'none'] as const)(
-      "should give the header the section's %s gap while ready",
-      (helpTextGap) => {
-        const { container } = renderSection(
-          { kind: 'ready', data: 'Our History' },
-          { helpTextGap },
-        );
+    it("should give the header the section's gap while ready", () => {
+      const { container } = renderSection(
+        { kind: 'ready', data: 'Our History' },
+        { helpTextGap: 'none' },
+      );
 
-        expect(helpTextGapOf(container)).toBe(helpTextGap);
-      },
-    );
+      expect(helpTextGapOf(container)).toBe('none');
+    });
 
     it.each([
       { state: 'on error', status: FAILED_STATUS },
       { state: 'when empty', status: EMPTY_STATUS },
+      { state: 'while loading', status: LOADING_STATUS },
     ])(
       'should give the header the default gap $state',
       ({ status }) => {

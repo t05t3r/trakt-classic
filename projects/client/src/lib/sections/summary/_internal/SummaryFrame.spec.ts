@@ -4,19 +4,17 @@ import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.t
 import { COMPLETE_PROGRESS } from '$mocks/data/comments/COMPLETE_PROGRESS.ts';
 import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
 import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-import { OfficialListsMappedMock } from '$mocks/data/lists/mapped/OfficialListsMappedMock.ts';
-import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
-import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
+import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETIC_LISTS_BY_TYPE.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
@@ -32,9 +30,6 @@ const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
-
-const LISTS_URL_OF = (type: TitleListsType) =>
-  UrlBuilder.titleLists(UrlBuilder.movie(MovieHereticMappedMock.slug), type);
 
 const FRAME: SummaryFrameProps = {
   media: HERETIC_ACTIONS_TARGET,
@@ -53,7 +48,7 @@ const FRAME: SummaryFrameProps = {
   overview: { overview: MovieHereticMappedMock.overview },
   links: [],
   cast: { kind: 'empty' },
-  lists: { status: LOADING_STATUS, urlOf: LISTS_URL_OF, count: undefined },
+  lists: { status: LOADING_STATUS, urlOf: movieListsPath, count: undefined },
   comments: { status: { kind: 'empty' }, target: HERETIC_COMMENTS_TARGET },
 };
 
@@ -151,15 +146,8 @@ describe('component: SummaryFrame', () => {
     it('should show the lists of the default type under #lists', async () => {
       renderFrame({
         lists: {
-          status: {
-            kind: 'ready',
-            data: {
-              official: { lists: OfficialListsMappedMock, count: undefined },
-              personal: { lists: HereticListsMappedMock, count: undefined },
-            },
-          },
-          urlOf: LISTS_URL_OF,
-          count: undefined,
+          ...FRAME.lists,
+          status: { kind: 'ready', data: HERETIC_LISTS_BY_TYPE },
         },
       });
       const block = await screen.findByRole('region', {
@@ -177,9 +165,8 @@ describe('component: SummaryFrame', () => {
     it('should drop the lists block and its sidebar entry when no list of either type holds the title', async () => {
       const { container } = renderFrame({
         lists: {
+          ...FRAME.lists,
           status: { kind: 'empty' },
-          urlOf: LISTS_URL_OF,
-          count: undefined,
         },
       });
 

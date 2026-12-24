@@ -13,40 +13,43 @@ type ViewParamValuesSpec =
   | ReadonlyArray<string>
   | ((value: string) => boolean);
 
-type ViewParamSpec<K extends string> = Readonly<
-  Record<K, { values: ViewParamValuesSpec; fallback: string | null }>
+type ViewParamSpec = Readonly<
+  Record<string, { values: ViewParamValuesSpec; fallback: string | null }>
 >;
 
-type ViewParamValues<K extends string> = Readonly<Record<K, string | null>>;
+// A predicate names no values, so its key reads as any string.
+type ViewParamValues<S extends ViewParamSpec> = {
+  readonly [K in keyof S]: S[K]['values'] extends ReadonlyArray<infer V>
+    ? V | S[K]['fallback']
+    : string | null;
+};
 
 type FallbackSpec = Readonly<Record<string, { fallback: string | null }>>;
 
 type ViewParamPatch = Readonly<Record<string, string | null | undefined>>;
 
 // `made` holds the values at the call, so an update can leave a value the URL moved since.
-type ViewParamUpdate<K extends string> =
-  | Partial<Record<K, string | null>>
+type ViewParamUpdate<S extends ViewParamSpec> =
+  | Partial<Record<keyof S, string | null>>
   | ((
-    values: ViewParamValues<K>,
-    made: ViewParamValues<K>,
-  ) => Partial<Record<K, string | null>>);
+    values: ViewParamValues<S>,
+    made: ViewParamValues<S>,
+  ) => Partial<Record<keyof S, string | null>>);
 
 function accepts(values: ViewParamValuesSpec, value: string): boolean {
   return typeof values === 'function' ? values(value) : values.includes(value);
 }
 
-function readValues<K extends string>(
-  spec: ViewParamSpec<K>,
+function readValues<S extends ViewParamSpec>(
+  spec: S,
   url: URL,
-): ViewParamValues<K> {
+): ViewParamValues<S> {
   return Object.fromEntries(
-    Object.entries<ViewParamSpec<K>[K]>(spec).map((
-      [key, { values, fallback }],
-    ) => {
+    Object.entries(spec).map(([key, { values, fallback }]) => {
       const value = url.searchParams.get(key);
       return [key, value !== null && accepts(values, value) ? value : fallback];
     }),
-  ) as ViewParamValues<K>;
+  ) as ViewParamValues<S>;
 }
 
 const REPLACE = { replaceState: true, noScroll: true, keepFocus: true };
@@ -103,9 +106,9 @@ function afterWrite(
   };
 }
 
-export function useViewParam<K extends string>(spec: ViewParamSpec<K>): {
-  values: Observable<ViewParamValues<K>>;
-  set(update: ViewParamUpdate<K>): Promise<void>;
+export function useViewParam<S extends ViewParamSpec>(spec: S): {
+  values: Observable<ViewParamValues<S>>;
+  set(update: ViewParamUpdate<S>): Promise<void>;
 } {
   return {
     values: fromRune(() => page.url).pipe(
