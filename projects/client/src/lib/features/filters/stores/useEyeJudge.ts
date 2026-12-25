@@ -4,6 +4,7 @@ import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistor
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import {
   EYE_STATES,
+  type EyeMode,
   type EyeState,
   type EyeStates,
 } from '$lib/features/filters/EYE_STATES.ts';
@@ -18,19 +19,21 @@ import type { MediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
 import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
 import { toKnownDate } from '$lib/utils/date/toKnownDate.ts';
+import {
+  isProgressComplete,
+  type ProgressCount,
+} from '$lib/utils/media/isProgressComplete.ts';
 import { combineLatest, map, type Observable, of, switchMap } from 'rxjs';
-import type { WatchedFilter } from './useWatchedFilter.ts';
 
 export type TargetCard = { card: Pick<MediaCard, 'target'> };
 
-export type EyeJudge<T> = (row: T) => WatchedFilter | null;
+export type EyeJudge<T> = (row: T) => EyeMode | null;
 
 export type EyeReading<T> = Readonly<{
   states: EyeStates;
   judge: NeverEmptyStatus<EyeJudge<T>>;
 }>;
 
-type Target = TargetCard['card']['target'];
 type TargetsByType = Readonly<
   Record<`${TargetMediaType}s`, ReadonlyMap<number, unknown>>
 >;
@@ -48,93 +51,119 @@ type StoreStatuses = Readonly<
   { [S in EyeStore]: NeverEmptyStatus<EyeStores[S]> | null }
 >;
 
-type IsMatch = (target: Target) => boolean;
-type EyeRule = Readonly<{
-  store: EyeStore | null;
-  toMatch: (statuses: StoreStatuses) => IsMatch;
-}>;
+type EyeSources<T> = {
+  // A row's own counts, which answer Watched with no store.
+  progressOf?: (row: T) => ProgressCount;
+};
 
-function ruleOf<S extends EyeStore>(
-  store: S,
-  matches: (target: Target, data: EyeStores[S]) => boolean,
-): EyeRule {
-  return {
+type IsMatch<T> = (row: T) => boolean;
+type EyeRule<T> = Readonly<{
+  store: EyeStore | null;
+  toMatch: (statuses: StoreStatuses) => IsMatch<T>;
+}>;
+type EyeRules<T> = Readonly<Record<EyeState, EyeRule<T>>>;
+
+const holdsTarget = ({ card: { target } }: TargetCard, held: TargetsByType) =>
+  held[`${target.type}s` as const].has(target.id);
+
+function toEyeRules<T extends TargetCard>(
+  { progressOf }: EyeSources<T>,
+): EyeRules<T> {
+  const ruleOf = <S extends EyeStore>(
+    store: S,
+    matches: (row: T, data: EyeStores[S]) => boolean,
+  ): EyeRule<T> => ({
     store,
     toMatch: (statuses) => {
       const status: NeverEmptyStatus<EyeStores[S]> | null = statuses[store];
       // Not reached by a judge in use, which waits for every store its states need.
       if (status?.kind !== 'ready') return () => false;
 
-      return (target) => matches(target, status.data);
+      return (row) => matches(row, status.data);
     },
+  });
+  const storelessRule = (isMatch: IsMatch<T>): EyeRule<T> => ({
+    store: null,
+    toMatch: () => isMatch,
+  });
+  const watchStateRule = (state: WatchState) =>
+    ruleOf(
+      'history',
+      (row, history) =>
+        toWatchState({
+          target: row.card.target,
+          history,
+          progress: progressOf?.(row),
+        }) === state,
+    );
+
+  return {
+    watched: progressOf
+      ? storelessRule((row) => isProgressComplete(progressOf(row)))
+      : watchStateRule('watched'),
+    watching: watchStateRule('watching'),
+    unwatched: watchStateRule('unwatched'),
+    dropped: ruleOf(
+      'isDropped',
+      ({ card: { target } }, isDropped) =>
+        target.type === 'show' && isDropped(target.id),
+    ),
+    watchlisted: ruleOf('watchlist', holdsTarget),
+    unwatchlisted: ruleOf('watchlist', (row, held) => !holdsTarget(row, held)),
+    rated: ruleOf('ratings', holdsTarget),
+    unrated: ruleOf('ratings', (row, held) => !holdsTarget(row, held)),
+    released: storelessRule(({ card }) => hasTargetAired(card.target)),
+    unreleased: storelessRule(({ card }) => !hasTargetAired(card.target)),
+    noreleasedate: storelessRule(({ card }) =>
+      !toKnownDate(card.target.airDate)
+    ),
+    self: storelessRule(() => false),
   };
 }
 
-function storelessRule(matches: IsMatch): EyeRule {
-  return { store: null, toMatch: () => matches };
-}
-
-const watchStateRule = (state: WatchState) =>
-  ruleOf(
-    'history',
-    (target, history) => toWatchState({ target, history }) === state,
-  );
-
-const holdsTarget = ({ type, id }: Target, targets: TargetsByType) =>
-  targets[`${type}s` as const].has(id);
-
-const EYE_RULES: Readonly<Record<EyeState, EyeRule>> = {
-  watched: watchStateRule('watched'),
-  watching: watchStateRule('watching'),
-  unwatched: watchStateRule('unwatched'),
-  dropped: ruleOf(
-    'isDropped',
-    ({ type, id }, isDropped) => type === 'show' && isDropped(id),
-  ),
-  watchlisted: ruleOf('watchlist', holdsTarget),
-  unwatchlisted: ruleOf('watchlist', (...args) => !holdsTarget(...args)),
-  rated: ruleOf('ratings', holdsTarget),
-  unrated: ruleOf('ratings', (...args) => !holdsTarget(...args)),
-  released: storelessRule(hasTargetAired),
-  unreleased: storelessRule((target) => !hasTargetAired(target)),
-  noreleasedate: storelessRule(({ airDate }) => !toKnownDate(airDate)),
+type ToJudgeParams<T> = {
+  states: EyeStates;
+  rules: EyeRules<T>;
+  statuses: StoreStatuses;
 };
 
-function toJudge<T extends TargetCard>(
-  states: EyeStates,
-  statuses: StoreStatuses,
+function toJudge<T>(
+  { states, rules, statuses }: ToJudgeParams<T>,
 ): EyeJudge<T> {
-  const matchesOf = (mode: WatchedFilter) =>
+  const matchesOf = (mode: EyeMode) =>
     EYE_STATES
       .filter((state) => states[state] === mode)
-      .map((state) => EYE_RULES[state].toMatch(statuses));
+      .map((state) => rules[state].toMatch(statuses));
   const hidden = matchesOf('hide');
   const faded = matchesOf('fade');
 
-  return ({ card: { target } }) => {
-    const isMatched = (isMatch: IsMatch) => isMatch(target);
+  return (row) => {
+    const isMatched = (isMatch: IsMatch<T>) => isMatch(row);
     if (hidden.some(isMatched)) return 'hide';
 
     return faded.some(isMatched) ? 'fade' : null;
   };
 }
 
-function toJudgeStatus<T extends TargetCard>(
-  states: EyeStates,
-  statuses: StoreStatuses,
+function toJudgeStatus<T>(
+  params: ToJudgeParams<T>,
 ): NeverEmptyStatus<EyeJudge<T>> {
-  const reads = Object.values(statuses).filter((status) => status !== null);
+  const reads = Object.values(params.statuses).filter((status) =>
+    status !== null
+  );
   const failed = toFailedStatus(reads);
   if (failed) return failed;
   if (reads.some(({ kind }) => kind === 'loading')) return LOADING_STATUS;
 
-  return { kind: 'ready', data: toJudge(states, statuses) };
+  return { kind: 'ready', data: toJudge(params) };
 }
 
 // Judges a row by its card's own target: hidden, faded or neither under the set states.
 export function useEyeJudge<T extends TargetCard>(
   states: Observable<EyeStates>,
+  sources: EyeSources<T> = {},
 ): Observable<EyeReading<T>> {
+  const rules = toEyeRules(sources);
   const { historyStatus, droppedStatus, watchlistStatus, ratingsStatus } =
     useUser();
   const dropped = combineLatest([droppedStatus, usePendingDrops()]).pipe(
@@ -153,7 +182,7 @@ export function useEyeJudge<T extends TargetCard>(
     const needed = new Set(
       EYE_STATES
         .filter((state) => current[state])
-        .map((state) => EYE_RULES[state].store),
+        .map((state) => rules[state].store),
     );
     const readNeeded = <S>(store: EyeStore, status: Observable<S>) =>
       needed.has(store) ? status : of(null);
@@ -171,7 +200,7 @@ export function useEyeJudge<T extends TargetCard>(
       readStores(current).pipe(
         map((statuses) => ({
           states: current,
-          judge: toJudgeStatus<T>(current, statuses),
+          judge: toJudgeStatus({ states: current, rules, statuses }),
         })),
       )
     ),

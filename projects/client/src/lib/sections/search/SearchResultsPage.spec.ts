@@ -25,8 +25,10 @@ import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -104,7 +106,7 @@ const removeRecent = (search: string) =>
   userEvent.click(
     screen.getByRole('button', { name: `Remove ${search} from Recent` }),
   );
-const eye = () => screen.queryByRole('button', { name: 'Filters' });
+const eye = () => screen.queryByRole('button', { name: 'Fade or hide' });
 const listsMenu = () => screen.queryByRole('button', { name: /^Lists: / });
 const field = () => screen.getByRole('searchbox', { name: 'Search' });
 
@@ -760,12 +762,12 @@ describe('section: SearchResultsPage', () => {
 
   it.each(
     [
-      { search: '?query=silo&page=2', pick: 'Fade watched', param: 'fade' },
-      { search: '?query=silo&page=2', pick: 'Hide watched', param: 'hide' },
+      { search: '?query=silo&page=2', press: 'Fade Watched', param: 'fade' },
+      { search: '?query=silo&page=2', press: 'Hide Watched', param: 'hide' },
     ] as const,
   )(
-    'should keep the page and the scroll when $pick is picked, and read nothing again',
-    async ({ search, pick, param }) => {
+    'should keep the page and the scroll when $press is pressed, and read nothing again',
+    async ({ search, press, param }) => {
       stubClientRects();
       const searches = recordSearches(
         SEARCH_URL,
@@ -774,8 +776,8 @@ describe('section: SearchResultsPage', () => {
       const { container, hooks } = renderPage('/search', search);
       await waitFor(() => expect(posterCardNames(container)).toEqual(['Silo']));
 
-      await openMenuByClick('Filters', 'Filters');
-      await pickMenuRadio(pick);
+      await openEyeMenu();
+      await pressMenuCheckbox(press);
       await (await hooks)();
 
       expect(lastReplace()).toBe(`/search?query=silo&page=2&${param}=watched`);

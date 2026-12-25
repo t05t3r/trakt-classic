@@ -10,7 +10,7 @@
 
   const { view }: BoxOfficePageProps = $props();
 
-  const { states, watched, setWatched } = useDiscoverParams(fromRune(() => view));
+  const { states, setStates } = useDiscoverParams(fromRune(() => view));
 
   // The eye hides client-side, since the box office read takes no filter.
   const reading = useWatchedCards({ status: useBoxOfficeCards(), states });
@@ -23,5 +23,5 @@
     reading: $reading,
     own: m.text_discover_empty_box_office(),
   })}
-  eye={{ value: $watched, onValueChange: setWatched }}
+  eye={{ states: $states, onChange: setStates }}
 />

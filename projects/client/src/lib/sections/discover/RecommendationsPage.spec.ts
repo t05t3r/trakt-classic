@@ -74,7 +74,7 @@ describe('section: RecommendationsPage', () => {
       off: [null],
       fade: [null],
       hide: ['true'],
-      picked: [null, 'true'],
+      pressed: [null, 'true'],
     },
     emptyText: NO_RECOMMENDATIONS,
     retried: ['Heretic'],

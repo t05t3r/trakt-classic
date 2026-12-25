@@ -1,11 +1,11 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { EyeMode } from '$lib/features/filters/EYE_STATES.ts';
 import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { applyEye } from './applyEye.ts';
-import type { WatchedFilter } from './stores/useWatchedFilter.ts';
 
 const THINGS = ['Beta', 'Gamma', 'Alpha'];
 
@@ -13,7 +13,7 @@ const readyOf = <T>(data: ReadonlyArray<T>) =>
   ({ kind: 'ready', data }) as const;
 
 // Matches Beta and Alpha.
-const judgeOf = (mode: WatchedFilter | null) =>
+const judgeOf = (mode: EyeMode | null) =>
   ({
     kind: 'ready',
     data: (thing: string) => thing === 'Gamma' ? null : mode,
@@ -22,7 +22,7 @@ const judgeOf = (mode: WatchedFilter | null) =>
 describe('applyEye', () => {
   it.each<{
     name: string;
-    mode: WatchedFilter | null;
+    mode: EyeMode | null;
     rows: ReadonlyArray<{ item: string; isFaded: boolean }>;
   }>([
     {

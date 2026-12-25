@@ -13,7 +13,7 @@
 
   const { view }: RecommendationsPageProps = $props();
 
-  const { states, watched, hidesWatched, setWatched } = useDiscoverParams(
+  const { states, hidesWatched, setStates } = useDiscoverParams(
     fromRune(() => view),
   );
 
@@ -44,7 +44,7 @@
         reading,
         own: m.text_dashboard_empty_recommendations(),
       })}
-      eye={{ value: $watched, onValueChange: setWatched }}
+      eye={{ states: $states, onChange: setStates }}
     />
   {/snippet}
 </ListReader>

@@ -23,7 +23,7 @@ import { showPopularQuery } from '$lib/requests/queries/shows/showPopularQuery.t
 import { showTrendingQuery } from '$lib/requests/queries/shows/showTrendingQuery.ts';
 import { showWatchedQuery } from '$lib/requests/queries/shows/showWatchedQuery.ts';
 import { DISCOVER_PAGE_SIZE } from '$lib/utils/DISCOVER_PAGE_SIZE.ts';
-import type { Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 
 export type DiscoverPagedView =
   & DiscoverView
@@ -70,7 +70,7 @@ function useArm<E extends DiscoverEntry, P>(
   { query, params, toCard }: ArmParams<E, P>,
   { page, hidesWatched, states, replacePage }: Paging,
 ): Observable<DiscoverListReading> {
-  return usePagedItems({
+  const reading = usePagedItems({
     query,
     params: {
       ...params,
@@ -83,6 +83,15 @@ function useArm<E extends DiscoverEntry, P>(
     states,
     replacePage,
   });
+
+  // The server applied Hide Watched, so an empty answer is the only sign of it.
+  return reading.pipe(
+    map((current) => ({
+      ...current,
+      isEmptiedByHide: current.isEmptiedByHide ||
+        (hidesWatched && current.status.kind === 'empty'),
+    })),
+  );
 }
 
 export function useDiscoverList(

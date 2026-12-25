@@ -7,8 +7,8 @@ import {
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
@@ -26,8 +26,8 @@ type DescribeUnpagedDiscoverPageProps<V extends DiscoverView> = {
   unwatched: string;
   link: string;
   description: string;
-  // The `ignore_watched` of each read, under each eye and once Hide watched is picked.
-  ignoreWatched: Readonly<{ off: Sent; fade: Sent; hide: Sent; picked: Sent }>;
+  // The `ignore_watched` of each read, under each eye and once Hide Watched is pressed.
+  ignoreWatched: Readonly<{ off: Sent; fade: Sent; hide: Sent; pressed: Sent }>;
   emptyText: string;
   // The cards' names once the retry has read the default answer.
   retried: ReadonlyArray<string>;
@@ -112,20 +112,20 @@ export function describeUnpagedDiscoverPage<V extends DiscoverView>({
 
     it(
       `should send ignore_watched ${
-        JSON.stringify(ignoreWatched.picked)
-      } in turn and draw only ${unwatched} once Hide watched is picked`,
+        JSON.stringify(ignoreWatched.pressed)
+      } in turn and draw only ${unwatched} once Hide Watched is pressed`,
       async () => {
         stubClientRects();
         const { container, searches, hooks } = renderUnpagedDiscoverPage(page, {
           body,
         });
         await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
-        await openMenuByClick('Filters', 'Filters');
+        await openEyeMenu();
 
-        await pickMenuRadio('Hide watched');
+        await pressMenuCheckbox('Hide Watched');
         await (await hooks)();
 
-        expect(searches.map(ignoreWatchedOf)).toEqual(ignoreWatched.picked);
+        expect(searches.map(ignoreWatchedOf)).toEqual(ignoreWatched.pressed);
         expect(posterCardNames(container)).toEqual([unwatched]);
       },
     );

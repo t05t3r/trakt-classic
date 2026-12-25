@@ -1,3 +1,4 @@
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { useListItems } from '$lib/features/lists/stores/useListItems.ts';
 import { useDrop } from '$lib/features/media-actions/stores/useDrop.ts';
 import { useWatchlist } from '$lib/features/media-actions/stores/useWatchlist.ts';
@@ -34,6 +35,7 @@ import { HiddenSeasonsResponseMock } from '$mocks/data/users/response/HiddenSeas
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShowsResponseMock.ts';
 import { SILO_DROPPED } from '$mocks/data/users/SILO_DROPPED.ts';
+import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
@@ -63,7 +65,7 @@ import { renderWatchedChange } from '$test/beds/store/renderWatchedChange.ts';
 import { shownIdsOf } from '$test/beds/store/shownIdsOf.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
-import type { Observable } from 'rxjs';
+import { map, type Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type ProgressItemsValues,
@@ -81,7 +83,7 @@ const DROPPED = {
 
 const VALUES: ProgressItemsValues = {
   filters: WATCHED,
-  hidesCompleted: false,
+  hidden: {},
   show: null,
   list: null,
   page: 1,
@@ -122,6 +124,14 @@ const DEVS_ROW = watchedProgressRow({
   aired: 8,
   completed: 5,
   minutesLeft: 150,
+});
+
+// Reset for a rewatch.
+const DEVS_RESET_ROW = watchedProgressRow({
+  show: ShowDevsResponseMock,
+  lastWatchedAt: '2025-01-10T10:00:00.000Z',
+  aired: 8,
+  completed: 0,
 });
 
 const DEVS_LATEST_ROW = watchedProgressRow({
@@ -694,10 +704,20 @@ describe('store: useProgressItems', () => {
         servePaged({ url: WATCHED_PROGRESS_URL, body: [OTHER_COMPLETE_ROW] });
         serveListed(showListItem(OTHER.ids.trakt), showListItem(ADDED_ID));
         const { reading } = await renderStore(
-          foreignList({ hidesCompleted: true }).store,
+          foreignList({ hidden: { watched: 'hide' } }).store,
         );
 
         expect(await readyIdsOf(reading)).toEqual([ADDED_ID]);
+      });
+
+      it('should keep an added show off under Hide Not Watched, and the started rows on', async () => {
+        serveSiloRow();
+        serveListed(showListItem(SILO.id), showListItem(ADDED_ID));
+        const { reading } = await renderStore(
+          foreignList({ hidden: { unwatched: 'hide' } }).store,
+        );
+
+        expect(await readyIdsOf(reading)).toEqual([SILO.id]);
       });
 
       it('should narrow the rows to an added show', async () => {
@@ -836,25 +856,25 @@ describe('store: useProgressItems', () => {
   it.each(
     [
       {
-        hidesCompleted: true,
+        hidden: { watched: 'hide' },
         ids: [SILO.id],
         stats: { completed: 4, aired: 10, minutesLeft: 300, shows: 1 },
       },
       {
-        hidesCompleted: false,
+        hidden: {},
         ids: [SILO.id, OTHER.ids.trakt],
         stats: { completed: 12, aired: 18, minutesLeft: 300, shows: 2 },
       },
     ] as const,
   )(
-    'should leave the complete rows out of the rows, the count and the sums only when it hides them, under hidesCompleted $hidesCompleted',
-    async ({ hidesCompleted, ids, stats }) => {
+    'should leave the complete rows out of the rows, the count and the sums only when it hides them, under $hidden',
+    async ({ hidden, ids, stats }) => {
       servePaged({
         url: WATCHED_PROGRESS_URL,
         body: [SILO_STARTED_ROW, OTHER_COMPLETE_ROW],
       });
       const { reading } = await renderStore(
-        progressItems({ hidesCompleted }).store,
+        progressItems({ hidden }).store,
       );
 
       expect(await readyIdsOf(reading)).toEqual(ids);
@@ -866,11 +886,129 @@ describe('store: useProgressItems', () => {
   it('should read rows that are all complete as empty when it hides them', async () => {
     servePaged({ url: WATCHED_PROGRESS_URL, body: [OTHER_COMPLETE_ROW] });
     const { reading } = await renderStore(
-      progressItems({ hidesCompleted: true }).store,
+      progressItems({ hidden: { watched: 'hide' } }).store,
     );
 
     expect(await nextOf(statusOf(reading), 'empty')).toEqual({ kind: 'empty' });
+    expect(await readingOf(reading, 'isEmptiedByHide')).toBe(true);
   });
+
+  it.each([
+    { filters: WATCHED, body: [] },
+    { filters: DROPPED, body: [SILO_COMPLETE_ROW] },
+  ])(
+    'should not put an empty $filters.view view down to the Hide when it held nothing before',
+    async ({ filters, body }) => {
+      servePaged({ url: WATCHED_PROGRESS_URL, body });
+      const { reading } = await renderStore(
+        progressItems({ filters, hidden: { watched: 'hide' } }).store,
+      );
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(await readingOf(reading, 'isEmptiedByHide')).toBe(false);
+    },
+  );
+
+  // The history holds every episode of Devs, some of Silo and none of the other show.
+  it.each<{ states: EyeStates; matched: ReadonlyArray<number> }>([
+    { states: { watched: 'fade' }, matched: [OTHER.ids.trakt] },
+    { states: { watching: 'fade' }, matched: [SILO.id, DEVS.id] },
+    { states: { unwatched: 'fade' }, matched: [] },
+    { states: { dropped: 'fade' }, matched: [] },
+    { states: { watchlisted: 'fade' }, matched: [SILO.id] },
+    { states: { rated: 'fade' }, matched: [SILO.id] },
+    { states: { unreleased: 'fade' }, matched: [] },
+    {
+      states: { watched: 'fade', rated: 'fade' },
+      matched: [SILO.id, OTHER.ids.trakt],
+    },
+  ])(
+    'should fade $matched under $states, and hide them once those states are hidden',
+    async ({ states, matched }) => {
+      servePaged({ url: DROPPED_URL, body: [] });
+      servePaged({
+        url: WATCHED_PROGRESS_URL,
+        body: [SILO_STARTED_ROW, OTHER_COMPLETE_ROW, DEVS_RESET_ROW],
+      });
+      const ids = [SILO.id, OTHER.ids.trakt, DEVS.id];
+      const hidden = Object.fromEntries(
+        Object.keys(states).map((state) => [state, 'hide']),
+      );
+      const { fading, hiding } = await renderStore(() => ({
+        fading: progressItems({}, valueObservable(states)).store().reading,
+        hiding: progressItems({ hidden }).store().reading,
+      }));
+
+      const faded = await nextOf(statusOf(fading), 'ready');
+
+      expect(faded.data.map(({ entry, isFaded }) => [entry.show.id, isFaded]))
+        .toEqual(ids.map((id) => [id, matched.includes(id)]));
+      expect(await readyIdsOf(hiding)).toEqual(
+        ids.filter((id) => !matched.includes(id)),
+      );
+    },
+  );
+
+  it('should hide a row that its values hide and the live states fade', async () => {
+    servePaged({
+      url: WATCHED_PROGRESS_URL,
+      body: [SILO_STARTED_ROW, OTHER_COMPLETE_ROW],
+    });
+    const { reading } = await renderStore(
+      progressItems(
+        { hidden: { watched: 'hide' } },
+        valueObservable({ watched: 'fade' }),
+      ).store,
+    );
+
+    expect(await readyIdsOf(reading)).toEqual([SILO.id]);
+  });
+
+  it('should list the rows under Watched alone with no request for the history', async () => {
+    servePaged({
+      url: WATCHED_PROGRESS_URL,
+      body: [SILO_STARTED_ROW, OTHER_COMPLETE_ROW],
+    });
+    const { reading, waitForLateRequests } = await renderStore(() => ({
+      ...progressItems(
+        { hidden: { watched: 'hide' } },
+        valueObservable({ watched: 'hide' }),
+      ).store(),
+      waitForLateRequests: useWaitForLateRequests(),
+    }));
+
+    const requests = await captureRequests(async () => {
+      expect(await readyIdsOf(reading)).toEqual([SILO.id]);
+      await waitForLateRequests();
+    }, { pathIncludes: '/users/me/watched/' });
+
+    expect(requests).toEqual([]);
+  });
+
+  it.each(['watching', 'unwatched'] as const)(
+    'should read loading, with no sums, under %s until the history is known',
+    async (state) => {
+      servePaged({ url: WATCHED_PROGRESS_URL, body: [OTHER_COMPLETE_ROW] });
+      const history = holdRequest({ method: 'get', url: WATCHED_SHOWS_URL });
+      const { reading, waitForLateRequests } = await renderStore(() => ({
+        ...progressItems({ hidden: { [state]: 'hide' } }).store(),
+        waitForLateRequests: useWaitForLateRequests(),
+      }));
+      const kinds = kindsOf(statusOf(reading));
+      const stats = collectStates(reading.pipe(map(({ stats }) => stats)));
+
+      await history.requested;
+      await waitNegativeClaim();
+      expect(kinds).not.toContain('ready');
+      expect(stats.at(-1)).toBeUndefined();
+      history.release();
+      await waitForLateRequests();
+
+      expect(kinds.at(-1)).toBe('ready');
+      expect(stats.at(-1)).toMatchObject({ shows: 1 });
+    },
+  );
 
   it('should request the first page whatever page the list is at', async () => {
     const searches = recordSearches(WATCHED_PROGRESS_URL, []);
@@ -1057,7 +1195,7 @@ describe('store: useProgressItems', () => {
       name: 'under another sort and Hide',
       values: {
         filters: { view: 'watched', sort: { by: 'title', how: 'desc' } },
-        hidesCompleted: true,
+        hidden: { watched: 'hide' },
       },
     },
   ])(
@@ -1212,21 +1350,21 @@ describe('store: useProgressItems', () => {
       [
         {
           states: { watched: 'fade' },
-          hidesCompleted: false,
+          hidden: {},
           rows: [[SILO.id, true], [DEVS.id, false]],
           itemCount: 2,
           stats: BOTH_STATS,
         },
         {
           states: { watched: 'hide' },
-          hidesCompleted: true,
+          hidden: { watched: 'hide' },
           rows: [[DEVS.id, false]],
           itemCount: 1,
           stats: { completed: 5, aired: 8, minutesLeft: 150, shows: 1 },
         },
         {
           states: {},
-          hidesCompleted: false,
+          hidden: {},
           rows: [[SILO.id, false], [DEVS.id, false]],
           itemCount: 2,
           stats: BOTH_STATS,
@@ -1234,14 +1372,14 @@ describe('store: useProgressItems', () => {
       ] as const,
     )(
       'should fade or hide the complete rows, and count and sum the rows it lists, under $states',
-      async ({ states, hidesCompleted, rows, itemCount, stats }) => {
+      async ({ states, hidden, rows, itemCount, stats }) => {
         serveBothDropped();
         servePaged({
           url: WATCHED_PROGRESS_URL,
           body: [DEVS_ROW, SILO_COMPLETE_ROW],
         });
         const { reading } = await renderStore(
-          droppedItems({ hidesCompleted }, valueObservable(states)).store,
+          droppedItems({ hidden }, valueObservable(states)).store,
         );
 
         const ready = await nextOf(statusOf(reading), 'ready');
@@ -1268,13 +1406,28 @@ describe('store: useProgressItems', () => {
       expect(await readingOf(reading, 'itemCount')).toBe(2);
     });
 
+    it('should hide every row under Dropped, and say that the Hide emptied the view', async () => {
+      serveBothDropped();
+      servePaged({
+        url: WATCHED_PROGRESS_URL,
+        body: [DEVS_ROW, SILO_COMPLETE_ROW],
+      });
+      const { reading } = await renderStore(
+        droppedItems({ hidden: { dropped: 'hide' } }).store,
+      );
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(await readingOf(reading, 'isEmptiedByHide')).toBe(true);
+    });
+
     it('should read the shared rows, with no hide_completed and the default sort, whatever the eye and the sort', async () => {
       const searches = recordSearches(WATCHED_PROGRESS_URL, []);
       const { reading, waitForLateRequests } = await renderStore(() => ({
         ...droppedItems(
           {
             filters: { view: 'dropped', sort: { by: 'title', how: 'asc' } },
-            hidesCompleted: true,
+            hidden: { watched: 'hide' },
           },
           valueObservable({ watched: 'hide' }),
         ).store(),

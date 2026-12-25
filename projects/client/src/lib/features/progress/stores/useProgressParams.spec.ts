@@ -1,12 +1,14 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { PROGRESS_ROUTE } from '$mocks/data/navigation/PROGRESS_ROUTE.ts';
 import { SHOW_ROUTE } from '$mocks/data/navigation/SHOW_ROUTE.ts';
 import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
+import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -52,10 +54,10 @@ type FollowSetWatchedParams = {
   at: ProgressFilters;
   search?: `?${string}`;
   to: 'fade' | 'hide';
-  stream: 'hidesCompleted' | 'narrowing' | 'list';
+  stream: 'hidden' | 'narrowing' | 'list';
 };
 
-// Every value the stream emits while the watched filter moves to `to`.
+// Every value the stream emits while Watched moves to `to`.
 async function followSetWatched(
   { at, search, to, stream }: FollowSetWatchedParams,
 ) {
@@ -64,9 +66,9 @@ async function followSetWatched(
   const params = await renderParams(segmentsOf(path));
   const seen = collectStates<unknown>(params[stream]);
 
-  await params.setWatched(to);
+  await params.setStates(withEyeStates({ watched: to }));
   await vi.waitFor(async () =>
-    expect(await readKnown(params.watched)).toBe(to)
+    expect(await readKnown(params.states)).toEqual({ watched: to })
   );
   await waitNegativeClaim();
 
@@ -373,46 +375,51 @@ describe('store: useProgressParams', () => {
     });
   });
 
-  describe('watched', () => {
-    it.each([
-      { search: '?hide_completed=true', filter: 'hide' },
-      { search: '?fade=watched', filter: 'fade' },
-      { search: '?hide=watched', filter: null },
-    ])('should read $search as $filter', async ({ search, filter }) => {
+  describe('states', () => {
+    it.each<{ search: string; states: EyeStates }>([
+      { search: '?hide_completed=true', states: { watched: 'hide' } },
+      { search: '?fade=watched', states: { watched: 'fade' } },
+      { search: '?hide=watched', states: {} },
+    ])('should read $search as $states', async ({ search, states }) => {
       const params = await renderAt(WATCHED_TITLE, search);
 
-      expect(await readKnown(params.watched)).toBe(filter);
+      expect(await readKnown(params.states)).toEqual(states);
     });
 
-    it.each(
+    it.each<{ search: string; to: EyeStates; next: string }>(
       [
         {
           search: '?show=12&page=3',
-          filter: 'hide',
+          to: { watched: 'hide' },
           next: '?show=12&hide_completed=true',
         },
         {
           search: '?show=12&fade=watched&page=3',
-          filter: 'hide',
+          to: { watched: 'hide' },
           next: '?show=12&hide_completed=true',
         },
         {
           search: '?show=12&hide_completed=true&page=3',
-          filter: 'fade',
+          to: { watched: 'fade' },
           next: '?show=12&fade=watched',
         },
         {
           search: '?show=12&hide_completed=true&page=3',
-          filter: null,
+          to: { watched: undefined },
           next: '?show=12',
         },
-      ] as const,
+        {
+          search: '?hide_completed=true&page=3',
+          to: { rated: 'hide' },
+          next: '?hide_completed=true&hide=rated',
+        },
+      ],
     )(
-      'should replace $search with $next on setting $filter',
-      async ({ search, filter, next }) => {
-        const { setWatched } = await renderAt(WATCHED_TITLE, search);
+      'should replace $search with $next on setting $to',
+      async ({ search, to, next }) => {
+        const { setStates } = await renderAt(WATCHED_TITLE, search);
 
-        await setWatched(filter);
+        await setStates(withEyeStates(to));
 
         expectOneReplace();
         expect(lastReplace()).toBe(
@@ -422,20 +429,34 @@ describe('store: useProgressParams', () => {
     );
   });
 
-  describe('hidesCompleted', () => {
-    it.each([
-      { at: WATCHED_TITLE, search: '', hides: false },
-      { at: WATCHED_TITLE, search: '?fade=watched', hides: false },
-      { at: WATCHED_TITLE, search: '?hide_completed=true', hides: true },
-      { at: DROPPED_HIDDEN, search: '', hides: false },
-      { at: DROPPED_HIDDEN, search: '?fade=watched', hides: false },
-      { at: DROPPED_HIDDEN, search: '?hide_completed=true', hides: true },
+  describe('hidden', () => {
+    it.each<{ at: ProgressFilters; search: string; hides: EyeStates }>([
+      { at: WATCHED_TITLE, search: '', hides: {} },
+      { at: WATCHED_TITLE, search: '?fade=watched,rated', hides: {} },
+      {
+        at: WATCHED_TITLE,
+        search: '?hide_completed=true',
+        hides: { watched: 'hide' },
+      },
+      {
+        at: WATCHED_TITLE,
+        search: '?hide_completed=true&hide=rated,watching&fade=dropped',
+        hides: { watched: 'hide', watching: 'hide', rated: 'hide' },
+      },
+      { at: WATCHED_TITLE, search: '?hide=watched', hides: {} },
+      { at: DROPPED_HIDDEN, search: '', hides: {} },
+      { at: DROPPED_HIDDEN, search: '?fade=watched', hides: {} },
+      {
+        at: DROPPED_HIDDEN,
+        search: '?hide_completed=true',
+        hides: { watched: 'hide' },
+      },
     ])(
       'should read $search on the $at.view view as $hides',
       async ({ at, search, hides }) => {
         const params = await renderAt(at, search);
 
-        expect(await readKnown(params.hidesCompleted)).toBe(hides);
+        expect(await readKnown(params.hidden)).toEqual(hides);
       },
     );
 
@@ -445,10 +466,10 @@ describe('store: useProgressParams', () => {
         const seen = await followSetWatched({
           at,
           to: 'fade',
-          stream: 'hidesCompleted',
+          stream: 'hidden',
         });
 
-        expect(seen).toEqual([false]);
+        expect(seen).toEqual([{}]);
       },
     );
 
@@ -456,10 +477,23 @@ describe('store: useProgressParams', () => {
       const seen = await followSetWatched({
         at: DROPPED_HIDDEN,
         to: 'hide',
-        stream: 'hidesCompleted',
+        stream: 'hidden',
       });
 
-      expect(seen).toEqual([false, true]);
+      expect(seen).toEqual([{}, { watched: 'hide' }]);
+    });
+  });
+
+  it('should read every state the URL holds, with Watched hidden by hide_completed alone', async () => {
+    const params = await renderAt(
+      WATCHED_TITLE,
+      '?fade=rated&hide=watched,dropped&hide_completed=true',
+    );
+
+    expect(await readKnown(params.states)).toEqual({
+      watched: 'hide',
+      dropped: 'hide',
+      rated: 'fade',
     });
   });
 
@@ -578,7 +612,7 @@ describe('store: useProgressParams', () => {
 
       await goto(resolve(`${PROGRESS_PATH}?list=0&fade=watched`));
       await vi.waitFor(async () =>
-        expect(await readKnown(params.watched)).toBe('fade')
+        expect(await readKnown(params.states)).toEqual({ watched: 'fade' })
       );
       await waitNegativeClaim();
 

@@ -1,7 +1,9 @@
 import { goto } from '$app/navigation';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { WATCHED_WEEKLY } from '$mocks/data/discover/WATCHED_WEEKLY.ts';
+import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -28,12 +30,6 @@ describe('store: useDiscoverParams', () => {
     expect(await readKnown(page)).toBe(3);
   });
 
-  it('should read the eye', async () => {
-    const { watched } = await renderAt(TRENDING, '?fade=watched');
-
-    expect(await readKnown(watched)).toBe('fade');
-  });
-
   it.each([
     { search: '?fade=watched', hides: false },
     { search: '?hide=watched', hides: true },
@@ -56,14 +52,21 @@ describe('store: useDiscoverParams', () => {
     });
   });
 
-  it('should drop page on setting hide, in one replace', async () => {
-    const { setWatched } = await renderAt(TRENDING, '?page=3');
+  it.each<{ to: EyeStates; next: string }>([
+    { to: { watched: 'hide' }, next: '?hide=watched' },
+    { to: { dropped: 'hide' }, next: '?page=3&hide=dropped' },
+    { to: { watched: 'fade' }, next: '?page=3&fade=watched' },
+  ])(
+    'should replace ?page=3 with $next on setting $to',
+    async ({ to, next }) => {
+      const { setStates } = await renderAt(TRENDING, '?page=3');
 
-    await setWatched('hide');
+      await setStates(withEyeStates(to));
 
-    expectOneReplace();
-    expect(lastReplace()).toBe('/shows/trending?hide=watched');
-  });
+      expectOneReplace();
+      expect(lastReplace()).toBe(`/shows/trending${next}`);
+    },
+  );
 
   it('should push the period, keeping the eye and dropping page', async () => {
     const { setPeriod } = await renderAt(

@@ -266,6 +266,14 @@ $_episode-type-colors: (
   font-weight: var(--font-weight-heading);
 }
 
+// The text of a menu's trigger and of its rows.
+@mixin control-font {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-text);
+}
+
 // Classic's muted heading label: small, uppercase and in the help colour.
 @mixin muted-heading-label {
   color: var(--color-text-help);

@@ -9,7 +9,7 @@ export type SidenavFrameProps = {
   prev?: StepLink;
   next?: StepLink;
   loading?: boolean;
-  eye?: Pick<WatchedFilterMenuProps, 'value' | 'onValueChange'>;
+  eye?: Pick<WatchedFilterMenuProps, 'states' | 'onChange'>;
   // Drawn before the eye, on its line at the title's end.
   controls?: Snippet;
   description?: Snippet;

@@ -22,7 +22,7 @@
 
   const { week }: CalendarPageProps = $props();
 
-  const { states, filter, set } = useWatchedFilter();
+  const { states, set } = useWatchedFilter();
   const { range, reading } = useCalendarWeek({
     week: fromRune(() => week),
     states,
@@ -83,7 +83,7 @@
   {prev}
   {next}
   loading={isLoading}
-  eye={{ value: $filter, onValueChange: set }}
+  eye={{ states: $states, onChange: set }}
   description={line ? description : undefined}
   {nav}
   {bar}

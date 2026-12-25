@@ -10,8 +10,10 @@ import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
@@ -185,19 +187,30 @@ describe('section: DiscoverPagedPage', () => {
     ]);
   });
 
-  it.each([
-    {
-      name: 'the filters match nothing when a hide emptied the only page',
-      body: MoviesTrendingResponseMock,
-      text: 'Nothing matches these filters.',
-    },
-    {
-      name: 'nothing is here when a hide meets no titles',
-      body: [],
-      text: 'Nothing here right now.',
-    },
-  ])('should say that $name', async ({ body, text }) => {
-    openList('?hide=released');
+  it.each(
+    [
+      {
+        name: 'the filters match nothing when a hide emptied the only page',
+        search: '?hide=released',
+        body: MoviesTrendingResponseMock,
+        text: 'Nothing matches these filters.',
+      },
+      {
+        name:
+          'the filters match nothing when the server hides every watched title',
+        search: '?hide=watched',
+        body: [],
+        text: 'Nothing matches these filters.',
+      },
+      {
+        name: 'nothing is here when a hide meets no titles',
+        search: '?hide=released',
+        body: [],
+        text: 'Nothing here right now.',
+      },
+    ] as const,
+  )('should say that $name', async ({ search, body, text }) => {
+    openList(search);
     servePaged({ url: MOVIE_TRENDING_URL, body });
     renderPage();
 
@@ -208,9 +221,9 @@ describe('section: DiscoverPagedPage', () => {
     stubClientRects();
     await renderSecondPage();
     const hidden = holdRequest({ method: 'get', url: MOVIE_TRENDING_URL });
-    await openMenuByClick('Filters', 'Filters');
+    await openEyeMenu();
 
-    await pickMenuRadio('Hide watched');
+    await pressMenuCheckbox('Hide Watched');
     await hidden.requested;
 
     expect(screen.queryAllByRole('link', { name: 'Next page' })).toEqual([]);
@@ -222,35 +235,35 @@ describe('section: DiscoverPagedPage', () => {
       {
         from: 'page 1',
         search: '',
-        pick: 'Hide watched',
+        press: 'Hide Watched',
         turning: 'on',
         sent: ['page=1', 'page=1&ignore_watched=true'],
       },
       {
         from: 'page 3',
         search: '?page=3',
-        pick: 'Hide watched',
+        press: 'Hide Watched',
         turning: 'on',
         sent: ['page=3', 'page=1&ignore_watched=true'],
       },
       {
         from: 'page 3 under hide',
         search: '?page=3&hide=watched',
-        pick: 'Hide watched',
+        press: 'Hide Watched',
         turning: 'off',
         sent: ['page=3&ignore_watched=true', 'page=1'],
       },
       {
         from: 'page 3',
         search: '?page=3',
-        pick: 'Fade watched',
+        press: 'Fade Watched',
         turning: 'on',
         sent: ['page=3'],
       },
     ] as const,
   )(
-    'should send $sent when $pick is picked from $from, turning it $turning',
-    async ({ search, pick, sent }) => {
+    'should send $sent when $press is pressed from $from, turning it $turning',
+    async ({ search, press, sent }) => {
       stubClientRects();
       openList(search);
       const searches = recordSearches(
@@ -259,9 +272,9 @@ describe('section: DiscoverPagedPage', () => {
       );
       const { container, hooks } = renderPage();
       await waitFor(() => expect(posterGridCells(container)).not.toEqual([]));
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio(pick);
+      await pressMenuCheckbox(press);
       await (await hooks)();
 
       expect(searches.map(sentOf)).toEqual(sent);

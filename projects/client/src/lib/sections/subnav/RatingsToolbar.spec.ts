@@ -10,10 +10,13 @@ import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
+import { readCheckedMenuCheckboxes } from '$test/beds/menus/readCheckedMenuCheckboxes.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -195,32 +198,32 @@ describe('section: RatingsToolbar', () => {
   });
 
   describe('eye', () => {
-    it('should replace the URL on a pick, keeping the page', async () => {
+    it('should replace the URL on a press of a toggle, keeping the page', async () => {
       await renderToolbar({ search: '?page=2' });
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Hide watched');
+      await pressMenuCheckbox('Hide Watched');
 
       await waitFor(() => expectOneReplace());
       expect(lastReplace()).toBe(`${RATINGS_PATH}?page=2&hide=watched`);
     });
 
-    it('should show the filter the URL holds', async () => {
+    it('should show the state the URL holds', async () => {
       await renderToolbar({ search: '?fade=watched' });
 
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      expect(readCheckedMenuRow()).toBe('Fade watched');
+      expect(readCheckedMenuCheckboxes()).toEqual(['Fade Watched']);
     });
 
-    it('should leave the panel open on a pick, outside it', async () => {
+    it('should leave the panel open on a press of a toggle, outside it', async () => {
       const { container } = await renderToolbar();
       expect(container.querySelector('.toolbar-panel'))
-        .not.toContainElement(button('Filters'));
+        .not.toContainElement(button('Fade or hide'));
       await userEvent.click(button('Options'));
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Fade watched');
+      await pressMenuCheckbox('Fade Watched');
       await waitFor(() => expectOneReplace());
       await waitNegativeClaim();
 
@@ -237,7 +240,7 @@ describe('section: RatingsToolbar', () => {
         'Type: All Types',
         'Rating: All Ratings',
         'Toggle Dividers',
-        'Filters',
+        'Fade or hide',
       ]);
     });
   });

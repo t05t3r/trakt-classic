@@ -1,8 +1,11 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import type { EyeState, EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import { eyeStatesIn } from '$lib/features/filters/eyeStatesIn.ts';
 import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { HIDE_WATCHED } from '$lib/utils/url/HIDE_WATCHED.ts';
+import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
 import {
   type HideParam,
   toEyeStates,
@@ -10,15 +13,22 @@ import {
 } from '$lib/utils/url/toWatchedSearch.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
-export type WatchedFilter = 'fade' | 'hide';
+type UseWatchedFilterParams = {
+  hide?: HideParam;
+  // The states whose Hide changes which rows a page holds.
+  repaging?: ReadonlyArray<EyeState>;
+};
 
-// `filter`, `hides` and `set` cover Watched alone; `states` holds every state.
-export function useWatchedFilter(hide: HideParam = HIDE_WATCHED): {
+export type EyeUpdate = (states: EyeStates) => EyeStates;
+
+export function useWatchedFilter(
+  { hide = HIDE_WATCHED, repaging = [] }: UseWatchedFilterParams = {},
+): {
   states: Observable<EyeStates>;
-  filter: Observable<WatchedFilter | null>;
-  // A fade leaves it unchanged, so a read keyed on it is not built again.
-  hides: Observable<boolean>;
-  set(filter: WatchedFilter | null): Promise<void>;
+  // The hidden ones among `repaging`; a fade leaves it unchanged, so a read keyed on it is not built again.
+  hidden: Observable<EyeStates>;
+  // Drops `page` in the same replace when `hidden` changes.
+  set(update: EyeUpdate): Promise<void>;
 } {
   // Any string, since a list of names would drop a comma list whole.
   const { values, set } = useViewParam(
@@ -31,25 +41,22 @@ export function useWatchedFilter(hide: HideParam = HIDE_WATCHED): {
     map((params) => toEyeStates(params, hide)),
     distinctUntilChanged(isShallowEqual),
   );
-  const filter = states.pipe(
-    map(({ watched }) => watched ?? null),
-    distinctUntilChanged(),
-  );
+  const toHidden = (current: EyeStates) =>
+    eyeStatesIn({ states: current, mode: 'hide', among: repaging });
 
   return {
     states,
-    filter,
-    hides: filter.pipe(
-      map((current) => current === 'hide'),
-      distinctUntilChanged(),
-    ),
+    hidden: states.pipe(map(toHidden), distinctUntilChanged(isShallowEqual)),
     // Read from the values an earlier write leaves, so its states stay.
-    set: (next) =>
-      set((params) =>
-        toWatchedSearch(
-          { ...toEyeStates(params, hide), watched: next ?? undefined },
-          hide,
-        )
-      ),
+    set: (update) =>
+      set((params) => {
+        const current = toEyeStates(params, hide);
+        const next = update(current);
+        const write = toWatchedSearch(next, hide);
+
+        return isShallowEqual(toHidden(current), toHidden(next))
+          ? write
+          : { ...write, ...toPageSearch(FIRST_PAGE) };
+      }),
   };
 }

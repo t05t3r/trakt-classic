@@ -45,7 +45,7 @@
     setType,
     replacePage,
   } = useSearchParams();
-  const { states, filter, set: setWatched } = useWatchedFilter();
+  const { states, set: setStates } = useWatchedFilter();
   const { add } = useRecentSearches();
 
   // Undefined shows the prompt.
@@ -138,7 +138,7 @@
           next={popular ? undefined : steps.next}
           loading={results?.status.kind === 'loading'}
           eye={isMedia
-          ? { value: $filter, onValueChange: setWatched }
+          ? { states: $states, onChange: setStates }
           : undefined}
           controls={popular ? listsMenu : undefined}
         >

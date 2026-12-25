@@ -19,10 +19,12 @@ import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
@@ -217,11 +219,11 @@ describe('section: ListStatsToolbar', () => {
       );
     });
 
-    it('should write a picked watched filter', async () => {
+    it('should write a pressed eye state', async () => {
       await renderToolbar();
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Fade watched');
+      await pressMenuCheckbox('Fade Watched');
 
       await waitFor(() =>
         expect(lastReplace()).toBe(`${WATCHLIST_PATH}?fade=watched`)
@@ -247,14 +249,14 @@ describe('section: ListStatsToolbar', () => {
       },
     );
 
-    it('should leave the panel open on a pick of the watched filter, outside it', async () => {
+    it('should leave the panel open on a press of an eye toggle, outside it', async () => {
       const { container } = await renderToolbar();
       expect(container.querySelector('.toolbar-panel'))
-        .not.toContainElement(button('Filters'));
+        .not.toContainElement(button('Fade or hide'));
       await userEvent.click(button('Options'));
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Fade watched');
+      await pressMenuCheckbox('Fade Watched');
       await waitFor(() =>
         expect(lastReplace()).toBe(`${WATCHLIST_PATH}?fade=watched`)
       );
@@ -490,17 +492,17 @@ describe('section: ListStatsToolbar', () => {
         ]);
     });
 
-    it("should end the row with the watched filter, after the panel's controls", async () => {
+    it("should end the row with the eye, after the panel's controls", async () => {
       await renderToolbar();
 
       expect(buttonNames().at(-1)).toBe(
-        'Filters',
+        'Fade or hide',
       );
     });
   });
 
   describe('the phone gear', () => {
-    it('should lead the panel and the watched filter, under a title bar too', async () => {
+    it('should lead the panel and the eye, under a title bar too', async () => {
       await renderToolbar();
 
       expect(buttonNames()).toEqual([
@@ -509,7 +511,7 @@ describe('section: ListStatsToolbar', () => {
         'Genre: All Genres',
         'Sort: Rank',
         'Sort direction',
-        'Filters',
+        'Fade or hide',
       ]);
       expect(controlledBy(button('Options')))
         .toContainElement(button('Type: All Types'));

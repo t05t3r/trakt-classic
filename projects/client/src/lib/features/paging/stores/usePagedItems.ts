@@ -46,8 +46,10 @@ export type CountRead =
 
 export type PagedCard = Pick<MediaCard, 'target'>;
 
+export type CardedEntry<E, C> = Readonly<{ entry: E; card: C }>;
+
 export type PagedRow<E, C extends PagedCard> = Readonly<
-  WatchedCard<{ entry: E; card: C }>
+  WatchedCard<CardedEntry<E, C>>
 >;
 
 export type PagedReading<E, C extends PagedCard> =
@@ -87,8 +89,6 @@ type PageCounts = Readonly<{
 type PageResult<E> = ReturnType<
   typeof useInfiniteQuery<E, Error>
 > extends Observable<infer R> ? R : never;
-
-type CardedEntry<E, C> = Readonly<{ entry: E; card: C }>;
 
 type PageRead<E, C> = Readonly<{
   result: PageResult<E>;

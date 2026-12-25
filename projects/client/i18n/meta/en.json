@@ -1011,11 +1011,11 @@
     },
     "tag_text_watched": {
       "default": "Watched",
-      "description": "Text for the tag that is shown before the movie or show watch count, and the state read after a watched episode's square on a progress season row. This should be as short as possible."
+      "description": "Text for the tag that is shown before the movie or show watch count, the state read after a watched episode's square on a progress season row, and a row of the eye menu. This should be as short as possible."
     },
     "tag_text_dropped": {
       "default": "Dropped",
-      "description": "Text for the tag that is shown for dropped shows. This should be as short as possible."
+      "description": "Text for the tag that is shown for dropped shows, and for a row of the eye menu. This should be as short as possible."
     },
     "tag_text_movie": {
       "default": "Movie",
@@ -1342,7 +1342,7 @@
     },
     "text_progress_empty_watched": {
       "default": "You haven't started any shows yet.",
-      "description": "Shown in place of the progress page's rows when the user has watched no show and neither hiding complete shows nor a single show is set."
+      "description": "Shown in place of the progress page's rows when the user has started no show, whether or not a state is hidden, and the page is narrowed to no show and no list."
     },
     "text_progress_empty_hidden": {
       "default": "Every show is complete — nothing to hide.",
@@ -1374,7 +1374,7 @@
     },
     "button_text_hide": {
       "default": "Hide",
-      "description": "Generic destructive action label for hiding dismissible elements."
+      "description": "Generic destructive action label for hiding dismissible elements, and the heading of the eye menu's column of toggles that hide a page's items."
     },
     "stat_text_plays": {
       "default": "Plays",
@@ -2728,17 +2728,75 @@
       "default": "Mature Audiences - Ages 17+ Recommended",
       "description": "Tooltip of the TV-MA certification chip after the year in the detail-page title of a movie, a show, a season or an episode, the last two showing their show's certification: the certification's description."
     },
-    "button_text_watched_fade": {
-      "default": "Fade watched",
-      "description": "Row of the watched filter menu that dims the items the user has watched."
-    },
-    "button_text_watched_hide": {
-      "default": "Hide watched",
-      "description": "Row of the watched filter menu that hides the items the user has watched."
-    },
     "button_label_watched_filter": {
-      "default": "Filters",
-      "description": "Accessible name of the eye button that opens the watched filter menu (Fade watched, Hide watched)."
+      "default": "Fade or hide",
+      "description": "Accessible name of the eye button and of the menu it opens, which fades or hides a page's items by their state."
+    },
+    "button_text_eye_show_all": {
+      "default": "Show All",
+      "description": "First row of the eye menu, which turns every Fade and Hide toggle off."
+    },
+    "header_eye_fade": {
+      "default": "Fade",
+      "description": "Heading of the eye menu's column of toggles that dim a page's items; Hide heads the column beside it. This should be as short as possible."
+    },
+    "button_label_eye_fade": {
+      "default": "Fade {state}",
+      "description": "Accessible name of the eye menu's toggle that dims the items in a state. state is the row's label, such as 'Watched' or 'Not Rated'.",
+      "variables": {
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "button_label_eye_hide": {
+      "default": "Hide {state}",
+      "description": "Accessible name of the eye menu's toggle that hides the items in a state. state is the row's label, such as 'Watched' or 'Not Rated'.",
+      "variables": {
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "text_eye_state_watching": {
+      "default": "Partially Watched",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the shows and seasons that the user has watched in part."
+    },
+    "text_eye_state_unwatched": {
+      "default": "Not Watched",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items that the user has never watched."
+    },
+    "text_eye_state_watchlisted": {
+      "default": "Watchlisted",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items on the user's watchlist."
+    },
+    "text_eye_state_unwatchlisted": {
+      "default": "Not Watchlisted",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items that are not on the user's watchlist."
+    },
+    "text_eye_state_rated": {
+      "default": "Rated",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items that the user has rated."
+    },
+    "text_eye_state_unrated": {
+      "default": "Not Rated",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items that the user has not rated."
+    },
+    "text_eye_state_released": {
+      "default": "Released",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items that are out."
+    },
+    "text_eye_state_unreleased": {
+      "default": "Not Released",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items that are not out yet."
+    },
+    "text_eye_state_noreleasedate": {
+      "default": "No Release Date",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the items with no known release date."
+    },
+    "text_eye_state_self": {
+      "default": "Self",
+      "description": "Row of the eye menu, with a Fade and a Hide toggle, for the titles where a person appears as themselves, on a person's page."
     },
     "button_label_sort_direction": {
       "default": "Sort direction",
@@ -3472,7 +3530,7 @@
     },
     "text_lists_empty_filtered": {
       "default": "Nothing matches these filters.",
-      "description": "Shown in place of a list's grid when its type or genre filter leaves no items, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter leaves no ratings. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead."
+      "description": "Shown in place of a list's grid when its type or genre filter leaves no items, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter leaves no ratings. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead. Also shown in place of the progress page's rows, in the dropped view when a hidden state empties it, and in the main view when a hidden state empties it and one other than Watched is hidden."
     },
     "text_lists_empty_filtered_page": {
       "default": "Nothing on this page matches these filters.",

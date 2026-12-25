@@ -7,9 +7,9 @@ import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import type { AfterNavigate, NavigationType } from '@sveltejs/kit';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { type Component, createRawSnippet } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -18,6 +18,11 @@ import NavigationProvider from './NavigationProvider.svelte';
 const children = createRawSnippet(() => ({
   render: () => '<span>page content</span>',
 }));
+
+const IN_PLACE_WRITE = {
+  from: '/users/me/progress?page=3',
+  to: '/users/me/progress?hide=dropped',
+};
 
 // page.url narrows its pathname to the app's paths, which a plain URL does not.
 function stubPageUrl(pathname: ResolvedPathname, search: string) {
@@ -29,13 +34,9 @@ function stubPageUrl(pathname: ResolvedPathname, search: string) {
   onTestFinished(() => void spy.mockRestore());
 }
 
-function navigate(type: NavigationType) {
+function navigate(type: 'link' | 'popstate') {
   render(NavigationProvider, { props: { children } });
-
-  const [onNavigate] = vi.mocked(afterNavigate).mock.calls.at(0) ?? [];
-
-  expect(onNavigate).toBeDefined();
-  expect(() => onNavigate?.({ type } as AfterNavigate)).not.toThrow();
+  fireNavigation(afterNavigate, { type });
 }
 
 function expectAddressBar(path: string) {
@@ -47,17 +48,27 @@ function expectAddressBar(path: string) {
   expect(state).toBe(page.state);
 }
 
-async function navigateFromPopover(
-  Host: Component,
-  opener: string,
-) {
+async function openRankMenu() {
+  stubClientRects();
+  render(NavigationProvider, { props: { children } });
+  render(MenuHost, { props: { onSelect: vi.fn() } });
+  const trigger = screen.getByRole('button', { name: 'Rank' });
+  await openMenuFromKeyboard(trigger, 'Added Date');
+  return trigger;
+}
+
+async function openRatingPopover(Host: Component, opener: string) {
   stubClientRects();
   render(NavigationProvider, { props: { children } });
   render(Host);
   await openDialogByClick(opener, 'Your rating');
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-  );
+  const rating = screen.getByRole('button', { name: 'Weak' });
+  await waitFor(() => expect(rating).toHaveFocus());
+  return rating;
+}
+
+async function navigateFromPopover(Host: Component, opener: string) {
+  await openRatingPopover(Host, opener);
 
   fireNavigation(beforeNavigate);
 
@@ -114,21 +125,69 @@ describe('component: NavigationProvider', () => {
   });
 
   describe('before a navigation', () => {
-    it('should close an open menu and focus its trigger', async () => {
-      stubClientRects();
-      render(NavigationProvider, { props: { children } });
-      render(MenuHost, { props: { onSelect: vi.fn() } });
-      const trigger = screen.getByRole('button', { name: 'Rank' });
-      await openMenuFromKeyboard(trigger, 'Added Date');
+    it.each(
+      [
+        { name: 'a goto with no target' },
+        {
+          name: 'a goto to another pathname',
+          from: '/users/me/progress',
+          to: '/users/me/history',
+        },
+        {
+          name: 'a history step on one pathname',
+          type: 'popstate',
+          from: '/users/me/progress?hide=dropped',
+          to: '/users/me/progress',
+        },
+        {
+          name: 'a link on one pathname',
+          type: 'link',
+          from: '/users/me/progress',
+          to: '/users/me/progress?page=2',
+        },
+      ] as const,
+    )(
+      'should close an open menu and focus its trigger on $name',
+      async ({ name: _, ...navigation }) => {
+        const trigger = await openRankMenu();
 
-      fireNavigation(beforeNavigate);
+        fireNavigation(beforeNavigate, navigation);
 
-      await waitFor(() =>
-        expect(screen.queryByRole('menu', { name: 'Sort by' })).toBeNull()
-      );
-      expect(trigger).toHaveFocus();
-      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await waitFor(() =>
+          expect(screen.queryByRole('menu', { name: 'Sort by' })).toBeNull()
+        );
+        expect(trigger).toHaveFocus();
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      },
+    );
+
+    it('should leave an open menu and its focus alone on a goto that keeps the pathname', async () => {
+      await openRankMenu();
+      const item = screen.getByRole('menuitem', { name: 'Added Date' });
+
+      fireNavigation(beforeNavigate, IN_PLACE_WRITE);
+      await waitNegativeClaim();
+
+      expect(screen.getByRole('menu', { name: 'Sort by' })).toBeInTheDocument();
+      expect(item).toHaveFocus();
     });
+
+    it.each([
+      { name: 'popover', Host: PopoverHost, opener: 'Rate' },
+      { name: 'anchored popover', Host: AnchoredPopoverHost, opener: 'Open' },
+    ])(
+      'should leave an open $name and its focus alone on a goto that keeps the pathname',
+      async ({ Host, opener }) => {
+        const rating = await openRatingPopover(Host, opener);
+
+        fireNavigation(beforeNavigate, IN_PLACE_WRITE);
+        await waitNegativeClaim();
+
+        expect(screen.getByRole('dialog', { name: 'Your rating' }))
+          .toBeInTheDocument();
+        expect(rating).toHaveFocus();
+      },
+    );
 
     it('should close an open popover and focus its trigger', async () => {
       await navigateFromPopover(PopoverHost, 'Rate');

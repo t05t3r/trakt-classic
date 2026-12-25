@@ -1,8 +1,8 @@
 <script lang="ts" generics="K extends string">
   import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { DropdownMenu } from 'bits-ui';
   import Menu from './Menu.svelte';
+  import MenuDivider from './MenuDivider.svelte';
   import MenuGroup from './MenuGroup.svelte';
   import MenuItem from './MenuItem.svelte';
   import MenuRadioGroup from './MenuRadioGroup.svelte';
@@ -92,7 +92,7 @@
 
   {#each runs as run, index (run.rows.at(0)?.value)}
     {#if index > 0}
-      <DropdownMenu.Separator class="trakt-choice-menu-separator" />
+      <MenuDivider />
     {/if}
     <!-- bits-ui names a radio group by a heading inside it, so the heading wraps it instead. -->
     {#if run.group === undefined}
@@ -102,11 +102,3 @@
     {/if}
   {/each}
 </Menu>
-
-<style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
-  :global(.trakt-choice-menu-separator) {
-    @include menu-divider;
-  }
-</style>

@@ -1,8 +1,7 @@
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { setWatchedDroppingPage } from '$lib/features/filters/setWatchedDroppingPage.ts';
 import {
+  type EyeUpdate,
   useWatchedFilter,
-  type WatchedFilter,
 } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
 import {
@@ -14,31 +13,29 @@ import type {
   DiscoverView,
 } from '$lib/requests/models/DiscoverPeriod.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-import { firstValueFrom, type Observable } from 'rxjs';
+import { firstValueFrom, map, type Observable } from 'rxjs';
 
 export type DiscoverParams = PageParam & {
   states: Observable<EyeStates>;
-  // Watched's own mode, for the eye's menu.
-  watched: Observable<WatchedFilter | null>;
   hidesWatched: Observable<boolean>;
-  setWatched(filter: WatchedFilter | null): Promise<void>;
+  setStates(update: EyeUpdate): Promise<void>;
   setPeriod(period: DiscoverPeriod): Promise<void>;
 };
 
 export function useDiscoverParams(
   view: Observable<DiscoverView>,
 ): DiscoverParams {
-  const { page, replacePage, withPageDropped } = usePageParam();
-  const watched = useWatchedFilter();
+  const { page, replacePage } = usePageParam();
+  const { states, hidden, set: setStates } = useWatchedFilter({
+    repaging: ['watched'],
+  });
 
   return {
     page,
     replacePage,
-    states: watched.states,
-    watched: watched.filter,
-    hidesWatched: watched.hides,
-    setWatched: (filter) =>
-      setWatchedDroppingPage({ watched, withPageDropped, filter }),
+    states,
+    hidesWatched: hidden.pipe(map(({ watched }) => watched === 'hide')),
+    setStates,
     setPeriod: (period) =>
       pushKeepingSearch(async () => {
         const shown = await firstValueFrom(view);

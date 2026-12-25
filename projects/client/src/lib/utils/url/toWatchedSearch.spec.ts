@@ -20,6 +20,7 @@ describe('util: toWatchedSearch', () => {
     },
     {
       states: {
+        self: 'fade',
         noreleasedate: 'fade',
         unreleased: 'fade',
         released: 'fade',
@@ -34,7 +35,7 @@ describe('util: toWatchedSearch', () => {
       },
       search: {
         fade:
-          'watched,watching,unwatched,dropped,watchlisted,unwatchlisted,rated,unrated,released,unreleased,noreleasedate',
+          'watched,watching,unwatched,dropped,watchlisted,unwatchlisted,rated,unrated,released,unreleased,noreleasedate,self',
         hide: null,
       },
     },

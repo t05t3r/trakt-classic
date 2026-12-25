@@ -20,8 +20,8 @@ import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -152,7 +152,7 @@ describe('section: CalendarPage', () => {
     });
   });
 
-  it('should title the document Calendar while the history loads under a newly picked hide', async () => {
+  it('should title the document Calendar while the history loads under a newly pressed hide', async () => {
     stubClientRects();
     followNavigations('/calendars');
     serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
@@ -160,9 +160,9 @@ describe('section: CalendarPage', () => {
     renderPage();
     const two = '2 items airing between 6 November 2024 and 13 November 2024.';
     await waitFor(() => expect(document.title).toBe(`${two} · Trakt Classic`));
-    await openMenuByClick('Filters', 'Filters');
+    await openEyeMenu();
 
-    await pickMenuRadio('Hide watched');
+    await pressMenuCheckbox('Hide Watched');
 
     await waitFor(() =>
       expect(document.title).toBe('Calendar · Trakt Classic')
@@ -296,13 +296,13 @@ describe('section: CalendarPage', () => {
   });
 
   describe('eye', () => {
-    it('should write a picked watched filter', async () => {
+    it('should write a pressed eye state', async () => {
       stubClientRects();
       openAt('/calendars');
       renderPage();
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Fade watched');
+      await pressMenuCheckbox('Fade Watched');
 
       await waitFor(() =>
         expect(lastReplace()).toBe('/calendars?fade=watched')

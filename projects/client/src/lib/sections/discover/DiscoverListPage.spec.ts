@@ -14,8 +14,10 @@ import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -45,7 +47,7 @@ const PROPS: DiscoverListPageProps = {
   status: { kind: 'ready', data: ROWS },
   emptyText: 'No titles in this list.',
   steps: PAGE_TWO,
-  eye: { value: null, onValueChange: NOOP_FN },
+  eye: { states: {}, onChange: NOOP_FN },
 };
 
 function renderPage(overrides: Partial<DiscoverListPageProps> = {}) {
@@ -133,15 +135,15 @@ describe('section: DiscoverListPage', () => {
       .toHaveTextContent('Popular');
   });
 
-  it('should hand a picked watched filter to its setter', async () => {
+  it('should hand a pressed eye state to its setter', async () => {
     stubClientRects();
-    const onValueChange = vi.fn();
-    renderPage({ eye: { value: null, onValueChange } });
-    await openMenuByClick('Filters', 'Filters');
+    const onChange = vi.fn<DiscoverListPageProps['eye']['onChange']>();
+    renderPage({ eye: { states: {}, onChange } });
+    await openEyeMenu();
 
-    await pickMenuRadio('Hide watched');
+    await pressMenuCheckbox('Hide Watched');
 
-    expect(onValueChange).toHaveBeenCalledWith('hide');
+    expect(onChange.mock.lastCall?.at(0)?.({})).toEqual({ watched: 'hide' });
   });
 
   it('should show the period menu of a period list beside the title, before the eye', () => {
@@ -151,7 +153,9 @@ describe('section: DiscoverListPage', () => {
     const trigger = screen.getByRole('button', { name: 'Period: Last 7 Days' });
     expect(heading).not.toContainElement(trigger);
     expect(follows(heading, trigger)).toBe(true);
-    expect(follows(trigger, screen.getByRole('button', { name: 'Filters' })))
+    expect(
+      follows(trigger, screen.getByRole('button', { name: 'Fade or hide' })),
+    )
       .toBe(true);
     expect(follows(trigger, screen.getByRole('heading', { level: 2 })))
       .toBe(true);

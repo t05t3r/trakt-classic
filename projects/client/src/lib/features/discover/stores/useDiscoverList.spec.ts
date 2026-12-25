@@ -111,6 +111,33 @@ describe('store: useDiscoverList', () => {
     },
   );
 
+  it.each([
+    { hidesWatched: true, isEmptiedByHide: true },
+    { hidesWatched: false, isEmptiedByHide: false },
+  ])(
+    'should put an empty answer down to the Hide only where the read asked for it, under hidesWatched $hidesWatched',
+    async ({ hidesWatched, isEmptiedByHide }) => {
+      servePaged({ url: MOVIE_TRENDING_URL, body: [] });
+      const { reading } = await renderStore(
+        discoverList({ hidesWatched }).store,
+      );
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(await readingOf(reading, 'isEmptiedByHide')).toBe(isEmptiedByHide);
+    },
+  );
+
+  it('should put a page with rows down to no Hide', async () => {
+    const { reading } = await renderStore(
+      discoverList({ hidesWatched: true }).store,
+    );
+
+    await nextOf(statusOf(reading), 'ready');
+
+    expect(await readingOf(reading, 'isEmptiedByHide')).toBe(false);
+  });
+
   it('should replace a page past the last, a page count of 0, with page 1, reading loading until then', async () => {
     servePaged({ url: MOVIE_TRENDING_URL, body: [], page: 5, pageCount: 0 });
     const { store, replacePage } = discoverList({ page: 5 });

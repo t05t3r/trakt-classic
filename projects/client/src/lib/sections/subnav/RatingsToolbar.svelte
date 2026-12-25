@@ -27,7 +27,7 @@
 
   const type = $derived(params.type);
   const rating = $derived(params.rating);
-  const watched = $derived(params.watched);
+  const states = $derived(params.states);
 </script>
 
 <SubnavToolbar {host} figures={itemCount}>
@@ -57,7 +57,7 @@
   {/snippet}
   {#snippet end()}
     <DividersToggle {dividers} />
-    <WatchedFilterMenu value={$watched} onValueChange={params.setWatched} />
+    <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>
 

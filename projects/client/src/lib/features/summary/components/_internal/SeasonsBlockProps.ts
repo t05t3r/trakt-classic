@@ -6,7 +6,7 @@ import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail
 export type SeasonsBlockProps = {
   show: ShowEntry;
   status: SectionStatus<ReadonlyArray<Season>>;
-  // Under a watched filter, the seasons wait until it is known.
+  // Fills each season's bar alone; no filter reads it.
   progress: SectionStatus<ShowProgressDetail>;
   // The regular seasons, numbered above SPECIALS; undefined while unknown.
   count: number | undefined;
