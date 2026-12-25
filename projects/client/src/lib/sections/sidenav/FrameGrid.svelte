@@ -11,6 +11,13 @@
 
   let body: HTMLElement | undefined = $state();
 
+  // A hide that empties one page leaves the others to reach.
+  const emptySteps = $derived(
+    status.kind === 'empty' && (steps?.prev.href || steps?.next.href)
+      ? steps
+      : undefined,
+  );
+
   // The cards are drawn from the status, so each new status is an update.
   const track = createCellRetention({
     body: () => body,
@@ -28,19 +35,22 @@
   bind:this={body}
   {@attach track}
 >
-  <StatusFrame {status} hasSpinner={false} fallback={body}>
-    {#snippet empty()}
-      <EmptyState>{emptyText}</EmptyState>
-    {/snippet}
-    {#snippet children(items)}
-      <PosterGrid
-        {...grid}
-        {items}
-        variant="frame"
-        trailing={steps ? trailing : undefined}
-      />
-    {/snippet}
-  </StatusFrame>
+  <div class="frame-grid-content">
+    <StatusFrame {status} hasSpinner={false} fallback={body}>
+      {#snippet empty()}
+        <EmptyState>{emptyText}</EmptyState>
+      {/snippet}
+      {#snippet children(items)}
+        <PosterGrid
+          {...grid}
+          {items}
+          variant="frame"
+          trailing={steps ? trailing : undefined}
+        />
+      {/snippet}
+    </StatusFrame>
+  </div>
+  {#if emptySteps}<PrevNextNav {...emptySteps} />{/if}
 </div>
 
 <style lang="scss">
@@ -50,7 +60,7 @@
   .trakt-frame-grid {
     @include fallback-focus-target;
 
-    &.is-state {
+    &.is-state .frame-grid-content {
       margin: var(--frame-grid-state-margin, var(--ni-0));
     }
   }

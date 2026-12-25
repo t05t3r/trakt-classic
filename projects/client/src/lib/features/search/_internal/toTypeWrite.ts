@@ -7,6 +7,6 @@ import { isMediaSearchType } from '../isMediaSearchType.ts';
 export function toTypeWrite(type: SearchType): SearchParamWrite {
   return {
     type: null,
-    ...(isMediaSearchType(type) ? {} : toWatchedSearch(null)),
+    ...(isMediaSearchType(type) ? {} : toWatchedSearch({})),
   };
 }

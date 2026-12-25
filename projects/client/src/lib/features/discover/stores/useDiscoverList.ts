@@ -4,7 +4,7 @@ import {
   toDiscoverCard,
 } from '$lib/features/discover/toDiscoverCard.ts';
 import { toIgnoreWatchedFilter } from '$lib/features/discover/toIgnoreWatchedFilter.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
   type PagedReading,
   usePagedItems,
@@ -32,7 +32,7 @@ export type DiscoverPagedView =
 export type DiscoverListValues = Readonly<{
   view: DiscoverPagedView;
   page: number;
-  // Hide reads the API's unwatched list: a read of its own.
+  // Hide Watched reads the API's unwatched list: a read of its own.
   hidesWatched: boolean;
 }>;
 
@@ -47,7 +47,7 @@ export type DiscoverListReading = PagedReading<DiscoverEntry, DiscoverCardData>;
 
 type UseDiscoverListParams = {
   values: DiscoverListValues;
-  watched: Observable<WatchedFilter | null>;
+  states: Observable<EyeStates>;
   replacePage: (page: number) => void;
 };
 
@@ -68,7 +68,7 @@ type ArmParams<E extends DiscoverEntry, P> =
 
 function useArm<E extends DiscoverEntry, P>(
   { query, params, toCard }: ArmParams<E, P>,
-  { page, hidesWatched, watched, replacePage }: Paging,
+  { page, hidesWatched, states, replacePage }: Paging,
 ): Observable<DiscoverListReading> {
   return usePagedItems({
     query,
@@ -80,16 +80,16 @@ function useArm<E extends DiscoverEntry, P>(
     pageSize: DISCOVER_PAGE_SIZE,
     toCard,
     toCover: (entry) => entry.cover.url.full,
-    watched,
+    states,
     replacePage,
   });
 }
 
 export function useDiscoverList(
-  { values: { view, page, hidesWatched }, watched, replacePage }:
+  { values: { view, page, hidesWatched }, states, replacePage }:
     UseDiscoverListParams,
 ): Observable<DiscoverListReading> {
-  const paging = { page, hidesWatched, watched, replacePage };
+  const paging = { page, hidesWatched, states, replacePage };
   const isMovie = view.type === 'movie';
 
   switch (view.kind) {

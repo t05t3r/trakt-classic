@@ -16,7 +16,6 @@ import {
   toListItemCard,
 } from '$lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
-import { isHiddenAll } from '$lib/features/paging/isHiddenAll.ts';
 import {
   type PagedReading,
   type PagedRow,
@@ -57,9 +56,9 @@ type ListItemsReading =
   & Readonly<{
     // The runtime of the page's items, the hidden ones included.
     minutes: number | undefined;
-    // The whole List's runtime, when the API gives it and no filter applies.
+    // The whole List's runtime, when the API gives it, no filter applies and hide leaves an item.
     listMinutes: number | undefined;
-    // A type or genre filter, or a hide that left none of the page's items.
+    // By type or genre; the eye's hide is `isEmptiedByHide`'s to tell.
     isFiltered: boolean;
   }>;
 
@@ -71,7 +70,7 @@ export type ListItems = {
 
 type UseListItemsParams = {
   list: 'watchlist' | 'favorites' | ListRef;
-  params: Pick<ListParams<ListDisplayType>, 'watched' | 'replacePage'>;
+  params: Pick<ListParams<ListDisplayType>, 'states' | 'replacePage'>;
   values: ListItemsValues<ListDisplayType>;
   // The List's own total, as its summary carries it through each refetch.
   totalRuntime?: Observable<MediaListSummary['totalRuntime']>;
@@ -84,7 +83,7 @@ type Arm = {
 
 type ArmParams<E extends ListEntry, P> = Omit<
   UsePagedItemsParams<E, P, ListItemCard>,
-  'pageSize' | 'watched' | 'replacePage'
+  'pageSize' | 'states' | 'replacePage'
 >;
 
 type Paging = UseListItemsParams['params'];
@@ -92,7 +91,7 @@ type Paging = UseListItemsParams['params'];
 // The list's params carry a page stream too, so only these two reach the store.
 function useArm<E extends ListEntry, P>(
   arm: ArmParams<E, P>,
-  { watched, replacePage }: Paging,
+  { states, replacePage }: Paging,
 ): Arm {
   const { query, params, toCard } = arm;
 
@@ -100,7 +99,7 @@ function useArm<E extends ListEntry, P>(
     reading: usePagedItems({
       ...arm,
       pageSize: LIST_PAGE_SIZE,
-      watched,
+      states,
       replacePage,
     }),
     watched: (count) =>
@@ -200,20 +199,16 @@ type ReadingParams = {
 function toReading(
   { paged, values, totalRuntime }: ReadingParams,
 ): ListItemsReading {
-  const { status, pages, itemCount, cover, entries, meta } = paged;
-  const isFiltered = values.type !== null || values.genre !== null ||
-    isHiddenAll(paged);
+  const { entries, meta, ...reading } = paged;
+  const isFiltered = values.type !== null || values.genre !== null;
 
   return {
-    status,
-    pages,
-    itemCount,
+    ...reading,
     minutes: entries ? sum(entries.map(toItemRuntime)) : undefined,
-    // A filtered read shows part of the List, so the List's total is not its runtime.
-    listMinutes: isFiltered
+    // Such a read shows only part of the List, so the List's total is not its runtime.
+    listMinutes: isFiltered || reading.isEmptiedByHide
       ? undefined
       : (totalRuntime ?? toPaginatedMeta(meta)?.listTotalRuntime),
-    cover,
     isFiltered,
   };
 }

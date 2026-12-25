@@ -278,7 +278,7 @@ describe('section: SearchResultsPage', () => {
       },
     );
 
-    it('should keep the count and the links of a page that a hide emptied', async () => {
+    it('should keep the count and the links, in the title and at the bottom, of a page that a hide emptied', async () => {
       serveResults({
         body: SearchHereticResponseMock,
         page: 2,
@@ -290,15 +290,36 @@ describe('section: SearchResultsPage', () => {
         '?query=heretic&page=2&hide=watched',
       );
 
-      expect(await screen.findByText('Nothing matches these filters.'))
-        .toBeInTheDocument();
+      expect(
+        await screen.findByText('Nothing on this page matches these filters.'),
+      ).toBeInTheDocument();
       expect(countOf(container)).toBe('80 results');
       expect(hrefsOf('Previous page')).toEqual([
+        '/search?query=heretic&hide=watched',
         '/search?query=heretic&hide=watched',
       ]);
       expect(hrefsOf('Next page')).toEqual([
         '/search?query=heretic&page=3&hide=watched',
+        '/search?query=heretic&page=3&hide=watched',
       ]);
+    });
+
+    it.each([
+      {
+        name: 'the filters match nothing when a hide emptied the only page',
+        body: SearchHereticResponseMock,
+        text: 'Nothing matches these filters.',
+      },
+      {
+        name: 'nothing matches the term when a hide meets no results',
+        body: [],
+        text: 'No results for “heretic”.',
+      },
+    ])('should say that $name', async ({ body, text }) => {
+      serveResults({ body });
+      renderPage('/search', '?query=heretic&hide=rated');
+
+      expect(await screen.findByText(text)).toBeInTheDocument();
     });
 
     it('should move a page past the last to the last one', async () => {

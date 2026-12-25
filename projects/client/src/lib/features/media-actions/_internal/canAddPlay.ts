@@ -1,5 +1,5 @@
 import { hasAirDatePassed } from './hasAirDatePassed.ts';
-import type { AirableTarget } from './hasTargetAired.ts';
+import type { AirableTarget } from '../hasTargetAired.ts';
 
 // A show or season with no aired episode has nothing to mark watched, whatever its air date.
 export function canAddPlay(target: AirableTarget): boolean {

@@ -1,6 +1,6 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
 import {
@@ -16,6 +16,7 @@ import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
 import { DEVS_CARD } from '$mocks/data/media-card/DEVS_CARD.ts';
 import { DEVS_ID_MOVIE_CARD } from '$mocks/data/media-card/DEVS_ID_MOVIE_CARD.ts';
+import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { ActivityHistoryMappedMock } from '$mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
@@ -23,10 +24,12 @@ import { ActivityHistoryResponseMock } from '$mocks/data/users/response/Activity
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import type { PagedResponseParams } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
@@ -41,7 +44,7 @@ import { type CountRead, usePagedItems } from './usePagedItems.ts';
 type HistoryItemsOptions = {
   page?: number;
   countRead?: CountRead;
-  watched?: Observable<WatchedFilter | null>;
+  states?: Observable<EyeStates>;
   toCard?: (entry: ActivityHistory) => MediaCard;
 };
 
@@ -189,6 +192,44 @@ describe('store: usePagedItems', () => {
       expect(await readingOf(reading, 'itemCount')).toBe(2);
       expect(kinds).toEqual(['loading']);
     });
+
+    it.each([
+      {
+        name: 'the page',
+        url: HISTORY_URL,
+        request: 'GET /users/me/history/',
+      },
+      {
+        name: 'a store the eye needs',
+        url: WATCHLIST_URL,
+        request: 'GET /sync/watchlist/all/rank/asc',
+      },
+    ])(
+      'should run a failed count read and $name again in one retry when both failed',
+      async ({ url, request }) => {
+        failOnce(url);
+        const retryCount = vi.fn();
+        const { store } = historyItems({
+          states: valueObservable({ watchlisted: 'fade' }),
+          countRead: valueObservable<SectionStatus<number>>({
+            kind: 'error',
+            retry: retryCount,
+          }),
+        });
+        const { reading, waitForLateRequests } = await renderStore(store);
+        kindsOf(statusOf(reading));
+        await waitForLateRequests();
+        const failed = await nextOf(statusOf(reading), 'error');
+
+        const requests = await captureRequests(async () => {
+          failed.retry();
+          await waitForLateRequests();
+        });
+
+        expect(retryCount).toHaveBeenCalledOnce();
+        expect(requests).toEqual([request]);
+      },
+    );
   });
 
   describe('a page past the last', () => {
@@ -245,8 +286,8 @@ describe('store: usePagedItems', () => {
     });
   });
 
-  describe('watched filter', () => {
-    it('should keep a watched row unfaded without a watched filter', async () => {
+  describe('eye', () => {
+    it('should keep a watched row unfaded without an eye', async () => {
       serveHistory({ body: [HERETIC_ROW] });
       const { store } = historyItems();
       const { reading } = await renderSettledHistory(store);
@@ -258,7 +299,9 @@ describe('store: usePagedItems', () => {
 
     it('should fade a watched row under fade', async () => {
       serveHistory({ body: [HERETIC_ROW] });
-      const { store } = historyItems({ watched: valueObservable('fade') });
+      const { store } = historyItems({
+        states: valueObservable({ watched: 'fade' }),
+      });
       const { reading } = await renderSettledHistory(store);
 
       const ready = await nextOf(statusOf(reading), 'ready');
@@ -272,7 +315,9 @@ describe('store: usePagedItems', () => {
         pageCount: 3,
         itemCount: 150,
       });
-      const { store } = historyItems({ watched: valueObservable('hide') });
+      const { store } = historyItems({
+        states: valueObservable({ watched: 'hide' }),
+      });
       const { reading } = await renderSettledHistory(store);
 
       const ready = await nextOf(statusOf(reading), 'ready');
@@ -288,16 +333,66 @@ describe('store: usePagedItems', () => {
       );
     });
 
-    it('should read a page that hide empties as empty, its entries keeping the hidden row', async () => {
-      serveHistory({ body: [HERETIC_ROW] });
-      const { store } = historyItems({ watched: valueObservable('hide') });
-      const { reading } = await renderSettledHistory(store);
+    it.each<{ states: EyeStates; types: ReadonlyArray<[string, boolean]> }>([
+      {
+        states: { watchlisted: 'fade' },
+        types: [['episode', true], ['movie', false]],
+      },
+      { states: { watchlisted: 'hide' }, types: [['movie', false]] },
+    ])(
+      'should fade or hide a row on the watchlist under $states',
+      async ({ states, types }) => {
+        const { store } = historyItems({ states: valueObservable(states) });
+        const { reading } = await renderStore(store);
 
-      await nextOf(statusOf(reading), 'empty');
+        const ready = await nextOf(statusOf(reading), 'ready');
 
-      expect(await readingOf(reading, 'entries')).toEqual(
-        ActivityHistoryMappedMock.filter((entry) => entry.type === 'movie'),
-      );
-    });
+        expect(ready.data.map((row) => [row.entry.type, row.isFaded]))
+          .toEqual(types);
+      },
+    );
+
+    it.each(
+      [
+        {
+          name: 'some rows of',
+          body: ActivityHistoryResponseMock,
+          kind: 'ready',
+          isEmptiedByHide: false,
+          entries: ActivityHistoryMappedMock,
+        },
+        {
+          name: 'nothing on',
+          body: [],
+          kind: 'empty',
+          isEmptiedByHide: false,
+          entries: [],
+        },
+        {
+          name: 'every row of',
+          body: [HERETIC_ROW],
+          kind: 'empty',
+          isEmptiedByHide: true,
+          entries: ActivityHistoryMappedMock.filter((entry) =>
+            entry.type === 'movie'
+          ),
+        },
+      ] as const,
+    )(
+      'should read a page where hide drops $name the page as $kind, emptied by hide: $isEmptiedByHide, its entries keeping any hidden row',
+      async ({ body, kind, isEmptiedByHide, entries }) => {
+        serveHistory({ body });
+        const { store } = historyItems({
+          states: valueObservable({ watched: 'hide' }),
+        });
+        const { reading } = await renderSettledHistory(store);
+        const readings = collectStates(reading);
+
+        await nextOf(statusOf(reading), kind);
+
+        expect(readings.at(-1)?.isEmptiedByHide).toBe(isEmptiedByHide);
+        expect(await readingOf(reading, 'entries')).toEqual(entries);
+      },
+    );
   });
 });

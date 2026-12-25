@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
+import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
 import MenuHost from '$test/beds/menus/MenuHost.svelte';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
@@ -229,13 +230,7 @@ describe('component: Menu', () => {
       render(MenuHost, { props: { onSelect: vi.fn(), ...props } });
       placeMenuTrigger(trigger(), place);
 
-      const { parentElement: positioned } = await openMenu();
-
-      await waitFor(() =>
-        expect(positioned?.style.transform).toContain(
-          `translate(${menuLeft}px,`,
-        )
-      );
+      await expectPanelLeft(await openMenu(), menuLeft);
     },
   );
 

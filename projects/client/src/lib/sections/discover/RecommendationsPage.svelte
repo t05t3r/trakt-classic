@@ -3,6 +3,7 @@
   import { useDiscoverParams } from '$lib/features/discover/stores/useDiscoverParams.ts';
   import { useRecommendationCards } from '$lib/features/discover/stores/useRecommendationCards.ts';
   import { useWatchedCards } from '$lib/features/filters/stores/useWatchedCards.ts';
+  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import ListReader from '$lib/features/query/ListReader.svelte';
   import { DISCOVER_PAGE_SIZE } from '$lib/utils/DISCOVER_PAGE_SIZE.ts';
@@ -12,7 +13,7 @@
 
   const { view }: RecommendationsPageProps = $props();
 
-  const { watched, hidesWatched, setWatched } = useDiscoverParams(
+  const { states, watched, hidesWatched, setWatched } = useDiscoverParams(
     fromRune(() => view),
   );
 
@@ -30,16 +31,19 @@
         limit: DISCOVER_PAGE_SIZE,
         hidesWatched: current.hidesWatched,
       }),
-      watched,
+      states,
     });
 </script>
 
 <ListReader {values} {read}>
-  {#snippet children(status)}
+  {#snippet children(reading)}
     <DiscoverListPage
       {view}
-      status={status ?? LOADING_STATUS}
-      emptyText={m.text_dashboard_empty_recommendations()}
+      status={reading?.status ?? LOADING_STATUS}
+      emptyText={toEmptyViewText({
+        reading,
+        own: m.text_dashboard_empty_recommendations(),
+      })}
       eye={{ value: $watched, onValueChange: setWatched }}
     />
   {/snippet}

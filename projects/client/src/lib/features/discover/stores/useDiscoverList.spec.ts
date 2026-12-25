@@ -87,19 +87,20 @@ describe('store: useDiscoverList', () => {
 
   it.each(
     [
-      { filter: null, hidesWatched: false, sent: [null] },
-      { filter: 'fade', hidesWatched: false, sent: [null] },
-      { filter: 'hide', hidesWatched: true, sent: ['true'] },
+      { states: {}, hidesWatched: false, sent: [null] },
+      { states: { watched: 'fade' }, hidesWatched: false, sent: [null] },
+      { states: { watched: 'hide' }, hidesWatched: true, sent: ['true'] },
+      { states: { dropped: 'hide' }, hidesWatched: false, sent: [null] },
     ] as const,
   )(
-    'should send ignore_watched as $sent under $filter',
-    async ({ filter, hidesWatched, sent }) => {
+    'should send ignore_watched as $sent under $states',
+    async ({ states, hidesWatched, sent }) => {
       const searches = recordSearches(
         MOVIE_TRENDING_URL,
         MoviesTrendingResponseMock,
       );
       const { reading } = await renderSettledHistory(
-        discoverList({ hidesWatched }, valueObservable(filter)).store,
+        discoverList({ hidesWatched }, valueObservable(states)).store,
       );
 
       await nextOf(statusOf(reading), 'ready');
@@ -136,7 +137,7 @@ describe('store: useDiscoverList', () => {
     );
   });
 
-  describe('a watched filter change', () => {
+  describe('a change of the eye', () => {
     async function renderToggled() {
       const searches = recordSearches(
         MOVIE_TRENDING_URL,
@@ -151,10 +152,10 @@ describe('store: useDiscoverList', () => {
     }
 
     it('should fade the watched rows when fade comes on, with no request', async () => {
-      const { searches, watched, statuses, waitForLateRequests } =
+      const { searches, states, statuses, waitForLateRequests } =
         await renderToggled();
 
-      watched.next('fade');
+      states.next({ watched: 'fade' });
       await waitForLateRequests();
 
       expect(searches).toHaveLength(1);
@@ -165,9 +166,9 @@ describe('store: useDiscoverList', () => {
     });
 
     it('should keep its arm when hide comes on, with no request', async () => {
-      const { searches, watched, waitForLateRequests } = await renderToggled();
+      const { searches, states, waitForLateRequests } = await renderToggled();
 
-      watched.next('hide');
+      states.next({ watched: 'hide' });
       await waitForLateRequests();
 
       expect(searches.map((search) => search.get('ignore_watched'))).toEqual([

@@ -28,7 +28,7 @@ export type RecommendationCard = Readonly<{
 type UseRecommendationCardsParams = {
   type: MediaType;
   limit: number;
-  // The eye's Hide reads the API's unwatched recommendations: a read of its own.
+  // Hide Watched reads the API's unwatched recommendations: a read of its own.
   hidesWatched: boolean;
 };
 

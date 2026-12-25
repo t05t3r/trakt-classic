@@ -28,6 +28,7 @@ describe('mapToMovieEntry', () => {
       released: undefined,
     });
 
+    expect(movie.airDate).toEqual(MAX_DATE);
     expect(movie.releaseDate).toEqual(MAX_DATE);
   });
 

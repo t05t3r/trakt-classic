@@ -782,7 +782,7 @@ describe('store: useProgressItems', () => {
               listPage: useListItems({
                 list: OFFICIAL_LIST,
                 params: {
-                  watched: valueObservable(null),
+                  states: valueObservable({}),
                   replacePage: vi.fn(),
                 },
                 values: {
@@ -812,19 +812,19 @@ describe('store: useProgressItems', () => {
 
   it.each(
     [
-      { watched: 'fade', faded: [false, true] },
-      { watched: 'hide', faded: [false, false] },
-      { watched: null, faded: [false, false] },
+      { states: { watched: 'fade' }, faded: [false, true] },
+      { states: { watched: 'hide' }, faded: [false, false] },
+      { states: {}, faded: [false, false] },
     ] as const,
   )(
-    'should fade the complete rows only under fade, under $watched',
-    async ({ watched, faded }) => {
+    'should fade the complete rows only under fade, under $states',
+    async ({ states, faded }) => {
       servePaged({
         url: WATCHED_PROGRESS_URL,
         body: [SILO_STARTED_ROW, OTHER_COMPLETE_ROW],
       });
       const { reading } = await renderStore(
-        progressItems({}, valueObservable(watched)).store,
+        progressItems({}, valueObservable(states)).store,
       );
 
       const ready = await nextOf(statusOf(reading), 'ready');
@@ -1095,21 +1095,21 @@ describe('store: useProgressItems', () => {
     // The hide comes only through the values.
     it.each(
       [
-        { watched: 'fade', faded: [false, true] },
-        { watched: 'hide', faded: [false, false] },
+        { next: { watched: 'fade' }, faded: [false, true] },
+        { next: { watched: 'hide' }, faded: [false, false] },
       ] as const,
     )(
-      'should fade the complete rows only under fade when $watched comes on, with no request',
-      async ({ watched: next, faded }) => {
+      'should fade the complete rows only under fade when $next comes on, with no request',
+      async ({ next, faded }) => {
         servePaged({
           url: WATCHED_PROGRESS_URL,
           body: [SILO_ROW, OTHER_COMPLETE_ROW],
         });
-        const { watched, statuses, waitForLateRequests } =
+        const { states, statuses, waitForLateRequests } =
           await renderWatchedChange(progressItems);
 
         const requests = await captureRequests(async () => {
-          watched.next(next);
+          states.next(next);
           await waitForLateRequests();
         });
 
@@ -1211,21 +1211,21 @@ describe('store: useProgressItems', () => {
     it.each(
       [
         {
-          watched: 'fade',
+          states: { watched: 'fade' },
           hidesCompleted: false,
           rows: [[SILO.id, true], [DEVS.id, false]],
           itemCount: 2,
           stats: BOTH_STATS,
         },
         {
-          watched: 'hide',
+          states: { watched: 'hide' },
           hidesCompleted: true,
           rows: [[DEVS.id, false]],
           itemCount: 1,
           stats: { completed: 5, aired: 8, minutesLeft: 150, shows: 1 },
         },
         {
-          watched: null,
+          states: {},
           hidesCompleted: false,
           rows: [[SILO.id, false], [DEVS.id, false]],
           itemCount: 2,
@@ -1233,15 +1233,15 @@ describe('store: useProgressItems', () => {
         },
       ] as const,
     )(
-      'should fade or hide the complete rows, and count and sum the rows it lists, under $watched',
-      async ({ watched, hidesCompleted, rows, itemCount, stats }) => {
+      'should fade or hide the complete rows, and count and sum the rows it lists, under $states',
+      async ({ states, hidesCompleted, rows, itemCount, stats }) => {
         serveBothDropped();
         servePaged({
           url: WATCHED_PROGRESS_URL,
           body: [DEVS_ROW, SILO_COMPLETE_ROW],
         });
         const { reading } = await renderStore(
-          droppedItems({ hidesCompleted }, valueObservable(watched)).store,
+          droppedItems({ hidesCompleted }, valueObservable(states)).store,
         );
 
         const ready = await nextOf(statusOf(reading), 'ready');
@@ -1261,7 +1261,7 @@ describe('store: useProgressItems', () => {
         body: [DEVS_ROW, SILO_COMPLETE_ROW],
       });
       const { reading } = await renderStore(
-        droppedItems({}, valueObservable('hide')).store,
+        droppedItems({}, valueObservable({ watched: 'hide' })).store,
       );
 
       expect(await readyIdsOf(reading)).toEqual([SILO.id, DEVS.id]);
@@ -1276,7 +1276,7 @@ describe('store: useProgressItems', () => {
             filters: { view: 'dropped', sort: { by: 'title', how: 'asc' } },
             hidesCompleted: true,
           },
-          valueObservable('hide'),
+          valueObservable({ watched: 'hide' }),
         ).store(),
         waitForLateRequests: useWaitForLateRequests(),
       }));

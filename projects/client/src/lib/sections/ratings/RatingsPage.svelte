@@ -1,12 +1,11 @@
 <script lang="ts">
   import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
+  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { isHiddenAll } from '$lib/features/paging/isHiddenAll.ts';
   import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
   import RatingGridCard from '$lib/features/ratings/components/RatingGridCard.svelte';
   import {
     type RatingsItemsValues,
-    type RatingsReading,
     useRatingsItems,
   } from '$lib/features/ratings/stores/useRatingsItems.ts';
   import { useRatingsParams } from '$lib/features/ratings/stores/useRatingsParams.ts';
@@ -19,17 +18,10 @@
 
   const { filters }: { filters: string } = $props();
 
-  const toEmptyText = (
-    { type, rating }: RatingsItemsValues,
-    read: RatingsReading | undefined,
-  ) => {
-    if (type !== 'all' || rating !== 'all') {
-      return m.text_lists_empty_filtered();
-    }
-    if (read && isHiddenAll(read)) return m.text_lists_empty_filtered();
-
-    return m.list_placeholder_ratings();
-  };
+  const toOwnEmptyText = ({ type, rating }: RatingsItemsValues) =>
+    type === 'all' && rating === 'all'
+      ? m.list_placeholder_ratings()
+      : m.text_lists_empty_filtered();
 
   const params = useRatingsParams(fromRune(() => filters));
   const values = combineLatest({
@@ -49,11 +41,12 @@
   read={(current) =>
     useRatingsItems({
       values: current,
-      watched: params.watched,
+      states: params.states,
       replacePage: params.replacePage,
     })}
   coverChoice={{ selected: 'ratings' }}
-  emptyText={toEmptyText}
+  emptyText={(current, reading) =>
+    toEmptyViewText({ reading, own: toOwnEmptyText(current) })}
 >
   {#snippet toolbar({ reading, host })}
     <RatingsToolbar

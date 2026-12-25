@@ -1,6 +1,6 @@
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
   type MediaCard,
   toMediaCard,
@@ -8,13 +8,17 @@ import {
 import { DEVS_CARD } from '$mocks/data/media-card/DEVS_CARD.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
+import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
+import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { statusOf } from '$test/beds/store/statusOf.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { describe, expect, it } from 'vitest';
 import { useWatchedCards } from './useWatchedCards.ts';
@@ -27,25 +31,27 @@ const HERETIC_CARD: Card = {
 
 function watchedCards(
   cards: ReadonlyArray<Card>,
-  filter: WatchedFilter | null,
+  states: EyeStates,
 ) {
   const status: SectionStatus<ReadonlyArray<Card>> = {
     kind: 'ready',
     data: cards,
   };
 
-  return () => ({
-    status: useWatchedCards({
+  return () => {
+    const reading = useWatchedCards({
       status: valueObservable(status),
-      watched: valueObservable(filter),
-    }),
-  });
+      states: valueObservable(states),
+    });
+
+    return { reading, status: statusOf(reading) };
+  };
 }
 
 describe('store: useWatchedCards', () => {
   it("should fade a card the user's history holds under fade", async () => {
     const { status } = await renderSettledHistory(
-      watchedCards([HERETIC_CARD], 'fade'),
+      watchedCards([HERETIC_CARD], { watched: 'fade' }),
     );
 
     const ready = await nextOf(status, 'ready');
@@ -53,29 +59,67 @@ describe('store: useWatchedCards', () => {
     expect(ready.data).toEqual([{ ...HERETIC_CARD, isFaded: true }]);
   });
 
-  it('should read loading under a filter until the history is known', async () => {
-    const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-    const { status } = await renderStore(watchedCards([HERETIC_CARD], 'fade'));
-    const kinds = kindsOf(status);
+  it.each<{ states: EyeStates; rows: ReadonlyArray<[string, boolean]> }>([
+    { states: { dropped: 'fade' }, rows: [['show', true], ['movie', false]] },
+    { states: { dropped: 'hide' }, rows: [['movie', false]] },
+  ])(
+    'should fade or hide a dropped show under $states',
+    async ({ states, rows }) => {
+      const { status } = await renderStore(
+        watchedCards([DEVS_CARD, HERETIC_CARD], states),
+      );
 
-    await history.requested;
-    history.release();
-    await nextOf(status, 'ready');
+      const ready = await nextOf(status, 'ready');
 
-    expect(kinds).toEqual(['loading', 'ready']);
-  });
+      expect(ready.data.map(({ card, isFaded }) => [card.target.type, isFaded]))
+        .toEqual(rows);
+    },
+  );
 
-  it('should read a list hide empties as empty', async () => {
-    const { status } = await renderSettledHistory(
-      watchedCards([HERETIC_CARD], 'hide'),
-    );
+  it.each<{ states: EyeStates; url: string }>([
+    { states: { watched: 'fade' }, url: WATCHED_MOVIES_URL },
+    { states: { dropped: 'hide' }, url: DROPPED_URL },
+  ])(
+    'should read loading under $states until the store it needs is known',
+    async ({ states, url }) => {
+      const store = holdRequest({ method: 'get', url });
+      const { status } = await renderStore(
+        watchedCards([HERETIC_CARD], states),
+      );
+      const kinds = kindsOf(status);
 
-    expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
-  });
+      await store.requested;
+      expect(kinds).toEqual(['loading']);
+      store.release();
+      await nextOf(status, 'ready');
+
+      expect(kinds).toEqual(['loading', 'ready']);
+    },
+  );
+
+  it.each([
+    { name: 'a list hide empties', cards: [HERETIC_CARD], isEmptied: true },
+    { name: 'a list that holds nothing', cards: [], isEmptied: false },
+  ])(
+    'should read $name as empty, emptied by hide: $isEmptied',
+    async ({ cards, isEmptied }) => {
+      const { reading, status } = await renderSettledHistory(
+        watchedCards(cards, { watched: 'hide' }),
+      );
+
+      const readings = collectStates(reading);
+      await nextOf(status, 'empty');
+
+      expect(readings.at(-1)).toEqual({
+        status: EMPTY_STATUS,
+        isEmptiedByHide: isEmptied,
+      });
+    },
+  );
 
   it("should carry a dropped show's date on the show's card", async () => {
     const { status, dropped } = await renderSettledHistory(() => ({
-      ...watchedCards([DEVS_CARD], null)(),
+      ...watchedCards([DEVS_CARD], {})(),
       dropped: useUser().dropped,
     }));
     await readKnown(dropped);

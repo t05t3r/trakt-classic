@@ -1233,7 +1233,7 @@ describe('component: QuickActions', () => {
         }),
     },
   ])(
-    'should open the List Menu from the list icon while the watchlist is $state',
+    'should open the List Menu from the list icon, aligned to its start, while the watchlist is $state',
     async ({ hold }) => {
       hold();
       renderComponent(QuickActions, {
@@ -1246,24 +1246,11 @@ describe('component: QuickActions', () => {
         }),
       );
 
-      expect(
-        await screen.findByRole('menu', { name: 'Add to list' }),
-      ).toBeVisible();
+      const menu = await screen.findByRole('menu', { name: 'Add to list' });
+      expect(menu).toBeVisible();
+      expect(menu).toHaveAttribute('data-align', 'start');
     },
   );
-
-  it('should align the start of the List Menu with the list icon', async () => {
-    renderComponent(QuickActions, { props: { target: MATRIX_ACTIONS_TARGET } });
-
-    await userEvent.click(
-      await screen.findByRole('button', {
-        name: 'Add or remove "The Matrix" from lists',
-      }),
-    );
-
-    expect(await screen.findByRole('menu', { name: 'Add to list' }))
-      .toHaveAttribute('data-align', 'start');
-  });
 
   it('should render the metadata snippet after the icons, at the size given', async () => {
     const metadata = createRawSnippet(() => ({

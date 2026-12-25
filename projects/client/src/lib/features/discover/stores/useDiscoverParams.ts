@@ -1,3 +1,4 @@
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { setWatchedDroppingPage } from '$lib/features/filters/setWatchedDroppingPage.ts';
 import {
   useWatchedFilter,
@@ -16,6 +17,8 @@ import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 export type DiscoverParams = PageParam & {
+  states: Observable<EyeStates>;
+  // Watched's own mode, for the eye's menu.
   watched: Observable<WatchedFilter | null>;
   hidesWatched: Observable<boolean>;
   setWatched(filter: WatchedFilter | null): Promise<void>;
@@ -31,6 +34,7 @@ export function useDiscoverParams(
   return {
     page,
     replacePage,
+    states: watched.states,
     watched: watched.filter,
     hidesWatched: watched.hides,
     setWatched: (filter) =>

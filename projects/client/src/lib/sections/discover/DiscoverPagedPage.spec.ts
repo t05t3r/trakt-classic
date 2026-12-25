@@ -131,8 +131,10 @@ describe('section: DiscoverPagedPage', () => {
 
     expect(hrefsOf('Previous page')).toEqual([
       '/movies/watched/weekly?fade=watched&ref=feed',
+      '/movies/watched/weekly?fade=watched&ref=feed',
     ]);
     expect(hrefsOf('Next page')).toEqual([
+      '/movies/watched/weekly?page=3&fade=watched&ref=feed',
       '/movies/watched/weekly?page=3&fade=watched&ref=feed',
     ]);
   });
@@ -163,6 +165,43 @@ describe('section: DiscoverPagedPage', () => {
 
     expect(screen.queryAllByRole('link', { name: 'Next page' })).toEqual([]);
     expect(countLine()).toHaveTextContent(STATIC_LINE);
+  });
+
+  it('should link the pages either side, from the title and the bottom, of a page that a hide emptied', async () => {
+    openList('?page=2&hide=released');
+    serveDiscoverPage(SECOND_PAGE);
+    renderPage();
+
+    expect(
+      await screen.findByText('Nothing on this page matches these filters.'),
+    ).toBeVisible();
+    expect(hrefsOf('Previous page')).toEqual([
+      '/movies/trending?hide=released',
+      '/movies/trending?hide=released',
+    ]);
+    expect(hrefsOf('Next page')).toEqual([
+      '/movies/trending?page=3&hide=released',
+      '/movies/trending?page=3&hide=released',
+    ]);
+  });
+
+  it.each([
+    {
+      name: 'the filters match nothing when a hide emptied the only page',
+      body: MoviesTrendingResponseMock,
+      text: 'Nothing matches these filters.',
+    },
+    {
+      name: 'nothing is here when a hide meets no titles',
+      body: [],
+      text: 'Nothing here right now.',
+    },
+  ])('should say that $name', async ({ body, text }) => {
+    openList('?hide=released');
+    servePaged({ url: MOVIE_TRENDING_URL, body });
+    renderPage();
+
+    expect(await screen.findByText(text)).toBeVisible();
   });
 
   it('should keep neither the next caret nor the count line while a hide loads', async () => {

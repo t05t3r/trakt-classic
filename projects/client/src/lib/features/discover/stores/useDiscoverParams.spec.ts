@@ -37,6 +37,7 @@ describe('store: useDiscoverParams', () => {
   it.each([
     { search: '?fade=watched', hides: false },
     { search: '?hide=watched', hides: true },
+    { search: '?hide=dropped', hides: false },
   ])(
     "should read the eye's hide under $search as $hides",
     async ({ search, hides }) => {
@@ -45,6 +46,15 @@ describe('store: useDiscoverParams', () => {
       expect(await readKnown(hidesWatched)).toBe(hides);
     },
   );
+
+  it('should read every eye state the URL holds', async () => {
+    const { states } = await renderAt(TRENDING, '?fade=watched&hide=dropped');
+
+    expect(await readKnown(states)).toEqual({
+      watched: 'fade',
+      dropped: 'hide',
+    });
+  });
 
   it('should drop page on setting hide, in one replace', async () => {
     const { setWatched } = await renderAt(TRENDING, '?page=3');

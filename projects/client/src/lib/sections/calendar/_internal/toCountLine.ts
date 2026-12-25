@@ -45,9 +45,9 @@ const COUNT_LINES: Readonly<Record<CalendarTab, CountLine>> = {
   },
 };
 
-// The line reads no filter: the figure is already the filtered week's.
+// The line reads no eye state: the figure already counts the week as shown.
 export function toCountLine(
-  { figure, view, range }: Omit<WeekCount, 'filter'>,
+  { figure, view, range }: Omit<WeekCount, 'states'>,
 ): string {
   const line = COUNT_LINES[view.tab];
   const message = figure === 1 ? line.one : line.other;

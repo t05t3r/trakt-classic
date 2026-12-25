@@ -24,6 +24,7 @@ export function toClientPage<E, C extends PagedCard>(
   if (status.kind === 'loading' || status.kind === 'error') {
     return {
       status,
+      isEmptiedByHide: false,
       pages: { current: page, total: undefined },
       itemCount: undefined,
       cover: undefined,
@@ -42,6 +43,7 @@ export function toClientPage<E, C extends PagedCard>(
   return {
     // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
     status: page > total ? LOADING_STATUS : landed,
+    isEmptiedByHide: false,
     pages: { current: page, total },
     itemCount: all.length,
     cover: toFirstCover(entries, toCover),

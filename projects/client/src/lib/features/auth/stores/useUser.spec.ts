@@ -9,6 +9,8 @@ import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { FAVORITED_SHOWS_URL } from '$mocks/data/users/FAVORITED_SHOWS_URL.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { UserRatedMappedMock } from '$mocks/data/users/mapped/UserRatedMappedMock.ts';
+import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { server } from '$mocks/server.ts';
 import { listedAtOf } from '$test/beds/media-actions/listedAtOf.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
@@ -149,6 +151,11 @@ describe('store: useUser', () => {
         status: 'favoritesStatus',
         url: FAVORITED_SHOWS_URL,
         shows: [[SILO.id, expect.anything()]],
+      },
+      {
+        status: 'ratingsStatus',
+        url: RATED_MOVIES_URL,
+        shows: [[SILO.id, UserRatedMappedMock.shows.get(SILO.id)]],
       },
     ] as const;
 

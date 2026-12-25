@@ -1,5 +1,5 @@
 import { weekRange } from '$lib/features/calendar/weekRange.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import type { CalendarView } from '$lib/requests/models/CalendarTab.ts';
 import { CALENDAR_NOW } from '$mocks/data/calendars/CALENDAR_NOW.ts';
 import { CALENDAR_URLS } from '$mocks/data/calendars/CALENDAR_URLS.ts';
@@ -11,6 +11,7 @@ import { CalendarMoviesResponseMock } from '$mocks/data/calendars/response/Calen
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { THIS_WEEK } from '$mocks/data/calendars/THIS_WEEK.ts';
+import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
 import { holdCalendarRows } from '$test/beds/calendar/holdCalendarRows.ts';
@@ -50,7 +51,7 @@ type Reading = ObservedValueOf<CalendarWeek['reading']>;
 type WeekParams = Partial<{
   view: CalendarView;
   start: string;
-  filter: WatchedFilter | null;
+  states: EyeStates;
 }>;
 
 function serveTwoMovies() {
@@ -67,7 +68,7 @@ function readWeekChange(
     from,
     to,
     store: (week: Observable<CalendarWeekInput>) =>
-      useCalendarWeek({ week, watched: valueObservable(null) }),
+      useCalendarWeek({ week, states: valueObservable({}) }),
     pick: ({ reading }) =>
       reading.pipe(
         map(({ status, count }) =>
@@ -104,25 +105,25 @@ function countRead({ status, count, isCountOfShownWeek }: Reading): string {
 }
 
 function renderWeek(
-  { view = MY_SHOWS_AND_MOVIES, start, filter = null }: WeekParams = {},
+  { view = MY_SHOWS_AND_MOVIES, start, states = {} }: WeekParams = {},
 ) {
   return renderStore(() =>
     useCalendarWeek({
       week: valueObservable({ ...view, start }),
-      watched: valueObservable(filter),
+      states: valueObservable(states),
     })
   );
 }
 
 async function renderMovingWeek(from: CalendarWeekInput = THIS_WEEK) {
   const week$ = new BehaviorSubject<CalendarWeekInput>(from);
-  const watched$ = new BehaviorSubject<WatchedFilter | null>(null);
+  const states$ = new BehaviorSubject<EyeStates>({});
   const rendered = await renderStore(() => ({
-    week: useCalendarWeek({ week: week$, watched: watched$ }),
+    week: useCalendarWeek({ week: week$, states: states$ }),
     waitForLateRequests: useWaitForLateRequests(),
   }));
 
-  return { week$, watched$, ...rendered };
+  return { week$, states$, ...rendered };
 }
 
 async function readWeek(params: WeekParams = {}) {
@@ -238,16 +239,17 @@ describe('store: useCalendarWeek', () => {
   describe('count', () => {
     it.each(
       [
-        [null, 2],
-        ['fade', 2],
-        ['hide', 1],
+        [{}, 2],
+        [{ watched: 'fade' }, 2],
+        [{ watched: 'hide' }, 1],
+        [{ watchlisted: 'hide' }, 1],
       ] as const,
-    )('should count the entries shown under %s: %i', async (
-      filter,
+    )('should count the entries shown under %j: %i', async (
+      states,
       count,
     ) => {
       serveTwoMovies();
-      const { reading } = await renderWeek({ filter });
+      const { reading } = await renderWeek({ states });
 
       expect((await readingOf(reading, 'count'))?.figure).toBe(count);
     });
@@ -335,26 +337,39 @@ describe('store: useCalendarWeek', () => {
 
     it.each(
       [
-        ['fade', 'ready, shows-movies this week: 2, shown week'],
-        ['hide', 'ready, shows-movies this week: 1, shown week'],
+        [
+          { watched: 'fade' },
+          WATCHED_MOVIES_URL,
+          'ready, shows-movies this week: 2, shown week',
+        ],
+        [
+          { watched: 'hide' },
+          WATCHED_MOVIES_URL,
+          'ready, shows-movies this week: 1, shown week',
+        ],
+        [
+          { watchlisted: 'hide' },
+          WATCHLIST_URL,
+          'ready, shows-movies this week: 1, shown week',
+        ],
       ] as const,
     )(
-      "should say a count kept while the history loads under %s is another week's",
-      async (filter, ready) => {
+      "should say a count kept while %j waits for its store is another week's",
+      async (states, url, ready) => {
         serveTwoMovies();
-        const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-        const { watched$, week: { reading } } = await renderMovingWeek();
+        const store = holdRequest({ method: 'get', url });
+        const { states$, week: { reading } } = await renderMovingWeek();
         const reads = collectDistinctStates(reading.pipe(map(countRead)));
         await nextOf(statusOf(reading), 'ready');
 
-        watched$.next(filter);
+        states$.next(states);
 
         expect(reads.slice(-2)).toEqual([
           'ready, shows-movies this week: 2, shown week',
           'loading, shows-movies this week: 2, other week',
         ]);
 
-        history.release();
+        store.release();
         await nextOf(statusOf(reading), 'ready');
 
         expect(reads.at(-1)).toBe(ready);
@@ -520,30 +535,36 @@ describe('store: useCalendarWeek', () => {
     });
   });
 
-  describe('watched filter', () => {
-    it.each(['fade', 'hide'] as const)(
-      'should read loading under %s until the history is known',
-      async (filter) => {
+  describe('eye', () => {
+    it.each(
+      [
+        [{ watched: 'fade' }, WATCHED_MOVIES_URL],
+        [{ watched: 'hide' }, WATCHED_MOVIES_URL],
+        [{ watchlisted: 'hide' }, WATCHLIST_URL],
+      ] as const,
+    )(
+      'should read loading under %j until the store it needs is known',
+      async (states, url) => {
         serveTwoMovies();
-        const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
+        const store = holdRequest({ method: 'get', url });
         const { filtered, unfiltered } = await renderStore(() => ({
           filtered: useCalendarWeek({
             week: valueObservable(THIS_WEEK),
-            watched: valueObservable(filter),
+            states: valueObservable(states),
           }),
           unfiltered: useCalendarWeek({
             week: valueObservable(THIS_WEEK),
-            watched: valueObservable(null),
+            states: valueObservable({}),
           }),
         }));
         const kinds = kindsOf(statusOf(filtered.reading));
 
-        await history.requested;
+        await store.requested;
         await nextOf(statusOf(unfiltered.reading), 'ready');
 
         expect(kinds).toEqual(['loading']);
 
-        history.release();
+        store.release();
         await nextOf(statusOf(filtered.reading), 'ready');
 
         expect(kinds).toEqual(['loading', 'ready']);
@@ -552,22 +573,31 @@ describe('store: useCalendarWeek', () => {
 
     it.each(
       [
-        [null, [
+        [{}, [
           { entry: MovieMatrixMappedMock.key, isFaded: false },
           { entry: MovieHereticMappedMock.key, isFaded: false },
         ]],
-        ['fade', [
+        [{ watched: 'fade' }, [
           { entry: MovieMatrixMappedMock.key, isFaded: false },
           { entry: MovieHereticMappedMock.key, isFaded: true },
         ]],
-        ['hide', [{ entry: MovieMatrixMappedMock.key, isFaded: false }]],
+        [{ watched: 'hide' }, [
+          { entry: MovieMatrixMappedMock.key, isFaded: false },
+        ]],
+        [{ watchlisted: 'fade' }, [
+          { entry: MovieMatrixMappedMock.key, isFaded: true },
+          { entry: MovieHereticMappedMock.key, isFaded: false },
+        ]],
+        [{ watchlisted: 'hide' }, [
+          { entry: MovieHereticMappedMock.key, isFaded: false },
+        ]],
       ] as const,
-    )('should show the watched movie under %s', async (
-      filter,
+    )('should show a watched movie and one on the watchlist under %j', async (
+      states,
       items,
     ) => {
       serveTwoMovies();
-      const { reading } = await readWeek({ filter });
+      const { reading } = await readWeek({ states });
 
       const ready = await nextOf(statusOf(reading), 'ready');
 
@@ -578,7 +608,7 @@ describe('store: useCalendarWeek', () => {
 
     it('should keep the day hide empties of its one watched movie in the seven days, with no entries', async () => {
       serveCalendarRows(CalendarMoviesResponseMock);
-      const { reading } = await readWeek({ filter: 'hide' });
+      const { reading } = await readWeek({ states: { watched: 'hide' } });
 
       const ready = await nextOf(statusOf(reading), 'ready');
 

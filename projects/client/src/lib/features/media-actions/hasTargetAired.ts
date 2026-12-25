@@ -1,6 +1,6 @@
-import type { QuickActionsTarget } from '../QuickActionsProps.ts';
-import { canAddPlay } from './canAddPlay.ts';
-import { hasAirDatePassed } from './hasAirDatePassed.ts';
+import type { QuickActionsTarget } from './components/QuickActionsProps.ts';
+import { canAddPlay } from './_internal/canAddPlay.ts';
+import { hasAirDatePassed } from './_internal/hasAirDatePassed.ts';
 
 type ShowTarget = Extract<QuickActionsTarget, { type: 'show' }>;
 type SeasonTarget = Extract<QuickActionsTarget, { type: 'season' }>;

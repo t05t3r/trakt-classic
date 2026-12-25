@@ -1,29 +1,23 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
+import type {
+  NeverEmptyStatus,
+  SectionStatus,
+} from '$lib/components/feedback/SectionStatus.ts';
 import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
-import { isWatchedInHistory } from '$lib/features/media-actions/isWatchedInHistory.ts';
-import type { MediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import { toWatchedRows, type ToWatchedRowsParams } from './toWatchedRows.ts';
-
-export type TargetCard = { card: Pick<MediaCard, 'target'> };
+import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import { applyEye, type EyedRows } from './applyEye.ts';
+import type { EyeJudge, TargetCard } from './stores/useEyeJudge.ts';
 
 export type WatchedCard<C extends TargetCard> = C & {
   isFaded: boolean;
   droppedAt?: Date;
 };
 
-type ToWatchedCardsParams<C extends TargetCard> =
-  & Pick<ToWatchedRowsParams<C, UserHistory>, 'status' | 'filter' | 'isEmpty'>
-  & {
-    historyStatus: SectionStatus<UserHistory>;
-    // No card carries a dropped date when omitted.
-    dropped?: UserDropped;
-  };
-
-// The card's target is the one its Watch writes, so the eye reads the same item.
-function isCardWatched({ card }: TargetCard, history: UserHistory): boolean {
-  return isWatchedInHistory({ target: card.target, history });
-}
+type ToWatchedCardsParams<C extends TargetCard> = {
+  status: SectionStatus<ReadonlyArray<C>>;
+  judge: NeverEmptyStatus<EyeJudge<C>>;
+  // Undefined until known; no card carries a dropped date then.
+  dropped: UserDropped | undefined;
+};
 
 function droppedAtOf(
   { card: { target } }: TargetCard,
@@ -33,23 +27,17 @@ function droppedAtOf(
 }
 
 export function toWatchedCards<C extends TargetCard>(
-  { status, filter, historyStatus, dropped, isEmpty }: ToWatchedCardsParams<C>,
-): SectionStatus<ReadonlyArray<WatchedCard<C>>> {
-  const rows = toWatchedRows({
-    status,
-    filter,
-    known: historyStatus,
-    isWatched: isCardWatched,
-    isEmpty,
+  { status, judge, dropped }: ToWatchedCardsParams<C>,
+): EyedRows<WatchedCard<C>> {
+  const { status: eyed, isEmptiedByHide } = applyEye({ status, judge });
+  if (eyed.kind !== 'ready') return { status: eyed, isEmptiedByHide };
+  if (isEmpty(eyed.data)) return { status: { kind: 'empty' }, isEmptiedByHide };
+
+  const cards = eyed.data.map(({ item, isFaded }) => {
+    const droppedAt = droppedAtOf(item, dropped);
+
+    return { ...item, isFaded, ...(droppedAt && { droppedAt }) };
   });
-  if (rows.kind !== 'ready') return rows;
 
-  return {
-    kind: 'ready',
-    data: rows.data.map(({ item, isFaded }) => {
-      const droppedAt = droppedAtOf(item, dropped);
-
-      return { ...item, isFaded, ...(droppedAt && { droppedAt }) };
-    }),
-  };
+  return { status: { kind: 'ready', data: cards }, isEmptiedByHide };
 }

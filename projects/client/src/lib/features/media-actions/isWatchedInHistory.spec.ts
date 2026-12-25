@@ -1,23 +1,17 @@
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
+import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
 import { USER_HISTORY } from '$mocks/data/users/USER_HISTORY.ts';
+import { seasonOf } from '$test/beds/media-actions/seasonOf.ts';
 import { describe, expect, it } from 'vitest';
 import {
   isWatchedInHistory,
   type WatchedInHistoryTarget,
 } from './isWatchedInHistory.ts';
-
-function siloSeason({ number, aired }: { number: number; aired: number }) {
-  return {
-    ...SILO_SEASON_ACTIONS_TARGET,
-    number,
-    episodes: { count: aired, aired },
-  };
-}
 
 function isWatched(target: WatchedInHistoryTarget) {
   return isWatchedInHistory({ target, history: USER_HISTORY });
@@ -59,20 +53,21 @@ describe('isWatchedInHistory', () => {
     });
 
     it('should read a season with as many plays as aired episodes as watched', () => {
-      expect(isWatched(siloSeason({ number: 1, aired: 1 }))).toBe(true);
+      expect(isWatched(seasonOf({ show: SILO.id, number: 1, aired: 1 }))).toBe(
+        true,
+      );
     });
 
     it('should read a season with more plays than aired episodes as watched', () => {
       expect(
-        isWatched({
-          ...siloSeason({ number: 1, aired: 7 }),
-          show: { id: DEVS.id },
-        }),
+        isWatched(seasonOf({ show: DEVS.id, number: 1, aired: 7 })),
       ).toBe(true);
     });
 
     it('should read a season with no aired episodes as unwatched', () => {
-      expect(isWatched(siloSeason({ number: 2, aired: 0 }))).toBe(false);
+      expect(isWatched(seasonOf({ show: SILO.id, number: 2, aired: 0 }))).toBe(
+        false,
+      );
     });
 
     it('should read a season of a show never watched as unwatched', () => {

@@ -7,15 +7,23 @@ import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
 import { ForeignListItemsResponseMock } from '$mocks/data/lists/response/ForeignListItemsResponseMock.ts';
 import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
+import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
+import { SILO } from '$mocks/data/media-actions/SILO.ts';
+import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
+import { ShowSiloSeasonFourResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonFourResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
+import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { showListItem } from '$test/beds/request/showListItem.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
@@ -222,6 +230,94 @@ describe('section: ListDetailPage', () => {
     );
     expect([isTriggerChanged('Sort: List order'), isGearDotted()])
       .toEqual([false, false]);
+  });
+
+  describe('eye', () => {
+    // Held by none of the user's stores.
+    const UNKNOWN_ID = 999_999;
+
+    // A rated card of each kind, and undated ones.
+    const ROWS = [
+      movieListItem(HERETIC.id),
+      showListItem(SILO.id),
+      showListItem(UNKNOWN_ID, { title: 'Undated show', first_aired: null }),
+      {
+        ...showListItem(SILO.id),
+        type: 'season',
+        season: SeasonSiloResponseMock,
+      },
+      {
+        ...showListItem(SILO.id),
+        type: 'season',
+        season: ShowSiloSeasonFourResponseMock,
+      },
+      {
+        ...showListItem(SILO.id),
+        type: 'episode',
+        episode: EpisodeSiloResponseMock,
+      },
+      {
+        ...showListItem(SILO.id),
+        type: 'episode',
+        episode: {
+          ...EpisodeSiloResponseMock,
+          ids: { trakt: UNKNOWN_ID },
+          title: 'Undated',
+          first_aired: null,
+        },
+      },
+    ].map((row, id) => ({ ...row, id }));
+
+    const renderRows = (search: string) => {
+      servePaged({ url: FOREIGN.itemsRead.url, body: ROWS });
+
+      return renderPage({
+        ...FOREIGN,
+        pagePath: `${FOREIGN.pagePath}${search}`,
+      });
+    };
+
+    it('should fade the rated cards of every kind', async () => {
+      const container = await renderRows('?fade=rated');
+
+      await waitFor(() =>
+        expect(posterCards(container)).toEqual([
+          { name: 'Heretic', isFaded: true },
+          { name: 'Silo', isFaded: true },
+          { name: 'Undated show', isFaded: false },
+          { name: 'Silo Season 1', isFaded: true },
+          { name: 'Silo Season 4', isFaded: false },
+          { name: 'Silo 1x01 Freedom Day', isFaded: true },
+          { name: 'Silo 1x01 Undated', isFaded: false },
+        ])
+      );
+    });
+
+    it('should hide the rated cards of every kind', async () => {
+      const container = await renderRows('?hide=rated');
+
+      await waitFor(() =>
+        expect(posterCards(container)).toEqual([
+          { name: 'Undated show', isFaded: false },
+          { name: 'Silo Season 4', isFaded: false },
+          { name: 'Silo 1x01 Undated', isFaded: false },
+        ])
+      );
+    });
+
+    it('should hide a card that a faded state matches too, and ignore an unknown one', async () => {
+      const container = await renderRows(
+        '?fade=watched,noreleasedate&hide=rated,other',
+      );
+
+      await waitFor(() =>
+        expect(posterCards(container)).toEqual([
+          { name: 'Undated show', isFaded: true },
+          { name: 'Silo Season 4', isFaded: true },
+          { name: 'Silo 1x01 Undated', isFaded: true },
+        ])
+      );
+    });
   });
 
   describe('cover', () => {

@@ -1,4 +1,4 @@
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
   type ListItemCard,
   toListItemCard,
@@ -39,7 +39,7 @@ export type SearchResultsReading =
 
 type UseSearchResultsParams = {
   values: SearchResultsValues;
-  watched: Observable<WatchedFilter | null>;
+  states: Observable<EyeStates>;
   replacePage: (page: number) => void;
 };
 
@@ -61,7 +61,7 @@ function readPage<E>(
 }
 
 export function useSearchResults(
-  { values, watched, replacePage }: UseSearchResultsParams,
+  { values, states, replacePage }: UseSearchResultsParams,
 ): Observable<SearchResultsReading> {
   const { kind, page } = values;
   const paging = { page, limit: RESULTS_PAGE_SIZE };
@@ -79,7 +79,7 @@ export function useSearchResults(
         pageSize: RESULTS_PAGE_SIZE,
         toCard: toListItemCard,
         toCover: toListItemCover,
-        watched,
+        states,
         replacePage,
       }).pipe(map((reading) => ({ kind, ...reading })));
     case 'people':

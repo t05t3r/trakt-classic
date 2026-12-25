@@ -36,6 +36,7 @@ const gear = () => screen.getByRole('button', { name: 'Options' });
 
 const EMPTY = "You haven't rated anything yet.";
 const EMPTY_FILTERED = 'Nothing matches these filters.';
+const EMPTY_FILTERED_PAGE = 'Nothing on this page matches these filters.';
 
 beforeEach(() => {
   stubClientRects();
@@ -192,16 +193,49 @@ describe('section: RatingsPage', () => {
       },
     );
 
-    it('should give the filtered copy when a hide leaves none of the page', async () => {
-      servePaged({
-        url: USER_RATINGS_URL,
-        body: UserRatingsResponseMock.slice(0, 1),
-      });
-      await renderPage({ search: '?hide=watched' });
+    it.each([
+      {
+        of: 'the one page',
+        filters: '',
+        hidden: 'watched',
+        pageCount: 1,
+        text: EMPTY_FILTERED,
+      },
+      {
+        of: 'a page',
+        filters: '',
+        hidden: 'rated',
+        pageCount: 3,
+        text: EMPTY_FILTERED_PAGE,
+      },
+      {
+        of: "a type's page",
+        filters: 'movies/all',
+        hidden: 'rated',
+        pageCount: 3,
+        text: EMPTY_FILTERED_PAGE,
+      },
+      {
+        of: "a rating's page",
+        filters: 'all/10',
+        hidden: 'rated',
+        pageCount: 3,
+        text: EMPTY_FILTERED_PAGE,
+      },
+    ])(
+      'should say "$text" when a hide of $hidden leaves none of $of of $pageCount',
+      async ({ filters, hidden, pageCount, text }) => {
+        servePaged({
+          url: USER_RATINGS_URL,
+          body: UserRatingsResponseMock.slice(0, 1),
+          pageCount,
+        });
+        await renderPage({ filters, search: `?hide=${hidden}` });
 
-      expect(await screen.findByText(EMPTY_FILTERED)).toBeInTheDocument();
-      expect(screen.queryByText(EMPTY)).toBeNull();
-    });
+        expect(await screen.findByText(text)).toBeInTheDocument();
+        expect(screen.queryByText(EMPTY)).toBeNull();
+      },
+    );
 
     it('should say nothing was rated when a hide meets no ratings', async () => {
       servePaged({ url: USER_RATINGS_URL, body: [] });

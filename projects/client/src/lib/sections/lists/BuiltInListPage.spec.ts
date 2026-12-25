@@ -6,6 +6,7 @@ import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
@@ -22,12 +23,15 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
+import { movieListItem } from '$test/beds/request/movieListItem.ts';
+import { pageIds } from '$test/beds/request/pageIds.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import {
   pagedResponse,
   type PagedResponseParams,
 } from '$test/beds/request/pagedResponse.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -342,13 +346,59 @@ describe('section: BuiltInListPage', () => {
           .toBeVisible();
       });
 
-      it('should show the filtered empty text once hide-watched removes every card', async () => {
-        serveWatchlist({ body: WatchedWatchlistResponseMock });
+      it.each(
+        [
+          {
+            search: '?hide=watched',
+            pageCount: 1,
+            text: 'Nothing matches these filters.',
+          },
+          {
+            search: '?hide=watched',
+            pageCount: 3,
+            text: 'Nothing on this page matches these filters.',
+          },
+          {
+            search: '?display=movie&hide=watched',
+            pageCount: 3,
+            text: 'Nothing on this page matches these filters.',
+          },
+        ],
+      )(
+        'should say "$text" once $search removes every card of a page of $pageCount',
+        async ({ search, pageCount, text }) => {
+          serveWatchlist({ body: WatchedWatchlistResponseMock, pageCount });
+          await renderPage({ search });
+
+          expect(await screen.findByText(text)).toBeVisible();
+          expect(screen.queryByText('Your watchlist is empty.')).toBeNull();
+        },
+      );
+
+      it('should put an empty page of several down to the hide, not to the genre filter', async () => {
+        // Under a genre the pages come from a count of every item.
+        serveTwoPages({
+          url: USER_WATCHLIST_URL,
+          first: pageIds({ page: 1, pageSize: LIST_PAGE_SIZE + 1 }).map(
+            movieListItem,
+          ),
+          second: () => pagedResponse({ body: [] }),
+        });
+        await renderPage({ search: '?genres=drama&hide=released' });
+
+        expect(
+          await screen.findByText(
+            'Nothing on this page matches these filters.',
+          ),
+        ).toBeVisible();
+      });
+
+      it('should show the empty text for an empty watchlist under a hide', async () => {
+        serveWatchlist({ body: [] });
         await renderPage({ search: '?hide=watched' });
 
-        expect(await screen.findByText('Nothing matches these filters.'))
+        expect(await screen.findByText('Your watchlist is empty.'))
           .toBeVisible();
-        expect(screen.queryByText('Your watchlist is empty.')).toBeNull();
       });
     });
 

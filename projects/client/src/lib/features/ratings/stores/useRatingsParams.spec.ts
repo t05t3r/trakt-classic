@@ -180,6 +180,16 @@ describe('store: useRatingsParams', () => {
   });
 
   describe('watched', () => {
+    it('should read every eye state the URL holds', async () => {
+      openAt(`${RATINGS_PATH}?fade=watched&hide=dropped`);
+      const params = await renderParams();
+
+      expect(await firstValueFrom(params.states)).toEqual({
+        watched: 'fade',
+        dropped: 'hide',
+      });
+    });
+
     it('should read ?hide=watched as hide', async () => {
       openAt(`${RATINGS_PATH}?hide=watched`);
       const params = await renderParams();
