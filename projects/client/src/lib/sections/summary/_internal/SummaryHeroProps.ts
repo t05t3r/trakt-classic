@@ -11,8 +11,6 @@ export type SummaryHeroProps = {
   titleHref?: Pathname;
   sxe?: string;
   year: number | Nil;
-  // Shown only once hydrated, since a date-derived year reads the viewer's time zone.
-  yearZoned?: boolean;
   certification?: string | Nil;
   // The page shown, ahead of the crumbs, on a page under the title's own.
   current?: string;

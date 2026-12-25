@@ -26,7 +26,6 @@ export function toSeasonStatsRows(
         pattern: 'd MMMM yyyy',
         network: show.network,
       }),
-      zoned: true,
     },
     {
       key: 'runtime',

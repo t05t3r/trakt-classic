@@ -10,7 +10,6 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { follows } from '$test/beds/dom/follows.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '$test/beds/progress/openSeasons.ts';
 import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
@@ -223,10 +222,13 @@ describe('component: ProgressRow', () => {
   });
 
   it('should draw the last episode watched on its own line under its stats, above its seasons', async () => {
+    fixNow(new Date('2025-01-21T07:04:00.000Z'));
     const row = await renderRow();
 
     const pill = within(row).getByRole('link', { name: /^Last watched/ });
-    expect(pill).toHaveTextContent(/^Last watched 1x05 "Episode 5"$/);
+    expect(pill).toHaveTextContent(
+      /^Last watched 1x05 "Episode 5" 10 hours ago$/,
+    );
     expect(pill.previousElementSibling).toHaveClass('trakt-stat-row');
     expect(pill.nextElementSibling).toHaveClass('trakt-seasons-controls');
   });
@@ -393,7 +395,6 @@ describe('component: ProgressRow', () => {
         lastWatchedAt: new Date('2025-01-02T10:00:00Z'),
       },
     });
-    emulateHydrated();
 
     viewport.enter(row);
 
@@ -485,16 +486,11 @@ describe('component: ProgressRow', () => {
       expect(row.classList.contains('is-dropped')).toBe(true);
     });
 
-    it('should give the day it was dropped in its status, once hydrated', async () => {
+    it('should give the day it was dropped in its status', async () => {
       const row = await renderRow({ droppedAt: DROPPED_AT });
       const title = assertDefined(
         row.querySelector<HTMLElement>('.row-title'),
       );
-
-      expect(await within(title).findByRole('button', { name: 'Dropped' }))
-        .toBeVisible();
-
-      emulateHydrated();
 
       expect(
         await within(title).findByRole('button', {
@@ -520,8 +516,9 @@ describe('component: ProgressRow', () => {
       expect(row.querySelector('.trakt-stat-row'))
         .not.toHaveTextContent(/left$/);
       expect(rowCard(row)).toHaveAttribute('data-type', 'show');
-      expect(await within(row).findByRole('button', { name: 'Dropped' }))
-        .toBeVisible();
+      expect(
+        await within(row).findByRole('button', { name: 'Dropped 1 Feb 2024' }),
+      ).toBeVisible();
     });
   });
 });

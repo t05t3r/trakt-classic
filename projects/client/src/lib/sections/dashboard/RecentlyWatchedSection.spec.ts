@@ -20,7 +20,6 @@ import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
@@ -289,16 +288,11 @@ describe('section: RecentlyWatchedSection', () => {
         .toHaveAccessibleName('1x01 Freedom Day');
     });
 
-    it("should caption an episode with its type, then the play's date once the page has hydrated", async () => {
+    it("should caption an episode with its type, then the play's date", async () => {
       const { episode } = await readyFixtureCards();
-      expect(captionTags(episode)).toEqual(['Series Premiere']);
 
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(captionTags(episode))
-          .toEqual(['Series Premiere', '31 Jan 2025 23:12'])
-      );
+      expect(captionTags(episode))
+        .toEqual(['Series Premiere', '31 Jan 2025 23:12']);
       expect(captionLine(episode).querySelector('.trakt-caption-tag'))
         .toHaveTextContent('31 Jan 2025 23:12');
     });
@@ -306,21 +300,14 @@ describe('section: RecentlyWatchedSection', () => {
     it("should seat an episode's tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
       const { episode } = await readyFixtureCards();
 
-      emulateHydrated();
-
-      await waitFor(() => expect(captionTags(episode)).toHaveLength(2));
+      expect(captionTags(episode)).toHaveLength(2);
       expect(captionTextOutsideTags(episode)).toBe('');
     });
 
-    it("should caption a movie with the play's date only, once the page has hydrated", async () => {
+    it("should caption a movie with the play's date only", async () => {
       const { movie } = await readyFixtureCards();
-      expect(captionTags(movie)).toEqual([]);
 
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(captionTags(movie)).toEqual(['31 Jan 2025 23:12'])
-      );
+      expect(captionTags(movie)).toEqual(['31 Jan 2025 23:12']);
       expect(movie.querySelector('.trakt-episode-type-tag')).toBeNull();
     });
 

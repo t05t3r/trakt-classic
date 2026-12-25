@@ -3,12 +3,11 @@ import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/ma
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { SILO_FIRST_EPISODE } from '$mocks/data/summary/shows/silo/SILO_FIRST_EPISODE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
-import { waitFor, within } from '@testing-library/svelte';
+import { within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import ProgressRowCard from './ProgressRowCard.svelte';
@@ -52,23 +51,14 @@ describe('component: ProgressRowCard', () => {
       expect(card).toHaveAttribute('data-show-line', 'phone');
     });
 
-    it('should tag the episode with its type alone, then its air time once the page has hydrated, its art left bare', async () => {
+    it('should tag the episode with its type, then its air time, its art left bare', async () => {
       const { card } = await renderCard();
 
       expect(card.querySelector('.trakt-art-corner-tag')).toBeNull();
       expect(card.querySelectorAll('.trakt-episode-type-tag')).toHaveLength(1);
       expect(captionLine(card).querySelectorAll('.trakt-episode-type-tag'))
         .toHaveLength(1);
-      expect(captionTags(card)).toEqual(['Season Finale']);
-
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(captionTags(card)).toEqual([
-          'Season Finale',
-          '30 Jun 2023 01:00',
-        ])
-      );
+      expect(captionTags(card)).toEqual(['Season Finale', '30 Jun 2023 01:00']);
     });
 
     it.each(
@@ -76,13 +66,16 @@ describe('component: ProgressRowCard', () => {
         { type: 'series_premiere', tag: 'Series Premiere' },
         { type: 'season_premiere', tag: 'Season Premiere' },
       ] as const,
-    )('should tag a $type as "$tag"', async ({ type, tag }) => {
-      const { card } = await renderCard({
-        nextEpisode: { ...SILO_FIRST_EPISODE, type },
-      });
+    )(
+      'should tag a $type as "$tag", before its air time',
+      async ({ type, tag }) => {
+        const { card } = await renderCard({
+          nextEpisode: { ...SILO_FIRST_EPISODE, type },
+        });
 
-      expect(captionTags(card)).toEqual([tag]);
-    });
+        expect(captionTags(card)).toEqual([tag, '5 May 2023 01:00']);
+      },
+    );
 
     it("should show the new episode's card once the next episode changes", async () => {
       const { rerender, cardNow } = await renderCard({

@@ -1,4 +1,3 @@
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import type { StatsRow } from './StatsRow.ts';
@@ -43,8 +42,9 @@ const PREMIERED: StatsRow = {
   key: 'premiered',
   label: 'Premiered',
   values: [{ key: 'premiered', text: '5 May 2023' }],
-  zoned: true,
 };
+
+const NO_WRITERS: StatsRow = { key: 'writers', label: 'Writers', values: [] };
 
 function rowText(label: string) {
   return screen.getByText(label).closest('li')?.textContent;
@@ -64,6 +64,12 @@ describe('AdditionalStats', () => {
     render(AdditionalStats, { props: { rows: [GENRES, RUNTIME] } });
 
     expect(screen.getByRole('list')).toHaveAttribute('role', 'list');
+  });
+
+  it('should set the value after its label', () => {
+    render(AdditionalStats, { props: { rows: [PREMIERED] } });
+
+    expect(rowText('Premiered')).toBe('Premiered5 May 2023');
   });
 
   it('should join the values with commas', () => {
@@ -106,9 +112,7 @@ describe('AdditionalStats', () => {
   });
 
   it('should leave out a row with no values', () => {
-    const empty: StatsRow = { key: 'writers', label: 'Writers', values: [] };
-
-    render(AdditionalStats, { props: { rows: [empty, GENRES] } });
+    render(AdditionalStats, { props: { rows: [NO_WRITERS, GENRES] } });
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByText('Writers')).toBeNull();
@@ -120,35 +124,11 @@ describe('AdditionalStats', () => {
     expect(container.querySelector('.trakt-additional-stats')).toBeNull();
   });
 
-  describe('zoned rows', () => {
-    it('should leave a zoned row out until the app hydrates', async () => {
-      render(AdditionalStats, { props: { rows: [PREMIERED, GENRES] } });
-
-      expect(screen.queryByText('Premiered')).toBeNull();
-
-      emulateHydrated();
-
-      expect(await screen.findByText('Premiered')).toBeInTheDocument();
-      expect(rowText('Premiered')).toBe('Premiered5 May 2023');
+  it('should render no list when no row has a value', () => {
+    const { container } = render(AdditionalStats, {
+      props: { rows: [NO_WRITERS] },
     });
 
-    it('should render a row with no zone before and after hydration', async () => {
-      render(AdditionalStats, { props: { rows: [PREMIERED, GENRES] } });
-
-      expect(rowText('Genres')).toBe('GenresAction, Drama');
-
-      emulateHydrated();
-      await screen.findByText('Premiered');
-
-      expect(rowText('Genres')).toBe('GenresAction, Drama');
-    });
-
-    it('should render no list while its only rows are zoned', () => {
-      const { container } = render(AdditionalStats, {
-        props: { rows: [PREMIERED] },
-      });
-
-      expect(container.querySelector('.trakt-additional-stats')).toBeNull();
-    });
+    expect(container.querySelector('.trakt-additional-stats')).toBeNull();
   });
 });

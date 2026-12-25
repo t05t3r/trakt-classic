@@ -32,7 +32,6 @@ describe('toEpisodeHead', () => {
       title: 'Freedom Day',
       sxe: '1x01',
       year: 2023,
-      yearZoned: true,
       certification: 'TV-MA',
       crumbs: [
         { href: '/shows/silo', label: 'Silo' },

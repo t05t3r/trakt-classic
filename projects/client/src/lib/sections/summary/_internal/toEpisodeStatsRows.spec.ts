@@ -43,14 +43,6 @@ describe('toEpisodeStatsRows', () => {
     ]);
   });
 
-  it('should mark only the first airing as zoned', () => {
-    expect(
-      toEpisodeStatsRows(SILO_PILOT)
-        .filter((row) => row.zoned)
-        .map((row) => row.key),
-    ).toEqual(['aired']);
-  });
-
   it("should hand the episode's runtime on in minutes", () => {
     const episode = { ...EpisodeSiloMappedMock, runtime: 54 };
 

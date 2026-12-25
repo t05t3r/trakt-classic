@@ -1,9 +1,8 @@
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { follows } from '$test/beds/dom/follows.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
 import SummaryHero from './SummaryHero.svelte';
 
@@ -65,19 +64,6 @@ describe('component: SummaryHero', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       /^Top Gun: Maverick$/,
     );
-  });
-
-  it('should leave a zoned year out until the app hydrates', async () => {
-    render(SummaryHero, {
-      props: { backdrop: BACKDROP, title: 'FROM', year: 2022, yearZoned: true },
-    });
-    const title = screen.getByRole('heading', { level: 1 });
-
-    expect(title).toHaveTextContent(/^FROM$/);
-
-    emulateHydrated();
-
-    await waitFor(() => expect(title).toHaveTextContent('FROM 2022'));
   });
 
   it('should put the certification in the title after the year', () => {

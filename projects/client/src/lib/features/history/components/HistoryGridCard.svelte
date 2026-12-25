@@ -3,15 +3,9 @@
   import type { HistoryRow } from '$lib/features/history/stores/useHistoryItems.ts';
   import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
   import type { UserGridCardProps } from '$lib/features/media-card/components/UserGridCardProps.ts';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
 
   const { row, art }: { row: HistoryRow; art?: UserGridCardProps['art'] } =
     $props();
-
-  const hydrated = useHydrated();
-
-  // A play's day is the viewer's, which the server cannot know.
-  const line = $derived($hydrated ? watched : undefined);
 </script>
 
 {#snippet watched()}
@@ -30,5 +24,5 @@
   playedAt={row.entry.watchedAt}
   hasPlay
   isFaded={row.isFaded}
-  lines={[line]}
+  lines={[watched]}
 />

@@ -5,7 +5,6 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import HeroBackdrop from '$lib/features/image/components/HeroBackdrop.svelte';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import HeroTag from './_internal/HeroTag.svelte';
   import type { SummaryHeroProps } from './_internal/SummaryHeroProps.ts';
 
@@ -15,7 +14,6 @@
     titleHref,
     sxe,
     year,
-    yearZoned,
     certification,
     current,
     crumbs = [],
@@ -25,7 +23,6 @@
     neighbours,
   }: SummaryHeroProps = $props();
 
-  const hydrated = useHydrated();
   const hasPages = $derived(Boolean(current) || crumbs.length > 0);
 </script>
 
@@ -84,7 +81,7 @@
             {:else}
               {@render titleText()}
             {/if}
-            {#if year != null && (!yearZoned || $hydrated)}
+            {#if year != null}
               <span class="hero-year">{year}</span>
             {/if}{#if certification}
               <Certification {certification} />

@@ -9,14 +9,13 @@ import { movieOn } from '$test/beds/calendar/movieOn.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { fadeCells } from '$test/beds/media/fadeCells.ts';
 import { describeRowFade } from '$test/beds/media-card/describeRowFade.ts';
 import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTagColors } from '$test/beds/media-card/captionTagColors.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
-import { waitFor, within } from '@testing-library/svelte';
+import { within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import CalendarCard from './CalendarCard.svelte';
 
@@ -50,38 +49,30 @@ describe('component: CalendarCard', () => {
   );
 
   it("should tag an episode with its type, its air time and its show's network, in that order", async () => {
-    emulateHydrated();
-
     const card = await renderCard({
       entry: SILO_CALENDAR_EPISODE,
       isFaded: false,
     });
 
-    await waitFor(() =>
-      expect(captionTags(card)).toEqual([
-        'Series Premiere',
-        '12:00',
-        'Apple TV+',
-      ])
-    );
+    expect(captionTags(card)).toEqual([
+      'Series Premiere',
+      '12:00',
+      'Apple TV+',
+    ]);
     expect(captionTagColors(card)).toEqual([null, 'accent', 'generic']);
   });
 
   it("should seat the episode's tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
-    emulateHydrated();
-
     const card = await renderCard({
       entry: SILO_CALENDAR_EPISODE,
       isFaded: false,
     });
 
-    await waitFor(() => expect(captionTags(card)).toHaveLength(3));
+    expect(captionTags(card)).toHaveLength(3);
     expect(captionTextOutsideTags(card)).toBe('');
   });
 
   it("should leave a show with no network out of the episode's tags", async () => {
-    emulateHydrated();
-
     const card = await renderCard({
       entry: {
         ...SILO_CALENDAR_EPISODE,
@@ -90,9 +81,7 @@ describe('component: CalendarCard', () => {
       isFaded: false,
     });
 
-    await waitFor(() =>
-      expect(captionTags(card)).toEqual(['Series Premiere', '12:00'])
-    );
+    expect(captionTags(card)).toEqual(['Series Premiere', '12:00']);
   });
 
   it('should give a movie no tags', async () => {
@@ -108,7 +97,7 @@ describe('component: CalendarCard', () => {
     { side: 'east', zone: 'Asia/Tokyo', time: '21:00' },
     { side: 'west', zone: 'America/New_York', time: '08:00' },
   ])(
-    "should show the air time in the viewer's zone, $side of UTC, once the page has hydrated, as plain text",
+    "should show the air time in the viewer's zone, $side of UTC, as plain text",
     async ({ zone, time }) => {
       setTimeZone(zone);
 
@@ -116,17 +105,8 @@ describe('component: CalendarCard', () => {
         entry: SILO_CALENDAR_EPISODE,
         isFaded: false,
       });
-      expect(captionTags(card)).toEqual(['Series Premiere', 'Apple TV+']);
 
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(captionTags(card)).toEqual([
-          'Series Premiere',
-          time,
-          'Apple TV+',
-        ])
-      );
+      expect(captionTags(card)).toEqual(['Series Premiere', time, 'Apple TV+']);
       expect(within(captionLine(card)).queryByRole('button')).toBeNull();
     },
   );

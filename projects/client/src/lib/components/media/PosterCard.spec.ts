@@ -64,6 +64,12 @@ function renderCard(props: Partial<PosterCardProps> = {}) {
   return { root, posterLink: root.querySelector('a.poster') };
 }
 
+const titleRows = (root: HTMLElement) =>
+  Array.from(
+    root.querySelectorAll('.titles > *'),
+    (row) => [row.tagName, row.textContent.trim()],
+  );
+
 describe('component: PosterCard', () => {
   describe('dropped', () => {
     it('should mark a dropped card and set the badge inside the poster link', () => {
@@ -295,38 +301,25 @@ describe('component: PosterCard', () => {
       expect(link).toHaveClass('ellipsis');
     });
 
-    it("should set the show line first and the caller's line second", () => {
-      const { root } = renderCard({
-        media: EPISODE,
-        showHref: '/shows/silo',
-        lines: [sort],
-      });
+    it.each<{ media: PosterCardMedia; title: string }>([
+      { media: EPISODE, title: '2x03 Solo' },
+      { media: { type: 'season', show: 'Silo', number: 3 }, title: 'Season 3' },
+    ])(
+      "should set the show line first and the caller's line second under $title",
+      ({ media, title }) => {
+        const { root } = renderCard({
+          media,
+          showHref: '/shows/silo',
+          lines: [sort],
+        });
 
-      expect(
-        Array.from(
-          root.querySelectorAll('.titles > *'),
-          (child) => [child.tagName, child.textContent.trim()],
-        ),
-      ).toEqual([['H3', '2x03 Solo'], ['H4', 'Silo'], [
-        'H4',
-        'Added 3 days ago',
-      ]]);
-    });
-
-    it("should hold the caller's line blank under the show line while it is empty", () => {
-      const { root } = renderCard({
-        media: { type: 'season', show: 'Silo', number: 3 },
-        showHref: '/shows/silo',
-        lines: [undefined],
-      });
-
-      expect(
-        Array.from(
-          root.querySelectorAll('.card-subtitle'),
-          (line) => [line.tagName, line.textContent],
-        ),
-      ).toEqual([['H4', 'Silo'], ['DIV', '\u00a0']]);
-    });
+        expect(titleRows(root)).toEqual([
+          ['H3', title],
+          ['H4', 'Silo'],
+          ['H4', 'Added 3 days ago'],
+        ]);
+      },
+    );
 
     it('should set the leading snippet inside the show line, before the name', () => {
       renderCard({ media: EPISODE, showHref: '/shows/silo', showLead });
@@ -339,11 +332,11 @@ describe('component: PosterCard', () => {
     it('should draw no show line without a show link', () => {
       const { root } = renderCard({
         media: EPISODE,
-        lines: [undefined, undefined],
+        lines: [sort],
       });
 
-      expect(root.querySelectorAll('.card-subtitle')).toHaveLength(2);
-      expect(cardLines(root)).toEqual([]);
+      expect(root.querySelectorAll('.card-subtitle')).toHaveLength(1);
+      expect(cardLines(root)).toEqual(['Added 3 days ago']);
     });
 
     it('should draw no show line on a movie or show card', () => {
@@ -358,7 +351,7 @@ describe('component: PosterCard', () => {
 
       expectTypeOf<Base & Show & { lines: readonly [Snippet] }>()
         .toExtend<PosterCardProps>();
-      expectTypeOf<Base & Show & { lines: readonly [Snippet, undefined] }>()
+      expectTypeOf<Base & Show & { lines: readonly [Snippet, Snippet] }>()
         .not.toExtend<PosterCardProps>();
       expectTypeOf<Base & Show & { subtitle: Snippet }>().not
         .toExtend<PosterCardProps>();
@@ -425,12 +418,10 @@ describe('component: PosterCard', () => {
     it('should set the chips under the name', () => {
       const { root } = renderCard({ ...PERSON, chips });
 
-      expect(
-        Array.from(
-          root.querySelectorAll('.titles > *'),
-          (child) => child.textContent.trim(),
-        ),
-      ).toEqual(['Hugh Grant', 'Age 66']);
+      expect(titleRows(root)).toEqual([
+        ['H3', 'Hugh Grant'],
+        ['DIV', 'Age 66'],
+      ]);
     });
 
     it('should show the name alone without chips', () => {
@@ -495,81 +486,58 @@ describe('component: PosterCard', () => {
       expect(cardLines(root)).toEqual([]);
     });
 
-    it('should render both lines, a filled one as a heading and a missing one as a no-break space', () => {
-      const { root } = renderCard({ lines: [subtitle, undefined] });
+    it('should render two lines under the title, each as a heading', () => {
+      const { root } = renderCard({ lines: [subtitle, sort] });
 
-      const lines = [...root.querySelectorAll('.card-subtitle')];
-      expect(lines.map((line) => [line.tagName, line.textContent])).toEqual([
+      expect(titleRows(root)).toEqual([
+        ['H3', 'Slow Horses'],
         ['H4', 'Silo'],
-        ['DIV', '\u00a0'],
+        ['H4', 'Added 3 days ago'],
       ]);
-      expect(
-        Array.from(
-          root.querySelectorAll('.titles > *'),
-          (child) => child.tagName,
-        ),
-      ).toEqual(['H3', 'H4', 'DIV']);
+      expect(root.querySelectorAll('.card-subtitle')).toHaveLength(2);
+      expect(cardLines(root)).toEqual(['Silo', 'Added 3 days ago']);
     });
 
-    it('should not make a missing line a heading', () => {
-      const { root } = renderCard({ lines: [subtitle, undefined] });
-
-      expect(cardLines(root)).toEqual(['Silo']);
-    });
-
-    it('should hide a missing line from assistive tech and keep a filled one', () => {
-      const { root } = renderCard({ lines: [subtitle, undefined] });
-
-      const [filled, empty] = root.querySelectorAll('.card-subtitle');
-      expect(filled).not.toHaveAttribute('aria-hidden');
-      expect(empty).toHaveAttribute('aria-hidden', 'true');
-    });
-
-    it('should render two no-break-space lines and no heading when both are missing', () => {
-      const { root } = renderCard({ lines: [undefined, undefined] });
-
-      expect(
-        Array.from(
-          root.querySelectorAll('.card-subtitle'),
-          (line) => [line.tagName, line.textContent],
-        ),
-      ).toEqual([['DIV', '\u00a0'], ['DIV', '\u00a0']]);
-      expect(cardLines(root)).toEqual([]);
-    });
-
-    it.each([
-      { name: 'filled', line: subtitle, shown: [['H4', 'Silo']] },
-      { name: 'missing', line: undefined, shown: [['DIV', '\u00a0']] },
-    ])('should render one line for one slot, $name', ({ line, shown }) => {
-      const { root } = renderCard({ lines: [line] });
+    it('should render one line for one slot', () => {
+      const { root } = renderCard({ lines: [subtitle] });
 
       expect(
         Array.from(
           root.querySelectorAll('.card-subtitle'),
           (element) => [element.tagName, element.textContent],
         ),
-      ).toEqual(shown);
+      ).toEqual([['H4', 'Silo']]);
     });
 
     it('should not wrap a line in a link of its own', () => {
-      const { root } = renderCard({ lines: [undefined, subtitle] });
+      renderCard({ lines: [sort, subtitle] });
 
-      const empty = root.querySelector('.card-subtitle');
-      const filled = screen.getByRole('heading', { level: 4 });
-      expect(empty?.querySelector('a')).toBeNull();
-      expect(filled.querySelectorAll('a')).toHaveLength(1);
-      expect(filled.closest('a')).toBeNull();
+      const [plain, linked] = screen.getAllByRole('heading', { level: 4 });
+      expect(plain).toHaveTextContent('Added 3 days ago');
+      expect(plain?.querySelector('a')).toBeNull();
+      expect(plain?.closest('a')).toBeNull();
+      expect(linked?.querySelectorAll('a')).toHaveLength(1);
+      expect(linked?.closest('a')).toBeNull();
     });
 
     it('should take a subtitle or one or two lines, never both', () => {
       type Base = Pick<PosterCardProps, 'media' | 'href' | 'image'>;
-      type Lines = readonly [Snippet | undefined, Snippet | undefined];
+      type Lines = readonly [Snippet, Snippet];
 
       expectTypeOf<Base & { subtitle: Snippet }>().toExtend<PosterCardProps>();
       expectTypeOf<Base & { lines: Lines }>().toExtend<PosterCardProps>();
-      expectTypeOf<Base & { lines: readonly [Snippet | undefined] }>()
+      expectTypeOf<Base & { lines: readonly [Snippet] }>()
         .toExtend<PosterCardProps>();
       expectTypeOf<Base & { subtitle: Snippet; lines: Lines }>().not
+        .toExtend<PosterCardProps>();
+    });
+
+    it('should take no missing line', () => {
+      type Base = Pick<PosterCardProps, 'media' | 'href' | 'image'>;
+
+      expectTypeOf<Base & { lines: readonly [undefined] }>().not
+        .toExtend<PosterCardProps>();
+      expectTypeOf<Base & { lines: readonly [Snippet, undefined] }>().not
         .toExtend<PosterCardProps>();
     });
 

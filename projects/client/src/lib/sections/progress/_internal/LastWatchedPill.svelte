@@ -3,7 +3,6 @@
   import RelativeDate from '$lib/components/stats/RelativeDate.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconHistory from '@tabler/icons-svelte/icons/history';
@@ -11,12 +10,8 @@
 
   const { row, lastWatchedAt }: LastWatchedPillProps = $props();
 
-  const hydrated = useHydrated();
-
   // A show never played has no last episode to name.
   const lastEpisode = $derived(row.plays > 0 ? row.lastEpisode : null);
-  // How long ago reads the viewer's clock, which the server cannot know.
-  const watchedAt = $derived($hydrated ? lastWatchedAt : null);
 
   // Joined in code, so a part the episode lacks leaves no space behind.
   function episodeName(episode: EpisodeEntry) {
@@ -46,8 +41,8 @@
       {#if name}
         <span class="pill-title">{name}</span>
       {/if}
-      {#if watchedAt}
-        <RelativeDate date={watchedAt} />
+      {#if lastWatchedAt}
+        <RelativeDate date={lastWatchedAt} />
       {/if}
     </span>
   </a>

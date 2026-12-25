@@ -21,13 +21,12 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionLine } from '$test/beds/media-card/captionLine.ts';
 import { captionTagColors } from '$test/beds/media-card/captionTagColors.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
 import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
-import { waitFor, within } from '@testing-library/svelte';
+import { within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import DiscoverCard from './DiscoverCard.svelte';
 
@@ -72,24 +71,18 @@ describe('component: DiscoverCard', () => {
     expect(captionTagColors(card)).toEqual(['accent']);
   });
 
-  it('should caption an anticipated card with its lists on a list tag, then its release date once the page has hydrated, as plain text', async () => {
+  it('should caption an anticipated card with its lists on a list tag, then its release date on an accent tag, as plain text', async () => {
     const card = await renderCard({
       input: { kind: 'anticipated', entry: ANTICIPATED_HERETIC },
     });
-    expect(captionTags(card)).toEqual(['127,434 lists']);
-    expect(captionTagColors(card)).toEqual(['list']);
 
-    emulateHydrated();
-
-    await waitFor(() =>
-      expect(captionTags(card)).toEqual(['127,434 lists', '8 November 2024'])
-    );
+    expect(captionTags(card)).toEqual(['127,434 lists', '8 November 2024']);
+    expect(captionTagColors(card)).toEqual(['list', 'accent']);
     expect(within(captionLine(card)).queryByRole('button')).toBeNull();
   });
 
   it("should date an anticipated show by its first air time in the viewer's zone", async () => {
     setTimeZone('America/New_York');
-    emulateHydrated();
 
     const card = await renderCard({
       input: {
@@ -98,14 +91,10 @@ describe('component: DiscoverCard', () => {
       },
     });
 
-    await waitFor(() =>
-      expect(captionTags(card)).toEqual(['127,434 lists', '4 May 2023'])
-    );
+    expect(captionTags(card)).toEqual(['127,434 lists', '4 May 2023']);
   });
 
   it('should leave the release date out of an anticipated card with none', async () => {
-    emulateHydrated();
-
     const card = await renderCard({
       input: {
         kind: 'anticipated',
@@ -129,8 +118,6 @@ describe('component: DiscoverCard', () => {
   });
 
   it("should seat each pair of caption tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
-    emulateHydrated();
-
     const watched = await renderCard({
       input: {
         kind: 'watched',
@@ -143,7 +130,7 @@ describe('component: DiscoverCard', () => {
 
     expect(captionTags(watched)).toHaveLength(2);
     expect(captionTextOutsideTags(watched)).toBe('');
-    await waitFor(() => expect(captionTags(anticipated)).toHaveLength(2));
+    expect(captionTags(anticipated)).toHaveLength(2);
     expect(captionTextOutsideTags(anticipated)).toBe('');
   });
 

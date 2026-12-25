@@ -37,7 +37,6 @@ export function toEpisodeHead(
       title: episode.title,
       sxe,
       year,
-      yearZoned: true,
       certification: show.certification,
       crumbs: [
         { href: UrlBuilder.show(slug), label: show.title },

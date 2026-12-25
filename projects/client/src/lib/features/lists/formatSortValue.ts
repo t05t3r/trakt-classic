@@ -10,7 +10,7 @@ import { isListSortKey } from './isListSortKey.ts';
 import { toItemRuntime } from './toItemRuntime.ts';
 
 export type FormattedSortValue =
-  | { kind: 'date'; date: Date; zoned: boolean; pattern: DatePattern }
+  | { kind: 'date'; date: Date; pattern: DatePattern }
   | { kind: 'minutes'; minutes: number }
   | { kind: 'text'; text: string };
 
@@ -42,12 +42,6 @@ function getMedia(item: ListEntry) {
   return isFavorited(item) ? item.item : getListItemEntry(item);
 }
 
-// A movie's release is a date-only day; every other date is an instant.
-function isReleaseZoned(item: ListEntry): boolean {
-  const type = isFavorited(item) ? item.item.type : item.type;
-  return type !== 'movie';
-}
-
 function toText(text: string): FormattedSortValue {
   return { kind: 'text', text };
 }
@@ -62,7 +56,6 @@ export function formatSortValue(
       return {
         kind: 'date',
         date: getAddedAt(item),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       };
     case 'released': {
@@ -72,7 +65,6 @@ export function formatSortValue(
       return {
         kind: 'date',
         date: airDate,
-        zoned: isReleaseZoned(item),
         pattern: 'd MMM yyyy',
       };
     }

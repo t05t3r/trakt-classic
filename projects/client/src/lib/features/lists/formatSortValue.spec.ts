@@ -27,14 +27,11 @@ describe('formatSortValue', () => {
       ['added', {
         kind: 'date',
         date: new Date('2025-08-11T02:34:39.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       }],
-      // A movie's release is a date-only day, the same in every zone.
       ['released', {
         kind: 'date',
         date: new Date('2022-03-04T00:00:00.000Z'),
-        zoned: false,
         pattern: 'd MMM yyyy',
       }],
       ['runtime', { kind: 'minutes', minutes: 177 }],
@@ -97,13 +94,11 @@ describe('formatSortValue', () => {
       ['added', {
         kind: 'date',
         date: new Date('2025-08-15T00:50:58.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       }],
       ['released', {
         kind: 'date',
         date: new Date('2022-04-01T04:00:00.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy',
       }],
       ['runtime', { kind: 'minutes', minutes: 1576 }],
@@ -123,13 +118,11 @@ describe('formatSortValue', () => {
       ['added', {
         kind: 'date',
         date: new Date('2026-07-09T14:40:33.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       }],
       ['released', {
         kind: 'date',
         date: new Date('2026-07-03T01:00:00.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy',
       }],
       ['runtime', { kind: 'minutes', minutes: 545 }],
@@ -157,13 +150,11 @@ describe('formatSortValue', () => {
       ['added', {
         kind: 'date',
         date: new Date('2026-07-09T14:46:37.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       }],
       ['released', {
         kind: 'date',
         date: new Date('2022-08-22T01:00:00.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy',
       }],
       ['runtime', { kind: 'minutes', minutes: 66 }],
@@ -181,13 +172,11 @@ describe('formatSortValue', () => {
       ['added', {
         kind: 'date',
         date: new Date('2025-01-16T17:37:18.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       }],
       ['released', {
         kind: 'date',
         date: new Date('2024-11-08T00:00:00.000Z'),
-        zoned: false,
         pattern: 'd MMM yyyy',
       }],
       ['runtime', { kind: 'minutes', minutes: 111 }],
@@ -199,13 +188,11 @@ describe('formatSortValue', () => {
       ['added', {
         kind: 'date',
         date: new Date('2025-01-16T17:37:41.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy HH:mm',
       }],
       ['released', {
         kind: 'date',
         date: new Date('2023-05-05T01:00:00.000Z'),
-        zoned: true,
         pattern: 'd MMM yyyy',
       }],
       ['runtime', { kind: 'minutes', minutes: 900 }],

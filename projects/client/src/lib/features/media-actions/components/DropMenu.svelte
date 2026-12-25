@@ -10,7 +10,6 @@
   import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
   import { createPressHold } from '$lib/utils/focus/createPressHold.ts';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
   import IconPlayerTrackPrev from '@tabler/icons-svelte/icons/player-track-prev';
@@ -22,7 +21,6 @@
   // A new show needs a new menu, so this store serves the menu's whole life.
   // svelte-ignore state_referenced_locally
   const { isDropped, isUpdating, drop, restore } = useDrop(show);
-  const hydrated = useHydrated();
 
   const retention = createFocusRetention();
   const pressHold = createPressHold();
@@ -83,14 +81,12 @@
     if ($isDropped) return 'dropped';
     return status?.isComplete ? 'caught-up' : 'watching';
   });
-  // The day reads the viewer's zone, which the server cannot know.
-  const droppedOn = $derived($hydrated ? status?.droppedAt : undefined);
   const statusLabel = $derived.by(() => {
     if (statusKind === 'watching') return m.text_progress_status_watching();
     if (statusKind === 'caught-up') return m.text_progress_status_caught_up();
-    if (!droppedOn) return m.text_progress_status_dropped();
+    if (!status?.droppedAt) return m.text_progress_status_dropped();
     return m.text_progress_status_dropped_on({
-      date: toHumanPatternDate(droppedOn, 'd MMM yyyy'),
+      date: toHumanPatternDate(status.droppedAt, 'd MMM yyyy'),
     });
   });
 </script>

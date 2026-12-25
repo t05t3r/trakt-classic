@@ -5,7 +5,6 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { SILO_FIRST_EPISODE } from '$mocks/data/summary/shows/silo/SILO_FIRST_EPISODE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { captionTextOutsideTags } from '$test/beds/media-card/captionTextOutsideTags.ts';
 import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
@@ -80,23 +79,16 @@ describe('component: EpisodeFanartCard', () => {
     expect(captionTags(card)).toEqual(['Season Finale']);
   });
 
-  it('should caption the card with the air time after the type when asked, once the page has hydrated', async () => {
+  it('should caption the card with the air time after the type when asked', async () => {
     const card = await renderCard({ withAirDate: true });
-    expect(captionTags(card)).toEqual(['Season Finale']);
 
-    emulateHydrated();
-
-    await waitFor(() =>
-      expect(captionTags(card)).toEqual(['Season Finale', '30 Jun 2023 01:00'])
-    );
+    expect(captionTags(card)).toEqual(['Season Finale', '30 Jun 2023 01:00']);
   });
 
   it("should seat the type and the air time with nothing between them, so a tag's own end margin is the whole gap", async () => {
     const card = await renderCard({ withAirDate: true });
 
-    emulateHydrated();
-
-    await waitFor(() => expect(captionTags(card)).toHaveLength(2));
+    expect(captionTags(card)).toHaveLength(2);
     expect(captionTextOutsideTags(card)).toBe('');
   });
 

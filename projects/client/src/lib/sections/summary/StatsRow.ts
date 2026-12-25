@@ -8,6 +8,4 @@ export type StatsRow = {
   key: string;
   label: string;
   values: ReadonlyArray<StatsValue>;
-  // Shown only once hydrated, since its text reads the viewer's time zone.
-  zoned?: boolean;
 };

@@ -41,14 +41,6 @@ describe('toSeasonStatsRows', () => {
     ]);
   });
 
-  it('should mark only the premiere as zoned', () => {
-    expect(
-      toSeasonStatsRows(SILO_SEASON_ONE)
-        .filter((row) => row.zoned)
-        .map((row) => row.key),
-    ).toEqual(['premiered']);
-  });
-
   it("should hand the show's runtime on in minutes", () => {
     const show = { ...ShowSiloMappedMock, runtime: 54 };
 

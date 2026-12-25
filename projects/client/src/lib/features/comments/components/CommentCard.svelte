@@ -9,7 +9,6 @@
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import { toWatchedStat } from '../_internal/toWatchedStat.ts';
@@ -25,8 +24,6 @@
     treatAsSpoiler = false,
     revealSpoilers = false,
   }: CommentCardProps = $props();
-
-  const hydrated = useHydrated();
 
   const name = $derived(toDisplayableName(comment.user));
   const rating = $derived(comment.user.stats.rating);
@@ -72,16 +69,13 @@
         {#if comment.isSpoiler}
           <Pill>{m.text_spoiler()}</Pill>
         {/if}
-        <!-- The time is the viewer's, which the server cannot know. -->
-        {#if $hydrated}
-          <span class="comment-date">
-            <FormattedDate
-              date={comment.createdAt}
-              pattern="d MMM yyyy HH:mm"
-              swap={false}
-            />
-          </span>
-        {/if}
+        <span class="comment-date">
+          <FormattedDate
+            date={comment.createdAt}
+            pattern="d MMM yyyy HH:mm"
+            swap={false}
+          />
+        </span>
       </div>
     </div>
   </header>

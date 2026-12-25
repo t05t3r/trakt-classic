@@ -1,7 +1,6 @@
 import type { SearchSuggestion } from '$lib/features/search/SearchSuggestion.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { fireEvent, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import SearchPanelRow from './SearchPanelRow.svelte';
@@ -103,10 +102,8 @@ describe('component: SearchPanelRow', () => {
     expect(tags()).toEqual(expected);
   });
 
-  it("should put the day of a birthday on the accent, before the person's chips", async () => {
-    emulateHydrated();
+  it("should put the day of a birthday on the accent, before the person's chips", () => {
     renderRow({ ...HUGH, birthday: new Date(1960, 8, 9) });
-    await screen.findByText('Sep 9');
 
     expect(tags()).toEqual([
       ['Person', 'accent'],

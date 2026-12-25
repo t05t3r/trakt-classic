@@ -16,7 +16,6 @@ import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { tabTexts } from '$test/beds/dom/tabTexts.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
@@ -66,25 +65,14 @@ describe('component: EpisodePage', () => {
   });
 
   describe('the hero', () => {
-    it("should title the page with the episode number, its title and the show's certification", async () => {
+    it("should title the page with the episode number, its title, the year it first aired and the show's certification", async () => {
       renderPage();
 
       const heading = await screen.findByRole('heading', { level: 1 });
 
-      expect(heading).toHaveTextContent(/^1x01 Freedom Day\s?TV-MA$/);
+      expect(heading).toHaveTextContent(/^1x01 Freedom Day 2023TV-MA$/);
       expect(heading).toHaveAttribute('data-variant', 'episode');
       expect(heading.querySelector('.trakt-certification')).not.toBeNull();
-    });
-
-    it('should add the year it first aired once the app hydrates', async () => {
-      renderPage();
-      const heading = await screen.findByRole('heading', { level: 1 });
-
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(heading).toHaveTextContent(/^1x01 Freedom Day 2023TV-MA$/)
-      );
     });
 
     it('should lead the breadcrumb with the show, then the season', async () => {

@@ -1030,12 +1030,24 @@ describe('section: ProgressPage', () => {
     describe('a row restored', () => {
       it.each(
         REMOVALS.flatMap((removal) => [
-          { ...removal, restored: 'Silo', next: 'Devs', to: 'next' },
-          { ...removal, restored: 'Devs', next: 'Silo', to: 'previous' },
+          {
+            ...removal,
+            restored: 'Silo',
+            status: 'Dropped 1 Jun 2023',
+            next: 'Devs',
+            to: 'next',
+          },
+          {
+            ...removal,
+            restored: 'Devs',
+            status: 'Dropped 1 Feb 2024',
+            next: 'Silo',
+            to: 'previous',
+          },
         ]),
       )(
         'should leave once confirmed and hand the focus to the $to row, restoring $restored, where removal $removal',
-        async ({ emulate, restored, next }) => {
+        async ({ emulate, restored, status, next }) => {
           stubClientRects();
           serveDropped();
           const { container } = await renderDropped();
@@ -1049,13 +1061,13 @@ describe('section: ProgressPage', () => {
           const staying = assertDefined(
             cells.find((cell) => cell !== leaving),
           );
-          const status = await waitForEnabled(
-            await within(leaving).findByRole('button', { name: 'Dropped' }),
+          const statusButton = await waitForEnabled(
+            await within(leaving).findByRole('button', { name: status }),
           );
           const write = holdPost(RESTORE_URL);
           emulate();
 
-          await openMenuFromKeyboard(status, 'Dropped');
+          await openMenuFromKeyboard(statusButton, status);
           await userEvent.keyboard('{ArrowDown}{Enter}');
           await answerDialog('Restore this show?', 'Yes, restore it!');
 
