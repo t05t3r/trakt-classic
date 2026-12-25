@@ -1,5 +1,6 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { TEN_HOURS_AFTER_DEVS_WATCH } from '$mocks/data/sync/TEN_HOURS_AFTER_DEVS_WATCH.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -7,9 +8,6 @@ import LastWatchedPill from './LastWatchedPill.svelte';
 import type { LastWatchedPillProps } from './LastWatchedPillProps.ts';
 
 const LAST_EPISODE = assertDefined(DEVS_WATCHED_PROGRESS.lastEpisode);
-
-// Ten hours after the last watch of Devs.
-const NOW = new Date('2025-01-21T07:04:00.000Z');
 
 function renderPill(
   { row = DEVS_WATCHED_PROGRESS, lastWatchedAt = row.lastWatchedAt }: Partial<
@@ -31,7 +29,7 @@ describe('component: LastWatchedPill', () => {
   });
 
   it('should name the episode by its absolute number too, where it has one', () => {
-    fixNow(NOW);
+    fixNow(TEN_HOURS_AFTER_DEVS_WATCH);
     renderPill({
       row: {
         ...DEVS_WATCHED_PROGRESS,
@@ -45,7 +43,7 @@ describe('component: LastWatchedPill', () => {
   });
 
   it('should name an episode with no title by its number alone', () => {
-    fixNow(NOW);
+    fixNow(TEN_HOURS_AFTER_DEVS_WATCH);
     renderPill({
       row: {
         ...DEVS_WATCHED_PROGRESS,
@@ -57,7 +55,7 @@ describe('component: LastWatchedPill', () => {
   });
 
   it('should tell how long ago it was watched', () => {
-    fixNow(NOW);
+    fixNow(TEN_HOURS_AFTER_DEVS_WATCH);
     renderPill();
 
     expect(pill()).toHaveTextContent(

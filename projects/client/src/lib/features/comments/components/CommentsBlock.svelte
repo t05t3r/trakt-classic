@@ -10,17 +10,16 @@
   import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
   import { useWatchedState } from '$lib/features/media-actions/stores/useWatchedState.ts';
   import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
-  import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
   import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
   import type { ComponentProps } from 'svelte';
   import type { CommentsReveal } from '../_internal/revealComments.ts';
-  import { useComments } from '../stores/useComments.ts';
+  import { type CommentsBlockSort, useComments } from '../stores/useComments.ts';
   import CommentThread from './_internal/CommentThread.svelte';
   import type { CommentsBlockProps } from './CommentsBlockProps.ts';
 
   type ShownComments = { data: CommentsReveal; treatAsSpoiler: boolean };
 
-  const TABS: ComponentProps<typeof PillTabs<CommentSortType>>['tabs'] = [
+  const TABS: ComponentProps<typeof PillTabs<CommentsBlockSort>>['tabs'] = [
     {
       value: 'likes',
       label: m.text_comments_tab_likes(),

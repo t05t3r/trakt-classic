@@ -266,7 +266,7 @@ $_episode-type-colors: (
   font-weight: var(--font-weight-heading);
 }
 
-// The text of a menu's trigger and of its rows.
+// The text of a menu's trigger, of its rows and of the buttons that look like it.
 @mixin control-font {
   font-family: var(--font-family-body);
   font-size: var(--font-size-button);
@@ -369,6 +369,69 @@ $_episode-type-colors: (
     &:hover {
       @content;
     }
+  }
+}
+
+// The box of a bordered control at rest. The caller sets its inline padding.
+@mixin control-box {
+  padding-block: var(--ni-6);
+  border: var(--ni-1) solid var(--color-control-border);
+  border-radius: var(--border-radius-l);
+  background: var(--color-control-fill);
+}
+
+// The same box while raised. The caller says when, since a blocked control never is.
+@mixin control-box-raised {
+  border-color: var(--color-control-border-open);
+  background: var(--color-control-fill-open);
+}
+
+// The filled button that a form is sent with. One that refuses input has no hover look.
+@mixin accent-button {
+  @include control-font;
+
+  padding-block: var(--ni-6);
+  padding-inline: var(--ni-12);
+  border: var(--ni-1) solid transparent;
+  border-radius: var(--border-radius-l);
+  background: var(--color-accent);
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  @include for-mouse {
+    &:hover:not([aria-disabled='true']) {
+      background: var(--color-accent-hover);
+    }
+  }
+}
+
+// The box of a text field, or of a frame around one, whose glow stands in for the focus ring.
+// A field that is read-only doesn't glow, nor does a frame while a button in it has the focus.
+@mixin glowing-field {
+  border: var(--ni-1) solid var(--color-control-border);
+  border-radius: var(--border-radius-l);
+  background: var(--color-control-fill);
+  box-shadow: var(--shadow-inset-input);
+
+  // Global, since a frame's field may be another component's.
+  &:focus:read-write,
+  &:has(:global(:focus:read-write)) {
+    border-color: var(--color-control-border-open);
+    // Forced colours drop the glow and paint this outline in its place.
+    outline: var(--border-thickness-xs) solid transparent;
+    box-shadow: var(--shadow-inset-input), var(--shadow-accent-glow);
+  }
+}
+
+// The press area of a positioned control drawn lower than `$block-size`, centred on it, that grows no line.
+@mixin hit-area($block-size) {
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: var(--ni-0);
+    block-size: $block-size;
+    transform: translateY(-50%);
   }
 }
 

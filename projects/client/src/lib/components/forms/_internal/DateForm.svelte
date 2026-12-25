@@ -37,23 +37,9 @@
     padding-inline: var(--popover-padding-inline);
 
     .date-form-apply {
-      padding-block: var(--ni-6);
-      padding-inline: var(--ni-12);
+      @include accent-button;
 
-      border: var(--ni-1) solid transparent;
       border-radius: var(--border-radius-none);
-      background: var(--color-accent);
-      color: var(--color-text-primary);
-      font-family: var(--font-family-body);
-      font-size: var(--font-size-button);
-      line-height: var(--line-height-text);
-      cursor: pointer;
-
-      @include for-mouse {
-        &:hover {
-          background: var(--color-accent-hover);
-        }
-      }
     }
 
     .date-form-dismiss {

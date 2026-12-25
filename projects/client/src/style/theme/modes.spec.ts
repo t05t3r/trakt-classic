@@ -212,6 +212,27 @@ describe('style: modes', () => {
     );
   });
 
+  it("should colour a comment's tags, each fill a tint of its colour: 27% over the surface, and OP's 80% over the background", async () => {
+    const root = rootBlock(await compileModes()).replace(/\s+/g, ' ');
+
+    expect(root).toContain('--color-mark-watched-border: #654075;');
+    expect(root).toContain(
+      '--color-mark-watched-fill: color-mix( in srgb, var(--color-mark-watched-border) 27%, var(--color-surface) );',
+    );
+    expect(root).toContain('--color-mark-rating-text: #f46c70;');
+    expect(root).toContain(
+      '--color-mark-rating-fill: color-mix( in srgb, var(--color-rating-7) 27%, var(--color-surface) );',
+    );
+    expect(root).toContain('--color-mark-spoiler-text: #ffd68b;');
+    expect(root).toContain('--color-mark-spoiler-border: #a07c3a;');
+    expect(root).toContain(
+      '--color-mark-spoiler-fill: color-mix( in srgb, var(--color-mark-spoiler-border) 27%, var(--color-surface) );',
+    );
+    expect(root).toContain(
+      '--color-mark-op-fill: color-mix( in srgb, var(--color-action-collect) 80%, var(--shade-930) );',
+    );
+  });
+
   it.each(METACRITIC_LOGOS)(
     'should fill the %s metacritic logo ring with its metascore band colour',
     async (band, svg) => {

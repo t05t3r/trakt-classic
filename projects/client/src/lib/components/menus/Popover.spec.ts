@@ -239,6 +239,25 @@ describe('component: Popover', () => {
     expect(await openPopover()).toHaveAttribute('data-side', placed);
   });
 
+  it.each(
+    [
+      { align: undefined, placed: 'center', panelLeft: 85 },
+      { align: 'start', placed: 'start', panelLeft: 150 },
+      { align: 'end', placed: 'end', panelLeft: 20 },
+    ] as const,
+  )(
+    'should align with its trigger as $placed given $align',
+    async ({ align, placed, panelLeft }) => {
+      render(PopoverHost, { props: { align } });
+      placeMenuTrigger(trigger(), { left: 150, width: 80 });
+
+      const opened = await openPopover();
+
+      await expectPanelLeft(opened, panelLeft);
+      expect(opened).toHaveAttribute('data-align', placed);
+    },
+  );
+
   it.each([
     {
       where: '10px from a near left side',

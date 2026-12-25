@@ -20,11 +20,6 @@ export const DirectCommentTargetSchema = z.discriminatedUnion('type', [
     season: z.number(),
     episode: z.number(),
   }),
-  z.object({
-    type: z.literal('list'),
-    user: z.string(),
-    list: z.string(),
-  }),
 ]);
 
 export type DirectCommentTarget = z.infer<typeof DirectCommentTargetSchema>;

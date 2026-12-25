@@ -11,7 +11,11 @@ describe('util: toParsedResponse', () => {
     const response = HttpResponse.json(['Severance']);
 
     expect(await toParsedResponse({ response, schema: TitlesSchema }))
-      .toEqual({ body: ['Severance'], status: 200 });
+      .toEqual({
+        body: ['Severance'],
+        status: 200,
+        headers: response.headers,
+      });
   });
 
   it('should fail an ok response whose body the schema refuses', async () => {
@@ -25,6 +29,10 @@ describe('util: toParsedResponse', () => {
     const response = rateLimited(5)();
 
     expect(await toParsedResponse({ response, schema: TitlesSchema }))
-      .toStrictEqual({ body: undefined, status: 429 });
+      .toStrictEqual({
+        body: undefined,
+        status: 429,
+        headers: response.headers,
+      });
   });
 });

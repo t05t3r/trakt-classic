@@ -14,10 +14,11 @@ export type SortParam<K extends string> = Readonly<{
   how: SortDirection;
 }>;
 
-// `how` is the URL's direction; an inverted sort orders the rows by the other one.
+// `how` is the URL's direction; an inverted sort orders the rows by the other one,
+// and a one-way sort takes no other.
 export type SortEntry<K extends string> =
   & SortParam<K>
-  & Readonly<{ inverted?: true }>;
+  & Readonly<{ inverted?: true; oneWay?: true }>;
 
 // Each key at its own default direction; the first is the default sort.
 export type SortList<S extends SortEntry<string>> = readonly [
@@ -44,12 +45,14 @@ export function useSortParam<K extends string>(
   const defaultOf = (by: K) =>
     sorts.find((each) => each.by === by)?.how ?? fallback.how;
 
-  const all: ReadonlyArray<SortParam<K>> = sorts.flatMap(({ by }) =>
-    DIRECTIONS.map((how) => ({ by, how }))
-  );
+  const all: ReadonlyArray<SortParam<K>> = sorts.flatMap((
+    { by, how: own, oneWay },
+  ) => (oneWay ? [own] : DIRECTIONS).map((how) => ({ by, how })));
+
+  const accepted = all.map(toValue);
 
   const { values, set } = useViewParam({
-    [param]: { values: all.map(toValue), fallback: toValue(fallback) },
+    [param]: { values: accepted, fallback: toValue(fallback) },
   });
 
   const write = (next: SortParam<K>) => set({ [param]: toValue(next) });
@@ -72,7 +75,8 @@ export function useSortParam<K extends string>(
     reverse: () =>
       set((params) => {
         const { by, how } = toSort(params);
-        return { [param]: toValue({ by, how: flipDirection(how) }) };
+        const flipped = toValue({ by, how: flipDirection(how) });
+        return accepted.includes(flipped) ? { [param]: flipped } : {};
       }),
   };
 }

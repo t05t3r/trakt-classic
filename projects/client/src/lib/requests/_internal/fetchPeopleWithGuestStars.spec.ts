@@ -35,6 +35,10 @@ describe('fetchPeopleWithGuestStars', () => {
       slug: ShowSiloResponseMock.ids.slug,
     });
 
-    expect(response).toEqual({ body: undefined, status: 404 });
+    expect(response).toEqual({
+      body: undefined,
+      status: 404,
+      headers: expect.any(Headers),
+    });
   });
 });

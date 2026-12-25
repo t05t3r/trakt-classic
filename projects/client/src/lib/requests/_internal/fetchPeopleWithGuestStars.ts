@@ -1,31 +1,19 @@
 import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
 import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
 import { peopleResponseSchema } from '@trakt/api';
-
-type PeopleScope =
-  | { season?: undefined; episode?: undefined }
-  | { season: number; episode?: number };
+import { type ShowPathParams, toShowPath } from './toShowPath.ts';
 
 type FetchPeopleWithGuestStarsParams =
-  & { slug: string }
-  & PeopleScope
+  & ShowPathParams
   & Pick<ApiParams, 'fetch'>;
-
-function toScopePath({ season, episode }: PeopleScope) {
-  if (season == null) return '';
-  if (episode == null) return `/seasons/${season}`;
-
-  return `/seasons/${season}/episodes/${episode}`;
-}
 
 // The SDK's season route doesn't take `guest_stars`, though the API answers it.
 export async function fetchPeopleWithGuestStars(
-  { fetch, slug, ...scope }: FetchPeopleWithGuestStarsParams,
+  { fetch, ...title }: FetchPeopleWithGuestStarsParams,
 ) {
-  const path = `/shows/${encodeURIComponent(slug)}${toScopePath(scope)}/people`;
   const response = await rawApiFetch({
     fetch,
-    path: `${path}?extended=images,guest_stars`,
+    path: `${toShowPath(title)}/people?extended=images,guest_stars`,
   });
 
   return toParsedResponse({ response, schema: peopleResponseSchema });

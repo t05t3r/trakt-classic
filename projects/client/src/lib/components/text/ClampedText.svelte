@@ -104,6 +104,9 @@
     .read-more-button {
       @include button-reset;
       @include content-link-style;
+      @include hit-area(var(--ni-24));
+
+      position: relative;
     }
 
     // Sized by its container, the text reads no height of its own, so the root

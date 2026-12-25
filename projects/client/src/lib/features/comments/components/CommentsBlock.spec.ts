@@ -14,6 +14,7 @@ import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_TARGET } from '$mocks/data/comments/SILO_EPISODE_COMMENTS_TARGET.ts';
 import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
+import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
@@ -44,8 +45,6 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import CommentsBlock from './CommentsBlock.svelte';
 import type { CommentsBlockProps } from './CommentsBlockProps.ts';
-
-const LIKES_URL = `${HERETIC_COMMENTS_URL}/likes`;
 
 const MOVIE: CommentsBlockProps = {
   target: HERETIC_COMMENTS_TARGET,
@@ -81,7 +80,7 @@ function serveHiddenCommentSpoilers() {
 
 function serveLikes() {
   serveTwoPages({
-    url: LIKES_URL,
+    url: HERETIC_COMMENTS_LIKES_URL,
     first: commentPage({ page: 1 }),
     second: () =>
       pagedResponse({ body: commentPage({ page: 2 }), page: 2, pageCount: 2 }),
@@ -171,7 +170,7 @@ describe('component: CommentsBlock', () => {
 
   it('should say so in the pane when the tab has no comments', async () => {
     openAt(MOVIE_PATH);
-    recordSearches(LIKES_URL, []);
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
     renderBlock();
 
     expect(await within(panel()).findByText('No comments yet.')).toBeVisible();
@@ -181,7 +180,10 @@ describe('component: CommentsBlock', () => {
 
   it('should spin in a busy pane while the tab loads', async () => {
     openAt(MOVIE_PATH);
-    const likes = holdRequest({ method: 'get', url: LIKES_URL });
+    const likes = holdRequest({
+      method: 'get',
+      url: HERETIC_COMMENTS_LIKES_URL,
+    });
     renderBlock();
     await likes.requested;
 
@@ -199,7 +201,9 @@ describe('component: CommentsBlock', () => {
   it("should keep the pane's spinner until the viewer's settings land", async () => {
     openAt(MOVIE_PATH);
     const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });
-    const searches = recordSearches(LIKES_URL, [commentResponse({ id: 1 })]);
+    const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+      commentResponse({ id: 1 }),
+    ]);
     renderBlock();
     await settings.requested;
     await waitFor(() => expect(searches).toHaveLength(1));
@@ -216,7 +220,7 @@ describe('component: CommentsBlock', () => {
 
   it('should offer a retry in the pane when the tab fails, and hold the focus in the pane', async () => {
     openAt(MOVIE_PATH);
-    server.use(http.get(LIKES_URL, notFound));
+    server.use(http.get(HERETIC_COMMENTS_LIKES_URL, notFound));
     renderBlock();
     const retry = await within(panel()).findByRole('button', { name: 'Retry' });
     const box = retry.closest('.trakt-empty-state');
@@ -251,7 +255,7 @@ describe('component: CommentsBlock', () => {
 
   it("should expand a comment's replies under its card", async () => {
     openAt(MOVIE_PATH);
-    recordSearches(LIKES_URL, [{
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, [{
       ...commentResponse({ id: REPLIED_COMMENT_ID }),
       replies: 2,
     }]);
@@ -403,7 +407,7 @@ describe('component: CommentsBlock', () => {
       serveHiddenCommentSpoilers();
       serveMoviePlays([]);
       const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      recordSearches(LIKES_URL, [
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
         commentResponse({ id: 1 }),
         commentResponse({ id: 2, variant: 'spoiler' }),
       ]);
@@ -421,7 +425,7 @@ describe('component: CommentsBlock', () => {
     it('should reveal every comment on a watched Target, hidden comment spoilers or not', async () => {
       openAt(MOVIE_PATH);
       serveHiddenCommentSpoilers();
-      recordSearches(LIKES_URL, [
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
         commentResponse({ id: 1 }),
         commentResponse({ id: 2, variant: 'spoiler' }),
       ]);
@@ -438,7 +442,7 @@ describe('component: CommentsBlock', () => {
       serveHiddenCommentSpoilers();
       serveMoviePlays([]);
       const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      recordSearches(LIKES_URL, [{
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [{
         ...commentResponse({ id: REPLIED_COMMENT_ID }),
         replies: 1,
       }]);
@@ -463,7 +467,7 @@ describe('component: CommentsBlock', () => {
 
     it('should reveal a spoiler reply on a watched Target', async () => {
       openAt(MOVIE_PATH);
-      recordSearches(LIKES_URL, [{
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [{
         ...commentResponse({ id: REPLIED_COMMENT_ID }),
         replies: 1,
       }]);

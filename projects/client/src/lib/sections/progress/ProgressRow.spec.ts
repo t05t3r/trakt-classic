@@ -5,6 +5,7 @@ import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mappe
 import { ShowSiloProgressHiddenSeasonTwoResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressHiddenSeasonTwoResponseMock.ts';
 import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
 import { SILO_WATCHED_PROGRESS } from '$mocks/data/sync/SILO_WATCHED_PROGRESS.ts';
+import { TEN_HOURS_AFTER_DEVS_WATCH } from '$mocks/data/sync/TEN_HOURS_AFTER_DEVS_WATCH.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
@@ -222,7 +223,7 @@ describe('component: ProgressRow', () => {
   });
 
   it('should draw the last episode watched on its own line under its stats, above its seasons', async () => {
-    fixNow(new Date('2025-01-21T07:04:00.000Z'));
+    fixNow(TEN_HOURS_AFTER_DEVS_WATCH);
     const row = await renderRow();
 
     const pill = within(row).getByRole('link', { name: /^Last watched/ });

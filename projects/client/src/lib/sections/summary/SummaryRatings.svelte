@@ -1,5 +1,6 @@
 <script lang="ts">
   import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
+  import { toBlockedState } from '$lib/components/buttons/toBlockedState.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import { useDisplayEarlyRatings } from '$lib/features/auth/stores/useDisplayEarlyRatings.ts';
   import * as m from '$lib/features/i18n/messages.ts';
@@ -52,31 +53,21 @@
                     {#snippet trigger({ props, shown, gate })}
                       {@const isRated = shown !== null && shown.kind !== 'unrate'}
                       {@const isStored = shown?.kind === 'stored'}
+                      {@const blockedState = toBlockedState({
+                        label: rateThis,
+                        blocked: gate.blockedReason,
+                      })}
                       <!-- Only a stored rating, whose tooltip is off, takes the tooltip's description slot. -->
                       <button
                         type="button"
                         class="ratings-user"
                         class:is-rated={isRated}
-                        class:is-blocked={gate.isBlocked}
+                        class:is-blocked={blockedState.isBlocked}
                         class:is-inert={gate.isInert}
-                        aria-label={gate.blockedReason
-                        ? m.button_label_blocked_action({
-                          action: rateThis,
-                          reason: gate.blockedReason,
-                        })
-                        : undefined}
+                        aria-label={blockedState.name}
                         {...props}
                         {...isStored ? { 'aria-describedby': yourRatingId } : {}}
-                        {@attach hint(() =>
-                          gate.blockedReason
-                            ? {
-                              content: gate.blockedReason,
-                              side: 'bottom',
-                              isPassThrough: true,
-                              keepOpenOnPress: true,
-                            }
-                            : undefined
-                        )}
+                        {@attach hint(() => blockedState.hint)}
                       >
                         {#if isRated}
                           <IconHeartFilled

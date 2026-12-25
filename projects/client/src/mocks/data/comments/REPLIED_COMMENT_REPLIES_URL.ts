@@ -1,4 +1,3 @@
-import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
+import { REPLIED_COMMENT_URL } from '$mocks/data/comments/REPLIED_COMMENT_URL.ts';
 
-export const REPLIED_COMMENT_REPLIES_URL =
-  `http://localhost/comments/${REPLIED_COMMENT_ID}/replies`;
+export const REPLIED_COMMENT_REPLIES_URL = `${REPLIED_COMMENT_URL}/replies`;

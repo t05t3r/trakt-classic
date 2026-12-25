@@ -1,9 +1,29 @@
 import type { MediaComment } from '../models/MediaComment.ts';
-import type { CommentResponse } from '@trakt/api';
-import { mapToUserProfile } from './mapToUserProfile.ts';
+import { commentResponseSchema, reactionsSchema } from '@trakt/api';
+import { z } from 'zod';
+import { mapToUserProfile, ProfileFieldsSchema } from './mapToUserProfile.ts';
+
+// The fields a comment maps from, its dates loose, since `new Date` reads any.
+export const CommentFieldsSchema = commentResponseSchema.pick({
+  id: true,
+  parent_id: true,
+  comment: true,
+  gif: true,
+  spoiler: true,
+  review: true,
+  replies: true,
+  user_stats: true,
+}).extend({
+  created_at: z.string(),
+  updated_at: z.string(),
+  user: ProfileFieldsSchema,
+  reactions: z.object({ distribution: z.record(z.number()) }).nullish(),
+});
+
+export type CommentFields = z.infer<typeof CommentFieldsSchema>;
 
 export function mapToMediaComment(
-  commentResponse: CommentResponse,
+  commentResponse: CommentFields,
 ): MediaComment {
   return {
     id: commentResponse.id,
@@ -16,7 +36,10 @@ export function mapToMediaComment(
     isSpoiler: commentResponse.spoiler,
     isReview: commentResponse.review,
     replyCount: commentResponse.replies,
-    likeCount: commentResponse.likes,
+    reactions: reactionsSchema.options.map((type) => ({
+      type,
+      count: commentResponse.reactions?.distribution[type] ?? 0,
+    })),
     user: {
       ...mapToUserProfile(commentResponse.user),
       stats: {

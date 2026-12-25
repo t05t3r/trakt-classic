@@ -1,16 +1,17 @@
 import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
 import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
 import {
-  type ListSummaryFields,
   ListSummaryFieldsSchema,
   mapToMediaListSummary,
 } from '$lib/requests/_internal/mapToMediaListSummary.ts';
+import { WholeRowsSchemaFactory } from '$lib/requests/_internal/WholeRowsSchemaFactory.ts';
 import { api, type ApiParams } from '$lib/requests/api.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { MediaListSummarySchema } from '$lib/requests/models/MediaListSummary.ts';
 import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import { time } from '$lib/utils/timing/time.ts';
+import { z } from 'zod';
 
 type LikedListsParams = ApiParams & PaginationParams;
 
@@ -24,12 +25,9 @@ const likedListsRequest = ({ fetch, page, limit }: LikedListsParams) =>
     });
 
 // A like may carry only part of its list, too little to draw a row from.
-const toWholeList = (like: object): ReadonlyArray<ListSummaryFields> => {
-  if (!('list' in like)) return [];
-
-  const parsed = ListSummaryFieldsSchema.safeParse(like.list);
-  return parsed.success ? [parsed.data] : [];
-};
+const LikesOfWholeListsSchema = WholeRowsSchemaFactory(
+  z.object({ list: ListSummaryFieldsSchema }),
+);
 
 export const likedListsQuery = defineInfiniteQuery({
   key: 'likedLists',
@@ -37,7 +35,8 @@ export const likedListsQuery = defineInfiniteQuery({
   dependencies: (params) => [params.page, params.limit],
   request: likedListsRequest,
   mapper: (response) => ({
-    entries: response.body.flatMap(toWholeList).map(mapToMediaListSummary),
+    entries: LikesOfWholeListsSchema.parse(response.body)
+      .map(({ list }) => mapToMediaListSummary(list)),
     page: extractPageMeta(response.headers),
   }),
   schema: PaginatableSchemaFactory(MediaListSummarySchema),

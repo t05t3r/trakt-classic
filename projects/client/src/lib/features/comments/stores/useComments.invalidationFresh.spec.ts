@@ -1,5 +1,5 @@
 import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
-import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
+import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -15,7 +15,7 @@ describe('store: useComments, invalidation hook on a fresh module', () => {
   it('should not refetch page one for a second pane on data loaded 31 s ago', async () => {
     openAt('/movies/heretic-2024');
     const searches = recordSearches(
-      `${HERETIC_COMMENTS_URL}/likes`,
+      HERETIC_COMMENTS_LIKES_URL,
       commentPage({ page: 1 }),
     );
     const { first, second, waitForLateRequests } = await renderStore(() => ({

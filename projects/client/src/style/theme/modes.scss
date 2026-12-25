@@ -193,6 +193,30 @@
   --color-tag-me: #3d8b3d;
   --color-tag-light: var(--shade-10);
   --color-tag-light-text: var(--shade-930);
+  --color-mark-watched-border: #654075;
+  --color-mark-watched-fill: color-mix(
+    in srgb,
+    var(--color-mark-watched-border) 27%,
+    var(--color-surface)
+  );
+  --color-mark-rating-text: #f46c70;
+  --color-mark-rating-fill: color-mix(
+    in srgb,
+    var(--color-rating-7) 27%,
+    var(--color-surface)
+  );
+  --color-mark-spoiler-text: #ffd68b;
+  --color-mark-spoiler-border: #a07c3a;
+  --color-mark-spoiler-fill: color-mix(
+    in srgb,
+    var(--color-mark-spoiler-border) 27%,
+    var(--color-surface)
+  );
+  --color-mark-op-fill: color-mix(
+    in srgb,
+    var(--color-action-collect) 80%,
+    var(--shade-930)
+  );
   --color-poster-stack-stripe: var(--shade-850);
   --color-poster-stack-slot: var(--shade-880);
   --color-segment-bar-border: rgb(255 255 255 / 28%);

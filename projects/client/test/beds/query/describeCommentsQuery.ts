@@ -29,12 +29,14 @@ export function describeCommentsQuery({
       expect(await readComments()).toEqual(mapped);
     });
 
-    it('should send no marker with its request', async () => {
+    it('should ask for ten comments with their images and reactions, with no marker', async () => {
       const searches = recordSearches(url, response);
 
       await readComments();
 
-      expect(searches.map((search) => search.has('marker'))).toEqual([false]);
+      expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+        { extended: 'images,reactions', page: '1', limit: '10' },
+      ]);
     });
   });
 }

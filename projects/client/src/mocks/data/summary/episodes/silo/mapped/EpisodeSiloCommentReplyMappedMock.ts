@@ -11,9 +11,17 @@ export const EpisodeSiloCommentReplyMappedMock: MediaComment[] = [
     'key': 'comment-421',
     'isReview': false,
     'isSpoiler': false,
-    'likeCount': 1,
     'parentId': 420,
     'replyCount': 0,
+    'reactions': [
+      { 'type': 'like', 'count': 1 },
+      { 'type': 'dislike', 'count': 0 },
+      { 'type': 'love', 'count': 0 },
+      { 'type': 'laugh', 'count': 0 },
+      { 'type': 'shocked', 'count': 0 },
+      { 'type': 'bravo', 'count': 0 },
+      { 'type': 'spoiler', 'count': 0 },
+    ],
     'updatedAt': new Date('2023-03-11T06:25:15.000Z'),
     'user': {
       ...UserProfileHarryMappedMock,

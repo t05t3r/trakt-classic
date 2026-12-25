@@ -2,8 +2,8 @@
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import TickProgressBar from '$lib/components/progress/TickProgressBar.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
   import type { ActionButtonProps } from './_internal/ActionButtonProps.ts';
+  import { toBlockedState } from './toBlockedState.ts';
 
   const {
     color,
@@ -20,7 +20,10 @@
     side,
   }: ActionButtonProps = $props();
 
-  const isBlocked = $derived(blockedReason !== undefined);
+  const blockedState = $derived(
+    toBlockedState({ label, blocked: blockedReason }),
+  );
+  const isBlocked = $derived(blockedState.isBlocked);
   const isNotKnown = $derived(selected === undefined || isUnknown);
   const isIgnoringClicks = $derived(isNotKnown || isInert || isBlocked);
   // A spinner or a reason already shows why the button ignores clicks.
@@ -45,18 +48,9 @@
     class="action-button-main"
     aria-busy={isUpdating}
     aria-disabled={isIgnoringClicks}
-    aria-label={blockedReason
-    ? m.button_label_blocked_action({ action: label, reason: blockedReason })
-    : undefined}
+    aria-label={blockedState.name}
     onclick={handleClick}
-    {@attach hint(() =>
-      blockedReason === undefined ? undefined : {
-        content: blockedReason,
-        side: 'bottom',
-        isPassThrough: true,
-        keepOpenOnPress: true,
-      }
-    )}
+    {@attach hint(() => blockedState.hint)}
   >
     <span class="action-button-glyph" aria-hidden="true">
       {#if isUpdating}
