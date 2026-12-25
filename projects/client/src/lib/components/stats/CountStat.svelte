@@ -128,16 +128,9 @@
         }
       }
 
-      // A phone's tap target, as tall as a list row's actions, that grows no line.
+      // A phone's tap target, as tall as a list row's actions.
       @include for-mobile {
-        &::before {
-          content: '';
-          position: absolute;
-          inset-block-start: 50%;
-          inset-inline: var(--ni-0);
-          block-size: var(--quick-icons-height-sm);
-          transform: translateY(-50%);
-        }
+        @include hit-area(var(--quick-icons-height-sm));
       }
     }
 

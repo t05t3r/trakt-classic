@@ -11,9 +11,17 @@ export const MovieHereticCommentsMappedMock: MediaComment[] = [
     'key': 'comment-1337',
     'isReview': false,
     'isSpoiler': false,
-    'likeCount': 102,
     'parentId': 0,
     'replyCount': 1,
+    'reactions': [
+      { 'type': 'like', 'count': 102 },
+      { 'type': 'dislike', 'count': 0 },
+      { 'type': 'love', 'count': 4 },
+      { 'type': 'laugh', 'count': 17 },
+      { 'type': 'shocked', 'count': 0 },
+      { 'type': 'bravo', 'count': 0 },
+      { 'type': 'spoiler', 'count': 0 },
+    ],
     'updatedAt': new Date('2024-11-08T06:21:26.000Z'),
     'user': {
       ...UserProfileHarryMappedMock,

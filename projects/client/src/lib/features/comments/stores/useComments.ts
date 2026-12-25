@@ -5,10 +5,7 @@ import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
 import type { DirectCommentTarget } from '$lib/requests/models/DirectCommentTarget.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { episodeCommentsQuery } from '$lib/requests/queries/episode/episodeCommentsQuery.ts';
-import { movieCommentsQuery } from '$lib/requests/queries/movies/movieCommentsQuery.ts';
-import { showCommentsQuery } from '$lib/requests/queries/shows/showCommentsQuery.ts';
-import { showSeasonCommentsQuery } from '$lib/requests/queries/shows/showSeasonCommentsQuery.ts';
+import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
 import { multicast } from '$lib/utils/store/multicast.ts';
 import { WritableSubject } from '$lib/utils/store/WritableSubject.ts';
 import {
@@ -25,10 +22,7 @@ import {
   revealComments,
 } from '../_internal/revealComments.ts';
 
-export type CommentsTarget = Extract<
-  DirectCommentTarget,
-  { type: 'movie' | 'show' | 'season' | 'episode' }
->;
+export type CommentsBlockSort = Extract<CommentSortType, 'likes' | 'newest'>;
 
 const RECENT = 'recent';
 
@@ -36,35 +30,6 @@ const RECENT = 'recent';
 const SPEC = {
   comments: { values: [RECENT], fallback: null },
 };
-
-type CommentsQueryParams = {
-  target: CommentsTarget;
-  sort: CommentSortType;
-};
-
-function commentsQuery({ target, sort }: CommentsQueryParams) {
-  const paging = { sort, limit: COMMENTS_PAGE_SIZE };
-
-  switch (target.type) {
-    case 'movie':
-      return movieCommentsQuery({ slug: target.slug, ...paging });
-    case 'show':
-      return showCommentsQuery({ slug: target.slug, ...paging });
-    case 'season':
-      return showSeasonCommentsQuery({
-        slug: target.slug,
-        season: target.season,
-        ...paging,
-      });
-    case 'episode':
-      return episodeCommentsQuery({
-        slug: target.slug,
-        season: target.season,
-        episode: target.episode,
-        ...paging,
-      });
-  }
-}
 
 type NextStepParams = {
   pages: ReadonlyArray<ReadonlyArray<MediaComment>>;
@@ -85,22 +50,28 @@ function nextStep({ pages, step }: NextStepParams): number {
   return later.find((opened) => countAt(opened) > shown) ?? pages.length + 1;
 }
 
-export function useComments(target: CommentsTarget): {
-  sort: Observable<CommentSortType>;
-  select(sort: CommentSortType): Promise<void>;
+export function useComments(target: DirectCommentTarget): {
+  sort: Observable<CommentsBlockSort>;
+  select(sort: CommentsBlockSort): Promise<void>;
   status: Observable<SectionStatus<CommentsReveal>>;
   more(): void;
   less(): void;
 } {
   const { values, set } = useViewParam(SPEC);
-  const queries = {
-    likes: useInfiniteQuery(commentsQuery({ target, sort: 'likes' })),
-    newest: useInfiniteQuery(commentsQuery({ target, sort: 'newest' })),
-  };
+  const usePane = (sort: CommentsBlockSort) =>
+    useInfiniteQuery(
+      mediaCommentsQuery({
+        target,
+        sort,
+        language: 'all',
+        limit: COMMENTS_PAGE_SIZE,
+      }),
+    );
+  const queries = { likes: usePane('likes'), newest: usePane('newest') };
   const step = new WritableSubject(0);
 
   const sort = values.pipe(
-    map(({ comments }): CommentSortType =>
+    map(({ comments }): CommentsBlockSort =>
       comments === RECENT ? 'newest' : 'likes'
     ),
     distinctUntilChanged(),

@@ -29,6 +29,16 @@ const EPISODES = {
   ],
 } as const;
 
+const COMMENTS = {
+  param: 'sort',
+  sorts: [
+    { by: 'popular', how: 'desc', oneWay: true },
+    { by: 'plays', how: 'desc', oneWay: true },
+    { by: 'rating', how: 'desc' },
+    { by: 'rank', how: 'asc', oneWay: true },
+  ],
+} as const;
+
 describe('store: useSortParam', () => {
   describe('with every sort descending by default', () => {
     it.each([
@@ -228,6 +238,49 @@ describe('store: useSortParam', () => {
 
       expect(goto).toHaveBeenCalledOnce();
       expect(lastReplace()).toBe(`${SEASON_PATH}?episodes=votes,asc`);
+    });
+  });
+
+  describe('with orders of one direction', () => {
+    it.each([
+      { search: '', sort: { by: 'popular', how: 'desc' } },
+      { search: '?sort=plays,desc', sort: { by: 'plays', how: 'desc' } },
+      { search: '?sort=plays,asc', sort: { by: 'popular', how: 'desc' } },
+      { search: '?sort=popular,asc', sort: { by: 'popular', how: 'desc' } },
+      { search: '?sort=rank,asc', sort: { by: 'rank', how: 'asc' } },
+      { search: '?sort=rank,desc', sort: { by: 'popular', how: 'desc' } },
+      { search: '?sort=rating,asc', sort: { by: 'rating', how: 'asc' } },
+    ])(
+      'should read $search as $sort.by $sort.how',
+      async ({ search, sort }) => {
+        openAt(`${SHOW_PATH}${search}`);
+        const { sort: reading } = await renderStore(() =>
+          useSortParam(COMMENTS)
+        );
+
+        expect(await readKnown(reading)).toEqual(sort);
+      },
+    );
+
+    it.each(['', '?sort=plays,desc', '?sort=rank,asc'])(
+      'should write nothing for a reverse of "%s"',
+      async (from) => {
+        openAt(`${SHOW_PATH}${from}`);
+        const { reverse } = await renderStore(() => useSortParam(COMMENTS));
+
+        await reverse();
+
+        expect(goto).not.toHaveBeenCalled();
+      },
+    );
+
+    it('should reverse an order of two directions beside them', async () => {
+      openAt(`${SHOW_PATH}?sort=rating,desc`);
+      const { reverse } = await renderStore(() => useSortParam(COMMENTS));
+
+      await reverse();
+
+      expect(lastReplace()).toBe(`${SHOW_PATH}?sort=rating,asc`);
     });
   });
 });

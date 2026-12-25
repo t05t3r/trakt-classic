@@ -5,6 +5,8 @@ type PopoverBaseProps = {
   label: string;
   children: Snippet;
   side?: 'top' | 'bottom';
+  // Left out, it stands centred on its trigger or anchor.
+  align?: 'start' | 'end';
   // `'flush'` gives the content the whole box, at its full width.
   variant?: 'default' | 'flush';
   open?: boolean;

@@ -2,6 +2,8 @@ import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_T
 import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
 import { SILO_SEASON_COMMENTS_TARGET } from '$mocks/data/comments/SILO_SEASON_COMMENTS_TARGET.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { DirectCommentTarget } from '$lib/requests/models/DirectCommentTarget.ts';
+import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
@@ -34,10 +36,9 @@ import { http } from 'msw';
 import { filter, firstValueFrom, map, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { CommentsReveal } from '../_internal/revealComments.ts';
-import { type CommentsTarget, useComments } from './useComments.ts';
+import { useComments } from './useComments.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
-const LIKES_URL = `${HERETIC_COMMENTS_URL}/likes`;
 const NEWEST_URL = `${HERETIC_COMMENTS_URL}/newest`;
 
 type CommentsStatus = SectionStatus<CommentsReveal>;
@@ -51,10 +52,16 @@ function serveLikes(
   second: () => Response | Promise<Response> = () =>
     pagedResponse({ body: commentPage({ page: 2 }), page: 2, pageCount: 2 }),
 ) {
-  serveTwoPages({ url: LIKES_URL, first: commentPage({ page: 1 }), second });
+  serveTwoPages({
+    url: HERETIC_COMMENTS_LIKES_URL,
+    first: commentPage({ page: 1 }),
+    second,
+  });
 }
 
-async function readComments(target: CommentsTarget = HERETIC_COMMENTS_TARGET) {
+async function readComments(
+  target: DirectCommentTarget = HERETIC_COMMENTS_TARGET,
+) {
   const store = await renderStore(() => ({
     ...useComments(target),
     waitForLateRequests: useWaitForLateRequests(),
@@ -213,14 +220,17 @@ describe('store: useComments', () => {
       await nextOf(status, 'ready');
 
       expect(searches.map((search) => Object.fromEntries(search))).toEqual([
-        { extended: 'images', limit: '10', page: '1' },
+        { extended: 'images,reactions', limit: '10', page: '1' },
       ]);
     },
   );
 
   it('should read Recent from its own route and leave Likes All Time unasked', async () => {
     openAt(`${MOVIE_PATH}?comments=recent`);
-    const likes = recordSearches(LIKES_URL, commentPage({ page: 1 }));
+    const likes = recordSearches(
+      HERETIC_COMMENTS_LIKES_URL,
+      commentPage({ page: 1 }),
+    );
     const newest = recordSearches(NEWEST_URL, commentPage({ page: 1 }));
     const { status, waitForLateRequests } = await readComments();
 
@@ -298,7 +308,7 @@ describe('store: useComments', () => {
   it('should reveal page two on the first more when page one holds three', async () => {
     openAt(MOVIE_PATH);
     serveTwoPages({
-      url: LIKES_URL,
+      url: HERETIC_COMMENTS_LIKES_URL,
       first: commentPage({ page: 1, count: 3 }),
       second: () =>
         pagedResponse({
@@ -338,7 +348,10 @@ describe('store: useComments', () => {
 
   it('should send only page two for a more on data loaded 31 s ago', async () => {
     openAt(MOVIE_PATH);
-    const searches = recordSearches(LIKES_URL, commentPage({ page: 1 }));
+    const searches = recordSearches(
+      HERETIC_COMMENTS_LIKES_URL,
+      commentPage({ page: 1 }),
+    );
     const { status, more, waitForLateRequests } = await readComments();
     await revealed(status, 3);
     ageLoadedData();
@@ -362,7 +375,10 @@ describe('store: useComments', () => {
     await revealed(first.status, 3);
     first.more();
     await revealed(first.status, 10);
-    const refetch = holdRequest({ method: 'get', url: LIKES_URL });
+    const refetch = holdRequest({
+      method: 'get',
+      url: HERETIC_COMMENTS_LIKES_URL,
+    });
     ageLoadedData(time.minutes(31));
     // A mount on data past its 30 min TTL refetches the loaded page.
     kindsOf(second.status);
@@ -376,7 +392,9 @@ describe('store: useComments', () => {
       await waitForLateRequests();
     });
 
-    expect(requests).toEqual([toRequestLabel('GET', LIKES_URL)]);
+    expect(requests).toEqual([
+      toRequestLabel('GET', HERETIC_COMMENTS_LIKES_URL),
+    ]);
   });
 
   it('should send one request for page two when more is pressed again while it loads', async () => {
@@ -399,7 +417,9 @@ describe('store: useComments', () => {
       await waitForLateRequests();
     });
 
-    expect(requests).toEqual([toRequestLabel('GET', LIKES_URL)]);
+    expect(requests).toEqual([
+      toRequestLabel('GET', HERETIC_COMMENTS_LIKES_URL),
+    ]);
   });
 
   it('should read a failed page two as ready with more, and fetch it on the next more', async () => {
@@ -441,8 +461,10 @@ describe('store: useComments', () => {
       await revealed(status, 20);
     });
 
-    expect(failed).toEqual([toRequestLabel('GET', LIKES_URL)]);
-    expect(retried).toEqual([toRequestLabel('GET', LIKES_URL)]);
+    expect(failed).toEqual([toRequestLabel('GET', HERETIC_COMMENTS_LIKES_URL)]);
+    expect(retried).toEqual([
+      toRequestLabel('GET', HERETIC_COMMENTS_LIKES_URL),
+    ]);
     expect((await revealed(status, 20)).ids).toEqual(ids(1, 20));
   });
 
@@ -451,7 +473,7 @@ describe('store: useComments', () => {
     const pageOne = holdResponse(() =>
       pagedResponse({ body: commentPage({ page: 1 }), pageCount: 2 })
     );
-    server.use(http.get(LIKES_URL, pageOne.answer));
+    server.use(http.get(HERETIC_COMMENTS_LIKES_URL, pageOne.answer));
     const { status, more } = await readComments();
     await pageOne.requested;
 
@@ -467,7 +489,7 @@ describe('store: useComments', () => {
 
   it('should read an empty pane as empty', async () => {
     openAt(MOVIE_PATH);
-    recordSearches(LIKES_URL, []);
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
     const { status } = await readComments();
 
     expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
@@ -475,7 +497,7 @@ describe('store: useComments', () => {
 
   it('should read a failed pane as an error whose retry loads it', async () => {
     openAt(MOVIE_PATH);
-    server.use(http.get(LIKES_URL, notFound));
+    server.use(http.get(HERETIC_COMMENTS_LIKES_URL, notFound));
     const { status, kinds } = await readComments();
     const failed = await nextOf(status, 'error');
 

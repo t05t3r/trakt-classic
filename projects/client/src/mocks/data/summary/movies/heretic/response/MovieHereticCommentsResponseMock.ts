@@ -1,7 +1,7 @@
-import type { CommentResponse } from '@trakt/api';
+import type { CommentWithReactions } from '$mocks/data/comments/CommentWithReactions.ts';
 import { UserProfileHarryResponseMock } from '$mocks/data/users/response/UserProfileHarryResponseMock.ts';
 
-export const MovieHereticCommentsResponseMock: CommentResponse[] = [
+export const MovieHereticCommentsResponseMock: CommentWithReactions[] = [
   {
     'id': 1337,
     'comment':
@@ -21,5 +21,18 @@ export const MovieHereticCommentsResponseMock: CommentResponse[] = [
       'completed_count': 1,
     },
     'user': UserProfileHarryResponseMock,
+    'reactions': {
+      'reaction_count': 123,
+      'user_count': 123,
+      'distribution': {
+        'love': 4,
+        'like': 102,
+        'spoiler': 0,
+        'laugh': 17,
+        'bravo': 0,
+        'dislike': 0,
+        'shocked': 0,
+      },
+    },
   },
 ];

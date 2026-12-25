@@ -385,6 +385,74 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a bordered control's box, its inline padding left to the caller", async () => {
+    expect(await compileRule('@include control-box;')).toBe(
+      [
+        'a{padding-block:var(--ni-6);',
+        'border:var(--ni-1) solid var(--color-control-border);',
+        'border-radius:var(--border-radius-l);',
+        'background:var(--color-control-fill)}',
+      ].join(''),
+    );
+  });
+
+  it("should light a raised control box's border and fill", async () => {
+    expect(await compileRule('@include control-box-raised;')).toBe(
+      [
+        'a{border-color:var(--color-control-border-open);',
+        'background:var(--color-control-fill-open)}',
+      ].join(''),
+    );
+  });
+
+  it('should draw a field that glows while it, or a field inside it, takes text, over an outline for forced colours', async () => {
+    expect(await compileRule('@include glowing-field;')).toBe(
+      [
+        'a{border:var(--ni-1) solid var(--color-control-border);',
+        'border-radius:var(--border-radius-l);',
+        'background:var(--color-control-fill);',
+        'box-shadow:var(--shadow-inset-input)}',
+        'a:focus:read-write,a:has(:global(:focus:read-write)){',
+        'border-color:var(--color-control-border-open);',
+        'outline:var(--border-thickness-xs) solid rgba(0,0,0,0);',
+        'box-shadow:var(--shadow-inset-input),var(--shadow-accent-glow)}',
+      ].join(''),
+    );
+  });
+
+  it('should fill an accent button inside a transparent border, darker under a mouse hover while it takes input', async () => {
+    expect(await compileRule('@include accent-button;')).toBe(
+      [
+        'a{font-family:var(--font-family-body);',
+        'font-size:var(--font-size-button);',
+        'font-weight:var(--font-weight-body);',
+        'line-height:var(--line-height-text);',
+        'padding-block:var(--ni-6);',
+        'padding-inline:var(--ni-12);',
+        'border:var(--ni-1) solid rgba(0,0,0,0);',
+        'border-radius:var(--border-radius-l);',
+        'background:var(--color-accent);',
+        'color:var(--color-text-primary);',
+        'cursor:pointer}',
+        '@media(hover: hover)and (pointer: fine){',
+        'a:hover:not([aria-disabled=true]){background:var(--color-accent-hover)}}',
+      ].join(''),
+    );
+  });
+
+  it('should widen the press area of a positioned control to the height it is given, centred on it', async () => {
+    expect(await compileRule('@include hit-area(var(--height));')).toBe(
+      [
+        'a::before{content:"";',
+        'position:absolute;',
+        'inset-block-start:50%;',
+        'inset-inline:var(--ni-0);',
+        'block-size:var(--height);',
+        'transform:translateY(-50%)}',
+      ].join(''),
+    );
+  });
+
   it("should hang a glyph trigger's rounded box past its glyph, but for its end side, and fill it while raised", async () => {
     expect(await compileRule('@include glyph-trigger-box;')).toBe(
       [

@@ -12,6 +12,7 @@
     anchor,
     children,
     side = 'bottom',
+    align,
     variant = 'default',
     open = $bindable(false),
   }: PopoverProps = $props();
@@ -113,6 +114,7 @@
       bind:ref={contentRef}
       {id}
       {side}
+      {align}
       collisionPadding={{ left: VIEWPORT_GAP, right: VIEWPORT_GAP }}
       dir={getDocumentDirection()}
       customAnchor={anchor}
@@ -144,7 +146,8 @@
     @include menu-panel-look;
 
     box-sizing: border-box;
-    max-width: var(--popover-width);
+    // Less a VIEWPORT_GAP on either side; bits-ui's available width would shrink in a pinch zoom.
+    max-width: min(var(--popover-width), calc(100vw - var(--ni-20)));
     padding: var(--popover-padding-block) var(--popover-padding-inline);
     z-index: var(--layer-menu);
 

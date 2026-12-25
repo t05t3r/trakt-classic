@@ -1,9 +1,9 @@
-import type { CommentResponse } from '@trakt/api';
+import type { CommentWithReactions } from '$mocks/data/comments/CommentWithReactions.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { ShowSiloCommentsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloCommentsResponseMock.ts';
 import { UserProfileHarryResponseMock } from '$mocks/data/users/response/UserProfileHarryResponseMock.ts';
 
-export const EpisodeSiloCommentReplyResponseMock: CommentResponse[] = [
+export const EpisodeSiloCommentReplyResponseMock: CommentWithReactions[] = [
   {
     'id': 421,
     'comment': 'This is a reply to another comment.',
@@ -26,5 +26,18 @@ export const EpisodeSiloCommentReplyResponseMock: CommentResponse[] = [
       'completed_count': 11,
     },
     'user': UserProfileHarryResponseMock,
+    'reactions': {
+      'reaction_count': 1,
+      'user_count': 1,
+      'distribution': {
+        'love': 0,
+        'like': 1,
+        'spoiler': 0,
+        'laugh': 0,
+        'bravo': 0,
+        'dislike': 0,
+        'shocked': 0,
+      },
+    },
   },
 ];

@@ -1,5 +1,5 @@
 import { follows } from '$test/beds/dom/follows.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { mountForm } from '$test/beds/forms/mountForm.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -82,9 +82,7 @@ describe('component: SearchField', () => {
   });
 
   it('should empty on its Clear, which submits no form and leaves the focus in it', async () => {
-    const onsubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
-    const form = mountElement('form');
-    form.addEventListener('submit', onsubmit);
+    const { form, onsubmit } = mountForm();
     render(SearchField, { target: form, props: { value: 'silo' } });
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));

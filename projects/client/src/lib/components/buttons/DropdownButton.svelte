@@ -56,10 +56,9 @@
     color: var(--color-text-primary);
 
     &[data-variant='default'] {
-      padding-block: var(--ni-6);
+      @include control-box;
+
       padding-inline: var(--dropdown-padding-inline);
-      border: var(--ni-1) solid var(--color-control-border);
-      border-radius: var(--border-radius-l);
       // A pair that joins another button to this one's end sets it, to square the joint.
       border-start-end-radius: var(
         --dropdown-button-end-radius,
@@ -69,7 +68,6 @@
         --dropdown-button-end-radius,
         var(--border-radius-l)
       );
-      background: var(--color-control-fill);
 
       // A pair whose other button overlaps this one sets it, to keep the focus ring whole.
       &:focus-visible {
@@ -97,8 +95,7 @@
       }
 
       @include for-raised {
-        border-color: var(--color-control-border-open);
-        background: var(--color-control-fill-open);
+        @include control-box-raised;
       }
     }
 
