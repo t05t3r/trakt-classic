@@ -11,7 +11,7 @@
   import type { ListMenuProps } from './_internal/ListMenuProps.ts';
   import type { ListMenuRowProps } from './_internal/ListMenuRowProps.ts';
 
-  const { type, id, trigger }: ListMenuProps = $props();
+  const { type, id, trigger, align }: ListMenuProps = $props();
   // A new Target needs a new menu, so this store serves the menu's whole life.
   // svelte-ignore state_referenced_locally
   const { isWatchlisted, add, remove } = useWatchlist({ type, id });
@@ -42,7 +42,7 @@
 {/snippet}
 
 <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
-  <Menu label={m.text_list_menu_title()} {trigger}>
+  <Menu label={m.text_list_menu_title()} {trigger} {align}>
     {@render rows('menu')}
   </Menu>
 </RenderFor>

@@ -7,84 +7,120 @@ import DropdownButton from './DropdownButton.svelte';
 
 const button = (name: string) => screen.getByRole('button', { name });
 
-describe('component: DropdownButton', () => {
-  it('should be named by its label and show its children', () => {
-    render(DropdownButton, {
-      props: { label: 'Sort by: Watchlist', children: menuLabel },
-    });
+// Each look with the props it requires, named Watchlist over the `menuLabel` children.
+const LOOKS = {
+  default: {},
+  icon: { variant: 'icon', label: 'Watchlist' },
+  title: { variant: 'title', label: 'Watchlist' },
+} as const;
 
-    expect(button('Sort by: Watchlist')).toHaveAttribute('type', 'button');
-    expect(button('Sort by: Watchlist')).toHaveTextContent('Watchlist');
-  });
+const VARIANTS = ['default', 'icon', 'title'] as const;
+
+describe('component: DropdownButton', () => {
+  it.each([
+    { prefix: undefined, count: undefined, name: 'Watchlist' },
+    { prefix: 'List:', count: undefined, name: 'List: Watchlist' },
+    { prefix: undefined, count: 62, name: 'Watchlist 62' },
+    { prefix: 'List:', count: 62, name: 'List: Watchlist 62' },
+    { prefix: 'List:', count: 0, name: 'List: Watchlist 0' },
+  ])(
+    'should be named by its text alone, here "$name"',
+    ({ prefix, count, name }) => {
+      render(DropdownButton, { props: { prefix, count, children: menuLabel } });
+
+      expect(button(name)).toHaveTextContent(new RegExp(`^${name}$`));
+      expect(button(name)).not.toHaveAttribute('aria-label');
+    },
+  );
+
+  it.each(['icon', 'title'] as const)(
+    'should be named by its label and show its children in the %s look',
+    (variant) => {
+      render(DropdownButton, {
+        props: { variant, label: 'List: Watchlist', children: menuLabel },
+      });
+
+      expect(button('List: Watchlist')).toHaveTextContent(/^Watchlist$/);
+    },
+  );
 
   it('should spread the rest of its props on the button', async () => {
     const onclick = vi.fn();
     render(DropdownButton, {
-      props: {
-        label: 'Filters',
-        onclick,
-        'aria-haspopup': 'menu',
-        children: glyphSnippet,
-      },
+      props: { onclick, 'aria-haspopup': 'menu', children: menuLabel },
     });
 
-    await userEvent.click(button('Filters'));
+    await userEvent.click(button('Watchlist'));
 
     expect(onclick).toHaveBeenCalledOnce();
-    expect(button('Filters')).toHaveAttribute('aria-haspopup', 'menu');
+    expect(button('Watchlist')).toHaveAttribute('aria-haspopup', 'menu');
   });
 
-  it('should keep its own class, label and type over spread props', () => {
-    // Shaped like the untyped trigger props a `Menu` spreads.
-    const triggerProps: Record<string, unknown> = {
-      class: 'other',
-      'aria-label': 'Other',
-      type: 'submit',
-    };
-    render(DropdownButton, {
-      props: { label: 'Filters', children: glyphSnippet, ...triggerProps },
-    });
+  it.each(VARIANTS)(
+    'should keep its own class, name and type over spread props in the %s look',
+    (variant) => {
+      // Shaped like the untyped trigger props a `Menu` spreads.
+      const triggerProps: Record<string, unknown> = {
+        class: 'other',
+        'aria-label': 'Other',
+        type: 'submit',
+      };
+      render(DropdownButton, {
+        props: { ...LOOKS[variant], children: menuLabel, ...triggerProps },
+      });
 
-    expect(button('Filters')).toHaveClass('trakt-dropdown-button');
-    expect(button('Filters')).not.toHaveClass('other');
-    expect(button('Filters')).toHaveAttribute('type', 'button');
-  });
+      expect(button('Watchlist')).toHaveClass('trakt-dropdown-button');
+      expect(button('Watchlist')).not.toHaveClass('other');
+      expect(button('Watchlist')).toHaveAttribute('type', 'button');
+    },
+  );
 
-  it('should end with a caret hidden from assistive technology', () => {
-    render(DropdownButton, {
-      props: { label: 'Filters', children: glyphSnippet },
-    });
+  it.each([
+    { variant: 'default' as const, glyph: 'caret-down-filled' },
+    { variant: 'icon' as const, glyph: 'caret-down-filled' },
+    { variant: 'title' as const, glyph: 'chevron-down' },
+  ])(
+    'should end with a $glyph hidden from assistive technology in the $variant look',
+    ({ variant, glyph }) => {
+      render(DropdownButton, {
+        props: { ...LOOKS[variant], children: menuLabel },
+      });
 
-    const caret = button('Filters').lastElementChild;
+      const caret = button('Watchlist').lastElementChild;
 
-    expect(caret).toHaveClass('tabler-icon-chevron-down');
-    expect(caret).toHaveAttribute('aria-hidden', 'true');
-  });
+      expect(caret).toHaveClass(`tabler-icon-${glyph}`);
+      expect(caret).toHaveAttribute('aria-hidden', 'true');
+    },
+  );
 
-  it.each([true, false])(
-    'should turn its caret up only on its own aria-expanded, here %s',
-    (expanded) => {
+  it.each(
+    VARIANTS.flatMap((variant) =>
+      [true, false].map((expanded) => ({ variant, expanded }))
+    ),
+  )(
+    'should turn its caret up only on its own aria-expanded, here $expanded in the $variant look',
+    ({ variant, expanded }) => {
       render(DropdownButton, {
         props: {
-          label: 'Filters',
+          ...LOOKS[variant],
           'aria-expanded': expanded,
-          children: glyphSnippet,
+          children: menuLabel,
         },
       });
 
-      const caret = button('Filters').lastElementChild;
+      const caret = button('Watchlist').lastElementChild;
 
       expect(caret).toHaveClass('trakt-icon-expander');
       // The expander turns up under the selector this matches.
       expect(caret?.closest("[aria-expanded='true']")).toBe(
-        expanded ? button('Filters') : null,
+        expanded ? button('Watchlist') : null,
       );
     },
   );
 
-  it("should draw its glyph in a menu row's glyph column, before its label", () => {
+  it("should draw its glyph in a menu row's glyph column, before its text", () => {
     render(DropdownButton, {
-      props: { label: 'Watchlist', glyph: glyphSnippet, children: menuLabel },
+      props: { glyph: glyphSnippet, children: menuLabel },
     });
 
     const column = button('Watchlist').querySelector('.trakt-menu-glyph');
@@ -102,47 +138,20 @@ describe('component: DropdownButton', () => {
   ])(
     'should read as selected only when selected is $selected',
     ({ selected, isSelected }) => {
-      render(DropdownButton, {
-        props: { label: 'Filters', selected, children: glyphSnippet },
-      });
+      render(DropdownButton, { props: { selected, children: menuLabel } });
 
-      expect(button('Filters').classList.contains('is-selected')).toBe(
+      expect(button('Watchlist').classList.contains('is-selected')).toBe(
         isSelected,
       );
     },
   );
 
-  it.each([
-    { selectedTint: undefined, expected: 'selected' },
-    { selectedTint: 'selected' as const, expected: 'selected' },
-    { selectedTint: 'accent' as const, expected: 'accent' },
-  ])(
-    'should mark tint $selectedTint as $expected',
-    ({ selectedTint, expected }) => {
-      render(DropdownButton, {
-        props: {
-          label: 'Filters',
-          selected: true,
-          selectedTint,
-          children: glyphSnippet,
-        },
-      });
-
-      expect(button('Filters'))
-        .toHaveAttribute('data-selected-tint', expected);
-    },
-  );
-
-  it.each([
-    { variant: undefined, expected: 'default' },
-    { variant: 'icon' as const, expected: 'icon' },
-    { variant: 'title' as const, expected: 'title' },
-  ])('should take the $expected look', ({ variant, expected }) => {
+  it.each(VARIANTS)('should take the %s look', (variant) => {
     render(DropdownButton, {
-      props: { label: 'Filters', variant, children: glyphSnippet },
+      props: { ...LOOKS[variant], children: menuLabel },
     });
 
-    expect(button('Filters')).toHaveAttribute('data-variant', expected);
+    expect(button('Watchlist')).toHaveAttribute('data-variant', variant);
   });
 
   it.each([
@@ -150,25 +159,13 @@ describe('component: DropdownButton', () => {
     { variant: 'icon' as const, wraps: false },
     { variant: 'title' as const, wraps: true },
   ])(
-    'should let its label wrap only in the title look, here $variant',
+    'should let its text wrap only in the title look, here $variant',
     ({ variant, wraps }) => {
       render(DropdownButton, {
-        props: { label: 'Type', variant, children: menuLabel },
+        props: { ...LOOKS[variant], children: menuLabel },
       });
 
-      expect(button('Type').classList.contains('no-wrap')).toBe(!wraps);
+      expect(button('Watchlist').classList.contains('no-wrap')).toBe(!wraps);
     },
   );
-
-  it.each([
-    { font: undefined, expected: 'body' },
-    { font: 'body' as const, expected: 'body' },
-    { font: 'heading' as const, expected: 'heading' },
-  ])('should mark font $font as $expected', ({ font, expected }) => {
-    render(DropdownButton, {
-      props: { label: 'Sort by: Number', font, children: menuLabel },
-    });
-
-    expect(button('Sort by: Number')).toHaveAttribute('data-font', expected);
-  });
 });

@@ -6,14 +6,24 @@
   type MenuHostProps = {
     onSelect: (key: string) => void;
     checked?: ComponentProps<typeof MenuItem>['checked'];
-    isInert?: ComponentProps<typeof Menu>['isInert'];
-    isLimited?: ComponentProps<typeof Menu>['isLimited'];
-  };
+    count?: ComponentProps<typeof MenuItem>['count'];
+  } & Pick<
+    ComponentProps<typeof Menu>,
+    'align' | 'isEndInset' | 'isInert' | 'isLimited'
+  >;
 
-  const { onSelect, checked, isInert, isLimited }: MenuHostProps = $props();
+  const {
+    onSelect,
+    checked,
+    count,
+    align,
+    isEndInset,
+    isInert,
+    isLimited,
+  }: MenuHostProps = $props();
 </script>
 
-<Menu label="Sort by" {isInert} {isLimited}>
+<Menu label="Sort by" {align} {isEndInset} {isInert} {isLimited}>
   {#snippet trigger({ props })}
     <button type="button" {...props}>Rank</button>
   {/snippet}
@@ -26,6 +36,7 @@
     onSelect={() => onSelect('watchlist')}
     closeOnSelect={false}
     {checked}
+    {count}
   >
     Watchlist
   </MenuItem>

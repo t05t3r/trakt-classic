@@ -47,7 +47,7 @@
   {#snippet options()}
     <PanelChoiceMenu
       label={m.label_rating_filter()}
-      triggerLabel={(shown) => m.button_label_rating_filter({ rating: shown })}
+      prefix={m.button_label_rating_filter()}
       value={$rating}
       allValue="all"
       choices={RATING_CHOICES}

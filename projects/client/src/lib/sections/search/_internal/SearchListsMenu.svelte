@@ -19,11 +19,7 @@
 
 <ChoiceMenu
   label={m.text_lists_view_group_lists()}
-  triggerLabel={(shown) =>
-    m.button_label_lists_view({
-      group: m.text_lists_view_group_lists(),
-      view: shown,
-    })}
+  prefix={m.button_label_lists_view({ group: m.text_lists_view_group_lists() })}
   {value}
   choices={CHOICES}
   {onChange}

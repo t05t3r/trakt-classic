@@ -5,8 +5,6 @@
   import MenuItem from '$lib/components/menus/MenuItem.svelte';
   import MenuRadioGroup from '$lib/components/menus/MenuRadioGroup.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
   import IconEye from '@tabler/icons-svelte/icons/eye';
   import IconEyeFilled from '@tabler/icons-svelte/icons/eye-filled';
   import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
@@ -15,13 +13,10 @@
   const {
     value,
     onValueChange,
-    align = 'end-when-narrow',
     glyph = 'outline',
   }: WatchedFilterMenuProps = $props();
 
-  const isNarrow = useMedia(WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow);
   const isActive = $derived(value !== null);
-  const isEndAligned = $derived(align === 'end' || $isNarrow);
   const Eye = $derived(glyph === 'filled' ? IconEyeFilled : IconEye);
 
   const isWatchedFilter = (next: string | null): next is WatchedFilter | null =>
@@ -33,10 +28,7 @@
   };
 </script>
 
-<Menu
-  label={m.button_label_watched_filter()}
-  align={isEndAligned ? 'end' : 'start'}
->
+<Menu label={m.button_label_watched_filter()} align="end" isEndInset>
   {#snippet trigger({ props })}
     <DropdownButton
       {...props}

@@ -10,7 +10,7 @@
 
 <PanelChoiceMenu
   label={m.label_list_type()}
-  triggerLabel={(shown) => m.button_label_list_type({ type: shown })}
+  prefix={m.button_label_list_type()}
   {value}
   {allValue}
   {choices}

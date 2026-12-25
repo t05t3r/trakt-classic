@@ -47,7 +47,7 @@ const CASES = [
   {
     ...FOREIGN_LIST_CASE,
     summary: FOREIGN_SUMMARY,
-    sort: { trigger: 'Sort by: Release Date', segment: 'released/desc' },
+    sort: { trigger: 'Sort: Release Date', segment: 'released/desc' },
     ranks: [],
   },
   {
@@ -56,13 +56,13 @@ const CASES = [
     summary: FOREIGN_LIST_CASE.summaryRead.mapped,
     pagePath: OWN_LIST_PATH,
     itemsRead: { url: OWN_LIST_ITEMS_URL, path: `${OWN_LIST_PATH}/items` },
-    sort: { trigger: 'Sort by: Release Date', segment: 'released/desc' },
+    sort: { trigger: 'Sort: Release Date', segment: 'released/desc' },
     ranks: [],
   },
   {
     ...OFFICIAL_LIST_CASE,
     summary: OFFICIAL_LIST_CASE.summaryRead.mapped,
-    sort: { trigger: 'Sort by: Rank', segment: 'rank/asc' },
+    sort: { trigger: 'Sort: Rank', segment: 'rank/asc' },
     ranks: ['1', '2', '3'],
   },
 ] as const;
@@ -220,7 +220,7 @@ describe('section: ListDetailPage', () => {
     expect(requests).toContain(
       `GET ${FOREIGN.itemsRead.path}/all/imdb_rating/desc`,
     );
-    expect([isTriggerChanged('Sort by: List order'), isGearDotted()])
+    expect([isTriggerChanged('Sort: List order'), isGearDotted()])
       .toEqual([false, false]);
   });
 

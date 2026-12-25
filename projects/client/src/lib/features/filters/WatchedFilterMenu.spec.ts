@@ -1,9 +1,8 @@
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -12,17 +11,11 @@ import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import WatchedFilterMenu from './WatchedFilterMenu.svelte';
 
-const setLayout = fakeLayouts({
-  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
-  tabletSmallAndBelow: WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow,
-});
-
 const trigger = () => screen.getByRole('button', { name: 'Filters' });
 const openMenu = () => openMenuByClick('Filters', 'Filters');
 
 beforeEach(() => {
   stubClientRects();
-  setLayout('desktop');
 });
 
 describe('component: WatchedFilterMenu', () => {
@@ -33,7 +26,7 @@ describe('component: WatchedFilterMenu', () => {
 
     expect(glyphClasses(trigger())).toEqual([
       expect.stringMatching(/tabler-icon-eye(?!-)/),
-      expect.stringContaining('tabler-icon-chevron-down'),
+      expect.stringContaining('tabler-icon-caret-down-filled'),
     ]);
   });
 
@@ -44,7 +37,7 @@ describe('component: WatchedFilterMenu', () => {
 
     expect(glyphClasses(trigger())).toEqual([
       expect.stringContaining('tabler-icon-eye-filled'),
-      expect.stringContaining('tabler-icon-chevron-down'),
+      expect.stringContaining('tabler-icon-caret-down-filled'),
     ]);
   });
 
@@ -103,34 +96,15 @@ describe('component: WatchedFilterMenu', () => {
     await waitFor(() => expect(trigger()).toHaveFocus());
   });
 
-  it.each([
-    { layout: 'desktop' as const, align: 'start' },
-    { layout: 'tabletSmallAndBelow' as const, align: 'end' },
-  ])(
-    'should align its menu to the $align at $layout',
-    async ({ layout, align }) => {
-      setLayout(layout);
-      render(WatchedFilterMenu, {
-        props: { value: null, onValueChange: vi.fn() },
-      });
+  it('should align its menu to the end, inset by its trigger', async () => {
+    render(WatchedFilterMenu, {
+      props: { value: null, onValueChange: vi.fn() },
+    });
+    placeMenuTrigger(trigger());
 
-      const menu = await openMenu();
+    const menu = await openMenu();
 
-      expect(menu).toHaveAttribute('data-align', align);
-    },
-  );
-
-  it.each(['desktop', 'tabletSmallAndBelow'] as const)(
-    'should align its menu to the end at %s when aligned to the end',
-    async (layout) => {
-      setLayout(layout);
-      render(WatchedFilterMenu, {
-        props: { value: null, onValueChange: vi.fn(), align: 'end' },
-      });
-
-      const menu = await openMenu();
-
-      expect(menu).toHaveAttribute('data-align', 'end');
-    },
-  );
+    expect(menu).toHaveAttribute('data-align', 'end');
+    expect(menu).toHaveAttribute('data-end-inset', 'true');
+  });
 });

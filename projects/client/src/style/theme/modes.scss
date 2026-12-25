@@ -55,9 +55,15 @@
   --color-border-navigator: var(--shade-840);
   --color-border-poster: var(--shade-930);
   --color-border-ratings-bar: var(--shade-840);
-  --color-popover-border: rgb(0 0 0 / 20%);
-  --color-popover-arrow-border: rgb(0 0 0 / 25%);
-  --color-popover-arrow-fill-bottom: var(--shade-860);
+  --color-menu-surface: var(--shade-870);
+  --color-menu-border: #3a3a3a;
+  --color-menu-fill-raised: var(--shade-840);
+  --color-count-fill: var(--shade-760);
+  --color-control-fill: var(--shade-880);
+  --color-control-fill-open: var(--shade-850);
+  --color-control-border: #3b3b3b;
+  --color-control-border-open: #5c5c5c;
+  --color-control-label: #8c8c8c;
   --color-external-chip-background: var(--color-surface-menu);
   --color-external-chip-background-hover: var(--shade-700);
   --color-external-chip-text: var(--color-text-tertiary);
@@ -426,7 +432,7 @@
   --recommendations-navigator-room: 2.10625rem;
 
   --shadow-dropdown: 0 var(--ni-6) var(--ni-12) rgb(0 0 0 / 17.5%);
-  --shadow-popover: 0 var(--ni-5) var(--ni-10) rgb(0 0 0 / 20%);
+  --shadow-menu-panel: 0 var(--ni-12) var(--ni-32) var(--color-overlay-dark-50);
   --shadow-poster: 0 0 var(--ni-20) var(--shade-930);
   --shadow-poster-soft: 0 0 var(--ni-20) var(--shade-840);
   --shadow-poster-fan: 0 0 var(--ni-15) var(--shade-840);
@@ -468,6 +474,7 @@
   --icon-size-navbar: var(--ni-22);
   --icon-size-search-panel: var(--ni-16);
   --icon-size-dropdown-caret: var(--ni-16);
+  --icon-size-trigger-caret: var(--ni-11);
   --icon-size-last-watched: var(--ni-16);
   --icon-size-stats: var(--ni-29);
   --stats-icon-width: var(--ni-36);
@@ -483,10 +490,10 @@
   --menu-row-height: var(--ni-32);
   --menu-padding-block: var(--ni-10);
   --menu-padding-inline: var(--ni-16);
-  --dropdown-min-width: var(--ni-160);
-  --dropdown-row-height: var(--ni-24);
+  --dropdown-min-width: var(--ni-210);
+  --dropdown-row-height: var(--ni-34);
   --dropdown-padding-inline: var(--ni-12);
-  --dropdown-limit-height: var(--ni-267);
+  --dropdown-limit-height: var(--ni-367);
   --modal-width: var(--ni-360);
   --modal-padding-inline: var(--ni-30);
   --modal-padding-block-end: var(--ni-24);
@@ -495,8 +502,6 @@
   --popover-width: var(--ni-276);
   --popover-padding-block: var(--ni-9);
   --popover-padding-inline: var(--ni-14);
-  --popover-arrow-size: var(--ni-11);
-  --popover-arrow-fill-size: var(--ni-10);
   --tooltip-arrow-size: var(--ni-6);
   --tooltip-radius: var(--border-radius-m);
   --tooltip-padding: var(--ni-10);

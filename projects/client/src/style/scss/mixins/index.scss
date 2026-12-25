@@ -285,6 +285,27 @@ $_episode-type-colors: (
   text-transform: uppercase;
 }
 
+// The panel of a menu or a popover: its look, and its gap on the side that faces the trigger.
+@mixin menu-panel-look {
+  border: var(--ni-1) solid var(--color-menu-border);
+  border-radius: var(--border-radius-l);
+  background: var(--color-menu-surface);
+  box-shadow: var(--shadow-menu-panel);
+
+  &[data-side='bottom'] {
+    margin-block-start: var(--ni-2);
+  }
+
+  &[data-side='top'] {
+    margin-block-end: var(--ni-2);
+  }
+
+  // Stops short of its trigger's end by that trigger's own end padding.
+  &[data-end-inset][data-align='end'] {
+    margin-inline-end: var(--ni-5);
+  }
+}
+
 // The rule that parts a menu's groups.
 @mixin menu-divider {
   margin-block: var(--ni-9);
@@ -320,6 +341,41 @@ $_episode-type-colors: (
   width: var(--icon-size-control);
   height: var(--icon-size-control);
   stroke-width: var(--icon-stroke-chrome);
+}
+
+// The fade of a menu trigger's and its like's fill, border and text between their states.
+@mixin control-fade {
+  transition:
+    background-color var(--transition-default),
+    border-color var(--transition-default),
+    color var(--transition-default);
+}
+
+// A control that opens something looks the same open and under a mouse hover.
+@mixin for-raised {
+  &[aria-expanded='true'] {
+    @content;
+  }
+
+  @include for-mouse {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// The box of a bare glyph's trigger, which hangs past what the row lays out.
+// The end side is the caller's: its padding, given back by its margin.
+@mixin glyph-trigger-box {
+  margin-block: var(--ni-neg-7);
+  margin-inline-start: var(--ni-neg-6);
+  padding-block: var(--ni-7);
+  padding-inline-start: var(--ni-6);
+  border-radius: var(--border-radius-l);
+
+  @include for-raised {
+    background: var(--color-control-fill-open);
+  }
 }
 
 // A glyph in the header, at the navbar icon size and the chrome stroke.

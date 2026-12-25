@@ -12,28 +12,33 @@
 
   const {
     label,
-    triggerLabel,
-    triggerText = triggerLabel,
+    prefix,
     variant,
     value,
     choices,
     all,
     onChange,
     onRepick,
-    font,
     isLimited,
     align,
     icon,
     changed = false,
   }: ChoiceMenuProps<K> = $props();
 
-  const shown = $derived(
-    value === null
-      ? (all ?? '')
-      : (choices.find((choice) => choice.value === value)?.label ?? ''),
+  const picked = $derived(choices.find((choice) => choice.value === value));
+  const shown = $derived((value === null ? all : picked?.label) ?? '');
+
+  // A text trigger is named by its text, which leaves it no label.
+  const look = $derived(
+    icon || variant === 'title'
+      ? {
+        variant: icon ? 'icon' as const : 'title' as const,
+        label: `${prefix} ${shown}`,
+      }
+      : { prefix, count: picked?.count },
   );
 
-  type Row = { value: string; label: string; group?: string };
+  type Row = { value: string; label: string; group?: string; count?: number };
   type Run = { group?: string; rows: ReadonlyArray<Row> };
 
   const toRuns = (rows: ReadonlyArray<Row>): ReadonlyArray<Run> =>
@@ -64,26 +69,23 @@
 {#snippet radios(rows: ReadonlyArray<Row>)}
   <MenuRadioGroup value={value ?? ALL} onValueChange={select}>
     {#each rows as row (row.value)}
-      <MenuItem radio={row.value}>{row.label}</MenuItem>
+      <MenuItem radio={row.value} count={row.count}>{row.label}</MenuItem>
     {/each}
   </MenuRadioGroup>
 {/snippet}
 
-<Menu {label} {isLimited} {align}>
+<Menu {label} {isLimited} {align} isEndInset={icon !== undefined}>
   {#snippet trigger({ props })}
     <DropdownButton
       {...props}
-      label={triggerLabel(shown)}
-      variant={icon ? 'icon' : variant}
-      {font}
+      {...look}
       selected={changed}
-      selectedTint="accent"
       {@attach hint(() => (icon && shown ? { content: shown } : undefined))}
     >
       {#if icon}
         {@render icon()}
       {:else}
-        {triggerText(shown)}
+        {shown}
       {/if}
     </DropdownButton>
   {/snippet}

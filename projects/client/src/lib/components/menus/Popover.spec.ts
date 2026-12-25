@@ -7,6 +7,7 @@ import { mountElement } from '$test/beds/dom/mountElement.ts';
 import AnchoredPopoverHost from '$test/beds/menus/AnchoredPopoverHost.svelte';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
@@ -71,6 +72,15 @@ describe('component: Popover', () => {
       );
     },
   );
+
+  it('should hold its content alone, with no arrow', async () => {
+    render(PopoverHost);
+
+    const opened = await openPopover();
+
+    expect([...opened.children].map((child) => child.textContent))
+      .toEqual(['Weak', 'Strong']);
+  });
 
   it('should render outside the container of its trigger', async () => {
     const { container } = render(PopoverHost);
@@ -226,6 +236,33 @@ describe('component: Popover', () => {
     render(PopoverHost, { props: { side } });
 
     expect(await openPopover()).toHaveAttribute('data-side', placed);
+  });
+
+  it.each([
+    {
+      where: '10px from a near left side',
+      place: { left: 5, width: 45 },
+      panelLeft: 10,
+    },
+    {
+      where: '10px from a near right side',
+      place: { left: 325, width: 45 },
+      panelLeft: 155,
+    },
+    {
+      where: 'centred where it has room',
+      place: { left: 150, width: 80 },
+      panelLeft: 85,
+    },
+  ])('should stand $where', async ({ place, panelLeft }) => {
+    render(PopoverHost);
+    placeMenuTrigger(trigger(), place);
+
+    const { parentElement: positioned } = await openPopover();
+
+    await waitFor(() =>
+      expect(positioned?.style.transform).toContain(`translate(${panelLeft}px,`)
+    );
   });
 
   it.each(

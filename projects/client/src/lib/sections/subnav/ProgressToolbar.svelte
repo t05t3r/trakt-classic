@@ -45,7 +45,7 @@
   {#snippet start()}
     <PanelChoiceMenu
       label={m.label_progress_view()}
-      triggerLabel={(view) => m.button_label_progress_view({ view })}
+      prefix={m.button_label_progress_view()}
       value={$filters.view}
       choices={VIEW_CHOICES}
       onChange={params.setView}
@@ -88,9 +88,8 @@
       value={$filters.sort.by}
       choices={sortChoices}
       onSelect={params.selectSort}
-      pressed={$filters.sort.how === 'desc'}
+      facts={$sortFacts}
       onReverse={params.reverseSort}
-      changed={!$sortFacts.isDefault}
     />
   {/snippet}
   {#snippet end()}

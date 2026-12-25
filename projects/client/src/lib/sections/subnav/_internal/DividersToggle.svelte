@@ -14,7 +14,6 @@
   <IconToggle
     label={m.button_label_toggle_dividers()}
     pressed={$shown}
-    pressedTint="none"
     onToggle={() => dividers.setShown(!$shown)}
   >
     <StruckGlyph struck={!$shown}>

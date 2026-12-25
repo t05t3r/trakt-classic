@@ -1,6 +1,8 @@
 <script lang="ts" generics="S">
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import { useMedia } from '$lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
   import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
   import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
   import { tick, untrack } from 'svelte';
@@ -20,6 +22,8 @@
     if (figures !== undefined) known = figures;
     return known;
   });
+
+  const isFolded = useMedia(WELL_KNOWN_MEDIA_QUERY.mobile);
 
   const id = $props.id();
   const panelId = `${id}-panel`;
@@ -65,7 +69,7 @@
       untrack(() => (reports = reports.filter((entry) => entry !== read)));
   };
 
-  setOptionsPanel({ close, closeAfter, report });
+  setOptionsPanel({ close, closeAfter, report, isFolded: () => $isFolded });
 
   // A focused element outside the scope, such as the navbar menu, handles its own Escape.
   const isFromOutside = (target: EventTarget | null) =>
@@ -207,16 +211,18 @@
     @include for-mobile {
       padding-block: var(--ni-0);
 
-      // As tall as the stats with their padding, the row's tallest part here.
       .toolbar-row {
         flex-wrap: wrap;
-        min-block-size: var(--ni-36);
       }
 
+      // As tall with no stats as with a line of them, so the gear's line holds its height once
+      // the panel wraps under it.
       .toolbar-stats {
+        box-sizing: border-box;
         flex: 1;
         flex-wrap: wrap;
         min-width: var(--ni-0);
+        min-block-size: var(--ni-36);
         margin-inline-end: var(--ni-0);
         padding-block: var(--ni-8);
       }

@@ -4,12 +4,16 @@
   import type { MenuProps } from './_internal/MenuProps.ts';
   import { INERT_TRIGGER_PROPS } from './INERT_TRIGGER_PROPS.ts';
   import { holdOpenFlyout } from './openFlyouts.ts';
+  import { VIEWPORT_GAP } from './VIEWPORT_GAP.ts';
+
+  const END_INSET = 5;
 
   const {
     label,
     trigger,
     children,
     align = 'start',
+    isEndInset = false,
     isInert = false,
     isLimited = false,
   }: MenuProps = $props();
@@ -17,6 +21,16 @@
   // trigger's aria-controls names.
   const id = $props.id();
   const dir = getDocumentDirection();
+
+  // The end inset is a margin inside the box bits-ui places, so it is part of the gap already.
+  const endPadding = $derived(
+    isEndInset && align === 'end' ? VIEWPORT_GAP - END_INSET : VIEWPORT_GAP,
+  );
+  const collisionPadding = $derived(
+    dir === 'rtl'
+      ? { left: endPadding, right: VIEWPORT_GAP }
+      : { left: VIEWPORT_GAP, right: endPadding },
+  );
 
   let open = $state(false);
   let triggerRef = $state<HTMLElement | null>(null);
@@ -55,17 +69,22 @@
     <DropdownMenu.Content
       bind:ref={contentRef}
       {id}
-      class="trakt-menu"
       aria-label={label}
       {align}
+      {collisionPadding}
       {dir}
-      data-limited={isLimited || undefined}
       onInteractOutside={() => (closedOutside = true)}
       onCloseAutoFocus={returnFocusAfterOutsideClose}
     >
       {#snippet child({ wrapperProps, props })}
         <div {...wrapperProps}>
-          <div {...props} {id}>
+          <div
+            {...props}
+            {id}
+            class="trakt-menu"
+            data-limited={isLimited || undefined}
+            data-end-inset={isEndInset || undefined}
+          >
             {@render children()}
           </div>
         </div>
@@ -75,11 +94,16 @@
 </DropdownMenu.Root>
 
 <style lang="scss">
-  :global(.trakt-menu) {
+  @use '$style/scss/mixins/index' as *;
+
+  .trakt-menu {
     // The available height leaves out the gap margin toward the trigger.
     --menu-available-height: calc(
       var(--bits-dropdown-menu-content-available-height) - var(--ni-2)
     );
+
+    @include menu-panel-look;
+    @include fallback-focus-target;
 
     box-sizing: border-box;
     min-width: var(--dropdown-min-width);
@@ -87,25 +111,13 @@
     overflow-y: auto;
     padding-block: var(--ni-5);
     z-index: var(--layer-menu);
-
-    border: var(--ni-1) solid var(--color-border-strong);
-    background: var(--color-surface-menu);
     color: var(--color-text-tertiary);
-    box-shadow: var(--shadow-dropdown);
-  }
 
-  :global(.trakt-menu[data-limited]) {
-    max-height: min(
-      var(--menu-available-height),
-      var(--dropdown-limit-height)
-    );
-  }
-
-  :global(.trakt-menu[data-side='bottom']) {
-    margin-block-start: var(--ni-2);
-  }
-
-  :global(.trakt-menu[data-side='top']) {
-    margin-block-end: var(--ni-2);
+    &[data-limited] {
+      max-height: min(
+        var(--menu-available-height),
+        var(--dropdown-limit-height)
+      );
+    }
   }
 </style>

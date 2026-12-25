@@ -162,7 +162,7 @@
 {/snippet}
 
 {#snippet watchlistSide()}
-  <ListMenu type={target.type} id={target.id}>
+  <ListMenu type={target.type} id={target.id} align="end">
     {#snippet trigger({ props })}
       <ActionSideIcon
         {...props}

@@ -107,8 +107,7 @@
       {#snippet start()}
         <PanelChoiceMenu
           label={m.label_lists_view()}
-          triggerLabel={(label) =>
-            m.button_label_lists_view({ group: shown.group, view: label })}
+          prefix={m.button_label_lists_view({ group: shown.group })}
           value={view}
           choices={VIEW_CHOICES}
           onChange={pickView}

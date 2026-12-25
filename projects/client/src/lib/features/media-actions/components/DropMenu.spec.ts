@@ -345,7 +345,7 @@ describe('component: DropMenu', () => {
       },
     );
 
-    it("should check its status at the row's end, in the accent, then offer Drop", async () => {
+    it("should check its status at the row's end, in the link colour, then offer Drop", async () => {
       renderStatus(SILO_DROP_SHOW, { isComplete: false });
       await openStatus('Watching');
 

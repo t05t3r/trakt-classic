@@ -54,14 +54,11 @@
       value={$sort.by}
       choices={sortChoices}
       onSelect={select}
-      pressed={$facts.isReversed}
+      facts={$facts}
       onReverse={reverse}
-      font="heading"
-    >
-      {#snippet toggles()}
-        <WatchedFilterMenu value={$filter} onValueChange={setFilter} />
-      {/snippet}
-    </SortControls>
+      align="end"
+    />
+    <WatchedFilterMenu value={$filter} onValueChange={setFilter} />
   </div>
 {/snippet}
 
@@ -90,6 +87,7 @@
     .sort-wrapper {
       display: flex;
       align-items: center;
+      gap: var(--icon-button-gap);
       height: var(--ni-0);
     }
   }

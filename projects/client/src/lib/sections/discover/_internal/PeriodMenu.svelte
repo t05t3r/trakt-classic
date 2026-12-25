@@ -21,7 +21,7 @@
 
 <ChoiceMenu
   label={m.label_period()}
-  triggerLabel={(shown) => m.button_label_period({ period: shown })}
+  prefix={m.button_label_period()}
   {value}
   choices={CHOICES}
   {onChange}

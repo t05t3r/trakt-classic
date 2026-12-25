@@ -22,7 +22,7 @@ type ChoiceProps = ChoiceMenuProps<Kind>;
 
 const PROPS: Omit<Extract<ChoiceProps, { all?: undefined }>, 'changed'> = {
   label: 'Type',
-  triggerLabel: (shown) => `Type: ${shown}`,
+  prefix: 'Type:',
   value: 'show',
   choices: [
     { value: 'movie', label: 'Movies' },
@@ -30,6 +30,11 @@ const PROPS: Omit<Extract<ChoiceProps, { all?: undefined }>, 'changed'> = {
   ],
   onChange: NOOP_FN,
 };
+
+const COUNTED: ChoiceProps['choices'] = [
+  { value: 'movie', label: 'Movies', count: 62 },
+  { value: 'show', label: 'Shows', count: 0 },
+];
 
 // Taken per shape, so an override keeps `value` paired with its `all`.
 type ChoiceOverrides<P = ChoiceProps> = P extends ChoiceProps
@@ -52,7 +57,7 @@ beforeEach(() => {
 });
 
 describe('component: ChoiceMenu', () => {
-  it('should show the current choice through its trigger label, its name', () => {
+  it('should name its trigger by its prefix and the current choice, its text', () => {
     renderMenu();
 
     expect(screen.getByRole('button', { name: 'Type: Shows' }))
@@ -66,17 +71,34 @@ describe('component: ChoiceMenu', () => {
     expect(readHint(trigger())).toBeUndefined();
   });
 
-  it('should show its trigger text in place of its trigger label, which still names it', () => {
-    renderMenu({ triggerText: (shown) => shown });
+  it('should show the current choice alone in the title look, its prefix in the name', () => {
+    renderMenu({ variant: 'title' });
 
+    expect(trigger()).toHaveAttribute('data-variant', 'title');
     expect(trigger()).toHaveTextContent(/^Shows$/);
     expect(readHint(trigger())).toBeUndefined();
   });
 
-  it('should give its trigger the title look', () => {
-    renderMenu({ variant: 'title' });
+  it.each([
+    { value: 'movie' as const, name: 'Type: Movies 62' },
+    { value: 'show' as const, name: 'Type: Shows 0' },
+    { value: null, name: 'Type: All Types' },
+  ])(
+    "should show the current choice's count on its trigger, here $name",
+    ({ value, name }) => {
+      renderMenu({ value, all: 'All Types', choices: COUNTED });
 
-    expect(trigger()).toHaveAttribute('data-variant', 'title');
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    { look: 'icon', props: { icon: glyphSnippet } },
+    { look: 'title', props: { variant: 'title' as const } },
+  ])("should leave the count out of the $look look's name", ({ props }) => {
+    renderMenu({ ...props, choices: COUNTED });
+
+    expect(trigger()).toBeInTheDocument();
   });
 
   it('should list the choices in their order with the current one checked', async () => {
@@ -86,6 +108,17 @@ describe('component: ChoiceMenu', () => {
 
     expect(readMenuRows('menuitemradio')).toEqual(['Movies', 'Shows']);
     expect(readCheckedMenuRow()).toBe('Shows');
+  });
+
+  it("should show each choice's count in its row, a 0 too, and none without one", async () => {
+    renderMenu({ all: 'All Types', choices: COUNTED });
+
+    await openMenu('Type: Shows 0');
+
+    expect(readMenuRows('menuitemradio'))
+      .toEqual(['All Types', 'Movies 62', 'Shows 0']);
+    expect(screen.getByRole('menuitemradio', { name: 'Movies 62' }))
+      .toBeInTheDocument();
   });
 
   it('should report a choice picked from another row', async () => {
@@ -129,13 +162,6 @@ describe('component: ChoiceMenu', () => {
     expect(onRepick).not.toHaveBeenCalled();
   });
 
-  it('should pass its font to the trigger', () => {
-    renderMenu({ font: 'heading' });
-
-    expect(screen.getByRole('button', { name: 'Type: Shows' }))
-      .toHaveAttribute('data-font', 'heading');
-  });
-
   it('should pass its height limit to the menu', async () => {
     renderMenu({ isLimited: true });
 
@@ -155,14 +181,29 @@ describe('component: ChoiceMenu', () => {
     },
   );
 
+  it.each([
+    { look: 'text', props: {}, inset: false },
+    { look: 'title', props: { variant: 'title' as const }, inset: false },
+    { look: 'icon', props: { icon: glyphSnippet }, inset: true },
+  ])(
+    'should mark the end inset of its menu only under an icon, here on the $look trigger',
+    async ({ props, inset }) => {
+      renderMenu({ align: 'end', ...props });
+
+      const menu = await openMenu('Type: Shows');
+
+      expect(menu.hasAttribute('data-end-inset')).toBe(inset);
+    },
+  );
+
   describe('with an icon', () => {
-    it('should show the icon and the caret alone on an icon trigger, named through its trigger label', () => {
+    it('should show the icon and the caret alone on an icon trigger, named by its prefix and the choice', () => {
       renderMenu({ icon: glyphSnippet });
 
       expect(trigger()).toHaveAttribute('data-variant', 'icon');
       expect(glyphClasses(trigger())).toEqual([
         'glyph',
-        expect.stringContaining('tabler-icon-chevron-down'),
+        expect.stringContaining('tabler-icon-caret-down-filled'),
       ]);
       expect(trigger()).toHaveTextContent(/^$/);
     });
@@ -235,7 +276,7 @@ describe('component: ChoiceMenu', () => {
       renderComponent(ChoiceMenu<View>, {
         props: {
           label: 'View',
-          triggerLabel: (shown) => `View: ${shown}`,
+          prefix: 'View:',
           choices: GROUPED,
           ...rows,
         },
@@ -330,12 +371,11 @@ describe('component: ChoiceMenu', () => {
       [true, false].map((changed) => ({ ...triggerKind, changed }))
     ),
   )(
-    'should draw the $kind trigger in the accent while changed is $changed',
+    'should light the $kind trigger while changed is $changed',
     ({ icon, changed }) => {
       renderMenu({ icon, changed });
 
       expect(isTriggerChanged('Type: Shows')).toBe(changed);
-      expect(trigger()).toHaveAttribute('data-selected-tint', 'accent');
     },
   );
 });

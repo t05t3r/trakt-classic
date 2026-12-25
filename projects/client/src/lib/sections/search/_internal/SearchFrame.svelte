@@ -35,8 +35,7 @@
   <ChoiceMenu
     variant="title"
     label={m.label_list_type()}
-    triggerLabel={(shown) => m.button_label_list_type({ type: shown })}
-    triggerText={(shown) => shown}
+    prefix={m.button_label_list_type()}
     value={type}
     choices={TYPES}
     onChange={onTypeChange}

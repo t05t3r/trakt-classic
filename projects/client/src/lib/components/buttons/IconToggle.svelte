@@ -2,13 +2,7 @@
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import type { IconToggleProps } from './_internal/IconToggleProps.ts';
 
-  const {
-    label,
-    pressed,
-    onToggle,
-    pressedTint = 'selected',
-    children,
-  }: IconToggleProps = $props();
+  const { label, pressed, onToggle, children }: IconToggleProps = $props();
 </script>
 
 <button
@@ -16,7 +10,6 @@
   class="trakt-icon-toggle"
   aria-label={label}
   aria-pressed={pressed}
-  data-pressed-tint={pressedTint}
   onclick={onToggle}
   {@attach hint(() => ({ content: label }))}
 >
@@ -31,11 +24,6 @@
 
     display: inline-flex;
     color: var(--color-text-primary);
-    transition: color var(--transition-default);
-
-    &[aria-pressed='true'][data-pressed-tint='selected'] {
-      color: var(--color-toggle-selected);
-    }
 
     :global(svg) {
       @include control-glyph;

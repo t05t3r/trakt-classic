@@ -63,14 +63,8 @@
     border-radius: var(--border-radius-l);
     color: var(--color-text-primary);
 
-    &[aria-expanded='true'] {
+    @include for-raised {
       background: var(--color-surface-menu);
-    }
-
-    @include for-mouse {
-      &:hover {
-        background: var(--color-surface-menu);
-      }
     }
 
     :global(svg) {

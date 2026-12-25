@@ -7,4 +7,5 @@ export type ListMenuProps = {
   type: TargetMediaType;
   id: number;
   trigger: ComponentProps<typeof Menu>['trigger'];
+  align?: ComponentProps<typeof Menu>['align'];
 };

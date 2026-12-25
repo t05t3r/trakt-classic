@@ -97,7 +97,7 @@ describe('component: SeasonsBlock', () => {
     openAt(SHOW_PATH);
     await renderBlock();
 
-    await openMenuByClick('Sort by: Number', 'Sort by');
+    await openMenuByClick('Sort: Number', 'Sort by');
 
     expect(readMenuRows('menuitemradio'))
       .toEqual(['Number', 'Rating', 'Air date']);
@@ -109,7 +109,7 @@ describe('component: SeasonsBlock', () => {
       openAt(`${SHOW_PATH}?seasons=${sort}`);
       await renderBlock();
 
-      expect(screen.getByRole('button', { name: 'Direction' }))
+      expect(screen.getByRole('button', { name: 'Sort direction' }))
         .toHaveAttribute('aria-pressed', 'false');
     },
   );

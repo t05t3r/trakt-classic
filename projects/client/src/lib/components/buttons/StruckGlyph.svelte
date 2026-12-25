@@ -20,7 +20,7 @@
       inset-inline-start: var(--ni-0);
       width: 100%;
       height: var(--ni-1);
-      background: var(--color-accent);
+      background: var(--color-link);
       opacity: 0;
       transform: rotate(-45deg);
       transition: opacity var(--transition-default);

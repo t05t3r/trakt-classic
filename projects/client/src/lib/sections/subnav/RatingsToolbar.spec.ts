@@ -7,7 +7,7 @@ import { useRatingsParams } from '$lib/features/ratings/stores/useRatingsParams.
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -21,7 +21,7 @@ import { readKnown } from '$test/beds/store/readKnown.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import RatingsToolbar from './RatingsToolbar.svelte';
@@ -76,7 +76,7 @@ describe('section: RatingsToolbar', () => {
         '.toolbar-start',
       ));
 
-      expect(ariaLabelsOf(within(start).getAllByRole('button')))
+      expect(buttonNames(start))
         .toEqual(['Type: All Types']);
     });
   });
@@ -232,7 +232,7 @@ describe('section: RatingsToolbar', () => {
     it('should hold the controls in order, the gear before the panel and the toggle and the eye after it', async () => {
       await renderToolbar();
 
-      expect(ariaLabelsOf(screen.getAllByRole('button'))).toEqual([
+      expect(buttonNames()).toEqual([
         'Options',
         'Type: All Types',
         'Rating: All Ratings',
@@ -248,13 +248,13 @@ describe('section: RatingsToolbar', () => {
 
       const panel = assertDefined(controlledBy(button('Options')));
 
-      expect(ariaLabelsOf(within(panel).getAllByRole('button')))
+      expect(buttonNames(panel))
         .toEqual(['Type: All Types', 'Rating: All Ratings']);
     });
   });
 
   describe('off the default', () => {
-    it('should draw no trigger in the accent and dot no gear at the defaults', async () => {
+    it('should light no trigger and dot no gear at the defaults', async () => {
       await renderToolbar();
 
       expect([
@@ -267,7 +267,7 @@ describe('section: RatingsToolbar', () => {
     it.each([
       ['type', 'shows', 'Type: Shows'],
       ['rating', 'all/8', 'Rating: 8 - Great'],
-    ])('should accent the %s and dot the gear', async (_, filters, name) => {
+    ])('should light the %s and dot the gear', async (_, filters, name) => {
       await renderToolbar({ filters });
 
       expect([isTriggerChanged(name), isGearDotted()]).toEqual([true, true]);

@@ -6,6 +6,8 @@ export type MenuProps = {
   trigger: TriggerSnippet;
   children: Snippet;
   align?: 'start' | 'end';
+  // Aligned to the end, the menu stops short of its trigger's end by that trigger's padding.
+  isEndInset?: boolean;
   // Keeps a closed menu shut while its trigger stays focusable and announced.
   isInert?: boolean;
   // Caps the menu at a fixed height, below the available one, and scrolls.

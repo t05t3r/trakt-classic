@@ -3,6 +3,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -51,7 +52,7 @@ describe('section: PeriodMenu', () => {
   );
 
   it.each(PERIODS.filter(([value]) => value !== 'weekly'))(
-    'should accent the trigger on %s, off the default period',
+    'should light the trigger on %s, off the default period',
     (value, label) => {
       renderMenu(value);
 
@@ -59,7 +60,7 @@ describe('section: PeriodMenu', () => {
     },
   );
 
-  it('should leave the trigger unaccented on the default period', () => {
+  it('should leave the trigger unlit on the default period', () => {
     renderMenu('weekly');
 
     expect(isTriggerChanged('Period: Last 7 Days')).toBe(false);
@@ -70,7 +71,7 @@ describe('section: PeriodMenu', () => {
 
     expect(glyphClasses(trigger())).toEqual([
       expect.stringContaining('tabler-icon-calendar'),
-      expect.stringContaining('tabler-icon-chevron-down'),
+      expect.stringContaining('tabler-icon-caret-down-filled'),
     ]);
     expect(trigger()).toHaveAttribute('data-variant', 'icon');
   });
@@ -83,6 +84,7 @@ describe('section: PeriodMenu', () => {
 
   it('should open its menu aligned to the end', async () => {
     renderMenu('weekly');
+    placeMenuTrigger(trigger());
 
     const menu = await openMenuByClick('Period: Last 7 Days', 'Period');
 

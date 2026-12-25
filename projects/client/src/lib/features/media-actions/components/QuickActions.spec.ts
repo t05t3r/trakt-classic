@@ -1252,6 +1252,19 @@ describe('component: QuickActions', () => {
     },
   );
 
+  it('should align the start of the List Menu with the list icon', async () => {
+    renderComponent(QuickActions, { props: { target: MATRIX_ACTIONS_TARGET } });
+
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Add or remove "The Matrix" from lists',
+      }),
+    );
+
+    expect(await screen.findByRole('menu', { name: 'Add to list' }))
+      .toHaveAttribute('data-align', 'start');
+  });
+
   it('should render the metadata snippet after the icons, at the size given', async () => {
     const metadata = createRawSnippet(() => ({
       render: () => '<span>74%</span>',

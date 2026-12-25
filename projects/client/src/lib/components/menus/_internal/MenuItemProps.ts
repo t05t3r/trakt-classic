@@ -5,6 +5,8 @@ type MenuItemBase = {
   closeOnSelect?: boolean;
   // The row's glyph, drawn in its leading column.
   glyph?: Snippet;
+  // Drawn at the row's end, and part of its accessible name.
+  count?: number;
   children: Snippet;
 };
 

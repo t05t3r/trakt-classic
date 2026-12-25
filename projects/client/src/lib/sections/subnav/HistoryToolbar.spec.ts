@@ -8,7 +8,7 @@ import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.t
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
@@ -22,7 +22,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import HistoryToolbar from './HistoryToolbar.svelte';
@@ -129,7 +129,7 @@ describe('section: HistoryToolbar', () => {
       const start = assertDefined(
         container.querySelector<HTMLElement>('.toolbar-start'),
       );
-      expect(ariaLabelsOf(within(start).getAllByRole('button')))
+      expect(buttonNames(start))
         .toEqual(['Type: All Types', 'Date Range']);
     });
 
@@ -138,9 +138,9 @@ describe('section: HistoryToolbar', () => {
       await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
-      expect(ariaLabelsOf(within(panel).getAllByRole('button')))
+      expect(buttonNames(panel))
         .toEqual(['Type: All Types']);
-      expect(ariaLabelsOf(screen.getAllByRole('button'))).toEqual([
+      expect(buttonNames()).toEqual([
         'Options',
         'Type: All Types',
         'Date Range',
@@ -148,7 +148,7 @@ describe('section: HistoryToolbar', () => {
       ]);
     });
 
-    it('should turn accent while the URL holds a range', async () => {
+    it('should light while the URL holds a range', async () => {
       await renderToolbar({ search: '?start_at=2026-06-07' });
 
       const trigger = button('Date Range: Since 7 Jun 2026');
@@ -263,7 +263,7 @@ describe('section: HistoryToolbar', () => {
     it('should hold the gear, the type menu, the date range and the dividers toggle, in that order', async () => {
       await renderToolbar();
 
-      expect(ariaLabelsOf(screen.getAllByRole('button'))).toEqual([
+      expect(buttonNames()).toEqual([
         'Options',
         'Type: All Types',
         'Date Range',
@@ -278,7 +278,7 @@ describe('section: HistoryToolbar', () => {
       const panel = assertDefined(controlledBy(button('Options')));
       await userEvent.click(button('Options'));
 
-      expect(ariaLabelsOf(within(panel).getAllByRole('button')))
+      expect(buttonNames(panel))
         .toEqual(['Type: All Types']);
       expect(panel).not.toContainElement(button('Toggle Dividers'));
       expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
@@ -286,14 +286,14 @@ describe('section: HistoryToolbar', () => {
   });
 
   describe('off the default', () => {
-    it('should draw no trigger in the accent and dot no gear at the defaults', async () => {
+    it('should light no trigger and dot no gear at the defaults', async () => {
       await renderToolbar();
 
       expect([isTriggerChanged('Type: All Types'), isGearDotted()])
         .toEqual([false, false]);
     });
 
-    it('should accent the type and dot the gear', async () => {
+    it('should light the type and dot the gear', async () => {
       await renderToolbar({ filters: 'episodes' });
 
       expect([isTriggerChanged('Type: Episodes'), isGearDotted()])

@@ -90,7 +90,7 @@
       <div class="lists-type-menu">
         <ChoiceMenu
           label={m.label_list_type()}
-          triggerLabel={(type) => m.button_label_list_type({ type })}
+          prefix={m.button_label_list_type()}
           value={shown}
           choices={CHOICES}
           onChange={(type: BlockListsType) => select(type, fallback)}

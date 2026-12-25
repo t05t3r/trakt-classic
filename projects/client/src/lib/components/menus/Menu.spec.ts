@@ -10,6 +10,7 @@ import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
 import MenuHost from '$test/beds/menus/MenuHost.svelte';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -127,6 +128,18 @@ describe('component: Menu', () => {
     expect(item).toHaveAttribute('aria-checked', 'true');
   });
 
+  it.each([undefined, true])(
+    'should show the count of an item whose checked state is %s, and name it with the label',
+    async (checked) => {
+      render(MenuHost, { props: { onSelect: vi.fn(), checked, count: 62 } });
+      await openMenu();
+
+      const role = checked === undefined ? 'menuitem' : 'menuitemcheckbox';
+      expect(screen.getByRole(role, { name: 'Watchlist 62' }))
+        .toBeInTheDocument();
+    },
+  );
+
   it('should show the spinner on an item whose state is unknown', async () => {
     render(MenuHost, { props: { onSelect: vi.fn(), checked: 'unknown' } });
     await openMenu();
@@ -157,6 +170,72 @@ describe('component: Menu', () => {
       render(MenuHost, { props: { onSelect: vi.fn(), isLimited } });
 
       expect((await openMenu()).hasAttribute('data-limited')).toBe(limited);
+    },
+  );
+
+  it.each([
+    { isEndInset: true, inset: true },
+    { isEndInset: false, inset: false },
+    { isEndInset: undefined, inset: false },
+  ])(
+    'should mark the end inset on its menu at isEndInset $isEndInset',
+    async ({ isEndInset, inset }) => {
+      render(MenuHost, {
+        props: { onSelect: vi.fn(), align: 'end', isEndInset },
+      });
+      placeMenuTrigger(trigger());
+
+      const opened = await openMenu();
+
+      expect(opened).toHaveAttribute('data-align', 'end');
+      expect(opened.hasAttribute('data-end-inset')).toBe(inset);
+    },
+  );
+
+  // jsdom applies no margin, so the menu's own 5px at an inset end is missing here.
+  it.each([
+    {
+      room: '10px from the right side',
+      dir: 'ltr',
+      props: { align: 'start' as const },
+      place: { left: 205, width: 100 },
+      menuLeft: 155,
+    },
+    {
+      room: '5px from the right side at an inset end',
+      dir: 'ltr',
+      props: { align: 'end' as const, isEndInset: true },
+      place: { left: 330, width: 45 },
+      menuLeft: 160,
+    },
+    {
+      room: '10px from the left side at the start of an inset menu',
+      dir: 'ltr',
+      props: { align: 'end' as const, isEndInset: true },
+      place: { left: 5, width: 45 },
+      menuLeft: 10,
+    },
+    {
+      room: '5px from the left side at an inset end in rtl',
+      dir: 'rtl',
+      props: { align: 'end' as const, isEndInset: true },
+      place: { left: 0, width: 45 },
+      menuLeft: 5,
+    },
+  ])(
+    'should keep its positioned box $room of the viewport',
+    async ({ dir, props, place, menuLeft }) => {
+      setDocumentDirection(dir);
+      render(MenuHost, { props: { onSelect: vi.fn(), ...props } });
+      placeMenuTrigger(trigger(), place);
+
+      const { parentElement: positioned } = await openMenu();
+
+      await waitFor(() =>
+        expect(positioned?.style.transform).toContain(
+          `translate(${menuLeft}px,`,
+        )
+      );
     },
   );
 
