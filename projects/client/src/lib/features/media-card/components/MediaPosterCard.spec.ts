@@ -302,13 +302,11 @@ describe('component: MediaPosterCard', () => {
     );
   });
 
-  it('should set the lines under the title, an empty one held blank', async () => {
-    const root = await renderCard({ ...HERETIC, lines: [line, undefined] });
+  it('should set the lines under the title', async () => {
+    const root = await renderCard({ ...HERETIC, lines: [line, subtitle] });
 
     expect(root.querySelectorAll('.card-subtitle')).toHaveLength(2);
-    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(
-      'Added 3 days ago',
-    );
+    expect(cardLines(root)).toEqual(['Added 3 days ago', 'Hide']);
   });
 
   it("should lead the show line with the caller's show link and lead", async () => {

@@ -15,14 +15,11 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
 import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { tick } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import HistoryGridCard from './HistoryGridCard.svelte';
 
@@ -37,8 +34,6 @@ async function renderCard(row: HistoryRow, art?: 'fanart') {
     props: { row, art },
   });
   await userLoaded;
-  emulateHydrated();
-  await tick();
 
   return container;
 }
@@ -59,7 +54,6 @@ describe('component: HistoryGridCard', () => {
         expect(screen.getByRole('heading', { level: 3 }))
           .toHaveTextContent(title);
         expect(cardLines(container)).toEqual([WATCHED]);
-        expect(blankCardLines(container)).toHaveLength(0);
       },
     );
 
@@ -69,16 +63,6 @@ describe('component: HistoryGridCard', () => {
       expect(screen.getByText(WATCHED)).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: WATCHED }))
         .not.toBeInTheDocument();
-    });
-
-    it('should leave the line blank until the page has hydrated', async () => {
-      const { container, userLoaded } = renderComponent(HistoryGridCard, {
-        props: { row: rowOf(MOVIE_PLAY) },
-      });
-      await userLoaded;
-
-      expect(cardLines(container)).toEqual([]);
-      expect(blankCardLines(container)).toHaveLength(1);
     });
   });
 
@@ -194,17 +178,6 @@ describe('component: HistoryGridCard', () => {
       expect(cardLines(container)).toEqual(['Silo', WATCHED]);
       expect(screen.getByRole('link', { name: 'Silo' }))
         .toHaveAttribute('href', '/shows/silo');
-      expect(blankCardLines(container)).toHaveLength(0);
-    });
-
-    it('should hold the watched line blank under the show until the page has hydrated', async () => {
-      const { container, userLoaded } = renderComponent(HistoryGridCard, {
-        props: { row: rowOf(EPISODE_PLAY), art: 'fanart' },
-      });
-      await userLoaded;
-
-      expect(cardLines(container)).toEqual(['Silo']);
-      expect(blankCardLines(container)).toHaveLength(1);
     });
 
     it('should keep the watch icon on the Play and the rating control', async () => {

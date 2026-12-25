@@ -1,7 +1,6 @@
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -151,14 +150,10 @@ describe('CommentCard', () => {
         .not.toBeInTheDocument();
     });
 
-    it('should leave the date out until the app hydrates', async () => {
+    it('should date the comment to the minute', () => {
       renderCard();
 
-      expect(screen.queryByText('8 Nov 2024 06:21')).not.toBeInTheDocument();
-
-      emulateHydrated();
-
-      expect(await screen.findByText('8 Nov 2024 06:21')).toBeInTheDocument();
+      expect(screen.getByText('8 Nov 2024 06:21')).toBeInTheDocument();
     });
   });
 

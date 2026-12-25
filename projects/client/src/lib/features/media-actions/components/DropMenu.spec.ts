@@ -20,7 +20,6 @@ import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { dateField } from '$test/beds/forms/dateField.ts';
 import { dateFieldDialog } from '$test/beds/forms/dateFieldDialog.ts';
 import { describeDateFieldMenu } from '$test/beds/forms/describeDateFieldMenu.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
@@ -395,20 +394,14 @@ describe('component: DropMenu', () => {
       await waitFor(() => expect(button).toHaveFocus());
     });
 
-    it('should read Dropped with a red dot, and its day once hydrated', async () => {
+    it('should read Dropped with a red dot, and its day', async () => {
       renderStatus(DEVS_DROP_SHOW, {
         isComplete: false,
         droppedAt: DROPPED_AT,
       });
-      const button = await settledControl('Dropped');
+      const button = await settledControl('Dropped 1 Feb 2024');
 
       expect(statusDot(button)).toHaveAttribute('data-status', 'dropped');
-
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(button).toHaveAccessibleName('Dropped 1 Feb 2024')
-      );
       expect(button).toHaveTextContent(/^Dropped 1 Feb 2024$/);
     });
 

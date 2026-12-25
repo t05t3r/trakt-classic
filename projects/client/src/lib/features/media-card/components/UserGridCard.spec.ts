@@ -10,7 +10,6 @@ import { cornerTags } from '$test/beds/media/cornerTags.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
-import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
 import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { screen } from '@testing-library/svelte';
@@ -21,6 +20,10 @@ import UserGridCard from './UserGridCard.svelte';
 import type { UserGridCardProps } from './UserGridCardProps.ts';
 
 const LINE = createRawSnippet(() => ({ render: () => '<span>Played</span>' }));
+
+const SECOND_LINE = createRawSnippet(() => ({
+  render: () => '<span>Rated</span>',
+}));
 
 const CAPTION = createRawSnippet(() => ({ render: () => '<b>1h 51m</b>' }));
 
@@ -40,11 +43,10 @@ describe('component: UserGridCard', () => {
   describe('lines', () => {
     it('should set the lines it is given under the title', async () => {
       const container = await renderCard(itemOfType('movie'), {
-        lines: [LINE, undefined],
+        lines: [LINE, SECOND_LINE],
       });
 
-      expect(cardLines(container)).toEqual(['Played']);
-      expect(blankCardLines(container)).toHaveLength(1);
+      expect(cardLines(container)).toEqual(['Played', 'Rated']);
     });
 
     it('should set a line under the show line of an episode card', async () => {

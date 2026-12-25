@@ -9,7 +9,6 @@ import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
@@ -192,19 +191,13 @@ describe('component: RecentEpisodesBlock', () => {
         .toHaveAttribute('data-phone-gaps', 'none');
     });
 
-    it("should caption a card with its episode's type, then its air time once the page has hydrated", async () => {
+    it("should caption a card with its episode's type, then its air time", async () => {
       const [, last] = await readyCards();
-      const card = assertDefined(last);
-      expect(captionTags(card)).toEqual(['Season Finale']);
 
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(captionTags(card)).toEqual([
-          'Season Finale',
-          '30 Jun 2023 01:00',
-        ])
-      );
+      expect(captionTags(assertDefined(last))).toEqual([
+        'Season Finale',
+        '30 Jun 2023 01:00',
+      ]);
     });
   });
 

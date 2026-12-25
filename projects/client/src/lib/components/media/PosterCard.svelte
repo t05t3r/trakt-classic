@@ -134,12 +134,7 @@
     {/if}
     {#if lines}
       {#each lines as line, index (index)}
-        <!-- An empty line is no heading and hidden, so a screen reader announces nothing. -->
-        {#if line}
-          <h4 class="card-subtitle">{@render line()}</h4>
-        {:else}
-          <div class="card-subtitle" aria-hidden="true">&nbsp;</div>
-        {/if}
+        <h4 class="card-subtitle">{@render line()}</h4>
       {/each}
     {:else if subtitle}
       <h4 class="card-subtitle">{@render subtitle()}</h4>
@@ -245,13 +240,10 @@
       }
     }
 
-    // The face the global h4 rule gives a filled line, so an empty line's div matches it.
     .card-subtitle {
       height: var(--line-height-card-subtitle);
       margin-block-start: var(--ni-5);
       color: var(--color-text-muted);
-      font-family: var(--font-family-heading);
-      font-weight: var(--font-weight-heading-light);
       font-size: var(--font-size-card-subtitle);
       line-height: var(--line-height-card-subtitle);
     }

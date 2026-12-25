@@ -25,7 +25,6 @@ describe('toSeasonHead', () => {
       backdrop: '/img/shows/000/180/770/fanarts/full/80d39f8578.jpg.webp',
       title: 'Season 1',
       year: 2023,
-      yearZoned: true,
       certification: 'TV-MA',
       crumbs: [{ href: '/shows/silo', label: 'Silo' }],
     });

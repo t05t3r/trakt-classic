@@ -2,8 +2,6 @@ import type { SortBy } from '$lib/models/SortBy.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { formatSortValue } from '../formatSortValue.ts';
@@ -20,31 +18,24 @@ function renderValue(item: ListEntry, sortBy: SortBy) {
 }
 
 describe('SortValue', () => {
-  it("should render a movie's release day before the app hydrates", () => {
+  it("should render a movie's release day", () => {
     const { container } = renderValue(MOVIE, 'released');
 
     expect(container).toHaveTextContent('4 Mar 2022');
   });
 
-  it("should render the viewer's date and time an item was added only once the app hydrates", async () => {
+  it("should render the viewer's date and time an item was added", () => {
     setTimeZone('Asia/Tokyo');
     renderValue(MOVIE, 'added');
-    await waitNegativeClaim();
 
-    expect(screen.queryByText('11 Aug 2025 11:34')).toBeNull();
-
-    emulateHydrated();
-
-    expect(await screen.findByText('11 Aug 2025 11:34')).toBeInTheDocument();
+    expect(screen.getByText('11 Aug 2025 11:34')).toBeInTheDocument();
   });
 
-  it("should render a show's release as the viewer's day without its time", async () => {
+  it("should render a show's release as the viewer's day without its time", () => {
     setTimeZone('America/Los_Angeles');
     const { container } = renderValue(SHOW, 'released');
 
-    emulateHydrated();
-
-    expect(await screen.findByText('31 Mar 2022')).toBeInTheDocument();
+    expect(screen.getByText('31 Mar 2022')).toBeInTheDocument();
     expect(container).toHaveTextContent(/^31 Mar 2022$/);
   });
 

@@ -7,15 +7,12 @@ import { UserRatingsMappedMock } from '$mocks/data/users/mapped/UserRatingsMappe
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
 import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { tick } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import RatingGridCard from './RatingGridCard.svelte';
 
@@ -34,8 +31,6 @@ async function renderCard(row: RatingRow, art?: 'fanart') {
     props: { row, art },
   });
   await userLoaded;
-  emulateHydrated();
-  await tick();
 
   return container;
 }
@@ -77,7 +72,6 @@ describe('component: RatingGridCard', () => {
         expect(screen.getByRole('heading', { level: 3 }))
           .toHaveTextContent(title);
         expect(cardLines(container)).toEqual([rated, line]);
-        expect(blankCardLines(container)).toHaveLength(0);
       },
     );
 
@@ -95,16 +89,6 @@ describe('component: RatingGridCard', () => {
       expect(screen.queryByRole('button', { name: '16 Jan 2025 17:39' }))
         .not.toBeInTheDocument();
     });
-
-    it('should leave the date line blank until the page has hydrated, keeping the rating', async () => {
-      const { container, userLoaded } = renderComponent(RatingGridCard, {
-        props: { row: rowOf(entryOfType('movie')) },
-      });
-      await userLoaded;
-
-      expect(cardLines(container)).toEqual(['10 — Totally Ninja!']);
-      expect(blankCardLines(container)).toHaveLength(1);
-    });
   });
 
   describe('fanart', () => {
@@ -120,7 +104,6 @@ describe('component: RatingGridCard', () => {
       expect(cardLines(container)).toEqual(['Silo', '7 — Good']);
       expect(screen.getByRole('link', { name: 'Silo' }))
         .toHaveAttribute('href', '/shows/silo');
-      expect(blankCardLines(container)).toHaveLength(0);
     });
 
     it('should move the rated time into the tooltip, under the episode', async () => {

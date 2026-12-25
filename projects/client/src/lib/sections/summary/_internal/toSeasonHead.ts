@@ -33,7 +33,6 @@ export function toSeasonHead(
       backdrop: show.cover.url.full,
       title: seasonLabel(number),
       year,
-      yearZoned: true,
       certification: show.certification,
       crumbs: [{ href: showHref, label: show.title }],
     },

@@ -30,10 +30,6 @@ describe('toMovieStatsRows', () => {
     ]);
   });
 
-  it('should mark no row as zoned', () => {
-    expect(toMovieStatsRows(HERETIC).filter((row) => row.zoned)).toEqual([]);
-  });
-
   it('should read the release date as a full day', () => {
     expect(rowOf('released')?.values).toEqual([
       { key: 'released', text: '8 November 2024' },

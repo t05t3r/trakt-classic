@@ -26,13 +26,11 @@ export function toShowStatsRows(
       key: 'airs',
       label: m.header_airs(),
       values: toAirsValues(show),
-      zoned: true,
     },
     {
       key: 'premiered',
       label: m.header_premiered(),
       values: toDayValues('premiered', show.airDate),
-      zoned: true,
     },
     {
       key: 'runtime',

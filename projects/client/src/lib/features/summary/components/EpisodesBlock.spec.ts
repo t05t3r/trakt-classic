@@ -13,7 +13,6 @@ import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -300,22 +299,14 @@ describe('component: EpisodesBlock', () => {
     expect(captionTags(fanartCardOf(row))).toEqual([]);
   });
 
-  it('should print when the episode aired and its runtime once the app hydrates', async () => {
+  it('should print when the episode aired and its runtime', async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
-    expect(airLine(container)).toBeNull();
 
-    emulateHydrated();
-
-    await waitFor(() =>
-      expect(airLine(container)).toHaveTextContent(
-        /^5 May 2023 01:00 — 48m$/,
-      )
-    );
+    expect(airLine(container)).toHaveTextContent(/^5 May 2023 01:00 — 48m$/);
   });
 
   it('should leave the runtime and its dash out when the episode has none', async () => {
-    emulateHydrated();
     openAt(SEASON_PATH);
     const { container } = await renderBlock(
       readyWith({ ...SECOND, runtime: NaN }),
@@ -325,7 +316,6 @@ describe('component: EpisodesBlock', () => {
   });
 
   it('should print the runtime alone when the episode has no air date', async () => {
-    emulateHydrated();
     openAt(SEASON_PATH);
     const { container } = await renderBlock(
       readyWith({ ...SECOND, airDate: MAX_DATE }),
@@ -335,7 +325,6 @@ describe('component: EpisodesBlock', () => {
   });
 
   it('should print the runtime alone when the air date is invalid', async () => {
-    emulateHydrated();
     openAt(SEASON_PATH);
     const { container } = await renderBlock(
       readyWith({ ...SECOND, airDate: new Date(NaN) }),

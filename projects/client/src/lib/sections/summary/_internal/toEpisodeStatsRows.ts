@@ -29,7 +29,6 @@ export function toEpisodeStatsRows(
         pattern: 'd MMMM yyyy HH:mm',
         network: show.network,
       }),
-      zoned: true,
     },
     {
       key: 'runtime',

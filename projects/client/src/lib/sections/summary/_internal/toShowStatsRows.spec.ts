@@ -36,14 +36,6 @@ describe('toShowStatsRows', () => {
     ]);
   });
 
-  it('should mark the air slot and the premiere as zoned', () => {
-    expect(
-      toShowStatsRows(SILO)
-        .filter((row) => row.zoned)
-        .map((row) => row.key),
-    ).toEqual(['airs', 'premiered']);
-  });
-
   it('should hand the runtime on in minutes', () => {
     expect(rowOf('runtime')?.values).toEqual([{ key: 'runtime', minutes: 60 }]);
   });

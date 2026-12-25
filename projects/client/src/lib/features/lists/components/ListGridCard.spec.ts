@@ -5,7 +5,6 @@ import type { SortBy } from '$lib/models/SortBy.ts';
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
-import { blankCardLines } from '$test/beds/media-card/blankCardLines.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
 import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -57,7 +56,6 @@ describe('component: ListGridCard', () => {
           title,
         );
         expect(cardLines(container)).toEqual([line]);
-        expect(blankCardLines(container)).toHaveLength(0);
       },
     );
 
@@ -90,14 +88,12 @@ describe('component: ListGridCard', () => {
       const { container } = await renderCard({ entry: itemOfType('movie') });
 
       expect(cardLines(container)).toEqual([]);
-      expect(blankCardLines(container)).toHaveLength(0);
     });
 
     it('should give a season card only its show line under rank', async () => {
       const { container } = await renderCard({ entry: itemOfType('season') });
 
       expect(cardLines(container)).toEqual(['Silo']);
-      expect(blankCardLines(container)).toHaveLength(0);
     });
 
     it("should set the viewer's rating on the first line under my_rating", async () => {
@@ -108,7 +104,6 @@ describe('component: ListGridCard', () => {
       });
 
       await waitFor(() => expect(cardLines(container)).toEqual(['10']));
-      expect(blankCardLines(container)).toHaveLength(0);
     });
 
     it.each(
@@ -126,7 +121,6 @@ describe('component: ListGridCard', () => {
         await waitForLateRequests();
 
         expect(cardLines(container)).toEqual(lines);
-        expect(blankCardLines(container)).toHaveLength(0);
       },
     );
   });

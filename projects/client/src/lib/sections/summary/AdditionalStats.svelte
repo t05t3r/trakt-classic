@@ -2,16 +2,12 @@
   import { resolve } from '$app/paths';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import type { StatsValue } from './StatsRow.ts';
   import type { AdditionalStatsProps } from './AdditionalStatsProps.ts';
 
   const { rows }: AdditionalStatsProps = $props();
 
-  const hydrated = useHydrated();
-  const shown = $derived(
-    rows.filter((row) => row.values.length > 0 && (!row.zoned || $hydrated)),
-  );
+  const shown = $derived(rows.filter((row) => row.values.length > 0));
 </script>
 
 <!-- Whitespace between these nodes would render as text, so each value stays on one line. -->

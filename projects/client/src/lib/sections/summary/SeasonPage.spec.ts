@@ -11,7 +11,6 @@ import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { tabTexts } from '$test/beds/dom/tabTexts.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { server } from '$mocks/server.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
@@ -58,24 +57,13 @@ describe('component: SeasonPage', () => {
   });
 
   describe('the hero', () => {
-    it("should title the page with the season and the show's certification", async () => {
+    it("should title the page with the season, the year it first aired and the show's certification", async () => {
       renderPage();
 
       const heading = await screen.findByRole('heading', { level: 1 });
 
-      expect(heading).toHaveTextContent(/^Season 1\s?TV-MA$/);
+      expect(heading).toHaveTextContent(/^Season 1 2023TV-MA$/);
       expect(heading.querySelector('.trakt-certification')).not.toBeNull();
-    });
-
-    it('should add the year it first aired once the app hydrates', async () => {
-      renderPage();
-      const heading = await screen.findByRole('heading', { level: 1 });
-
-      emulateHydrated();
-
-      await waitFor(() =>
-        expect(heading).toHaveTextContent(/^Season 1 2023TV-MA$/)
-      );
     });
 
     it("should lead with the show's bare title, linked to the show", async () => {

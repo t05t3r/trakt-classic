@@ -22,16 +22,14 @@ export type PosterCardSubtitles =
     showHref?: never;
     showLead?: never;
     subtitle?: never;
-    lines?:
-      | readonly [Snippet | undefined]
-      | readonly [Snippet | undefined, Snippet | undefined];
+    lines?: readonly [Snippet] | readonly [Snippet, Snippet];
   }
   // The show line, on a season or episode card, leaves room for one more.
   | {
     showHref?: Pathname;
     showLead?: Snippet;
     subtitle?: never;
-    lines?: readonly [Snippet | undefined];
+    lines?: readonly [Snippet];
   };
 
 export type PosterCardProps =

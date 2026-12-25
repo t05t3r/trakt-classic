@@ -17,7 +17,6 @@
 
   const id = $props.id();
 
-  // Grouped in the viewer's zone, with no hydration gate: only client-side routes render it.
   const days = $derived(bucketByLocalDay({ rows: items, dayOf, minutesOf }));
 
   // A caller's other props may notify with the key unchanged, which must keep the hidden days.

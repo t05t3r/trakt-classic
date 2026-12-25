@@ -29,6 +29,6 @@ export type UserGridCardProps =
       showHref?: Pathname;
       showLead?: never;
       subtitle?: never;
-      lines?: readonly [Snippet | undefined];
+      lines?: readonly [Snippet];
     }
   );

@@ -10,7 +10,6 @@
   import { isKnownDate } from '$lib/utils/date/isKnownDate.ts';
   import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { useHydrated } from '$lib/utils/hydration/hydration.ts';
   import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import { EPISODES_SORT } from '../_internal/EPISODES_SORT.ts';
@@ -56,8 +55,6 @@
 
   const { show, status, count }: EpisodesBlockProps = $props();
 
-  const hydrated = useHydrated();
-
   const toCard = (episode: EpisodeEntry) =>
     toMediaCard({ type: 'episode', show, episode });
 </script>
@@ -94,8 +91,7 @@
                 {episode.title}
               </a>
             </h3>
-            <!-- The air time is the viewer's, which the server cannot know. -->
-            {#if $hydrated && airLine}
+            {#if airLine}
               <p class="air-line">{airLine}</p>
             {/if}
           </div>

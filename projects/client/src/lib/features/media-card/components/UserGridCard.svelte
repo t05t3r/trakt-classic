@@ -1,7 +1,6 @@
 <script lang="ts">
   import ArtCornerTag from '$lib/components/badges/ArtCornerTag.svelte';
   import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
-  import type { PosterCardSubtitles } from '$lib/components/media/PosterCardProps.ts';
   import WatchedFade from '$lib/components/media/WatchedFade.svelte';
   import MediaPosterCard from './MediaPosterCard.svelte';
   import UserRatingCorner from './UserRatingCorner.svelte';
@@ -11,7 +10,6 @@
     card,
     isFaded,
     caption,
-    art,
     droppedAt,
     rank,
     favorite = false,
@@ -19,18 +17,18 @@
     playedAt,
     hasPlay,
     tooltipLine,
-    ...subtitles
+    ...artAndSubtitles
   }: UserGridCardProps = $props();
 
   // Only an episode has a screenshot; any other card keeps its poster.
-  const fanart = $derived(art === 'fanart' ? card.screenshot : undefined);
-  const shownSubtitles = $derived<PosterCardSubtitles>(
-    fanart
+  const shown = $derived(
+    artAndSubtitles.art === 'fanart' && card.screenshot
       ? {
+        fanart: card.screenshot,
         showHref: card.showHref,
-        lines: subtitles.lines && [subtitles.lines.at(0)],
+        lines: artAndSubtitles.lines,
       }
-      : subtitles,
+      : artAndSubtitles,
   );
 
   const ratingTarget = $derived({ type: card.target.type, id: card.target.id });
@@ -41,7 +39,6 @@
     {card}
     poster={card.poster}
     posterTitle={card.posterTitle}
-    {fanart}
     {droppedAt}
     {rank}
     {favorite}
@@ -49,7 +46,7 @@
     {playedAt}
     {hasPlay}
     {tooltipLine}
-    {...shownSubtitles}
+    {...shown}
   >
     {#snippet badges()}
       {#if caption}
