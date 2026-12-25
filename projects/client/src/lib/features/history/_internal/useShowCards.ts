@@ -75,5 +75,5 @@ export function useShowCards(
     ),
   );
 
-  return withPageClamp({ reading, page, replacePage });
+  return withPageClamp({ reading, replacePage });
 }

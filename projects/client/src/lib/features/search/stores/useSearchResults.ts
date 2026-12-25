@@ -57,7 +57,7 @@ function readPage<E>(
     ),
   );
 
-  return withPageClamp({ reading, page, replacePage });
+  return withPageClamp({ reading, replacePage });
 }
 
 export function useSearchResults(

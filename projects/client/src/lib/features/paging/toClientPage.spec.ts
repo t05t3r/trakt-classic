@@ -101,9 +101,9 @@ describe('toClientPage', () => {
     });
   });
 
-  it('should read a page past the last as loading, with the counts', () => {
+  it('should read a page past the last as empty, with the counts', () => {
     expect(readPage({ status: READY, page: 4 })).toEqual({
-      status: LOADING_STATUS,
+      status: { kind: 'empty' },
       isEmptiedByHide: false,
       pages: { current: 4, total: 3 },
       itemCount: 5,

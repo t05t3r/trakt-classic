@@ -65,14 +65,14 @@ describe('util: toPageReading', () => {
     expect(await nextOf(statusOf(reading), 'empty')).toEqual({ kind: 'empty' });
   });
 
-  it('should read a page past the last as loading, its total known', async () => {
+  it('should read a page past the last as empty, its total known', async () => {
     servePaged({ url: SEARCH_URL, body: [], page: 5, pageCount: 2 });
     const { reading } = await renderPage(5);
     const kinds = kindsOf(statusOf(reading));
 
     expect(await readingOf(reading, 'meta')).toMatchObject({ total: 2 });
     expect(await readingOf(reading, 'pages')).toEqual({ current: 5, total: 2 });
-    expect(kinds).toEqual(['loading']);
+    expect(kinds).toEqual(['loading', 'empty']);
   });
 
   it('should read an answer without page headers with no total and no meta', async () => {
