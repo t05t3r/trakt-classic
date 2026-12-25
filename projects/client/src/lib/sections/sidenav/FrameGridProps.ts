@@ -7,7 +7,8 @@ export type FrameGridProps<T> =
     status: SectionStatus<ReadonlyArray<T>>;
     // The empty box's text.
     emptyText: string;
-    // The grid's trailing cell; a list with no pages omits them.
+    // The grid's trailing cell, or below the empty box when one of them has a link;
+    // a list with no pages omits them.
     steps?: PrevNextNavProps;
   }
   & Pick<PosterGridProps<T>, 'key' | 'item' | 'art' | 'hasHeroPair'>;

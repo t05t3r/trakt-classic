@@ -22,10 +22,10 @@
 
   const { week }: CalendarPageProps = $props();
 
-  const { filter, set } = useWatchedFilter();
+  const { states, filter, set } = useWatchedFilter();
   const { range, reading } = useCalendarWeek({
     week: fromRune(() => week),
-    watched: filter,
+    states,
   });
 
   let body: HTMLElement | undefined = $state();

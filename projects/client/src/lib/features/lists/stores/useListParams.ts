@@ -1,4 +1,5 @@
 import { GENRES } from '$lib/features/filters/GENRES.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
   useWatchedFilter,
   type WatchedFilter,
@@ -27,6 +28,8 @@ export type ListParams<T extends ListDisplayType> = PageParam & {
   sorts: SortList<SortEntry<string>>;
   type: Observable<T | null>;
   genre: Observable<string | null>;
+  states: Observable<EyeStates>;
+  // Watched's own mode, for the eye's menu.
   watched: Observable<WatchedFilter | null>;
   selectSort(by: string): Promise<void>;
   reverseSort(): Promise<void>;
@@ -65,6 +68,7 @@ export function useListParams<T extends ListDisplayType>(
     ),
     genre: values.pipe(map(({ genres }) => genres), distinctUntilChanged()),
     page,
+    states: watched.states,
     watched: watched.filter,
     selectSort: (by) => withPageDropped(sorting.select(by)),
     reverseSort: () => withPageDropped(sorting.reverse()),

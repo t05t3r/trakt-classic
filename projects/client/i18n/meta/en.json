@@ -1462,7 +1462,7 @@
     },
     "list_placeholder_ratings": {
       "default": "You haven't rated anything yet.",
-      "description": "Shown in place of the ratings page's grid when the user has rated nothing: no type or rating filter is set, and no hide-watched has removed the page's ratings."
+      "description": "Shown in place of the ratings page's grid when the user has rated nothing: no type or rating filter is set, and the eye menu has not hidden the page's ratings."
     },
     "confirmation_title_mark_as_watched": {
       "default": "Mark as watched?",
@@ -2116,7 +2116,7 @@
     },
     "text_calendar_empty_day": {
       "default": "Nothing on this day.",
-      "description": "Shown under a calendar day's date in place of its cards when nothing airs or releases that day, or when the watched filter hides all of it."
+      "description": "Shown under a calendar day's date in place of its cards when nothing airs or releases that day, or when the eye menu hides all of it."
     },
     "text_sidenav_calendar": {
       "default": "Calendar",
@@ -3472,7 +3472,11 @@
     },
     "text_lists_empty_filtered": {
       "default": "Nothing matches these filters.",
-      "description": "Shown in place of a list's grid when its type or genre filter, or hiding watched items, leaves no items to show, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, of the ratings page's grid when its type or rating filter, or hiding watched items, leaves no ratings to show, and of the search results page's grid when hiding watched items leaves no results to show on its page."
+      "description": "Shown in place of a list's grid when its type or genre filter leaves no items, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter leaves no ratings. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead."
+    },
+    "text_lists_empty_filtered_page": {
+      "default": "Nothing on this page matches these filters.",
+      "description": "Shown in place of a page's grid when the eye menu hides every item of the page and there are other pages, which the page's pagination, or the previous and next page links by its title, still leads to. With one page, or while the number of pages is not known, text_lists_empty_filtered shows instead."
     },
     "text_lists_block_empty": {
       "default": "Not on any lists yet.",

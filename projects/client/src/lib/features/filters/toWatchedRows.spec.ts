@@ -1,8 +1,8 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { describe, expect, it } from 'vitest';
+import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
+import { describe, expect, it, vi } from 'vitest';
 import { toWatchedRows } from './toWatchedRows.ts';
 
 const THINGS = ['Beta', 'Gamma', 'Alpha'];
@@ -51,14 +51,21 @@ describe('toWatchedRows', () => {
   it.each(['fade', 'hide'] as const)(
     "should read the watched data's error, with its retry, under %s",
     (filter) => {
-      expect(
-        toWatchedRows({
-          status: READY,
-          filter,
-          known: FAILED_STATUS,
-          isWatched,
-        }),
-      ).toBe(FAILED_STATUS);
+      const retry = vi.fn();
+
+      const rows = toWatchedRows({
+        status: READY,
+        filter,
+        known: { ...RATE_LIMITED_STATUS, retry },
+        isWatched,
+      });
+      if (rows.kind === 'error') rows.retry();
+
+      expect(rows).toStrictEqual({
+        ...RATE_LIMITED_STATUS,
+        retry: expect.any(Function),
+      });
+      expect(retry).toHaveBeenCalledOnce();
     },
   );
 
@@ -83,7 +90,25 @@ describe('toWatchedRows', () => {
     },
   );
 
-  it.each([LOADING_STATUS, FAILED_STATUS, EMPTY_STATUS])(
+  it("should read the list's error, with its retry, once the watched data is known", () => {
+    const retry = vi.fn();
+
+    const rows = toWatchedRows({
+      status: { ...RATE_LIMITED_STATUS, retry },
+      filter: 'hide',
+      known: KNOWN,
+      isWatched,
+    });
+    if (rows.kind === 'error') rows.retry();
+
+    expect(rows).toStrictEqual({
+      ...RATE_LIMITED_STATUS,
+      retry: expect.any(Function),
+    });
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
+  it.each([LOADING_STATUS, EMPTY_STATUS])(
     'should read a status of kind $kind as it is once the watched data is known',
     (status) => {
       expect(toWatchedRows({ status, filter: 'hide', known: KNOWN, isWatched }))
@@ -91,7 +116,7 @@ describe('toWatchedRows', () => {
     },
   );
 
-  it('should keep a list the filter empties ready without an isEmpty', () => {
+  it('should keep a list the filter empties ready, with no rows', () => {
     const status = { kind: 'ready', data: ['Beta', 'Alpha'] } as const;
 
     expect(toWatchedRows({ status, filter: 'hide', known: KNOWN, isWatched }))

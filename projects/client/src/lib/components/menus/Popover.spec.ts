@@ -6,6 +6,7 @@ import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import AnchoredPopoverHost from '$test/beds/menus/AnchoredPopoverHost.svelte';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
+import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
@@ -258,11 +259,7 @@ describe('component: Popover', () => {
     render(PopoverHost);
     placeMenuTrigger(trigger(), place);
 
-    const { parentElement: positioned } = await openPopover();
-
-    await waitFor(() =>
-      expect(positioned?.style.transform).toContain(`translate(${panelLeft}px,`)
-    );
+    await expectPanelLeft(await openPopover(), panelLeft);
   });
 
   it.each(

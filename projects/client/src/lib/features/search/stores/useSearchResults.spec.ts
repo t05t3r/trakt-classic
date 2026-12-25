@@ -105,13 +105,15 @@ describe('store: useSearchResults', () => {
 
   it('should fade and hide the watched hits with no read of its own', async () => {
     const searches = recordSearches(SEARCH_URL, MEDIA_HITS_RESPONSE);
-    const { watched, statuses, waitForLateRequests } =
-      await renderWatchedChange(mediaResults, renderSettledHistory);
+    const { states, statuses, waitForLateRequests } = await renderWatchedChange(
+      mediaResults,
+      renderSettledHistory,
+    );
 
-    watched.next('fade');
+    states.next({ watched: 'fade' });
     await waitForLateRequests();
     const faded = statuses.at(-1);
-    watched.next('hide');
+    states.next({ watched: 'hide' });
     await waitForLateRequests();
 
     expect(faded).toMatchObject({

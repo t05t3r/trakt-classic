@@ -1,8 +1,8 @@
 <script lang="ts">
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { hasTargetAired } from '$lib/features/media-actions/hasTargetAired.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
-  import { hasTargetAired } from './hasTargetAired.ts';
   import QuickIcon from './QuickIcon.svelte';
   import { toWatchHover } from './toWatchHover.ts';
   import WatchHover from './WatchHover.svelte';

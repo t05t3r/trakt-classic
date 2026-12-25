@@ -1,5 +1,5 @@
 import { hasAired } from '$lib/utils/media/hasAired.ts';
-import type { AirableTarget } from './hasTargetAired.ts';
+import type { AirableTarget } from '../hasTargetAired.ts';
 
 export function hasAirDatePassed(
   { type, airDate }: Pick<AirableTarget, 'type' | 'airDate'>,

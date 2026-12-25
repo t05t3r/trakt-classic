@@ -53,6 +53,7 @@ describe('toProgressReading', () => {
 
       expect(reading).toEqual({
         status,
+        isEmptiedByHide: false,
         pages: { current: 1, total: undefined },
         itemCount: undefined,
         cover: undefined,
@@ -87,6 +88,7 @@ describe('toProgressReading', () => {
           },
         ],
       },
+      isEmptiedByHide: false,
       pages: { current: 1, total: 1 },
       itemCount: 2,
       cover: toListItemCover({ type: 'show', show: DEVS_ROW.show }),

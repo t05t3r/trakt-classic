@@ -1,4 +1,5 @@
 import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
+import { isShowDropped } from '$lib/features/media-actions/isShowDropped.ts';
 import type { PendingDropLookup } from '$lib/features/media-actions/stores/usePendingDrops.ts';
 
 type PartitionByDroppedParams<T> = {
@@ -16,7 +17,7 @@ export function partitionByDropped<T extends { show: { id: number } }>(
   { rows, dropped, isPending }: PartitionByDroppedParams<T>,
 ): DroppedPartition<T> {
   const isDropped = ({ show }: T) =>
-    isPending(show.id) ?? dropped.shows.has(show.id);
+    isShowDropped({ showId: show.id, dropped, isPending });
 
   // A pending or kept Drop has no date until the Snapshot holds it, so it waits outside both lists.
   const withHiddenAt = (row: T) => {

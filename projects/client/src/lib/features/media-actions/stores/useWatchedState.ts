@@ -1,4 +1,3 @@
-import type { WatchedMovie } from '$lib/features/auth/queries/currentUserWatchedMoviesQuery.ts';
 import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import type {
@@ -19,11 +18,11 @@ import {
   scan,
   shareReplay,
 } from 'rxjs';
+import { findPlayHistory } from '../_internal/findPlayHistory.ts';
 import {
   type PendingOverrideKey,
   pendingOverrides,
 } from '../_internal/pendingOverrides.ts';
-import { findWatchedEpisode } from '../findWatchedEpisode.ts';
 import {
   isWatchedInHistory,
   type WatchedInHistoryTarget,
@@ -32,13 +31,8 @@ import { toTargetKey } from '../toTargetKey.ts';
 
 type WatchedState = boolean | undefined;
 
-type PlayHistory = Pick<WatchedMovie, 'plays' | 'watchedAt'>;
-
 type TargetReads = {
   targets: ReadonlyArray<WatchedInHistoryTarget>;
-  readEntries: (
-    $history: UserHistory,
-  ) => ReadonlyArray<PlayHistory | undefined>;
   countEpisodes: ($history: UserHistory) => number | undefined;
 };
 
@@ -65,28 +59,9 @@ function holdKnown(state: Observable<WatchedState>) {
   );
 }
 
-function toSeasonHistory(
-  episodes: ReadonlyArray<PlayHistory>,
-): PlayHistory | undefined {
-  const watchedAt = getLatestDate(episodes.map((episode) => episode.watchedAt));
-  if (!watchedAt) return undefined;
-
-  return { plays: sum(episodes.map(({ plays }) => plays)), watchedAt };
-}
-
-function countShowPlays($history: UserHistory, showId: number): number {
-  const episodes = $history.shows.get(showId)?.episodes ?? [];
-  return sum(episodes.map(({ plays }) => plays));
-}
-
-function toShowHistory(
-  $history: UserHistory,
-  showId: number,
-): PlayHistory | undefined {
-  const show = $history.shows.get(showId);
-  if (!show) return undefined;
-
-  return { plays: countShowPlays($history, showId), watchedAt: show.watchedAt };
+function countShowPlays($history: UserHistory, id: number): number {
+  return findPlayHistory({ target: { type: 'show', id }, history: $history })
+    ?.plays ?? 0;
 }
 
 const noEpisodeCount = () => undefined;
@@ -106,7 +81,6 @@ function toTargetReads(
       const ids = [props.media].flat().map(({ id }) => id);
       return {
         targets: ids.map((id) => ({ type: 'movie', id })),
-        readEntries: ($history) => ids.map((id) => $history.movies.get(id)),
         countEpisodes: noEpisodeCount,
       };
     }
@@ -115,14 +89,6 @@ function toTargetReads(
       const ids = [props.media].flat().map(({ id }) => id);
       return {
         targets: ids.map((id) => ({ type: 'episode', id, show })),
-        readEntries: ($history) =>
-          ids.map((episodeId) =>
-            findWatchedEpisode({
-              history: $history,
-              showId: show.id,
-              episodeId,
-            })
-          ),
         countEpisodes: noEpisodeCount,
       };
     }
@@ -134,8 +100,6 @@ function toTargetReads(
           id,
           episode,
         })),
-        readEntries: ($history) =>
-          shows.map(({ id }) => toShowHistory($history, id)),
         countEpisodes: ($history) =>
           sum(shows.map(({ id }) => {
             const watched = $history.shows.get(id);
@@ -152,12 +116,6 @@ function toTargetReads(
           episodes,
           show,
         })),
-        readEntries: ($history) => {
-          const watched = $history.shows.get(show.id)?.episodes ?? [];
-          return seasons.map(({ number }) =>
-            toSeasonHistory(watched.filter(({ season }) => season === number))
-          );
-        },
         countEpisodes: ($history) => {
           if (hasSpecials) return undefined;
 
@@ -177,7 +135,7 @@ export function useWatchedState(props: ExtendedMediaStoreProps) {
   }));
   const seasons = props.type === 'season' ? [props.media].flat() : [];
   const hasSpecials = seasons.some(({ number }) => number === SPECIALS);
-  const { targets, readEntries, countEpisodes } = toTargetReads({
+  const { targets, countEpisodes } = toTargetReads({
     props,
     seasons,
     hasSpecials,
@@ -219,6 +177,8 @@ export function useWatchedState(props: ExtendedMediaStoreProps) {
     : overrides.pipe(map(toPendingWatched), distinctUntilChanged());
   const isUpdating = pendingOverrides.isInFlight$(keys);
 
+  const readEntries = ($history: UserHistory) =>
+    targets.map((target) => findPlayHistory({ target, history: $history }));
   const countPlays = ($history: UserHistory) =>
     sum(readEntries($history).map((entry) => entry?.plays ?? 0));
   const knownHistory = history.pipe(

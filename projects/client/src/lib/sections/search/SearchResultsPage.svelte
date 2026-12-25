@@ -4,8 +4,8 @@
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import { toPageSteps } from '$lib/components/pagination/toPageSteps.ts';
   import { useWatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { isHiddenAll } from '$lib/features/paging/isHiddenAll.ts';
   import ListReader from '$lib/features/query/ListReader.svelte';
   import { isMediaSearchType } from '$lib/features/search/isMediaSearchType.ts';
   import { useRecentSearches } from '$lib/features/search/stores/useRecentSearches.ts';
@@ -45,7 +45,7 @@
     setType,
     replacePage,
   } = useSearchParams();
-  const { filter, set: setWatched } = useWatchedFilter();
+  const { states, filter, set: setWatched } = useWatchedFilter();
   const { add } = useRecentSearches();
 
   // Undefined shows the prompt.
@@ -69,7 +69,7 @@
   });
 
   const read = (current: SearchResultsValues) =>
-    useSearchResults({ values: current, watched: filter, replacePage });
+    useSearchResults({ values: current, states, replacePage });
 
   const hrefOf = (target: number) =>
     toSearchLink({
@@ -93,11 +93,12 @@
 
   const toEmptyText = (reading: SearchResultsReading | undefined) => {
     if (!term) return m.text_search_prompt();
-    if (reading?.kind === 'media' && isHiddenAll(reading)) {
-      return m.text_lists_empty_filtered();
-    }
 
-    return m.text_search_empty({ query: term });
+    return toEmptyViewText({
+      // The eye is on the media types only.
+      reading: reading?.kind === 'media' ? reading : undefined,
+      own: m.text_search_empty({ query: term }),
+    });
   };
 </script>
 

@@ -74,9 +74,9 @@ describe('store: useRatingsItems', () => {
     expect(requests).toEqual([`GET ${RATINGS_PATH}/seasons/8`]);
   });
 
-  it('should fade the watched movie under the watched filter it is given', async () => {
+  it('should fade the watched movie under the eye states it is given', async () => {
     const { reading } = await renderSettledHistory(
-      ratingsItems({}, valueObservable('fade')).store,
+      ratingsItems({}, valueObservable({ watched: 'fade' })).store,
     );
 
     const ready = await nextOf(statusOf(reading), 'ready');

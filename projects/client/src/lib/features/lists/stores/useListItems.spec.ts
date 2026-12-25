@@ -343,15 +343,35 @@ describe('store: useListItems', () => {
       },
     );
 
-    it('should read a page that hide empties as empty and filtered', async () => {
+    it('should read a page that hide empties as empty and emptied by hide, not as filtered', async () => {
       openAt(`${WATCHLIST_PATH}?hide=watched`);
       serveWatchlist([WATCHED_MOVIE_ROW]);
       const { reading } = await renderItems();
+      const readings = collectStates(reading);
 
       await nextOf(statusOf(reading), 'empty');
 
-      expect(await readingOf(reading, 'isFiltered')).toBe(true);
+      expect(readings.at(-1)).toMatchObject({
+        isEmptiedByHide: true,
+        isFiltered: false,
+      });
     });
+
+    it.each([
+      { filter: 'fade', faded: [false, true, false] },
+      { filter: 'hide', faded: [false, false] },
+    ])(
+      'should $filter a dropped show',
+      async ({ filter, faded }) => {
+        openAt(`${WATCHLIST_PATH}?${filter}=dropped`);
+        serveWatchlist(PartlyWatchedWatchlistResponseMock);
+        const { reading } = await renderCold();
+
+        const rows = await readyRows(reading);
+
+        expect(rows.map((row) => row.isFaded)).toEqual(faded);
+      },
+    );
   });
 
   describe('filtered', () => {

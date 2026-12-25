@@ -1,4 +1,4 @@
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
 import {
   type ListItemCard,
@@ -30,12 +30,12 @@ export type RatingsReading = PagedReading<UserRatingEntry, ListItemCard>;
 
 type UseRatingsItemsParams = {
   values: RatingsItemsValues;
-  watched: Observable<WatchedFilter | null>;
+  states: Observable<EyeStates>;
   replacePage: (page: number) => void;
 };
 
 export function useRatingsItems(
-  { values: { type, rating, page }, watched, replacePage }:
+  { values: { type, rating, page }, states, replacePage }:
     UseRatingsItemsParams,
 ): Observable<RatingsReading> {
   return usePagedItems({
@@ -45,7 +45,7 @@ export function useRatingsItems(
     pageSize: HISTORY_PAGE_SIZE,
     toCard: toListItemCard,
     toCover: toListItemCover,
-    watched,
+    states,
     replacePage,
   });
 }

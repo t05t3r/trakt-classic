@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends ListDisplayType">
   import PosterGrid from '$lib/components/media/PosterGrid.svelte';
+  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import ListGridCard from '$lib/features/lists/components/ListGridCard.svelte';
   import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
@@ -55,7 +56,12 @@
   coverChoice={ownerCover ?? { selected: 'lists', hasFade: true }}
   heading={list.heading}
   emptyText={(_, reading) =>
-    reading?.isFiltered ? m.text_lists_empty_filtered() : list.emptyText}
+    toEmptyViewText({
+      reading,
+      own: reading?.isFiltered
+        ? m.text_lists_empty_filtered()
+        : list.emptyText,
+    })}
 >
   {#snippet toolbar({ values: current, reading, host })}
     <!-- The share's values come only with a reading, so EMPTY only answers the type. -->

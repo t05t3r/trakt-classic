@@ -72,6 +72,9 @@ function createUseUserInstance() {
     history,
     historyStatus,
     ratings: ratingsQuerySignal.pipe(map((query) => query.data)),
+    ratingsStatus: ratingsQuerySignal.pipe(
+      map((result) => toSectionStatus({ result })),
+    ),
     favorites: favoritesQuerySignal.pipe(map((query) => query.data)),
     favoritesStatus: favoritesQuerySignal.pipe(
       map((result) => toSectionStatus({ result })),

@@ -111,6 +111,64 @@ describe('section: FrameGrid', () => {
     expect(container.querySelector('.trakt-poster-grid')).toBeNull();
   });
 
+  describe('the page steps outside the grid', () => {
+    const pagination = () =>
+      screen.queryByRole('navigation', { name: 'Pagination' });
+
+    it.each(
+      [
+        {
+          side: 'previous',
+          steps: {
+            prev: { href: '/movies/trending', label: 'Previous page' },
+            next: { href: null, label: 'Next page' },
+          },
+          link: { name: 'Previous page', href: '/movies/trending' },
+        },
+        {
+          side: 'next',
+          steps: STEPS,
+          link: { name: 'Next page', href: '/movies/trending?page=2' },
+        },
+      ] as const,
+    )(
+      'should follow the empty box when there is a $side page',
+      ({ steps, link }) => {
+        const { body } = renderGrid({ status: EMPTY_STATUS, steps });
+
+        expect(screen.getByText('No posters.')).toBeVisible();
+        expect(body.lastElementChild).toBe(pagination());
+        expect(screen.getByRole('link', { name: link.name }))
+          .toHaveAttribute('href', link.href);
+      },
+    );
+
+    it.each<
+      & { name: string }
+      & Pick<
+        FrameGridProps<NumberedPoster>,
+        'status' | 'steps'
+      >
+    >([
+      {
+        name: 'an empty list of one page',
+        status: EMPTY_STATUS,
+        steps: { prev: STEPS.prev, next: { href: null, label: 'Next page' } },
+      },
+      {
+        name: 'an empty list with no steps',
+        status: EMPTY_STATUS,
+        steps: undefined,
+      },
+      { name: 'an error', status: FAILED_STATUS, steps: STEPS },
+      { name: 'a loading page', status: LOADING_STATUS, steps: STEPS },
+    ])('should be left out for $name', ({ status, steps }) => {
+      renderGrid({ status, steps });
+
+      expect(pagination()).toBeNull();
+    });
+  });
+
   // The box's margin, which a caller sets, is CSS keyed on this class.
   it.each(
     [

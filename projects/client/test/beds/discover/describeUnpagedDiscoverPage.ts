@@ -130,10 +130,26 @@ export function describeUnpagedDiscoverPage<V extends DiscoverView>({
       },
     );
 
-    it('should show the empty box when the list is empty', async () => {
-      renderUnpagedDiscoverPage(page, { body: [] });
+    it.each(
+      [
+        { eye: 'off', search: '' },
+        { eye: 'at hide', search: '?hide=released' },
+      ] as const,
+    )(
+      'should show the empty box when the list is empty with the eye $eye',
+      async ({ search }) => {
+        renderUnpagedDiscoverPage(page, { body: [], search });
 
-      expect(await screen.findByText(emptyText)).toBeVisible();
+        expect(await screen.findByText(emptyText)).toBeVisible();
+      },
+    );
+
+    it('should say that nothing matches the filters when a hide empties the list', async () => {
+      renderUnpagedDiscoverPage(page, { body, search: '?hide=released' });
+
+      expect(await screen.findByText('Nothing matches these filters.'))
+        .toBeVisible();
+      expect(screen.queryByText(emptyText)).toBeNull();
     });
 
     it('should show the error box, whose retry reads the list again', async () => {

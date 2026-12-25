@@ -41,6 +41,7 @@ describe('toClientPage', () => {
   it('should read every entry on one page when they fit', () => {
     expect(readPage({ status: READY, page: 1, pageSize: 50 })).toEqual({
       status: { kind: 'ready', data: IDS.map(toRow) },
+      isEmptiedByHide: false,
       pages: { current: 1, total: 1 },
       itemCount: 5,
       cover: '/covers/1.jpg',
@@ -51,6 +52,7 @@ describe('toClientPage', () => {
   it("should read a page's slice, with the cover of its first entry", () => {
     expect(readPage({ status: READY, page: 2 })).toEqual({
       status: { kind: 'ready', data: [toRow(3), toRow(4)] },
+      isEmptiedByHide: false,
       pages: { current: 2, total: 3 },
       itemCount: 5,
       cover: '/covers/3.jpg',
@@ -61,6 +63,7 @@ describe('toClientPage', () => {
   it('should read a partial last page', () => {
     expect(readPage({ status: READY, page: 3 })).toEqual({
       status: { kind: 'ready', data: [toRow(5)] },
+      isEmptiedByHide: false,
       pages: { current: 3, total: 3 },
       itemCount: 5,
       cover: '/covers/5.jpg',
@@ -76,6 +79,7 @@ describe('toClientPage', () => {
   it('should read no entries as one empty page', () => {
     expect(readPage({ status: { kind: 'empty' }, page: 1 })).toEqual({
       status: { kind: 'empty' },
+      isEmptiedByHide: false,
       pages: { current: 1, total: 1 },
       itemCount: 0,
       cover: undefined,
@@ -86,6 +90,7 @@ describe('toClientPage', () => {
   it('should read a page past the last as loading, with the counts', () => {
     expect(readPage({ status: READY, page: 4 })).toEqual({
       status: LOADING_STATUS,
+      isEmptiedByHide: false,
       pages: { current: 4, total: 3 },
       itemCount: 5,
       cover: undefined,
@@ -98,6 +103,7 @@ describe('toClientPage', () => {
   )('should pass a $kind status through, with no counts', (status) => {
     expect(readPage({ status, page: 2 })).toEqual({
       status,
+      isEmptiedByHide: false,
       pages: { current: 2, total: undefined },
       itemCount: undefined,
       cover: undefined,

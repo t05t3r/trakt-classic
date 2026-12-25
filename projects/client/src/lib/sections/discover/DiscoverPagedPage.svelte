@@ -8,6 +8,7 @@
     useDiscoverList,
   } from '$lib/features/discover/stores/useDiscoverList.ts';
   import { useDiscoverParams } from '$lib/features/discover/stores/useDiscoverParams.ts';
+  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import {
     type HeldCounts,
@@ -27,6 +28,7 @@
   const {
     page,
     replacePage,
+    states,
     watched,
     hidesWatched,
     setWatched,
@@ -47,7 +49,7 @@
     });
 
   const read = (current: DiscoverListValues) =>
-    useDiscoverList({ values: current, watched, replacePage });
+    useDiscoverList({ values: current, states, replacePage });
 </script>
 
 <ListReader {values} {read}>
@@ -61,7 +63,10 @@
           {view}
           meta={counts.meta}
           status={live?.status ?? LOADING_STATUS}
-          emptyText={m.text_discover_empty_list()}
+          emptyText={toEmptyViewText({
+            reading: live,
+            own: m.text_discover_empty_list(),
+          })}
           steps={toPageSteps({ pages: counts.pages, hrefOf })}
           eye={{ value: $watched, onValueChange: setWatched }}
           onPeriodChange={setPeriod}

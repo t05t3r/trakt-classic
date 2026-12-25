@@ -1,6 +1,6 @@
 import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { findWatchedEpisode } from '$lib/features/media-actions/findWatchedEpisode.ts';
 import { getShowWatchState } from '$lib/utils/media/getShowWatchState.ts';
+import { findPlayHistory } from './_internal/findPlayHistory.ts';
 
 export type WatchedInHistoryTarget =
   | { type: 'movie'; id: number }
@@ -23,13 +23,8 @@ export function isWatchedInHistory(
 ): boolean {
   switch (target.type) {
     case 'movie':
-      return history.movies.has(target.id);
     case 'episode':
-      return findWatchedEpisode({
-        history,
-        showId: target.show.id,
-        episodeId: target.id,
-      }) !== undefined;
+      return findPlayHistory({ target, history }) !== undefined;
     case 'season': {
       const plays = history.shows.get(target.show.id)?.playsPerSeason.get(
         target.number,

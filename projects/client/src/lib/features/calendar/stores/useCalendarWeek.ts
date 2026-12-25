@@ -1,11 +1,11 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import type { CalendarWeekDay } from '$lib/features/calendar/models/CalendarWeekDay.ts';
 import { toCalendarLine } from '$lib/features/calendar/toCalendarLine.ts';
 import { type WeekRange, weekRange } from '$lib/features/calendar/weekRange.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-import { toWatchedCards } from '$lib/features/filters/toWatchedCards.ts';
+import { applyEye } from '$lib/features/filters/applyEye.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import { useEyeJudge } from '$lib/features/filters/stores/useEyeJudge.ts';
 import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useTaggedQuery } from '$lib/features/query/useTaggedQuery.ts';
@@ -27,19 +27,19 @@ export type CalendarWeekInput = CalendarView & { start: string | undefined };
 
 type UseCalendarWeekParams = {
   week: Observable<CalendarWeekInput>;
-  watched: Observable<WatchedFilter | null>;
+  states: Observable<EyeStates>;
 };
 
 type Week = Readonly<{ view: CalendarView; today: Date; range: WeekRange }>;
 
-// The week as shown: the filter changes what it counts, not what it requests.
-type ShownWeek = Week & Readonly<{ filter: WatchedFilter | null }>;
+// The week as shown: the eye changes what it counts, not what it requests.
+type ShownWeek = Week & Readonly<{ states: EyeStates }>;
 
 export type WeekCount = Readonly<{
   figure: number;
   view: CalendarView;
   range: WeekRange;
-  filter: WatchedFilter | null;
+  states: EyeStates;
 }>;
 
 type WeekReading = Readonly<{
@@ -65,10 +65,10 @@ function datedDays({ range, today }: Week): ReadonlyArray<CalendarWeekDay> {
 }
 
 function toWeekCount(
-  { view, range, filter }: ShownWeek,
+  { view, range, states }: ShownWeek,
   figure: number | null | undefined,
 ): WeekCount | null | undefined {
-  return figure == null ? figure : { figure, view, range, filter };
+  return figure == null ? figure : { figure, view, range, states };
 }
 
 // A count stays until the next one is known, so a new week's load keeps the last.
@@ -95,17 +95,18 @@ function toWeekDraft(
   };
 }
 
-// Weeks compare by value; a count kept under another watched filter is another week's.
+// Weeks compare by value; a count kept under other eye states is another week's.
 function toWeekReading({ week, ...draft }: WeekDraft): WeekReading {
   return {
     ...draft,
     isCountOfShownWeek: draft.count != null &&
-      isSameWeek(draft.count, week) && draft.count.filter === week.filter,
+      isSameWeek(draft.count, week) &&
+      isShallowEqual(draft.count.states, week.states),
   };
 }
 
 export function useCalendarWeek(
-  { week, watched }: UseCalendarWeekParams,
+  { week, states }: UseCalendarWeekParams,
 ): CalendarWeek {
   const weeks = week.pipe(
     distinctUntilChanged(isShallowEqual),
@@ -123,27 +124,26 @@ export function useCalendarWeek(
       calendarQuery({ ...view, ...range.request, group: false }),
   );
   const range = weeks.pipe(map(({ range }) => range));
-  const { historyStatus } = useUser();
+  const eye = useEyeJudge<ReturnType<typeof toCalendarLine>>(states);
 
   // The week joins first, so a pending result of the week left reads loading on the new week's days.
-  const reading = combineLatest([weeks, tagged, historyStatus, watched]).pipe(
-    map(([latest, { read, result }, $historyStatus, filter]): WeekDraft => {
-      const shown = { ...latest, filter };
+  const reading = combineLatest([weeks, tagged, eye]).pipe(
+    map(([latest, { read, result }, { states, judge }]): WeekDraft => {
+      const shown = { ...latest, states };
       if (!isSameWeek(read, latest)) return toWeekDraft(shown, LOADING_STATUS);
 
-      const rows = toWatchedCards({
+      const { status } = applyEye({
         status: toSectionStatus({
           result,
           select: (entries) => entries.map(toCalendarLine),
         }),
-        filter,
-        historyStatus: $historyStatus,
+        judge,
       });
-      if (rows.kind !== 'ready') return toWeekDraft(shown, rows);
+      if (status.kind !== 'ready') return toWeekDraft(shown, status);
 
       // The same week reached another way keeps its cached result, so the latest week gives today.
       const days = toCalendarDays({
-        rows: rows.data,
+        rows: status.data.map(({ item, isFaded }) => ({ ...item, isFaded })),
         start: latest.range.start,
         today: latest.today,
       });

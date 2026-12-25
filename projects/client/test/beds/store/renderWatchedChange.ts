@@ -1,5 +1,5 @@
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
@@ -12,7 +12,7 @@ type Reading<T> = Observable<Readonly<{ status: SectionStatus<T> }>>;
 
 type PagedItemsFn<V, T> = (
   values: Partial<V>,
-  watched: Observable<WatchedFilter | null>,
+  states: Observable<EyeStates>,
 ) => PagedItems<Reading<T>>;
 
 type Render = <S extends object & { history?: never }>(
@@ -23,13 +23,13 @@ export async function renderWatchedChange<V, T>(
   items: PagedItemsFn<V, T>,
   render: Render = renderStore,
 ) {
-  const watched = new BehaviorSubject<WatchedFilter | null>(null);
+  const states = new BehaviorSubject<EyeStates>({});
   const { reading, waitForLateRequests } = await render(() => ({
-    ...items({}, watched).store(),
+    ...items({}, states).store(),
     waitForLateRequests: useWaitForLateRequests(),
   }));
   const statuses = collectStates(statusOf(reading));
   await nextOf(statusOf(reading), 'ready');
 
-  return { watched, statuses, waitForLateRequests };
+  return { states, statuses, waitForLateRequests };
 }

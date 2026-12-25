@@ -150,6 +150,16 @@ describe('store: useListParams', () => {
       expect(await readKnown(params.page)).toBe(4);
     });
 
+    it('should read every eye state the URL holds', async () => {
+      openAt(`${WATCHLIST_PATH}?fade=watched&hide=dropped`);
+      const params = await renderWatchlistParams();
+
+      expect(await readKnown(params.states)).toEqual({
+        watched: 'fade',
+        dropped: 'hide',
+      });
+    });
+
     it('should read ?hide=watched as the watched filter hide', async () => {
       openAt(`${WATCHLIST_PATH}?hide=watched`);
       const params = await renderWatchlistParams();

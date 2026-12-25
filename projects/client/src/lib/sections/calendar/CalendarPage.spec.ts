@@ -213,17 +213,25 @@ describe('section: CalendarPage', () => {
   });
 
   describe('days', () => {
-    it("should fade the card of a watched entry under the eye's fade", async () => {
-      openAt('/calendars?fade=watched');
-      serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
-      const { container } = renderPage();
+    it.each([
+      { state: 'watched', faded: ['Heretic'] },
+      { state: 'watchlisted', faded: ['The Matrix'] },
+    ])(
+      "should fade $faded under the eye's fade of $state",
+      async ({ state, faded }) => {
+        openAt(`/calendars?fade=${state}`);
+        serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
+        const { container } = renderPage();
 
-      await waitFor(() => expect(posterCards(container)).toHaveLength(2));
-      expect(posterCards(container)).toEqual([
-        { name: 'The Matrix', isFaded: false },
-        { name: 'Heretic', isFaded: true },
-      ]);
-    });
+        await waitFor(() => expect(posterCards(container)).toHaveLength(2));
+        expect(posterCards(container)).toEqual(
+          ['The Matrix', 'Heretic'].map((name) => ({
+            name,
+            isFaded: faded.includes(name),
+          })),
+        );
+      },
+    );
 
     it('should show the error box with a retry in place of the days, then the days once it lands, the focus held on the week', async () => {
       serveCalendarRows(CalendarMoviesResponseMock);

@@ -1,3 +1,4 @@
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
   useWatchedFilter,
   type WatchedFilter,
@@ -21,6 +22,8 @@ import {
 export type RatingsParams = PageParam & {
   type: Observable<RatingsTypeFilter>;
   rating: Observable<RatingFilter>;
+  states: Observable<EyeStates>;
+  // Watched's own mode, for the eye's menu.
   watched: Observable<WatchedFilter | null>;
   setType(type: RatingsTypeFilter): Promise<void>;
   setRating(rating: RatingFilter): Promise<void>;
@@ -42,6 +45,7 @@ export function useRatingsParams(filters: Observable<string>): RatingsParams {
   return {
     type: slots.pipe(map(({ type }) => type), distinctUntilChanged()),
     rating: slots.pipe(map(({ rating }) => rating), distinctUntilChanged()),
+    states: watched.states,
     watched: watched.filter,
     page,
     setType: (type) => pushSlot({ type }),
