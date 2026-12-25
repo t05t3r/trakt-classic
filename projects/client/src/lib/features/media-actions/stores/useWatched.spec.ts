@@ -1,3 +1,4 @@
+import { beforeNavigate } from '$app/navigation';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -64,6 +65,7 @@ import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { screen, within } from '@testing-library/svelte';
 import type { ShowProgressResponse } from '@trakt/api';
 import { userEvent } from '@testing-library/user-event';
@@ -785,21 +787,35 @@ describe('store: useWatched', () => {
       expect(toastTexts()).toEqual([REFUSED_TOAST]);
     });
 
-    it('should send nothing and write no override when the confirmation is cancelled', async () => {
-      const { removeOrWatchRemaining, isUpdating } = await renderSettledHistory(
-        () => useWatched(HERETIC_MOVIE_PROPS),
-      );
-      const updates = collectStates(isUpdating);
+    it.each([
+      {
+        name: 'cancelled',
+        leave: () => answerDialog('Remove from history?', 'Cancel'),
+      },
+      {
+        name: 'left by a navigation',
+        leave: async () => {
+          await screen.findByRole('dialog', { name: 'Remove from history?' });
+          fireNavigation(beforeNavigate, { type: 'popstate' });
+        },
+      },
+    ])(
+      'should send nothing and write no override when the confirmation is $name',
+      async ({ leave }) => {
+        const { removeOrWatchRemaining, isUpdating } =
+          await renderSettledHistory(() => useWatched(HERETIC_MOVIE_PROPS));
+        const updates = collectStates(isUpdating);
 
-      const requests = await captureRequests(async () => {
-        const removed = removeOrWatchRemaining();
-        await answerDialog('Remove from history?', 'Cancel');
-        await removed;
-      });
+        const requests = await captureRequests(async () => {
+          const removed = removeOrWatchRemaining();
+          await leave();
+          await removed;
+        });
 
-      expect(postsIn(requests)).toEqual([]);
-      expect(updates).toEqual([false]);
-    });
+        expect(postsIn(requests)).toEqual([]);
+        expect(updates).toEqual([false]);
+      },
+    );
   });
 
   describe('removeOrWatchRemaining on a show or season', () => {

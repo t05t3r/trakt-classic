@@ -1,17 +1,11 @@
-import { render } from '@testing-library/svelte';
 import type { Session } from '$lib/features/auth/models/Session.ts';
-import StoreTestBed from '$test/beds/store/StoreTestBed.svelte';
+import { renderRemovableStore } from '$test/beds/store/renderRemovableStore.ts';
 
-export function renderStore<T>(
+export async function renderStore<T>(
   factory: () => T,
   session?: Session | null,
 ): Promise<T> {
-  return new Promise((resolve) =>
-    render(StoreTestBed, {
-      props: {
-        run: () => resolve(factory()),
-        session,
-      },
-    })
-  );
+  const { store } = await renderRemovableStore(factory, session);
+
+  return store;
 }
