@@ -34,7 +34,7 @@ describe('component: MenuRow', () => {
       { checked: undefined, isMarked: false },
     ] as const,
   )(
-    'should mark the row selected, for its accent, only when checked is true: $checked',
+    'should mark the row checked, for its colour, only when checked is true: $checked',
     ({ checked, isMarked }) => {
       const { container } = render(MenuRow, {
         props: { checked, children: menuLabel },
@@ -96,6 +96,31 @@ describe('component: MenuRow', () => {
     expect(container.querySelector('.trakt-menu-glyph')).toBeNull();
   });
 
+  it.each([0, 62])(
+    'should show a count of %s in its box, between the label and the check',
+    (count) => {
+      const { container } = render(MenuRow, {
+        props: { checked: true, count, children: menuLabel },
+      });
+
+      const box = screen.getByText(String(count));
+      const check = assertDefined(container.querySelector('.menu-row-check'));
+      expect(box).toHaveClass('trakt-count-box');
+      expect(follows(screen.getByText('Watchlist'), box)).toBe(true);
+      expect(follows(box, check)).toBe(true);
+      expect(container).toHaveTextContent(`Watchlist ${count}`);
+    },
+  );
+
+  it('should draw no count box without a count', () => {
+    const { container } = render(MenuRow, {
+      props: { checked: true, children: menuLabel },
+    });
+
+    expect(container.querySelector('.trakt-count-box')).toBeNull();
+    expect(container.querySelector('.menu-row-count')).toBeNull();
+  });
+
   it('should hide the glyphs from assistive technology', () => {
     const { container } = render(MenuRow, {
       props: { checked: true, children: menuLabel },
@@ -105,6 +130,21 @@ describe('component: MenuRow', () => {
 
     expect(glyph).not.toBeNull();
     expect(glyph?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it.each(
+    [
+      [undefined, 'dropdown'],
+      ['dropdown', 'dropdown'],
+      ['nav', 'nav'],
+    ] as const,
+  )('should take variant %s as %s', (variant, shown) => {
+    const { container } = render(MenuRow, {
+      props: { variant, children: menuLabel },
+    });
+
+    expect(container.querySelector('.trakt-menu-row'))
+      .toHaveAttribute('data-variant', shown);
   });
 
   it('should mark a checked nav row for its accent, with no check', () => {

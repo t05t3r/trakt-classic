@@ -17,10 +17,11 @@
 
   const shared = $derived({
     label: props.label,
-    triggerLabel: props.triggerLabel,
+    prefix: props.prefix,
     choices: props.choices,
     onRepick: () => panel.closeAfter(() => props.onRepick?.()),
     isLimited: props.isLimited,
+    align: panel.isFolded() ? 'start' : props.align,
     changed: isChanged,
   });
 

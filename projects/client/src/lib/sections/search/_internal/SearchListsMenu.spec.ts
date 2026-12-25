@@ -56,7 +56,7 @@ describe('section: SearchListsMenu', () => {
       { value: 'official', trigger: 'Lists: Official', isChanged: true },
     ] as const,
   )(
-    'should accent the trigger off All lists alone, on $value',
+    'should light the trigger off All lists alone, on $value',
     ({ value, trigger, isChanged }) => {
       renderMenu(value);
 

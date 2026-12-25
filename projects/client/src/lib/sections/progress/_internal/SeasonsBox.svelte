@@ -62,7 +62,6 @@
 {#snippet controls()}
   <div class="trakt-seasons-controls">
     <DropdownButton
-      label={m.button_text_view_seasons()}
       aria-expanded={isOpen}
       aria-controls={listId}
       aria-describedby={describedBy}

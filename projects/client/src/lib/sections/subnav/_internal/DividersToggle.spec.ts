@@ -41,12 +41,6 @@ describe('section: DividersToggle', () => {
     expect(strike()).toHaveClass('is-struck');
   });
 
-  it('should not recolour while pressed', () => {
-    renderToggle();
-
-    expect(toggle()).toHaveAttribute('data-pressed-tint', 'none');
-  });
-
   it('should turn the dividers off and on, keeping the choice', async () => {
     const { strike } = renderToggle();
 

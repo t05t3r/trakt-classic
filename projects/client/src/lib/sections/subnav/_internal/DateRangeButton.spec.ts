@@ -56,7 +56,7 @@ describe('section: DateRangeButton', () => {
 
       expect(glyphClasses(trigger())).toEqual([
         expect.stringContaining('tabler-icon-calendar'),
-        expect.stringContaining('tabler-icon-chevron-down'),
+        expect.stringContaining('tabler-icon-caret-down-filled'),
       ]);
       expect(trigger()).toHaveAttribute('data-variant', 'icon');
       expect(trigger()).toHaveAttribute('aria-haspopup', 'dialog');
@@ -93,12 +93,11 @@ describe('section: DateRangeButton', () => {
         title: '7 Jun 2026 – 7 Jun 2026',
       },
     ])(
-      'should turn accent and name the range in its tooltip and name for $name',
+      'should light up and name the range in its tooltip and name for $name',
       async ({ search, title }) => {
         await renderButton(search);
 
         expect(trigger()).toHaveClass('is-selected');
-        expect(trigger()).toHaveAttribute('data-selected-tint', 'accent');
         expect(trigger()).toHaveAttribute(
           'aria-label',
           `Date Range: ${title}`,

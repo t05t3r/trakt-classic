@@ -1,5 +1,5 @@
-import type { Snippet } from 'svelte';
 import type { ChoiceMenuProps } from './ChoiceMenuProps.ts';
+import type { SortDirectionButtonProps } from './SortDirectionButtonProps.ts';
 
 export type SortControlsProps<K extends string> = {
   value: K;
@@ -7,12 +7,13 @@ export type SortControlsProps<K extends string> = {
   onSelect: (by: K) => void;
   // Picking the current sort again reports here, not through `onSelect`.
   onRepick?: () => void;
-  // Turns the direction's arrow up.
-  pressed: boolean;
+  facts: Readonly<
+    & Pick<SortDirectionButtonProps, 'direction' | 'isReversed'>
+    & {
+      // Off it, by the sort or by its direction, the trigger lights.
+      isDefault: boolean;
+    }
+  >;
   onReverse: () => void;
-  // The sort or its direction is off the page's default.
-  changed?: boolean;
-  // Grouped with the direction, after it.
-  toggles?: Snippet;
-  font?: ChoiceMenuProps<K>['font'];
+  align?: ChoiceMenuProps<K>['align'];
 };

@@ -38,13 +38,14 @@
     text-align: start;
 
     &:focus-visible {
+      --menu-row-fill: var(--color-menu-fill-raised);
+
       outline: none;
-      background: var(--color-surface-raised);
     }
 
     @include for-mouse {
       &:hover {
-        background: var(--color-surface-raised);
+        --menu-row-fill: var(--color-menu-fill-raised);
       }
     }
   }

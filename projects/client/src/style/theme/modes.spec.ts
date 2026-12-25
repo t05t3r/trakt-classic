@@ -71,6 +71,13 @@ describe('style: modes', () => {
     expect(media).not.toContain('--icon-size-navbar');
   });
 
+  it("should size a text trigger's caret 11px at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--icon-size-trigger-caret: var(--ni-11);');
+    expect(media).not.toContain('--icon-size-trigger-caret');
+  });
+
   it("should size the progress row's glyphs to Classic's ink", async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
@@ -162,6 +169,47 @@ describe('style: modes', () => {
     expect(media).not.toContain('--line-height-segment-bar');
     expect(media).not.toContain('--segment-bar-padding-inline');
     expect(media).not.toContain('--segment-bar-slash-margin');
+  });
+
+  it('should colour a menu or popover panel #252525, bordered #3a3a3a over a deep shadow', async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-menu-surface: var(--shade-870);');
+    expect(root).toContain('--color-menu-border: #3a3a3a;');
+    expect(root).toContain(
+      '--shadow-menu-panel: 0 var(--ni-12) var(--ni-32) var(--color-overlay-dark-50);',
+    );
+  });
+
+  it('should make a menu 210px wide at least, limited to ten rows and a part of the next', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--dropdown-min-width: var(--ni-210);');
+    expect(root).toContain('--dropdown-limit-height: var(--ni-367);');
+    expect(media).not.toContain('--dropdown-');
+  });
+
+  it("should make a menu's rows 34px high, filled #333 under the pointer", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--dropdown-row-height: var(--ni-34);');
+    expect(root).toContain('--color-menu-fill-raised: var(--shade-840);');
+  });
+
+  it('should fill a control #222 and border it #3b3b3b, #2d2d2d and #5c5c5c while raised, its label #8c8c8c', async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-control-fill: var(--shade-880);');
+    expect(root).toContain('--color-control-fill-open: var(--shade-850);');
+    expect(root).toContain('--color-control-border: #3b3b3b;');
+    expect(root).toContain('--color-control-border-open: #5c5c5c;');
+    expect(root).toContain('--color-control-label: #8c8c8c;');
+  });
+
+  it('should fill the count box #444', async () => {
+    expect(rootBlock(await compileModes())).toContain(
+      '--color-count-fill: var(--shade-760);',
+    );
   });
 
   it.each(METACRITIC_LOGOS)(

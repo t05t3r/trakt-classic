@@ -1607,13 +1607,14 @@ describe('component: ActionColumn', () => {
     );
   });
 
-  it('should open the list menu from the watchlist side icon', async () => {
+  it('should open the list menu from the watchlist side icon, aligned to its end', async () => {
     renderComponent(ActionColumn, { props: { target: MATRIX_ACTIONS_TARGET } });
 
     await userEvent.click(await settledSide('Add to list'));
 
-    expect(await screen.findByRole('menu', { name: 'Add to list' }))
-      .toBeVisible();
+    const menu = await screen.findByRole('menu', { name: 'Add to list' });
+    expect(menu).toBeVisible();
+    expect(menu).toHaveAttribute('data-align', 'end');
   });
 
   it('should flip a favourite to Add to Favorites while its removal saves', async () => {

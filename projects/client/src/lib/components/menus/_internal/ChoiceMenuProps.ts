@@ -1,27 +1,26 @@
-import type DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-import type { ComponentProps, Snippet } from 'svelte';
+import type { Snippet } from 'svelte';
 import type { MenuProps } from './MenuProps.ts';
 
 type ChoiceMenuFrame<K extends string> = {
   // Names the menu.
   label: string;
-  // The trigger's accessible name, built around the shown label.
-  triggerLabel: (shown: string) => string;
-  // The trigger's visible text, `triggerLabel` by default; the accessible name contains it.
-  triggerText?: (shown: string) => string;
+  // Leads the shown label in the trigger's name, its colon included, as in 'Sort:'.
+  // The icon and title looks leave it out of what they show.
+  prefix: string;
   // An `icon` takes the icon look whatever this is.
   variant?: 'default' | 'title';
-  // A choice's value is never `''`, which the All row holds. Each run of
-  // choices sharing a `group` is listed under that heading.
-  choices: ReadonlyArray<{ value: K; label: string; group?: string }>;
+  // A value is never `''`, the All row's. A run sharing a `group` is listed under that heading.
+  // A `count` is shown in its row and, while it is picked, on a text trigger.
+  choices: ReadonlyArray<
+    { value: K; label: string; group?: string; count?: number }
+  >;
   // Picking the checked row reports through `onRepick`, if given, not `onChange`.
   onRepick?: () => void;
-  font?: ComponentProps<typeof DropdownButton>['font'];
   isLimited?: MenuProps['isLimited'];
   align?: MenuProps['align'];
   // Drawn on the trigger in place of its text; the shown label moves to its tooltip.
   icon?: Snippet;
-  // Off its page's default, so its trigger takes the accent.
+  // Off its page's default, so its trigger lights.
   changed?: boolean;
 };
 

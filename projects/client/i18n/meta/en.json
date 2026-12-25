@@ -1313,13 +1313,8 @@
       "description": "Accessible name of the progress toolbar's view menu, which lists Watched and Dropped."
     },
     "button_label_progress_view": {
-      "default": "View: {view}",
-      "description": "Accessible name of the button that opens the progress toolbar's view menu; view is the selected view's visible label, as in 'View: Watched'.",
-      "variables": {
-        "view": {
-          "type": "string"
-        }
-      }
+      "default": "View:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the progress toolbar's view menu, before the selected view's label, as in 'View: Watched'."
     },
     "text_progress_view_watched": {
       "default": "Watched",
@@ -1442,13 +1437,8 @@
       "description": "Accessible name of the ratings toolbar's rating menu, which lists All Ratings, then 10 down to 1."
     },
     "button_label_rating_filter": {
-      "default": "Rating: {rating}",
-      "description": "Accessible name of the button that opens the ratings toolbar's rating menu; rating is the selected row's visible text, as in 'Rating: 8 - Great'.",
-      "variables": {
-        "rating": {
-          "type": "string"
-        }
-      }
+      "default": "Rating:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the ratings toolbar's rating menu, before the selected row's text, as in 'Rating: 8 - Great'."
     },
     "text_rating_choice": {
       "default": "{rating} - {label}",
@@ -2751,8 +2741,8 @@
       "description": "Accessible name of the eye button that opens the watched filter menu (Fade watched, Hide watched)."
     },
     "button_label_sort_direction": {
-      "default": "Direction",
-      "description": "Tooltip and accessible name of the toggle that flips the sort direction between ascending and descending."
+      "default": "Sort direction",
+      "description": "Tooltip and accessible name of the button beside the sort menu that flips the sort direction between ascending and descending."
     },
     "button_label_toggle_dividers": {
       "default": "Toggle Dividers",
@@ -2902,13 +2892,8 @@
       "description": "Accessible name of the sort menu on a show page's seasons block, which lists Number, Rating and Air date, on a season page's episodes block, which lists Number, Air date, Rating and Votes, on a list toolbar, which lists Rank, Added Date, Title, Release Date, Runtime, Popularity, Rating, Votes and My Rating, or on a history or ratings toolbar, which lists Watched Date or Rated Date alone, or on the title lists page, which lists Popularity, Reactions, Comments, Items, Added Date and Updated Date."
     },
     "button_label_sort_by": {
-      "default": "Sort by: {sort}",
-      "description": "Accessible name of the button that opens the sort menu on a show page's seasons block, a season page's episodes block, a list, history or ratings toolbar or the title lists page; sort is the selected sort's visible label, as in 'Sort by: Number'.",
-      "variables": {
-        "sort": {
-          "type": "string"
-        }
-      }
+      "default": "Sort:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the sort menu on a show page's seasons block, a season page's episodes block, a list or progress toolbar or the title lists page, before the selected sort's label, as in 'Sort: Number'."
     },
     "text_seasons_empty": {
       "default": "No seasons.",
@@ -3393,13 +3378,8 @@
       "description": "Accessible name of a toolbar's type menu, whose rows vary by toolbar, of the type menu of a detail page's lists block, which lists Official, Personal and Mine, of the title lists page's, which lists All Types, Official, Personal and Mine, and of the search results page's, which lists Shows & Movies, Shows, Movies, People and Lists, as do the type pills in the header's search panel, which this names too."
     },
     "button_label_list_type": {
-      "default": "Type: {type}",
-      "description": "Accessible name of the button that opens a toolbar's, a detail page's lists block's, the title lists page's or the search results page's type menu; type is the selected type's visible label, as in 'Type: All Types', 'Type: Official' or 'Type: Shows & Movies'.",
-      "variables": {
-        "type": {
-          "type": "string"
-        }
-      }
+      "default": "Type:",
+      "description": "Start of the text, and of the accessible name, of the button that opens a toolbar's, a detail page's lists block's or the title lists page's type menu, before the selected type's label, as in 'Type: All Types' or 'Type: Official'; the search results page's type menu has it in its accessible name alone, as in 'Type: Shows & Movies'."
     },
     "button_text_type_all": {
       "default": "All Types",
@@ -3418,13 +3398,8 @@
       "description": "Accessible name of a list toolbar's genre menu, which lists All Genres and then each genre."
     },
     "button_label_list_genre": {
-      "default": "Genre: {genre}",
-      "description": "Accessible name of the button that opens a list toolbar's genre menu; genre is the selected genre's visible label, as in 'Genre: All Genres'.",
-      "variables": {
-        "genre": {
-          "type": "string"
-        }
-      }
+      "default": "Genre:",
+      "description": "Start of the text, and of the accessible name, of the button that opens a list toolbar's genre menu, before the selected genre's label, as in 'Genre: All Genres'."
     },
     "button_text_genre_all": {
       "default": "All Genres",
@@ -3463,13 +3438,10 @@
       "description": "Accessible name of the lists index toolbar's view menu, which lists Personal under Lists, and Personal and Official under Liked."
     },
     "button_label_lists_view": {
-      "default": "{group}: {view}",
-      "description": "Text and accessible name of the button that opens the lists index toolbar's view menu, or the lists menu of the search results page; group is the selected view's group heading, always Lists on the search results page, and view its row's label, as in 'Lists: Personal', 'Liked: Official' or 'Lists: All lists'.",
+      "default": "{group}:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the lists index toolbar's view menu, or the lists menu of the search results page, before the selected row's label; group is the selected view's group heading, always Lists on the search results page, as in 'Lists: Personal', 'Liked: Official' or 'Lists: All lists'.",
       "variables": {
         "group": {
-          "type": "string"
-        },
-        "view": {
           "type": "string"
         }
       }
@@ -3725,13 +3697,8 @@
       "description": "Accessible name of the period menu on the watched and favorited shows and movies pages, which lists Last Day, Last 7 Days, Last 30 Days and All Time."
     },
     "button_label_period": {
-      "default": "Period: {period}",
-      "description": "Accessible name of the button that opens the period menu on the watched and favorited shows and movies pages; period is the selected period's visible label, as in 'Period: Last 7 Days'.",
-      "variables": {
-        "period": {
-          "type": "string"
-        }
-      }
+      "default": "Period:",
+      "description": "Start of the accessible name of the button that opens the period menu on the watched and favorited shows and movies pages, before the selected period's label, as in 'Period: Last 7 Days'."
     },
     "option_text_period_daily": {
       "default": "Last Day",

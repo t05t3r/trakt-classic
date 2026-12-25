@@ -134,7 +134,7 @@
       {#snippet start()}
         <PanelChoiceMenu
           label={m.label_list_type()}
-          triggerLabel={(label) => m.button_label_list_type({ type: label })}
+          prefix={m.button_label_list_type()}
           value={type}
           choices={TYPE_CHOICES}
           onChange={pickType}
@@ -144,11 +144,12 @@
       {#snippet options()}
         <PanelChoiceMenu
           label={m.label_sort_by()}
-          triggerLabel={(label) => m.button_label_sort_by({ sort: label })}
+          prefix={m.button_label_sort_by()}
           value={$sort}
           choices={SORT_CHOICES}
           onChange={selectSort}
           changed={$sort !== DEFAULT_MEDIA_LISTS_SORT}
+          align="end"
         />
       {/snippet}
     </SubnavToolbar>

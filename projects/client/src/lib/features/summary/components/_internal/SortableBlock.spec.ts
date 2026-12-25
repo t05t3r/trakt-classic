@@ -1,4 +1,5 @@
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { listRowNames } from '$test/beds/lists/listRowNames.ts';
 import { fadeCellOf } from '$test/beds/media/fadeCellOf.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
@@ -9,6 +10,7 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -98,8 +100,8 @@ describe('component: SortableBlock', () => {
     renderBlock();
 
     expect(listRowNames()).toEqual(['Alpha', 'Beta', 'Gamma']);
-    expect(screen.getByRole('button', { name: 'Sort by: Name' }))
-      .toHaveTextContent(/^Sort by: Name$/);
+    expect(screen.getByRole('button', { name: 'Sort: Name' }))
+      .toHaveTextContent(/^Sort: Name$/);
   });
 
   it('should lay the grid out with the columns, key, divider and phone gaps it is given', () => {
@@ -117,10 +119,19 @@ describe('component: SortableBlock', () => {
     openAt(`${PATH}?things=name,asc`);
     renderBlock();
 
-    await openMenuByClick('Sort by: Name', 'Sort by');
+    await openMenuByClick('Sort: Name', 'Sort by');
 
     expect(readMenuRows('menuitemradio')).toEqual(['Number', 'Name']);
     expect(readCheckedMenuRow()).toBe('Name');
+  });
+
+  it('should align the sort menu to the end of its trigger', async () => {
+    stubClientRects();
+    openAt(PATH);
+    renderBlock();
+
+    expect(await openMenuByClick('Sort: Number', 'Sort by'))
+      .toHaveAttribute('data-align', 'end');
   });
 
   it('should sort by a chosen entry from its own default direction', async () => {
@@ -128,36 +139,71 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     renderBlock();
 
-    await openMenuByClick('Sort by: Number', 'Sort by');
+    await openMenuByClick('Sort: Number', 'Sort by');
     await pickMenuRadio('Name');
 
     expect(lastReplace()).toBe(`${PATH}?things=name,desc`);
   });
 
   it.each([
-    { search: '', pressed: 'false', glyph: 'arrow-down' },
-    { search: '?things=name,desc', pressed: 'false', glyph: 'arrow-down' },
-    { search: '?things=number,desc', pressed: 'true', glyph: 'arrow-up' },
-    { search: '?things=name,asc', pressed: 'true', glyph: 'arrow-up' },
+    {
+      search: '',
+      sort: 'Number',
+      glyph: 'sort-ascending',
+      pressed: 'false',
+      lit: false,
+    },
+    {
+      search: '?things=name,desc',
+      sort: 'Name',
+      glyph: 'sort-descending',
+      pressed: 'false',
+      lit: true,
+    },
+    {
+      search: '?things=number,desc',
+      sort: 'Number',
+      glyph: 'sort-descending',
+      pressed: 'true',
+      lit: true,
+    },
+    {
+      search: '?things=name,asc',
+      sort: 'Name',
+      glyph: 'sort-ascending',
+      pressed: 'true',
+      lit: true,
+    },
   ])(
-    "should point the direction toggle's arrow $glyph at $search",
-    ({ search, pressed, glyph }) => {
+    'should show $glyph, pressed $pressed, and light the trigger $lit at $search',
+    ({ search, sort, glyph, pressed, lit }) => {
       openAt(`${PATH}${search}`);
       renderBlock();
 
-      const toggle = screen.getByRole('button', { name: 'Direction' });
-      expect(toggle).toHaveAttribute('aria-pressed', pressed);
-      expect(glyphClasses(toggle)).toEqual([
+      const direction = screen.getByRole('button', { name: 'Sort direction' });
+      expect(direction).toHaveAttribute('aria-pressed', pressed);
+      expect(glyphClasses(direction)).toEqual([
         expect.stringContaining(`tabler-icon-${glyph}`),
       ]);
+      expect(isTriggerChanged(`Sort: ${sort}`)).toBe(lit);
     },
   );
+
+  it('should end the header with the eye, after the sort and its direction', () => {
+    openAt(PATH);
+    const { container } = renderBlock();
+
+    expect(buttonNames(container))
+      .toEqual(['Sort: Number', 'Sort direction', 'Filters']);
+  });
 
   it('should reverse the sort from the direction toggle', async () => {
     openAt(PATH);
     renderBlock();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Direction' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Sort direction' }),
+    );
 
     expect(lastReplace()).toBe(`${PATH}?things=number,desc`);
   });

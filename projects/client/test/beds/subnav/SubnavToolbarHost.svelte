@@ -62,7 +62,7 @@
   {#snippet start()}
     <PanelChoiceMenu
       label="Genre"
-      triggerLabel={(shown) => `Genre: ${shown}`}
+      prefix="Genre:"
       value={genre}
       allValue="all"
       choices={GENRES}
@@ -72,7 +72,7 @@
     />
     <PanelChoiceMenu
       label="View"
-      triggerLabel={(shown) => `View: ${shown}`}
+      prefix="View:"
       value="watched"
       choices={VIEWS}
       onChange={onView}
@@ -88,9 +88,12 @@
         value="rank"
         choices={SORTS}
         onSelect={onSort}
-        pressed={false}
+        facts={{
+          direction: 'asc',
+          isReversed: false,
+          isDefault: !isSortChanged,
+        }}
         {onReverse}
-        changed={isSortChanged}
       />
     {/if}
   {/snippet}

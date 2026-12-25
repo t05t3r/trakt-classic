@@ -132,7 +132,6 @@
     {#snippet trigger({ props })}
       <DropdownButton
         {...props}
-        label={statusLabel}
         glyph={statusDot}
         aria-describedby={describedBy}
         {@attach holdFocusAcrossSwap}

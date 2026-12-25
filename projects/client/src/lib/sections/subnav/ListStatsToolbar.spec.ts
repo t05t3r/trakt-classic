@@ -17,7 +17,7 @@ import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -32,7 +32,7 @@ import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ListStatsToolbar from './ListStatsToolbar.svelte';
@@ -172,7 +172,7 @@ describe('section: ListStatsToolbar', () => {
     it('should list the nine sorts with the current one checked', async () => {
       await renderToolbar({ search: '?sort=votes,desc' });
 
-      await openMenuByClick('Sort by: Votes', 'Sort by');
+      await openMenuByClick('Sort: Votes', 'Sort by');
 
       expect(readMenuRows('menuitemradio')).toEqual(SORT_ROWS);
       expect(readCheckedMenuRow()).toBe('Votes');
@@ -180,7 +180,7 @@ describe('section: ListStatsToolbar', () => {
 
     it('should write a picked sort at its default direction', async () => {
       await renderToolbar();
-      await openMenuByClick('Sort by: Rank', 'Sort by');
+      await openMenuByClick('Sort: Rank', 'Sort by');
 
       await pickMenuRadio('Title');
 
@@ -190,18 +190,18 @@ describe('section: ListStatsToolbar', () => {
     });
 
     it.each([
-      { search: '', pressed: false, glyph: 'arrow-down' },
-      { search: '?sort=rank,desc', pressed: true, glyph: 'arrow-up' },
-      { search: '?sort=added,desc', pressed: true, glyph: 'arrow-up' },
-      { search: '?sort=added,asc', pressed: false, glyph: 'arrow-down' },
+      { search: '', pressed: false, glyph: 'sort-ascending' },
+      { search: '?sort=rank,desc', pressed: true, glyph: 'sort-descending' },
+      { search: '?sort=added,desc', pressed: false, glyph: 'sort-descending' },
+      { search: '?sort=added,asc', pressed: true, glyph: 'sort-ascending' },
     ])(
-      'should point the direction $glyph, pressed $pressed, at $search',
+      'should show the direction as $glyph, pressed $pressed, at $search',
       async ({ search, pressed, glyph }) => {
         await renderToolbar({ search });
 
-        expect(button('Direction'))
+        expect(button('Sort direction'))
           .toHaveAttribute('aria-pressed', String(pressed));
-        expect(glyphClasses(button('Direction'))).toEqual([
+        expect(glyphClasses(button('Sort direction'))).toEqual([
           expect.stringContaining(`tabler-icon-${glyph}`),
         ]);
       },
@@ -210,7 +210,7 @@ describe('section: ListStatsToolbar', () => {
     it('should reverse the sort on a press of the direction', async () => {
       await renderToolbar({ search: '?sort=added,desc' });
 
-      await userEvent.click(button('Direction'));
+      await userEvent.click(button('Sort direction'));
 
       await waitFor(() =>
         expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=added,asc`)
@@ -233,7 +233,7 @@ describe('section: ListStatsToolbar', () => {
     it.each([
       { trigger: 'Type: All Types', menu: 'Type', pick: 'All Types' },
       { trigger: 'Genre: All Genres', menu: 'Genre', pick: 'All Genres' },
-      { trigger: 'Sort by: Rank', menu: 'Sort by', pick: 'Rank' },
+      { trigger: 'Sort: Rank', menu: 'Sort by', pick: 'Rank' },
     ])(
       'should write nothing on a pick of the checked $menu row',
       async ({ trigger, menu, pick }) => {
@@ -481,28 +481,19 @@ describe('section: ListStatsToolbar', () => {
       const panel = container.querySelector<HTMLElement>('.toolbar-panel');
 
       expect(panel).not.toBeNull();
-      expect(ariaLabelsOf(within(panel ?? container).getAllByRole('button')))
+      expect(buttonNames(panel ?? container))
         .toEqual([
           'Type: All Types',
           'Genre: All Genres',
-          'Sort by: Rank',
-          'Direction',
+          'Sort: Rank',
+          'Sort direction',
         ]);
-    });
-
-    it('should group the direction toggle apart from the sort menu', async () => {
-      await renderToolbar();
-
-      const toggles = button('Direction').closest('.toolbar-toggles');
-
-      expect(toggles).not.toBeNull();
-      expect(toggles).not.toContainElement(button('Sort by: Rank'));
     });
 
     it("should end the row with the watched filter, after the panel's controls", async () => {
       await renderToolbar();
 
-      expect(ariaLabelsOf(screen.getAllByRole('button')).at(-1)).toBe(
+      expect(buttonNames().at(-1)).toBe(
         'Filters',
       );
     });
@@ -512,12 +503,12 @@ describe('section: ListStatsToolbar', () => {
     it('should lead the panel and the watched filter, under a title bar too', async () => {
       await renderToolbar();
 
-      expect(ariaLabelsOf(screen.getAllByRole('button'))).toEqual([
+      expect(buttonNames()).toEqual([
         'Options',
         'Type: All Types',
         'Genre: All Genres',
-        'Sort by: Rank',
-        'Direction',
+        'Sort: Rank',
+        'Sort direction',
         'Filters',
       ]);
       expect(controlledBy(button('Options')))
@@ -534,13 +525,13 @@ describe('section: ListStatsToolbar', () => {
   });
 
   describe('off the default', () => {
-    it('should draw no trigger in the accent and dot no gear at the defaults', async () => {
+    it('should light no trigger and dot no gear at the defaults', async () => {
       await renderToolbar();
 
       expect([
         isTriggerChanged('Type: All Types'),
         isTriggerChanged('Genre: All Genres'),
-        isTriggerChanged('Sort by: Rank'),
+        isTriggerChanged('Sort: Rank'),
         isGearDotted(),
       ]).toEqual([false, false, false, false]);
     });
@@ -548,9 +539,9 @@ describe('section: ListStatsToolbar', () => {
     it.each([
       ['type', '?display=movie', 'Type: Movies'],
       ['genre', '?genres=drama', 'Genre: Drama'],
-      ['sort', '?sort=title,asc', 'Sort by: Title'],
-      ['sort reversed', '?sort=rank,desc', 'Sort by: Rank'],
-    ])('should accent the %s and dot the gear', async (_, search, name) => {
+      ['sort', '?sort=title,asc', 'Sort: Title'],
+      ['sort reversed', '?sort=rank,desc', 'Sort: Rank'],
+    ])('should light the %s and dot the gear', async (_, search, name) => {
       await renderToolbar({ search });
 
       expect([isTriggerChanged(name), isGearDotted()]).toEqual([true, true]);
@@ -578,17 +569,17 @@ describe('section: ListStatsToolbar', () => {
   });
 
   describe("at a List's own sort", () => {
-    it('should draw no sort in the accent and dot no gear at it', async () => {
+    it('should light no sort and dot no gear at it', async () => {
       await renderToolbar({ defaultSort: LIST_DEFAULT_SORT });
 
-      expect([isTriggerChanged('Sort by: Title'), isGearDotted()])
+      expect([isTriggerChanged('Sort: Title'), isGearDotted()])
         .toEqual([false, false]);
     });
 
     it('should keep the menu order with its own sort checked', async () => {
       await renderToolbar({ defaultSort: LIST_DEFAULT_SORT });
 
-      await openMenuByClick('Sort by: Title', 'Sort by');
+      await openMenuByClick('Sort: Title', 'Sort by');
 
       expect(readMenuRows('menuitemradio')).toEqual(SORT_ROWS);
       expect(readCheckedMenuRow()).toBe('Title');
@@ -597,15 +588,15 @@ describe('section: ListStatsToolbar', () => {
     it('should dot the gear on a Rank pick and clear it on a pick back', async () => {
       await renderToolbar({ defaultSort: LIST_DEFAULT_SORT, follows: true });
 
-      await openMenuByClick('Sort by: Title', 'Sort by');
+      await openMenuByClick('Sort: Title', 'Sort by');
       await pickMenuRadio('Rank');
       await waitFor(() => expect(isGearDotted()).toBe(true));
-      expect(isTriggerChanged('Sort by: Rank')).toBe(true);
+      expect(isTriggerChanged('Sort: Rank')).toBe(true);
 
-      await openMenuByClick('Sort by: Rank', 'Sort by');
+      await openMenuByClick('Sort: Rank', 'Sort by');
       await pickMenuRadio('Title');
       await waitFor(() => expect(isGearDotted()).toBe(false));
-      expect(isTriggerChanged('Sort by: Title')).toBe(false);
+      expect(isTriggerChanged('Sort: Title')).toBe(false);
     });
   });
 
@@ -613,9 +604,9 @@ describe('section: ListStatsToolbar', () => {
     it('should lead the menu with List order, checked, which dots no gear', async () => {
       await renderToolbar({ defaultSort: OFF_MENU_LIST_SORT });
 
-      expect([isTriggerChanged('Sort by: List order'), isGearDotted()])
+      expect([isTriggerChanged('Sort: List order'), isGearDotted()])
         .toEqual([false, false]);
-      await openMenuByClick('Sort by: List order', 'Sort by');
+      await openMenuByClick('Sort: List order', 'Sort by');
       expect(readMenuRows('menuitemradio'))
         .toEqual(['List order', ...SORT_ROWS]);
       expect(readCheckedMenuRow()).toBe('List order');
@@ -624,20 +615,20 @@ describe('section: ListStatsToolbar', () => {
     it("should write no sort on a pick of List order, back at the List's direction", async () => {
       await renderToolbar({ defaultSort: OFF_MENU_LIST_SORT, follows: true });
 
-      await openMenuByClick('Sort by: List order', 'Sort by');
+      await openMenuByClick('Sort: List order', 'Sort by');
       await pickMenuRadio('Title');
       await waitFor(() =>
         expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`)
       );
-      expect(button('Direction')).toHaveAttribute('aria-pressed', 'false');
+      expect(button('Sort direction')).toHaveAttribute('aria-pressed', 'false');
 
-      await openMenuByClick('Sort by: Title', 'Sort by');
+      await openMenuByClick('Sort: Title', 'Sort by');
       await pickMenuRadio('List order');
 
       await waitFor(() => expect(lastReplace()).toBe(WATCHLIST_PATH));
-      expect([isTriggerChanged('Sort by: List order'), isGearDotted()])
+      expect([isTriggerChanged('Sort: List order'), isGearDotted()])
         .toEqual([false, false]);
-      expect(button('Direction')).toHaveAttribute('aria-pressed', 'true');
+      expect(button('Sort direction')).toHaveAttribute('aria-pressed', 'false');
     });
   });
 });

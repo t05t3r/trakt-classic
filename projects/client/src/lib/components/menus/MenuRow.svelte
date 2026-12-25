@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CountBox from '$lib/components/badges/CountBox.svelte';
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import MenuGlyph from './MenuGlyph.svelte';
@@ -7,6 +8,7 @@
   const {
     checked,
     glyph,
+    count,
     variant = 'dropdown',
     children,
   }: MenuRowProps = $props();
@@ -21,6 +23,9 @@
     <MenuGlyph>{@render glyph()}</MenuGlyph>
   {/if}
   <span class="menu-row-label">{@render children()}</span>
+  {#if count !== undefined}
+    <span class="menu-row-count"><CountBox {count} /></span>
+  {/if}
   <!-- A nav row marks the current page by its accent alone. -->
   {#if variant === 'dropdown'}
     <span class="menu-row-check" aria-hidden="true">
@@ -38,32 +43,48 @@
     position: relative;
     display: flex;
     align-items: center;
-    min-height: var(--dropdown-row-height);
-    padding-block: var(--ni-2);
-    // Starts where its trigger's content does, so the two columns line up.
-    padding-inline-start: var(--dropdown-padding-inline);
-    padding-inline-end: var(--ni-20);
     box-sizing: border-box;
-    font-family: var(--font-family-body);
-    font-size: var(--font-size-button);
-    font-weight: var(--font-weight-body);
     line-height: var(--line-height-text);
 
-    &.is-checked {
-      color: var(--menu-row-checked-color, var(--color-accent));
+    &[data-variant='dropdown'] {
+      min-height: var(--dropdown-row-height);
+      // Insets the fill; with the start padding, the label starts where a group's heading does.
+      margin-inline: var(--ni-6);
+      padding-block: var(--ni-2);
+      padding-inline: var(--ni-6) var(--ni-20);
+      border-radius: var(--border-radius-l);
+      // The item or button around the row sets it while it has the highlight.
+      background: var(--menu-row-fill, none);
+      font-family: var(--font-family-body);
+      font-size: var(--font-size-button);
+      font-weight: var(--font-weight-body);
+
+      &.is-checked {
+        color: var(--color-link);
+      }
     }
 
     &[data-variant='nav'] {
       min-height: var(--menu-row-height);
-      padding-block: var(--ni-0);
       padding-inline: var(--menu-padding-inline);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-text);
       font-weight: var(--font-weight-heading);
+
+      &.is-checked {
+        color: var(--menu-row-checked-color, var(--color-accent));
+      }
     }
 
     .menu-row-label {
       min-width: var(--ni-0);
+    }
+
+    // At the row's end, so a menu's counts share one end edge.
+    .menu-row-count {
+      display: flex;
+      margin-inline: auto var(--ni-14);
+      padding-inline-start: var(--ni-18);
     }
 
     // Spans the row's height, so the check centres on the label's line.

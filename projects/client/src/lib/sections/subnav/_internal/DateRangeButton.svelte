@@ -57,7 +57,6 @@
         : m.button_label_date_range()}
         variant="icon"
         selected={hasDateRange($range)}
-        selectedTint="accent"
         {@attach hint(() => ({
           content: rangeText ?? m.button_label_date_range(),
         }))}

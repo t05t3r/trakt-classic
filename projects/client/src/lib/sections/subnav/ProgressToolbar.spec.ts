@@ -7,8 +7,9 @@ import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import { useProgressParams } from '$lib/features/progress/stores/useProgressParams.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -20,7 +21,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ProgressToolbar from './ProgressToolbar.svelte';
@@ -81,7 +82,7 @@ describe('section: ProgressToolbar', () => {
       const start = assertDefined(container.querySelector<HTMLElement>(
         '.toolbar-start',
       ));
-      expect(ariaLabelsOf(within(start).getAllByRole('button')))
+      expect(buttonNames(start))
         .toEqual(['View: Watched']);
     });
   });
@@ -95,7 +96,7 @@ describe('section: ProgressToolbar', () => {
       async ({ filters, view }) => {
         await renderToolbar({ filters });
 
-        await openMenuByClick('Sort by: Watched Date', 'Sort by');
+        await openMenuByClick('Sort: Watched Date', 'Sort by');
 
         expect(readMenuRows('menuitemradio'))
           .toEqual(PROGRESS_SORTS[view].map(({ label }) => label()));
@@ -105,7 +106,7 @@ describe('section: ProgressToolbar', () => {
 
     it('should push a picked sort at its default direction, keeping the search but the page', async () => {
       await renderToolbar({ search: '?fade=watched&page=3' });
-      await openMenuByClick('Sort by: Watched Date', 'Sort by');
+      await openMenuByClick('Sort: Watched Date', 'Sort by');
 
       await pickMenuRadio('Title');
 
@@ -116,23 +117,56 @@ describe('section: ProgressToolbar', () => {
     });
 
     it.each([
-      { filters: '', pressed: false },
-      { filters: 'watched/title/desc', pressed: true },
-      { filters: 'dropped/hidden/asc', pressed: false },
+      { filters: '', glyph: 'sort-descending', pressed: false },
+      {
+        filters: 'watched/added/asc',
+        glyph: 'sort-descending',
+        pressed: false,
+      },
+      {
+        filters: 'watched/added/desc',
+        glyph: 'sort-ascending',
+        pressed: true,
+      },
+      {
+        filters: 'dropped/added/asc',
+        glyph: 'sort-descending',
+        pressed: false,
+      },
+      {
+        filters: 'dropped/added/desc',
+        glyph: 'sort-ascending',
+        pressed: true,
+      },
+      { filters: 'watched/title/asc', glyph: 'sort-ascending', pressed: false },
+      {
+        filters: 'watched/title/desc',
+        glyph: 'sort-descending',
+        pressed: true,
+      },
+      {
+        filters: 'dropped/hidden/desc',
+        glyph: 'sort-descending',
+        pressed: false,
+      },
+      { filters: 'dropped/hidden/asc', glyph: 'sort-ascending', pressed: true },
     ])(
-      'should press the direction $pressed at $filters',
-      async ({ filters, pressed }) => {
+      'should show the order on screen as $glyph, pressed $pressed, at "$filters"',
+      async ({ filters, glyph, pressed }) => {
         await renderToolbar({ filters });
 
-        expect(button('Direction'))
-          .toHaveAttribute('aria-pressed', String(pressed));
+        const direction = button('Sort direction');
+        expect(glyphClasses(direction)).toEqual([
+          expect.stringContaining(`tabler-icon-${glyph}`),
+        ]);
+        expect(direction).toHaveAttribute('aria-pressed', String(pressed));
       },
     );
 
     it('should push the reversed sort on a press of the direction', async () => {
       await renderToolbar({ filters: 'dropped/hidden/asc' });
 
-      await userEvent.click(button('Direction'));
+      await userEvent.click(button('Sort direction'));
 
       await waitFor(() =>
         expect(lastPush()).toBe(`${PROGRESS_PATH}/dropped/hidden/desc`)
@@ -142,7 +176,7 @@ describe('section: ProgressToolbar', () => {
     it.each([
       { trigger: 'View: Watched', menu: 'View', pick: 'Watched' },
       {
-        trigger: 'Sort by: Watched Date',
+        trigger: 'Sort: Watched Date',
         menu: 'Sort by',
         pick: 'Watched Date',
       },
@@ -166,8 +200,8 @@ describe('section: ProgressToolbar', () => {
         '.toolbar-options',
       ));
 
-      expect(ariaLabelsOf(within(options).getAllByRole('button')))
-        .toEqual(['Sort by: Watched Date', 'Direction']);
+      expect(buttonNames(options))
+        .toEqual(['Sort: Watched Date', 'Sort direction']);
     });
   });
 
@@ -255,11 +289,11 @@ describe('section: ProgressToolbar', () => {
     it('should hold the controls in order, the gear before the panel and the eye after it', async () => {
       await renderToolbar();
 
-      expect(ariaLabelsOf(screen.getAllByRole('button'))).toEqual([
+      expect(buttonNames()).toEqual([
         'Options',
         'View: Watched',
-        'Sort by: Watched Date',
-        'Direction',
+        'Sort: Watched Date',
+        'Sort direction',
         'Filters',
       ]);
     });
@@ -270,8 +304,8 @@ describe('section: ProgressToolbar', () => {
       const panel = assertDefined(controlledBy(button('Options')));
       await userEvent.click(button('Options'));
 
-      expect(ariaLabelsOf(within(panel).getAllByRole('button')))
-        .toEqual(['View: Watched', 'Sort by: Watched Date', 'Direction']);
+      expect(buttonNames(panel))
+        .toEqual(['View: Watched', 'Sort: Watched Date', 'Sort direction']);
       expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
 
@@ -287,25 +321,25 @@ describe('section: ProgressToolbar', () => {
   });
 
   describe('off the default', () => {
-    it('should draw no trigger in the accent and dot no gear at the defaults', async () => {
+    it('should light no trigger and dot no gear at the defaults', async () => {
       await renderToolbar();
 
       expect([
         isTriggerChanged('View: Watched'),
-        isTriggerChanged('Sort by: Watched Date'),
+        isTriggerChanged('Sort: Watched Date'),
         isGearDotted(),
       ]).toEqual([false, false, false]);
     });
 
     it.each([
       ['the dropped view', 'dropped', 'View: Dropped'],
-      ['another sort', 'watched/title/asc', 'Sort by: Title'],
+      ['another sort', 'watched/title/asc', 'Sort: Title'],
       [
         'the default sort reversed',
         'watched/added/desc',
-        'Sort by: Watched Date',
+        'Sort: Watched Date',
       ],
-    ])('should accent the control under %s and dot the gear', async (
+    ])('should light the control under %s and dot the gear', async (
       _,
       filters,
       name,
@@ -318,7 +352,7 @@ describe('section: ProgressToolbar', () => {
     it("should hold the dropped view's default sort as no change of the sort", async () => {
       await renderToolbar({ filters: 'dropped' });
 
-      expect(isTriggerChanged('Sort by: Watched Date')).toBe(false);
+      expect(isTriggerChanged('Sort: Watched Date')).toBe(false);
     });
   });
 });

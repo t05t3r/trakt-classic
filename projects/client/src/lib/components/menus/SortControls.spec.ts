@@ -1,12 +1,11 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { follows } from '$test/beds/dom/follows.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
-import { render, screen } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import SortControls from './SortControls.svelte';
 import type { SortControlsProps } from './_internal/SortControlsProps.ts';
@@ -20,16 +19,12 @@ const PROPS: SortControlsProps<Sort> = {
     { value: 'added', label: 'Added Date' },
   ],
   onSelect: NOOP_FN,
-  pressed: false,
+  facts: { direction: 'asc', isReversed: false, isDefault: true },
   onReverse: NOOP_FN,
 };
 
-const toggles = createRawSnippet(() => ({
-  render: () => '<button type="button">Eye</button>',
-}));
-
 function renderControls(props: Partial<SortControlsProps<Sort>> = {}) {
-  return render(SortControls<Sort>, { props: { ...PROPS, ...props } });
+  return renderComponent(SortControls<Sort>, { props: { ...PROPS, ...props } });
 }
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -39,48 +34,82 @@ describe('component: SortControls', () => {
     stubClientRects();
     renderControls();
 
-    const menu = await openMenuByClick('Sort by: Title', 'Sort by');
+    const menu = await openMenuByClick('Sort: Title', 'Sort by');
 
     expect(menu).toBeInTheDocument();
   });
 
-  it('should group the direction and the toggles apart from the sort menu', () => {
-    renderControls({ toggles });
+  it.each(['start', 'end'] as const)(
+    'should align its menu to the %s when asked',
+    async (align) => {
+      stubClientRects();
+      renderControls({ align });
 
-    const group = button('Direction').closest('.toolbar-toggles');
+      const menu = await openMenuByClick('Sort: Title', 'Sort by');
 
-    expect(group).toContainElement(button('Eye'));
-    expect(group).not.toContainElement(button('Sort by: Title'));
-  });
-
-  it('should render the toggles after the direction', () => {
-    renderControls({ toggles });
-
-    expect(follows(button('Direction'), button('Eye'))).toBe(true);
-  });
-
-  it.each([
-    { pressed: false, glyph: 'arrow-down' },
-    { pressed: true, glyph: 'arrow-up' },
-  ])(
-    'should point its arrow $glyph while pressed is $pressed',
-    ({ pressed, glyph }) => {
-      renderControls({ pressed });
-
-      expect(button('Direction'))
-        .toHaveAttribute('aria-pressed', String(pressed));
-      expect(glyphClasses(button('Direction'))).toEqual([
-        expect.stringContaining(`tabler-icon-${glyph}`),
-      ]);
+      expect(menu).toHaveAttribute('data-align', align);
     },
   );
 
-  it('should hide its arrow from assistive technology', () => {
+  it.each(
+    [
+      {
+        name: "the default sort's own direction",
+        facts: { direction: 'asc', isReversed: false, isDefault: true },
+        glyph: 'sort-ascending',
+      },
+      {
+        name: "another sort's own direction",
+        facts: { direction: 'desc', isReversed: false, isDefault: false },
+        glyph: 'sort-descending',
+      },
+      {
+        name: 'a sort whose own direction is descending, reversed',
+        facts: { direction: 'asc', isReversed: true, isDefault: false },
+        glyph: 'sort-ascending',
+      },
+      {
+        name: 'a default that is newest first',
+        facts: { direction: 'desc', isReversed: false, isDefault: true },
+        glyph: 'sort-descending',
+      },
+      {
+        name: 'a sort whose own direction is ascending, reversed',
+        facts: { direction: 'desc', isReversed: true, isDefault: false },
+        glyph: 'sort-descending',
+      },
+    ] as const,
+  )(
+    'should draw the direction, press it off its own and light the menu off the default, at $name',
+    ({ facts, glyph }) => {
+      renderControls({ facts });
+
+      const direction = button('Sort direction');
+      expect(glyphClasses(direction)).toEqual([
+        expect.stringContaining(`tabler-icon-${glyph}`),
+      ]);
+      expect(direction)
+        .toHaveAttribute('aria-pressed', String(facts.isReversed));
+      expect(isTriggerChanged('Sort: Title')).toBe(!facts.isDefault);
+    },
+  );
+
+  it("should hide the direction's glyph from assistive technology", () => {
     renderControls();
 
-    expect(button('Direction').querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
+    expect(button('Sort direction').querySelector('svg'))
+      .toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it("should show the direction button's name in a tooltip on a hover", async () => {
+    stubClientRects();
+    renderControls();
+
+    await userEvent.hover(button('Sort direction'));
+
+    await waitFor(() =>
+      expect(button('Sort direction'))
+        .toHaveAccessibleDescription('Sort direction')
     );
   });
 
@@ -88,29 +117,8 @@ describe('component: SortControls', () => {
     const onReverse = vi.fn();
     renderControls({ onReverse });
 
-    await userEvent.click(button('Direction'));
+    await userEvent.click(button('Sort direction'));
 
     expect(onReverse).toHaveBeenCalledOnce();
   });
-
-  it.each([
-    { font: undefined, expected: 'body' },
-    { font: 'heading' as const, expected: 'heading' },
-  ])(
-    'should set the sort menu in the $expected font for a font of $font',
-    ({ font, expected }) => {
-      renderControls({ font });
-
-      expect(button('Sort by: Title')).toHaveAttribute('data-font', expected);
-    },
-  );
-
-  it.each([true, false])(
-    'should draw the sort menu in the accent while changed is %s',
-    (changed) => {
-      renderControls({ changed });
-
-      expect(isTriggerChanged('Sort by: Title')).toBe(changed);
-    },
-  );
 });

@@ -114,7 +114,7 @@
     />
     <PanelChoiceMenu
       label={m.label_list_genre()}
-      triggerLabel={(shown) => m.button_label_list_genre({ genre: shown })}
+      prefix={m.button_label_list_genre()}
       value={$genre}
       allValue={null}
       choices={GENRE_CHOICES}
@@ -159,9 +159,8 @@
       value={$sort.by}
       choices={sortChoices}
       onSelect={params.selectSort}
-      pressed={$sort.how === 'desc'}
+      facts={$sortFacts}
       onReverse={params.reverseSort}
-      changed={!$sortFacts.isDefault}
     />
   {/snippet}
   {#snippet end()}

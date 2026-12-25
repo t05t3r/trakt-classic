@@ -1,6 +1,9 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -14,6 +17,11 @@ import { type ComponentProps, createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SubnavToolbar from './SubnavToolbar.svelte';
 import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
+
+const setLayout = fakeLayouts({
+  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
+  mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
+});
 
 const slot = (text: string) =>
   createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
@@ -58,6 +66,7 @@ const blurFocused = () => {
 describe('section: SubnavToolbar', () => {
   beforeEach(() => {
     stubClientRects();
+    setLayout('desktop');
   });
 
   describe('slots', () => {
@@ -236,8 +245,8 @@ describe('section: SubnavToolbar', () => {
           'Options',
           'Genre: All Genres',
           'View: Watched',
-          'Sort by: Rank',
-          'Direction',
+          'Sort: Rank',
+          'Sort direction',
           'End',
         ]
       ) {
@@ -369,20 +378,20 @@ describe('section: SubnavToolbar', () => {
       {
         name: 'a sort',
         press: () =>
-          openMenuFromKeyboard(button('Sort by: Rank'), 'Rank').then(() =>
+          openMenuFromKeyboard(button('Sort: Rank'), 'Rank').then(() =>
             userEvent.keyboard('{ArrowDown}{Enter}')
           ),
       },
       {
         name: 'the current sort again',
         press: () =>
-          openMenuFromKeyboard(button('Sort by: Rank'), 'Rank').then(() =>
+          openMenuFromKeyboard(button('Sort: Rank'), 'Rank').then(() =>
             userEvent.keyboard('{Enter}')
           ),
       },
       {
         name: 'the direction',
-        press: () => userEvent.click(button('Direction')),
+        press: () => userEvent.click(button('Sort direction')),
       },
     ])('should close the panel on $name', async ({ press }) => {
       renderHost();
@@ -392,6 +401,31 @@ describe('section: SubnavToolbar', () => {
 
       await waitFor(() => expect(isOpen()).toBe(false));
       expect(gear()).toHaveFocus();
+    });
+  });
+
+  describe("the sort menu's alignment", () => {
+    it.each(
+      [
+        { layout: 'desktop', align: 'end' },
+        { layout: 'mobile', align: 'start' },
+      ] as const,
+    )('should be to the $align at $layout', async ({ layout, align }) => {
+      setLayout(layout);
+      renderHost();
+
+      const menu = await openMenuByClick('Sort: Rank', 'Sort by');
+
+      expect(menu).toHaveAttribute('data-align', align);
+    });
+
+    it('should follow the layout under a drawn toolbar', async () => {
+      renderHost();
+
+      setLayout('mobile');
+      const menu = await openMenuByClick('Sort: Rank', 'Sort by');
+
+      expect(menu).toHaveAttribute('data-align', 'start');
     });
   });
 
@@ -470,15 +504,15 @@ describe('section: SubnavToolbar', () => {
 
     it.each(
       [
-        { genre: 'all', name: 'Genre: All Genres', accented: false },
-        { genre: 'drama', name: 'Genre: Drama', accented: true },
+        { genre: 'all', name: 'Genre: All Genres', isLit: false },
+        { genre: 'drama', name: 'Genre: Drama', isLit: true },
       ] as const,
     )(
-      'should draw the trigger in the accent, with an All row, only on another choice: $name',
-      ({ genre, name, accented }) => {
+      'should light the trigger, with an All row, only on another choice: $name',
+      ({ genre, name, isLit }) => {
         renderHost({ genre });
 
-        expect(isTriggerChanged(name)).toBe(accented);
+        expect(isTriggerChanged(name)).toBe(isLit);
       },
     );
   });

@@ -10,6 +10,7 @@
     checked,
     radio,
     glyph,
+    count,
     children: row,
   }: MenuItemProps = $props();
 </script>
@@ -17,12 +18,12 @@
 {#if radio !== undefined}
   <DropdownMenu.RadioItem class="trakt-menu-item" value={radio} {closeOnSelect}>
     {#snippet children({ checked: isChecked })}
-      <MenuRow checked={isChecked} {glyph}>{@render row()}</MenuRow>
+      <MenuRow checked={isChecked} {glyph} {count}>{@render row()}</MenuRow>
     {/snippet}
   </DropdownMenu.RadioItem>
 {:else if checked === undefined}
   <DropdownMenu.Item class="trakt-menu-item" {onSelect} {closeOnSelect}>
-    <MenuRow {glyph}>{@render row()}</MenuRow>
+    <MenuRow {glyph} {count}>{@render row()}</MenuRow>
   </DropdownMenu.Item>
 {:else}
   <!-- The caller owns the state: a select reports it and never flips it here. -->
@@ -32,7 +33,7 @@
     {onSelect}
     {closeOnSelect}
   >
-    <MenuRow {checked} {glyph}>{@render row()}</MenuRow>
+    <MenuRow {checked} {glyph} {count}>{@render row()}</MenuRow>
   </DropdownMenu.CheckboxItem>
 {/if}
 
@@ -43,6 +44,6 @@
   }
 
   :global(.trakt-menu-item[data-highlighted]) {
-    background: var(--color-surface-raised);
+    --menu-row-fill: var(--color-menu-fill-raised);
   }
 </style>

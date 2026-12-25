@@ -28,9 +28,14 @@
   // Wider screens show the toolbar's controls inline, so only a phone toggles them.
   .trakt-options-gear {
     @include button-reset;
+    @include control-fade;
+    @include glyph-trigger-box;
 
     position: relative;
     display: none;
+    // The next trigger's box starts here, so the two meet and do not overlap.
+    margin-inline-end: var(--ni-neg-4);
+    padding-inline-end: var(--ni-4);
     color: inherit;
 
     @include for-mobile {
@@ -41,11 +46,11 @@
       @include control-glyph;
     }
 
-    // Ringed in the toolbar's surface, so it stands clear of the glyph.
+    // At the glyph's top end corner, ringed in the toolbar's surface to stand clear of it.
     .options-gear-dot {
       position: absolute;
-      inset-block-start: var(--ni-0);
-      inset-inline-end: var(--ni-0);
+      inset-block-start: var(--ni-7);
+      inset-inline-end: var(--ni-4);
       width: var(--ni-8);
       height: var(--ni-8);
       border-radius: var(--border-radius-round);

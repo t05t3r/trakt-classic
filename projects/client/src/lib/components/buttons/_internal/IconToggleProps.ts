@@ -4,8 +4,6 @@ export type IconToggleProps = {
   label: string;
   pressed: boolean;
   onToggle: () => void;
-  // 'none' leaves a pressed toggle its resting colour, for a glyph that shows the state itself.
-  pressedTint?: 'selected' | 'none';
-  // The glyph; the caller swaps it with the state.
+  // The glyph, which shows the state itself: a pressed toggle keeps its resting colour.
   children: Snippet;
 };

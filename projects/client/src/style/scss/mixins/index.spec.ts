@@ -144,6 +144,20 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a menu's panel, 2px from its trigger on either side, and 5px short of its end when inset", async () => {
+    expect(await compileRule('@include menu-panel-look;')).toBe(
+      [
+        'a{border:var(--ni-1) solid var(--color-menu-border);',
+        'border-radius:var(--border-radius-l);',
+        'background:var(--color-menu-surface);',
+        'box-shadow:var(--shadow-menu-panel)}',
+        'a[data-side=bottom]{margin-block-start:var(--ni-2)}',
+        'a[data-side=top]{margin-block-end:var(--ni-2)}',
+        'a[data-end-inset][data-align=end]{margin-inline-end:var(--ni-5)}',
+      ].join(''),
+    );
+  });
+
   it("should draw a menu divider: a thin rule in the divider's colour, 9px above and below", async () => {
     expect(await compileRule('@include menu-divider;')).toBe(
       [
@@ -348,6 +362,40 @@ describe('style: mixins', () => {
         'a{width:var(--icon-size-control);',
         'height:var(--icon-size-control);',
         'stroke-width:var(--icon-stroke-chrome)}',
+      ].join(''),
+    );
+  });
+
+  it("should fade a control's fill, border and text", async () => {
+    expect(await compileRule('@include control-fade;')).toBe(
+      [
+        'a{transition:background-color var(--transition-default),',
+        'border-color var(--transition-default),',
+        'color var(--transition-default)}',
+      ].join(''),
+    );
+  });
+
+  it('should style a control the same open and under a mouse hover', async () => {
+    expect(await includeMixin('for-raised')).toBe(
+      [
+        'a[aria-expanded=true]{color:red}',
+        '@media(hover: hover)and (pointer: fine){a:hover{color:red}}',
+      ].join(''),
+    );
+  });
+
+  it("should hang a glyph trigger's rounded box past its glyph, but for its end side, and fill it while raised", async () => {
+    expect(await compileRule('@include glyph-trigger-box;')).toBe(
+      [
+        'a{margin-block:var(--ni-neg-7);',
+        'margin-inline-start:var(--ni-neg-6);',
+        'padding-block:var(--ni-7);',
+        'padding-inline-start:var(--ni-6);',
+        'border-radius:var(--border-radius-l)}',
+        'a[aria-expanded=true]{background:var(--color-control-fill-open)}',
+        '@media(hover: hover)and (pointer: fine){',
+        'a:hover{background:var(--color-control-fill-open)}}',
       ].join(''),
     );
   });

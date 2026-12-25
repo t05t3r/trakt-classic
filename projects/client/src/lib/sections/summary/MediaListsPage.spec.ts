@@ -58,7 +58,10 @@ const SLUG = MovieHereticMappedMock.slug;
 // Nothing is in view, so only the page itself marks a sidebar entry current.
 controlViewport();
 
-const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
+const setLayout = fakeLayouts({
+  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
+  mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
+});
 
 function pageProps(
   type: TitleListsType = 'personal',
@@ -401,9 +404,9 @@ describe('section: MediaListsPage', () => {
     it('should offer the six sorts, unlit on Popularity', async () => {
       renderPage();
 
-      expect(isTriggerChanged('Sort by: Popularity')).toBe(false);
+      expect(isTriggerChanged('Sort: Popularity')).toBe(false);
 
-      await openMenuByClick('Sort by: Popularity', 'Sort by');
+      await openMenuByClick('Sort: Popularity', 'Sort by');
 
       expect(readMenuRows('menuitemradio')).toEqual([
         'Popularity',
@@ -419,7 +422,7 @@ describe('section: MediaListsPage', () => {
       openAt(`${movieListsPath('personal')}?page=2`);
       renderPage();
 
-      await openMenuByClick('Sort by: Popularity', 'Sort by');
+      await openMenuByClick('Sort: Popularity', 'Sort by');
       await pickMenuRadio('Reactions');
 
       expect(lastReplace()).toBe(`${movieListsPath('personal')}?sort=likes`);
@@ -429,8 +432,48 @@ describe('section: MediaListsPage', () => {
       openAt(`${movieListsPath('personal')}?sort=likes`);
       renderPage();
 
-      expect(isTriggerChanged('Sort by: Reactions')).toBe(true);
+      expect(isTriggerChanged('Sort: Reactions')).toBe(true);
     });
+  });
+
+  describe('the alignment of its menus', () => {
+    it.each(
+      [
+        {
+          layout: 'desktop',
+          trigger: 'Type: Personal',
+          menu: 'Type',
+          align: 'start',
+        },
+        {
+          layout: 'desktop',
+          trigger: 'Sort: Popularity',
+          menu: 'Sort by',
+          align: 'end',
+        },
+        {
+          layout: 'mobile',
+          trigger: 'Type: Personal',
+          menu: 'Type',
+          align: 'start',
+        },
+        {
+          layout: 'mobile',
+          trigger: 'Sort: Popularity',
+          menu: 'Sort by',
+          align: 'start',
+        },
+      ] as const,
+    )(
+      'should open $menu to the $align of its trigger at $layout',
+      async ({ layout, trigger, menu, align }) => {
+        setLayout(layout);
+        renderPage();
+
+        expect(await openMenuByClick(trigger, menu))
+          .toHaveAttribute('data-align', align);
+      },
+    );
   });
 
   describe('the pager', () => {

@@ -101,7 +101,7 @@
       <span class="sidenav-title-controls">
         {@render controls?.()}
         {#if eye}
-          <WatchedFilterMenu {...eye} align="end" glyph="filled" />
+          <WatchedFilterMenu {...eye} glyph="filled" />
         {/if}
       </span>
     </div>
