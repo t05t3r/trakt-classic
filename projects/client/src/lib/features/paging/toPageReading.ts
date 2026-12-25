@@ -1,4 +1,3 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
@@ -27,11 +26,9 @@ export function toPageReading<T, E>(
 ): PageReading<E> {
   const landed = result.data && pageOf(result.data);
   const meta = toPaginatedMeta(landed?.page);
-  const isPastLastPage = meta !== undefined && page > meta.total;
 
   return {
-    // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
-    status: isPastLastPage ? LOADING_STATUS : toSectionStatus({
+    status: toSectionStatus({
       result,
       select: () => landed?.entries ?? [],
       isEmpty,

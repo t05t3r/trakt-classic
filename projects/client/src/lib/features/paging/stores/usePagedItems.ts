@@ -207,23 +207,14 @@ type ReadingParams<E, C extends PagedCard> = {
   dropped: UserDropped | undefined;
 };
 
-function isPastLastPage<E, C extends PagedCard>(
-  { carded, counts, current }:
-    & Pick<PageRead<E, C>, 'carded' | 'counts'>
-    & Pick<ReadingParams<E, C>, 'current'>,
-): boolean {
-  if (counts.pageCount !== undefined) return current > counts.pageCount;
-
-  // Until the count read lands, a later page that came back empty may lie past the last.
-  return counts.isPending && current > FIRST_PAGE &&
-    carded !== undefined && isEmpty(carded);
-}
-
 function toEyedRows<E, C extends PagedCard>(
   { page: { result, carded, counts }, current, ...eye }: ReadingParams<E, C>,
 ): EyedRows<PagedRow<E, C>> {
-  // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
-  if (isPastLastPage({ carded, counts, current })) {
+  const isEmptyLaterPage = current > FIRST_PAGE && carded !== undefined &&
+    isEmpty(carded);
+
+  // Until the count read lands, a later page that came back empty may lie past the last.
+  if (counts.isPending && isEmptyLaterPage) {
     return { status: LOADING_STATUS, isEmptiedByHide: false };
   }
 
@@ -278,5 +269,5 @@ export function usePagedItems<E, P, C extends PagedCard>(
     ),
   );
 
-  return withPageClamp({ reading, page, replacePage });
+  return withPageClamp({ reading, replacePage });
 }

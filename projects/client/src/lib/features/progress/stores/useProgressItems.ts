@@ -51,5 +51,5 @@ export function useProgressItems(
     map(([status, { judge }]) => toProgressReading({ status, judge, page })),
   );
 
-  return withPageClamp({ reading, page, replacePage });
+  return withPageClamp({ reading, replacePage });
 }

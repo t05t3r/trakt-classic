@@ -75,7 +75,6 @@ export function useMediaListsPage({ listsQueryOf }: UseMediaListsPageParams): {
             itemCount: meta?.itemCount,
           })),
         ),
-        page: current.page,
         replacePage,
       }),
   };

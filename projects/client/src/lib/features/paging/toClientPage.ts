@@ -1,4 +1,3 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
 import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
@@ -34,18 +33,13 @@ export function toClientPage<T, E, C extends PagedCard>(
   }
 
   const all = status.kind === 'ready' ? status.data : [];
-  const total = toPageCount(all.length, pageSize);
   const items = all.slice((page - 1) * pageSize, page * pageSize);
   const rows = items.map(toRow);
-  const landed = isEmpty(rows)
-    ? { kind: 'empty' } as const
-    : { kind: 'ready', data: rows } as const;
 
   return {
-    // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
-    status: page > total ? LOADING_STATUS : landed,
+    status: isEmpty(rows) ? { kind: 'empty' } : { kind: 'ready', data: rows },
     isEmptiedByHide: false,
-    pages: { current: page, total },
+    pages: { current: page, total: toPageCount(all.length, pageSize) },
     itemCount: all.length,
     cover: toFirstCover(items, toCover),
     entries: rows.map(({ entry }) => entry),
