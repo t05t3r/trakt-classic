@@ -1,5 +1,9 @@
+import { beforeNavigate } from '$app/navigation';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { renderRemovableStore } from '$test/beds/store/renderRemovableStore.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
@@ -220,6 +224,28 @@ describe('useConfirm', () => {
 
       await expect(result).resolves.toBe(false);
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('should resolve false when a navigation leaves the page', async () => {
+      const { confirmAsync } = await renderStore(useConfirm);
+
+      const result = confirmAsync(REMOVE_PARAMS);
+      await screen.findByRole('dialog');
+      fireNavigation(beforeNavigate, { type: 'popstate' });
+
+      await expect(result).resolves.toBe(false);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('should resolve false and show nothing once the component that asks is destroyed', async () => {
+      const { store, remove } = await renderRemovableStore(useConfirm);
+
+      await remove();
+      const result = store.confirmAsync(REMOVE_PARAMS);
+
+      await waitNegativeClaim();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await expect(result).resolves.toBe(false);
     });
 
     it('should resolve false for a request raised while another is open', async () => {

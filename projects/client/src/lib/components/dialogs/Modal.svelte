@@ -1,11 +1,14 @@
 <script lang="ts">
   import { tabStopOnOverflow } from "$lib/utils/actions/tabStopOnOverflow.ts";
   import { focusInside } from "$lib/utils/focus/focusInside.ts";
+  import { closeOnNavigate } from "$lib/utils/navigation/closeOnNavigate.ts";
   import { Dialog } from "bits-ui";
   import DialogClose from "./DialogClose.svelte";
   import type { ModalProps } from "./_internal/ModalProps.ts";
 
   const { title, onClose, children, footer }: ModalProps = $props();
+
+  closeOnNavigate(() => onClose());
 
   let content: HTMLElement | null = $state(null);
 </script>

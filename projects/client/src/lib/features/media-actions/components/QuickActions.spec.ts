@@ -31,6 +31,7 @@ import { SYNC_FAVORITES_URL } from '$mocks/data/sync/SYNC_FAVORITES_URL.ts';
 import { SILO_WATCH_REMAINING_BODY } from '$mocks/data/sync/SILO_WATCH_REMAINING_BODY.ts';
 import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
 import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
+import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
@@ -754,6 +755,23 @@ describe('component: QuickActions', () => {
     expect(watched).toHaveClass('is-selected');
     expect(watched).toHaveClass('is-inert');
     expect(watched).toHaveAttribute('aria-busy', 'false');
+  });
+
+  it('should ask nothing and start no write when it goes while the episode count is read', async () => {
+    const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
+    const writes = recordWrites();
+    const { rerender } = renderComponent(QuickActionsHost, {
+      props: { targets: [{ ...SILO_ACTIONS_TARGET, ...UNPLAYED_SHOW }] },
+    });
+    await userEvent.click(await settledButton('Mark "Unplayed" as watched'));
+    await read.requested;
+
+    await rerender({ targets: [] });
+    read.release();
+
+    await waitNegativeClaim();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(writes).toEqual([]);
   });
 
   it('should show a pending favourite selected, with no spinner', async () => {

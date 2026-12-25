@@ -7,12 +7,14 @@
     run,
     session,
   }: {
-    run: () => unknown;
+    run?: () => unknown;
     session?: Session | null;
   } = $props();
 </script>
 
 <!-- TODO: add more providers here as we expand test suite -->
 <TestProvider {session}>
-  <StoreRunner {run} />
+  {#if run}
+    <StoreRunner {run} />
+  {/if}
 </TestProvider>

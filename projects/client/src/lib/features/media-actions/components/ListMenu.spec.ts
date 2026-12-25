@@ -1,3 +1,4 @@
+import { beforeNavigate } from '$app/navigation';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
@@ -24,6 +25,7 @@ import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveEmptyWatchNext } from '$test/beds/request/serveEmptyWatchNext.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -307,6 +309,16 @@ describe('component: ListMenu', () => {
       await screen.findByRole('dialog', { name: 'Add to list' });
 
       await userEvent.keyboard('{Escape}');
+
+      await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+    });
+
+    it('should close the modal on a history step', async () => {
+      renderComponent(ListMenuHost, { props: MATRIX });
+      await userEvent.click(await trigger());
+      await screen.findByRole('dialog', { name: 'Add to list' });
+
+      fireNavigation(beforeNavigate, { type: 'popstate' });
 
       await waitFor(() => expect(dialog()).not.toBeInTheDocument());
     });
