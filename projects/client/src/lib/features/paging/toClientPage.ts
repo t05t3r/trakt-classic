@@ -10,16 +10,16 @@ import type {
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 
-export type ToClientPageParams<E, C extends PagedCard> = {
-  status: SectionStatus<ReadonlyArray<E>>;
+export type ToClientPageParams<T, E, C extends PagedCard> = {
+  status: SectionStatus<ReadonlyArray<T>>;
   page: number;
   pageSize: number;
-  toRow: (entry: E) => PagedRow<E, C>;
-  toCover: (entry: E) => ImageUrl;
+  toRow: (item: T) => PagedRow<E, C>;
+  toCover: (item: T) => ImageUrl;
 };
 
-export function toClientPage<E, C extends PagedCard>(
-  { status, page, pageSize, toRow, toCover }: ToClientPageParams<E, C>,
+export function toClientPage<T, E, C extends PagedCard>(
+  { status, page, pageSize, toRow, toCover }: ToClientPageParams<T, E, C>,
 ): PagedReading<E, C> {
   if (status.kind === 'loading' || status.kind === 'error') {
     return {
@@ -35,10 +35,11 @@ export function toClientPage<E, C extends PagedCard>(
 
   const all = status.kind === 'ready' ? status.data : [];
   const total = toPageCount(all.length, pageSize);
-  const entries = all.slice((page - 1) * pageSize, page * pageSize);
-  const landed = isEmpty(entries)
+  const items = all.slice((page - 1) * pageSize, page * pageSize);
+  const rows = items.map(toRow);
+  const landed = isEmpty(rows)
     ? { kind: 'empty' } as const
-    : { kind: 'ready', data: entries.map(toRow) } as const;
+    : { kind: 'ready', data: rows } as const;
 
   return {
     // Past the last page the clamp's replace is on its way, so its empty answer is no reading.
@@ -46,8 +47,8 @@ export function toClientPage<E, C extends PagedCard>(
     isEmptiedByHide: false,
     pages: { current: page, total },
     itemCount: all.length,
-    cover: toFirstCover(entries, toCover),
-    entries,
+    cover: toFirstCover(items, toCover),
+    entries: rows.map(({ entry }) => entry),
     meta: undefined,
   };
 }

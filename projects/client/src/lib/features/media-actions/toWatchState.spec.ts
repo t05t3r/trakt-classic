@@ -1,5 +1,6 @@
 import { mapWatchedShowResponse } from '$lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
 import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
+import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
@@ -136,6 +137,58 @@ describe('toWatchState', () => {
       expect(toWatchState({ target, history: SILO_SPECIAL_PLAYED })).toBe(
         state,
       );
+    });
+  });
+
+  describe('with counts of its own', () => {
+    const PLAYED = showOf(DEVS.id, 8);
+    const UNPLAYED = showOf(MATRIX_ACTIONS_TARGET.id, 8);
+
+    it.each<{
+      name: string;
+      target: WatchedInHistoryTarget;
+      progress: ProgressCount;
+      state: string;
+    }>([
+      {
+        name: 'a complete show with a Play',
+        target: PLAYED,
+        progress: { completed: 8, total: 8 },
+        state: 'watched',
+      },
+      {
+        name: 'a complete show with no Play',
+        target: UNPLAYED,
+        progress: { completed: 8, total: 8 },
+        state: 'watched',
+      },
+      {
+        name: 'a show with a completed episode and no Play',
+        target: UNPLAYED,
+        progress: { completed: 1, total: 8 },
+        state: 'watching',
+      },
+      {
+        name: 'a fully played show reset for a rewatch',
+        target: PLAYED,
+        progress: { completed: 0, total: 8 },
+        state: 'watching',
+      },
+      {
+        name: 'a show with a Play and no aired episode',
+        target: PLAYED,
+        progress: { completed: 0, total: 0 },
+        state: 'watching',
+      },
+      {
+        name: 'a show with no completed episode and no Play',
+        target: UNPLAYED,
+        progress: { completed: 0, total: 8 },
+        state: 'unwatched',
+      },
+    ])('should read $name as $state', ({ target, progress, state }) => {
+      expect(toWatchState({ target, history: USER_HISTORY, progress }))
+        .toBe(state);
     });
   });
 });

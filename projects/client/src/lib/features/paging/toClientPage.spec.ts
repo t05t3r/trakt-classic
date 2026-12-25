@@ -71,6 +71,20 @@ describe('toClientPage', () => {
     });
   });
 
+  it('should read the entries of the rows it makes of items of another shape', () => {
+    const items = IDS.map((id) => ({ item: id }));
+
+    expect(
+      toClientPage({
+        status: { kind: 'ready', data: items },
+        page: 2,
+        pageSize: 2,
+        toRow: ({ item }) => toRow(item),
+        toCover: ({ item }) => toCover(item),
+      }),
+    ).toEqual(readPage({ status: READY, page: 2 }));
+  });
+
   it('should read the cover of a falsy first entry', () => {
     expect(readPage({ status: { kind: 'ready', data: [0] }, page: 1 }).cover)
       .toBe('/covers/0.jpg');

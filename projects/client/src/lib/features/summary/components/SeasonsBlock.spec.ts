@@ -1,15 +1,14 @@
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { fadeCellOf } from '$test/beds/media/fadeCellOf.ts';
-import { fadeCells } from '$test/beds/media/fadeCells.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
+import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { ShowSiloSeasonsWithSpecialsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsWithSpecialsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
@@ -17,10 +16,12 @@ import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { screen, within } from '@testing-library/svelte';
-import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
 import type { SeasonsBlockProps } from './_internal/SeasonsBlockProps.ts';
 import SeasonsBlock from './SeasonsBlock.svelte';
 
@@ -52,6 +53,35 @@ function cardTitles() {
   return screen.getAllByRole('heading', { level: 3 })
     .map((title) => title.textContent?.trim());
 }
+
+// Silo's history, with one Play of the first `played` episodes of each season given.
+function serveSiloPlays(
+  seasons: ReadonlyArray<{ number: number; played: number }>,
+) {
+  const playsOf = (played: number) =>
+    Object.fromEntries(
+      Array.from(
+        { length: played },
+        (_, index) => [index + 1, ['2025-05-10T20:00:00.000Z']],
+      ),
+    );
+
+  servePaged({
+    url: WATCHED_SHOWS_URL,
+    body: {
+      [ShowSiloMappedMock.id]: Object.fromEntries(
+        seasons.map(({ number, played }) => [
+          `${number}|${number}`,
+          playsOf(played),
+        ]),
+      ),
+    },
+  });
+}
+
+const WITH_SPECIALS: Partial<SeasonsBlockProps> = {
+  status: { kind: 'ready', data: ShowSiloSeasonsWithSpecialsMappedMock },
+};
 
 describe('component: SeasonsBlock', () => {
   it('should title the block with the count in strong', async () => {
@@ -163,12 +193,7 @@ describe('component: SeasonsBlock', () => {
     stubClientRects();
     setLayout('desktop');
     openAt(SHOW_PATH);
-    const { container } = await renderBlock({
-      status: {
-        kind: 'ready',
-        data: ShowSiloSeasonsWithSpecialsMappedMock,
-      },
-    });
+    const { container } = await renderBlock(WITH_SPECIALS);
 
     const specialsCard = fadeCellOf(container, 'Specials');
     await within(specialsCard).findByRole('button', {
@@ -224,12 +249,7 @@ describe('component: SeasonsBlock', () => {
 
   it("should keep the bar's room on the specials but show no bar", async () => {
     openAt(SHOW_PATH);
-    const { container } = await renderBlock({
-      status: {
-        kind: 'ready',
-        data: ShowSiloSeasonsWithSpecialsMappedMock,
-      },
-    });
+    const { container } = await renderBlock(WITH_SPECIALS);
 
     const card = fadeCellOf(container, 'Specials');
     expect(within(card).queryByRole('progressbar')).toBeNull();
@@ -237,117 +257,107 @@ describe('component: SeasonsBlock', () => {
   });
 
   it('should fade the watched seasons under Fade watched', async () => {
+    serveSiloPlays([{ number: 1, played: 10 }, { number: 2, played: 1 }]);
     openAt(`${SHOW_PATH}?fade=watched`);
     const { container } = await renderBlock();
 
-    expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded');
+    await waitFor(() =>
+      expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded')
+    );
     expect(fadeCellOf(container, 'Season 2')).not.toHaveClass('is-faded');
     expect(fadeCellOf(container, 'Season 3')).not.toHaveClass('is-faded');
   });
 
+  // Season 3 has aired nothing, but an episode can be played before it airs.
   it('should not count a season with no aired episodes as watched', async () => {
+    serveSiloPlays([{ number: 1, played: 10 }, { number: 3, played: 1 }]);
     openAt(`${SHOW_PATH}?fade=watched`);
-    const { container } = await renderBlock({
-      progress: {
-        kind: 'ready',
-        data: {
-          ...ShowSiloProgressMappedMock,
-          seasons: [{
-            ...SEASON_PROGRESS,
-            number: 3,
-            total: 0,
-            completed: 0,
-            lastWatchedAt: null,
-            episodes: [],
-          }],
-        },
-      },
-    });
+    const { container } = await renderBlock();
 
+    await waitFor(() =>
+      expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded')
+    );
     expect(fadeCellOf(container, 'Season 3')).not.toHaveClass('is-faded');
   });
 
   it('should hide the watched seasons and keep the count', async () => {
+    serveSiloPlays([{ number: 1, played: 10 }, { number: 2, played: 1 }]);
     openAt(`${SHOW_PATH}?hide=watched`);
     await renderBlock({ count: 3 });
 
-    expect(cardTitles()).toEqual(['Season 3', 'Season 2']);
+    await waitFor(() => expect(cardTitles()).toEqual(['Season 3', 'Season 2']));
     expect(heading()).toHaveTextContent('3 Seasons');
   });
 
+  // The user's data holds Season 1 as partly watched, rated and watchlisted.
+  it.each([
+    { state: 'watching', left: ['Season 3', 'Season 2'] },
+    { state: 'rated', left: ['Season 3', 'Season 2'] },
+    { state: 'watchlisted', left: ['Season 3', 'Season 2'] },
+    { state: 'unwatched', left: ['Season 1'] },
+    { state: 'unreleased', left: ['Season 2', 'Season 1'] },
+  ])(
+    'should judge each season by its own data under Hide $state',
+    async ({ state, left }) => {
+      openAt(`${SHOW_PATH}?hide=${state}`);
+      await renderBlock();
+
+      await waitFor(() => expect(cardTitles()).toEqual(left));
+    },
+  );
+
   describe('with the specials and season 1 watched', () => {
-    const watchedProps: Partial<SeasonsBlockProps> = {
-      status: {
-        kind: 'ready',
-        data: ShowSiloSeasonsWithSpecialsMappedMock,
-      },
-      progress: {
-        kind: 'ready',
-        data: {
-          ...ShowSiloProgressMappedMock,
-          seasons: [
-            {
-              ...SEASON_PROGRESS,
-              number: SPECIALS,
-              total: 10,
-              completed: 10,
-              lastWatchedAt: ShowSiloProgressMappedMock.lastWatchedAt,
-              episodes: [],
-            },
-            {
-              ...SEASON_PROGRESS,
-              number: 1,
-              total: 10,
-              completed: 10,
-              lastWatchedAt: ShowSiloProgressMappedMock.lastWatchedAt,
-              episodes: [],
-            },
-          ],
-        },
-      },
-    };
+    const servePlays = () =>
+      serveSiloPlays([{ number: 0, played: 10 }, { number: 1, played: 10 }]);
 
-    it('should never fade the specials under Fade watched', async () => {
+    it('should fade the specials under Fade watched, as any season', async () => {
+      servePlays();
       openAt(`${SHOW_PATH}?fade=watched`);
-      const { container } = await renderBlock(watchedProps);
+      const { container } = await renderBlock(WITH_SPECIALS);
 
-      expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded');
-      expect(fadeCellOf(container, 'Specials')).not.toHaveClass('is-faded');
+      await waitFor(() =>
+        expect(fadeCellOf(container, 'Season 1')).toHaveClass('is-faded')
+      );
+      expect(fadeCellOf(container, 'Specials')).toHaveClass('is-faded');
     });
 
-    it('should never hide the specials under Hide watched', async () => {
+    it('should hide the specials under Hide watched, as any season', async () => {
+      servePlays();
       openAt(`${SHOW_PATH}?hide=watched`);
-      await renderBlock(watchedProps);
+      await renderBlock(WITH_SPECIALS);
 
-      expect(cardTitles()).toEqual(['Season 3', 'Season 2', 'Specials']);
+      await waitFor(() =>
+        expect(cardTitles()).toEqual(['Season 3', 'Season 2'])
+      );
     });
   });
 
+  it.each<SeasonsBlockProps['progress']>([
+    LOADING_STATUS,
+    FAILED_STATUS,
+    EMPTY_STATUS,
+  ])(
+    'should hide the watched seasons whatever the progress reads, $kind included',
+    async (progress) => {
+      serveSiloPlays([{ number: 1, played: 10 }]);
+      openAt(`${SHOW_PATH}?hide=watched`);
+      await renderBlock({ progress });
+
+      await waitFor(() =>
+        expect(cardTitles()).toEqual(['Season 3', 'Season 2'])
+      );
+    },
+  );
+
   describe.each(['hide', 'fade'])('under %s watched', (filter) => {
-    it('should show no season while the progress loads', async () => {
-      openAt(`${SHOW_PATH}?${filter}=watched`);
-      const { container } = await renderBlock({
-        progress: LOADING_STATUS,
-      });
-
-      expect(fadeCells(container)).toHaveLength(0);
-    });
-
-    it('should offer Retry on a failed progress read, and retry it', async () => {
-      const retry = vi.fn();
-      openAt(`${SHOW_PATH}?${filter}=watched`);
-      await renderBlock({ progress: { kind: 'error', retry } });
-
-      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-      expect(retry).toHaveBeenCalledOnce();
-    });
-
     it('should show every season for a show with no plays', async () => {
+      servePaged({ url: WATCHED_SHOWS_URL, body: {} });
       openAt(`${SHOW_PATH}?${filter}=watched`);
-      const { container } = await renderBlock({ progress: { kind: 'empty' } });
+      const { container } = await renderBlock();
 
-      expect(cardTitles()).toEqual(['Season 3', 'Season 2', 'Season 1']);
+      await waitFor(() =>
+        expect(cardTitles()).toEqual(['Season 3', 'Season 2', 'Season 1'])
+      );
       expect(container.querySelectorAll('.is-faded')).toHaveLength(0);
     });
   });

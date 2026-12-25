@@ -1,8 +1,8 @@
 import { GENRES } from '$lib/features/filters/GENRES.ts';
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
+  type EyeUpdate,
   useWatchedFilter,
-  type WatchedFilter,
 } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import { DEFAULT_LIST_SORT } from '$lib/features/lists/_internal/DEFAULT_LIST_SORT.ts';
 import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
@@ -29,13 +29,11 @@ export type ListParams<T extends ListDisplayType> = PageParam & {
   type: Observable<T | null>;
   genre: Observable<string | null>;
   states: Observable<EyeStates>;
-  // Watched's own mode, for the eye's menu.
-  watched: Observable<WatchedFilter | null>;
   selectSort(by: string): Promise<void>;
   reverseSort(): Promise<void>;
   setType(type: T | null): Promise<void>;
   setGenre(genre: string | null): Promise<void>;
-  setWatched(filter: WatchedFilter | null): Promise<void>;
+  setStates(update: EyeUpdate): Promise<void>;
 };
 
 export function useListParams<T extends ListDisplayType>(
@@ -50,7 +48,7 @@ export function useListParams<T extends ListDisplayType>(
     ...LIST_SORT.sorts.filter(({ by }) => by !== defaultSort.by),
   ];
   const sorting = useSortParam({ param: LIST_SORT.param, sorts });
-  const watched = useWatchedFilter();
+  const { states, set: setStates } = useWatchedFilter();
   const { page, replacePage, withPageDropped } = usePageParam();
   const { values, set } = useViewParam({
     display: { values: types, fallback: null },
@@ -68,13 +66,12 @@ export function useListParams<T extends ListDisplayType>(
     ),
     genre: values.pipe(map(({ genres }) => genres), distinctUntilChanged()),
     page,
-    states: watched.states,
-    watched: watched.filter,
+    states,
     selectSort: (by) => withPageDropped(sorting.select(by)),
     reverseSort: () => withPageDropped(sorting.reverse()),
     setType: (type) => withPageDropped(set({ display: type })),
     setGenre: (genre) => withPageDropped(set({ genres: genre })),
-    setWatched: watched.set,
+    setStates,
     replacePage,
   };
 }

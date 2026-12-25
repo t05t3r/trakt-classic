@@ -1,7 +1,10 @@
-import { setWatchedDroppingPage } from '$lib/features/filters/setWatchedDroppingPage.ts';
 import {
+  EYE_STATES,
+  type EyeStates,
+} from '$lib/features/filters/EYE_STATES.ts';
+import {
+  type EyeUpdate,
   useWatchedFilter,
-  type WatchedFilter,
 } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
 import { toProgressFilters } from '$lib/features/progress/_internal/toProgressFilters.ts';
@@ -48,8 +51,9 @@ type ProgressNarrowing = Readonly<{
 export type ProgressParams = PageParam & {
   filters: Observable<ProgressFilters>;
   sortFacts: Observable<SortFacts>;
-  watched: Observable<WatchedFilter | null>;
-  hidesCompleted: Observable<boolean>;
+  states: Observable<EyeStates>;
+  // Every hidden state, since each Hide is made before the rows are paged.
+  hidden: Observable<EyeStates>;
   show: Observable<number | null>;
   list: Observable<ProgressListFilter | null>;
   // Both filters at once, null while neither applies.
@@ -57,7 +61,7 @@ export type ProgressParams = PageParam & {
   setView(view: ProgressView): Promise<void>;
   selectSort(by: ProgressSortBy<ProgressView>): Promise<void>;
   reverseSort(): Promise<void>;
-  setWatched(filter: WatchedFilter | null): Promise<void>;
+  setStates(update: EyeUpdate): Promise<void>;
   clearShow(): Promise<void>;
   clearList(): Promise<void>;
 };
@@ -102,7 +106,10 @@ export function useProgressParams(
   filters: Observable<string>,
 ): ProgressParams {
   const { page, replacePage, withPageDropped } = usePageParam();
-  const watched = useWatchedFilter(HIDE_COMPLETED);
+  const { states, hidden, set: setStates } = useWatchedFilter({
+    hide: HIDE_COMPLETED,
+    repaging: EYE_STATES,
+  });
   const narrowed = useViewParam({ show: ITEM_ID, list: ANY_VALUE });
   const current = filters.pipe(
     map(toProgressFilters),
@@ -134,8 +141,8 @@ export function useProgressParams(
       map(({ view, sort }) => toSortFacts(sort, PROGRESS_SORTS[view])),
       distinctUntilChanged(isShallowEqual),
     ),
-    watched: watched.filter,
-    hidesCompleted: watched.hides,
+    states,
+    hidden,
     show: onWatchedView('show').pipe(map(toShow)),
     // Two values it cannot read both read null.
     list: onWatchedView('list').pipe(map(toList), distinctUntilChanged()),
@@ -149,8 +156,7 @@ export function useProgressParams(
       pushSort((_sort, sorts) => sorts.find((each) => each.by === by)),
     reverseSort: () =>
       pushSort(({ by, how }) => ({ by, how: flipDirection(how) })),
-    setWatched: (filter) =>
-      setWatchedDroppingPage({ watched, withPageDropped, filter }),
+    setStates,
     clearShow: () => withPageDropped(narrowed.set({ show: null })),
     clearList: () => withPageDropped(narrowed.set({ list: null })),
     page,

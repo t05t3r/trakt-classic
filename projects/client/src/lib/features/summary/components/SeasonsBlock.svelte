@@ -9,8 +9,6 @@
   import type { Season } from '$lib/requests/models/Season.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { indexByNumber } from '$lib/utils/media/indexByNumber.ts';
-  import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
-  import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
   import { SEASONS_SORT } from '../_internal/SEASONS_SORT.ts';
   import { sortSeasons } from '../_internal/sortSeasons.ts';
   import type { SeasonsBlockProps } from './_internal/SeasonsBlockProps.ts';
@@ -46,12 +44,8 @@
 
   const progressOf = (season: Season) => progressByNumber.get(season.number);
 
-  // Specials stay in view under either filter, whatever their progress reads.
-  const isWatched = (season: Season) => {
-    const watched = progressOf(season);
-    if (!watched || season.number === SPECIALS) return false;
-    return isProgressComplete(watched);
-  };
+  const toCard = (season: Season) =>
+    toListItemCard({ type: 'season', show, season });
 </script>
 
 {#snippet title()}
@@ -63,13 +57,11 @@
   {status}
   emptyText={m.text_seasons_empty()}
   sort={SORT}
-  {isWatched}
-  watchedStatus={progress}
+  {toCard}
   grid={GRID}
 >
-  {#snippet item(season)}
+  {#snippet item(season, card)}
     {@const watched = progressOf(season)}
-    {@const card = toListItemCard({ type: 'season', show, season })}
     {#snippet seasonProgress()}
       {#if watched && watched.completed > 0}
         <EpisodesWatchedBar

@@ -20,7 +20,7 @@ const NEXT = { href: '/shows/trending?page=3', label: 'Next page' } as const;
 // Page 1 of a paged list: the side is there, with no link.
 const FIRST_PAGE_PREV = { href: null, label: 'Previous page' } as const;
 
-const eye = { value: null, onValueChange: NOOP_FN };
+const eye = { states: {}, onChange: NOOP_FN };
 
 const description = createRawSnippet(() => ({
   render: () => '<span><b>11,629</b> people watching</span>',
@@ -185,7 +185,7 @@ describe('component: Sidenav', () => {
   it('should render the eye beside the title, not in it', () => {
     renderSidenav({ eye });
 
-    const filters = screen.getByRole('button', { name: 'Filters' });
+    const filters = screen.getByRole('button', { name: 'Fade or hide' });
     expect(screen.getByRole('heading', { level: 1 }))
       .not.toContainElement(filters);
   });
@@ -195,7 +195,7 @@ describe('component: Sidenav', () => {
 
     const heading = screen.getByRole('heading', { level: 1 });
     const period = screen.getByRole('button', { name: 'Period' });
-    const filters = screen.getByRole('button', { name: 'Filters' });
+    const filters = screen.getByRole('button', { name: 'Fade or hide' });
     expect(heading).not.toContainElement(period);
     expect(follows(heading, period)).toBe(true);
     expect(follows(period, filters)).toBe(true);
@@ -207,7 +207,7 @@ describe('component: Sidenav', () => {
     const period = screen.getByRole('button', { name: 'Period' });
     expect(screen.getByRole('heading', { level: 1 }))
       .not.toContainElement(period);
-    expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Fade or hide' })).toBeNull();
   });
 
   it('should show the spinner after the next caret, in its step but outside its link, while loading', () => {
@@ -323,7 +323,7 @@ describe('component: Sidenav', () => {
         menuTrigger(),
         screen.getByRole('link', { name: 'Next page' }),
         screen.getByRole('button', { name: 'Period' }),
-        screen.getByRole('button', { name: 'Filters' }),
+        screen.getByRole('button', { name: 'Fade or hide' }),
       ];
       inOrder.slice(1).forEach((control, index) =>
         expect(follows(assertDefined(inOrder.at(index)), control)).toBe(true)

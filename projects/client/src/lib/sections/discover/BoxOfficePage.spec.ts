@@ -49,7 +49,7 @@ describe('section: BoxOfficePage', () => {
     link: 'Box Office',
     description:
       'Top 10 grossing movies in the U.S. box office last weekend. Updated every Monday morning.',
-    ignoreWatched: { off: [null], fade: [null], hide: [null], picked: [null] },
+    ignoreWatched: { off: [null], fade: [null], hide: [null], pressed: [null] },
     emptyText: 'No box office data this week.',
     retried: MoviesBoxOfficeResponseMock.map(({ movie }) => movie.title),
   });

@@ -1,7 +1,7 @@
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import {
+  type EyeUpdate,
   useWatchedFilter,
-  type WatchedFilter,
 } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
 import { toRatingsFilters } from '$lib/features/ratings/_internal/toRatingsFilters.ts';
@@ -23,16 +23,14 @@ export type RatingsParams = PageParam & {
   type: Observable<RatingsTypeFilter>;
   rating: Observable<RatingFilter>;
   states: Observable<EyeStates>;
-  // Watched's own mode, for the eye's menu.
-  watched: Observable<WatchedFilter | null>;
   setType(type: RatingsTypeFilter): Promise<void>;
   setRating(rating: RatingFilter): Promise<void>;
-  setWatched(filter: WatchedFilter | null): Promise<void>;
+  setStates(update: EyeUpdate): Promise<void>;
 };
 
 export function useRatingsParams(filters: Observable<string>): RatingsParams {
   const { page, replacePage } = usePageParam();
-  const watched = useWatchedFilter();
+  const { states, set: setStates } = useWatchedFilter();
   const slots = filters.pipe(map(toRatingsFilters));
 
   const pushSlot = (
@@ -45,12 +43,11 @@ export function useRatingsParams(filters: Observable<string>): RatingsParams {
   return {
     type: slots.pipe(map(({ type }) => type), distinctUntilChanged()),
     rating: slots.pipe(map(({ rating }) => rating), distinctUntilChanged()),
-    states: watched.states,
-    watched: watched.filter,
+    states,
     page,
     setType: (type) => pushSlot({ type }),
     setRating: (rating) => pushSlot({ rating }),
-    setWatched: watched.set,
+    setStates,
     replacePage,
   };
 }

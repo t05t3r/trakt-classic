@@ -49,14 +49,11 @@
   .trakt-dropdown-button {
     @include button-reset;
     @include control-fade;
+    @include control-font;
 
     display: inline-flex;
     align-items: center;
     color: var(--color-text-primary);
-    font-family: var(--font-family-body);
-    font-size: var(--font-size-button);
-    font-weight: var(--font-weight-body);
-    line-height: var(--line-height-text);
 
     &[data-variant='default'] {
       padding-block: var(--ni-6);

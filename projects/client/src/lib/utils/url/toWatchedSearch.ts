@@ -1,9 +1,9 @@
 import {
   EYE_STATES,
+  type EyeMode,
   type EyeState,
   type EyeStates,
 } from '$lib/features/filters/EYE_STATES.ts';
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
 import { HIDE_WATCHED } from './HIDE_WATCHED.ts';
 import type { SearchParamWrite } from './withSearchParams.ts';
 
@@ -12,7 +12,7 @@ export type HideParam = Readonly<{ param: string; value: string }>;
 // Hiding first, since it wins over fading in a URL that asks for both.
 const MODES = ['hide', 'fade'] as const;
 
-type ToParamParams = { state: EyeState; mode: WatchedFilter; hide: HideParam };
+type ToParamParams = { state: EyeState; mode: EyeMode; hide: HideParam };
 
 function toParam({ state, mode, hide }: ToParamParams): HideParam {
   return mode === 'hide' && state === 'watched'

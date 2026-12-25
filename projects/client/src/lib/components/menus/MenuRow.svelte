@@ -39,14 +39,17 @@
 </span>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-menu-row {
     position: relative;
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    line-height: var(--line-height-text);
 
     &[data-variant='dropdown'] {
+      @include control-font;
+
       min-height: var(--dropdown-row-height);
       // Insets the fill; with the start padding, the label starts where a group's heading does.
       margin-inline: var(--ni-6);
@@ -55,9 +58,6 @@
       border-radius: var(--border-radius-l);
       // The item or button around the row sets it while it has the highlight.
       background: var(--menu-row-fill, none);
-      font-family: var(--font-family-body);
-      font-size: var(--font-size-button);
-      font-weight: var(--font-weight-body);
 
       &.is-checked {
         color: var(--color-link);
@@ -70,6 +70,7 @@
       font-family: var(--font-family-heading);
       font-size: var(--font-size-text);
       font-weight: var(--font-weight-heading);
+      line-height: var(--line-height-text);
 
       &.is-checked {
         color: var(--menu-row-checked-color, var(--color-accent));

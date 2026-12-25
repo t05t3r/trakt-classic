@@ -18,7 +18,7 @@ export type DiscoverListPageProps = {
   emptyText: string;
   // The carets and the grid's trailing cell; a list with no pages omits them.
   steps?: PrevNextNavProps;
-  eye: Pick<WatchedFilterMenuProps, 'value' | 'onValueChange'>;
+  eye: Pick<WatchedFilterMenuProps, 'states' | 'onChange'>;
   // Shows the period menu on a list with a period; its value is the view's.
   onPeriodChange?: (period: DiscoverPeriod) => void;
 };

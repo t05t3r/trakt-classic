@@ -1,31 +1,54 @@
-import type { WatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
+import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import { eyeStatesIn } from '$lib/features/filters/eyeStatesIn.ts';
+import { useEyeJudge } from '$lib/features/filters/stores/useEyeJudge.ts';
 import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
 import { toProgressReading } from '$lib/features/progress/_internal/toProgressReading.ts';
-import type { ProgressReading } from '$lib/features/progress/ProgressReading.ts';
+import type {
+  CardedProgressEntry,
+  ProgressReading,
+} from '$lib/features/progress/ProgressReading.ts';
 import {
   type ProgressRowsValues,
   useProgressRows,
 } from '$lib/features/progress/stores/_internal/useProgressRows.ts';
-import { combineLatest, map, type Observable } from 'rxjs';
+import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+import {
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  type Observable,
+} from 'rxjs';
 
 export type ProgressItemsValues =
   & ProgressRowsValues
-  & Readonly<{ page: number }>;
+  & Readonly<{ page: number; hidden: EyeStates }>;
 
 type UseProgressItemsParams = {
   values: ProgressItemsValues;
-  watched: Observable<WatchedFilter | null>;
+  states: Observable<EyeStates>;
   replacePage: (page: number) => void;
 };
 
 export function useProgressItems(
-  { values: { page, ...values }, watched, replacePage }: UseProgressItemsParams,
+  { values: { page, hidden, ...values }, states, replacePage }:
+    UseProgressItemsParams,
 ): Observable<ProgressReading> {
-  // The rows are filtered and sorted before the eye joins, so a fade toggle does neither again.
-  const reading = combineLatest([useProgressRows(values), watched]).pipe(
-    map(([status, filter]) =>
-      toProgressReading({ status, watched: filter, page })
-    ),
+  // A live Hide would shorten this read's pages, and its clamp would write over the new values' page.
+  const judged = states.pipe(
+    map((current) => ({
+      ...eyeStatesIn({ states: current, mode: 'fade' }),
+      ...hidden,
+    })),
+    distinctUntilChanged(isShallowEqual),
+  );
+  // The rows are narrowed and sorted before the eye joins, so a fade toggle does neither again.
+  const reading = combineLatest([
+    useProgressRows(values),
+    useEyeJudge<CardedProgressEntry>(judged, {
+      progressOf: ({ entry }) => entry,
+    }),
+  ]).pipe(
+    map(([status, { judge }]) => toProgressReading({ status, judge, page })),
   );
 
   return withPageClamp({ reading, page, replacePage });

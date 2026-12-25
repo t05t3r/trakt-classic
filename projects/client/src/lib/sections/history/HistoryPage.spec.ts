@@ -307,7 +307,11 @@ describe('section: HistoryPage', () => {
       const trigger = await listsTrigger();
       await openMenuFromKeyboard(trigger, 'Watchlist');
 
-      fireNavigation(beforeNavigate);
+      fireNavigation(beforeNavigate, {
+        type: 'popstate',
+        from: HISTORY_PATH,
+        to: `${HISTORY_PATH}?page=2`,
+      });
       await replacePage(2);
       await waitForPage('2');
       await waitForLateRequests();

@@ -9,7 +9,6 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { WatchedShowsSiloResponseMock } from '$mocks/data/users/response/WatchedShowsSiloResponseMock.ts';
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
-import { server } from '$mocks/server.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
@@ -18,14 +17,12 @@ import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { EpisodesBlockProps } from './_internal/EpisodesBlockProps.ts';
 import EpisodesBlock from './EpisodesBlock.svelte';
@@ -69,13 +66,9 @@ function rowOf(container: HTMLElement, sxe: string): HTMLElement {
   );
 }
 
-function siloHistory() {
-  return pagedResponse({ body: WatchedShowsSiloResponseMock });
-}
-
 // Silo's history, which marks 1x01 and 1x02 as watched.
 function serveSiloHistory() {
-  server.use(http.get(WATCHED_SHOWS_URL, siloHistory));
+  servePaged({ url: WATCHED_SHOWS_URL, body: WatchedShowsSiloResponseMock });
 }
 
 // Under hide the two watched episodes leave; under fade the first of them fades.
@@ -238,24 +231,20 @@ describe('component: EpisodesBlock', () => {
     expect(heading()).toHaveTextContent('10 Episodes');
   });
 
-  it.each(FILTERED)(
-    'should show no episode under $filter before the history lands',
-    async ({ filter, shown }) => {
-      const history = holdRequest({
-        method: 'get',
-        url: WATCHED_SHOWS_URL,
-        answer: siloHistory,
-      });
-      openAt(`${SEASON_PATH}?${filter}=watched`);
+  // The user's data holds 1x01 as watched, rated and watchlisted.
+  it.each([
+    { state: 'rated', first: "1x02 Holston's Pick", left: 9 },
+    { state: 'watchlisted', first: "1x02 Holston's Pick", left: 9 },
+    { state: 'unwatched', first: '1x01 Freedom Day', left: 2 },
+  ])(
+    'should judge each episode by its own data under Hide $state',
+    async ({ state, first, left }) => {
+      serveSiloHistory();
+      openAt(`${SEASON_PATH}?hide=${state}`);
       const { container } = await renderBlock();
 
-      await history.requested;
-      await waitNegativeClaim();
-      const whileUnknown = fadeCells(container).length;
-      history.release();
-
-      await waitFor(() => shown(container));
-      expect(whileUnknown).toBe(0);
+      await waitFor(() => expect(fadeCells(container)).toHaveLength(left));
+      expect(rowTitles(container).at(0)).toBe(first);
     },
   );
 
@@ -279,22 +268,6 @@ describe('component: EpisodesBlock', () => {
 
       shown(container);
       refetch.release();
-      await waitFor(() => shown(container));
-    },
-  );
-
-  it.each(FILTERED)(
-    'should read a failed history read under $filter as error, and retry it',
-    async ({ filter, shown }) => {
-      serveSiloHistory();
-      failOnce(WATCHED_SHOWS_URL);
-      openAt(`${SEASON_PATH}?${filter}=watched`);
-      const { container } = await renderBlock();
-
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Retry' }),
-      );
-
       await waitFor(() => shown(container));
     },
   );

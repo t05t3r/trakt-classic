@@ -3,10 +3,9 @@
   import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import CountTitle from '$lib/components/text/CountTitle.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
   import * as m from '$lib/features/i18n/messages.ts';
-  import { findWatchedEpisode } from '$lib/features/media-actions/findWatchedEpisode.ts';
   import EpisodeFanartCard from '$lib/features/media-card/components/EpisodeFanartCard.svelte';
+  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
   import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
   import { isKnownDate } from '$lib/utils/date/isKnownDate.ts';
   import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
@@ -57,18 +56,10 @@
 
   const { show, status, count }: EpisodesBlockProps = $props();
 
-  const { historyStatus } = useUser();
   const hydrated = useHydrated();
 
-  const isWatched = (episode: EpisodeEntry) => {
-    if ($historyStatus.kind !== 'ready') return false;
-
-    return findWatchedEpisode({
-      history: $historyStatus.data,
-      showId: show.id,
-      episodeId: episode.id,
-    }) !== undefined;
-  };
+  const toCard = (episode: EpisodeEntry) =>
+    toMediaCard({ type: 'episode', show, episode });
 </script>
 
 {#snippet title()}
@@ -81,8 +72,7 @@
     {status}
     emptyText={m.text_episodes_empty()}
     sort={SORT}
-    {isWatched}
-    watchedStatus={$historyStatus}
+    {toCard}
     grid={GRID}
   >
     {#snippet item(episode)}

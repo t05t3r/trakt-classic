@@ -34,7 +34,7 @@
 
     display: block;
     width: 100%;
-    color: inherit;
+    color: var(--color-text-tertiary);
     text-align: start;
 
     &:focus-visible {

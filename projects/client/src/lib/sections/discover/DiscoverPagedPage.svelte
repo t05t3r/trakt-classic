@@ -29,9 +29,8 @@
     page,
     replacePage,
     states,
-    watched,
     hidesWatched,
-    setWatched,
+    setStates,
     setPeriod,
   } = useDiscoverParams(fromRune(() => view));
 
@@ -68,7 +67,7 @@
             own: m.text_discover_empty_list(),
           })}
           steps={toPageSteps({ pages: counts.pages, hrefOf })}
-          eye={{ value: $watched, onValueChange: setWatched }}
+          eye={{ states: $states, onChange: setStates }}
           onPeriodChange={setPeriod}
         />
       {/snippet}

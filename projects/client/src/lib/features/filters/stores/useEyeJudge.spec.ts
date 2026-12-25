@@ -2,10 +2,12 @@ import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import { toCalendarLine } from '$lib/features/calendar/toCalendarLine.ts';
 import {
   EYE_STATES,
+  type EyeState,
   type EyeStates,
 } from '$lib/features/filters/EYE_STATES.ts';
 import { useDrop } from '$lib/features/media-actions/stores/useDrop.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_DROP_SHOW } from '$mocks/data/media-actions/DEVS_DROP_SHOW.ts';
@@ -97,20 +99,44 @@ const STORES = [
   },
 ] as const;
 
-const NEEDED = STORES.flatMap((
-  { store, url, needing }: { store: string; url: string; needing: EyeStates },
-) =>
-  EYE_STATES.filter((state) => needing[state]).map((state) => ({
-    store,
-    url,
-    state,
-  }))
-);
+const progressOf = (progress: ProgressCount) => ({
+  progressOf: () => progress,
+});
+const COMPLETE = progressOf({ completed: 8, total: 8 });
+const RESET = progressOf({ completed: 0, total: 8 });
 
-async function renderJudge(initial: EyeStates = {}) {
+type NeededCase = {
+  store: string;
+  url: string;
+  state: EyeState;
+  sources?: Parameters<typeof useEyeJudge>[1];
+};
+
+const NEEDED: ReadonlyArray<NeededCase> = [
+  ...STORES.flatMap((
+    { store, url, needing }: { store: string; url: string; needing: EyeStates },
+  ) =>
+    EYE_STATES.filter((state) => needing[state]).map((state) => ({
+      store,
+      url,
+      state,
+    }))
+  ),
+  ...(['watching', 'unwatched'] as const).map((state) => ({
+    store: "history, beside a row's own counts,",
+    url: WATCHED_MOVIES_URL,
+    state,
+    sources: RESET,
+  })),
+];
+
+async function renderJudge(
+  initial: EyeStates = {},
+  sources?: Parameters<typeof useEyeJudge>[1],
+) {
   const states = new BehaviorSubject(initial);
   const { reading, ...rendered } = await renderStore(() => ({
-    reading: useEyeJudge(states),
+    reading: useEyeJudge(states, sources),
     user: useUser(),
     drop: useDrop(SILO_DROP_SHOW).drop,
     restore: useDrop(DEVS_DROP_SHOW).restore,
@@ -123,6 +149,20 @@ async function renderJudge(initial: EyeStates = {}) {
     reading,
     status: reading.pipe(map(({ judge }) => judge)),
   };
+}
+
+async function matchedStates(
+  { states, status }: Awaited<ReturnType<typeof renderJudge>>,
+  target: Target,
+  among: ReadonlyArray<EyeState> = EYE_STATES,
+) {
+  const seen: EyeState[] = [];
+  for (const state of among) {
+    states.next({ [state]: 'fade' });
+    const { data: judge } = await nextOf(status, 'ready');
+    if (judge({ card: { target } }) === 'fade') seen.push(state);
+  }
+  return seen;
 }
 
 describe('store: useEyeJudge', () => {
@@ -245,16 +285,8 @@ describe('store: useEyeJudge', () => {
     ])(
       'should match $name with $matched alone',
       async ({ target, matched }) => {
-        const { states, status } = await renderJudge();
-
-        const seen: string[] = [];
-        for (const state of EYE_STATES) {
-          states.next({ [state]: 'fade' });
-          const { data: judge } = await nextOf(status, 'ready');
-          if (judge({ card: { target } }) === 'fade') seen.push(state);
-        }
-
-        expect(seen).toEqual(matched);
+        expect(await matchedStates(await renderJudge(), target))
+          .toEqual(matched);
       },
     );
   });
@@ -331,10 +363,13 @@ describe('store: useEyeJudge', () => {
   });
 
   describe('the stores the set states need', () => {
-    it.each([
-      { name: 'no state', states: {} },
-      { name: 'the release states', states: RELEASE_STATES },
-    ])(
+    it.each(
+      [
+        { name: 'no state', states: {} },
+        { name: 'the release states', states: RELEASE_STATES },
+        { name: 'Self', states: { self: 'hide' } },
+      ] as const,
+    )(
       'should be ready at once under $name, with no request',
       async ({ states }) => {
         const { status, waitForLateRequests } = await renderJudge(states);
@@ -352,9 +387,9 @@ describe('store: useEyeJudge', () => {
 
     it.each(NEEDED)(
       'should read loading under $state until the $store is known',
-      async ({ url, state }) => {
+      async ({ url, state, sources }) => {
         const held = holdRequest({ method: 'get', url });
-        const { status } = await renderJudge({ [state]: 'hide' });
+        const { status } = await renderJudge({ [state]: 'hide' }, sources);
         const kinds = kindsOf(status);
 
         await held.requested;
@@ -368,9 +403,9 @@ describe('store: useEyeJudge', () => {
 
     it.each(NEEDED)(
       'should read the error of the $store under $state, and load it again on retry',
-      async ({ url, state }) => {
+      async ({ url, state, sources }) => {
         failOnce(url);
-        const { status } = await renderJudge({ [state]: 'hide' });
+        const { status } = await renderJudge({ [state]: 'hide' }, sources);
         const kinds = kindsOf(status);
 
         const failed = await nextOf(status, 'error');
@@ -436,6 +471,58 @@ describe('store: useEyeJudge', () => {
         'GET /sync/watchlist/all/rank/asc',
       ]);
     });
+  });
+
+  describe('a row with counts of its own', () => {
+    it('should match a complete row with Watched, with no request', async () => {
+      const { status, waitForLateRequests } = await renderJudge(
+        { watched: 'hide' },
+        COMPLETE,
+      );
+
+      const requests = await captureRequests(async () => {
+        expect(kindsOf(status)).toEqual(['ready']);
+        const { data: judge } = await nextOf(status, 'ready');
+        expect(judge({ card: { target: SILO_ACTIONS_TARGET } })).toBe('hide');
+        await waitForLateRequests();
+      });
+
+      expect(requests).toEqual([]);
+    });
+
+    it.each([
+      {
+        name: 'a complete row the history holds in part',
+        target: SILO_ACTIONS_TARGET,
+        sources: COMPLETE,
+        matched: 'watched',
+      },
+      {
+        name: 'a fully played show at 0 of 8',
+        target: DEVS_ACTIONS_TARGET,
+        sources: RESET,
+        matched: 'watching',
+      },
+      {
+        name: 'a show with no Play at 0 of 8',
+        target: { ...DEVS_ACTIONS_TARGET, id: NO_PLAY_ID },
+        sources: RESET,
+        matched: 'unwatched',
+      },
+    ])(
+      'should match $name with $matched alone of the watch states',
+      async ({ target, sources, matched }) => {
+        const rendered = await renderJudge({}, sources);
+
+        expect(
+          await matchedStates(rendered, target, [
+            'watched',
+            'watching',
+            'unwatched',
+          ]),
+        ).toEqual([matched]);
+      },
+    );
   });
 
   it('should carry the states each judge answers, with no load between a fade and a hide', async () => {

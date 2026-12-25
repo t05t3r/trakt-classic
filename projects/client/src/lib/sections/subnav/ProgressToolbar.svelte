@@ -29,7 +29,7 @@
 
   const filters = $derived(params.filters);
   const sortFacts = $derived(params.sortFacts);
-  const watched = $derived(params.watched);
+  const states = $derived(params.states);
 
   const isViewChanged = $derived($filters.view !== DEFAULT_PROGRESS_VIEW);
 
@@ -93,6 +93,6 @@
     />
   {/snippet}
   {#snippet end()}
-    <WatchedFilterMenu value={$watched} onValueChange={params.setWatched} />
+    <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>

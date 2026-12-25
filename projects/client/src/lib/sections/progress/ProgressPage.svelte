@@ -4,6 +4,7 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import ListOwner from '$lib/features/lists/components/ListOwner.svelte';
   import ListPosterFan from '$lib/features/lists/components/ListPosterFan.svelte';
+  import type { ProgressReading } from '$lib/features/progress/ProgressReading.ts';
   import {
     type ProgressItemsValues,
     useProgressItems,
@@ -21,13 +22,21 @@
   const { filters }: { filters: string } = $props();
 
   const toEmptyText = (
-    { filters, show, list, hidesCompleted }: ProgressItemsValues,
+    { filters, hidden, show, list }: ProgressItemsValues,
+    reading: ProgressReading | undefined,
   ) => {
+    const isEmptiedByHide = reading?.isEmptiedByHide ?? false;
+    const isDropped = filters.view === 'dropped';
+    const hidesWatchedAtMost = Object.keys(hidden)
+      .every((state) => state === 'watched');
+
+    if (isEmptiedByHide && (isDropped || !hidesWatchedAtMost)) {
+      return m.text_lists_empty_filtered();
+    }
+    if (isDropped) return m.list_placeholder_dropped_shows();
     if (show !== null) return m.text_progress_empty_show();
     if (list !== null) return m.text_progress_empty_list();
-    // Hide filters the dropped rows before they are read, so an empty read cannot tell why.
-    if (filters.view === 'dropped') return m.list_placeholder_dropped_shows();
-    if (hidesCompleted) return m.text_progress_empty_hidden();
+    if (isEmptiedByHide) return m.text_progress_empty_hidden();
 
     return m.text_progress_empty_watched();
   };
@@ -35,7 +44,7 @@
   const params = useProgressParams(fromRune(() => filters));
   const values = combineLatest({
     filters: params.filters,
-    hidesCompleted: params.hidesCompleted,
+    hidden: params.hidden,
     show: params.show,
     list: params.list,
     page: params.page,
@@ -51,7 +60,7 @@
   const readItems = (current: ProgressItemsValues) =>
     useProgressItems({
       values: current,
-      watched: params.watched,
+      states: params.states,
       replacePage: params.replacePage,
     });
 

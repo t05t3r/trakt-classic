@@ -56,7 +56,7 @@
   const sortFacts = $derived(params.sortFacts);
   const type = $derived(params.type);
   const genre = $derived(params.genre);
-  const watchedFilter = $derived(params.watched);
+  const states = $derived(params.states);
 
   // A List's own sort in a key the menu lacks leads the menu as List order.
   const sortChoices = $derived.by(() => {
@@ -164,9 +164,6 @@
     />
   {/snippet}
   {#snippet end()}
-    <WatchedFilterMenu
-      value={$watchedFilter}
-      onValueChange={params.setWatched}
-    />
+    <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>

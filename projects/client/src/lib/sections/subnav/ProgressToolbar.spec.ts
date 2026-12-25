@@ -10,10 +10,13 @@ import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
+import { readCheckedMenuCheckboxes } from '$test/beds/menus/readCheckedMenuCheckboxes.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
@@ -206,22 +209,22 @@ describe('section: ProgressToolbar', () => {
   });
 
   describe('eye', () => {
-    it('should show the filter the URL holds', async () => {
+    it('should show the state the URL holds', async () => {
       await renderToolbar({ search: '?hide_completed=true' });
 
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      expect(readCheckedMenuRow()).toBe('Hide watched');
+      expect(readCheckedMenuCheckboxes()).toEqual(['Hide Watched']);
     });
 
-    it('should replace the URL on a pick, leaving the panel open outside it', async () => {
+    it('should replace the URL on a press of a toggle, leaving the panel open outside it', async () => {
       const { container } = await renderToolbar({ search: '?page=2' });
       expect(container.querySelector('.toolbar-panel'))
-        .not.toContainElement(button('Filters'));
+        .not.toContainElement(button('Fade or hide'));
       await userEvent.click(button('Options'));
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Fade watched');
+      await pressMenuCheckbox('Fade Watched');
 
       await waitFor(() => expectOneReplace());
       expect(lastReplace()).toBe(`${PROGRESS_PATH}?page=2&fade=watched`);
@@ -294,7 +297,7 @@ describe('section: ProgressToolbar', () => {
         'View: Watched',
         'Sort: Watched Date',
         'Sort direction',
-        'Filters',
+        'Fade or hide',
       ]);
     });
 
@@ -313,7 +316,7 @@ describe('section: ProgressToolbar', () => {
       const { container } = await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
-      expect(panel).not.toContainElement(button('Filters'));
+      expect(panel).not.toContainElement(button('Fade or hide'));
       expect(panel).not.toContainElement(
         container.querySelector('.trakt-count-stat'),
       );

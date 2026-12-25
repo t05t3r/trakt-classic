@@ -63,14 +63,14 @@ describe('component: SearchFrame', () => {
   it('should pass the rest of its props to the frame around the results', () => {
     renderFrame({
       controls,
-      eye: { value: null, onValueChange: NOOP_FN },
+      eye: { states: {}, onChange: NOOP_FN },
       next: { href: '/search?page=2', label: 'Next page' },
     });
 
     expect(screen.getByText('Results')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lists: All lists' }))
       .toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Filters' }))
+    expect(screen.getByRole('button', { name: 'Fade or hide' }))
       .toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Next page' }))
       .toHaveAttribute('href', '/search?page=2');

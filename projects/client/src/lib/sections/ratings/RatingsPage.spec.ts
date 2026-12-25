@@ -11,8 +11,8 @@ import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsR
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -344,9 +344,9 @@ describe('section: RatingsPage', () => {
     it('should stay open when the eye writes', async () => {
       await renderPage();
       await userEvent.click(gear());
-      await openMenuByClick('Filters', 'Filters');
+      await openEyeMenu();
 
-      await pickMenuRadio('Fade watched');
+      await pressMenuCheckbox('Fade Watched');
 
       await waitFor(() =>
         expect(lastReplace()).toBe(`${RATINGS_PATH}?fade=watched`)

@@ -2,6 +2,7 @@ import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
+import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
@@ -160,11 +161,11 @@ describe('store: useListParams', () => {
       });
     });
 
-    it('should read ?hide=watched as the watched filter hide', async () => {
+    it('should read ?hide=watched as Watched hidden', async () => {
       openAt(`${WATCHLIST_PATH}?hide=watched`);
       const params = await renderWatchlistParams();
 
-      expect(await readKnown(params.watched)).toBe('hide');
+      expect(await readKnown(params.states)).toEqual({ watched: 'hide' });
     });
   });
 
@@ -255,14 +256,18 @@ describe('store: useListParams', () => {
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`);
     });
 
-    it('should set the watched filter and keep the page', async () => {
+    it('should set the states and keep the page', async () => {
       openAt(`${WATCHLIST_PATH}?page=3&fade=watched`);
-      const { setWatched } = await renderWatchlistParams();
+      const { setStates } = await renderWatchlistParams();
 
-      await setWatched('hide');
+      await setStates(
+        withEyeStates({ watched: 'hide', dropped: 'hide' }),
+      );
 
       expectOneReplace();
-      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?page=3&hide=watched`);
+      expect(lastReplace()).toBe(
+        `${WATCHLIST_PATH}?page=3&hide=watched,dropped`,
+      );
     });
   });
 

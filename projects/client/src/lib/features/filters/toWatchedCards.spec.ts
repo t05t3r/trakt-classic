@@ -3,6 +3,7 @@ import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { CalendarCardData } from '$lib/features/calendar/toCalendarCard.ts';
 import { toCalendarLine } from '$lib/features/calendar/toCalendarLine.ts';
 import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
+import type { EyeMode } from '$lib/features/filters/EYE_STATES.ts';
 import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
@@ -15,7 +16,6 @@ import { movieOn } from '$test/beds/calendar/movieOn.ts';
 import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import type { TargetCard } from './stores/useEyeJudge.ts';
-import type { WatchedFilter } from './stores/useWatchedFilter.ts';
 import { toWatchedCards } from './toWatchedCards.ts';
 
 const MATCHED_EPISODE = SILO_EPISODE_ACTIONS_TARGET.id;
@@ -29,7 +29,7 @@ const ENTRIES = [
   movieOn(UNMATCHED_MOVIE, '2026-07-09'),
 ];
 
-const judgeOf = (mode: WatchedFilter | null) =>
+const judgeOf = (mode: EyeMode | null) =>
   ({
     kind: 'ready',
     data: ({ card }: TargetCard) =>

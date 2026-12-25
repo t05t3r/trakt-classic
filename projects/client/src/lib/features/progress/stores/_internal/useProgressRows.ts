@@ -12,6 +12,7 @@ import {
   type PendingDropLookup,
   usePendingDrops,
 } from '$lib/features/media-actions/stores/usePendingDrops.ts';
+import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import { partitionByDropped } from '$lib/features/progress/_internal/partitionByDropped.ts';
 import { sortProgressRows } from '$lib/features/progress/_internal/sortProgressRows.ts';
 import {
@@ -20,7 +21,7 @@ import {
 } from '$lib/features/progress/_internal/toListRows.ts';
 import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
-import type { ProgressListEntry } from '$lib/features/progress/ProgressReading.ts';
+import type { CardedProgressEntry } from '$lib/features/progress/ProgressReading.ts';
 import { useListShows } from '$lib/features/progress/stores/_internal/useListShows.ts';
 import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
@@ -30,7 +31,6 @@ import {
   watchedShowsProgressQuery,
 } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
 import { dedupe } from '$lib/utils/array/dedupe.ts';
-import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
 import { combineLatest, map, type Observable, of } from 'rxjs';
 
 type ProgressRowsReads = [
@@ -48,7 +48,6 @@ const dedupeShows = (rows: ReadonlyArray<WatchedShowProgress>) =>
 
 export type ProgressRowsValues = Readonly<{
   filters: ProgressFilters;
-  hidesCompleted: boolean;
   show: number | null;
   // Narrows the rows to the list's shows, and adds the ones never started.
   list: ProgressListFilter | null;
@@ -57,8 +56,8 @@ export type ProgressRowsValues = Readonly<{
 // Loading until the dropped list is known too, so a dropped show's row never shows and then leaves.
 function toRowsStatus(
   [rows, dropped, isPending, list]: ProgressRowsReads,
-  { filters, hidesCompleted, show }: Omit<ProgressRowsValues, 'list'>,
-): NeverEmptyStatus<ReadonlyArray<ProgressListEntry>> {
+  { filters, show }: Omit<ProgressRowsValues, 'list'>,
+): NeverEmptyStatus<ReadonlyArray<CardedProgressEntry>> {
   const failed = toFailedStatus([rows, dropped, list]);
   if (failed) return failed;
   if (
@@ -67,14 +66,11 @@ function toRowsStatus(
     return LOADING_STATUS;
   }
 
-  // Before a served row leaves for Hide or a Drop, or its show would come back as an added one.
+  // Before a served row leaves for a Drop, or its show would come back as an added one.
   const listed = list.data === null
     ? rows.data
     : toListRows({ served: rows.data, list: list.data });
-  const shown = listed.filter((row) =>
-    (show === null || row.show.id === show) &&
-    !(hidesCompleted && isProgressComplete(row))
-  );
+  const shown = listed.filter((row) => show === null || row.show.id === show);
   const partition = partitionByDropped({
     rows: shown,
     dropped: dropped.data,
@@ -84,18 +80,23 @@ function toRowsStatus(
   const { view, sort } = filters;
   const { direction } = toSortFacts(sort, PROGRESS_SORTS[view]);
 
+  const sorted = sortProgressRows({
+    rows: partition[view],
+    sort: { by: sort.by, how: direction },
+  });
+
   return {
     kind: 'ready',
-    data: sortProgressRows({
-      rows: partition[view],
-      sort: { by: sort.by, how: direction },
-    }),
+    data: sorted.map((entry) => ({
+      entry,
+      card: toMediaCard({ type: 'show', show: entry.show }),
+    })),
   };
 }
 
 export function useProgressRows(
   { list, ...values }: ProgressRowsValues,
-): Observable<NeverEmptyStatus<ReadonlyArray<ProgressListEntry>>> {
+): Observable<NeverEmptyStatus<ReadonlyArray<CardedProgressEntry>>> {
   return combineLatest([
     // Emptiness waits for the filters and the partition.
     useSnapshotStatus(watchedShowsProgressQuery(), { select: dedupeShows }),

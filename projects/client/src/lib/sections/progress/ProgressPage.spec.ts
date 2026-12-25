@@ -28,6 +28,7 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { posterStackSources } from '$test/beds/media/posterStackSources.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
@@ -145,12 +146,14 @@ const EMPTY_HIDDEN = 'Every show is complete — nothing to hide.';
 const EMPTY_SHOW = "This show isn't in your watched progress.";
 const EMPTY_LIST = 'No show from this list is in your progress.';
 const EMPTY_DROPPED = "You haven't dropped any shows.";
+const EMPTY_FILTERED = 'Nothing matches these filters.';
 const EMPTY_TEXTS = [
   EMPTY_WATCHED,
   EMPTY_HIDDEN,
   EMPTY_SHOW,
   EMPTY_LIST,
   EMPTY_DROPPED,
+  EMPTY_FILTERED,
 ];
 
 const LIST_SEARCH = `?list=${
@@ -169,6 +172,13 @@ const expectNoStats = () => {
   expect(queryCountStat('shows')).toBeNull();
 };
 
+const expectEmptyText = async (text: string) => {
+  expect(await screen.findByText(text)).toBeVisible();
+  EMPTY_TEXTS.filter((other) => other !== text).forEach((other) =>
+    expect(screen.queryByText(other)).toBeNull()
+  );
+};
+
 const busy = (container: HTMLElement) =>
   container.querySelector('[aria-busy="true"]');
 
@@ -183,14 +193,14 @@ describe('section: ProgressPage', () => {
     serveRows();
     const page = await renderPage({ follows: true });
     // page.url is shared, so a second instance's write moves the page's eye.
-    const { setWatched } = await renderStore(() =>
+    const { setStates } = await renderStore(() =>
       useProgressParams(valueObservable(''))
     );
     await waitFor(() =>
       expect(rowTitles(page.container)).toEqual(['Silo', 'Devs'])
     );
 
-    return { ...page, setWatched };
+    return { ...page, setStates };
   };
 
   it('should title the document Progress', async () => {
@@ -260,14 +270,14 @@ describe('section: ProgressPage', () => {
     );
 
     it('should fade the complete row on a fade toggle, with no new read of the rows, the same list and no busy state', async () => {
-      const { container, waitForLateRequests, setWatched } =
+      const { container, waitForLateRequests, setStates } =
         await renderListed();
       const list = container.querySelector('.trakt-progress-list');
       // Past the age at which a new observer of the rows would refetch them.
       ageLoadedData();
 
       const requests = await captureRequests(async () => {
-        await setWatched('fade');
+        await setStates(withEyeStates({ watched: 'fade' }));
         await waitFor(() =>
           expect(fadedRows(container)).toEqual([false, true])
         );
@@ -287,7 +297,8 @@ describe('section: ProgressPage', () => {
     it.each([
       {
         name: 'Hide taking the complete row off',
-        change: ({ setWatched }: Listed) => setWatched('hide'),
+        change: ({ setStates }: Listed) =>
+          setStates(withEyeStates({ watched: 'hide' })),
         titles: ['Silo'],
       },
       {
@@ -328,13 +339,55 @@ describe('section: ProgressPage', () => {
         name: 'no show while hiding',
         search: '?hide_completed=true',
         body: [],
-        text: EMPTY_HIDDEN,
+        text: EMPTY_WATCHED,
+      },
+      {
+        name: 'no show while hiding by another state',
+        search: '?hide=rated',
+        body: [],
+        text: EMPTY_WATCHED,
       },
       {
         name: 'every show complete while hiding',
         search: '?hide_completed=true',
         body: [DEVS_ROW],
         text: EMPTY_HIDDEN,
+      },
+      {
+        name: 'every show complete while hiding and fading',
+        search: '?hide_completed=true&fade=rated',
+        body: [DEVS_ROW],
+        text: EMPTY_HIDDEN,
+      },
+      {
+        name: 'every show hidden by another state',
+        search: '?hide=rated',
+        body: [SILO_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'every show hidden by Watched and another state',
+        search: '?hide_completed=true&hide=rated',
+        body: [SILO_ROW, DEVS_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a complete show of its own page while hiding',
+        search: `?show=${ShowDevsResponseMock.ids.trakt}&hide_completed=true`,
+        body: [DEVS_ROW],
+        text: EMPTY_SHOW,
+      },
+      {
+        name: 'a show of its own page hidden by another state',
+        search: `?show=${SILO.id}&hide=rated`,
+        body: [SILO_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a show matching no row while hiding by another state',
+        search: '?show=4242&hide=rated',
+        body: [SILO_ROW],
+        text: EMPTY_SHOW,
       },
       {
         name: 'a show matching no row',
@@ -375,10 +428,7 @@ describe('section: ProgressPage', () => {
       });
       await renderPage({ search });
 
-      expect(await screen.findByText(text)).toBeVisible();
-      EMPTY_TEXTS.filter((other) => other !== text).forEach((other) =>
-        expect(screen.queryByText(other)).toBeNull()
-      );
+      await expectEmptyText(text);
     });
   });
 
@@ -873,21 +923,39 @@ describe('section: ProgressPage', () => {
     });
 
     it.each([
-      { name: 'no dropped show', search: '', dropped: [] },
+      {
+        name: 'no dropped show',
+        search: '',
+        dropped: [],
+        text: EMPTY_DROPPED,
+      },
+      {
+        name: 'no dropped show while hiding',
+        search: '?hide_completed=true&hide=rated',
+        dropped: [],
+        text: EMPTY_DROPPED,
+      },
       {
         name: 'Hide taking every dropped row off',
         search: '?hide_completed=true',
         dropped: [DEVS_DROPPED],
+        text: EMPTY_FILTERED,
       },
-    ])('should give its own copy for $name', async ({ search, dropped }) => {
-      serveDropped({ dropped });
-      await renderDropped(search);
+      {
+        name: 'another state taking every dropped row off',
+        search: '?hide=dropped',
+        dropped: [DEVS_DROPPED],
+        text: EMPTY_FILTERED,
+      },
+    ])(
+      'should give its own copy for $name',
+      async ({ search, dropped, text }) => {
+        serveDropped({ dropped });
+        await renderDropped(search);
 
-      expect(await screen.findByText(EMPTY_DROPPED)).toBeVisible();
-      EMPTY_TEXTS.filter((other) => other !== EMPTY_DROPPED).forEach((other) =>
-        expect(screen.queryByText(other)).toBeNull()
-      );
-    });
+        await expectEmptyText(text);
+      },
+    );
 
     it.each([
       { read: 'progress', url: WATCHED_PROGRESS_URL },
@@ -926,12 +994,12 @@ describe('section: ProgressPage', () => {
         follows: true,
       });
       // page.url is shared, so a second instance's write moves the page's.
-      const { setWatched } = await renderStore(() =>
+      const { setStates } = await renderStore(() =>
         useProgressParams(valueObservable('dropped'))
       );
       await waitFor(() => expect(rows(container)).toHaveLength(1));
 
-      await setWatched('hide');
+      await setStates(withEyeStates({ watched: 'hide' }));
 
       await waitFor(() =>
         expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE)
