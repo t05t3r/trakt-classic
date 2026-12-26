@@ -6,6 +6,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { UserRatingsMappedMock } from '$mocks/data/users/mapped/UserRatingsMappedMock.ts';
+import { RATINGS_MOVIE_ROW } from '$mocks/data/users/RATINGS_MOVIE_ROW.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsResponseMock.ts';
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
@@ -26,9 +27,6 @@ import { describe, expect, it } from 'vitest';
 import { userRatingsQuery } from './userRatingsQuery.ts';
 
 const ALL_RATINGS = '1,2,3,4,5,6,7,8,9,10';
-const HERETIC_ROW = assertDefined(
-  UserRatingsResponseMock.find((row) => row.type === 'movie'),
-);
 const SEASON_ROW = assertDefined(
   UserRatingsResponseMock.find((row) => row.type === 'season'),
 );
@@ -200,7 +198,7 @@ describe('userRatingsQuery', () => {
     });
 
     it('should refetch the ratings page when useRating rates a title', async () => {
-      const rows: RatedItemResponse[] = [HERETIC_ROW];
+      const rows: RatedItemResponse[] = [RATINGS_MOVIE_ROW];
       servePaged({ url: USER_RATINGS_URL, body: rows });
       const { rate, page } = await renderStore(() => ({
         ...useRating(MATRIX),

@@ -2,6 +2,7 @@ import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
+import { REPAGING_CHANGES } from '$test/beds/filters/REPAGING_CHANGES.ts';
 import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -167,6 +168,16 @@ describe('store: useListParams', () => {
 
       expect(await readKnown(params.states)).toEqual({ watched: 'hide' });
     });
+
+    it('should read the hidden states apart, each of them a change of the rows', async () => {
+      openAt(`${WATCHLIST_PATH}?fade=watched&hide=dropped,rated`);
+      const params = await renderWatchlistParams();
+
+      expect(await readKnown(params.hidden)).toEqual({
+        dropped: 'hide',
+        rated: 'hide',
+      });
+    });
   });
 
   describe('writing', () => {
@@ -256,19 +267,18 @@ describe('store: useListParams', () => {
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`);
     });
 
-    it('should set the states and keep the page', async () => {
-      openAt(`${WATCHLIST_PATH}?page=3&fade=watched`);
-      const { setStates } = await renderWatchlistParams();
+    it.each(REPAGING_CHANGES)(
+      'should replace $search with $next in one replace on $change',
+      async ({ search, to, next }) => {
+        openAt(`${WATCHLIST_PATH}${search}`);
+        const { setStates } = await renderWatchlistParams();
 
-      await setStates(
-        withEyeStates({ watched: 'hide', dropped: 'hide' }),
-      );
+        await setStates(withEyeStates(to));
 
-      expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${WATCHLIST_PATH}?page=3&hide=watched,dropped`,
-      );
-    });
+        expectOneReplace();
+        expect(lastReplace()).toBe(`${WATCHLIST_PATH}${next}`);
+      },
+    );
   });
 
   describe('with a default', () => {

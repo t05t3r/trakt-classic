@@ -1,4 +1,7 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import {
+  EYE_STATES,
+  type EyeStates,
+} from '$lib/features/filters/EYE_STATES.ts';
 import {
   type EyeUpdate,
   useWatchedFilter,
@@ -23,6 +26,8 @@ export type RatingsParams = PageParam & {
   type: Observable<RatingsTypeFilter>;
   rating: Observable<RatingFilter>;
   states: Observable<EyeStates>;
+  // Every hidden state, since a Hide is made before the ratings are paged.
+  hidden: Observable<EyeStates>;
   setType(type: RatingsTypeFilter): Promise<void>;
   setRating(rating: RatingFilter): Promise<void>;
   setStates(update: EyeUpdate): Promise<void>;
@@ -30,7 +35,9 @@ export type RatingsParams = PageParam & {
 
 export function useRatingsParams(filters: Observable<string>): RatingsParams {
   const { page, replacePage } = usePageParam();
-  const { states, set: setStates } = useWatchedFilter();
+  const { states, hidden, set: setStates } = useWatchedFilter({
+    repaging: EYE_STATES,
+  });
   const slots = filters.pipe(map(toRatingsFilters));
 
   const pushSlot = (
@@ -44,6 +51,7 @@ export function useRatingsParams(filters: Observable<string>): RatingsParams {
     type: slots.pipe(map(({ type }) => type), distinctUntilChanged()),
     rating: slots.pipe(map(({ rating }) => rating), distinctUntilChanged()),
     states,
+    hidden,
     page,
     setType: (type) => pushSlot({ type }),
     setRating: (rating) => pushSlot({ rating }),

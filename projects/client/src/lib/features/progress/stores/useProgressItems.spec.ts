@@ -809,6 +809,7 @@ describe('store: useProgressItems', () => {
                   sort: { by: 'rank', how: 'asc' },
                   type: 'show',
                   genre: null,
+                  hidden: {},
                   page: 1,
                 },
               }).reading,

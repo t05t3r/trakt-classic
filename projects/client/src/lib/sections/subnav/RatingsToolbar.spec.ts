@@ -198,14 +198,24 @@ describe('section: RatingsToolbar', () => {
   });
 
   describe('eye', () => {
-    it('should replace the URL on a press of a toggle, keeping the page', async () => {
+    it('should replace the URL on a press of a Fade toggle, keeping the page', async () => {
+      await renderToolbar({ search: '?page=2' });
+      await openEyeMenu();
+
+      await pressMenuCheckbox('Fade Watched');
+
+      await waitFor(() => expectOneReplace());
+      expect(lastReplace()).toBe(`${RATINGS_PATH}?page=2&fade=watched`);
+    });
+
+    it('should replace the URL on a press of a Hide toggle, dropping the page', async () => {
       await renderToolbar({ search: '?page=2' });
       await openEyeMenu();
 
       await pressMenuCheckbox('Hide Watched');
 
       await waitFor(() => expectOneReplace());
-      expect(lastReplace()).toBe(`${RATINGS_PATH}?page=2&hide=watched`);
+      expect(lastReplace()).toBe(`${RATINGS_PATH}?hide=watched`);
     });
 
     it('should show the state the URL holds', async () => {

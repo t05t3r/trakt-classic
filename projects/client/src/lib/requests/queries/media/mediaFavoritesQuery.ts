@@ -73,6 +73,7 @@ export const mediaFavoritesQuery = defineInfiniteQuery({
     params.slug,
     params.type,
     params.page,
+    params.limit,
     params.sortBy,
     params.sortHow,
     ...getGlobalFilterDependencies(params.filter),

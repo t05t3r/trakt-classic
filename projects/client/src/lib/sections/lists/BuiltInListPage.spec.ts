@@ -3,10 +3,12 @@ import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
@@ -18,13 +20,13 @@ import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
-import { movieListItem } from '$test/beds/request/movieListItem.ts';
-import { pageIds } from '$test/beds/request/pageIds.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import {
   pagedResponse,
@@ -32,6 +34,8 @@ import {
 } from '$test/beds/request/pagedResponse.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
+import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
+import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -48,28 +52,28 @@ type RenderPageParams =
   & { list?: keyof typeof PATHS }
   & (
     | { search?: string; follows?: never }
-    // page.url then follows each replace the page makes.
-    | { search?: never; follows: true }
+    // page.url then follows each replace the page makes from `search`.
+    | { search?: `?${string}`; follows: true }
   );
 
 async function renderPage(
-  { list = 'watchlist', search = '', follows }: RenderPageParams = {},
+  { list = 'watchlist', search, follows }: RenderPageParams = {},
 ) {
   if (follows) {
-    followNavigations(PATHS[list]);
+    followNavigations(PATHS[list], search);
   } else {
-    openAt(`${PATHS[list]}${search}`);
+    openAt(`${PATHS[list]}${search ?? ''}`);
   }
   const { container, userLoaded, hooks } = renderComponent(BuiltInListPage, {
     props: { list, slug: SLUG },
-    factory: useWaitForLateRequests,
+    factory: () => ({
+      waitForLateRequests: useWaitForLateRequests(),
+      invalidate: useInvalidator().invalidate,
+    }),
   });
   await userLoaded;
 
-  return {
-    container,
-    waitForLateRequests: async () => (await hooks)(),
-  };
+  return { container, ...await hooks };
 }
 
 function serveFavorites(params: PagedResponseParams) {
@@ -346,51 +350,32 @@ describe('section: BuiltInListPage', () => {
           .toBeVisible();
       });
 
-      it.each(
-        [
-          {
-            search: '?hide=watched',
-            pageCount: 1,
-            text: 'Nothing matches these filters.',
-          },
-          {
-            search: '?hide=watched',
-            pageCount: 3,
-            text: 'Nothing on this page matches these filters.',
-          },
-          {
-            search: '?display=movie&hide=watched',
-            pageCount: 3,
-            text: 'Nothing on this page matches these filters.',
-          },
-        ],
-      )(
-        'should say "$text" once $search removes every card of a page of $pageCount',
-        async ({ search, pageCount, text }) => {
+      it.each([
+        { search: '?hide=watched', pageCount: 1 },
+        { search: '?hide=watched', pageCount: 3 },
+        { search: '?display=movie&hide=watched', pageCount: 3 },
+      ])(
+        'should show the filtered empty text once $search removes every card of a watchlist read in $pageCount',
+        async ({ search, pageCount }) => {
           serveWatchlist({ body: WatchedWatchlistResponseMock, pageCount });
           await renderPage({ search });
 
-          expect(await screen.findByText(text)).toBeVisible();
+          expect(await screen.findByText('Nothing matches these filters.'))
+            .toBeVisible();
           expect(screen.queryByText('Your watchlist is empty.')).toBeNull();
         },
       );
 
-      it('should put an empty page of several down to the hide, not to the genre filter', async () => {
-        // Under a genre the pages come from a count of every item.
+      it('should show the filtered empty text once a hide removes every card of a genre', async () => {
         serveTwoPages({
           url: USER_WATCHLIST_URL,
-          first: pageIds({ page: 1, pageSize: LIST_PAGE_SIZE + 1 }).map(
-            movieListItem,
-          ),
-          second: () => pagedResponse({ body: [] }),
+          first: WatchedWatchlistResponseMock,
+          second: [],
         });
-        await renderPage({ search: '?genres=drama&hide=released' });
+        await renderPage({ search: '?genres=drama&hide=watched' });
 
-        expect(
-          await screen.findByText(
-            'Nothing on this page matches these filters.',
-          ),
-        ).toBeVisible();
+        expect(await screen.findByText('Nothing matches these filters.'))
+          .toBeVisible();
       });
 
       it('should show the empty text for an empty watchlist under a hide', async () => {
@@ -400,6 +385,53 @@ describe('section: BuiltInListPage', () => {
         expect(await screen.findByText('Your watchlist is empty.'))
           .toBeVisible();
       });
+    });
+
+    it('should drop a late page in one replace on a Hide, and page and count the whole watchlist', async () => {
+      serveWatchlist({
+        body: PartlyWatchedWatchlistResponseMock,
+        page: 3,
+        pageCount: 3,
+        itemCount: 300,
+      });
+      const { container, waitForLateRequests } = await renderPage({
+        search: '?page=3',
+        follows: true,
+      });
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
+      serveWatchlist({ body: PartlyWatchedWatchlistResponseMock });
+      await openEyeMenu();
+
+      await pressMenuCheckbox('Hide Watched');
+
+      await waitFor(() =>
+        expect(posterCardNames(container)).toEqual(['Se7en'])
+      );
+      await waitForLateRequests();
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched`);
+      expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
+        .toEqual([]);
+      expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
+      expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/);
+    });
+
+    it('should settle a write once a Hide is cleared and its whole read has gone', async () => {
+      serveWatchlist({ body: PartlyWatchedWatchlistResponseMock });
+      const { container, invalidate } = await renderPage({
+        search: '?hide=watched',
+        follows: true,
+      });
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
+      await openEyeMenu();
+      const { passReadGrace } = fakeReadGrace();
+
+      await pressMenuCheckbox('Hide Watched');
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
+      await passReadGrace();
+
+      await expect(invalidate(InvalidateAction.Watchlisted('movie'))).resolves
+        .toBeUndefined();
     });
 
     it('should replace a page past the last with the last page', async () => {

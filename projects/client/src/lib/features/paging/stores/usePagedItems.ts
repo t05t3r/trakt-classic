@@ -58,7 +58,7 @@ export type PagedReading<E, C extends PagedCard> =
     pages: Readonly<{ current: number; total: number | undefined }>;
     itemCount: number | undefined;
     cover: ImageUrl | undefined;
-    // The page's entries once it has landed, the hidden ones included.
+    // Once landed, the entries read: a page's or the whole list's, the hidden ones included.
     entries: ReadonlyArray<E> | undefined;
     meta: PageMeta | undefined;
   }>;

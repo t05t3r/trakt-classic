@@ -5,6 +5,7 @@ import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import { RATINGS_ROUTE } from '$mocks/data/navigation/RATINGS_ROUTE.ts';
 import { SHOW_ROUTE } from '$mocks/data/navigation/SHOW_ROUTE.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
+import { REPAGING_CHANGES } from '$test/beds/filters/REPAGING_CHANGES.ts';
 import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
@@ -200,19 +201,28 @@ describe('store: useRatingsParams', () => {
       });
     });
 
-    it('should replace the states and keep the page', async () => {
-      openAt(`${RATINGS_PATH}/movies/8?page=3&fade=watched`);
-      const { setStates } = await renderParams('movies/8');
+    it('should read the hidden states apart, each of them a change of the rows', async () => {
+      openAt(`${RATINGS_PATH}?fade=watched&hide=dropped,rated`);
+      const params = await renderParams();
 
-      await setStates(
-        withEyeStates({ watched: 'hide', dropped: 'hide' }),
-      );
-
-      expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${RATINGS_PATH}/movies/8?page=3&hide=watched,dropped`,
-      );
+      expect(await readKnown(params.hidden)).toEqual({
+        dropped: 'hide',
+        rated: 'hide',
+      });
     });
+
+    it.each(REPAGING_CHANGES)(
+      'should replace $search with $next in one replace on $change',
+      async ({ search, to, next }) => {
+        openAt(`${RATINGS_PATH}/movies/8${search}`);
+        const { setStates } = await renderParams('movies/8');
+
+        await setStates(withEyeStates(to));
+
+        expectOneReplace();
+        expect(lastReplace()).toBe(`${RATINGS_PATH}/movies/8${next}`);
+      },
+    );
   });
 
   describe('page', () => {

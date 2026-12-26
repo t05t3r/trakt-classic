@@ -1,6 +1,7 @@
 import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
 import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
 import type { SortBy } from '$lib/models/SortBy.ts';
+import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -13,6 +14,7 @@ export type ListReadParams<T extends string> = {
   type?: T;
   sortBy?: SortBy;
   sortHow?: SortDirection;
+  limit?: number;
   genres?: string;
 };
 
@@ -73,6 +75,19 @@ export function describeListReadQuery<T extends string, E>({
           page: '1',
         }),
       ]);
+    });
+
+    it('should ask for the limit it is given', async () => {
+      const searches = recordSearches(url, response);
+
+      await readList({ limit: MAX_PAGE_LIMIT });
+
+      expect(searches.map((search) => search.get('limit'))).toEqual(['250']);
+    });
+
+    it('should cache a read at another limit apart', () => {
+      expect(query({ limit: MAX_PAGE_LIMIT }).queryKey)
+        .not.toEqual(query({}).queryKey);
     });
 
     it('should send the genre filter', async () => {

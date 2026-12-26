@@ -36,6 +36,7 @@ export const listItemsQuery = defineInfiniteQuery({
     params.sortBy,
     params.sortHow,
     params.page,
+    params.limit,
     ...getGlobalFilterDependencies(params.filter),
   ],
   request: listItemsRequest,
