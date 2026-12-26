@@ -4,7 +4,14 @@
   import type { IconButtonProps } from './_internal/IconButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
-  const { label, icon: Glyph, blocked, ...rest }: IconButtonProps = $props();
+  const {
+    label,
+    tooltip = label,
+    icon: Glyph,
+    glyphColor = 'help',
+    blocked,
+    ...rest
+  }: IconButtonProps = $props();
 
   const blockedState = $derived(toBlockedState({ label, blocked }));
 </script>
@@ -17,9 +24,9 @@
   class:is-blocked={blockedState.isBlocked}
   aria-label={blockedState.name ?? label}
   {...blockedState.isBlocked ? INERT_TRIGGER_PROPS : {}}
-  {@attach hint(() => blockedState.hint ?? { content: label })}
+  {@attach hint(() => blockedState.hint ?? { content: tooltip })}
 >
-  <Glyph class="icon-button-glyph" aria-hidden="true" />
+  <Glyph class="icon-button-glyph" data-color={glyphColor} aria-hidden="true" />
 </button>
 
 <style lang="scss">
@@ -27,31 +34,21 @@
 
   .trakt-icon-button {
     @include button-reset;
-    @include control-fade;
+    @include icon-control;
 
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: var(--ni-30);
-    height: var(--ni-30);
-    border-radius: var(--border-radius-l);
     color: var(--color-text-help);
 
-    @include for-mobile {
-      width: var(--ni-34);
-      height: var(--ni-34);
+    :global(.icon-button-glyph) {
+      @include icon-control-glyph;
     }
 
-    :global(.icon-button-glyph) {
-      width: var(--ni-18);
-      height: var(--ni-18);
-      stroke-width: var(--icon-stroke-chrome);
+    :global(.icon-button-glyph[data-color='count']) {
+      color: var(--color-count);
     }
 
     &:not(.is-blocked) {
       @include for-raised {
-        background: var(--color-control-fill-open);
-        color: var(--color-text-primary);
+        @include icon-control-raised;
       }
     }
 

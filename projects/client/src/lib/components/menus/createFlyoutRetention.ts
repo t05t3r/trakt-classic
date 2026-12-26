@@ -5,9 +5,7 @@ import {
 import type { Attachment } from 'svelte/attachments';
 import { openFlyoutIn, watchFlyoutsIn } from './openFlyouts.ts';
 
-export type FlyoutRetentionOptions = Required<
-  Pick<FocusRetentionOptions, 'regionOf' | 'claim'>
->;
+export type FlyoutRetentionOptions = Omit<FocusRetentionOptions, 'keep'>;
 
 export type FlyoutRetention = {
   track: Attachment<HTMLElement>;
@@ -15,13 +13,12 @@ export type FlyoutRetention = {
 };
 
 export function createFlyoutRetention(
-  { regionOf, claim }: FlyoutRetentionOptions,
+  options: FlyoutRetentionOptions = {},
 ): FlyoutRetention {
   const retention = createFocusRetention({
-    regionOf,
+    ...options,
     // An open flyout holds the focus in its portal for the region.
     keep: (region) => !!openFlyoutIn(region),
-    claim,
   });
 
   const track: Attachment<HTMLElement> = (element) => {

@@ -6,8 +6,6 @@ import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
-import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import { SILO_SEASON_ONE_EPISODES_URL } from '$mocks/data/shows/SILO_SEASON_ONE_EPISODES_URL.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
@@ -35,7 +33,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import type { SeasonsResponse } from '@trakt/api';
 import { http, HttpResponse } from 'msw';
-import { filter, firstValueFrom, type Observable } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { readsAfterParamsChange } from '$test/beds/store/readsAfterParamsChange.ts';
@@ -73,10 +71,6 @@ function serveSeasonsFailure() {
   server.use(http.get(SILO_SEASONS_URL, notFound));
 }
 
-function readLoadedPoster(poster: Observable<string>) {
-  return firstValueFrom(poster.pipe(filter((src) => !isPlaceholder(src))));
-}
-
 function readProgress(params: SeasonParams = SILO_SEASON_PARAMS) {
   return renderStore(() =>
     useSeason(valueObservable(params)).progressStatus.pipe(
@@ -107,54 +101,6 @@ describe('store: useSeason', () => {
       const { stats } = await renderSeason();
 
       expect(await readKnown(stats)).toEqual(SeasonSiloStatsMappedMock);
-    });
-  });
-
-  describe('year', () => {
-    it('should read the year it first aired', async () => {
-      serveSeason({
-        ...SeasonSiloResponseMock,
-        first_aired: '2022-12-31T23:00:00.000Z',
-      });
-      const { year } = await renderSeason();
-
-      expect(await readKnown(year)).toBe(2022);
-    });
-
-    it('should read no year for a season with no air date', async () => {
-      serveSeason({ ...SeasonSiloResponseMock, first_aired: undefined });
-      const { season, year } = await renderSeason();
-      await readKnown(season);
-
-      expect(await firstValueFrom(year)).toBeUndefined();
-    });
-  });
-
-  describe('poster', () => {
-    it('should be the Placeholder while the season loads', async () => {
-      holdRequest({ method: 'get', url: SILO_SEASON_SUMMARY_URL });
-      const { show, poster } = await renderSeason();
-      await readKnown(show);
-
-      expect(await firstValueFrom(poster)).toBe(PLACEHOLDERS.poster);
-    });
-
-    it("should be the season's poster", async () => {
-      const { poster } = await renderSeason();
-
-      expect(await readLoadedPoster(poster))
-        .toBe(SeasonSiloMappedMock.poster?.url.thumb);
-    });
-
-    it("should be the show's poster when the season has none", async () => {
-      serveSeason({
-        ...SeasonSiloResponseMock,
-        images: { poster: [], thumb: [] },
-      });
-      const { poster } = await renderSeason();
-
-      expect(await readLoadedPoster(poster))
-        .toBe(ShowSiloMappedMock.poster.url.thumb);
     });
   });
 

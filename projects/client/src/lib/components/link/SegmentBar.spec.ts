@@ -53,9 +53,16 @@ describe('component: SegmentBar', () => {
     expect(container.querySelector('[aria-current]')).toBeNull();
   });
 
-  it.each([undefined, 'Lists'])(
-    'should shorten only the first link, with the current page %s',
-    (current) => {
+  it.each([
+    { name: 'the first link alone', current: undefined, cut: ['Silo'] },
+    {
+      name: 'the current page and the first link',
+      current: 'Shout by User 1',
+      cut: ['Shout by User 1', 'Silo'],
+    },
+  ])(
+    'should shorten $name, and no link after it',
+    ({ current, cut }) => {
       const { container } = render(SegmentBar, {
         props: { label: 'Breadcrumb', current, links: LINKS },
       });
@@ -64,7 +71,7 @@ describe('component: SegmentBar', () => {
         [...container.querySelectorAll('.ellipsis')].map((segment) =>
           segment.textContent
         ),
-      ).toEqual(['Silo']);
+      ).toEqual(cut);
     },
   );
 

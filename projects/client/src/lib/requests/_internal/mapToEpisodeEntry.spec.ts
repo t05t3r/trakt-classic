@@ -1,3 +1,5 @@
+import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToEpisodeEntry } from './mapToEpisodeEntry.ts';
@@ -17,6 +19,24 @@ describe('mapToEpisodeEntry', () => {
       thumb: '/img/episodes/5165667/thumb/screenshot.webp',
       full: '/img/episodes/5165667/full/screenshot.webp',
     });
+  });
+
+  it('should read an episode with no air date as airing at the end of time', () => {
+    const episode = mapToEpisodeEntry({
+      ...EpisodeSiloResponseMock,
+      first_aired: null,
+    });
+
+    expect(episode.airDate).toEqual(MAX_DATE);
+  });
+
+  it('should cover an episode with no screenshot with the fanart Placeholder', () => {
+    const episode = mapToEpisodeEntry({
+      ...EpisodeSiloResponseMock,
+      images: { ...EpisodeSiloResponseMock.images, screenshot: [] },
+    });
+
+    expect(episode.cover.url.full).toBe(PLACEHOLDERS.fanart);
   });
 
   it.each([0, 12])(

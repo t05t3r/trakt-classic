@@ -1,3 +1,4 @@
+import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -5,7 +6,7 @@ import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet, tick } from 'svelte';
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import ClampedText from './ClampedText.svelte';
 
@@ -29,6 +30,12 @@ function readMore() {
 
 function readLess() {
   return screen.queryByRole('button', { name: 'Read less' });
+}
+
+function holdResizeReports() {
+  const observe = vi.spyOn(ResizeObserver.prototype, 'observe')
+    .mockImplementation(NOOP_FN);
+  onTestFinished(() => observe.mockRestore());
 }
 
 describe('ClampedText', () => {
@@ -55,6 +62,38 @@ describe('ClampedText', () => {
     render(ClampedText, { props: { children } });
 
     expect(readMore()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('should offer Read more as it mounts, before any resize is reported', async () => {
+    holdResizeReports();
+    stubOverflow();
+    render(ClampedText, { props: { children } });
+    await tick();
+
+    expect(readMore()).toBeInTheDocument();
+    expect(shade()).toBeInTheDocument();
+  });
+
+  it('should measure every text that mounts at once before it draws Read more for one', async () => {
+    holdResizeReports();
+    stubOverflow();
+    const buttons = () => screen.queryAllByRole('button').length;
+    const drawnAtRead: number[] = [];
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get')
+      .mockImplementation(() => {
+        drawnAtRead.push(buttons());
+        return 600;
+      });
+
+    const texts = [1, 2, 3].map(() =>
+      mount(ClampedText, { target: document.body, props: { children } })
+    );
+    onTestFinished(() => texts.forEach((text) => void unmount(text)));
+    flushSync();
+    await tick();
+
+    expect(drawnAtRead).toEqual([0, 0, 0]);
+    expect(buttons()).toBe(3);
   });
 
   it('should offer Read more and shade the text once a later resize makes it overflow', async () => {

@@ -1,10 +1,10 @@
 import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
 import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
-import type { DirectCommentTarget } from '$lib/requests/models/DirectCommentTarget.ts';
-import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
-import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
-import { SILO_EPISODE_COMMENTS_TARGET } from '$mocks/data/comments/SILO_EPISODE_COMMENTS_TARGET.ts';
-import { SILO_SEASON_COMMENTS_TARGET } from '$mocks/data/comments/SILO_SEASON_COMMENTS_TARGET.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
+import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
@@ -23,14 +23,14 @@ import { describe, expect, it } from 'vitest';
 import { mediaCommentsQuery } from './mediaCommentsQuery.ts';
 
 type CommentsOfParams = {
-  target?: DirectCommentTarget;
+  target?: TitleAddress;
   sort?: CommentSortType;
   language?: CommentLanguage;
   page?: number;
 };
 
 const commentsOf = ({
-  target = HERETIC_COMMENTS_TARGET,
+  target = HERETIC_ADDRESS,
   sort = 'likes',
   language = 'all',
   page,
@@ -42,7 +42,7 @@ const keyOf = (params?: CommentsOfParams) => commentsOf(params).queryKey;
 describeCommentsQuery({
   name: 'mediaCommentsQuery: movie',
   subject: 'a movie',
-  query: () => commentsOf({ target: HERETIC_COMMENTS_TARGET }),
+  query: () => commentsOf({ target: HERETIC_ADDRESS }),
   url: HERETIC_COMMENTS_LIKES_URL,
   response: MovieHereticCommentsResponseMock,
   mapped: MovieHereticCommentsMappedMock,
@@ -51,7 +51,7 @@ describeCommentsQuery({
 describeCommentsQuery({
   name: 'mediaCommentsQuery: show',
   subject: 'a show',
-  query: () => commentsOf({ target: SILO_COMMENTS_TARGET }),
+  query: () => commentsOf({ target: SILO_ADDRESS }),
   url: `${SILO_COMMENTS_URL}/likes`,
   response: ShowSiloCommentsResponseMock,
   mapped: ShowSiloCommentsMappedMock,
@@ -60,7 +60,7 @@ describeCommentsQuery({
 describeCommentsQuery({
   name: 'mediaCommentsQuery: season',
   subject: 'a season',
-  query: () => commentsOf({ target: SILO_SEASON_COMMENTS_TARGET }),
+  query: () => commentsOf({ target: SILO_SEASON_ADDRESS }),
   url: `${SILO_SEASON_COMMENTS_URL}/likes`,
   response: ShowSiloCommentsResponseMock,
   mapped: ShowSiloCommentsMappedMock,
@@ -69,7 +69,7 @@ describeCommentsQuery({
 describeCommentsQuery({
   name: 'mediaCommentsQuery: episode',
   subject: 'an episode',
-  query: () => commentsOf({ target: SILO_EPISODE_COMMENTS_TARGET }),
+  query: () => commentsOf({ target: SILO_EPISODE_ADDRESS }),
   url: `${SILO_EPISODE_COMMENTS_URL}/likes`,
   response: ShowSiloCommentsResponseMock,
   mapped: ShowSiloCommentsMappedMock,
@@ -111,7 +111,7 @@ describe('mediaCommentsQuery', () => {
 
   it('should cache a movie and a show of one slug apart', () => {
     expect(keyOf({ target: { type: 'movie', slug: 'silo' } }))
-      .not.toEqual(keyOf({ target: SILO_COMMENTS_TARGET }));
+      .not.toEqual(keyOf({ target: SILO_ADDRESS }));
   });
 
   it('should share the entry of page one with a read that names no page', () => {

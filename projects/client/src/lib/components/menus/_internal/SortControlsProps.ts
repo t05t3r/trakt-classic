@@ -8,7 +8,7 @@ export type SortControlsProps<K extends string> = {
   // Picking the current sort again reports here, not through `onSelect`.
   onRepick?: () => void;
   facts: Readonly<
-    & Pick<SortDirectionButtonProps, 'direction' | 'isReversed'>
+    & Pick<SortDirectionButtonProps, 'direction' | 'isReversed' | 'isOneWay'>
     & {
       // Off it, by the sort or by its direction, the trigger lights.
       isDefault: boolean;

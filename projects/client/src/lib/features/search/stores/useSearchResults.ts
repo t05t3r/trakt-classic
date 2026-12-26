@@ -9,13 +9,8 @@ import {
   type PagedRow,
   usePagedItems,
 } from '$lib/features/paging/stores/usePagedItems.ts';
-import {
-  type PageReading,
-  toPageReading,
-} from '$lib/features/paging/toPageReading.ts';
-import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
+import { usePageReading } from '$lib/features/paging/stores/usePageReading.ts';
+import type { PageReading } from '$lib/features/paging/toPageReading.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
 import { popularListsQuery } from '$lib/requests/queries/lists/popularListsQuery.ts';
@@ -43,23 +38,6 @@ type UseSearchResultsParams = {
   replacePage: (page: number) => void;
 };
 
-type ReadPageParams<E> = Pick<UseSearchResultsParams, 'replacePage'> & {
-  query: InfiniteQuery<E>;
-  page: number;
-};
-
-function readPage<E>(
-  { query, page, replacePage }: ReadPageParams<E>,
-): Observable<PageReading<E>> {
-  const reading = useInfiniteQuery(query).pipe(
-    map((result) =>
-      toPageReading({ result, pageOf: ({ pages }) => pages.at(0), page })
-    ),
-  );
-
-  return withPageClamp({ reading, replacePage });
-}
-
 export function useSearchResults(
   { values, states, replacePage }: UseSearchResultsParams,
 ): Observable<SearchResultsReading> {
@@ -83,13 +61,13 @@ export function useSearchResults(
         replacePage,
       }).pipe(map((reading) => ({ kind, ...reading })));
     case 'people':
-      return readPage({
+      return usePageReading({
         query: searchPeopleQuery({ query: values.term, ...paging }),
         page,
         replacePage,
       }).pipe(map((reading) => ({ kind, ...reading })));
     case 'lists':
-      return readPage({
+      return usePageReading({
         query: values.popular
           ? popularListsQuery({ type: values.popular, ...paging })
           : searchListsQuery({ query: values.term, ...paging }),

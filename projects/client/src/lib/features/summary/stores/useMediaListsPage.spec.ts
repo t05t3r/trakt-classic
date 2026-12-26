@@ -1,8 +1,8 @@
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { HERETIC_LIKES_LISTS_URL } from '$mocks/data/movies/HERETIC_LIKES_LISTS_URL.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
 import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
 import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
-import { movieListsQueryOf } from '$test/beds/lists/movieListsQueryOf.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -22,7 +22,7 @@ import {
 
 const LISTS_PATH = movieListsPath();
 
-const usePage = () => useMediaListsPage({ listsQueryOf: movieListsQueryOf });
+const usePage = () => useMediaListsPage(() => HERETIC_ADDRESS);
 
 const renderPage = () => renderStore(usePage);
 

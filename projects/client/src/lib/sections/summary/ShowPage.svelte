@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import RecentEpisodesBlock from '$lib/features/summary/components/RecentEpisodesBlock.svelte';
   import SeasonsBlock from '$lib/features/summary/components/SeasonsBlock.svelte';
@@ -9,8 +8,8 @@
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import type { AnchoredSection } from './_internal/SummaryFrameProps.ts';
-  import { toShowHead } from './_internal/toShowHead.ts';
   import { toShowStatsRows } from './_internal/toShowStatsRows.ts';
+  import { toTitleHead } from './_internal/toTitleHead.ts';
 
   const { slug }: { slug: string } = $props();
 
@@ -53,7 +52,11 @@
     }],
   );
 
-  const head = $derived($show ? toShowHead({ show: $show }) : undefined);
+  const address = $derived({ type: 'show', slug } as const);
+
+  const title = $derived(
+    $show ? toTitleHead({ type: 'show', address, entry: $show }) : undefined,
+  );
 </script>
 
 {#snippet recentEpisodesContent()}
@@ -73,9 +76,9 @@
   {/if}
 {/snippet}
 
-{#if $show && head}
+{#if $show && title}
   <SummaryFrame
-    {...head}
+    {...title.head}
     stats={$stats}
     ratings={{
       rating: $showRatings,
@@ -91,14 +94,10 @@
     cast={$castStatus}
     lists={{
       status: $listsStatus,
-      urlOf: (type) => UrlBuilder.titleLists(UrlBuilder.show(slug), type),
       count: $listsCount,
     }}
     related={$relatedStatus}
-    comments={{
-      status: $commentsStatus,
-      target: { type: 'show', slug: $show.slug },
-    }}
+    comments={{ status: $commentsStatus, target: address }}
     extra={[...recentEpisodesSection, ...seasonsSection]}
   />
 {/if}

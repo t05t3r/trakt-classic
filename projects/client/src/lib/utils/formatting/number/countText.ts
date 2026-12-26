@@ -11,6 +11,7 @@ export type CountUnit =
   | 'seasons'
   | 'episodesTitle'
   | 'comments'
+  | 'commentsTitle'
   | 'replies'
   | 'items'
   | 'likes'
@@ -80,6 +81,10 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
     other: m.text_episodes_title_other,
   },
   comments: {
+    one: m.text_stat_comments_one,
+    other: m.text_stat_comments,
+  },
+  commentsTitle: {
     one: m.text_comments_title_one,
     other: m.text_comments_title,
   },

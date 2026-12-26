@@ -14,6 +14,7 @@ import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/respons
 import { ShowSiloSeasonFourResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonFourResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
+import { pagers } from '$test/beds/pagination/pagers.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
@@ -176,8 +177,7 @@ describe('section: ListDetailPage', () => {
     expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
     // 111 for Heretic, 52 by 8 episodes for Devs and 127 for Se7en.
     expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/);
-    expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
-      .toEqual([]);
+    expect(pagers()).toEqual([]);
   });
 
   it("should show the List's runtime from its summary's latest read, not the one it was handed", async () => {

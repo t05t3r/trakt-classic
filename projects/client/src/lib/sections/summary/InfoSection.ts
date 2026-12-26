@@ -5,7 +5,7 @@ export type InfoSection = {
   id: string;
   label: string;
   count?: number;
-  // Where the sidebar entry leads, in place of the section's anchor.
+  // Where the sidebar entry leads, in place of the section's anchor, with an arrow while not current.
   href?: Pathname;
   // A second link, an icon at the entry's end named by its label.
   more?: { href: Pathname; label: string };

@@ -29,6 +29,7 @@
   <SortDirectionButton
     direction={facts.direction}
     isReversed={facts.isReversed}
+    isOneWay={facts.isOneWay}
     {onReverse}
   />
 </div>

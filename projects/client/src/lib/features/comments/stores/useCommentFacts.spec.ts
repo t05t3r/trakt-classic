@@ -17,9 +17,9 @@ import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { waitFor } from '@testing-library/svelte';
-import { BehaviorSubject } from 'rxjs';
+import { tick } from 'svelte';
+import { fromStore, writable } from 'svelte/store';
 import { describe, expect, it } from 'vitest';
 import { useCommentFacts } from './useCommentFacts.ts';
 
@@ -28,9 +28,8 @@ type Progress = SectionStatus<ProgressCount> | undefined;
 async function renderFacts(media: QuickActionsTarget, progress?: Progress) {
   const { facts, waitForLateRequests } = await renderStore(() => ({
     facts: useCommentFacts({
-      target: media,
-      media: valueObservable(media),
-      progress: valueObservable(progress),
+      media: () => media,
+      progress: () => progress,
     }),
     waitForLateRequests: useWaitForLateRequests(),
   }));
@@ -93,17 +92,17 @@ describe('store: useCommentFacts', () => {
   ])(
     "should give a $name's aired episodes, and read it watched once its progress is complete",
     async ({ media, aired }) => {
-      const progress = new BehaviorSubject<Progress>(undefined);
+      const progress = fromStore(writable<Progress>(undefined));
       const facts = await renderStore(() =>
         useCommentFacts({
-          target: media,
-          media: valueObservable(media),
-          progress,
+          media: () => media,
+          progress: () => progress.current,
         })
       );
       const before = await readKnown(facts);
 
-      progress.next(COMPLETE_PROGRESS);
+      progress.current = COMPLETE_PROGRESS;
+      await tick();
 
       expect(before).toEqual({
         airedEpisodes: aired,
@@ -135,17 +134,17 @@ describe('store: useCommentFacts', () => {
   )(
     'should follow the aired episodes of a $name as they change',
     async ({ media, refetched }) => {
-      const live = new BehaviorSubject<QuickActionsTarget>(media);
+      const live = fromStore(writable<QuickActionsTarget>(media));
       const facts = await renderStore(() =>
         useCommentFacts({
-          target: media,
-          media: live,
-          progress: valueObservable(undefined),
+          media: () => live.current,
+          progress: () => undefined,
         })
       );
       const before = await readKnown(facts);
 
-      live.next(refetched);
+      live.current = refetched;
+      await tick();
 
       expect(await readKnown(facts)).toEqual({ ...before, airedEpisodes: 21 });
     },

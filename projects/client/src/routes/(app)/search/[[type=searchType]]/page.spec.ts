@@ -1,7 +1,6 @@
-import { mapToAuthData } from '$lib/features/auth/mapToAuthData.ts';
-import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
 import { SearchSiloResponseMock } from '$mocks/data/search/response/SearchSiloResponseMock.ts';
 import { SEARCH_URL } from '$mocks/data/search/SEARCH_URL.ts';
+import { layoutsData } from '$test/beds/component/layoutsData.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -55,8 +54,7 @@ describe('page: search results', () => {
           data: {
             type: 'shows',
             // The layouts' data, which the page never reads.
-            auth: mapToAuthData(null),
-            queryClient: createQueryClient(),
+            ...layoutsData(),
           },
         },
       });

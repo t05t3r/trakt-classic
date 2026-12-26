@@ -1,9 +1,10 @@
+import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { COMPLETE_PROGRESS } from '$mocks/data/comments/COMPLETE_PROGRESS.ts';
-import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
-import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
+import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
@@ -12,15 +13,28 @@ import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETI
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
+import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
+import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
+import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
+import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
+import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
+import { http } from 'msw';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import SummaryFrame from './SummaryFrame.svelte';
@@ -48,8 +62,8 @@ const FRAME: SummaryFrameProps = {
   overview: { overview: MovieHereticMappedMock.overview },
   links: [],
   cast: { kind: 'empty' },
-  lists: { status: LOADING_STATUS, urlOf: movieListsPath, count: undefined },
-  comments: { status: { kind: 'empty' }, target: HERETIC_COMMENTS_TARGET },
+  lists: { status: LOADING_STATUS, count: undefined },
+  comments: { status: { kind: 'empty' }, target: HERETIC_ADDRESS },
 };
 
 function renderFrame(props: Partial<SummaryFrameProps> = {}) {
@@ -162,7 +176,7 @@ describe('component: SummaryFrame', () => {
       ]);
     });
 
-    it('should drop the lists block and its sidebar entry when no list of either type holds the title', async () => {
+    it('should drop the lists block and its sidebar entry when no list holds the title', async () => {
       const { container } = renderFrame({
         lists: {
           ...FRAME.lists,
@@ -174,20 +188,103 @@ describe('component: SummaryFrame', () => {
         .toHaveAttribute('href', '#actors');
       expect(sectionIds(container)).toEqual(['overview', 'actors', 'comments']);
       expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'See all lists' })).toBeNull();
       expect(screen.queryByRole('region', { name: 'Popular Lists' }))
         .toBeNull();
     });
+  });
 
-    it('should drop the lists block and its sidebar entry when no list of any type holds the title', async () => {
-      const { container } = renderFrame({
-        lists: { ...FRAME.lists, count: 0 },
+  describe("the links to all of the title's comments", () => {
+    const READY: SectionStatus<number> = { kind: 'ready', data: 81 };
+
+    const block = () => screen.findByRole('region', { name: 'Comments' });
+
+    const renderComments = (status: SectionStatus<number>) =>
+      renderFrame({ comments: { status, target: HERETIC_ADDRESS } });
+
+    const expectBothLinks = () =>
+      expectAllCommentsLinks({
+        name: 'All 81 comments',
+        path: '/movies/heretic-2024',
       });
 
-      expect(await screen.findByRole('link', { name: 'Actors' }))
-        .toHaveAttribute('href', '#actors');
-      expect(sectionIds(container)).toEqual(['overview', 'actors', 'comments']);
-      expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
-      expect(screen.queryByRole('link', { name: 'See all lists' })).toBeNull();
+    it.each([
+      { name: 'the stats load', status: LOADING_STATUS },
+      { name: 'the stats have failed', status: FAILED_STATUS },
+      { name: 'the title has no comments', status: EMPTY_STATUS },
+    ])('should show neither while $name', async ({ status }) => {
+      renderComments(status);
+      await block();
+
+      expect(
+        screen.queryByRole('link', { name: /^(All|See all) .*comments?$/ }),
+      )
+        .toBeNull();
+      expect(screen.getByRole('link', { name: '68 Comments' }))
+        .toHaveAttribute('href', '#comments');
+    });
+
+    it.each([
+      {
+        name: 'no comment is in the language picked',
+        search: '?language=de',
+        text: /^No comments in German yet\./,
+      },
+      {
+        name: 'no language has a comment',
+        search: '?language=all',
+        text: 'No comments yet.',
+      },
+    ])(
+      'should show both, with no language, while $name',
+      async ({ search, text }) => {
+        openAt(`${MOVIE_PATH}${search}`);
+        recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
+        renderComments(READY);
+
+        await within(await block()).findByText(text);
+
+        await expectBothLinks();
+      },
+    );
+
+    it('should show both after the comments have failed', async () => {
+      openAt(MOVIE_PATH);
+      server.use(http.get(HERETIC_COMMENTS_LIKES_URL, notFound));
+      renderComments(READY);
+
+      await within(await block()).findByRole('button', { name: 'Retry' });
+
+      await expectBothLinks();
+    });
+
+    it('should show both while the comments and then a pick are read, and once they are ready', async () => {
+      stubClientRects();
+      followNavigations(MOVIE_PATH);
+      const likes = holdRequest({
+        method: 'get',
+        url: HERETIC_COMMENTS_LIKES_URL,
+      });
+      const newest = holdRequest({
+        method: 'get',
+        url: `${HERETIC_COMMENTS_URL}/newest`,
+      });
+      renderComments(READY);
+      await likes.requested;
+
+      expect(screen.queryByRole('article')).toBeNull();
+      await expectBothLinks();
+
+      likes.release();
+      await screen.findAllByRole('article');
+      await expectBothLinks();
+
+      await openMenuByClick('Filter: Popular', 'Filter');
+      await pickMenuRadio('Recent');
+      await newest.requested;
+      expect(screen.queryByRole('article')).toBeNull();
+      await expectBothLinks();
+      newest.release();
     });
   });
 
@@ -280,7 +377,7 @@ describe('component: SummaryFrame', () => {
       progress: COMPLETE_PROGRESS,
       comments: {
         status: { kind: 'ready', data: 1 },
-        target: SILO_COMMENTS_TARGET,
+        target: SILO_ADDRESS,
       },
     });
 

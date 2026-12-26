@@ -105,7 +105,7 @@
       z-index: var(--layer-raised);
       grid-row: 1;
       align-self: start;
-      margin-block: var(--sidebar-poster-overlap) var(--ni-20);
+      margin-block: var(--summary-poster-overlap, var(--sidebar-poster-overlap)) var(--ni-20);
       // RenderFor's wrapper keeps the grid's gutter rule from reaching the sidebar.
       padding-inline: var(--gutter-half);
 
@@ -126,7 +126,7 @@
       margin-block: var(--ni-20);
 
       @include for-mobile {
-        margin-block-end: var(--ni-10);
+        margin-block-end: var(--summary-column-end-gap, var(--ni-10));
       }
 
       @include summary-info-column;
@@ -153,10 +153,6 @@
 
       .info-section {
         margin-block-end: var(--ni-20);
-
-        @include for-mobile {
-          margin-block-end: var(--ni-0);
-        }
       }
     }
 

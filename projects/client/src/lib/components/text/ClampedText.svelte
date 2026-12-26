@@ -2,7 +2,7 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import { observeResize } from '$lib/utils/actions/observeResize.ts';
   import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
-  import { type Snippet, tick } from 'svelte';
+  import { onMount, type Snippet, tick } from 'svelte';
 
   const {
     fit = 'height',
@@ -32,6 +32,10 @@
     if (!content) return;
     measureOverflow(content);
   };
+
+  // The first resize report comes after a Back restored the scroll, too late for Read more's line.
+  // A microtask later, so a list of cards is measured in one layout, not one per card it cuts.
+  onMount(() => queueMicrotask(measureContent));
 
   // The page keeps its scroll as a long text collapses, which can leave the text far above the viewport.
   const toggle = async () => {
@@ -100,11 +104,6 @@
         max-height: var(--clamp-max-height);
         overflow: hidden;
       }
-
-      // The ring's room, where the browser scrolls to the focus, and the fixed navbar's.
-      :global(:focus) {
-        scroll-margin-block: calc(var(--header-height) + var(--ni-4)) var(--ni-4);
-      }
     }
 
     .clamped-shade {
@@ -142,6 +141,13 @@
         min-height: 0;
         max-height: none;
         contain: size;
+
+        // A focus margin higher than the box leaves the browser nothing to scroll, so no text would open.
+        @include for-tablet-sm-and-above {
+          :global(:focus) {
+            scroll-margin-block-start: var(--ni-0);
+          }
+        }
       }
 
       // A column stretches its items, which would centre the label and widen its hit area.

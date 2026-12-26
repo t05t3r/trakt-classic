@@ -25,6 +25,12 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should apply for-tablet-sm-and-above at widths from 768px up', async () => {
+    expect(await includeMixin('for-tablet-sm-and-above')).toBe(
+      '@media(min-width: 768px){a{color:red}}',
+    );
+  });
+
   it('should apply for-desktop-and-below at widths up to and including 1024px', async () => {
     expect(await includeMixin('for-desktop-and-below')).toBe(
       '@media(max-width: 1024px){a{color:red}}',
@@ -381,6 +387,39 @@ describe('style: mixins', () => {
       [
         'a[aria-expanded=true]{color:red}',
         '@media(hover: hover)and (pointer: fine){a:hover{color:red}}',
+      ].join(''),
+    );
+  });
+
+  it('should draw the box of a control that is its icon alone, larger on a phone', async () => {
+    expect(await compileRule('@include icon-control;')).toBe(
+      [
+        'a{transition:background-color var(--transition-default),',
+        'border-color var(--transition-default),',
+        'color var(--transition-default);',
+        'display:grid;flex-shrink:0;place-items:center;',
+        'width:var(--ni-30);height:var(--ni-30);',
+        'border-radius:var(--border-radius-l)}',
+        '@media(max-width: 767px){a{width:var(--ni-34);height:var(--ni-34)}}',
+      ].join(''),
+    );
+  });
+
+  it('should size the glyph of a control that is its icon alone', async () => {
+    expect(await compileRule('@include icon-control-glyph;')).toBe(
+      [
+        'a{width:var(--ni-18);',
+        'height:var(--ni-18);',
+        'stroke-width:var(--icon-stroke-chrome)}',
+      ].join(''),
+    );
+  });
+
+  it('should fill the box of a raised control that is its icon alone', async () => {
+    expect(await compileRule('@include icon-control-raised;')).toBe(
+      [
+        'a{background:var(--color-control-fill-open);',
+        'color:var(--color-text-primary)}',
       ].join(''),
     );
   });

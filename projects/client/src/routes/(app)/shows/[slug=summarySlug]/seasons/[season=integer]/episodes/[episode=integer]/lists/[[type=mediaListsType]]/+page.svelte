@@ -1,13 +1,16 @@
 <script lang="ts">
-  import EpisodeListsPage from '$lib/sections/summary/EpisodeListsPage.svelte';
+  import MediaListsPage from '$lib/sections/summary/MediaListsPage.svelte';
   import type { PageProps } from './$types';
 
   const { params }: PageProps = $props();
 </script>
 
-<EpisodeListsPage
-  slug={params.slug}
-  season={Number(params.season)}
-  episode={Number(params.episode)}
+<MediaListsPage
+  address={{
+    type: 'episode',
+    slug: params.slug,
+    season: Number(params.season),
+    episode: Number(params.episode),
+  }}
   type={params.type ?? 'personal'}
 />

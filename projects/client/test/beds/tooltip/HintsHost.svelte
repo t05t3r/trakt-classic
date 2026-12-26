@@ -8,11 +8,13 @@
 
   const {
     poster = { content: 'The poster' },
+    box = { content: 'The box' },
     isShown = true,
     described,
     onclick,
   }: {
     poster?: Hint | null;
+    box?: Hint;
     isShown?: boolean;
     described?: string;
     onclick?: (event: MouseEvent) => void;
@@ -39,7 +41,7 @@
 <div
   role="group"
   aria-label="Box"
-  {@attach hint(() => ({ content: 'The box' }))}
+  {@attach hint(() => box)}
 >
   <a href="#inside">Inside</a>
 </div>

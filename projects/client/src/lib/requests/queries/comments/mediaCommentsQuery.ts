@@ -5,15 +5,15 @@ import {
 import { toShowPath } from '$lib/requests/_internal/toShowPath.ts';
 import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
 import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
-import type { DirectCommentTarget } from '$lib/requests/models/DirectCommentTarget.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 
 type MediaCommentsParams = {
-  target: DirectCommentTarget;
+  target: TitleAddress;
   sort: CommentSortType;
   language: CommentLanguage;
 } & CommentsParams;
 
-const toTitlePath = (target: DirectCommentTarget) =>
+const toTitlePath = (target: TitleAddress) =>
   target.type === 'movie'
     ? `/movies/${encodeURIComponent(target.slug)}`
     : toShowPath(target);

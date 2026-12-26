@@ -2,26 +2,23 @@
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
+  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
   import { toChoices } from '$lib/components/menus/toChoices.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import ListReader from '$lib/features/query/ListReader.svelte';
-  import { CommentLanguageSchema } from '$lib/requests/models/CommentLanguage.ts';
   import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import { COMMENT_LANGUAGE_CHOICES } from '../COMMENT_LANGUAGE_CHOICES.ts';
   import { DEFAULT_COMMENT_LANGUAGE } from '../DEFAULT_COMMENT_LANGUAGE.ts';
-  import { type CommentFacts, useCommentFacts } from '../stores/useCommentFacts.ts';
+  import { useCommentFacts } from '../stores/useCommentFacts.ts';
   import { useCommentLanguage } from '../stores/useCommentLanguage.ts';
   import { useComments } from '../stores/useComments.ts';
   import { type CommentsFilter, useCommentsFilter } from '../stores/useCommentsFilter.ts';
-  import { toCommentLanguageLabel } from '../toCommentLanguageLabel.ts';
-  import CommentThread from './_internal/CommentThread.svelte';
+  import { type ShownComments, withCommentFacts } from '../withCommentFacts.ts';
+  import CommentCards from './CommentCards.svelte';
   import type { CommentsBlockProps } from './CommentsBlockProps.ts';
-  import CommentsEmpty from './CommentsEmpty.svelte';
 
   type Comments = ReadonlyArray<MediaComment>;
-  type ShownCards = { comments: Comments; facts: CommentFacts };
 
   const BLOCK_CARDS = 3;
   const DEFAULT_FILTER: CommentsFilter = 'likes';
@@ -30,47 +27,34 @@
     likes: m.text_comments_filter_popular,
     newest: m.text_comments_tab_recent,
   });
-  const LANGUAGES = CommentLanguageSchema.options.map((value) => ({
-    value,
-    label: toCommentLanguageLabel(value),
-  }));
 
-  const { status, target, media, progress }: CommentsBlockProps = $props();
+  const { status, target, media, progress, allComments }: CommentsBlockProps =
+    $props();
 
   const { filter, select: selectFilter } = useCommentsFilter();
   // One store, since each keeps a pick of its own.
   const { language, select: selectLanguage } = useCommentLanguage();
   const facts = useCommentFacts({
-    // Keyed by its Target at the caller, so its facts serve the block's whole life.
-    // svelte-ignore state_referenced_locally
-    target: media,
-    media: fromRune(() => media),
-    progress: fromRune(() => progress),
+    media: () => media,
+    progress: () => progress,
   });
 
-  let cards: HTMLElement | undefined = $state();
-
-  // The block's own state until it is ready, then the comments'. The cards wait
-  // for the setting, so a hidden spoiler never shows before it blurs.
-  function toCardsStatus(
-    comments: SectionStatus<Comments> = LOADING_STATUS,
-  ): SectionStatus<ShownCards> {
-    if (status.kind !== 'ready') return status;
-    if (comments.kind !== 'ready') return comments;
-    if ($facts === undefined) return LOADING_STATUS;
-
-    return {
-      kind: 'ready',
-      data: { comments: comments.data.slice(0, BLOCK_CARDS), facts: $facts },
-    };
-  }
+  // The block's own state until it is ready, then the comments'.
+  const toCardsStatus = (comments: SectionStatus<Comments> = LOADING_STATUS) =>
+    status.kind === 'ready' ? withCommentFacts(comments, $facts) : status;
 </script>
 
-{#snippet block(cardsStatus: SectionStatus<ShownCards>)}
+{#snippet block(cardsStatus: SectionStatus<ShownComments<Comments>>)}
+  {#snippet tools()}
+    {#if allComments}
+      <SeeMoreLink {...allComments} />
+    {/if}
+  {/snippet}
   <!-- Comments that load after the block spin in its header, so the menus stay put. -->
   <SectionState
     header={{
       title: m.text_comments_title(),
+      tools,
       loading: cardsStatus.kind === 'loading',
     }}
     {status}
@@ -90,32 +74,17 @@
           label={m.label_comments_language()}
           prefix={m.button_label_comments_language()}
           value={$language}
-          choices={LANGUAGES}
+          choices={COMMENT_LANGUAGE_CHOICES}
           onChange={selectLanguage}
           changed={$language !== DEFAULT_COMMENT_LANGUAGE}
         />
       </div>
-      <div class="comments-cards" bind:this={cards}>
-        <StatusFrame
-          status={cardsStatus}
-          describedBy={titleId}
-          hasSpinner={false}
-          fallback={cards}
-        >
-          {#snippet empty()}
-            <CommentsEmpty language={$language} fallback={cards} />
-          {/snippet}
-          {#snippet children(shown)}
-            <ul class="comment-cells" role="list">
-              {#each shown.comments as comment (comment.key)}
-                <li class="comment-cell">
-                  <CommentThread {comment} facts={shown.facts} />
-                </li>
-              {/each}
-            </ul>
-          {/snippet}
-        </StatusFrame>
-      </div>
+      <CommentCards
+        status={cardsStatus}
+        language={$language}
+        describedBy={titleId}
+        max={BLOCK_CARDS}
+      />
     {/snippet}
   </SectionState>
 {/snippet}
@@ -154,22 +123,6 @@
       @include for-mobile {
         gap: var(--ni-8);
       }
-    }
-
-    .comments-cards {
-      @include fallback-focus-target;
-
-      margin-block-start: var(--ni-20);
-    }
-
-    .comment-cells {
-      margin: var(--ni-0);
-      padding: var(--ni-0);
-      list-style: none;
-    }
-
-    .comment-cell + .comment-cell {
-      margin-block-start: var(--ni-26);
     }
   }
 </style>

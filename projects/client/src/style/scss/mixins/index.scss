@@ -52,6 +52,12 @@
   }
 }
 
+@mixin for-tablet-sm-and-above {
+  @media (min-width: $breakpoint-tablet-sm-min) {
+    @content;
+  }
+}
+
 @mixin for-tablet-lg {
   @media (min-width: $breakpoint-tablet-lg-min)
     and (max-width: $breakpoint-tablet-lg-max) {
@@ -283,6 +289,14 @@ $_episode-type-colors: (
   text-transform: uppercase;
 }
 
+// An entry of a title page's sidebar, and a link that leads on under its cards.
+@mixin sidebar-entry-look {
+  @include muted-heading-label;
+
+  padding-block: var(--ni-7);
+  line-height: var(--line-height-text);
+}
+
 // The sidenav's heading look, which menus take for their group headings too.
 @mixin sidenav-heading-look {
   @include heavy-heading-font;
@@ -370,6 +384,35 @@ $_episode-type-colors: (
       @content;
     }
   }
+}
+
+// The box of a control that is its icon alone. The caller sets its colour at rest.
+@mixin icon-control {
+  @include control-fade;
+
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--ni-30);
+  height: var(--ni-30);
+  border-radius: var(--border-radius-l);
+
+  @include for-mobile {
+    width: var(--ni-34);
+    height: var(--ni-34);
+  }
+}
+
+@mixin icon-control-glyph {
+  width: var(--ni-18);
+  height: var(--ni-18);
+  stroke-width: var(--icon-stroke-chrome);
+}
+
+// The same box while raised. The caller says when, since a blocked control never is.
+@mixin icon-control-raised {
+  background: var(--color-control-fill-open);
+  color: var(--color-text-primary);
 }
 
 // The box of a bordered control at rest. The caller sets its inline padding.

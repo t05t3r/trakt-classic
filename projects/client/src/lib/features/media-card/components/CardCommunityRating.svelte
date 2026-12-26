@@ -39,7 +39,7 @@
       : toRateThisLabel(target.type);
   };
 
-  // A touch screen reader never gets the tooltip, so the name holds its text after the visible percentage.
+  // The tooltip describes the button only while open, so the name holds its text after the visible percentage.
   const toName = (
     { percent, gate, hover }: { percent: string; gate: PlayGate; hover: string },
   ) =>

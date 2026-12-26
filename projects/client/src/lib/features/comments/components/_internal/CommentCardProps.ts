@@ -10,5 +10,9 @@ export type CommentCardProps = {
   headingId?: string;
   // A reply by the author of the comment on top.
   isOp?: boolean;
+  // Shows the text uncut, with no Read more.
+  isWhole?: boolean;
+  // The comment the page's address points at: its date is no link, and a reply is marked.
+  isCurrent?: boolean;
   repliesToggle?: Snippet;
 };

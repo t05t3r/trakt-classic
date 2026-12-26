@@ -1,3 +1,6 @@
+import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
+import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
+import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
@@ -11,7 +14,9 @@ import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { server } from '$mocks/server.ts';
+import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -47,28 +52,7 @@ function renderPage(slug = HERETIC_SLUG) {
   return { ...page, waitForLateRequests: async () => (await page.hooks)() };
 }
 
-// Only the summary is served; the rest of its reads fail at once.
-function serveMatrix() {
-  server.use(
-    http.get(
-      `http://localhost/movies/${MATRIX_SLUG}`,
-      () => HttpResponse.json(MovieMatrixResponseMock),
-    ),
-    http.get(`http://localhost/movies/${MATRIX_SLUG}/*`, notFound),
-  );
-}
-
 const commentsRegion = () => screen.getByRole('region', { name: 'Comments' });
-
-// Resolves once the comments show `count` cards, to their bodies.
-async function commentBodies(count: number) {
-  const read = () =>
-    within(commentsRegion()).queryAllByText(/^Comment \d+$/).map((body) =>
-      body.textContent
-    );
-  await waitFor(() => expect(read()).toHaveLength(count));
-  return read();
-}
 
 describe('component: MoviePage', () => {
   describe('the user rating', () => {
@@ -152,11 +136,13 @@ describe('component: MoviePage', () => {
       second: notFound,
     });
     const { rerender } = renderPage(MATRIX_SLUG);
-    await commentBodies(3);
+    await waitFor(() =>
+      expect(commentBodies(commentsRegion())).toHaveLength(3)
+    );
 
     await rerender({ slug: HERETIC_SLUG });
-    await waitFor(async () =>
-      expect(await commentBodies(3)).toEqual([
+    await waitFor(() =>
+      expect(commentBodies(commentsRegion())).toEqual([
         'Comment 1',
         'Comment 2',
         'Comment 3',
@@ -164,14 +150,34 @@ describe('component: MoviePage', () => {
     );
     await rerender({ slug: MATRIX_SLUG });
 
-    await waitFor(async () =>
-      expect(await commentBodies(3)).toEqual([
+    await waitFor(() =>
+      expect(commentBodies(commentsRegion())).toEqual([
         'Comment 21',
         'Comment 22',
         'Comment 23',
       ])
     );
   });
+
+  it("should link the movie's comments page from its comments block and from the sidebar", async () => {
+    setLayout('desktop');
+    renderPage();
+
+    await expectAllCommentsLinks({
+      name: 'All 68 comments',
+      path: '/movies/heretic-2024',
+    });
+  });
+
+  it("should read the comments at the page's own address, not at the entry's slug", () =>
+    expectCommentsAtOwnPath({
+      slug: HERETIC_SLUG,
+      commentsUrl: HERETIC_COMMENTS_URL,
+      renderPage: (id) => {
+        setLayout('desktop');
+        renderPage(id);
+      },
+    }));
 
   describe('the collection crumb', () => {
     it('should link the crumb to the collection by its id', async () => {

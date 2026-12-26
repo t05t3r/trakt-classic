@@ -1,10 +1,9 @@
 <script lang="ts">
   import { useMovie } from '$lib/features/summary/stores/useMovie.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
-  import { toMovieHead } from './_internal/toMovieHead.ts';
   import { toMovieStatsRows } from './_internal/toMovieStatsRows.ts';
+  import { toTitleHead } from './_internal/toTitleHead.ts';
 
   const { slug }: { slug: string } = $props();
 
@@ -23,14 +22,23 @@
     listsCount,
   } = useMovie(fromRune(() => slug));
 
-  const head = $derived(
-    $movie ? toMovieHead({ movie: $movie, collection: $collection }) : undefined,
+  const address = $derived({ type: 'movie', slug } as const);
+
+  const title = $derived(
+    $movie
+      ? toTitleHead({
+        type: 'movie',
+        address,
+        entry: $movie,
+        collection: $collection,
+      })
+      : undefined,
   );
 </script>
 
-{#if $movie && head}
+{#if $movie && title}
   <SummaryFrame
-    {...head}
+    {...title.head}
     stats={$stats}
     ratings={{
       rating: $movieRatings,
@@ -45,13 +53,9 @@
     cast={$castStatus}
     lists={{
       status: $listsStatus,
-      urlOf: (type) => UrlBuilder.titleLists(UrlBuilder.movie(slug), type),
       count: $listsCount,
     }}
     related={$relatedStatus}
-    comments={{
-      status: $commentsStatus,
-      target: { type: 'movie', slug: $movie.slug },
-    }}
+    comments={{ status: $commentsStatus, target: address }}
   />
 {/if}

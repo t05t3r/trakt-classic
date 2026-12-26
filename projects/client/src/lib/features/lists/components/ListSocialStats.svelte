@@ -36,7 +36,7 @@
 {#if counts.allowComments && counts.commentCount > 0}
   <ItemCountStat
     itemCount={counts.commentCount}
-    unit="comments"
+    unit="commentsTitle"
     icon={IconMessageCircleFilled}
     size="lg"
     {labelShown}

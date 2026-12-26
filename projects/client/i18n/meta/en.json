@@ -391,12 +391,15 @@
     },
     "page_title_lists": {
       "default": "Lists",
-      "description": "Title for the lists page, and the current page of a title lists page's breadcrumb, plain text ahead of the links to the title's ancestors and alone on a show's."
+      "description": "Title for the lists page, and the name of a title lists page in its breadcrumb, plain text ahead of the links to the title's ancestors and alone on a show's, and in its document title, as in 'Lists: Oppenheimer (2023)'."
     },
-    "page_title_title_lists": {
-      "default": "Lists: {media}",
-      "description": "Document-title label for the title lists page, which lists the lists holding a movie, show, season or episode; media is the document title of the title's own page, as in 'Lists: Oppenheimer (2023)', 'Lists: FROM Season 4' or 'Lists: FROM 4x01 \"The Arrival\"'.",
+    "page_title_title_page": {
+      "default": "{page}: {media}",
+      "description": "Document-title label for a page under a movie's, show's, season's or episode's own; page is the page's name and media is the document title of the title's own page, as in 'Lists: Oppenheimer (2023)', 'Lists: FROM Season 4' or 'Lists: FROM 4x01 \"The Arrival\"'.",
       "variables": {
+        "page": {
+          "type": "string"
+        },
         "media": {
           "type": "string"
         }
@@ -973,7 +976,7 @@
     },
     "button_label_share": {
       "default": "Share",
-      "description": "Tooltip for the button on a list row that copies the list's link to the clipboard."
+      "description": "Tooltip of a Share button, which copies a link to the clipboard; also its name where it needs none of its own."
     },
     "button_label_share_list": {
       "default": "Share \"{name}\"",
@@ -1204,7 +1207,7 @@
     },
     "button_text_sort_added_date": {
       "default": "Added Date",
-      "description": "Text for the button that allows users to sort items by the date they were added, and row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by when they were created, latest first."
+      "description": "Text for the button that allows users to sort items by the date they were added, and row of the title lists page's sort menu that orders the lists holding the movie, show, season or episode by when they were created, latest first. Also a row of a title's comments page's sort menu, which orders comments by when they were posted."
     },
     "button_text_sort_watched_date": {
       "default": "Watched Date",
@@ -1224,7 +1227,11 @@
     },
     "button_text_sort_plays": {
       "default": "Plays",
-      "description": "Row of the watched progress page's sort menu that orders shows by how many plays they have."
+      "description": "Row of the watched progress page's sort menu that orders shows by how many plays they have. Also a row of a title's comments page's, which orders comments by how many plays their author has."
+    },
+    "button_text_sort_replies": {
+      "default": "Replies",
+      "description": "Row of a title's comments page's sort menu, and its button's text while it is selected, that shows the comments with the most replies first."
     },
     "button_text_sort_dropped_date": {
       "default": "Dropped Date",
@@ -1236,7 +1243,7 @@
     },
     "button_text_sort_rating": {
       "default": "Rating",
-      "description": "Text for the button that allows users to sort items by their rating."
+      "description": "Text for the button that allows users to sort items by their rating. Also a row of a title's comments page's sort menu, which orders comments by the rating their author gave the title."
     },
     "button_text_sort_my_rating": {
       "default": "My Rating",
@@ -1526,7 +1533,7 @@
     },
     "error_text_copy_link_failed": {
       "default": "Couldn't copy the link.",
-      "description": "Toast shown when the Share button on a list row could not copy the list's link to the clipboard."
+      "description": "Toast shown when a Share button could not copy its link to the clipboard."
     },
     "error_text_write_history_changed": {
       "default": "Your history changed. Try again.",
@@ -2806,6 +2813,10 @@
       "default": "Sort direction",
       "description": "Tooltip and accessible name of the button beside the sort menu that flips the sort direction between ascending and descending."
     },
+    "tooltip_text_sort_one_direction": {
+      "default": "This order has one direction.",
+      "description": "Tooltip and end of the accessible name of the blocked button beside the sort menu, while the picked order cannot be reversed."
+    },
     "button_label_toggle_dividers": {
       "default": "Toggle Dividers",
       "description": "Tooltip and accessible name of the toolbar toggle that shows or hides the date dividers between days on the history and ratings grids."
@@ -2820,19 +2831,19 @@
     },
     "text_comments_title_one": {
       "default": "Comment",
-      "description": "Label of a movie's, show's, season's or episode's comments sidebar link on its detail page when it has one comment, after the count, as in '1 Comment'. Also the label of a list's comments stat of one on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
+      "description": "Label of a movie's, show's, season's or episode's comments sidebar link, on its detail page and on its comments page, when it has one comment, after the count, as in '1 Comment'. Also the label of a list's comments stat of one on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
     },
     "text_comments_title": {
       "default": "Comments",
-      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
+      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
     },
     "text_comments_empty": {
       "default": "No comments yet.",
-      "description": "Shown in a detail page's comments block when the movie, show, season or episode has no comments, or when the comments in every language come back empty."
+      "description": "Shown in a detail page's comments block and on a title's comments page when the movie, show, season or episode has no comments, or when the comments in every language come back empty."
     },
     "text_comments_empty_language": {
       "default": "No comments in {language} yet.",
-      "description": "Shown in a detail page's comments block when the title has comments, but none in the language the viewer picked; language is that language's name in English, as in 'No comments in English yet.'. A link that shows the comments of every language follows it.",
+      "description": "Shown in a detail page's comments block and on a title's comments page when the title has comments, but none in the language the viewer picked; language is that language's name in English, as in 'No comments in English yet.'. A link that shows the comments of every language follows it.",
       "variables": {
         "language": {
           "type": "string"
@@ -2853,15 +2864,15 @@
     },
     "text_comments_filter_popular": {
       "default": "Popular",
-      "description": "Row of a detail page's comments block's filter menu, and its button's text while it is selected, that shows the most liked comments first."
+      "description": "Row of a detail page's comments block's filter menu, and its button's text while it is selected, that shows the most liked comments first. Also the first row of a title's comments page's sort menu."
     },
     "label_comments_language": {
       "default": "Language",
-      "description": "Accessible name of the menu of a detail page's comments block that picks the language of the comments shown."
+      "description": "Accessible name of the menu of a detail page's comments block and of a title's comments page that picks the language of the comments shown."
     },
     "button_label_comments_language": {
       "default": "Language:",
-      "description": "Start of the text, and of the accessible name, of the button that opens a detail page's comments block's language menu, before the selected language's name, as in 'Language: English'."
+      "description": "Start of the text, and of the accessible name, of the button that opens the language menu of a detail page's comments block and of a title's comments page, before the selected language's name, as in 'Language: English'."
     },
     "text_comments_language_all": {
       "default": "All",
@@ -2873,7 +2884,7 @@
     },
     "text_comment_shout_by": {
       "default": "Shout by {name}",
-      "description": "Heading of a comment card for a shout, a comment that is not a review, read by a screen reader where the card draws the name alone; name is the author's display name.",
+      "description": "Heading of a comment card for a shout, a comment that is not a review, read by a screen reader where the card draws the name alone, and the name of the shout's own page in the breadcrumb and the document title; name is the author's display name.",
       "variables": {
         "name": {
           "type": "string"
@@ -2882,7 +2893,7 @@
     },
     "text_comment_review_by": {
       "default": "Review by {name}",
-      "description": "Heading of a comment card for a review, read by a screen reader where the card draws the name alone; name is the author's display name.",
+      "description": "Heading of a comment card for a review, read by a screen reader where the card draws the name alone, and the name of the review's own page in the breadcrumb and the document title; name is the author's display name.",
       "variables": {
         "name": {
           "type": "string"
@@ -2959,6 +2970,19 @@
     "text_comment_replies_empty": {
       "default": "No replies to show.",
       "description": "Shown under a comment card, in place of its replies, when the comment's replies come back empty."
+    },
+    "link_text_comments_all": {
+      "default": "All {comments}",
+      "description": "Link to the comments page of a movie, show, season or episode, from the title's comments block, from its sidebar as an icon that this names, and from a comment's own page; comments is the title's count in every language with its unit word, grouped with commas, as in 'All 81 comments' or 'All 1 comment'.",
+      "variables": {
+        "comments": {
+          "type": "string"
+        }
+      }
+    },
+    "link_text_comments_see_all": {
+      "default": "See all comments",
+      "description": "The same link on a comment's own page while the count is not known: as it loads, after it has failed, or when it is a stale zero."
     },
     "text_external_official_site": {
       "default": "Official Site",
@@ -3039,7 +3063,7 @@
     },
     "button_label_sort_by": {
       "default": "Sort:",
-      "description": "Start of the text, and of the accessible name, of the button that opens the sort menu on a show page's seasons block, a season page's episodes block, a list or progress toolbar or the title lists page, before the selected sort's label, as in 'Sort: Number'."
+      "description": "Start of the text, and of the accessible name, of the button that opens the sort menu on a show page's seasons block, a season page's episodes block, a list or progress toolbar, the title lists page or a title's comments page, before the selected sort's label, as in 'Sort: Number'."
     },
     "text_seasons_empty": {
       "default": "No seasons.",
@@ -3273,11 +3297,11 @@
     },
     "text_stat_comments_one": {
       "default": "comment",
-      "description": "Caption under the comment count in a detail page's ratings bar when the title has one comment, as in '1 comment'."
+      "description": "Caption under the comment count in a detail page's ratings bar when the title has one comment, as in '1 comment', and the word after that count in the link to the title's comments page, as in 'All 1 comment'."
     },
     "text_stat_comments": {
       "default": "comments",
-      "description": "Caption under the comment count in a detail page's ratings bar for any other count, as in '233 comments'."
+      "description": "Caption under the comment count in a detail page's ratings bar for any other count, as in '233 comments', and the word after that count in the link to the title's comments page, as in 'All 81 comments'."
     },
     "text_stat_lists": {
       "default": "lists",
@@ -3649,9 +3673,9 @@
       "default": "Popular Lists",
       "description": "Heading of a movie's, show's, season's or episode's lists block on its detail page, which shows the most popular official or personal lists holding it."
     },
-    "text_lists_link_copied": {
+    "text_link_copied": {
       "default": "Link copied to your clipboard!",
-      "description": "Toast shown when the Share button on a list row copied the list's link to the clipboard."
+      "description": "Toast shown when a Share button copied its link to the clipboard."
     },
     "text_sidebar_recent_episodes": {
       "default": "Recent Episodes",

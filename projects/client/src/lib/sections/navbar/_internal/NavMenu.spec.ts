@@ -9,6 +9,7 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
+import { clickWith } from '$test/beds/pointer/clickWith.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -22,12 +23,6 @@ const profileTrigger = () =>
 
 // Role queries skip hidden elements, so a closed panel reads as null.
 const profilePanel = () => screen.queryByRole('menu', { name: 'Profile menu' });
-
-const clickWith = (pointerType: string) =>
-  fireEvent(
-    profileTrigger(),
-    new PointerEvent('click', { bubbles: true, detail: 1, pointerType }),
-  );
 
 describe('component: NavMenu', () => {
   it('should open on a trigger click without a pointer and close on the next', async () => {
@@ -57,7 +52,7 @@ describe('component: NavMenu', () => {
   it('should ignore a mouse-pointer click', async () => {
     render(NavMenuHost);
 
-    await clickWith('mouse');
+    await clickWith(profileTrigger(), 'mouse');
 
     expect(profileTrigger()).toHaveAttribute('aria-expanded', 'false');
     expect(profilePanel()).not.toBeInTheDocument();
@@ -66,9 +61,9 @@ describe('component: NavMenu', () => {
   it('should open on a touch-pointer click and close on the next', async () => {
     render(NavMenuHost);
 
-    await clickWith('touch');
+    await clickWith(profileTrigger(), 'touch');
     const openAfterFirst = profilePanel() !== null;
-    await clickWith('touch');
+    await clickWith(profileTrigger(), 'touch');
 
     expect(openAfterFirst).toBe(true);
     expect(profileTrigger()).toHaveAttribute('aria-expanded', 'false');

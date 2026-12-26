@@ -9,8 +9,6 @@ import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/
 import { EpisodeSiloPeopleMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
 import { EpisodeSiloRatingsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloRatingsMappedMock.ts';
 import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
-import { SILO_EPISODE_SUMMARY_URL } from '$mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
@@ -59,10 +57,6 @@ import { describe, expect, it } from 'vitest';
 import type { CastGroup } from '../_internal/CastGroup.ts';
 import type { Neighbours } from '../_internal/toNeighbours.ts';
 import { type EpisodeParams, useEpisode } from './useEpisode.ts';
-
-function serveEpisode(body: EpisodeResponse) {
-  server.use(http.get(SILO_EPISODE_SUMMARY_URL, () => HttpResponse.json(body)));
-}
 
 const nameOf = ({ name }: CastMember) => name;
 
@@ -295,26 +289,6 @@ describe('store: useEpisode', () => {
     });
   });
 
-  describe('backdrop', () => {
-    it('should be the full screenshot', async () => {
-      const { backdrop } = await renderEpisode();
-
-      expect(await readKnown(backdrop))
-        .toBe(EpisodeSiloMappedMock.cover.url.full);
-    });
-
-    it("should be the show's full fanart when the screenshot is a Placeholder", async () => {
-      serveEpisode({
-        ...EpisodeSiloResponseMock,
-        images: { ...EpisodeSiloResponseMock.images, screenshot: [] },
-      });
-      const { backdrop } = await renderEpisode();
-
-      expect(await readKnown(backdrop))
-        .toBe(ShowSiloMappedMock.cover.url.full);
-    });
-  });
-
   describe('season poster', () => {
     it('should be the Placeholder while the seasons load', async () => {
       holdRequest({ method: 'get', url: SILO_SEASONS_URL });
@@ -392,27 +366,6 @@ describe('store: useEpisode', () => {
           src: ShowDevsMappedMock.poster.url.thumb,
         })
       );
-    });
-  });
-
-  describe('year', () => {
-    it('should read the year it first aired', async () => {
-      serveEpisode({
-        ...EpisodeSiloResponseMock,
-        first_aired: '2022-12-31T23:00:00.000Z',
-        effective_release_date: '2023-01-01T01:00:00.000Z',
-      });
-      const { year } = await renderEpisode();
-
-      expect(await readKnown(year)).toBe(2022);
-    });
-
-    it('should read no year for an episode with no air date', async () => {
-      serveEpisode({ ...EpisodeSiloResponseMock, first_aired: null });
-      const { episode, year } = await renderEpisode();
-      await readKnown(episode);
-
-      expect(await firstValueFrom(year)).toBeUndefined();
     });
   });
 

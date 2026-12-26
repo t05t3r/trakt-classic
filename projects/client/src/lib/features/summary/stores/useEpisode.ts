@@ -1,12 +1,9 @@
-import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import {
   type Tagged,
   useTaggedQuery,
 } from '$lib/features/query/useTaggedQuery.ts';
-import { episodeListsQuery } from '$lib/requests/queries/episode/episodeListsQuery.ts';
 import { episodePeopleQuery } from '$lib/requests/queries/episode/episodePeopleQuery.ts';
 import { episodeRatingQuery } from '$lib/requests/queries/episode/episodeRatingQuery.ts';
 import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
@@ -16,9 +13,7 @@ import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.t
 import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import type { CastMember, MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { Season } from '$lib/requests/models/Season.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
 import { combineLatest, type Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { adjacentSeasons } from '../_internal/adjacentSeasons.ts';
@@ -31,18 +26,16 @@ import {
 } from '../_internal/toNeighbours.ts';
 import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
 import { hasNoMembers } from './_internal/hasNoMembers.ts';
-import { toAirYear } from './_internal/toAirYear.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { isSameRead, type SeasonRead } from './_internal/isSameRead.ts';
 import { listFor } from './_internal/listFor.ts';
 import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
-import type { ToListsQuery } from './_internal/ToListsQuery.ts';
-import { useListsCount } from './_internal/useListsCount.ts';
-import { useListsStatus } from './_internal/useListsStatus.ts';
+import { toSeasonPoster } from './_internal/toSeasonPoster.ts';
 import {
   type EpisodesRead,
   useSeasonEpisodes,
 } from './_internal/useSeasonEpisodes.ts';
+import { useTitleLists } from './_internal/useTitleLists.ts';
 
 export type EpisodeParams = {
   slug: string;
@@ -62,40 +55,6 @@ const toEpisodeCastGroups = ({ cast, guestStars }: MediaCrew) =>
     cast: cast.map(withoutEpisodeCount),
     guestStars: guestStars.map(withoutEpisodeCount),
   });
-
-const toBackdrop = (
-  episode: EpisodeEntry | undefined,
-  show: ShowEntry | undefined,
-) => {
-  if (!episode) return undefined;
-  if (!isPlaceholder(episode.cover.url.full)) return episode.cover.url.full;
-
-  return show?.cover.url.full;
-};
-
-type SeasonPoster = { src: ImageUrl };
-
-type SeasonPosterInput = {
-  params: EpisodeParams;
-  show: ShowEntry | undefined;
-  seasons: Tagged<EpisodeParams, ReadonlyArray<Season>>;
-};
-
-// A seasons list another show left reads as loading, so no poster comes from it.
-const toSeasonPoster = (
-  { params, show, seasons }: SeasonPosterInput,
-): SeasonPoster => {
-  if (!show || seasons.read.slug !== params.slug) {
-    return { src: PLACEHOLDERS.poster };
-  }
-  if (seasons.result.status === 'pending') return { src: PLACEHOLDERS.poster };
-
-  const entry = seasons.result.data
-    ?.find(({ number }) => number === params.season);
-  if (!entry) return { src: show.poster.url.thumb };
-
-  return { src: entry.poster?.url.thumb ?? show.poster.url.thumb };
-};
 
 type AdjacentReads = {
   params: EpisodeParams;
@@ -210,21 +169,20 @@ export function useEpisode(params$: Observable<EpisodeParams>) {
   const crew = useQuery(
     params$.pipe(map((params) => episodePeopleQuery(params))),
   );
-  const toListsQuery: ToListsQuery = (read) =>
-    params$.pipe(map((params) => episodeListsQuery({ ...params, ...read })));
 
   return {
     episode: episode.pipe(map(($episode) => $episode.data)),
-    year: episode.pipe(
-      map(($episode) => $episode.data && toAirYear($episode.data)),
-    ),
-    backdrop: combineLatest([episode, show]).pipe(
-      map(([$episode, $show]) => toBackdrop($episode.data, $show.data)),
-    ),
     show: show.pipe(map(($show) => $show.data)),
     seasonPoster: combineLatest([params$, show, seasons]).pipe(
       map(([params, $show, $seasons]) =>
-        toSeasonPoster({ params, show: $show.data, seasons: $seasons })
+        toSeasonPoster({
+          season: params.season,
+          show: $show.data,
+          // A seasons list another show left reads as loading, so no poster comes from it.
+          seasons: $seasons.read.slug === params.slug
+            ? $seasons.result
+            : undefined,
+        })
       ),
     ),
     stats: stats.pipe(map(($stats) => $stats.data)),
@@ -258,7 +216,8 @@ export function useEpisode(params$: Observable<EpisodeParams>) {
       previousSeason,
       nextSeason,
     }).pipe(map(toEpisodeNeighbours)),
-    listsStatus: useListsStatus(toListsQuery),
-    listsCount: useListsCount(toListsQuery),
+    ...useTitleLists(
+      params$.pipe(map((params) => ({ type: 'episode', ...params }))),
+    ),
   };
 }

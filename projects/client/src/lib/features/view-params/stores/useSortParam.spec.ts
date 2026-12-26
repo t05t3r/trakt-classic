@@ -262,6 +262,20 @@ describe('store: useSortParam', () => {
       },
     );
 
+    it.each([
+      { search: '', isOneWay: true },
+      { search: '?sort=plays,desc', isOneWay: true },
+      { search: '?sort=rating,desc', isOneWay: false },
+    ])(
+      'should read $search as an order of one direction: $isOneWay',
+      async ({ search, isOneWay }) => {
+        openAt(`${SHOW_PATH}${search}`);
+        const { facts } = await renderStore(() => useSortParam(COMMENTS));
+
+        expect((await readKnown(facts)).isOneWay).toBe(isOneWay);
+      },
+    );
+
     it.each(['', '?sort=plays,desc', '?sort=rank,asc'])(
       'should write nothing for a reverse of "%s"',
       async (from) => {

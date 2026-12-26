@@ -1,6 +1,5 @@
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import { moviePeopleQuery } from '$lib/requests/queries/movies/moviePeopleQuery.ts';
 import { movieRatingQuery } from '$lib/requests/queries/movies/movieRatingQuery.ts';
@@ -17,25 +16,14 @@ import { map } from 'rxjs/operators';
 import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
 import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCastGroups } from './_internal/toCastGroups.ts';
+import { toCollection } from './_internal/toCollection.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
-import type { ToListsQuery } from './_internal/ToListsQuery.ts';
-import { useListsCount } from './_internal/useListsCount.ts';
-import { useListsStatus } from './_internal/useListsStatus.ts';
-
-// A catalogue List's slug ends in -collection, yet it is no film's collection.
-const CATALOGUE_LIST_SLUGS: ReadonlySet<string> = new Set([
-  'the-criterion-collection',
-]);
+import { useTitleLists } from './_internal/useTitleLists.ts';
 
 const toRelatedCards = (
   movies: ReadonlyArray<MovieEntry>,
 ): ReadonlyArray<{ type: 'movie'; movie: MovieEntry }> =>
   movies.map((movie) => ({ type: 'movie', movie }));
-
-const toCollection = (lists: ReadonlyArray<MediaListSummary> | undefined) =>
-  lists?.find(({ slug }) =>
-    slug.endsWith('-collection') && !CATALOGUE_LIST_SLUGS.has(slug)
-  );
 
 export function useMovie(slug$: Observable<string>) {
   const movie = useQuery(
@@ -47,9 +35,9 @@ export function useMovie(slug$: Observable<string>) {
   );
   const stats = useQuery(slug$.pipe(map((slug) => movieStatsQuery({ slug }))));
   const crew = useQuery(slug$.pipe(map((slug) => moviePeopleQuery({ slug }))));
-  const toListsQuery: ToListsQuery = (read) =>
-    slug$.pipe(map((slug) => movieListsQuery({ slug, ...read })));
-  const officialLists = useQuery(toListsQuery({ type: 'official' }));
+  const officialLists = useQuery(
+    slug$.pipe(map((slug) => movieListsQuery({ slug, type: 'official' }))),
+  );
   const ratings = useQuery(
     slug$.pipe(map((slug) => movieRatingQuery({ slug }))),
   );
@@ -91,7 +79,6 @@ export function useMovie(slug$: Observable<string>) {
         toSectionStatus({ result, select: toRelatedCards, isEmpty })
       ),
     ),
-    listsStatus: useListsStatus(toListsQuery),
-    listsCount: useListsCount(toListsQuery),
+    ...useTitleLists(slug$.pipe(map((slug) => ({ type: 'movie', slug })))),
   };
 }

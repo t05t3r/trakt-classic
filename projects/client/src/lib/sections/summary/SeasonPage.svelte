@@ -7,20 +7,17 @@
   } from '$lib/features/summary/stores/useSeason.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import type { AnchoredSection } from './_internal/SummaryFrameProps.ts';
-  import { toSeasonHead } from './_internal/toSeasonHead.ts';
   import { toSeasonStatsRows } from './_internal/toSeasonStatsRows.ts';
   import { toSwitcherEntries } from './_internal/toSwitcherEntries.ts';
+  import { toTitleHead } from './_internal/toTitleHead.ts';
 
   const { slug, season: seasonNumber }: SeasonParams = $props();
 
   const {
     season,
     show,
-    year,
-    poster: seasonPoster,
     ratings: seasonRatings,
     stats,
     commentsStatus,
@@ -34,15 +31,16 @@
     listsCount,
   } = useSeason(fromRune(() => ({ slug, season: seasonNumber })));
 
-  const head = $derived(
+  const address = $derived(
+    { type: 'season', slug, season: seasonNumber } as const,
+  );
+
+  const title = $derived(
     $season && $show
-      ? toSeasonHead({
-        slug,
-        number: seasonNumber,
-        show: $show,
-        season: $season,
-        year: $year,
-        poster: $seasonPoster,
+      ? toTitleHead({
+        type: 'season',
+        address,
+        entry: { season: $season, show: $show },
       })
       : undefined,
   );
@@ -68,9 +66,9 @@
   {/if}
 {/snippet}
 
-{#if $season && $show && head}
+{#if $season && $show && title}
   <SummaryFrame
-    {...head}
+    {...title.head}
     neighbours={{
       ...$seasonNeighbours,
       previousLabel: m.button_label_previous_season(),
@@ -98,14 +96,9 @@
     cast={$castStatus}
     lists={{
       status: $listsStatus,
-      urlOf: (type) =>
-        UrlBuilder.titleLists(UrlBuilder.season(slug, seasonNumber), type),
       count: $listsCount,
     }}
-    comments={{
-      status: $commentsStatus,
-      target: { type: 'season', slug: $show.slug, season: $season.number },
-    }}
+    comments={{ status: $commentsStatus, target: address }}
     {extra}
   />
 {/if}

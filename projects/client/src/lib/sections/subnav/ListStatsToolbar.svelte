@@ -22,7 +22,7 @@
     ListStatsToolbarProps,
   } from './_internal/ListStatsToolbarProps.ts';
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from './_internal/PanelSortControls.svelte';
+  import PanelSortControls from './PanelSortControls.svelte';
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';

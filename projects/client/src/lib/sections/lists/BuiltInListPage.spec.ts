@@ -1,3 +1,4 @@
+import { pagers } from '$test/beds/pagination/pagers.ts';
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
@@ -179,8 +180,7 @@ describe('section: BuiltInListPage', () => {
           FavoritedMediaResponseMock.length,
         )
       );
-      expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
-        .toEqual([]);
+      expect(pagers()).toEqual([]);
     });
     it("should hand the toolbar the favourites' watched share", async () => {
       serveFavorites({
@@ -410,8 +410,7 @@ describe('section: BuiltInListPage', () => {
       await waitForLateRequests();
       expectOneReplace();
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched`);
-      expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
-        .toEqual([]);
+      expect(pagers()).toEqual([]);
       expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
       expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/);
     });

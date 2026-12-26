@@ -1,6 +1,6 @@
 <script lang="ts">
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from '$lib/sections/subnav/_internal/PanelSortControls.svelte';
+  import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
   import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
   import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
@@ -11,6 +11,7 @@
 
   type SubnavToolbarHostProps = {
     host?: ToolbarHost;
+    hasStart?: boolean;
     // The stats button's label; null while the figures are unknown.
     figures?: string | null;
     // The genre menu's value, where `'all'` is its All row.
@@ -22,6 +23,7 @@
     // Without it, no sort controls render in the options.
     isSorted?: boolean;
     isSortChanged?: boolean;
+    isSortOneWay?: boolean;
     onSort?: (by: Sort) => void;
     onReverse?: () => void;
   };
@@ -43,6 +45,7 @@
 
   const {
     host,
+    hasStart = true,
     figures = 'Stats',
     genre = 'all',
     onGenre = NOOP_FN,
@@ -51,6 +54,7 @@
     onView = NOOP_FN,
     isSorted = true,
     isSortChanged = false,
+    isSortOneWay = false,
     onSort = NOOP_FN,
     onReverse = NOOP_FN,
   }: SubnavToolbarHostProps = $props();
@@ -58,27 +62,32 @@
 
 <button type="button">Outside</button>
 
-<SubnavToolbar {host} figures={figures ?? undefined}>
-  {#snippet start()}
-    <PanelChoiceMenu
-      label="Genre"
-      prefix="Genre:"
-      value={genre}
-      allValue="all"
-      choices={GENRES}
-      all="All Genres"
-      onChange={onGenre}
-      onRepick={onGenreRepick}
-    />
-    <PanelChoiceMenu
-      label="View"
-      prefix="View:"
-      value="watched"
-      choices={VIEWS}
-      onChange={onView}
-      changed={isViewChanged}
-    />
-  {/snippet}
+{#snippet menus()}
+  <PanelChoiceMenu
+    label="Genre"
+    prefix="Genre:"
+    value={genre}
+    allValue="all"
+    choices={GENRES}
+    all="All Genres"
+    onChange={onGenre}
+    onRepick={onGenreRepick}
+  />
+  <PanelChoiceMenu
+    label="View"
+    prefix="View:"
+    value="watched"
+    choices={VIEWS}
+    onChange={onView}
+    changed={isViewChanged}
+  />
+{/snippet}
+
+<SubnavToolbar
+  {host}
+  start={hasStart ? menus : undefined}
+  figures={figures ?? undefined}
+>
   {#snippet stats(label)}
     <button type="button">{label}</button>
   {/snippet}
@@ -92,6 +101,7 @@
           direction: 'asc',
           isReversed: false,
           isDefault: !isSortChanged,
+          isOneWay: isSortOneWay,
         }}
         {onReverse}
       />

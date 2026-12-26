@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
+import { clickWith } from '$test/beds/pointer/clickWith.ts';
 
 // The global matchMedia mock matches no query, so NavMenu reads a touch device.
 describe('component: NavMenu on a touch device', () => {
@@ -24,14 +25,7 @@ describe('component: NavMenu on a touch device', () => {
     render(NavMenuHost);
     const trigger = screen.getByRole('button', { name: 'Profile menu' });
 
-    await fireEvent(
-      trigger,
-      new PointerEvent('click', {
-        bubbles: true,
-        detail: 1,
-        pointerType: 'mouse',
-      }),
-    );
+    await clickWith(trigger, 'mouse');
 
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });

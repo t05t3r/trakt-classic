@@ -4,8 +4,12 @@
   import TooltipDetail from '../TooltipDetail.svelte';
   import type { HintTooltipProps } from './HintTooltipProps.ts';
 
-  const { element, hint, ondismiss }: HintTooltipProps = $props();
+  const { element, hint, isTapped, ondismiss }: HintTooltipProps = $props();
   const id = $props.id();
+
+  const isPassedThrough = $derived(hint.isPassThrough && !isTapped);
+  // iOS Safari sends a tap's click on to the document only from what looks clickable.
+  const cursor = $derived(isTapped ? 'pointer' : undefined);
 
   // Opened once mounted, since bits-ui tracks only a tooltip it sees opening.
   let isOpen = $state(false);
@@ -46,7 +50,12 @@
         {#snippet child({ wrapperProps, props })}
           <div {...wrapperProps}>
             <!-- The content drops its own id, so the tooltip element carries the one the trigger's aria-describedby reads. -->
-            <div {...props} {id}>
+            <div
+              {...props}
+              {id}
+              style:pointer-events={isPassedThrough ? 'none' : 'auto'}
+              style:cursor
+            >
               {#if typeof hint.content === "function"}
                 {@render hint.content()}
               {:else}

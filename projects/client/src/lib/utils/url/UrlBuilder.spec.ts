@@ -1,6 +1,10 @@
 import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
+import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { HISTORY_ITEM_URLS } from '$mocks/data/users/HISTORY_ITEM_URLS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { urlAt } from '$test/beds/url/urlAt.ts';
@@ -557,17 +561,41 @@ describe('util: UrlBuilder', () => {
     });
   });
 
-  describe('title lists', () => {
-    const TITLES = [
-      { title: UrlBuilder.movie('heretic-2024'), path: '/movies/heretic-2024' },
-      { title: UrlBuilder.show('silo'), path: '/shows/silo' },
-      { title: UrlBuilder.season('silo', 0), path: '/shows/silo/seasons/0' },
+  describe('title', () => {
+    it.each([
+      { address: HERETIC_ADDRESS, path: '/movies/heretic-2024' },
+      { address: SILO_ADDRESS, path: '/shows/silo' },
+      { address: SILO_SEASON_ADDRESS, path: '/shows/silo/seasons/1' },
       {
-        title: UrlBuilder.episode('silo', 1, 2),
-        path: '/shows/silo/seasons/1/episodes/2',
+        address: SILO_EPISODE_ADDRESS,
+        path: '/shows/silo/seasons/1/episodes/1',
       },
-    ];
+    ])("should point at the $address.type's own page", ({ address, path }) => {
+      expect(UrlBuilder.title(address)).toBe(path);
+    });
+  });
 
+  const TITLES = [
+    { title: UrlBuilder.movie('heretic-2024'), path: '/movies/heretic-2024' },
+    { title: UrlBuilder.show('silo'), path: '/shows/silo' },
+    { title: UrlBuilder.season('silo', 0), path: '/shows/silo/seasons/0' },
+    {
+      title: UrlBuilder.episode('silo', 1, 2),
+      path: '/shows/silo/seasons/1/episodes/2',
+    },
+  ];
+
+  describe('title comments', () => {
+    it.each(TITLES)("should point at $path's comments", ({ title, path }) => {
+      expect(UrlBuilder.titleComments(title)).toBe(`${path}/comments`);
+    });
+  });
+
+  it("should point at a comment's own page by its id", () => {
+    expect(UrlBuilder.comment(810_413)).toBe('/comments/810413');
+  });
+
+  describe('title lists', () => {
     it.each(TITLES)(
       "should point at $path's personal lists with no type segment",
       ({ title, path }) => {

@@ -19,6 +19,7 @@ import type {
   SearchTypeSegment,
 } from '$lib/requests/models/SearchType.ts';
 import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import type {
   TitleListsSegment,
   TitleListsType,
@@ -145,6 +146,23 @@ const imdbSeason = (imdbId: string, season: number) => {
   return `${episodes}?season=${season}`;
 };
 
+function titlePath(address: TitleAddress): TitlePath {
+  switch (address.type) {
+    case 'movie':
+      return UrlBuilder.movie(address.slug);
+    case 'show':
+      return UrlBuilder.show(address.slug);
+    case 'season':
+      return UrlBuilder.season(address.slug, address.season);
+    case 'episode':
+      return UrlBuilder.episode(
+        address.slug,
+        address.season,
+        address.episode,
+      );
+  }
+}
+
 export const UrlBuilder = {
   history: {
     home: (
@@ -221,6 +239,11 @@ export const UrlBuilder = {
     episode: number,
   ): `/shows/${string}/seasons/${number}/episodes/${number}` =>
     `/shows/${id}/seasons/${season}/episodes/${episode}`,
+  title: titlePath,
+  titleComments: <Title extends TitlePath>(
+    title: Title,
+  ): `${Title}/comments` => `${title}/comments`,
+  comment: (id: number): `/comments/${number}` => `/comments/${id}`,
   // Personal, the default type, is the bare path.
   titleLists: <Title extends TitlePath>(
     title: Title,

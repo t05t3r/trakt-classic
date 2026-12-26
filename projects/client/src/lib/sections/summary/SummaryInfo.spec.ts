@@ -52,6 +52,16 @@ const SECTIONS_WITH_MORE: ReadonlyArray<InfoSection> = [
   },
 ];
 
+const SECTIONS_WITH_HREF: ReadonlyArray<InfoSection> = [
+  ...SECTIONS.slice(0, 2),
+  {
+    id: 'lists',
+    label: 'Lists',
+    href: '/movies/heretic-2024/lists',
+    content: content('The lists'),
+  },
+];
+
 const LINKS: ReadonlyArray<ExternalLink> = [
   {
     key: 'imdb',
@@ -175,21 +185,32 @@ describe('SummaryInfo', () => {
     expect(await entry('Overview')).not.toHaveAttribute('aria-current');
   });
 
-  it('should link an entry that has its own href there', async () => {
+  it('should link an entry that has its own href there, onward with an arrow while it is not current', async () => {
     setLayout('desktop');
-    renderInfo([
-      ...SECTIONS.slice(0, 2),
-      {
-        id: 'lists',
-        label: 'Lists',
-        href: '/movies/heretic-2024/lists',
-        content: content('The lists'),
-      },
-    ]);
+    renderInfo(SECTIONS_WITH_HREF);
 
-    expect(await entry('Lists'))
-      .toHaveAttribute('href', '/movies/heretic-2024/lists');
+    const lists = await entry('Lists');
+    expect(lists).toHaveAttribute('href', '/movies/heretic-2024/lists');
+    expect(lists).not.toHaveAttribute('aria-current');
+    expectDirectionalIcon(lists.querySelector('svg'));
     expect(await entry('Overview')).toHaveAttribute('href', '#overview');
+    expect((await entry('Overview')).querySelector('svg')).toBeNull();
+  });
+
+  it('should link the current entry to its own href with no arrow', async () => {
+    setLayout('desktop');
+    renderComponent(SummaryInfo, {
+      props: {
+        ...infoProps(),
+        sections: SECTIONS_WITH_HREF,
+        activeId: 'lists',
+      },
+    });
+
+    const lists = await entry('Lists');
+    expect(lists).toHaveAttribute('href', '/movies/heretic-2024/lists');
+    expect(lists).toHaveAttribute('aria-current', 'true');
+    expect(lists.querySelector('svg')).toBeNull();
   });
 
   it("should end an entry with its icon link, after the entry's own link", async () => {
@@ -251,6 +272,24 @@ describe('SummaryInfo', () => {
 
     expect(lists).toHaveAttribute('aria-current', 'true');
     expect(await entry('1,233 Comments')).not.toHaveAttribute('aria-current');
+  });
+
+  it('should mark no entry and watch no section when given none as the current one', async () => {
+    setLayout('desktop');
+    const { container } = renderComponent(SummaryInfo, {
+      props: { ...infoProps(), activeId: null },
+    });
+    await entry('Lists');
+    const section = assertDefined(
+      container.querySelector('#comments'),
+      'no comments section',
+    );
+
+    expect(viewport.rootMarginsOf(section)).toEqual([]);
+    viewport.enter(section);
+    await waitNegativeClaim();
+
+    expect(container.querySelector('[aria-current]')).toBeNull();
   });
 
   it('should mark no entry after the sidebar comes back until a section is in view', async () => {

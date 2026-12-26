@@ -1,4 +1,3 @@
-import type { Pathname } from '$app/types';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { NeighbourLinksProps } from '$lib/components/pagination/NeighbourLinksProps.ts';
 import type { CommentsBlockProps } from '$lib/features/comments/components/CommentsBlockProps.ts';
@@ -7,7 +6,6 @@ import type CastBlock from '$lib/features/summary/components/CastBlock.svelte';
 import type ListsBlock from '$lib/features/summary/components/ListsBlock.svelte';
 import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
 import type { MediaStats } from '$lib/requests/models/MediaStats.ts';
-import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
 import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
 import type { SeasonSwitcherProps } from '$lib/sections/summary/SeasonSwitcherProps.ts';
 import type {
@@ -43,12 +41,10 @@ export type SummaryFrameProps = {
   switcher?: SeasonSwitcherProps;
   cast: ComponentProps<typeof CastBlock>['status'];
   lists: Omit<ComponentProps<typeof ListsBlock>, 'target' | 'urlOf'> & {
-    // The title lists page of a type.
-    urlOf: (type: TitleListsType) => Pathname;
     // How many lists of any type hold the title, unknown until read.
     count: number | undefined;
   };
   related?: ComponentProps<typeof RelatedBlock>['status'];
-  comments: Omit<CommentsBlockProps, 'media' | 'progress'>;
+  comments: Omit<CommentsBlockProps, 'media' | 'progress' | 'allComments'>;
   extra?: ReadonlyArray<AnchoredSection>;
 };

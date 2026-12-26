@@ -8,17 +8,18 @@
   import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
   import { sortMediaLists } from '$lib/features/lists/sortMediaLists.ts';
   import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
   import ListReader from '$lib/features/query/ListReader.svelte';
   import {
     type MediaListsReading,
     useMediaListsPage,
   } from '$lib/features/summary/stores/useMediaListsPage.ts';
+  import { useTitle } from '$lib/features/summary/stores/useTitle.ts';
   import {
     type MediaListsSort,
     MediaListsSortSchema,
   } from '$lib/requests/models/MediaListsSort.ts';
   import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+  import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
   import {
     type TitleListsType,
     TitleListsTypeSchema,
@@ -28,18 +29,19 @@
     holdShownReading,
   } from '$lib/sections/lists/holdShownReading.ts';
   import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import ListPagination from '$lib/sections/lists/ListPagination.svelte';
+  import { toHeldPages } from '$lib/sections/lists/toHeldPages.ts';
   import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
   import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { DEFAULT_MEDIA_LISTS_SORT } from '$lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
-  import type { MediaListsPageProps } from './MediaListsPageProps.ts';
-  import MobilePoster from './MobilePoster.svelte';
-  import SummaryHero from './SummaryHero.svelte';
-  import SummaryInfo from './SummaryInfo.svelte';
+  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import type { Snippet } from 'svelte';
+  import PagedColumn from './_internal/PagedColumn.svelte';
+  import TitleSubPage from './_internal/TitleSubPage.svelte';
+  import type { TitleSubPageInfo } from './_internal/TitleSubPageProps.ts';
 
   type Lists = ReadonlyArray<MediaListSummary>;
 
@@ -65,16 +67,15 @@
 
   const SORT_CHOICES = toChoices(MediaListsSortSchema.options, SORT_LABELS);
 
-  const { head, type, listsQueryOf, urlOf }: MediaListsPageProps = $props();
+  const { address, type }: { address: TitleAddress; type: TitleListsType } =
+    $props();
 
-  // Reads the prop at each call, so a new title's reads use its own query.
-  const { sort, page, selectSort, read } = useMediaListsPage({
-    listsQueryOf: (values) => listsQueryOf(values),
-  });
+  const { title } = useTitle({ address$: fromRune(() => address) });
 
-  const ratingTarget = $derived({ type: head.media.type, id: head.media.id });
+  const { sort, page, selectSort, read } = useMediaListsPage(() => address);
 
-  let root: HTMLElement | undefined = $state();
+  const urlOf = (listsType: TitleListsType) =>
+    UrlBuilder.titleLists(UrlBuilder.title(address), listsType);
 
   // The path is built once the push runs, when the page may show another title.
   const pickType = (next: TitleListsType) =>
@@ -97,23 +98,7 @@
       itemCount: mine.data.length,
     };
   }
-
-  // The rows shown keep their count and pagers, even where the read on its way may change them.
-  function toPages(
-    { section, shown }: HeldReading<ShownValues, MediaListsReading>,
-  ): MediaListsReading['pages'] | undefined {
-    if (section?.status.kind !== 'ready') return undefined;
-
-    const { current, total } = section.pages;
-    return { current, total: total ?? shown.reading?.pages.total };
-  }
 </script>
-
-<PageTitle title={m.page_title_title_lists({ media: head.pageTitle })} />
-
-{#snippet mobilePoster()}
-  <MobilePoster {...head.poster} {ratingTarget} />
-{/snippet}
 
 {#snippet emptyContent()}
   {m.text_lists_block_empty()}
@@ -124,13 +109,16 @@
   {/if}
 {/snippet}
 
-{#snippet frame(held: HeldReading<ShownValues, MediaListsReading>)}
+{#snippet frame(
+  held: HeldReading<ShownValues, MediaListsReading>,
+  info: Snippet<[TitleSubPageInfo]>,
+)}
   {@const status = held.section?.status ?? LOADING_STATUS}
-  {@const pages = toPages(held)}
+  {@const pages = toHeldPages(held)}
   {@const count = held.shown.reading?.itemCount}
   {@const isLoading = held.pending || status.kind === 'loading'}
-  {#snippet toolbar()}
-    <SubnavToolbar host={{ loading: isLoading, escapeScope: root }}>
+  {#snippet toolbar(escapeScope: HTMLElement | undefined)}
+    <SubnavToolbar host={{ loading: isLoading, escapeScope }}>
       {#snippet start()}
         <PanelChoiceMenu
           label={m.label_list_type()}
@@ -155,75 +143,62 @@
     </SubnavToolbar>
   {/snippet}
   {#snippet rows()}
-    <div aria-busy={isLoading}>
-      {#if pages}
-        <ListPagination {pages} position="top" />
-      {/if}
+    <PagedColumn {pages} busy={isLoading}>
       <ListRowsFrame {status} empty={emptyContent}>
         {#snippet row(list)}
           <TitleListRow {list} />
         {/snippet}
       </ListRowsFrame>
-      {#if pages}
-        <ListPagination {pages} position="bottom" />
-      {/if}
-    </div>
+    </PagedColumn>
   {/snippet}
-  <SummaryInfo
-    poster={{ ...head.poster, ratingTarget }}
-    links={head.links}
-    sections={[{
+  {@render info({
+    entry: {
       id: 'lists',
       label: countText.word({ count, unit: 'lists' }),
       count,
       href: urlOf(type),
-      content: rows,
-    }]}
-    activeId="lists"
-    band={toolbar}
-  />
+      isCurrent: true,
+    },
+    toolbar,
+    content: rows,
+  })}
 {/snippet}
 
-<div class="trakt-media-lists-page" bind:this={root}>
-  <SummaryHero {...head.hero} poster={mobilePoster} />
-  <!-- The values name no title, so another title needs a new reader and holds no rows. -->
-  {#key toTargetKey(head.media.type, head.media.id)}
-    <!-- One tree for every type, so a pick keeps the rows, and the menu the focus. -->
-    <MineLists target={type === 'me' ? head.media : undefined}>
-      {#snippet children(mine)}
-        <ListReader
-          values={type === 'me' ? undefined : { type, sort: $sort, page: $page }}
-          {read}
-        >
-          {#snippet children(reading, key)}
-            <ReadingHold
-              live={type === 'me' ? toMineReading(mine) : reading}
-              values={{ type, sort: $sort, page: $page }}
-              {key}
-              hold={holdShownReading}
-            >
-              {#snippet children(held: HeldReading<ShownValues, MediaListsReading>)}
-                {@render frame(held)}
-              {/snippet}
-            </ReadingHold>
-          {/snippet}
-        </ListReader>
-      {/snippet}
-    </MineLists>
-  {/key}
-</div>
+{#if $title}
+  <TitleSubPage title={$title} current={m.page_title_lists()}>
+    {#snippet children({ info, media })}
+      <!-- One tree for every type, so a pick keeps the rows, and the menu the focus. -->
+      <MineLists target={type === 'me' ? media : undefined}>
+        {#snippet children(mine)}
+          <ListReader
+            values={type === 'me' ? undefined : { type, sort: $sort, page: $page }}
+            {read}
+          >
+            {#snippet children(reading, key)}
+              <ReadingHold
+                live={type === 'me' ? toMineReading(mine) : reading}
+                values={{ type, sort: $sort, page: $page }}
+                {key}
+                hold={holdShownReading}
+              >
+                {#snippet children(held: HeldReading<ShownValues, MediaListsReading>)}
+                  {@render frame(held, info)}
+                {/snippet}
+              </ReadingHold>
+            {/snippet}
+          </ListReader>
+        {/snippet}
+      </MineLists>
+    {/snippet}
+  </TitleSubPage>
+{/if}
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  .trakt-media-lists-page {
-    // The last row ends at its divider, so the bottom pagination parts from it.
-    --list-pagination-bottom-offset: var(--ni-20);
+  .see-all-lists {
+    @include content-link-style($underlined: true);
 
-    .see-all-lists {
-      @include content-link-style($underlined: true);
-
-      font-style: normal;
-    }
+    font-style: normal;
   }
 </style>

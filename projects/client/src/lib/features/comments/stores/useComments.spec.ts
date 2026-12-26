@@ -1,8 +1,8 @@
-import type { DirectCommentTarget } from '$lib/requests/models/DirectCommentTarget.ts';
-import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
-import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
-import { SILO_EPISODE_COMMENTS_TARGET } from '$mocks/data/comments/SILO_EPISODE_COMMENTS_TARGET.ts';
-import { SILO_SEASON_COMMENTS_TARGET } from '$mocks/data/comments/SILO_SEASON_COMMENTS_TARGET.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
+import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
@@ -24,7 +24,7 @@ import { useComments, type UseCommentsParams } from './useComments.ts';
 async function readComments(params: Partial<UseCommentsParams> = {}) {
   const store = await renderStore(() => ({
     status: useComments({
-      target: HERETIC_COMMENTS_TARGET,
+      target: HERETIC_ADDRESS,
       sort: 'likes',
       language: 'en',
       ...params,
@@ -46,17 +46,17 @@ describe('store: useComments', () => {
 
   it.each(
     [
-      { target: HERETIC_COMMENTS_TARGET, url: HERETIC_COMMENTS_URL },
-      { target: SILO_COMMENTS_TARGET, url: SILO_COMMENTS_URL },
+      { target: HERETIC_ADDRESS, url: HERETIC_COMMENTS_URL },
+      { target: SILO_ADDRESS, url: SILO_COMMENTS_URL },
       {
-        target: SILO_SEASON_COMMENTS_TARGET,
+        target: SILO_SEASON_ADDRESS,
         url: SILO_SEASON_COMMENTS_URL,
       },
       {
-        target: SILO_EPISODE_COMMENTS_TARGET,
+        target: SILO_EPISODE_ADDRESS,
         url: SILO_EPISODE_COMMENTS_URL,
       },
-    ] satisfies ReadonlyArray<{ target: DirectCommentTarget; url: string }>,
+    ] satisfies ReadonlyArray<{ target: TitleAddress; url: string }>,
   )(
     "should read a $target.type's first page of ten from its own route",
     async ({ target, url }) => {

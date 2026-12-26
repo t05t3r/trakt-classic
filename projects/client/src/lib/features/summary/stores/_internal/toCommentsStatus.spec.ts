@@ -2,12 +2,10 @@ import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
 import { SILO_EPISODE_SUMMARY_URL } from '$mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
 import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
-import { EpisodeSiloStatsResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloStatsResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { http, HttpResponse } from 'msw';
+import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { map } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { toCommentsStatus } from './toCommentsStatus.ts';
@@ -30,13 +28,7 @@ describe('toCommentsStatus', () => {
   });
 
   it('should read as empty when the episode has no comments', async () => {
-    server.use(
-      http.get(
-        `${SILO_EPISODE_SUMMARY_URL}/stats`,
-        () =>
-          HttpResponse.json({ ...EpisodeSiloStatsResponseMock, comments: 0 }),
-      ),
-    );
+    serveCommentTotal(0, `${SILO_EPISODE_SUMMARY_URL}/stats`);
 
     const status = await renderEpisodeComments();
 

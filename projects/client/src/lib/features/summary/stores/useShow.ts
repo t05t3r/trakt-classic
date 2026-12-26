@@ -1,12 +1,10 @@
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
 import { showPeopleQuery } from '$lib/requests/queries/shows/showPeopleQuery.ts';
 import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
 import { showRatingQuery } from '$lib/requests/queries/shows/showRatingQuery.ts';
 import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
-import { showListsQuery } from '$lib/requests/queries/shows/showListsQuery.ts';
 import { showRelatedQuery } from '$lib/requests/queries/shows/showRelatedQuery.ts';
 import { showStatsQuery } from '$lib/requests/queries/shows/showStatsQuery.ts';
 import { showStudiosQuery } from '$lib/requests/queries/shows/showStudiosQuery.ts';
@@ -20,17 +18,13 @@ import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
 import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
-import type { ToListsQuery } from './_internal/ToListsQuery.ts';
-import { useListsCount } from './_internal/useListsCount.ts';
-import { useListsStatus } from './_internal/useListsStatus.ts';
+import { toShowProgressStatus } from './_internal/toShowProgressStatus.ts';
+import { useTitleLists } from './_internal/useTitleLists.ts';
 
 const toRelatedCards = (
   shows: ReadonlyArray<ShowEntry>,
 ): ReadonlyArray<{ type: 'show'; show: ShowEntry }> =>
   shows.map((show) => ({ type: 'show', show }));
-
-// Trakt answers a show with no plays with its aired count and none completed.
-const hasNoPlays = ({ completed }: ShowProgressDetail) => completed === 0;
 
 const toShowRegularsGroups = toRegularsGroups('regulars');
 
@@ -53,8 +47,6 @@ export function useShow(slug$: Observable<string>) {
   const related = useQuery(
     slug$.pipe(map((slug) => showRelatedQuery({ slug }))),
   );
-  const toListsQuery: ToListsQuery = (read) =>
-    slug$.pipe(map((slug) => showListsQuery({ slug, ...read })));
 
   return {
     show: show.pipe(map(($show) => $show.data)),
@@ -83,9 +75,7 @@ export function useShow(slug$: Observable<string>) {
           .filter(({ number }) => number > SPECIALS).length
       ),
     ),
-    progressStatus: progress.pipe(
-      map((result) => toSectionStatus({ result, isEmpty: hasNoPlays })),
-    ),
+    progressStatus: progress.pipe(map(toShowProgressStatus)),
     ratings: ratings.pipe(map(($ratings) => $ratings.data)),
     earliestReleaseDate: show.pipe(
       map(($show) => $show.data?.effectiveReleaseDate),
@@ -95,7 +85,6 @@ export function useShow(slug$: Observable<string>) {
         toSectionStatus({ result, select: toRelatedCards, isEmpty })
       ),
     ),
-    listsStatus: useListsStatus(toListsQuery),
-    listsCount: useListsCount(toListsQuery),
+    ...useTitleLists(slug$.pipe(map((slug) => ({ type: 'show', slug })))),
   };
 }
