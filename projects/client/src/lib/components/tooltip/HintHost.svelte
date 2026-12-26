@@ -14,6 +14,8 @@
   let hovered: HTMLElement | null = null;
   let opening: ReturnType<typeof setTimeout> | undefined;
   let focusFrame = 0;
+  let pressPointer = '';
+  let isTapped = $state(false);
 
   // At most one, in a list that keeps each tooltip to the element it opened for.
   const open = $derived.by(() => {
@@ -30,8 +32,12 @@
   const isShownAround = (target: EventTarget | null) =>
     target instanceof Node && shownHinted()?.contains(target);
 
-  const show = (element: HTMLElement) => {
+  const isInTooltip = (target: EventTarget | null) =>
+    target instanceof Element && target.closest('.trakt-tooltip') !== null;
+
+  const show = (element: HTMLElement, byTap = false) => {
     clearTimeout(opening);
+    isTapped = byTap;
     showHint(element);
   };
 
@@ -72,6 +78,30 @@
     if (isShownAround(target)) hide();
   };
 
+  // Noted for the click, since iOS Safari says "mouse" for a tap's own.
+  const notePressPointer = ({ pointerType }: PointerEvent) => {
+    pressPointer = pointerType;
+  };
+
+  // A touch that scrolls the page ends in no click, so it would pass for the next click's press.
+  const forgetPressPointer = () => {
+    pressPointer = '';
+  };
+
+  // Heard before the control's own handler, whose write may block the control.
+  const trackTap = ({ target }: MouseEvent) => {
+    const isTap = pressPointer === 'touch';
+    // Once per press, so a click with no press of its own is not taken for a tap.
+    forgetPressPointer();
+    if (!isTap) return;
+
+    // Only now: gone at the press, it would leave the click to what is under it.
+    if (isTapped && isInTooltip(target)) return hide();
+
+    const tapped = closestHinted(target);
+    if (tapped && readHint(tapped)?.keepOpenOnPress) show(tapped, true);
+  };
+
   const trackFocus = ({ target }: FocusEvent) => {
     const hinted = closestHinted(target);
     // Only the focused element matches, so a link inside a hinted box opens nothing.
@@ -95,12 +125,21 @@
 <svelte:document
   onpointerover={trackHover}
   onpointerout={trackLeave}
+  onpointerdowncapture={notePressPointer}
+  onpointercancelcapture={forgetPressPointer}
+  onkeydowncapture={forgetPressPointer}
   onpointerdown={trackPress}
   onclick={trackPress}
+  onclickcapture={trackTap}
   onfocusin={trackFocus}
   onfocusout={trackBlur}
 />
 
 {#each open as { element, hint } (element)}
-  <HintTooltip {element} {hint} ondismiss={() => dismiss(element)} />
+  <HintTooltip
+    {element}
+    {hint}
+    {isTapped}
+    ondismiss={() => dismiss(element)}
+  />
 {/each}

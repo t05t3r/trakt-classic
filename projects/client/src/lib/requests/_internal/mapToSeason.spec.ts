@@ -1,4 +1,5 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToSeason } from './mapToSeason.ts';
@@ -14,6 +15,18 @@ describe('mapToSeason', () => {
     const { votes: _, ...unvoted } = SILO_SEASON_ONE;
 
     expect(mapToSeason(unvoted).votes).toBeNull();
+  });
+
+  it('should read a season with no air date as airing at the end of time', () => {
+    expect(mapToSeason({ ...SILO_SEASON_ONE, first_aired: undefined }).airDate)
+      .toEqual(MAX_DATE);
+  });
+
+  it('should read no poster for a season with none', () => {
+    const images = { poster: [], thumb: [] };
+
+    expect(mapToSeason({ ...SILO_SEASON_ONE, images }).poster)
+      .toBeUndefined();
   });
 
   it('should map a poster at the media host into every display size', () => {

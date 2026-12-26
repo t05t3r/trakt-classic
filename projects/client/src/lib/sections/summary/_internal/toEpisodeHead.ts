@@ -1,5 +1,7 @@
+import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
 import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import * as m from '$lib/features/i18n/messages.ts';
+import { toAirYear } from '$lib/features/summary/toAirYear.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
@@ -15,17 +17,16 @@ type EpisodeHeadParams = {
   season: number;
   show: ShowEntry;
   episode: EpisodeEntry;
-  year: number | Nil;
-  backdrop: ImageUrl | Nil;
   // The season's poster, which the episode's page shows.
   poster: ImageUrl;
 };
 
 export function toEpisodeHead(
-  { slug, season, show, episode, year, backdrop, poster }: EpisodeHeadParams,
+  { slug, season, show, episode, poster }: EpisodeHeadParams,
 ): SummaryHead {
   const seasonHref = UrlBuilder.season(slug, season);
   const sxe = episodeSxeLabel(episode);
+  const screenshot = episode.cover.url.full;
 
   return {
     media: toMediaCard({ type: 'episode', episode, show }).target,
@@ -33,10 +34,10 @@ export function toEpisodeHead(
       ? m.page_title_episode({ show: show.title, sxe, title: episode.title })
       : m.page_title_episode_untitled({ show: show.title, sxe }),
     hero: {
-      backdrop,
+      backdrop: isPlaceholder(screenshot) ? show.cover.url.full : screenshot,
       title: episode.title,
       sxe,
-      year,
+      year: toAirYear(episode),
       certification: show.certification,
       crumbs: [
         { href: UrlBuilder.show(slug), label: show.title },

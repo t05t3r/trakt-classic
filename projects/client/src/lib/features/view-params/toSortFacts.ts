@@ -13,6 +13,8 @@ export type SortFacts = Readonly<{
   isReversed: boolean;
   // The sort a bare URL reads.
   isDefault: boolean;
+  // The key has no other direction.
+  isOneWay: boolean;
 }>;
 
 export function toSortFacts<K extends string>(
@@ -27,5 +29,6 @@ export function toSortFacts<K extends string>(
     direction: entry?.inverted ? flipDirection(how) : how,
     isReversed,
     isDefault: entry === fallback && !isReversed,
+    isOneWay: entry?.oneWay === true,
   };
 }

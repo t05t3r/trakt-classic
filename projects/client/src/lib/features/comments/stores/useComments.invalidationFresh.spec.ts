@@ -1,4 +1,4 @@
-import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { useComments, type UseCommentsParams } from './useComments.ts';
 
 const PARAMS: UseCommentsParams = {
-  target: HERETIC_COMMENTS_TARGET,
+  target: HERETIC_ADDRESS,
   sort: 'likes',
   language: 'en',
 };

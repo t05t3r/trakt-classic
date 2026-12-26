@@ -2,6 +2,7 @@ import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { pagedReadingOf } from '$test/beds/lists/pagedReadingOf.ts';
 import ListItemsPageHost from '$test/beds/lists/ListItemsPageHost.svelte';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
@@ -27,7 +28,7 @@ type Pages = Readonly<{ current: number; total: number | undefined }>;
 const readingOf = (
   status: SectionStatus<ReadonlyArray<Row>>,
   pages: Pages = { current: 1, total: 1 },
-) => ({ status, pages, cover: undefined });
+) => ({ ...pagedReadingOf({ status, ...pages }), cover: undefined });
 
 type Reading = ReturnType<typeof readingOf>;
 

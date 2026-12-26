@@ -1,3 +1,6 @@
+import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
+import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
+import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { SILO_EPISODE_ALL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_ALL_LISTS_URL.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
@@ -39,9 +42,9 @@ function findSwitcher() {
   return screen.findByRole('navigation', { name: 'Episode' });
 }
 
-function renderPage() {
+function renderPage(props = SILO_EPISODE_PARAMS) {
   setLayout('desktop');
-  return renderComponent(EpisodePage, { props: SILO_EPISODE_PARAMS });
+  return renderComponent(EpisodePage, { props });
 }
 
 describe('component: EpisodePage', () => {
@@ -152,6 +155,22 @@ describe('component: EpisodePage', () => {
         allListsUrl: SILO_EPISODE_ALL_LISTS_URL,
         path: '/shows/silo/seasons/1/episodes/1',
         renderPage,
+      }));
+
+    it("should link the episode's comments page from its comments block and from the sidebar", async () => {
+      renderPage();
+
+      await expectAllCommentsLinks({
+        name: 'All 102 comments',
+        path: '/shows/silo/seasons/1/episodes/1',
+      });
+    });
+
+    it("should read the comments at the page's own address, not at the entry's slug", () =>
+      expectCommentsAtOwnPath({
+        slug: SILO_EPISODE_PARAMS.slug,
+        commentsUrl: SILO_EPISODE_COMMENTS_URL,
+        renderPage: (slug) => renderPage({ ...SILO_EPISODE_PARAMS, slug }),
       }));
 
     it("should link the season's poster to the season", async () => {

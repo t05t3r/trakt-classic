@@ -1,15 +1,13 @@
-import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
 import { COMMENT_LANGUAGE_STORAGE_KEY } from '$mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
-import { SILO_COMMENTS_TARGET } from '$mocks/data/comments/SILO_COMMENTS_TARGET.ts';
-import { SILO_SEASON_COMMENTS_TARGET } from '$mocks/data/comments/SILO_SEASON_COMMENTS_TARGET.ts';
+import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { COMPLETE_PROGRESS } from '$mocks/data/comments/COMPLETE_PROGRESS.ts';
-import { HERETIC_COMMENTS_TARGET } from '$mocks/data/comments/HERETIC_COMMENTS_TARGET.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
@@ -17,7 +15,7 @@ import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASO
 import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
-import { SILO_EPISODE_COMMENTS_TARGET } from '$mocks/data/comments/SILO_EPISODE_COMMENTS_TARGET.ts';
+import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
 import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
@@ -37,6 +35,8 @@ import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
+import { commentBodies } from '$test/beds/comments/commentBodies.ts';
+import { followShowAllLanguages } from '$test/beds/comments/followShowAllLanguages.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -62,19 +62,19 @@ const READY: SectionStatus<number> = { kind: 'ready', data: 233 };
 
 const MOVIE: CommentsBlockProps = {
   status: READY,
-  target: HERETIC_COMMENTS_TARGET,
+  target: HERETIC_ADDRESS,
   media: HERETIC_ACTIONS_TARGET,
 };
 
 const SHOW: CommentsBlockProps = {
   status: READY,
-  target: SILO_COMMENTS_TARGET,
+  target: SILO_ADDRESS,
   media: SILO_ACTIONS_TARGET,
 };
 
 const SEASON: CommentsBlockProps = {
   status: READY,
-  target: SILO_SEASON_COMMENTS_TARGET,
+  target: SILO_SEASON_ADDRESS,
   media: SILO_SEASON_ACTIONS_TARGET,
 };
 
@@ -127,33 +127,16 @@ const region = () => screen.getByRole('region', { name: 'Comments' });
 
 const trigger = (name: string) => screen.getByRole('button', { name });
 
-const cardsBox = () => region().querySelector('.comments-cards');
+const cardsBox = () => region().querySelector('.trakt-comment-cards');
 
 const messageBox = () =>
   region().querySelector('.trakt-empty-state')?.textContent?.trim();
 
-function bodies(scope: HTMLElement = region()) {
-  return within(scope).queryAllByText(/^Comment \d+$/).map((body) =>
-    body.textContent
-  );
-}
+const bodies = (scope: HTMLElement = region()) => commentBodies(scope);
 
 async function pick(menu: 'Filter' | 'Language', from: string, to: string) {
   await openMenuByClick(`${menu}: ${from}`, menu);
   await pickMenuRadio(to);
-}
-
-const SHOW_ALL_HREF = `${MOVIE_PATH}?language=all` as const;
-
-// Presses the link as SvelteKit's router would follow it.
-async function followShowAll() {
-  const link = await screen.findByRole('link', { name: 'Show all languages' });
-  expect(link).toHaveAttribute('href', SHOW_ALL_HREF);
-  link.addEventListener('click', (event) => {
-    event.preventDefault();
-    void goto(resolve(SHOW_ALL_HREF), { replaceState: true });
-  });
-  await userEvent.click(link);
 }
 
 function ids(from: number, to: number) {
@@ -544,7 +527,7 @@ describe('component: CommentsBlock', () => {
 
       expect(messageBox())
         .toBe('No comments in English yet. Show all languages');
-      expect(link).toHaveAttribute('href', SHOW_ALL_HREF);
+      expect(link).toHaveAttribute('href', `${MOVIE_PATH}?language=all`);
       expect(trigger('Filter: Popular')).toBeVisible();
       expect(trigger('Language: English')).toBeVisible();
       expect(screen.queryByRole('article')).toBeNull();
@@ -558,7 +541,7 @@ describe('component: CommentsBlock', () => {
       const searches = serveLanguages(HERETIC_COMMENTS_LIKES_URL, { all: 2 });
       renderBlock();
 
-      await followShowAll();
+      await followShowAllLanguages(MOVIE_PATH);
 
       expect(await shown(3)).toEqual(ids(11, 13));
       expect(isTriggerChanged('Language: All')).toBe(true);
@@ -658,7 +641,7 @@ describe('component: CommentsBlock', () => {
           name: 'a watched episode',
           props: {
             status: READY,
-            target: SILO_EPISODE_COMMENTS_TARGET,
+            target: SILO_EPISODE_ADDRESS,
             media: SILO_EPISODE_ACTIONS_TARGET,
           },
           url: SILO_EPISODE_COMMENTS_URL,

@@ -1,3 +1,6 @@
+import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
+import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
+import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { SILO_SEASON_ALL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_ALL_LISTS_URL.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -42,9 +45,9 @@ function findSwitcher() {
   return screen.findByRole('navigation', { name: 'Season' });
 }
 
-function renderPage() {
+function renderPage(props = SILO_SEASON_PARAMS) {
   setLayout('desktop');
-  return renderComponent(SeasonPage, { props: SILO_SEASON_PARAMS });
+  return renderComponent(SeasonPage, { props });
 }
 
 describe('component: SeasonPage', () => {
@@ -149,6 +152,22 @@ describe('component: SeasonPage', () => {
         allListsUrl: SILO_SEASON_ALL_LISTS_URL,
         path: '/shows/silo/seasons/1',
         renderPage,
+      }));
+
+    it("should link the season's comments page from its comments block and from the sidebar", async () => {
+      renderPage();
+
+      await expectAllCommentsLinks({
+        name: 'All 64 comments',
+        path: '/shows/silo/seasons/1',
+      });
+    });
+
+    it("should read the comments at the page's own address, not at the entry's slug", () =>
+      expectCommentsAtOwnPath({
+        slug: SILO_SEASON_PARAMS.slug,
+        commentsUrl: SILO_SEASON_COMMENTS_URL,
+        renderPage: (slug) => renderPage({ ...SILO_SEASON_PARAMS, slug }),
       }));
 
     it("should link the season's poster to the show", async () => {

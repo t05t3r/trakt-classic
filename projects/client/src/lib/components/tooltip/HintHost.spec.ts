@@ -2,6 +2,7 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
+import { clickWith } from '$test/beds/pointer/clickWith.ts';
 import HintsHost from '$test/beds/tooltip/HintsHost.svelte';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -9,6 +10,7 @@ import { type ComponentProps, createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const DELAY = 150;
+const BLOCKED = { content: 'Watch it first', keepOpenOnPress: true };
 
 const poster = () => screen.getByRole('link', { name: 'Poster' });
 const box = () => screen.getByRole('group', { name: 'Box' });
@@ -39,7 +41,30 @@ function setup(props: ComponentProps<typeof HintsHost> = {}) {
     await pass(DELAY * 2);
   };
 
-  return { user, rerender, hover, leave };
+  // The pointer's events up to a finger's lift, with a click unless it scrolled.
+  const touch = async (element: Element) => {
+    await fireEvent.pointerOver(element, { pointerType: 'touch' });
+    // Off the one point every box is, or bits-ui reads the press as on the tooltip.
+    await fireEvent.pointerDown(element, {
+      pointerType: 'touch',
+      clientX: 900,
+      clientY: 900,
+    });
+  };
+
+  // As iOS Safari taps by default, whose click says a mouse made it.
+  const tap = async (
+    element: Element,
+    click = () => clickWith(element, 'mouse'),
+  ) => {
+    await touch(element);
+    await fireEvent.pointerUp(element, { pointerType: 'touch' });
+    await fireEvent.pointerOut(element, { pointerType: 'touch' });
+    await click();
+    await pass(0);
+  };
+
+  return { user, rerender, hover, leave, touch, tap };
 }
 
 describe('component: HintHost', () => {
@@ -274,6 +299,196 @@ describe('component: HintHost', () => {
       await fireEvent.pointerOver(poster(), { pointerType: 'touch' });
       await pass(DELAY);
 
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+  });
+
+  describe('tap', () => {
+    it.each([
+      { name: 'a mouse', click: () => clickWith(poster(), 'mouse') },
+      { name: 'a touch', click: () => clickWith(poster(), 'touch') },
+      { name: 'no pointer', click: () => fireEvent.click(poster()) },
+    ])(
+      'should open at once on a blocked element, its click naming $name',
+      async ({ click }) => {
+        const { tap } = setup({ poster: BLOCKED });
+
+        await tap(poster(), click);
+
+        expect(poster()).toHaveAccessibleDescription('Watch it first');
+      },
+    );
+
+    it('should stay open through a second tap on the element', async () => {
+      const { tap } = setup({ poster: BLOCKED });
+      await tap(poster());
+
+      await tap(poster());
+      await pass(DELAY);
+
+      expect(poster()).toHaveAccessibleDescription('Watch it first');
+    });
+
+    it.each<
+      { name: string; close: (page: ReturnType<typeof setup>) => unknown }
+    >([
+      { name: 'a tap elsewhere', close: ({ tap }) => tap(document.body) },
+      { name: 'a tap on another control', close: ({ tap }) => tap(inside()) },
+      { name: 'a scroll of the page', close: () => fireEvent.scroll(document) },
+      { name: 'Escape', close: ({ user }) => user.keyboard('{Escape}') },
+    ])('should close on $name', async ({ close }) => {
+      const page = setup({ poster: BLOCKED });
+      await page.tap(poster());
+
+      await close(page);
+      await pass(DELAY);
+
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+      expect(document.querySelector('.trakt-tooltip')).toBeNull();
+    });
+
+    it('should take a tap on the reason, which closes it, over what is under it', async () => {
+      const { user, tap } = setup({
+        poster: { ...BLOCKED, isPassThrough: true },
+      });
+      await tap(poster());
+      const reason = tooltip();
+
+      expect(reason).toHaveStyle({ pointerEvents: 'auto', cursor: 'pointer' });
+
+      await user.pointer([{ target: reason, keys: '[TouchA>]' }]);
+      expect(poster()).toHaveAccessibleDescription('Watch it first');
+
+      await clickWith(reason, 'mouse');
+      await pass(0);
+
+      expect(document.querySelector('.trakt-tooltip')).toBeNull();
+    });
+
+    it('should let a mouse through the reason a hover opened', async () => {
+      const { hover, tap } = setup({
+        poster: { ...BLOCKED, isPassThrough: true },
+      });
+      await tap(poster());
+      await fireEvent.scroll(document);
+      await pass(0);
+
+      await hover(poster());
+
+      expect(tooltip()).toHaveStyle({ pointerEvents: 'none' });
+      expect(tooltip()).not.toHaveStyle({ cursor: 'pointer' });
+    });
+
+    it('should move to another blocked element', async () => {
+      const { tap } = setup({
+        poster: BLOCKED,
+        box: { content: 'Not released yet', keepOpenOnPress: true },
+      });
+      await tap(poster());
+
+      await tap(box());
+      await pass(DELAY);
+
+      expect(box()).toHaveAccessibleDescription('Not released yet');
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should stay shut on an element that is not blocked', async () => {
+      const { tap } = setup();
+
+      await tap(poster());
+      await pass(DELAY);
+
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should stay shut on an element its own tap blocks', async () => {
+      const { tap, rerender } = setup({
+        onclick: () => void rerender({ poster: BLOCKED }),
+      });
+
+      await tap(poster());
+      await pass(DELAY);
+
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should stay shut on a scroll that starts on the element', async () => {
+      const { touch } = setup({ poster: BLOCKED });
+
+      await touch(poster());
+      await fireEvent.pointerCancel(poster(), { pointerType: 'touch' });
+      await fireEvent.scroll(document);
+      await pass(DELAY);
+
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it.each<
+      { name: string; press: (page: ReturnType<typeof setup>) => unknown }
+    >([
+      { name: 'a tap', press: ({ tap }) => tap(poster()) },
+      {
+        name: 'a drag',
+        press: async ({ touch }) => {
+          await touch(poster());
+          await fireEvent.pointerCancel(poster(), { pointerType: 'touch' });
+        },
+      },
+    ])(
+      'should stay shut on a click with no press of its own after $name',
+      async ({ press }) => {
+        const page = setup({ poster: BLOCKED });
+        await press(page);
+        await fireEvent.scroll(document);
+        await pass(DELAY);
+
+        await fireEvent.click(poster());
+        await pass(DELAY);
+
+        expect(poster()).not.toHaveAttribute('aria-describedby');
+      },
+    );
+
+    it('should stay shut on a click from the keyboard after a touch that ended in no click', async () => {
+      const { user, touch } = setup({ poster: BLOCKED });
+      await touch(poster());
+      await fireEvent.pointerUp(poster(), { pointerType: 'touch' });
+      await user.tab();
+      await pass(DELAY);
+      await user.keyboard('{Escape}');
+
+      await user.keyboard('{Enter}');
+      await pass(DELAY);
+
+      expect(poster()).toHaveFocus();
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should leave a click with a mouse to the hover', async () => {
+      setup({ poster: BLOCKED });
+
+      await fireEvent.pointerOver(poster());
+      await fireEvent.pointerDown(poster(), { pointerType: 'mouse' });
+      await clickWith(poster(), 'mouse');
+      await pass(DELAY - 1);
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+
+      await pass(1);
+      expect(poster()).toHaveAccessibleDescription('Watch it first');
+    });
+
+    it('should stay shut on a click from the keyboard after a tap and Escape', async () => {
+      const { user, tap } = setup({ poster: BLOCKED });
+      await tap(poster());
+      await user.tab();
+      await pass(DELAY);
+      await user.keyboard('{Escape}');
+
+      await user.keyboard('{Enter}');
+      await pass(DELAY);
+
+      expect(poster()).toHaveFocus();
       expect(poster()).not.toHaveAttribute('aria-describedby');
     });
   });

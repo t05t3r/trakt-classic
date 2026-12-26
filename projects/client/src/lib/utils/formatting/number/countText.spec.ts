@@ -46,7 +46,16 @@ describe('util: countText', () => {
       { name: '233 comments', count: 233, title: 'Comments' },
       { name: 'an unknown count', count: undefined, title: 'Comments' },
     ])('should title $name $title', ({ count, title }) => {
-      expect(countText.word({ count, unit: 'comments' })).toBe(title);
+      expect(countText.word({ count, unit: 'commentsTitle' })).toBe(title);
+    });
+
+    it.each([
+      { name: 'one comment', count: 1, word: 'comment' },
+      { name: 'no comments', count: 0, word: 'comments' },
+      { name: '233 comments', count: 233, word: 'comments' },
+      { name: 'an unknown count', count: undefined, word: 'comments' },
+    ])('should word $name $word', ({ count, word }) => {
+      expect(countText.word({ count, unit: 'comments' })).toBe(word);
     });
 
     it.each([

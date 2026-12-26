@@ -1,7 +1,6 @@
-import { mapToAuthData } from '$lib/features/auth/mapToAuthData.ts';
-import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { layoutsData } from '$test/beds/component/layoutsData.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
@@ -21,7 +20,7 @@ const BOX_OFFICE_LINE =
 
 // The parent layouts' data, which this layout never reads, beside the view.
 const propsFor = (view: View) => ({
-  data: { auth: mapToAuthData(null), queryClient: createQueryClient(), view },
+  data: { ...layoutsData(), view },
   params: {},
   children: glyphSnippet,
 });

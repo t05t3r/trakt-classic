@@ -1,3 +1,6 @@
+import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
+import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
+import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { SILO_ALL_LISTS_URL } from '$mocks/data/shows/SILO_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
@@ -136,6 +139,26 @@ describe('component: ShowPage', () => {
       renderPage: () => {
         setLayout('desktop');
         renderPage();
+      },
+    }));
+
+  it("should link the show's comments page from its comments block and from the sidebar", async () => {
+    setLayout('desktop');
+    renderPage();
+
+    await expectAllCommentsLinks({
+      name: 'All 102 comments',
+      path: '/shows/silo',
+    });
+  });
+
+  it("should read the comments at the page's own address, not at the entry's slug", () =>
+    expectCommentsAtOwnPath({
+      slug: SILO_SLUG,
+      commentsUrl: SILO_COMMENTS_URL,
+      renderPage: (id) => {
+        setLayout('desktop');
+        renderPage(id);
       },
     }));
 

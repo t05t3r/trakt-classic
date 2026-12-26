@@ -15,7 +15,7 @@
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
   import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from './_internal/PanelSortControls.svelte';
+  import PanelSortControls from './PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
   import SubnavToolbar from './SubnavToolbar.svelte';
 

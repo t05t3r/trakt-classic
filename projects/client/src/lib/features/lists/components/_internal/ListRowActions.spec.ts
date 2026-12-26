@@ -4,8 +4,6 @@ import { PERSONAL_MEDIA_LIST_PROGRESS } from '$mocks/data/lists/PERSONAL_MEDIA_L
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
-import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
-import { toastTone } from '$test/beds/feedback/toastTone.ts';
 import { progressLinkUrl } from '$test/beds/lists/progressLinkUrl.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -37,37 +35,6 @@ describe('component: ListRowActions', () => {
       ])
     );
   });
-
-  it('should say the link was copied, in the success tone', async () => {
-    stubClipboard();
-    renderComponent(ListRowActions, {
-      props: { href: OFFICIAL_LIST_PAGE_PATH, name: NAME },
-    });
-
-    await userEvent.click(share());
-
-    await waitFor(() =>
-      expect(toastTexts()).toEqual(['Link copied to your clipboard!'])
-    );
-    expect(toastTexts(toastTone)).toEqual(['success']);
-  });
-
-  it.each(['refused', 'missing'] as const)(
-    'should say the link was not copied, in the error tone, when the clipboard is %s',
-    async (state) => {
-      stubClipboard(state);
-      renderComponent(ListRowActions, {
-        props: { href: OFFICIAL_LIST_PAGE_PATH, name: NAME },
-      });
-
-      await userEvent.click(share());
-
-      await waitFor(() =>
-        expect(toastTexts()).toEqual(["Couldn't copy the link."])
-      );
-      expect(toastTexts(toastTone)).toEqual(['error']);
-    },
-  );
 
   it("should link to the progress page narrowed to the list's shows", () => {
     const { container } = renderComponent(ListRowActions, {

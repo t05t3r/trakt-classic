@@ -6,7 +6,7 @@
   import CommentCard from '../CommentCard.svelte';
   import type { CommentRepliesProps } from './CommentRepliesProps.ts';
 
-  const { comment, facts, describedBy }: CommentRepliesProps = $props();
+  const { comment, facts, describedBy, currentId }: CommentRepliesProps = $props();
 
   // Its thread is keyed by the comment, so the id never changes under it.
   // svelte-ignore state_referenced_locally
@@ -22,7 +22,13 @@
       {#each replies as reply (reply.key)}
         {@const isOp = reply.user.id === comment.user.id}
         <li class="comment-reply" class:is-op={isOp}>
-          <CommentCard comment={reply} placement="reply" {facts} {isOp} />
+          <CommentCard
+            comment={reply}
+            placement="reply"
+            {facts}
+            {isOp}
+            isCurrent={reply.id === currentId}
+          />
         </li>
       {/each}
     </ul>

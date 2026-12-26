@@ -1,9 +1,11 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,7 +21,12 @@ const PROPS: SortControlsProps<Sort> = {
     { value: 'added', label: 'Added Date' },
   ],
   onSelect: NOOP_FN,
-  facts: { direction: 'asc', isReversed: false, isDefault: true },
+  facts: {
+    direction: 'asc',
+    isReversed: false,
+    isDefault: true,
+    isOneWay: false,
+  },
   onReverse: NOOP_FN,
 };
 
@@ -82,7 +89,7 @@ describe('component: SortControls', () => {
   )(
     'should draw the direction, press it off its own and light the menu off the default, at $name',
     ({ facts, glyph }) => {
-      renderControls({ facts });
+      renderControls({ facts: { ...PROPS.facts, ...facts } });
 
       const direction = button('Sort direction');
       expect(glyphClasses(direction)).toEqual([
@@ -120,5 +127,52 @@ describe('component: SortControls', () => {
     await userEvent.click(button('Sort direction'));
 
     expect(onReverse).toHaveBeenCalledOnce();
+  });
+
+  describe('at an order of one direction', () => {
+    const NAME = 'Sort direction, This order has one direction.';
+    const ONE_WAY = { ...PROPS.facts, isOneWay: true };
+
+    it('should block the direction, keeping its place and its glyph', () => {
+      renderControls({ facts: ONE_WAY });
+
+      const direction = button(NAME);
+      expect(direction).toHaveClass('is-blocked');
+      expect(direction).toHaveAttribute('aria-disabled', 'true');
+      expect(direction).toHaveAttribute('aria-pressed', 'false');
+      expect(follows(button('Sort: Title'), direction)).toBe(true);
+      expect(glyphClasses(direction)).toEqual([
+        expect.stringContaining('tabler-icon-sort-ascending'),
+      ]);
+    });
+
+    it('should ignore a press and a key and keep the focus, with the reason in the tooltip', async () => {
+      stubClientRects();
+      const onReverse = vi.fn();
+      renderControls({ facts: ONE_WAY, onReverse });
+
+      await userEvent.click(button(NAME));
+      await userEvent.keyboard('{Enter}');
+      await waitNegativeClaim();
+
+      expect(onReverse).not.toHaveBeenCalled();
+      expect(button(NAME)).toHaveFocus();
+      await waitFor(() =>
+        expect(button(NAME))
+          .toHaveAccessibleDescription('This order has one direction.')
+      );
+    });
+
+    it('should keep the focused direction as another order opens it again', async () => {
+      const { rerender } = renderControls({ facts: ONE_WAY });
+      button(NAME).focus();
+
+      await rerender(PROPS);
+
+      const direction = button('Sort direction');
+      expect(direction).toHaveFocus();
+      expect(direction).not.toHaveClass('is-blocked');
+      expect(direction).not.toHaveAttribute('aria-disabled');
+    });
   });
 });

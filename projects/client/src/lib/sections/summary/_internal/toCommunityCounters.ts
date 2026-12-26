@@ -2,6 +2,7 @@ import { languageTag } from '$lib/features/i18n/languageTag.ts';
 import * as m from '$lib/features/i18n/messages.ts';
 import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
 import type { MediaStats } from '$lib/requests/models/MediaStats.ts';
+import { countText } from '$lib/utils/formatting/number/countText.ts';
 import { toHumanNumber } from '$lib/utils/formatting/number/toHumanNumber.ts';
 
 export type CounterItem = {
@@ -43,9 +44,7 @@ export function toCommunityCounters(
     {
       key: 'comments',
       value: count(stats.comments),
-      label: stats.comments === 1
-        ? m.text_stat_comments_one()
-        : m.text_stat_comments(),
+      label: countText.word({ count: stats.comments, unit: 'comments' }),
     },
     { key: 'lists', value: count(stats.lists), label: m.text_stat_lists() },
     ...favorited,

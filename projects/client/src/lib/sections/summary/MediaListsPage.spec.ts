@@ -11,7 +11,6 @@ import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { userEvent } from '@testing-library/user-event';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
 import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { HERETIC_LIKES_LISTS_URL } from '$mocks/data/movies/HERETIC_LIKES_LISTS_URL.ts';
@@ -29,7 +28,6 @@ import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
 import { listRowNamed } from '$test/beds/lists/listRowNamed.ts';
 import { listRowNames } from '$test/beds/lists/listRowNames.ts';
 import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
-import { movieListsQueryOf } from '$test/beds/lists/movieListsQueryOf.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -45,13 +43,35 @@ import { landNavigations } from '$test/beds/url/landNavigations.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { pagers } from '$test/beds/pagination/pagers.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
+import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { MATRIX_ADDRESS } from '$mocks/data/movies/MATRIX_ADDRESS.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_EPISODE_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_OFFICIAL_LISTS_URL.ts';
+import { SILO_EPISODE_SUMMARY_URL } from '$mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
+import { SILO_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_OFFICIAL_LISTS_URL.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
+import { SILO_SEASON_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_OFFICIAL_LISTS_URL.ts';
+import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
+import { server } from '$mocks/server.ts';
+import { toRequestLabel } from '$mocks/toRequestLabel.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
+import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
+import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
+import { serveCreditScenes } from '$test/beds/summary/serveCreditScenes.ts';
+import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
+import { http, HttpResponse } from 'msw';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { toMovieHead } from './_internal/toMovieHead.ts';
 import MediaListsPage from './MediaListsPage.svelte';
-import type { MediaListsPageProps } from './MediaListsPageProps.ts';
 
 const SLUG = MovieHereticMappedMock.slug;
 
@@ -63,49 +83,64 @@ const setLayout = fakeLayouts({
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-function pageProps(
+type PageProps = { address: TitleAddress; type: TitleListsType };
+
+const pageProps = (
   type: TitleListsType = 'personal',
-  movie: MovieEntry = MovieHereticMappedMock,
-): MediaListsPageProps {
-  return {
-    head: toMovieHead({ movie }),
-    type,
-    listsQueryOf: (params) => movieListsQueryOf(params, movie.slug),
-    urlOf: (next) => movieListsPath(next, movie.slug),
-  };
+  address: TitleAddress = HERETIC_ADDRESS,
+): PageProps => ({ address, type });
+
+// Resolves once the title's summary is in, as the route renders the page.
+async function renderPage(
+  type: TitleListsType = 'personal',
+  address?: TitleAddress,
+) {
+  const page = renderComponent(MediaListsPage, {
+    props: pageProps(type, address),
+    factory: () => ({
+      waitForUnobserved: useWaitForUnobserved(),
+      waitForLateRequests: useWaitForLateRequests(),
+    }),
+  });
+  await findBreadcrumb();
+
+  return { ...page, ...await page.hooks };
 }
 
-function renderPage(type: TitleListsType = 'personal') {
-  return renderComponent(MediaListsPage, { props: pageProps(type) });
-}
+type Rendered = Awaited<ReturnType<typeof renderPage>>;
 
 const FIRST_LIST = assertDefined(HereticListsMappedMock.at(0)).name;
 
+const MATRIX_TITLE = MovieMatrixMappedMock.title;
+
 const MATRIX_PERSONAL_LISTS_URL = HERETIC_PERSONAL_LISTS_URL.replace(
   SLUG,
-  MovieMatrixMappedMock.slug,
+  MATRIX_ADDRESS.slug,
 );
 
-const pagers = () =>
-  screen.queryAllByRole('navigation', { name: /^Pagination/ });
+const MATRIX_ALL_LISTS_URL = HERETIC_ALL_LISTS_URL.replace(
+  SLUG,
+  MATRIX_ADDRESS.slug,
+);
 
 beforeEach(() => {
   stubClientRects();
   setLayout('desktop');
   openAt(movieListsPath('personal'));
+  serveMatrix();
 });
 
 describe('section: MediaListsPage', () => {
   it("should title the document with the title's name", async () => {
-    renderPage();
+    await renderPage();
 
     await waitFor(() =>
       expect(document.title).toBe('Lists: Heretic (2024) · Trakt Classic')
     );
   });
 
-  it('should draw the hero with no ratings bar', () => {
-    const { container } = renderPage();
+  it('should draw the hero with no ratings bar', async () => {
+    const { container } = await renderPage();
 
     expect(container.querySelector('.trakt-summary-hero'))
       .not.toHaveClass('has-ratings');
@@ -118,7 +153,7 @@ describe('section: MediaListsPage', () => {
       HERETIC_LIKES_LISTS_URL,
       HereticListsResponseMock,
     );
-    renderPage();
+    await renderPage();
 
     expect(await screen.findByRole('heading', { name: FIRST_LIST }))
       .toBeInTheDocument();
@@ -130,10 +165,10 @@ describe('section: MediaListsPage', () => {
       url: MATRIX_PERSONAL_LISTS_URL,
       body: [SECOND_LIST_RESPONSE],
     });
-    const { rerender } = renderPage();
+    const { rerender } = await renderPage();
     await screen.findByRole('heading', { name: FIRST_LIST });
 
-    await rerender(pageProps('personal', MovieMatrixMappedMock));
+    await rerender(pageProps('personal', MATRIX_ADDRESS));
 
     expect(
       await screen.findByRole('heading', { name: SECOND_LIST_RESPONSE.name }),
@@ -152,7 +187,7 @@ describe('section: MediaListsPage', () => {
   });
 
   it('should close the phone panel on an Escape from a row', async () => {
-    renderPage();
+    await renderPage();
 
     await expectEscapeClosesPanel(
       await screen.findByRole('link', { name: FIRST_LIST }),
@@ -161,7 +196,7 @@ describe('section: MediaListsPage', () => {
 
   it('should show the error box when the read fails, and the lists once retried', async () => {
     failOnce(HERETIC_PERSONAL_LISTS_URL);
-    renderPage();
+    await renderPage();
 
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
@@ -171,9 +206,15 @@ describe('section: MediaListsPage', () => {
   });
 
   describe('while a read loads', () => {
-    type Rendered = ReturnType<typeof renderPage>;
-
     const LATER_LIST = [SECOND_LIST_RESPONSE.name];
+
+    function expectBareMatrix() {
+      expect(screen.getByRole('heading', { level: 1 }))
+        .toHaveTextContent(MATRIX_TITLE);
+      expect(listRowNames()).toEqual([]);
+      expect(screen.getByRole('link', { name: 'Lists' })).toBeInTheDocument();
+      expect(pagers()).toEqual([]);
+    }
 
     async function renderFirstPage(): Promise<Rendered> {
       followNavigations(resolve(movieListsPath('personal')));
@@ -183,7 +224,7 @@ describe('section: MediaListsPage', () => {
         pageCount: 3,
         itemCount: 912,
       });
-      const rendered = renderPage();
+      const rendered = await renderPage();
       await screen.findByRole('link', { name: '912 Lists' });
 
       return rendered;
@@ -194,7 +235,7 @@ describe('section: MediaListsPage', () => {
         method: 'get',
         url: HERETIC_PERSONAL_LISTS_URL,
       });
-      const { container } = renderPage();
+      const { container } = await renderPage();
 
       expect(toolbarSpinnerOf(container)).not.toBeNull();
 
@@ -279,12 +320,32 @@ describe('section: MediaListsPage', () => {
         url: MATRIX_PERSONAL_LISTS_URL,
       });
 
-      await rendered.rerender(pageProps('personal', MovieMatrixMappedMock));
+      await rendered.rerender(pageProps('personal', MATRIX_ADDRESS));
       await requested;
 
-      expect(listRowNames()).toEqual([]);
-      expect(screen.getByRole('link', { name: 'Lists' })).toBeInTheDocument();
-      expect(pagers()).toEqual([]);
+      expectBareMatrix();
+    });
+
+    // Its summary is in, so nothing but the title parts its page from the one before.
+    it('should drop the rows, the head and the count together for a title read before', async () => {
+      const rendered = await renderFirstPage();
+      await rendered.rerender(pageProps('personal', MATRIX_ADDRESS));
+      await screen.findByRole('heading', {
+        level: 1,
+        name: new RegExp(MATRIX_TITLE),
+      });
+      await rendered.rerender(pageProps());
+      await screen.findByRole('link', { name: '912 Lists' });
+      expect(listRowNames()).toEqual([FIRST_LIST]);
+      const { requested } = holdRequest({
+        method: 'get',
+        url: MATRIX_ALL_LISTS_URL,
+      });
+
+      await rendered.rerender(pageProps('all', MATRIX_ADDRESS));
+      await requested;
+
+      expectBareMatrix();
     });
   });
 
@@ -295,7 +356,7 @@ describe('section: MediaListsPage', () => {
         body: HereticListsResponseMock,
         itemCount: 912,
       });
-      renderPage();
+      await renderPage();
 
       const entry = await screen.findByRole('link', { name: '912 Lists' });
       expect(entry).toHaveAttribute('href', movieListsPath('personal'));
@@ -303,7 +364,7 @@ describe('section: MediaListsPage', () => {
     });
 
     it('should read Lists alone while the count is unknown', async () => {
-      renderPage();
+      await renderPage();
 
       await screen.findByRole('heading', { name: FIRST_LIST });
 
@@ -314,7 +375,7 @@ describe('section: MediaListsPage', () => {
 
   describe('the Type menu', () => {
     it('should offer All, Official, Personal and Mine, unlit on Personal', async () => {
-      renderPage();
+      await renderPage();
 
       expect(isTriggerChanged('Type: Personal')).toBe(false);
 
@@ -329,16 +390,16 @@ describe('section: MediaListsPage', () => {
       expect(readCheckedMenuRow()).toBe('Personal');
     });
 
-    it('should light off Personal', () => {
+    it('should light off Personal', async () => {
       openAt(movieListsPath('official'));
-      renderPage('official');
+      await renderPage('official');
 
       expect(isTriggerChanged('Type: Official')).toBe(true);
     });
 
     it("should push the picked type's page, keeping the sort and dropping the page", async () => {
       openAt(`${movieListsPath('personal')}?sort=likes&page=2`);
-      renderPage();
+      await renderPage();
 
       await openMenuByClick('Type: Personal', 'Type');
       await pickMenuRadio('All Types');
@@ -347,13 +408,13 @@ describe('section: MediaListsPage', () => {
     });
 
     it("should push the new title's page when a navigation to another title lands before the pick", async () => {
-      const { rerender } = renderPage();
+      const { rerender } = await renderPage();
       const { land } = startNavigation();
 
       await openMenuByClick('Type: Personal', 'Type');
       await pickMenuRadio('Official');
       openAt(movieListsPath('personal', MovieMatrixMappedMock.slug));
-      await rerender(pageProps('personal', MovieMatrixMappedMock));
+      await rerender(pageProps('personal', MATRIX_ADDRESS));
       land();
 
       await waitFor(() => expect(goto).toHaveBeenCalledOnce());
@@ -367,7 +428,7 @@ describe('section: MediaListsPage', () => {
     // As the route does: the URL moves, then the page takes the landed type.
     const landOn = (
       type: TitleListsType,
-      { rerender }: ReturnType<typeof renderPage>,
+      { rerender }: Rendered,
     ) =>
       landNavigations({
         onLanded: () => {
@@ -387,7 +448,7 @@ describe('section: MediaListsPage', () => {
       async ({ from, to, trigger, row }) => {
         hideByStyle('.trakt-options-gear');
         openAt(movieListsPath(from));
-        landOn(to, renderPage(from));
+        landOn(to, await renderPage(from));
 
         await openMenuByClick(`Type: ${trigger}`, 'Type');
         await pickMenuRadio(row);
@@ -402,7 +463,7 @@ describe('section: MediaListsPage', () => {
 
   describe('the Sort menu', () => {
     it('should offer the six sorts, unlit on Popularity', async () => {
-      renderPage();
+      await renderPage();
 
       expect(isTriggerChanged('Sort: Popularity')).toBe(false);
 
@@ -420,7 +481,7 @@ describe('section: MediaListsPage', () => {
 
     it('should replace the sort in the URL, dropping the page, and light off Popularity', async () => {
       openAt(`${movieListsPath('personal')}?page=2`);
-      renderPage();
+      await renderPage();
 
       await openMenuByClick('Sort: Popularity', 'Sort by');
       await pickMenuRadio('Reactions');
@@ -428,9 +489,27 @@ describe('section: MediaListsPage', () => {
       expect(lastReplace()).toBe(`${movieListsPath('personal')}?sort=likes`);
     });
 
-    it('should light the trigger off Popularity', () => {
+    it('should keep the rows, and the focus on the Sort menu, once a sort is picked', async () => {
+      followNavigations(resolve(movieListsPath('personal')));
+      await renderPage();
+      await screen.findByRole('heading', { name: FIRST_LIST });
+      const { requested } = holdRequest({
+        method: 'get',
+        url: HERETIC_LIKES_LISTS_URL,
+      });
+
+      await openMenuByClick('Sort: Popularity', 'Sort by');
+      await pickMenuRadio('Reactions');
+      await requested;
+
+      expect(screen.getByRole('button', { name: 'Sort: Reactions' }))
+        .toHaveFocus();
+      expect(listRowNames()).toEqual([FIRST_LIST]);
+    });
+
+    it('should light the trigger off Popularity', async () => {
       openAt(`${movieListsPath('personal')}?sort=likes`);
-      renderPage();
+      await renderPage();
 
       expect(isTriggerChanged('Sort: Reactions')).toBe(true);
     });
@@ -468,7 +547,7 @@ describe('section: MediaListsPage', () => {
       'should open $menu to the $align of its trigger at $layout',
       async ({ layout, trigger, menu, align }) => {
         setLayout(layout);
-        renderPage();
+        await renderPage();
 
         expect(await openMenuByClick(trigger, menu))
           .toHaveAttribute('data-align', align);
@@ -483,7 +562,7 @@ describe('section: MediaListsPage', () => {
         body: HereticListsResponseMock,
         pageCount: 3,
       });
-      renderPage();
+      await renderPage();
 
       await screen.findByRole('heading', { name: FIRST_LIST });
 
@@ -495,7 +574,7 @@ describe('section: MediaListsPage', () => {
     });
 
     it('should show no pager on one page', async () => {
-      renderPage();
+      await renderPage();
 
       await screen.findByRole('heading', { name: FIRST_LIST });
 
@@ -508,9 +587,7 @@ describe('section: MediaListsPage', () => {
     // The default ids mock lists the Matrix in every List.
     it("should show the viewer's Lists that hold the title, with no pager", async () => {
       openAt(movieListsPath('me'));
-      const { container } = renderComponent(MediaListsPage, {
-        props: pageProps('me', MovieMatrixMappedMock),
-      });
+      const { container } = await renderPage('me', MATRIX_ADDRESS);
 
       expect(await screen.findByRole('heading', { name: LIST_RESPONSE.name }))
         .toBeInTheDocument();
@@ -532,9 +609,7 @@ describe('section: MediaListsPage', () => {
           user: ExtendedUserSettingsResponseMock.user,
         }],
       });
-      renderComponent(MediaListsPage, {
-        props: pageProps('me', MovieMatrixMappedMock),
-      });
+      await renderPage('me', MATRIX_ADDRESS);
       await screen.findByRole('heading', { name: LIST_RESPONSE.name });
 
       expect(captionTag('Me')).toHaveAttribute('data-color', 'me');
@@ -546,9 +621,7 @@ describe('section: MediaListsPage', () => {
         url: LISTS_EXACT_URL,
         body: [LIST_RESPONSE, SECOND_LIST_RESPONSE],
       });
-      renderComponent(MediaListsPage, {
-        props: pageProps('me', MovieMatrixMappedMock),
-      });
+      await renderPage('me', MATRIX_ADDRESS);
 
       await screen.findByRole('heading', { name: LIST_RESPONSE.name });
 
@@ -562,18 +635,21 @@ describe('section: MediaListsPage', () => {
       openAt(movieListsPath('me'));
 
       const requests = await captureRequests(async () => {
-        renderPage('me');
-        await waitNegativeClaim();
+        const { waitForLateRequests } = await renderPage('me');
+        await waitForLateRequests();
       }, { pathIncludes: `/movies/${SLUG}/lists` });
 
-      expect(requests).toEqual([]);
+      // The movie's official lists give its collection crumb alone.
+      expect(requests).toEqual([
+        toRequestLabel('GET', HERETIC_OFFICIAL_LISTS_URL),
+      ]);
     });
   });
 
   describe('empty', () => {
     it('should say the title is on no lists and link every type', async () => {
       servePaged({ url: HERETIC_PERSONAL_LISTS_URL, body: [] });
-      renderPage();
+      await renderPage();
 
       expect(await screen.findByText(/Not on any lists yet\./))
         .toBeInTheDocument();
@@ -587,7 +663,7 @@ describe('section: MediaListsPage', () => {
         url: HERETIC_ALL_LISTS_URL,
         body: [],
       });
-      renderPage('all');
+      await renderPage('all');
 
       await screen.findByText(/Not on any lists yet\./);
 
@@ -597,10 +673,199 @@ describe('section: MediaListsPage', () => {
     it("should say the title is on none of the viewer's Lists", async () => {
       openAt(movieListsPath('me'));
       servePaged({ url: LISTS_EXACT_URL, body: [] });
-      renderPage('me');
+      await renderPage('me');
 
       expect(await screen.findByText(/Not on any lists yet\./))
         .toBeInTheDocument();
     });
+  });
+});
+
+describe.each<{
+  kind: string;
+  address: TitleAddress;
+  // The title's own path.
+  path: string;
+  posterName: string;
+  // The title's `lists/official/popular` request.
+  officialListsUrl: string;
+}>([
+  {
+    kind: 'movie',
+    address: HERETIC_ADDRESS,
+    path: '/movies/heretic-2024',
+    posterName: '"Heretic" poster',
+    officialListsUrl: HERETIC_OFFICIAL_LISTS_URL,
+  },
+  {
+    kind: 'show',
+    address: SILO_ADDRESS,
+    path: '/shows/silo',
+    posterName: '"Silo" poster',
+    officialListsUrl: SILO_OFFICIAL_LISTS_URL,
+  },
+  {
+    kind: 'season',
+    address: SILO_SEASON_ADDRESS,
+    path: '/shows/silo/seasons/1',
+    posterName: '"Season 1 of Silo" poster',
+    officialListsUrl: SILO_SEASON_OFFICIAL_LISTS_URL,
+  },
+  {
+    kind: 'episode',
+    address: SILO_EPISODE_ADDRESS,
+    path: '/shows/silo/seasons/1/episodes/1',
+    posterName: '"Freedom Day" poster',
+    officialListsUrl: SILO_EPISODE_OFFICIAL_LISTS_URL,
+  },
+])(
+  'section: MediaListsPage, a $kind',
+  ({ address, path, posterName, officialListsUrl }) => {
+    const renderTitle = (search = '') => {
+      openAt(`${path}/lists/official${search}`);
+      return renderPage('official', address);
+    };
+
+    it("should link the title and both posters, named for it, to the title's own page", async () => {
+      await renderTitle();
+
+      const heading = await screen.findByRole('heading', { level: 1 });
+
+      expect(within(heading).getByRole('link')).toHaveAttribute('href', path);
+      expect(hrefsOf(posterName)).toEqual([path, path]);
+    });
+
+    it('should mark Lists as the current page in the breadcrumb, as plain text on a filtered page too', async () => {
+      await renderTitle();
+
+      const breadcrumb = await findBreadcrumb();
+
+      const current = within(breadcrumb).getByText('Lists');
+      expect(current).toHaveAttribute('aria-current', 'page');
+      expect(current.closest('a')).toBeNull();
+    });
+
+    it("should read the title's lists of the type, at the URL's sort and page", async () => {
+      const searches = recordSearches(
+        officialListsUrl.replace('/popular', '/likes'),
+        [SECOND_LIST_RESPONSE],
+      );
+      await renderTitle('?sort=likes&page=2');
+
+      await screen.findByRole('heading', { name: SECOND_LIST_RESPONSE.name });
+
+      expect(listRowNames()).toEqual([SECOND_LIST_RESPONSE.name]);
+      expect(searches.at(0)?.get('page')).toBe('2');
+    });
+
+    it("should link the title's lists page of the type shown and of every type", async () => {
+      servePaged({ url: officialListsUrl, body: [], itemCount: 0 });
+      await renderTitle();
+
+      expect(await screen.findByRole('link', { name: '0 Lists' }))
+        .toHaveAttribute('href', `${path}/lists/official`);
+      expect(screen.getByRole('link', { name: 'See all lists' }))
+        .toHaveAttribute('href', `${path}/lists/all`);
+    });
+
+    it('should read neither the stats nor the progress of the title', async () => {
+      const requests = await captureRequests(async () => {
+        const { waitForLateRequests } = await renderTitle();
+        await waitForLateRequests();
+      });
+
+      expect(requests).not.toEqual([]);
+      expect(requests.filter((request) => /stats|progress/.test(request)))
+        .toEqual([]);
+    });
+
+    it('should let go of every read once it unmounts', async () => {
+      const { waitForUnobserved, unmount } = await renderTitle();
+
+      unmount();
+
+      await expect(waitForUnobserved()).resolves.toBeUndefined();
+    });
+  },
+);
+
+describe('section: MediaListsPage, its head', () => {
+  it('should lead the breadcrumb with Lists, then the collection', async () => {
+    servePaged({
+      url: HERETIC_OFFICIAL_LISTS_URL,
+      body: HereticCollectionListsResponseMock,
+    });
+    await renderPage('official');
+
+    const crumb = await findBreadcrumb();
+    const collection = await within(crumb).findByRole('link', {
+      name: 'Heretic Collection',
+    });
+    expect(crumb).toHaveTextContent(/^Lists\s?Heretic Collection$/);
+    expect(collection).toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
+  });
+
+  it("should tag the movie's credit scenes after the breadcrumb, in its bar", async () => {
+    serveCreditScenes();
+    const { container } = await renderPage('personal');
+
+    expect(container.querySelector('.hero-bar'))
+      .toHaveTextContent(/^Lists\s?Post Credits ×2/);
+  });
+
+  it("should crumb the show's lists page alone", async () => {
+    await renderPage('all', SILO_ADDRESS);
+
+    const crumb = await findBreadcrumb();
+    expect(crumb).toHaveTextContent(/^Lists$/);
+    expect(within(crumb).queryByRole('link')).toBeNull();
+  });
+
+  it('should lead the breadcrumb with Lists, then the show', async () => {
+    await renderPage('official', SILO_SEASON_ADDRESS);
+
+    const crumb = await findBreadcrumb();
+    expect(crumb).toHaveTextContent(/^Lists\s?Silo$/);
+    expect(within(crumb).getByRole('link', { name: 'Silo' }))
+      .toHaveAttribute('href', '/shows/silo');
+  });
+
+  it("should title the document with the season's own page title", async () => {
+    await renderPage('personal', SILO_SEASON_ADDRESS);
+
+    expect(document.title).toBe('Lists: Silo Season 1 · Trakt Classic');
+  });
+
+  it('should lead the breadcrumb with Lists, then the show and the season', async () => {
+    await renderPage('me', SILO_EPISODE_ADDRESS);
+
+    const crumb = await findBreadcrumb();
+    expect(crumb).toHaveTextContent(/^Lists\s?Silo\s?\/\s?Season 1$/);
+    expect(within(crumb).getByRole('link', { name: 'Silo' }))
+      .toHaveAttribute('href', '/shows/silo');
+    expect(within(crumb).getByRole('link', { name: 'Season 1' }))
+      .toHaveAttribute('href', '/shows/silo/seasons/1');
+  });
+
+  it("should tag the episode's type after the breadcrumb, in its bar", async () => {
+    await renderPage('personal', SILO_EPISODE_ADDRESS);
+
+    expectTagAfterBreadcrumb(await findBreadcrumb(), 'Series Premiere');
+  });
+
+  it('should name the untitled episode by its number in the document title and on the poster', async () => {
+    server.use(
+      http.get(
+        SILO_EPISODE_SUMMARY_URL,
+        () => HttpResponse.json({ ...EpisodeSiloResponseMock, title: null }),
+      ),
+    );
+    await renderPage('personal', SILO_EPISODE_ADDRESS);
+
+    await waitFor(() =>
+      expect(document.title).toBe('Lists: Silo 1x01 · Trakt Classic')
+    );
+    expect(hrefsOf('"1x01" poster'))
+      .toContain('/shows/silo/seasons/1/episodes/1');
   });
 });

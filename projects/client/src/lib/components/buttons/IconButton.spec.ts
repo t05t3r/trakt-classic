@@ -28,6 +28,23 @@ describe(NAME, () => {
     expect(glyph).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it.each(
+    [
+      { glyphColor: undefined, color: 'help' },
+      { glyphColor: 'count', color: 'count' },
+    ] as const,
+  )(
+    'should draw its glyph in the $color colour given $glyphColor',
+    ({ glyphColor, color }) => {
+      render(IconButton, {
+        props: { label: 'Report', icon: IconFlag, glyphColor },
+      });
+
+      expect(button().querySelector('svg'))
+        .toHaveAttribute('data-color', color);
+    },
+  );
+
   it.each([undefined, true])(
     'should show its label in a tooltip without a reason, blocked %s',
     async (blocked) => {
@@ -39,4 +56,13 @@ describe(NAME, () => {
       expect(await hoverTooltipLines(button())).toEqual(['Report']);
     },
   );
+
+  it('should show a tooltip of its own under the name its label gives', async () => {
+    stubClientRects();
+    renderComponent(IconButton, {
+      props: { label: 'Report', tooltip: 'Tell Trakt', icon: IconFlag },
+    });
+
+    expect(await hoverTooltipLines(button())).toEqual(['Tell Trakt']);
+  });
 });

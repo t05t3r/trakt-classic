@@ -34,7 +34,7 @@
 
     const action = m.button_label_mark_as_watched({ title });
 
-    // A touch screen reader never gets the tooltip, so the name holds its reason.
+    // The tooltip describes the icon only while open, so the name holds its reason.
     return isUnreleased
       ? m.button_label_blocked_action({
         action,

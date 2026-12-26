@@ -1,6 +1,6 @@
 import * as m from '$lib/features/i18n/messages.ts';
 import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import { toAirYear } from '$lib/features/summary/toAirYear.ts';
 import type { Season } from '$lib/requests/models/Season.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
 import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
@@ -14,12 +14,10 @@ type SeasonHeadParams = {
   number: number;
   show: ShowEntry;
   season: Season;
-  year: number | Nil;
-  poster: ImageUrl;
 };
 
 export function toSeasonHead(
-  { slug, number, show, season, year, poster }: SeasonHeadParams,
+  { slug, number, show, season }: SeasonHeadParams,
 ): SummaryHead {
   const showHref = UrlBuilder.show(slug);
 
@@ -32,12 +30,12 @@ export function toSeasonHead(
     hero: {
       backdrop: show.cover.url.full,
       title: seasonLabel(number),
-      year,
+      year: toAirYear(season),
       certification: show.certification,
       crumbs: [{ href: showHref, label: show.title }],
     },
     poster: {
-      src: poster,
+      src: season.poster?.url.thumb ?? show.poster.url.thumb,
       title: seasonLabel(number, show.title),
       href: showHref,
     },

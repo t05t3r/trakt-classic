@@ -37,6 +37,7 @@ import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { useMovie } from './useMovie.ts';
 
 const CRITERION = {
@@ -190,9 +191,7 @@ describe('store: useMovie', () => {
     });
 
     it('should read the comments as empty when there are none', async () => {
-      serveStats(() =>
-        HttpResponse.json({ ...MovieHereticStatsResponseMock, comments: 0 })
-      );
+      serveCommentTotal(0);
       const { status } = await renderCommentsStatus();
 
       expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });

@@ -173,6 +173,57 @@ describe('section: SubnavToolbar', () => {
     });
   });
 
+  describe('once its start leaves', () => {
+    const control = (name: string) =>
+      createRawSnippet(() => ({
+        render: () => `<button type="button">${name}</button>`,
+      }));
+    const CONTROLS = {
+      start: control('Language'),
+      options: control('Sort'),
+      end: control('Add'),
+    };
+
+    it.each(['Language', 'Sort', 'Options'])(
+      'should take the focus that %s held',
+      async (name) => {
+        const { container, rerender } = renderToolbar(CONTROLS);
+        button(name).focus();
+
+        await rerender({ start: undefined });
+
+        expect(screen.queryByRole('button', { name })).toBeNull();
+        expect(root(container)).toHaveFocus();
+      },
+    );
+
+    it('should take the focus that an open menu of its start held', async () => {
+      const { container, rerender } = renderHost();
+      await openMenuFromKeyboard(genreMenu(), 'All Genres');
+
+      await rerender({ hasStart: false });
+
+      await waitFor(() => expect(root(container)).toHaveFocus());
+    });
+
+    it('should leave the focus on a control that stays', async () => {
+      const { rerender } = renderToolbar(CONTROLS);
+      button('Add').focus();
+
+      await rerender({ start: undefined });
+
+      expect(button('Add')).toHaveFocus();
+    });
+
+    it('should leave the focus alone that was not in the toolbar', async () => {
+      const { rerender } = renderToolbar(CONTROLS);
+
+      await rerender({ start: undefined });
+
+      expect(document.body).toHaveFocus();
+    });
+  });
+
   describe('the panel', () => {
     it('should hold the start, then the options, under the panel id', () => {
       const { container } = renderToolbar();
@@ -401,6 +452,20 @@ describe('section: SubnavToolbar', () => {
 
       await waitFor(() => expect(isOpen()).toBe(false));
       expect(gear()).toHaveFocus();
+    });
+
+    it('should leave the panel open on a press of the blocked direction', async () => {
+      const onReverse = vi.fn();
+      renderHost({ isSortOneWay: true, onReverse });
+      await userEvent.click(gear());
+
+      const direction = button('Sort direction, This order has one direction.');
+      await userEvent.click(direction);
+      await waitNegativeClaim();
+
+      expect(onReverse).not.toHaveBeenCalled();
+      expect(isOpen()).toBe(true);
+      expect(direction).toHaveFocus();
     });
   });
 

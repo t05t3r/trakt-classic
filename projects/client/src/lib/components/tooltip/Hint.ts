@@ -8,6 +8,6 @@ export type Hint = Readonly<{
   side?: 'top' | 'bottom';
   // For a tooltip over another hover target or a link, whose pointer it must not take.
   isPassThrough?: boolean;
-  // A blocked control's press does nothing, so its reason stays up.
+  // For a blocked control, whose press does nothing: its reason stays up, and a tap opens it.
   keepOpenOnPress?: boolean;
 }>;

@@ -1,8 +1,11 @@
 <script lang="ts">
-  import ShowListsPage from '$lib/sections/summary/ShowListsPage.svelte';
+  import MediaListsPage from '$lib/sections/summary/MediaListsPage.svelte';
   import type { PageProps } from './$types';
 
   const { params }: PageProps = $props();
 </script>
 
-<ShowListsPage slug={params.slug} type={params.type ?? 'personal'} />
+<MediaListsPage
+  address={{ type: 'show', slug: params.slug }}
+  type={params.type ?? 'personal'}
+/>

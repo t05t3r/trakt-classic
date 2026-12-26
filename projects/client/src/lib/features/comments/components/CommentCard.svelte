@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import { hasSpoilerTag } from '$lib/components/markdown/hasSpoilerTag.ts';
   import { isWhollySpoiler } from '$lib/components/markdown/isWhollySpoiler.ts';
   import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
@@ -7,8 +8,11 @@
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
+  import ShareButton from '$lib/features/share/components/ShareButton.svelte';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import { toCommentAuthorName } from '../toCommentAuthorName.ts';
+  import { toCommentHeading } from '../toCommentHeading.ts';
   import type { CommentCardProps } from './_internal/CommentCardProps.ts';
   import CommentGif from './_internal/CommentGif.svelte';
   import CommentTags from './_internal/CommentTags.svelte';
@@ -19,18 +23,18 @@
     facts,
     headingId,
     isOp = false,
+    isWhole = false,
+    isCurrent = false,
     repliesToggle,
   }: CommentCardProps = $props();
+
+  // The comment's own page.
+  const href = $derived(UrlBuilder.comment(comment.id));
 
   const author = $derived(comment.user);
   const name = $derived(toCommentAuthorName(author));
   // The API still sends the picture and the tier of a deleted author.
   const isVip = $derived(author.isVip && !author.isDeleted);
-  const heading = $derived(
-    comment.isReview
-      ? m.text_comment_review_by({ name })
-      : m.text_comment_shout_by({ name }),
-  );
 
   const toDay = (date: Date) => toHumanPatternDate(date, 'd MMM yyyy');
   const editedDay = $derived(toDay(comment.updatedAt));
@@ -51,13 +55,25 @@
   const isOpenInside = $derived(isConcealed || isShown);
 </script>
 
-<article class="trakt-comment-card" data-placement={placement}>
+<article
+  class="trakt-comment-card"
+  data-placement={placement}
+  aria-current={isCurrent && placement === 'reply' ? 'true' : undefined}
+>
   <div class="comment-avatar">
     <RingedAvatar
       src={author.isDeleted ? undefined : author.avatar.url}
       {isVip}
     />
   </div>
+
+  {#snippet date()}
+    <FormattedDate
+      date={comment.createdAt}
+      pattern="d MMM yyyy HH:mm"
+      swap={false}
+    />
+  {/snippet}
 
   <header class="comment-head">
     <div class="comment-author">
@@ -68,15 +84,15 @@
         class="comment-name"
       >
         <span class="heading-hidden-words"
-        >{heading}{#if isVip}, {m.text_comment_author_vip()}{/if}</span>
+        >{toCommentHeading(comment)}{#if isVip}, {m.text_comment_author_vip()}{/if}</span>
         <span aria-hidden="true">{name}</span>
       </svelte:element>
       <p class="comment-dates">
-        <FormattedDate
-          date={comment.createdAt}
-          pattern="d MMM yyyy HH:mm"
-          swap={false}
-        />
+        {#if isCurrent}
+          {@render date()}
+        {:else}
+          <a class="comment-date-link" href={resolve(href)}>{@render date()}</a>
+        {/if}
         {#if isEdited}
           <span class="comment-edited"
           >{m.text_comment_edited({ date: editedDay })}</span>
@@ -91,11 +107,15 @@
     />
   </header>
 
+  {#snippet text()}
+    <MarkdownBody markdown={comment.comment} isRevealed={isOpenInside} />
+  {/snippet}
+
   {#snippet body()}
-    {#if hasText}
-      <ClampedText>
-        <MarkdownBody markdown={comment.comment} isRevealed={isOpenInside} />
-      </ClampedText>
+    {#if hasText && isWhole}
+      {@render text()}
+    {:else if hasText}
+      <ClampedText>{@render text()}</ClampedText>
     {/if}
     {#if comment.gif && hasSpoilerTag(comment.comment)}
       <!-- A tag may leave the comment unflagged, and the GIF may show what it hides. -->
@@ -123,9 +143,12 @@
     {/if}
   </div>
 
-  {#if repliesToggle}
-    <div class="comment-actions">{@render repliesToggle()}</div>
-  {/if}
+  <div class="comment-actions">
+    {@render repliesToggle?.()}
+    <div class="comment-icons">
+      <ShareButton {href} />
+    </div>
+  </div>
 </article>
 
 <style lang="scss">
@@ -193,6 +216,10 @@
       line-height: var(--ni-16);
     }
 
+    .comment-date-link {
+      @include inherited-link-style;
+    }
+
     .comment-edited {
       font-style: italic;
       white-space: nowrap;
@@ -220,7 +247,13 @@
 
     .comment-actions {
       display: flex;
+      gap: var(--ni-15);
+      align-items: center;
       margin-block-start: var(--ni-12);
+    }
+
+    .comment-icons {
+      margin-inline-start: auto;
     }
 
     &[data-placement='reply'] {
@@ -241,6 +274,14 @@
       }
     }
 
+    &[aria-current='true'] {
+      scroll-margin-block-start: var(--summary-section-scroll-margin);
+
+      .comment-body {
+        border-color: var(--color-link);
+      }
+    }
+
     @include for-mobile {
       &,
       &[data-placement='reply'] {
@@ -255,6 +296,10 @@
 
       .comment-author {
         flex: 1 1 auto;
+      }
+
+      .comment-actions {
+        gap: var(--ni-8);
       }
 
       // A reply keeps the avatar's column, where its thread's line runs.

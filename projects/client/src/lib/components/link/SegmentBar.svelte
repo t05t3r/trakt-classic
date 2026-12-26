@@ -9,7 +9,7 @@
   {#if current || links.length > 0}
     <nav class="segment-nav" aria-label={label}>
       {#if current}
-        <span class="segment-current" aria-current="page">{current}</span>
+        <span class="segment-current ellipsis" aria-current="page">{current}</span>
       {/if}
       {#each links as link, index (link.href)}
         {#if index > 0}
@@ -43,13 +43,16 @@
     font-weight: var(--font-weight-heading);
     line-height: var(--line-height-segment-bar);
 
+    // Past the bar's width, the first two columns share the room left evenly, so a short one stays whole.
     .segment-nav {
-      display: flex;
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+      grid-auto-columns: max-content;
       min-width: 0;
     }
 
     .segment-current {
-      flex: none;
       padding-inline: var(--segment-bar-padding-inline);
       background: var(--color-segment-bar-background-current);
       color: var(--color-text-primary);
@@ -66,23 +69,24 @@
       @include tinted-link-style(var(--color-accent));
 
       position: relative;
-      flex: none;
       padding-inline: var(--segment-bar-padding-inline);
       color: var(--color-text-tertiary);
 
       @include inset-focus-ring;
 
-      &.ellipsis {
-        flex: 0 1 auto;
-        min-width: 0;
+      // On the links, not the slash, whose grid column cannot take less than no width.
+      &:not(:last-child) {
+        margin-inline-end: var(--segment-bar-slash-margin);
       }
     }
 
     .segment-slash {
-      flex: none;
-      margin-inline: var(--segment-bar-slash-margin);
       color: var(--color-segment-bar-slash);
       font-weight: var(--font-weight-heading-light);
+
+      & + .segment-link {
+        margin-inline-start: var(--segment-bar-slash-margin);
+      }
     }
   }
 </style>

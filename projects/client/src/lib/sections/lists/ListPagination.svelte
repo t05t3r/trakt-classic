@@ -27,8 +27,9 @@
   .trakt-list-pagination {
     padding-block-end: var(--ni-6);
 
+    // The caller may set the top block's gap below with `--list-pagination-top-offset`.
     &[data-position='top'] {
-      margin-block-start: var(--ni-20);
+      margin-block: var(--ni-20) var(--list-pagination-top-offset, var(--ni-0));
     }
 
     // The caller may set the bottom block's gap above with `--list-pagination-bottom-offset`.

@@ -8,6 +8,7 @@ import {
   isProgressComplete,
   type ProgressCount,
 } from '$lib/utils/media/isProgressComplete.ts';
+import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
 import {
   combineLatest,
   distinctUntilChanged,
@@ -15,15 +16,11 @@ import {
   type Observable,
 } from 'rxjs';
 
-type Progress = Observable<SectionStatus<ProgressCount> | undefined>;
-
 type CommentFactsParams = {
-  // Read once, for its type and a movie's or an episode's plays.
-  target: QuickActionsTarget;
-  // The same Target as it changes, since a refetch can count more aired episodes.
-  media: Observable<QuickActionsTarget>;
+  // One Target for the store's life, read as it changes: a refetch can count more aired episodes.
+  media: () => QuickActionsTarget;
   // A show's or a season's; a movie or an episode reads the viewer's plays.
-  progress: Progress;
+  progress: () => SectionStatus<ProgressCount> | undefined;
 };
 
 export type CommentFacts = {
@@ -40,15 +37,16 @@ function toAiredEpisodes(media: QuickActionsTarget): number | undefined {
 }
 
 function watchedStateOf(
-  { target, progress }: CommentFactsParams,
+  { media, progress }: CommentFactsParams,
 ): Observable<boolean> {
+  const target = media();
   if (target.type === 'movie' || target.type === 'episode') {
     return useWatchedState(toWatchedProps(target)).isWatched.pipe(
       map((isWatched) => isWatched ?? false),
     );
   }
 
-  return progress.pipe(
+  return fromRune(progress).pipe(
     map((status) =>
       status?.kind === 'ready' && isProgressComplete(status.data)
     ),
@@ -65,7 +63,7 @@ export function useCommentFacts(
   return combineLatest([
     useHideCommentSpoilers(),
     watchedStateOf(params).pipe(distinctUntilChanged()),
-    params.media.pipe(map(toAiredEpisodes), distinctUntilChanged()),
+    fromRune(params.media).pipe(map(toAiredEpisodes), distinctUntilChanged()),
   ]).pipe(
     map(([hidesSpoilers, isWatched, airedEpisodes]) =>
       hidesSpoilers === undefined

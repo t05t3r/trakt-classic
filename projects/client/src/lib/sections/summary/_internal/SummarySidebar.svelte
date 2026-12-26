@@ -1,12 +1,19 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import OnwardLink from '$lib/components/headers/OnwardLink.svelte';
   import SeeMoreIcon from '$lib/components/headers/SeeMoreIcon.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import SummaryPosterImage from './SummaryPosterImage.svelte';
   import type { SummarySidebarProps } from './SummarySidebarProps.ts';
 
   const { poster, links, sections, activeId }: SummarySidebarProps = $props();
+
+  const toEntryLabel = ({ label, count }: InfoSection) =>
+    count === undefined
+      ? label
+      : m.text_stats_count({ count: toGroupedNumber(count), unit: label });
 </script>
 
 <div class="trakt-summary-sidebar">
@@ -18,18 +25,17 @@
     {#each sections as section (section.id)}
       {@const isActive = section.id === activeId}
       <li class="sidebar-section">
-        <a
-          class="sidebar-section-link"
-          href={section.href ? resolve(section.href) : `#${section.id}`}
-          aria-current={isActive ? 'true' : undefined}
-        >
-          {section.count === undefined
-            ? section.label
-            : m.text_stats_count({
-              count: toGroupedNumber(section.count),
-              unit: section.label,
-            })}
-        </a>
+        {#if section.href && !isActive}
+          <OnwardLink href={section.href} label={toEntryLabel(section)} />
+        {:else}
+          <a
+            class="sidebar-section-link"
+            href={section.href ? resolve(section.href) : `#${section.id}`}
+            aria-current={isActive ? 'true' : undefined}
+          >
+            {toEntryLabel(section)}
+          </a>
+        {/if}
         {#if section.more}
           <a
             class="sidebar-section-more"
@@ -88,10 +94,7 @@
 
     .sidebar-section-link,
     .sidebar-section-more {
-      @include muted-heading-label;
-
-      padding-block: var(--ni-7);
-      line-height: var(--line-height-text);
+      @include sidebar-entry-look;
     }
 
     .sidebar-section-link {

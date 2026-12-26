@@ -1,5 +1,6 @@
 <script lang="ts" generics="S">
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
+  import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import { useMedia } from '$lib/stores/css/useMedia.ts';
   import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
@@ -69,6 +70,13 @@
       untrack(() => (reports = reports.filter((entry) => entry !== read)));
   };
 
+  const retention = createFlyoutRetention();
+
+  // The gear and its panel leave with the start, so the toolbar takes their focus and Tab goes on from it.
+  $effect(() => {
+    if (!start) retention.settle(section);
+  });
+
   setOptionsPanel({ close, closeAfter, report, isFolded: () => $isFolded });
 
   // A focused element outside the scope, such as the navbar menu, handles its own Escape.
@@ -92,6 +100,7 @@
   class="trakt-subnav-toolbar"
   class:has-start={start !== undefined}
   bind:this={section}
+  {@attach retention.track}
   {@attach open && closeOnEscape}
 >
   <ContainerPage>
@@ -137,6 +146,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-subnav-toolbar {
+    @include fallback-focus-target;
+
     padding-block: var(--toolbar-padding-block);
     background: var(--color-surface-recessed);
 

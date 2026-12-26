@@ -4,9 +4,9 @@ import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { describe, expect, it } from 'vitest';
 import { toSortFacts } from './toSortFacts.ts';
 
-const DEFAULT = { isReversed: false, isDefault: true };
-const REVERSED = { isReversed: true, isDefault: false };
-const OTHER = { isReversed: false, isDefault: false };
+const DEFAULT = { isReversed: false, isDefault: true, isOneWay: false };
+const REVERSED = { isReversed: true, isDefault: false, isOneWay: false };
+const OTHER = { isReversed: false, isDefault: false, isOneWay: false };
 
 describe('toSortFacts', () => {
   describe('against a sort list with no inverted key', () => {
@@ -104,5 +104,23 @@ describe('toSortFacts', () => {
           .toEqual({ direction, ...state });
       },
     );
+  });
+
+  describe('against sorts of which some have one direction', () => {
+    it.each(
+      [
+        { by: 'popular', how: 'desc', state: { ...DEFAULT, isOneWay: true } },
+        { by: 'plays', how: 'desc', state: { ...OTHER, isOneWay: true } },
+        { by: 'rating', how: 'asc', state: REVERSED },
+      ] as const,
+    )('should read $by/$how as $state', ({ by, how, state }) => {
+      expect(
+        toSortFacts({ by, how }, [
+          { by: 'popular', how: 'desc', oneWay: true },
+          { by: 'plays', how: 'desc', oneWay: true },
+          { by: 'rating', how: 'desc' },
+        ]),
+      ).toEqual({ direction: how, ...state });
+    });
   });
 });

@@ -1,6 +1,7 @@
 <script lang="ts">
   import NeighbourLinks from '$lib/components/pagination/NeighbourLinks.svelte';
   import CommentsBlock from '$lib/features/comments/components/CommentsBlock.svelte';
+  import { toAllCommentsLink } from '$lib/features/comments/toAllCommentsLink.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import ActionColumn from '$lib/features/media-actions/components/ActionColumn.svelte';
   import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
@@ -15,6 +16,7 @@
   import SummaryInfo from '$lib/sections/summary/SummaryInfo.svelte';
   import SummaryRatings from '$lib/sections/summary/SummaryRatings.svelte';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
+  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import RelatedBlock from './RelatedBlock.svelte';
   import type { AnchoredSection, SummaryFrameProps } from './SummaryFrameProps.ts';
   import SummaryOverview from './SummaryOverview.svelte';
@@ -43,6 +45,15 @@
     id: media.id,
   });
 
+  const titlePath = $derived(UrlBuilder.title(comments.target));
+
+  // One link for the block and the sidebar, so the two show and hide together.
+  const allComments = $derived(
+    comments.status.kind === 'ready'
+      ? toAllCommentsLink(titlePath, comments.status)
+      : undefined,
+  );
+
   const extraAfter = (anchor: AnchoredSection['after']) =>
     extra.filter(({ after }) => after === anchor);
 
@@ -61,17 +72,18 @@
     ...extraAfter('actors'),
     {
       id: 'comments',
-      label: countText.word({ count: stats?.comments, unit: 'comments' }),
+      label: countText.word({ count: stats?.comments, unit: 'commentsTitle' }),
       count: stats?.comments,
+      more: allComments,
       content: commentsContent,
     },
     // A title on no list has no lists block to link.
-    ...(lists.status.kind === 'empty' || lists.count === 0 ? [] : [{
+    ...(lists.status.kind === 'empty' ? [] : [{
       id: 'lists',
       label: countText.word({ count: lists.count, unit: 'lists' }),
       count: lists.count,
       more: {
-        href: lists.urlOf('all'),
+        href: UrlBuilder.titleLists(titlePath, 'all'),
         label: m.link_text_lists_see_all(),
       },
       content: listsContent,
@@ -99,12 +111,16 @@
 {#snippet commentsContent()}
   <!-- Keyed, since the block reads its Target once and the page stays mounted across Targets. -->
   {#key toTargetKey(media.type, media.id)}
-    <CommentsBlock {...comments} {media} {progress} />
+    <CommentsBlock {...comments} {media} {progress} {allComments} />
   {/key}
 {/snippet}
 
 {#snippet listsContent()}
-  <ListsBlock status={lists.status} urlOf={lists.urlOf} target={media} />
+  <ListsBlock
+    status={lists.status}
+    urlOf={(type) => UrlBuilder.titleLists(titlePath, type)}
+    target={media}
+  />
 {/snippet}
 
 {#snippet mobilePoster()}
