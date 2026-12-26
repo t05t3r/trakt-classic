@@ -3,6 +3,7 @@ import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
 import type { StatsRow } from '$lib/sections/summary/StatsRow.ts';
+import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
 import { DIRECTOR_JOB } from './DIRECTOR_JOB.ts';
 import { toDateOnNetworkValues } from './toDateOnNetworkValues.ts';
 import { toMediaMetaRows } from './toMediaMetaRows.ts';
@@ -33,7 +34,7 @@ export function toEpisodeStatsRows(
     {
       key: 'runtime',
       label: m.header_runtime(),
-      values: toRuntimeValues(episode.runtime),
+      values: toRuntimeValues(toEpisodeRuntime({ episode, show })),
     },
     {
       key: 'director',

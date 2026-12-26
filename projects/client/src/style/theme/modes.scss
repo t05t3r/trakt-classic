@@ -432,6 +432,7 @@
   --neighbour-link-glyph-offset-inline: var(--ni-9);
   --icon-size-count-stat: var(--ni-18);
   --icon-size-count-stat-lg: var(--ni-20);
+  --stat-min-width: var(--ni-97);
   --progress-height-sm: var(--ni-5);
   --progress-height: var(--ni-15);
   --progress-height-lg: var(--progress-height);
@@ -451,6 +452,8 @@
   --clamp-max-height: var(--ni-200);
   --clamp-shade-height: var(--ni-40);
   --comment-clamp-height: var(--ni-240);
+  --season-clamp-height: var(--ni-60);
+  --season-clamp-shade: var(--ni-20);
   --rank-badge-size: var(--ni-22);
   --corner-rating-size: var(--ni-30);
   --corner-rating-size-sm: var(--ni-24);

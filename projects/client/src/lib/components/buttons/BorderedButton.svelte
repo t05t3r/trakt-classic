@@ -76,18 +76,7 @@
     }
 
     .bordered-button-glyph {
-      display: flex;
-      margin-inline-end: var(--ni-6);
-
-      :global(svg) {
-        width: var(--icon-size-count-stat);
-        height: var(--icon-size-count-stat);
-        stroke-width: var(--icon-stroke-chrome);
-      }
-
-      &[data-color='count'] {
-        color: var(--color-count);
-      }
+      @include control-box-glyph;
 
       &[data-color='tertiary'] {
         color: var(--color-text-tertiary);

@@ -117,6 +117,32 @@ describe('component: DiscoverCard', () => {
     expect(captionTagColors(card)).toEqual(['accent', 'generic']);
   });
 
+  it.each<{ input: DiscoverCardInput; captions: ReadonlyArray<string> }>([
+    {
+      input: {
+        kind: 'watched',
+        entry: {
+          ...assertDefined(MoviesWatchedMappedMock.at(0)),
+          watchers: 1,
+          plays: 1,
+        },
+      },
+      captions: ['1 watcher', '1 play'],
+    },
+    {
+      input: {
+        kind: 'anticipated',
+        entry: { ...ANTICIPATED_HERETIC, score: 1 },
+      },
+      captions: ['1 list', '8 November 2024'],
+    },
+  ])(
+    'should caption a card of the $input.kind list with counts of one in the singular',
+    async ({ input, captions }) => {
+      expect(captionTags(await renderCard({ input }))).toEqual(captions);
+    },
+  );
+
   it("should seat each pair of caption tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
     const watched = await renderCard({
       input: {

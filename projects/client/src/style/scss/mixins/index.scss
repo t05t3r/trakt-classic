@@ -429,6 +429,19 @@ $_episode-type-colors: (
   background: var(--color-control-fill-open);
 }
 
+// The box around the glyph that such a control starts with.
+@mixin control-box-glyph {
+  display: flex;
+  margin-inline-end: var(--ni-6);
+  color: var(--color-count);
+
+  :global(svg) {
+    width: var(--icon-size-count-stat);
+    height: var(--icon-size-count-stat);
+    stroke-width: var(--icon-stroke-chrome);
+  }
+}
+
 // The caret of a boxed trigger at rest. The caller lights it while the trigger is raised.
 @mixin trigger-caret {
   @include control-fade;

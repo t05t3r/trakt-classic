@@ -2,14 +2,13 @@ import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASO
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
+import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { time } from '$lib/utils/timing/time.ts';
 import { describe, expect, it } from 'vitest';
 import type { QuickActionsTarget } from '../QuickActionsProps.ts';
 import { toWatchHover } from './toWatchHover.ts';
 
 const PLAYED_AT = new Date('2026-11-04T22:19:00.000Z');
-const UNAIRED = new Date(Date.now() + time.weeks(1));
 
 const MOVIE = { ...HERETIC_ACTIONS_TARGET, runtime: 53 };
 const EPISODE = { ...SILO_EPISODE_ACTIONS_TARGET, runtime: 53 };

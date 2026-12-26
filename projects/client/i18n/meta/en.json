@@ -2505,7 +2505,7 @@
     },
     "text_dashboard_stats_unavailable": {
       "default": "–",
-      "description": "Placeholder in the dashboard stats strip for each number when the stats failed to load."
+      "description": "Placeholder in the dashboard stats strip for each number when the stats failed to load, and on a count button, such as 'Watchers', whose number failed to load or is not known."
     },
     "text_bracketed_value_open": {
       "default": "(",
@@ -2525,11 +2525,11 @@
     },
     "text_dashboard_stats_plays_one": {
       "default": "play",
-      "description": "Unit word after a count of one in the dashboard's watch stats (the stats strip and the Last 30 Days section): times watched; also in a comment card's footer, the author's play count, as in '1 play', and in the sentence under a progress row's bar, as in 'for 1 play (58m)'."
+      "description": "Unit word after a count of one in the dashboard's watch stats (the stats strip and the Last 30 Days section): times watched; also in a comment card's footer, the author's play count, as in '1 play', in the sentence under a progress row's bar, as in 'for 1 play (58m)', under the play count in a detail page's ratings bar, as in '1 play', and after that count on an episode's row in a season page's episodes block and in the tag above a card's title on the watched shows and movies pages: times played in the page's period."
     },
     "text_dashboard_stats_plays_other": {
       "default": "plays",
-      "description": "Unit word after any other count in the dashboard's watch stats (the stats strip and the Last 30 Days section), or after a dash when the stats failed to load: times watched; also in a comment card's footer, the author's play count, as in '54 plays', and in the sentence under a progress row's bar, as in 'for 5 plays (3h 10m)'."
+      "description": "Unit word after any other count in the dashboard's watch stats (the stats strip and the Last 30 Days section), or after a dash when the stats failed to load: times watched; also in a comment card's footer, the author's play count, as in '54 plays', in the sentence under a progress row's bar, as in 'for 5 plays (3h 10m)', under the play count in a detail page's ratings bar, as in '307.5K plays', and after that count on an episode's row in a season page's episodes block and in the tag above a card's title on the watched shows and movies pages: times played in the page's period."
     },
     "text_dashboard_stats_shows_one": {
       "default": "show",
@@ -2549,7 +2549,7 @@
     },
     "text_stats_count": {
       "default": "{count} {unit}",
-      "description": "A count and its unit word, as in '66 episodes' or '1 movie', in the Last 30 Days chart's tooltip, on a genre bar and in a genre bar link's aria-label, which also uses it for the play count, as in '70 plays', and on a detail-page sidebar link, as in '233 Comments', and as the '40 episodes' inside the parentheses of a show page's Total Runtime row; count is grouped with commas and unit is the singular or plural word, or the sidebar link's label.",
+      "description": "A count and its unit word, as in '66 episodes' or '1 movie', in the Last 30 Days chart's tooltip, on a genre bar and in a genre bar link's aria-label, which also uses it for the play count, as in '70 plays', on a detail-page sidebar link, as in '233 Comments', as the '40 episodes' inside the parentheses of a show page's Total Runtime row, in the tooltip of a count button, as in '148,895 watchers', and in the tag above a card's title on the trending, watched and anticipated pages, as in '4,821 watchers'; count is grouped with commas and unit is the singular or plural word, or the sidebar link's label.",
       "variables": {
         "count": {
           "type": "string"
@@ -2835,7 +2835,7 @@
     },
     "text_comments_title": {
       "default": "Comments",
-      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up."
+      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up. Also the name and tooltip of the comment count on an episode's row in a season page's episodes block, alone while the count is not known."
     },
     "text_comments_empty": {
       "default": "No comments yet.",
@@ -3206,18 +3206,6 @@
       "default": "No episodes yet.",
       "description": "Shown in a season page's episodes block when the season has no episodes."
     },
-    "text_date_and_runtime": {
-      "default": "{date} — {runtime}",
-      "description": "When an episode first aired and how long it runs, under its title in a season page's episodes block, as in '20 April 2026 04:00 — 54m'; date is the formatted date and time in the viewer's time zone, and runtime the episode's length in days, hours and minutes.",
-      "variables": {
-        "date": {
-          "type": "string"
-        },
-        "runtime": {
-          "type": "string"
-        }
-      }
-    },
     "text_cast_tab_cast": {
       "default": "Cast",
       "description": "Pill tab of a movie page's Actors block that shows its cast, followed by the cast count, as in 'Cast 45'."
@@ -3283,13 +3271,17 @@
       "default": "What did you think?",
       "description": "Line under the 'Rate this …' prompt in the unrated user-rating slot of a detail page's ratings bar."
     },
+    "text_stat_watchers_one": {
+      "default": "watcher",
+      "description": "Caption under the watcher count in a detail page's ratings bar when the title has one watcher, as in '1 watcher', and the word after that count on an episode's row in a season page's episodes block and in the tag above a card's title on the trending and watched shows and movies pages: the people watching the title right now, or who watched it in the page's period."
+    },
     "text_stat_watchers": {
       "default": "watchers",
-      "description": "Caption under the watcher count in a detail page's ratings bar, as in '185K watchers'."
+      "description": "Caption under the watcher count in a detail page's ratings bar for any other count, as in '185K watchers', and the word after that count on an episode's row in a season page's episodes block and in the tag above a card's title on the trending and watched shows and movies pages: the people watching the title right now, or who watched it in the page's period."
     },
-    "text_stat_plays": {
-      "default": "plays",
-      "description": "Caption under the play count in a detail page's ratings bar, as in '307K plays'."
+    "text_watchers_title": {
+      "default": "Watchers",
+      "description": "Name and tooltip of the watcher count on an episode's row in a season page's episodes block, alone while the count loads or after it failed."
     },
     "text_stat_libraries": {
       "default": "libraries",
@@ -3297,15 +3289,19 @@
     },
     "text_stat_comments_one": {
       "default": "comment",
-      "description": "Caption under the comment count in a detail page's ratings bar when the title has one comment, as in '1 comment', and the word after that count in the link to the title's comments page, as in 'All 1 comment'."
+      "description": "Caption under the comment count in a detail page's ratings bar when the title has one comment, as in '1 comment', and the word after that count in the link to the title's comments page, as in 'All 1 comment', and on an episode's row in a season page's episodes block."
     },
     "text_stat_comments": {
       "default": "comments",
-      "description": "Caption under the comment count in a detail page's ratings bar for any other count, as in '233 comments', and the word after that count in the link to the title's comments page, as in 'All 81 comments'."
+      "description": "Caption under the comment count in a detail page's ratings bar for any other count, as in '233 comments', and the word after that count in the link to the title's comments page, as in 'All 81 comments', and on an episode's row in a season page's episodes block."
+    },
+    "text_stat_lists_one": {
+      "default": "list",
+      "description": "Caption under the count of lists holding the title in a detail page's ratings bar when one list holds it, as in '1 list', and the word after that count on an episode's row in a season page's episodes block and in the tag above a card's title on the anticipated shows and movies pages."
     },
     "text_stat_lists": {
       "default": "lists",
-      "description": "Caption under the count of lists holding the title in a detail page's ratings bar, as in '52.4K lists'."
+      "description": "Caption under the count of lists holding the title in a detail page's ratings bar for any other count, as in '52.4K lists', and the word after that count on an episode's row in a season page's episodes block and in the tag above a card's title on the anticipated shows and movies pages."
     },
     "text_stat_favorited": {
       "default": "favorited",
@@ -3399,7 +3395,7 @@
     },
     "text_lists_unit": {
       "default": "Lists",
-      "description": "Unit word of any other count of lists: read after the number, and shown as its tooltip, on the lists index's toolbar; shown after it in the sidebar's Lists entry of a detail page and of the title lists page, alone while the count is unknown, and in the link of a detail page's lists block, as in 'All 59,822 Lists'."
+      "description": "Unit word of any other count of lists: read after the number, and shown as its tooltip, on the lists index's toolbar; shown after it in the sidebar's Lists entry of a detail page and of the title lists page, alone while the count is unknown, and in the link of a detail page's lists block, as in 'All 59,822 Lists'. Also the name and tooltip of the lists count on an episode's row in a season page's episodes block, alone while the count loads or after it failed."
     },
     "page_title_requests": {
       "default": "Requests",
@@ -3479,7 +3475,7 @@
     },
     "text_history_plays": {
       "default": "Plays",
-      "description": "Label of the history toolbar's play count, how many times the user has watched something, read after the number and shown as its tooltip."
+      "description": "Label of the history toolbar's play count, how many times the user has watched something, read after the number and shown as its tooltip. Also the name and tooltip of the play count on an episode's row in a season page's episodes block, alone while the count loads or after it failed."
     },
     "text_history_item_movie": {
       "default": "Displaying this movie",
@@ -3716,33 +3712,6 @@
     "text_discover_nav_box_office": {
       "default": "Box Office",
       "description": "Sidenav link on the movies discover pages to the weekend box office list. The shows pages have no such link."
-    },
-    "text_caption_watchers": {
-      "default": "{count} watchers",
-      "description": "Tag above a card's title on the trending and watched shows and movies pages. count is the grouped number of people watching the title right now on the trending pages, and of people who watched it in the page's period on the watched pages.",
-      "variables": {
-        "count": {
-          "type": "string"
-        }
-      }
-    },
-    "text_caption_lists": {
-      "default": "{count} lists",
-      "description": "Tag above a card's title on the anticipated shows and movies pages. count is the grouped number of lists the title appears on.",
-      "variables": {
-        "count": {
-          "type": "string"
-        }
-      }
-    },
-    "text_caption_plays": {
-      "default": "{count} plays",
-      "description": "Tag above a card's title on the watched shows and movies pages, after its watchers. count is the grouped number of times the title was played in the page's period.",
-      "variables": {
-        "count": {
-          "type": "string"
-        }
-      }
     },
     "text_caption_favorited": {
       "default": "{count} people favorited",

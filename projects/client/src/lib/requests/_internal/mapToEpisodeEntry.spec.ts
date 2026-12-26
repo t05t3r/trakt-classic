@@ -56,4 +56,16 @@ describe('mapToEpisodeEntry', () => {
       'numberAbs',
     );
   });
+
+  it.each([31, 0, null, undefined])(
+    'should map a comment count of %s as it is',
+    (commentCount) => {
+      const episode = mapToEpisodeEntry({
+        ...EpisodeSiloResponseMock,
+        comment_count: commentCount,
+      });
+
+      expect(episode.commentCount).toBe(commentCount);
+    },
+  );
 });

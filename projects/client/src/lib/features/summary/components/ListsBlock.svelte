@@ -71,7 +71,7 @@
         label={count === undefined
         ? m.link_text_lists_see_all()
         : m.link_text_lists_all({
-          lists: countText.of({ count, unit: 'lists' }),
+          lists: countText.of({ count, unit: 'listsTitle' }),
         })}
       />
     {/if}

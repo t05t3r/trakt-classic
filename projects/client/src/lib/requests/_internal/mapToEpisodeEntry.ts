@@ -58,6 +58,7 @@ export function mapToEpisodeEntry(
     postCredits: mapToPostCredits(episode),
     rating: mapToTraktRating(episode.rating),
     ...(episode.votes != null ? { votes: episode.votes } : {}),
+    commentCount: episode.comment_count,
     ...(episode.updated_at ? { updatedAt: new Date(episode.updated_at) } : {}),
   };
 }

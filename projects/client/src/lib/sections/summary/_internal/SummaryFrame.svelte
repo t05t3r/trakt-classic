@@ -80,7 +80,7 @@
     // A title on no list has no lists block to link.
     ...(lists.status.kind === 'empty' ? [] : [{
       id: 'lists',
-      label: countText.word({ count: lists.count, unit: 'lists' }),
+      label: countText.word({ count: lists.count, unit: 'listsTitle' }),
       count: lists.count,
       more: {
         href: UrlBuilder.titleLists(titlePath, 'all'),

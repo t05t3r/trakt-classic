@@ -37,7 +37,6 @@
     <EpisodeFanartCard
       {show}
       episode={nextEpisode}
-      withAirDate
       showLine="phone"
     />
   {:else}

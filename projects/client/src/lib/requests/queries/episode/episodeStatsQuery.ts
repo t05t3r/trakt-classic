@@ -8,6 +8,8 @@ type EpisodeStatsParams = {
   slug: string;
   season: number;
   episode: number;
+  // False reads only what another read of the episode cached.
+  enabled?: boolean;
 } & ApiParams;
 
 const episodeStatsRequest = (
@@ -32,4 +34,5 @@ export const episodeStatsQuery = defineQuery({
   mapper: (response) => mapToEpisodeStats(response.body),
   schema: EpisodeStatsSchema,
   ttl: time.minutes(30),
+  enabled: (params) => params.enabled ?? true,
 });

@@ -14,7 +14,6 @@
     caption,
     status,
     showLine,
-    cardTitle,
     favorite,
     hide,
     historyId,
@@ -45,7 +44,6 @@
     showHref={card.showHref}
     {caption}
     {showLine}
-    {cardTitle}
     {variant}
     logo={logo ? logoImage : undefined}
     droppedAt={shownDroppedAt}

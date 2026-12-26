@@ -103,7 +103,6 @@ const PROPS: SortableBlockProps<Thing, ThingSort, ThingCard> = {
     key: (thing) => thing.key,
     columns: { desktop: 1, tabletLarge: 1, tabletSmall: 1, mobile: 1 },
     phoneDivider: 'none',
-    phoneGaps: 'none',
   },
   item,
 };
@@ -146,13 +145,12 @@ describe('component: SortableBlock', () => {
       .toHaveTextContent(/^Sort: Name$/);
   });
 
-  it('should lay the grid out with the columns, key, divider and phone gaps it is given', async () => {
+  it('should lay the grid out with the columns, key and divider it is given', async () => {
     openAt(PATH);
     const { container } = await renderBlock();
 
     const grid = posterGrid(container);
     expect(grid).toHaveAttribute('data-phone-divider', 'none');
-    expect(grid).toHaveAttribute('data-phone-gaps', 'none');
     expect(posterGridColumns(grid)).toEqual(['1', '1', '1', '1']);
   });
 

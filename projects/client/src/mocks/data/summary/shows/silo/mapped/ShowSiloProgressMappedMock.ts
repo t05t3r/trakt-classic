@@ -50,6 +50,7 @@ export const ShowSiloProgressMappedMock: ShowProgressDetail = {
     'postCredits': [],
     'rating': 0.7456,
     'votes': 1838,
+    'commentCount': 21,
     'updatedAt': new Date('2024-12-27T19:32:56.000Z'),
   },
   'seasons': [

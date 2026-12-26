@@ -13,6 +13,7 @@ import { ShowSiloSeasonsWithSpecialsMappedMock } from '$mocks/data/summary/shows
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { listRowNames } from '$test/beds/lists/listRowNames.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -47,11 +48,6 @@ async function renderBlock(props: Partial<SeasonsBlockProps> = {}) {
 
 function heading() {
   return screen.getByRole('heading', { level: 2 });
-}
-
-function cardTitles() {
-  return screen.getAllByRole('heading', { level: 3 })
-    .map((title) => title.textContent?.trim());
 }
 
 // Silo's history, with one Play of the first `played` episodes of each season given.
@@ -112,14 +108,14 @@ describe('component: SeasonsBlock', () => {
     openAt(SHOW_PATH);
     await renderBlock();
 
-    expect(cardTitles()).toEqual(['Season 3', 'Season 2', 'Season 1']);
+    expect(listRowNames()).toEqual(['Season 3', 'Season 2', 'Season 1']);
   });
 
   it('should sort the seasons as the URL asks', async () => {
     openAt(`${SHOW_PATH}?seasons=number,asc`);
     await renderBlock();
 
-    expect(cardTitles()).toEqual(['Season 1', 'Season 2', 'Season 3']);
+    expect(listRowNames()).toEqual(['Season 1', 'Season 2', 'Season 3']);
   });
 
   it('should list Number, Rating and Air date in the sort menu', async () => {
@@ -285,7 +281,9 @@ describe('component: SeasonsBlock', () => {
     openAt(`${SHOW_PATH}?hide=watched`);
     await renderBlock({ count: 3 });
 
-    await waitFor(() => expect(cardTitles()).toEqual(['Season 3', 'Season 2']));
+    await waitFor(() =>
+      expect(listRowNames()).toEqual(['Season 3', 'Season 2'])
+    );
     expect(heading()).toHaveTextContent('3 Seasons');
   });
 
@@ -302,7 +300,7 @@ describe('component: SeasonsBlock', () => {
       openAt(`${SHOW_PATH}?hide=${state}`);
       await renderBlock();
 
-      await waitFor(() => expect(cardTitles()).toEqual(left));
+      await waitFor(() => expect(listRowNames()).toEqual(left));
     },
   );
 
@@ -327,7 +325,7 @@ describe('component: SeasonsBlock', () => {
       await renderBlock(WITH_SPECIALS);
 
       await waitFor(() =>
-        expect(cardTitles()).toEqual(['Season 3', 'Season 2'])
+        expect(listRowNames()).toEqual(['Season 3', 'Season 2'])
       );
     });
   });
@@ -344,7 +342,7 @@ describe('component: SeasonsBlock', () => {
       await renderBlock({ progress });
 
       await waitFor(() =>
-        expect(cardTitles()).toEqual(['Season 3', 'Season 2'])
+        expect(listRowNames()).toEqual(['Season 3', 'Season 2'])
       );
     },
   );
@@ -356,7 +354,7 @@ describe('component: SeasonsBlock', () => {
       const { container } = await renderBlock();
 
       await waitFor(() =>
-        expect(cardTitles()).toEqual(['Season 3', 'Season 2', 'Season 1'])
+        expect(listRowNames()).toEqual(['Season 3', 'Season 2', 'Season 1'])
       );
       expect(container.querySelectorAll('.is-faded')).toHaveLength(0);
     });

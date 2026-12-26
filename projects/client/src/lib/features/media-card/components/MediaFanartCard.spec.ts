@@ -142,15 +142,13 @@ describe('component: MediaFanartCard', () => {
     expect(card).toHaveAttribute('data-show-line', 'always');
   });
 
-  it('should pass the show line and card title options to the card', async () => {
+  it('should pass the show line option to the card', async () => {
     const { card } = await renderCard({
       ...SILO_EPISODE,
       showLine: 'phone',
-      cardTitle: 'phone',
     });
 
     expect(card).toHaveAttribute('data-show-line', 'phone');
-    expect(card).toHaveAttribute('data-card-title', 'phone');
   });
 
   it('should leave the art undimmed, with no logo, by default', async () => {
