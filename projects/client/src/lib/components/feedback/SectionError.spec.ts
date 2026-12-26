@@ -66,6 +66,16 @@ describe('component: SectionError', () => {
     expect(fallback).toHaveFocus();
   });
 
+  it('should hold the focus on its fallback when a click in Safari left it on the body', () => {
+    const { fallback, unmount } = renderError();
+
+    screen.getByRole('button', { name: 'Retry' }).click();
+    expect(document.body).toHaveFocus();
+    unmount();
+
+    expect(fallback).toHaveFocus();
+  });
+
   it('should leave the focus alone when the retry leaves unpressed', () => {
     const { fallback, unmount } = renderError();
 

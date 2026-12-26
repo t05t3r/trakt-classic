@@ -1,5 +1,6 @@
 import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useRowCount } from '$lib/stores/useRowCount.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -380,7 +381,7 @@ describe('section: WatchlistSection', () => {
     });
 
     it('should show the community rating of an unreleased movie to a user who displays early ratings', async () => {
-      serveEarlyRatings();
+      serveUserSettings(EarlyRatingsUserSettingsResponseMock);
       const movie = await readyUnreleasedBatman();
 
       expect(movie.querySelector('.trakt-community-rating'))

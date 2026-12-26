@@ -37,15 +37,12 @@
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  // The caller may set the spinner's gap above with `--status-frame-pending-offset`.
   .trakt-status-frame {
     @include fallback-focus-target;
 
     .status-frame-pending {
       --pending-spinner-size: var(--icon-size-heading);
       --pending-spinner-stroke: var(--icon-stroke-chrome);
-
-      margin-block-start: var(--status-frame-pending-offset, var(--ni-0));
     }
   }
 </style>

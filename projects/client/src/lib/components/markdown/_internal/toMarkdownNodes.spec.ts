@@ -1,10 +1,21 @@
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { describe, expect, it } from 'vitest';
+import type { MarkdownNode } from './MarkdownNode.ts';
 import { toMarkdownNodes } from './toMarkdownNodes.ts';
 
 function bodyOf(variant: 'markdown' | 'xss'): string {
   return commentResponse({ id: 1, variant }).comment;
 }
+
+function text(value: string): MarkdownNode {
+  return { kind: 'text', text: value };
+}
+
+const ADDRESS_LINK: MarkdownNode = {
+  kind: 'link',
+  href: 'https://a.b',
+  children: [text('https://a.b')],
+};
 
 describe('toMarkdownNodes', () => {
   it('should keep strong, emphasis, links, lists and inline spoilers', () => {
@@ -38,6 +49,7 @@ describe('toMarkdownNodes', () => {
           { kind: 'text', text: 'An inline ' },
           {
             kind: 'spoiler',
+            passage: 0,
             children: [{ kind: 'text', text: 'hidden ending' }],
           },
           { kind: 'text', text: ' in a line.' },
@@ -90,12 +102,25 @@ describe('toMarkdownNodes', () => {
         children: [
           {
             kind: 'spoiler',
+            passage: 0,
             children: [
               { kind: 'text', text: 'a ' },
               { kind: 'strong', children: [{ kind: 'text', text: 'twist' }] },
             ],
           },
         ],
+      },
+    ]);
+  });
+
+  it.each([
+    '[Spoiler]x[/SPOILER]',
+    '[SPOILER] x [/Spoiler]',
+  ])('should read the tags in any case in %j', (markdown) => {
+    expect(toMarkdownNodes(markdown)).toEqual([
+      {
+        kind: 'paragraph',
+        children: [{ kind: 'spoiler', passage: 0, children: [text('x')] }],
       },
     ]);
   });
@@ -215,11 +240,28 @@ describe('toMarkdownNodes', () => {
         {
           kind: 'paragraph',
           children: [
-            { kind: 'spoiler', children: [{ kind: 'text', text: markdown }] },
+            {
+              kind: 'spoiler',
+              passage: 0,
+              children: [{ kind: 'text', text: markdown }],
+            },
           ],
         },
       ]);
     });
+  });
+
+  it('should hide the whole raw text when the parse loses a tag', () => {
+    const markdown = '[spoiler]he dies [source \\[/spoiler](https://a.b) z';
+
+    expect(toMarkdownNodes(markdown)).toEqual([
+      {
+        kind: 'paragraph',
+        children: [
+          { kind: 'spoiler', passage: 0, children: [text(markdown)] },
+        ],
+      },
+    ]);
   });
 
   it('should keep a quote over its blocks', () => {
@@ -266,6 +308,140 @@ describe('toMarkdownNodes', () => {
     ]);
   });
 
+  it.each([
+    {
+      markdown: 'hey\n\n[spoiler]: Bob\n\nhe dies[/spoiler]',
+      nodes: [
+        { kind: 'paragraph', children: [{ kind: 'text', text: 'hey' }] },
+        ...[': Bob', 'he dies'].map((text) => ({
+          kind: 'paragraph',
+          children: [
+            { kind: 'spoiler', passage: 0, children: [{ kind: 'text', text }] },
+          ],
+        })),
+      ],
+    },
+    {
+      markdown: '[spoiler]a\n\nb\n\n[/spoiler]: foo',
+      nodes: [
+        ...['a', 'b'].map((text) => ({
+          kind: 'paragraph',
+          children: [
+            { kind: 'spoiler', passage: 0, children: [{ kind: 'text', text }] },
+          ],
+        })),
+        { kind: 'paragraph', children: [{ kind: 'text', text: ': foo' }] },
+      ],
+    },
+    {
+      markdown: '[Edit]: [spoiler]a\n\nb[/spoiler]',
+      nodes: [
+        {
+          kind: 'paragraph',
+          children: [
+            { kind: 'text', text: '[Edit]: ' },
+            {
+              kind: 'spoiler',
+              passage: 0,
+              children: [{ kind: 'text', text: 'a' }],
+            },
+          ],
+        },
+        {
+          kind: 'paragraph',
+          children: [
+            {
+              kind: 'spoiler',
+              passage: 0,
+              children: [{ kind: 'text', text: 'b' }],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      markdown: '[Spoiler]: https://a.b\n\n[he][spoiler]dies[/spoiler]',
+      nodes: [[text(': '), ADDRESS_LINK], [text('[he]'), text('dies')]].map(
+        (children) => ({
+          kind: 'paragraph',
+          children: [{ kind: 'spoiler', passage: 0, children }],
+        }),
+      ),
+    },
+    {
+      markdown: '[spoiler]a [b][/spoiler] c\n\n[/SPOILER]: https://a.b',
+      nodes: [
+        {
+          kind: 'paragraph',
+          children: [
+            { kind: 'spoiler', passage: 0, children: [text('a [b]')] },
+            text(' c'),
+          ],
+        },
+        {
+          kind: 'paragraph',
+          children: [
+            { kind: 'spoilerTag', text: '[/SPOILER]' },
+            text(': '),
+            ADDRESS_LINK,
+          ],
+        },
+      ],
+    },
+  ])('should read no link definition that holds a tag in $markdown', ({
+    markdown,
+    nodes,
+  }) => {
+    expect(toMarkdownNodes(markdown)).toEqual(nodes);
+  });
+
+  it.each([
+    '[spoiler]https://x.com/y[/spoiler]',
+    '[spoiler]a\n\nhttps://x.com/y[/spoiler]',
+    'https://x.com/y[spoiler]a[/spoiler]',
+    '[spoiler]a www.x.com[/spoiler]',
+    '[spoiler]a <https://x.com/y[/spoiler]>',
+    '[spoiler]a [b](https://x.com/y[/spoiler])',
+    '[spoiler]a [b](https://x.com/y "[/spoiler]")',
+  ])('should end an address at the tag after it in %j', (markdown) => {
+    const nodes = JSON.stringify(toMarkdownNodes(markdown));
+
+    expect(nodes).toMatch(
+      /"href":"(https:\/\/x\.com\/y|http:\/\/www\.x\.com)"/,
+    );
+    expect(nodes).not.toContain('spoiler]');
+  });
+
+  describe('for a backslash before a spoiler tag', () => {
+    const spoiler = (value: string) => ({
+      kind: 'spoiler',
+      passage: 0,
+      children: [text(value)],
+    });
+
+    it.each([
+      {
+        markdown: '[spoiler]he dies :\\[/spoiler] ok',
+        children: [spoiler('he dies :\\'), text(' ok')],
+      },
+      {
+        markdown: ':\\[spoiler]he dies[/spoiler]',
+        children: [text(':\\'), spoiler('he dies')],
+      },
+      {
+        markdown: 'a \\\\[spoiler]x[/spoiler]',
+        children: [text('a '), text('\\'), spoiler('x')],
+      },
+    ])('should hide the words and print one backslash in $markdown', ({
+      markdown,
+      children,
+    }) => {
+      expect(toMarkdownNodes(markdown)).toEqual([
+        { kind: 'paragraph', children },
+      ]);
+    });
+  });
+
   it("should keep a task item's box on the item's line", () => {
     expect(toMarkdownNodes('- [ ] task')).toEqual([
       {
@@ -286,7 +462,7 @@ describe('toMarkdownNodes', () => {
 
   describe('for a spoiler inside another token', () => {
     const textNode = { kind: 'text', text: 'x' };
-    const spoilerNode = { kind: 'spoiler', children: [textNode] };
+    const spoilerNode = { kind: 'spoiler', passage: 0, children: [textNode] };
 
     it('should keep a spoiler inside a quote', () => {
       expect(toMarkdownNodes('> [spoiler]x[/spoiler]')).toEqual([
@@ -297,11 +473,15 @@ describe('toMarkdownNodes', () => {
       ]);
     });
 
-    it('should keep a spoiler inside a strikethrough', () => {
+    it('should put the reveal around a strikethrough that is all spoiler', () => {
       expect(toMarkdownNodes('~~[spoiler]x[/spoiler]~~')).toEqual([
         {
           kind: 'paragraph',
-          children: [{ kind: 'strikethrough', children: [spoilerNode] }],
+          children: [{
+            kind: 'spoiler',
+            passage: 0,
+            children: [{ kind: 'strikethrough', children: [textNode] }],
+          }],
         },
       ]);
     });
@@ -313,7 +493,11 @@ describe('toMarkdownNodes', () => {
         {
           kind: 'paragraph',
           children: [
-            { kind: 'spoiler', children: [{ kind: 'text', text: link }] },
+            {
+              kind: 'spoiler',
+              passage: 0,
+              children: [{ kind: 'text', text: link }],
+            },
           ],
         },
       ]);
@@ -335,6 +519,7 @@ describe('toMarkdownNodes', () => {
           children: [
             {
               kind: 'spoiler',
+              passage: 0,
               children: [{
                 kind: 'link',
                 href: 'https://a.b',
@@ -353,7 +538,11 @@ describe('toMarkdownNodes', () => {
         {
           kind: 'paragraph',
           children: [
-            { kind: 'spoiler', children: [{ kind: 'text', text: table }] },
+            {
+              kind: 'spoiler',
+              passage: 0,
+              children: [{ kind: 'text', text: table }],
+            },
           ],
         },
       ]);
@@ -383,10 +572,85 @@ describe('toMarkdownNodes', () => {
             { kind: 'text', text: 'a ' },
             {
               kind: 'spoiler',
+              passage: 0,
               children: [{ kind: 'text', text: '`[spoiler]x[/spoiler]`' }],
             },
             { kind: 'text', text: ' b' },
           ],
+        },
+      ]);
+    });
+  });
+
+  describe('for a mention', () => {
+    const paragraphOf = (...children: ReadonlyArray<MarkdownNode>) => [
+      { kind: 'paragraph', children },
+    ];
+    const mention = (value: string): MarkdownNode => ({
+      kind: 'mention',
+      text: value,
+    });
+
+    it.each([
+      {
+        place: 'at the start',
+        markdown: '@sean-1_a agreed',
+        nodes: [mention('@sean-1_a'), text(' agreed')],
+      },
+      {
+        place: 'after a space',
+        markdown: 'I agree, @sean.',
+        nodes: [text('I agree, '), mention('@sean'), text('.')],
+      },
+      {
+        place: 'after punctuation',
+        markdown: '(@sean)',
+        nodes: [text('('), mention('@sean'), text(')')],
+      },
+      {
+        place: 'after another',
+        markdown: '@sean @ana',
+        nodes: [mention('@sean'), text(' '), mention('@ana')],
+      },
+    ])('should set a mention $place apart', ({ markdown, nodes }) => {
+      expect(toMarkdownNodes(markdown)).toEqual(paragraphOf(...nodes));
+    });
+
+    it('should set a mention inside other markdown apart', () => {
+      expect(toMarkdownNodes('**@sean**')).toEqual(
+        paragraphOf({ kind: 'strong', children: [mention('@sean')] }),
+      );
+    });
+
+    it.each([
+      { before: 'a letter', markdown: 'sean@home' },
+      { before: 'an accented letter', markdown: 'é@home' },
+      { before: 'a digit', markdown: '7@home' },
+      { before: 'an underscore', markdown: 'a_@home' },
+      { before: 'no name', markdown: 'seen @ home' },
+    ])('should leave an @ as text with $before', ({ markdown }) => {
+      expect(toMarkdownNodes(markdown)).toEqual(paragraphOf(text(markdown)));
+    });
+
+    it('should leave a mention in text given as written as it is', () => {
+      expect(toMarkdownNodes('`@sean`')).toEqual(paragraphOf(text('`@sean`')));
+    });
+  });
+
+  describe('for a written no-break space', () => {
+    it('should keep a paragraph that holds it alone as an empty line', () => {
+      expect(toMarkdownNodes('one\n\n&nbsp;\n\ntwo')).toEqual([
+        { kind: 'paragraph', children: [{ kind: 'text', text: 'one' }] },
+        { kind: 'paragraph', children: [{ kind: 'text', text: '\u00A0' }] },
+        { kind: 'paragraph', children: [{ kind: 'text', text: 'two' }] },
+      ]);
+    });
+
+    it('should turn each one in a line into a space', () => {
+      expect(toMarkdownNodes('a&nbsp;b&nbsp;c')).toEqual([
+        {
+          kind: 'paragraph',
+          children: [{ kind: 'text', text: 'a\u00A0b\u00A0c' }],
         },
       ]);
     });

@@ -120,11 +120,7 @@
 
     &:not([data-variant='title']) {
       :global(.dropdown-button-caret) {
-        @include control-fade;
-
-        width: var(--icon-size-trigger-caret);
-        height: var(--icon-size-trigger-caret);
-        color: var(--color-control-label);
+        @include trigger-caret;
       }
 
       @include for-raised {
@@ -144,7 +140,6 @@
     }
 
     :global(.dropdown-button-caret) {
-      flex-shrink: 0;
       width: var(--icon-size-dropdown-caret);
       height: var(--icon-size-dropdown-caret);
       vertical-align: middle;

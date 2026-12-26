@@ -9,6 +9,7 @@ import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
 import { FOREIGN_LIST } from '$mocks/data/lists/FOREIGN_LIST.ts';
 import { FOREIGN_LIST_ITEMS_URL } from '$mocks/data/lists/FOREIGN_LIST_ITEMS_URL.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
@@ -68,7 +69,7 @@ const wholeItems = pagedItemsOf(
       hidden,
       replacePage,
     }),
-  { page: FIRST_PAGE, hidden: { watched: 'hide' } },
+  { page: FIRST_PAGE, ...HIDES_WATCHED },
 );
 
 type Reading = ReturnType<ReturnType<typeof wholeItems>['store']>['reading'];

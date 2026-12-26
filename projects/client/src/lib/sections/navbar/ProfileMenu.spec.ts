@@ -2,7 +2,7 @@ import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
-import { server } from '$mocks/server.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { USER_NAV_LINKS } from '$mocks/data/navigation/USER_NAV_LINKS.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
@@ -11,7 +11,6 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
-import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import ProfileMenu from './ProfileMenu.svelte';
 
@@ -162,17 +161,14 @@ describe('component: ProfileMenu', () => {
   });
 
   it("should ring a regular user's avatar as regular", async () => {
-    server.use(
-      http.get(USER_SETTINGS_URL, () =>
-        HttpResponse.json({
-          ...ExtendedUserSettingsResponseMock,
-          user: {
-            ...ExtendedUserSettingsResponseMock.user,
-            vip: false,
-            vip_ep: false,
-          },
-        })),
-    );
+    serveUserSettings({
+      ...ExtendedUserSettingsResponseMock,
+      user: {
+        ...ExtendedUserSettingsResponseMock.user,
+        vip: false,
+        vip_ep: false,
+      },
+    });
     await renderProfileMenu();
 
     expect(avatarTier()).toBe('regular');

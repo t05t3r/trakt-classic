@@ -1,15 +1,17 @@
 <script lang="ts">
+  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
   import { tick, untrack } from 'svelte';
   import type { SpoilerRevealProps } from './SpoilerRevealProps.ts';
 
-  const { children, display, revealed = false }: SpoilerRevealProps =
+  const { children, display, revealed = false, onreveal }: SpoilerRevealProps =
     $props();
 
-  const tag = $derived(display === 'block' ? 'div' : 'span');
+  const tag = $derived(display === 'inline' ? 'span' : 'div');
 
+  let root: HTMLElement | undefined = $state();
   let content: HTMLElement | undefined = $state();
-  let button: HTMLButtonElement | undefined = $state();
   // Never conceals again once shown, so the focus is never left in content turned inert.
   let wasRevealed = $state(false);
   const isRevealed = $derived(wasRevealed || revealed);
@@ -23,8 +25,9 @@
 
   // Before the update, while the button that leaves can still hold the focus.
   $effect.pre(() => {
-    if (!revealed) return;
-    const heldFocus = untrack(() => button) === document.activeElement;
+    if (!revealed || untrack(() => wasRevealed)) return;
+    // Concealed, the content is inert, so only the button can hold it.
+    const heldFocus = untrack(() => root)?.contains(document.activeElement);
     wasRevealed = true;
     if (heldFocus) void focusContent();
   });
@@ -32,15 +35,18 @@
   const reveal = () => {
     wasRevealed = true;
     void focusContent();
+    onreveal?.();
   };
 </script>
 
 <svelte:element
   this={tag}
+  bind:this={root}
   class="trakt-spoiler-reveal"
   class:is-concealed={!isRevealed}
   data-display={display}
 >
+  <!-- No line break may follow it: it would print as a space after the words. -->
   <svelte:element
     this={tag}
     bind:this={content}
@@ -50,13 +56,21 @@
     tabindex="-1"
   >
     {@render children()}
-  </svelte:element>
-
-  {#if !isRevealed}
+  </svelte:element>{#if !isRevealed && display === 'whole'}
+    <div class="reveal-spoilers">
+      <BorderedButton
+        label={m.button_text_reveal_spoilers()}
+        glyphColor="help"
+        aria-expanded="false"
+        onclick={reveal}
+      >
+        {#snippet glyph()}<IconEyeOff />{/snippet}
+      </BorderedButton>
+    </div>
+  {:else if !isRevealed}
     <button
       type="button"
       class="reveal-button"
-      bind:this={button}
       aria-expanded="false"
       aria-label={m.button_label_show_spoiler()}
       onclick={reveal}
@@ -73,6 +87,13 @@
     /* A wrapped inline box would stretch the button over its neighbours. */
     &[data-display='inline'].is-concealed {
       display: inline-block;
+      border-radius: var(--border-radius-s);
+
+      @include for-mouse {
+        &:hover {
+          background: var(--color-menu-fill-raised);
+        }
+      }
     }
 
     .spoiler-content {
@@ -89,6 +110,16 @@
 
       position: absolute;
       inset: 0;
+      border-radius: inherit;
+    }
+
+    /* Over the middle of the text, and past its edges when it is lower than the button. */
+    .reveal-spoilers {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 </style>

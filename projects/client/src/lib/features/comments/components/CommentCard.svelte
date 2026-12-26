@@ -1,95 +1,106 @@
 <script lang="ts">
-  import CornerRating from '$lib/components/badges/CornerRating.svelte';
-  import Pill from '$lib/components/badges/Pill.svelte';
   import { hasSpoilerTag } from '$lib/components/markdown/hasSpoilerTag.ts';
+  import { isWhollySpoiler } from '$lib/components/markdown/isWhollySpoiler.ts';
   import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
   import SpoilerReveal from '$lib/components/markdown/SpoilerReveal.svelte';
   import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
-  import IconCheck from '@tabler/icons-svelte/icons/check';
-  import { toWatchedStat } from '../_internal/toWatchedStat.ts';
+  import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
+  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { toCommentAuthorName } from '../toCommentAuthorName.ts';
   import type { CommentCardProps } from './_internal/CommentCardProps.ts';
   import CommentGif from './_internal/CommentGif.svelte';
+  import CommentTags from './_internal/CommentTags.svelte';
 
   const {
     comment,
     placement,
-    airedEpisodes,
-    replyCount,
+    facts,
     headingId,
-    treatAsSpoiler = false,
-    revealSpoilers = false,
+    isOp = false,
+    repliesToggle,
   }: CommentCardProps = $props();
 
-  const name = $derived(toDisplayableName(comment.user));
-  const rating = $derived(comment.user.stats.rating);
-  const watchedStat = $derived(
-    toWatchedStat({ stats: comment.user.stats, airedEpisodes }),
+  const author = $derived(comment.user);
+  const name = $derived(toCommentAuthorName(author));
+  // The API still sends the picture and the tier of a deleted author.
+  const isVip = $derived(author.isVip && !author.isDeleted);
+  const heading = $derived(
+    comment.isReview
+      ? m.text_comment_review_by({ name })
+      : m.text_comment_shout_by({ name }),
   );
-  const isReply = $derived(placement === 'reply');
-  const isSpoiler = $derived(comment.isSpoiler || treatAsSpoiler);
+
+  const toDay = (date: Date) => toHumanPatternDate(date, 'd MMM yyyy');
+  const editedDay = $derived(toDay(comment.updatedAt));
+  const isEdited = $derived(
+    editedDay !== '' && editedDay !== toDay(comment.createdAt),
+  );
+
   // A GIF can be the whole comment.
   const hasText = $derived(comment.comment.trim().length > 0);
-  const kindLine = $derived(
-    comment.isReview
-      ? m.text_comment_review({ name })
-      : m.text_comment_shout({ name }),
+  const isMarked = $derived(
+    comment.isSpoiler || isWhollySpoiler(comment.comment),
   );
+  const isConcealed = $derived(isMarked || facts.hidesSpoilers);
+  // Kept here, since the reveal leaves once the viewer no longer hides spoilers.
+  let wasShown = $state(false);
+  const isShown = $derived(facts.isWatched || wasShown);
+  // A concealed comment is blurred whole, so nothing in it hides a second time.
+  const isOpenInside = $derived(isConcealed || isShown);
 </script>
 
 <article class="trakt-comment-card" data-placement={placement}>
-  <header class="comment-header">
-    <div class="comment-avatar" data-rating={rating ?? undefined}>
-      {#if rating != null}
-        <span class="avatar-rating-block"></span>
-        <CornerRating
-          {rating}
-          size="sm"
-          label={m.label_comment_rating({ name, rating })}
-        />
-      {/if}
-      <div class="avatar-image">
-        <LazyImage src={comment.user.avatar.url} alt="" kind="avatar" />
-      </div>
-    </div>
+  <div class="comment-avatar">
+    <RingedAvatar
+      src={author.isDeleted ? undefined : author.avatar.url}
+      {isVip}
+    />
+  </div>
+
+  <header class="comment-head">
     <div class="comment-author">
       <!-- A reply sits under its comment, so its heading ranks one below. -->
       <svelte:element
-        this={isReply ? 'h4' : 'h3'}
+        this={placement === 'reply' ? 'h4' : 'h3'}
         id={headingId}
-        class="comment-kind"
+        class="comment-name"
       >
-        <MessageWithBold message={kindLine} />
+        <span class="heading-hidden-words"
+        >{heading}{#if isVip}, {m.text_comment_author_vip()}{/if}</span>
+        <span aria-hidden="true">{name}</span>
       </svelte:element>
-      <div class="comment-labels">
-        {#if comment.isSpoiler}
-          <Pill>{m.text_spoiler()}</Pill>
+      <p class="comment-dates">
+        <FormattedDate
+          date={comment.createdAt}
+          pattern="d MMM yyyy HH:mm"
+          swap={false}
+        />
+        {#if isEdited}
+          <span class="comment-edited"
+          >{m.text_comment_edited({ date: editedDay })}</span>
         {/if}
-        <span class="comment-date">
-          <FormattedDate
-            date={comment.createdAt}
-            pattern="d MMM yyyy HH:mm"
-            swap={false}
-          />
-        </span>
-      </div>
+      </p>
     </div>
+    <CommentTags
+      {comment}
+      airedEpisodes={facts.airedEpisodes}
+      {isOp}
+      {isMarked}
+    />
   </header>
 
   {#snippet body()}
     {#if hasText}
       <ClampedText>
-        <MarkdownBody markdown={comment.comment} />
+        <MarkdownBody markdown={comment.comment} isRevealed={isOpenInside} />
       </ClampedText>
     {/if}
     {#if comment.gif && hasSpoilerTag(comment.comment)}
       <!-- A tag may leave the comment unflagged, and the GIF may show what it hides. -->
       <div class="comment-gif-reveal">
-        <SpoilerReveal display="block">
+        <SpoilerReveal display="block" revealed={isOpenInside}>
           <CommentGif url={comment.gif} />
         </SpoilerReveal>
       </div>
@@ -99,8 +110,12 @@
   {/snippet}
 
   <div class="comment-body">
-    {#if isSpoiler}
-      <SpoilerReveal display="block" revealed={revealSpoilers}>
+    {#if isConcealed}
+      <SpoilerReveal
+        display="whole"
+        revealed={isShown}
+        onreveal={() => (wasShown = true)}
+      >
         {@render body()}
       </SpoilerReveal>
     {:else}
@@ -108,17 +123,8 @@
     {/if}
   </div>
 
-  {#if !isReply && (watchedStat || replyCount)}
-    <footer class="comment-footer">
-      {#if watchedStat}
-        <span class="comment-watched">
-          <IconCheck class="comment-watched-glyph" aria-hidden="true" />
-          <b>{watchedStat.figure}</b>
-          {watchedStat.word}
-        </span>
-      {/if}
-      {@render replyCount?.()}
-    </footer>
+  {#if repliesToggle}
+    <div class="comment-actions">{@render repliesToggle()}</div>
   {/if}
 </article>
 
@@ -126,89 +132,83 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-comment-card {
+    --clamp-max-height: var(--comment-clamp-height);
     --clamp-shade-color: var(--color-surface-card);
+    --comment-tags-offset: var(--ni-6);
 
-    border-radius: var(--border-radius-xxs);
-    background: var(--color-surface-card);
+    display: grid;
+    grid-template-columns: auto minmax(
+        var(--grid-column-track-min),
+        var(--grid-column-track-max)
+      );
+    column-gap: var(--ni-14);
+    align-items: start;
 
-    .comment-header {
-      display: flex;
-      align-items: flex-start;
-      padding: var(--ni-20) var(--ni-20) var(--ni-10);
-      background: var(--color-surface-menu);
-    }
-
-    // The ring and the square behind the corner share the author's rating.
     .comment-avatar {
-      --comment-rating-color: var(--color-avatar-ring);
-
-      position: relative;
-      flex: none;
+      grid-row: 1 / span 3;
       width: var(--avatar-size-m);
-      height: var(--avatar-size-m);
-      // Its foot below the image sets the header's height.
-      margin-block: var(--ni-neg-8) var(--ni-5);
-      margin-inline-start: var(--ni-neg-8);
-
-      @for $rating from 1 through 10 {
-        &[data-rating='#{$rating}'] {
-          --comment-rating-color: var(--color-rating-#{$rating});
-        }
-      }
     }
 
-    .avatar-image {
-      @include ringed-avatar(var(--comment-rating-color));
-
-      width: 100%;
-      height: 100%;
+    .comment-head,
+    .comment-body,
+    .comment-actions {
+      grid-column: 2;
+      min-width: var(--ni-0);
     }
 
-    .avatar-rating-block {
-      position: absolute;
-      inset-block-start: var(--ni-0);
-      inset-inline-end: var(--ni-0);
-      z-index: var(--layer-base);
-      width: 50%;
-      height: 50%;
-      background: var(--comment-rating-color);
+    .comment-head {
+      display: flex;
+      gap: var(--ni-10);
+      align-items: flex-start;
+      margin-block-end: var(--ni-12);
     }
 
     .comment-author {
       flex: 1;
       min-width: var(--ni-0);
-      padding-inline-start: var(--ni-12);
+      padding-block-start: var(--ni-4);
     }
 
-    .comment-kind {
-      margin: var(--ni-neg-4) var(--ni-0) var(--ni-0);
-      font-size: var(--font-size-small);
-      line-height: var(--line-height-heading);
+    .comment-name {
+      @include heavy-heading-font;
 
-      // The author's name takes the heading weight, not the browser's bolder.
-      :global(b) {
-        font-weight: var(--font-weight-heading);
+      position: relative;
+      margin: var(--ni-0);
+      font-size: var(--font-size-text);
+      line-height: var(--line-height-card-title);
+      overflow-wrap: anywhere;
+    }
+
+    .heading-hidden-words {
+      @include visually-hidden;
+    }
+
+    .comment-dates {
+      display: flex;
+      flex-wrap: wrap;
+      margin: var(--ni-0);
+      color: var(--color-text-help);
+      font-family: var(--font-family-heading);
+      font-size: var(--font-size-small);
+      line-height: var(--ni-16);
+    }
+
+    .comment-edited {
+      font-style: italic;
+      white-space: nowrap;
+
+      &::before {
+        content: '·';
+        margin-inline: var(--ni-8);
+        font-style: normal;
       }
     }
 
-    .comment-labels {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--ni-5);
-      padding-block-start: var(--ni-4);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-small);
-      line-height: var(--line-height-heading);
-    }
-
-    .comment-date {
-      color: var(--color-text-secondary);
-      font-weight: var(--font-weight-heading);
-    }
-
     .comment-body {
-      padding: var(--ni-20);
+      padding: var(--ni-12) var(--ni-16);
+      border: var(--ni-1) solid var(--color-control-border);
+      border-radius: var(--border-radius-xl);
+      background: var(--color-surface-card);
       overflow-wrap: break-word;
     }
 
@@ -218,49 +218,55 @@
       margin-block-start: var(--ni-10);
     }
 
-    .comment-footer {
+    .comment-actions {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--ni-15);
-      margin-block-start: var(--ni-3);
-      padding: var(--ni-0) var(--ni-20) var(--ni-20);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-small);
-      font-weight: var(--font-weight-heading-light);
-      text-transform: uppercase;
+      margin-block-start: var(--ni-12);
     }
 
-    .comment-watched {
-      color: var(--color-action-watch);
-    }
+    &[data-placement='reply'] {
+      --comment-tags-offset: var(--ni-2);
 
-    :global(.comment-watched-glyph) {
-      width: var(--icon-size-comment-watched);
-      height: var(--icon-size-comment-watched);
-      margin-inline-end: var(--ni-5);
-      stroke-width: var(--icon-stroke-strip);
-      vertical-align: middle;
-    }
-
-    @include for-mobile {
-      padding-block-end: var(--ni-15);
+      column-gap: var(--ni-10);
 
       .comment-avatar {
-        margin-inline-start: var(--ni-0);
+        width: var(--avatar-size-reply);
+      }
+
+      .comment-author {
+        padding-block-start: var(--ni-0);
       }
 
       .comment-body {
-        padding-block: var(--ni-10);
-        padding-inline: var(--ni-20) var(--ni-10);
+        padding: var(--ni-9) var(--ni-12);
+      }
+    }
+
+    @include for-mobile {
+      &,
+      &[data-placement='reply'] {
+        --comment-tags-offset: var(--ni-4);
       }
 
-      .comment-footer {
-        padding-block-end: var(--ni-10);
+      // Tags that do not fit beside the name go under the date.
+      .comment-head {
+        flex-wrap: wrap;
+        row-gap: var(--ni-4);
       }
 
-      &[data-placement='block'] .comment-header {
-        padding-inline-end: var(--ni-10);
+      .comment-author {
+        flex: 1 1 auto;
+      }
+
+      // A reply keeps the avatar's column, where its thread's line runs.
+      &[data-placement='block'] {
+        .comment-avatar {
+          grid-row: 1;
+        }
+
+        .comment-body,
+        .comment-actions {
+          grid-column: 1 / -1;
+        }
       }
     }
   }

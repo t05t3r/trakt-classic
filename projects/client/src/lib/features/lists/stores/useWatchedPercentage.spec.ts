@@ -38,10 +38,6 @@ const WATCHED_MOVIE_ROW = assertDefined(WATCHED_ROWS.at(0));
 
 const TWO_PAGE_COUNT = LIST_PAGE_SIZE + WATCHED_ROWS.length;
 
-function secondPage() {
-  return pagedResponse({ body: WATCHED_ROWS, page: 2, pageCount: 2 });
-}
-
 function listItemTarget(item: ListItem) {
   return toListItemCard(item).target;
 }
@@ -84,7 +80,7 @@ describe('store: useWatchedPercentage', () => {
     serveTwoPages({
       url: USER_WATCHLIST_URL,
       first: WatchlistPreviewResponseMock,
-      second: secondPage,
+      second: WATCHED_ROWS,
     });
     const { grid, percentage } = await renderSettledHistory(() => ({
       grid: useInfiniteQuery(watchlistQuery({ ...PARAMS, page: 1 })),
@@ -146,7 +142,9 @@ describe('store: useWatchedPercentage', () => {
   });
 
   it('should read nothing until every page has landed', async () => {
-    const second = holdResponse(secondPage);
+    const second = holdResponse(() =>
+      pagedResponse({ body: WATCHED_ROWS, page: 2, pageCount: 2 })
+    );
     serveTwoPages({
       url: USER_WATCHLIST_URL,
       first: WatchlistPreviewResponseMock,

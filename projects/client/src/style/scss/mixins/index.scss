@@ -386,6 +386,16 @@ $_episode-type-colors: (
   background: var(--color-control-fill-open);
 }
 
+// The caret of a boxed trigger at rest. The caller lights it while the trigger is raised.
+@mixin trigger-caret {
+  @include control-fade;
+
+  flex-shrink: 0;
+  width: var(--icon-size-trigger-caret);
+  height: var(--icon-size-trigger-caret);
+  color: var(--color-control-label);
+}
+
 // The filled button that a form is sent with. One that refuses input has no hover look.
 @mixin accent-button {
   @include control-font;

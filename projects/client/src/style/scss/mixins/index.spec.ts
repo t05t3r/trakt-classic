@@ -405,6 +405,20 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a trigger's caret at its size in the label colour, faded between its states, and never squeezed", async () => {
+    expect(await compileRule('@include trigger-caret;')).toBe(
+      [
+        'a{transition:background-color var(--transition-default),',
+        'border-color var(--transition-default),',
+        'color var(--transition-default);',
+        'flex-shrink:0;',
+        'width:var(--icon-size-trigger-caret);',
+        'height:var(--icon-size-trigger-caret);',
+        'color:var(--color-control-label)}',
+      ].join(''),
+    );
+  });
+
   it('should draw a field that glows while it, or a field inside it, takes text, over an outline for forced colours', async () => {
     expect(await compileRule('@include glowing-field;')).toBe(
       [

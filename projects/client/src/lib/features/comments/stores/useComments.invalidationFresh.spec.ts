@@ -6,27 +6,31 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
 import { describe, expect, it } from 'vitest';
-import { useComments } from './useComments.ts';
+import { useComments, type UseCommentsParams } from './useComments.ts';
+
+const PARAMS: UseCommentsParams = {
+  target: HERETIC_COMMENTS_TARGET,
+  sort: 'likes',
+  language: 'en',
+};
 
 // The invalidation hook fires once per query id per module, so this probe needs a module where it has seen none.
 describe('store: useComments, invalidation hook on a fresh module', () => {
-  it('should not refetch page one for a second pane on data loaded 31 s ago', async () => {
-    openAt('/movies/heretic-2024');
+  it('should not refetch page one for a second reader on data loaded 31 s ago', async () => {
     const searches = recordSearches(
       HERETIC_COMMENTS_LIKES_URL,
       commentPage({ page: 1 }),
     );
     const { first, second, waitForLateRequests } = await renderStore(() => ({
-      first: useComments(HERETIC_COMMENTS_TARGET),
-      second: useComments(HERETIC_COMMENTS_TARGET),
+      first: useComments(PARAMS),
+      second: useComments(PARAMS),
       waitForLateRequests: useWaitForLateRequests(),
     }));
-    await nextOf(first.status, 'ready');
+    await nextOf(first, 'ready');
     ageLoadedData();
 
-    await nextOf(second.status, 'ready');
+    await nextOf(second, 'ready');
     await waitForLateRequests();
 
     expect(searches.map((search) => search.get('page'))).toEqual(['1']);

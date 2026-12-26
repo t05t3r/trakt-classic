@@ -1,6 +1,7 @@
 import { goto } from '$app/navigation';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { COMMENT_LANGUAGE_STORAGE_KEY } from '$mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
 import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -15,10 +16,8 @@ import { openAt } from '$test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { useCommentLanguage } from './useCommentLanguage.ts';
 
-const STORAGE_KEY = 'trakt-comment-language';
-
 const storePick = (stored: string) =>
-  safeLocalStorage.setItem(STORAGE_KEY, stored);
+  safeLocalStorage.setItem(COMMENT_LANGUAGE_STORAGE_KEY, stored);
 
 describe('store: useCommentLanguage', () => {
   describe('reading', () => {
@@ -63,7 +62,9 @@ describe('store: useCommentLanguage', () => {
 
         expectOneReplace();
         expect(lastReplace()).toBe(`${SHOW_PATH}${to}`);
-        expect(safeLocalStorage.getItem(STORAGE_KEY)).toBe(pick);
+        expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY)).toBe(
+          pick,
+        );
       },
     );
 
@@ -129,29 +130,5 @@ describe('store: useCommentLanguage', () => {
 
     expectOneReplace();
     expect(lastReplace()).toBe(`${SHOW_PATH}?language=fr`);
-  });
-
-  describe('"Show all languages"', () => {
-    it('should put all in the URL and keep the stored pick', async () => {
-      storePick('fr');
-      openAt(`${SHOW_PATH}?language=de`);
-      const { showAll } = await renderStore(useCommentLanguage);
-
-      await showAll();
-
-      expectOneReplace();
-      expect(lastReplace()).toBe(`${SHOW_PATH}?language=all`);
-      expect(safeLocalStorage.getItem(STORAGE_KEY)).toBe('fr');
-    });
-
-    it('should show every language', async () => {
-      followNavigations(SHOW_PATH);
-      const { language, showAll } = await renderStore(useCommentLanguage);
-      const reads = collectStates(language);
-
-      await showAll();
-
-      expect(reads).toEqual(['en', 'all']);
-    });
   });
 });

@@ -1,6 +1,7 @@
 import type { Pathname } from '$app/types';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { NeighbourLinksProps } from '$lib/components/pagination/NeighbourLinksProps.ts';
+import type { CommentsBlockProps } from '$lib/features/comments/components/CommentsBlockProps.ts';
 import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
 import type CastBlock from '$lib/features/summary/components/CastBlock.svelte';
 import type ListsBlock from '$lib/features/summary/components/ListsBlock.svelte';
@@ -17,7 +18,6 @@ import type { SummaryRatingsProps } from '$lib/sections/summary/SummaryRatingsPr
 import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
 import type { ComponentProps } from 'svelte';
 import type RelatedBlock from './RelatedBlock.svelte';
-import type { SummaryCommentsProps } from './SummaryCommentsProps.ts';
 import type { SummaryHeroProps } from './SummaryHeroProps.ts';
 import type { SummaryOverviewProps } from './SummaryOverviewProps.ts';
 
@@ -49,6 +49,6 @@ export type SummaryFrameProps = {
     count: number | undefined;
   };
   related?: ComponentProps<typeof RelatedBlock>['status'];
-  comments: Omit<SummaryCommentsProps, 'media' | 'progress'>;
+  comments: Omit<CommentsBlockProps, 'media' | 'progress'>;
   extra?: ReadonlyArray<AnchoredSection>;
 };

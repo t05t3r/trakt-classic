@@ -1,11 +1,12 @@
+import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
-import { render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet, tick } from 'svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import ClampedText from './ClampedText.svelte';
 
 const TEXT = 'Short text';
@@ -148,6 +149,111 @@ describe('ClampedText', () => {
     });
     expect(clampedAtScroll).toEqual([true]);
   });
+
+  describe.each(['height', 'container'] as const)(
+    'scrolled below its cut, fit to its %s',
+    (fit) => {
+      const link = createRawSnippet(() => ({
+        render: () => `<a href="/">${TEXT}</a>`,
+      }));
+
+      // As the browser does to show what a Tab or a search reaches below the cut.
+      async function scrollText(scrollTop: number) {
+        const box = textBox() ?? document.body;
+        box.scrollTop = scrollTop;
+        await fireEvent.scroll(box);
+      }
+
+      // Records each move of the page, and whether the text was still clamped then.
+      function recordPageScrolls() {
+        const scrolls: Array<{ by: unknown; isClamped?: boolean }> = [];
+        const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(
+          (by: unknown) => {
+            scrolls.push({
+              by,
+              isClamped: textBox()?.classList.contains('is-clamped'),
+            });
+          },
+        );
+        onTestFinished(() => scrollBy.mockRestore());
+
+        return scrolls;
+      }
+
+      const SCROLLED_AS_THE_BOX_WAS = [
+        { by: { top: 220, behavior: 'instant' }, isClamped: false },
+      ];
+
+      it('should open the text from its start, the focus kept and where it was on the screen', async () => {
+        const pageScrolls = recordPageScrolls();
+        stubOverflow();
+        render(ClampedText, { props: { children: link, fit } });
+        screen.getByRole('link').focus();
+
+        await scrollText(220);
+
+        expect(textBox()).not.toHaveClass('is-clamped');
+        expect(textBox()).not.toHaveClass('is-contained');
+        expect(textBox()?.scrollTop).toBe(0);
+        expect(shade()).not.toBeInTheDocument();
+        expect(readLess()).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByRole('link')).toHaveFocus();
+        expect(pageScrolls).toEqual(SCROLLED_AS_THE_BOX_WAS);
+      });
+
+      it('should clamp the text it opened on Read less, and open it again', async () => {
+        stubScrollIntoView();
+        recordPageScrolls();
+        stubOverflow();
+        render(ClampedText, { props: { children: link, fit } });
+        await scrollText(220);
+
+        await userEvent.click(readLess() ?? document.body);
+
+        expect(textBox()).toHaveClass('is-clamped');
+        expect(shade()).toBeInTheDocument();
+        expect(readMore()).toHaveFocus();
+
+        await scrollText(220);
+
+        expect(textBox()).not.toHaveClass('is-clamped');
+      });
+
+      it('should stay clamped when the focus lands above the cut', async () => {
+        const scroll = stubScrollIntoView();
+        const pageScrolls = recordPageScrolls();
+        stubOverflow();
+        render(ClampedText, { props: { children: link, fit } });
+
+        screen.getByRole('link').focus();
+        await scrollText(0);
+        await waitNegativeClaim();
+
+        expect(textBox()).toHaveClass('is-clamped');
+        expect(shade()).toBeInTheDocument();
+        expect(scroll).not.toHaveBeenCalled();
+        expect(pageScrolls).toEqual([]);
+      });
+
+      it('should keep a search match where it was on the screen, and a focus outside the text', async () => {
+        const scroll = stubScrollIntoView();
+        const pageScrolls = recordPageScrolls();
+        const elsewhere = mountElement('button');
+        stubOverflow();
+        render(ClampedText, { props: { children: link, fit } });
+        elsewhere.focus();
+
+        await scrollText(220);
+        await waitNegativeClaim();
+
+        expect(textBox()).not.toHaveClass('is-clamped');
+        expect(textBox()?.scrollTop).toBe(0);
+        expect(elsewhere).toHaveFocus();
+        expect(pageScrolls).toEqual(SCROLLED_AS_THE_BOX_WAS);
+        expect(scroll).not.toHaveBeenCalled();
+      });
+    },
+  );
 
   describe('fit to its container', () => {
     it('should fit the height cap by default', () => {

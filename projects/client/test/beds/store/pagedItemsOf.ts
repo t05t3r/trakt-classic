@@ -16,7 +16,10 @@ export type PagedItems<R> = {
   replacePage: Mock<ReplacePage>;
 };
 
-export function pagedItemsOf<V, R>(useItems: PagedStore<V, R>, defaults: V) {
+export function pagedItemsOf<V, R>(
+  useItems: PagedStore<V, R>,
+  defaults: NoInfer<V>,
+) {
   return (
     values: Partial<V>,
     states: Observable<EyeStates> = valueObservable({}),

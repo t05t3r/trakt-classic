@@ -2,7 +2,7 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import { observeResize } from '$lib/utils/actions/observeResize.ts';
   import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
-  import type { Snippet } from 'svelte';
+  import { type Snippet, tick } from 'svelte';
 
   const {
     fit = 'height',
@@ -40,6 +40,21 @@
 
     await scrollIntoViewAfterTick(root);
   };
+
+  // A clamped box scrolls only to what a Tab or a search reaches below the cut,
+  // which hides the text's start, so the whole text opens and the page scrolls instead.
+  const openScrolled = async (
+    { currentTarget: box }: { currentTarget: HTMLElement },
+  ) => {
+    const { scrollTop } = box;
+    if (isExpanded || scrollTop === 0) return;
+
+    box.scrollTop = 0;
+    isExpanded = true;
+
+    await tick();
+    window.scrollBy({ top: scrollTop, behavior: 'instant' });
+  };
 </script>
 
 <div bind:this={root} class="trakt-clamped-text" data-fit={fit}>
@@ -49,6 +64,7 @@
     class:is-clamped={!isExpanded}
     class:is-contained={fit === 'container' && !isExpanded}
     use:observeResize={measureOverflow}
+    onscroll={openScrolled}
   >
     <div use:observeResize={measureContent}>
       {@render children()}
@@ -83,6 +99,11 @@
       &.is-clamped {
         max-height: var(--clamp-max-height);
         overflow: hidden;
+      }
+
+      // The ring's room, where the browser scrolls to the focus, and the fixed navbar's.
+      :global(:focus) {
+        scroll-margin-block: calc(var(--header-height) + var(--ni-4)) var(--ni-4);
       }
     }
 

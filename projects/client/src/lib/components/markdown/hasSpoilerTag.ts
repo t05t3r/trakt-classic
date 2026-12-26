@@ -1,5 +1,8 @@
-const SPOILER_PAIR = /\[spoiler\].*?\[\/spoiler\]/s;
+import { spoilerTagsIn } from './_internal/spoilerTagsIn.ts';
 
 export function hasSpoilerTag(text: string): boolean {
-  return SPOILER_PAIR.test(text);
+  const tags = spoilerTagsIn(text);
+  const firstOpen = tags.indexOf('open');
+
+  return firstOpen !== -1 && tags.includes('close', firstOpen);
 }

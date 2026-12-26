@@ -116,6 +116,23 @@ describe('style: modes', () => {
     expect(root).toContain('--clamp-shade-height: var(--ni-40);');
   });
 
+  it("should cut a comment at 240px and size its avatar 44px, a reply's 36px, at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--comment-clamp-height: var(--ni-240);');
+    expect(root).toContain('--avatar-size-m: var(--ni-44);');
+    expect(root).toContain('--avatar-size-reply: var(--ni-36);');
+    expect(media).not.toContain('--comment-clamp-height');
+    expect(media).not.toContain('--avatar-size-m');
+    expect(media).not.toContain('--avatar-size-reply');
+  });
+
+  it('should fill the box behind a photo #555', async () => {
+    expect(rootBlock(await compileModes())).toContain(
+      '--color-photo-fill: var(--shade-700);',
+    );
+  });
+
   it("should colour the list row's Me tag and its striped slots", async () => {
     const root = rootBlock(await compileModes());
 

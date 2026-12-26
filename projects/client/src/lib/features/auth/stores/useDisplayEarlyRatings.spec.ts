@@ -1,4 +1,5 @@
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -21,7 +22,7 @@ async function readSettled() {
 
 describe('store: useDisplayEarlyRatings', () => {
   it('should read true for a user who displays early ratings', async () => {
-    serveEarlyRatings();
+    serveUserSettings(EarlyRatingsUserSettingsResponseMock);
 
     expect(await readSettled()).toBe(true);
   });

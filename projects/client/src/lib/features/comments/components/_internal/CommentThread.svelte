@@ -1,16 +1,14 @@
 <script lang="ts">
+  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
+  import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import IconMessageCircleFilled from '@tabler/icons-svelte/icons/message-circle-filled';
+  import IconMessages from '@tabler/icons-svelte/icons/messages';
+  import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
   import CommentCard from '../CommentCard.svelte';
   import CommentReplies from './CommentReplies.svelte';
-  import type { CommentThreadProps } from './CommentThreadProps.ts';
 
-  const {
-    comment,
-    airedEpisodes,
-    treatAsSpoiler,
-    revealSpoilers,
-  }: CommentThreadProps = $props();
+  const { comment, facts }: { comment: MediaComment; facts: CommentFacts } =
+    $props();
 
   const repliesId = $props.id();
   const headingId = `${repliesId}-heading`;
@@ -22,46 +20,34 @@
   );
 </script>
 
+{#snippet toggle()}
+  <BorderedButton
+    figure={replies.figure}
+    label={replies.word}
+    glyphColor="tertiary"
+    hasCaret
+    isLabelHiddenOnPhone
+    aria-expanded={isOpen}
+    aria-controls={repliesId}
+    onclick={() => (isOpen = !isOpen)}
+  >
+    {#snippet glyph()}<IconMessages />{/snippet}
+  </BorderedButton>
+{/snippet}
+
 <div class="trakt-comment-thread">
   <CommentCard
     {comment}
     placement="block"
+    {facts}
     {headingId}
-    {airedEpisodes}
-    {treatAsSpoiler}
-    {revealSpoilers}
-  >
-    {#snippet replyCount()}
-      {#if comment.replyCount === 0}
-        <span>{replies.count}</span>
-      {:else}
-        <button
-          type="button"
-          class="comment-replies-toggle"
-          aria-expanded={isOpen}
-          aria-controls={repliesId}
-          onclick={() => (isOpen = !isOpen)}
-        >
-          <!-- No space after the glyph: its margin is the whole gap to the figure. -->
-          <IconMessageCircleFilled
-            class="comment-replies-glyph"
-            aria-hidden="true"
-          /><b>{replies.figure}</b>
-          <span class="comment-replies-word">{replies.word}</span>
-        </button>
-      {/if}
-    {/snippet}
-  </CommentCard>
+    repliesToggle={comment.replyCount > 0 ? toggle : undefined}
+  />
 
   <!-- Mounted on the press, so the replies load only once asked for. -->
-  <div id={repliesId} class="thread-replies">
+  <div id={repliesId} class="thread-replies" class:is-open={isOpen}>
     {#if isOpen}
-      <CommentReplies
-        id={comment.id}
-        describedBy={headingId}
-        {treatAsSpoiler}
-        {revealSpoilers}
-      />
+      <CommentReplies {comment} {facts} describedBy={headingId} />
     {/if}
   </div>
 </div>
@@ -70,29 +56,13 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-comment-thread {
-    .thread-replies {
-      --status-frame-pending-offset: var(--ni-20);
+    .thread-replies.is-open {
+      margin-block-start: var(--ni-20);
+      // Starts where the comment's body does.
+      margin-inline-start: calc(var(--avatar-size-m) + var(--ni-14));
 
-      margin-inline-start: var(--ni-20);
-    }
-
-    .comment-replies-toggle {
-      @include button-reset;
-
-      color: var(--color-count);
-      text-transform: inherit;
-    }
-
-    :global(.comment-replies-glyph) {
-      width: var(--icon-size-comment-replies);
-      height: var(--icon-size-comment-replies);
-      margin-inline-end: var(--ni-5);
-      vertical-align: middle;
-    }
-
-    @include for-tablet-sm-and-below {
-      .comment-replies-word {
-        @include visually-hidden;
+      @include for-mobile {
+        margin-inline-start: var(--ni-20);
       }
     }
   }

@@ -155,20 +155,22 @@ describe('component: MoviePage', () => {
     await commentBodies(3);
 
     await rerender({ slug: HERETIC_SLUG });
-    await commentBodies(3);
-    await userEvent.click(
-      within(commentsRegion()).getByRole('button', { name: 'more' }),
+    await waitFor(async () =>
+      expect(await commentBodies(3)).toEqual([
+        'Comment 1',
+        'Comment 2',
+        'Comment 3',
+      ])
     );
-    await commentBodies(10);
     await rerender({ slug: MATRIX_SLUG });
 
-    expect(await commentBodies(3)).toEqual([
-      'Comment 21',
-      'Comment 22',
-      'Comment 23',
-    ]);
-    expect(within(commentsRegion()).queryByRole('button', { name: 'less' }))
-      .toBeNull();
+    await waitFor(async () =>
+      expect(await commentBodies(3)).toEqual([
+        'Comment 21',
+        'Comment 22',
+        'Comment 23',
+      ])
+    );
   });
 
   describe('the collection crumb', () => {

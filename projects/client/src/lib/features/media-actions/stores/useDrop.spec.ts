@@ -292,7 +292,7 @@ describe('store: useDrop', () => {
       serveTwoPages({
         url: DROPPED_URL,
         first: DroppedShowsResponseMock,
-        second: () => pagedResponse({ body: [], page: 2, pageCount: 2 }),
+        second: [],
       });
       return renderBound(SILO_DROP_SHOW);
     };

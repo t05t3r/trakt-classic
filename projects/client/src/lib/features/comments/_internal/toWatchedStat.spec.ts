@@ -8,6 +8,17 @@ describe('toWatchedStat', () => {
     expect(toWatchedStat({ stats: STATS, airedEpisodes: 40 })).toEqual({
       figure: '82%',
       word: 'Watched',
+      episodes: { completed: 33, total: 40 },
+    });
+  });
+
+  it('should count no more episodes than aired, as the share stops at all', () => {
+    const stats = { ...STATS, completedCount: 41 };
+
+    expect(toWatchedStat({ stats, airedEpisodes: 40 })).toEqual({
+      figure: '100%',
+      word: 'Watched',
+      episodes: { completed: 40, total: 40 },
     });
   });
 

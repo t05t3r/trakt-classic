@@ -161,9 +161,10 @@ export default ts.config(
     files: [
       'src/lib/components/pagination/Pagination.svelte',
       'src/lib/components/pagination/_internal/PaginationStep.svelte',
+      'src/lib/features/comments/components/CommentsEmpty.svelte',
     ],
     'rules': {
-      // Their hrefs arrive resolved, page links as copies of the url prop; resolve() takes a route ID.
+      // Their hrefs arrive resolved, or copy the page's own URL; resolve() takes a route ID.
       'svelte/no-navigation-without-resolve': ['error', {
         'ignoreLinks': true,
       }],

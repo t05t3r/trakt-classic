@@ -1,8 +1,10 @@
+import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
+
 export type CommentRepliesProps = {
   // The comment replied to.
-  id: number;
+  comment: MediaComment;
+  facts: CommentFacts;
   // The id of the replied comment's heading, which describes the retry.
-  describedBy?: string;
-  treatAsSpoiler?: boolean;
-  revealSpoilers?: boolean;
+  describedBy: string;
 };

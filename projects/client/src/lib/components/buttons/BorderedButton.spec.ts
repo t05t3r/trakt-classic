@@ -29,6 +29,7 @@ describe(NAME, () => {
       { glyphColor: undefined, drawn: 'count' },
       { glyphColor: 'count', drawn: 'count' },
       { glyphColor: 'help', drawn: 'help' },
+      { glyphColor: 'tertiary', drawn: 'tertiary' },
     ] as const,
   )(
     'should draw its glyph before its text, hidden from assistive technology, in the $drawn colour given $glyphColor',
@@ -71,4 +72,69 @@ describe(NAME, () => {
       );
     },
   );
+
+  describe('with a figure', () => {
+    it('should be named by its figure and its text, the figure first', () => {
+      render(BorderedButton, { props: { label: 'replies', figure: '2' } });
+      const replies = screen.getByRole('button', { name: '2 replies' });
+
+      expect(replies).toHaveTextContent(/^2 replies$/);
+      expect(replies).not.toHaveAttribute('aria-label');
+      expect(replies).toHaveClass('has-figure');
+    });
+
+    it('should keep its figure in its name while blocked, before the reason', () => {
+      render(BorderedButton, {
+        props: { label: 'replies', figure: '2', blocked: 'Replies are off.' },
+      });
+
+      expect(screen.getByRole('button')).toHaveAccessibleName(
+        '2 replies, Replies are off.',
+      );
+    });
+
+    it('should mark its text alone as hidden on a phone', () => {
+      render(BorderedButton, {
+        props: {
+          label: 'replies',
+          figure: '2',
+          glyph: glyphSnippet,
+          isLabelHiddenOnPhone: true,
+        },
+      });
+
+      expect(screen.getByRole('button', { name: '2 replies' }))
+        .toHaveClass('is-label-hidden-on-phone');
+      expect(screen.getByText('replies')).toHaveClass('bordered-button-label');
+      expect(screen.getByText('2')).toHaveClass('bordered-button-figure');
+    });
+  });
+
+  it.each([true, false])(
+    'should end with a caret that turns up only on its own aria-expanded, here %s',
+    (expanded) => {
+      render(BorderedButton, {
+        props: { label: 'React', hasCaret: true, 'aria-expanded': expanded },
+      });
+
+      const caret = button().lastElementChild;
+
+      expect(caret).toHaveClass(
+        'tabler-icon-caret-down-filled',
+        'trakt-icon-expander',
+      );
+      expect(caret).toHaveAttribute('aria-hidden', 'true');
+      // The expander turns up under the selector this matches.
+      expect(caret?.closest("[aria-expanded='true']")).toBe(
+        expanded ? button() : null,
+      );
+    },
+  );
+
+  it('should draw no caret and no figure unless given them', () => {
+    render(BorderedButton, { props: { label: 'React' } });
+
+    expect(button().querySelector('svg')).toBeNull();
+    expect(button()).not.toHaveClass('has-figure');
+  });
 });

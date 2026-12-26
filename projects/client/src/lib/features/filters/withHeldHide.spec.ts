@@ -1,4 +1,5 @@
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +8,7 @@ import { withHeldHide } from './withHeldHide.ts';
 function readHeld(states: EyeStates) {
   const live = new BehaviorSubject<EyeStates>(states);
   const read = collectStates(
-    withHeldHide({ states: live, hidden: { watched: 'hide' } }),
+    withHeldHide({ states: live, ...HIDES_WATCHED }),
   );
 
   return { live, read };

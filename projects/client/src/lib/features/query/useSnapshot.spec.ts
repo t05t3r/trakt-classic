@@ -122,8 +122,7 @@ describe('useSnapshot', () => {
     serveTwoPages({
       url: ITEMS_URL,
       first: [movieListItem(481)],
-      second: () =>
-        pagedResponse({ body: [movieListItem(482)], page: 2, pageCount: 2 }),
+      second: [movieListItem(482)],
     });
     const { first } = await snapshotStore();
 
@@ -254,8 +253,7 @@ describe('useSnapshotStatus', () => {
     serveTwoPages({
       url: ITEMS_URL,
       first: [movieListItem(481)],
-      second: () =>
-        pagedResponse({ body: [movieListItem(482)], page: 2, pageCount: 2 }),
+      second: [movieListItem(482)],
     });
     const { status } = await statusStore();
     const kinds = kindsOf(status);

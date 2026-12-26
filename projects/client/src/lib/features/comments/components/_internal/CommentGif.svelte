@@ -20,6 +20,7 @@
     max-width: 100%;
     height: var(--ni-200);
     border-radius: var(--border-radius-xxs);
+    background: var(--color-photo-fill);
     object-fit: cover;
 
     &:not(:first-child) {

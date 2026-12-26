@@ -1,3 +1,4 @@
+import { airedEpisodesOf } from '$lib/features/media-actions/airedEpisodesOf.ts';
 import { hasTargetAired } from '$lib/features/media-actions/hasTargetAired.ts';
 import {
   toWatchProgress,
@@ -32,12 +33,6 @@ function toWatchMinutes(
   return minutes > 0 ? minutes : undefined;
 }
 
-function toTotal(
-  target: Extract<QuickActionsTarget, { type: 'show' | 'season' }>,
-): number {
-  return target.type === 'show' ? target.episode.count : target.episodes.aired;
-}
-
 function toCollectionHover(
   target: Extract<QuickActionsTarget, { type: 'show' | 'season' }>,
   { plays, watchedEpisodes }: Pick<
@@ -49,7 +44,7 @@ function toCollectionHover(
 
   const progress = toWatchProgress({
     completed: watchedEpisodes ?? 0,
-    total: toTotal(target),
+    total: airedEpisodesOf(target),
     plays,
   });
 

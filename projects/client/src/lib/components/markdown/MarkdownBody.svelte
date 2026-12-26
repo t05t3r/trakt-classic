@@ -1,13 +1,21 @@
 <script lang="ts">
-  import {
-    type MarkdownNode,
-    toMarkdownNodes,
-  } from './_internal/toMarkdownNodes.ts';
+  import type { MarkdownNode } from './_internal/MarkdownNode.ts';
+  import { toMarkdownNodes } from './_internal/toMarkdownNodes.ts';
   import SpoilerReveal from './SpoilerReveal.svelte';
 
-  const { markdown }: { markdown: string } = $props();
+  const { markdown, isRevealed = false }: {
+    markdown: string;
+    // Shows every spoiler, with no button.
+    isRevealed?: boolean;
+  } = $props();
 
   const nodes = $derived(toMarkdownNodes(markdown));
+
+  let shownPassages: ReadonlySet<number> = $state.raw(new Set());
+
+  const showPassage = (passage: number) => {
+    shownPassages = new Set([...shownPassages, passage]);
+  };
 </script>
 
 {#snippet renderNodes(list: ReadonlyArray<MarkdownNode>)}
@@ -15,7 +23,7 @@
     {#if node.kind === 'paragraph'}
       <p class="markdown-block">{@render renderNodes(node.children)}</p>
     {:else if node.kind === 'quote'}
-      <blockquote class="markdown-block">
+      <blockquote class="markdown-block markdown-quote">
         {@render renderNodes(node.children)}
       </blockquote>
     {:else if node.kind === 'list'}
@@ -38,9 +46,15 @@
         rel="external nofollow noopener noreferrer"
       >{@render renderNodes(node.children)}</a>
     {:else if node.kind === 'spoiler'}
-      <SpoilerReveal display="inline">
+      <SpoilerReveal
+        display="inline"
+        revealed={isRevealed || shownPassages.has(node.passage)}
+        onreveal={() => showPassage(node.passage)}
+      >
         {@render renderNodes(node.children)}
       </SpoilerReveal>
+    {:else if node.kind === 'mention'}
+      <span class="markdown-mention">{node.text}</span>
     {:else if node.kind === 'break'}
       <br />
     {:else}
@@ -65,7 +79,16 @@
       }
     }
 
-    .markdown-link {
+    .markdown-quote {
+      margin-inline: var(--ni-0);
+      padding-inline-start: var(--ni-10);
+      border-inline-start: var(--border-thickness-xs) solid
+        var(--color-border-strong);
+    }
+
+    // A mention has a link's look, though it leads nowhere.
+    .markdown-link,
+    .markdown-mention {
       @include content-link-style;
     }
   }

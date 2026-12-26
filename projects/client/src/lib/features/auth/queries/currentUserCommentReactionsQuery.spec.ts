@@ -5,7 +5,6 @@ import { OwnCommentReactionsResponseMock } from '$mocks/data/users/response/OwnC
 import { describePageMapping } from '$test/beds/query/describePageMapping.ts';
 import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -38,7 +37,7 @@ describe('currentUserCommentReactionsQuery', () => {
     serveTwoPages({
       url: OWN_COMMENT_REACTIONS_URL,
       first: [first],
-      second: () => pagedResponse({ body: [second], page: 2, pageCount: 2 }),
+      second: [second],
     });
     const { snapshot } = await renderSnapshot(
       currentUserCommentReactionsQuery(),

@@ -1,5 +1,6 @@
 <script lang="ts">
   import NeighbourLinks from '$lib/components/pagination/NeighbourLinks.svelte';
+  import CommentsBlock from '$lib/features/comments/components/CommentsBlock.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import ActionColumn from '$lib/features/media-actions/components/ActionColumn.svelte';
   import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
@@ -15,7 +16,6 @@
   import SummaryRatings from '$lib/sections/summary/SummaryRatings.svelte';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import RelatedBlock from './RelatedBlock.svelte';
-  import SummaryComments from './SummaryComments.svelte';
   import type { AnchoredSection, SummaryFrameProps } from './SummaryFrameProps.ts';
   import SummaryOverview from './SummaryOverview.svelte';
 
@@ -97,7 +97,10 @@
 {/snippet}
 
 {#snippet commentsContent()}
-  <SummaryComments {...comments} {media} {progress} />
+  <!-- Keyed, since the block reads its Target once and the page stays mounted across Targets. -->
+  {#key toTargetKey(media.type, media.id)}
+    <CommentsBlock {...comments} {media} {progress} />
+  {/key}
 {/snippet}
 
 {#snippet listsContent()}

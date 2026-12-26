@@ -193,6 +193,7 @@
   --color-tag-me: #3d8b3d;
   --color-tag-light: var(--shade-10);
   --color-tag-light-text: var(--shade-930);
+  --color-photo-fill: var(--shade-700);
   --color-mark-watched-border: #654075;
   --color-mark-watched-fill: color-mix(
     in srgb,
@@ -409,7 +410,8 @@
   --poster-columns-tablet: 4;
   --poster-columns-desktop: 6;
   --avatar-size-s: var(--ni-30);
-  --avatar-size-m: var(--ni-40);
+  --avatar-size-m: var(--ni-44);
+  --avatar-size-reply: var(--ni-36);
   --avatar-size-l: var(--ni-72);
   --avatar-size-cover: var(--avatar-size-l);
   --quick-icons-height: var(--ni-40);
@@ -449,6 +451,7 @@
   --headshot-width: var(--ni-86);
   --clamp-max-height: var(--ni-200);
   --clamp-shade-height: var(--ni-40);
+  --comment-clamp-height: var(--ni-240);
   --rank-badge-size: var(--ni-22);
   --corner-rating-size: var(--ni-30);
   --corner-rating-size-sm: var(--ni-24);
@@ -490,8 +493,6 @@
   --icon-size-pagination: var(--ni-20);
   --icon-size-menu-check: var(--ni-13);
   --icon-size-help-arrow: var(--ni-13);
-  --icon-size-comment-watched: var(--ni-13);
-  --icon-size-comment-replies: var(--font-size-small);
   --icon-size-title-row: var(--ni-14);
   --icon-size-seasons-box: var(--ni-10);
   --icon-size-control: var(--ni-22);
