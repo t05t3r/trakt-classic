@@ -1,5 +1,6 @@
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
+import { fadeCellOf } from '$test/beds/media/fadeCellOf.ts';
 import { fadeCells } from '$test/beds/media/fadeCells.ts';
 import { captionTags } from '$test/beds/media-card/captionTags.ts';
 import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
@@ -11,14 +12,15 @@ import { WatchedShowsSiloResponseMock } from '$mocks/data/users/response/Watched
 import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { listRowNames } from '$test/beds/lists/listRowNames.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -46,24 +48,18 @@ function heading() {
 function underInfo(row: HTMLElement): HTMLElement {
   return assertDefined(
     row.querySelector<HTMLElement>('.under-info'),
-    'no title box in the row',
+    'no text column in the row',
   );
 }
 
+// Trimmed, since the card's heading holds a space, never seen, before its link.
 function rowTitles(container: HTMLElement) {
-  return fadeCells(container).map((row) =>
-    underInfo(row).querySelector('h3')?.textContent?.trim()
-  );
+  return listRowNames(container).map((title) => title?.trim());
 }
 
-function rowOf(container: HTMLElement, sxe: string): HTMLElement {
-  return assertDefined(
-    fadeCells(container).find((cell) =>
-      underInfo(cell).querySelector('h3')?.textContent?.trim().startsWith(sxe)
-    ),
-    `no row for ${sxe}`,
-  );
-}
+const FIRST_TITLE = '1x01 Freedom Day';
+const SECOND_TITLE = "1x02 Holston's Pick";
+const THIRD_TITLE = '1x03 Machines';
 
 // Silo's history, which marks 1x01 and 1x02 as watched.
 function serveSiloHistory() {
@@ -75,12 +71,12 @@ const FILTERED = [
   {
     filter: 'hide',
     shown: (container: HTMLElement) =>
-      expect(rowTitles(container).at(0)).toBe('1x03 Machines'),
+      expect(rowTitles(container).at(0)).toBe(THIRD_TITLE),
   },
   {
     filter: 'fade',
     shown: (container: HTMLElement) =>
-      expect(rowOf(container, '1x01')).toHaveClass('is-faded'),
+      expect(fadeCellOf(container, FIRST_TITLE)).toHaveClass('is-faded'),
   },
 ] as const;
 
@@ -89,10 +85,6 @@ const SECOND = assertDefined(ShowSiloSeasonEpisodesMappedMock.at(1));
 
 function readyWith(episode: EpisodeEntry): Partial<EpisodesBlockProps> {
   return { status: { kind: 'ready', data: [episode] }, count: 1 };
-}
-
-function airLine(container: HTMLElement) {
-  return underInfo(rowOf(container, '1x02')).querySelector('.air-line');
 }
 
 describe('component: EpisodesBlock', () => {
@@ -132,9 +124,9 @@ describe('component: EpisodesBlock', () => {
     const { container } = await renderBlock();
 
     expect(rowTitles(container).slice(0, 3)).toEqual([
-      '1x01 Freedom Day',
-      "1x02 Holston's Pick",
-      '1x03 Machines',
+      FIRST_TITLE,
+      SECOND_TITLE,
+      THIRD_TITLE,
     ]);
   });
 
@@ -188,24 +180,12 @@ describe('component: EpisodesBlock', () => {
     expect(grid).toHaveAttribute('data-phone-divider', 'none');
   });
 
-  // Classic stacks the rows flush below 768px; the CSS is keyed on this mark.
-  it('should stack the rows flush on phones', async () => {
+  // The gaps are CSS keyed on this mark.
+  it('should keep the rows apart on phones, as from 768px up', async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
 
-    expect(posterGrid(container)).toHaveAttribute('data-phone-gaps', 'none');
-  });
-
-  it("should keep each card's title for phones", async () => {
-    openAt(SEASON_PATH);
-    const { container } = await renderBlock();
-
-    const cards = container.querySelectorAll('.trakt-fanart-card');
-    expect(cards).toHaveLength(10);
-    expect(
-      [...cards].every((card) => card.matches('[data-card-title="phone"]')),
-    )
-      .toBe(true);
+    expect(posterGrid(container)).toHaveAttribute('data-phone-gaps', 'default');
   });
 
   it('should fade the watched episodes under Fade watched', async () => {
@@ -214,10 +194,10 @@ describe('component: EpisodesBlock', () => {
     const { container } = await renderBlock();
 
     await waitFor(() =>
-      expect(rowOf(container, '1x01')).toHaveClass('is-faded')
+      expect(fadeCellOf(container, FIRST_TITLE)).toHaveClass('is-faded')
     );
-    expect(rowOf(container, '1x02')).toHaveClass('is-faded');
-    expect(rowOf(container, '1x03')).not.toHaveClass('is-faded');
+    expect(fadeCellOf(container, SECOND_TITLE)).toHaveClass('is-faded');
+    expect(fadeCellOf(container, THIRD_TITLE)).not.toHaveClass('is-faded');
   });
 
   it('should hide the watched episodes and keep the count', async () => {
@@ -226,15 +206,15 @@ describe('component: EpisodesBlock', () => {
     const { container } = await renderBlock({ count: 10 });
 
     await waitFor(() => expect(fadeCells(container)).toHaveLength(8));
-    expect(rowTitles(container).at(0)).toBe('1x03 Machines');
+    expect(rowTitles(container).at(0)).toBe(THIRD_TITLE);
     expect(heading()).toHaveTextContent('10 Episodes');
   });
 
   // The user's data holds 1x01 as watched, rated and watchlisted.
   it.each([
-    { state: 'rated', first: "1x02 Holston's Pick", left: 9 },
-    { state: 'watchlisted', first: "1x02 Holston's Pick", left: 9 },
-    { state: 'unwatched', first: '1x01 Freedom Day', left: 2 },
+    { state: 'rated', first: SECOND_TITLE, left: 9 },
+    { state: 'watchlisted', first: SECOND_TITLE, left: 9 },
+    { state: 'unwatched', first: FIRST_TITLE, left: 2 },
   ])(
     'should judge each episode by its own data under Hide $state',
     async ({ state, first, left }) => {
@@ -271,83 +251,79 @@ describe('component: EpisodesBlock', () => {
     },
   );
 
-  it("should link the row's title to the episode's page", async () => {
+  it("should title the row by its card alone, linked to the episode's page", async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
+    const row = fadeCellOf(container, SECOND_TITLE);
 
-    expect(
-      within(underInfo(rowOf(container, '1x02'))).getByRole('link', {
-        name: "1x02 Holston's Pick",
-      }),
-    ).toHaveAttribute('href', '/shows/silo/seasons/1/episodes/2');
+    const title = within(row).getByRole('heading');
+
+    expect(fanartCardOf(row)).toContainElement(title);
+    expect(within(title).getByRole('link', { name: SECOND_TITLE }))
+      .toHaveAttribute('href', '/shows/silo/seasons/1/episodes/2');
   });
 
-  it("should tag the row's card, not its info column, with the episode's type", async () => {
+  it("should caption the row's card, not its text column, with the episode's type, air time and runtime", async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
-    const row = rowOf(container, '1x01');
+    const row = fadeCellOf(container, FIRST_TITLE);
 
-    expect(captionTags(fanartCardOf(row))).toEqual(['Series Premiere']);
+    expect(captionTags(fanartCardOf(row)))
+      .toEqual(['Series Premiere', '5 May 2023 01:00', '1h']);
     expect(underInfo(row)).not.toHaveTextContent('Series Premiere');
   });
 
-  it('should render no tag on an episode with no tag', async () => {
+  it('should render no type tag on an episode with no type to show', async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
-    const row = rowOf(container, '1x02');
+    const row = fadeCellOf(container, SECOND_TITLE);
 
-    expect(captionTags(fanartCardOf(row))).toEqual([]);
+    expect(captionTags(fanartCardOf(row))).toEqual(['5 May 2023 01:00', '48m']);
   });
 
-  it('should print when the episode aired and its runtime', async () => {
+  it("should show the episode's overview beside its card, clamped to the image's height, with the counts after it", async () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
+    const info = underInfo(fadeCellOf(container, SECOND_TITLE));
 
-    expect(airLine(container)).toHaveTextContent(/^5 May 2023 01:00 — 48m$/);
-  });
-
-  it('should leave the runtime and its dash out when the episode has none', async () => {
-    openAt(SEASON_PATH);
-    const { container } = await renderBlock(
-      readyWith({ ...SECOND, runtime: NaN }),
+    const overview = assertDefined(
+      info.querySelector<HTMLElement>('.trakt-clamped-text'),
     );
-
-    expect(airLine(container)).toHaveTextContent(/^5 May 2023 01:00$/);
-  });
-
-  it('should print the runtime alone when the episode has no air date', async () => {
-    openAt(SEASON_PATH);
-    const { container } = await renderBlock(
-      readyWith({ ...SECOND, airDate: MAX_DATE }),
-    );
-
-    expect(airLine(container)).toHaveTextContent(/^48m$/);
-  });
-
-  it('should print the runtime alone when the air date is invalid', async () => {
-    openAt(SEASON_PATH);
-    const { container } = await renderBlock(
-      readyWith({ ...SECOND, airDate: new Date(NaN) }),
-    );
-
-    expect(airLine(container)).toHaveTextContent(/^48m$/);
-  });
-
-  it("should show the episode's overview under its title", async () => {
-    openAt(SEASON_PATH);
-    const { container } = await renderBlock();
-
-    expect(underInfo(rowOf(container, '1x02'))).toHaveTextContent(
-      SECOND.overview,
-    );
-  });
-
-  it("should clamp the overview to the space beside the episode's image", async () => {
-    openAt(SEASON_PATH);
-    const { container } = await renderBlock();
-
+    expect(overview).toHaveTextContent(SECOND.overview);
+    expect(overview).toHaveAttribute('data-fit', 'container');
     expect(
-      underInfo(rowOf(container, '1x02')).querySelector('.trakt-clamped-text'),
-    ).toHaveAttribute('data-fit', 'container');
+      follows(
+        overview,
+        assertDefined(info.querySelector('.trakt-episode-counts')),
+      ),
+    ).toBe(true);
+  });
+
+  it('should show the counts alone when the episode has no overview', async () => {
+    openAt(SEASON_PATH);
+    const { container } = await renderBlock(
+      readyWith({ ...SECOND, overview: '' }),
+    );
+    const info = underInfo(fadeCellOf(container, SECOND_TITLE));
+
+    expect(info.querySelector('.trakt-clamped-text')).toBeNull();
+    expect(info.querySelector('.trakt-episode-counts')).not.toBeNull();
+  });
+
+  it("should count each row's own comments, linked to its episode's page of them", async () => {
+    openAt(SEASON_PATH);
+    await renderBlock();
+
+    const namedHrefs = screen.getAllByRole('link', { name: /comments?$/ })
+      .map((link) => [
+        link.getAttribute('aria-label'),
+        link.getAttribute('href'),
+      ]);
+
+    expect(namedHrefs).toHaveLength(10);
+    expect(namedHrefs.slice(0, 2)).toEqual([
+      ['31 comments', '/shows/silo/seasons/1/episodes/1/comments'],
+      ['16 comments', '/shows/silo/seasons/1/episodes/2/comments'],
+    ]);
   });
 });

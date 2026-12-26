@@ -1,6 +1,5 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { time } from '$lib/utils/timing/time.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
@@ -13,6 +12,7 @@ import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
 import { WATCH_FIRST_TO_FAVORITE } from '$mocks/data/media-actions/WATCH_FIRST_TO_FAVORITE.ts';
 import { WATCH_REMAINING_PROMPT } from '$mocks/data/media-actions/WATCH_REMAINING_PROMPT.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
@@ -63,8 +63,6 @@ import type { QuickActionsTarget } from './QuickActionsProps.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
-
-const UNAIRED = new Date(Date.now() + time.weeks(1));
 
 const EARLIER_PLAYS = ['2024-11-15T20:00:00.000Z', '2024-12-01T20:00:00.000Z'];
 const LATEST_PLAY = '2025-05-09T21:14:00.000Z';

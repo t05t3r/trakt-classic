@@ -19,6 +19,7 @@ import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARG
 import { SILO_DROP_SHOW } from '$mocks/data/media-actions/SILO_DROP_SHOW.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
 import { UNPLAYED_SILO_SEASON } from '$mocks/data/media-actions/UNPLAYED_SILO_SEASON.ts';
 import { DEVS_ID_MOVIE_CARD } from '$mocks/data/media-card/DEVS_ID_MOVIE_CARD.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
@@ -49,7 +50,6 @@ import { type TargetCard, useEyeJudge } from './useEyeJudge.ts';
 type Target = TargetCard['card']['target'];
 
 const NO_PLAY_ID = 999_999;
-const FAR_OFF = new Date('2999-01-01T00:00:00.000Z');
 
 const HISTORY_STATES: EyeStates = {
   watched: 'fade',
@@ -185,7 +185,7 @@ describe('store: useEyeJudge', () => {
       },
       {
         name: 'a movie with a date to come',
-        target: { ...MATRIX_ACTIONS_TARGET, airDate: FAR_OFF },
+        target: { ...MATRIX_ACTIONS_TARGET, airDate: UNAIRED },
         matched: ['unwatched', 'watchlisted', 'unrated', 'unreleased'],
       },
       {

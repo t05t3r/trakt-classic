@@ -68,12 +68,30 @@ describe('util: countText', () => {
     });
 
     it.each([
-      { name: 'one list', count: 1, word: 'List' },
-      { name: 'no lists', count: 0, word: 'Lists' },
-      { name: 'twelve lists', count: 12, word: 'Lists' },
-      { name: 'an unknown count', count: undefined, word: 'Lists' },
+      { name: 'one list', count: 1, title: 'List' },
+      { name: 'no lists', count: 0, title: 'Lists' },
+      { name: 'twelve lists', count: 12, title: 'Lists' },
+      { name: 'an unknown count', count: undefined, title: 'Lists' },
+    ])('should title $name $title', ({ count, title }) => {
+      expect(countText.word({ count, unit: 'listsTitle' })).toBe(title);
+    });
+
+    it.each([
+      { name: 'one list', count: 1, word: 'list' },
+      { name: 'no lists', count: 0, word: 'lists' },
+      { name: '228 lists', count: 228, word: 'lists' },
+      { name: 'an unknown count', count: undefined, word: 'lists' },
     ])('should word $name $word', ({ count, word }) => {
       expect(countText.word({ count, unit: 'lists' })).toBe(word);
+    });
+
+    it.each([
+      { name: 'one watcher', count: 1, word: 'watcher' },
+      { name: 'no watchers', count: 0, word: 'watchers' },
+      { name: '148,895 watchers', count: 148_895, word: 'watchers' },
+      { name: 'an unknown count', count: undefined, word: 'watchers' },
+    ])('should word $name $word', ({ count, word }) => {
+      expect(countText.word({ count, unit: 'watchers' })).toBe(word);
     });
 
     it.each([

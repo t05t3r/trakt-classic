@@ -41,19 +41,24 @@ describe('toCommunityCounters', () => {
     ]);
   });
 
-  it('should caption a single comment in the singular', () => {
+  it('should caption a count of one in the singular, but for libraries and favorited', () => {
     const counters = toCommunityCounters({
-      watchers: 3,
-      plays: 4,
-      collectors: 2,
+      watchers: 1,
+      plays: 1,
+      collectors: 1,
       comments: 1,
       lists: 1,
+      votes: 1,
+      favorited: 1,
     });
 
-    expect(counters.find(({ key }) => key === 'comments')).toEqual({
-      key: 'comments',
-      value: '1',
-      label: 'comment',
-    });
+    expect(counters).toEqual([
+      { key: 'watchers', value: '1', label: 'watcher' },
+      { key: 'plays', value: '1', label: 'play' },
+      { key: 'libraries', value: '1', label: 'libraries' },
+      { key: 'comments', value: '1', label: 'comment' },
+      { key: 'lists', value: '1', label: 'list' },
+      { key: 'favorited', value: '1', label: 'favorited' },
+    ]);
   });
 });

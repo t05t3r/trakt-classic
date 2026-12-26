@@ -118,7 +118,7 @@
         {#if count !== null}
           <ItemCountStat
             itemCount={count}
-            unit="lists"
+            unit="listsTitle"
             icon={IconAlignLeft}
             size="lg"
             labelShown="wide"

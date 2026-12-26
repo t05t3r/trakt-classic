@@ -53,6 +53,7 @@ import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
 import { HERETIC_HIDE_TARGET } from '$mocks/data/media-actions/HERETIC_HIDE_TARGET.ts';
 import { SILO_HIDE_TARGET } from '$mocks/data/media-actions/SILO_HIDE_TARGET.ts';
+import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
 import { SILO_HIDE_URL } from '$mocks/data/recommendations/SILO_HIDE_URL.ts';
 import { SILO_HIDE_WRITE } from '$mocks/data/recommendations/SILO_HIDE_WRITE.ts';
 import { HERETIC_HIDE_WRITE } from '$mocks/data/recommendations/HERETIC_HIDE_WRITE.ts';
@@ -60,7 +61,6 @@ import { holdHide } from '$test/beds/request/holdHide.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { firstValueFrom } from 'rxjs';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { time } from '$lib/utils/timing/time.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
@@ -73,8 +73,6 @@ import type {
 } from './QuickActionsProps.ts';
 
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
-
-const UNAIRED = new Date(Date.now() + time.weeks(1));
 
 const button = (name: string) => screen.getByRole('button', { name });
 

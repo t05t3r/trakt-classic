@@ -494,6 +494,7 @@ export const WatchlistPreviewMappedMock: ListItem[] = [
         'postCredits': [],
         'rating': 0.7969,
         'votes': 7477,
+        'commentCount': 92,
         'updatedAt': new Date('2026-10-09T18:09:32.000Z'),
       },
       'show': {

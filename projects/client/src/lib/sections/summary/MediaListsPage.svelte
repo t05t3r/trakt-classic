@@ -154,7 +154,7 @@
   {@render info({
     entry: {
       id: 'lists',
-      label: countText.word({ count, unit: 'lists' }),
+      label: countText.word({ count, unit: 'listsTitle' }),
       count,
       href: urlOf(type),
       isCurrent: true,

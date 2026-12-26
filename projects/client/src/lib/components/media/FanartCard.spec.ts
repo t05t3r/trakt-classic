@@ -287,30 +287,6 @@ describe('component: FanartCard', () => {
     });
   });
 
-  // Hiding the title off phones is CSS keyed on this attribute.
-  describe('card title option', () => {
-    it('should show the title at every width by default', () => {
-      const { root } = renderCard();
-
-      expect(root).toHaveAttribute('data-card-title', 'always');
-    });
-
-    it('should mark the title for phones only when asked, still rendering it and the caption', () => {
-      const { root } = renderCard({
-        media: EPISODE,
-        href: EPISODE_HREF,
-        caption,
-        cardTitle: 'phone',
-      });
-
-      expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-        '1x05 What to Expect on Your Trip',
-      );
-      expect(screen.getByText('6 Jul 2026 20:04')).toBeInTheDocument();
-      expect(root).toHaveAttribute('data-card-title', 'phone');
-    });
-  });
-
   describe('tooltip', () => {
     it.each<[string, FanartCardMedia, ReadonlyArray<string>]>([
       [

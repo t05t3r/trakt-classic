@@ -137,13 +137,13 @@ describe('component: SeasonPage', () => {
 
       const block = await waitFor(() => {
         const section = container.querySelector<HTMLElement>('#episodes');
-        expect(section?.querySelectorAll('.under-info h3')).toHaveLength(10);
+        expect(section?.querySelectorAll('h3')).toHaveLength(10);
         return assertDefined(section);
       });
 
       expect(within(block).getByRole('heading', { level: 2 }))
         .toHaveTextContent('10 Episodes');
-      expect(block.querySelector('.under-info h3'))
+      expect(block.querySelector('h3'))
         .toHaveTextContent('1x01 Freedom Day');
     });
 

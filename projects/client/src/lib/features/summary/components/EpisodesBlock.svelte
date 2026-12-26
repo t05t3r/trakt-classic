@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import CountTitle from '$lib/components/text/CountTitle.svelte';
@@ -7,14 +6,10 @@
   import EpisodeFanartCard from '$lib/features/media-card/components/EpisodeFanartCard.svelte';
   import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
   import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-  import { isKnownDate } from '$lib/utils/date/isKnownDate.ts';
-  import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import { EPISODES_SORT } from '../_internal/EPISODES_SORT.ts';
   import { sortEpisodes } from '../_internal/sortEpisodes.ts';
   import type { EpisodesBlockProps } from './_internal/EpisodesBlockProps.ts';
+  import EpisodeCounts from './_internal/EpisodeCounts.svelte';
   import SortableBlock from './_internal/SortableBlock.svelte';
 
   const COLUMNS = {
@@ -39,19 +34,7 @@
     key: (episode: EpisodeEntry) => episode.key,
     columns: COLUMNS,
     phoneDivider: 'none',
-    phoneGaps: 'none',
   } as const;
-
-  // A part the episode lacks drops out with the dash: no runtime reads as NaN.
-  function toAirLine(episode: EpisodeEntry): string {
-    const date = isKnownDate(episode.airDate)
-      ? toHumanPatternDate(episode.airDate, 'd MMMM yyyy HH:mm')
-      : '';
-    const runtime = episode.runtime > 0 ? toHumanMinutes(episode.runtime) : '';
-    if (date && runtime) return m.text_date_and_runtime({ date, runtime });
-
-    return date || runtime;
-  }
 
   const { show, status, count }: EpisodesBlockProps = $props();
 
@@ -73,33 +56,19 @@
     grid={GRID}
   >
     {#snippet item(episode)}
-      {@const airLine = toAirLine(episode)}
       <div class="episode-row" data-layout="grid">
         <div class="episode-card" data-grid-column>
-          <EpisodeFanartCard {show} {episode} cardTitle="phone" />
+          <EpisodeFanartCard {show} {episode} withRuntime />
         </div>
         <div class="under-info" data-grid-column>
-          <div class="titles">
-            <h3 class="episode-title">
-              <a
-                class="title-link"
-                href={resolve(
-                  UrlBuilder.episode(show.slug, episode.season, episode.number),
-                )}
-              >
-                <span class="title-sxe">{episodeSxeLabel(episode)}</span>
-                {episode.title}
-              </a>
-            </h3>
-            {#if airLine}
-              <p class="air-line">{airLine}</p>
-            {/if}
-          </div>
           {#if episode.overview}
             <ClampedText fit="container">
               <p>{episode.overview}</p>
             </ClampedText>
           {/if}
+          <div class="counts">
+            <EpisodeCounts {show} {episode} />
+          </div>
         </div>
       </div>
     {/snippet}
@@ -131,39 +100,19 @@
 
       display: flex;
       flex-direction: column;
-      // Clear of the card's quick-icons strip, the overview ends at the image's bottom.
-      padding-block-end: var(--quick-icons-height);
 
       @include for-mobile {
-        display: none;
+        --clamp-max-height: var(--season-clamp-height);
+        --clamp-shade-height: var(--season-clamp-shade);
+
+        gap: var(--gap-s);
+        margin-block-start: var(--gap-s);
       }
     }
 
-    .titles {
-      margin-block-end: var(--ni-15);
-      margin-inline-start: var(--ni-neg-20);
-      padding-block: var(--ni-10) var(--ni-8);
-      padding-inline: var(--ni-20) var(--ni-0);
-      background: var(--color-surface-menu);
-    }
-
-    .episode-title {
-      font-weight: var(--font-weight-heading);
-      line-height: var(--line-height-heading);
-    }
-
-    .title-link {
-      @include inherited-link-style;
-
-      color: var(--color-text-primary);
-    }
-
-    .title-sxe {
-      color: var(--color-link);
-    }
-
-    .air-line {
-      font-size: var(--font-size-small);
+    // At the column's foot, beside the card's strip, also with no overview above.
+    .counts {
+      margin-block-start: auto;
     }
   }
 </style>

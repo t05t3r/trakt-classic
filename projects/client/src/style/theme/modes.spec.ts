@@ -127,6 +127,20 @@ describe('style: modes', () => {
     expect(media).not.toContain('--avatar-size-reply');
   });
 
+  it("should cut a season row's overview on a phone at 60px, three lines, under a 20px shade", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--season-clamp-height: var(--ni-60);');
+    expect(root).toContain('--season-clamp-shade: var(--ni-20);');
+  });
+
+  it('should make a count button 97px wide at every width', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--stat-min-width: var(--ni-97);');
+    expect(media).not.toContain('--stat-min-width');
+  });
+
   it('should fill the box behind a photo #555', async () => {
     expect(rootBlock(await compileModes())).toContain(
       '--color-photo-fill: var(--shade-700);',

@@ -444,6 +444,19 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a bordered control's glyph in the count colour, apart from what follows it", async () => {
+    expect(await compileRule('@include control-box-glyph;')).toBe(
+      [
+        'a{display:flex;',
+        'margin-inline-end:var(--ni-6);',
+        'color:var(--color-count)}',
+        'a :global(svg){width:var(--icon-size-count-stat);',
+        'height:var(--icon-size-count-stat);',
+        'stroke-width:var(--icon-stroke-chrome)}',
+      ].join(''),
+    );
+  });
+
   it("should draw a trigger's caret at its size in the label colour, faded between its states, and never squeezed", async () => {
     expect(await compileRule('@include trigger-caret;')).toBe(
       [

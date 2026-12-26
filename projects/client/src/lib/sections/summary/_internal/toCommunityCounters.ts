@@ -29,24 +29,24 @@ export function toCommunityCounters(
     }]
     : [];
 
+  const counter = (
+    unit: 'watchers' | 'plays' | 'comments' | 'lists',
+  ): CounterItem => ({
+    key: unit,
+    value: count(stats[unit]),
+    label: countText.word({ count: stats[unit], unit }),
+  });
+
   return [
-    {
-      key: 'watchers',
-      value: count(stats.watchers),
-      label: m.text_stat_watchers(),
-    },
-    { key: 'plays', value: count(stats.plays), label: m.text_stat_plays() },
+    counter('watchers'),
+    counter('plays'),
     {
       key: 'libraries',
       value: count(stats.collectors),
       label: m.text_stat_libraries(),
     },
-    {
-      key: 'comments',
-      value: count(stats.comments),
-      label: countText.word({ count: stats.comments, unit: 'comments' }),
-    },
-    { key: 'lists', value: count(stats.lists), label: m.text_stat_lists() },
+    counter('comments'),
+    counter('lists'),
     ...favorited,
   ];
 }

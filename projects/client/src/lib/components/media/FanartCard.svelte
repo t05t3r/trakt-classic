@@ -20,7 +20,6 @@
     logo,
     variant,
     showLine = 'always',
-    cardTitle = 'always',
   }: FanartCardProps = $props();
 
   const id = $props.id();
@@ -36,7 +35,6 @@
   class="trakt-fanart-card"
   data-type={media.type}
   data-variant={variant}
-  data-card-title={cardTitle}
   data-show-line={showLine}
   class:is-dropped={droppedAt != null}
   use:whenInViewport={() => (isInView = true)}
@@ -162,7 +160,6 @@
       inset-inline-start: var(--art-caption-inset-inline);
     }
 
-    &[data-card-title='phone'] .card-title,
     &[data-show-line='phone'] .show-title {
       display: none;
 

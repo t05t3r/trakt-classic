@@ -1,9 +1,7 @@
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
 import { describe, expect, it } from 'vitest';
 import { canAddPlay } from './canAddPlay.ts';
-
-const UNAIRED = new Date(Date.now() + time.weeks(1));
 
 describe('util: canAddPlay', () => {
   it.each(

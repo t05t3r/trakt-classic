@@ -27,6 +27,7 @@ export const EpisodeEntrySchema = z.object({
   postCredits: PostCreditsSchema.array(),
   rating: z.number().nullish(),
   votes: z.number().nullish(),
+  commentCount: z.number().nullish(),
   updatedAt: z.date().nullish(),
 });
 

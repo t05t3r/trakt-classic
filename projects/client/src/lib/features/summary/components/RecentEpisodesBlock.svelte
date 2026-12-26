@@ -70,7 +70,7 @@
           tabletLimit={TABLET_LIMIT}
         >
           {#snippet item(episode)}
-            <EpisodeFanartCard {show} {episode} withAirDate />
+            <EpisodeFanartCard {show} {episode} />
           {/snippet}
         </PosterGrid>
       {/snippet}

@@ -16,6 +16,8 @@ export type CountUnit =
   | 'items'
   | 'likes'
   | 'lists'
+  | 'listsTitle'
+  | 'watchers'
   | 'watchProgressEpisodes'
   | 'reads'
   | 'writes'
@@ -101,8 +103,16 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
     other: m.text_lists_likes,
   },
   lists: {
+    one: m.text_stat_lists_one,
+    other: m.text_stat_lists,
+  },
+  listsTitle: {
     one: m.text_lists_unit_one,
     other: m.text_lists_unit,
+  },
+  watchers: {
+    one: m.text_stat_watchers_one,
+    other: m.text_stat_watchers,
   },
   watchProgressEpisodes: {
     one: m.text_watch_progress_unit_one,
