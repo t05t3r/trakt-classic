@@ -56,12 +56,7 @@ describe('store: usePersonalLists', () => {
     serveTwoPages({
       url: LISTS_URL,
       first: [WATCH_NEXT_LIST_RESPONSE],
-      second: () =>
-        pagedResponse({
-          body: [LIST_RESPONSE],
-          page: 2,
-          pageCount: 2,
-        }),
+      second: [LIST_RESPONSE],
     });
     const { lists } = await renderStore(() => usePersonalLists());
 

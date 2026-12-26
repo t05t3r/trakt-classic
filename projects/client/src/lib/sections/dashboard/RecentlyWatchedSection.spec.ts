@@ -1,5 +1,6 @@
 import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
@@ -431,7 +432,7 @@ describe('section: RecentlyWatchedSection', () => {
     });
 
     it('should show the community rating of a movie with no release date to a user who displays early ratings', async () => {
-      serveEarlyRatings();
+      serveUserSettings(EarlyRatingsUserSettingsResponseMock);
       serve(() =>
         pagedResponse({
           body: datedPlays({ movie: { released: null } }),

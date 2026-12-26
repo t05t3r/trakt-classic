@@ -6,30 +6,23 @@
   import CommentCard from '../CommentCard.svelte';
   import type { CommentRepliesProps } from './CommentRepliesProps.ts';
 
-  const { id, describedBy, treatAsSpoiler, revealSpoilers }:
-    CommentRepliesProps = $props();
+  const { comment, facts, describedBy }: CommentRepliesProps = $props();
 
   // Its thread is keyed by the comment, so the id never changes under it.
   // svelte-ignore state_referenced_locally
-  const status = useCommentReplies(id);
+  const status = useCommentReplies(comment.id);
 </script>
 
 <StatusFrame status={$status} {describedBy}>
   {#snippet empty()}
-    <div class="comment-replies-empty">
-      <EmptyState>{m.text_comment_replies_empty()}</EmptyState>
-    </div>
+    <EmptyState>{m.text_comment_replies_empty()}</EmptyState>
   {/snippet}
   {#snippet children(replies)}
     <ul class="comment-replies-list" role="list">
       {#each replies as reply (reply.key)}
-        <li class="comment-reply">
-          <CommentCard
-            comment={reply}
-            placement="reply"
-            {treatAsSpoiler}
-            {revealSpoilers}
-          />
+        {@const isOp = reply.user.id === comment.user.id}
+        <li class="comment-reply" class:is-op={isOp}>
+          <CommentCard comment={reply} placement="reply" {facts} {isOp} />
         </li>
       {/each}
     </ul>
@@ -37,17 +30,31 @@
 </StatusFrame>
 
 <style lang="scss">
-  .comment-replies-empty {
-    margin-block-start: var(--ni-20);
-  }
-
   .comment-replies-list {
     margin: var(--ni-0);
     padding: var(--ni-0);
     list-style: none;
 
     .comment-reply {
-      margin-block-start: var(--ni-20);
+      position: relative;
+
+      &:not(:last-child) {
+        padding-block-end: var(--ni-20);
+      }
+
+      // The thread's line, from the foot of the avatar to the next reply.
+      &::before {
+        content: '';
+        position: absolute;
+        inset-block: var(--avatar-size-reply) var(--ni-0);
+        inset-inline-start: calc(var(--avatar-size-reply) / 2 - var(--ni-1));
+        width: var(--ni-2);
+        background: var(--color-control-border);
+      }
+
+      &.is-op::before {
+        background: var(--color-action-collect);
+      }
     }
   }
 </style>

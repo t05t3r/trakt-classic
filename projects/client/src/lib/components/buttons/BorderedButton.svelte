@@ -1,6 +1,7 @@
 <script lang="ts">
   import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import IconCaretDownFilled from '@tabler/icons-svelte/icons/caret-down-filled';
   import type { BorderedButtonProps } from './_internal/BorderedButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
@@ -8,12 +9,19 @@
     label,
     glyph,
     glyphColor = 'count',
+    figure,
+    hasCaret = false,
     isLabelHiddenOnPhone = false,
     blocked,
     ...rest
   }: BorderedButtonProps = $props();
 
-  const blockedState = $derived(toBlockedState({ label, blocked }));
+  const blockedState = $derived(
+    toBlockedState({
+      label: figure ? `${figure} ${label}` : label,
+      blocked,
+    }),
+  );
 </script>
 
 <!-- After the spread, so a `Popover`'s untyped trigger props cannot override them. -->
@@ -22,6 +30,7 @@
   type="button"
   class="trakt-bordered-button no-wrap"
   class:has-glyph={glyph}
+  class:has-figure={figure}
   class:is-label-hidden-on-phone={isLabelHiddenOnPhone}
   class:is-blocked={blockedState.isBlocked}
   aria-label={blockedState.name}
@@ -37,7 +46,15 @@
       {@render glyph()}
     </span>
   {/if}
+  <!-- The space parts the name's words; the margin parts the drawn ones. -->
+  {#if figure}<span class="bordered-button-figure">{figure}</span>{/if}
   <span class="bordered-button-label">{label}</span>
+  {#if hasCaret}
+    <IconCaretDownFilled
+      class="bordered-button-caret trakt-icon-expander"
+      aria-hidden="true"
+    />
+  {/if}
 </button>
 
 <style lang="scss">
@@ -65,14 +82,15 @@
       :global(svg) {
         width: var(--icon-size-count-stat);
         height: var(--icon-size-count-stat);
+        stroke-width: var(--icon-stroke-chrome);
       }
 
       &[data-color='count'] {
         color: var(--color-count);
+      }
 
-        :global(svg) {
-          stroke-width: var(--icon-stroke-chrome);
-        }
+      &[data-color='tertiary'] {
+        color: var(--color-text-tertiary);
       }
 
       &[data-color='help'] {
@@ -84,9 +102,25 @@
       }
     }
 
+    .bordered-button-figure {
+      @include heavy-heading-font;
+
+      margin-inline-end: var(--ni-4);
+    }
+
+    :global(.bordered-button-caret) {
+      @include trigger-caret;
+
+      margin-inline-start: var(--ni-5);
+    }
+
     &:not(.is-blocked) {
       @include for-raised {
         @include control-box-raised;
+
+        :global(.bordered-button-caret) {
+          color: var(--color-text-primary);
+        }
       }
     }
 
@@ -101,7 +135,9 @@
         height: var(--toolbar-row-height);
         padding-inline: var(--ni-10);
 
-        .bordered-button-glyph {
+        // Alone, it has nothing after it.
+        &:not(.has-figure) .bordered-button-glyph,
+        .bordered-button-figure {
           margin-inline-end: var(--ni-0);
         }
 

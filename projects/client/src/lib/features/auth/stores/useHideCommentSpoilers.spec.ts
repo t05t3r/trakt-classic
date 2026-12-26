@@ -1,12 +1,13 @@
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
-import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
 import { server } from '$mocks/server.ts';
+import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { combineLatest, firstValueFrom, map } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useHideCommentSpoilers } from './useHideCommentSpoilers.ts';
@@ -25,12 +26,7 @@ async function readLoaded() {
 
 describe('store: useHideCommentSpoilers', () => {
   it('should read true for a user who hides comment spoilers', async () => {
-    server.use(
-      http.get(
-        USER_SETTINGS_URL,
-        () => HttpResponse.json(HideCommentSpoilersUserSettingsResponseMock),
-      ),
-    );
+    serveUserSettings(HideCommentSpoilersUserSettingsResponseMock);
 
     expect(await readLoaded()).toBe(true);
   });

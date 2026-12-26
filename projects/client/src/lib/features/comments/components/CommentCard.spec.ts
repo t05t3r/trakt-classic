@@ -1,6 +1,13 @@
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { avatarImage } from '$test/beds/media/avatarImage.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -9,6 +16,7 @@ import { createRawSnippet, tick } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import type { CommentCardProps } from './_internal/CommentCardProps.ts';
 import CommentCard from './CommentCard.svelte';
+import type { CommentFacts } from '../stores/useCommentFacts.ts';
 
 type Stats = MediaComment['user']['stats'];
 
@@ -21,26 +29,49 @@ function commentWith(stats: Partial<Stats>): MediaComment {
   };
 }
 
+const WHOLLY_TAGGED: MediaComment = {
+  ...mediaComment({ id: 1 }),
+  comment: '[spoiler]He\n\ndies[/spoiler]',
+};
+
+const GIF_URL = 'https://static.klipy.com/ii/abc/ea/72/gif.webp';
+
+const MOVIE_FACTS: CommentFacts = { isWatched: false, hidesSpoilers: false };
+const SHOW_FACTS: CommentFacts = { ...MOVIE_FACTS, airedEpisodes: 36 };
+const WATCHED: CommentFacts = { ...MOVIE_FACTS, isWatched: true };
+const HIDDEN: CommentFacts = { ...MOVIE_FACTS, hidesSpoilers: true };
+
 // A flagged body holding an inline spoiler.
 function flaggedMarkdown(): MediaComment {
   return { ...mediaComment({ id: 1, variant: 'markdown' }), isSpoiler: true };
 }
 
-function watchedStat(container: HTMLElement) {
-  return container.querySelector('.comment-watched');
+function commentBy(user: Partial<MediaComment['user']>): MediaComment {
+  const comment = mediaComment({ id: 1 });
+
+  return { ...comment, user: { ...comment.user, ...user } };
+}
+
+function commentWithGif(overrides: Partial<MediaComment> = {}): MediaComment {
+  return { ...mediaComment({ id: 1 }), gif: GIF_URL, ...overrides };
 }
 
 function renderCard(props: Partial<CommentCardProps> = {}) {
   return render(CommentCard, {
-    props: { comment: mediaComment({ id: 1 }), placement: 'block', ...props },
+    props: {
+      comment: mediaComment({ id: 1 }),
+      placement: 'block',
+      facts: MOVIE_FACTS,
+      ...props,
+    },
   });
 }
 
-function avatarImage(container: HTMLElement) {
-  return container.querySelector('.comment-avatar img.image');
+function revealSpoilers() {
+  return screen.queryByRole('button', { name: 'Reveal Spoilers' });
 }
 
-function showSpoiler() {
+function passageButton() {
   return screen.queryByRole('button', { name: 'Show spoiler' });
 }
 
@@ -52,25 +83,6 @@ function spoilerContent(container: HTMLElement) {
   return container.querySelector('.comment-body .spoiler-content');
 }
 
-function bodyReveal(container: HTMLElement) {
-  return assertDefined(
-    container.querySelector<HTMLElement>(
-      '.comment-body > .trakt-spoiler-reveal > .reveal-button',
-    ),
-    'The body has no reveal button.',
-  );
-}
-
-function inlineReveal(container: HTMLElement) {
-  return assertDefined(
-    container.querySelector<HTMLElement>(
-      '[data-display="inline"] > .reveal-button',
-    ),
-    'The inline spoiler has no reveal button.',
-  );
-}
-
-// An inline spoiler keeps its own reveal, boxed while concealed.
 function inlineSpoilerState(container: HTMLElement) {
   const inline = assertDefined(
     container.querySelector('[data-display="inline"]'),
@@ -83,31 +95,93 @@ function heading() {
   return screen.getByRole('heading', { level: 3 });
 }
 
+function tags(container: HTMLElement) {
+  return [...container.querySelectorAll('.trakt-tag')];
+}
+
+// What a tag draws, without the words only a screen reader gets.
+function drawnTags(container: HTMLElement) {
+  return tags(container).map((tag) => {
+    const drawn = tag.cloneNode(true) as Element;
+    drawn.querySelectorAll('.tag-hidden-words').forEach((words) =>
+      words.remove()
+    );
+    return drawn.textContent?.trim();
+  });
+}
+
+function tagColors(container: HTMLElement) {
+  return tags(container).map((tag) => tag.getAttribute('data-color'));
+}
+
+function tagPair(container: HTMLElement) {
+  return assertDefined(
+    container.querySelector('.trakt-tag-pair'),
+    'The card has no watched or rating tag.',
+  );
+}
+
+function hiddenWords(container: HTMLElement) {
+  return [...container.querySelectorAll('.tag-hidden-words')]
+    .map((words) => words.textContent);
+}
+
 describe('CommentCard', () => {
   describe('header', () => {
-    it('should head a shout with its author in bold', () => {
+    it("should name a shout's author, and head it as a shout for a screen reader", () => {
       renderCard();
 
-      expect(heading()).toHaveTextContent('Shout by User 1');
-      expect(screen.getByText('User 1').tagName).toBe('B');
+      expect(heading()).toHaveAccessibleName('Shout by User 1');
+      expect(screen.getByText('User 1')).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.getByText('Shout by User 1'))
+        .toHaveClass('heading-hidden-words');
     });
 
-    it('should head a review with its author in bold', () => {
+    it("should name a review's author, and head it as a review for a screen reader", () => {
       renderCard({ comment: mediaComment({ id: 1, variant: 'review' }) });
 
-      expect(heading()).toHaveTextContent('Review by User 1');
+      expect(heading()).toHaveAccessibleName('Review by User 1');
+      expect(screen.getByText('User 1')).toBeInTheDocument();
     });
 
-    it('should mark a spoiler with the Spoilers pill', () => {
-      renderCard({ comment: mediaComment({ id: 1, variant: 'spoiler' }) });
+    it("should read VIP after a VIP's name, and ring their avatar red", () => {
+      const { container } = renderCard({ comment: commentBy({ isVip: true }) });
 
-      expect(screen.getByText('Spoilers')).toHaveClass('trakt-pill');
+      expect(heading()).toHaveAccessibleName('Shout by User 1, VIP');
+      expect(screen.getByText('User 1')).toBeInTheDocument();
+      expect(container.querySelector('[data-tier]'))
+        .toHaveAttribute('data-tier', 'vip');
     });
 
-    it('should carry no pill on a comment that spoils nothing', () => {
-      renderCard();
+    it('should show a deleted author with no name, picture or VIP of their own', () => {
+      const { container } = renderCard({
+        comment: commentBy({ isDeleted: true, isVip: true }),
+      });
 
-      expect(screen.queryByText('Spoilers')).not.toBeInTheDocument();
+      expect(heading()).toHaveAccessibleName('Shout by Deleted user');
+      expect(screen.queryByText(/User 1/)).not.toBeInTheDocument();
+      expect(hiddenWords(container)).toEqual(["Deleted user's rating: 8"]);
+      expect(avatarImage(container)).not.toBeInTheDocument();
+      expect(container.querySelector('.comment-avatar img.placeholder'))
+        .toBeInTheDocument();
+      expect(container.querySelector('[data-tier]'))
+        .toHaveAttribute('data-tier', 'regular');
+    });
+
+    it('should show a private author by name, with the placeholder in the grey ring', () => {
+      const { container } = renderCard({
+        comment: commentBy({
+          private: true,
+          avatar: { url: PLACEHOLDERS.avatar },
+        }),
+      });
+
+      expect(heading()).toHaveAccessibleName('Shout by User 1');
+      expect(avatarImage(container)).not.toBeInTheDocument();
+      expect(container.querySelector('.comment-avatar img.placeholder'))
+        .toBeInTheDocument();
+      expect(container.querySelector('[data-tier]'))
+        .toHaveAttribute('data-tier', 'regular');
     });
 
     it("should show the author's avatar from the image proxy", () => {
@@ -130,30 +204,210 @@ describe('CommentCard', () => {
       );
     });
 
-    it("should colour the avatar and show the corner by the author's rating", () => {
-      const { container } = renderCard();
-
-      expect(container.querySelector('.comment-avatar'))
-        .toHaveAttribute('data-rating', '8');
-      expect(screen.getByRole('img', { name: "User 1's rating: 8" }))
-        .toHaveTextContent('8');
-    });
-
-    it("should leave an unrated author's avatar uncoloured and cornerless", () => {
-      const { container } = renderCard({
-        comment: mediaComment({ id: 1, variant: 'unrated' }),
-      });
-
-      expect(container.querySelector('.comment-avatar'))
-        .not.toHaveAttribute('data-rating');
-      expect(container.querySelector('.trakt-corner-rating'))
-        .not.toBeInTheDocument();
-    });
-
     it('should date the comment to the minute', () => {
       renderCard();
 
       expect(screen.getByText('8 Nov 2024 06:21')).toBeInTheDocument();
+      expect(screen.queryByText(/^edited/)).not.toBeInTheDocument();
+    });
+
+    describe('edited', () => {
+      function commentEdited(updatedAt: string) {
+        return {
+          ...mediaComment({ id: 1 }),
+          createdAt: new Date('2024-11-08T20:21:26.000Z'),
+          updatedAt: new Date(updatedAt),
+        };
+      }
+
+      it('should give the day of a change made on another day', () => {
+        renderCard({ comment: commentEdited('2025-03-15T09:00:00.000Z') });
+
+        expect(screen.getByText('edited 15 Mar 2025')).toBeInTheDocument();
+      });
+
+      it('should say nothing of a change made on the same day', () => {
+        renderCard({ comment: commentEdited('2024-11-08T23:30:00.000Z') });
+
+        expect(screen.queryByText(/^edited/)).not.toBeInTheDocument();
+      });
+
+      it("should tell the days apart in the viewer's time", () => {
+        setTimeZone('Europe/Bucharest');
+        renderCard({ comment: commentEdited('2024-11-08T23:30:00.000Z') });
+
+        expect(screen.getByText('8 Nov 2024 22:21')).toBeInTheDocument();
+        expect(screen.getByText('edited 9 Nov 2024')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('tags', () => {
+    it('should give the share, the episodes and the plays of a show watched in part', () => {
+      const { container } = renderCard({
+        comment: commentWith({ completedCount: 32, playCount: 66 }),
+        facts: SHOW_FACTS,
+      });
+
+      expect(drawnTags(container)).toEqual(['88% Watched', '8']);
+      expect(tagColors(container)).toEqual(['watched', 'rating']);
+      expect(hiddenWords(container)).toEqual([
+        ', 32 of 36 episodes, 66 plays',
+        "User 1's rating: 8",
+      ]);
+    });
+
+    it('should floor the share of aired episodes the author watched', () => {
+      const { container } = renderCard({
+        comment: commentWith({ completedCount: 33, playCount: 54 }),
+        facts: { ...SHOW_FACTS, airedEpisodes: 40 },
+      });
+
+      expect(drawnTags(container).at(0)).toBe('82% Watched');
+    });
+
+    it('should fill the tag of a show watched whole', () => {
+      const { container } = renderCard({
+        comment: commentWith({ completedCount: 36, playCount: 38 }),
+        facts: SHOW_FACTS,
+      });
+
+      expect(drawnTags(container).at(0)).toBe('100% Watched');
+      expect(tagColors(container).at(0)).toBe('completed');
+      expect(hiddenWords(container).at(0)).toBe(
+        ', 36 of 36 episodes, 38 plays',
+      );
+    });
+
+    it('should give a rating alone when the author watched no episode', () => {
+      const { container } = renderCard({
+        comment: commentWith({ completedCount: 0, playCount: 0 }),
+        facts: SHOW_FACTS,
+      });
+
+      expect(tagColors(container)).toEqual(['rating']);
+      expect(readHint(tagPair(container))).toBeUndefined();
+    });
+
+    it.each([
+      { playCount: 1, text: '1 play' },
+      { playCount: 54, text: '54 plays' },
+    ])(
+      'should give the plays of a movie or an episode, $text, and nothing more',
+      ({ playCount, text }) => {
+        const { container } = renderCard({
+          comment: commentWith({ playCount, rating: null }),
+        });
+
+        expect(drawnTags(container)).toEqual([text]);
+        expect(tagColors(container)).toEqual(['watched']);
+        expect(hiddenWords(container)).toEqual([]);
+        expect(readHint(tagPair(container))).toBeUndefined();
+      },
+    );
+
+    it('should leave the watched tag out when the author never played it', () => {
+      const { container } = renderCard({
+        comment: commentWith({ playCount: 0 }),
+      });
+
+      expect(tagColors(container)).toEqual(['rating']);
+    });
+
+    it("should name the author's rating for a screen reader", () => {
+      const { container } = renderCard();
+
+      expect(drawnTags(container)).toEqual(['1 play', '8']);
+      expect(screen.getByText("User 1's rating: 8"))
+        .toHaveClass('tag-hidden-words');
+      expect(screen.getByText('8')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    it('should give no rating of an author who gave none', () => {
+      const { container } = renderCard({
+        comment: mediaComment({ id: 1, variant: 'unrated' }),
+      });
+
+      expect(tagColors(container)).toEqual(['watched']);
+    });
+
+    it('should give the episodes and the plays of a show in a tooltip of two lines', async () => {
+      stubClientRects();
+      const { container } = renderComponent(CommentCard, {
+        props: {
+          comment: commentWith({ completedCount: 30, playCount: 133 }),
+          placement: 'block',
+          facts: SHOW_FACTS,
+        },
+      });
+
+      expect(await hoverTooltipLines(tagPair(container)))
+        .toEqual(['30 / 36 episodes', '133 plays']);
+    });
+
+    it('should leave the box out of a comment with no tag', () => {
+      const { container } = renderCard({
+        comment: commentWith({ playCount: 0, rating: null }),
+      });
+
+      expect(tags(container)).toHaveLength(0);
+      expect(container.querySelector('.trakt-comment-tags'))
+        .not.toBeInTheDocument();
+    });
+
+    it('should put a review first and Spoilers last', () => {
+      const { container } = renderCard({
+        comment: {
+          ...mediaComment({ id: 1, variant: 'review' }),
+          isSpoiler: true,
+        },
+      });
+
+      expect(drawnTags(container)).toEqual([
+        'Review',
+        '1 play',
+        '8',
+        'Spoilers',
+      ]);
+      expect(tagColors(container)).toEqual([
+        'neutral',
+        'watched',
+        'rating',
+        'spoilers',
+      ]);
+    });
+
+    it('should put OP first on a reply by the author of the comment on top', () => {
+      const { container } = renderCard({ placement: 'reply', isOp: true });
+
+      expect(drawnTags(container)).toEqual(['OP', '1 play', '8']);
+      expect(tagColors(container).at(0)).toBe('op');
+    });
+
+    it('should mark a comment its author marked as a spoiler', () => {
+      const { container } = renderCard({
+        comment: mediaComment({ id: 1, variant: 'spoiler' }),
+      });
+
+      expect(drawnTags(container)).toContain('Spoilers');
+    });
+
+    it('should mark a comment whose every word stands in spoiler tags', () => {
+      const { container } = renderCard({ comment: WHOLLY_TAGGED });
+
+      expect(drawnTags(container)).toContain('Spoilers');
+    });
+
+    it.each([
+      { name: 'that spoils nothing', comment: mediaComment({ id: 1 }) },
+      {
+        name: 'with a passage',
+        comment: mediaComment({ id: 1, variant: 'markdown' }),
+      },
+    ])('should carry no Spoilers tag on a comment $name', ({ comment }) => {
+      renderCard({ comment });
+
+      expect(screen.queryByText('Spoilers')).not.toBeInTheDocument();
     });
   });
 
@@ -185,13 +439,14 @@ describe('CommentCard', () => {
       expect(readMore()).toBeInTheDocument();
     });
 
-    it('should blur a spoiler behind a collapsed Show spoiler button', () => {
+    it('should blur a spoiler behind the Reveal Spoilers button', () => {
       const { container } = renderCard({
         comment: mediaComment({ id: 1, variant: 'spoiler' }),
       });
 
       expect(spoilerContent(container)).toHaveClass('is-blurred');
-      expect(showSpoiler()).toHaveAttribute('aria-expanded', 'false');
+      expect(spoilerContent(container)).toHaveAttribute('inert');
+      expect(revealSpoilers()).toHaveAttribute('aria-expanded', 'false');
     });
 
     it("should keep a spoiler's Read more inert until the reveal", async () => {
@@ -203,7 +458,7 @@ describe('CommentCard', () => {
       expect(readMore()?.closest('[inert]')).toBe(spoilerContent(container));
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Show spoiler' }),
+        screen.getByRole('button', { name: 'Reveal Spoilers' }),
       );
 
       expect(spoilerContent(container)).not.toHaveAttribute('inert');
@@ -215,21 +470,15 @@ describe('CommentCard', () => {
       });
 
       await userEvent.click(
-        screen.getByRole('button', { name: 'Show spoiler' }),
+        screen.getByRole('button', { name: 'Reveal Spoilers' }),
       );
 
       expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(showSpoiler()).not.toBeInTheDocument();
+      expect(revealSpoilers()).not.toBeInTheDocument();
       expect(spoilerContent(container)).toHaveFocus();
     });
 
     describe('with a GIF', () => {
-      const GIF_URL = 'https://static.klipy.com/ii/abc/ea/72/gif.webp';
-
-      function commentWithGif(overrides: Partial<MediaComment> = {}) {
-        return { ...mediaComment({ id: 1 }), gif: GIF_URL, ...overrides };
-      }
-
       function gif() {
         return screen.queryByRole('img', {
           name: 'GIF attached to the comment',
@@ -312,14 +561,32 @@ describe('CommentCard', () => {
           expect(inlineSpoilerState(container)).toBe('concealed');
         });
 
-        it('should keep the GIF concealed on a watched Target, like the words', () => {
+        it('should show the GIF and the words on a watched title, with no button', () => {
           const { container } = renderCard({
-            comment: commentWithGif({ comment: WITH_TAG, isSpoiler: true }),
-            revealSpoilers: true,
+            comment: commentWithGif({ comment: WITH_TAG }),
+            facts: WATCHED,
           });
 
-          expect(gifContent(container)).toHaveClass('is-blurred');
-          expect(inlineSpoilerState(container)).toBe('concealed');
+          expect(gifContent(container)).not.toHaveClass('is-blurred');
+          expect(inlineSpoilerState(container)).toBe('revealed');
+          expect(screen.queryByRole('button')).not.toBeInTheDocument();
+        });
+
+        it('should show the GIF and the words with the one press on a marked comment', async () => {
+          const { container } = renderCard({
+            comment: commentWithGif({ comment: WITH_TAG, isSpoiler: true }),
+          });
+          const before = spoilerContent(container)?.classList.contains(
+            'is-blurred',
+          );
+
+          await userEvent.click(assertDefined(revealSpoilers()));
+
+          expect(before).toBe(true);
+          expect(spoilerContent(container)).not.toHaveClass('is-blurred');
+          expect(gifContent(container)).not.toHaveClass('is-blurred');
+          expect(inlineSpoilerState(container)).toBe('revealed');
+          expect(screen.queryByRole('button')).not.toBeInTheDocument();
         });
 
         it('should give a comment with a tag left open no reveal', () => {
@@ -343,151 +610,225 @@ describe('CommentCard', () => {
       const { container } = renderCard();
 
       expect(spoilerContent(container)).not.toBeInTheDocument();
-      expect(showSpoiler()).not.toBeInTheDocument();
+      expect(revealSpoilers()).not.toBeInTheDocument();
+      expect(passageButton()).not.toBeInTheDocument();
     });
   });
 
-  describe('footer', () => {
-    it('should show the share of aired episodes the author watched', () => {
-      const { container } = renderCard({
-        comment: commentWith({ completedCount: 33, playCount: 54 }),
-        airedEpisodes: 40,
-      });
-
-      expect(watchedStat(container)).toHaveTextContent('82% Watched');
-      expect(screen.getByText('82%').tagName).toBe('B');
-    });
-
-    it('should show a single play', () => {
-      const { container } = renderCard({
-        comment: commentWith({ playCount: 1 }),
-      });
-
-      expect(watchedStat(container)).toHaveTextContent('1 play');
-      expect(screen.getByText('1').tagName).toBe('B');
-    });
-
-    it('should show a plural play count', () => {
-      const { container } = renderCard({
-        comment: commentWith({ playCount: 54 }),
-      });
-
-      expect(watchedStat(container)).toHaveTextContent('54 plays');
-    });
-
-    it('should leave the stat out when the author never played it', () => {
-      const { container } = renderCard({
-        comment: commentWith({ playCount: 0 }),
-      });
-
-      expect(watchedStat(container)).not.toBeInTheDocument();
-    });
-
-    it('should render the reply count it is given', () => {
-      const replyCount = createRawSnippet(() => ({
+  describe('action row', () => {
+    it('should hold the replies toggle it is given', () => {
+      const repliesToggle = createRawSnippet(() => ({
         render: () => '<span>4 replies</span>',
       }));
-      renderCard({ replyCount });
+      const { container } = renderCard({ repliesToggle });
 
-      expect(screen.getByText('4 replies')).toBeInTheDocument();
+      expect(container.querySelector('.comment-actions'))
+        .toContainElement(screen.getByText('4 replies'));
+    });
+
+    it('should be left out of a comment with no toggle', () => {
+      const { container } = renderCard();
+
+      expect(container.querySelector('.comment-actions'))
+        .not.toBeInTheDocument();
     });
   });
 
-  describe('spoiler inputs', () => {
-    it('should blur a comment that spoils nothing when told to treat it as a spoiler', () => {
-      const { container } = renderCard({ treatAsSpoiler: true });
+  describe('spoilers', () => {
+    it('should blur a comment whose every word stands in spoiler tags as one', () => {
+      const { container } = renderCard({ comment: WHOLLY_TAGGED });
 
       expect(spoilerContent(container)).toHaveClass('is-blurred');
-      expect(showSpoiler()).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.queryByText('Spoilers')).not.toBeInTheDocument();
+      expect(revealSpoilers()).toBeInTheDocument();
+      expect(passageButton()).not.toBeInTheDocument();
     });
 
-    it("should keep an inline spoiler's own reveal in a treated body, before and after the body's reveal", async () => {
+    it('should blur a passage alone, and show it on a press', async () => {
       const { container } = renderCard({
         comment: mediaComment({ id: 1, variant: 'markdown' }),
-        treatAsSpoiler: true,
       });
-      const inlineBefore = inlineSpoilerState(container);
+      const before = inlineSpoilerState(container);
+      const button = assertDefined(passageButton());
 
-      await userEvent.click(bodyReveal(container));
+      await userEvent.click(button);
 
-      expect(inlineBefore).toBe('concealed');
-      expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(inlineSpoilerState(container)).toBe('concealed');
-    });
-
-    it('should keep an inline spoiler concealed in a flagged body revealed from the start', () => {
-      const { container } = renderCard({
-        comment: flaggedMarkdown(),
-        revealSpoilers: true,
-      });
-
-      expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(inlineSpoilerState(container)).toBe('concealed');
-    });
-
-    it('should keep an inline spoiler concealed once a press reveals a flagged body', async () => {
-      const { container } = renderCard({ comment: flaggedMarkdown() });
-
-      await userEvent.click(bodyReveal(container));
-
-      expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(inlineSpoilerState(container)).toBe('concealed');
-    });
-
-    it('should keep an inline spoiler concealed once the watched state turns back', async () => {
-      const { container, rerender } = renderCard({
-        comment: flaggedMarkdown(),
-        revealSpoilers: true,
-      });
-
-      await rerender({ revealSpoilers: false });
-
-      expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(inlineSpoilerState(container)).toBe('concealed');
-    });
-
-    it('should keep a revealed inline spoiler revealed once a pressed body is revealed by the watched state', async () => {
-      const { container, rerender } = renderCard({
-        comment: flaggedMarkdown(),
-      });
-      await userEvent.click(bodyReveal(container));
-      await userEvent.click(inlineReveal(container));
-
-      await rerender({ revealSpoilers: true });
-
+      expect(before).toBe('concealed');
+      expect(revealSpoilers()).not.toBeInTheDocument();
       expect(inlineSpoilerState(container)).toBe('revealed');
     });
 
-    it('should show a spoiler revealed from the start, its pill kept', () => {
+    it('should blur a comment that spoils nothing when the viewer hides spoilers, with no tag', () => {
+      const { container } = renderCard({ facts: HIDDEN });
+
+      expect(spoilerContent(container)).toHaveClass('is-blurred');
+      expect(revealSpoilers()).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByText('Spoilers')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      {
+        name: 'a comment the viewer hides',
+        comment: mediaComment({ id: 1, variant: 'markdown' }),
+        facts: HIDDEN,
+      },
+      {
+        name: 'a marked comment',
+        comment: flaggedMarkdown(),
+        facts: MOVIE_FACTS,
+      },
+    ])(
+      'should show the passages of $name with the one press, the focus on its text',
+      async ({ comment, facts }) => {
+        const { container } = renderCard({ comment, facts });
+        const passageBefore = passageButton();
+
+        await userEvent.click(assertDefined(revealSpoilers()));
+
+        expect(passageBefore).not.toBeInTheDocument();
+        expect(spoilerContent(container)).not.toHaveClass('is-blurred');
+        expect(inlineSpoilerState(container)).toBe('revealed');
+        expect(spoilerContent(container)).toHaveFocus();
+      },
+    );
+
+    it('should keep the Spoilers tag after the reveal', async () => {
       const { container } = renderCard({
         comment: mediaComment({ id: 1, variant: 'spoiler' }),
-        revealSpoilers: true,
       });
 
-      expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(spoilerContent(container)).not.toHaveAttribute('inert');
-      expect(showSpoiler()).not.toBeInTheDocument();
-      expect(screen.getByText('Spoilers')).toHaveClass('trakt-pill');
+      await userEvent.click(assertDefined(revealSpoilers()));
+
+      expect(drawnTags(container)).toContain('Spoilers');
     });
 
-    it('should show a treated body revealed when told to reveal spoilers', () => {
-      const { container } = renderCard({
-        treatAsSpoiler: true,
-        revealSpoilers: true,
+    describe('once the viewer no longer hides spoilers', () => {
+      const WITH_PASSAGE_AND_GIF = commentWithGif({
+        comment: mediaComment({ id: 1, variant: 'markdown' }).comment,
       });
 
-      expect(spoilerContent(container)).not.toHaveClass('is-blurred');
-      expect(showSpoiler()).not.toBeInTheDocument();
+      it('should keep a comment shown by a press in clear, also once they hide them again', async () => {
+        const { container, rerender } = renderCard({
+          comment: WITH_PASSAGE_AND_GIF,
+          facts: HIDDEN,
+        });
+        await userEvent.click(assertDefined(revealSpoilers()));
+
+        await rerender({ facts: MOVIE_FACTS });
+
+        expect(container.querySelector('.is-blurred')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+
+        await rerender({ facts: HIDDEN });
+
+        expect(container.querySelector('.is-blurred')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      });
+
+      it('should blur the passage and the GIF alone of a comment never shown', async () => {
+        const { container, rerender } = renderCard({
+          comment: WITH_PASSAGE_AND_GIF,
+          facts: HIDDEN,
+        });
+
+        await rerender({ facts: MOVIE_FACTS });
+
+        expect(revealSpoilers()).not.toBeInTheDocument();
+        expect(inlineSpoilerState(container)).toBe('concealed');
+        expect(container.querySelectorAll('.is-blurred')).toHaveLength(2);
+      });
     });
 
-    it('should keep an inline spoiler concealed when told to reveal spoilers', () => {
-      renderCard({
-        comment: mediaComment({ id: 1, variant: 'markdown' }),
-        revealSpoilers: true,
+    describe('on a watched title', () => {
+      it.each([
+        {
+          name: 'a marked comment',
+          comment: mediaComment({ id: 1, variant: 'spoiler' }),
+          facts: WATCHED,
+          tag: true,
+        },
+        {
+          name: 'a comment all in spoiler tags',
+          comment: WHOLLY_TAGGED,
+          facts: WATCHED,
+          tag: true,
+        },
+        {
+          name: 'a comment the viewer hides',
+          comment: mediaComment({ id: 1 }),
+          facts: { ...HIDDEN, isWatched: true },
+          tag: false,
+        },
+      ])(
+        'should show $name from the start, with no button',
+        ({ comment, facts, tag }) => {
+          const { container } = renderCard({ comment, facts });
+
+          expect(spoilerContent(container)).not.toHaveClass('is-blurred');
+          expect(spoilerContent(container)).not.toHaveAttribute('inert');
+          expect(screen.queryByRole('button')).not.toBeInTheDocument();
+          expect(drawnTags(container).includes('Spoilers')).toBe(tag);
+        },
+      );
+
+      it('should show a passage of an open comment from the start, with no button', () => {
+        const { container } = renderCard({
+          comment: mediaComment({ id: 1, variant: 'markdown' }),
+          facts: WATCHED,
+        });
+
+        expect(inlineSpoilerState(container)).toBe('revealed');
+        expect(passageButton()).not.toBeInTheDocument();
       });
 
-      expect(showSpoiler()).toHaveAttribute('aria-expanded', 'false');
+      it('should show a passage of a marked comment from the start', () => {
+        const { container } = renderCard({
+          comment: flaggedMarkdown(),
+          facts: WATCHED,
+        });
+
+        expect(spoilerContent(container)).not.toHaveClass('is-blurred');
+        expect(inlineSpoilerState(container)).toBe('revealed');
+      });
+
+      it('should show a marked comment and its passage once the title is watched, and keep them shown after', async () => {
+        const { container, rerender } = renderCard({
+          comment: flaggedMarkdown(),
+        });
+        const before = spoilerContent(container)?.classList.contains(
+          'is-blurred',
+        );
+
+        await rerender({ facts: WATCHED });
+        await rerender({ facts: MOVIE_FACTS });
+
+        expect(before).toBe(true);
+        expect(spoilerContent(container)).not.toHaveClass('is-blurred');
+        expect(inlineSpoilerState(container)).toBe('revealed');
+      });
+
+      it('should show a passage once the title is watched, and keep it shown after', async () => {
+        const { container, rerender } = renderCard({
+          comment: mediaComment({ id: 1, variant: 'markdown' }),
+        });
+        const before = inlineSpoilerState(container);
+
+        await rerender({ facts: WATCHED });
+        await rerender({ facts: MOVIE_FACTS });
+
+        expect(before).toBe('concealed');
+        expect(inlineSpoilerState(container)).toBe('revealed');
+      });
+
+      it('should keep a passage shown by a press once the title is watched', async () => {
+        const { container, rerender } = renderCard({
+          comment: mediaComment({ id: 1, variant: 'markdown' }),
+        });
+        await userEvent.click(assertDefined(passageButton()));
+
+        await rerender({ facts: WATCHED });
+
+        expect(inlineSpoilerState(container)).toBe('revealed');
+      });
     });
   });
 
@@ -496,22 +837,8 @@ describe('CommentCard', () => {
       renderCard({ placement: 'reply' });
 
       expect(screen.getByRole('heading', { level: 4 }))
-        .toHaveTextContent('Shout by User 1');
+        .toHaveAccessibleName('Shout by User 1');
       expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
-    });
-
-    it('should leave the footer out of a reply, stat and count included', () => {
-      const replyCount = createRawSnippet(() => ({
-        render: () => '<span>4 replies</span>',
-      }));
-      const { container } = renderCard({
-        placement: 'reply',
-        comment: commentWith({ playCount: 54 }),
-        replyCount,
-      });
-
-      expect(container.querySelector('footer')).toBeNull();
-      expect(screen.queryByText('4 replies')).toBeNull();
     });
   });
 

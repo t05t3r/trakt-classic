@@ -1,10 +1,8 @@
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
-import { http, HttpResponse } from 'msw';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { describe, expect, it } from 'vitest';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
-import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
-import { server } from '$mocks/server.ts';
 import { currentUserSettingsQuery } from './currentUserSettingsQuery.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 
@@ -16,7 +14,7 @@ describe('currentUserSettingsQuery', () => {
   });
 
   it('should map the early ratings setting', async () => {
-    serveEarlyRatings();
+    serveUserSettings(EarlyRatingsUserSettingsResponseMock);
 
     const result = await readFetchedData(currentUserSettingsQuery());
 
@@ -30,12 +28,7 @@ describe('currentUserSettingsQuery', () => {
   });
 
   it('should map the comments spoiler setting', async () => {
-    server.use(
-      http.get(
-        USER_SETTINGS_URL,
-        () => HttpResponse.json(HideCommentSpoilersUserSettingsResponseMock),
-      ),
-    );
+    serveUserSettings(HideCommentSpoilersUserSettingsResponseMock);
 
     const result = await readFetchedData(currentUserSettingsQuery());
 

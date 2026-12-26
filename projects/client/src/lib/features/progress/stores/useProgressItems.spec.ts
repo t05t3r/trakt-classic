@@ -11,6 +11,7 @@ import { watchedShowsProgressQuery } from '$lib/requests/queries/sync/watchedSho
 import { droppedShowsQuery } from '$lib/requests/queries/users/droppedShowsQuery.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PROGRESS_PAGE_SIZE } from '$lib/utils/PROGRESS_PAGE_SIZE.ts';
+import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
 import { FOREIGN_LIST_BY_ID } from '$mocks/data/lists/FOREIGN_LIST_BY_ID.ts';
 import { FOREIGN_LIST_ID_ITEMS_URL } from '$mocks/data/lists/FOREIGN_LIST_ID_ITEMS_URL.ts';
 import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
@@ -704,7 +705,7 @@ describe('store: useProgressItems', () => {
         servePaged({ url: WATCHED_PROGRESS_URL, body: [OTHER_COMPLETE_ROW] });
         serveListed(showListItem(OTHER.ids.trakt), showListItem(ADDED_ID));
         const { reading } = await renderStore(
-          foreignList({ hidden: { watched: 'hide' } }).store,
+          foreignList(HIDES_WATCHED).store,
         );
 
         expect(await readyIdsOf(reading)).toEqual([ADDED_ID]);
@@ -857,7 +858,7 @@ describe('store: useProgressItems', () => {
   it.each(
     [
       {
-        hidden: { watched: 'hide' },
+        ...HIDES_WATCHED,
         ids: [SILO.id],
         stats: { completed: 4, aired: 10, minutesLeft: 300, shows: 1 },
       },
@@ -887,7 +888,7 @@ describe('store: useProgressItems', () => {
   it('should read rows that are all complete as empty when it hides them', async () => {
     servePaged({ url: WATCHED_PROGRESS_URL, body: [OTHER_COMPLETE_ROW] });
     const { reading } = await renderStore(
-      progressItems({ hidden: { watched: 'hide' } }).store,
+      progressItems(HIDES_WATCHED).store,
     );
 
     expect(await nextOf(statusOf(reading), 'empty')).toEqual({ kind: 'empty' });
@@ -902,7 +903,7 @@ describe('store: useProgressItems', () => {
     async ({ filters, body }) => {
       servePaged({ url: WATCHED_PROGRESS_URL, body });
       const { reading } = await renderStore(
-        progressItems({ filters, hidden: { watched: 'hide' } }).store,
+        progressItems({ filters, ...HIDES_WATCHED }).store,
       );
 
       await nextOf(statusOf(reading), 'empty');
@@ -958,7 +959,7 @@ describe('store: useProgressItems', () => {
     });
     const { reading } = await renderStore(
       progressItems(
-        { hidden: { watched: 'hide' } },
+        HIDES_WATCHED,
         valueObservable({ watched: 'fade' }),
       ).store,
     );
@@ -973,7 +974,7 @@ describe('store: useProgressItems', () => {
     });
     const { reading, waitForLateRequests } = await renderStore(() => ({
       ...progressItems(
-        { hidden: { watched: 'hide' } },
+        HIDES_WATCHED,
         valueObservable({ watched: 'hide' }),
       ).store(),
       waitForLateRequests: useWaitForLateRequests(),
@@ -1172,18 +1173,13 @@ describe('store: useProgressItems', () => {
     serveTwoPages({
       url: WATCHED_PROGRESS_URL,
       first: [SILO_ROW],
-      second: () =>
-        pagedResponse({
-          body: [
-            SILO_ROW,
-            watchedProgressRow({
-              show: OTHER,
-              lastWatchedAt: LATEST_WATCHED_AT,
-            }),
-          ],
-          page: 2,
-          pageCount: 2,
+      second: [
+        SILO_ROW,
+        watchedProgressRow({
+          show: OTHER,
+          lastWatchedAt: LATEST_WATCHED_AT,
         }),
+      ],
     });
     const { reading } = await renderStore(progressItems({}).store);
 
@@ -1196,7 +1192,7 @@ describe('store: useProgressItems', () => {
       name: 'under another sort and Hide',
       values: {
         filters: { view: 'watched', sort: { by: 'title', how: 'desc' } },
-        hidden: { watched: 'hide' },
+        ...HIDES_WATCHED,
       },
     },
   ])(
@@ -1358,7 +1354,7 @@ describe('store: useProgressItems', () => {
         },
         {
           states: { watched: 'hide' },
-          hidden: { watched: 'hide' },
+          ...HIDES_WATCHED,
           rows: [[DEVS.id, false]],
           itemCount: 1,
           stats: { completed: 5, aired: 8, minutesLeft: 150, shows: 1 },
@@ -1428,7 +1424,7 @@ describe('store: useProgressItems', () => {
         ...droppedItems(
           {
             filters: { view: 'dropped', sort: { by: 'title', how: 'asc' } },
-            hidden: { watched: 'hide' },
+            ...HIDES_WATCHED,
           },
           valueObservable({ watched: 'hide' }),
         ).store(),

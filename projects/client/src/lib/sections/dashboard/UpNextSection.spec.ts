@@ -1,5 +1,6 @@
 import { expectLoadingHeader } from '$test/beds/dashboard/expectLoadingHeader.ts';
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock.ts';
@@ -367,7 +368,7 @@ describe('section: UpNextSection', () => {
     });
 
     it('should show the community rating of an unreleased episode to a user who displays early ratings', async () => {
-      serveEarlyRatings();
+      serveUserSettings(EarlyRatingsUserSettingsResponseMock);
       const { card } = await readyCard([
         devsNextEpisode({
           first_aired: '2999-01-01T00:00:00.000Z',

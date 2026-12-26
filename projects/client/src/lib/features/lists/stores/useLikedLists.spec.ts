@@ -49,12 +49,7 @@ describe('store: useLikedLists', () => {
     serveTwoPages({
       url: LIKED_LISTS_URL,
       first: [likedNamedList(9, 'Zombies'), likedNamedList(1, 'Aliens')],
-      second: () =>
-        pagedResponse({
-          body: [likedNamedList(1, 'Aliens'), likedNamedList(5, 'Robots')],
-          page: 2,
-          pageCount: 2,
-        }),
+      second: [likedNamedList(1, 'Aliens'), likedNamedList(5, 'Robots')],
     });
     const { status } = await renderStore(() => useLikedLists('personal'));
 

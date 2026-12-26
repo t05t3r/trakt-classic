@@ -1,5 +1,6 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useRowCount } from '$lib/stores/useRowCount.ts';
 import type {
@@ -193,7 +194,7 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should show the community rating of a movie with no release date to a user who displays early ratings', async () => {
-    serveEarlyRatings();
+    serveUserSettings(EarlyRatingsUserSettingsResponseMock);
     const movie = assertDefined(recommendedMovies(1).at(0), 'no movie');
     serve({
       shows: json([]),

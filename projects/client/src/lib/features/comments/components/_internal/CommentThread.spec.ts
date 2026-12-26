@@ -11,11 +11,14 @@ import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
+import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
 import CommentThread from './CommentThread.svelte';
+
+const FACTS: CommentFacts = { isWatched: false, hidesSpoilers: false };
 
 const REPLIES = [commentResponse({ id: 2 }), commentResponse({ id: 3 })];
 
@@ -25,7 +28,7 @@ function commentWithReplies(replyCount: number): MediaComment {
 
 function renderThread(replyCount = 4) {
   const thread = renderComponent(CommentThread, {
-    props: { comment: commentWithReplies(replyCount) },
+    props: { comment: commentWithReplies(replyCount), facts: FACTS },
     factory: useWaitForLateRequests,
   });
 
@@ -48,22 +51,20 @@ describe('component: CommentThread', () => {
 
     expect(toggle()).toHaveAttribute('aria-expanded', 'false');
     expect(toggle().querySelector('svg')).toHaveClass(
-      'tabler-icon-message-circle-filled',
+      'tabler-icon-messages',
     );
   });
 
-  it('should set the figure right after the glyph, with no space between', () => {
+  it('should turn its caret up while the replies are open, and keep the figure on a phone', () => {
     renderThread();
 
-    expect(toggle().textContent).toBe('4 replies');
-  });
-
-  it("should set the toggle's word in its own element, which a phone hides", () => {
-    renderThread();
-
-    expect(toggle().querySelector('.comment-replies-word')?.textContent).toBe(
-      'replies',
-    );
+    expect(toggle().querySelector('.bordered-button-caret'))
+      .toHaveClass('trakt-icon-expander');
+    expect(toggle()).toHaveClass('is-label-hidden-on-phone');
+    expect(toggle().querySelector('.bordered-button-figure'))
+      .toHaveTextContent('4');
+    expect(toggle().querySelector('.bordered-button-label'))
+      .toHaveTextContent('replies');
   });
 
   it('should ask for no replies until the toggle is pressed', async () => {
@@ -115,6 +116,60 @@ describe('component: CommentThread', () => {
         card.getAttribute('data-placement')
       ),
     ).toEqual(['block', 'reply', 'reply']);
+  });
+
+  it('should give a reply no toggle of its own', async () => {
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, [
+      { ...commentResponse({ id: 2 }), replies: 3 },
+    ]);
+    renderThread();
+
+    await userEvent.click(toggle());
+    await screen.findByText('Comment 2');
+
+    expect(screen.getAllByRole('button', { name: /repl(y|ies)$/ }))
+      .toEqual([toggle()]);
+  });
+
+  it("should tag a reply by the comment's author as OP, and colour its line", async () => {
+    const byAuthor = commentResponse({ id: 2 });
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, [
+      {
+        ...byAuthor,
+        user: {
+          ...byAuthor.user,
+          ids: { ...byAuthor.user.ids, trakt: REPLIED_COMMENT_ID },
+        },
+      },
+      commentResponse({ id: 3 }),
+    ]);
+    const { container } = renderThread();
+
+    await userEvent.click(toggle());
+    await screen.findByText('Comment 2');
+    const replies = [...container.querySelectorAll('.comment-reply')];
+
+    expect(replies.map((reply) => reply.classList.contains('is-op')))
+      .toEqual([true, false]);
+    expect(
+      replies.map((reply) => within(reply as HTMLElement).queryByText('OP')),
+    ).toEqual([expect.any(HTMLElement), null]);
+    expect(screen.getAllByText('OP')).toHaveLength(1);
+  });
+
+  it("should hide a reply by the viewer's setting, as its comment", async () => {
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2 })]);
+    const { rerender } = renderThread();
+    await rerender({
+      comment: commentWithReplies(4),
+      facts: { ...FACTS, hidesSpoilers: true },
+    });
+
+    await userEvent.click(toggle());
+    await screen.findByText('Comment 2');
+
+    expect(screen.getAllByRole('button', { name: 'Reveal Spoilers' }))
+      .toHaveLength(2);
   });
 
   it('should spin while the replies load', async () => {
@@ -174,13 +229,11 @@ describe('component: CommentThread', () => {
     expect(container.querySelectorAll('.trakt-comment-card')).toHaveLength(1);
   });
 
-  it('should read no replies as plain text with no toggle', () => {
+  it('should offer no toggle, and leave the row out, under a comment with no replies', () => {
     const { container } = renderThread(0);
 
-    expect(container.querySelector('.comment-footer')).toContainElement(
-      screen.getByText('0 replies'),
-    );
-    expect(container.querySelector('.comment-replies-word')).toBeNull();
+    expect(container.querySelector('.comment-actions')).toBeNull();
+    expect(screen.queryByText(/replies/)).toBeNull();
     expect(screen.queryByRole('button', { name: /replies/ })).toBeNull();
   });
 

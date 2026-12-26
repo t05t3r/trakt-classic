@@ -25,7 +25,6 @@ import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
@@ -315,12 +314,7 @@ describe('store: useHistoryItems', () => {
       serveTwoPages({
         url: HISTORY_SHOWS_URL,
         first: [{ ...SILO_PLAY_RESPONSE, watched_at: LATEST_WATCHED_AT }],
-        second: () =>
-          pagedResponse({
-            body: [{ ...SILO_PLAY_RESPONSE, id: 3, watched_at: EARLIEST }],
-            page: 2,
-            pageCount: 2,
-          }),
+        second: [{ ...SILO_PLAY_RESPONSE, id: 3, watched_at: EARLIEST }],
       });
       const { store } = historyItems({ ...GROUPED });
       const { reading } = await renderStore(store);
@@ -387,8 +381,7 @@ describe('store: useHistoryItems', () => {
       serveTwoPages({
         url: HISTORY_SHOWS_URL,
         first: [SILO_PLAY_RESPONSE],
-        second: () =>
-          pagedResponse({ body: [DEVS_ROW], page: 2, pageCount: 2 }),
+        second: [DEVS_ROW],
       });
       failed.retry();
       const ready = await nextOf(statusOf(reading), 'ready');

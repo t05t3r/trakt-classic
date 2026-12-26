@@ -705,7 +705,7 @@
     },
     "label_comment_rating": {
       "default": "{name}'s rating: {rating}",
-      "description": "Tooltip and accessible name of a comment author's rating in the corner of their avatar on a comment card; name is the author's display name, and the corner shows only the number.",
+      "description": "Read by a screen reader in place of the number on a comment's rating tag, the author's rating of the title; name is the author's display name.",
       "variables": {
         "name": {
           "type": "string"
@@ -820,7 +820,7 @@
     },
     "text_spoiler": {
       "default": "Spoilers",
-      "description": "Pill in a comment card's header that marks the comment as a spoiler, whose body stays blurred until revealed."
+      "description": "Tag on a comment that its author marked as a spoiler or wrote wholly in spoiler tags."
     },
     "button_text_retry": {
       "default": "Retry",
@@ -862,7 +862,11 @@
     },
     "button_label_show_spoiler": {
       "default": "Show spoiler",
-      "description": "Accessible name of the button over a blurred spoiler in a comment, the whole body of a spoiler comment or an inline spoiler, that reveals it."
+      "description": "Accessible name of the button over a blurred spoiler inside an open comment or a list's description, a passage of its text or the GIF beside one, that reveals it."
+    },
+    "button_text_reveal_spoilers": {
+      "default": "Reveal Spoilers",
+      "description": "Text of the button over the middle of a comment whose whole body is blurred as a spoiler, that reveals it, its GIF included."
     },
     "button_text_apply": {
       "default": "Apply",
@@ -2824,49 +2828,133 @@
     },
     "text_comments_empty": {
       "default": "No comments yet.",
-      "description": "Shown in a detail page's comments block when the movie or show has no comments."
+      "description": "Shown in a detail page's comments block when the movie, show, season or episode has no comments, or when the comments in every language come back empty."
     },
-    "text_comments_tab_likes": {
-      "default": "Likes",
-      "description": "Pill tab of a detail page's comments block that shows the most liked comments, followed by its 'All Time' pill, as in 'Likes All Time'."
+    "text_comments_empty_language": {
+      "default": "No comments in {language} yet.",
+      "description": "Shown in a detail page's comments block when the title has comments, but none in the language the viewer picked; language is that language's name in English, as in 'No comments in English yet.'. A link that shows the comments of every language follows it.",
+      "variables": {
+        "language": {
+          "type": "string"
+        }
+      }
     },
-    "text_comments_tab_all_time": {
-      "default": "All Time",
-      "description": "Small pill inside the Likes tab of a detail page's comments block, saying the likes are counted over all time, as in 'Likes All Time'."
+    "link_text_comments_all_languages": {
+      "default": "Show all languages",
+      "description": "Link after 'No comments in English yet.' that shows the comments in every language."
+    },
+    "label_comments_filter": {
+      "default": "Filter",
+      "description": "Accessible name of the menu of a detail page's comments block that picks which comments come first, Popular or Recent."
+    },
+    "button_label_comments_filter": {
+      "default": "Filter:",
+      "description": "Start of the text, and of the accessible name, of the button that opens a detail page's comments block's filter menu, before the selected order's label, as in 'Filter: Popular'."
+    },
+    "text_comments_filter_popular": {
+      "default": "Popular",
+      "description": "Row of a detail page's comments block's filter menu, and its button's text while it is selected, that shows the most liked comments first."
+    },
+    "label_comments_language": {
+      "default": "Language",
+      "description": "Accessible name of the menu of a detail page's comments block that picks the language of the comments shown."
+    },
+    "button_label_comments_language": {
+      "default": "Language:",
+      "description": "Start of the text, and of the accessible name, of the button that opens a detail page's comments block's language menu, before the selected language's name, as in 'Language: English'."
+    },
+    "text_comments_language_all": {
+      "default": "All",
+      "description": "First row of a detail page's comments block's language menu, and its button's text while it is selected, that shows the comments in every language."
     },
     "text_comments_tab_recent": {
       "default": "Recent",
-      "description": "Pill tab of a detail page's comments block that shows the newest comments first; and heading over the user's recent searches."
+      "description": "Row of a detail page's comments block's filter menu, and its button's text while it is selected, that shows the newest comments first; and heading over the user's recent searches."
     },
-    "text_comment_shout": {
-      "default": "Shout by <b>{name}</b>",
-      "description": "Header of a comment card for a shout, a comment that is not a review; name is the author's display name. The <b> tags wrap the name as a bold highlight - keep them when translating.",
+    "text_comment_shout_by": {
+      "default": "Shout by {name}",
+      "description": "Heading of a comment card for a shout, a comment that is not a review, read by a screen reader where the card draws the name alone; name is the author's display name.",
       "variables": {
         "name": {
           "type": "string"
         }
       }
     },
-    "text_comment_review": {
-      "default": "Review by <b>{name}</b>",
-      "description": "Header of a comment card for a review; name is the author's display name. The <b> tags wrap the name as a bold highlight - keep them when translating.",
+    "text_comment_review_by": {
+      "default": "Review by {name}",
+      "description": "Heading of a comment card for a review, read by a screen reader where the card draws the name alone; name is the author's display name.",
       "variables": {
         "name": {
+          "type": "string"
+        }
+      }
+    },
+    "text_comment_author_vip": {
+      "default": "VIP",
+      "description": "Read, not shown, after a comment author's name in the card's heading when the author is a Trakt VIP."
+    },
+    "text_comment_author_deleted": {
+      "default": "Deleted user",
+      "description": "Stands for the name of a comment's author who has deleted their Trakt account."
+    },
+    "text_comment_edited": {
+      "default": "edited {date}",
+      "description": "Follows a comment's date when the comment was changed on a later day; date is that day, as in 'edited 15 Mar 2023'.",
+      "variables": {
+        "date": {
+          "type": "string"
+        }
+      }
+    },
+    "text_comment_op": {
+      "default": "OP",
+      "description": "Tag on a reply written by the author of the comment it answers, short for original poster."
+    },
+    "text_comment_tag_review": {
+      "default": "Review",
+      "description": "Tag on a comment that is a review, not a shout."
+    },
+    "text_comment_episodes_of": {
+      "default": "{completed} of {aired} {unit}",
+      "description": "Read, not shown, after the percent of a comment's watched tag; how many of the aired episodes of the show or season the author has watched, as in '32 of 36 episodes'. The unit is the word for the aired count.",
+      "variables": {
+        "completed": {
+          "type": "string"
+        },
+        "aired": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "text_comment_episodes_fraction": {
+      "default": "{completed} / {aired} {unit}",
+      "description": "First line of the tooltip on a comment's watched and rating tags; how many of the aired episodes of the show or season the author has watched, as in '30 / 36 episodes'. The unit is the word for the aired count.",
+      "variables": {
+        "completed": {
+          "type": "string"
+        },
+        "aired": {
+          "type": "string"
+        },
+        "unit": {
           "type": "string"
         }
       }
     },
     "text_comment_watched": {
       "default": "Watched",
-      "description": "Word after the percent in a comment card's footer, the share of the show's or season's aired episodes the author has watched, as in '82% Watched'."
+      "description": "Word after the percent in a comment's watched tag, the share of the show's or season's aired episodes the author has watched, as in '82% Watched'."
     },
     "text_comment_replies_one": {
       "default": "reply",
-      "description": "Word after the count in a comment card's footer when the comment has one reply, as in '1 reply'; pressing it shows the reply under the comment."
+      "description": "Word after the count on the button under a comment that has one reply, as in '1 reply'; pressing it shows the reply under the comment."
     },
     "text_comment_replies_other": {
       "default": "replies",
-      "description": "Word after the count in a comment card's footer for any other reply count, as in '4 replies' or '0 replies'; pressing a count above 0 shows the replies under the comment, and '0 replies' is plain text."
+      "description": "Word after the count on the button under a comment that has several replies, as in '4 replies'; pressing it shows the replies under the comment."
     },
     "text_comment_replies_empty": {
       "default": "No replies to show.",

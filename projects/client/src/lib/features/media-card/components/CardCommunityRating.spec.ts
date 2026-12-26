@@ -1,4 +1,5 @@
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
@@ -60,7 +61,7 @@ describe('component: CardCommunityRating', () => {
   });
 
   it("should show an unreleased title's rating to a user who displays early ratings", async () => {
-    serveEarlyRatings();
+    serveUserSettings(EarlyRatingsUserSettingsResponseMock);
     renderRatings();
 
     expect(await screen.findByText('81%')).toBeVisible();

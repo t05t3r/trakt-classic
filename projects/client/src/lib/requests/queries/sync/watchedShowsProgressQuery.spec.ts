@@ -13,7 +13,6 @@ import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfini
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
 import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
@@ -110,7 +109,7 @@ describe('watchedShowsProgressQuery', () => {
     serveTwoPages({
       url: WATCHED_PROGRESS_URL,
       first: [SILO_ROW],
-      second: () => pagedResponse({ body: [DEVS_ROW], page: 2, pageCount: 2 }),
+      second: [DEVS_ROW],
     });
 
     const { snapshot } = await renderSnapshot(

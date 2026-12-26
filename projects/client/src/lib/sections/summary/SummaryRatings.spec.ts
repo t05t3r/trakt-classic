@@ -1,4 +1,5 @@
-import { serveEarlyRatings } from '$test/beds/auth/serveEarlyRatings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
@@ -129,7 +130,7 @@ describe('component: SummaryRatings', () => {
     });
 
     it('should show before the release to a user who displays early ratings', async () => {
-      serveEarlyRatings();
+      serveUserSettings(EarlyRatingsUserSettingsResponseMock);
       renderRatings({ earliestReleaseDate: UNRELEASED });
 
       expect(await screen.findByText('72%')).toBeVisible();

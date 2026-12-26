@@ -11,23 +11,22 @@ import {
   map,
   type Observable,
 } from 'rxjs';
+import { DEFAULT_COMMENT_LANGUAGE } from '../DEFAULT_COMMENT_LANGUAGE.ts';
 
 const LANGUAGE_STORAGE_KEY = 'trakt-comment-language';
-const DEFAULT_LANGUAGE: CommentLanguage = 'en';
 
 const SPEC = {
   language: { values: CommentLanguageSchema.options, fallback: null },
 };
 
 const readStoredPick = (): CommentLanguage =>
-  CommentLanguageSchema.catch(DEFAULT_LANGUAGE)
+  CommentLanguageSchema.catch(DEFAULT_COMMENT_LANGUAGE)
     .parse(safeLocalStorage.getItem(LANGUAGE_STORAGE_KEY));
 
 // The URL's language wins over the stored pick, which is read once, as the store is made.
 export function useCommentLanguage(): {
   language: Observable<CommentLanguage>;
   select(language: CommentLanguage): Promise<void>;
-  showAll(): Promise<void>;
 } {
   const { values, set } = useViewParam(SPEC);
   const landed = new BehaviorSubject<void>(undefined);
@@ -42,9 +41,10 @@ export function useCommentLanguage(): {
     select: (language) => {
       safeLocalStorage.setItem(LANGUAGE_STORAGE_KEY, language);
       pick = language;
-      return set({ language: language === DEFAULT_LANGUAGE ? null : language })
+      return set({
+        language: language === DEFAULT_COMMENT_LANGUAGE ? null : language,
+      })
         .then(() => landed.next());
     },
-    showAll: () => set({ language: 'all' }),
   };
 }

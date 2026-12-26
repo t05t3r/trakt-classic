@@ -9,4 +9,10 @@ type HideableLabel =
 export type BorderedButtonProps =
   & SharedButtonProps
   & HideableLabel
-  & { glyphColor?: 'count' | 'help' };
+  & {
+    glyphColor?: 'count' | 'help' | 'tertiary';
+    // A formatted count before the label, as in '2 replies'. It stays on a phone.
+    figure?: string;
+    // Marks a button that opens something, and turns up while it is open.
+    hasCaret?: boolean;
+  };

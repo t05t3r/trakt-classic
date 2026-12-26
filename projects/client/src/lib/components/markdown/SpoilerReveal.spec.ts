@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import SpoilerReveal from './SpoilerReveal.svelte';
 
 const TEXT = 'The twist';
@@ -11,10 +11,11 @@ const children = createRawSnippet(() => ({
   render: () => `<span>${TEXT}</span>`,
 }));
 
-const DISPLAYS: ReadonlyArray<{ display: 'block' | 'inline'; tag: string }> = [
-  { display: 'block', tag: 'DIV' },
-  { display: 'inline', tag: 'SPAN' },
-];
+const DISPLAYS = [
+  { display: 'block', tag: 'DIV', name: 'Show spoiler' },
+  { display: 'inline', tag: 'SPAN', name: 'Show spoiler' },
+  { display: 'whole', tag: 'DIV', name: 'Reveal Spoilers' },
+] as const;
 
 function content() {
   return screen.getByText(TEXT).parentElement;
@@ -25,37 +26,6 @@ function showSpoiler() {
 }
 
 describe('SpoilerReveal', () => {
-  it('should blur the content and keep it inert', () => {
-    render(SpoilerReveal, { props: { children, display: 'block' } });
-
-    expect(content()).toHaveClass('is-blurred');
-    expect(content()).toHaveAttribute('inert');
-  });
-
-  it('should offer a collapsed Show spoiler button', () => {
-    render(SpoilerReveal, { props: { children, display: 'block' } });
-
-    expect(showSpoiler()).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('should reveal the content and remove the button once pressed', async () => {
-    render(SpoilerReveal, { props: { children, display: 'block' } });
-
-    await userEvent.click(showSpoiler() ?? document.body);
-
-    expect(content()).not.toHaveAttribute('inert');
-    expect(content()).not.toHaveClass('is-blurred');
-    expect(showSpoiler()).not.toBeInTheDocument();
-  });
-
-  it('should move the focus to the content it revealed', async () => {
-    render(SpoilerReveal, { props: { children, display: 'block' } });
-
-    await userEvent.click(showSpoiler() ?? document.body);
-
-    expect(content()).toHaveFocus();
-  });
-
   it.each(DISPLAYS)(
     'should hold $display content in a $tag',
     ({ display, tag }) => {
@@ -85,6 +55,7 @@ describe('SpoilerReveal', () => {
 
     expect(wrapper).not.toHaveClass('is-concealed');
   });
+
   it('should show the content revealed from the start, leaving the focus where it was', () => {
     const elsewhere = mountElement('button');
     elsewhere.focus();
@@ -125,15 +96,75 @@ describe('SpoilerReveal', () => {
     expect(showSpoiler()).not.toBeInTheDocument();
   });
 
-  it('should move the focus to the content once revealed turns true while the button holds it', async () => {
-    const { rerender } = render(SpoilerReveal, {
-      props: { children, display: 'block' },
+  describe.each(DISPLAYS)('for $display content', ({ display, name }) => {
+    const reveal = () => screen.queryByRole('button', { name });
+
+    it(`should offer one button, ${name}, over blurred inert content`, () => {
+      render(SpoilerReveal, { props: { children, display } });
+
+      expect(screen.getAllByRole('button')).toEqual([reveal()]);
+      expect(content()).toHaveClass('is-blurred');
+      expect(content()).toHaveAttribute('inert');
     });
-    showSpoiler()?.focus();
 
-    await rerender({ children, display: 'block', revealed: true });
+    it('should tell its button is collapsed', () => {
+      render(SpoilerReveal, { props: { children, display } });
 
-    expect(showSpoiler()).not.toBeInTheDocument();
-    expect(content()).toHaveFocus();
+      expect(reveal()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should print no space beside the content, hidden or shown', async () => {
+      render(SpoilerReveal, { props: { children, display } });
+      const root = content()?.parentElement;
+      const hiddenText = root?.textContent;
+      const buttonText = reveal()?.textContent;
+
+      await userEvent.click(reveal() ?? document.body);
+
+      expect(hiddenText).toBe(`${TEXT}${buttonText}`);
+      expect(root?.textContent).toBe(TEXT);
+    });
+
+    it('should show the content, focus it and say so once pressed', async () => {
+      const onreveal = vi.fn();
+      render(SpoilerReveal, { props: { children, display, onreveal } });
+
+      await userEvent.click(reveal() ?? document.body);
+
+      expect(content()).not.toHaveClass('is-blurred');
+      expect(content()).not.toHaveAttribute('inert');
+      expect(reveal()).not.toBeInTheDocument();
+      expect(content()).toHaveFocus();
+      expect(onreveal).toHaveBeenCalledOnce();
+    });
+
+    it('should hand the focus its button holds to the content once revealed turns true, and say nothing', async () => {
+      const onreveal = vi.fn();
+      const { rerender } = render(SpoilerReveal, {
+        props: { children, display, onreveal },
+      });
+      reveal()?.focus();
+
+      await rerender({ children, display, onreveal, revealed: true });
+
+      expect(reveal()).not.toBeInTheDocument();
+      expect(content()).toHaveFocus();
+      expect(onreveal).not.toHaveBeenCalled();
+    });
+
+    it('should leave the focus inside the content it showed once revealed turns true', async () => {
+      const link = createRawSnippet(() => ({
+        render: () => `<a href="/">${TEXT}</a>`,
+      }));
+      const { rerender } = render(SpoilerReveal, {
+        props: { children: link, display },
+      });
+      await userEvent.click(reveal() ?? document.body);
+      screen.getByRole('link').focus();
+
+      await rerender({ children: link, display, revealed: true });
+
+      expect(screen.getByRole('link')).toHaveFocus();
+    });
   });
 });

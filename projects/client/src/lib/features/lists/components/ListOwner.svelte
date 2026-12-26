@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
+  import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
   import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
   import type { ListOwnerProps } from './ListOwnerProps.ts';
 
@@ -10,9 +10,7 @@
 </script>
 
 {#snippet avatarImage()}
-  <span class="owner-avatar-ring" data-tier={user.isVip ? 'vip' : 'regular'}>
-    <LazyImage src={user.avatar.url} alt="" kind="avatar" />
-  </span>
+  <RingedAvatar src={user.avatar.url} isVip={user.isVip} />
 {/snippet}
 
 <div class="trakt-list-owner">
@@ -75,16 +73,6 @@
     // Read after the name, so the owner's heading names the tier.
     .owner-vip {
       @include visually-hidden;
-    }
-
-    .owner-avatar-ring {
-      @include ringed-avatar;
-
-      display: block;
-
-      &[data-tier='vip'] {
-        border-color: var(--color-avatar-ring-vip);
-      }
     }
 
     .owner-avatar-link {
