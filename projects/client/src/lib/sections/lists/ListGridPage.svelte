@@ -22,6 +22,7 @@
       sort: params.sort,
       type: params.type,
       genre: params.genre,
+      hidden: params.hidden,
       page: params.page,
     }),
   );

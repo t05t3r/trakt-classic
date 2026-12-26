@@ -1,3 +1,4 @@
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -41,11 +42,14 @@ export function renderFiltersPage(
     if (show !== undefined) await setShow(show);
     const { container, rerender, userLoaded, hooks } = renderComponent(page, {
       props: { filters },
-      factory: useWaitForLateRequests,
+      factory: () => ({
+        waitForLateRequests: useWaitForLateRequests(),
+        invalidate: useInvalidator().invalidate,
+      }),
     });
     await userLoaded;
-    const waitForLateRequests = async () => (await hooks)();
+    const { waitForLateRequests, invalidate } = await hooks;
 
-    return { container, rerender, setShow, waitForLateRequests };
+    return { container, rerender, setShow, waitForLateRequests, invalidate };
   };
 }

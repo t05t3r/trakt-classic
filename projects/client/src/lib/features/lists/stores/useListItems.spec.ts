@@ -10,12 +10,15 @@ import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
+import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
 import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
 import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
 import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
 import { OFFICIAL_LIST_ITEMS_URL } from '$mocks/data/lists/OFFICIAL_LIST_ITEMS_URL.ts';
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
 import { OfficialListItemsResponseMock } from '$mocks/data/lists/response/OfficialListItemsResponseMock.ts';
+import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
@@ -42,6 +45,7 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
+import { pageIds } from '$test/beds/request/pageIds.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
@@ -59,7 +63,7 @@ import { openAt } from '$test/beds/url/openAt.ts';
 import { waitFor } from '@testing-library/svelte';
 import { http, type JsonBodyType } from 'msw';
 import { BehaviorSubject, map, type Observable, of } from 'rxjs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   type ListItems,
   type ListItemsValues,
@@ -107,23 +111,27 @@ function renderList<T extends ListDisplayType>(
   { list, types, totalRuntime }: ItemsOf<T>,
   values: Partial<ListItemsValues<NoInfer<T>>> = {},
 ) {
-  return renderSettledHistory(() =>
-    useListItems({
+  return renderSettledHistory(() => ({
+    ...useListItems({
       list,
       params: useListParams({ types }),
       values: { ...DEFAULT_LIST_VALUES, ...values },
       totalRuntime,
-    })
-  );
+    }),
+    waitForLateRequests: useWaitForLateRequests(),
+  }));
 }
 
 // The grid's reading beside the watched percentage over `count` items.
-function renderShare({ list, types, count }: ItemsOf & { count: number }) {
+function renderShare(
+  { list, types, count }: ItemsOf & { count: number },
+  values: Partial<ListValues> = {},
+) {
   return renderSettledHistory(() => {
     const items = useListItems({
       list,
       params: useListParams({ types }),
-      values: DEFAULT_LIST_VALUES,
+      values: { ...DEFAULT_LIST_VALUES, ...values },
     });
 
     return { reading: items.reading, percentage: items.watched(count) };
@@ -135,8 +143,8 @@ function renderItems(values: Partial<ListValues> = {}) {
 }
 
 // Renders before the history is known, so a spec can watch it land.
-function renderCold() {
-  return renderStore(itemsStore());
+function renderCold(values: Partial<ListValues> = {}) {
+  return renderStore(itemsStore(values));
 }
 
 function serveWatchlist(body: JsonBodyType) {
@@ -246,8 +254,12 @@ const LISTS = [
 ] as const;
 
 const FILTERED = [
-  { filter: 'hide', shown: 'Se7en' },
-  { filter: 'fade', shown: 'Heretic (faded), Devs (faded), Se7en' },
+  { filter: 'hide', values: HIDES_WATCHED, shown: 'Se7en' },
+  {
+    filter: 'fade',
+    values: {},
+    shown: 'Heretic (faded), Devs (faded), Se7en',
+  },
 ] as const;
 
 describe('store: useListItems', () => {
@@ -279,7 +291,7 @@ describe('store: useListItems', () => {
         body: PartlyWatchedWatchlistResponseMock,
         itemCount: 3,
       });
-      const { reading } = await renderItems();
+      const { reading } = await renderItems(HIDES_WATCHED);
 
       const rows = await readyRows(reading);
 
@@ -289,14 +301,14 @@ describe('store: useListItems', () => {
 
     it.each(FILTERED)(
       'should show no watched card under $filter before the history lands',
-      async ({ filter, shown }) => {
+      async ({ filter, values, shown }) => {
         openAt(`${WATCHLIST_PATH}?${filter}=watched`);
         serveWatchlist(PartlyWatchedWatchlistResponseMock);
         const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-        const { reading } = await renderCold();
+        const { reading } = await renderCold(values);
         const states = shownOf(reading);
 
-        await readKnown(reading.pipe(map(({ pages }) => pages.total)));
+        await landedReading(reading);
         await history.requested;
         history.release();
         await readyRows(reading);
@@ -307,10 +319,10 @@ describe('store: useListItems', () => {
 
     it.each(FILTERED)(
       'should keep the filter under $filter while a watch refetches the history',
-      async ({ filter, shown }) => {
+      async ({ filter, values, shown }) => {
         openAt(`${WATCHLIST_PATH}?${filter}=watched`);
         serveWatchlist(PartlyWatchedWatchlistResponseMock);
-        const { reading, invalidate } = await renderItems();
+        const { reading, invalidate } = await renderItems(values);
         await readyRows(reading);
         const states = shownOf(reading);
         const refetch = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
@@ -328,11 +340,11 @@ describe('store: useListItems', () => {
 
     it.each(FILTERED)(
       'should read a failed history read under $filter as error, and retry it',
-      async ({ filter, shown }) => {
+      async ({ filter, values, shown }) => {
         openAt(`${WATCHLIST_PATH}?${filter}=watched`);
         serveWatchlist(PartlyWatchedWatchlistResponseMock);
         failOnce(WATCHED_MOVIES_URL);
-        const { reading } = await renderCold();
+        const { reading } = await renderCold(values);
         const states = shownOf(reading);
 
         const failed = await nextOf(statusOf(reading), 'error');
@@ -343,10 +355,10 @@ describe('store: useListItems', () => {
       },
     );
 
-    it('should read a page that hide empties as empty and emptied by hide, not as filtered', async () => {
+    it('should read a view that hide empties as empty and emptied by hide, not as filtered', async () => {
       openAt(`${WATCHLIST_PATH}?hide=watched`);
       serveWatchlist([WATCHED_MOVIE_ROW]);
-      const { reading } = await renderItems();
+      const { reading } = await renderItems(HIDES_WATCHED);
       const readings = collectStates(reading);
 
       await nextOf(statusOf(reading), 'empty');
@@ -357,15 +369,21 @@ describe('store: useListItems', () => {
       });
     });
 
-    it.each([
-      { filter: 'fade', faded: [false, true, false] },
-      { filter: 'hide', faded: [false, false] },
-    ])(
+    it.each(
+      [
+        { filter: 'fade', hidden: {}, faded: [false, true, false] },
+        {
+          filter: 'hide',
+          hidden: { dropped: 'hide' },
+          faded: [false, false],
+        },
+      ] as const,
+    )(
       'should $filter a dropped show',
-      async ({ filter, faded }) => {
+      async ({ filter, hidden, faded }) => {
         openAt(`${WATCHLIST_PATH}?${filter}=dropped`);
         serveWatchlist(PartlyWatchedWatchlistResponseMock);
-        const { reading } = await renderCold();
+        const { reading } = await renderCold({ hidden });
 
         const rows = await readyRows(reading);
 
@@ -555,18 +573,81 @@ describe('store: useListItems', () => {
       expect((await landedReading(reading)).listMinutes).toBeUndefined();
     });
 
-    it('should read no List runtime when hide leaves none of the page', async () => {
-      openAt(`${WATCHLIST_PATH}?hide=watched`);
+    it("should read no List runtime when hide leaves none of the favourites' page", async () => {
+      openAt(`${FAVORITES_PATH}?hide=watched`);
       servePaged({
-        url: USER_WATCHLIST_URL,
+        url: USER_FAVORITES_URL,
         body: [WATCHED_MOVIE_ROW],
-        listTotalRuntime: 177,
+        listTotalRuntime: 111,
       });
-      const { reading } = await renderItems();
+      const { reading } = await renderList(FAVORITES, HIDES_WATCHED);
 
       await nextOf(statusOf(reading), 'empty');
 
       expect((await landedReading(reading)).listMinutes).toBeUndefined();
+    });
+
+    describe('under a Hide', () => {
+      // A movie of 111 minutes on each of the two pages read, the first one watched.
+      const serveOverTwoReads = (url: string) =>
+        serveTwoPages({
+          url,
+          first: [movieListItem(HERETIC.id, 1)],
+          second: [movieListItem(2)],
+        });
+
+      it('should read the total it is given, though the Hide leaves none of the list', async () => {
+        openAt(`${OFFICIAL_LIST_PAGE_PATH}?hide=watched`);
+        servePaged({ url: OFFICIAL_LIST_ITEMS_URL, body: [WATCHED_MOVIE_ROW] });
+        const { reading } = await renderList(
+          { ...OFFICIAL, totalRuntime: of(11768) },
+          HIDES_WATCHED,
+        );
+
+        expect((await landedReading(reading)).listMinutes).toBe(11768);
+      });
+
+      it.each(
+        [
+          { by: 'a type', values: { type: 'movie' } },
+          { by: 'a genre', values: { genre: 'drama' } },
+        ] as const,
+      )(
+        'should sum the whole list filtered by $by, not read the total it is given',
+        async ({ values }) => {
+          openAt(`${OFFICIAL_LIST_PAGE_PATH}?hide=watched`);
+          serveOverTwoReads(OFFICIAL_LIST_ITEMS_URL);
+          const { reading } = await renderList(
+            { ...OFFICIAL, totalRuntime: of(11768) },
+            { ...HIDES_WATCHED, ...values },
+          );
+
+          expect((await landedReading(reading)).listMinutes).toBe(222);
+        },
+      );
+
+      it('should sum the whole list without a total, only once it is all in', async () => {
+        openAt(`${WATCHLIST_PATH}?hide=watched`);
+        serveOverTwoReads(USER_WATCHLIST_URL);
+        const { reading } = await renderItems(HIDES_WATCHED);
+        const listMinutes = collectDistinctStates(
+          reading.pipe(map((read) => read.listMinutes)),
+        );
+
+        await landedReading(reading);
+
+        expect(listMinutes).toEqual([undefined, 222]);
+      });
+
+      it('should sum the whole list when the Hide leaves none of it', async () => {
+        openAt(`${WATCHLIST_PATH}?hide=watched`);
+        serveWatchlist([WATCHED_MOVIE_ROW]);
+        const { reading } = await renderItems(HIDES_WATCHED);
+
+        await nextOf(statusOf(reading), 'empty');
+
+        expect((await landedReading(reading)).listMinutes).toBe(111);
+      });
     });
 
     it('should read no List runtime without a total or a header, the page still summed', async () => {
@@ -805,6 +886,27 @@ describe('store: useListItems', () => {
       expect(kinds).toEqual(['loading']);
     });
 
+    it('should read the favourites under a Hide as with none, in one page of 120', async () => {
+      openAt(`${FAVORITES_PATH}?hide=watched`);
+      const searches = recordSearches(
+        USER_FAVORITES_URL,
+        FavoritedMediaResponseMock,
+      );
+      const { reading, waitForLateRequests } = await renderList(
+        FAVORITES,
+        HIDES_WATCHED,
+      );
+
+      const rows = await readyRows(reading);
+      await waitForLateRequests();
+
+      expect(rows.map((row) => row.card.posterTitle)).toEqual(['Silo']);
+      expect(await readingOf(reading, 'itemCount')).toBe(2);
+      expect(
+        searches.map((search) => [search.get('page'), search.get('limit')]),
+      ).toEqual([['1', '120']]);
+    });
+
     it("should read the watched percentage from the grid's own page", async () => {
       openAt(FAVORITES_PATH);
 
@@ -839,23 +941,29 @@ describe('store: useListItems', () => {
       expect(rows.map((row) => row.card.posterTitle)).toEqual(titles);
     });
 
-    it('should request the page it is given, of its type, 120 at a time', async () => {
-      openAt(`${pagePath}?display=episode&page=2`);
-      const searches = recordSearches(url, []);
+    it.each([
+      { eye: 'no eye state', search: '' },
+      { eye: 'a Fade alone', search: '&fade=watched' },
+    ])(
+      'should request the page it is given, of its type, 120 at a time under $eye',
+      async ({ search }) => {
+        openAt(`${pagePath}?display=episode&page=2${search}`);
+        const searches = recordSearches(url, []);
 
-      const requests = await captureRequests(async () => {
-        const { reading } = await renderList(kind, {
-          type: 'episode',
-          page: 2,
-        });
-        await nextOf(statusOf(reading), 'empty');
-      }, { pathIncludes: path });
+        const requests = await captureRequests(async () => {
+          const { reading } = await renderList(kind, {
+            type: 'episode',
+            page: 2,
+          });
+          await nextOf(statusOf(reading), 'empty');
+        }, { pathIncludes: path });
 
-      expect(requests).toEqual([`GET ${path}/episodes/rank/asc`]);
-      expect(
-        searches.map((search) => [search.get('page'), search.get('limit')]),
-      ).toEqual([['2', '120']]);
-    });
+        expect(requests).toEqual([`GET ${path}/episodes/rank/asc`]);
+        expect(
+          searches.map((search) => [search.get('page'), search.get('limit')]),
+        ).toEqual([['2', '120']]);
+      },
+    );
 
     it('should read an episode with its own art, for a wide card', async () => {
       openAt(`${pagePath}?display=episode`);
@@ -899,13 +1007,100 @@ describe('store: useListItems', () => {
       ).toBe(2);
     });
 
+    it.each([
+      { eye: 'no Hide', search: '', values: {} },
+      { eye: 'a Hide', search: '?hide=watched', values: HIDES_WATCHED },
+    ])(
+      'should read the watched percentage at 120 a page under $eye',
+      async ({ search, values }) => {
+        openAt(`${pagePath}${search}`);
+        const searches = recordSearches(
+          url,
+          () => pagedResponse({ body: [movieListItem(1)] }),
+        );
+        const { percentage } = await renderShare(
+          { ...kind, count: 121 },
+          values,
+        );
+
+        await readKnown(percentage);
+
+        expect(
+          searches.map((search) => [search.get('page'), search.get('limit')]),
+        ).toEqual([['1', '120'], ['2', '120']]);
+      },
+    );
+
+    it.each([
+      { page: 1, shown: { count: LIST_PAGE_SIZE, first: 'movie-2' } },
+      { page: 2, shown: { count: 1, first: `movie-${LIST_PAGE_SIZE + 2}` } },
+    ])(
+      'should fill page $page of the view under a Hide, its pages counting the view and its items the List',
+      async ({ page, shown }) => {
+        openAt(`${pagePath}?hide=watched&page=${page}`);
+        // A watched movie leads each page read, and one more than a page of the view is left.
+        serveTwoPages({
+          url,
+          first: [
+            movieListItem(HERETIC.id, 1),
+            ...pageIds({ page: 1, pageSize: LIST_PAGE_SIZE })
+              .map((id) => movieListItem(id + 1)),
+          ],
+          second: [
+            movieListItem(HERETIC.id, LIST_PAGE_SIZE + 3),
+            movieListItem(LIST_PAGE_SIZE + 2),
+          ],
+        });
+        const { reading } = await renderList(kind, {
+          ...HIDES_WATCHED,
+          page,
+        });
+
+        const rows = await readyRows(reading);
+
+        expect({ count: rows.length, first: rows.at(0)?.entry.key })
+          .toEqual(shown);
+        expect(await readingOf(reading, 'pages')).toEqual({
+          current: page,
+          total: 2,
+        });
+        expect(await readingOf(reading, 'itemCount')).toBe(LIST_PAGE_SIZE + 3);
+      },
+    );
+
+    it('should read the whole list under a Hide and a genre at the most a page holds, with no count read', async () => {
+      openAt(`${pagePath}?display=movie&genres=drama&hide=watched`);
+      // A count read pages until an empty page, so only the first answer holds entries.
+      const answer = vi.fn(() => pagedResponse({ body: [] }))
+        .mockImplementationOnce(() =>
+          pagedResponse({ body: [movieListItem(1), movieListItem(2)] })
+        );
+      const searches = recordSearches(url, answer);
+
+      const requests = await captureRequests(async () => {
+        const { reading, waitForLateRequests } = await renderList(kind, {
+          ...HIDES_WATCHED,
+          type: 'movie',
+          genre: 'drama',
+        });
+        await landedReading(reading);
+        await waitForLateRequests();
+      }, { pathIncludes: path });
+
+      expect(requests).toEqual([`GET ${path}/movies/rank/asc`]);
+      expect(
+        searches.map((search) =>
+          ['page', 'limit', 'genres'].map((param) => search.get(param))
+        ),
+      ).toEqual([['1', String(MAX_PAGE_LIMIT), 'drama']]);
+    });
+
     it("should read the watched percentage over every page, the grid's own first page included", async () => {
       openAt(pagePath);
       serveTwoPages({
         url,
         first: [WATCHED_MOVIE_ROW, WATCHLIST_MOVIE_ROW],
-        second: () =>
-          pagedResponse({ body: [WATCHED_SHOW_ROW], page: 2, pageCount: 2 }),
+        second: [WATCHED_SHOW_ROW],
       });
 
       const requests = await captureRequests(async () => {

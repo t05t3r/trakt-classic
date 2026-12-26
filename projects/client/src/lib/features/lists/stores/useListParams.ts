@@ -1,5 +1,8 @@
 import { GENRES } from '$lib/features/filters/GENRES.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import {
+  EYE_STATES,
+  type EyeStates,
+} from '$lib/features/filters/EYE_STATES.ts';
 import {
   type EyeUpdate,
   useWatchedFilter,
@@ -29,6 +32,8 @@ export type ListParams<T extends ListDisplayType> = PageParam & {
   type: Observable<T | null>;
   genre: Observable<string | null>;
   states: Observable<EyeStates>;
+  // Every hidden state, since a Hide is made before the entries are paged.
+  hidden: Observable<EyeStates>;
   selectSort(by: string): Promise<void>;
   reverseSort(): Promise<void>;
   setType(type: T | null): Promise<void>;
@@ -48,7 +53,9 @@ export function useListParams<T extends ListDisplayType>(
     ...LIST_SORT.sorts.filter(({ by }) => by !== defaultSort.by),
   ];
   const sorting = useSortParam({ param: LIST_SORT.param, sorts });
-  const { states, set: setStates } = useWatchedFilter();
+  const { states, hidden, set: setStates } = useWatchedFilter({
+    repaging: EYE_STATES,
+  });
   const { page, replacePage, withPageDropped } = usePageParam();
   const { values, set } = useViewParam({
     display: { values: types, fallback: null },
@@ -67,6 +74,7 @@ export function useListParams<T extends ListDisplayType>(
     genre: values.pipe(map(({ genres }) => genres), distinctUntilChanged()),
     page,
     states,
+    hidden,
     selectSort: (by) => withPageDropped(sorting.select(by)),
     reverseSort: () => withPageDropped(sorting.reverse()),
     setType: (type) => withPageDropped(set({ display: type })),

@@ -12,6 +12,7 @@ import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
 import { settleWithin } from '$test/beds/promise/settleWithin.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
+import { nextOf } from '$test/beds/query/nextOf.ts';
 import { probeQuery } from '$test/beds/query/probeQuery.ts';
 import { useWaitForQueryFetching } from '$test/beds/query/useWaitForQueryFetching.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -26,6 +27,7 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
+import { collectStates } from '$test/beds/store/collectStates.ts';
 import { idsOf } from '$test/beds/store/idsOf.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -34,7 +36,7 @@ import { http, HttpResponse } from 'msw';
 import type { Subscription } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useInvalidator } from './useInvalidator.ts';
-import { useSnapshot } from './useSnapshot.ts';
+import { useSnapshot, useSnapshotStatus } from './useSnapshot.ts';
 
 const ACTION = InvalidateAction.Rated('movie');
 const FIRST_PATH = '/invalidator/first';
@@ -121,8 +123,7 @@ describe('useInvalidator', () => {
     setNetwork('online');
   });
 
-  async function renderSnapshot() {
-    servePaged({ url: ITEMS_URL, body: [movieListItem(481)] });
+  async function renderListSnapshot() {
     const store = await renderStore(() => ({
       ...useInvalidator(),
       waitForUnobserved: useWaitForUnobserved(),
@@ -131,12 +132,19 @@ describe('useInvalidator', () => {
         select: idsOf,
         whileUnsettled: 'hold',
       }),
+      status: useSnapshotStatus(LIST_QUERY, { select: idsOf }),
     }));
     const reads: Array<ReadonlyArray<number> | undefined> = [];
     const subscription = store.snapshot.subscribe((ids) => reads.push(ids));
     subscriptions.push(subscription);
-    await readKnown(store.snapshot);
     return { ...store, reads, subscription };
+  }
+
+  async function renderSnapshot() {
+    servePaged({ url: ITEMS_URL, body: [movieListItem(481)] });
+    const store = await renderListSnapshot();
+    await readKnown(store.snapshot);
+    return store;
   }
 
   it('should wait for the refetch a later invalidation starts in place of a paused one', async () => {
@@ -644,6 +652,149 @@ describe('useInvalidator', () => {
       expect(second).toEqual([]);
       expect(await settleWithin(waiting, NEGATIVE_CLAIM_WINDOW))
         .toBe('pending');
+    });
+  });
+
+  describe('with the first page of a Snapshot on its way', () => {
+    type HeldFirstPageParams = { pageCount: number; reread?: () => Response };
+
+    // The first answer is from before the write, and waits for the spec.
+    async function renderHeldFirstPage(
+      {
+        pageCount,
+        reread = () => pagedResponse({ body: [movieListItem(482)], pageCount }),
+      }: HeldFirstPageParams,
+    ) {
+      const pages: string[] = [];
+      const beforeWrite = holdResponse(() =>
+        pagedResponse({ body: [movieListItem(481)], pageCount })
+      );
+      server.use(
+        http.get(ITEMS_URL, ({ request }) => {
+          const page = new URL(request.url).searchParams.get('page') ?? '1';
+          pages.push(page);
+          if (pages.length === 1) return beforeWrite.answer();
+
+          return page === '1'
+            ? reread()
+            : pagedResponse({ body: [movieListItem(483)], page: 2, pageCount });
+        }),
+      );
+      const store = await renderListSnapshot();
+      await beforeWrite.requested;
+      return { ...store, pages, release: beforeWrite.release };
+    }
+
+    it('should read every page again after the write', async () => {
+      const { invalidate, waitForLateRequests, reads, release } =
+        await renderHeldFirstPage({ pageCount: 2 });
+
+      const write = invalidate(LIST_ACTION);
+      release();
+      await write;
+      await waitForLateRequests();
+
+      expect(reads.at(-1)).toEqual([482, 483]);
+    });
+
+    it.each([
+      { pageCount: 1, read: [482] },
+      { pageCount: 2, read: [482, 483] },
+    ])(
+      'should end the wait of each of three writes, and read a list of $pageCount page(s) again once',
+      async ({ pageCount, read }) => {
+        const { invalidateAll, waitForLateRequests, reads, pages, release } =
+          await renderHeldFirstPage({ pageCount });
+
+        const writes = [LIST_ACTION, LIST_ACTION, LIST_ACTION].map((action) =>
+          invalidateAll([action], [LIST_QUERY.queryKey])
+        );
+        release();
+        const waits = await Promise.all(writes);
+        await Promise.all(waits.map((wait) => wait?.()));
+        await waitForLateRequests();
+
+        expect(reads.at(-1)).toEqual(read);
+        expect(pages.filter((page) => page === '1')).toHaveLength(2);
+      },
+    );
+
+    it('should read as error and keep the wait when the re-read of page 1 fails, until a retry reads every page', async () => {
+      const { invalidateAll, status, waitForLateRequests, pages, release } =
+        await renderHeldFirstPage({ pageCount: 2, reread: notFound });
+      const statuses = collectStates(status);
+
+      const write = invalidateAll([LIST_ACTION], [LIST_QUERY.queryKey]);
+      release();
+      const untilRead = assertDefined(await write);
+      const waiting = untilRead();
+      await waitForLateRequests();
+
+      expect(pages.at(-1)).toBe('1');
+      expect(statuses.at(-1)?.kind).toBe('error');
+      expect(await settleWithin(waiting, NEGATIVE_CLAIM_WINDOW))
+        .toBe('pending');
+
+      const failed = await nextOf(status, 'error');
+      serveTwoPages({
+        url: ITEMS_URL,
+        first: [movieListItem(482)],
+        second: [movieListItem(483)],
+      });
+      const requests = await captureRequests(async () => {
+        failed.retry();
+        await waiting;
+        await waitForLateRequests();
+      }, { pathIncludes: '/items' });
+
+      expect(requests).toHaveLength(2);
+      expect(statuses.at(-1)).toEqual({ kind: 'ready', data: [482, 483] });
+    });
+
+    it('should read a reader with no observer again once when two writes land', async () => {
+      const {
+        invalidateAll,
+        subscription,
+        waitForUnobserved,
+        waitForLateRequests,
+        pages,
+        release,
+      } = await renderHeldFirstPage({ pageCount: 1 });
+      subscription.unsubscribe();
+      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+
+      const writes = [LIST_ACTION, LIST_ACTION].map((action) =>
+        invalidateAll([action], [LIST_QUERY.queryKey])
+      );
+      release();
+      await Promise.all(writes);
+      await waitForLateRequests();
+
+      expect(pages).toHaveLength(2);
+    });
+
+    it('should read every page again on a remount when a write lands with no observer', async () => {
+      const {
+        invalidate,
+        snapshot,
+        subscription,
+        waitForUnobserved,
+        waitForLateRequests,
+        pages,
+        release,
+      } = await renderHeldFirstPage({ pageCount: 2 });
+      subscription.unsubscribe();
+      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+
+      const write = invalidate(LIST_ACTION);
+      release();
+      await write;
+      await waitForLateRequests();
+      const reads = collectStates(snapshot);
+      await waitForLateRequests();
+
+      expect(reads.at(-1)).toEqual([482, 483]);
+      expect(pages.filter((page) => page === '1')).toHaveLength(2);
     });
   });
 

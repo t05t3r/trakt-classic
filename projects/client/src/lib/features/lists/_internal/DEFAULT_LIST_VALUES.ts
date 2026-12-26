@@ -7,5 +7,6 @@ export const DEFAULT_LIST_VALUES: ListItemsValues<never> = {
   sort: DEFAULT_LIST_SORT,
   type: null,
   genre: null,
+  hidden: {},
   page: FIRST_PAGE,
 };

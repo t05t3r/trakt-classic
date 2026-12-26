@@ -42,7 +42,7 @@ const QUERY_KEY = listItemIdsQuery({ list: LIST_REF })
   .queryKey;
 
 function serveOnePage(ids: ReadonlyArray<number>) {
-  servePaged({ url: ITEMS_URL, body: ids.map(movieListItem) });
+  servePaged({ url: ITEMS_URL, body: ids.map((id) => movieListItem(id)) });
 }
 
 // The second page waits for the spec, so a read can be taken while it loads.

@@ -124,11 +124,12 @@ async function invalidateOnSettle(
 ): Promise<UpdateCounts> {
   await query.promise?.catch(NOOP_FN);
   const counts = countsOf(query);
-  // Joining a read under way, so writes landing during one request read it again once.
+  // Restarts only a next page on its way, which joined would keep this old answer as fresh.
+  // Any other request on its way was sent after the write, so it is joined.
   void client.invalidateQueries({
     predicate: (other) => other === query,
     refetchType: isReader ? 'all' : 'active',
-  }, { cancelRefetch: false });
+  }, { cancelRefetch: query.state.fetchMeta?.fetchMore !== undefined });
   return counts;
 }
 

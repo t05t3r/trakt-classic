@@ -5,17 +5,19 @@ import { http, type JsonBodyType } from 'msw';
 type ServeTwoPagesParams = {
   url: string;
   first: JsonBodyType;
-  second: () => Response | Promise<Response>;
+  // A body, or an answer of the caller's own, so a spec can hold or fail that page.
+  second: JsonBodyType | (() => Response | Promise<Response>);
 };
 
-// The second answer is the caller's, so a spec can hold or fail that page.
 export function serveTwoPages({ url, first, second }: ServeTwoPagesParams) {
   server.use(
     http.get(url, ({ request }) => {
       const page = new URL(request.url).searchParams.get('page') ?? '1';
-      if (page !== '1') return second();
+      if (page === '1') return pagedResponse({ body: first, pageCount: 2 });
 
-      return pagedResponse({ body: first, pageCount: 2 });
+      return typeof second === 'function'
+        ? second()
+        : pagedResponse({ body: second, page: 2, pageCount: 2 });
     }),
   );
 }

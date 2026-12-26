@@ -18,11 +18,13 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
+import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { showListItem } from '$test/beds/request/showListItem.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
@@ -152,6 +154,30 @@ describe('section: ListDetailPage', () => {
         /^66% Watched 2 \/ 3 items$/,
       )
     );
+  });
+
+  it('should tell of the whole filtered List in the toolbar under a Hide, and page the view', async () => {
+    serveTwoPages({
+      url: FOREIGN.itemsRead.url,
+      first: PartlyWatchedWatchlistResponseMock.slice(0, 2),
+      second: PartlyWatchedWatchlistResponseMock.slice(2),
+    });
+    const container = await renderPage({
+      ...FOREIGN,
+      pagePath: `${FOREIGN.pagePath}?display=movie&hide=watched`,
+    });
+
+    await waitFor(() => expect(posterCardNames(container)).toEqual(['Se7en']));
+    await waitFor(() =>
+      expect(countStat('Watched')).toHaveTextContent(
+        /^66% Watched 2 \/ 3 items$/,
+      )
+    );
+    expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
+    // 111 for Heretic, 52 by 8 episodes for Devs and 127 for Se7en.
+    expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/);
+    expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
+      .toEqual([]);
   });
 
   it("should show the List's runtime from its summary's latest read, not the one it was handed", async () => {

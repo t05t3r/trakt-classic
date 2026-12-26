@@ -10,17 +10,20 @@ import {
   type PagedRow,
   usePagedItems,
 } from '$lib/features/paging/stores/usePagedItems.ts';
+import { useWholeItems } from '$lib/features/paging/stores/useWholeItems.ts';
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import {
   type UserRatingEntry,
   userRatingsQuery,
 } from '$lib/requests/queries/users/userRatingsQuery.ts';
+import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
 import type { Observable } from 'rxjs';
 
 export type RatingsItemsValues = Readonly<{
   type: RatingsTypeFilter;
   rating: RatingFilter;
+  hidden: EyeStates;
   page: number;
 }>;
 
@@ -35,17 +38,26 @@ type UseRatingsItemsParams = {
 };
 
 export function useRatingsItems(
-  { values: { type, rating, page }, states, replacePage }:
+  { values: { type, rating, hidden, page }, states, replacePage }:
     UseRatingsItemsParams,
 ): Observable<RatingsReading> {
-  return usePagedItems({
+  const params = { slug: 'me', type, rating };
+  const read = {
     query: userRatingsQuery,
-    params: { slug: 'me', type, rating, limit: HISTORY_PAGE_SIZE },
     page,
     pageSize: HISTORY_PAGE_SIZE,
     toCard: toListItemCard,
     toCover: toListItemCover,
     states,
     replacePage,
-  });
+  };
+
+  if (isEmpty(Object.keys(hidden))) {
+    return usePagedItems({
+      ...read,
+      params: { ...params, limit: HISTORY_PAGE_SIZE },
+    });
+  }
+
+  return useWholeItems({ ...read, params, hidden });
 }

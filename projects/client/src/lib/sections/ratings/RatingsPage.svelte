@@ -27,6 +27,7 @@
   const values = combineLatest({
     type: params.type,
     rating: params.rating,
+    hidden: params.hidden,
     page: params.page,
   });
 

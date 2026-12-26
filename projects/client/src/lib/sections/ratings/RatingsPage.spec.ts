@@ -5,6 +5,7 @@ import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsResponseMock.ts';
@@ -20,7 +21,9 @@ import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -36,7 +39,6 @@ const gear = () => screen.getByRole('button', { name: 'Options' });
 
 const EMPTY = "You haven't rated anything yet.";
 const EMPTY_FILTERED = 'Nothing matches these filters.';
-const EMPTY_FILTERED_PAGE = 'Nothing on this page matches these filters.';
 
 beforeEach(() => {
   stubClientRects();
@@ -195,36 +197,32 @@ describe('section: RatingsPage', () => {
 
     it.each([
       {
-        of: 'the one page',
+        of: 'the ratings',
         filters: '',
         hidden: 'watched',
         pageCount: 1,
-        text: EMPTY_FILTERED,
       },
       {
-        of: 'a page',
+        of: 'the ratings',
         filters: '',
         hidden: 'rated',
         pageCount: 3,
-        text: EMPTY_FILTERED_PAGE,
       },
       {
-        of: "a type's page",
+        of: 'one type',
         filters: 'movies/all',
         hidden: 'rated',
         pageCount: 3,
-        text: EMPTY_FILTERED_PAGE,
       },
       {
-        of: "a rating's page",
+        of: 'one rating value',
         filters: 'all/10',
         hidden: 'rated',
         pageCount: 3,
-        text: EMPTY_FILTERED_PAGE,
       },
     ])(
-      'should say "$text" when a hide of $hidden leaves none of $of of $pageCount',
-      async ({ filters, hidden, pageCount, text }) => {
+      'should give the filtered copy when a hide of $hidden leaves none of $of, read in $pageCount',
+      async ({ filters, hidden, pageCount }) => {
         servePaged({
           url: USER_RATINGS_URL,
           body: UserRatingsResponseMock.slice(0, 1),
@@ -232,7 +230,7 @@ describe('section: RatingsPage', () => {
         });
         await renderPage({ filters, search: `?hide=${hidden}` });
 
-        expect(await screen.findByText(text)).toBeInTheDocument();
+        expect(await screen.findByText(EMPTY_FILTERED)).toBeInTheDocument();
         expect(screen.queryByText(EMPTY)).toBeNull();
       },
     );
@@ -337,6 +335,52 @@ describe('section: RatingsPage', () => {
       await renderPage({ search: '?page=5' });
 
       await waitFor(() => expect(lastReplace()).toBe(`${RATINGS_PATH}?page=2`));
+    });
+  });
+
+  describe('under a Hide', () => {
+    it('should drop a late page in one replace, and page and count every rating', async () => {
+      servePaged({
+        url: USER_RATINGS_URL,
+        body: UserRatingsResponseMock,
+        page: 3,
+        pageCount: 3,
+        itemCount: 641,
+      });
+      const { container, waitForLateRequests } = await renderPage({
+        search: '?page=3',
+        follows: true,
+      });
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
+      servePaged({ url: USER_RATINGS_URL, body: UserRatingsResponseMock });
+      await openEyeMenu();
+
+      await pressMenuCheckbox('Hide Watched');
+
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
+      await waitForLateRequests();
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${RATINGS_PATH}?hide=watched`);
+      expect(screen.queryAllByRole('navigation', { name: /^Pagination/ }))
+        .toEqual([]);
+      expect(countStat('Items')).toHaveTextContent(/^4 Items$/);
+    });
+
+    it('should settle a write once the Hide is cleared and its whole read has gone', async () => {
+      const { container, invalidate } = await renderPage({
+        search: '?hide=watched',
+        follows: true,
+      });
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
+      await openEyeMenu();
+      const { passReadGrace } = fakeReadGrace();
+
+      await pressMenuCheckbox('Hide Watched');
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
+      await passReadGrace();
+
+      await expect(invalidate(InvalidateAction.Rated('movie'))).resolves
+        .toBeUndefined();
     });
   });
 

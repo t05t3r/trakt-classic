@@ -9,12 +9,13 @@ export type TypedSortedParams<T extends string> =
     sortBy: string;
     sortHow: SortDirection;
   }
-  & Pick<PaginationParams, 'page'>
+  & Partial<PaginationParams>
   & FilterParams;
 
 export function toTypedSortedArgs<I extends object, T extends string>(
   ids: I,
-  { type, sortBy, sortHow, page, filter }: TypedSortedParams<T>,
+  { type, sortBy, sortHow, page, limit = LIST_PAGE_SIZE, filter }:
+    TypedSortedParams<T>,
 ) {
   return {
     params: {
@@ -26,7 +27,7 @@ export function toTypedSortedArgs<I extends object, T extends string>(
     query: {
       extended: 'full,images,colors',
       page,
-      limit: LIST_PAGE_SIZE,
+      limit,
       ...filter,
     },
   } as const;

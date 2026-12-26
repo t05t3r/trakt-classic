@@ -38,11 +38,13 @@ export function useAllPagesInfiniteQuery<
     props,
   ).pipe(
     tap((query) => {
-      // A failed next page would otherwise be requested again on every emission.
+      const state = client.getQueryState(props.queryKey);
+      // A page landing on a query that a write or a failed read left invalidated would mark its
+      // old pages fresh, and a failed page would be requested again on every emission.
       if (
         query.hasNextPage &&
-        !query.isFetchNextPageError &&
-        client.getQueryState(props.queryKey)?.fetchStatus === 'idle'
+        state?.isInvalidated === false &&
+        state.fetchStatus === 'idle'
       ) {
         query.fetchNextPage().catch(rethrowUnlessCancelled);
       }
