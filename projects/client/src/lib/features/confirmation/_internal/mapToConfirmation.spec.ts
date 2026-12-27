@@ -71,4 +71,14 @@ describe('mapToConfirmation', () => {
       cancelText: 'No',
     });
   });
+
+  it('should ask to delete a comment, naming no title', () => {
+    expect(mapToConfirmation({ type: ConfirmationType.DeleteComment }))
+      .toEqual({
+        title: 'Delete your comment?',
+        message: "This can't be undone.",
+        buttonText: 'Delete',
+        cancelText: 'Cancel',
+      });
+  });
 });

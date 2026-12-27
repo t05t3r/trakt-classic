@@ -1,5 +1,6 @@
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import type { Snippet } from 'svelte';
+import type { useCommentDelete } from '$lib/features/media-actions/stores/useCommentDelete.ts';
 import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
 
 export type CommentCardProps = {
@@ -14,5 +15,8 @@ export type CommentCardProps = {
   isWhole?: boolean;
   // The comment the page's address points at: its date is no link, and a reply is marked.
   isCurrent?: boolean;
-  repliesToggle?: Snippet;
+  // Deletes the comment; a reply's steps down its thread's figure too.
+  remove: ReturnType<typeof useCommentDelete>['remove'];
+  // Given whether the comment is leaving, when it takes no press.
+  repliesToggle?: Snippet<[isLeaving: boolean]>;
 };

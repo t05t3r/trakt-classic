@@ -1,3 +1,5 @@
+import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { describe, expect, it } from 'vitest';
 import {
   InvalidateAction,
@@ -47,5 +49,21 @@ describe('InvalidateAction', () => {
     const expected: InvalidateActionOptions = 'invalidate:dropped:show';
 
     expect(InvalidateAction.Drop('show')).toBe(expected);
+  });
+
+  it('should key a reaction with one key for every comment', () => {
+    const expected: InvalidateActionOptions = 'invalidate:reacted';
+
+    expect(InvalidateAction.Reacted).toBe(expected);
+  });
+
+  it("should key a change of an episode's comments by its season", () => {
+    const expected: InvalidateActionOptions =
+      'invalidate:commented_in:/shows/silo/seasons/1';
+
+    expect(
+      [SILO_SEASON_ADDRESS, SILO_EPISODE_ADDRESS]
+        .map((address) => InvalidateAction.CommentedIn(address)),
+    ).toEqual([expected, expected]);
   });
 });

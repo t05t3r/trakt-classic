@@ -1,27 +1,42 @@
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
+import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
 import { avatarImage } from '$test/beds/media/avatarImage.ts';
+import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
+import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet, tick } from 'svelte';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommentCardProps } from './_internal/CommentCardProps.ts';
 import CommentCard from './CommentCard.svelte';
 import type { CommentFacts } from '../stores/useCommentFacts.ts';
 
 type Stats = MediaComment['user']['stats'];
+
+const setLayout = fakeLayouts({
+  desktop: null,
+  phone: WELL_KNOWN_MEDIA_QUERY.mobile,
+});
 
 function commentWith(stats: Partial<Stats>): MediaComment {
   const comment = mediaComment({ id: 1 });
@@ -39,10 +54,9 @@ const WHOLLY_TAGGED: MediaComment = {
 
 const GIF_URL = 'https://static.klipy.com/ii/abc/ea/72/gif.webp';
 
-const MOVIE_FACTS: CommentFacts = { isWatched: false, hidesSpoilers: false };
-const SHOW_FACTS: CommentFacts = { ...MOVIE_FACTS, airedEpisodes: 36 };
-const WATCHED: CommentFacts = { ...MOVIE_FACTS, isWatched: true };
-const HIDDEN: CommentFacts = { ...MOVIE_FACTS, hidesSpoilers: true };
+const SHOW_FACTS: CommentFacts = { ...COMMENT_FACTS, airedEpisodes: 36 };
+const WATCHED: CommentFacts = { ...COMMENT_FACTS, isWatched: true };
+const HIDDEN: CommentFacts = { ...COMMENT_FACTS, hidesSpoilers: true };
 
 // A flagged body holding an inline spoiler.
 function flaggedMarkdown(): MediaComment {
@@ -60,14 +74,23 @@ function commentWithGif(overrides: Partial<MediaComment> = {}): MediaComment {
 }
 
 function renderCard(props: Partial<CommentCardProps> = {}) {
-  return render(CommentCard, {
-    props: {
-      comment: mediaComment({ id: 1 }),
-      placement: 'block',
-      facts: MOVIE_FACTS,
-      ...props,
+  let shown: CommentCardProps = {
+    comment: mediaComment({ id: 1 }),
+    placement: 'block',
+    facts: COMMENT_FACTS,
+    remove: () => Promise.resolve(true),
+    ...props,
+  };
+  const card = renderComponent(CommentCard, { props: shown });
+
+  return {
+    ...card,
+    // A prop left out stays as it was.
+    rerender: (next: Partial<CommentCardProps>) => {
+      shown = { ...shown, ...next };
+      return card.rerender(shown);
     },
-  });
+  };
 }
 
 function revealSpoilers() {
@@ -136,6 +159,10 @@ function hiddenWords(container: HTMLElement) {
   return [...container.querySelectorAll('.tag-hidden-words')]
     .map((words) => words.textContent);
 }
+
+beforeEach(() => {
+  setLayout('desktop');
+});
 
 describe('CommentCard', () => {
   describe('header', () => {
@@ -368,6 +395,7 @@ describe('CommentCard', () => {
           comment: commentWith({ completedCount: 30, playCount: 133 }),
           placement: 'block',
           facts: SHOW_FACTS,
+          remove: () => Promise.resolve(true),
         },
       });
 
@@ -478,7 +506,7 @@ describe('CommentCard', () => {
 
       expect(screen.getByText(/^Paragraph 1 /).closest('.is-clamped'))
         .toBeNull();
-      expect(buttonNames()).toEqual(['Share']);
+      expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
     });
 
     it('should blur a spoiler behind the Reveal Spoilers button', () => {
@@ -611,7 +639,7 @@ describe('CommentCard', () => {
 
           expect(gifContent(container)).not.toHaveClass('is-blurred');
           expect(inlineSpoilerState(container)).toBe('revealed');
-          expect(buttonNames()).toEqual(['Share']);
+          expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
         });
 
         it('should show the GIF and the words with the one press on a marked comment', async () => {
@@ -628,7 +656,7 @@ describe('CommentCard', () => {
           expect(spoilerContent(container)).not.toHaveClass('is-blurred');
           expect(gifContent(container)).not.toHaveClass('is-blurred');
           expect(inlineSpoilerState(container)).toBe('revealed');
-          expect(buttonNames()).toEqual(['Share']);
+          expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
         });
 
         it('should give a comment with a tag left open no reveal', () => {
@@ -678,7 +706,7 @@ describe('CommentCard', () => {
     });
 
     it.each(['block', 'reply'] as const)(
-      'should hold Share alone on a %s with no toggle, its glyph in the count colour',
+      'should hold React, Report and Share alone on a %s with no reactions and no toggle, the glyph of Share in the count colour',
       (placement) => {
         const { container } = renderCard({ placement });
 
@@ -686,21 +714,64 @@ describe('CommentCard', () => {
           container.querySelector<HTMLElement>('.comment-actions'),
         );
 
-        expect(buttonNames(row)).toEqual(['Share']);
+        expect(buttonNames(row)).toEqual(['React', 'Report', 'Share']);
         expect(share().querySelector('.tabler-icon-share-2'))
           .toHaveAttribute('data-color', 'count');
       },
     );
 
+    it('should hold React, then the reactions, then the toggle, Report and Share', () => {
+      renderCard({
+        comment: mediaComment({ id: 1, reactions: { like: 2, love: 5 } }),
+        repliesToggle: createRawSnippet(() => ({
+          render: () => '<button type="button">4 replies</button>',
+        })),
+      });
+
+      expect(buttonNames()).toEqual([
+        'React',
+        'Love, 5',
+        'Like, 2',
+        'All reactions',
+        '4 replies',
+        'Report',
+        'Share',
+      ]);
+    });
+
+    // The row wraps, and this box keeps the two on one line.
+    it('should hold the replies toggle and the icons in one box, apart from the reactions', () => {
+      const { container } = renderCard({
+        repliesToggle: createRawSnippet(() => ({
+          render: () => '<span>4 replies</span>',
+        })),
+      });
+      const box = container.querySelector('.comment-actions-end');
+
+      expect(box).toContainElement(screen.getByText('4 replies'));
+      expect(box).toContainElement(share());
+      expect(box).not.toContainElement(
+        screen.getByRole('button', { name: 'React' }),
+      );
+    });
+
+    it('should end a reaction panel with its row on a phone', async () => {
+      stubClientRects();
+      setLayout('phone');
+      const { container } = renderCard();
+      const row = assertDefined(
+        container.querySelector<HTMLElement>('.comment-actions'),
+      );
+      await waitForEnabled(screen.getByRole('button', { name: 'React' }));
+      placeMenuTrigger(row, { left: 10, width: 355 });
+
+      // The bed's panels are 210 wide.
+      await expectPanelLeft(await openDialogByClick('React', 'React'), 155);
+    });
+
     it('should hint Share', async () => {
       stubClientRects();
-      renderComponent(CommentCard, {
-        props: {
-          comment: mediaComment({ id: 1 }),
-          placement: 'block',
-          facts: MOVIE_FACTS,
-        },
-      });
+      renderCard();
 
       expect(await hoverTooltipLines(share())).toEqual(['Share']);
     });
@@ -806,7 +877,7 @@ describe('CommentCard', () => {
       {
         name: 'a marked comment',
         comment: flaggedMarkdown(),
-        facts: MOVIE_FACTS,
+        facts: COMMENT_FACTS,
       },
     ])(
       'should show the passages of $name with the one press, the focus on its text',
@@ -845,15 +916,15 @@ describe('CommentCard', () => {
         });
         await userEvent.click(assertDefined(revealSpoilers()));
 
-        await rerender({ facts: MOVIE_FACTS });
+        await rerender({ facts: COMMENT_FACTS });
 
         expect(container.querySelector('.is-blurred')).not.toBeInTheDocument();
-        expect(buttonNames()).toEqual(['Share']);
+        expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
 
         await rerender({ facts: HIDDEN });
 
         expect(container.querySelector('.is-blurred')).not.toBeInTheDocument();
-        expect(buttonNames()).toEqual(['Share']);
+        expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
       });
 
       it('should blur the passage and the GIF alone of a comment never shown', async () => {
@@ -862,7 +933,7 @@ describe('CommentCard', () => {
           facts: HIDDEN,
         });
 
-        await rerender({ facts: MOVIE_FACTS });
+        await rerender({ facts: COMMENT_FACTS });
 
         expect(revealSpoilers()).not.toBeInTheDocument();
         expect(inlineSpoilerState(container)).toBe('concealed');
@@ -897,7 +968,7 @@ describe('CommentCard', () => {
 
           expect(spoilerContent(container)).not.toHaveClass('is-blurred');
           expect(spoilerContent(container)).not.toHaveAttribute('inert');
-          expect(buttonNames()).toEqual(['Share']);
+          expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
           expect(drawnTags(container).includes('Spoilers')).toBe(tag);
         },
       );
@@ -931,7 +1002,7 @@ describe('CommentCard', () => {
         );
 
         await rerender({ facts: WATCHED });
-        await rerender({ facts: MOVIE_FACTS });
+        await rerender({ facts: COMMENT_FACTS });
 
         expect(before).toBe(true);
         expect(spoilerContent(container)).not.toHaveClass('is-blurred');
@@ -945,7 +1016,7 @@ describe('CommentCard', () => {
         const before = inlineSpoilerState(container);
 
         await rerender({ facts: WATCHED });
-        await rerender({ facts: MOVIE_FACTS });
+        await rerender({ facts: COMMENT_FACTS });
 
         expect(before).toBe('concealed');
         expect(inlineSpoilerState(container)).toBe('revealed');
@@ -1004,4 +1075,97 @@ describe('CommentCard', () => {
         .toHaveAttribute('data-placement', placement);
     },
   );
+
+  describe('Report', () => {
+    it("should stand before Share on another's comment alone", async () => {
+      const { rerender } = renderCard({ comment: mediaComment({ id: 8 }) });
+      const others = buttonNames();
+
+      await rerender({ comment: mediaComment({ id: 7, variant: 'own' }) });
+
+      expect(others).toEqual(['React', 'Report', 'Share']);
+      expect(buttonNames()).not.toContain('Report');
+    });
+
+    it('should not show while the viewer is not known', () => {
+      renderCard({ facts: { ...COMMENT_FACTS, viewerId: undefined } });
+
+      expect(buttonNames()).toEqual(['React', 'Share']);
+    });
+  });
+
+  describe('Delete', () => {
+    const OWN = mediaComment({ id: 7, variant: 'own' });
+    const bin = () => screen.getByRole('button', { name: 'Delete' });
+    const question = () =>
+      screen.findByRole('dialog', { name: 'Delete your comment?' });
+
+    it("should stand before Share on the viewer's own comment alone", async () => {
+      const { rerender } = renderCard({ comment: OWN });
+      const own = buttonNames();
+
+      await rerender({ comment: mediaComment({ id: 8 }) });
+
+      expect(own).toEqual(['React', 'Delete', 'Share']);
+      expect(buttonNames()).not.toContain('Delete');
+    });
+
+    it('should not show while the viewer is not known', () => {
+      renderCard({
+        comment: OWN,
+        facts: { ...COMMENT_FACTS, viewerId: undefined },
+      });
+
+      expect(buttonNames()).toEqual(['React', 'Share']);
+    });
+
+    it('should ask first, and delete nothing on Cancel', async () => {
+      const remove = vi.fn();
+      renderCard({ comment: OWN, remove });
+
+      const opener = bin();
+      await userEvent.click(opener);
+
+      expect(await question()).toHaveTextContent("This can't be undone.");
+      expect(dialogButtonLabels(await question()))
+        .toEqual(expect.arrayContaining(['Cancel', 'Delete']));
+      expect(opener).toHaveAttribute('aria-expanded', 'true');
+
+      await answerDialog('Delete your comment?', 'Cancel');
+
+      expect(remove).not.toHaveBeenCalled();
+      expect(opener).toHaveAttribute('aria-expanded', 'false');
+      await waitFor(() => expect(opener).toHaveFocus());
+    });
+
+    it("should delete the comment of the card's title once confirmed", async () => {
+      const remove = vi.fn().mockResolvedValue(true);
+      renderCard({ comment: OWN, remove });
+
+      await userEvent.click(bin());
+      await answerDialog('Delete your comment?', 'Delete');
+
+      await waitFor(() =>
+        expect(remove).toHaveBeenCalledExactlyOnceWith({
+          comment: OWN,
+          title: COMMENT_FACTS.title,
+        })
+      );
+    });
+
+    it('should say why it is blocked, and ask nothing', async () => {
+      renderCard({ comment: { ...OWN, replyCount: 1 } });
+      const blocked = screen.getByRole('button', {
+        name:
+          "Delete, Comments older than two weeks with replies can't be deleted.",
+      });
+
+      await userEvent.click(blocked);
+      await waitNegativeClaim();
+
+      expect(blocked).toHaveAttribute('aria-disabled', 'true');
+      expect(blocked).toHaveFocus();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
 });

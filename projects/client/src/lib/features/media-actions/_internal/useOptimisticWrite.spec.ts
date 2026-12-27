@@ -6,6 +6,7 @@ import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST
 import { RATE_LIMITED_TOAST } from '$mocks/data/media-actions/RATE_LIMITED_TOAST.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
 import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
+import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
 import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { lookupPendingOverride } from '$test/beds/media-actions/lookupPendingOverride.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -47,6 +48,17 @@ const SHOW_KEY: PendingOverrideKey = {
 const INVALIDATION = InvalidateAction.Rated('movie');
 const RATINGS_KEY = currentUserRatingsQuery().queryKey;
 const RATINGS_QUERY_ID = RATINGS_KEY.at(0);
+
+// The ratings are known, and the refetch a write's invalidation starts is held.
+async function renderRefetchHeld() {
+  const { run, ratings } = await renderStore(() => ({
+    ...useOptimisticWrite(),
+    ratings: useUser().ratings,
+  }));
+  await firstValueFrom(ratings.pipe(filter(Boolean)));
+
+  return { run, ...holdRequest({ method: 'get', url: RATED_MOVIES_URL }) };
+}
 
 describe('useOptimisticWrite', () => {
   afterEach(() => {
@@ -375,15 +387,7 @@ describe('useOptimisticWrite', () => {
   });
 
   it('should keep its overrides until the snapshot refetch settles', async () => {
-    const { run, ratings } = await renderStore(() => ({
-      ...useOptimisticWrite(),
-      ratings: useUser().ratings,
-    }));
-    await firstValueFrom(ratings.pipe(filter(Boolean)));
-    const { requested, release } = holdRequest({
-      method: 'get',
-      url: RATED_MOVIES_URL,
-    });
+    const { run, requested, release } = await renderRefetchHeld();
 
     const write = run({
       keys: [MOVIE_KEY],
@@ -470,6 +474,23 @@ describe('useOptimisticWrite', () => {
     expect(result).toBe(false);
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
     expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
+  });
+
+  it("should toast the write's own words for the status of its failure", async () => {
+    const { run } = await renderStore(useOptimisticWrite);
+
+    await run({
+      keys: [MOVIE_KEY],
+      value: true,
+      task: ({ onResponse }) => {
+        onResponse(new Response(null, { status: 409 }));
+        return Promise.resolve();
+      },
+      invalidation: [],
+      words: { 409: () => 'Already done.' },
+    });
+
+    expect(await toastMessages()).toEqual(['Already done.']);
   });
 
   it('should roll back without a toast after an expired Session', async () => {
@@ -696,6 +717,28 @@ describe('useOptimisticWrite', () => {
         keepUntil: 'session',
       });
     }
+
+    it('should land its override while its invalidation still reads', async () => {
+      const { run, requested, release } = await renderRefetchHeld();
+
+      const write = run({
+        keys: [MOVIE_KEY],
+        value: true,
+        task: () => Promise.resolve(),
+        invalidation: INVALIDATION,
+        keepUntil: 'session',
+      });
+      await requested;
+
+      expect(await lookupPendingOverride(MOVIE_KEY)).toMatchObject({
+        value: true,
+      });
+      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY])))
+        .toBe(false);
+
+      release();
+      expect(await write).toBe(true);
+    });
 
     it('should keep its override after a refetch that reads', async () => {
       expect(await writeUntilReload()).toBe(true);

@@ -14,9 +14,11 @@ import '$test/mocks/state.mock.ts';
 import '$test/mocks/variables.mock.ts';
 import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
 import { resetSessionExpired } from '$lib/features/auth/sessionExpired.ts';
+import { resetReplyCounts } from '$lib/features/comments/resetReplyCounts.ts';
 import { resetHideWindow } from '$lib/features/media-actions/resetHideWindow.ts';
 import { resetListLikeCounts } from '$lib/features/media-actions/resetListLikeCounts.ts';
 import { resetPendingOverrides } from '$lib/features/media-actions/resetPendingOverrides.ts';
+import { resetReactionCounts } from '$lib/features/media-actions/resetReactionCounts.ts';
 import { clearRequestLog } from '$lib/features/request-stats/requestLog.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
 import { server } from '$mocks/server.ts';
@@ -44,6 +46,10 @@ afterEach(() => resetPendingOverrides());
 afterEach(() => resetHideWindow());
 // A like count stepped at a test's end would show over the next test's read of that List.
 afterEach(() => resetListLikeCounts());
+// Reaction counts stepped at a test's end would show over the next test's read of that comment.
+afterEach(() => resetReactionCounts());
+// A reply count stepped at a test's end would show over the next test's read of that comment.
+afterEach(() => resetReplyCounts());
 // An expired Session at a test's end would reach the next test's listeners.
 afterEach(() => resetSessionExpired());
 // Every request a test sends is logged, and an unsaved entry or pending flush would outlive it.

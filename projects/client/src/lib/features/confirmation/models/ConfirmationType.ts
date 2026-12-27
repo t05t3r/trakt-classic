@@ -5,6 +5,7 @@ export const ConfirmationType = {
   RemovePlay: 'remove-play',
   WatchRemaining: 'watch-remaining',
   HideWholeShow: 'hide-whole-show',
+  DeleteComment: 'delete-comment',
 } as const;
 
 export type ConfirmationType =

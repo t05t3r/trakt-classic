@@ -14,6 +14,7 @@
     side = 'bottom',
     align,
     variant = 'default',
+    width,
     open = $bindable(false),
   }: PopoverProps = $props();
   // The content drops its own id, so the dialog carries the one the trigger's aria-controls names.
@@ -25,7 +26,7 @@
   let pressPointer = '';
 
   // Read at the close, since the parent's anchor follows its current control.
-  const ownControl = $derived(anchor ?? triggerRef);
+  const ownControl = $derived(triggerRef ?? anchor);
 
   // The cleanup releases the hold on a close and on a destroy while open.
   $effect(() => {
@@ -80,8 +81,9 @@
 
   const handleOutsidePress = ({ target }: PointerEvent) => {
     pressedControl = otherControlAt(target);
-    // bits-ui leaves a press on the anchor to a trigger, and here there is none.
-    if (!trigger) open = false;
+    // bits-ui leaves a press anywhere on the anchor to a trigger, which may be a part of it or missing.
+    if (target instanceof Node && triggerRef?.contains(target)) return;
+    open = false;
   };
 
   // The trap can hold the focus in the content through a press, so that is not taken.
@@ -128,6 +130,7 @@
             {id}
             class="trakt-popover"
             data-variant={variant}
+            style:--popover-width={width}
             role="dialog"
             aria-label={label}
           >

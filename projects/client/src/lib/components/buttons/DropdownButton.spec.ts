@@ -33,7 +33,7 @@ describe('component: DropdownButton', () => {
     },
   );
 
-  it.each(['icon', 'title'] as const)(
+  it.each(['icon', 'title', 'field'] as const)(
     'should be named by its label and show its children in the %s look',
     (variant) => {
       render(DropdownButton, {
@@ -115,6 +115,22 @@ describe('component: DropdownButton', () => {
       expect(caret?.closest("[aria-expanded='true']")).toBe(
         expanded ? button('Watchlist') : null,
       );
+    },
+  );
+
+  it.each([true, false])(
+    'should fade by a state of its own while inert, here %s',
+    (isInert) => {
+      render(DropdownButton, {
+        props: {
+          variant: 'field',
+          label: 'Watchlist',
+          isInert,
+          children: menuLabel,
+        },
+      });
+
+      expect(button('Watchlist').classList.contains('is-inert')).toBe(isInert);
     },
   );
 

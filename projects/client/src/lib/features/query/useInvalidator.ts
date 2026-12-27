@@ -116,11 +116,15 @@ function settleSnapshots(
   );
 }
 
-type SettleParams = { client: QueryClient; query: Query; isReader: boolean };
+type SettleParams = {
+  client: QueryClient;
+  query: Query;
+  refetchType: 'all' | 'active' | 'none';
+};
 
 // Its answer from before the write cleared the invalidation, so it is invalidated again once settled.
 async function invalidateOnSettle(
-  { client, query, isReader }: SettleParams,
+  { client, query, refetchType }: SettleParams,
 ): Promise<UpdateCounts> {
   await query.promise?.catch(NOOP_FN);
   const counts = countsOf(query);
@@ -128,7 +132,7 @@ async function invalidateOnSettle(
   // Any other request on its way was sent after the write, so it is joined.
   void client.invalidateQueries({
     predicate: (other) => other === query,
-    refetchType: isReader ? 'all' : 'active',
+    refetchType,
   }, { cancelRefetch: query.state.fetchMeta?.fetchMore !== undefined });
   return counts;
 }
@@ -176,12 +180,14 @@ export function useInvalidator() {
     onTheirWay
       .filter((query) => !isReader(query))
       .forEach((query) => {
-        void invalidateOnSettle({ client, query, isReader: false });
+        void invalidateOnSettle({ client, query, refetchType: 'active' });
       });
     const settles = Promise.all(
       onTheirWay
         .filter(isReader)
-        .map((query) => invalidateOnSettle({ client, query, isReader: true })),
+        .map((query) =>
+          invalidateOnSettle({ client, query, refetchType: 'all' })
+        ),
     );
     const [, settled] = await Promise.all([refetches, settles]);
     await Promise.all([
@@ -203,8 +209,23 @@ export function useInvalidator() {
     await invalidateAll([action]);
   };
 
+  // Marks every cached read of the key's query, whatever its params, to be read
+  // when next shown: none is read now, the one on screen included.
+  const markStale = (queryKey: QueryKey): void => {
+    if (client === undefined) return;
+
+    const reads = { queryKey: queryKey.slice(0, 1) };
+    const onTheirWay = client.getQueryCache()
+      .findAll({ ...reads, fetchStatus: 'fetching' });
+    void client.invalidateQueries({ ...reads, refetchType: 'none' });
+    onTheirWay.forEach((query) => {
+      void invalidateOnSettle({ client, query, refetchType: 'none' });
+    });
+  };
+
   return {
     invalidate,
     invalidateAll,
+    markStale,
   };
 }

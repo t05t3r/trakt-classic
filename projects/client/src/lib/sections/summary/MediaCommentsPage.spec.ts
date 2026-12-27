@@ -18,7 +18,9 @@ import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
+import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
 import { followShowAllLanguages } from '$test/beds/comments/followShowAllLanguages.ts';
+import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -31,6 +33,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
+import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -95,12 +98,14 @@ const serveNone = (url: string = HERETIC_COMMENTS_LIKES_URL) =>
 async function renderPage(address: TitleAddress = HERETIC_ADDRESS) {
   const page = renderComponent(MediaCommentsPage, {
     props: { address },
-    factory: useWaitForLateRequests,
+    factory: () => ({
+      waitForLateRequests: useWaitForLateRequests(),
+      removeComment: useRemoveById({ title: address }),
+    }),
   });
   await findBreadcrumb();
-  const waitForLateRequests = await page.hooks;
 
-  return { ...page, waitForLateRequests };
+  return { ...page, ...(await page.hooks) };
 }
 
 type Rendered = Awaited<ReturnType<typeof renderPage>>;
@@ -676,6 +681,133 @@ describe('section: MediaCommentsPage', () => {
       expect(lastReplace()).toBe(`${PATH}?page=8`);
       expect(message()).toBeUndefined();
       expect(frameOf(page).spinner).toBe(true);
+    });
+  });
+
+  describe('a deleted comment', () => {
+    // A title whose one comment is on the page, and whose total then reads 0.
+    async function renderOnlyComment() {
+      servePaged({
+        url: HERETIC_COMMENTS_LIKES_URL,
+        body: commentPage({ page: 1, count: 1 }),
+        pageCount: 1,
+        itemCount: 1,
+      });
+      serveCommentTotal(0);
+      const page = await renderPage();
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
+      return page;
+    }
+
+    it('should take its card out and the number down once Trakt has accepted, asking for no comments', async () => {
+      serveFirst();
+      const { removeComment, waitForLateRequests } = await renderPage();
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+      expect(queryEntry('79 Comments')).toBeInTheDocument();
+      const reads = recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
+
+      await removeComment(1);
+
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 2']));
+      expect(queryEntry('78 Comments')).toBeInTheDocument();
+      await waitForLateRequests();
+      expect(reads).toEqual([]);
+    });
+
+    it('should keep its card and the number when the delete fails', async () => {
+      serveFirst();
+      holdCommentDelete(500).release();
+      const { removeComment } = await renderPage();
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+
+      expect(await removeComment(1)).toBe(false);
+
+      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2']);
+      expect(queryEntry('79 Comments')).toBeInTheDocument();
+    });
+
+    it('should go to the page before with the only card of a later page, which is gone on the way', async () => {
+      followNavigations(PATH, '?page=2');
+      servePaged({
+        url: HERETIC_COMMENTS_LIKES_URL,
+        body: commentPage({ page: 2, count: 1 }),
+        page: 2,
+        pageCount: 2,
+        itemCount: 11,
+      });
+      const page = await renderPage();
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 11']));
+      const first = holdRequest({
+        method: 'get',
+        url: HERETIC_COMMENTS_LIKES_URL,
+        answer: () =>
+          pagedResponse({
+            body: commentPage({ page: 1 }),
+            pageCount: 1,
+            itemCount: 10,
+          }),
+      });
+
+      await page.removeComment(11);
+      await first.requested;
+
+      expect(lastReplace()).toBe(PATH);
+      expect(commentBodies()).toEqual([]);
+      expect(message()).toBeUndefined();
+      expect(frameOf(page).spinner).toBe(true);
+
+      first.release();
+      await waitFor(() => expect(commentBodies()).toHaveLength(10));
+      expect(queryEntry('10 Comments')).toBeInTheDocument();
+    });
+
+    it("should say that there are none after the title's only comment", async () => {
+      const { removeComment } = await renderOnlyComment();
+
+      await removeComment(1);
+
+      await waitFor(() => expect(message()).toBe('No comments yet.'));
+      expect(queryEntry('0 Comments')).toBeInTheDocument();
+    });
+
+    it.each([
+      { name: 'the next card', focused: 1, next: 2 },
+      { name: 'the card before after the last', focused: 2, next: 1 },
+    ])('should hand its focus to $name', async ({ focused, next }) => {
+      serveFirst();
+      const { removeComment } = await renderPage();
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+      commentShareButton(focused).focus();
+
+      await removeComment(focused);
+
+      await waitFor(() =>
+        expect(document.activeElement)
+          .toHaveAttribute('href', `/comments/${next}`)
+      );
+    });
+
+    it('should hand the focus of the last card to the box around the cards', async () => {
+      const { removeComment } = await renderOnlyComment();
+      commentShareButton(1).focus();
+
+      await removeComment(1);
+
+      await waitFor(() => expect(message()).toBe('No comments yet.'));
+      expect(document.activeElement).toHaveClass('trakt-comment-cards');
+    });
+
+    it('should leave the focus the viewer moved to another card', async () => {
+      serveFirst();
+      const { removeComment } = await renderPage();
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+      commentShareButton(1).focus();
+      commentShareButton(2).focus();
+
+      await removeComment(1);
+
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 2']));
+      expect(commentShareButton(2)).toHaveFocus();
     });
   });
 

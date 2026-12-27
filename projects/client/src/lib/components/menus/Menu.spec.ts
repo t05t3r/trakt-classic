@@ -1,3 +1,4 @@
+import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
@@ -63,6 +64,54 @@ describe('component: Menu', () => {
     expect(trigger()).toHaveFocus();
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
+
+  describe('with a focus of its own on close', () => {
+    async function closedWith(
+      focusOnClose: () => HTMLElement | Nil,
+      close: () => Promise<unknown>,
+    ) {
+      render(MenuHost, { props: { onSelect: vi.fn(), focusOnClose } });
+      await openMenu();
+      await close();
+      await waitFor(() => expect(menu()).not.toBeInTheDocument());
+    }
+
+    const pick = () =>
+      userEvent.click(screen.getByRole('menuitem', { name: 'Added Date' }));
+
+    it.each([
+      { name: 'a pick', close: pick },
+      { name: 'an outside press', close: () => closeFromOutside(menu) },
+    ])('should focus it after $name', async ({ close }) => {
+      const field = mountElement('input');
+
+      await closedWith(() => field, close);
+
+      await waitFor(() => expect(field).toHaveFocus());
+    });
+
+    it.each([
+      { name: 'a pick', close: pick },
+      { name: 'an outside press', close: () => closeFromOutside(menu) },
+    ])(
+      'should focus the trigger after $name while there is none',
+      async ({ close }) => {
+        await closedWith(() => undefined, close);
+
+        await waitFor(() => expect(trigger()).toHaveFocus());
+      },
+    );
+  });
+
+  it.each([true, false])(
+    'should mark a menu as wide as its trigger at isTriggerWide %s',
+    async (isTriggerWide) => {
+      render(MenuHost, { props: { onSelect: vi.fn(), isTriggerWide } });
+
+      expect((await openMenu()).hasAttribute('data-trigger-wide'))
+        .toBe(isTriggerWide);
+    },
+  );
 
   it('should stay open after an item that keeps it open', async () => {
     const onSelect = vi.fn();

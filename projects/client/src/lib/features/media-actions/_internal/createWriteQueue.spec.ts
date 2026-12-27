@@ -116,6 +116,13 @@ describe('createWriteQueue', () => {
       },
     );
 
+    it('should give the status of the answer that failed the write', async () => {
+      const { queue } = setup();
+
+      await expect(queue.enqueue(answering({ status: 409 }).task))
+        .rejects.toMatchObject({ class: 'failed', status: 409 });
+    });
+
     it('should reject a task that records a 500 and resolves with class failed', async () => {
       const { queue } = setup();
 

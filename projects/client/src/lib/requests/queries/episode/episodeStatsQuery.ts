@@ -1,5 +1,6 @@
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { api, type ApiParams } from '$lib/requests/api.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { EpisodeStatsSchema } from '$lib/requests/models/EpisodeStats.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { mapToEpisodeStats } from '$lib/requests/_internal/mapToEpisodeStats.ts';
@@ -28,7 +29,9 @@ const episodeStatsRequest = (
 
 export const episodeStatsQuery = defineQuery({
   key: 'episodeStats',
-  invalidations: [],
+  invalidations: ({ slug, season, episode }) => [
+    InvalidateAction.Commented({ type: 'episode', slug, season, episode }),
+  ],
   dependencies: (params) => [params.slug, params.season, params.episode],
   request: episodeStatsRequest,
   mapper: (response) => mapToEpisodeStats(response.body),

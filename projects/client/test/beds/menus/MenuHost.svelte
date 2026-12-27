@@ -9,21 +9,23 @@
     count?: ComponentProps<typeof MenuItem>['count'];
   } & Pick<
     ComponentProps<typeof Menu>,
-    'align' | 'isEndInset' | 'isInert' | 'isLimited'
+    | 'align'
+    | 'focusOnClose'
+    | 'isEndInset'
+    | 'isInert'
+    | 'isLimited'
+    | 'isTriggerWide'
   >;
 
   const {
     onSelect,
     checked,
     count,
-    align,
-    isEndInset,
-    isInert,
-    isLimited,
+    ...menu
   }: MenuHostProps = $props();
 </script>
 
-<Menu label="Sort by" {align} {isEndInset} {isInert} {isLimited}>
+<Menu label="Sort by" {...menu}>
   {#snippet trigger({ props })}
     <button type="button" {...props}>Rank</button>
   {/snippet}

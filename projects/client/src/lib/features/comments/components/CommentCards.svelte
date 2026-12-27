@@ -1,5 +1,8 @@
 <script lang="ts">
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
+  import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
+  import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+  import { createCommentRetention } from '../createCommentRetention.ts';
   import type { CommentCardsProps } from './_internal/CommentCardsProps.ts';
   import CommentCells from './CommentCells.svelte';
   import CommentsEmpty from './CommentsEmpty.svelte';
@@ -7,16 +10,27 @@
   const { status, language, describedBy, max }: CommentCardsProps = $props();
 
   let cards: HTMLElement | undefined = $state();
+
+  const { isDeleted } = useDeletedComments();
+
+  // A page on its way holds the cards of the last read, which may have been deleted since.
+  const toShown = (comments: ReadonlyArray<MediaComment>) =>
+    comments.filter(({ id }) => !$isDeleted(id)).slice(0, max);
+
+  const track = createCommentRetention({
+    body: () => cards,
+    update: () => status,
+  });
 </script>
 
 <!-- The caller shows the loading, so its menus stay put. -->
-<div class="trakt-comment-cards" bind:this={cards}>
+<div class="trakt-comment-cards" bind:this={cards} {@attach track}>
   <StatusFrame {status} {describedBy} hasSpinner={false} fallback={cards}>
     {#snippet empty()}
       <CommentsEmpty {language} fallback={cards} />
     {/snippet}
     {#snippet children(cells)}
-      <CommentCells comments={cells.shown.slice(0, max)} facts={cells.facts} />
+      <CommentCells comments={toShown(cells.shown)} facts={cells.facts} />
     {/snippet}
   </StatusFrame>
 </div>

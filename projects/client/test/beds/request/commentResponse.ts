@@ -1,3 +1,4 @@
+import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
 import type { CommentResponse } from '@trakt/api';
 
 export type CommentVariant =
@@ -7,7 +8,8 @@ export type CommentVariant =
   | 'long'
   | 'markdown'
   | 'xss'
-  | 'gravatar';
+  | 'gravatar'
+  | 'own';
 
 export type CommentResponseParams = {
   id: number;
@@ -47,6 +49,11 @@ const VARIANTS: Readonly<
   long: (comment) => ({ ...comment, comment: LONG_BODY }),
   markdown: (comment) => ({ ...comment, comment: MARKDOWN_BODY }),
   xss: (comment) => ({ ...comment, comment: XSS_BODY }),
+  // Written by the mocked viewer.
+  own: (comment) => ({
+    ...comment,
+    user: { ...comment.user, ids: { ...comment.user.ids, trakt: VIEWER_ID } },
+  }),
   gravatar: (comment) => ({
     ...comment,
     user: { ...comment.user, images: { avatar: { full: GRAVATAR } } },

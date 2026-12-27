@@ -32,12 +32,10 @@ export function createCellRetention(
       cells.slice(0, index).filter(isConnected).at(-1);
 
   // A control that cannot take the focus leaves it to the retention's fallback.
-  const focusOn = (
-    control: HTMLElement | undefined,
-    options?: FocusOptions,
-  ) => {
+  const focusOn = (control: HTMLElement | undefined) => {
     if (!control) return false;
-    control.focus(options);
+    // The page keeps its scroll, since the user may have scrolled on meanwhile.
+    control.focus({ preventScroll: true });
     return document.activeElement === control;
   };
 
@@ -51,13 +49,8 @@ export function createCellRetention(
     // Focus moved elsewhere was moved on purpose.
     if (active !== document.body && !region.contains(active)) return false;
 
-    // The page keeps its scroll, since the user may have scrolled on meanwhile.
-    if (region.isConnected) {
-      return focusOn(firstTabbable(region), { preventScroll: true });
-    }
-
-    const neighbour = neighbourOf(index);
-    return focusOn(neighbour && firstTabbable(neighbour));
+    const cell = region.isConnected ? region : neighbourOf(index);
+    return focusOn(cell && firstTabbable(cell));
   };
 
   const retention = createFlyoutRetention({

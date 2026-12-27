@@ -1,5 +1,6 @@
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
+import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -17,6 +18,9 @@ const REPLIES = [commentResponse({ id: 2 }), commentResponse({ id: 3 })];
 function readReplies() {
   return renderStore(() => ({
     status: useCommentReplies(REPLIED_COMMENT_ID),
+    remove: useRemoveById({
+      parent: () => ({ id: REPLIED_COMMENT_ID, replyCount: REPLIES.length }),
+    }),
     waitForLateRequests: useWaitForLateRequests(),
   }));
 }
@@ -58,5 +62,17 @@ describe('store: useCommentReplies', () => {
     await waitForLateRequests();
 
     expect(second).not.toHaveBeenCalled();
+  });
+
+  it('should leave out each deleted reply, and read as ready still once none is left', async () => {
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+    const { status, remove } = await readReplies();
+    await nextOf(status, 'ready');
+
+    await remove(2);
+    expect(idsOf((await nextOf(status, 'ready')).data)).toEqual([3]);
+
+    await remove(3);
+    expect(await nextOf(status, 'ready')).toEqual({ kind: 'ready', data: [] });
   });
 });

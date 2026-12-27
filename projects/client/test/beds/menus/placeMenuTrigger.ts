@@ -1,5 +1,5 @@
 import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
-import { vi } from 'vitest';
+import { placeElement } from './placeElement.ts';
 
 type MenuTriggerPlace = { left?: number; width?: number };
 
@@ -9,6 +9,5 @@ export function placeMenuTrigger(
   { left = 325, width = 45 }: MenuTriggerPlace = {},
 ) {
   stubRowLayout({ itemWidth: 210, viewWidth: 375 });
-  vi.spyOn(trigger, 'getBoundingClientRect')
-    .mockReturnValue(new DOMRect(left, 0, width, 0));
+  placeElement(trigger, { left, width });
 }

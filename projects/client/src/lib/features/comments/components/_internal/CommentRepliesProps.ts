@@ -9,4 +9,6 @@ export type CommentRepliesProps = {
   describedBy: string;
   // The id of the comment the page's address points at.
   currentId?: number;
+  // Told the replies each time they are read, or one of them is deleted.
+  onload: (replies: ReadonlyArray<MediaComment>) => void;
 };

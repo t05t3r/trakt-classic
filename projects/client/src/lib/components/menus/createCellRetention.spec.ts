@@ -3,7 +3,7 @@ import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import PosterGridRetentionHost from '$test/beds/media/PosterGridRetentionHost.svelte';
 import { numberedPosters } from '$test/beds/pagination/numberedPosters.ts';
 import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 async function removeFocusedLast(
   { emulate, fallback }: { emulate: () => void; fallback: HTMLElement },
@@ -26,6 +26,28 @@ describe('createCellRetention', () => {
       await removeFocusedLast({ emulate, fallback });
 
       expect(fallback).toHaveFocus();
+    },
+  );
+
+  it.each([
+    { name: 'the next card', removed: 2, neighbour: 3 },
+    { name: 'the card before after the last', removed: 3, neighbour: 2 },
+  ])(
+    'should keep the page where it was scrolled when a card that leaves hands the focus to $name',
+    async ({ removed, neighbour }) => {
+      const items = numberedPosters(3);
+      const { rerender } = render(PosterGridRetentionHost, {
+        props: { items },
+      });
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+      onTestFinished(() => void focus.mockRestore());
+
+      screen.getByRole('button', { name: `Poster ${removed}` }).focus();
+      await rerender({ items: items.filter(({ id }) => id !== removed) });
+
+      expect(screen.getByRole('button', { name: `Poster ${neighbour}` }))
+        .toHaveFocus();
+      expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
     },
   );
 });

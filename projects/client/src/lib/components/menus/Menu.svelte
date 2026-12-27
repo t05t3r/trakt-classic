@@ -16,6 +16,8 @@
     isEndInset = false,
     isInert = false,
     isLimited = false,
+    isTriggerWide = false,
+    focusOnClose,
   }: MenuProps = $props();
   // The content drops its own id, so the menu element carries the one the
   // trigger's aria-controls names.
@@ -49,11 +51,13 @@
   });
 
   // bits-ui returns focus to the trigger after every close but an outside one.
-  const returnFocusAfterOutsideClose = (event: Event) => {
-    if (!closedOutside) return;
+  const settleFocus = (event: Event) => {
+    const target = focusOnClose?.() ?? (closedOutside ? triggerRef : undefined);
     closedOutside = false;
+    if (!target) return;
+
     event.preventDefault();
-    triggerRef?.focus({ preventScroll: true });
+    target.focus({ preventScroll: true });
   };
 </script>
 
@@ -74,7 +78,7 @@
       {collisionPadding}
       {dir}
       onInteractOutside={() => (closedOutside = true)}
-      onCloseAutoFocus={returnFocusAfterOutsideClose}
+      onCloseAutoFocus={settleFocus}
     >
       {#snippet child({ wrapperProps, props })}
         <div {...wrapperProps}>
@@ -83,6 +87,7 @@
             {id}
             class="trakt-menu"
             data-limited={isLimited || undefined}
+            data-trigger-wide={isTriggerWide || undefined}
             data-end-inset={isEndInset || undefined}
           >
             {@render children()}
@@ -118,6 +123,10 @@
         var(--menu-available-height),
         var(--dropdown-limit-height)
       );
+    }
+
+    &[data-trigger-wide] {
+      width: var(--bits-dropdown-menu-anchor-width);
     }
   }
 </style>

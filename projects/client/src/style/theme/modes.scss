@@ -217,6 +217,12 @@
     var(--color-action-collect) 80%,
     var(--shade-930)
   );
+  --color-reaction-own-text: #4dbbe8;
+  --color-reaction-own-fill: color-mix(
+    in srgb,
+    var(--color-reaction-own-text) 14%,
+    var(--color-control-fill)
+  );
   --color-poster-stack-stripe: var(--shade-850);
   --color-poster-stack-slot: var(--shade-880);
   --color-segment-bar-border: rgb(255 255 255 / 28%);
@@ -305,6 +311,9 @@
   --font-size-stat-sm: var(--ni-14);
   --font-size-stats-strip: var(--ni-14);
   --font-size-subnav-stat: var(--font-size-small);
+  --font-size-reaction-button: var(--ni-13);
+  --font-size-reaction-row: var(--ni-18);
+  --font-size-reaction-pick: var(--ni-22);
   --segment-bar-padding-inline: var(--ni-8);
   --segment-bar-slash-margin: var(--ni-neg-4);
   --toolbar-stat-gap: var(--ni-15);
@@ -452,6 +461,7 @@
   --clamp-max-height: var(--ni-200);
   --clamp-shade-height: var(--ni-40);
   --comment-clamp-height: var(--ni-240);
+  --reaction-panel-width: var(--ni-340);
   --season-clamp-height: var(--ni-60);
   --season-clamp-shade: var(--ni-20);
   --rank-badge-size: var(--ni-22);

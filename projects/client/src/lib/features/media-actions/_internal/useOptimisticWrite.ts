@@ -1,6 +1,7 @@
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
 import type { QueryKey } from '@tanstack/query-core';
+import type { WriteStatusWords } from '../WriteStatusWords.ts';
 import type { WriteTask } from './createWriteQueue.ts';
 import { getWriteQueueContext } from './getWriteQueueContext.ts';
 import { notifyWriteFailure } from './notifyWriteFailure.ts';
@@ -22,6 +23,7 @@ export type OptimisticWrite = {
   supersede?: boolean;
   // The queries the store's readers fall back to: a landed write stays shown until each reads.
   keepUntil?: ReadonlyArray<QueryKey> | 'session';
+  words?: WriteStatusWords;
 };
 
 type BoundArgs = Pick<
@@ -36,7 +38,7 @@ export function useOptimisticWrite() {
 
   // Resolves true once the write lands; false when refused, superseded or rolled back.
   const run = async (
-    { keys, value, task, invalidation, supersede = true, keepUntil }:
+    { keys, value, task, invalidation, supersede = true, keepUntil, words }:
       OptimisticWrite,
   ): Promise<boolean> => {
     // Check and set before the first await, so no other write can slip between.
@@ -55,8 +57,8 @@ export function useOptimisticWrite() {
     // A write superseded after it posted moves nothing: keep and dropKept act on a write's own entry.
     const settle = async (actions: InvalidateActionOptions[]) => {
       if (keepUntil === 'session') {
-        await invalidateAll(actions);
         ownKeys.forEach((key) => pendingOverrides.keep(key));
+        await invalidateAll(actions);
         return;
       }
 
@@ -95,7 +97,7 @@ export function useOptimisticWrite() {
       await settle([invalidation].flat());
       return true;
     } catch (error) {
-      notifyWriteFailure(error);
+      notifyWriteFailure(error, words);
       return false;
     } finally {
       ownKeys.forEach((key) => pendingOverrides.clear(key));

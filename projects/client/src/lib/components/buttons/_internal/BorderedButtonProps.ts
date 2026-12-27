@@ -10,6 +10,10 @@ export type BorderedButtonProps =
   & SharedButtonProps
   & HideableLabel
   & {
+    // Where the name must say more than the text it draws.
+    accessibleName?: string;
+    // `'own'` lights the button for a mark the viewer gave.
+    look?: 'own';
     glyphColor?: 'count' | 'help' | 'tertiary';
     // A formatted count before the label, as in '2 replies'. It stays on a phone.
     figure?: string;

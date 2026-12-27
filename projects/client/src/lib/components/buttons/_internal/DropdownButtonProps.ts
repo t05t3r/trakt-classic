@@ -7,6 +7,8 @@ type DropdownButtonFrame =
     selected?: boolean;
     // Drawn in the glyph column its menu's rows draw theirs in.
     glyph?: Snippet;
+    // Fades while its menu's `isInert` ignores input.
+    isInert?: boolean;
     children: Snippet;
   }
   & Omit<
@@ -24,9 +26,10 @@ type DropdownButtonLook =
     count?: number;
   }
   // `icon` is a glyph at the control icon size and caret, whose box hangs past them,
-  // `title` a bare label in the font of the heading line it sits on, which wraps.
+  // `title` a bare label in the font of the heading line it sits on, which wraps,
+  // `field` the box of a form's field, as wide as its place.
   | {
-    variant: 'icon' | 'title';
+    variant: 'icon' | 'title' | 'field';
     // The accessible name: it carries the context and contains the visible text.
     label: string;
     prefix?: never;

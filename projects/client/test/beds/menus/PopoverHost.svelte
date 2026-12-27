@@ -2,19 +2,31 @@
   import Popover from '$lib/components/menus/Popover.svelte';
   import type { PopoverProps } from '$lib/components/menus/_internal/PopoverProps.ts';
 
-  const { side, align, variant }: Pick<
-    PopoverProps,
-    'side' | 'align' | 'variant'
-  > = $props();
+  const { side, align, variant, width, isAnchored = false }:
+    & Pick<PopoverProps, 'side' | 'align' | 'variant' | 'width'>
+    // Puts it on the "Scores" group its trigger stands in, not on the trigger.
+    & { isAnchored?: boolean } = $props();
 
   let open = $state(false);
+  let scores = $state<HTMLElement>();
 </script>
 
-<Popover label="Your rating" {side} {align} {variant} bind:open>
-  {#snippet trigger({ props })}
-    <button type="button" {...props}>Rate</button>
-  {/snippet}
+<div role="group" aria-label="Scores" bind:this={scores}>
+  <button type="button">Score</button>
+  <Popover
+    label="Your rating"
+    {side}
+    {align}
+    {variant}
+    {width}
+    anchor={isAnchored ? scores : undefined}
+    bind:open
+  >
+    {#snippet trigger({ props })}
+      <button type="button" {...props}>Rate</button>
+    {/snippet}
 
-  <button type="button">Weak</button>
-  <button type="button" onclick={() => (open = false)}>Strong</button>
-</Popover>
+    <button type="button">Weak</button>
+    <button type="button" onclick={() => (open = false)}>Strong</button>
+  </Popover>
+</div>

@@ -9,10 +9,12 @@ import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
 import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
 import { server } from '$mocks/server.ts';
+import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
+import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { idsOf } from '$test/beds/store/idsOf.ts';
@@ -29,6 +31,7 @@ async function readComments(params: Partial<UseCommentsParams> = {}) {
       language: 'en',
       ...params,
     }),
+    remove: useRemoveById(),
     waitForLateRequests: useWaitForLateRequests(),
   }));
   // Holds the read open, as a mounted block would.
@@ -133,5 +136,46 @@ describe('store: useComments', () => {
     await nextOf(status, 'ready');
 
     expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
+  });
+
+  it('should leave out a comment once Trakt has accepted its delete', async () => {
+    recordSearches(
+      HERETIC_COMMENTS_LIKES_URL,
+      commentPage({ page: 1, count: 3 }),
+    );
+    const { status, remove } = await readComments();
+    await nextOf(status, 'ready');
+
+    await remove(2);
+
+    expect(idsOf((await nextOf(status, 'ready')).data)).toEqual([1, 3]);
+  });
+
+  it('should read as empty once its only comment is deleted', async () => {
+    recordSearches(
+      HERETIC_COMMENTS_LIKES_URL,
+      commentPage({ page: 1, count: 1 }),
+    );
+    const { status, remove } = await readComments();
+    await nextOf(status, 'ready');
+
+    await remove(1);
+
+    expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
+  });
+
+  it('should keep a comment whose delete fails', async () => {
+    recordSearches(
+      HERETIC_COMMENTS_LIKES_URL,
+      commentPage({ page: 1, count: 1 }),
+    );
+    holdCommentDelete(500).release();
+    const { status, kinds, remove } = await readComments();
+    await nextOf(status, 'ready');
+
+    await remove(1);
+
+    expect(idsOf((await nextOf(status, 'ready')).data)).toEqual([1]);
+    expect(kinds).toEqual(['loading', 'ready']);
   });
 });
