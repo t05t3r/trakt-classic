@@ -26,6 +26,11 @@ const setLayout = fakeLayouts({
 const slot = (text: string) =>
   createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 
+const control = (name: string) =>
+  createRawSnippet(() => ({
+    render: () => `<button type="button">${name}</button>`,
+  }));
+
 const statsOf = createRawSnippet((figures: () => string) => ({
   render: () => `<span>${figures()}</span>`,
 }));
@@ -174,10 +179,6 @@ describe('section: SubnavToolbar', () => {
   });
 
   describe('once its start leaves', () => {
-    const control = (name: string) =>
-      createRawSnippet(() => ({
-        render: () => `<button type="button">${name}</button>`,
-      }));
     const CONTROLS = {
       start: control('Language'),
       options: control('Sort'),
@@ -222,6 +223,128 @@ describe('section: SubnavToolbar', () => {
 
       expect(document.body).toHaveFocus();
     });
+  });
+
+  describe('a pinned control', () => {
+    const SIDES = ['start', 'end'] as const;
+    const pinnedAt = (phoneSide: 'start' | 'end') => ({
+      pinned: { control: control('Pinned'), phoneSide },
+    });
+
+    it.each(SIDES)(
+      'should stand last in the start block on wider screens, whose phone side is the %s',
+      (side) => {
+        const { container } = renderToolbar(pinnedAt(side));
+
+        expect(container.querySelector('.toolbar-start'))
+          .toHaveTextContent(/^Start Pinned$/);
+        expect(root(container))
+          .toHaveTextContent(/^Stats Start Pinned Options End$/);
+      },
+    );
+
+    it('should lead the row on phones, out of the panel, for the start side', () => {
+      setLayout('mobile');
+      const { container } = renderToolbar(pinnedAt('start'));
+
+      expect(panel()).toHaveTextContent(/^Start Options$/);
+      expect(root(container))
+        .toHaveTextContent(/^Pinned Stats Start Options End$/);
+    });
+
+    it('should lead the end block on phones, out of the panel, for the end side', () => {
+      setLayout('mobile');
+      const { container } = renderToolbar(pinnedAt('end'));
+
+      expect(panel()).toHaveTextContent(/^Start Options$/);
+      expect(container.querySelector('.toolbar-end'))
+        .toHaveTextContent(/^Pinned End$/);
+    });
+
+    it('should make the end block of its own on phones when no end is given', () => {
+      setLayout('mobile');
+      const { container } = renderToolbar({
+        ...pinnedAt('end'),
+        end: undefined,
+      });
+
+      expect(container.querySelector('.toolbar-end'))
+        .toHaveTextContent(/^Pinned$/);
+    });
+
+    it.each(SIDES)(
+      'should follow the fold under a drawn toolbar, one copy at a time, from the %s side',
+      async (side) => {
+        const { container } = renderToolbar(pinnedAt(side));
+
+        setLayout('mobile');
+        await waitFor(() =>
+          expect(panel()).not.toContainElement(button('Pinned'))
+        );
+        setLayout('desktop');
+
+        await waitFor(() =>
+          expect(container.querySelector('.toolbar-start'))
+            .toContainElement(button('Pinned'))
+        );
+      },
+    );
+
+    describe('without a start', () => {
+      it('should stand in the start block on wider screens, with no gear and no options', () => {
+        const { container } = renderToolbar({
+          ...pinnedAt('start'),
+          start: undefined,
+        });
+
+        expect(screen.queryByRole('button', { name: 'Options' })).toBeNull();
+        expect(container.querySelector('.toolbar-start'))
+          .toHaveTextContent(/^Pinned$/);
+        expect(root(container)).toHaveTextContent(/^Stats Pinned End$/);
+      });
+
+      it('should mark the toolbar as having a start on wider screens, which it fills', () => {
+        const { container } = renderToolbar({
+          ...pinnedAt('start'),
+          start: undefined,
+        });
+
+        expect(root(container)).toHaveClass('has-start');
+      });
+
+      it('should stay in the row on phones, with no gear and no panel', () => {
+        setLayout('mobile');
+        const { container } = renderToolbar({
+          ...pinnedAt('start'),
+          start: undefined,
+        });
+
+        expect(screen.queryByRole('button', { name: 'Options' })).toBeNull();
+        expect(container.querySelector('.toolbar-panel')).toBeNull();
+        expect(root(container)).toHaveTextContent(/^Pinned Stats End$/);
+      });
+    });
+
+    it.each(
+      [
+        { layout: 'desktop', side: 'start' },
+        { layout: 'mobile', side: 'start' },
+        { layout: 'mobile', side: 'end' },
+      ] as const,
+    )(
+      'should keep the focus as the start leaves and comes back, at $layout on the $side side',
+      async ({ layout, side }) => {
+        setLayout(layout);
+        const { rerender } = renderToolbar(pinnedAt(side));
+        button('Pinned').focus();
+
+        await rerender({ start: undefined });
+        expect(button('Pinned')).toHaveFocus();
+
+        await rerender({ start: SLOTS.start });
+        expect(button('Pinned')).toHaveFocus();
+      },
+    );
   });
 
   describe('the panel', () => {

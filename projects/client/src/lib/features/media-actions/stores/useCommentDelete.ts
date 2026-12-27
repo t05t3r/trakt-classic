@@ -3,7 +3,7 @@ import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { deleteCommentRequest } from '$lib/requests/queries/comments/deleteCommentRequest.ts';
-import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
+import { MEDIA_COMMENTS_KEY } from '$lib/requests/queries/comments/MEDIA_COMMENTS_KEY.ts';
 import { getCommentInvalidations } from '../_internal/getCommentInvalidations.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 
@@ -21,13 +21,6 @@ export function useCommentDelete() {
   const remove = ({ comment, title }: DeleteCommentProps): Promise<boolean> => {
     // A title's own number and its pages count no reply.
     const isReply = comment.parentId !== 0;
-    // Any params do: markStale takes every read of the key's query.
-    const { queryKey } = mediaCommentsQuery({
-      target: title,
-      sort: 'newest',
-      language: 'all',
-      limit: 1,
-    });
 
     return run({
       keys: [{ action: 'deleteComment', targetKey: `${comment.id}` }],
@@ -38,7 +31,7 @@ export function useCommentDelete() {
           signal,
           onResponse: (response) => {
             // Before the card leaves, since that may bring another cached page on screen.
-            if (response.ok && !isReply) markStale(queryKey);
+            if (response.ok && !isReply) markStale(MEDIA_COMMENTS_KEY);
             onResponse(response);
           },
         }),

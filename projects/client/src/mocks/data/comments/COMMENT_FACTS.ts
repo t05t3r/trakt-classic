@@ -6,6 +6,7 @@ import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
 export const COMMENT_FACTS: CommentFacts = {
   title: HERETIC_ADDRESS,
   viewerId: VIEWER_ID,
+  commentingBlocked: false,
   isWatched: false,
   hidesSpoilers: false,
 };

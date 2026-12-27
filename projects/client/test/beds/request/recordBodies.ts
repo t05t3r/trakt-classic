@@ -3,7 +3,10 @@ import { http, HttpResponse } from 'msw';
 import { firstValueFrom, type Observable } from 'rxjs';
 
 type RecordBodiesOptions =
-  & { readonly reads?: ReadonlyArray<Observable<unknown>> }
+  & {
+    readonly method?: 'post' | 'put';
+    readonly reads?: ReadonlyArray<Observable<unknown>>;
+  }
   & (
     | { readonly status?: number; readonly answer?: never }
     | {
@@ -16,6 +19,7 @@ type RecordBodiesOptions =
 export function recordBodies(
   url: string,
   {
+    method = 'post',
     status = 200,
     answer = () => new HttpResponse(null, { status }),
     reads = [],
@@ -23,7 +27,7 @@ export function recordBodies(
 ): ReadonlyArray<unknown> {
   const bodies: unknown[] = [];
   server.use(
-    http.post(url, async ({ request }) => {
+    http[method](url, async ({ request }) => {
       // A write with no body, such as a List like, records undefined.
       const text = await request.text();
       const body: unknown = text === '' ? undefined : JSON.parse(text);

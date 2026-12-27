@@ -7,7 +7,8 @@
   import CommentCells from './CommentCells.svelte';
   import CommentsEmpty from './CommentsEmpty.svelte';
 
-  const { status, language, describedBy, max }: CommentCardsProps = $props();
+  const { status, language, describedBy, fallback }: CommentCardsProps =
+    $props();
 
   let cards: HTMLElement | undefined = $state();
 
@@ -15,10 +16,11 @@
 
   // A page on its way holds the cards of the last read, which may have been deleted since.
   const toShown = (comments: ReadonlyArray<MediaComment>) =>
-    comments.filter(({ id }) => !$isDeleted(id)).slice(0, max);
+    comments.filter(({ id }) => !$isDeleted(id));
 
   const track = createCommentRetention({
     body: () => cards,
+    fallback: () => fallback(),
     update: () => status,
   });
 </script>

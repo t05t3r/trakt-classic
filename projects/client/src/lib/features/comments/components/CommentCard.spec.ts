@@ -2,11 +2,19 @@ import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
 import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { renderBelowCommentForms } from '$test/beds/comments/renderBelowCommentForms.ts';
+import { sendComment } from '$test/beds/comments/sendComment.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
+import { COMMENT_URL } from '$mocks/data/comments/COMMENT_URL.ts';
+import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { loadedRichTextEditor } from '$test/beds/rich-text/loadedRichTextEditor.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
@@ -23,9 +31,11 @@ import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
+import { HttpResponse } from 'msw';
 import { createRawSnippet, tick } from 'svelte';
+import type { CommentResponse } from '@trakt/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CommentCardProps } from './_internal/CommentCardProps.ts';
 import CommentCard from './CommentCard.svelte';
@@ -81,7 +91,7 @@ function renderCard(props: Partial<CommentCardProps> = {}) {
     remove: () => Promise.resolve(true),
     ...props,
   };
-  const card = renderComponent(CommentCard, { props: shown });
+  const card = renderBelowCommentForms(CommentCard, { props: shown });
 
   return {
     ...card,
@@ -390,7 +400,7 @@ describe('CommentCard', () => {
 
     it('should give the episodes and the plays of a show in a tooltip of two lines', async () => {
       stubClientRects();
-      const { container } = renderComponent(CommentCard, {
+      const { container } = renderBelowCommentForms(CommentCard, {
         props: {
           comment: commentWith({ completedCount: 30, playCount: 133 }),
           placement: 'block',
@@ -506,7 +516,12 @@ describe('CommentCard', () => {
 
       expect(screen.getByText(/^Paragraph 1 /).closest('.is-clamped'))
         .toBeNull();
-      expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+      expect(buttonNames()).toEqual([
+        'React',
+        'Reply',
+        'Report',
+        'Share',
+      ]);
     });
 
     it('should blur a spoiler behind the Reveal Spoilers button', () => {
@@ -639,7 +654,12 @@ describe('CommentCard', () => {
 
           expect(gifContent(container)).not.toHaveClass('is-blurred');
           expect(inlineSpoilerState(container)).toBe('revealed');
-          expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+          expect(buttonNames()).toEqual([
+            'React',
+            'Reply',
+            'Report',
+            'Share',
+          ]);
         });
 
         it('should show the GIF and the words with the one press on a marked comment', async () => {
@@ -656,7 +676,12 @@ describe('CommentCard', () => {
           expect(spoilerContent(container)).not.toHaveClass('is-blurred');
           expect(gifContent(container)).not.toHaveClass('is-blurred');
           expect(inlineSpoilerState(container)).toBe('revealed');
-          expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+          expect(buttonNames()).toEqual([
+            'React',
+            'Reply',
+            'Report',
+            'Share',
+          ]);
         });
 
         it('should give a comment with a tag left open no reveal', () => {
@@ -706,7 +731,7 @@ describe('CommentCard', () => {
     });
 
     it.each(['block', 'reply'] as const)(
-      'should hold React, Report and Share alone on a %s with no reactions and no toggle, the glyph of Share in the count colour',
+      'should hold React, Reply, Report and Share alone on a %s with no reactions and no toggle, the glyph of Share in the count colour',
       (placement) => {
         const { container } = renderCard({ placement });
 
@@ -714,13 +739,18 @@ describe('CommentCard', () => {
           container.querySelector<HTMLElement>('.comment-actions'),
         );
 
-        expect(buttonNames(row)).toEqual(['React', 'Report', 'Share']);
+        expect(buttonNames(row)).toEqual([
+          'React',
+          'Reply',
+          'Report',
+          'Share',
+        ]);
         expect(share().querySelector('.tabler-icon-share-2'))
           .toHaveAttribute('data-color', 'count');
       },
     );
 
-    it('should hold React, then the reactions, then the toggle, Report and Share', () => {
+    it('should hold React, then the reactions, Reply, then the toggle, Report and Share', () => {
       renderCard({
         comment: mediaComment({ id: 1, reactions: { like: 2, love: 5 } }),
         repliesToggle: createRawSnippet(() => ({
@@ -733,6 +763,7 @@ describe('CommentCard', () => {
         'Love, 5',
         'Like, 2',
         'All reactions',
+        'Reply',
         '4 replies',
         'Report',
         'Share',
@@ -919,12 +950,22 @@ describe('CommentCard', () => {
         await rerender({ facts: COMMENT_FACTS });
 
         expect(container.querySelector('.is-blurred')).not.toBeInTheDocument();
-        expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+        expect(buttonNames()).toEqual([
+          'React',
+          'Reply',
+          'Report',
+          'Share',
+        ]);
 
         await rerender({ facts: HIDDEN });
 
         expect(container.querySelector('.is-blurred')).not.toBeInTheDocument();
-        expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+        expect(buttonNames()).toEqual([
+          'React',
+          'Reply',
+          'Report',
+          'Share',
+        ]);
       });
 
       it('should blur the passage and the GIF alone of a comment never shown', async () => {
@@ -938,6 +979,161 @@ describe('CommentCard', () => {
         expect(revealSpoilers()).not.toBeInTheDocument();
         expect(inlineSpoilerState(container)).toBe('concealed');
         expect(container.querySelectorAll('.is-blurred')).toHaveLength(2);
+      });
+    });
+
+    describe('once the comment is edited', () => {
+      const EDITED_AT = new Date('2024-11-10T06:21:26.000Z');
+      const TAGGED = commentWithGif({
+        comment: 'It was [spoiler]the butler[/spoiler].',
+      });
+
+      const byViewer = (comment: MediaComment): MediaComment => ({
+        ...comment,
+        user: { ...comment.user, id: VIEWER_ID },
+      });
+
+      const pencil = () => screen.getByRole('button', { name: 'Edit' });
+
+      // Sends an edit and opens a reply, so the body shows again before Trakt's answer lands.
+      async function sendHeldEdit(answer: () => Response) {
+        const held = holdResponse(answer);
+        recordBodies(COMMENT_URL, { method: 'put', answer: held.answer });
+        await draftComment(pencil());
+        await sendComment('Save');
+        await held.requested;
+        await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
+
+        return held;
+      }
+
+      function sendEdit(comment: MediaComment, updatedAt = EDITED_AT) {
+        const answer = commentResponse({ id: 1, variant: 'own' });
+
+        return sendHeldEdit(() =>
+          HttpResponse.json(
+            {
+              ...answer,
+              comment: `${comment.comment} Again.`,
+              gif: comment.gif ? { url: comment.gif } : null,
+              spoiler: comment.isSpoiler,
+              updated_at: updatedAt.toISOString(),
+              // What the answer of an edit may leave out, as it does the reactions.
+              user: { ...answer.user, images: { avatar: { full: '' } } },
+            } satisfies CommentResponse,
+          )
+        );
+      }
+
+      it('should open no second edit on any of its cards until the first has landed, then open on its text', async () => {
+        const comment = byViewer(mediaComment({ id: 1 }));
+        renderCard({ comment });
+        const first = pencil();
+        const held = await sendEdit(comment);
+
+        await userEvent.click(first);
+        await waitNegativeClaim();
+
+        expect(screen.queryByRole('form')).toBeNull();
+        expect(first).toHaveAttribute('aria-disabled', 'true');
+        const { container } = renderCard({ comment });
+        expect(within(container).getByRole('button', { name: 'Edit' }))
+          .toHaveAttribute('aria-disabled', 'true');
+
+        held.release();
+        await userEvent.click(await waitForEnabled(first));
+
+        expect((await loadedRichTextEditor()).getText())
+          .toBe('Comment 1 Again.');
+      });
+
+      it('should open on the old text once an edit has failed', async () => {
+        renderCard({ comment: byViewer(mediaComment({ id: 1 })) });
+        const held = await sendHeldEdit(() =>
+          new HttpResponse(null, { status: 422 })
+        );
+        expect(pencil()).toHaveAttribute('aria-disabled', 'true');
+
+        held.release();
+        await userEvent.click(await waitForEnabled(pencil()));
+
+        expect((await loadedRichTextEditor()).getText()).toBe('Comment 1');
+      });
+
+      it('should show the later version, the day of its change and the reactions of the read', async () => {
+        const comment = byViewer(
+          mediaComment({ id: 1, reactions: { love: 3 } }),
+        );
+        const { container } = renderCard({ comment });
+        const avatar = assertDefined(avatarImage(container)).getAttribute(
+          'src',
+        );
+
+        (await sendEdit(comment)).release();
+
+        await waitFor(() =>
+          expect(container).toHaveTextContent('Comment 1 Again.')
+        );
+        expect(container).toHaveTextContent('edited 10 Nov 2024');
+        expect(screen.getByRole('button', { name: /3/ })).toBeInTheDocument();
+        expect(avatarImage(container)).toHaveAttribute('src', avatar);
+      });
+
+      it('should keep a read later than the edit', async () => {
+        const comment = {
+          ...byViewer(mediaComment({ id: 1 })),
+          updatedAt: new Date('2024-11-12T06:21:26.000Z'),
+        };
+        const { container } = renderCard({ comment });
+
+        (await sendEdit(comment, EDITED_AT)).release();
+        await waitNegativeClaim();
+
+        expect(container).toHaveTextContent('Comment 1');
+        expect(container).not.toHaveTextContent('Again.');
+      });
+
+      it('should hide again a comment the viewer had shown', async () => {
+        const comment = byViewer(mediaComment({ id: 1, variant: 'spoiler' }));
+        const { container } = renderCard({ comment });
+        const { release } = await sendEdit(comment);
+        await userEvent.click(assertDefined(revealSpoilers()));
+        expect(revealSpoilers()).not.toBeInTheDocument();
+
+        release();
+
+        await waitFor(() => expect(container).toHaveTextContent('Again.'));
+        expect(revealSpoilers()).toBeInTheDocument();
+        expect(spoilerContent(container)).toHaveAttribute('inert');
+      });
+
+      it('should hide again a passage and a GIF the viewer had shown', async () => {
+        const comment = byViewer(TAGGED);
+        const { container } = renderCard({ comment });
+        const { release } = await sendEdit(comment);
+        for (
+          const button of screen.getAllByRole('button', {
+            name: 'Show spoiler',
+          })
+        ) await userEvent.click(button);
+        expect(container.querySelectorAll('.is-blurred')).toHaveLength(0);
+
+        release();
+
+        await waitFor(() => expect(container).toHaveTextContent('Again.'));
+        expect(container.querySelectorAll('.is-blurred')).toHaveLength(2);
+      });
+
+      it('should keep a shown spoiler in clear over a new read of the same version', async () => {
+        const comment = mediaComment({ id: 1, variant: 'spoiler' });
+        const { rerender } = renderCard({ comment });
+        await userEvent.click(assertDefined(revealSpoilers()));
+
+        await rerender({
+          comment: mediaComment({ id: 1, variant: 'spoiler' }),
+        });
+
+        expect(revealSpoilers()).not.toBeInTheDocument();
       });
     });
 
@@ -968,7 +1164,12 @@ describe('CommentCard', () => {
 
           expect(spoilerContent(container)).not.toHaveClass('is-blurred');
           expect(spoilerContent(container)).not.toHaveAttribute('inert');
-          expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+          expect(buttonNames()).toEqual([
+            'React',
+            'Reply',
+            'Report',
+            'Share',
+          ]);
           expect(drawnTags(container).includes('Spoilers')).toBe(tag);
         },
       );
@@ -1083,14 +1284,19 @@ describe('CommentCard', () => {
 
       await rerender({ comment: mediaComment({ id: 7, variant: 'own' }) });
 
-      expect(others).toEqual(['React', 'Report', 'Share']);
+      expect(others).toEqual([
+        'React',
+        'Reply',
+        'Report',
+        'Share',
+      ]);
       expect(buttonNames()).not.toContain('Report');
     });
 
     it('should not show while the viewer is not known', () => {
       renderCard({ facts: { ...COMMENT_FACTS, viewerId: undefined } });
 
-      expect(buttonNames()).toEqual(['React', 'Share']);
+      expect(buttonNames()).toEqual(['React', 'Reply', 'Share']);
     });
   });
 
@@ -1106,7 +1312,13 @@ describe('CommentCard', () => {
 
       await rerender({ comment: mediaComment({ id: 8 }) });
 
-      expect(own).toEqual(['React', 'Delete', 'Share']);
+      expect(own).toEqual([
+        'React',
+        'Reply',
+        'Edit',
+        'Delete',
+        'Share',
+      ]);
       expect(buttonNames()).not.toContain('Delete');
     });
 
@@ -1116,7 +1328,7 @@ describe('CommentCard', () => {
         facts: { ...COMMENT_FACTS, viewerId: undefined },
       });
 
-      expect(buttonNames()).toEqual(['React', 'Share']);
+      expect(buttonNames()).toEqual(['React', 'Reply', 'Share']);
     });
 
     it('should ask first, and delete nothing on Cancel', async () => {
@@ -1166,6 +1378,142 @@ describe('CommentCard', () => {
       expect(blocked).toHaveAttribute('aria-disabled', 'true');
       expect(blocked).toHaveFocus();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Reply and Edit', () => {
+    const own = (overrides: Partial<MediaComment> = {}): MediaComment => ({
+      ...mediaComment({ id: 1, variant: 'own' }),
+      comment: 'A slow and clever little film',
+      ...overrides,
+    });
+    const reply = () => screen.getByRole('button', { name: /^Reply/ });
+    const pencil = () => screen.queryByRole('button', { name: 'Edit' });
+    const form = () => screen.queryByRole('form');
+
+    it('should block Reply with its reason while Trakt has paused commenting', async () => {
+      renderCard({
+        facts: { ...COMMENT_FACTS, commentingBlocked: 'Commenting is paused.' },
+      });
+
+      await userEvent.click(reply());
+
+      expect(reply()).toHaveAccessibleName('Reply, Commenting is paused.');
+      expect(reply()).toHaveAttribute('aria-disabled', 'true');
+      expect(reply()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should leave Reply inert, with no reason, until the settings are known', async () => {
+      renderCard({ facts: { ...COMMENT_FACTS, commentingBlocked: true } });
+
+      await userEvent.click(reply());
+
+      expect(reply()).toHaveAccessibleName('Reply');
+      expect(reply()).toHaveAttribute('aria-disabled', 'true');
+      expect(reply()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should turn Reply to its open look on a press, and back on a second', async () => {
+      renderCard();
+
+      await userEvent.click(reply());
+      expect(reply()).toHaveAttribute('aria-expanded', 'true');
+
+      await userEvent.click(reply());
+      expect(reply()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it("should hold the pencil before the bin on the viewer's own card, paused or not", () => {
+      renderCard({
+        comment: own(),
+        facts: { ...COMMENT_FACTS, commentingBlocked: true },
+      });
+
+      expect(buttonNames()).toEqual([
+        'React',
+        'Reply',
+        'Edit',
+        'Delete',
+        'Share',
+      ]);
+      expect(pencil()).not.toHaveAttribute('aria-disabled');
+    });
+
+    it.each([
+      { name: "another's card", props: {} },
+      {
+        name: 'a card whose viewer is not known yet',
+        props: {
+          comment: own(),
+          facts: { ...COMMENT_FACTS, viewerId: undefined },
+        },
+      },
+    ])('should hold no pencil on $name', ({ props }) => {
+      renderCard(props);
+
+      expect(pencil()).toBeNull();
+    });
+
+    it("should open the text in the body's place, between the head and the action row", async () => {
+      const { container } = renderCard({ comment: own() });
+
+      await userEvent.click(assertDefined(pencil()));
+      const editor = await loadedRichTextEditor();
+
+      expect(form()).toHaveAccessibleName('Edit your comment');
+      expect(editor.getText()).toBe('A slow and clever little film');
+      expect(container.querySelector('.comment-body')).toBeNull();
+      expect(follows(heading(), assertDefined(form()))).toBe(true);
+      expect(follows(assertDefined(form()), reply())).toBe(true);
+      expect(pencil()).toHaveAttribute('aria-expanded', 'true');
+      expect(reply()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should bring the body back on Cancel, the focus on the pencil', async () => {
+      const { container } = renderCard({ comment: own() });
+      await userEvent.click(assertDefined(pencil()));
+      await loadedRichTextEditor();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      await waitFor(() => expect(pencil()).toHaveFocus());
+      expect(form()).toBeNull();
+      expect(container.querySelector('.comment-body'))
+        .toHaveTextContent('A slow and clever little film');
+      expect(pencil()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should show the new text and its day on Save, its spoilers hidden again, the focus on the pencil', async () => {
+      const spoiler = own({ isSpoiler: true });
+      const bodies = recordBodies(COMMENT_URL, {
+        method: 'put',
+        answer: () =>
+          HttpResponse.json({
+            ...commentResponse({ id: 1, variant: 'own' }),
+            comment: 'A slow and clever little film again',
+            spoiler: true,
+            updated_at: '2024-11-10T06:21:26.000Z',
+          }),
+      });
+      const { container } = renderCard({ comment: spoiler });
+      await userEvent.click(assertDefined(revealSpoilers()));
+      await userEvent.click(assertDefined(pencil()));
+      const editor = await loadedRichTextEditor();
+
+      editor.commands.insertContentAt(
+        editor.state.doc.content.size - 1,
+        ' again',
+      );
+      await sendComment('Save');
+
+      await waitFor(() => expect(pencil()).toHaveFocus());
+      expect(bodies).toEqual([
+        { comment: 'A slow and clever little film again', spoiler: true },
+      ]);
+      expect(container.querySelector('.comment-body'))
+        .toHaveTextContent('A slow and clever little film again');
+      expect(screen.getByText('edited 10 Nov 2024')).toBeInTheDocument();
+      expect(revealSpoilers()).toBeInTheDocument();
     });
   });
 });

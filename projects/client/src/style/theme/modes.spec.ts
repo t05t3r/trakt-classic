@@ -127,6 +127,13 @@ describe('style: modes', () => {
     expect(media).not.toContain('--avatar-size-reply');
   });
 
+  it("should make the text of a comment's form 90px high at least, at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--editor-text-min-height: var(--ni-90);');
+    expect(media).not.toContain('--editor-text-min-height');
+  });
+
   it("should cut a season row's overview on a phone at 60px, three lines, under a 20px shade", async () => {
     const root = rootBlock(await compileModes());
 
@@ -261,6 +268,24 @@ describe('style: modes', () => {
     );
     expect(root).toContain(
       '--color-mark-op-fill: color-mix( in srgb, var(--color-action-collect) 80%, var(--shade-930) );',
+    );
+  });
+
+  it("should colour the foot of a comment's field #252525 and its word chip in tints of the success colour, stronger from enough words on", async () => {
+    const root = rootBlock(await compileModes()).replace(/\s+/g, ' ');
+
+    expect(root).toContain('--color-editor-foot: var(--shade-870);');
+    expect(root).toContain(
+      '--color-words-fill: color-mix( in srgb, var(--color-success) 6%, var(--color-editor-foot) );',
+    );
+    expect(root).toContain(
+      '--color-words-border: color-mix( in srgb, var(--color-success) 22%, var(--color-control-border) );',
+    );
+    expect(root).toContain(
+      '--color-words-enough-fill: color-mix( in srgb, var(--color-success) 17%, var(--color-editor-foot) );',
+    );
+    expect(root).toContain(
+      '--color-words-enough-border: color-mix( in srgb, var(--color-success) 55%, var(--color-control-border) );',
     );
   });
 

@@ -5,8 +5,14 @@
   import type { AccentButtonProps } from './_internal/AccentButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
-  const { label, isBusy = false, blocked, type = 'button', ...rest }:
-    AccentButtonProps = $props();
+  const {
+    label,
+    glyph,
+    isBusy = false,
+    blocked,
+    type = 'button',
+    ...rest
+  }: AccentButtonProps = $props();
 
   const blockedState = $derived(toBlockedState({ label, blocked }));
 
@@ -22,12 +28,16 @@
   {...rest}
   {type}
   class="trakt-accent-button no-wrap"
+  class:has-glyph={glyph}
   class:is-blocked={blockedState.isBlocked}
   aria-label={blockedState.name}
   aria-busy={isBusy}
   {...blockedState.isBlocked || isBusy ? REFUSED_PROPS : {}}
   {@attach hint(() => blockedState.hint)}
 >
+  {#if glyph}
+    <span class="accent-button-glyph" aria-hidden="true">{@render glyph()}</span>
+  {/if}
   <span class="accent-button-label">{label}</span>
   {#if isBusy}
     <span class="accent-button-spinner"><PendingSpinner /></span>
@@ -43,12 +53,37 @@
 
     position: relative;
 
+    &.has-glyph {
+      @include heavy-heading-font;
+
+      display: inline-flex;
+      align-items: center;
+      padding-inline-start: var(--ni-10);
+      font-size: var(--font-size-text-small);
+      line-height: var(--ni-20);
+      text-transform: uppercase;
+    }
+
+    .accent-button-glyph {
+      @include control-box-glyph;
+
+      color: inherit;
+
+      :global(svg) {
+        stroke-width: var(--icon-stroke-badge);
+      }
+    }
+
+    &[aria-expanded='true'] {
+      @include control-box-raised;
+    }
+
     &[aria-busy='true'] {
       cursor: default;
     }
 
     // Not `visibility: hidden`, which would take the button's name with it.
-    &[aria-busy='true'] .accent-button-label {
+    &[aria-busy='true'] :is(.accent-button-glyph, .accent-button-label) {
       opacity: 0;
     }
 

@@ -12,6 +12,7 @@ import type {
   QueryClient,
   QueryKey,
 } from '@tanstack/query-core';
+import { queryId } from './_internal/queryId.ts';
 import { trackReaderWait } from './_internal/readerWaits.ts';
 import {
   isSnapshotCurrent,
@@ -137,6 +138,10 @@ async function invalidateOnSettle(
   return counts;
 }
 
+// invalidateQueries restarts a request on its way only for an active query holding data.
+const isRestarted = (query: Query) =>
+  query.isActive() && query.state.data !== undefined;
+
 export function useInvalidator() {
   const client = browser ? useQueryClient() : undefined;
 
@@ -163,12 +168,9 @@ export function useInvalidator() {
     const readerQueries = readers
       .map((reader) => cache.find({ queryKey: reader, exact: true }))
       .filter((query) => query !== undefined);
-    // invalidateQueries restarts a request on its way only for an active query holding data.
     const onTheirWay = cache.findAll({
       fetchStatus: 'fetching',
-      predicate: (query) =>
-        predicate(query) &&
-        (!query.isActive() || query.state.data === undefined),
+      predicate: (query) => predicate(query) && !isRestarted(query),
     });
     const isReader = (query: Query) => readerQueries.includes(query);
     const readerCounts = readerQueries
@@ -209,23 +211,32 @@ export function useInvalidator() {
     await invalidateAll([action]);
   };
 
-  // Marks every cached read of the key's query, whatever its params, to be read
-  // when next shown: none is read now, the one on screen included.
-  const markStale = (queryKey: QueryKey): void => {
+  const invalidateReads = (key: string, refetchType: 'active' | 'none') => {
     if (client === undefined) return;
 
-    const reads = { queryKey: queryKey.slice(0, 1) };
-    const onTheirWay = client.getQueryCache()
-      .findAll({ ...reads, fetchStatus: 'fetching' });
-    void client.invalidateQueries({ ...reads, refetchType: 'none' });
+    const reads = { queryKey: [queryId(key)] };
+    const onTheirWay = client.getQueryCache().findAll({
+      ...reads,
+      fetchStatus: 'fetching',
+      predicate: (query) => refetchType === 'none' || !isRestarted(query),
+    });
+    void client.invalidateQueries({ ...reads, refetchType });
     onTheirWay.forEach((query) => {
-      void invalidateOnSettle({ client, query, refetchType: 'none' });
+      void invalidateOnSettle({ client, query, refetchType });
     });
   };
+
+  // Marks every cached read of the key's query, whatever its params, to be read
+  // when next shown: none is read now, the one on screen included.
+  const markStale = (key: string): void => invalidateReads(key, 'none');
+
+  // Marks them the same way, and reads the ones on screen again now.
+  const readAgain = (key: string): void => invalidateReads(key, 'active');
 
   return {
     invalidate,
     invalidateAll,
     markStale,
+    readAgain,
   };
 }

@@ -4,6 +4,7 @@
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
   import OnwardLink from '$lib/components/headers/OnwardLink.svelte';
+  import { createCommentForms } from '$lib/features/comments/commentForms.ts';
   import CommentThread from '$lib/features/comments/components/CommentThread.svelte';
   import { createCommentRetention } from '$lib/features/comments/createCommentRetention.ts';
   import { useCommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
@@ -22,6 +23,7 @@
   const { address, total, progress, comment, currentId, info, media, href }:
     TitleCommentThreadProps = $props();
 
+  createCommentForms();
   const facts = useCommentFacts({
     title: () => address,
     media: () => media,

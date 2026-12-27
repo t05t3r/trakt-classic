@@ -1,3 +1,4 @@
+import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
 
@@ -9,6 +10,6 @@ export type CommentRepliesProps = {
   describedBy: string;
   // The id of the comment the page's address points at.
   currentId?: number;
-  // Told the replies each time they are read, or one of them is deleted.
-  onload: (replies: ReadonlyArray<MediaComment>) => void;
+  // Told each state of their read, and the replies again as one is deleted.
+  onread: (status: SectionStatus<ReadonlyArray<MediaComment>>) => void;
 };

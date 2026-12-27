@@ -3285,6 +3285,167 @@
       "default": "This can't be undone.",
       "description": "Text of the confirmation dialog shown before the viewer's own comment or reply is deleted."
     },
+    "button_text_add_comment": {
+      "default": "Add comment",
+      "description": "Button that opens the form for a new comment on a title."
+    },
+    "text_commenting_paused": {
+      "default": "Trakt has paused commenting on your account.",
+      "description": "Reason the Add comment and Reply buttons are blocked."
+    },
+    "button_text_reply": {
+      "default": "Reply",
+      "description": "Button that opens the form for a reply to a comment."
+    },
+    "button_label_edit": {
+      "default": "Edit",
+      "description": "Name and tooltip of the icon that opens the form for changing the viewer's own comment or reply."
+    },
+    "header_add_comment": {
+      "default": "Add your comment",
+      "description": "Title of the form for a new comment."
+    },
+    "header_reply_to": {
+      "default": "Reply to {name}",
+      "description": "Title of the form for a reply.",
+      "variables": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the author of the comment replied to."
+        }
+      }
+    },
+    "header_edit_comment": {
+      "default": "Edit your comment",
+      "description": "Title of the form that changes the viewer's own comment or reply."
+    },
+    "text_comment_form_hint": {
+      "default": "Write at least {minimum} words, keep it respectful, and mark anything that spoils the story.",
+      "description": "Hint under the title of the form for a comment or a reply.",
+      "variables": {
+        "minimum": {
+          "type": "string",
+          "description": "The fewest words a comment may have, 5.",
+          "required": true
+        }
+      }
+    },
+    "text_comment_form_hint_gif": {
+      "default": "Keep it respectful, and mark anything that spoils the story.",
+      "description": "Hint under the title of the form that changes a comment with a GIF, which needs no words."
+    },
+    "label_your_comment": {
+      "default": "Your comment",
+      "description": "Accessible name of the text field of a new or a changed comment."
+    },
+    "label_your_reply": {
+      "default": "Your reply",
+      "description": "Accessible name of the text field of a reply."
+    },
+    "text_comment_form_placeholder": {
+      "default": "Write a comment...",
+      "description": "Placeholder of the text field in the form for a comment or a reply."
+    },
+    "label_text_formatting": {
+      "default": "Formatting",
+      "description": "Accessible name of the row of tools that format the text of a comment."
+    },
+    "button_label_format_bold": {
+      "default": "Bold",
+      "description": "Name and tooltip of the tool that makes the selected words bold."
+    },
+    "button_label_format_italic": {
+      "default": "Italic",
+      "description": "Name and tooltip of the tool that makes the selected words italic."
+    },
+    "button_label_format_strikethrough": {
+      "default": "Strikethrough",
+      "description": "Name and tooltip of the tool that strikes the selected words through."
+    },
+    "button_label_format_spoiler": {
+      "default": "Spoiler",
+      "description": "Name and tooltip of the tool that marks the selected words as a spoiler."
+    },
+    "button_label_format_list": {
+      "default": "List",
+      "description": "Name and tooltip of the tool that turns the line into a bulleted list."
+    },
+    "button_label_format_quote": {
+      "default": "Quote",
+      "description": "Name and tooltip of the tool that turns the line into a quote."
+    },
+    "button_text_markdown": {
+      "default": "Markdown",
+      "description": "Toggle that shows the text of a comment as its Markdown source. Markdown is a proper name."
+    },
+    "tooltip_text_markdown_blocked": {
+      "default": "The editor can't show this text without changing it.",
+      "description": "Reason the Markdown toggle is blocked, when the formatted view would lose part of the text."
+    },
+    "text_comment_words_short": {
+      "default": "<b>{count}/{minimum}</b> words",
+      "description": "Count of the words in a comment while it has fewer than the 5 it needs, as in '2/5 words'. Keep the <b> tags around the figure.",
+      "variables": {
+        "count": {
+          "type": "string",
+          "description": "Number of words written, from 0 to 4."
+        },
+        "minimum": {
+          "type": "string",
+          "description": "The fewest words a comment may have, 5.",
+          "required": true
+        }
+      }
+    },
+    "text_comment_words_enough": {
+      "default": "<b>{count}</b> words",
+      "description": "Count of the words in a comment from 5 words on. Keep the <b> tags around the figure.",
+      "variables": {
+        "count": {
+          "type": "string",
+          "description": "Formatted number of words written."
+        }
+      }
+    },
+    "button_text_post": {
+      "default": "Post",
+      "description": "Button that sends a new comment or a reply."
+    },
+    "button_text_save": {
+      "default": "Save",
+      "description": "Button that sends the changed text of a comment or a reply."
+    },
+    "error_text_comment_too_short": {
+      "default": "Comments need at least {minimum} words.",
+      "description": "Line in the form when Trakt refuses a comment for having too few words.",
+      "variables": {
+        "minimum": {
+          "type": "string",
+          "description": "The fewest words a comment may have, 5.",
+          "required": true
+        }
+      }
+    },
+    "error_text_comment_gone": {
+      "default": "This comment is no longer there.",
+      "description": "Line in the form when the comment replied to has been deleted."
+    },
+    "confirmation_title_discard_changes": {
+      "default": "Discard your changes?",
+      "description": "Title of the confirmation dialog shown before the text written in a form is lost."
+    },
+    "warning_prompt_discard_changes": {
+      "default": "Your unsaved changes will be lost.",
+      "description": "Text of the confirmation dialog shown before the text written in a form is lost."
+    },
+    "button_text_discard": {
+      "default": "Discard",
+      "description": "Button of the confirmation dialog that throws the written text away."
+    },
+    "button_text_keep_writing": {
+      "default": "Keep writing",
+      "description": "Button of the confirmation dialog that returns to the written text."
+    },
     "confirmation_title_hide_whole_show": {
       "default": "Hide the whole show?",
       "description": "Title of the confirmation dialog shown before a hide of seasons from the user's progress that would leave the show no visible season with an aired episode."

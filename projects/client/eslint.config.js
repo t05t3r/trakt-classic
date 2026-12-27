@@ -88,9 +88,10 @@ export default ts.config(
       'no-restricted-syntax': [
         'error',
         {
-          'selector': 'ImportExpression',
+          'selector':
+            'ImportExpression:matches([source.type!="Literal"], [source.value=/\\.(svelte|s?css)$/])',
           'message':
-            "A lazy import() outside SvelteKit's loaders needs a reload-once vite:preloadError handler in hooks.client.ts first.",
+            "Import only a module by its literal path lazily: the reload for a stale chunk can't tell a lazy component's stylesheet from a route's.",
         },
       ],
     },
@@ -149,9 +150,12 @@ export default ts.config(
     },
   },
   {
-    files: ['src/lib/features/view-params/stores/useViewParam.ts'],
+    files: [
+      'src/lib/features/comments/commentForms.ts',
+      'src/lib/features/view-params/stores/useViewParam.ts',
+    ],
     'rules': {
-      // A copy of page.url is already resolved; resolve() takes a route ID.
+      // A navigation's own URL, or a copy of page.url, is already resolved; resolve() takes a route ID.
       'svelte/no-navigation-without-resolve': ['error', {
         'ignoreGoto': true,
       }],

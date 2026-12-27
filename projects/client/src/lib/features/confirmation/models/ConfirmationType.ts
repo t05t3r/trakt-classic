@@ -6,6 +6,7 @@ export const ConfirmationType = {
   WatchRemaining: 'watch-remaining',
   HideWholeShow: 'hide-whole-show',
   DeleteComment: 'delete-comment',
+  DiscardChanges: 'discard-changes',
 } as const;
 
 export type ConfirmationType =

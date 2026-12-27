@@ -1,5 +1,5 @@
 import { toShowPath } from '$lib/requests/_internal/toShowPath.ts';
-import { toTitlePath } from '$lib/requests/_internal/toTitlePath.ts';
+import { toTitlePath } from '$lib/requests/toTitlePath.ts';
 import type { MediaType } from './MediaType.ts';
 import type { TargetMediaType } from './TargetMediaType.ts';
 import type { TitleAddress } from './TitleAddress.ts';

@@ -9,6 +9,6 @@ export type CommentCardsProps = {
   language: CommentLanguage;
   // The id of what describes the retry.
   describedBy?: string;
-  // The most cards shown; every comment read by default.
-  max?: number;
+  // Takes the focus of the last card once it is deleted.
+  fallback: () => HTMLElement | undefined;
 };

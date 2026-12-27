@@ -13,6 +13,8 @@ const PARAMS: UseCommentsParams = {
   target: HERETIC_ADDRESS,
   sort: 'likes',
   language: 'en',
+  max: 10,
+  hasNone: () => false,
 };
 
 // The invalidation hook fires once per query id per module, so this probe needs a module where it has seen none.

@@ -2,14 +2,19 @@ import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
+import { COMMENT_REPLIES_KEY } from '$lib/requests/queries/comments/COMMENT_REPLIES_KEY.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { server } from '$mocks/server.ts';
+import { answerNewComment } from '$test/beds/comments/answerNewComment.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { commentCard } from '$test/beds/comments/commentCard.ts';
+import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
+import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { renderBelowCommentForms } from '$test/beds/comments/renderBelowCommentForms.ts';
+import { sendComment } from '$test/beds/comments/sendComment.ts';
+import { waitForCardFocus } from '$test/beds/comments/waitForCardFocus.ts';
 import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { observeMutations } from '$test/beds/dom/observeMutations.ts';
@@ -18,6 +23,7 @@ import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -25,13 +31,16 @@ import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { loadedRichTextEditor } from '$test/beds/rich-text/loadedRichTextEditor.ts';
 import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { act, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { REPLIES_LIMIT } from '../stores/REPLIES_LIMIT.ts';
 import type { CommentThreadProps } from './_internal/CommentThreadProps.ts';
 import CommentThread from './CommentThread.svelte';
 
@@ -46,7 +55,7 @@ function renderThread(
   props: Partial<CommentThreadProps> = {},
 ) {
   const comment = commentWithReplies(replyCount);
-  const thread = renderComponent(CommentThread, {
+  const thread = renderBelowCommentForms(CommentThread, {
     props: { comment, facts: COMMENT_FACTS, ...props },
     factory: () => ({
       waitForLateRequests: useWaitForLateRequests(),
@@ -61,9 +70,7 @@ function renderThread(
     waitForLateRequests: async () => (await thread.hooks).waitForLateRequests(),
     removeReply: async (id: number) => (await thread.hooks).removeReply(id),
     markRepliesStale: async () =>
-      (await thread.hooks).markStale(
-        commentRepliesQuery({ id: comment.id, limit: REPLIES_LIMIT }).queryKey,
-      ),
+      (await thread.hooks).markStale(COMMENT_REPLIES_KEY),
   };
 }
 
@@ -417,7 +424,12 @@ describe('component: CommentThread', () => {
   it('should offer no toggle under a comment with no replies', () => {
     renderThread(0);
 
-    expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
+    expect(buttonNames()).toEqual([
+      'React',
+      'Reply',
+      'Report',
+      'Share',
+    ]);
     expect(screen.queryByText(/replies/)).toBeNull();
     expect(screen.queryByRole('button', { name: /replies/ })).toBeNull();
   });
@@ -605,8 +617,8 @@ describe('component: CommentThread', () => {
       await answerDialog(QUESTION, 'Delete');
       await held.requested;
 
-      // React, Love, "more", the replies toggle, Delete and Share.
-      expect(statesOf(card)).toEqual(Array(6).fill('true'));
+      // React, Love, "more", Reply, the replies toggle, Edit, Delete and Share.
+      expect(statesOf(card)).toEqual(Array(8).fill('true'));
       expect(card).toHaveClass('is-leaving');
       expect(card.closest('[inert]')).toBeNull();
       expect(card.querySelector('[inert]')).toBeNull();
@@ -616,7 +628,7 @@ describe('component: CommentThread', () => {
       held.release();
 
       await waitFor(() => expect(card).not.toHaveClass('is-leaving'));
-      expect(statesOf(card)).toEqual(Array(6).fill(null));
+      expect(statesOf(card)).toEqual(Array(8).fill(null));
       expect(bin()).toHaveFocus();
       expect(await toastMessages()).toEqual(["Couldn't save. Try again."]);
     });
@@ -657,5 +669,232 @@ describe('component: CommentThread', () => {
       await waitFor(() => expect(bin()).toHaveAccessibleName('Delete'));
       expect(bin()).not.toHaveAttribute('aria-disabled');
     });
+  });
+
+  describe('Reply and Edit', () => {
+    const DISCARD = 'Discard your changes?';
+    const NEW_ID = 9;
+
+    const form = () => screen.queryByRole('form');
+    const replyTo = (id: number) =>
+      within(commentCard(id)).getByRole('button', { name: 'Reply' });
+    const standsBetween = (first: Node, second: Node) =>
+      follows(first, assertDefined(form())) &&
+      follows(assertDefined(form()), second);
+
+    const serveReply = () =>
+      recordBodies(REPLIED_COMMENT_REPLIES_URL, {
+        answer: answerNewComment({ id: NEW_ID, variant: 'own' }),
+      });
+
+    async function openForm(opener: HTMLElement) {
+      await userEvent.click(opener);
+      return loadedRichTextEditor();
+    }
+
+    it('should open the form of a reply under its card, the open replies after it', async () => {
+      await openThread(2);
+
+      await openForm(replyTo(1));
+
+      expect(form()).toHaveAccessibleName('Reply to User 1');
+      expect(standsBetween(commentCard(1), commentCard(2))).toBe(true);
+      expect(commentCard(1)).not.toContainElement(form());
+    });
+
+    it('should open a thread of none on the new reply, count it and give it the focus', async () => {
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, []);
+      serveReply();
+      renderThread(0);
+      await draftComment(replyTo(1));
+
+      await sendComment();
+
+      await waitFor(() =>
+        expect(commentBodies()).toEqual(['Comment 1', `Comment ${NEW_ID}`])
+      );
+      expect(form()).toBeNull();
+      expect(screen.getByRole('button', { name: '1 reply' }))
+        .toHaveAttribute('aria-expanded', 'true');
+      await waitForCardFocus(NEW_ID);
+    });
+
+    it('should open a folded thread with the new reply at its end, the focus on it once the others have loaded', async () => {
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+      serveReply();
+      renderThread(2);
+      await draftComment(replyTo(1));
+
+      await sendComment();
+
+      await waitFor(() =>
+        expect(commentBodies()).toEqual([
+          'Comment 1',
+          'Comment 2',
+          'Comment 3',
+          `Comment ${NEW_ID}`,
+        ])
+      );
+      expect(repliesToggle()).toHaveAccessibleName('3 replies');
+      await waitForCardFocus(NEW_ID);
+    });
+
+    it('should leave the focus where the viewer has moved it while the replies load', async () => {
+      const held = holdRequest({
+        method: 'get',
+        url: REPLIED_COMMENT_REPLIES_URL,
+        answer: () => HttpResponse.json(REPLIES),
+      });
+      serveReply();
+      renderThread(2);
+      await draftComment(replyTo(1));
+      await sendComment();
+      await waitFor(() => expect(form()).toBeNull());
+
+      const share = commentShareButton(1);
+      act(() => share.focus());
+      held.release();
+
+      await waitFor(() => expect(commentBodies()).toHaveLength(4));
+      await waitNegativeClaim();
+      expect(share).toHaveFocus();
+    });
+
+    it('should have failed replies read again, the focus back on Reply', async () => {
+      failOnce(REPLIED_COMMENT_REPLIES_URL);
+      serveReply();
+      const { waitForLateRequests } = renderThread(2);
+      await userEvent.click(repliesToggle());
+      await screen.findByRole('button', { name: 'Retry' });
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+      await draftComment(replyTo(1));
+
+      await sendComment();
+
+      await waitFor(() =>
+        expect(commentBodies()).toEqual([
+          'Comment 1',
+          'Comment 2',
+          'Comment 3',
+          `Comment ${NEW_ID}`,
+        ])
+      );
+      await waitForLateRequests();
+      expect(replyTo(1)).toHaveFocus();
+    });
+
+    it('should leave the focus on Reply when the thread it opens cannot be read', async () => {
+      server.use(http.get(REPLIED_COMMENT_REPLIES_URL, notFound));
+      serveReply();
+      renderThread(2);
+      await draftComment(replyTo(1));
+
+      await sendComment();
+
+      await screen.findByRole('button', { name: 'Retry' });
+      expect(replyTo(1)).toHaveFocus();
+    });
+
+    it('should open the form of a reply to a reply as a row after it, send it to the comment on top and end the thread with it', async () => {
+      const bodies = serveReply();
+      await openThread(2);
+
+      await draftComment(replyTo(2));
+
+      expect(form()).toHaveAccessibleName('Reply to User 2');
+      expect(standsBetween(commentCard(2), commentCard(3))).toBe(true);
+      expect(
+        screen.getAllByRole('listitem').map((row) =>
+          row.contains(form()) ? 'form' : 'reply'
+        ),
+      ).toEqual(['reply', 'form', 'reply']);
+
+      await sendComment();
+
+      await waitFor(() =>
+        expect(commentBodies()).toEqual([
+          'Comment 1',
+          'Comment 2',
+          'Comment 3',
+          `Comment ${NEW_ID}`,
+        ])
+      );
+      expect(bodies).toEqual([
+        { comment: '@user-2 I loved every single minute', spoiler: false },
+      ]);
+      expect(repliesToggle()).toHaveAccessibleName('3 replies');
+      await waitForCardFocus(NEW_ID);
+    });
+
+    it('should put the focus in the new field once a draft is discarded for another form', async () => {
+      await openThread(2);
+      await draftComment(replyTo(1));
+
+      await userEvent.click(replyTo(2));
+      await answerDialog(DISCARD, 'Discard');
+      await waitFor(() =>
+        expect(form()).toHaveAccessibleName('Reply to User 2')
+      );
+      await loadedRichTextEditor();
+
+      expect(screen.getByRole('textbox')).toHaveFocus();
+      expect(screen.getByRole('textbox')).toHaveTextContent('@user-2');
+    });
+
+    it('should ask before the thread folds over a draft on one of its replies', async () => {
+      await openThread(2);
+      await draftComment(replyTo(2));
+
+      await userEvent.click(repliesToggle());
+      await answerDialog(DISCARD, 'Keep writing');
+
+      expect(screen.getByRole('textbox'))
+        .toHaveTextContent('I loved every single minute');
+      expect(repliesToggle()).toHaveAttribute('aria-expanded', 'true');
+
+      await userEvent.click(repliesToggle());
+      await answerDialog(DISCARD, 'Discard');
+
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
+      expect(form()).toBeNull();
+      expect(repliesToggle()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should fold under a draft on the comment on top, asking nothing', async () => {
+      await openThread(2);
+      await draftComment(replyTo(1));
+
+      await userEvent.click(repliesToggle());
+
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('textbox'))
+        .toHaveTextContent('I loved every single minute');
+    });
+
+    it.each(['Reply', 'Edit'])(
+      "should ask Delete's own question alone when a reply goes with a draft of its %s",
+      async (opener) => {
+        recordSearches(REPLIED_COMMENT_REPLIES_URL, [
+          commentResponse({ id: 2, variant: 'own' }),
+          commentResponse({ id: 3 }),
+        ]);
+        renderThread(2);
+        await userEvent.click(repliesToggle());
+        await waitFor(() => expect(commentBodies()).toHaveLength(3));
+        const card = within(commentCard(2));
+        await draftComment(card.getByRole('button', { name: opener }));
+
+        await userEvent.click(card.getByRole('button', { name: 'Delete' }));
+        await answerDialog('Delete your comment?', 'Delete');
+
+        await waitFor(() =>
+          expect(commentBodies()).toEqual(['Comment 1', 'Comment 3'])
+        );
+        expect(form()).toBeNull();
+        await waitNegativeClaim();
+        expect(screen.queryByRole('dialog')).toBeNull();
+      },
+    );
   });
 });

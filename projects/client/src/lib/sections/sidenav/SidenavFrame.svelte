@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useCollapsedSection } from '$lib/stores/useCollapsedSection.ts';
+  import { useStoredToggle } from '$lib/stores/useStoredToggle.ts';
   import { tick } from 'svelte';
   import Sidenav from './_internal/Sidenav.svelte';
   import type { SidenavFrameProps } from './_internal/SidenavFrameProps.ts';
@@ -8,7 +8,7 @@
 
   const { children, bar, ...sidenav }: SidenavFrameProps = $props();
 
-  const { isCollapsed, toggle } = useCollapsedSection(SIDENAV_COLLAPSED_KEY);
+  const { isOn: isCollapsed, toggle } = useStoredToggle(SIDENAV_COLLAPSED_KEY);
 
   let column: HTMLDivElement | undefined = $state();
 

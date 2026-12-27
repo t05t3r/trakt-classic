@@ -1,10 +1,11 @@
-import type { afterNavigate, beforeNavigate } from '$app/navigation';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import type { RouteId } from '$app/types';
+import {
+  fireHook,
+  type NavigationHook,
+} from '$test/beds/url/_internal/fireHook.ts';
+import { navigationTargetOf } from '$test/beds/url/_internal/navigationTargetOf.ts';
 import { urlAt } from '$test/beds/url/urlAt.ts';
 import type { NavigationTarget } from '@sveltejs/kit';
-import { vi } from 'vitest';
-
-type NavigationHook = typeof beforeNavigate | typeof afterNavigate;
 
 type FiredType = 'goto' | 'link' | 'popstate';
 
@@ -12,40 +13,48 @@ type FiredNavigation = {
   type?: FiredType;
   from?: string;
   to?: string;
+  // How far Back or Forward goes.
+  delta?: number;
+  // The route a path is on, for code that reads it.
+  routeOf?: (url: URL) => RouteId;
 };
 
-const toNavigation = (type: FiredType) => {
+const toNavigation = (type: FiredType, delta: number) => {
   if (type === 'goto') return { type } as const;
   if (type === 'link') {
     return { type, event: new PointerEvent('click') } as const;
   }
-  return { type, delta: -1, event: new PopStateEvent('popstate') } as const;
+  return { type, delta, event: new PopStateEvent('popstate') } as const;
 };
 
-const toTarget = (path: string | undefined): NavigationTarget | null =>
-  path === undefined
-    ? null
-    : { params: null, route: { id: null }, url: urlAt(path), scroll: null };
+const toTarget = (
+  path: string | undefined,
+  routeOf: FiredNavigation['routeOf'],
+): NavigationTarget | null => {
+  if (path === undefined) return null;
 
-// The mock keeps no registry, so a component unmounted since its call still hears it.
+  const url = urlAt(path);
+  return navigationTargetOf(url, routeOf?.(url));
+};
+
+// Returns whether a callback cancelled the navigation.
 export function fireNavigation(
   hook: NavigationHook,
-  { type = 'goto', from, to }: FiredNavigation = {},
-): void {
-  const callbacks = vi.mocked(hook).mock.calls.map(([callback]) => callback);
-  if (callbacks.length === 0) {
-    throw new Error('No navigation callback is registered');
-  }
-
+  {
+    type = 'goto',
+    from,
+    to,
+    delta = -1,
+    routeOf,
+  }: FiredNavigation = {},
+): boolean {
   // Each type fits either hook; only beforeNavigate's callback reads cancel.
-  callbacks.forEach((callback) =>
+  return fireHook(hook, (callback, ending) =>
     callback({
-      ...toNavigation(type),
-      from: toTarget(from),
-      to: toTarget(to),
+      ...toNavigation(type, delta),
+      ...ending,
+      from: toTarget(from, routeOf),
+      to: toTarget(to, routeOf),
       willUnload: false,
-      complete: Promise.resolve(),
-      cancel: NOOP_FN,
-    })
-  );
+    }));
 }

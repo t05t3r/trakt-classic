@@ -17,4 +17,8 @@ export type ConfirmationParams =
     title: string;
   }
   // A question that names no title.
-  | { type: typeof ConfirmationType.DeleteComment };
+  | {
+    type:
+      | typeof ConfirmationType.DeleteComment
+      | typeof ConfirmationType.DiscardChanges;
+  };

@@ -85,10 +85,7 @@
     }
 
     .markdown-quote {
-      margin-inline: var(--ni-0);
-      padding-inline-start: var(--ni-10);
-      border-inline-start: var(--border-thickness-xs) solid
-        var(--color-border-strong);
+      @include quote-style;
     }
 
     // A mention has a link's look, though it leads nowhere.

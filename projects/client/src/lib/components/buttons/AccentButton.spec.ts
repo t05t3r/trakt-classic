@@ -1,4 +1,5 @@
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
+import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
 import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
@@ -84,6 +85,26 @@ describe(NAME, () => {
     expect(button()).toHaveAttribute('aria-busy', 'false');
     expect(button()).not.toHaveAttribute('aria-disabled');
     expect(pendingSpinnerOf(button())).toBeNull();
+  });
+
+  // The capitals and the padding are CSS keyed on this class.
+  it('should draw its glyph before its text, hidden from assistive technology', () => {
+    render(AccentButton, { props: { label: 'Send', glyph: glyphSnippet } });
+
+    const glyph = button().firstElementChild;
+
+    expect(glyph?.querySelector('svg')).toHaveClass('glyph');
+    expect(glyph).toHaveAttribute('aria-hidden', 'true');
+    expect(button()).toHaveClass('has-glyph');
+    expect(button()).toHaveTextContent(/^Send$/);
+    expect(button()).toHaveAccessibleName('Send');
+  });
+
+  it('should draw its text alone without a glyph', () => {
+    render(AccentButton, { props: { label: 'Send' } });
+
+    expect(button().querySelector('svg')).toBeNull();
+    expect(button()).not.toHaveClass('has-glyph');
   });
 
   it('should show no tooltip while not blocked', () => {

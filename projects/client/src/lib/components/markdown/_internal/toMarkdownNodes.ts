@@ -1,21 +1,18 @@
-import { toUrl } from '$lib/utils/url/toUrl.ts';
-import { Marked, type Token } from 'marked';
+import { isWebUrl } from '$lib/utils/url/isWebUrl.ts';
+import type { Token } from 'marked';
 import { hasSpoilerTag } from '../hasSpoilerTag.ts';
+import { MENTION } from '../MENTION.ts';
 import { leafTagsIn } from './leafTagsIn.ts';
 import { leavesOf } from './leavesOf.ts';
+import { MARKED } from './MARKED.ts';
 import type { MarkdownNode } from './MarkdownNode.ts';
-import { spoilerExtension } from './spoilerExtension.ts';
 import { spoilerTagsIn } from './spoilerTagsIn.ts';
 import { toPassages } from './toPassages.ts';
-
-const WEB_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:']);
 
 const MAX_NESTING = 32;
 
 // The group keeps each mention in the split, at the odd places.
-const MENTION = /(?<![\p{L}\p{N}_])(@[\p{L}\p{N}_-]+)/u;
-
-const marked = new Marked({ gfm: true, breaks: true }, spoilerExtension());
+const KEPT_MENTION = new RegExp(`(${MENTION.source})`, MENTION.flags);
 
 function childTokensOf(token: Token): Token[] {
   if (!('tokens' in token)) return [];
@@ -34,7 +31,7 @@ function textOf(token: Token): string {
 function toTextNodes(token: Token): ReadonlyArray<MarkdownNode> {
   return textOf(token)
     .replaceAll('&nbsp;', '\u00A0')
-    .split(MENTION)
+    .split(KEPT_MENTION)
     .flatMap((text, index): ReadonlyArray<MarkdownNode> =>
       text ? [{ kind: index % 2 === 1 ? 'mention' : 'text', text }] : []
     );
@@ -43,10 +40,7 @@ function toTextNodes(token: Token): ReadonlyArray<MarkdownNode> {
 function webHrefOf(token: Token): string | undefined {
   if (!('href' in token) || typeof token.href !== 'string') return undefined;
 
-  const protocol = toUrl(token.href)?.protocol;
-  if (!protocol || !WEB_PROTOCOLS.has(protocol)) return undefined;
-
-  return token.href;
+  return isWebUrl(token.href) ? token.href : undefined;
 }
 
 function toLinkNode(token: Token): MarkdownNode {
@@ -157,7 +151,7 @@ function toRawTextNodes(markdown: string): ReadonlyArray<MarkdownNode> {
 // differently, so a deep body or any parse failure shows as its raw text.
 function parseNodes(markdown: string): ReadonlyArray<MarkdownNode> {
   try {
-    const nodes = toBlockNodes(marked.lexer(markdown));
+    const nodes = toBlockNodes(MARKED.lexer(markdown));
     return nestsWithin(nodes, MAX_NESTING) ? nodes : toRawTextNodes(markdown);
   } catch {
     return toRawTextNodes(markdown);

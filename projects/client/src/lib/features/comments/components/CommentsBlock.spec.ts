@@ -1,3 +1,9 @@
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { MEDIA_COMMENTS_KEY } from '$lib/requests/queries/comments/MEDIA_COMMENTS_KEY.ts';
+import { COMMENTS_URL } from '$mocks/data/comments/COMMENTS_URL.ts';
+import { answerNewComment } from '$test/beds/comments/answerNewComment.ts';
+import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
@@ -28,6 +34,7 @@ import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { server } from '$mocks/server.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { observeMutations } from '$test/beds/dom/observeMutations.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -36,8 +43,15 @@ import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
+import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
+import { commentCard } from '$test/beds/comments/commentCard.ts';
+import { describePicksOverForm } from '$test/beds/comments/describePicksOverForm.ts';
+import { draftComment } from '$test/beds/comments/draftComment.ts';
+import { postNewComment } from '$test/beds/comments/postNewComment.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { followShowAllLanguages } from '$test/beds/comments/followShowAllLanguages.ts';
+import { waitForCardFocus } from '$test/beds/comments/waitForCardFocus.ts';
+import { sendComment } from '$test/beds/comments/sendComment.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
@@ -45,6 +59,7 @@ import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
@@ -68,6 +83,8 @@ const MOVIE: CommentsBlockProps = {
   target: HERETIC_ADDRESS,
   media: HERETIC_ACTIONS_TARGET,
 };
+
+const NONE: CommentsBlockProps = { ...MOVIE, status: { kind: 'empty' } };
 
 const SHOW: CommentsBlockProps = {
   status: READY,
@@ -120,6 +137,7 @@ function renderBlock(props: CommentsBlockProps = MOVIE) {
     factory: () => ({
       waitForLateRequests: useWaitForLateRequests(),
       removeComment: useRemoveById({ title: props.target }),
+      ...useInvalidator(),
     }),
   });
 
@@ -127,6 +145,7 @@ function renderBlock(props: CommentsBlockProps = MOVIE) {
     ...block,
     waitForLateRequests: async () => (await block.hooks).waitForLateRequests(),
     removeComment: async (id: number) => (await block.hooks).removeComment(id),
+    readAgain: async () => (await block.hooks).readAgain(MEDIA_COMMENTS_KEY),
   };
 }
 
@@ -189,22 +208,31 @@ describe('component: CommentsBlock', () => {
       expect(retry).toHaveBeenCalledOnce();
     });
 
-    it('should show the empty state alone when there are no comments, and read none', async () => {
+    it('should show the empty state under Add comment alone when there are no comments, and read none', async () => {
       openAt(MOVIE_PATH);
       const requests = await captureRequests(async () => {
-        const { waitForLateRequests } = renderBlock({
-          ...MOVIE,
-          status: { kind: 'empty' },
-        });
+        const { waitForLateRequests } = renderBlock(NONE);
         await waitForLateRequests();
       }, { pathIncludes: '/comments' });
 
       expect(heading()).toBeVisible();
       expect(pendingSpinnerOf(heading())).toBeNull();
       expect(screen.getByText('No comments yet.')).toBeVisible();
-      expect(screen.queryByRole('button')).toBeNull();
+      expect(screen.getAllByRole('button')).toEqual([
+        trigger('Add comment'),
+      ]);
       expect(screen.queryByRole('link')).toBeNull();
       expect(requests).toEqual([]);
+    });
+
+    it('should hand the focus of a menu that leaves with the count to Add comment', async () => {
+      openAt(MOVIE_PATH);
+      const { rerender } = renderBlock();
+      trigger('Language: English').focus();
+
+      await rerender(NONE);
+
+      expect(trigger('Add comment')).toHaveFocus();
     });
 
     it('should read the comments once a late count lands', async () => {
@@ -898,9 +926,9 @@ describe('component: CommentsBlock', () => {
       );
     });
 
-    it('should leave the empty state behind as the only one, and the focus in the block', async () => {
+    it('should leave the empty state behind as the only one, and the focus on Add comment', async () => {
       serveComments(1);
-      const { removeComment, rerender, container } = renderBlock();
+      const { removeComment, rerender } = renderBlock();
       await waitFor(() => expect(bodies()).toEqual(['Comment 1']));
       screen.getByRole('button', { name: 'Share' }).focus();
 
@@ -909,13 +937,222 @@ describe('component: CommentsBlock', () => {
       await waitFor(() =>
         expect(messageBox()).toMatch(/^No comments in English yet\./)
       );
-      expect(cardsBox()).toHaveFocus();
+      expect(trigger('Add comment')).toHaveFocus();
 
-      // The title's stats are read again, and count none.
-      await rerender({ ...MOVIE, status: { kind: 'empty' } });
+      await rerender(NONE);
 
-      expect(region()).toHaveTextContent('No comments yet.');
-      expect(container.querySelector('.trakt-comments-block')).toHaveFocus();
+      expect(messageBox()).toBe('No comments yet.');
+      expect(trigger('Add comment')).toHaveFocus();
+    });
+  });
+
+  describe('a new comment', () => {
+    it('should open its form between the row of triggers and the cards, and close it on a second press', async () => {
+      openAt(MOVIE_PATH);
+      serveLikes();
+      renderBlock();
+      await shown(3);
+      const add = await waitForEnabled(trigger('Add comment'));
+      expect(follows(trigger('Language: English'), add)).toBe(true);
+      expect(add).toHaveAttribute('aria-expanded', 'false');
+
+      await userEvent.click(add);
+
+      const form = screen.getByRole('form', { name: 'Add your comment' });
+      expect(add).toHaveAttribute('aria-expanded', 'true');
+      expect(follows(add, form)).toBe(true);
+      expect(follows(form, commentCard(1))).toBe(true);
+
+      await userEvent.click(add);
+
+      expect(form).not.toBeInTheDocument();
+      expect(add).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it("should have no form until the viewer's settings land", async () => {
+      openAt(MOVIE_PATH);
+      const { release } = holdRequest({
+        method: 'get',
+        url: USER_SETTINGS_URL,
+      });
+      renderBlock(NONE);
+      const add = trigger('Add comment');
+      expect(add).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(add);
+      expect(screen.queryByRole('form')).toBeNull();
+
+      release();
+
+      await userEvent.click(await waitForEnabled(add));
+      expect(screen.getByRole('form')).toBeVisible();
+    });
+
+    it('should stand first on its own title, with the focus', async () => {
+      openAt(MOVIE_PATH);
+      serveLikes();
+      renderBlock();
+      await shown(3);
+
+      const sent = await postNewComment(9);
+
+      expect(sent).toEqual([
+        expect.objectContaining({
+          movie: { ids: { trakt: HERETIC_ACTIONS_TARGET.id } },
+        }),
+      ]);
+      expect(bodies()).toEqual([
+        'Comment 9',
+        'Comment 1',
+        'Comment 2',
+        'Comment 3',
+      ]);
+      await waitForCardFocus(9);
+    });
+
+    it('should stand over the three until a newer read gives three again', async () => {
+      openAt(MOVIE_PATH);
+      serveLikes();
+      const { readAgain, waitForLateRequests } = renderBlock();
+      await shown(3);
+      await postNewComment(9);
+      expect(bodies()).toHaveLength(4);
+
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+        commentResponse({ id: 9, variant: 'own' }),
+        ...commentPage({ page: 1 }),
+      ]);
+      await readAgain();
+      await waitForLateRequests();
+
+      expect(bodies()).toEqual(['Comment 9', 'Comment 1', 'Comment 2']);
+    });
+
+    it.each([
+      { name: 'the third card', id: REPLIED_COMMENT_ID },
+      { name: "a reply in the third card's thread", id: 2 },
+    ])('should keep a draft on $name as it lands', async ({ id }) => {
+      openAt(MOVIE_PATH);
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+        commentResponse({ id: 5 }),
+        commentResponse({ id: 6 }),
+        { ...commentResponse({ id: REPLIED_COMMENT_ID }), replies: 1 },
+        commentResponse({ id: 7 }),
+      ]);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2 })]);
+      const post = holdResponse(answerNewComment({ id: 9, variant: 'own' }));
+      recordBodies(COMMENTS_URL, { answer: post.answer });
+      renderBlock();
+      await shown(3);
+      await userEvent.click(trigger('1 reply'));
+      await shown(4);
+      await draftComment(await waitForEnabled(trigger('Add comment')));
+      await sendComment();
+      await post.requested;
+      await draftComment(
+        within(commentCard(id)).getByRole('button', { name: 'Reply' }),
+      );
+      const form = screen.getByRole('form');
+
+      post.release();
+      await shown(5);
+
+      expect(bodies().at(0)).toBe('Comment 9');
+      expect(form).toBeInTheDocument();
+      expect(form).toHaveTextContent('I loved every single minute');
+    });
+
+    it('should have failed comments read again, the focus back on Add comment', async () => {
+      openAt(MOVIE_PATH);
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+        commentResponse({ id: 9, variant: 'own' }),
+        ...commentPage({ page: 1 }),
+      ]);
+      failOnce(HERETIC_COMMENTS_LIKES_URL);
+      const { waitForLateRequests } = renderBlock();
+      await within(region()).findByRole('button', { name: 'Retry' });
+
+      await postNewComment(9);
+
+      expect(await shown(3)).toEqual(['Comment 9', 'Comment 1', 'Comment 2']);
+      await waitForLateRequests();
+      expect(trigger('Add comment')).toHaveFocus();
+    });
+
+    it('should keep its draft while the only comment goes and the count reads none', async () => {
+      openAt(MOVIE_PATH);
+      recordSearches(
+        HERETIC_COMMENTS_LIKES_URL,
+        commentPage({ page: 1, count: 1 }),
+      );
+      const { removeComment, rerender } = renderBlock();
+      await shown(1);
+      await draftComment(await waitForEnabled(trigger('Add comment')));
+      const field = screen.getByRole('textbox', { name: 'Your comment' });
+
+      await removeComment(1);
+      await waitFor(() => expect(bodies()).toEqual([]));
+      await rerender(NONE);
+
+      expect(messageBox()).toBe('No comments yet.');
+      expect(screen.getByRole('textbox', { name: 'Your comment' })).toBe(field);
+      expect(field).toHaveTextContent('I loved every single minute');
+      expect(field).toHaveFocus();
+    });
+
+    it('should show at a count of none, and keep the focus once the count and the comments are read again', async () => {
+      openAt(MOVIE_PATH);
+      const { rerender } = renderBlock(NONE);
+
+      await postNewComment(9);
+
+      expect(bodies()).toEqual(['Comment 9']);
+      expect(messageBox()).toBeUndefined();
+      const card = commentCard(9);
+      await waitForCardFocus(9);
+      const focused = document.activeElement;
+
+      const { requested, release } = holdRequest({
+        method: 'get',
+        url: HERETIC_COMMENTS_LIKES_URL,
+        answer: () =>
+          HttpResponse.json([commentResponse({ id: 9, variant: 'own' })]),
+      });
+      await rerender({ ...MOVIE, status: { kind: 'ready', data: 1 } });
+      await requested;
+
+      expect(trigger('Filter: Popular')).toBeVisible();
+      expect(commentCard(9)).toBe(card);
+      expect(document.activeElement).toBe(focused);
+
+      release();
+      await waitFor(() => expect(pendingSpinnerOf(heading())).toBeNull());
+
+      expect(commentCard(9)).toBe(card);
+      expect(document.activeElement).toBe(focused);
+    });
+  });
+
+  describe('a pick with a form open', () => {
+    beforeEach(() => {
+      followNavigations(MOVIE_PATH);
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [commentResponse({ id: 1 })]);
+      recordSearches(NEWEST_URL, [commentResponse({ id: 2 })]);
+    });
+
+    describePicksOverForm({
+      picks: [
+        {
+          name: 'a pick in Filter',
+          choose: () => pick('Filter', 'Popular', 'Recent'),
+          url: `${MOVIE_PATH}?comments=recent`,
+        },
+        {
+          name: 'a pick in Language',
+          choose: () => pick('Language', 'English', 'French'),
+          url: `${MOVIE_PATH}?language=fr`,
+        },
+      ],
+      render: () => Promise.resolve(renderBlock()),
     });
   });
 });

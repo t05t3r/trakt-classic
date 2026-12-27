@@ -129,6 +129,23 @@
       }
     }
 
+    &[data-look='spoiler'] {
+      border-color: var(--color-mark-spoiler-border);
+      background: var(--color-mark-spoiler-fill);
+      color: var(--color-mark-spoiler-text);
+
+      .bordered-button-glyph {
+        color: inherit;
+      }
+
+      &:not(.is-blocked) {
+        @include for-raised {
+          border-color: var(--color-mark-spoiler-text);
+          background: var(--color-mark-spoiler-fill);
+        }
+      }
+    }
+
     &.is-blocked {
       @include blocked-control;
     }

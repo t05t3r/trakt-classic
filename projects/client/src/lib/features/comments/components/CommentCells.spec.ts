@@ -1,6 +1,6 @@
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { renderBelowCommentForms } from '$test/beds/comments/renderBelowCommentForms.ts';
 import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
 import { screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +12,9 @@ const COMMENTS: ReadonlyArray<MediaComment> = [4, 2, 3, 1].map((id) => ({
 }));
 
 function renderCells(facts = COMMENT_FACTS) {
-  renderComponent(CommentCells, { props: { comments: COMMENTS, facts } });
+  renderBelowCommentForms(CommentCells, {
+    props: { comments: COMMENTS, facts },
+  });
 
   return within(screen.getByRole('list')).getAllByRole('listitem');
 }

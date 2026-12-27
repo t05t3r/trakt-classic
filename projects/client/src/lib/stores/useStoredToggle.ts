@@ -1,17 +1,18 @@
 import { BehaviorSubject } from 'rxjs';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
 
-export function useCollapsedSection(key: string) {
-  const isCollapsed = new BehaviorSubject(
+// A choice of two that the browser keeps, off until it is made.
+export function useStoredToggle(key: string) {
+  const isOn = new BehaviorSubject(
     safeLocalStorage.getItem(key) === 'true',
   );
 
   return {
-    isCollapsed: isCollapsed.asObservable(),
+    isOn: isOn.asObservable(),
     toggle: () => {
-      const newValue = !isCollapsed.value;
+      const newValue = !isOn.value;
       safeLocalStorage.setItem(key, String(newValue));
-      isCollapsed.next(newValue);
+      isOn.next(newValue);
     },
   };
 }

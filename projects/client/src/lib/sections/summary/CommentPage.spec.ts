@@ -10,14 +10,18 @@ import { SILO_ENTRY } from '$mocks/data/shows/SILO_ENTRY.ts';
 import { SILO_EPISODE_ENTRY } from '$mocks/data/shows/SILO_EPISODE_ENTRY.ts';
 import { SILO_SEASON_ENTRY } from '$mocks/data/shows/SILO_SEASON_ENTRY.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
+import { COMMENT_URL } from '$mocks/data/comments/COMMENT_URL.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { commentCard } from '$test/beds/comments/commentCard.ts';
 import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
+import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { sendComment } from '$test/beds/comments/sendComment.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
@@ -28,6 +32,7 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveOwnReactions } from '$test/beds/request/serveOwnReactions.ts';
@@ -37,10 +42,11 @@ import { stubElementScroll } from '$test/beds/scroll/stubElementScroll.ts';
 import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { guardNavigations } from '$test/beds/url/guardNavigations.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { RESIZE_OBSERVERS } from '$test/mocks/ResizeObserver.mock.ts';
-import { screen, waitFor } from '@testing-library/svelte';
+import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -122,6 +128,30 @@ describe('section: CommentPage', () => {
       );
     },
   );
+
+  it('should lead both with the kind an edit gives the comment', async () => {
+    recordBodies(COMMENT_URL, {
+      method: 'put',
+      answer: () =>
+        HttpResponse.json({
+          ...commentResponse({ id: TOP.id, variant: 'own' }),
+          review: true,
+        }),
+    });
+    renderPage({ comment: mediaComment({ id: TOP.id, variant: 'own' }) });
+    await findBreadcrumb();
+    expect(currentPage()).toBe('Shout by User 1');
+
+    await draftComment(await screen.findByRole('button', { name: 'Edit' }));
+    await sendComment('Save');
+
+    await waitFor(() => expect(currentPage()).toBe('Review by User 1'));
+    await waitFor(() =>
+      expect(document.title).toBe(
+        'Review by User 1: Heretic (2024) · Trakt Classic',
+      )
+    );
+  });
 
   it('should hold no toolbar', async () => {
     const { container } = renderPage();
@@ -674,6 +704,64 @@ describe('section: CommentPage', () => {
         expect(isRemoved).toBe(false);
         expect(goto).not.toHaveBeenCalled();
         expect(commentBodies()).toHaveLength(3);
+      },
+    );
+  });
+
+  describe('a draft on one of its cards', () => {
+    // The viewer's own comment on top, a reply begun on the card of `id`.
+    async function openDraft(id: number) {
+      const tab = guardNavigations({
+        entries: ['/movies/heretic-2024', '/comments/1'],
+        routeOf: ({ pathname }) =>
+          pathname.startsWith('/comments/')
+            ? '/(app)/comments/[id=integer]'
+            : '/(app)/movies/[slug=summarySlug]/comments',
+      });
+      renderPage({
+        comment: {
+          ...mediaComment({ id: TOP.id, variant: 'own' }),
+          createdAt: new Date(),
+          replyCount: REPLIES.length,
+        },
+      });
+      await waitFor(() => expect(commentBodies()).toHaveLength(3));
+      await draftComment(
+        within(commentCard(id)).getByRole('button', { name: 'Reply' }),
+      );
+
+      return tab;
+    }
+
+    it('should ask before a link leaves the page', async () => {
+      const { follow, shownPath } = await openDraft(2);
+
+      follow('/movies/heretic-2024/comments');
+      expect(shownPath()).toBe('/comments/1');
+      await answerDialog('Discard your changes?', 'Discard');
+
+      await waitFor(() =>
+        expect(shownPath()).toBe('/movies/heretic-2024/comments')
+      );
+    });
+
+    it.each([
+      { name: 'the one on top', id: TOP.id },
+      { name: 'one of its replies', id: 2 },
+    ])(
+      "should ask Delete's own question alone when the comment on top goes with a draft on $name",
+      async ({ id }) => {
+        const { shownPath } = await openDraft(id);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+        await answerDialog('Delete your comment?', 'Delete');
+
+        await waitFor(() =>
+          expect(shownPath()).toBe('/movies/heretic-2024/comments')
+        );
+        await waitNegativeClaim();
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(goto).toHaveBeenCalledOnce();
       },
     );
   });

@@ -1,25 +1,25 @@
 <script lang="ts">
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
+  import { useCommentForms } from '$lib/features/comments/commentForms.ts';
   import { useCommentReplies } from '$lib/features/comments/stores/useCommentReplies.ts';
   import { useReplyDelete } from '$lib/features/comments/stores/useReplyDelete.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import CommentCard from '../CommentCard.svelte';
+  import CommentForm from '../CommentForm.svelte';
   import type { CommentRepliesProps } from './CommentRepliesProps.ts';
 
-  const { comment, facts, describedBy, currentId, onload }: CommentRepliesProps =
+  const { comment, facts, describedBy, currentId, onread }: CommentRepliesProps =
     $props();
 
   // Its thread is keyed by the comment, so the id never changes under it.
   // svelte-ignore state_referenced_locally
   const status = useCommentReplies(comment.id);
   const { remove } = useReplyDelete(() => comment);
+  const { isOpen } = useCommentForms();
 
   // The thread's number and its closing rest on them.
-  $effect(() => {
-    if ($status.kind === 'ready') onload($status.data);
-    if ($status.kind === 'empty') onload([]);
-  });
+  $effect(() => onread($status));
 </script>
 
 <StatusFrame status={$status} {describedBy}>
@@ -40,12 +40,21 @@
             {remove}
           />
         </li>
+        {#if $isOpen({ kind: 'reply', id: reply.id })}
+          <li class="comment-reply is-form">
+            <CommentForm
+              target={{ kind: 'reply', comment: reply, top: comment }}
+            />
+          </li>
+        {/if}
       {/each}
     </ul>
   {/snippet}
 </StatusFrame>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .comment-replies-list {
     margin: var(--ni-0);
     padding: var(--ni-0);
@@ -70,6 +79,18 @@
 
       &.is-op::before {
         background: var(--color-action-collect);
+      }
+
+      // Takes the thread's inset back, and the line of the reply above ends clear of it.
+      @include for-mobile {
+        &.is-form {
+          margin-inline-start: var(--ni-neg-20);
+          padding-block-start: var(--ni-10);
+
+          &::before {
+            content: none;
+          }
+        }
       }
     }
   }

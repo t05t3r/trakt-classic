@@ -57,8 +57,9 @@ const secondQuery = probeQuery({
   invalidations: [ACTION],
 });
 // Fresh for longer than a spec runs, so only an invalidation sends a request at mount.
+const LASTING_KEY = 'invalidatorLasting';
 const lastingQuery = probeQuery({
-  key: 'invalidatorLasting',
+  key: LASTING_KEY,
   path: FIRST_PATH,
   ttl: time.hours(1),
   invalidations: [ACTION],
@@ -890,7 +891,7 @@ describe('useInvalidator', () => {
     });
   });
 
-  describe('markStale', () => {
+  describe('the reads of a query by its key', () => {
     const OTHER_QUERY = probeQuery({
       key: 'invalidatorOther',
       path: SECOND_PATH,
@@ -921,13 +922,16 @@ describe('useInvalidator', () => {
       subscriptions.push(mount);
       await hold.requested;
 
-      const showAgain = async () => {
+      const hide = () => {
         mount.unsubscribe();
-        await store.waitForUnobserved({ queryKey: lastingQuery().queryKey });
+        return store.waitForUnobserved({ queryKey: lastingQuery().queryKey });
+      };
+      const showAgain = async () => {
+        await hide();
         subscriptions.push(store.lasting.subscribe());
         await store.waitForLateRequests();
       };
-      return { ...store, requests, release: hold.release, showAgain };
+      return { ...store, requests, release: hold.release, hide, showAgain };
     }
 
     it('should read nothing at once, and a read on screen again when it is next shown', async () => {
@@ -936,7 +940,7 @@ describe('useInvalidator', () => {
       store.release();
       await waitForSuccess(store.lasting);
 
-      markStale(lastingQuery().queryKey);
+      markStale(LASTING_KEY);
       await waitForLateRequests();
       expect(store.requests).toEqual([FIRST_PATH]);
 
@@ -948,7 +952,7 @@ describe('useInvalidator', () => {
       const { markStale, waitForLateRequests, ...store } =
         await renderLasting();
 
-      markStale(lastingQuery().queryKey);
+      markStale(LASTING_KEY);
       store.release();
       await waitForSuccess(store.lasting);
       await waitForLateRequests();
@@ -967,11 +971,50 @@ describe('useInvalidator', () => {
       mount.unsubscribe();
       await store.waitForUnobserved({ queryKey: OTHER_QUERY().queryKey });
 
-      markStale(lastingQuery().queryKey);
+      markStale(LASTING_KEY);
       subscriptions.push(store.other.subscribe());
       await waitForLateRequests();
 
       expect(store.requests).toEqual([FIRST_PATH, SECOND_PATH]);
+    });
+
+    it('should read one on screen again at once, once alone', async () => {
+      const { readAgain, waitForLateRequests, ...store } =
+        await renderLasting();
+      store.release();
+      await waitForSuccess(store.lasting);
+
+      readAgain(LASTING_KEY);
+      await waitForLateRequests();
+
+      expect(store.requests).toEqual([FIRST_PATH, FIRST_PATH]);
+    });
+
+    it('should read one on its way again once it settles', async () => {
+      const { readAgain, waitForLateRequests, ...store } =
+        await renderLasting();
+
+      readAgain(LASTING_KEY);
+      store.release();
+      await waitForSuccess(store.lasting);
+      await waitForLateRequests();
+
+      expect(store.requests).toEqual([FIRST_PATH, FIRST_PATH]);
+    });
+
+    it('should read one off screen again only when it is next shown', async () => {
+      const { readAgain, waitForLateRequests, ...store } =
+        await renderLasting();
+      store.release();
+      await waitForSuccess(store.lasting);
+      await store.hide();
+
+      readAgain(LASTING_KEY);
+      await waitForLateRequests();
+      expect(store.requests).toEqual([FIRST_PATH]);
+
+      await store.showAgain();
+      expect(store.requests).toEqual([FIRST_PATH, FIRST_PATH]);
     });
   });
 });

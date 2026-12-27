@@ -156,6 +156,14 @@
   }
 }
 
+// A quote in the text of a comment, over any margin of the browser's own.
+@mixin quote-style {
+  margin-inline: var(--ni-0);
+  padding-inline-start: var(--ni-10);
+  border-inline-start: var(--border-thickness-xs) solid
+    var(--color-border-strong);
+}
+
 // A link in a colour of its own, which the caller sets, that a mouse hover fades to another.
 @mixin tinted-link-style($hover-color: var(--color-link)) {
   text-decoration: none;
@@ -465,7 +473,7 @@ $_episode-type-colors: (
   cursor: pointer;
 
   @include for-mouse {
-    &:hover:not([aria-disabled='true']) {
+    &:hover:not([aria-disabled='true'], [aria-expanded='true']) {
       background: var(--color-accent-hover);
     }
   }
@@ -473,11 +481,15 @@ $_episode-type-colors: (
 
 // The box of a text field, or of a frame around one, whose glow stands in for the focus ring.
 // A field that is read-only doesn't glow, nor does a frame while a button in it has the focus.
-@mixin glowing-field {
+@mixin glowing-field(
+  $fill: var(--color-control-fill),
+  $radius: var(--border-radius-l),
+  $rest-shadow: var(--shadow-inset-input)
+) {
   border: var(--ni-1) solid var(--color-control-border);
-  border-radius: var(--border-radius-l);
-  background: var(--color-control-fill);
-  box-shadow: var(--shadow-inset-input);
+  border-radius: $radius;
+  background: $fill;
+  box-shadow: $rest-shadow;
 
   // Global, since a frame's field may be another component's.
   &:focus:read-write,

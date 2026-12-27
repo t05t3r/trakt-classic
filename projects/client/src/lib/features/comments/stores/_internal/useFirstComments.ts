@@ -1,12 +1,11 @@
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import type { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
-import { withoutDeleted } from '$lib/features/comments/_internal/withoutDeleted.ts';
+import type { useShownComments } from './useShownComments.ts';
 
 // Every comments read has the same options type.
 type CommentsQuery = ReturnType<typeof commentRepliesQuery>;
@@ -15,18 +14,20 @@ type CommentsQuery = ReturnType<typeof commentRepliesQuery>;
 // comment has been deleted since stays ready, with none to show.
 export function useFirstComments(
   query: CommentsQuery,
+  shown$: ReturnType<typeof useShownComments>,
 ): Observable<SectionStatus<ReadonlyArray<MediaComment>>> {
   return combineLatest([
     useInfiniteQuery(query),
-    useDeletedComments().isDeleted,
+    shown$,
   ]).pipe(
-    map(([result, isDeleted]) => {
+    map(([result, toShown]) => {
       const first = result.data?.pages.at(0);
+      const shown = first ? toShown(first).entries : [];
 
       return toSectionStatus({
         result,
-        select: () => first ? withoutDeleted(first, isDeleted).entries : [],
-        isEmpty: () => isEmpty(first?.entries ?? []),
+        select: () => shown,
+        isEmpty: () => isEmpty(first?.entries ?? []) && isEmpty(shown),
       });
     }),
   );
