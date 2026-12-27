@@ -99,7 +99,7 @@ function toWriteError(
     return new WriteError({ class: 'limit-reached' });
   }
 
-  return new WriteError({ class: 'failed' });
+  return new WriteError({ class: 'failed', status: attempt.status });
 }
 
 function rateLimitedError({ retryAfter }: { retryAfter?: number }): WriteError {

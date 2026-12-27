@@ -15,4 +15,6 @@ export type ConfirmationParams =
       | typeof ConfirmationType.RestoreShow
       | typeof ConfirmationType.WatchRemaining;
     title: string;
-  };
+  }
+  // A question that names no title.
+  | { type: typeof ConfirmationType.DeleteComment };

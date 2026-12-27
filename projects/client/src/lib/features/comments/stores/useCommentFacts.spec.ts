@@ -6,9 +6,12 @@ import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTION
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
 import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
+import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
+import { server } from '$mocks/server.ts';
 import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -18,6 +21,7 @@ import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { waitFor } from '@testing-library/svelte';
+import { http, HttpResponse } from 'msw';
 import { tick } from 'svelte';
 import { fromStore, writable } from 'svelte/store';
 import { describe, expect, it } from 'vitest';
@@ -28,6 +32,7 @@ type Progress = SectionStatus<ProgressCount> | undefined;
 async function renderFacts(media: QuickActionsTarget, progress?: Progress) {
   const { facts, waitForLateRequests } = await renderStore(() => ({
     facts: useCommentFacts({
+      title: () => HERETIC_ADDRESS,
       media: () => media,
       progress: () => progress,
     }),
@@ -56,6 +61,8 @@ describe('store: useCommentFacts', () => {
 
       await waitFor(() =>
         expect(states.at(-1)).toEqual({
+          title: HERETIC_ADDRESS,
+          viewerId: VIEWER_ID,
           airedEpisodes,
           isWatched: true,
           hidesSpoilers: false,
@@ -95,6 +102,7 @@ describe('store: useCommentFacts', () => {
       const progress = fromStore(writable<Progress>(undefined));
       const facts = await renderStore(() =>
         useCommentFacts({
+          title: () => HERETIC_ADDRESS,
           media: () => media,
           progress: () => progress.current,
         })
@@ -105,6 +113,8 @@ describe('store: useCommentFacts', () => {
       await tick();
 
       expect(before).toEqual({
+        title: HERETIC_ADDRESS,
+        viewerId: VIEWER_ID,
         airedEpisodes: aired,
         isWatched: false,
         hidesSpoilers: false,
@@ -137,6 +147,7 @@ describe('store: useCommentFacts', () => {
       const live = fromStore(writable<QuickActionsTarget>(media));
       const facts = await renderStore(() =>
         useCommentFacts({
+          title: () => HERETIC_ADDRESS,
           media: () => live.current,
           progress: () => undefined,
         })
@@ -174,6 +185,21 @@ describe('store: useCommentFacts', () => {
     const { facts } = await renderFacts(SILO_ACTIONS_TARGET);
 
     expect(await readKnown(facts)).toMatchObject({ hidesSpoilers: true });
+  });
+
+  it('should know no viewer once the settings have failed', async () => {
+    server.use(
+      http.get(
+        USER_SETTINGS_URL,
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+    const { facts } = await renderFacts(SILO_ACTIONS_TARGET);
+
+    expect(await readKnown(facts)).toMatchObject({
+      title: HERETIC_ADDRESS,
+      viewerId: undefined,
+    });
   });
 
   it("should give nothing until the viewer's setting is known", async () => {

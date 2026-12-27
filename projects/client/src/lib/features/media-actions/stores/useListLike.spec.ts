@@ -282,6 +282,14 @@ describe('store: useListLike', () => {
       expect(await firstValueFrom(likeCount)).toBe(800);
     });
 
+    it('should count an unlike no lower than 0 when the read lags at 0', async () => {
+      const { unlike, likeCount } = await renderListLike(LIKED_MEDIA_LIST, 0);
+
+      await unlike();
+
+      expect(await firstValueFrom(likeCount)).toBe(0);
+    });
+
     it('should step each press from the count shown', async () => {
       const { like, unlike, likeCount } = await renderListLike(
         UNLIKED_LIST,

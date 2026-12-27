@@ -13,6 +13,7 @@ export type CountUnit =
   | 'comments'
   | 'commentsTitle'
   | 'replies'
+  | 'reactions'
   | 'items'
   | 'likes'
   | 'lists'
@@ -93,6 +94,10 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
   replies: {
     one: m.text_comment_replies_one,
     other: m.text_comment_replies_other,
+  },
+  reactions: {
+    one: m.text_comment_reactions_one,
+    other: m.text_comment_reactions_other,
   },
   items: {
     one: m.text_lists_items_one,

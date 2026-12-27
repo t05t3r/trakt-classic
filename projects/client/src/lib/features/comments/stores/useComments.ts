@@ -4,7 +4,8 @@ import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
-import type { Observable } from 'rxjs';
+import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import { map, type Observable } from 'rxjs';
 import { COMMENTS_PAGE_SIZE } from '../_internal/COMMENTS_PAGE_SIZE.ts';
 import { useFirstComments } from './_internal/useFirstComments.ts';
 
@@ -19,5 +20,11 @@ export function useComments(
 ): Observable<SectionStatus<ReadonlyArray<MediaComment>>> {
   return useFirstComments(
     mediaCommentsQuery({ ...params, limit: COMMENTS_PAGE_SIZE }),
+  ).pipe(
+    map((status) =>
+      status.kind === 'ready' && isEmpty(status.data)
+        ? { kind: 'empty' }
+        : status
+    ),
   );
 }

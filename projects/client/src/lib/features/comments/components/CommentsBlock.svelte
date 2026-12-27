@@ -8,6 +8,7 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import ListReader from '$lib/features/query/ListReader.svelte';
   import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
   import { COMMENT_LANGUAGE_CHOICES } from '../COMMENT_LANGUAGE_CHOICES.ts';
   import { DEFAULT_COMMENT_LANGUAGE } from '../DEFAULT_COMMENT_LANGUAGE.ts';
   import { useCommentFacts } from '../stores/useCommentFacts.ts';
@@ -35,6 +36,7 @@
   // One store, since each keeps a pick of its own.
   const { language, select: selectLanguage } = useCommentLanguage();
   const facts = useCommentFacts({
+    title: () => target,
     media: () => media,
     progress: () => progress,
   });
@@ -42,6 +44,15 @@
   // The block's own state until it is ready, then the comments'.
   const toCardsStatus = (comments: SectionStatus<Comments> = LOADING_STATUS) =>
     status.kind === 'ready' ? withCommentFacts(comments, $facts) : status;
+
+  let root: HTMLElement | undefined = $state();
+
+  // The cards' box holds the focus of the last deleted card, and leaves with the count.
+  const retention = createFocusRetention();
+  $effect(() => {
+    void status;
+    retention.settle(root);
+  });
 </script>
 
 {#snippet block(cardsStatus: SectionStatus<ShownComments<Comments>>)}
@@ -89,7 +100,7 @@
   </SectionState>
 {/snippet}
 
-<div class="trakt-comments-block">
+<div class="trakt-comments-block" bind:this={root} {@attach retention.track}>
   <!-- One tree for every pick, so a menu keeps the focus through its own. -->
   <ListReader
     values={status.kind === 'ready'
@@ -107,6 +118,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-comments-block {
+    @include fallback-focus-target;
+
     // The phone's padding below would keep the box's end margin from merging with the next heading's.
     --section-state-margin-end: var(--ni-0);
 

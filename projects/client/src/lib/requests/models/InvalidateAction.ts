@@ -1,5 +1,8 @@
+import { toShowPath } from '$lib/requests/_internal/toShowPath.ts';
+import { toTitlePath } from '$lib/requests/_internal/toTitlePath.ts';
 import type { MediaType } from './MediaType.ts';
 import type { TargetMediaType } from './TargetMediaType.ts';
+import type { TitleAddress } from './TitleAddress.ts';
 
 type UserType = 'avatar' | 'settings' | 'cover';
 type ListType = 'edited' | 'deleted' | 'created' | 'like';
@@ -20,6 +23,9 @@ export type InvalidateActionOptions =
   | `${typeof INVALIDATION_ID}:favorited:${MediaType}`
   | `${typeof INVALIDATION_ID}:user:${UserType}`
   | `${typeof INVALIDATION_ID}:list:${ListType}`
+  | `${typeof INVALIDATION_ID}:reacted`
+  | `${typeof INVALIDATION_ID}:commented:${string}`
+  | `${typeof INVALIDATION_ID}:commented_in:${string}`
   | `${typeof INVALIDATION_ID}:rewatching:${RewatchingType}`
   | `${typeof INVALIDATION_ID}:hide_recommended:${MediaType}`;
 
@@ -35,6 +41,9 @@ type TypeDataMap = {
   'user': UserType;
   'favorited': MediaType;
   'list': ListType;
+  'reacted': null;
+  'commented': string;
+  'commented_in': string;
   'rewatching': RewatchingType;
   'hide_recommended': MediaType;
 };
@@ -88,6 +97,15 @@ export const InvalidateAction = {
     Created: buildInvalidationKey('list', 'created'),
     Like: buildInvalidationKey('list', 'like'),
   },
+
+  Reacted: buildInvalidationKey('reacted'),
+
+  // A change of the number of comments on one title.
+  Commented: (title: TitleAddress) =>
+    buildInvalidationKey('commented', toTitlePath(title)),
+  // A change of the number of comments on an episode of one season.
+  CommentedIn: ({ slug, season }: { slug: string; season: number }) =>
+    buildInvalidationKey('commented_in', toShowPath({ slug, season })),
 
   Rewatching: (type: RewatchingType) =>
     buildInvalidationKey('rewatching', type),

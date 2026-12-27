@@ -1,30 +1,39 @@
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { server } from '$mocks/server.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
+import { commentCard } from '$test/beds/comments/commentCard.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
+import { observeMutations } from '$test/beds/dom/observeMutations.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
+import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
+import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
+import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
+import { REPLIES_LIMIT } from '../stores/REPLIES_LIMIT.ts';
 import type { CommentThreadProps } from './_internal/CommentThreadProps.ts';
 import CommentThread from './CommentThread.svelte';
-
-const FACTS: CommentFacts = { isWatched: false, hidesSpoilers: false };
 
 const REPLIES = [commentResponse({ id: 2 }), commentResponse({ id: 3 })];
 
@@ -36,16 +45,42 @@ function renderThread(
   replyCount = 4,
   props: Partial<CommentThreadProps> = {},
 ) {
+  const comment = commentWithReplies(replyCount);
   const thread = renderComponent(CommentThread, {
-    props: { comment: commentWithReplies(replyCount), facts: FACTS, ...props },
-    factory: useWaitForLateRequests,
+    props: { comment, facts: COMMENT_FACTS, ...props },
+    factory: () => ({
+      waitForLateRequests: useWaitForLateRequests(),
+      removeReply: useRemoveById({ parent: () => comment }),
+      ...useInvalidator(),
+    }),
   });
 
-  return { ...thread, waitForLateRequests: async () => (await thread.hooks)() };
+  return {
+    ...thread,
+    comment,
+    waitForLateRequests: async () => (await thread.hooks).waitForLateRequests(),
+    removeReply: async (id: number) => (await thread.hooks).removeReply(id),
+    markRepliesStale: async () =>
+      (await thread.hooks).markStale(
+        commentRepliesQuery({ id: comment.id, limit: REPLIES_LIMIT }).queryKey,
+      ),
+  };
 }
 
 function toggle() {
   return screen.getByRole('button', { name: '4 replies' });
+}
+
+const repliesToggle = () =>
+  screen.getByRole('button', { name: /repl(y|ies)$/ });
+
+// A thread read with `replyCount`, open over its two replies.
+async function openThread(replyCount: number) {
+  recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+  const thread = renderThread(replyCount);
+  await userEvent.click(repliesToggle());
+  await waitFor(() => expect(commentBodies()).toHaveLength(3));
+  return thread;
 }
 
 describe('component: CommentThread', () => {
@@ -226,10 +261,11 @@ describe('component: CommentThread', () => {
     recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
     renderThread(0, { currentId: 3 });
 
-    const linked = await screen.findByText('Comment 3');
+    await screen.findByText('Comment 3');
 
-    expect(linked.closest('article')).toHaveAttribute('aria-current', 'true');
-    expect(screen.queryByRole('button', { name: /repl(y|ies)$/ })).toBeNull();
+    expect(commentCard(3)).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: '2 replies' }))
+      .toHaveAttribute('aria-expanded', 'true');
   });
 
   it("should open and ask for nothing on a comment's own page when it has no replies", async () => {
@@ -311,7 +347,7 @@ describe('component: CommentThread', () => {
     const { rerender } = renderThread();
     await rerender({
       comment: commentWithReplies(4),
-      facts: { ...FACTS, hidesSpoilers: true },
+      facts: { ...COMMENT_FACTS, hidesSpoilers: true },
     });
 
     await userEvent.click(toggle());
@@ -378,10 +414,10 @@ describe('component: CommentThread', () => {
     expect(container.querySelectorAll('.trakt-comment-card')).toHaveLength(1);
   });
 
-  it('should offer Share alone, with no toggle, under a comment with no replies', () => {
+  it('should offer no toggle under a comment with no replies', () => {
     renderThread(0);
 
-    expect(buttonNames()).toEqual(['Share']);
+    expect(buttonNames()).toEqual(['React', 'Report', 'Share']);
     expect(screen.queryByText(/replies/)).toBeNull();
     expect(screen.queryByRole('button', { name: /replies/ })).toBeNull();
   });
@@ -390,5 +426,236 @@ describe('component: CommentThread', () => {
     renderThread(1);
 
     expect(screen.getByRole('button', { name: '1 reply' })).toBeInTheDocument();
+  });
+
+  it('should open the thread at the address of another reply after it was folded at the first', async () => {
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+    const { rerender, comment } = renderThread(4, { currentId: 2 });
+    await waitFor(() => expect(commentBodies()).toHaveLength(3));
+    await userEvent.click(toggle());
+    expect(commentBodies()).toEqual(['Comment 1']);
+
+    await rerender({ comment, facts: COMMENT_FACTS, currentId: 3 });
+
+    await waitFor(() => expect(commentBodies()).toHaveLength(3));
+  });
+
+  describe('a cached count that is not the number of its replies', () => {
+    it('should count the replies once they are more than it, and keep that number while folded', async () => {
+      await openThread(1);
+      const opened = repliesToggle().textContent;
+
+      await userEvent.click(repliesToggle());
+
+      expect(opened).toBe(repliesToggle().textContent);
+      expect(repliesToggle()).toHaveAccessibleName('2 replies');
+      expect(repliesToggle()).toHaveAttribute('aria-expanded', 'false');
+      expect(commentBodies()).toEqual(['Comment 1']);
+    });
+
+    it('should keep it over the fewer replies a thread shows', async () => {
+      await openThread(250);
+
+      expect(repliesToggle()).toHaveAccessibleName('250 replies');
+    });
+
+    it('should stay open over the reply that is left once the count has stepped to none', async () => {
+      const { removeReply } = await openThread(1);
+
+      await removeReply(2);
+
+      await waitFor(() =>
+        expect(repliesToggle()).toHaveAccessibleName('1 reply')
+      );
+      expect(repliesToggle()).toHaveAttribute('aria-expanded', 'true');
+      expect(commentBodies()).toEqual(['Comment 1', 'Comment 3']);
+    });
+
+    it('should lower the number for a delete that lands while folded', async () => {
+      const { requested, release } = holdCommentDelete();
+      const { removeReply } = await openThread(1);
+      const removed = removeReply(2);
+      await requested;
+      await userEvent.click(repliesToggle());
+
+      release();
+      await removed;
+
+      await waitFor(() =>
+        expect(repliesToggle()).toHaveAccessibleName('1 reply')
+      );
+      expect(repliesToggle()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should go back to it once a later read of the replies comes back empty', async () => {
+      const { markRepliesStale } = await openThread(1);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, []);
+      await markRepliesStale();
+
+      await userEvent.click(repliesToggle());
+      await userEvent.click(repliesToggle());
+
+      expect(await screen.findByText('No replies to show.'))
+        .toBeInTheDocument();
+      expect(repliesToggle()).toHaveAccessibleName('1 reply');
+    });
+
+    it('should leave the thread open over the others once the reply an address pointed at is deleted', async () => {
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+      const { removeReply, rerender, comment } = renderThread(0, {
+        currentId: 3,
+      });
+      await screen.findByText('Comment 3');
+
+      await removeReply(3);
+      await rerender({
+        comment,
+        facts: COMMENT_FACTS,
+        currentId: REPLIED_COMMENT_ID,
+      });
+
+      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2']);
+      expect(repliesToggle()).toHaveAccessibleName('1 reply');
+      expect(repliesToggle()).toHaveAttribute('aria-expanded', 'true');
+    });
+  });
+
+  describe('a deleted reply', () => {
+    it("should leave its thread, and the toggle's number go down by one", async () => {
+      const { removeReply } = await openThread(2);
+
+      await removeReply(2);
+
+      expect(await screen.findByRole('button', { name: '1 reply' }))
+        .toHaveAttribute('aria-expanded', 'true');
+      expect(commentBodies()).toEqual(['Comment 1', 'Comment 3']);
+    });
+
+    it.each([
+      { name: 'counted', replyCount: 2 },
+      { name: 'more than the count', replyCount: 1 },
+    ])(
+      'should close the thread as the last one of replies $name, with no toggle and no word of no replies on the way',
+      async ({ replyCount }) => {
+        const { removeReply, container } = await openThread(replyCount);
+        const texts: Array<string | null> = [];
+        observeMutations(() => texts.push(container.textContent));
+
+        await removeReply(2);
+        await removeReply(3);
+
+        await waitFor(() =>
+          expect(screen.queryByRole('button', { name: /repl/ })).toBeNull()
+        );
+        expect(commentBodies()).toEqual(['Comment 1']);
+        expect(container.querySelector('.thread-replies'))
+          .toBeEmptyDOMElement();
+        expect(container.querySelector('.is-open')).toBeNull();
+        expect(texts).not.toContainEqual(
+          expect.stringContaining('No replies to show.'),
+        );
+      },
+    );
+
+    it('should stay, with its number, when its delete fails', async () => {
+      holdCommentDelete(500).release();
+      const { removeReply } = await openThread(2);
+
+      expect(await removeReply(2)).toBe(false);
+
+      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']);
+      expect(screen.getByRole('button', { name: '2 replies' }))
+        .toBeInTheDocument();
+    });
+  });
+
+  describe('Delete', () => {
+    const QUESTION = 'Delete your comment?';
+    const bin = () => screen.getByRole('button', { name: /^Delete/ });
+    const ownComment = (replyCount: number) => ({
+      ...mediaComment({ id: REPLIED_COMMENT_ID, variant: 'own' }),
+      replyCount,
+    });
+    const statesOf = (row: ParentNode) =>
+      [...row.querySelectorAll('.comment-actions button')]
+        .map((button) => button.getAttribute('aria-disabled'));
+
+    async function openOwnReply() {
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [
+        commentResponse({ id: 2, variant: 'own' }),
+      ]);
+      const thread = renderThread(1);
+      await userEvent.click(screen.getByRole('button', { name: '1 reply' }));
+      await screen.findByText('Comment 2');
+      return thread;
+    }
+
+    it('should fade the card until the answer, with every action inert and the focus on its bin', async () => {
+      const held = holdCommentDelete(500);
+      const comment = {
+        ...ownComment(3),
+        createdAt: new Date(),
+        reactions: mediaComment({ id: 1, reactions: { love: 2 } }).reactions,
+      };
+      const { container } = renderThread(3, { comment });
+      await waitForEnabled(screen.getByRole('button', { name: 'React' }));
+      const card = assertDefined(container.querySelector('article'));
+
+      await userEvent.click(bin());
+      await answerDialog(QUESTION, 'Delete');
+      await held.requested;
+
+      // React, Love, "more", the replies toggle, Delete and Share.
+      expect(statesOf(card)).toEqual(Array(6).fill('true'));
+      expect(card).toHaveClass('is-leaving');
+      expect(card.closest('[inert]')).toBeNull();
+      expect(card.querySelector('[inert]')).toBeNull();
+      expect(bin()).toHaveFocus();
+      expect(await toastMessages()).toEqual([]);
+
+      held.release();
+
+      await waitFor(() => expect(card).not.toHaveClass('is-leaving'));
+      expect(statesOf(card)).toEqual(Array(6).fill(null));
+      expect(bin()).toHaveFocus();
+      expect(await toastMessages()).toEqual(["Couldn't save. Try again."]);
+    });
+
+    it("should say Trakt's refusal of an old comment in its own words", async () => {
+      holdCommentDelete(409).release();
+      renderThread(0, { comment: ownComment(0) });
+
+      await userEvent.click(bin());
+      await answerDialog(QUESTION, 'Delete');
+
+      await waitFor(async () =>
+        expect(await toastMessages()).toEqual([
+          "Comments older than two weeks with replies can't be deleted.",
+        ])
+      );
+    });
+
+    it("should take a reply out of its thread, and step the toggle's number down", async () => {
+      const writes = recordWrites();
+      await openOwnReply();
+
+      await userEvent.click(bin());
+      await answerDialog(QUESTION, 'Delete');
+
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
+      expect(screen.queryByRole('button', { name: /repl/ })).toBeNull();
+      expect(writes).toEqual(['DELETE /comments/2/']);
+    });
+
+    it('should be open again on an old comment once its last reply is deleted', async () => {
+      const { removeReply } = renderThread(1, { comment: ownComment(1) });
+      const blocked = bin().getAttribute('aria-disabled');
+
+      await removeReply(2);
+
+      expect(blocked).toBe('true');
+      await waitFor(() => expect(bin()).toHaveAccessibleName('Delete'));
+      expect(bin()).not.toHaveAttribute('aria-disabled');
+    });
   });
 });

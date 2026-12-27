@@ -889,4 +889,89 @@ describe('useInvalidator', () => {
       expect(requests).toHaveLength(1);
     });
   });
+
+  describe('markStale', () => {
+    const OTHER_QUERY = probeQuery({
+      key: 'invalidatorOther',
+      path: SECOND_PATH,
+      ttl: time.hours(1),
+      invalidations: [],
+    });
+
+    async function renderLasting() {
+      const requests: string[] = [];
+      const hold = holdResponse(() => HttpResponse.json(FIRST_PATH));
+      server.use(
+        http.get(FIRST_URL, () => {
+          requests.push(FIRST_PATH);
+          return hold.answer();
+        }),
+      );
+      serve(SECOND_PATH, () => {
+        requests.push(SECOND_PATH);
+      });
+      const store = await renderStore(() => ({
+        ...useInvalidator(),
+        waitForUnobserved: useWaitForUnobserved(),
+        waitForLateRequests: useWaitForLateRequests(),
+        lasting: createTestBedQuery(lastingQuery()),
+        other: createTestBedQuery(OTHER_QUERY()),
+      }));
+      const mount = store.lasting.subscribe();
+      subscriptions.push(mount);
+      await hold.requested;
+
+      const showAgain = async () => {
+        mount.unsubscribe();
+        await store.waitForUnobserved({ queryKey: lastingQuery().queryKey });
+        subscriptions.push(store.lasting.subscribe());
+        await store.waitForLateRequests();
+      };
+      return { ...store, requests, release: hold.release, showAgain };
+    }
+
+    it('should read nothing at once, and a read on screen again when it is next shown', async () => {
+      const { markStale, waitForLateRequests, ...store } =
+        await renderLasting();
+      store.release();
+      await waitForSuccess(store.lasting);
+
+      markStale(lastingQuery().queryKey);
+      await waitForLateRequests();
+      expect(store.requests).toEqual([FIRST_PATH]);
+
+      await store.showAgain();
+      expect(store.requests).toEqual([FIRST_PATH, FIRST_PATH]);
+    });
+
+    it('should mark a read on its way again once it settles, and read it only when it is next shown', async () => {
+      const { markStale, waitForLateRequests, ...store } =
+        await renderLasting();
+
+      markStale(lastingQuery().queryKey);
+      store.release();
+      await waitForSuccess(store.lasting);
+      await waitForLateRequests();
+      expect(store.requests).toEqual([FIRST_PATH]);
+
+      await store.showAgain();
+      expect(store.requests).toEqual([FIRST_PATH, FIRST_PATH]);
+    });
+
+    it('should leave the reads of another query fresh', async () => {
+      const { markStale, waitForLateRequests, ...store } =
+        await renderLasting();
+      store.release();
+      const mount = store.other.subscribe();
+      await waitForSuccess(store.other);
+      mount.unsubscribe();
+      await store.waitForUnobserved({ queryKey: OTHER_QUERY().queryKey });
+
+      markStale(lastingQuery().queryKey);
+      subscriptions.push(store.other.subscribe());
+      await waitForLateRequests();
+
+      expect(store.requests).toEqual([FIRST_PATH, SECOND_PATH]);
+    });
+  });
 });

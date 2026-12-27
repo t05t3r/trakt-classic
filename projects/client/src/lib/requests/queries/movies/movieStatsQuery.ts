@@ -1,6 +1,7 @@
 import { defineQuery } from '$lib/features/query/defineQuery.ts';
 import { mapToMediaStats } from '$lib/requests/_internal/mapToMediaStats.ts';
 import { api, type ApiParams } from '$lib/requests/api.ts';
+import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { MediaStatsSchema } from '$lib/requests/models/MediaStats.ts';
 import { time } from '$lib/utils/timing/time.ts';
 
@@ -21,7 +22,9 @@ const movieStatsRequest = (
 
 export const movieStatsQuery = defineQuery({
   key: 'movieStats',
-  invalidations: [],
+  invalidations: (
+    { slug },
+  ) => [InvalidateAction.Commented({ type: 'movie', slug })],
   dependencies: (params) => [params.slug],
   request: movieStatsRequest,
   mapper: (response) => mapToMediaStats(response.body),

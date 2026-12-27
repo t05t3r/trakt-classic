@@ -8,6 +8,7 @@
   import ClampedText from '$lib/components/text/ClampedText.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
+  import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
   import ShareButton from '$lib/features/share/components/ShareButton.svelte';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
@@ -15,7 +16,10 @@
   import { toCommentHeading } from '../toCommentHeading.ts';
   import type { CommentCardProps } from './_internal/CommentCardProps.ts';
   import CommentGif from './_internal/CommentGif.svelte';
+  import CommentReactions from './_internal/CommentReactions.svelte';
   import CommentTags from './_internal/CommentTags.svelte';
+  import DeleteComment from './_internal/DeleteComment.svelte';
+  import ReportComment from './_internal/ReportComment.svelte';
 
   const {
     comment,
@@ -25,6 +29,7 @@
     isOp = false,
     isWhole = false,
     isCurrent = false,
+    remove,
     repliesToggle,
   }: CommentCardProps = $props();
 
@@ -35,6 +40,15 @@
   const name = $derived(toCommentAuthorName(author));
   // The API still sends the picture and the tier of a deleted author.
   const isVip = $derived(author.isVip && !author.isDeleted);
+
+  // Unknown until the settings are, when the comment counts as neither's.
+  const isOwn = $derived(author.id === facts.viewerId);
+  const isOthers = $derived(facts.viewerId !== undefined && !isOwn);
+
+  const { isLeaving: isLeavingOf } = useDeletedComments();
+  const isLeaving = $derived($isLeavingOf(comment.id));
+
+  let actions = $state<HTMLElement>();
 
   const toDay = (date: Date) => toHumanPatternDate(date, 'd MMM yyyy');
   const editedDay = $derived(toDay(comment.updatedAt));
@@ -57,6 +71,7 @@
 
 <article
   class="trakt-comment-card"
+  class:is-leaving={isLeaving}
   data-placement={placement}
   aria-current={isCurrent && placement === 'reply' ? 'true' : undefined}
 >
@@ -143,10 +158,20 @@
     {/if}
   </div>
 
-  <div class="comment-actions">
-    {@render repliesToggle?.()}
-    <div class="comment-icons">
-      <ShareButton {href} />
+  <div class="comment-actions" bind:this={actions}>
+    <CommentReactions {comment} row={actions} isLocked={isLeaving} />
+    <!-- One box, so the two wrap together. -->
+    <div class="comment-actions-end">
+      {@render repliesToggle?.(isLeaving)}
+      <div class="comment-icons">
+        {#if isOthers}
+          <div class="comment-report"><ReportComment id={comment.id} /></div>
+        {/if}
+        {#if isOwn}
+          <DeleteComment {comment} title={facts.title} {isLeaving} {remove} />
+        {/if}
+        <ShareButton {href} blocked={isLeaving} />
+      </div>
     </div>
   </div>
 </article>
@@ -158,6 +183,7 @@
     --clamp-max-height: var(--comment-clamp-height);
     --clamp-shade-color: var(--color-surface-card);
     --comment-tags-offset: var(--ni-6);
+    --comment-actions-gap: var(--ni-15);
 
     display: grid;
     grid-template-columns: auto minmax(
@@ -245,15 +271,40 @@
       margin-block-start: var(--ni-10);
     }
 
-    .comment-actions {
+    .comment-actions,
+    .comment-actions-end {
       display: flex;
-      gap: var(--ni-15);
+      gap: var(--comment-actions-gap);
       align-items: center;
+    }
+
+    .comment-actions {
+      flex-wrap: wrap;
       margin-block-start: var(--ni-12);
     }
 
+    // Takes the rest of its line, so the icons end the row.
+    .comment-actions-end {
+      flex: 1 0 auto;
+    }
+
     .comment-icons {
+      display: flex;
       margin-inline-start: auto;
+    }
+
+    // Shown while its dialog is open too.
+    @include row-control-on-hover(
+      ".comment-report:not(:has(:global([aria-expanded='true'])))"
+    );
+
+    // Its actions fade by themselves, but for the one with the focus.
+    &.is-leaving {
+      .comment-avatar,
+      .comment-head,
+      .comment-body {
+        opacity: var(--action-blocked-opacity);
+      }
     }
 
     &[data-placement='reply'] {
@@ -286,6 +337,7 @@
       &,
       &[data-placement='reply'] {
         --comment-tags-offset: var(--ni-4);
+        --comment-actions-gap: var(--ni-8);
       }
 
       // Tags that do not fit beside the name go under the date.
@@ -296,10 +348,6 @@
 
       .comment-author {
         flex: 1 1 auto;
-      }
-
-      .comment-actions {
-        gap: var(--ni-8);
       }
 
       // A reply keeps the avatar's column, where its thread's line runs.

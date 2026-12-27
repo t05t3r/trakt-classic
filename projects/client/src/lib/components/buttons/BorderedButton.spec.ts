@@ -110,6 +110,41 @@ describe(NAME, () => {
     });
   });
 
+  it('should take a name of its own over its text, which it still draws', () => {
+    render(BorderedButton, {
+      props: { label: 'Like', accessibleName: 'Your reaction: Like' },
+    });
+
+    expect(screen.getByRole('button', { name: 'Your reaction: Like' }))
+      .toHaveTextContent(/^Like$/);
+  });
+
+  it('should keep its own name while blocked, before the reason', () => {
+    render(BorderedButton, {
+      props: {
+        label: 'Like',
+        accessibleName: 'Your reaction: Like',
+        blocked: 'Reactions are off.',
+      },
+    });
+
+    expect(screen.getByRole('button')).toHaveAccessibleName(
+      'Your reaction: Like, Reactions are off.',
+    );
+  });
+
+  // The colours are CSS keyed on this attribute.
+  it.each(
+    [
+      { look: undefined, drawn: null },
+      { look: 'own', drawn: 'own' },
+    ] as const,
+  )('should mark the look $look as $drawn', ({ look, drawn }) => {
+    render(BorderedButton, { props: { label: 'React', look } });
+
+    expect(button().getAttribute('data-look')).toBe(drawn);
+  });
+
   it.each([true, false])(
     'should end with a caret that turns up only on its own aria-expanded, here %s',
     (expanded) => {

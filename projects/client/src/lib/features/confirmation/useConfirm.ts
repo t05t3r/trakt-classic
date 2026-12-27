@@ -1,20 +1,17 @@
-import { onDestroy } from 'svelte';
+import { trackMounted } from '$lib/utils/lifecycle/trackMounted.ts';
 import { getConfirmationContext } from './_internal/getConfirmationContext.ts';
 import type { ConfirmationParams } from './models/ConfirmationParams.ts';
 
 export function useConfirm() {
   const { showConfirmation } = getConfirmationContext();
-  let isDestroyed = false;
-  onDestroy(() => {
-    isDestroyed = true;
-  });
+  const isMounted = trackMounted();
 
   // Resolves false for a cancel or a refused request; only a second action reads 'alternate'.
   const confirmAsync = (
     params: ConfirmationParams,
   ): Promise<boolean | 'alternate'> => {
     // The provider outlives the page, so a late question would open over the next one.
-    if (isDestroyed) return Promise.resolve(false);
+    if (!isMounted()) return Promise.resolve(false);
 
     return new Promise((resolve) =>
       showConfirmation({

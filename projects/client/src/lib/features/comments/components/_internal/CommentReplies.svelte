@@ -2,15 +2,24 @@
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
   import { useCommentReplies } from '$lib/features/comments/stores/useCommentReplies.ts';
+  import { useReplyDelete } from '$lib/features/comments/stores/useReplyDelete.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import CommentCard from '../CommentCard.svelte';
   import type { CommentRepliesProps } from './CommentRepliesProps.ts';
 
-  const { comment, facts, describedBy, currentId }: CommentRepliesProps = $props();
+  const { comment, facts, describedBy, currentId, onload }: CommentRepliesProps =
+    $props();
 
   // Its thread is keyed by the comment, so the id never changes under it.
   // svelte-ignore state_referenced_locally
   const status = useCommentReplies(comment.id);
+  const { remove } = useReplyDelete(() => comment);
+
+  // The thread's number and its closing rest on them.
+  $effect(() => {
+    if ($status.kind === 'ready') onload($status.data);
+    if ($status.kind === 'empty') onload([]);
+  });
 </script>
 
 <StatusFrame status={$status} {describedBy}>
@@ -28,6 +37,7 @@
             {facts}
             {isOp}
             isCurrent={reply.id === currentId}
+            {remove}
           />
         </li>
       {/each}

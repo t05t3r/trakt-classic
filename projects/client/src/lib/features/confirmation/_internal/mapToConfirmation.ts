@@ -57,5 +57,12 @@ export function mapToConfirmation(params: ConfirmationParams): Confirmation {
         buttonText: m.button_text_hide_confirm(),
         cancelText: m.button_text_no(),
       };
+    case ConfirmationType.DeleteComment:
+      return {
+        title: m.confirmation_title_delete_comment(),
+        message: m.warning_prompt_delete_comment(),
+        buttonText: m.button_text_delete(),
+        cancelText: m.button_text_cancel(),
+      };
   }
 }

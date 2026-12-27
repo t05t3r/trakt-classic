@@ -1,5 +1,10 @@
-import { usePageReading } from '$lib/features/paging/stores/usePageReading.ts';
-import type { PageReading } from '$lib/features/paging/toPageReading.ts';
+import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
+import {
+  type PageReading,
+  toPageReading,
+} from '$lib/features/paging/toPageReading.ts';
+import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
+import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import {
   type SortParam,
@@ -10,9 +15,10 @@ import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
-import type { Observable } from 'rxjs';
+import { combineLatest, map, type Observable } from 'rxjs';
 import { COMMENTS_PAGE_SIZE } from '../_internal/COMMENTS_PAGE_SIZE.ts';
 import { toCommentSortType } from '../_internal/toCommentSortType.ts';
+import { withoutDeleted } from '../_internal/withoutDeleted.ts';
 import { COMMENT_SORT, type CommentSortBy } from '../COMMENT_SORT.ts';
 import { useCommentLanguage } from './useCommentLanguage.ts';
 
@@ -41,6 +47,7 @@ export function useCommentsPage(target: TitleAddress): {
   const sorting = useSortParam<CommentSortBy>(COMMENT_SORT);
   const { language, select } = useCommentLanguage();
   const { page, replacePage, withPageDropped } = usePageParam();
+  const { isDeleted } = useDeletedComments();
 
   return {
     sort: sorting.sort,
@@ -51,15 +58,28 @@ export function useCommentsPage(target: TitleAddress): {
     reverseSort: () => withPageDropped(sorting.reverse()),
     selectLanguage: (next) => withPageDropped(select(next)),
     read: ({ sort, language, page }) =>
-      usePageReading({
-        query: mediaCommentsQuery({
-          target,
-          sort: toCommentSortType(sort),
-          language,
-          page,
-          limit: COMMENTS_PAGE_SIZE,
-        }),
-        page,
+      withPageClamp({
+        reading: combineLatest([
+          useInfiniteQuery(mediaCommentsQuery({
+            target,
+            sort: toCommentSortType(sort),
+            language,
+            page,
+            limit: COMMENTS_PAGE_SIZE,
+          })),
+          isDeleted,
+        ]).pipe(
+          map(([result, isDeleted]) =>
+            toPageReading({
+              result,
+              pageOf: ({ pages }) => {
+                const own = pages.at(0);
+                return own && withoutDeleted(own, isDeleted);
+              },
+              page,
+            })
+          ),
+        ),
         replacePage,
       }),
   };

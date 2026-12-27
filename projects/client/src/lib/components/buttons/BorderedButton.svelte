@@ -7,6 +7,8 @@
 
   const {
     label,
+    accessibleName,
+    look,
     glyph,
     glyphColor = 'count',
     figure,
@@ -18,7 +20,7 @@
 
   const blockedState = $derived(
     toBlockedState({
-      label: figure ? `${figure} ${label}` : label,
+      label: accessibleName ?? (figure ? `${figure} ${label}` : label),
       blocked,
     }),
   );
@@ -33,7 +35,8 @@
   class:has-figure={figure}
   class:is-label-hidden-on-phone={isLabelHiddenOnPhone}
   class:is-blocked={blockedState.isBlocked}
-  aria-label={blockedState.name}
+  data-look={look}
+  aria-label={blockedState.name ?? accessibleName}
   {...blockedState.isBlocked ? INERT_TRIGGER_PROPS : {}}
   {@attach hint(() => blockedState.hint)}
 >
@@ -109,6 +112,19 @@
 
         :global(.bordered-button-caret) {
           color: var(--color-text-primary);
+        }
+      }
+    }
+
+    // The viewer's own mark: raised, only its border changes.
+    &[data-look='own'] {
+      border-color: var(--color-action-list-darken);
+      background: var(--color-action-list-darken);
+
+      &:not(.is-blocked) {
+        @include for-raised {
+          border-color: var(--color-reaction-own-text);
+          background: var(--color-action-list-darken);
         }
       }
     }

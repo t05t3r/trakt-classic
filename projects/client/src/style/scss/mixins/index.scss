@@ -654,6 +654,33 @@ $_episode-type-colors: (
   }
 }
 
+// The viewer's own reaction, whose look stays under the pointer.
+@mixin own-reaction {
+  &[aria-pressed='true'] {
+    &,
+    &:hover {
+      background: var(--color-reaction-own-fill);
+      color: var(--color-reaction-own-text);
+    }
+  }
+}
+
+// A row or an emoji of a reaction panel.
+@mixin reaction-choice {
+  @include button-reset;
+
+  border-radius: var(--border-radius-l);
+  color: var(--color-text-primary);
+
+  @include for-mouse {
+    &:hover {
+      background: var(--color-menu-fill-raised);
+    }
+  }
+
+  @include own-reaction;
+}
+
 // A control that refuses input until a precondition holds, in full under keyboard focus for its ring's contrast.
 // A box whose parts take the focus and the cursor passes `$focused` and a null `$cursor`.
 @mixin blocked-control($focused: ':focus-visible', $cursor: not-allowed) {

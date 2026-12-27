@@ -9,13 +9,16 @@ type PopoverBaseProps = {
   align?: 'start' | 'end';
   // `'flush'` gives the content the whole box, at its full width.
   variant?: 'default' | 'flush';
+  // A CSS length in place of the shared `--popover-width`; the panel is portalled, so a parent's value never reaches it.
+  width?: string;
   open?: boolean;
 };
 
 export type PopoverProps =
   & PopoverBaseProps
   & (
-    | { trigger: TriggerSnippet; anchor?: never }
+    // The panel sits on the anchor, or on the trigger without one; the focus goes back to the trigger.
+    | { trigger: TriggerSnippet; anchor?: HTMLElement | Nil }
     // Opened by its parent, it sits on the anchor and gives it back the focus.
     | { anchor: HTMLElement | Nil; trigger?: never }
   );

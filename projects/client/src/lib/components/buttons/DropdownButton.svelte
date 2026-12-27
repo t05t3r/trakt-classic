@@ -12,6 +12,7 @@
     prefix,
     count,
     glyph,
+    isInert = false,
     children,
     ...rest
   }: DropdownButtonProps = $props();
@@ -28,6 +29,7 @@
   class="trakt-dropdown-button"
   class:no-wrap={variant !== 'title'}
   class:is-selected={selected}
+  class:is-inert={isInert}
   data-variant={variant}
   aria-label={label}
 >
@@ -55,7 +57,8 @@
     align-items: center;
     color: var(--color-text-primary);
 
-    &[data-variant='default'] {
+    &[data-variant='default'],
+    &[data-variant='field'] {
       @include control-box;
 
       padding-inline: var(--dropdown-padding-inline);
@@ -94,9 +97,17 @@
         color: var(--color-link);
       }
 
-      @include for-raised {
-        @include control-box-raised;
+      // Adds no weight, so the rules of a lit trigger still win.
+      &:where(:not(.is-inert)) {
+        @include for-raised {
+          @include control-box-raised;
+        }
       }
+    }
+
+    &[data-variant='field'] {
+      justify-content: space-between;
+      width: 100%;
     }
 
     // Not a flex row, so a wrapped label's caret follows its last word.
@@ -123,9 +134,11 @@
         @include trigger-caret;
       }
 
-      @include for-raised {
-        :global(.dropdown-button-caret) {
-          color: var(--color-text-primary);
+      &:where(:not(.is-inert)) {
+        @include for-raised {
+          :global(.dropdown-button-caret) {
+            color: var(--color-text-primary);
+          }
         }
       }
 
@@ -137,6 +150,10 @@
 
     &.is-selected {
       color: var(--color-link);
+    }
+
+    &.is-inert {
+      @include blocked-control;
     }
 
     :global(.dropdown-button-caret) {

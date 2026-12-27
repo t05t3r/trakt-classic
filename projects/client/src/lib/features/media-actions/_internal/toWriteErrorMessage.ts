@@ -1,5 +1,6 @@
 import * as m from '$lib/features/i18n/messages.ts';
-import type { WriteErrorClass } from '../WriteError.ts';
+import { WriteError, type WriteErrorClass } from '../WriteError.ts';
+import type { WriteStatusWords } from '../WriteStatusWords.ts';
 
 const WRITE_ERROR_MESSAGES: Record<WriteErrorClass, () => string | undefined> =
   {
@@ -10,7 +11,11 @@ const WRITE_ERROR_MESSAGES: Record<WriteErrorClass, () => string | undefined> =
   };
 
 export function toWriteErrorMessage(
-  errorClass: WriteErrorClass,
+  error: unknown,
+  words: WriteStatusWords = {},
 ): string | undefined {
-  return WRITE_ERROR_MESSAGES[errorClass]();
+  if (!(error instanceof WriteError)) throw error;
+
+  const ownWords = error.status === undefined ? undefined : words[error.status];
+  return (ownWords ?? WRITE_ERROR_MESSAGES[error.class])();
 }

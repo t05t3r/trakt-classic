@@ -1,4 +1,4 @@
-import { afterNavigate } from '$app/navigation';
+import { afterNavigate, goto } from '$app/navigation';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
@@ -11,8 +11,12 @@ import { SILO_EPISODE_ENTRY } from '$mocks/data/shows/SILO_EPISODE_ENTRY.ts';
 import { SILO_SEASON_ENTRY } from '$mocks/data/shows/SILO_SEASON_ENTRY.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
+import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
+import { commentCard } from '$test/beds/comments/commentCard.ts';
+import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
@@ -22,20 +26,24 @@ import { nextFrame } from '$test/beds/promise/nextFrame.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { serveOwnReactions } from '$test/beds/request/serveOwnReactions.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { ELEMENT_TOP } from '$test/beds/scroll/ELEMENT_TOP.ts';
 import { stubElementScroll } from '$test/beds/scroll/stubElementScroll.ts';
 import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { RESIZE_OBSERVERS } from '$test/mocks/ResizeObserver.mock.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CommentPage from './CommentPage.svelte';
 import type { CommentPageProps } from './CommentPageProps.ts';
 
@@ -58,12 +66,22 @@ const setLayout = fakeLayouts({
 });
 
 function renderPage(props: Partial<CommentPageProps> = {}) {
+  const shown = { ...PROPS, ...props };
   const page = renderComponent(CommentPage, {
-    props: { ...PROPS, ...props },
-    factory: useWaitForLateRequests,
+    props: shown,
+    factory: () => ({
+      waitForLateRequests: useWaitForLateRequests(),
+      removeComment: useRemoveById(),
+      removeReply: useRemoveById({ parent: () => shown.comment }),
+    }),
   });
 
-  return { ...page, waitForLateRequests: async () => (await page.hooks)() };
+  return {
+    ...page,
+    waitForLateRequests: async () => (await page.hooks).waitForLateRequests(),
+    removeTop: async () => (await page.hooks).removeComment(shown.comment.id),
+    removeReply: async (id: number) => (await page.hooks).removeReply(id),
+  };
 }
 
 const marks = () =>
@@ -125,6 +143,28 @@ describe('section: CommentPage', () => {
     expect(marks()).toEqual([null, null, null]);
     expect(screen.getAllByRole('button', { name: 'Read more' }))
       .toHaveLength(2);
+  });
+
+  it('should show a reaction to the comment on top, which its load read, once the write lands', async () => {
+    renderPage({
+      comment: {
+        ...mediaComment({ id: REPLIED_COMMENT_ID, reactions: { like: 4 } }),
+        replyCount: REPLIES.length,
+      },
+    });
+    await waitForEnabled(
+      await screen.findByRole('button', { name: 'Like, 4' }),
+    );
+    serveOwnReactions([{ id: REPLIED_COMMENT_ID, type: 'like' }]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Like, 4' }));
+
+    const own = await screen.findByRole('button', {
+      name: 'Your reaction: Like',
+    });
+    await waitFor(() => expect(own).not.toHaveAttribute('aria-busy'));
+    expect(screen.getByRole('button', { name: 'Like, 5' }))
+      .toHaveAttribute('aria-pressed', 'true');
   });
 
   it("should open the whole thread at a reply's address, named by the comment on top, with that reply marked", async () => {
@@ -280,9 +320,6 @@ describe('section: CommentPage', () => {
     const bodyObservers = () =>
       [...RESIZE_OBSERVERS].filter(({ targets }) => targets.has(document.body));
 
-    const reply = (id: number) =>
-      screen.getByText(`Comment ${id}`).closest('article');
-
     it('should scroll to the reply once it has landed, and hold it there while the page fills', async () => {
       const replies = holdReplies();
       const { scroll, grow } = controlPage();
@@ -297,7 +334,7 @@ describe('section: CommentPage', () => {
       grow();
 
       expect(early).toBe(0);
-      expect(scroll.mock.contexts).toEqual([reply(3), reply(3)]);
+      expect(scroll.mock.contexts).toEqual([commentCard(3), commentCard(3)]);
       expect(scroll).toHaveBeenCalledWith({ block: 'start' });
     });
 
@@ -310,7 +347,7 @@ describe('section: CommentPage', () => {
       await navigated('link');
 
       expect(early).toBe(0);
-      expect(new Set(scroll.mock.contexts)).toEqual(new Set([reply(3)]));
+      expect(new Set(scroll.mock.contexts)).toEqual(new Set([commentCard(3)]));
     });
 
     it('should end on the reply after a reload, which restores its scroll once its navigation ended', async () => {
@@ -325,7 +362,7 @@ describe('section: CommentPage', () => {
       scroll.mockClear();
       grow();
 
-      expect(scroll.mock.contexts).toEqual([reply(3)]);
+      expect(scroll.mock.contexts).toEqual([commentCard(3)]);
       expect(window.scrollY).toBe(ELEMENT_TOP);
     });
 
@@ -415,7 +452,7 @@ describe('section: CommentPage', () => {
       scroll.mockClear();
       grow();
 
-      expect(scroll.mock.contexts).toEqual([reply(2)]);
+      expect(scroll.mock.contexts).toEqual([commentCard(2)]);
     });
 
     it('should let the reply go once Back leaves its address for another', async () => {
@@ -459,6 +496,186 @@ describe('section: CommentPage', () => {
       expect(bodyObservers()).toEqual([]);
       expect(scroll).not.toHaveBeenCalled();
     });
+  });
+
+  describe('a deleted comment', () => {
+    async function renderThread(props: Partial<CommentPageProps> = {}) {
+      const page = renderPage(props);
+      await waitFor(() => expect(commentBodies()).toHaveLength(3));
+      return page;
+    }
+
+    it("should go to the title's comments page in place of the entry, once Trakt has accepted the delete of the one on top", async () => {
+      const { requested, release } = holdCommentDelete();
+      const { removeTop } = await renderThread();
+
+      const removed = removeTop();
+      await requested;
+      await waitNegativeClaim();
+      expect(goto).not.toHaveBeenCalled();
+      expect(commentBodies()).toHaveLength(3);
+
+      release();
+      await removed;
+
+      await waitFor(() =>
+        expect(vi.mocked(goto).mock.calls).toEqual([
+          [
+            '/movies/heretic-2024/comments',
+            { replaceState: true, noScroll: false, keepFocus: false },
+          ],
+        ])
+      );
+      expect(commentBodies()).toEqual([]);
+    });
+
+    it('should go nowhere once the viewer has left the page', async () => {
+      const { requested, release } = holdCommentDelete();
+      const { removeTop, unmount } = await renderThread();
+      const removed = removeTop();
+      await requested;
+
+      unmount();
+      release();
+      await removed;
+      await waitNegativeClaim();
+
+      expect(goto).not.toHaveBeenCalled();
+    });
+
+    it('should leave a navigation under way alone, and go nowhere once it lands on another comment', async () => {
+      const { removeTop, rerender } = await renderThread();
+      const { land } = startNavigation();
+
+      await removeTop();
+      await waitNegativeClaim();
+      expect(goto).not.toHaveBeenCalled();
+
+      await rerender({
+        ...PROPS,
+        comment: mediaComment({ id: 7 }),
+        currentId: 7,
+      });
+      land();
+      await waitNegativeClaim();
+      expect(goto).not.toHaveBeenCalled();
+    });
+
+    it('should go nowhere once a navigation under way when the delete landed has left the page', async () => {
+      const { removeTop, unmount } = await renderThread();
+      const { land } = startNavigation();
+      await removeTop();
+
+      unmount();
+      land();
+      await waitNegativeClaim();
+
+      expect(goto).not.toHaveBeenCalled();
+    });
+
+    it('should put the address of the comment on top in place of a deleted reply it names, with no scroll and the focus on the next card', async () => {
+      const { removeReply, rerender } = await renderThread({ currentId: 2 });
+      const top = commentCard(1);
+      const next = commentCard(3);
+      commentShareButton(2).focus();
+
+      await removeReply(2);
+
+      await waitFor(() =>
+        expect(vi.mocked(goto).mock.calls).toEqual([
+          [
+            '/comments/1',
+            { replaceState: true, noScroll: true, keepFocus: true },
+          ],
+        ])
+      );
+      expect(document.activeElement).toHaveAttribute('href', '/comments/3');
+      await rerender(PROPS);
+
+      expect(commentBodies()).toEqual(['Comment 1', 'Comment 3']);
+      expect(commentCard(1)).toBe(top);
+      expect(commentCard(3)).toBe(next);
+      expect(document.activeElement).toHaveAttribute('href', '/comments/3');
+      expect(goto).toHaveBeenCalledOnce();
+    });
+
+    it('should keep the focus on the comment on top as its only reply leaves and its date stops being a link', async () => {
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2 })]);
+      const props = { comment: { ...TOP, replyCount: 1 }, currentId: 2 };
+      const { removeReply, rerender } = renderPage(props);
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+      commentShareButton(2).focus();
+
+      await removeReply(2);
+      await waitFor(() =>
+        expect(document.activeElement).toHaveAttribute('href', '/comments/1')
+      );
+      await rerender({ ...PROPS, ...props, currentId: 1 });
+
+      expect(commentCard(1)).toContainElement(
+        document.activeElement as HTMLElement,
+      );
+      expect(screen.queryByRole('button', { name: /repl/ })).toBeNull();
+    });
+
+    it('should hand the focus of the replies toggle to the comment on top once the last reply is gone', async () => {
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2 })]);
+      const { removeReply } = renderPage({
+        comment: { ...TOP, replyCount: 1 },
+      });
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+      const toggle = screen.getByRole('button', { name: '1 reply' });
+      toggle.focus();
+
+      await removeReply(2);
+
+      await waitFor(() => expect(toggle).not.toBeInTheDocument());
+      expect(commentCard(1)).toContainElement(
+        document.activeElement as HTMLElement,
+      );
+    });
+
+    it("should still go to the title's comments when the comment on top goes before the reply's address has", async () => {
+      const { removeReply, removeTop } = await renderThread({ currentId: 2 });
+
+      await removeReply(2);
+      await removeTop();
+
+      await waitFor(() =>
+        expect(vi.mocked(goto).mock.calls.map(([href]) => href))
+          .toEqual(['/comments/1', '/movies/heretic-2024/comments'])
+      );
+    });
+
+    it('should keep the address when another reply is deleted', async () => {
+      const { removeReply } = await renderThread({ currentId: 2 });
+
+      await removeReply(3);
+      await waitNegativeClaim();
+
+      expect(goto).not.toHaveBeenCalled();
+      expect(marks()).toEqual([null, 'true']);
+    });
+
+    it.each([
+      { name: 'the comment on top', currentId: 1 },
+      { name: 'the reply it names', currentId: 2 },
+    ])(
+      'should keep every card and the address when the delete of $name fails',
+      async ({ currentId }) => {
+        holdCommentDelete(500).release();
+        const page = await renderThread({ currentId });
+
+        const isRemoved = currentId === 1
+          ? await page.removeTop()
+          : await page.removeReply(2);
+        await waitNegativeClaim();
+
+        expect(isRemoved).toBe(false);
+        expect(goto).not.toHaveBeenCalled();
+        expect(commentBodies()).toHaveLength(3);
+      },
+    );
   });
 
   describe('spoilers', () => {

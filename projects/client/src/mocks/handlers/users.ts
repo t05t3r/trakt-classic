@@ -44,6 +44,7 @@ import { HISTORY_SHOWS_URL } from '$mocks/data/users/HISTORY_SHOWS_URL.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
 import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
+import { OWN_COMMENT_REACTIONS_URL } from '$mocks/data/users/OWN_COMMENT_REACTIONS_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { UNHIDE_PROGRESS_URL } from '$mocks/data/users/UNHIDE_PROGRESS_URL.ts';
@@ -217,6 +218,10 @@ export const users = [
       HttpResponse.json(LikedListsResponseMock, {
         headers: pageHeaders(),
       }),
+  ),
+  http.get(
+    OWN_COMMENT_REACTIONS_URL,
+    () => HttpResponse.json([], { headers: pageHeaders() }),
   ),
   http.get(
     FOREIGN_LIST_URL,

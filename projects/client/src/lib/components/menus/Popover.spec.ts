@@ -8,6 +8,7 @@ import AnchoredPopoverHost from '$test/beds/menus/AnchoredPopoverHost.svelte';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
 import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
+import { placeElement } from '$test/beds/menus/placeElement.ts';
 import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -34,6 +35,22 @@ const focusPastTrap = (element: HTMLElement) => {
     { capture: true, once: true },
   );
   element.focus();
+};
+
+// The press leaves the popover open, and the click that ends it closes it.
+const expectTriggerToClose = async () => {
+  const pressLeavesItOpen = async () => {
+    fireEvent.pointerDown(trigger(), { clientX: 1, clientY: 1 });
+    await waitNegativeClaim();
+    expect(dialog()).toBeInTheDocument();
+  };
+
+  // bits-ui drops a press made before its outside-press listener is on, so only the second is sure to land.
+  await pressLeavesItOpen();
+  await pressLeavesItOpen();
+  fireEvent.click(trigger());
+
+  await expectClosedOn(dialog, trigger);
 };
 
 beforeEach(() => {
@@ -199,18 +216,7 @@ describe('component: Popover', () => {
     render(PopoverHost);
     await openPopover();
 
-    const pressLeavesItOpen = async () => {
-      fireEvent.pointerDown(trigger(), { clientX: 1, clientY: 1 });
-      await waitNegativeClaim();
-      expect(dialog()).toBeInTheDocument();
-    };
-
-    // bits-ui drops a press made before its outside-press listener is on, so only the second is sure to land.
-    await pressLeavesItOpen();
-    await pressLeavesItOpen();
-    fireEvent.click(trigger());
-
-    await expectClosedOn(dialog, trigger);
+    await expectTriggerToClose();
   });
 
   it('should focus the trigger on Escape when the focus was elsewhere at the open', async () => {
@@ -291,6 +297,62 @@ describe('component: Popover', () => {
     render(PopoverHost, { props: { variant } });
 
     expect(await openPopover()).toHaveAttribute('data-variant', shown);
+  });
+
+  it.each([
+    { width: 'var(--ni-300)', given: 'var(--ni-300)' },
+    { width: undefined, given: '' },
+  ])('should take $width as its own width', async ({ width, given }) => {
+    render(PopoverHost, { props: { width } });
+
+    const opened = await openPopover();
+
+    expect(opened.style.getPropertyValue('--popover-width')).toBe(given);
+  });
+
+  describe('with a trigger inside its anchor', () => {
+    const anchorBox = () => screen.getByRole('group', { name: 'Scores' });
+    const openAnchored = () => {
+      render(PopoverHost, { props: { isAnchored: true, align: 'start' } });
+      return openPopover();
+    };
+
+    it('should stand on the anchor, not on the trigger', async () => {
+      render(PopoverHost, { props: { isAnchored: true, align: 'start' } });
+      placeMenuTrigger(anchorBox(), { left: 20, width: 200 });
+      placeElement(trigger(), { left: 150, width: 45 });
+
+      await expectPanelLeft(await openPopover(), 20);
+    });
+
+    it('should close on Escape and focus the trigger', async () => {
+      await openAnchored();
+
+      await userEvent.keyboard('{Escape}');
+
+      await expectClosedOn(dialog, trigger);
+    });
+
+    it('should close on a press on another control of the anchor and focus that control', async () => {
+      await openAnchored();
+      const score = screen.getByRole('button', { name: 'Score' });
+
+      await closeFromOutside(dialog, score);
+
+      expect(score).toHaveFocus();
+    });
+
+    it('should leave a press on its trigger to the click that closes it', async () => {
+      await openAnchored();
+
+      await expectTriggerToClose();
+    });
+
+    it('should hold as an open flyout of its trigger', async () => {
+      await openAnchored();
+
+      expect(openFlyoutIn(anchorBox())?.control).toBe(trigger());
+    });
   });
 
   describe.each([

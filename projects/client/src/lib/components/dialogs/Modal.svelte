@@ -99,6 +99,9 @@
       min-block-size: 0;
       // Here, not on the box, so the scroller doesn't clip a focus ring at its inline edge.
       padding-inline: var(--modal-padding-inline);
+      // Room for a last field's glow, given back so that nothing after the scroller moves.
+      padding-block-end: var(--ni-10);
+      margin-block-end: var(--ni-neg-10);
       overflow-y: auto;
     }
 

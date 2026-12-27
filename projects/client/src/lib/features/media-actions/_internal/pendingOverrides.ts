@@ -1,3 +1,4 @@
+import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
 import {
   BehaviorSubject,
   distinctUntilChanged,
@@ -14,7 +15,9 @@ export type PendingOverrideAction =
   | 'drop'
   | 'hide'
   | 'hideProgress'
-  | 'like';
+  | 'like'
+  | 'reaction'
+  | 'deleteComment';
 
 export type PendingOverrideKey = {
   action: PendingOverrideAction;
@@ -23,7 +26,7 @@ export type PendingOverrideKey = {
 };
 
 export type PendingOverride = PendingOverrideKey & {
-  value: boolean | number | null;
+  value: boolean | number | ReactionType | null;
   requestId: string;
 };
 

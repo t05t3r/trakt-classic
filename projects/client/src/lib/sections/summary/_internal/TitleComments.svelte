@@ -62,6 +62,7 @@
     read,
   } = useCommentsPage(address);
   const facts = useCommentFacts({
+    title: () => address,
     media: () => media,
     progress: () => progress,
   });

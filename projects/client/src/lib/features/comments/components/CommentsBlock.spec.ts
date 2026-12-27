@@ -26,6 +26,7 @@ import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { server } from '$mocks/server.ts';
+import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { observeMutations } from '$test/beds/dom/observeMutations.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -39,6 +40,8 @@ import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { followShowAllLanguages } from '$test/beds/comments/followShowAllLanguages.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
+import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
@@ -114,10 +117,17 @@ const serveLikes = () =>
 function renderBlock(props: CommentsBlockProps = MOVIE) {
   const block = renderComponent(CommentsBlock, {
     props,
-    factory: useWaitForLateRequests,
+    factory: () => ({
+      waitForLateRequests: useWaitForLateRequests(),
+      removeComment: useRemoveById({ title: props.target }),
+    }),
   });
 
-  return { ...block, waitForLateRequests: async () => (await block.hooks)() };
+  return {
+    ...block,
+    waitForLateRequests: async () => (await block.hooks).waitForLateRequests(),
+    removeComment: async (id: number) => (await block.hooks).removeComment(id),
+  };
 }
 
 const heading = () =>
@@ -802,6 +812,110 @@ describe('component: CommentsBlock', () => {
       await waitFor(async () =>
         expect(await statesOf(2)).toEqual(['plain', 'revealed'])
       );
+    });
+  });
+
+  describe('a deleted comment', () => {
+    const serveComments = (count: number) =>
+      recordSearches(
+        HERETIC_COMMENTS_LIKES_URL,
+        commentPage({ page: 1, count }),
+      );
+
+    it('should give its place to the next of the ten that were read', async () => {
+      serveComments(10);
+      const { removeComment } = renderBlock();
+      await waitFor(() => expect(bodies()).toHaveLength(3));
+
+      await removeComment(2);
+
+      await waitFor(() =>
+        expect(bodies()).toEqual(['Comment 1', 'Comment 3', 'Comment 4'])
+      );
+    });
+
+    it('should stay when its delete fails', async () => {
+      serveComments(3);
+      holdCommentDelete(500).release();
+      const { removeComment } = renderBlock();
+      await waitFor(() => expect(bodies()).toHaveLength(3));
+
+      expect(await removeComment(2)).toBe(false);
+
+      expect(bodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']);
+    });
+
+    it.each([
+      { name: 'the next card', own: 2, next: 'Comment 3' },
+      { name: 'the one before, as the last', own: 3, next: 'Comment 2' },
+    ])(
+      'should hand the focus of its bin to $name',
+      async ({ own, next }) => {
+        recordSearches(
+          HERETIC_COMMENTS_LIKES_URL,
+          [1, 2, 3].map((id) =>
+            commentResponse({ id, variant: id === own ? 'own' : undefined })
+          ),
+        );
+        renderBlock();
+        await userEvent.click(
+          await screen.findByRole('button', { name: 'Delete' }),
+        );
+        await answerDialog('Delete your comment?', 'Delete');
+
+        await waitFor(() => expect(bodies()).toHaveLength(2));
+
+        expect(document.activeElement?.closest('article'))
+          .toHaveTextContent(next);
+      },
+    );
+
+    it("should hand the focus of the replies toggle to the toggle's own card once the last reply is gone", async () => {
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+        { ...commentResponse({ id: REPLIED_COMMENT_ID }), replies: 1 },
+        commentResponse({ id: 4 }),
+      ]);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [
+        commentResponse({ id: 2, variant: 'own' }),
+      ]);
+      const { requested, release } = holdCommentDelete();
+      renderBlock();
+      const toggle = await screen.findByRole('button', { name: '1 reply' });
+      await userEvent.click(toggle);
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'Delete' }),
+      );
+      await answerDialog('Delete your comment?', 'Delete');
+      await requested;
+      toggle.focus();
+
+      release();
+
+      await waitFor(() => expect(toggle).not.toBeInTheDocument());
+      expect(document.activeElement).toHaveAttribute(
+        'href',
+        `/comments/${REPLIED_COMMENT_ID}`,
+      );
+    });
+
+    it('should leave the empty state behind as the only one, and the focus in the block', async () => {
+      serveComments(1);
+      const { removeComment, rerender, container } = renderBlock();
+      await waitFor(() => expect(bodies()).toEqual(['Comment 1']));
+      screen.getByRole('button', { name: 'Share' }).focus();
+
+      await removeComment(1);
+
+      await waitFor(() =>
+        expect(messageBox()).toMatch(/^No comments in English yet\./)
+      );
+      expect(cardsBox()).toHaveFocus();
+
+      // The title's stats are read again, and count none.
+      await rerender({ ...MOVIE, status: { kind: 'empty' } });
+
+      expect(region()).toHaveTextContent('No comments yet.');
+      expect(container.querySelector('.trakt-comments-block')).toHaveFocus();
     });
   });
 });

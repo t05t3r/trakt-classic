@@ -823,7 +823,7 @@
     },
     "text_spoiler": {
       "default": "Spoilers",
-      "description": "Tag on a comment that its author marked as a spoiler or wrote wholly in spoiler tags."
+      "description": "Tag on a comment that its author marked as a spoiler or wrote wholly in spoiler tags; also a reason in the dialog that reports a comment."
     },
     "button_text_retry": {
       "default": "Retry",
@@ -965,6 +965,10 @@
     "error_text_unexpected_error_short": {
       "default": "Uh oh... this wasn't planned. If this keeps happening, please contact Trakt support.",
       "description": "Short text shown on the unexpected error page, informing the user that something went wrong."
+    },
+    "button_text_delete": {
+      "default": "Delete",
+      "description": "Text of the button that deletes the viewer's own comment or reply, in the dialog that asks first, and accessible name and tooltip of the icon button on its card that opens that dialog."
     },
     "button_text_cancel": {
       "default": "Cancel",
@@ -1521,7 +1525,7 @@
     },
     "error_text_rate_limited": {
       "default": "Trakt is rate limiting you. Wait a moment.",
-      "description": "Toast shown when Trakt rate-limits a change the user made, such as marking watched or rating."
+      "description": "Toast shown when Trakt rate-limits a change the user made, such as marking watched or rating; also a line in an open dialog whose send Trakt rate-limits, such as a comment's report."
     },
     "error_text_write_limit_reached": {
       "default": "Your list is full.",
@@ -1529,7 +1533,7 @@
     },
     "error_text_write_failed": {
       "default": "Couldn't save. Try again.",
-      "description": "Toast shown when a change the user made, such as marking watched or rating, could not be saved."
+      "description": "Toast shown when a change the user made, such as marking watched or rating, could not be saved; also a line in an open dialog whose send failed, such as a comment's report."
     },
     "error_text_copy_link_failed": {
       "default": "Couldn't copy the link.",
@@ -2971,6 +2975,188 @@
       "default": "No replies to show.",
       "description": "Shown under a comment card, in place of its replies, when the comment's replies come back empty."
     },
+    "button_label_report": {
+      "default": "Report",
+      "description": "Accessible name and tooltip of the flag on another viewer's comment card that opens the dialog to report the comment to Trakt."
+    },
+    "header_report_comment": {
+      "default": "Report comment",
+      "description": "Title of the dialog that reports a comment to Trakt."
+    },
+    "label_report_reason": {
+      "default": "Reason",
+      "description": "Accessible name of the menu in the report dialog that picks why the comment is reported."
+    },
+    "button_label_report_reason": {
+      "default": "Reason: {reason}",
+      "description": "Accessible name of the button in the report dialog that opens the menu of reasons; reason is the picked one, or 'Select a reason' before a pick.",
+      "variables": {
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "text_report_reason_none": {
+      "default": "Select a reason",
+      "description": "Text of the button that opens the menu of reasons in the report dialog, before one is picked."
+    },
+    "text_report_reason_language": {
+      "default": "Not English",
+      "description": "Reason to report a comment: it is not written in English."
+    },
+    "text_report_reason_abusive": {
+      "default": "Abusive",
+      "description": "Reason to report a comment."
+    },
+    "text_report_reason_spam": {
+      "default": "Spam",
+      "description": "Reason to report a comment."
+    },
+    "text_report_reason_bigotry": {
+      "default": "Bigotry",
+      "description": "Reason to report a comment."
+    },
+    "text_report_reason_political": {
+      "default": "Political attack",
+      "description": "Reason to report a comment."
+    },
+    "text_report_reason_offtopic": {
+      "default": "Off-topic",
+      "description": "Reason to report a comment."
+    },
+    "text_report_reason_duplicate": {
+      "default": "Duplicate",
+      "description": "Reason to report a comment: it repeats another."
+    },
+    "text_report_reason_other": {
+      "default": "Other",
+      "description": "Reason to report a comment that none of the others names."
+    },
+    "text_report_spoilers_note": {
+      "default": "If you've already seen this item, spoilers won't be hidden.",
+      "description": "Note in the report dialog while the reason is Spoilers: the comments on a title the viewer has watched show their spoilers."
+    },
+    "label_report_message": {
+      "default": "Message",
+      "description": "Accessible name of the report dialog's text field."
+    },
+    "text_report_message_placeholder": {
+      "default": "Provide details about this report",
+      "description": "Placeholder of the report dialog's text field while the reason needs a message."
+    },
+    "text_report_message_placeholder_optional": {
+      "default": "Provide details about this report (optional)",
+      "description": "Placeholder of the report dialog's text field while the reason is Not English, which needs no message."
+    },
+    "button_text_send": {
+      "default": "Send",
+      "description": "Text of the button that sends a report."
+    },
+    "text_report_sent": {
+      "default": "Report sent.",
+      "description": "Message shown at the top of the page once Trakt has taken a report of a comment."
+    },
+    "text_report_repeated": {
+      "default": "You've already reported this.",
+      "description": "Shown when Trakt refuses a report because the viewer has reported the comment before, in the report dialog or, once it is closed, at the top of the page."
+    },
+    "text_comment_delete_blocked": {
+      "default": "Comments older than two weeks with replies can't be deleted.",
+      "description": "Reason the button to delete a comment is blocked, and the message shown when Trakt refuses the delete because the comment is two weeks old or more and has replies."
+    },
+    "text_comment_reactions_one": {
+      "default": "reaction",
+      "description": "Word after the count in the title of the panel that lists a comment's reactions, for one, as in '1 reaction'."
+    },
+    "text_comment_reactions_other": {
+      "default": "reactions",
+      "description": "Word after the count in the title of the panel that lists a comment's reactions, for none or several, as in '33 reactions'."
+    },
+    "button_text_react": {
+      "default": "React",
+      "description": "Text of the button under a comment that opens the panel to react to it, and the small title of that panel."
+    },
+    "button_label_your_reaction": {
+      "default": "Your reaction: {reaction}",
+      "description": "Accessible name of the button that opens the panel to react to a comment, once the viewer has reacted; the button then draws the reaction's emoji and name, as in 'Your reaction: Like'.",
+      "variables": {
+        "reaction": {
+          "type": "string"
+        }
+      }
+    },
+    "button_label_reaction_count": {
+      "default": "{reaction}, {count}",
+      "description": "Accessible name of a button that gives a comment one kind of reaction; it draws the reaction's emoji and how many gave it, as in 'Like, 29'.",
+      "variables": {
+        "reaction": {
+          "type": "string"
+        },
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "button_label_reaction_count_own": {
+      "default": "{reaction}, {count}, your reaction",
+      "description": "Accessible name of the row of the viewer's own kind in the panel that lists a comment's reactions, as in 'Like, 30, your reaction'.",
+      "variables": {
+        "reaction": {
+          "type": "string"
+        },
+        "count": {
+          "type": "string"
+        }
+      }
+    },
+    "button_label_all_reactions": {
+      "default": "All reactions",
+      "description": "Accessible name of the button with three dots after a comment's reactions, which opens the panel that lists every kind."
+    },
+    "header_reactions": {
+      "default": "Reactions",
+      "description": "Small title of the panel that lists a comment's reactions by kind, above their number, and the panel's name."
+    },
+    "header_add_reaction": {
+      "default": "Add a reaction",
+      "description": "Title of the panel in which the viewer picks a reaction to a comment."
+    },
+    "text_reactions_hint": {
+      "default": "Pick one to react, or yours again to take it back.",
+      "description": "Line at the foot of the panel that lists a comment's reactions by kind."
+    },
+    "text_react_hint": {
+      "default": "One reaction per comment; pick another to switch.",
+      "description": "Line at the foot of the panel in which the viewer picks a reaction to a comment."
+    },
+    "text_reaction_like": {
+      "default": "Like",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
+    "text_reaction_dislike": {
+      "default": "Dislike",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
+    "text_reaction_love": {
+      "default": "Love",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
+    "text_reaction_laugh": {
+      "default": "Laugh",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
+    "text_reaction_shocked": {
+      "default": "Shocked",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
+    "text_reaction_bravo": {
+      "default": "Bravo",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
+    "text_reaction_spoiler": {
+      "default": "Spoiler",
+      "description": "Name of a kind of reaction to a comment, on the button of the viewer's own reaction and in the names of the buttons that give it."
+    },
     "link_text_comments_all": {
       "default": "All {comments}",
       "description": "Link to the comments page of a movie, show, season or episode, from the title's comments block, from its sidebar as an icon that this names, and from a comment's own page; comments is the title's count in every language with its unit word, grouped with commas, as in 'All 81 comments' or 'All 1 comment'.",
@@ -3090,6 +3276,14 @@
           "type": "number"
         }
       }
+    },
+    "confirmation_title_delete_comment": {
+      "default": "Delete your comment?",
+      "description": "Title of the confirmation dialog shown before the viewer's own comment or reply is deleted."
+    },
+    "warning_prompt_delete_comment": {
+      "default": "This can't be undone.",
+      "description": "Text of the confirmation dialog shown before the viewer's own comment or reply is deleted."
     },
     "confirmation_title_hide_whole_show": {
       "default": "Hide the whole show?",

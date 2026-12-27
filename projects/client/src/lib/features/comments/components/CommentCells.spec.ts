@@ -1,7 +1,7 @@
-import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
 import { screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import CommentCells from './CommentCells.svelte';
@@ -11,9 +11,7 @@ const COMMENTS: ReadonlyArray<MediaComment> = [4, 2, 3, 1].map((id) => ({
   replyCount: id,
 }));
 
-const FACTS: CommentFacts = { isWatched: false, hidesSpoilers: false };
-
-function renderCells(facts = FACTS) {
+function renderCells(facts = COMMENT_FACTS) {
   renderComponent(CommentCells, { props: { comments: COMMENTS, facts } });
 
   return within(screen.getByRole('list')).getAllByRole('listitem');
@@ -35,8 +33,8 @@ describe('component: CommentCells', () => {
 
     expect(
       cells.map((cell) =>
-        within(cell).getByRole('button', { expanded: false }).textContent
-          ?.trim()
+        within(cell).getByRole('button', { name: /repl/, expanded: false })
+          .textContent?.trim()
       ),
     ).toEqual(
       [4, 2, 3, 1].map((count) =>
@@ -46,7 +44,7 @@ describe('component: CommentCells', () => {
   });
 
   it("should hide every comment by the viewer's setting", () => {
-    const cells = renderCells({ ...FACTS, hidesSpoilers: true });
+    const cells = renderCells({ ...COMMENT_FACTS, hidesSpoilers: true });
 
     cells.forEach((cell) =>
       expect(within(cell).getByRole('button', { name: 'Reveal Spoilers' }))

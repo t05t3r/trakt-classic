@@ -18,6 +18,7 @@
     {#snippet children(frame)}
       <TitleCommentThread
         {...frame}
+        address={$title.address}
         total={$commentsStatus}
         progress={$progressStatus}
         {comment}
