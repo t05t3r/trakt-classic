@@ -6,7 +6,10 @@
     COMMENT_SORT,
     type CommentSortBy,
   } from '$lib/features/comments/COMMENT_SORT.ts';
+  import { createCommentForms } from '$lib/features/comments/commentForms.ts';
+  import AddComment from '$lib/features/comments/components/AddComment.svelte';
   import CommentCards from '$lib/features/comments/components/CommentCards.svelte';
+  import NewCommentForm from '$lib/features/comments/components/NewCommentForm.svelte';
   import { DEFAULT_COMMENT_LANGUAGE } from '$lib/features/comments/DEFAULT_COMMENT_LANGUAGE.ts';
   import { useCommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
   import {
@@ -26,6 +29,7 @@
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
+  import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import PagedColumn from './PagedColumn.svelte';
@@ -49,6 +53,7 @@
   const { address, total, progress, info, media, href }: TitleCommentsProps =
     $props();
 
+  const { whenFree } = createCommentForms();
   // Keyed by its title in the frame, so the first one serves the whole life.
   // svelte-ignore state_referenced_locally
   const {
@@ -80,6 +85,8 @@
     comments.kind === 'empty' && total.kind === 'loading'
       ? LOADING_STATUS
       : withCommentFacts(comments, $facts);
+
+  let addComment: HTMLElement | undefined = $state();
 </script>
 
 {#snippet languageMenu()}
@@ -88,7 +95,7 @@
     prefix={m.button_label_comments_language()}
     value={$language}
     choices={COMMENT_LANGUAGE_CHOICES}
-    onChange={selectLanguage}
+    onChange={(next: CommentLanguage) => whenFree(() => selectLanguage(next))}
     changed={$language !== DEFAULT_COMMENT_LANGUAGE}
   />
 {/snippet}
@@ -97,10 +104,14 @@
   <PanelSortControls
     value={$sort.by}
     choices={SORT_CHOICES}
-    onSelect={selectSort}
+    onSelect={(by) => whenFree(() => selectSort(by))}
     facts={$sortFacts}
-    onReverse={reverseSort}
+    onReverse={() => whenFree(reverseSort)}
   />
+{/snippet}
+
+{#snippet addCommentControl()}
+  <AddComment facts={$facts} bind:element={addComment} />
 {/snippet}
 
 {#snippet frame(held: Held)}
@@ -113,16 +124,22 @@
     <SubnavToolbar
       host={{ loading: isLoading, escapeScope }}
       start={hasNone ? undefined : languageMenu}
+      pinned={{ control: addCommentControl, phoneSide: 'start' }}
       options={sortControls}
     />
   {/snippet}
   {#snippet content()}
     <div class="trakt-title-comments">
+      <NewCommentForm title={address} mediaId={media.id} siblings={status} />
       <PagedColumn
         pages={status.kind === 'ready' ? toHeldPages(held) : undefined}
         busy={isLoading}
       >
-        <CommentCards {status} language={hasNone ? 'all' : $language} />
+        <CommentCards
+          {status}
+          language={hasNone ? 'all' : $language}
+          fallback={() => addComment}
+        />
       </PagedColumn>
     </div>
   {/snippet}

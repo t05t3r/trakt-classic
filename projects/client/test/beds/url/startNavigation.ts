@@ -1,16 +1,8 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { navigationTargetOf } from '$test/beds/url/_internal/navigationTargetOf.ts';
 import { navigating } from '$test/mocks/navigating.svelte.ts';
-import type { NavigationTarget, NavigationType } from '@sveltejs/kit';
+import type { NavigationType } from '@sveltejs/kit';
 import { onTestFinished } from 'vitest';
-
-function toTarget(path: string): NavigationTarget {
-  return {
-    params: null,
-    route: { id: null },
-    url: new URL(path, window.location.href),
-    scroll: null,
-  };
-}
 
 // The mocked `navigating` shows a navigation in flight, to `path` when given, until the spec lands or cancels it.
 export function startNavigation(
@@ -22,7 +14,9 @@ export function startNavigation(
   complete.promise.catch(NOOP_FN);
   const shown = {
     type,
-    to: path === undefined ? null : toTarget(path),
+    to: path === undefined
+      ? null
+      : navigationTargetOf(new URL(path, window.location.href)),
     complete: complete.promise,
   };
   navigating.shown = shown;

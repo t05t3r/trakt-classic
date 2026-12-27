@@ -15,6 +15,7 @@ import '$test/mocks/variables.mock.ts';
 import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
 import { resetSessionExpired } from '$lib/features/auth/sessionExpired.ts';
 import { resetReplyCounts } from '$lib/features/comments/resetReplyCounts.ts';
+import { resetWrittenComments } from '$lib/features/comments/resetWrittenComments.ts';
 import { resetHideWindow } from '$lib/features/media-actions/resetHideWindow.ts';
 import { resetListLikeCounts } from '$lib/features/media-actions/resetListLikeCounts.ts';
 import { resetPendingOverrides } from '$lib/features/media-actions/resetPendingOverrides.ts';
@@ -50,6 +51,8 @@ afterEach(() => resetListLikeCounts());
 afterEach(() => resetReactionCounts());
 // A reply count stepped at a test's end would show over the next test's read of that comment.
 afterEach(() => resetReplyCounts());
+// A comment written at a test's end would show over the next test's read of that title.
+afterEach(() => resetWrittenComments());
 // An expired Session at a test's end would reach the next test's listeners.
 afterEach(() => resetSessionExpired());
 // Every request a test sends is logged, and an unsaved entry or pending flush would outlive it.

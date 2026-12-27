@@ -138,6 +138,7 @@ describe(NAME, () => {
     [
       { look: undefined, drawn: null },
       { look: 'own', drawn: 'own' },
+      { look: 'spoiler', drawn: 'spoiler' },
     ] as const,
   )('should mark the look $look as $drawn', ({ look, drawn }) => {
     render(BorderedButton, { props: { label: 'React', look } });

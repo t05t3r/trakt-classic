@@ -1,4 +1,5 @@
 <script lang="ts" generics="S">
+  import { browser } from '$app/environment';
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
@@ -12,8 +13,8 @@
   import { setOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
-  const { host, start, figures, stats, options, end }: SubnavToolbarProps<S> =
-    $props();
+  const { host, start, pinned, figures, stats, options, end }:
+    SubnavToolbarProps<S> = $props();
 
   // Plain, not state: each derivation holds against what the one before showed.
   let known: S | undefined;
@@ -77,7 +78,21 @@
     if (!start) retention.settle(section);
   });
 
-  setOptionsPanel({ close, closeAfter, report, isFolded: () => $isFolded });
+  const optionsPanel = setOptionsPanel({
+    close,
+    closeAfter,
+    report,
+    isFolded: () => $isFolded,
+  });
+
+  // The server knows no width, so it draws a pinned control in both places and the CSS shows one.
+  const isPinnedInStart = $derived(
+    pinned !== undefined && (!browser || !optionsPanel.isFolded()),
+  );
+  const pinnedRowSide = $derived(
+    !browser || optionsPanel.isFolded() ? pinned?.phoneSide : undefined,
+  );
+  const hasStartBlock = $derived(start !== undefined || isPinnedInStart);
 
   // A focused element outside the scope, such as the navbar menu, handles its own Escape.
   const isFromOutside = (target: EventTarget | null) =>
@@ -96,15 +111,24 @@
     });
 </script>
 
+{#snippet pinnedInRow()}
+  <div class="toolbar-pinned" data-side={pinnedRowSide}>
+    {@render pinned?.control()}
+  </div>
+{/snippet}
+
 <section
   class="trakt-subnav-toolbar"
-  class:has-start={start !== undefined}
+  class:has-start={hasStartBlock}
   bind:this={section}
   {@attach retention.track}
   {@attach open && closeOnEscape}
 >
   <ContainerPage>
     <div class="toolbar-row">
+      {#if pinnedRowSide === 'start'}
+        {@render pinnedInRow()}
+      {/if}
       <!-- Kept while the figures load, as it holds the row's layout. -->
       <div class="toolbar-stats">
         {#if shown !== undefined}
@@ -122,20 +146,29 @@
           ontoggle={toggle}
           changed={isChanged}
         />
+      {/if}
+      <!-- One block with and without a start, so a pinned control in it keeps the focus. -->
+      {#if hasStartBlock}
         <div id={panelId} class="toolbar-panel" class:is-open={open}>
           <div class="toolbar-start">
-            {@render start()}
+            {@render start?.()}
+            {#if isPinnedInStart}
+              {@render pinned?.control()}
+            {/if}
           </div>
-          {#if options}
+          {#if start && options}
             <div class="toolbar-options">
               {@render options()}
             </div>
           {/if}
         </div>
       {/if}
-      {#if end}
+      {#if end || pinnedRowSide === 'end'}
         <div class="toolbar-end">
-          {@render end()}
+          {#if pinnedRowSide === 'end'}
+            {@render pinnedInRow()}
+          {/if}
+          {@render end?.()}
         </div>
       {/if}
     </div>
@@ -217,6 +250,11 @@
       margin-inline-end: var(--toolbar-stat-gap);
     }
 
+    // The phone row's copy, which only the server's markup holds on wider screens.
+    .toolbar-pinned {
+      display: none;
+    }
+
     // One row of the stats, the gear and the end; the gear opens the panel
     // under it, its controls stacked from the row's start.
     @include for-mobile {
@@ -242,6 +280,16 @@
       .toolbar-spinner {
         inset-inline-end: var(--ni-0);
         margin-inline-end: var(--ni-0);
+      }
+
+      .toolbar-pinned {
+        display: contents;
+
+        // At the row's start it sets the row's height, 10 above and below it.
+        &[data-side='start'] {
+          display: flex;
+          padding-block: var(--ni-10);
+        }
       }
 
       .toolbar-panel {

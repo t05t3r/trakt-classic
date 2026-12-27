@@ -7,8 +7,7 @@ import {
 import { requestComments } from '$lib/requests/_internal/requestComments.ts';
 import { WholeRowsSchemaFactory } from '$lib/requests/_internal/WholeRowsSchemaFactory.ts';
 import type { ApiParams } from '$lib/requests/api.ts';
-import { MediaCommentSchema } from '$lib/requests/models/MediaComment.ts';
-import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
+import { CommentsPageSchema } from '$lib/requests/models/CommentsPage.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import { time } from '$lib/utils/timing/time.ts';
 
@@ -37,21 +36,24 @@ export function defineCommentsQuery<TParams extends CommentsParams>(
       const { path, language } = toAddress(params);
       return [path, language, params.page ?? 1, params.limit];
     },
-    request: (params: TParams) => {
+    request: async (params: TParams) => {
       const { path, language } = toAddress(params);
+      const askedAt = performance.now();
 
-      return requestComments({
+      const response = await requestComments({
         fetch: params.fetch,
         path,
         search: { language, page: params.page, limit: params.limit },
         schema: CommentRowsSchema,
       });
+      return { ...response, askedAt };
     },
     mapper: (response) => ({
       entries: response.body?.map(mapToMediaComment) ?? [],
       page: extractPageMeta(response.headers),
+      askedAt: response.askedAt,
     }),
-    schema: PaginatableSchemaFactory(MediaCommentSchema),
+    schema: CommentsPageSchema,
     ttl: time.minutes(30),
   });
 }

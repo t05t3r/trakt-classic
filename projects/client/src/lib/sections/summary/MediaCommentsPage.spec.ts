@@ -17,10 +17,18 @@ import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
+import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
+import { describePicksOverForm } from '$test/beds/comments/describePicksOverForm.ts';
+import { draftComment } from '$test/beds/comments/draftComment.ts';
+import { postNewComment } from '$test/beds/comments/postNewComment.ts';
+import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
 import { followShowAllLanguages } from '$test/beds/comments/followShowAllLanguages.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
+import { waitForCardFocus } from '$test/beds/comments/waitForCardFocus.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -42,6 +50,7 @@ import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
+import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { expectEscapeClosesPanel } from '$test/beds/subnav/expectEscapeClosesPanel.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
@@ -52,13 +61,14 @@ import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
-import { screen, waitFor } from '@testing-library/svelte';
+import { act, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MediaCommentsPage from './MediaCommentsPage.svelte';
 
 const PATH = '/movies/heretic-2024/comments';
+const NONE_IN_ENGLISH = 'No comments in English yet. Show all languages';
 
 const MATRIX_COMMENTS_LIKES_URL = HERETIC_COMMENTS_LIKES_URL.replace(
   HERETIC_ADDRESS.slug,
@@ -82,6 +92,9 @@ const message = () =>
 const queryEntry = (name: string) => screen.queryByRole('link', { name });
 
 const trigger = (name: string) => screen.queryByRole('button', { name });
+
+const focused = () =>
+  document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
 // The first read in full: two of 79 comments, on the first of eight pages.
 const serveFirst = (url: string = HERETIC_COMMENTS_LIKES_URL) =>
@@ -130,6 +143,7 @@ beforeEach(() => {
 const frameOf = ({ container }: Rendered, language = 'English') => ({
   language: trigger(`Language: ${language}`) !== null,
   sort: trigger('Sort: Popular') !== null,
+  add: trigger('Add comment') !== null,
   spinner: toolbarSpinnerOf(container) !== null,
   busy: container.querySelector('[aria-busy="true"]') !== null,
   cards: commentBodies(),
@@ -142,6 +156,7 @@ const frameOf = ({ container }: Rendered, language = 'English') => ({
 const BARE = {
   language: true,
   sort: true,
+  add: true,
   spinner: false,
   busy: false,
   cards: [],
@@ -576,8 +591,6 @@ describe('section: MediaCommentsPage', () => {
       expect(queryEntry('Comments')).toHaveAttribute('aria-current', 'true');
     });
 
-    const NONE_IN_ENGLISH = 'No comments in English yet. Show all languages';
-
     it.each<{
       state: string;
       search: '' | '?language=all';
@@ -638,7 +651,7 @@ describe('section: MediaCommentsPage', () => {
       },
     );
 
-    it('should take the gear of a phone away with no comments at all', async () => {
+    it('should leave Add comment alone in the row of a phone with no comments at all', async () => {
       setLayout('mobile');
       serveNone();
       serveCommentTotal(0);
@@ -647,6 +660,7 @@ describe('section: MediaCommentsPage', () => {
       await screen.findByText('No comments yet.');
 
       expect(trigger('Options')).toBeNull();
+      expect(trigger('Add comment')).toBeInTheDocument();
     });
 
     it('should show every language once its link is pressed, store nothing, and hold the focus on the cards', async () => {
@@ -787,14 +801,14 @@ describe('section: MediaCommentsPage', () => {
       );
     });
 
-    it('should hand the focus of the last card to the box around the cards', async () => {
+    it('should hand the focus of the last card to Add comment', async () => {
       const { removeComment } = await renderOnlyComment();
       commentShareButton(1).focus();
 
       await removeComment(1);
 
       await waitFor(() => expect(message()).toBe('No comments yet.'));
-      expect(document.activeElement).toHaveClass('trakt-comment-cards');
+      expect(trigger('Add comment')).toHaveFocus();
     });
 
     it('should leave the focus the viewer moved to another card', async () => {
@@ -809,6 +823,214 @@ describe('section: MediaCommentsPage', () => {
       await waitFor(() => expect(commentBodies()).toEqual(['Comment 2']));
       expect(commentShareButton(2)).toHaveFocus();
     });
+  });
+
+  describe('a new comment', () => {
+    const addButton = () => screen.getByRole('button', { name: 'Add comment' });
+    const firstWithNew = () => [
+      commentResponse({ id: 9, variant: 'own' }),
+      ...commentPage({ page: 1, count: 2 }),
+    ];
+
+    it.each(
+      [
+        { layout: 'desktop', before: 'Language: English', after: undefined },
+        { layout: 'mobile', before: undefined, after: 'Options' },
+      ] as const,
+    )(
+      'should open its form above the page links, from its place in the $layout toolbar',
+      async ({ layout, before, after }) => {
+        setLayout(layout);
+        serveFirst();
+        await renderPage();
+        await waitFor(() => expect(commentBodies()).toHaveLength(2));
+        const add = await waitForEnabled(addButton());
+        if (before) {
+          expect(follows(screen.getByRole('button', { name: before }), add))
+            .toBe(true);
+        }
+        if (after) {
+          expect(follows(add, screen.getByRole('button', { name: after })))
+            .toBe(true);
+        }
+
+        await userEvent.click(add);
+
+        const form = screen.getByRole('form', { name: 'Add your comment' });
+        expect(add).toHaveAttribute('aria-expanded', 'true');
+        expect(follows(add, form)).toBe(true);
+        expect(pagers().every((pager) => follows(form, pager))).toBe(true);
+      },
+    );
+
+    it('should stand first with the focus, and count in the sidebar', async () => {
+      serveFirst();
+      await renderPage();
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+
+      await postNewComment(9);
+
+      expect(commentBodies()).toEqual(['Comment 9', 'Comment 1', 'Comment 2']);
+      expect(queryEntry('80 Comments')).toBeInTheDocument();
+      await waitForCardFocus(9);
+    });
+
+    it.each([
+      { total: 3, empty: NONE_IN_ENGLISH },
+      { total: 0, empty: 'No comments yet.' },
+    ])(
+      'should take the place of "$empty", with the focus and the count',
+      async ({ total, empty }) => {
+        serveNone();
+        serveCommentTotal(total);
+        await renderPage();
+        await waitFor(() => expect(message()).toBe(empty));
+
+        await postNewComment(9);
+
+        expect(commentBodies()).toEqual(['Comment 9']);
+        expect(message()).toBeUndefined();
+        expect(queryEntry('1 Comment')).toBeInTheDocument();
+        await waitForCardFocus(9);
+      },
+    );
+
+    it('should take the focus once, not again when its page is back', async () => {
+      serveTwoPages({
+        url: HERETIC_COMMENTS_LIKES_URL,
+        first: commentPage({ page: 1, count: 2 }),
+        second: [commentResponse({ id: 11 })],
+      });
+      const { waitForLateRequests } = await renderPage();
+      await waitFor(() => expect(commentBodies()).toHaveLength(2));
+      await postNewComment(9);
+      await waitForCardFocus(9);
+
+      await goto(resolve(`${PATH}?page=2`));
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 11']));
+      serveTwoPages({
+        url: HERETIC_COMMENTS_LIKES_URL,
+        first: firstWithNew(),
+        second: [],
+      });
+      act(() => focused()?.blur());
+      await goto(resolve(PATH));
+      await waitFor(() => expect(commentBodies()).toHaveLength(3));
+      await waitForLateRequests();
+
+      expect(commentBodies().at(0)).toBe('Comment 9');
+      expect(document.body).toHaveFocus();
+    });
+
+    it('should have failed comments read again, the focus back on Add comment', async () => {
+      servePaged({ url: HERETIC_COMMENTS_LIKES_URL, body: firstWithNew() });
+      failOnce(HERETIC_COMMENTS_LIKES_URL);
+      const { waitForLateRequests } = await renderPage();
+      await screen.findByRole('button', { name: 'Retry' });
+
+      await postNewComment(9);
+
+      await waitFor(() =>
+        expect(commentBodies()).toEqual(['Comment 9', 'Comment 1', 'Comment 2'])
+      );
+      await waitForLateRequests();
+      expect(addButton()).toHaveFocus();
+    });
+
+    it.each(
+      [
+        { from: 'desktop', to: 'mobile' },
+        { from: 'mobile', to: 'desktop' },
+      ] as const,
+    )(
+      'should give the focus back to the Add comment of the $to toolbar once a form of the $from one is cancelled',
+      async ({ from, to }) => {
+        setLayout(from);
+        serveFirst();
+        await renderPage();
+        const add = await waitForEnabled(addButton());
+        await userEvent.click(add);
+
+        act(() => setLayout(to));
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(add).not.toBeInTheDocument();
+        await waitFor(() => expect(addButton()).toHaveFocus());
+      },
+    );
+  });
+
+  describe('a pick with a form open', () => {
+    const PICKS = [
+      {
+        name: 'a language',
+        choose: () => pick({ menu: 'Language', from: 'English', to: 'German' }),
+        url: `${PATH}?sort=rating,desc&language=de`,
+      },
+      {
+        name: 'an order',
+        choose: () => pick({ menu: 'Sort', from: 'Rating', to: 'Plays' }),
+        url: `${PATH}?sort=plays,desc`,
+      },
+      {
+        name: "the order's direction",
+        choose: () =>
+          userEvent.click(
+            screen.getByRole('button', { name: 'Sort direction' }),
+          ),
+        url: `${PATH}?sort=rating,asc`,
+      },
+    ];
+
+    beforeEach(() => {
+      followNavigations(PATH, '?sort=rating,desc');
+      ['highest', 'lowest', 'plays'].forEach((order) =>
+        servePaged({
+          url: `${HERETIC_COMMENTS_URL}/${order}`,
+          body: commentPage({ page: 1, count: 1 }),
+          pageCount: 1,
+          itemCount: 1,
+        })
+      );
+    });
+
+    describePicksOverForm({ picks: PICKS, render: () => renderPage() });
+
+    it.each(
+      PICKS.flatMap((picked) =>
+        ['Keep writing', 'Discard', 'Escape'].map((answer) => ({
+          ...picked,
+          answer,
+        }))
+      ),
+    )(
+      "should end on a phone's gear after $name in its panel and $answer",
+      async ({ choose, answer }) => {
+        setLayout('mobile');
+        hideByStyle('.toolbar-panel:not(.is-open)');
+        await renderPage();
+        await draftComment(
+          await waitForEnabled(
+            await screen.findByRole('button', { name: 'Reply' }),
+          ),
+        );
+        const gear = screen.getByRole('button', { name: 'Options' });
+        await userEvent.click(gear);
+
+        await choose();
+        if (answer === 'Escape') {
+          await screen.findByRole('dialog', { name: 'Discard your changes?' });
+          await userEvent.keyboard('{Escape}');
+          await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+        } else {
+          await answerDialog('Discard your changes?', answer);
+        }
+        await waitNegativeClaim();
+
+        expect(gear).toHaveAttribute('aria-expanded', 'false');
+        expect(gear).toHaveFocus();
+      },
+    );
   });
 
   describe('another title under the page', () => {

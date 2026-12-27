@@ -173,6 +173,19 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a frame in its caller's fill, radius and shadow at rest, with the same glow", async () => {
+    const css = await compileRule(
+      '@include glowing-field($fill: red, $radius: 1px, $rest-shadow: none);',
+    );
+
+    expect(css).toContain(
+      'a{border:var(--ni-1) solid var(--color-control-border);border-radius:1px;background:red;box-shadow:none}',
+    );
+    expect(css).toContain(
+      'box-shadow:var(--shadow-inset-input),var(--shadow-accent-glow)}',
+    );
+  });
+
   it('should hang a rank half its height over the top edge, above the art', async () => {
     expect(await compileRule('@include rank-overhang;')).toBe(
       [
@@ -232,6 +245,12 @@ describe('style: mixins', () => {
       await compileRule('@include content-link-style($underlined: true);'),
     ).toBe(
       `${titleLink}a{color:var(--color-link);text-decoration:underline}`,
+    );
+  });
+
+  it('should set a quote off by a line at its start', async () => {
+    expect(await compileRule('@include quote-style;')).toBe(
+      'a{margin-inline:var(--ni-0);padding-inline-start:var(--ni-10);border-inline-start:var(--border-thickness-xs) solid var(--color-border-strong)}',
     );
   });
 
@@ -486,7 +505,7 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should fill an accent button inside a transparent border, darker under a mouse hover while it takes input', async () => {
+  it('should fill an accent button inside a transparent border, darker under a mouse hover while it takes input and has nothing open', async () => {
     expect(await compileRule('@include accent-button;')).toBe(
       [
         'a{font-family:var(--font-family-body);',
@@ -501,7 +520,7 @@ describe('style: mixins', () => {
         'color:var(--color-text-primary);',
         'cursor:pointer}',
         '@media(hover: hover)and (pointer: fine){',
-        'a:hover:not([aria-disabled=true]){background:var(--color-accent-hover)}}',
+        'a:hover:not([aria-disabled=true],[aria-expanded=true]){background:var(--color-accent-hover)}}',
       ].join(''),
     );
   });

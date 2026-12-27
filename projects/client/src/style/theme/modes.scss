@@ -217,6 +217,27 @@
     var(--color-action-collect) 80%,
     var(--shade-930)
   );
+  --color-editor-foot: var(--shade-870);
+  --color-words-fill: color-mix(
+    in srgb,
+    var(--color-success) 6%,
+    var(--color-editor-foot)
+  );
+  --color-words-border: color-mix(
+    in srgb,
+    var(--color-success) 22%,
+    var(--color-control-border)
+  );
+  --color-words-enough-fill: color-mix(
+    in srgb,
+    var(--color-success) 17%,
+    var(--color-editor-foot)
+  );
+  --color-words-enough-border: color-mix(
+    in srgb,
+    var(--color-success) 55%,
+    var(--color-control-border)
+  );
   --color-reaction-own-text: #4dbbe8;
   --color-reaction-own-fill: color-mix(
     in srgb,
@@ -461,6 +482,7 @@
   --clamp-max-height: var(--ni-200);
   --clamp-shade-height: var(--ni-40);
   --comment-clamp-height: var(--ni-240);
+  --editor-text-min-height: var(--ni-90);
   --reaction-panel-width: var(--ni-340);
   --season-clamp-height: var(--ni-60);
   --season-clamp-shade: var(--ni-20);

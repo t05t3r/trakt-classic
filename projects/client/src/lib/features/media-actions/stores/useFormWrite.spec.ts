@@ -36,6 +36,29 @@ describe('store: useFormWrite', () => {
     expect(await firstValueFrom(store.failure)).toBeUndefined();
   });
 
+  it('should give the answer of a write that lands', async () => {
+    const { store } = await renderForm();
+
+    expect(
+      await store.send(({ onResponse }) => {
+        onResponse(new Response(null, { status: 201 }));
+        return Promise.resolve('The comment');
+      }),
+    ).toEqual({ landed: true, isMounted: true, answer: 'The comment' });
+  });
+
+  it('should land with no answer when an accepted one cannot be read', async () => {
+    const { store } = await renderForm();
+
+    expect(
+      await store.send(({ onResponse }) => {
+        onResponse(new Response(null, { status: 201 }));
+        return Promise.reject(new Error('No comment'));
+      }),
+    ).toEqual({ landed: true, isMounted: true, answer: undefined });
+    expect(await firstValueFrom(store.failure)).toBeUndefined();
+  });
+
   it.each([
     { name: 'its own words for a status', status: 409, words: OWN_WORDS },
     {

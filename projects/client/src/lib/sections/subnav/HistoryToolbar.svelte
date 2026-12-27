@@ -2,7 +2,6 @@
   import { toChoices } from '$lib/components/menus/toChoices.ts';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import { HISTORY_TYPES } from '$lib/features/history/HISTORY_TYPES.ts';
-  import RenderFor from '$lib/guards/RenderFor.svelte';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
@@ -31,7 +30,15 @@
   );
 </script>
 
-<SubnavToolbar {host} {figures}>
+{#snippet dateRange()}
+  <DateRangeButton {params} />
+{/snippet}
+
+<SubnavToolbar
+  {host}
+  {figures}
+  pinned={{ control: dateRange, phoneSide: 'end' }}
+>
   {#snippet start()}
     <TypeMenu
       value={$type}
@@ -40,9 +47,6 @@
       onChange={params.setType}
       onRepick={$item ? () => params.setType($type) : undefined}
     />
-    <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
-      <DateRangeButton {params} />
-    </RenderFor>
   {/snippet}
   {#snippet stats({ items, plays })}
     {#if items !== null}
@@ -59,10 +63,6 @@
     {/if}
   {/snippet}
   {#snippet end()}
-    <!-- Phones keep the date range out of the gear's panel. -->
-    <RenderFor audience="all" device={['mobile']}>
-      <DateRangeButton {params} />
-    </RenderFor>
     <DividersToggle {dividers} />
   {/snippet}
 </SubnavToolbar>

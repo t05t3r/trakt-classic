@@ -64,5 +64,12 @@ export function mapToConfirmation(params: ConfirmationParams): Confirmation {
         buttonText: m.button_text_delete(),
         cancelText: m.button_text_cancel(),
       };
+    case ConfirmationType.DiscardChanges:
+      return {
+        title: m.confirmation_title_discard_changes(),
+        message: m.warning_prompt_discard_changes(),
+        buttonText: m.button_text_discard(),
+        cancelText: m.button_text_keep_writing(),
+      };
   }
 }

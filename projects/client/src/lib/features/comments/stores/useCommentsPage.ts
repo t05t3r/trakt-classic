@@ -1,4 +1,3 @@
-import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
 import {
   type PageReading,
   toPageReading,
@@ -18,8 +17,9 @@ import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaComments
 import { combineLatest, map, type Observable } from 'rxjs';
 import { COMMENTS_PAGE_SIZE } from '../_internal/COMMENTS_PAGE_SIZE.ts';
 import { toCommentSortType } from '../_internal/toCommentSortType.ts';
-import { withoutDeleted } from '../_internal/withoutDeleted.ts';
+import { writtenComments } from '../_internal/writtenComments.ts';
 import { COMMENT_SORT, type CommentSortBy } from '../COMMENT_SORT.ts';
+import { useShownComments } from './_internal/useShownComments.ts';
 import { useCommentLanguage } from './useCommentLanguage.ts';
 
 export type CommentsReadValues = Readonly<{
@@ -47,7 +47,7 @@ export function useCommentsPage(target: TitleAddress): {
   const sorting = useSortParam<CommentSortBy>(COMMENT_SORT);
   const { language, select } = useCommentLanguage();
   const { page, replacePage, withPageDropped } = usePageParam();
-  const { isDeleted } = useDeletedComments();
+  const shown = useShownComments(writtenComments.overTitle$(target));
 
   return {
     sort: sorting.sort,
@@ -67,14 +67,14 @@ export function useCommentsPage(target: TitleAddress): {
             page,
             limit: COMMENTS_PAGE_SIZE,
           })),
-          isDeleted,
+          shown,
         ]).pipe(
-          map(([result, isDeleted]) =>
+          map(([result, toShown]) =>
             toPageReading({
               result,
               pageOf: ({ pages }) => {
                 const own = pages.at(0);
-                return own && withoutDeleted(own, isDeleted);
+                return own && toShown(own);
               },
               page,
             })

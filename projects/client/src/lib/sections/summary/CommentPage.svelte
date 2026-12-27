@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { useCommentEdits } from '$lib/features/comments/stores/useCommentEdits.ts';
   import { toCommentHeading } from '$lib/features/comments/toCommentHeading.ts';
   import { useTitle } from '$lib/features/summary/stores/useTitle.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
@@ -11,10 +12,12 @@
   const { title, commentsStatus, progressStatus } = useTitle({
     entry$: fromRune(() => entry),
   });
+
+  const { latestOf } = useCommentEdits();
 </script>
 
 {#if $title}
-  <TitleSubPage title={$title} current={toCommentHeading(comment)}>
+  <TitleSubPage title={$title} current={toCommentHeading($latestOf(comment))}>
     {#snippet children(frame)}
       <TitleCommentThread
         {...frame}

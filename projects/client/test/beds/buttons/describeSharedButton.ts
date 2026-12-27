@@ -36,12 +36,16 @@ export function describeSharedButton(
   };
 
   describe(name, () => {
-    it('should spread the rest of its props on the button', () => {
-      renderButton({ label: LABEL, 'aria-expanded': true });
+    // The open look is CSS keyed on this attribute.
+    it.each([true, false])(
+      'should spread the rest of its props on the button, as aria-expanded %s',
+      (expanded) => {
+        renderButton({ label: LABEL, 'aria-expanded': expanded });
 
-      expect(screen.getByRole('button', { name: LABEL }))
-        .toHaveAttribute('aria-expanded', 'true');
-    });
+        expect(screen.getByRole('button', { name: LABEL }))
+          .toHaveAttribute('aria-expanded', `${expanded}`);
+      },
+    );
 
     it('should be a plain button that keeps its own class and name over spread props', () => {
       // Shaped like the untyped trigger props a `Popover` spreads.

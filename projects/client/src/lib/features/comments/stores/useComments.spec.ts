@@ -29,6 +29,8 @@ async function readComments(params: Partial<UseCommentsParams> = {}) {
       target: HERETIC_ADDRESS,
       sort: 'likes',
       language: 'en',
+      max: 10,
+      hasNone: () => false,
       ...params,
     }),
     remove: useRemoveById(),

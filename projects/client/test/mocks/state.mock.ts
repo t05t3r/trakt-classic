@@ -12,10 +12,16 @@ const page = vi.hoisted(() => ({
   state: {},
 }));
 
+// The build the page runs is the live one; a spec spies on `check` for a newer one.
+const updated = vi.hoisted(() => ({
+  current: false,
+  check: () => Promise.resolve(false),
+}));
+
 // No navigation is in flight; a spec starts one with startNavigation.
 vi.mock('$app/state', async () => {
   const { navigating } = await import('$test/mocks/navigating.svelte.ts');
-  return { page, navigating };
+  return { page, navigating, updated };
 });
 
 afterEach(() => {

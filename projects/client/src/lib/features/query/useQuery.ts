@@ -133,9 +133,11 @@ export function useInfiniteQuery<
   TData = InfiniteData<Paginatable<TOutput>>,
   TQueryKey extends QueryKey = QueryKey,
   TPageParam = number,
+  // A page may carry more than its entries and its meta.
+  TPage extends Paginatable<TOutput> = Paginatable<TOutput>,
 >(
   props: CreateInfiniteQueryOptions<
-    Paginatable<TOutput>,
+    TPage,
     TError,
     TData,
     TQueryKey,
@@ -145,7 +147,7 @@ export function useInfiniteQuery<
   const client = useQueryClient();
 
   return infiniteQueryBridge<
-    Paginatable<TOutput>,
+    TPage,
     TError,
     TData,
     TQueryKey,

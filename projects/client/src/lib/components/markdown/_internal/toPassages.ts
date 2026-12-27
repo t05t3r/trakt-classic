@@ -1,16 +1,10 @@
 import { isBlankLeaf } from './isBlankLeaf.ts';
+import { isBlock } from './isBlock.ts';
 import { leafTagsIn } from './leafTagsIn.ts';
 import { leavesOf } from './leavesOf.ts';
 import type { MarkdownNode } from './MarkdownNode.ts';
 
 type Nodes = ReadonlyArray<MarkdownNode>;
-
-const BLOCKS: ReadonlySet<MarkdownNode['kind']> = new Set([
-  'paragraph',
-  'quote',
-  'list',
-  'listItem',
-]);
 
 type Branch = Extract<MarkdownNode, { children: Nodes }>;
 
@@ -87,7 +81,7 @@ function passageOf(
   node: MarkdownNode,
   passageOfLeaf: PassageOfLeaf,
 ): number | undefined {
-  if (BLOCKS.has(node.kind)) return undefined;
+  if (isBlock(node)) return undefined;
 
   const passages = leavesOf([node]).map((leaf) => passageOfLeaf.get(leaf));
   // A reveal is a button, which may not sit inside a link, so a link hides whole.

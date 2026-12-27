@@ -1,5 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
+  import IconButton from '$lib/components/buttons/IconButton.svelte';
   import { hasSpoilerTag } from '$lib/components/markdown/hasSpoilerTag.ts';
   import { isWhollySpoiler } from '$lib/components/markdown/isWhollySpoiler.ts';
   import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
@@ -12,8 +14,13 @@
   import ShareButton from '$lib/features/share/components/ShareButton.svelte';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import IconArrowBackUp from '@tabler/icons-svelte/icons/arrow-back-up';
+  import IconPencil from '@tabler/icons-svelte/icons/pencil';
+  import { useCommentForms } from '../commentForms.ts';
+  import { useCommentEdits } from '../stores/useCommentEdits.ts';
   import { toCommentAuthorName } from '../toCommentAuthorName.ts';
   import { toCommentHeading } from '../toCommentHeading.ts';
+  import CommentForm from './CommentForm.svelte';
   import type { CommentCardProps } from './_internal/CommentCardProps.ts';
   import CommentGif from './_internal/CommentGif.svelte';
   import CommentReactions from './_internal/CommentReactions.svelte';
@@ -22,7 +29,7 @@
   import ReportComment from './_internal/ReportComment.svelte';
 
   const {
-    comment,
+    comment: read,
     placement,
     facts,
     headingId,
@@ -32,6 +39,12 @@
     remove,
     repliesToggle,
   }: CommentCardProps = $props();
+
+  // The viewer's edit, over any read from before it.
+  const { latestOf, isSending } = useCommentEdits();
+  const comment = $derived($latestOf(read));
+  // A number, so a new read of the same version changes nothing.
+  const version = $derived(comment.updatedAt.getTime());
 
   // The comment's own page.
   const href = $derived(UrlBuilder.comment(comment.id));
@@ -50,6 +63,12 @@
 
   let actions = $state<HTMLElement>();
 
+  const { isOpen, sentId, opener, toggle, receive } = useCommentForms();
+  // The reply's form stands under the card, where its thread draws it.
+  const reply = $derived({ kind: 'reply' as const, id: comment.id });
+  const edit = $derived({ kind: 'edit' as const, id: comment.id });
+  const isEditing = $derived($isOpen(edit));
+
   const toDay = (date: Date) => toHumanPatternDate(date, 'd MMM yyyy');
   const editedDay = $derived(toDay(comment.updatedAt));
   const isEdited = $derived(
@@ -63,7 +82,11 @@
   );
   const isConcealed = $derived(isMarked || facts.hidesSpoilers);
   // Kept here, since the reveal leaves once the viewer no longer hides spoilers.
-  let wasShown = $state(false);
+  // A later version hides again.
+  let wasShown = $derived.by(() => {
+    void version;
+    return false;
+  });
   const isShown = $derived(facts.isWatched || wasShown);
   // A concealed comment is blurred whole, so nothing in it hides a second time.
   const isOpenInside = $derived(isConcealed || isShown);
@@ -74,6 +97,7 @@
   class:is-leaving={isLeaving}
   data-placement={placement}
   aria-current={isCurrent && placement === 'reply' ? 'true' : undefined}
+  {@attach $sentId === comment.id && receive}
 >
   <div class="comment-avatar">
     <RingedAvatar
@@ -144,22 +168,41 @@
     {/if}
   {/snippet}
 
-  <div class="comment-body">
-    {#if isConcealed}
-      <SpoilerReveal
-        display="whole"
-        revealed={isShown}
-        onreveal={() => (wasShown = true)}
-      >
-        {@render body()}
-      </SpoilerReveal>
-    {:else}
-      {@render body()}
-    {/if}
-  </div>
+  {#if isEditing}
+    <div class="comment-edit">
+      <CommentForm target={{ kind: 'edit', comment }} />
+    </div>
+  {:else}
+    <div class="comment-body">
+      <!-- A shown passage or GIF stays shown for its element's life. -->
+      {#key version}
+        {#if isConcealed}
+          <SpoilerReveal
+            display="whole"
+            revealed={isShown}
+            onreveal={() => (wasShown = true)}
+          >
+            {@render body()}
+          </SpoilerReveal>
+        {:else}
+          {@render body()}
+        {/if}
+      {/key}
+    </div>
+  {/if}
 
   <div class="comment-actions" bind:this={actions}>
     <CommentReactions {comment} row={actions} isLocked={isLeaving} />
+    <BorderedButton
+      label={m.button_text_reply()}
+      isLabelHiddenOnPhone
+      blocked={isLeaving || facts.commentingBlocked}
+      aria-expanded={$isOpen(reply)}
+      onclick={() => toggle(reply)}
+      {@attach opener(reply)}
+    >
+      {#snippet glyph()}<IconArrowBackUp />{/snippet}
+    </BorderedButton>
     <!-- One box, so the two wrap together. -->
     <div class="comment-actions-end">
       {@render repliesToggle?.(isLeaving)}
@@ -168,6 +211,14 @@
           <div class="comment-report"><ReportComment id={comment.id} /></div>
         {/if}
         {#if isOwn}
+          <IconButton
+            label={m.button_label_edit()}
+            icon={IconPencil}
+            blocked={isLeaving || $isSending(comment.id)}
+            aria-expanded={isEditing}
+            onclick={() => toggle(edit)}
+            {@attach opener(edit)}
+          />
           <DeleteComment {comment} title={facts.title} {isLeaving} {remove} />
         {/if}
         <ShareButton {href} blocked={isLeaving} />
@@ -200,6 +251,7 @@
 
     .comment-head,
     .comment-body,
+    .comment-edit,
     .comment-actions {
       grid-column: 2;
       min-width: var(--ni-0);
@@ -302,7 +354,8 @@
     &.is-leaving {
       .comment-avatar,
       .comment-head,
-      .comment-body {
+      .comment-body,
+      .comment-edit {
         opacity: var(--action-blocked-opacity);
       }
     }
@@ -357,6 +410,7 @@
         }
 
         .comment-body,
+        .comment-edit,
         .comment-actions {
           grid-column: 1 / -1;
         }

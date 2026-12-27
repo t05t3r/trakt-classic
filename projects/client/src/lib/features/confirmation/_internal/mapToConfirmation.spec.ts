@@ -81,4 +81,14 @@ describe('mapToConfirmation', () => {
         cancelText: 'Cancel',
       });
   });
+
+  it('should ask before written text is lost, naming no title', () => {
+    expect(mapToConfirmation({ type: ConfirmationType.DiscardChanges }))
+      .toEqual({
+        title: 'Discard your changes?',
+        message: 'Your unsaved changes will be lost.',
+        buttonText: 'Discard',
+        cancelText: 'Keep writing',
+      });
+  });
 });

@@ -11,6 +11,7 @@ import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
+import { PausedCommentingUserSettingsResponseMock } from '$mocks/data/users/response/PausedCommentingUserSettingsResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
@@ -63,6 +64,7 @@ describe('store: useCommentFacts', () => {
         expect(states.at(-1)).toEqual({
           title: HERETIC_ADDRESS,
           viewerId: VIEWER_ID,
+          commentingBlocked: false,
           airedEpisodes,
           isWatched: true,
           hidesSpoilers: false,
@@ -115,6 +117,7 @@ describe('store: useCommentFacts', () => {
       expect(before).toEqual({
         title: HERETIC_ADDRESS,
         viewerId: VIEWER_ID,
+        commentingBlocked: false,
         airedEpisodes: aired,
         isWatched: false,
         hidesSpoilers: false,
@@ -187,7 +190,17 @@ describe('store: useCommentFacts', () => {
     expect(await readKnown(facts)).toMatchObject({ hidesSpoilers: true });
   });
 
-  it('should know no viewer once the settings have failed', async () => {
+  it('should give the reason once Trakt has paused commenting for the viewer', async () => {
+    serveUserSettings(PausedCommentingUserSettingsResponseMock);
+    const { facts } = await renderFacts(SILO_ACTIONS_TARGET);
+
+    expect(await readKnown(facts)).toMatchObject({
+      viewerId: VIEWER_ID,
+      commentingBlocked: 'Trakt has paused commenting on your account.',
+    });
+  });
+
+  it('should know neither the viewer nor whether they may comment once the settings have failed', async () => {
     server.use(
       http.get(
         USER_SETTINGS_URL,
@@ -199,6 +212,7 @@ describe('store: useCommentFacts', () => {
     expect(await readKnown(facts)).toMatchObject({
       title: HERETIC_ADDRESS,
       viewerId: undefined,
+      commentingBlocked: true,
     });
   });
 
