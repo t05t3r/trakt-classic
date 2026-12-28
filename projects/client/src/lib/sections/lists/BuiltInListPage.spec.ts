@@ -1,3 +1,4 @@
+import { page } from '$app/state';
 import { pagers } from '$test/beds/pagination/pagers.ts';
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
@@ -6,6 +7,8 @@ import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
+import { countStats } from '$test/beds/stats/countStats.ts';
+import { countStatTexts } from '$test/beds/stats/countStatTexts.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -26,8 +29,11 @@ import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
+import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import {
   pagedResponse,
@@ -442,14 +448,100 @@ describe('section: BuiltInListPage', () => {
       );
     });
 
-    it('should show no runtime from a page past the last while the replace is on its way, its reads settled', async () => {
-      serveWatchlist({ body: [], page: 3, pageCount: 1, itemCount: 3 });
-      const { waitForLateRequests } = await renderPage({ search: '?page=3' });
+    describe('a page past the last, while the replace is on its way', () => {
+      // The mocked navigation never lands, so page 3 stays the page on show.
+      async function renderPastLast(listTotalRuntime?: number) {
+        serveTwoPages({
+          url: USER_WATCHLIST_URL,
+          first: PartlyWatchedWatchlistResponseMock,
+          second: () =>
+            pagedResponse({ body: [], page: 3, pageCount: 1, itemCount: 3 }),
+          listTotalRuntime,
+        });
+        const { waitForLateRequests } = await renderPage({ search: '?page=3' });
 
-      await waitFor(() => expect(lastReplace()).toBe(WATCHLIST_PATH));
-      await waitForLateRequests();
+        await waitFor(() => expect(lastReplace()).toBe(WATCHLIST_PATH));
+        await waitForLateRequests();
+      }
 
-      expect(queryCountStat('Runtime')).toBeNull();
+      it("should show page 1's total as the runtime", async () => {
+        await renderPastLast(1234);
+
+        expect(page.url.search).toBe('?page=3');
+        expect(countStat('Runtime')).toHaveTextContent(/^20h 34m Runtime$/);
+      });
+
+      it('should show no runtime of its own when no total is sent, its reads settled', async () => {
+        await renderPastLast();
+
+        expect(queryCountStat('Runtime')).toBeNull();
+      });
+    });
+
+    it('should show the runtime that page 1 alone carries on a page opened directly', async () => {
+      serveTwoPages({
+        url: USER_WATCHLIST_URL,
+        first: WatchlistPreviewResponseMock,
+        second: WatchlistPreviewResponseMock,
+        listTotalRuntime: 654,
+      });
+      await renderPage({ search: '?page=2' });
+
+      await waitFor(() =>
+        expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/)
+      );
+    });
+
+    describe('the stats of a page opened directly', () => {
+      async function renderLaterPage(
+        first: () => Response | Promise<Response>,
+      ) {
+        serveTwoPages({
+          url: USER_WATCHLIST_URL,
+          first,
+          second: () =>
+            pagedResponse({
+              body: PartlyWatchedWatchlistResponseMock,
+              page: 2,
+              pageCount: 2,
+              itemCount: 123,
+            }),
+        });
+        const { container } = await renderPage({ search: '?page=2' });
+        await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
+
+        return container;
+      }
+
+      it('should wait for page 1, then show the runtime and the item count together', async () => {
+        const firstPage = holdResponse(() =>
+          pagedResponse({
+            body: PartlyWatchedWatchlistResponseMock,
+            pageCount: 2,
+            listTotalRuntime: 1234,
+          })
+        );
+        const container = await renderLaterPage(firstPage.answer);
+        await firstPage.requested;
+        await waitNegativeClaim();
+        expect(countStats(container)).toEqual([]);
+
+        firstPage.release();
+        await waitFor(() => expect(countStats(container)).not.toEqual([]));
+
+        expect(countStatTexts(container)).toEqual([
+          '20h 34m Runtime',
+          '123 Items',
+        ]);
+      });
+
+      it('should show the item count alone once page 1 fails', async () => {
+        const container = await renderLaterPage(notFound);
+
+        await waitFor(() =>
+          expect(countStatTexts(container)).toEqual(['123 Items'])
+        );
+      });
     });
 
     it('should show no watched share and read no later page for one', async () => {

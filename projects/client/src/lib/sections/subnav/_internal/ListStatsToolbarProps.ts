@@ -11,7 +11,8 @@ export type ListStatsReading =
     // The total runtime of the loaded items.
     minutes: number | undefined;
     // The whole List's runtime, shown in place of the loaded items' wherever known.
-    listMinutes?: number;
+    // Undefined while it may still land, which holds back every stat; null for none.
+    listMinutes: number | null | undefined;
   }>;
 
 export type ListStatsToolbarProps<T extends ListDisplayType> = {

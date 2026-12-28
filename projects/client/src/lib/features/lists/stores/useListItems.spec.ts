@@ -477,6 +477,18 @@ describe('store: useListItems', () => {
   describe("the List's runtime", () => {
     const OFFICIAL = { list: OFFICIAL_LIST, types: LIST_TYPES.list } as const;
 
+    const WATCHLIST_REQUEST = `GET ${WATCHLIST_PATH}/all/rank/asc`;
+
+    const serveWatchlistPages = (
+      page: Partial<Parameters<typeof serveTwoPages>[0]>,
+    ) =>
+      serveTwoPages({
+        url: USER_WATCHLIST_URL,
+        first: WatchlistPreviewResponseMock,
+        second: WatchlistPreviewResponseMock,
+        ...page,
+      });
+
     it("should read the List's runtime from the total it is given", async () => {
       openAt(OFFICIAL_LIST_PAGE_PATH);
       const { reading } = await renderList({
@@ -521,7 +533,7 @@ describe('store: useListItems', () => {
       expect(reads).toHaveLength(before);
     });
 
-    it("should read the List's runtime from the page's header without a total", async () => {
+    it("should read the List's runtime from page 1's header without a total", async () => {
       openAt(WATCHLIST_PATH);
       servePaged({
         url: USER_WATCHLIST_URL,
@@ -532,6 +544,169 @@ describe('store: useListItems', () => {
 
       expect(await readingOf(reading, 'listMinutes')).toBe(13168);
     });
+
+    it('should read the total that page 1 alone carries on a later page, requesting page 1 once', async () => {
+      openAt(`${WATCHLIST_PATH}?page=2`);
+      serveWatchlistPages({ listTotalRuntime: 13168 });
+
+      const requests = await captureRequests(async () => {
+        const { reading, waitForLateRequests } = await renderItems({ page: 2 });
+
+        expect(await readingOf(reading, 'listMinutes')).toBe(13168);
+        await readyRows(reading);
+        await waitForLateRequests();
+      }, { pathIncludes: WATCHLIST_PATH });
+
+      // The open page's and page 1's.
+      expect(requests).toEqual([WATCHLIST_REQUEST, WATCHLIST_REQUEST]);
+    });
+
+    it('should read the total on a later page from a fresh page 1 with no request for it', async () => {
+      openAt(`${WATCHLIST_PATH}?page=2`);
+      serveWatchlistPages({ listTotalRuntime: 13168 });
+      const { firstPage, laterPage, waitForLateRequests } = await renderStore(
+        () => ({
+          firstPage: itemsStore()().reading,
+          laterPage: itemsStore({ page: 2 })().reading,
+          waitForLateRequests: useWaitForLateRequests(),
+        }),
+      );
+      await readyRows(firstPage);
+
+      const requests = await captureRequests(async () => {
+        expect(await readingOf(laterPage, 'listMinutes')).toBe(13168);
+        await readyRows(laterPage);
+        await waitForLateRequests();
+      }, { pathIncludes: WATCHLIST_PATH });
+
+      expect(requests).toEqual([WATCHLIST_REQUEST]);
+    });
+
+    it('should read page 1 again on a later page once a write invalidates the watchlist, and show the new total', async () => {
+      openAt(`${WATCHLIST_PATH}?page=2`);
+      serveWatchlistPages({ listTotalRuntime: 13168 });
+      const { reading, invalidate } = await renderItems({ page: 2 });
+      const listMinutes = collectDistinctStates(
+        reading.pipe(map((read) => read.listMinutes)),
+      );
+      await waitFor(() => expect(listMinutes.at(-1)).toBe(13168));
+      serveWatchlistPages({ listTotalRuntime: 13000 });
+
+      await invalidate(InvalidateAction.Watchlisted('movie'));
+
+      await waitFor(() => expect(listMinutes.at(-1)).toBe(13000));
+      expect(listMinutes).toEqual([undefined, 13168, 13000]);
+    });
+
+    it('should read the total as not known on a landed later page while page 1 is on its way', async () => {
+      openAt(`${WATCHLIST_PATH}?page=2`);
+      const firstPage = holdResponse(() =>
+        pagedResponse({
+          body: WatchlistPreviewResponseMock,
+          pageCount: 2,
+          listTotalRuntime: 13168,
+        })
+      );
+      serveWatchlistPages({ first: firstPage.answer });
+      const { reading } = await renderItems({ page: 2 });
+      const listMinutes = collectDistinctStates(
+        reading.pipe(map((read) => read.listMinutes)),
+      );
+
+      await firstPage.requested;
+      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+      firstPage.release();
+
+      await waitFor(() => expect(listMinutes.at(-1)).toBe(13168));
+      expect(listMinutes).toEqual([undefined, 13168]);
+    });
+
+    it.each([
+      { when: 'lands without a header', first: WatchlistPreviewResponseMock },
+      { when: 'fails', first: notFound },
+    ])(
+      'should read no List runtime on a later page once page 1 $when',
+      async ({ first }) => {
+        openAt(`${WATCHLIST_PATH}?page=2`);
+        serveWatchlistPages({ first });
+        const { reading } = await renderItems({ page: 2 });
+
+        expect(await readingOf(reading, 'listMinutes')).toBeNull();
+        expect(await readyRows(reading)).toHaveLength(
+          WatchlistPreviewResponseMock.length,
+        );
+      },
+    );
+
+    it('should read no page 1 for a total it is given', async () => {
+      openAt(`${OFFICIAL_LIST_PAGE_PATH}?page=2`);
+      serveTwoPages({
+        url: OFFICIAL_LIST_ITEMS_URL,
+        first: [],
+        second: OfficialListItemsResponseMock,
+        listTotalRuntime: 999,
+      });
+
+      const requests = await captureRequests(async () => {
+        const { reading, waitForLateRequests } = await renderList(
+          { ...OFFICIAL, totalRuntime: of(11768) },
+          { page: 2 },
+        );
+
+        expect((await landedReading(reading)).listMinutes).toBe(11768);
+        expect(await readyRows(reading)).toHaveLength(
+          OfficialListItemsResponseMock.length,
+        );
+        await waitForLateRequests();
+      }, { pathIncludes: OFFICIAL_LIST_CASE.itemsRead.path });
+
+      expect(requests).toEqual([
+        `GET ${OFFICIAL_LIST_CASE.itemsRead.path}/all/rank/asc`,
+      ]);
+    });
+
+    it.each(
+      [
+        { by: 'a type', values: { type: 'movie' }, gridReads: 1 },
+        { by: 'a genre', values: { genre: 'drama' }, gridReads: 1 },
+        // The whole read takes the grid's place.
+        { by: 'a Hide', values: HIDES_WATCHED, gridReads: 0 },
+      ] as const,
+    )(
+      'should read no page 1 for the total under $by',
+      async ({ values, gridReads }) => {
+        openAt(`${WATCHLIST_PATH}?page=2`);
+        const grid = vi.fn(genreGrid);
+        serveGenre({ grid, count: countOf(121) });
+        const { reading, waitForLateRequests } = await renderItems({
+          ...values,
+          page: 2,
+        });
+
+        await landedReading(reading);
+        await waitForLateRequests();
+
+        expect(grid).toHaveBeenCalledTimes(gridReads);
+      },
+    );
+
+    it.each([undefined, null])(
+      "should read no List runtime, nor the page's header, when the total it is given is %s",
+      async (total) => {
+        openAt(OFFICIAL_LIST_PAGE_PATH);
+        servePaged({
+          url: OFFICIAL_LIST_ITEMS_URL,
+          body: OfficialListItemsResponseMock,
+          listTotalRuntime: 999,
+        });
+        const { reading } = await renderList({
+          ...OFFICIAL,
+          totalRuntime: of(total),
+        });
+
+        expect((await landedReading(reading)).listMinutes).toBeNull();
+      },
+    );
 
     it("should prefer the total it is given over the page's header", async () => {
       openAt(OFFICIAL_LIST_PAGE_PATH);
@@ -555,7 +730,7 @@ describe('store: useListItems', () => {
         { type: 'movie' },
       );
 
-      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+      expect((await landedReading(reading)).listMinutes).toBeNull();
     });
 
     it('should read no List runtime under a genre', async () => {
@@ -570,7 +745,7 @@ describe('store: useListItems', () => {
         { genre: 'drama' },
       );
 
-      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+      expect((await landedReading(reading)).listMinutes).toBeNull();
     });
 
     it("should read no List runtime when hide leaves none of the favourites' page", async () => {
@@ -584,7 +759,33 @@ describe('store: useListItems', () => {
 
       await nextOf(statusOf(reading), 'empty');
 
-      expect((await landedReading(reading)).listMinutes).toBeUndefined();
+      expect((await landedReading(reading)).listMinutes).toBeNull();
+    });
+
+    it("should read the List's runtime when hide leaves some of the favourites' page", async () => {
+      openAt(`${FAVORITES_PATH}?hide=watched`);
+      servePaged({
+        url: USER_FAVORITES_URL,
+        body: FavoritedMediaResponseMock,
+        listTotalRuntime: 5000,
+      });
+      const { reading } = await renderList(FAVORITES, HIDES_WATCHED);
+
+      const shown = await readKnown(
+        reading.pipe(
+          map(({ status, listMinutes }) =>
+            status.kind === 'ready' && listMinutes !== undefined
+              ? {
+                titles: status.data.map(({ card }) => card.posterTitle),
+                listMinutes,
+              }
+              : undefined
+          ),
+        ),
+      );
+
+      // Of Heretic and Silo, the Hide leaves Silo.
+      expect(shown).toEqual({ titles: ['Silo'], listMinutes: 5000 });
     });
 
     describe('under a Hide', () => {
@@ -654,10 +855,8 @@ describe('store: useListItems', () => {
       openAt(WATCHLIST_PATH);
       const { reading } = await renderItems();
 
-      const landed = await landedReading(reading);
-
-      expect(landed.minutes).toBe(3090);
-      expect(landed.listMinutes).toBeUndefined();
+      expect(await readingOf(reading, 'listMinutes')).toBeNull();
+      expect((await landedReading(reading)).minutes).toBe(3090);
     });
   });
 

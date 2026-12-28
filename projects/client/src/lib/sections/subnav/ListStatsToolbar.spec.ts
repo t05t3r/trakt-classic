@@ -274,6 +274,7 @@ describe('section: ListStatsToolbar', () => {
       pages: { total: 2 },
       itemCount: 1234,
       minutes: 90,
+      listMinutes: null,
     };
     const ONE_PAGE = { ...PAGED, pages: { total: 1 }, itemCount: 5 };
     const SHARE = { watched: 2, count: 5, percentage: 40 };
@@ -375,6 +376,40 @@ describe('section: ListStatsToolbar', () => {
       expect(countStat('Runtime')).toHaveTextContent(/^2h 30m Runtime$/);
     });
 
+    it.each([
+      { pages: 'one page', reading: ONE_PAGE },
+      { pages: 'two pages', reading: PAGED },
+    ])(
+      "should show no stat of $pages while the List's own runtime may land, then every one at once",
+      async ({ reading }) => {
+        const { container, rerender } = await renderToolbar({
+          reading: { ...reading, listMinutes: undefined },
+          watched: SHARE,
+        });
+        expect(countStatLabels(container)).toEqual([]);
+
+        await rerender({ reading: { ...reading, listMinutes: 150 } });
+
+        expect(countStatLabels(container))
+          .toEqual(['Watched', 'Runtime', 'Items']);
+        expect(countStat('Runtime')).toHaveTextContent(/^2h 30m Runtime$/);
+      },
+    );
+
+    it("should not wait for the List's own runtime once the page fails, its count known", async () => {
+      const { container } = await renderToolbar({
+        reading: {
+          ...PAGED,
+          status: FAILED_STATUS,
+          minutes: undefined,
+          listMinutes: undefined,
+        },
+        watched: SHARE,
+      });
+
+      expect(countStatLabels(container)).toEqual(['Watched', 'Items']);
+    });
+
     it("should show a List's stats past one page without waiting on its page", async () => {
       await renderToolbar({
         reading: { ...PAGED, status: LOADING_STATUS, minutes: undefined },
@@ -467,6 +502,7 @@ describe('section: ListStatsToolbar', () => {
           pages: { total: undefined },
           itemCount: undefined,
           minutes: undefined,
+          listMinutes: null,
         },
       });
 
