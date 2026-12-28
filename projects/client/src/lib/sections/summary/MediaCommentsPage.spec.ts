@@ -23,6 +23,7 @@ import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { postNewComment } from '$test/beds/comments/postNewComment.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
@@ -167,6 +168,17 @@ const BARE = {
 };
 
 describe('section: MediaCommentsPage', () => {
+  it('should name its section Comments, with no heading level skipped down to the cards', async () => {
+    serveFirst();
+    await renderPage();
+    await waitFor(() => expect(commentBodies()).toHaveLength(2));
+
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+    expect(skippedHeadings()).toEqual([]);
+    expect(screen.getByRole('heading', { level: 2 }))
+      .toHaveAccessibleName('Comments');
+  });
+
   it.each([
     {
       address: HERETIC_ADDRESS,

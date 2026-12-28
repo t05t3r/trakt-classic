@@ -29,6 +29,8 @@ export type TitleSubPageProps = {
   title: Title;
   // The page shown, which leads the breadcrumb and the document title.
   current: string;
+  // The name of the page's section, for a screen reader; `current` by default.
+  hiddenHeading?: string;
   // Rendered anew for another title.
   children: Snippet<[TitleSubPageFrame]>;
 };

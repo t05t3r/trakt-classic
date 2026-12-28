@@ -8,6 +8,7 @@ import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { listRowNamed } from '$test/beds/lists/listRowNamed.ts';
@@ -105,6 +106,18 @@ describe('section: ListsIndexPage', () => {
       'My personal list',
     ]);
   });
+
+  it.each<ListsIndexView>(['personal', 'liked-personal', 'liked-official'])(
+    'should name its section Lists on the %s view, with no heading level skipped down to the rows',
+    async (view) => {
+      await renderPage(view);
+      await waitFor(() => expect(listRowNames()).not.toHaveLength(0));
+
+      expect(skippedHeadings()).toEqual([]);
+      expect(screen.getByRole('heading', { level: 2 }))
+        .toHaveAccessibleName('Lists');
+    },
+  );
 
   it('should close the phone panel on an Escape from a row', async () => {
     await renderPage();

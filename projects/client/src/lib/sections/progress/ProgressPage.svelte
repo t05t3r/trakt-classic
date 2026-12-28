@@ -77,6 +77,7 @@
   values={$values}
   read={readItems}
   coverChoice={{ selected: 'progress' }}
+  hiddenHeading={pageTitle}
   emptyText={toEmptyText}
   cellSelector=".trakt-progress-list > li"
 >

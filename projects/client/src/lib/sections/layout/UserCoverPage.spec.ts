@@ -66,6 +66,30 @@ describe('component: UserCoverPage', () => {
     expect(cover).not.toContainElement(toolbar);
   });
 
+  it('should name its section between the cover and its children when it is given a name', async () => {
+    const { userLoaded } = renderComponent(UserCoverPage, {
+      props: {
+        cover: COVER,
+        coverChoice: { selected: 'lists' },
+        hiddenHeading: 'Lists',
+        children,
+      },
+    });
+    await userLoaded;
+
+    const section = screen.getByRole('heading', { level: 2 });
+    expect(section).toHaveAccessibleName('Lists');
+    expect(follows(screen.getByRole('heading', { level: 1 }), section))
+      .toBe(true);
+    expect(follows(section, screen.getByText('Stats toolbar'))).toBe(true);
+  });
+
+  it('should name no section when it is given no name', async () => {
+    await renderPage();
+
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+  });
+
   it("should label the cover private when the user's profile is private", async () => {
     serveUserSettings({
       ...ExtendedUserSettingsResponseMock,

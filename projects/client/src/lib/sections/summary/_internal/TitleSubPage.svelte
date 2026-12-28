@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
@@ -8,7 +9,8 @@
   import type { TitleSubPageInfo, TitleSubPageProps } from './TitleSubPageProps.ts';
   import { toTitleHead } from './toTitleHead.ts';
 
-  const { title, current, children }: TitleSubPageProps = $props();
+  const { title, current, hiddenHeading, children }: TitleSubPageProps =
+    $props();
 
   const { head, href } = $derived(toTitleHead(title));
 
@@ -53,6 +55,7 @@
     {current}
     poster={mobilePoster}
   />
+  <HiddenHeading title={hiddenHeading ?? current} />
   {#key toTargetKey(head.media.type, head.media.id)}
     {@render children({ info, media: head.media, href })}
   {/key}

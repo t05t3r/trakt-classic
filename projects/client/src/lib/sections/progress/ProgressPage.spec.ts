@@ -28,6 +28,7 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { posterStackSources } from '$test/beds/media/posterStackSources.ts';
@@ -220,6 +221,18 @@ describe('section: ProgressPage', () => {
         expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
       );
       expect(container.querySelector('.trakt-list-title-bar')).toBeNull();
+    });
+
+    it('should sit under a section named Progress, with no heading level skipped', async () => {
+      serveRows();
+      const { container } = await renderPage();
+      await waitFor(() =>
+        expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
+      );
+
+      expect(skippedHeadings()).toEqual([]);
+      expect(screen.getByRole('heading', { level: 2 }))
+        .toHaveAccessibleName('Progress');
     });
 
     it('should fade only the complete row under Fade', async () => {
@@ -742,6 +755,20 @@ describe('section: ProgressPage', () => {
         expect(stripedSlots(shown)).toBe(3);
       });
 
+      it("should skip no heading level from the section's name to the List's, its owner and the rows", async () => {
+        serveDevsListRows();
+        const { container } = await renderPage({ search: LIST_SEARCH });
+        await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
+        expect(await listName()).toBe('Digitally Released Series');
+
+        expect(
+          within(await banner()).getByRole('heading', { name: /^by / }),
+        ).toBeInTheDocument();
+        expect(skippedHeadings()).toEqual([]);
+        expect(screen.getByRole('heading', { level: 2 }))
+          .toHaveAccessibleName('Progress');
+      });
+
       it("should show no count of the List's items", async () => {
         serveDevsListRows();
         await renderPage({ search: LIST_SEARCH });
@@ -876,13 +903,15 @@ describe('section: ProgressPage', () => {
     const renderDropped = (search = '') =>
       renderPage({ filters: 'dropped', search });
 
-    it('should title the document Dropped progress', async () => {
+    it('should title the document and its section Dropped progress', async () => {
       serveDropped();
       await renderDropped();
 
       await waitFor(() =>
         expect(document.title).toBe('Dropped progress · Trakt Classic')
       );
+      expect(await screen.findByRole('heading', { level: 2 }))
+        .toHaveAccessibleName('Dropped progress');
     });
 
     it('should stay busy, with no rows, no copy and no stats, while the rows load', async () => {

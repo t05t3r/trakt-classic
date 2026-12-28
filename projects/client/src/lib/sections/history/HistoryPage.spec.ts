@@ -26,6 +26,8 @@ import { USER_STATS_URL } from '$mocks/data/users/USER_STATS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
@@ -209,6 +211,16 @@ describe('section: HistoryPage', () => {
       expect(dividersToggle()).toHaveAttribute('aria-pressed', 'false');
     });
 
+    it('should skip no heading level with the dividers off', async () => {
+      useDividers().setShown(false);
+      const { container } = await renderPage();
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
+
+      expect(skippedHeadings()).toEqual([]);
+      expect(screen.getByRole('heading', { level: 2 }))
+        .toHaveAccessibleName('History');
+    });
+
     // Both pages are cached, so the swap to the second never shows a loading state.
     it('should show a hidden day again once the page changes', async () => {
       servePaged({
@@ -323,6 +335,35 @@ describe('section: HistoryPage', () => {
   });
 
   describe('states', () => {
+    it.each([
+      {
+        status: 'loads',
+        serve: () => {
+          holdRequest({ method: 'get', url: HISTORY_URL });
+        },
+        shown: () => screen.findByRole('button', { name: 'Toggle Dividers' }),
+      },
+      {
+        status: 'is empty',
+        serve: () => servePaged({ url: HISTORY_URL, body: [] }),
+        shown: () => screen.findByText(EMPTY),
+      },
+      {
+        status: 'fails',
+        serve: () => server.use(http.get(HISTORY_URL, notFound)),
+        shown: () => screen.findByRole('button', { name: 'Retry' }),
+      },
+    ])('should name its section History while the read $status', async (
+      { serve, shown },
+    ) => {
+      serve();
+      await renderPage();
+      await shown();
+
+      expect(screen.getByRole('heading', { level: 2 }))
+        .toHaveAccessibleName('History');
+    });
+
     it('should say nothing was watched when the history is empty', async () => {
       servePaged({ url: HISTORY_URL, body: [] });
       await renderPage();
@@ -660,6 +701,25 @@ describe('section: HistoryPage', () => {
       expect(screen.getByText('Displaying episodes from this show'))
         .toBeVisible();
       expect(typeMenu()).toHaveTextContent('Episodes');
+    });
+
+    it("should skip no heading level from the section's name to the title's and the days", async () => {
+      servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
+      const { container } = await renderPage({
+        filters: 'episodes',
+        search: `?show=${SHOW_ID}`,
+      });
+      const day = await dayDivider();
+      const name = await screen.findByRole('heading', {
+        level: 3,
+        name: 'Silo',
+      });
+
+      expect(posterGridCells(container)).toHaveLength(1);
+      expect(follows(screen.getByRole('heading', { name: 'History' }), name))
+        .toBe(true);
+      expect(follows(name, day)).toBe(true);
+      expect(skippedHeadings()).toEqual([]);
     });
 
     it("should show the read's count over the stats, and leave the plays out", async () => {

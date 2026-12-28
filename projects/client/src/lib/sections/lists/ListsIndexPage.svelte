@@ -98,7 +98,11 @@
 
 <PageTitle title={m.page_title_lists()} />
 
-<UserCoverPage cover={$cover} coverChoice={{ selected: 'lists' }}>
+<UserCoverPage
+  cover={$cover}
+  coverChoice={{ selected: 'lists' }}
+  hiddenHeading={m.page_title_lists()}
+>
   <div id={PAGE_ID} class="trakt-lists-index-page" bind:this={root}>
     <SubnavToolbar
       host={{ loading: $status.kind === 'loading', escapeScope: root }}

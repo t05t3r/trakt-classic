@@ -7,6 +7,7 @@ import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mappe
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import TitleSubPageHost from '$test/beds/summary/TitleSubPageHost.svelte';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -48,6 +49,20 @@ describe('section: TitleSubPage', () => {
       expect(document.title)
         .toBe('Shout by Tim: Heretic (2024) · Trakt Classic')
     );
+  });
+
+  it("should name its section by the current page, between the title's name and the content", async () => {
+    const { rerender } = renderFrame();
+    const section = screen.getByRole('heading', { level: 2 });
+
+    expect(section).toHaveAccessibleName('Shout by Tim');
+    expect(follows(screen.getByRole('heading', { level: 1 }), section))
+      .toBe(true);
+    expect(follows(section, content())).toBe(true);
+
+    await rerender({ title: HERETIC, current: 'Review by Tim' });
+
+    expect(section).toHaveAccessibleName('Review by Tim');
   });
 
   it('should hold no band for a page with no toolbar', async () => {

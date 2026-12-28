@@ -42,6 +42,10 @@
   />
 {/snippet}
 
+{#snippet description()}
+  <span class="search-section-name">{SEARCH_TYPE_LABELS[type]()}</span>
+{/snippet}
+
 {#snippet nav()}
   <div class="trakt-search-frame">
     {#if count}
@@ -59,10 +63,21 @@
   </div>
 {/snippet}
 
-<SidenavFrame {...frame} title={m.text_search_results()} {titleMenu} {nav} />
+<SidenavFrame
+  {...frame}
+  title={m.text_search_results()}
+  {titleMenu}
+  {description}
+  {nav}
+/>
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
+
+  // The type menu shows the type, so only the section's heading names it again.
+  .search-section-name {
+    @include visually-hidden;
+  }
 
   .trakt-search-frame {
     .search-count {
