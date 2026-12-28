@@ -28,6 +28,7 @@
   {values}
   {read}
   {coverChoice}
+  hiddenHeading="Rows"
   emptyText={({ page }, reading) =>
     `Nothing on page ${page} of ${reading?.pages.total}`}
 >

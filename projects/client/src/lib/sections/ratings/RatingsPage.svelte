@@ -46,6 +46,7 @@
       replacePage: params.replacePage,
     })}
   coverChoice={{ selected: 'ratings' }}
+  hiddenHeading={m.page_title_ratings()}
   emptyText={(current, reading) =>
     toEmptyViewText({ reading, own: toOwnEmptyText(current) })}
 >

@@ -15,6 +15,7 @@
     values,
     read,
     coverChoice,
+    hiddenHeading,
     heading,
     cellSelector,
     emptyText,
@@ -28,7 +29,11 @@
     {#snippet children(live, key)}
       <ReadingHold {live} {values} {key} hold={holdShownReading}>
         {#snippet children(held: HeldReading<V, R>)}
-          <UserCoverPage cover={held.shown.reading?.cover} {coverChoice}>
+          <UserCoverPage
+            cover={held.shown.reading?.cover}
+            {coverChoice}
+            {hiddenHeading}
+          >
             <ListItemsSection
               reading={held.section}
               pending={held.pending}

@@ -17,12 +17,19 @@ export type ListItemsPageToolbar<V, R> = Readonly<{
   host: ToolbarHost;
 }>;
 
-export type ListItemsPageProps<V, R> = {
+// A title bar, or the section's name for a screen reader where the page has none.
+type ListItemsPageHeading =
+  | {
+    heading: NonNullable<ListItemsSectionProps<unknown>['heading']>;
+    hiddenHeading?: undefined;
+  }
+  | { heading?: undefined; hiddenHeading: string };
+
+export type ListItemsPageProps<V, R> = ListItemsPageHeading & {
   // Undefined until the page's params are known.
   values: V | undefined;
   read: (values: V) => Observable<R>;
   coverChoice: UserCoverChoice;
-  heading?: ListItemsSectionProps<RowOf<R>>['heading'];
   cellSelector?: string;
   emptyText: (values: V, reading: R | undefined) => string;
   toolbar: Snippet<[ListItemsPageToolbar<V, R>]>;

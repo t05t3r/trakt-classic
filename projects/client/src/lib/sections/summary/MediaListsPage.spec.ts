@@ -61,6 +61,7 @@ import { server } from '$mocks/server.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
@@ -137,6 +138,15 @@ describe('section: MediaListsPage', () => {
     await waitFor(() =>
       expect(document.title).toBe('Lists: Heretic (2024) · Trakt Classic')
     );
+  });
+
+  it('should name its section Lists, with no heading level skipped down to the rows', async () => {
+    await renderPage();
+    await screen.findByRole('heading', { level: 3, name: FIRST_LIST });
+
+    expect(skippedHeadings()).toEqual([]);
+    expect(screen.getByRole('heading', { level: 2 }))
+      .toHaveAccessibleName('Lists');
   });
 
   it('should draw the hero with no ratings bar', async () => {

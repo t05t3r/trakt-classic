@@ -16,6 +16,7 @@ import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/Ext
 import { queryCaptionTag } from '$test/beds/badges/queryCaptionTag.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { pendingSpinnersOf } from '$test/beds/feedback/pendingSpinnersOf.ts';
 import { listRowNamed } from '$test/beds/lists/listRowNamed.ts';
@@ -202,6 +203,18 @@ describe('section: SearchResultsPage', () => {
         expect(requests).toEqual([`GET ${path}`]);
       },
     );
+
+    it('should skip no heading level from the label to Recent and the hits', async () => {
+      storeRecentSearches([{ term: 'devs', type: 'media' }]);
+      serveResults();
+      const { container } = await renderReady('?query=silo');
+      const grid = within(posterGrid(container));
+
+      expect(screen.getByRole('heading', { level: 3, name: 'Recent' }))
+        .toBeInTheDocument();
+      expect(grid.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+      expect(skippedHeadings()).toEqual([]);
+    });
 
     it('should lay the hits in the global poster columns, each with its caption', async () => {
       serveResults();

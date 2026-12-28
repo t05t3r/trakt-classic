@@ -52,6 +52,7 @@
   read={(current) =>
     useHistoryItems({ values: current, replacePage: params.replacePage })}
   coverChoice={{ selected: 'history' }}
+  hiddenHeading={m.page_title_history()}
   emptyText={toEmptyText}
 >
   {#snippet toolbar({ values: current, reading, host })}

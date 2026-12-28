@@ -35,6 +35,14 @@ describe('component: FilterBanner', () => {
     expect(follows(line, name)).toBe(true);
   });
 
+  it('should head the banner with the name alone, a level under its section', () => {
+    renderBanner({ after: marked('after') });
+
+    const name = screen.getByRole('heading', { level: 3 });
+    expect(name).toHaveAccessibleName('Heretic');
+    expect(name.querySelector('.after')).toBeNull();
+  });
+
   it('should show the line alone without a name', () => {
     const { container } = renderBanner({ name: undefined });
 

@@ -24,6 +24,7 @@ import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -102,6 +103,25 @@ describe('section: BuiltInListPage', () => {
   beforeEach(() => {
     stubClientRects();
   });
+
+  it.each(
+    [
+      { list: 'watchlist', name: 'Watchlist' },
+      { list: 'favorites', name: 'Favorites' },
+    ] as const,
+  )(
+    'should keep the title bar of $list its one section heading, with no level skipped',
+    async ({ list, name }) => {
+      const { container } = await renderPage({ list });
+      await waitFor(() =>
+        expect(posterGridCells(container)).not.toHaveLength(0)
+      );
+
+      expect(skippedHeadings()).toEqual([]);
+      expect(screen.getByRole('heading', { level: 2 }))
+        .toHaveAccessibleName(name);
+    },
+  );
 
   describe('favorites', () => {
     it('should title the document Favorites', async () => {

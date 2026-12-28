@@ -23,6 +23,7 @@ import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { holdCompleteSiloProgress } from '$test/beds/progress/holdCompleteSiloProgress.ts';
@@ -151,6 +152,17 @@ describe('section: CommentPage', () => {
         'Review by User 1: Heretic (2024) · Trakt Classic',
       )
     );
+  });
+
+  it("should name its section Comments, not by its breadcrumb's page, with no heading level skipped down to the replies", async () => {
+    renderPage();
+    await waitFor(() => expect(commentBodies()).toHaveLength(3));
+
+    expect(currentPage()).toBe('Shout by User 1');
+    expect(screen.getAllByRole('heading', { level: 3 })).not.toHaveLength(0);
+    expect(skippedHeadings()).toEqual([]);
+    expect(screen.getByRole('heading', { level: 2 }))
+      .toHaveAccessibleName('Comments');
   });
 
   it('should hold no toolbar', async () => {

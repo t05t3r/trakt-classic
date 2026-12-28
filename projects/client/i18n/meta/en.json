@@ -391,7 +391,7 @@
     },
     "page_title_lists": {
       "default": "Lists",
-      "description": "Title for the lists page, and the name of a title lists page in its breadcrumb, plain text ahead of the links to the title's ancestors and alone on a show's, and in its document title, as in 'Lists: Oppenheimer (2023)'."
+      "description": "Title for the lists page, and the name of a title lists page in its breadcrumb, plain text ahead of the links to the title's ancestors and alone on a show's, and in its document title, as in 'Lists: Oppenheimer (2023)'. Also the heading of both pages' section, read by screen readers alone."
     },
     "page_title_title_page": {
       "default": "{page}: {media}",
@@ -956,11 +956,11 @@
     },
     "button_text_shows": {
       "default": "Shows",
-      "description": "Text for the button that allows users to toggle shows in the watchlist, and the Shows row of a list, history or ratings toolbar's type menu, which shows only that screen's shows; and the label of the search type that finds shows, read after 'in' as in 'in Shows'."
+      "description": "Text for the button that allows users to toggle shows in the watchlist, and the Shows row of a list, history or ratings toolbar's type menu, which shows only that screen's shows; and the label of the search type that finds shows, read after 'in' as in 'in Shows', and by screen readers as the heading of the results."
     },
     "button_text_movies": {
       "default": "Movies",
-      "description": "Text for the button that allows users to toggle movies in the watchlist, and the Movies row of a list, history or ratings toolbar's type menu, which shows only that screen's movies; and the label of the search type that finds movies, read after 'in' as in 'in Movies'."
+      "description": "Text for the button that allows users to toggle movies in the watchlist, and the Movies row of a list, history or ratings toolbar's type menu, which shows only that screen's movies; and the label of the search type that finds movies, read after 'in' as in 'in Movies', and by screen readers as the heading of the results."
     },
     "error_text_unexpected_error_short": {
       "default": "Uh oh... this wasn't planned. If this keeps happening, please contact Trakt support.",
@@ -1018,7 +1018,7 @@
     },
     "page_title_history": {
       "default": "History",
-      "description": "Title for the history page, containing a history of watched movies and episodes."
+      "description": "Title for the history page, containing a history of watched movies and episodes, and the heading of its section, read by screen readers alone."
     },
     "tag_text_watched": {
       "default": "Watched",
@@ -1401,11 +1401,11 @@
     },
     "page_title_progress": {
       "default": "Progress",
-      "description": "Title for the progress page."
+      "description": "Title for the progress page, and the heading of its section, read by screen readers alone."
     },
     "page_title_progress_dropped": {
       "default": "Dropped progress",
-      "description": "Title for the progress page's dropped view, which lists the shows the user dropped."
+      "description": "Title for the progress page's dropped view, which lists the shows the user dropped, and the heading of its section, read by screen readers alone."
     },
     "text_rating_1": {
       "default": "Weak Sauce :(",
@@ -1473,7 +1473,7 @@
     },
     "page_title_ratings": {
       "default": "Ratings",
-      "description": "Title for the ratings page."
+      "description": "Title for the ratings page, and the heading of its section, read by screen readers alone."
     },
     "list_placeholder_ratings": {
       "default": "You haven't rated anything yet.",
@@ -1752,11 +1752,11 @@
     },
     "text_search_type_people": {
       "default": "People",
-      "description": "Label of the search type that finds people, read after 'in' as in 'in People'."
+      "description": "Label of the search type that finds people, read after 'in' as in 'in People', and by screen readers as the heading of the results."
     },
     "text_search_type_lists": {
       "default": "Lists",
-      "description": "Label of the search type that finds lists, read after 'in' as in 'in Lists'."
+      "description": "Label of the search type that finds lists, read after 'in' as in 'in Lists', and by screen readers as the heading of the results."
     },
     "text_search_recent_type": {
       "default": "in {type}",
@@ -2147,7 +2147,7 @@
     },
     "text_calendar_tab_shows_movies": {
       "default": "Shows & Movies",
-      "description": "Calendar sidenav link to the Shows & Movies calendar, in the My group; and the label of the search type that finds shows and movies together."
+      "description": "Calendar sidenav link to the Shows & Movies calendar, in the My group; and the label of the search type that finds shows and movies together, which screen readers also read as the heading of the results."
     },
     "text_calendar_tab_shows": {
       "default": "Shows",
@@ -2839,7 +2839,7 @@
     },
     "text_comments_title": {
       "default": "Comments",
-      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up. Also the name and tooltip of the comment count on an episode's row in a season page's episodes block, alone while the count is not known."
+      "description": "Heading of a movie's, show's, season's or episode's comments block on its detail page, and, read by screen readers alone, of the section of its comments page and of a comment's own page; name of its comments page in the breadcrumb and the document title, and its sidebar link for any other comment count, or alone while the count loads, as in '233 Comments'. Also the label of any other count on a list's comments stat on a list row or a list's toolbar, read after the number: the stat's tooltip, and beside the number too on a list row from 768px up. Also the name and tooltip of the comment count on an episode's row in a season page's episodes block, alone while the count is not known."
     },
     "text_comments_empty": {
       "default": "No comments yet.",

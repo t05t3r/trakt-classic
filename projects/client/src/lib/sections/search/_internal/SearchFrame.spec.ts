@@ -1,6 +1,7 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
@@ -58,6 +59,32 @@ describe('component: SearchFrame', () => {
     expect(heading()).toHaveAccessibleName('Search results');
     expect(follows(heading(), typeTrigger('Shows & Movies'))).toBe(true);
     expect(heading()).not.toContainElement(typeTrigger('Shows & Movies'));
+  });
+
+  it.each(
+    [
+      ['media', 'Shows & Movies'],
+      ['shows', 'Shows'],
+      ['movies', 'Movies'],
+      ['people', 'People'],
+      ['lists', 'Lists'],
+    ] as const,
+  )('should name its section by the %s type', (type, name) => {
+    renderFrame({ type });
+
+    expect(screen.getByRole('heading', { level: 2 }))
+      .toHaveAccessibleName(name);
+  });
+
+  it('should name its section between its label and Recent, whose heading ranks under it', () => {
+    storeRecentSearches([{ term: 'silo', type: 'people' }]);
+    renderFrame();
+
+    const section = screen.getByRole('heading', { level: 2 });
+    const recent = screen.getByRole('heading', { level: 3, name: 'Recent' });
+    expect(follows(heading(), section)).toBe(true);
+    expect(follows(section, recent)).toBe(true);
+    expect(skippedHeadings()).toEqual([]);
   });
 
   it('should pass the rest of its props to the frame around the results', () => {

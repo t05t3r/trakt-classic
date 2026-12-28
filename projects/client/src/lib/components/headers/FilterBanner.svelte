@@ -20,10 +20,10 @@
     <span class="banner-line">{line}</span>
     {@render above?.()}
     {#if name !== undefined}
-      <span class="banner-title">
-        <span class="banner-name">{name}</span>
+      <div class="banner-title">
+        <h3 class="banner-name">{name}</h3>
         {@render after?.()}
-      </span>
+      </div>
     {/if}
     {@render below?.()}
   </div>
@@ -54,8 +54,8 @@
     }
 
     .banner-name {
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-h3);
+      // Inline, so what follows the name stays on its line.
+      display: inline;
       font-weight: var(--font-weight-heading);
     }
 

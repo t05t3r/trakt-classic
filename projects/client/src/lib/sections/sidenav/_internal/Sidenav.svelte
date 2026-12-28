@@ -143,9 +143,10 @@
       visibility: hidden;
       transition: visibility 0s linear var(--transition-default);
 
-      // The page's only h1 stays in the accessibility tree; the slide puts it off-screen.
+      // The page's headings stay in the accessibility tree; the slide puts them off-screen.
       .sidenav-heading,
-      .sidenav-label {
+      .sidenav-label,
+      .sidenav-subheading {
         visibility: visible;
       }
     }
