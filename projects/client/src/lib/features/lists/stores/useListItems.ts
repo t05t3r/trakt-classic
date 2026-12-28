@@ -24,6 +24,7 @@ import {
   type UsePagedItemsParams,
 } from '$lib/features/paging/stores/usePagedItems.ts';
 import { useWholeItems } from '$lib/features/paging/stores/useWholeItems.ts';
+import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
@@ -34,6 +35,7 @@ import { listGenreCountQuery } from '$lib/requests/queries/lists/listGenreCountQ
 import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
 import { watchlistQuery } from '$lib/requests/queries/users/watchlistQuery.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { sum } from '$lib/utils/number/sum.ts';
 import {
@@ -61,8 +63,8 @@ type ListItemsReading =
     // The runtime of the items read, a page or under a Hide the whole list, the hidden ones included.
     minutes: number | undefined;
     // The whole List's runtime: the API's total where no filter applies, or a whole read's sum.
-    // Not known when a Hide empties Favorites, which is never read whole.
-    listMinutes: number | undefined;
+    // Undefined while it may still land; null for none, as when a Hide empties Favorites.
+    listMinutes: number | null | undefined;
     // By type or genre; the eye's hide is `isEmptiedByHide`'s to tell.
     isFiltered: boolean;
   }>;
@@ -77,7 +79,7 @@ type UseListItemsParams = {
   list: 'watchlist' | 'favorites' | ListRef;
   params: Pick<ListParams<ListDisplayType>, 'states' | 'replacePage'>;
   values: ListItemsValues<ListDisplayType>;
-  // The List's own total, as its summary carries it through each refetch.
+  // The List's own total, as its summary carries it through each refetch; page 1's when omitted.
   totalRuntime?: Observable<MediaListSummary['totalRuntime']>;
 };
 
@@ -85,6 +87,9 @@ type Arm = {
   // The reading's entries are the whole list, not one page of it.
   isWhole: boolean;
   reading: Observable<PagedReading<ListEntry, ListItemCard>>;
+  // The API's total, which page 1 alone carries; null for a whole read, which sums its own.
+  // Undefined while page 1 may still land; null once it failed or landed without one.
+  totalRuntime: Observable<number | null | undefined>;
   watched: ListItems['watched'];
 };
 
@@ -108,19 +113,34 @@ function useArm<E extends ListEntry, P>(
   const { query, params, toCard } = arm;
   const read = { ...arm, pageSize: LIST_PAGE_SIZE, states, replacePage };
 
+  const watched: Arm['watched'] = (count) =>
+    useWatchedPercentage({
+      query,
+      params,
+      count,
+      toTarget: (entry) => toCard(entry).target,
+    });
+
+  // A whole read counts itself, and a count read nothing subscribes to sends no request.
+  if (hidden !== undefined) {
+    return {
+      isWhole: true,
+      reading: useWholeItems({ ...read, hidden }),
+      totalRuntime: of(null),
+      watched,
+    };
+  }
+
   return {
-    isWhole: hidden !== undefined,
-    // A whole read counts itself, and a count read nothing subscribes to sends no request.
-    reading: hidden === undefined
-      ? usePagedItems({ ...read, countRead })
-      : useWholeItems({ ...read, hidden }),
-    watched: (count) =>
-      useWatchedPercentage({
-        query,
-        params,
-        count,
-        toTarget: (entry) => toCard(entry).target,
-      }),
+    isWhole: false,
+    reading: usePagedItems({ ...read, countRead }),
+    totalRuntime: useInfiniteQuery(query({ ...params, page: FIRST_PAGE })).pipe(
+      map(({ data, isPending }) =>
+        toPaginatedMeta(data?.pages.at(0)?.page)?.listTotalRuntime ??
+          (isPending ? undefined : null)
+      ),
+    ),
+    watched,
   };
 }
 
@@ -208,21 +228,16 @@ function useListArm({ list, params, values }: UseListItemsParams): Arm {
 
 type ReadingParams = Pick<Arm, 'isWhole'> & {
   paged: PagedReading<ListEntry, ListItemCard>;
-  values: ListItemsValues<ListDisplayType>;
-  totalRuntime: MediaListSummary['totalRuntime'];
+  isFiltered: boolean;
+  total: number | null | undefined;
 };
 
 function toReading(
-  { paged, isWhole, values, totalRuntime }: ReadingParams,
+  { paged, isWhole, isFiltered, total }: ReadingParams,
 ): ListItemsReading {
-  const { entries, meta, ...reading } = paged;
-  const isFiltered = values.type !== null || values.genre !== null;
+  const { entries, meta: _, ...reading } = paged;
   const minutes = entries && sum(entries.map(toItemRuntime));
-  // A filtered read holds only part of the List, so the List's total is not its runtime.
-  const total = isFiltered
-    ? undefined
-    : totalRuntime ?? toPaginatedMeta(meta)?.listTotalRuntime;
-  const pageTotal = reading.isEmptiedByHide ? undefined : total;
+  const pageTotal = reading.isEmptiedByHide ? null : total;
 
   return {
     ...reading,
@@ -236,20 +251,21 @@ export function useListItems(
   { list, params, values, totalRuntime }: UseListItemsParams,
 ): ListItems {
   const arm = useListArm({ list, params, values });
+  const isFiltered = values.type !== null || values.genre !== null;
+  // A filtered read holds only part of the List, so the List's total is not its runtime.
+  const total: Arm['totalRuntime'] = isFiltered
+    ? of(null)
+    // Not known yet reads as none, so a List's summary never holds its stats back.
+    : totalRuntime?.pipe(map((minutes) => minutes ?? null)) ?? arm.totalRuntime;
 
   return {
     reading: combineLatest([
       arm.reading,
       // An unchanged total would read the List again for nothing.
-      totalRuntime?.pipe(distinctUntilChanged()) ?? of(undefined),
+      total.pipe(distinctUntilChanged()),
     ]).pipe(
-      map(([paged, total]) =>
-        toReading({
-          paged,
-          isWhole: arm.isWhole,
-          values,
-          totalRuntime: total,
-        })
+      map(([paged, $total]) =>
+        toReading({ paged, isWhole: arm.isWhole, isFiltered, total: $total })
       ),
       shareReplay({ bufferSize: 1, refCount: true }),
     ),

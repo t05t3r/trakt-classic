@@ -80,9 +80,11 @@
   const toRuntime = (
     { status, pages, minutes, listMinutes }: ListStatsReading,
   ) => {
-    if (listMinutes !== undefined) return listMinutes;
+    if (typeof listMinutes === 'number') return listMinutes;
     if (status.kind === 'error') return null;
-    if (pages.total === undefined) return undefined;
+    if (listMinutes === undefined || pages.total === undefined) {
+      return undefined;
+    }
     // Past one page, the loaded items are not the List, so no runtime shows.
     if (pages.total > 1) return null;
     // A page past the last reads as loading, its empty minutes not the List's.
