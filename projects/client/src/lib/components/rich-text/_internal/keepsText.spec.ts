@@ -17,6 +17,8 @@ describe('util: keepsText', () => {
     ['spoilers', '[spoiler]x **y**[/spoiler] z [SPOILER]x[/SPOILER]'],
     ['a spoiler over paragraphs', '[spoiler]one\n\ntwo[/spoiler] end'],
     ['bare addresses', 'www.trakt.tv and http://trakt.tv/a_b.'],
+    ['a link named by its address', '[http://a.b/c](http://a.b/c) x'],
+    ['a link named by a part of it', '[a.b/c](https://a.b/c) x'],
     ['a refused link', '[a](javascript:alert(1))'],
     ['space around the text', '\n\nso good  \n'],
     ['empty lines the editor wrote', 'a\n\n\n\n&nbsp;\n\nb'],
