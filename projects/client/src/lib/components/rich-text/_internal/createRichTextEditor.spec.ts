@@ -92,6 +92,12 @@ describe('util: createRichTextEditor', () => {
       ['http://exmaple.com/a_b', 'http://example.com/a_b'],
       ['www.exmaple.com/a', 'www.example.com/a'],
       ['<http://exmaple.com/a>', 'http://example.com/a'],
+      ['[http://exmaple.com/a](http://exmaple.com/a)', 'http://example.com/a'],
+      [
+        '[http://exmaple.com/a\\_b](http://exmaple.com/a_b)',
+        'http://example.com/a_b',
+      ],
+      ['[www.exmaple.com/a](http://www.exmaple.com/a)', 'www.example.com/a'],
     ])('should lead where it reads once %s is corrected', (typed, sent) => {
       setMarkdown(editor, `See ${typed} now`);
       correct('exmaple', 'example');
@@ -111,13 +117,27 @@ describe('util: createRichTextEditor', () => {
       );
     });
 
-    it('should leave a named link its address', () => {
-      setMarkdown(editor, 'See [the exmaple list](https://a.b/c) now');
+    it.each([
+      [
+        'a named link',
+        '[the exmaple list](https://a.b/c)',
+        '[the example list](https://a.b/c)',
+      ],
+      [
+        'one with a title',
+        '[http://exmaple.com](http://exmaple.com "t")',
+        '[http://example.com](http://exmaple.com "t")',
+      ],
+      [
+        'one within the site',
+        '[/lists/exmaple/a](/lists/exmaple/a)',
+        '[/lists/example/a](/lists/exmaple/a)',
+      ],
+    ])('should leave %s its address', (_, typed, sent) => {
+      setMarkdown(editor, `See ${typed} now`);
       correct('exmaple', 'example');
 
-      expect(toSentMarkdown(editor.getMarkdown())).toBe(
-        'See [the example list](https://a.b/c) now',
-      );
+      expect(toSentMarkdown(editor.getMarkdown())).toBe(`See ${sent} now`);
     });
   });
 
