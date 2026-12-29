@@ -128,7 +128,9 @@
     .thread-replies.is-open {
       margin-block-start: var(--ni-20);
       // Starts where the comment's body does.
-      margin-inline-start: calc(var(--avatar-size-m) + var(--ni-14));
+      margin-inline-start: calc(
+        var(--avatar-size-m) + var(--comment-avatar-gap)
+      );
     }
 
     @include for-mobile {

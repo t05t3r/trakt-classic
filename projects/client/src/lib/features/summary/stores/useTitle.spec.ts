@@ -31,7 +31,6 @@ import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/
 import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
-import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
 import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
@@ -54,6 +53,7 @@ import { renderReads } from '$test/beds/store/renderReads.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
+import { serveHereticCollection } from '$test/beds/summary/serveHereticCollection.ts';
 import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
 import { http, HttpResponse } from 'msw';
 import { BehaviorSubject, filter, firstValueFrom, type Observable } from 'rxjs';
@@ -85,12 +85,6 @@ async function readLast<T>(factory: () => Observable<T>) {
 
   return reads.at(-1);
 }
-
-const serveHereticCollection = () =>
-  servePaged({
-    url: HERETIC_OFFICIAL_LISTS_URL,
-    body: HereticCollectionListsResponseMock,
-  });
 
 // Matrix with its stats, on no official list.
 function serveCommentedMatrix() {

@@ -1,6 +1,8 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import type { RouteId } from '$app/types';
+import { MOVIE_COMMENTS_PATH } from '$mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
+import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import CommentFormsHost from '$test/beds/comments/CommentFormsHost.svelte';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
@@ -11,9 +13,8 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-const PAGE_PATH = '/movies/heretic-2024/comments?page=2';
-const NEXT_PAGE_PATH = '/movies/heretic-2024/comments?page=3';
-const TITLE_PATH = '/movies/heretic-2024';
+const PAGE_PATH = `${MOVIE_COMMENTS_PATH}?page=2`;
+const NEXT_PAGE_PATH = `${MOVIE_COMMENTS_PATH}?page=3`;
 const DRAFT = 'Not done yet';
 const DISCARD = 'Discard your changes?';
 
@@ -338,7 +339,7 @@ describe('context: commentForms', () => {
       name: 'Back away from the page',
       opener: 'Add comment',
       leave: ({ goBack }: Tab) => goBack(),
-      lands: TITLE_PATH,
+      lands: MOVIE_PATH,
     },
     {
       name: 'a page link, with the form on a card',
@@ -364,7 +365,7 @@ describe('context: commentForms', () => {
 
   describe.each(WAYS)(
     '$name',
-    ({ opener, leave, lands, entries = [TITLE_PATH, PAGE_PATH] }) => {
+    ({ opener, leave, lands, entries = [MOVIE_PATH, PAGE_PATH] }) => {
       it('should ask once over a draft, and go there once it is discarded', async () => {
         const tab = renderForms({ entries });
         await openForm(opener, DRAFT);
@@ -411,12 +412,12 @@ describe('context: commentForms', () => {
   );
 
   it('should go back in the history once a draft is discarded, not on to a new entry', async () => {
-    const tab = renderForms({ entries: [TITLE_PATH, PAGE_PATH] });
+    const tab = renderForms({ entries: [MOVIE_PATH, PAGE_PATH] });
     await openForm('Add comment', DRAFT);
 
     tab.goBack();
     await answerDialog(DISCARD, 'Discard');
-    await waitFor(() => expect(tab.shownPath()).toBe(TITLE_PATH));
+    await waitFor(() => expect(tab.shownPath()).toBe(MOVIE_PATH));
     window.history.go(1);
 
     expect(tab.shownPath()).toBe(PAGE_PATH);
@@ -424,7 +425,7 @@ describe('context: commentForms', () => {
   });
 
   it('should keep the draft when Back is pressed again over the question', async () => {
-    const tab = renderForms({ entries: [TITLE_PATH, PAGE_PATH] });
+    const tab = renderForms({ entries: [MOVIE_PATH, PAGE_PATH] });
     await openForm('Add comment', DRAFT);
 
     tab.goBack();
@@ -486,9 +487,9 @@ describe('context: commentForms', () => {
     await openForm('Reply to 1', DRAFT);
 
     await tab.showCards([]);
-    void goto(resolve('/movies/heretic-2024/comments'), { replaceState: true });
+    void goto(resolve(MOVIE_COMMENTS_PATH), { replaceState: true });
 
-    expect(tab.shownPath()).toBe('/movies/heretic-2024/comments');
+    expect(tab.shownPath()).toBe(MOVIE_COMMENTS_PATH);
     await expectNoQuestion();
   });
 

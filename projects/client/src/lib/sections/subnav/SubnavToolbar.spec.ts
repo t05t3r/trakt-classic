@@ -250,6 +250,8 @@ describe('section: SubnavToolbar', () => {
       expect(panel()).toHaveTextContent(/^Start Options$/);
       expect(root(container))
         .toHaveTextContent(/^Pinned Stats Start Options End$/);
+      expect(button('Pinned').closest('.toolbar-pinned'))
+        .toHaveAttribute('data-side', 'start');
     });
 
     it('should lead the end block on phones, out of the panel, for the end side', () => {
@@ -259,6 +261,8 @@ describe('section: SubnavToolbar', () => {
       expect(panel()).toHaveTextContent(/^Start Options$/);
       expect(container.querySelector('.toolbar-end'))
         .toHaveTextContent(/^Pinned End$/);
+      expect(button('Pinned').closest('.toolbar-pinned'))
+        .toHaveAttribute('data-side', 'end');
     });
 
     it('should make the end block of its own on phones when no end is given', () => {

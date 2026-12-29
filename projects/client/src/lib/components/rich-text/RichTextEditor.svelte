@@ -266,11 +266,7 @@
 
     .editor-surface {
       :global(:is(p, ul, ol, blockquote)) {
-        margin-block: var(--ni-0) var(--ni-10);
-      }
-
-      :global(:is(p, ul, ol, blockquote):last-child) {
-        margin-block-end: var(--ni-0);
+        @include markdown-block-gap;
       }
 
       :global(blockquote) {

@@ -1,4 +1,5 @@
 <script lang="ts" generics="T extends ListDisplayType">
+  import { toChoices } from '$lib/components/menus/toChoices.ts';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import { GENRES } from '$lib/features/filters/GENRES.ts';
@@ -44,10 +45,10 @@
     label: toTranslatedGenre(genre),
   }));
 
-  const SORT_CHOICES = LIST_SORT.sorts.map(({ by }) => ({
-    value: by,
-    label: SORT_LABELS[by](),
-  }));
+  const SORT_CHOICES = toChoices(
+    LIST_SORT.sorts.map(({ by }) => by),
+    SORT_LABELS,
+  );
 
   const { params, hasWatchedShare, watched, reading, socialCounts, host }:
     ListStatsToolbarProps<T> = $props();

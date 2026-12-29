@@ -1,10 +1,8 @@
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import {
   type Tagged,
   useTaggedQuery,
 } from '$lib/features/query/useTaggedQuery.ts';
-import { episodePeopleQuery } from '$lib/requests/queries/episode/episodePeopleQuery.ts';
 import { episodeRatingQuery } from '$lib/requests/queries/episode/episodeRatingQuery.ts';
 import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
 import { episodeSummaryQuery } from '$lib/requests/queries/episode/episodeSummaryQuery.ts';
@@ -12,8 +10,8 @@ import { showSeasonEpisodesQuery } from '$lib/requests/queries/shows/showSeasonE
 import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
 import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
 import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { CastMember, MediaCrew } from '$lib/requests/models/MediaCrew.ts';
 import type { Season } from '$lib/requests/models/Season.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { combineLatest, type Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { adjacentSeasons } from '../_internal/adjacentSeasons.ts';
@@ -24,37 +22,22 @@ import {
   type SeasonEpisodes,
   toNeighbours,
 } from '../_internal/toNeighbours.ts';
-import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
-import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
 import { isSameRead, type SeasonRead } from './_internal/isSameRead.ts';
 import { listFor } from './_internal/listFor.ts';
-import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
 import { toSeasonPoster } from './_internal/toSeasonPoster.ts';
 import {
   type EpisodesRead,
   useSeasonEpisodes,
 } from './_internal/useSeasonEpisodes.ts';
 import { useTitleLists } from './_internal/useTitleLists.ts';
+import { useTitlePeople } from './useTitlePeople.ts';
 
 export type EpisodeParams = {
   slug: string;
   season: number;
   episode: number;
 };
-
-// Classic leaves an episode's cast cells without an episode count.
-const withoutEpisodeCount = (
-  { episodeCount: _, ...member }: CastMember,
-): CastMember => member;
-
-const toSeasonRegularsGroups = toRegularsGroups('seasonRegulars');
-
-const toEpisodeCastGroups = ({ cast, guestStars }: MediaCrew) =>
-  toSeasonRegularsGroups({
-    cast: cast.map(withoutEpisodeCount),
-    guestStars: guestStars.map(withoutEpisodeCount),
-  });
 
 type AdjacentReads = {
   params: EpisodeParams;
@@ -135,6 +118,9 @@ const toEpisodeNeighbours = (
 };
 
 export function useEpisode(params$: Observable<EpisodeParams>) {
+  const address$ = params$.pipe(
+    map((params): TitleAddress => ({ type: 'episode', ...params })),
+  );
   const episode = useQuery(
     params$.pipe(map((params) => episodeSummaryQuery(params))),
   );
@@ -166,9 +152,6 @@ export function useEpisode(params$: Observable<EpisodeParams>) {
   const ratings = useQuery(
     params$.pipe(map((params) => episodeRatingQuery(params))),
   );
-  const crew = useQuery(
-    params$.pipe(map((params) => episodePeopleQuery(params))),
-  );
 
   return {
     episode: episode.pipe(map(($episode) => $episode.data)),
@@ -188,16 +171,6 @@ export function useEpisode(params$: Observable<EpisodeParams>) {
     stats: stats.pipe(map(($stats) => $stats.data)),
     commentsStatus: stats.pipe(map(toCommentsStatus)),
     ratings: ratings.pipe(map(($ratings) => $ratings.data)),
-    crew: crew.pipe(map(($crew) => $crew.data ?? EMPTY_CREW)),
-    castStatus: crew.pipe(
-      map((result) =>
-        toSectionStatus({
-          result,
-          select: toEpisodeCastGroups,
-          isEmpty: hasNoMembers,
-        })
-      ),
-    ),
     earliestReleaseDate: episode.pipe(
       map(($episode) => $episode.data?.effectiveReleaseDate),
     ),
@@ -216,8 +189,7 @@ export function useEpisode(params$: Observable<EpisodeParams>) {
       previousSeason,
       nextSeason,
     }).pipe(map(toEpisodeNeighbours)),
-    ...useTitleLists(
-      params$.pipe(map((params) => ({ type: 'episode', ...params }))),
-    ),
+    ...useTitlePeople(address$),
+    ...useTitleLists(address$),
   };
 }

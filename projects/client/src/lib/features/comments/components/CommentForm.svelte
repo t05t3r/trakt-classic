@@ -208,7 +208,7 @@
 
   .trakt-comment-form {
     --form-avatar-size: var(--avatar-size-m);
-    --form-avatar-gap: var(--ni-14);
+    --form-avatar-gap: var(--comment-avatar-gap);
 
     display: grid;
     grid-template-columns: auto minmax(
@@ -279,7 +279,7 @@
     // The avatar stands beside the whole form.
     &[data-kind='reply'] {
       --form-avatar-size: var(--avatar-size-reply);
-      --form-avatar-gap: var(--ni-10);
+      --form-avatar-gap: var(--comment-reply-avatar-gap);
 
       .form-title,
       .form-hint {

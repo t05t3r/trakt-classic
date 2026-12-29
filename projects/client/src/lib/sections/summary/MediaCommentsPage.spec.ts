@@ -9,6 +9,8 @@ import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
 import { HERETIC_STATS_URL } from '$mocks/data/movies/HERETIC_STATS_URL.ts';
 import { MATRIX_ADDRESS } from '$mocks/data/movies/MATRIX_ADDRESS.ts';
+import { MATRIX_SUMMARY_URL } from '$mocks/data/movies/MATRIX_SUMMARY_URL.ts';
+import { MOVIE_COMMENTS_PATH } from '$mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
 import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
@@ -23,7 +25,7 @@ import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { postNewComment } from '$test/beds/comments/postNewComment.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { commentShareButton } from '$test/beds/comments/commentShareButton.ts';
@@ -68,13 +70,8 @@ import { http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MediaCommentsPage from './MediaCommentsPage.svelte';
 
-const PATH = '/movies/heretic-2024/comments';
+const PATH = MOVIE_COMMENTS_PATH;
 const NONE_IN_ENGLISH = 'No comments in English yet. Show all languages';
-
-const MATRIX_COMMENTS_LIKES_URL = HERETIC_COMMENTS_LIKES_URL.replace(
-  HERETIC_ADDRESS.slug,
-  MATRIX_ADDRESS.slug,
-);
 
 // Nothing is in view, so only the page itself marks a sidebar entry current.
 controlViewport();
@@ -174,9 +171,7 @@ describe('section: MediaCommentsPage', () => {
     await waitFor(() => expect(commentBodies()).toHaveLength(2));
 
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
-    expect(skippedHeadings()).toEqual([]);
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveAccessibleName('Comments');
+    expectOneSection('Comments');
   });
 
   it.each([
@@ -254,7 +249,7 @@ describe('section: MediaCommentsPage', () => {
   it('should close the phone panel on an Escape from a card', async () => {
     servePaged({
       url: HERETIC_COMMENTS_LIKES_URL,
-      body: [{ ...commentResponse({ id: 1 }), replies: 2 }],
+      body: [commentResponse({ id: 1, replies: 2 })],
     });
     await renderPage();
 
@@ -1064,7 +1059,7 @@ describe('section: MediaCommentsPage', () => {
         serveFirst(`${HERETIC_COMMENTS_URL}/newest`);
         const { requested } = holdRequest({
           method: 'get',
-          url: MATRIX_COMMENTS_LIKES_URL.replace('/likes', '/newest'),
+          url: `${MATRIX_SUMMARY_URL}/comments/newest`,
         });
 
         await rerender({ address: MATRIX_ADDRESS });

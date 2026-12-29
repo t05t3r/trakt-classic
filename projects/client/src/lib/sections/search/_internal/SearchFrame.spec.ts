@@ -15,6 +15,14 @@ import { describe, expect, it, vi } from 'vitest';
 import SearchFrame from './SearchFrame.svelte';
 import type { SearchFrameProps } from './SearchFrameProps.ts';
 
+const TYPE_NAMES = [
+  ['media', 'Shows & Movies'],
+  ['shows', 'Shows'],
+  ['movies', 'Movies'],
+  ['people', 'People'],
+  ['lists', 'Lists'],
+] as const;
+
 const children = createRawSnippet(() => ({ render: () => '<p>Results</p>' }));
 
 const controls = createRawSnippet(() => ({
@@ -61,20 +69,15 @@ describe('component: SearchFrame', () => {
     expect(heading()).not.toContainElement(typeTrigger('Shows & Movies'));
   });
 
-  it.each(
-    [
-      ['media', 'Shows & Movies'],
-      ['shows', 'Shows'],
-      ['movies', 'Movies'],
-      ['people', 'People'],
-      ['lists', 'Lists'],
-    ] as const,
-  )('should name its section by the %s type', (type, name) => {
-    renderFrame({ type });
+  it.each(TYPE_NAMES)(
+    'should name its section by the %s type',
+    (type, name) => {
+      renderFrame({ type });
 
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveAccessibleName(name);
-  });
+      expect(screen.getByRole('heading', { level: 2 }))
+        .toHaveAccessibleName(name);
+    },
+  );
 
   it('should name its section between its label and Recent, whose heading ranks under it', () => {
     storeRecentSearches([{ term: 'silo', type: 'people' }]);
@@ -104,20 +107,15 @@ describe('component: SearchFrame', () => {
   });
 
   describe('type menu', () => {
-    it.each(
-      [
-        ['media', 'Shows & Movies'],
-        ['shows', 'Shows'],
-        ['movies', 'Movies'],
-        ['people', 'People'],
-        ['lists', 'Lists'],
-      ] as const,
-    )('should show the %s type by its name alone', (type, name) => {
-      renderFrame({ type });
+    it.each(TYPE_NAMES)(
+      'should show the %s type by its name alone',
+      (type, name) => {
+        renderFrame({ type });
 
-      expect(typeTrigger(name)).toHaveTextContent(new RegExp(`^${name}$`));
-      expect(typeTrigger(name)).toHaveAttribute('data-variant', 'title');
-    });
+        expect(typeTrigger(name)).toHaveTextContent(new RegExp(`^${name}$`));
+        expect(typeTrigger(name)).toHaveAttribute('data-variant', 'title');
+      },
+    );
 
     it('should list the five types with the shown one checked', async () => {
       stubClientRects();

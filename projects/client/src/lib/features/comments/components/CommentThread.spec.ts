@@ -1,5 +1,7 @@
+import { COMMENT_DRAFT } from '$mocks/data/comments/COMMENT_DRAFT.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { COMMENT_REPLIES_KEY } from '$lib/requests/queries/comments/COMMENT_REPLIES_KEY.ts';
@@ -23,6 +25,7 @@ import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -44,10 +47,10 @@ import { describe, expect, it } from 'vitest';
 import type { CommentThreadProps } from './_internal/CommentThreadProps.ts';
 import CommentThread from './CommentThread.svelte';
 
-const REPLIES = [commentResponse({ id: 2 }), commentResponse({ id: 3 })];
+const REPLIES = commentResponses(2, 3);
 
 function commentWithReplies(replyCount: number): MediaComment {
-  return { ...mediaComment({ id: REPLIED_COMMENT_ID }), replyCount };
+  return mediaComment({ id: REPLIED_COMMENT_ID, replies: replyCount });
 }
 
 function renderThread(
@@ -312,7 +315,7 @@ describe('component: CommentThread', () => {
 
   it('should give a reply no toggle of its own', async () => {
     recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-      { ...commentResponse({ id: 2 }), replies: 3 },
+      commentResponse({ id: 2, replies: 3 }),
     ]);
     renderThread();
 
@@ -339,12 +342,14 @@ describe('component: CommentThread', () => {
 
     await userEvent.click(toggle());
     await screen.findByText('Comment 2');
-    const replies = [...container.querySelectorAll('.comment-reply')];
+    const replies = [
+      ...container.querySelectorAll<HTMLElement>('.comment-reply'),
+    ];
 
     expect(replies.map((reply) => reply.classList.contains('is-op')))
       .toEqual([true, false]);
     expect(
-      replies.map((reply) => within(reply as HTMLElement).queryByText('OP')),
+      replies.map((reply) => within(reply).queryByText('OP')),
     ).toEqual([expect.any(HTMLElement), null]);
     expect(screen.getAllByText('OP')).toHaveLength(1);
   });
@@ -584,10 +589,8 @@ describe('component: CommentThread', () => {
   describe('Delete', () => {
     const QUESTION = 'Delete your comment?';
     const bin = () => screen.getByRole('button', { name: /^Delete/ });
-    const ownComment = (replyCount: number) => ({
-      ...mediaComment({ id: REPLIED_COMMENT_ID, variant: 'own' }),
-      replyCount,
-    });
+    const ownComment = (replies: number) =>
+      mediaComment({ id: REPLIED_COMMENT_ID, variant: 'own', replies });
     const statesOf = (row: ParentNode) =>
       [...row.querySelectorAll('.comment-actions button')]
         .map((button) => button.getAttribute('aria-disabled'));
@@ -630,7 +633,7 @@ describe('component: CommentThread', () => {
       await waitFor(() => expect(card).not.toHaveClass('is-leaving'));
       expect(statesOf(card)).toEqual(Array(8).fill(null));
       expect(bin()).toHaveFocus();
-      expect(await toastMessages()).toEqual(["Couldn't save. Try again."]);
+      expect(await toastMessages()).toEqual([FAILED_WRITE_TOAST]);
     });
 
     it("should say Trakt's refusal of an old comment in its own words", async () => {
@@ -820,7 +823,7 @@ describe('component: CommentThread', () => {
         ])
       );
       expect(bodies).toEqual([
-        { comment: '@user-2 I loved every single minute', spoiler: false },
+        { comment: `@user-2 ${COMMENT_DRAFT}`, spoiler: false },
       ]);
       expect(repliesToggle()).toHaveAccessibleName('3 replies');
       await waitForCardFocus(NEW_ID);
@@ -849,7 +852,7 @@ describe('component: CommentThread', () => {
       await answerDialog(DISCARD, 'Keep writing');
 
       expect(screen.getByRole('textbox'))
-        .toHaveTextContent('I loved every single minute');
+        .toHaveTextContent(COMMENT_DRAFT);
       expect(repliesToggle()).toHaveAttribute('aria-expanded', 'true');
 
       await userEvent.click(repliesToggle());
@@ -869,7 +872,7 @@ describe('component: CommentThread', () => {
       await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.getByRole('textbox'))
-        .toHaveTextContent('I loved every single minute');
+        .toHaveTextContent(COMMENT_DRAFT);
     });
 
     it.each(['Reply', 'Edit'])(

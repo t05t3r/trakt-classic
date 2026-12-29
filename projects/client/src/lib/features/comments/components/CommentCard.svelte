@@ -241,7 +241,7 @@
         var(--grid-column-track-min),
         var(--grid-column-track-max)
       );
-    column-gap: var(--ni-14);
+    column-gap: var(--comment-avatar-gap);
     align-items: start;
 
     .comment-avatar {
@@ -363,7 +363,7 @@
     &[data-placement='reply'] {
       --comment-tags-offset: var(--ni-2);
 
-      column-gap: var(--ni-10);
+      column-gap: var(--comment-reply-avatar-gap);
 
       .comment-avatar {
         width: var(--avatar-size-reply);

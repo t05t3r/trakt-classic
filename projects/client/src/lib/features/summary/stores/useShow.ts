@@ -1,7 +1,7 @@
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { showPeopleQuery } from '$lib/requests/queries/shows/showPeopleQuery.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
 import { showRatingQuery } from '$lib/requests/queries/shows/showRatingQuery.ts';
 import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
@@ -14,21 +14,20 @@ import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
 import type { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { seasonsWithEpisodes } from '../_internal/seasonsWithEpisodes.ts';
-import { EMPTY_CREW } from './_internal/EMPTY_CREW.ts';
-import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
-import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
 import { toShowProgressStatus } from './_internal/toShowProgressStatus.ts';
 import { useTitleLists } from './_internal/useTitleLists.ts';
+import { useTitlePeople } from './useTitlePeople.ts';
 
 const toRelatedCards = (
   shows: ReadonlyArray<ShowEntry>,
 ): ReadonlyArray<{ type: 'show'; show: ShowEntry }> =>
   shows.map((show) => ({ type: 'show', show }));
 
-const toShowRegularsGroups = toRegularsGroups('regulars');
-
 export function useShow(slug$: Observable<string>) {
+  const address$ = slug$.pipe(
+    map((slug): TitleAddress => ({ type: 'show', slug })),
+  );
   const show = useQuery(slug$.pipe(map((slug) => showSummaryQuery({ slug }))));
   const seasons = useQuery(
     slug$.pipe(map((slug) => showSeasonsQuery({ slug }))),
@@ -37,7 +36,6 @@ export function useShow(slug$: Observable<string>) {
     slug$.pipe(map((slug) => showStudiosQuery({ slug }))),
   );
   const stats = useQuery(slug$.pipe(map((slug) => showStatsQuery({ slug }))));
-  const crew = useQuery(slug$.pipe(map((slug) => showPeopleQuery({ slug }))));
   const progress = useQuery(
     slug$.pipe(map((slug) => showProgressQuery({ slug }))),
   );
@@ -53,16 +51,6 @@ export function useShow(slug$: Observable<string>) {
     studios: studios.pipe(map(($studios) => $studios.data ?? [])),
     stats: stats.pipe(map(($stats) => $stats.data)),
     commentsStatus: stats.pipe(map(toCommentsStatus)),
-    crew: crew.pipe(map(($crew) => $crew.data ?? EMPTY_CREW)),
-    castStatus: crew.pipe(
-      map((result) =>
-        toSectionStatus({
-          result,
-          select: toShowRegularsGroups,
-          isEmpty: hasNoMembers,
-        })
-      ),
-    ),
     seasonsStatus: seasons.pipe(
       map((result) =>
         toSectionStatus({ result, select: seasonsWithEpisodes, isEmpty })
@@ -85,6 +73,7 @@ export function useShow(slug$: Observable<string>) {
         toSectionStatus({ result, select: toRelatedCards, isEmpty })
       ),
     ),
-    ...useTitleLists(slug$.pipe(map((slug) => ({ type: 'show', slug })))),
+    ...useTitlePeople(address$),
+    ...useTitleLists(address$),
   };
 }

@@ -2,6 +2,7 @@ import {
   type UserDropped,
   useUser,
 } from '$lib/features/auth/stores/useUser.ts';
+import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
 import {
   groupPlaysByShow,
   type ShowPlays,
@@ -31,14 +32,9 @@ function toRow(
   entry: ShowPlays,
   dropped: UserDropped | undefined,
 ): PagedRow<ShowPlays, ListItemCard> {
-  const droppedAt = dropped?.shows.get(entry.show.id);
+  const card = toListItemCard(entry);
 
-  return {
-    entry,
-    card: toListItemCard(entry),
-    isFaded: false,
-    ...(droppedAt && { droppedAt }),
-  };
+  return { entry, card, isFaded: false, ...droppedAtOf({ card }, dropped) };
 }
 
 // The progress route has one row per show but takes no genre or date, so a filtered view groups every Play.

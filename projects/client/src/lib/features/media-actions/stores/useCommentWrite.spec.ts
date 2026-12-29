@@ -1,6 +1,5 @@
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
-import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
 import { movieStatsQuery } from '$lib/requests/queries/movies/movieStatsQuery.ts';
 import { showSeasonEpisodesQuery } from '$lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
 import { COMMENT_REPLIES_URL } from '$mocks/data/comments/COMMENT_REPLIES_URL.ts';
@@ -15,11 +14,12 @@ import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
 import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
 import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
+import { HERETIC_COMMENTS_QUERY } from '$test/beds/comments/HERETIC_COMMENTS_QUERY.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { renderShownComments } from '$test/beds/comments/renderShownComments.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
@@ -48,13 +48,6 @@ const EPISODE_POST: CommentWriteTarget = {
 const REPLY: CommentWriteTarget = { kind: 'reply', comment: COMMENT };
 const EDIT: CommentWriteTarget = { kind: 'edit', comment: COMMENT };
 
-const COMMENTS_QUERY = mediaCommentsQuery({
-  target: HERETIC_ADDRESS,
-  sort: 'likes',
-  language: 'all',
-  limit: 10,
-});
-
 const WRITES = [
   { name: 'post', target: POST, url: COMMENTS_URL, method: 'post' },
   { name: 'reply', target: REPLY, url: COMMENT_REPLIES_URL, method: 'post' },
@@ -72,7 +65,7 @@ async function renderBesideReads(target: CommentWriteTarget) {
     ...useCommentWrite(() => target),
     waitForLateRequests: useWaitForLateRequests(),
     reads: [
-      createTestBedInfiniteQuery(COMMENTS_QUERY),
+      createTestBedInfiniteQuery(HERETIC_COMMENTS_QUERY),
       createTestBedInfiniteQuery(
         commentRepliesQuery({ id: REPLIED_COMMENT_ID, limit: 100 }),
       ),
@@ -201,23 +194,13 @@ describe('store: useCommentWrite', () => {
   });
 
   it("should have the title's comments read again when they are next shown after a post", async () => {
-    const reads = recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
-    const store = await renderStore(() => ({
-      ...useCommentWrite(() => POST),
-      comments: createTestBedInfiniteQuery(COMMENTS_QUERY),
-      waitForUnobserved: useWaitForUnobserved(),
-      waitForLateRequests: useWaitForLateRequests(),
-    }));
-    const mount = store.comments.subscribe();
-    await waitForSuccess(store.comments);
-    await store.send(TEXT);
+    const { send, readsWhenShownAgain } = await renderShownComments(
+      () => useCommentWrite(() => POST),
+    );
 
-    mount.unsubscribe();
-    await store.waitForUnobserved({ queryKey: COMMENTS_QUERY.queryKey });
-    collectStates(store.comments);
-    await store.waitForLateRequests();
+    await send(TEXT);
 
-    expect(reads).toHaveLength(2);
+    expect(await readsWhenShownAgain()).toBe(2);
   });
 
   describe('accepted with no answer it can read', () => {

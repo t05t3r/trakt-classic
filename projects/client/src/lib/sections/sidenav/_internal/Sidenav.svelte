@@ -126,9 +126,7 @@
     </div>
   {/if}
   <div class="sidenav-description">
-    {#if description}
-      <h2 class="sidenav-subheading">{@render description()}</h2>
-    {/if}
+    <h2 class="sidenav-subheading">{@render description()}</h2>
     <SidenavCollapse {...collapse} />
   </div>
   {@render nav?.()}

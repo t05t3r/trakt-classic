@@ -65,7 +65,11 @@
 <PageTitle {title} />
 
 {#snippet description()}
-  {#if line}<MessageWithBold message={line} />{/if}
+  {#if line}
+    <MessageWithBold message={line} />
+  {:else}
+    <span class="calendar-section-name">{m.page_title_calendar()}</span>
+  {/if}
 {/snippet}
 
 {#snippet nav()}
@@ -84,7 +88,7 @@
   {next}
   loading={isLoading}
   eye={{ states: $states, onChange: set }}
-  description={line ? description : undefined}
+  {description}
   {nav}
   {bar}
 >
@@ -106,6 +110,11 @@
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
+
+  // Names the section to a screen reader until the count line, which the page shows, does.
+  .calendar-section-name {
+    @include visually-hidden;
+  }
 
   .trakt-calendar-week {
     @include fallback-focus-target;

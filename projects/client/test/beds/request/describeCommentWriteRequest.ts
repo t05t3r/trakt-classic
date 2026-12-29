@@ -1,7 +1,6 @@
 import type { ApiParams } from '$lib/requests/api.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { EpisodeSiloCommentReplyMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloCommentReplyMappedMock.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { HttpResponse } from 'msw';
@@ -25,13 +24,9 @@ export function describeCommentWriteRequest(
   { name, request, method, url, status, sent, body }:
     DescribeCommentWriteRequestProps,
 ) {
-  describeWriteRequest({ name, request, status });
+  describeWriteRequest({ name, request, status, sent });
 
   describe(name, () => {
-    it('should send one request to its own route', async () => {
-      expect(await captureRequests(() => request())).toEqual([sent]);
-    });
-
     it('should send its body as it is given', async () => {
       const bodies = recordBodies(url, { method, status });
 

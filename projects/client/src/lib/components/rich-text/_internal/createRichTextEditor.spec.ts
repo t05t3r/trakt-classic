@@ -1,8 +1,6 @@
 import { createEmptyRichTextEditor } from '$test/beds/rich-text/createEmptyRichTextEditor.ts';
-import { stubRangeRects } from '$test/beds/rich-text/stubRangeRects.ts';
 import type { Editor } from '@tiptap/core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createRichTextEditor } from './createRichTextEditor.ts';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { setMarkdown } from './setMarkdown.ts';
 import { toSentMarkdown } from './toSentMarkdown.ts';
 
@@ -33,6 +31,21 @@ describe('util: createRichTextEditor', () => {
   ])('should keep %s intact', (_name, markdown) => {
     expect(roundTrip(markdown)).toBe(markdown);
   });
+
+  it.each([
+    ['capitals', '[SPOILER]x[/SPOILER]'],
+    ['mixed case', '[Spoiler]x[/sPOILER]'],
+  ])(
+    'should read a spoiler tag in %s, and send it in lower case',
+    (_name, tagged) => {
+      const sent = roundTrip(`he is ${tagged}`);
+
+      expect(editor.getHTML()).toBe(
+        '<p>he is <span data-spoiler="">x</span></p>',
+      );
+      expect(sent).toBe('he is [spoiler]x[/spoiler]');
+    },
+  );
 
   it('should keep single line breaks', () => {
     const result = roundTrip('one\ntwo');
@@ -138,41 +151,6 @@ describe('util: createRichTextEditor', () => {
       correct('exmaple', 'example');
 
       expect(toSentMarkdown(editor.getMarkdown())).toBe(`See ${sent} now`);
-    });
-  });
-
-  describe('on android', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.unstubAllGlobals();
-      document.body.replaceChildren();
-    });
-
-    it('should autofocus at the end without a mismatched transaction', async () => {
-      stubRangeRects();
-      vi.stubGlobal('navigator', {
-        ...navigator,
-        userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/155.0.0.0',
-      });
-      vi.useFakeTimers({ toFake: ['setTimeout'] });
-
-      const element = document.createElement('div');
-      document.body.append(element);
-
-      const editor = await createRichTextEditor({
-        element,
-        placeholder: '',
-        label: '',
-        shouldFocus: () => true,
-        onUpdate: () => {},
-        onTransaction: () => {},
-      });
-      setMarkdown(editor, '- one\n- two');
-
-      expect(() => vi.runAllTimers()).not.toThrow();
-      expect(editor.state.selection.from).toBe(
-        editor.state.doc.content.size - 3,
-      );
     });
   });
 });

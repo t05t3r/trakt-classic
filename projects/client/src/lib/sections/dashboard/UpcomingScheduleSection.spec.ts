@@ -10,6 +10,7 @@ import { ShowSiloSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/si
 import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { HotReleaseResponse } from '@trakt/api';
@@ -127,11 +128,14 @@ describe('section: UpcomingScheduleSection', () => {
       '1x01 Freedom Day',
       'Series Premiere01:00 on Apple TV+',
     ]);
-    expect(
-      entryHeadingsOf(
-        within(region).getByRole('group', { name: 'Saturday 6 May' }),
-      ),
-    ).toEqual(['Heretic', 'Question everything.']);
+    const saturday = within(region).getByRole('group', {
+      name: 'Saturday 6 May',
+    });
+    expect(entryHeadingsOf(saturday)).toEqual(['Heretic']);
+    const title = within(saturday).getByRole('heading', { name: 'Heretic' });
+    const tagline = within(saturday).getByText('Question everything.');
+    expect(tagline).toBeVisible();
+    expect(follows(title, tagline)).toBe(true);
     expect(within(region).getByText('Series Premiere'))
       .toHaveAttribute('data-type', 'series_premiere');
   });

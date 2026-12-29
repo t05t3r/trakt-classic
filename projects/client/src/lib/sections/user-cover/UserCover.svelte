@@ -1,8 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import PrivateLabel from '$lib/components/badges/PrivateLabel.svelte';
+  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
   import HeroBackdrop from '$lib/features/image/components/HeroBackdrop.svelte';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
+  import * as m from '$lib/features/i18n/messages.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
@@ -55,6 +57,8 @@
             <p class="cover-subtitle">{subtitle}</p>
           {/if}
         </div>
+      {:else}
+        <HiddenHeading level={1} title={m.label_profile_navigation()} />
       {/if}
     </ContainerPage>
   </div>

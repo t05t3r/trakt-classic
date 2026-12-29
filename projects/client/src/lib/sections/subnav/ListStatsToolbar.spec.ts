@@ -2,6 +2,7 @@ import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -250,19 +251,11 @@ describe('section: ListStatsToolbar', () => {
     );
 
     it('should leave the panel open on a press of an eye toggle, outside it', async () => {
-      const { container } = await renderToolbar();
-      expect(container.querySelector('.toolbar-panel'))
-        .not.toContainElement(button('Fade or hide'));
-      await userEvent.click(button('Options'));
-      await openEyeMenu();
+      await renderToolbar();
 
-      await pressMenuCheckbox('Fade Watched');
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?fade=watched`)
-      );
-      await waitNegativeClaim();
+      await expectEyeKeepsPanelOpen();
 
-      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?fade=watched`);
     });
   });
 

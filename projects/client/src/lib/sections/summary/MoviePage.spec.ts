@@ -1,19 +1,18 @@
 import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
 import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
+import { expectOverviewHeading } from '$test/beds/summary/expectOverviewHeading.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
 import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
-import { MovieHereticStatsResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticStatsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { MATRIX_SUMMARY_URL } from '$mocks/data/movies/MATRIX_SUMMARY_URL.ts';
 import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
-import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
-import { server } from '$mocks/server.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
@@ -27,11 +26,12 @@ import { notFound } from '$test/beds/request/notFound.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
+import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { serveCreditScenes } from '$test/beds/summary/serveCreditScenes.ts';
+import { serveHereticCollection } from '$test/beds/summary/serveHereticCollection.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import MoviePage from './MoviePage.svelte';
 
@@ -96,6 +96,13 @@ describe('component: MoviePage', () => {
     });
   });
 
+  it('should name its Overview, with no heading level skipped', async () => {
+    setLayout('desktop');
+    renderPage();
+
+    await expectOverviewHeading();
+  });
+
   // The next movie's summary is in the cache, as a navigation's load leaves it.
   it("should start the next movie's overview clamped", async () => {
     setLayout('desktop');
@@ -120,14 +127,9 @@ describe('component: MoviePage', () => {
   it("should start the next movie's comments at its own first three", async () => {
     setLayout('desktop');
     serveMatrix();
-    server.use(
-      http.get(
-        `http://localhost/movies/${MATRIX_SLUG}/stats`,
-        () => HttpResponse.json(MovieHereticStatsResponseMock),
-      ),
-    );
+    serveCommentTotal(68, `${MATRIX_SUMMARY_URL}/stats`);
     servePaged({
-      url: `http://localhost/movies/${MATRIX_SLUG}/comments/likes`,
+      url: `${MATRIX_SUMMARY_URL}/comments/likes`,
       body: commentPage({ page: 3 }),
     });
     serveTwoPages({
@@ -181,10 +183,7 @@ describe('component: MoviePage', () => {
 
   describe('the collection crumb', () => {
     it('should link the crumb to the collection by its id', async () => {
-      servePaged({
-        url: HERETIC_OFFICIAL_LISTS_URL,
-        body: HereticCollectionListsResponseMock,
-      });
+      serveHereticCollection();
       renderPage();
 
       const crumb = await findBreadcrumb();

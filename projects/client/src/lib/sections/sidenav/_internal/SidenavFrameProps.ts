@@ -12,7 +12,8 @@ export type SidenavFrameProps = {
   eye?: Pick<WatchedFilterMenuProps, 'states' | 'onChange'>;
   // Drawn before the eye, on its line at the title's end.
   controls?: Snippet;
-  description?: Snippet;
+  // The section's name or line, the sidenav's h2.
+  description: Snippet;
   nav?: Snippet;
   children: Snippet;
   bar?: Snippet;

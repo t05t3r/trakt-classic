@@ -400,13 +400,9 @@ describe('CommentCard', () => {
 
     it('should give the episodes and the plays of a show in a tooltip of two lines', async () => {
       stubClientRects();
-      const { container } = renderBelowCommentForms(CommentCard, {
-        props: {
-          comment: commentWith({ completedCount: 30, playCount: 133 }),
-          placement: 'block',
-          facts: SHOW_FACTS,
-          remove: () => Promise.resolve(true),
-        },
+      const { container } = renderCard({
+        comment: commentWith({ completedCount: 30, playCount: 133 }),
+        facts: SHOW_FACTS,
       });
 
       expect(await hoverTooltipLines(tagPair(container)))

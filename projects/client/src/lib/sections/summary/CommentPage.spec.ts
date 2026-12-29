@@ -1,15 +1,14 @@
 import { afterNavigate, goto } from '$app/navigation';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
 import { HERETIC_ENTRY } from '$mocks/data/movies/HERETIC_ENTRY.ts';
-import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
 import { HERETIC_STATS_URL } from '$mocks/data/movies/HERETIC_STATS_URL.ts';
+import { MOVIE_COMMENTS_PATH } from '$mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
+import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SILO_ENTRY } from '$mocks/data/shows/SILO_ENTRY.ts';
 import { SILO_EPISODE_ENTRY } from '$mocks/data/shows/SILO_EPISODE_ENTRY.ts';
 import { SILO_SEASON_ENTRY } from '$mocks/data/shows/SILO_SEASON_ENTRY.ts';
-import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { COMMENT_URL } from '$mocks/data/comments/COMMENT_URL.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
@@ -23,7 +22,7 @@ import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { holdCompleteSiloProgress } from '$test/beds/progress/holdCompleteSiloProgress.ts';
@@ -31,16 +30,17 @@ import { nextFrame } from '$test/beds/promise/nextFrame.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
 import { serveOwnReactions } from '$test/beds/request/serveOwnReactions.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { ELEMENT_TOP } from '$test/beds/scroll/ELEMENT_TOP.ts';
 import { stubElementScroll } from '$test/beds/scroll/stubElementScroll.ts';
 import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
+import { serveHereticCollection } from '$test/beds/summary/serveHereticCollection.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { guardNavigations } from '$test/beds/url/guardNavigations.ts';
@@ -54,12 +54,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CommentPage from './CommentPage.svelte';
 import type { CommentPageProps } from './CommentPageProps.ts';
 
-const REPLIES = [commentResponse({ id: 2 }), commentResponse({ id: 3 })];
+const REPLIES = commentResponses(2, 3);
 
-const TOP: MediaComment = {
-  ...mediaComment({ id: REPLIED_COMMENT_ID }),
-  replyCount: REPLIES.length,
-};
+const TOP = mediaComment({
+  id: REPLIED_COMMENT_ID,
+  replies: REPLIES.length,
+});
 
 const PROPS: CommentPageProps = {
   entry: HERETIC_ENTRY,
@@ -160,9 +160,7 @@ describe('section: CommentPage', () => {
 
     expect(currentPage()).toBe('Shout by User 1');
     expect(screen.getAllByRole('heading', { level: 3 })).not.toHaveLength(0);
-    expect(skippedHeadings()).toEqual([]);
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveAccessibleName('Comments');
+    expectOneSection('Comments');
   });
 
   it('should hold no toolbar', async () => {
@@ -189,10 +187,11 @@ describe('section: CommentPage', () => {
 
   it('should show a reaction to the comment on top, which its load read, once the write lands', async () => {
     renderPage({
-      comment: {
-        ...mediaComment({ id: REPLIED_COMMENT_ID, reactions: { like: 4 } }),
-        replyCount: REPLIES.length,
-      },
+      comment: mediaComment({
+        id: REPLIED_COMMENT_ID,
+        replies: REPLIES.length,
+        reactions: { like: 4 },
+      }),
     });
     await waitForEnabled(
       await screen.findByRole('button', { name: 'Like, 4' }),
@@ -280,7 +279,7 @@ describe('section: CommentPage', () => {
           name: 'All 81 comments',
         });
         expect(onwardLinks()).toEqual([link]);
-        expect(link).toHaveAttribute('href', '/movies/heretic-2024/comments');
+        expect(link).toHaveAttribute('href', MOVIE_COMMENTS_PATH);
         expect(link).not.toHaveAttribute('aria-current');
       },
     );
@@ -288,10 +287,7 @@ describe('section: CommentPage', () => {
 
   describe('another comment under the page', () => {
     it('should leave nothing of the old comment and its title for one on another kind of title', async () => {
-      servePaged({
-        url: HERETIC_OFFICIAL_LISTS_URL,
-        body: HereticCollectionListsResponseMock,
-      });
+      serveHereticCollection();
       serveCommentTotal(81);
       const { rerender, container } = renderPage();
       await screen.findByRole('link', { name: 'All 81 comments' });
@@ -563,7 +559,7 @@ describe('section: CommentPage', () => {
       await waitFor(() =>
         expect(vi.mocked(goto).mock.calls).toEqual([
           [
-            '/movies/heretic-2024/comments',
+            MOVIE_COMMENTS_PATH,
             { replaceState: true, noScroll: false, keepFocus: false },
           ],
         ])
@@ -685,7 +681,7 @@ describe('section: CommentPage', () => {
 
       await waitFor(() =>
         expect(vi.mocked(goto).mock.calls.map(([href]) => href))
-          .toEqual(['/comments/1', '/movies/heretic-2024/comments'])
+          .toEqual(['/comments/1', MOVIE_COMMENTS_PATH])
       );
     });
 
@@ -724,7 +720,7 @@ describe('section: CommentPage', () => {
     // The viewer's own comment on top, a reply begun on the card of `id`.
     async function openDraft(id: number) {
       const tab = guardNavigations({
-        entries: ['/movies/heretic-2024', '/comments/1'],
+        entries: [MOVIE_PATH, '/comments/1'],
         routeOf: ({ pathname }) =>
           pathname.startsWith('/comments/')
             ? '/(app)/comments/[id=integer]'
@@ -732,9 +728,12 @@ describe('section: CommentPage', () => {
       });
       renderPage({
         comment: {
-          ...mediaComment({ id: TOP.id, variant: 'own' }),
+          ...mediaComment({
+            id: TOP.id,
+            variant: 'own',
+            replies: REPLIES.length,
+          }),
           createdAt: new Date(),
-          replyCount: REPLIES.length,
         },
       });
       await waitFor(() => expect(commentBodies()).toHaveLength(3));
@@ -748,13 +747,11 @@ describe('section: CommentPage', () => {
     it('should ask before a link leaves the page', async () => {
       const { follow, shownPath } = await openDraft(2);
 
-      follow('/movies/heretic-2024/comments');
+      follow(MOVIE_COMMENTS_PATH);
       expect(shownPath()).toBe('/comments/1');
       await answerDialog('Discard your changes?', 'Discard');
 
-      await waitFor(() =>
-        expect(shownPath()).toBe('/movies/heretic-2024/comments')
-      );
+      await waitFor(() => expect(shownPath()).toBe(MOVIE_COMMENTS_PATH));
     });
 
     it.each([
@@ -768,9 +765,7 @@ describe('section: CommentPage', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
         await answerDialog('Delete your comment?', 'Delete');
 
-        await waitFor(() =>
-          expect(shownPath()).toBe('/movies/heretic-2024/comments')
-        );
+        await waitFor(() => expect(shownPath()).toBe(MOVIE_COMMENTS_PATH));
         await waitNegativeClaim();
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(goto).toHaveBeenCalledOnce();

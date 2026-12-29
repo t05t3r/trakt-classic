@@ -164,6 +164,15 @@
     var(--color-border-strong);
 }
 
+// The space between the blocks of a text of Markdown, none after the last.
+@mixin markdown-block-gap {
+  margin-block: var(--ni-0) var(--ni-10);
+
+  &:last-child {
+    margin-block-end: var(--ni-0);
+  }
+}
+
 // A link in a colour of its own, which the caller sets, that a mouse hover fades to another.
 @mixin tinted-link-style($hover-color: var(--color-link)) {
   text-decoration: none;

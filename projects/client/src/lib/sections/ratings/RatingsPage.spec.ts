@@ -12,7 +12,7 @@ import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsResponseMock.ts';
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
@@ -147,9 +147,7 @@ describe('section: RatingsPage', () => {
       const { container } = await renderPage();
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
 
-      expect(skippedHeadings()).toEqual([]);
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName('Ratings');
+      expectOneSection('Ratings');
     });
 
     // Both pages are cached, so the swap to the second never shows a loading state.

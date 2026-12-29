@@ -46,6 +46,9 @@ function textOf(element: Element | null) {
   return element?.textContent?.replace(/\s+/g, ' ').trim();
 }
 
+const taglineOf = (root: HTMLElement) =>
+  root.querySelector<HTMLElement>('p.schedule-meta');
+
 describe('component: ScheduleEpisode', () => {
   describe('episode', () => {
     it("should link the show's title to the show", () => {
@@ -172,22 +175,22 @@ describe('component: ScheduleEpisode', () => {
   });
 
   describe('movie', () => {
-    it('should link the title to the movie and show its tagline', () => {
+    it('should link the title to the movie and show its tagline, which is no heading', () => {
       const root = renderEntry(MOANA);
 
       expect(
         within(within(root).getByRole('heading', { level: 4 }))
           .getByRole('link', { name: 'Moana' }),
       ).toHaveAttribute('href', '/movies/moana-2026');
-      expect(textOf(within(root).getByRole('heading', { level: 6 })))
+      expect(textOf(taglineOf(root)))
         .toBe('The ocean chose her for a reason.');
-      expect(within(root).queryByRole('heading', { level: 5 })).toBeNull();
+      expect(within(root).getAllByRole('heading')).toHaveLength(1);
     });
 
     it('should show a tag it is handed before the tagline', () => {
       const root = renderEntry({ ...MOANA, tag });
 
-      const meta = within(root).getByRole('heading', { level: 6 });
+      const meta = assertDefined(taglineOf(root));
       expect(within(meta).getByText('Season Finale')).toHaveClass('tag');
       expect(textOf(meta))
         .toBe('Season FinaleThe ocean chose her for a reason.');
@@ -196,15 +199,14 @@ describe('component: ScheduleEpisode', () => {
     it('should show a tag it is handed with an empty tagline', () => {
       const root = renderEntry({ ...MOANA, tagline: '', tag });
 
-      expect(textOf(within(root).getByRole('heading', { level: 6 })))
-        .toBe('Season Finale');
+      expect(textOf(taglineOf(root))).toBe('Season Finale');
     });
 
     it('should render no tagline line for an empty tagline', () => {
       const root = renderEntry({ ...MOANA, tagline: '' });
 
       expect(within(root).getByRole('heading', { level: 4 })).toBeVisible();
-      expect(within(root).queryByRole('heading', { level: 6 })).toBeNull();
+      expect(root.querySelector('.schedule-meta')).toBeNull();
     });
   });
 });

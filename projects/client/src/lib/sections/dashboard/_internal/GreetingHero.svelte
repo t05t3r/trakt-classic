@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
   import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
   import { useUser } from '$lib/features/auth/stores/useUser.ts';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
@@ -29,6 +30,8 @@
       {/if}
     </div>
   </div>
+{:else}
+  <HiddenHeading level={1} title={m.text_dashboard()} />
 {/if}
 
 <style lang="scss">

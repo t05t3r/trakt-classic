@@ -7,6 +7,7 @@ import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { COMMENT_DRAFT } from '$mocks/data/comments/COMMENT_DRAFT.ts';
 import { COMMENT_LANGUAGE_STORAGE_KEY } from '$mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
@@ -53,6 +54,7 @@ import { followShowAllLanguages } from '$test/beds/comments/followShowAllLanguag
 import { waitForCardFocus } from '$test/beds/comments/waitForCardFocus.ts';
 import { sendComment } from '$test/beds/comments/sendComment.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { commentPage } from '$test/beds/request/commentPage.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
@@ -604,14 +606,10 @@ describe('component: CommentsBlock', () => {
 
   it("should expand a comment's replies under its card", async () => {
     openAt(MOVIE_PATH);
-    recordSearches(HERETIC_COMMENTS_LIKES_URL, [{
-      ...commentResponse({ id: REPLIED_COMMENT_ID }),
-      replies: 2,
-    }]);
-    recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-      commentResponse({ id: 2 }),
-      commentResponse({ id: 3 }),
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+      commentResponse({ id: REPLIED_COMMENT_ID, replies: 2 }),
     ]);
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2, 3));
     renderBlock();
 
     await userEvent.click(
@@ -799,10 +797,9 @@ describe('component: CommentsBlock', () => {
       serveUserSettings(HideCommentSpoilersUserSettingsResponseMock);
       serveMoviePlays([]);
       const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, [{
-        ...commentResponse({ id: REPLIED_COMMENT_ID }),
-        replies: 1,
-      }]);
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+        commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
+      ]);
       recordSearches(REPLIED_COMMENT_REPLIES_URL, [
         commentResponse({ id: 2 }),
       ]);
@@ -824,10 +821,9 @@ describe('component: CommentsBlock', () => {
 
     it('should reveal a spoiler reply on a watched Target', async () => {
       openAt(MOVIE_PATH);
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, [{
-        ...commentResponse({ id: REPLIED_COMMENT_ID }),
-        replies: 1,
-      }]);
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, [
+        commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
+      ]);
       recordSearches(REPLIED_COMMENT_REPLIES_URL, [
         commentResponse({ id: 2, variant: 'spoiler' }),
       ]);
@@ -900,7 +896,7 @@ describe('component: CommentsBlock', () => {
 
     it("should hand the focus of the replies toggle to the toggle's own card once the last reply is gone", async () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, [
-        { ...commentResponse({ id: REPLIED_COMMENT_ID }), replies: 1 },
+        commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
         commentResponse({ id: 4 }),
       ]);
       recordSearches(REPLIED_COMMENT_REPLIES_URL, [
@@ -1035,7 +1031,7 @@ describe('component: CommentsBlock', () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, [
         commentResponse({ id: 5 }),
         commentResponse({ id: 6 }),
-        { ...commentResponse({ id: REPLIED_COMMENT_ID }), replies: 1 },
+        commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
         commentResponse({ id: 7 }),
       ]);
       recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2 })]);
@@ -1058,7 +1054,7 @@ describe('component: CommentsBlock', () => {
 
       expect(bodies().at(0)).toBe('Comment 9');
       expect(form).toBeInTheDocument();
-      expect(form).toHaveTextContent('I loved every single minute');
+      expect(form).toHaveTextContent(COMMENT_DRAFT);
     });
 
     it('should have failed comments read again, the focus back on Add comment', async () => {
@@ -1095,7 +1091,7 @@ describe('component: CommentsBlock', () => {
 
       expect(messageBox()).toBe('No comments yet.');
       expect(screen.getByRole('textbox', { name: 'Your comment' })).toBe(field);
-      expect(field).toHaveTextContent('I loved every single minute');
+      expect(field).toHaveTextContent(COMMENT_DRAFT);
       expect(field).toHaveFocus();
     });
 

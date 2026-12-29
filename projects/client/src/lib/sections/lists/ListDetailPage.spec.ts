@@ -17,7 +17,7 @@ import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
 import { pagers } from '$test/beds/pagination/pagers.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
@@ -123,9 +123,7 @@ describe('section: ListDetailPage', () => {
         expect(posterGridCells(container)).not.toHaveLength(0)
       );
 
-      expect(skippedHeadings()).toEqual([]);
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName(each.summary.name);
+      expectOneSection(each.summary.name);
     });
 
     it('should read the List at its own sort, which dots no control', async () => {

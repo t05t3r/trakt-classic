@@ -8,7 +8,8 @@ declare module '@tiptap/core' {
   }
 }
 
-const SPOILER_TAG = /^\[spoiler\]([\s\S]*?)\[\/spoiler\]/;
+const OPENING_TAG = /\[spoiler\]/i;
+const TAGGED_WORDS = /^\[spoiler\]([\s\S]*?)\[\/spoiler\]/i;
 
 export const SpoilerMark = Mark.create({
   name: 'spoiler',
@@ -26,9 +27,9 @@ export const SpoilerMark = Mark.create({
   markdownTokenizer: {
     name: 'spoiler',
     level: 'inline',
-    start: (src) => src.indexOf('[spoiler]'),
+    start: (src) => src.search(OPENING_TAG),
     tokenize(src, _tokens, lexer) {
-      const match = SPOILER_TAG.exec(src);
+      const match = TAGGED_WORDS.exec(src);
       if (!match) return undefined;
 
       const text = match[1] ?? '';
