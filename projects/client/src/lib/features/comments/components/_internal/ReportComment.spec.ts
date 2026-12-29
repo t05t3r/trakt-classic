@@ -1,9 +1,11 @@
 import { COMMENT_REPORT_URL } from '$mocks/data/comments/COMMENT_REPORT_URL.ts';
+import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
 import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
@@ -76,11 +78,7 @@ describe('component: ReportComment', () => {
     const menu = await openMenuByClick('Reason: Select a reason', 'Reason');
 
     expect(menu).toHaveAttribute('data-trigger-wide');
-    expect(
-      within(menu).getAllByRole('menuitemradio').map((row) =>
-        row.textContent?.trim()
-      ),
-    ).toEqual([
+    expect(readMenuRows('menuitemradio', menu)).toEqual([
       'Spoilers',
       'Not English',
       'Abusive',
@@ -209,7 +207,7 @@ describe('component: ReportComment', () => {
 
   it.each([
     { status: 409, line: "You've already reported this." },
-    { status: 500, line: "Couldn't save. Try again." },
+    { status: 500, line: FAILED_WRITE_TOAST },
   ])(
     'should say a $status in a line of the open dialog, and keep the report',
     async ({ status, line }) => {

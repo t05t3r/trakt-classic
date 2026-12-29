@@ -77,11 +77,7 @@
     }
 
     .markdown-block {
-      margin-block: var(--ni-0) var(--ni-10);
-
-      &:last-child {
-        margin-block-end: var(--ni-0);
-      }
+      @include markdown-block-gap;
     }
 
     .markdown-quote {

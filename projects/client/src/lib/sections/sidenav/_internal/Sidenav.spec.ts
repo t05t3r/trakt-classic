@@ -42,6 +42,7 @@ function renderSidenav(overrides: Partial<SidenavProps> = {}) {
   return renderComponent(Sidenav, {
     props: {
       title: 'Shows',
+      description,
       collapse: { expanded: true, onToggle: NOOP_FN },
       ...overrides,
     },
@@ -243,21 +244,13 @@ describe('component: Sidenav', () => {
   });
 
   it('should name the description heading by its text alone, the tab beside it', () => {
-    renderSidenav({ description });
+    renderSidenav();
 
     const heading = screen.getByRole('heading', { level: 2 });
     expect(heading).toHaveAccessibleName('11,629 people watching');
     expect(heading).not.toContainElement(
       screen.getByRole('button', { name: 'Toggle sidebar' }),
     );
-  });
-
-  it('should render no description heading without a description, keeping the tab', () => {
-    renderSidenav();
-
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Toggle sidebar' }))
-      .toBeInTheDocument();
   });
 
   it('should hand the tab its state', () => {
@@ -268,7 +261,7 @@ describe('component: Sidenav', () => {
   });
 
   it('should render the nav after the description', () => {
-    renderSidenav({ description, nav });
+    renderSidenav({ nav });
 
     expect(
       follows(

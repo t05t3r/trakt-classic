@@ -12,12 +12,18 @@ const children = createRawSnippet(() => ({
   render: () => '<p>The grid</p>',
 }));
 
+const description = createRawSnippet(() => ({
+  render: () => '<span>The most watched shows</span>',
+}));
+
 const bar = createRawSnippet(() => ({
   render: () => '<p>The bar</p>',
 }));
 
 const renderFrame = () =>
-  render(SidenavFrame, { props: { title: 'Shows', children, bar } });
+  render(SidenavFrame, {
+    props: { title: 'Shows', description, children, bar },
+  });
 
 const frameOf = (container: HTMLElement) =>
   container.querySelector('.trakt-sidenav-frame');

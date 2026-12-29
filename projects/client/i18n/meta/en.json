@@ -1597,7 +1597,7 @@
     },
     "text_dashboard": {
       "default": "Dashboard",
-      "description": "Document-title label for the dashboard."
+      "description": "Document-title label for the dashboard. Also its hidden heading until the user's settings land."
     },
     "button_text_sign_out": {
       "default": "Sign Out",
@@ -1681,7 +1681,7 @@
     },
     "label_profile_navigation": {
       "default": "Profile",
-      "description": "Accessible label of the profile tabs under the user cover."
+      "description": "Accessible label of the profile tabs under the user cover. Also the cover's hidden heading until the user's settings land."
     },
     "label_breadcrumb_navigation": {
       "default": "Breadcrumb",
@@ -2427,7 +2427,7 @@
     },
     "page_title_calendar": {
       "default": "Calendar",
-      "description": "Document title of the calendar until the week's count is known."
+      "description": "Document title of the calendar until the week's count is known. Also the calendar's hidden heading while no count line shows."
     },
     "text_dashboard_schedule_air_line": {
       "default": "{time} on {network}",
@@ -2831,7 +2831,7 @@
     },
     "text_sidebar_overview": {
       "default": "Overview",
-      "description": "Detail-page sidebar link to the overview block at the top of the info column."
+      "description": "Detail-page sidebar link to the overview block at the top of the info column, and the block's hidden heading."
     },
     "text_comments_title_one": {
       "default": "Comment",
@@ -3754,7 +3754,7 @@
     },
     "page_title_requests": {
       "default": "Requests",
-      "description": "Document-title label for the requests page at /requests, which counts the requests this browser sent to Trakt in the last 10 minutes."
+      "description": "Document-title label and hidden heading of the requests page at /requests, which counts the requests this browser sent to Trakt in the last 10 minutes."
     },
     "text_requests_title": {
       "default": "Requests to Trakt",

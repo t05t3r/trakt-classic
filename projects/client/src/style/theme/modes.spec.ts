@@ -116,15 +116,19 @@ describe('style: modes', () => {
     expect(root).toContain('--clamp-shade-height: var(--ni-40);');
   });
 
-  it("should cut a comment at 240px and size its avatar 44px, a reply's 36px, at every width", async () => {
+  it("should cut a comment at 240px and size its avatar 44px, 14px from the text, a reply's 36px, 10px from it, at every width", async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
     expect(root).toContain('--comment-clamp-height: var(--ni-240);');
     expect(root).toContain('--avatar-size-m: var(--ni-44);');
     expect(root).toContain('--avatar-size-reply: var(--ni-36);');
+    expect(root).toContain('--comment-avatar-gap: var(--ni-14);');
+    expect(root).toContain('--comment-reply-avatar-gap: var(--ni-10);');
     expect(media).not.toContain('--comment-clamp-height');
     expect(media).not.toContain('--avatar-size-m');
     expect(media).not.toContain('--avatar-size-reply');
+    expect(media).not.toContain('--comment-avatar-gap');
+    expect(media).not.toContain('--comment-reply-avatar-gap');
   });
 
   it("should make the text of a comment's form 90px high at least, at every width", async () => {

@@ -74,12 +74,13 @@ describe('component: UserCover', () => {
     expect(screen.getByRole('navigation')).toHaveTextContent('Profile tabs');
   });
 
-  it('should keep the cover and its tabs, with no name or avatar, before the user loads', () => {
+  it('should keep the cover and its tabs, headed Profile, with no name or avatar, before the user loads', () => {
     const { container } = render(UserCover, {
       props: { cover: COVER, user: null, tabs },
     });
 
-    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByRole('heading')).toHaveAccessibleName('Profile');
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
     expect(avatarImage(container)).toBeNull();
     expect(container.querySelector(`img[src="${COVER}"]`)).not.toBeNull();
     expect(screen.getByRole('navigation')).toBeInTheDocument();

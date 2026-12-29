@@ -1,11 +1,11 @@
 import { HERETIC_ALL_LISTS_URL } from '$mocks/data/movies/HERETIC_ALL_LISTS_URL.ts';
 import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
-import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
-import { HERETIC_PEOPLE_URL } from '$mocks/data/movies/HERETIC_PEOPLE_URL.ts';
 import { HERETIC_RELATED_URL } from '$mocks/data/movies/HERETIC_RELATED_URL.ts';
 import { MovieHereticRelatedMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticRelatedMappedMock.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { MATRIX_SUMMARY_URL } from '$mocks/data/movies/MATRIX_SUMMARY_URL.ts';
+import { HERETIC_CAST_GROUPS } from '$mocks/data/summary/movies/heretic/HERETIC_CAST_GROUPS.ts';
 import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETIC_LISTS_BY_TYPE.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
@@ -16,7 +16,6 @@ import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/Offi
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
-import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
 import { MovieHereticStudiosMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStudiosMappedMock.ts';
 import { MovieHereticReleasesMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticReleasesMappedMock.ts';
 import { MovieHereticRatingsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticRatingsMappedMock.ts';
@@ -38,6 +37,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
+import { serveHereticCollection } from '$test/beds/summary/serveHereticCollection.ts';
 import { useMovie } from './useMovie.ts';
 
 const CRITERION = {
@@ -90,16 +90,6 @@ describe('store: useMovie', () => {
       });
 
       expect(result).to.deep.equal(MovieHereticStudiosMappedMock);
-    });
-
-    it('should return crew', async () => {
-      const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).crew,
-        waitFor: (result) => result.cast.length !== 0,
-      });
-
-      expect(result).to.deep.equal(MovieHereticPeopleMappedMock);
     });
 
     it('should return its stats', async () => {
@@ -197,36 +187,16 @@ describe('store: useMovie', () => {
       expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
     });
   });
-  describe('cast', () => {
-    function renderCastStatus() {
-      return renderStore(() => ({
-        status: useMovie(valueObservable(MovieHereticMappedMock.slug))
-          .castStatus,
-      }));
-    }
+  describe('people', () => {
+    it('should read its own cast', async () => {
+      const { castStatus } = await renderMovie();
 
-    it('should read the cast as its one group', async () => {
-      const { status } = await renderCastStatus();
+      const ready = await nextOf(castStatus, 'ready');
 
-      const ready = await nextOf(status, 'ready');
-
-      expect(ready.data).toEqual([
-        { key: 'cast', members: MovieHereticPeopleMappedMock.cast },
-      ]);
-    });
-
-    it('should read no cast as empty', async () => {
-      server.use(
-        http.get(
-          HERETIC_PEOPLE_URL,
-          () => HttpResponse.json(PeopleEmptyResponseMock),
-        ),
-      );
-      const { status } = await renderCastStatus();
-
-      expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
+      expect(ready.data).toEqual(HERETIC_CAST_GROUPS);
     });
   });
+
   describe('related', () => {
     function renderRelatedStatus(
       slug$ = valueObservable(MovieHereticMappedMock.slug),
@@ -257,7 +227,7 @@ describe('store: useMovie', () => {
     it("should read the new title's related movies once the slug changes", async () => {
       server.use(
         http.get(
-          `http://localhost/movies/${MovieMatrixMappedMock.slug}/related`,
+          `${MATRIX_SUMMARY_URL}/related`,
           () => HttpResponse.json([MovieHereticResponseMock]),
         ),
       );
@@ -281,10 +251,7 @@ describe('store: useMovie', () => {
       useMovie(valueObservable(MovieHereticMappedMock.slug)).collection;
 
     it('should read the official list whose slug ends in -collection', async () => {
-      servePaged({
-        url: HERETIC_OFFICIAL_LISTS_URL,
-        body: HereticCollectionListsResponseMock,
-      });
+      serveHereticCollection();
 
       expect(await readSettled(readCollection))
         .toEqual(OfficialListSummaryMappedMock);

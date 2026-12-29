@@ -22,8 +22,8 @@ const NO_PANEL: OptionsPanel = {
   isFolded: () => false,
 };
 
-export function setOptionsPanel(panel: OptionsPanel): OptionsPanel {
-  return setContext(OPTIONS_PANEL_KEY, panel);
+export function setOptionsPanel(panel: OptionsPanel): void {
+  setContext(OPTIONS_PANEL_KEY, panel);
 }
 
 export function useOptionsPanel(): OptionsPanel {

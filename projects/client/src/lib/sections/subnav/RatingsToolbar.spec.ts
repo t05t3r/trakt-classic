@@ -1,3 +1,4 @@
+import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -227,17 +228,9 @@ describe('section: RatingsToolbar', () => {
     });
 
     it('should leave the panel open on a press of a toggle, outside it', async () => {
-      const { container } = await renderToolbar();
-      expect(container.querySelector('.toolbar-panel'))
-        .not.toContainElement(button('Fade or hide'));
-      await userEvent.click(button('Options'));
-      await openEyeMenu();
+      await renderToolbar();
 
-      await pressMenuCheckbox('Fade Watched');
-      await waitFor(() => expectOneReplace());
-      await waitNegativeClaim();
-
-      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
+      await expectEyeKeepsPanelOpen();
     });
   });
 

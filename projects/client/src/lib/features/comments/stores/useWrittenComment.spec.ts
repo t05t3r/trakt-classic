@@ -14,7 +14,7 @@ import { replyFigureOf } from '$test/beds/comments/replyFigureOf.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -39,9 +39,6 @@ const PARENT = { id: REPLIED_COMMENT_ID, replyCount: 2 };
 // What Trakt's answer leaves out of its author.
 const { name, avatar, isVip, isDirector } = ExtendedUserSettingsMappedMock;
 const VIEWER = { name, avatar, isVip, isDirector };
-
-const commentsOf = (...ids: ReadonlyArray<number>) =>
-  ids.map((id) => commentResponse({ id }));
 
 const answerNew = answerNewComment({ id: NEW_ID });
 
@@ -99,7 +96,7 @@ async function renderReply() {
 describe('store: useWrittenComment', () => {
   describe('for a new comment', () => {
     it('should show it first over a read older than the post', async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1, 2));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1, 2));
       servePost();
       const { shown, send } = await renderPost();
       expect(await shown()).toEqual([1, 2]);
@@ -127,7 +124,11 @@ describe('store: useWrittenComment', () => {
         method: 'get',
         url: HERETIC_COMMENTS_LIKES_URL,
         answer: () =>
-          pagedResponse({ body: commentsOf(1, 2), page: 1, itemCount: 2 }),
+          pagedResponse({
+            body: commentResponses(1, 2),
+            page: 1,
+            itemCount: 2,
+          }),
       }).release();
       servePost();
       const { shown, send, commentsPage } = await renderPost();
@@ -153,7 +154,7 @@ describe('store: useWrittenComment', () => {
       const read = holdRequest({
         method: 'get',
         url: HERETIC_COMMENTS_LIKES_URL,
-        answer: () => HttpResponse.json(commentsOf(1)),
+        answer: () => HttpResponse.json(commentResponses(1)),
       });
       servePost();
       const { shown, send } = await renderPost();
@@ -166,7 +167,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should show it first over a read asked for while the post was sent', async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       const post = holdResponse(answerNew);
       recordBodies(COMMENTS_URL, { answer: post.answer });
       const { shown, send, readAgain, waitForLateRequests } =
@@ -187,14 +188,14 @@ describe('store: useWrittenComment', () => {
       { name: 'its own order', ids: [1, NEW_ID, 2] },
       { name: 'a list without it', ids: [1, 2] },
     ])('should give a newer read $name', async ({ ids }) => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1, 2));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1, 2));
       servePost();
       const { shown, send, readAgain, waitForLateRequests } =
         await renderPost();
       await shown();
       await send(TEXT);
 
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(...ids));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(...ids));
       readAgain(MEDIA_COMMENTS_KEY);
       await waitForLateRequests();
 
@@ -202,7 +203,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should give a newer read with no comments its empty state', async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       servePost();
       const { comments, shown, send, readAgain, waitForLateRequests } =
         await renderPost();
@@ -217,7 +218,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should leave it out once it is deleted', async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       servePost();
       const { shown, send, remove } = await renderPost();
       await shown();
@@ -229,7 +230,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it("should leave another title's comments as they are", async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       servePost();
       const { shown, send } = await renderPost(SILO_ADDRESS);
       await shown();
@@ -240,7 +241,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should show nothing of a post that failed', async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentsOf(1));
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       recordBodies(COMMENTS_URL, { status: 422 });
       const { shown, send } = await renderPost();
       await shown();
@@ -253,7 +254,7 @@ describe('store: useWrittenComment', () => {
 
   describe('for a reply', () => {
     it('should show it last, and step the replies figure up by one', async () => {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentsOf(2, 3));
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2, 3));
       serveReply();
       const { replies, shown, send, figures } = await renderReply();
       expect(await shown()).toEqual([2, 3]);
@@ -281,14 +282,14 @@ describe('store: useWrittenComment', () => {
       { name: 'stay last over a newer read without it', read: [2, 4] },
       { name: 'stand where a newer read holds it', read: [NEW_ID, 4] },
     ])('should $name', async ({ read }) => {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentsOf(2));
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2));
       serveReply();
       const { shown, send, readAgain, waitForLateRequests } =
         await renderReply();
       await shown();
       await send(TEXT);
 
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentsOf(...read));
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(...read));
       readAgain(COMMENT_REPLIES_KEY);
       await waitForLateRequests();
 
@@ -296,7 +297,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should leave it out once it is deleted, the figure back down', async () => {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentsOf(2, 3));
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2, 3));
       serveReply();
       const { shown, send, remove, figures } = await renderReply();
       await shown();
@@ -309,7 +310,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should step the figure for an answer it cannot read too', async () => {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentsOf(2, 3));
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2, 3));
       recordBodies(REPLIED_COMMENT_REPLIES_URL, { status: 201 });
       const { send, figures } = await renderReply();
 
@@ -319,7 +320,7 @@ describe('store: useWrittenComment', () => {
     });
 
     it('should step no figure for a reply that failed', async () => {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentsOf(2, 3));
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2, 3));
       recordBodies(REPLIED_COMMENT_REPLIES_URL, { status: 404 });
       const { send, figures } = await renderReply();
 

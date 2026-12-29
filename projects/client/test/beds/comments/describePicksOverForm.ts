@@ -1,5 +1,6 @@
 import { goto } from '$app/navigation';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { COMMENT_DRAFT } from '$mocks/data/comments/COMMENT_DRAFT.ts';
 import { COMMENT_LANGUAGE_STORAGE_KEY } from '$mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
@@ -70,7 +71,7 @@ export function describePicksOverForm(
       await waitFor(() => expect(commentBodies()).toHaveLength(1));
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(form).toBeInTheDocument();
-      expect(form).toHaveTextContent('I loved every single minute');
+      expect(form).toHaveTextContent(COMMENT_DRAFT);
     },
   );
 }

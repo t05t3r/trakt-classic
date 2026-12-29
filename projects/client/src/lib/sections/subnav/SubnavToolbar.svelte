@@ -1,5 +1,4 @@
 <script lang="ts" generics="S">
-  import { browser } from '$app/environment';
   import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
   import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
@@ -78,20 +77,15 @@
     if (!start) retention.settle(section);
   });
 
-  const optionsPanel = setOptionsPanel({
+  setOptionsPanel({
     close,
     closeAfter,
     report,
     isFolded: () => $isFolded,
   });
 
-  // The server knows no width, so it draws a pinned control in both places and the CSS shows one.
-  const isPinnedInStart = $derived(
-    pinned !== undefined && (!browser || !optionsPanel.isFolded()),
-  );
-  const pinnedRowSide = $derived(
-    !browser || optionsPanel.isFolded() ? pinned?.phoneSide : undefined,
-  );
+  const isPinnedInStart = $derived(pinned !== undefined && !$isFolded);
+  const pinnedRowSide = $derived($isFolded ? pinned?.phoneSide : undefined);
   const hasStartBlock = $derived(start !== undefined || isPinnedInStart);
 
   // A focused element outside the scope, such as the navbar menu, handles its own Escape.
@@ -248,11 +242,6 @@
       display: flex;
       align-items: center;
       margin-inline-end: var(--toolbar-stat-gap);
-    }
-
-    // The phone row's copy, which only the server's markup holds on wider screens.
-    .toolbar-pinned {
-      display: none;
     }
 
     // One row of the stats, the gear and the end; the gear opens the panel

@@ -47,6 +47,7 @@ import { pagers } from '$test/beds/pagination/pagers.ts';
 import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
 import { MATRIX_ADDRESS } from '$mocks/data/movies/MATRIX_ADDRESS.ts';
+import { MATRIX_SUMMARY_URL } from '$mocks/data/movies/MATRIX_SUMMARY_URL.ts';
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
 import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
 import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
@@ -56,17 +57,17 @@ import { SILO_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_OFFICIAL_LISTS_U
 import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { SILO_SEASON_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_OFFICIAL_LISTS_URL.ts';
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { serveCreditScenes } from '$test/beds/summary/serveCreditScenes.ts';
+import { serveHereticCollection } from '$test/beds/summary/serveHereticCollection.ts';
 import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
 import { http, HttpResponse } from 'msw';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -114,15 +115,8 @@ const FIRST_LIST = assertDefined(HereticListsMappedMock.at(0)).name;
 
 const MATRIX_TITLE = MovieMatrixMappedMock.title;
 
-const MATRIX_PERSONAL_LISTS_URL = HERETIC_PERSONAL_LISTS_URL.replace(
-  SLUG,
-  MATRIX_ADDRESS.slug,
-);
-
-const MATRIX_ALL_LISTS_URL = HERETIC_ALL_LISTS_URL.replace(
-  SLUG,
-  MATRIX_ADDRESS.slug,
-);
+const MATRIX_PERSONAL_LISTS_URL =
+  `${MATRIX_SUMMARY_URL}/lists/personal/popular`;
 
 beforeEach(() => {
   stubClientRects();
@@ -144,9 +138,7 @@ describe('section: MediaListsPage', () => {
     await renderPage();
     await screen.findByRole('heading', { level: 3, name: FIRST_LIST });
 
-    expect(skippedHeadings()).toEqual([]);
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveAccessibleName('Lists');
+    expectOneSection('Lists');
   });
 
   it('should draw the hero with no ratings bar', async () => {
@@ -349,7 +341,7 @@ describe('section: MediaListsPage', () => {
       expect(listRowNames()).toEqual([FIRST_LIST]);
       const { requested } = holdRequest({
         method: 'get',
-        url: MATRIX_ALL_LISTS_URL,
+        url: `${MATRIX_SUMMARY_URL}/lists/all/popular`,
       });
 
       await rendered.rerender(pageProps('all', MATRIX_ADDRESS));
@@ -801,10 +793,7 @@ describe.each<{
 
 describe('section: MediaListsPage, its head', () => {
   it('should lead the breadcrumb with Lists, then the collection', async () => {
-    servePaged({
-      url: HERETIC_OFFICIAL_LISTS_URL,
-      body: HereticCollectionListsResponseMock,
-    });
+    serveHereticCollection();
     await renderPage('official');
 
     const crumb = await findBreadcrumb();

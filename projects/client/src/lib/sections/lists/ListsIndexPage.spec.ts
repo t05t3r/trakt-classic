@@ -8,7 +8,7 @@ import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { listRowNamed } from '$test/beds/lists/listRowNamed.ts';
@@ -113,9 +113,7 @@ describe('section: ListsIndexPage', () => {
       await renderPage(view);
       await waitFor(() => expect(listRowNames()).not.toHaveLength(0));
 
-      expect(skippedHeadings()).toEqual([]);
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName('Lists');
+      expectOneSection('Lists');
     },
   );
 

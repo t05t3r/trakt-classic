@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
   import NeighbourLinks from '$lib/components/pagination/NeighbourLinks.svelte';
   import CommentsBlock from '$lib/features/comments/components/CommentsBlock.svelte';
   import { toAllCommentsLink } from '$lib/features/comments/toAllCommentsLink.ts';
@@ -94,6 +95,7 @@
 <PageTitle title={pageTitle} />
 
 {#snippet overviewContent()}
+  <HiddenHeading title={m.text_sidebar_overview()} />
   <!-- Keyed, so the next Target's overview starts clamped and its column gets its own Target. -->
   {#key toTargetKey(media.type, media.id)}
     <SummaryOverview {...overview}>

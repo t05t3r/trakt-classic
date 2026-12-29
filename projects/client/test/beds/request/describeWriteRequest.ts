@@ -1,4 +1,5 @@
 import type { ApiParams } from '$lib/requests/api.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { describe, expect, it, vi } from 'vitest';
 
 type DescribeWriteRequestProps = {
@@ -7,12 +8,20 @@ type DescribeWriteRequestProps = {
     options: Pick<ApiParams, 'onResponse' | 'signal'>,
   ) => Promise<unknown>;
   status: number;
+  // As `METHOD /path`.
+  sent?: string;
 };
 
 export function describeWriteRequest(
-  { name, request, status }: DescribeWriteRequestProps,
+  { name, request, status, sent }: DescribeWriteRequestProps,
 ) {
   describe(name, () => {
+    if (sent !== undefined) {
+      it('should send one request to its own route', async () => {
+        expect(await captureRequests(() => request({}))).toEqual([sent]);
+      });
+    }
+
     it('should hand onResponse the final response', async () => {
       const onResponse = vi.fn<(response: Response) => void>();
 

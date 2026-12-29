@@ -254,6 +254,12 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should space a block of a text from the next, and the last from nothing', async () => {
+    expect(await compileRule('@include markdown-block-gap;')).toBe(
+      'a{margin-block:var(--ni-0) var(--ni-10)}a:last-child{margin-block-end:var(--ni-0)}',
+    );
+  });
+
   it('should fade a tinted link to the link colour under a mouse hover, with no underline', async () => {
     expect(await compileRule('@include tinted-link-style;')).toBe(
       [

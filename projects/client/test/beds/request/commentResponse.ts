@@ -14,6 +14,7 @@ export type CommentVariant =
 export type CommentResponseParams = {
   id: number;
   variant?: CommentVariant;
+  replies?: number;
 };
 
 const GRAVATAR =
@@ -61,7 +62,7 @@ const VARIANTS: Readonly<
 };
 
 export function commentResponse(
-  { id, variant }: CommentResponseParams,
+  { id, variant, replies = 0 }: CommentResponseParams,
 ): CommentResponse {
   const comment: CommentResponse = {
     id,
@@ -72,7 +73,7 @@ export function commentResponse(
     gif: null,
     spoiler: false,
     review: false,
-    replies: 0,
+    replies,
     likes: 0,
     language: 'en',
     user_rating: 8,

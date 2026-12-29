@@ -42,7 +42,7 @@
       {/if}
     </h6>
   {:else if props.tagline || props.tag}
-    <h6 class="schedule-meta">{@render props.tag?.()}{props.tagline}</h6>
+    <p class="schedule-meta">{@render props.tag?.()}{props.tagline}</p>
   {/if}
 </div>
 
@@ -118,6 +118,7 @@
     .schedule-meta {
       margin-block: var(--ni-5) var(--ni-0);
       color: var(--color-text-help);
+      font-family: var(--font-family-heading);
       font-size: var(--font-size-card-subtitle);
     }
 

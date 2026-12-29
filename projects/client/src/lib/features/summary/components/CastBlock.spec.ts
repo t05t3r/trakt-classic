@@ -1,11 +1,12 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { CastGroup } from '$lib/features/summary/_internal/CastGroup.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { SEASON_PATH } from '$mocks/data/navigation/SEASON_PATH.ts';
 import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
-import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
+import { HERETIC_CAST_GROUPS } from '$mocks/data/summary/movies/heretic/HERETIC_CAST_GROUPS.ts';
+import { SILO_SEASON_CAST_GROUPS } from '$mocks/data/summary/seasons/silo/SILO_SEASON_CAST_GROUPS.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
+import { SILO_CAST_GROUPS } from '$mocks/data/summary/shows/silo/SILO_CAST_GROUPS.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -18,17 +19,8 @@ import { describe, expect, it } from 'vitest';
 import type { CastBlockProps } from './_internal/CastBlockProps.ts';
 import CastBlock from './CastBlock.svelte';
 
-const SHOW_GROUPS: ReadonlyArray<CastGroup> = [
-  { key: 'regulars', members: ShowSiloPeopleMappedMock.cast },
-  { key: 'guest', members: ShowSiloPeopleMappedMock.guestStars },
-];
-
-const MOVIE_GROUPS: ReadonlyArray<CastGroup> = [
-  { key: 'cast', members: MovieHereticPeopleMappedMock.cast },
-];
-
 async function renderBlock(
-  status: CastBlockProps['status'] = { kind: 'ready', data: SHOW_GROUPS },
+  status: CastBlockProps['status'] = { kind: 'ready', data: SILO_CAST_GROUPS },
 ) {
   const rendered = renderComponent(CastBlock, { props: { status } });
   await screen.findByRole('heading', { level: 2, name: 'Actors' });
@@ -84,10 +76,7 @@ describe('component: CastBlock', () => {
     openAt(SEASON_PATH);
     await renderBlock({
       kind: 'ready',
-      data: [
-        { key: 'seasonRegulars', members: ShowSiloPeopleMappedMock.cast },
-        { key: 'guest', members: ShowSiloPeopleMappedMock.guestStars },
-      ],
+      data: SILO_SEASON_CAST_GROUPS,
     });
 
     expect(tabTexts()).toEqual(['Season Regulars 13', 'Guest Stars 2']);
@@ -96,7 +85,7 @@ describe('component: CastBlock', () => {
 
   it('should show the cast alone on a page with no guest stars', async () => {
     openAt(`${MOVIE_PATH}?actors=guest`);
-    await renderBlock({ kind: 'ready', data: MOVIE_GROUPS });
+    await renderBlock({ kind: 'ready', data: HERETIC_CAST_GROUPS });
 
     expect(tabTexts()).toEqual(['Cast 15']);
     expect(selectedTab()).toHaveTextContent('Cast 15');
@@ -140,7 +129,7 @@ describe('component: CastBlock', () => {
   it("should give a movie cell's tooltip the name and character", async () => {
     stubClientRects();
     openAt(MOVIE_PATH);
-    await renderBlock({ kind: 'ready', data: MOVIE_GROUPS });
+    await renderBlock({ kind: 'ready', data: HERETIC_CAST_GROUPS });
     const cell = assertDefined(cellLinks().at(0));
 
     expect(await hoverTooltipLines(cell)).toEqual(['Hugh Grant', 'Mr. Reed']);

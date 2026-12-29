@@ -1,3 +1,4 @@
+import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -15,13 +16,11 @@ import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
-import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { readCheckedMenuCheckboxes } from '$test/beds/menus/readCheckedMenuCheckboxes.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -218,18 +217,11 @@ describe('section: ProgressToolbar', () => {
     });
 
     it('should replace the URL on a press of a toggle, leaving the panel open outside it', async () => {
-      const { container } = await renderToolbar({ search: '?page=2' });
-      expect(container.querySelector('.toolbar-panel'))
-        .not.toContainElement(button('Fade or hide'));
-      await userEvent.click(button('Options'));
-      await openEyeMenu();
+      await renderToolbar({ search: '?page=2' });
 
-      await pressMenuCheckbox('Fade Watched');
+      await expectEyeKeepsPanelOpen();
 
-      await waitFor(() => expectOneReplace());
       expect(lastReplace()).toBe(`${PROGRESS_PATH}?page=2&fade=watched`);
-      await waitNegativeClaim();
-      expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
   });
 

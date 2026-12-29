@@ -1,5 +1,6 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import { COMMENT_DRAFT } from '$mocks/data/comments/COMMENT_DRAFT.ts';
 import { COMMENT_URL } from '$mocks/data/comments/COMMENT_URL.ts';
 import { COMMENTS_URL } from '$mocks/data/comments/COMMENTS_URL.ts';
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
@@ -26,7 +27,6 @@ import type { CommentFormProps } from './_internal/CommentFormProps.ts';
 
 const HINT =
   'Write at least 5 words, keep it respectful, and mark anything that spoils the story.';
-const FIVE_WORDS = 'I loved every single minute';
 const NEW_ID = 9;
 
 const POST: CommentFormProps['target'] = {
@@ -113,12 +113,16 @@ describe('component: CommentForm', () => {
       const bodies = recordBodies(COMMENTS_URL, { answer: answerNew });
       const { write, onsent } = await openForm();
 
-      write(FIVE_WORDS);
+      write(COMMENT_DRAFT);
       await sendComment();
 
       await waitFor(() => expect(form()).toBeNull());
       expect(bodies).toEqual([
-        { comment: FIVE_WORDS, spoiler: false, movie: { ids: { trakt: 7 } } },
+        {
+          comment: COMMENT_DRAFT,
+          spoiler: false,
+          movie: { ids: { trakt: 7 } },
+        },
       ]);
       expect(screen.getByText(`Card ${NEW_ID} is new`)).toBeInTheDocument();
       expect(onsent).toHaveBeenCalledOnce();
@@ -256,7 +260,7 @@ describe('component: CommentForm', () => {
     it('should refuse every control and keep the text and the focus, then close', async () => {
       const post = holdPost(COMMENTS_URL);
       const { write } = await openForm();
-      write(FIVE_WORDS);
+      write(COMMENT_DRAFT);
       await waitForAnswering('Post');
       const field = screen.getByRole('textbox');
       field.focus();
@@ -268,7 +272,7 @@ describe('component: CommentForm', () => {
         expect(field).toHaveAttribute('aria-readonly', 'true')
       );
       expect(field).toHaveFocus();
-      expect(field).toHaveTextContent(FIVE_WORDS);
+      expect(field).toHaveTextContent(COMMENT_DRAFT);
       expect(button('Post')).toHaveAttribute('aria-busy', 'true');
       for (const name of ['Bold', 'Markdown', 'Spoilers', 'Cancel']) {
         expect(button(name)).toHaveAttribute('aria-disabled', 'true');
@@ -281,7 +285,7 @@ describe('component: CommentForm', () => {
     it('should send once, whatever asks again', async () => {
       const post = holdPost(COMMENTS_URL);
       const { write } = await openForm();
-      write(FIVE_WORDS);
+      write(COMMENT_DRAFT);
 
       await sendComment();
       await post.requested;
@@ -296,7 +300,7 @@ describe('component: CommentForm', () => {
     it('should ask nothing when it is left, and close no form opened since', async () => {
       const post = holdPost(COMMENTS_URL);
       const { write, onsent } = await openForm();
-      write(FIVE_WORDS);
+      write(COMMENT_DRAFT);
       await sendComment();
       await post.requested;
 
@@ -330,7 +334,7 @@ describe('component: CommentForm', () => {
       async ({ status, target, url, line }) => {
         const bodies = recordBodies(url, { status });
         const { write } = await openForm(target);
-        write(FIVE_WORDS);
+        write(COMMENT_DRAFT);
         await waitForAnswering('Post');
         const field = screen.getByRole('textbox');
         field.focus();
@@ -339,7 +343,7 @@ describe('component: CommentForm', () => {
 
         expect(await screen.findByRole('alert')).toHaveTextContent(line);
         expect(field).toHaveFocus();
-        expect(field).toHaveTextContent(FIVE_WORDS);
+        expect(field).toHaveTextContent(COMMENT_DRAFT);
         expect(field).toHaveAttribute('aria-readonly', 'false');
         await press('Post');
         await waitFor(() => expect(bodies).toHaveLength(2));
@@ -353,7 +357,7 @@ describe('component: CommentForm', () => {
       async (key) => {
         const bodies = recordBodies(COMMENTS_URL, { status: 422 });
         const { write } = await openForm();
-        write(FIVE_WORDS);
+        write(COMMENT_DRAFT);
         await waitForAnswering('Post');
         const send = `{${key}>}{Enter}{/${key}}`;
 
@@ -367,14 +371,14 @@ describe('component: CommentForm', () => {
 
         await waitFor(() => expect(bodies).toHaveLength(2));
         expect(bodies.at(1)).toEqual(bodies.at(0));
-        expect(bodies.at(0)).toMatchObject({ comment: FIVE_WORDS });
+        expect(bodies.at(0)).toMatchObject({ comment: COMMENT_DRAFT });
       },
     );
 
     it('should leave the key to a button with the focus', async () => {
       const writes = recordWrites();
       const { write } = await openForm();
-      write(FIVE_WORDS);
+      write(COMMENT_DRAFT);
       await waitForAnswering('Post');
 
       button('Spoilers').focus();

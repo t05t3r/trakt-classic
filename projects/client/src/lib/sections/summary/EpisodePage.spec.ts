@@ -1,6 +1,7 @@
 import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
 import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
 import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENTS_URL.ts';
+import { expectOverviewHeading } from '$test/beds/summary/expectOverviewHeading.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { SILO_EPISODE_ALL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_ALL_LISTS_URL.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
@@ -65,6 +66,12 @@ describe('component: EpisodePage', () => {
         expect(document.title).toBe('Silo 1x01 · Trakt Classic')
       );
     });
+  });
+
+  it('should name its Overview, with no heading level skipped', async () => {
+    renderPage();
+
+    await expectOverviewHeading();
   });
 
   describe('the hero', () => {

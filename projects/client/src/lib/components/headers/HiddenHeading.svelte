@@ -1,13 +1,15 @@
 <script lang="ts">
-  const { title }: { title: string } = $props();
+  const { title, level = 2 }: { title: string; level?: 1 | 2 } = $props();
 </script>
 
-<h2 class="trakt-hidden-heading">{title}</h2>
+<svelte:element this={`h${level}`} class="trakt-hidden-heading">
+  {title}
+</svelte:element>
 
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  // Names a section to a screen reader where the page shows no heading for it.
+  // Names a page or a section to a screen reader where the page shows no heading for it.
   .trakt-hidden-heading {
     @include visually-hidden;
   }

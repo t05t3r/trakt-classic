@@ -1,6 +1,7 @@
 import { recordRequest } from '$lib/features/request-stats/requestLog.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -39,6 +40,19 @@ describe('component: RequestStatsPage', () => {
     render(RequestStatsPage);
 
     expect(document.title).toBe('Requests · Trakt Classic');
+  });
+
+  it('should head the page Requests, above its two sections, with no heading level skipped', () => {
+    render(RequestStatsPage);
+
+    expect(screen.getByRole('heading', { level: 1 }))
+      .toHaveAccessibleName('Requests');
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((heading) =>
+        heading.textContent?.trim()
+      ),
+    ).toEqual(['Requests to Trakt', 'Per minute']);
+    expect(skippedHeadings()).toEqual([]);
   });
 
   it('should head the totals with the window and every request in it', () => {

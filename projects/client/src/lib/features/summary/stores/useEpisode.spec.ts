@@ -1,12 +1,10 @@
 import { SILO_EPISODE_ALL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_ALL_LISTS_URL.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
-import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
-import { SILO_EPISODE_PEOPLE_URL } from '$mocks/data/shows/SILO_EPISODE_PEOPLE_URL.ts';
+import { SILO_EPISODE_CAST_GROUPS } from '$mocks/data/summary/episodes/silo/SILO_EPISODE_CAST_GROUPS.ts';
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { EpisodeSiloPeopleMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
 import { EpisodeSiloRatingsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloRatingsMappedMock.ts';
 import { EpisodeSiloStatsMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloStatsMappedMock.ts';
 import { server } from '$mocks/server.ts';
@@ -17,7 +15,6 @@ import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/resp
 import { ShowSiloSeasonsEmptySeasonTwoResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsEmptySeasonTwoResponseMock.ts';
 import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import type { CastMember } from '$lib/requests/models/MediaCrew.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { SILO_SEASON_ONE_EPISODES_URL } from '$mocks/data/shows/SILO_SEASON_ONE_EPISODES_URL.ts';
@@ -54,14 +51,8 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { serveDevs } from '$test/beds/summary/serveDevs.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { describe, expect, it } from 'vitest';
-import type { CastGroup } from '../_internal/CastGroup.ts';
 import type { Neighbours } from '../_internal/toNeighbours.ts';
 import { type EpisodeParams, useEpisode } from './useEpisode.ts';
-
-const nameOf = ({ name }: CastMember) => name;
-
-const namesOf = (groups: ReadonlyArray<CastGroup>) =>
-  groups.map(({ key, members }) => [key, members.map(nameOf)]);
 
 function serveSeasons(answer: () => Response) {
   server.use(http.get(SILO_SEASONS_URL, answer));
@@ -225,15 +216,6 @@ describe('store: useEpisode', () => {
       expect(await readKnown(ratings)).toEqual(EpisodeSiloRatingsMappedMock);
     });
 
-    it('should return its crew', async () => {
-      const result = await runQuery({
-        factory: () => useEpisode(valueObservable(SILO_EPISODE_PARAMS)).crew,
-        waitFor: (crew) => crew.cast.length !== 0,
-      });
-
-      expect(result).toEqual(EpisodeSiloPeopleMappedMock);
-    });
-
     it('should read its earliest release date as its effective release date', async () => {
       const { earliestReleaseDate } = await renderEpisode();
 
@@ -252,40 +234,13 @@ describe('store: useEpisode', () => {
     });
   });
 
-  describe('cast', () => {
-    it('should read the Season Regulars, then the Guest Stars', async () => {
+  describe('people', () => {
+    it('should read its own cast', async () => {
       const { castStatus } = await renderEpisode();
 
       const ready = await nextOf(castStatus, 'ready');
 
-      expect(namesOf(ready.data)).toEqual([
-        ['seasonRegulars', EpisodeSiloPeopleMappedMock.cast.map(nameOf)],
-        ['guest', EpisodeSiloPeopleMappedMock.guestStars.map(nameOf)],
-      ]);
-    });
-
-    it('should drop the episode counts on both tabs', async () => {
-      const { castStatus } = await renderEpisode();
-
-      const ready = await nextOf(castStatus, 'ready');
-
-      expect(
-        ready.data.flatMap(({ members }) =>
-          members.filter((member) => 'episodeCount' in member)
-        ),
-      ).toEqual([]);
-    });
-
-    it('should read no cast as empty', async () => {
-      server.use(
-        http.get(
-          SILO_EPISODE_PEOPLE_URL,
-          () => HttpResponse.json(PeopleEmptyResponseMock),
-        ),
-      );
-      const { castStatus } = await renderEpisode();
-
-      expect(await nextOf(castStatus, 'empty')).toEqual({ kind: 'empty' });
+      expect(ready.data).toEqual(SILO_EPISODE_CAST_GROUPS);
     });
   });
 

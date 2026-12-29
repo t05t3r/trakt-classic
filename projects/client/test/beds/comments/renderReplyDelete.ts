@@ -8,7 +8,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 
 type Parent = Pick<MediaComment, 'id' | 'replyCount'>;
 
-const PARENT: Parent = { ...mediaComment({ id: 1 }), replyCount: 2 };
+const PARENT: Parent = mediaComment({ id: 1, replies: 2 });
 
 // `remove` deletes a reply of comment 1, read with two; `figures` records its figure at every step.
 // `showParent` puts another read or comment in its place; `figuresOf` records any figure's changes.

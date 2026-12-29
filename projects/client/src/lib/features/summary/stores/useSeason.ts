@@ -6,9 +6,9 @@ import {
 } from '$lib/features/query/useTaggedQuery.ts';
 import type { TraktRatingSummary } from '$lib/requests/models/MediaRating.ts';
 import type { Season } from '$lib/requests/models/Season.ts';
+import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
 import { showSeasonEpisodesQuery } from '$lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
-import { showSeasonPeopleQuery } from '$lib/requests/queries/shows/showSeasonPeopleQuery.ts';
 import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
 import { showSeasonStatsQuery } from '$lib/requests/queries/shows/showSeasonStatsQuery.ts';
 import { showSeasonSummaryQuery } from '$lib/requests/queries/shows/showSeasonSummaryQuery.ts';
@@ -19,11 +19,10 @@ import { map } from 'rxjs/operators';
 import { DEFAULT_SEASONS_SORT } from '../_internal/DEFAULT_SEASONS_SORT.ts';
 import { sortSeasons } from '../_internal/sortSeasons.ts';
 import { type Neighbours, toNeighbours } from '../_internal/toNeighbours.ts';
-import { hasNoMembers } from './_internal/hasNoMembers.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
-import { toRegularsGroups } from './_internal/toRegularsGroups.ts';
 import { toSeasonProgressStatus } from './_internal/toSeasonProgressStatus.ts';
 import { useTitleLists } from './_internal/useTitleLists.ts';
+import { useTitlePeople } from './useTitlePeople.ts';
 
 export type SeasonParams = {
   slug: string;
@@ -39,8 +38,6 @@ const toRatings = (season: Season | Nil): SeasonRatings | undefined => {
   return { trakt: { rating: season.rating, votes: season.votes } };
 };
 
-const toSeasonRegularsGroups = toRegularsGroups('seasonRegulars');
-
 // Links wait for the seasons to be read for the current show, so none is built from the list the previous show left.
 const toSeasonNeighbours = (
   { slug, season }: SeasonParams,
@@ -52,6 +49,9 @@ const toSeasonNeighbours = (
 };
 
 export function useSeason(params$: Observable<SeasonParams>) {
+  const address$ = params$.pipe(
+    map((params): TitleAddress => ({ type: 'season', ...params })),
+  );
   const season = useQuery(
     params$.pipe(map((params) => showSeasonSummaryQuery(params))),
   );
@@ -60,9 +60,6 @@ export function useSeason(params$: Observable<SeasonParams>) {
   );
   const stats = useQuery(
     params$.pipe(map((params) => showSeasonStatsQuery(params))),
-  );
-  const crew = useQuery(
-    params$.pipe(map((params) => showSeasonPeopleQuery(params))),
   );
   const progress = useQuery(
     params$.pipe(map(({ slug }) => showProgressQuery({ slug }))),
@@ -81,15 +78,6 @@ export function useSeason(params$: Observable<SeasonParams>) {
     ratings: season.pipe(map(($season) => toRatings($season.data))),
     stats: stats.pipe(map(($stats) => $stats.data)),
     commentsStatus: stats.pipe(map(toCommentsStatus)),
-    castStatus: crew.pipe(
-      map((result) =>
-        toSectionStatus({
-          result,
-          select: toSeasonRegularsGroups,
-          isEmpty: hasNoMembers,
-        })
-      ),
-    ),
     episodesStatus: episodes.pipe(
       map((result) => toSectionStatus({ result, isEmpty })),
     ),
@@ -108,8 +96,7 @@ export function useSeason(params$: Observable<SeasonParams>) {
     neighbours: combineLatest([params$, seasons]).pipe(
       map(([params, $seasons]) => toSeasonNeighbours(params, $seasons)),
     ),
-    ...useTitleLists(
-      params$.pipe(map((params) => ({ type: 'season', ...params }))),
-    ),
+    ...useTitlePeople(address$),
+    ...useTitleLists(address$),
   };
 }

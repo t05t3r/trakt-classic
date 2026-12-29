@@ -1,10 +1,10 @@
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
+import { readWithSettings } from '$test/beds/auth/readWithSettings.ts';
 import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http } from 'msw';
@@ -13,26 +13,15 @@ import { describe, expect, it } from 'vitest';
 import { useHideCommentSpoilers } from './useHideCommentSpoilers.ts';
 import { useUser } from './useUser.ts';
 
-// Reads the flag once the settings response has landed.
-async function readLoaded() {
-  const { hideCommentSpoilers, user } = await renderStore(() => ({
-    hideCommentSpoilers: useHideCommentSpoilers(),
-    user: useUser().user.pipe(map(($user) => $user.data)),
-  }));
-  await readKnown(user);
-
-  return firstValueFrom(hideCommentSpoilers);
-}
-
 describe('store: useHideCommentSpoilers', () => {
   it('should read true for a user who hides comment spoilers', async () => {
     serveUserSettings(HideCommentSpoilersUserSettingsResponseMock);
 
-    expect(await readLoaded()).toBe(true);
+    expect(await readWithSettings(useHideCommentSpoilers)).toBe(true);
   });
 
   it('should read false for a user who shows comment spoilers', async () => {
-    expect(await readLoaded()).toBe(false);
+    expect(await readWithSettings(useHideCommentSpoilers)).toBe(false);
   });
 
   it('should read not known while the settings load', async () => {

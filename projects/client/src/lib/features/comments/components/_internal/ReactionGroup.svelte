@@ -3,6 +3,7 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import { sum } from '$lib/utils/number/sum.ts';
   import IconDots from '@tabler/icons-svelte/icons/dots';
   import { toReactionLabel } from '$lib/features/comments/_internal/toReactionLabel.ts';
   import ReactionEmoji from './ReactionEmoji.svelte';
@@ -22,7 +23,7 @@
 
   let group = $state<HTMLElement>();
 
-  const total = $derived(reactions.reduce((sum, { count }) => sum + count, 0));
+  const total = $derived(sum(reactions.map(({ count }) => count)));
   const inertProps = $derived(isInert ? INERT_TRIGGER_PROPS : {});
 
   const nameOf = ({ type, count }: ReactionGroupProps['parts'][number]) => ({

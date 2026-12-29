@@ -28,7 +28,7 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { posterStackSources } from '$test/beds/media/posterStackSources.ts';
@@ -230,9 +230,7 @@ describe('section: ProgressPage', () => {
         expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
       );
 
-      expect(skippedHeadings()).toEqual([]);
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName('Progress');
+      expectOneSection('Progress');
     });
 
     it('should fade only the complete row under Fade', async () => {
@@ -764,9 +762,7 @@ describe('section: ProgressPage', () => {
         expect(
           within(await banner()).getByRole('heading', { name: /^by / }),
         ).toBeInTheDocument();
-        expect(skippedHeadings()).toEqual([]);
-        expect(screen.getByRole('heading', { level: 2 }))
-          .toHaveAccessibleName('Progress');
+        expectOneSection('Progress');
       });
 
       it("should show no count of the List's items", async () => {

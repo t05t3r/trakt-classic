@@ -1,10 +1,9 @@
 import { SILO_ALL_LISTS_URL } from '$mocks/data/shows/SILO_ALL_LISTS_URL.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
-import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
-import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
+import { SILO_CAST_GROUPS } from '$mocks/data/summary/shows/silo/SILO_CAST_GROUPS.ts';
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { SILO_RELATED_URL } from '$mocks/data/shows/SILO_RELATED_URL.ts';
@@ -14,7 +13,6 @@ import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/Sh
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloRatingsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloRatingsMappedMock.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { ShowSiloStatsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloStatsMappedMock.ts';
@@ -109,15 +107,6 @@ describe('store: useShow', () => {
       });
 
       expect(result).to.deep.equal(ShowSiloMappedMock);
-    });
-
-    it('should return crew', async () => {
-      const result = await runQuery({
-        factory: () => useShow(valueObservable(ShowSiloMappedMock.slug)).crew,
-        waitFor: (result) => result.cast.length !== 0,
-      });
-
-      expect(result).to.deep.equal(ShowSiloPeopleMappedMock);
     });
 
     it("should hold the progress as ready while a watch refetches it, then count the play in its season's entry", async () => {
@@ -323,36 +312,16 @@ describe('store: useShow', () => {
       expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
     });
   });
-  describe('cast', () => {
-    function renderCastStatus() {
-      return renderStore(() => ({
-        status: useShow(valueObservable(ShowSiloMappedMock.slug)).castStatus,
-      }));
-    }
+  describe('people', () => {
+    it('should read its own cast', async () => {
+      const { castStatus } = await renderShow();
 
-    it('should read the regulars and the guest stars as ready', async () => {
-      const { status } = await renderCastStatus();
+      const ready = await nextOf(castStatus, 'ready');
 
-      const ready = await nextOf(status, 'ready');
-
-      expect(ready.data).toEqual([
-        { key: 'regulars', members: ShowSiloPeopleMappedMock.cast },
-        { key: 'guest', members: ShowSiloPeopleMappedMock.guestStars },
-      ]);
-    });
-
-    it('should read no regulars and no guest stars as empty', async () => {
-      server.use(
-        http.get(
-          SILO_PEOPLE_URL,
-          () => HttpResponse.json(PeopleEmptyResponseMock),
-        ),
-      );
-      const { status } = await renderCastStatus();
-
-      expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });
+      expect(ready.data).toEqual(SILO_CAST_GROUPS);
     });
   });
+
   describe('related', () => {
     function renderRelatedStatus(
       slug$ = valueObservable(ShowSiloMappedMock.slug),

@@ -27,6 +27,7 @@ import { server } from '$mocks/server.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -216,9 +217,7 @@ describe('section: HistoryPage', () => {
       const { container } = await renderPage();
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
 
-      expect(skippedHeadings()).toEqual([]);
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName('History');
+      expectOneSection('History');
     });
 
     // Both pages are cached, so the swap to the second never shows a loading state.

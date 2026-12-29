@@ -2,9 +2,15 @@ import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
+import { SILO_ROW } from '$mocks/data/calendars/SILO_ROW.ts';
+import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
+import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { HttpResponse } from 'msw';
@@ -119,6 +125,36 @@ describe('section: DashboardPage', () => {
     expect(headings.at(0)).toHaveTextContent(/^Hello, Harry Du Bois$/);
     expect(within(shell(container, 'hero')).getByRole('heading', { level: 1 }))
       .toBe(headings.at(0));
+  });
+
+  it('should head the page Dashboard until the settings land, with no heading level skipped', async () => {
+    const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });
+    renderComponent(DashboardPage, { props: {} });
+    await settings.requested;
+
+    expect(screen.getByRole('heading', { level: 1 }))
+      .toHaveAccessibleName('Dashboard');
+    expect(skippedHeadings()).toEqual([]);
+
+    settings.release();
+
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1 }))
+        .toHaveAccessibleName('Hello, Harry Du Bois')
+    );
+  });
+
+  it('should skip no heading level down to the entries of the schedule', async () => {
+    vi.setSystemTime(new Date('2023-05-04T12:00:00.000Z'));
+    serveCalendarRows([
+      SILO_ROW,
+      { released: '2023-05-06', movie: MovieHereticResponseMock },
+    ]);
+    const { userLoaded } = renderComponent(DashboardPage, { props: {} });
+    await userLoaded;
+    await screen.findByText('Question everything.');
+
+    expect(skippedHeadings()).toEqual([]);
   });
 
   it('should hold no section in the hero frame', async () => {

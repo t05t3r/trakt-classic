@@ -14,6 +14,7 @@ import { holdCalendarRows } from '$test/beds/calendar/holdCalendarRows.ts';
 import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
@@ -149,6 +150,37 @@ describe('section: CalendarPage', () => {
 
       expect(countLine()).toHaveTextContent(line);
       expect(document.title).toBe('Calendar · Trakt Classic');
+    });
+  });
+
+  describe('headings', () => {
+    // A collapsed sidenav hides every heading in it but its own.
+    const calendarHeading = () =>
+      screen.queryByRole('heading', { level: 2, name: 'Calendar' });
+
+    it('should skip no level, the section named Calendar until the count line names it', async () => {
+      serveCalendarRows(CalendarMoviesResponseMock);
+      const calendar = holdCalendarRows();
+      renderPage();
+      await calendar.requested;
+
+      expect(calendarHeading()).toHaveClass('sidenav-subheading');
+      expect(skippedHeadings()).toEqual([]);
+
+      calendar.release();
+
+      await waitFor(() => expect(countLine()).toHaveTextContent(ONE_ITEM));
+      expect(calendarHeading()).toBeNull();
+      expect(skippedHeadings()).toEqual([]);
+    });
+
+    it('should skip no level, the section named Calendar, after a failed load', async () => {
+      failOnce(CALENDAR_URLS['shows-movies']);
+      renderPage();
+      await screen.findByRole('button', { name: 'Retry' });
+
+      expect(calendarHeading()).toHaveClass('sidenav-subheading');
+      expect(skippedHeadings()).toEqual([]);
     });
   });
 

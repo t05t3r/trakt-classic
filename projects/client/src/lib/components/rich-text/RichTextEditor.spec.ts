@@ -17,7 +17,16 @@ import RichTextEditor from './RichTextEditor.svelte';
 import type { RichTextEditorProps } from './RichTextEditorProps.ts';
 
 const PLACEHOLDER = 'Write a comment...';
-const TOOLS = ['Bold', 'Italic', 'Strikethrough', 'Spoiler', 'List', 'Quote'];
+// Each tool, in the row's order, and what it writes over "good".
+const WRITTEN_BY_TOOL = [
+  ['Bold', '**good**'],
+  ['Italic', '*good*'],
+  ['Strikethrough', '~~good~~'],
+  ['Spoiler', '[spoiler]good[/spoiler]'],
+  ['List', '- good'],
+  ['Quote', '> good'],
+] as const;
+const TOOLS = WRITTEN_BY_TOOL.map(([name]) => name);
 
 const toProps = (
   props: Partial<RichTextEditorProps> = {},
@@ -171,14 +180,7 @@ describe('component: RichTextEditor', () => {
       expect(tool('Bold')).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it.each([
-      ['Bold', '**good**'],
-      ['Italic', '*good*'],
-      ['Strikethrough', '~~good~~'],
-      ['Spoiler', '[spoiler]good[/spoiler]'],
-      ['List', '- good'],
-      ['Quote', '> good'],
-    ])(
+    it.each(WRITTEN_BY_TOOL)(
       'should write %s as %s, light the tool and undo it',
       async (name, markdown) => {
         const onchange = vi.fn();
@@ -444,14 +446,7 @@ describe('component: RichTextEditor', () => {
   });
 
   describe('tools in the Markdown source', () => {
-    it.each([
-      ['Bold', '**good**'],
-      ['Italic', '*good*'],
-      ['Strikethrough', '~~good~~'],
-      ['Spoiler', '[spoiler]good[/spoiler]'],
-      ['List', '- good'],
-      ['Quote', '> good'],
-    ])(
+    it.each(WRITTEN_BY_TOOL)(
       'should write %s as %s and keep the words selected',
       async (name, markdown) => {
         const onchange = vi.fn();

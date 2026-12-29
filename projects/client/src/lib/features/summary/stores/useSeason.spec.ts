@@ -1,8 +1,7 @@
 import { SILO_SEASON_ALL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_ALL_LISTS_URL.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
-import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
-import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
+import { SILO_SEASON_CAST_GROUPS } from '$mocks/data/summary/seasons/silo/SILO_SEASON_CAST_GROUPS.ts';
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
@@ -15,7 +14,6 @@ import { server } from '$mocks/server.ts';
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
 import { SeasonSiloStatsMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloStatsMappedMock.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
@@ -141,28 +139,13 @@ describe('store: useSeason', () => {
     });
   });
 
-  describe('cast', () => {
-    it('should read the Season Regulars, then the Guest Stars, with their episode counts', async () => {
+  describe('people', () => {
+    it('should read its own cast', async () => {
       const { castStatus } = await renderSeason();
 
       const ready = await nextOf(castStatus, 'ready');
 
-      expect(ready.data).toEqual([
-        { key: 'seasonRegulars', members: ShowSiloPeopleMappedMock.cast },
-        { key: 'guest', members: ShowSiloPeopleMappedMock.guestStars },
-      ]);
-    });
-
-    it('should read no cast as empty', async () => {
-      server.use(
-        http.get(
-          SILO_SEASON_PEOPLE_URL,
-          () => HttpResponse.json(PeopleEmptyResponseMock),
-        ),
-      );
-      const { castStatus } = await renderSeason();
-
-      expect(await nextOf(castStatus, 'empty')).toEqual({ kind: 'empty' });
+      expect(ready.data).toEqual(SILO_SEASON_CAST_GROUPS);
     });
   });
 

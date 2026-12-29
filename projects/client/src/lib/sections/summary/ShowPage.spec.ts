@@ -1,6 +1,7 @@
 import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
 import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnPath.ts';
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
+import { expectOverviewHeading } from '$test/beds/summary/expectOverviewHeading.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
 import { SILO_ALL_LISTS_URL } from '$mocks/data/shows/SILO_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
@@ -55,6 +56,13 @@ describe('component: ShowPage', () => {
 
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
     expect(container.querySelector('.hero-bar')).toBeNull();
+  });
+
+  it('should name its Overview, with no heading level skipped', async () => {
+    setLayout('desktop');
+    renderPage();
+
+    await expectOverviewHeading();
   });
 
   describe('the actors', () => {

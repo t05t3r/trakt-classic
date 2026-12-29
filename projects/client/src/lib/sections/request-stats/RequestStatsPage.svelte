@@ -1,4 +1,5 @@
 <script lang="ts">
+  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
   import SectionHeader from '$lib/components/headers/SectionHeader.svelte';
   import CountStat from '$lib/components/stats/CountStat.svelte';
   import StatRow from '$lib/components/stats/StatRow.svelte';
@@ -50,6 +51,7 @@
 <PageTitle title={m.page_title_requests()} />
 
 <div class="trakt-request-stats-page">
+  <HiddenHeading level={1} title={m.page_title_requests()} />
   <ContainerPage>
     <SectionHeader
       title={m.text_requests_title()}

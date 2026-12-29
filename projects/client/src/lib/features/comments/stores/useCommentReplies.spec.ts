@@ -1,7 +1,7 @@
 import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
 import { REPLIED_COMMENT_REPLIES_URL } from '$mocks/data/comments/REPLIED_COMMENT_REPLIES_URL.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
-import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
@@ -13,7 +13,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { REPLIES_LIMIT } from './REPLIES_LIMIT.ts';
 import { useCommentReplies } from './useCommentReplies.ts';
 
-const REPLIES = [commentResponse({ id: 2 }), commentResponse({ id: 3 })];
+const REPLIES = commentResponses(2, 3);
 
 function readReplies() {
   return renderStore(() => ({

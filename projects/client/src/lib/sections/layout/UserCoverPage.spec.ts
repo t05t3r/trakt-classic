@@ -3,9 +3,12 @@ import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMa
 import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { OTHER_USER_PROFILE } from '$mocks/data/users/OTHER_USER_PROFILE.ts';
+import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
+import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -82,6 +85,21 @@ describe('component: UserCoverPage', () => {
     expect(follows(screen.getByRole('heading', { level: 1 }), section))
       .toBe(true);
     expect(follows(section, screen.getByText('Stats toolbar'))).toBe(true);
+  });
+
+  it('should skip no heading level down to its section before the settings land', async () => {
+    const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });
+    renderComponent(UserCoverPage, {
+      props: {
+        cover: COVER,
+        coverChoice: { selected: 'lists' },
+        hiddenHeading: 'Lists',
+        children,
+      },
+    });
+    await settings.requested;
+
+    expectOneSection('Lists');
   });
 
   it('should name no section when it is given no name', async () => {
