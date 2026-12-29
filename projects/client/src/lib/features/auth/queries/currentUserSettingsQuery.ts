@@ -190,7 +190,7 @@ export const currentUserSettingsQuery = defineQuery({
   dependencies: [],
   request: currentUserRequest,
   mapper: (response) => mapUserSettingsResponse(response.body),
-  schema: UserSettingsSchema,
+  schema: UserSettingsSchema.nullable(),
   ttl: time.hours(3),
   refetchOnWindowFocus: true,
 });

@@ -4,6 +4,7 @@ import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.t
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
 import { server } from '$mocks/server.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { http, HttpResponse } from 'msw';
 import {
@@ -71,7 +72,7 @@ describe('postToAuthHost', () => {
             userAgent: request.headers.get('user-agent'),
             body: await request.json(),
           });
-          return new HttpResponse(null, { status: 204 });
+          return noContent();
         }),
       );
 

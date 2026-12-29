@@ -48,6 +48,7 @@ import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
@@ -62,6 +63,7 @@ import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { serveMatrix } from '$test/beds/summary/serveMatrix.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
+import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
 import { act, screen, waitFor } from '@testing-library/svelte';
@@ -686,23 +688,40 @@ describe('section: MediaCommentsPage', () => {
       expect(container.querySelector('.trakt-comment-cards')).toHaveFocus();
     });
 
-    it('should replace a page past the last with the last, showing no empty message', async () => {
-      followNavigations(PATH, '?page=99');
-      servePaged({
-        url: HERETIC_COMMENTS_LIKES_URL,
-        body: [],
-        page: 99,
-        pageCount: 8,
-        itemCount: 79,
-      });
-      const page = await renderPage();
+    it.each([
+      {
+        name: 'the last',
+        serve: () =>
+          servePaged({
+            url: HERETIC_COMMENTS_LIKES_URL,
+            body: [],
+            page: 99,
+            pageCount: 8,
+            itemCount: 79,
+          }),
+        landing: `${PATH}?page=8`,
+      },
+      {
+        name: 'the first when it comes with no content',
+        serve: () => recordSearches(HERETIC_COMMENTS_LIKES_URL, noContent),
+        landing: PATH,
+      },
+    ])(
+      'should replace a page past the last with $name, showing no empty message',
+      async ({ serve, landing }) => {
+        followNavigations(PATH, '?page=99');
+        holdFirstNavigation();
+        serve();
+        const page = await renderPage();
 
-      await waitFor(() => expect(goto).toHaveBeenCalled());
+        await waitFor(() => expect(goto).toHaveBeenCalled());
+        await page.waitForLateRequests();
 
-      expect(lastReplace()).toBe(`${PATH}?page=8`);
-      expect(message()).toBeUndefined();
-      expect(frameOf(page).spinner).toBe(true);
-    });
+        expect(lastReplace()).toBe(landing);
+        expect(message()).toBeUndefined();
+        expect(frameOf(page).spinner).toBe(true);
+      },
+    );
   });
 
   describe('a deleted comment', () => {

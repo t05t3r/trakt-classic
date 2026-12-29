@@ -27,6 +27,7 @@ import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { readsAfterParamsChange } from '$test/beds/store/readsAfterParamsChange.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
@@ -114,6 +115,14 @@ describe.each([
     const { peopleStatus } = await renderPeople(address);
 
     expect(await nextOf(peopleStatus, 'empty')).toEqual({ kind: 'empty' });
+  });
+
+  it('should read an answer with no content as empty', async () => {
+    server.use(http.get(url, noContent));
+    const { peopleStatus, crew } = await renderPeople(address);
+
+    expect(await nextOf(peopleStatus, 'empty')).toEqual({ kind: 'empty' });
+    expect(await firstValueFrom(crew)).toEqual([]);
   });
 
   it('should read a crew with no cast as ready', async () => {
@@ -211,19 +220,6 @@ describe('useTitlePeople: groups', () => {
 
     expect(counts).toHaveLength(11);
     expect(counts.flat()).toEqual([]);
-  });
-
-  it("should read an empty answer to a movie's people as empty", async () => {
-    server.use(
-      http.get(
-        HERETIC_PEOPLE_URL,
-        () => new HttpResponse(null, { status: 204 }),
-      ),
-    );
-    const { peopleStatus, crew } = await renderPeople(HERETIC_ADDRESS);
-
-    expect(await nextOf(peopleStatus, 'empty')).toEqual({ kind: 'empty' });
-    expect(await firstValueFrom(crew)).toEqual([]);
   });
 });
 

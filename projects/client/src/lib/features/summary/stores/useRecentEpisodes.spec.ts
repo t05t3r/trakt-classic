@@ -33,6 +33,7 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -201,12 +202,7 @@ describe('store: useRecentEpisodes', () => {
   });
 
   it('should read empty, and no season list, when nothing has aired', async () => {
-    server.use(
-      http.get(
-        SILO_LAST_EPISODE_URL,
-        () => new HttpResponse(null, { status: 204 }),
-      ),
-    );
+    server.use(http.get(SILO_LAST_EPISODE_URL, noContent));
     const { status, waitForLateRequests } = await renderOnSlug();
 
     const requests = await captureRequests(async () => {

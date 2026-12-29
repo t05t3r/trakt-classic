@@ -4,10 +4,11 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloLastEpisodeResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloLastEpisodeResponseMock.ts';
 import { server } from '$mocks/server.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showLastEpisodeQuery } from './showLastEpisodeQuery.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 
 function readLastEpisode() {
   return readFetchedData(
@@ -21,12 +22,7 @@ describe('showLastEpisodeQuery', () => {
   });
 
   it('should read null when nothing has aired', async () => {
-    server.use(
-      http.get(
-        SILO_LAST_EPISODE_URL,
-        () => new HttpResponse(null, { status: 204 }),
-      ),
-    );
+    server.use(http.get(SILO_LAST_EPISODE_URL, noContent));
 
     expect(await readLastEpisode()).toBeNull();
   });

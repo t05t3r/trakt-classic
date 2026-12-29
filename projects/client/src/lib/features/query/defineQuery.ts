@@ -8,11 +8,13 @@ import type {
 import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import { type z, type ZodType } from 'zod';
 import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
+import { EMPTY_PAGE_META } from '$lib/requests/models/EMPTY_PAGE_META.ts';
 import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
 import { checksum } from '$lib/utils/string/checksum.ts';
 import { buildCommonOptions } from './_internal/buildCommonOptions.ts';
 import { buildQueryKeys } from './_internal/buildQueryKeys.ts';
 import { createMarkerFetch } from './_internal/createMarkerFetch.ts';
+import { FetchError } from './_internal/FetchError.ts';
 import { isValidResponse } from './_internal/isValidResponse.ts';
 import { schemaId } from './_internal/schemaId.ts';
 import { zodToHash } from './_internal/zodToHash.ts';
@@ -54,11 +56,12 @@ export function defineQuery<
   }: DefineQueryProps<TInput, TOutput, TRequestParams>,
 ) {
   const hash = schemaId(monitor(zodToHash, `${params.key} hashing`)(schema));
+  const mayAnswerEmpty = schema.isNullable();
 
   return (
     requestParams: TRequestParams = {} as TRequestParams,
   ): CreateQueryOptions<z.infer<TOutput>, TError> & {
-    execute: () => Promise<z.infer<TOutput> | Nil>;
+    execute: () => Promise<z.infer<TOutput>>;
   } => {
     const resolvedInvalidations = resolveInvalidations(
       invalidations,
@@ -72,7 +75,7 @@ export function defineQuery<
       invalidations: resolvedInvalidations,
     });
 
-    const execute = async (): Promise<z.infer<TOutput> | Nil> => {
+    const execute = async (): Promise<z.infer<TOutput>> => {
       // Get markers in execute to ensure they are up-to-date
       const marker = markerChecksum(resolvedInvalidations);
 
@@ -80,8 +83,12 @@ export function defineQuery<
         ...requestParams,
         fetch: createMarkerFetch(marker, requestParams.fetch),
       });
-      const isValid = isValidResponse(response, queryKey.at(0));
-      return !isValid ? null : mapper(response, requestParams);
+      if (isValidResponse(response, queryKey.at(0))) {
+        return mapper(response, requestParams);
+      }
+      if (mayAnswerEmpty) return null;
+
+      throw new FetchError(response, `No content for: ${queryKey.at(0)}`);
     };
 
     return {
@@ -149,7 +156,7 @@ export function defineInfiniteQuery<
             if (!isValid) {
               return {
                 entries: [],
-                page: { type: 'paginated', current: 1, total: 1 },
+                page: EMPTY_PAGE_META,
               } as z.infer<
                 TOutput
               >;

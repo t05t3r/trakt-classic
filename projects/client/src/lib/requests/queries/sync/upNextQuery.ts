@@ -59,7 +59,7 @@ export const upNextQuery = defineQuery({
     response.body
       .filter((item) => item.progress.next_episode != null)
       .map(mapToUpNextEntry),
-  schema: UpNextEntrySchema.array(),
+  schema: UpNextEntrySchema.array().nullable(),
   ttl: time.minutes(15),
   refetchOnWindowFocus: true,
 });

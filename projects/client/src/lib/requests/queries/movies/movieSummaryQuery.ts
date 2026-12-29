@@ -26,6 +26,6 @@ export const movieSummaryQuery = defineQuery({
   dependencies: (params) => [params.slug],
   request: movieSummaryRequest,
   mapper: (response) => mapToMovieEntry(response.body),
-  schema: MediaEntrySchema,
+  schema: MediaEntrySchema.nullable(),
   ttl: time.hours(3),
 });

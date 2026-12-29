@@ -17,6 +17,7 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
@@ -139,8 +140,14 @@ describe('store: useWrittenComment', () => {
       expect((await firstValueFrom(commentsPage)).meta?.itemCount).toBe(3);
     });
 
-    it('should show it over an older read with no comments', async () => {
-      recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
+    it.each([
+      { name: 'no comments', answer: [] },
+      {
+        name: 'no content',
+        answer: noContent,
+      },
+    ])('should show it over an older read with $name', async ({ answer }) => {
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, answer);
       servePost();
       const { comments, shown, send } = await renderPost();
       await nextOf(comments, 'empty');

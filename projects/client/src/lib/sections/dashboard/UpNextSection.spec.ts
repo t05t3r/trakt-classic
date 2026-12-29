@@ -38,6 +38,7 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
@@ -197,7 +198,7 @@ describe('section: UpNextSection', () => {
     { answer: 'no shows', respond: () => HttpResponse.json([]) },
     {
       answer: 'no content',
-      respond: () => new HttpResponse(null, { status: 204 }),
+      respond: noContent,
     },
   ])('should show the empty box for $answer', async ({ respond }) => {
     serveUpNext(respond);

@@ -9,6 +9,7 @@ import { UP_NEXT_URL } from '$mocks/data/sync/UP_NEXT_URL.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import type { UpNextResponse } from '@trakt/api';
 import { HttpResponse } from 'msw';
@@ -65,7 +66,7 @@ describe('upNextQuery', () => {
   });
 
   it('should read null when the route has no content', async () => {
-    serveUpNext(() => new HttpResponse(null, { status: 204 }));
+    serveUpNext(noContent);
 
     expect(await readUpNext()).toBeNull();
   });

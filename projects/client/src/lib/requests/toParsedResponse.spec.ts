@@ -1,3 +1,4 @@
+import { noContent } from '$test/beds/request/noContent.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -32,6 +33,17 @@ describe('util: toParsedResponse', () => {
       .toStrictEqual({
         body: undefined,
         status: 429,
+        headers: response.headers,
+      });
+  });
+
+  it('should read a 204 as no body, with its status', async () => {
+    const response = noContent();
+
+    expect(await toParsedResponse({ response, schema: TitlesSchema }))
+      .toStrictEqual({
+        body: undefined,
+        status: 204,
         headers: response.headers,
       });
   });

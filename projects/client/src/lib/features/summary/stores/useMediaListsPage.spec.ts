@@ -5,6 +5,7 @@ import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/res
 import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -128,6 +129,21 @@ describe('store: useMediaListsPage', () => {
 
       expect(await nextOf(statusOf(reading), 'empty')).toEqual({
         kind: 'empty',
+      });
+    });
+
+    it('should read an answer with no content as an error', async () => {
+      recordSearches(HERETIC_LIKES_LISTS_URL, noContent);
+      const { reading } = await renderRead({
+        type: 'personal',
+        sort: 'likes',
+        page: 1,
+      });
+
+      expect(await nextOf(statusOf(reading), 'error')).toEqual({
+        kind: 'error',
+        isRateLimited: false,
+        retry: expect.any(Function),
       });
     });
 

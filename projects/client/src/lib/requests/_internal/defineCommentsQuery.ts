@@ -8,6 +8,7 @@ import { requestComments } from '$lib/requests/_internal/requestComments.ts';
 import { WholeRowsSchemaFactory } from '$lib/requests/_internal/WholeRowsSchemaFactory.ts';
 import type { ApiParams } from '$lib/requests/api.ts';
 import { CommentsPageSchema } from '$lib/requests/models/CommentsPage.ts';
+import { EMPTY_PAGE_META } from '$lib/requests/models/EMPTY_PAGE_META.ts';
 import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
 import { time } from '$lib/utils/timing/time.ts';
 
@@ -46,12 +47,14 @@ export function defineCommentsQuery<TParams extends CommentsParams>(
         search: { language, page: params.page, limit: params.limit },
         schema: CommentRowsSchema,
       });
-      return { ...response, askedAt };
+      // Mapped as an empty page, so an answer with no content keeps its `askedAt`.
+      const status = response.status === 204 ? 200 : response.status;
+      return { ...response, status, askedAt };
     },
-    mapper: (response) => ({
-      entries: response.body?.map(mapToMediaComment) ?? [],
-      page: extractPageMeta(response.headers),
-      askedAt: response.askedAt,
+    mapper: ({ body, headers, askedAt }) => ({
+      entries: body?.map(mapToMediaComment) ?? [],
+      page: body ? extractPageMeta(headers) : EMPTY_PAGE_META,
+      askedAt,
     }),
     schema: CommentsPageSchema,
     ttl: time.minutes(30),

@@ -10,8 +10,9 @@ import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { listSummaryQuery } from './listSummaryQuery.ts';
 
@@ -65,9 +66,7 @@ describe('listSummaryQuery', () => {
     });
 
     it('should read a missing list as null', async () => {
-      server.use(
-        http.get(url, () => new HttpResponse(null, { status: 204 })),
-      );
+      server.use(http.get(url, noContent));
 
       expect(await readSummary(list)).toBeNull();
     });

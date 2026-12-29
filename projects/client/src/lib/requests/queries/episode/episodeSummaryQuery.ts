@@ -33,6 +33,6 @@ export const episodeSummaryQuery = defineQuery({
   dependencies: (params) => [params.slug, params.season, params.episode],
   request: episodeSummaryRequest,
   mapper: (response) => mapToEpisodeEntry(response.body),
-  schema: EpisodeEntrySchema,
+  schema: EpisodeEntrySchema.nullable(),
   ttl: time.hours(3),
 });
