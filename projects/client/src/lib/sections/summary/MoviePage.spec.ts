@@ -30,6 +30,7 @@ import { serveCommentTotal } from '$test/beds/summary/serveCommentTotal.ts';
 import { serveCreditScenes } from '$test/beds/summary/serveCreditScenes.ts';
 import { serveHereticCollection } from '$test/beds/summary/serveHereticCollection.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
+import { readActorGroups } from '$test/beds/summary/readActorGroups.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -82,17 +83,12 @@ describe('component: MoviePage', () => {
     });
   });
 
-  describe('the actors', () => {
-    it('should show the cast in one Cast tab', async () => {
+  describe('the people', () => {
+    it('should show the cast as the one group of actors', async () => {
       setLayout('desktop');
       renderPage();
 
-      const block = await screen.findByRole('region', { name: 'Actors' });
-
-      expect(
-        await within(block).findByRole('tab', { selected: true }),
-      ).toHaveTextContent('Cast 15');
-      expect(within(block).getAllByRole('tab')).toHaveLength(1);
+      expect(await readActorGroups('Actors: Cast 15')).toEqual(['Cast 15']);
     });
   });
 

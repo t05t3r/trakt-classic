@@ -1,4 +1,4 @@
-import type { LoadMoreProps } from './_internal/LoadMoreProps.ts';
+import type { LoadMoreSteps } from './_internal/LoadMoreSteps.ts';
 import type { RowReveal } from './RowReveal.ts';
 
 type RowRevealStepsProps = {
@@ -9,7 +9,7 @@ type RowRevealStepsProps = {
 // Steps from the rows the grid opened, which can be fewer than the count set.
 export function rowRevealSteps(
   { reveal, setRowCount }: RowRevealStepsProps,
-): Omit<LoadMoreProps, 'variant'> {
+): LoadMoreSteps {
   return {
     showLess: reveal.showLess,
     showMore: reveal.showMore,

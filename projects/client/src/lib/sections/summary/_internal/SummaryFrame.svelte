@@ -7,8 +7,8 @@
   import ActionColumn from '$lib/features/media-actions/components/ActionColumn.svelte';
   import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
   import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import CastBlock from '$lib/features/summary/components/CastBlock.svelte';
   import ListsBlock from '$lib/features/summary/components/ListsBlock.svelte';
+  import PeopleBlock from '$lib/features/summary/components/PeopleBlock.svelte';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
   import MobilePoster from '$lib/sections/summary/MobilePoster.svelte';
@@ -21,6 +21,7 @@
   import RelatedBlock from './RelatedBlock.svelte';
   import type { AnchoredSection, SummaryFrameProps } from './SummaryFrameProps.ts';
   import SummaryOverview from './SummaryOverview.svelte';
+  import { toPersonOrigin } from './toPersonOrigin.ts';
 
   const {
     media,
@@ -34,7 +35,7 @@
     progress,
     links,
     switcher,
-    cast,
+    people,
     lists,
     related,
     comments,
@@ -66,11 +67,18 @@
     },
     ...extraAfter('overview'),
     {
-      id: 'actors',
-      label: m.list_title_actors(),
-      content: actorsContent,
+      id: 'people',
+      label: m.list_title_people(),
+      // Shown with the block's own link, so the two show and hide together.
+      more: people.kind === 'ready'
+        ? {
+          href: UrlBuilder.titlePeople(titlePath),
+          label: m.link_text_people_all(),
+        }
+        : undefined,
+      content: peopleContent,
     },
-    ...extraAfter('actors'),
+    ...extraAfter('people'),
     {
       id: 'comments',
       label: countText.word({ count: stats?.comments, unit: 'commentsTitle' }),
@@ -106,8 +114,15 @@
   {/key}
 {/snippet}
 
-{#snippet actorsContent()}
-  <CastBlock status={cast} />
+{#snippet peopleContent()}
+  <!-- Keyed, so the next Target's row starts at its first card. -->
+  {#key toTargetKey(media.type, media.id)}
+    <PeopleBlock
+      status={people}
+      origin={toPersonOrigin(media)}
+      urlOf={(department) => UrlBuilder.titlePeople(titlePath, department)}
+    />
+  {/key}
 {/snippet}
 
 {#snippet commentsContent()}

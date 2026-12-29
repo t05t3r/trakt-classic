@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
@@ -9,10 +10,14 @@
   import MineLists from '$lib/features/lists/components/MineLists.svelte';
   import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
   import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
+  import { useLatePick } from '$lib/features/view-params/stores/useLatePick.ts';
   import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+  import {
+    type BlockListsType,
+    BlockListsTypeSchema,
+  } from '$lib/requests/models/TitleListsType.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import type { ListsByType } from '../_internal/ListsByType.ts';
-  import { type BlockListsType, useListsType } from '../stores/useListsType.ts';
   import type { ListsBlockProps } from './ListsBlockProps.ts';
 
   const BLOCK_ROWS = 3;
@@ -21,16 +26,18 @@
 
   const { status, target, urlOf }: ListsBlockProps = $props();
 
-  const { types, pick, select } = useListsType();
+  const TYPES = BlockListsTypeSchema.options;
+  const CHOICES = toChoices(TYPES, TITLE_LISTS_TYPE_LABELS);
 
-  const CHOICES = toChoices(types, TITLE_LISTS_TYPE_LABELS);
+  const { pick, select } = useLatePick<BlockListsType>({
+    param: 'lists',
+    offer: () => {
+      if (status.kind !== 'ready') return undefined;
 
-  const fallback = $derived(
-    status.kind === 'ready' && status.data.official.lists.length > 0
-      ? 'official'
-      : 'personal',
-  );
-  const shown = $derived($pick ?? fallback);
+      const hasOfficial = status.data.official.lists.length > 0;
+      return { keys: TYPES, fallback: hasOfficial ? 'official' : 'personal' };
+    },
+  });
 
   function toMineStatus(
     mine: SectionStatus<ReadonlyArray<MediaListSummary>>,
@@ -45,9 +52,10 @@
     mine: SectionStatus<ReadonlyArray<MediaListSummary>>,
   ): SectionStatus<ShownLists> {
     if (status.kind !== 'ready') return status;
-    if (shown === 'me') return toMineStatus(mine);
+    if (!$pick) return LOADING_STATUS;
+    if ($pick.shown === 'me') return toMineStatus(mine);
 
-    const lists = status.data[shown];
+    const lists = status.data[$pick.shown];
     return lists.lists.length === 0
       ? { kind: 'empty' }
       : { kind: 'ready', data: lists };
@@ -64,10 +72,10 @@
 
 {#snippet block(rowsStatus: SectionStatus<ShownLists>)}
   {#snippet tools()}
-    {#if rowsStatus.kind === 'ready'}
+    {#if rowsStatus.kind === 'ready' && $pick}
       {@const { count } = rowsStatus.data}
       <SeeMoreLink
-        href={urlOf(shown)}
+        href={urlOf($pick.shown)}
         label={count === undefined
         ? m.link_text_lists_see_all()
         : m.link_text_lists_all({
@@ -87,16 +95,18 @@
     emptyText={m.text_lists_block_empty()}
   >
     {#snippet children(_, titleId)}
-      <div class="lists-type-menu">
-        <ChoiceMenu
-          label={m.label_list_type()}
-          prefix={m.button_label_list_type()}
-          value={shown}
-          choices={CHOICES}
-          onChange={(type: BlockListsType) => select(type, fallback)}
-          changed={shown !== fallback}
-        />
-      </div>
+      {#if $pick}
+        <div class="lists-type-menu">
+          <ChoiceMenu
+            label={m.label_list_type()}
+            prefix={m.button_label_list_type()}
+            value={$pick.shown}
+            choices={CHOICES}
+            onChange={select}
+            changed={!$pick.isDefault}
+          />
+        </div>
+      {/if}
       <ListRowsFrame
         status={toShownRows(rowsStatus)}
         empty={m.text_lists_block_empty()}
@@ -112,9 +122,7 @@
 
 <div class="trakt-lists-block">
   <!-- One tree for every type, so the menu keeps the focus through a pick. -->
-  <MineLists
-    target={status.kind === 'ready' && shown === 'me' ? target : undefined}
-  >
+  <MineLists target={$pick?.shown === 'me' ? target : undefined}>
     {#snippet children(mine)}
       {@render block(toRowsStatus(mine))}
     {/snippet}

@@ -1,5 +1,13 @@
 import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
+
+const SCOTT_BECK_HEADSHOT = {
+  'url': {
+    'thumb': '/img/people/000/369/220/headshots/thumb/5b1e9c04d7.jpg.webp',
+    'full': '/img/people/000/369/220/headshots/full/5b1e9c04d7.jpg.webp',
+    'medium': '/img/people/000/369/220/headshots/medium/5b1e9c04d7.jpg.webp',
+  },
+};
 
 export const MovieHereticPeopleMappedMock: MediaCrew = {
   'cast': [
@@ -117,13 +125,7 @@ export const MovieHereticPeopleMappedMock: MediaCrew = {
     },
     {
       'characterName': 'Teenager',
-      'headshot': {
-        'url': {
-          'thumb': PLACEHOLDERS.poster,
-          'medium': PLACEHOLDERS.poster,
-          'full': PLACEHOLDERS.poster,
-        },
-      },
+      'headshot': NO_HEADSHOT,
       'key': 'hanna-huffman',
       'name': 'Hanna Huffman',
     },
@@ -212,45 +214,187 @@ export const MovieHereticPeopleMappedMock: MediaCrew = {
       'name': 'Carolyn Adair',
     },
   ],
-  'directors': [
-    {
-      'key': 'scott-beck',
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Scott Beck',
-    },
-    {
-      'key': 'richard-cowan',
-      'jobs': [
-        'First Assistant Director',
-      ],
-      'name': 'Richard Cowan',
-    },
-    {
-      'key': 'bryan-woods',
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Bryan Woods',
-    },
-  ],
-  'writers': [
-    {
-      'key': 'scott-beck',
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Scott Beck',
-    },
-    {
-      'key': 'bryan-woods',
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Bryan Woods',
-    },
-  ],
-  'creators': [],
   'guestStars': [],
+  'crew': [
+    {
+      'name': 'directing',
+      'members': [
+        {
+          'headshot': SCOTT_BECK_HEADSHOT,
+          'key': 'scott-beck',
+          'jobs': [
+            'Director',
+          ],
+          'name': 'Scott Beck',
+        },
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'richard-cowan',
+          'jobs': [
+            'First Assistant Director',
+          ],
+          'name': 'Richard Cowan',
+        },
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'bryan-woods',
+          'jobs': [
+            'Director',
+          ],
+          'name': 'Bryan Woods',
+        },
+      ],
+    },
+    {
+      'name': 'writing',
+      'members': [
+        {
+          'headshot': SCOTT_BECK_HEADSHOT,
+          'key': 'scott-beck',
+          'jobs': [
+            'Writer',
+          ],
+          'name': 'Scott Beck',
+        },
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'bryan-woods',
+          'jobs': [
+            'Writer',
+          ],
+          'name': 'Bryan Woods',
+        },
+      ],
+    },
+    {
+      'name': 'production',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'charley-medigovich',
+          'jobs': [
+            'Casting Associate',
+          ],
+          'name': 'Charley Medigovich',
+        },
+      ],
+    },
+    {
+      'name': 'art',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'philip-messina',
+          'jobs': [
+            'Production Design',
+          ],
+          'name': 'Philip Messina',
+        },
+      ],
+    },
+    {
+      'name': 'camera',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'chung-chung-hoon',
+          'jobs': [
+            'Director of Photography',
+          ],
+          'name': 'Chung Chung-hoon',
+        },
+      ],
+    },
+    {
+      'name': 'costume & make-up',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'betsy-heimann',
+          'jobs': [
+            'Costume Design',
+          ],
+          'name': 'Betsy Heimann',
+        },
+      ],
+    },
+    {
+      'name': 'crew',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'serena-caine',
+          'jobs': [
+            'Transportation Captain',
+          ],
+          'name': 'Serena Caine',
+        },
+      ],
+    },
+    {
+      'name': 'editing',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'justin-li',
+          'jobs': [
+            'Editor',
+          ],
+          'name': 'Justin Li',
+        },
+      ],
+    },
+    {
+      'name': 'lighting',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'tyson-esau',
+          'jobs': [
+            'Lighting Technician',
+          ],
+          'name': 'Tyson Esau',
+        },
+      ],
+    },
+    {
+      'name': 'sound',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'humberto-corte',
+          'jobs': [
+            'Sound Effects Editor',
+          ],
+          'name': 'Humberto Corte',
+        },
+      ],
+    },
+    {
+      'name': 'stunts',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'kimberly-chiang',
+          'jobs': [
+            'Stunt Coordinator',
+          ],
+          'name': 'Kimberly Chiang',
+        },
+      ],
+    },
+    {
+      'name': 'visual effects',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'chris-van-dyck',
+          'jobs': [
+            'Visual Effects Supervisor',
+          ],
+          'name': 'Chris Van Dyck',
+        },
+      ],
+    },
+  ],
 };

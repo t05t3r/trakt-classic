@@ -6,8 +6,14 @@
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
   import type { LoadMoreProps } from './_internal/LoadMoreProps.ts';
 
-  const { showLess, showMore, onless, onmore, variant }: LoadMoreProps =
-    $props();
+  const {
+    showLess,
+    showMore,
+    onless,
+    onmore,
+    variant,
+    placement,
+  }: LoadMoreProps = $props();
 
   let navigator = $state<HTMLElement>();
   const retention = createFocusRetention();
@@ -33,6 +39,7 @@
   <div
     class="trakt-load-more no-wrap"
     data-variant={variant}
+    data-placement={placement}
     bind:this={navigator}
     {@attach retention.track}
   >
@@ -67,6 +74,15 @@
     border-radius: var(--border-radius-m);
     background: var(--color-surface-sunken);
     transform: translateX(-50%);
+
+    &[data-placement='flow'] {
+      position: static;
+      display: block;
+      width: fit-content;
+      margin-block: var(--gap-l);
+      margin-inline: auto;
+      transform: none;
+    }
 
     .load-more-control {
       @include button-reset;

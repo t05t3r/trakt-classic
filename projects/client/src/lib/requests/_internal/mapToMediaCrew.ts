@@ -1,3 +1,4 @@
+import { mergeDepartments } from '$lib/features/people/departments.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import type {
   CastMember,
@@ -11,6 +12,7 @@ function toMember(response: CrewResponse | CastResponse) {
   return ({
     name: response.person.name,
     key: response.person.ids.slug,
+    headshot: mapToHeadshot(response.person.images),
     ...(response.episode_count != null
       ? { episodeCount: response.episode_count }
       : {}),
@@ -35,8 +37,17 @@ function toCastMember(
     ...toMember(castResponse),
     characterName: castResponse.character ?? characters.at(0) ?? '',
     ...(characters.length > 1 ? { characters } : {}),
-    headshot: mapToHeadshot(castResponse.person.images),
   });
+}
+
+function toDepartments(
+  crew: Readonly<Record<string, ReadonlyArray<CrewResponse>>>,
+): MediaCrew['crew'] {
+  const members = Object.fromEntries(
+    Object.entries(crew).map(([name, rows]) => [name, rows.map(toCrewMember)]),
+  );
+
+  return mergeDepartments(members);
 }
 
 export function mapToMediaCrew(
@@ -48,15 +59,10 @@ export function mapToMediaCrew(
   );
 
   return {
-    directors: (people.crew?.directing ?? [])
-      .map(toCrewMember),
-    writers: (people.crew?.writing ?? [])
-      .map(toCrewMember),
-    creators: (people.crew?.['created by'] ?? [])
-      .map(toCrewMember),
     cast: (people.cast ?? [])
       .map(toCastMember),
     guestStars: (people.guest_stars ?? [])
       .map(toCastMember),
+    crew: toDepartments(people.crew ?? {}),
   };
 }

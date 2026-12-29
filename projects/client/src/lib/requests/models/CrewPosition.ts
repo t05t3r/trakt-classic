@@ -26,7 +26,3 @@ export const crewPositionSchema = z.enum([
 ]);
 
 export type CrewPosition = z.infer<typeof crewPositionSchema>;
-export type CrewPositions = {
-  movies?: CrewPosition;
-  shows?: CrewPosition;
-};

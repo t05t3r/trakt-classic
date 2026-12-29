@@ -587,7 +587,31 @@
     },
     "list_title_actors": {
       "default": "Actors",
-      "description": "Title for lists containing actors of a movie, show, season, or episode. This title should be as short and concise as possible."
+      "description": "Heading in the Department menu of a detail page's People block, and of the title's People page, above the groups of a movie's, show's, season's or episode's cast, such as Series Regulars and Guest Stars."
+    },
+    "list_title_crew": {
+      "default": "Crew",
+      "description": "Heading in the Department menu of a detail page's People block, and of the title's People page, above the crew's Departments, such as Directing and Writing."
+    },
+    "list_title_people": {
+      "default": "People",
+      "description": "Heading of a movie's, show's, season's or episode's People block on its detail page, which shows its cast and crew, and the name of the block's sidebar entry. Also the name of the title's People page: in its breadcrumb, document title and sidebar entry."
+    },
+    "label_people_department": {
+      "default": "Department",
+      "description": "Accessible name of the menu of a detail page's People block, and of the title's People page, that picks which group of people it shows: a group of the cast, such as Guest Stars, or a Department of the crew, such as Directing."
+    },
+    "button_label_people_actors": {
+      "default": "Actors:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the Department menu of a detail page's People block, or of the title's People page, before the shown group of the cast, as in 'Actors: Guest Stars'; the block's row of people is named the same."
+    },
+    "button_label_people_crew": {
+      "default": "Crew:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the Department menu of a detail page's People block, or of the title's People page, before the shown Department of the crew, as in 'Crew: Directing'; the block's row of people is named the same."
+    },
+    "link_text_people_all": {
+      "default": "All people",
+      "description": "Link in the header of a detail page's People block to the page of all the title's people; also the name of the icon link that ends the page's sidebar People entry."
     },
     "button_label_previous_episode": {
       "default": "Previous episode",
@@ -877,7 +901,7 @@
     },
     "button_text_clear": {
       "default": "Clear",
-      "description": "Text for the button that clears a date range and closes its popover."
+      "description": "Text for the button that clears a date range or a text filter's term and closes its popover."
     },
     "button_text_range_last_7_days": {
       "default": "Last 7 days",
@@ -911,6 +935,26 @@
           "type": "string"
         }
       }
+    },
+    "button_label_text_filter_active": {
+      "default": "{label}: {term}",
+      "description": "Accessible name and tooltip of a text filter's button while a term is on, as in 'Filter by name or role: lamb'; label is the button's name with no term and term is the search term.",
+      "variables": {
+        "label": {
+          "type": "string"
+        },
+        "term": {
+          "type": "string"
+        }
+      }
+    },
+    "label_search_terms": {
+      "default": "Search terms",
+      "description": "Heading of a text filter's popover, which names its text field."
+    },
+    "text_search_terms_placeholder": {
+      "default": "Type a search term…",
+      "description": "Placeholder of the text field in a text filter's popover."
     },
     "text_date_range_from_to": {
       "default": "{from} – {to}",
@@ -3563,23 +3607,43 @@
     },
     "text_cast_tab_cast": {
       "default": "Cast",
-      "description": "Pill tab of a movie page's Actors block that shows its cast, followed by the cast count, as in 'Cast 45'."
+      "description": "Row of the Department menu of a movie page's People block, and of the title's People page, that shows its cast, also on the menu's button after 'Actors:', followed by the cast count, as in 'Cast 45'; on phones the People page's toolbar names the shown group the same way."
     },
     "text_cast_tab_regulars_series": {
       "default": "Series Regulars",
-      "description": "Pill tab of a show page's Actors block that shows the show's regular cast, followed by their count, as in 'Series Regulars 24'."
+      "description": "Row of the Department menu of a show page's People block, and of the title's People page, that shows the show's regular cast, also on the menu's button after 'Actors:', followed by their count, as in 'Series Regulars 24'; on phones the People page's toolbar names the shown group the same way."
     },
     "text_cast_tab_regulars_season": {
       "default": "Season Regulars",
-      "description": "Pill tab of a season or episode page's Actors block that shows the season's regular cast, followed by their count, as in 'Season Regulars 18'."
+      "description": "Row of the Department menu of a season or episode page's People block, and of the title's People page, that shows the season's regular cast, also on the menu's button after 'Actors:', followed by their count, as in 'Season Regulars 18'; on phones the People page's toolbar names the shown group the same way."
     },
     "text_cast_tab_guest_stars": {
       "default": "Guest Stars",
-      "description": "Pill tab of a show, season or episode page's Actors block that shows the guest stars, followed by their count, as in 'Guest Stars 107'."
+      "description": "Row of the Department menu of a show, season or episode page's People block, and of the title's People page, that shows the guest stars, also on the menu's button after 'Actors:', followed by their count, as in 'Guest Stars 107'; on phones the People page's toolbar names the shown group the same way."
     },
-    "text_cast_empty": {
-      "default": "No cast listed.",
-      "description": "Shown in a detail page's Actors block, or in one of its tabs, when it lists nobody."
+    "button_text_sort_billing": {
+      "default": "Billing",
+      "description": "Row of the sort menu of a title's People page, and its button's text while it is selected, that shows the people in the order Trakt lists them."
+    },
+    "button_text_sort_name": {
+      "default": "Name",
+      "description": "Row of the sort menu of a title's People page, and its button's text while it is selected, that orders the people by their name."
+    },
+    "button_text_sort_role": {
+      "default": "Role",
+      "description": "Row of the sort menu of a title's People page, and its button's text while it is selected, that orders the people by the character they play or by their jobs on the crew."
+    },
+    "label_people_filter": {
+      "default": "Filter by name or role",
+      "description": "Accessible name and tooltip of the button, and heading of its popover, that filters a title's People page by a search term."
+    },
+    "text_people_filter_help": {
+      "default": "Only display people with a name or role matching your search term.",
+      "description": "Help line in the popover that filters a title's People page, under its search field."
+    },
+    "text_people_empty": {
+      "default": "No people listed.",
+      "description": "Shown in a detail page's People block, and on the title's People page, when the movie, show, season or episode, or the group the Department menu shows, lists nobody."
     },
     "text_rate_this_movie": {
       "default": "Rate this movie",
@@ -3993,7 +4057,7 @@
     },
     "text_lists_empty_filtered": {
       "default": "Nothing matches these filters.",
-      "description": "Shown in place of a list's grid when its type or genre filter leaves no items, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter leaves no ratings. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead. Also shown in place of the progress page's rows, in the dropped view when a hidden state empties it, and in the main view when a hidden state empties it and one other than Watched is hidden."
+      "description": "Shown in place of a list's grid when its type or genre filter leaves no items, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter leaves no ratings, and of a title's People page's grid when the search term leaves nobody. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead. Also shown in place of the progress page's rows, in the dropped view when a hidden state empties it, and in the main view when a hidden state empties it and one other than Watched is hidden."
     },
     "text_lists_empty_filtered_page": {
       "default": "Nothing on this page matches these filters.",

@@ -1,16 +1,15 @@
-import type { CrewMember } from '$lib/requests/models/MediaCrew.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import type { StatsValue } from '$lib/sections/summary/StatsRow.ts';
+import {
+  type DepartmentPeopleParams,
+  toDepartmentPeople,
+} from './toDepartmentPeople.ts';
+
+type PeopleOnJobParams = DepartmentPeopleParams & { job: string };
 
 export function toPeopleOnJob(
-  members: ReadonlyArray<CrewMember>,
-  job: string,
+  { job, ...params }: PeopleOnJobParams,
 ): ReadonlyArray<StatsValue> {
-  return members
-    .filter((member) => member.jobs.includes(job))
-    .map((member) => ({
-      key: member.key,
-      text: member.name,
-      href: UrlBuilder.people(member.key),
-    }));
+  return toDepartmentPeople(params)
+    .filter(({ jobs }) => jobs.includes(job))
+    .map(({ name }) => name);
 }

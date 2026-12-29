@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
+import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
+import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
 import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
 import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
 import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
@@ -148,6 +150,62 @@ describe('component: LazyImage', () => {
       expect(sizes).toEqual([[width, height], [width, height]]);
     },
   );
+
+  describe('person', () => {
+    const PERSON_PROPS = {
+      src: HUGH_GRANT.headshot.url.thumb,
+      alt: 'Hugh Grant',
+      kind: 'person',
+    } as const;
+
+    const figure = (container: HTMLElement) =>
+      container.querySelector('svg.placeholder circle');
+
+    it('should draw no figure and no Placeholder behind a headshot', () => {
+      const { container } = render(LazyImage, { props: PERSON_PROPS });
+
+      expect(container.querySelector('img.image'))
+        .toHaveAttribute('src', PERSON_PROPS.src);
+      expect(container.querySelector('img.placeholder')).toBeNull();
+      expect(figure(container)).toBeNull();
+      expect(container.querySelector('.trakt-lazy-image'))
+        .not.toHaveClass('has-figure');
+    });
+
+    it.each([
+      { name: 'missing', src: undefined },
+      { name: 'a Placeholder', src: NO_HEADSHOT.url.thumb },
+    ])('should draw the figure alone when the src is $name', ({ src }) => {
+      const { container } = render(LazyImage, {
+        props: { ...PERSON_PROPS, src },
+      });
+
+      expect(figure(container)).toBeInTheDocument();
+      expect(container.querySelector('.trakt-lazy-image'))
+        .toHaveClass('has-figure');
+      expect(container.querySelector('svg.placeholder'))
+        .toHaveAttribute('aria-hidden', 'true');
+      expect(container.querySelector('img')).toBeNull();
+    });
+
+    it('should draw the figure once the headshot fails, until a new src replaces it', async () => {
+      const { container, rerender } = render(LazyImage, {
+        props: PERSON_PROPS,
+      });
+
+      await fireEvent.error(
+        assertDefined(container.querySelector('img.image')),
+      );
+
+      expect(container.querySelector('.trakt-lazy-image'))
+        .toHaveClass('is-failed', 'has-figure');
+      expect(figure(container)).toBeInTheDocument();
+
+      await rerender({ ...PERSON_PROPS, src: POSTER_SRC });
+
+      expect(figure(container)).toBeNull();
+    });
+  });
 
   describe('mounted after hydration', () => {
     beforeEach(() => {

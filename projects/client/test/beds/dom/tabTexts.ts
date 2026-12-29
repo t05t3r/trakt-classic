@@ -1,9 +1,5 @@
-import { within } from '@testing-library/svelte';
+import { screen } from '@testing-library/svelte';
 
-export function tabTexts(
-  container: HTMLElement = document.body,
-): ReadonlyArray<string | undefined> {
-  return within(container).getAllByRole('tab').map((tab) =>
-    tab.textContent?.trim()
-  );
+export function tabTexts(): ReadonlyArray<string | undefined> {
+  return screen.getAllByRole('tab').map((tab) => tab.textContent?.trim());
 }

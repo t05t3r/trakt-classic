@@ -12,6 +12,8 @@
 
   const fadeDuration = $derived(animate ? 'var(--transition-duration-short)' : '0ms');
   const { width, height } = $derived(INTRINSIC_SIZES[kind]);
+  const image = $derived(src && !isPlaceholder(src) ? src : undefined);
+  const hasFigure = $derived(kind === 'person' && (!image || failed));
 </script>
 
 <div
@@ -19,27 +21,37 @@
   data-kind={kind}
   class:is-pending={pending}
   class:is-failed={failed}
+  class:has-figure={hasFigure}
   style="--lazy-image-fade-duration: {fadeDuration}"
 >
-  <img
-    class="placeholder"
-    src={PLACEHOLDERS[kind]}
-    alt=""
-    aria-hidden="true"
-    {width}
-    {height}
-  />
-  {#if src && !isPlaceholder(src)}
+  {#if kind === 'person'}
+    <svg class="placeholder" viewBox="0 0 {width} {height}" aria-hidden="true">
+      {#if hasFigure}
+        <circle cx="59" cy="76" r="27" />
+        <path d="M12 177c0-41 19-62 47-62s47 21 47 62z" />
+      {/if}
+    </svg>
+  {:else}
+    <img
+      class="placeholder"
+      src={PLACEHOLDERS[kind]}
+      alt=""
+      aria-hidden="true"
+      {width}
+      {height}
+    />
+  {/if}
+  {#if image}
     <img
       class="image"
-      {src}
+      src={image}
       {alt}
       {width}
       {height}
       {loading}
       decoding="async"
       {@attach trackImageLoaded({
-        src,
+        src: image,
         onPending: (isPending) => (pending = isPending),
         onFailed: (isFailed) => (failed = isFailed),
       })}
@@ -62,7 +74,8 @@
       object-fit: cover;
     }
 
-    &[data-kind='poster'] .placeholder {
+    &[data-kind='poster'] .placeholder,
+    &[data-kind='person'] .placeholder {
       aspect-ratio: var(--aspect-poster);
     }
 
@@ -72,6 +85,15 @@
 
     &[data-kind='avatar'] .placeholder {
       aspect-ratio: 1 / 1;
+    }
+
+    &[data-kind='person'] .placeholder {
+      background: var(--color-photo-fill);
+      fill: var(--color-surface-raised);
+    }
+
+    &.has-figure .placeholder {
+      background: var(--color-surface-sunken);
     }
 
     .image {

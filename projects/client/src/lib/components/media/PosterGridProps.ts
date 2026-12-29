@@ -28,8 +28,8 @@ export type PosterGridProps<T> =
     key: (item: T) => string | number;
     // Handed the grid's art, so a card draws what the columns are laid out for.
     item: Snippet<[T, PosterGridArt]>;
-    // The 1px divider between a phone row's two posters.
-    phoneDivider?: 'default' | 'none';
+    // The 1px divider between a phone row's two posters; 'gutter' keeps the cells' gutters there.
+    phoneDivider?: 'default' | 'none' | 'gutter';
     // The 20px above each cell and below the grid; 'rows' keeps it only between rows.
     gaps?: 'default' | 'rows';
     // 'none' stacks the rows flush at phone width; the grid keeps 20px above them.

@@ -2,6 +2,7 @@ import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import AnchoredPopoverHost from '$test/beds/menus/AnchoredPopoverHost.svelte';
@@ -282,6 +283,45 @@ describe('component: Popover', () => {
     },
   ])('should stand $where', async ({ place, panelLeft }) => {
     render(PopoverHost);
+    placeMenuTrigger(trigger(), place);
+
+    await expectPanelLeft(await openPopover(), panelLeft);
+  });
+
+  it.each([
+    { isEndInset: true, inset: true },
+    { isEndInset: false, inset: false },
+    { isEndInset: undefined, inset: false },
+  ])(
+    'should mark the end inset on its panel at isEndInset $isEndInset',
+    async ({ isEndInset, inset }) => {
+      render(PopoverHost, { props: { align: 'end', isEndInset } });
+      placeMenuTrigger(trigger());
+
+      const opened = await openPopover();
+
+      expect(opened).toHaveAttribute('data-align', 'end');
+      expect(opened.hasAttribute('data-end-inset')).toBe(inset);
+    },
+  );
+
+  // jsdom applies no margin, so the panel's own 5px at an inset end is missing here.
+  it.each([
+    {
+      where: '5px from the right side at an inset end',
+      dir: 'ltr',
+      place: { left: 330, width: 45 },
+      panelLeft: 160,
+    },
+    {
+      where: '5px from the left side at an inset end in rtl',
+      dir: 'rtl',
+      place: { left: 0, width: 45 },
+      panelLeft: 5,
+    },
+  ])('should stand $where', async ({ dir, place, panelLeft }) => {
+    setDocumentDirection(dir);
+    render(PopoverHost, { props: { align: 'end', isEndInset: true } });
     placeMenuTrigger(trigger(), place);
 
     await expectPanelLeft(await openPopover(), panelLeft);

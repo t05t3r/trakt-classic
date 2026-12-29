@@ -1,5 +1,4 @@
 import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import type { CrewPositions } from '$lib/requests/models/CrewPosition.ts';
 import type { CalendarView } from '$lib/requests/models/CalendarTab.ts';
 import type {
   DiscoverPeriod,
@@ -14,6 +13,7 @@ import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
 import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
 import { isListRef } from '$lib/requests/models/isListRef.ts';
+import type { CreditOrigin } from '$lib/requests/models/CreditOrigin.ts';
 import type {
   SearchType,
   SearchTypeSegment,
@@ -229,8 +229,14 @@ export const UrlBuilder = {
     id: string,
     params: Record<string, string | number> = {},
   ): `/movies/${string}` => `/movies/${id}${buildParamString(params)}`,
-  people: (id: string, positions?: CrewPositions): `/people/${string}` =>
-    `/people/${id}${buildParamString(positions ?? {})}`,
+  people: (
+    slug: string,
+    from?: CreditOrigin,
+  ): `/people/${string}` =>
+    withSearch(
+      `/people/${slug}`,
+      from ? { [from.type]: String(from.id), department: from.department } : {},
+    ),
   season: (id: string, season: number): `/shows/${string}/seasons/${number}` =>
     `/shows/${id}/seasons/${season}`,
   episode: (
@@ -250,6 +256,11 @@ export const UrlBuilder = {
     type: TitleListsType = 'personal',
   ): `${Title}/lists` | `${Title}/lists/${TitleListsSegment}` =>
     type === 'personal' ? `${title}/lists` : `${title}/lists/${type}`,
+  titlePeople: <Title extends TitlePath>(
+    title: Title,
+    department?: string,
+  ): `${Title}/people` | `${Title}/people?${string}` =>
+    withSearch(`${title}/people`, { department }),
   users: (id: string) => ({
     lists: (slug: string): `/users/${string}/lists/${string}` =>
       `/users/${id}/lists/${slug}`,

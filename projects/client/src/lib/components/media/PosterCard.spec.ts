@@ -197,6 +197,12 @@ describe('component: PosterCard', () => {
       },
     );
 
+    it('should give a title no tooltip on the card as a whole', () => {
+      const { root } = renderCard();
+
+      expect(readHint(root)).toBeUndefined();
+    });
+
     it("should let the pointer through its title's tooltip, which opens over its icons", () => {
       renderCard();
 
@@ -368,6 +374,8 @@ describe('component: PosterCard', () => {
       render: () => '<span>Age 66</span>',
     }));
 
+    const nameLink = () => screen.getByRole('link', { name: 'Hugh Grant' });
+
     it('should link the headshot to the person, out of the tab order', () => {
       const { posterLink } = renderCard(PERSON);
 
@@ -392,21 +400,51 @@ describe('component: PosterCard', () => {
       renderCard(PERSON);
 
       await userEvent.tab();
-      expect(screen.getByRole('link', { name: 'Hugh Grant' })).toHaveFocus();
+      expect(nameLink()).toHaveFocus();
 
       await userEvent.tab();
       expect(document.body).toHaveFocus();
     });
 
-    it('should show the name as the tooltip of the headshot and the name', async () => {
-      stubClientRects();
-      const { posterLink } = renderCard(PERSON);
+    it.each([
+      { part: 'headshot', find: () => screen.getByAltText('Poster') },
+      {
+        part: 'name',
+        find: () => screen.getByRole('heading', { level: 3 }),
+      },
+      { part: 'chips', find: () => screen.getByText('Age 66') },
+    ])(
+      'should show its one tooltip on the card under a hover of the $part',
+      async ({ find }) => {
+        stubClientRects();
+        renderCard({ ...PERSON, chips, tooltipLine: 'Mr. Reed' });
 
-      expect(await hoverTooltipLines(assertDefined(posterLink)))
-        .toEqual(['Hugh Grant']);
-      expect(
-        await hoverTooltipLines(screen.getByRole('heading', { level: 3 })),
-      ).toEqual(['Hugh Grant']);
+        expect(await hoverTooltipLines(find(), nameLink()))
+          .toEqual(['Hugh Grant', 'Mr. Reed']);
+      },
+    );
+
+    it('should let the pointer through its tooltip, which opens over other cards', () => {
+      const { root } = renderCard(PERSON);
+
+      expect(readHint(root)?.isPassThrough).toBe(true);
+    });
+
+    it("should show its tooltip on the name's keyboard focus, as the name's alone", async () => {
+      stubClientRects();
+      const { root, posterLink } = renderCard(PERSON);
+
+      await userEvent.tab();
+      await waitFor(() =>
+        expect(nameLink()).toHaveAccessibleDescription('Hugh Grant')
+      );
+      expect(root).not.toHaveAttribute('aria-describedby');
+      expect(posterLink).not.toHaveAttribute('aria-describedby');
+
+      await userEvent.tab();
+      await waitFor(() =>
+        expect(nameLink()).not.toHaveAttribute('aria-describedby')
+      );
     });
 
     it('should draw no strip', () => {

@@ -1,4 +1,13 @@
 import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
+import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
+
+const GRAHAM_YOST_HEADSHOT = {
+  'url': {
+    'thumb': '/img/people/000/014/068/headshots/thumb/489ca705f5.jpg.webp',
+    'full': '/img/people/000/014/068/headshots/full/489ca705f5.jpg.webp',
+    'medium': '/img/people/000/014/068/headshots/medium/489ca705f5.jpg.webp',
+  },
+};
 
 export const ShowSiloPeopleMappedMock: MediaCrew = {
   'cast': [
@@ -198,188 +207,6 @@ export const ShowSiloPeopleMappedMock: MediaCrew = {
       'name': 'Steve Zahn',
     },
   ],
-  'directors': [
-    {
-      'key': 'rhiannon-preece-towey',
-      'episodeCount': 10,
-      'jobs': [
-        'Script Supervisor',
-      ],
-      'name': 'Rhiannon Preece-Towey',
-    },
-    {
-      'key': 'bert',
-      'episodeCount': 5,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Bert',
-    },
-    {
-      'key': 'michael-dinner',
-      'episodeCount': 4,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Michael Dinner',
-    },
-    {
-      'key': 'morten-tyldum',
-      'episodeCount': 3,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Morten Tyldum',
-    },
-    {
-      'key': 'adam-bernstein-5c662b3b-7930-4ca7-82a4-b0342f518e01',
-      'episodeCount': 3,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Adam Bernstein',
-    },
-    {
-      'key': 'david-semel',
-      'episodeCount': 2,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'David Semel',
-    },
-    {
-      'key': 'bertie',
-      'episodeCount': 2,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Bertie',
-    },
-    {
-      'key': 'aric-avelino',
-      'episodeCount': 2,
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Aric Avelino',
-    },
-  ],
-  'writers': [
-    {
-      'key': 'hugh-howey',
-      'episodeCount': 17,
-      'jobs': [
-        'Book',
-      ],
-      'name': 'Hugh Howey',
-    },
-    {
-      'key': 'graham-yost',
-      'episodeCount': 3,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Graham Yost',
-    },
-    {
-      'key': 'cassie-pappas',
-      'episodeCount': 2,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Cassie Pappas',
-    },
-    {
-      'key': 'jessica-blaire-c7557156-391c-48b4-b128-8f7ef2d2a94b',
-      'episodeCount': 2,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Jessica Blaire',
-    },
-    {
-      'key': 'ingrid-escajeda',
-      'episodeCount': 2,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Ingrid Escajeda',
-    },
-    {
-      'key': 'jeffery-wang',
-      'episodeCount': 2,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Jeffery Wang',
-    },
-    {
-      'key': 'fred-golan',
-      'episodeCount': 2,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Fred Golan',
-    },
-    {
-      'key': 'remi-aubuchon',
-      'episodeCount': 1,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Remi Aubuchon',
-    },
-    {
-      'key': 'aric-avelino',
-      'episodeCount': 1,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Aric Avelino',
-    },
-    {
-      'key': 'lekethia-dalcoe',
-      'episodeCount': 1,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Lekethia Dalcoe',
-    },
-    {
-      'key': 'sal-calleros',
-      'episodeCount': 1,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Sal Calleros',
-    },
-    {
-      'key': 'jenny-dearmitt',
-      'episodeCount': 1,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Jenny DeArmitt',
-    },
-    {
-      'key': 'katherine-disavino',
-      'episodeCount': 1,
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Katherine DiSavino',
-    },
-  ],
-  'creators': [
-    {
-      'key': 'graham-yost',
-      'episodeCount': 17,
-      'jobs': [
-        'Creator',
-      ],
-      'name': 'Graham Yost',
-    },
-  ],
   'guestStars': [
     {
       'characterName': 'Allison Becker',
@@ -410,6 +237,192 @@ export const ShowSiloPeopleMappedMock: MediaCrew = {
       },
       'key': 'david-oyelowo',
       'name': 'David Oyelowo',
+    },
+  ],
+  'crew': [
+    {
+      'name': 'created by',
+      'members': [
+        {
+          'episodeCount': 17,
+          'headshot': GRAHAM_YOST_HEADSHOT,
+          'key': 'graham-yost',
+          'jobs': [
+            'Creator',
+            'Developer',
+          ],
+          'name': 'Graham Yost',
+        },
+        {
+          'episodeCount': 17,
+          'headshot': NO_HEADSHOT,
+          'key': 'hugh-howey',
+          'jobs': [
+            'Creator',
+          ],
+          'name': 'Hugh Howey',
+        },
+      ],
+    },
+    {
+      'name': 'directing',
+      'members': [
+        {
+          'episodeCount': 4,
+          'headshot': NO_HEADSHOT,
+          'key': 'michael-dinner',
+          'jobs': [
+            'Director',
+          ],
+          'name': 'Michael Dinner',
+        },
+        {
+          'episodeCount': 2,
+          'headshot': NO_HEADSHOT,
+          'key': 'david-semel',
+          'jobs': [
+            'Director',
+          ],
+          'name': 'David Semel',
+        },
+      ],
+    },
+    {
+      'name': 'writing',
+      'members': [
+        {
+          'episodeCount': 17,
+          'headshot': NO_HEADSHOT,
+          'key': 'hugh-howey',
+          'jobs': [
+            'Book',
+          ],
+          'name': 'Hugh Howey',
+        },
+        {
+          'episodeCount': 3,
+          'headshot': GRAHAM_YOST_HEADSHOT,
+          'key': 'graham-yost',
+          'jobs': [
+            'Writer',
+          ],
+          'name': 'Graham Yost',
+        },
+      ],
+    },
+    {
+      'name': 'production',
+      'members': [
+        {
+          'episodeCount': 17,
+          'headshot': NO_HEADSHOT,
+          'key': 'nina-jack',
+          'jobs': [
+            'Executive Producer',
+          ],
+          'name': 'Nina Jack',
+        },
+      ],
+    },
+    {
+      'name': 'art',
+      'members': [
+        {
+          'episodeCount': 10,
+          'headshot': NO_HEADSHOT,
+          'key': 'daniel-swingler',
+          'jobs': [
+            'Art Direction',
+          ],
+          'name': 'Daniel Swingler',
+        },
+      ],
+    },
+    {
+      'name': 'camera',
+      'members': [
+        {
+          'episodeCount': 6,
+          'headshot': NO_HEADSHOT,
+          'key': 'mark-patten',
+          'jobs': [
+            'Director of Photography',
+          ],
+          'name': 'Mark Patten',
+        },
+      ],
+    },
+    {
+      'name': 'costume & make-up',
+      'members': [
+        {
+          'episodeCount': 17,
+          'headshot': NO_HEADSHOT,
+          'key': 'louise-coles',
+          'jobs': [
+            'Hair Designer',
+            'Makeup Designer',
+          ],
+          'name': 'Louise Coles',
+        },
+      ],
+    },
+    {
+      'name': 'editing',
+      'members': [
+        {
+          'episodeCount': 10,
+          'headshot': NO_HEADSHOT,
+          'key': 'bill-ferwerda',
+          'jobs': [
+            'Colorist',
+          ],
+          'name': 'Bill Ferwerda',
+        },
+      ],
+    },
+    {
+      'name': 'sound',
+      'members': [
+        {
+          'episodeCount': 17,
+          'headshot': NO_HEADSHOT,
+          'key': 'nathan-robitaille',
+          'jobs': [
+            'Sound Designer',
+            'Supervising Sound Editor',
+          ],
+          'name': 'Nathan Robitaille',
+        },
+      ],
+    },
+    {
+      'name': 'stunts',
+      'members': [
+        {
+          'episodeCount': 10,
+          'headshot': NO_HEADSHOT,
+          'key': 'levan-doran',
+          'jobs': [
+            'Stunt Coordinator',
+          ],
+          'name': 'Levan Doran',
+        },
+      ],
+    },
+    {
+      'name': 'visual effects',
+      'members': [
+        {
+          'episodeCount': 10,
+          'headshot': NO_HEADSHOT,
+          'key': 'stefano-pepin',
+          'jobs': [
+            'Special Effects Supervisor',
+          ],
+          'name': 'Stefano Pepin',
+        },
+      ],
     },
   ],
 };

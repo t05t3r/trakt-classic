@@ -77,6 +77,13 @@ describe('mapToMediaCrew', () => {
     ]);
   });
 
+  it.each([undefined, null, {}])(
+    'should read a crew of %j as nobody',
+    (crew) => {
+      expect(mapToMediaCrew({ crew }).crew).toEqual([]);
+    },
+  );
+
   it('should throw on a missing response body', () => {
     expect(() => mapToMediaCrew(undefined)).toThrow(
       'People response body is missing',

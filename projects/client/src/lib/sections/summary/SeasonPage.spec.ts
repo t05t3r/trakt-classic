@@ -14,12 +14,12 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { server } from '$mocks/server.ts';
 import { SILO_SEASONS_URL } from '$mocks/data/shows/SILO_SEASONS_URL.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
+import { readActorGroups } from '$test/beds/summary/readActorGroups.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -122,14 +122,14 @@ describe('component: SeasonPage', () => {
   });
 
   describe('the info column', () => {
-    it('should follow the overview with the actors, the episodes, the comments, then the lists', async () => {
+    it('should follow the overview with the people, the episodes, the comments, then the lists', async () => {
       const { container } = renderPage();
 
-      await screen.findByRole('link', { name: 'Actors' });
+      await screen.findByRole('link', { name: 'People' });
 
       expect(
         [...container.querySelectorAll('section[id]')].map(({ id }) => id),
-      ).toEqual(['overview', 'actors', 'episodes', 'comments', 'lists']);
+      ).toEqual(['overview', 'people', 'episodes', 'comments', 'lists']);
     });
 
     it("should count the season's episodes in the sidebar", async () => {
@@ -230,11 +230,9 @@ describe('component: SeasonPage', () => {
       const { cast, guestStars } = ShowSiloPeopleMappedMock;
       renderPage();
 
-      const block = await screen.findByRole('region', { name: 'Actors' });
-
-      expect(await within(block).findByRole('tab', { selected: true }))
-        .toHaveTextContent(`Season Regulars ${cast.length}`);
-      expect(tabTexts(block)).toEqual([
+      expect(
+        await readActorGroups(`Actors: Season Regulars ${cast.length}`),
+      ).toEqual([
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);

@@ -7,10 +7,13 @@ import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mappe
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { tooltipOf } from '$test/beds/tooltip/tooltipOf.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -222,6 +225,17 @@ describe('SummaryInfo', () => {
     expect(icon).toHaveTextContent(/^$/);
     expect(follows(await entry('Lists'), icon)).toBe(true);
     expectDirectionalIcon(icon.querySelector('svg'));
+  });
+
+  it("should show an icon link's label as its tooltip, which lets the pointer through to the entry above", async () => {
+    stubClientRects();
+    setLayout('desktop');
+    renderInfo(SECTIONS_WITH_MORE);
+
+    const link = await entry('See all lists');
+
+    expect(await hoverTooltipLines(link)).toEqual(['See all lists']);
+    expect(tooltipOf(link)).toHaveStyle({ pointerEvents: 'none' });
   });
 
   // The current link's state colours the icon link right after it.

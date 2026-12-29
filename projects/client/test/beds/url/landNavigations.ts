@@ -2,6 +2,7 @@ import { goto } from '$app/navigation';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
+import { pageState } from '$test/mocks/pageState.svelte.ts';
 import { onTestFinished, vi } from 'vitest';
 
 type LandNavigationsParams = {
@@ -14,9 +15,10 @@ type LandNavigationsParams = {
 export function landNavigations(
   { onLanded = NOOP_FN, isFrameLater = false }: LandNavigationsParams = {},
 ): void {
-  vi.mocked(goto).mockImplementation(async (url) => {
+  vi.mocked(goto).mockImplementation(async (url, options) => {
     if (isFrameLater) await nextFrame();
     openAt(String(url));
+    pageState.current = options?.state ?? {};
     onLanded();
   });
   onTestFinished(() => {

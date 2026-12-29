@@ -1,4 +1,5 @@
 import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
+import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 
 export const EpisodeSiloPeopleMappedMock: MediaCrew = {
@@ -109,24 +110,112 @@ export const EpisodeSiloPeopleMappedMock: MediaCrew = {
       'name': 'Tim Robbins',
     },
   ],
-  'creators': [],
-  'directors': [
-    {
-      'key': 'morten-tyldum',
-      'jobs': [
-        'Director',
-      ],
-      'name': 'Morten Tyldum',
-    },
-  ],
-  'writers': [
-    {
-      'key': 'graham-yost',
-      'jobs': [
-        'Writer',
-      ],
-      'name': 'Graham Yost',
-    },
-  ],
   'guestStars': ShowSiloPeopleMappedMock.guestStars,
+  'crew': [
+    {
+      'name': 'directing',
+      'members': [
+        {
+          'headshot': {
+            'url': {
+              'thumb':
+                '/img/people/000/066/685/headshots/thumb/f473afb895.jpg.webp',
+              'full':
+                '/img/people/000/066/685/headshots/full/f473afb895.jpg.webp',
+              'medium':
+                '/img/people/000/066/685/headshots/medium/f473afb895.jpg.webp',
+            },
+          },
+          'key': 'morten-tyldum',
+          'jobs': [
+            'Director',
+          ],
+          'name': 'Morten Tyldum',
+        },
+      ],
+    },
+    {
+      'name': 'writing',
+      'members': [
+        {
+          'headshot': {
+            'url': {
+              'thumb':
+                '/img/people/000/014/068/headshots/thumb/489ca705f5.jpg.webp',
+              'full':
+                '/img/people/000/014/068/headshots/full/489ca705f5.jpg.webp',
+              'medium':
+                '/img/people/000/014/068/headshots/medium/489ca705f5.jpg.webp',
+            },
+          },
+          'key': 'graham-yost',
+          'jobs': [
+            'Writer',
+          ],
+          'name': 'Graham Yost',
+        },
+      ],
+    },
+    {
+      'name': 'camera',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'mark-patten',
+          'jobs': [
+            'Director of Photography',
+          ],
+          'name': 'Mark Patten',
+        },
+      ],
+    },
+    {
+      'name': 'crew',
+      'members': [
+        {
+          'headshot': {
+            'url': {
+              'thumb':
+                '/img/people/000/636/670/headshots/thumb/107fd4bccb.jpg.webp',
+              'full':
+                '/img/people/000/636/670/headshots/full/107fd4bccb.jpg.webp',
+              'medium':
+                '/img/people/000/636/670/headshots/medium/107fd4bccb.jpg.webp',
+            },
+          },
+          'key': 'levan-doran',
+          'jobs': [
+            'Stunts',
+          ],
+          'name': 'Levan Doran',
+        },
+      ],
+    },
+    {
+      'name': 'editing',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'hazel-baillie',
+          'jobs': [
+            'Editor',
+          ],
+          'name': 'Hazel Baillie',
+        },
+      ],
+    },
+    {
+      'name': 'stunts',
+      'members': [
+        {
+          'headshot': NO_HEADSHOT,
+          'key': 'kimberly-chiang',
+          'jobs': [
+            'Stunt Double',
+          ],
+          'name': 'Kimberly Chiang',
+        },
+      ],
+    },
+  ],
 };

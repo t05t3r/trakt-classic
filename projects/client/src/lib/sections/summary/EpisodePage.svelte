@@ -17,7 +17,7 @@
     stats,
     commentsStatus,
     crew,
-    castStatus,
+    peopleStatus,
     ratings: episodeRatings,
     earliestReleaseDate,
     episodes,
@@ -72,7 +72,7 @@
         current: episodeNumber,
       }),
     }}
-    cast={$castStatus}
+    people={$peopleStatus}
     lists={{
       status: $listsStatus,
       count: $listsCount,

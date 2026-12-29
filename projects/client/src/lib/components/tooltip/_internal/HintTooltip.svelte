@@ -3,25 +3,34 @@
   import { onMount } from 'svelte';
   import TooltipDetail from '../TooltipDetail.svelte';
   import type { HintTooltipProps } from './HintTooltipProps.ts';
+  import { toShownAnchor } from './toShownAnchor.ts';
 
   const { element, hint, isTapped, ondismiss }: HintTooltipProps = $props();
   const id = $props.id();
 
+  const anchor = $derived(toShownAnchor(element));
   const isPassedThrough = $derived(hint.isPassThrough && !isTapped);
   // iOS Safari sends a tap's click on to the document only from what looks clickable.
   const cursor = $derived(isTapped ? 'pointer' : undefined);
+
+  // A hint around a link describes the link, as its element may have no role.
+  const toDescribed = () => {
+    if (!hint.opensOnFocusWithin) return element;
+    return element.querySelector('a[href]:not([tabindex="-1"])') ?? element;
+  };
 
   // Opened once mounted, since bits-ui tracks only a tooltip it sees opening.
   let isOpen = $state(false);
 
   onMount(() => {
     isOpen = true;
-    element.setAttribute('aria-describedby', id);
+    const described = toDescribed();
+    described.setAttribute('aria-describedby', id);
 
     return () => {
       // The element may have taken a description of its own by now.
-      if (element.getAttribute('aria-describedby') !== id) return;
-      element.removeAttribute('aria-describedby');
+      if (described.getAttribute('aria-describedby') !== id) return;
+      described.removeAttribute('aria-describedby');
     };
   });
 </script>
@@ -45,6 +54,7 @@
         class="trakt-tooltip"
         side={hint.side ?? 'top'}
         sideOffset={8}
+        customAnchor={anchor}
         interactOutsideBehavior="defer-otherwise-close"
       >
         {#snippet child({ wrapperProps, props })}

@@ -1,7 +1,7 @@
 import { SILO_SEASON_ALL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_ALL_LISTS_URL.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
-import { SILO_SEASON_CAST_GROUPS } from '$mocks/data/summary/seasons/silo/SILO_SEASON_CAST_GROUPS.ts';
+import { SILO_SEASON_PEOPLE_GROUPS } from '$mocks/data/summary/seasons/silo/SILO_SEASON_PEOPLE_GROUPS.ts';
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
 import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
@@ -140,12 +140,12 @@ describe('store: useSeason', () => {
   });
 
   describe('people', () => {
-    it('should read its own cast', async () => {
-      const { castStatus } = await renderSeason();
+    it('should read its own people', async () => {
+      const { peopleStatus } = await renderSeason();
 
-      const ready = await nextOf(castStatus, 'ready');
+      const ready = await nextOf(peopleStatus, 'ready');
 
-      expect(ready.data).toEqual(SILO_SEASON_CAST_GROUPS);
+      expect(ready.data).toEqual(SILO_SEASON_PEOPLE_GROUPS);
     });
   });
 

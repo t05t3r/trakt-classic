@@ -7,6 +7,8 @@ type PopoverBaseProps = {
   side?: 'top' | 'bottom';
   // Left out, it stands centred on its trigger or anchor.
   align?: 'start' | 'end';
+  // Aligned to the end, the panel stops short of its trigger's end by that trigger's padding.
+  isEndInset?: boolean;
   // `'flush'` gives the content the whole box, at its full width.
   variant?: 'default' | 'flush';
   // A CSS length in place of the shared `--popover-width`; the panel is portalled, so a parent's value never reaches it.

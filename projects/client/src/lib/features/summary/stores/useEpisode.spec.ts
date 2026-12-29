@@ -1,7 +1,7 @@
 import { SILO_EPISODE_ALL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_ALL_LISTS_URL.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
-import { SILO_EPISODE_CAST_GROUPS } from '$mocks/data/summary/episodes/silo/SILO_EPISODE_CAST_GROUPS.ts';
+import { SILO_EPISODE_PEOPLE_GROUPS } from '$mocks/data/summary/episodes/silo/SILO_EPISODE_PEOPLE_GROUPS.ts';
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_EPISODE_PARAMS } from '$mocks/data/shows/SILO_EPISODE_PARAMS.ts';
 import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
@@ -235,12 +235,12 @@ describe('store: useEpisode', () => {
   });
 
   describe('people', () => {
-    it('should read its own cast', async () => {
-      const { castStatus } = await renderEpisode();
+    it('should read its own people', async () => {
+      const { peopleStatus } = await renderEpisode();
 
-      const ready = await nextOf(castStatus, 'ready');
+      const ready = await nextOf(peopleStatus, 'ready');
 
-      expect(ready.data).toEqual(SILO_EPISODE_CAST_GROUPS);
+      expect(ready.data).toEqual(SILO_EPISODE_PEOPLE_GROUPS);
     });
   });
 

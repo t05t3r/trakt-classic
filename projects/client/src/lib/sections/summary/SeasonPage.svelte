@@ -21,7 +21,7 @@
     ratings: seasonRatings,
     stats,
     commentsStatus,
-    castStatus,
+    peopleStatus,
     episodesStatus,
     episodeCount,
     progressStatus,
@@ -51,7 +51,7 @@
       label: countText.word({ count: $episodeCount, unit: 'episodesTitle' }),
       count: $episodeCount,
       content: episodesContent,
-      after: 'actors',
+      after: 'people',
     },
   ]);
 </script>
@@ -93,7 +93,7 @@
         current: seasonNumber,
       }),
     }}
-    cast={$castStatus}
+    people={$peopleStatus}
     lists={{
       status: $listsStatus,
       count: $listsCount,

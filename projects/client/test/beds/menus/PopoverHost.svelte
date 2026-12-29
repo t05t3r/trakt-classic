@@ -2,8 +2,11 @@
   import Popover from '$lib/components/menus/Popover.svelte';
   import type { PopoverProps } from '$lib/components/menus/_internal/PopoverProps.ts';
 
-  const { side, align, variant, width, isAnchored = false }:
-    & Pick<PopoverProps, 'side' | 'align' | 'variant' | 'width'>
+  const { side, align, isEndInset, variant, width, isAnchored = false }:
+    & Pick<
+      PopoverProps,
+      'side' | 'align' | 'isEndInset' | 'variant' | 'width'
+    >
     // Puts it on the "Scores" group its trigger stands in, not on the trigger.
     & { isAnchored?: boolean } = $props();
 
@@ -17,6 +20,7 @@
     label="Your rating"
     {side}
     {align}
+    {isEndInset}
     {variant}
     {width}
     anchor={isAnchored ? scores : undefined}

@@ -2,23 +2,24 @@ import * as m from '$lib/features/i18n/messages.ts';
 import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
 import type { MediaStudio } from '$lib/requests/models/MediaStudio.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
+import type { PersonOrigin } from '$lib/requests/models/PersonOrigin.ts';
 import type { StatsRow } from '$lib/sections/summary/StatsRow.ts';
-import { DIRECTOR_JOB } from './DIRECTOR_JOB.ts';
+import { toCrewRows } from './toCrewRows.ts';
 import { toDayValues } from './toDayValues.ts';
 import { toMediaMetaRows } from './toMediaMetaRows.ts';
-import { toPeopleOnJob } from './toPeopleOnJob.ts';
 import { toRuntimeValues } from './toRuntimeValues.ts';
-import { toWriterValues } from './toWriterValues.ts';
 
 type MovieStatsInput = {
   movie: MovieEntry;
-  crew: MediaCrew;
+  crew: MediaCrew['crew'];
   studios: ReadonlyArray<MediaStudio>;
 };
 
 export function toMovieStatsRows(
   { movie, crew, studios }: MovieStatsInput,
 ): ReadonlyArray<StatsRow> {
+  const origin: PersonOrigin = { type: 'movie', id: movie.id };
+
   return [
     {
       key: 'released',
@@ -30,16 +31,7 @@ export function toMovieStatsRows(
       label: m.header_runtime(),
       values: toRuntimeValues(movie.runtime),
     },
-    {
-      key: 'director',
-      label: m.header_director(),
-      values: toPeopleOnJob(crew.directors, DIRECTOR_JOB),
-    },
-    {
-      key: 'writers',
-      label: m.header_writers(),
-      values: toWriterValues(crew.writers),
-    },
+    ...toCrewRows({ crew, origin }),
     ...toMediaMetaRows({ media: movie, studios }),
   ];
 }
