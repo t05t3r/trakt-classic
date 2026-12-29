@@ -34,6 +34,6 @@ export const listSummaryQuery = defineQuery({
   dependencies: ({ list }) => getListDependencies(list),
   request: listSummaryRequest,
   mapper: (response) => mapToMediaListSummary(response.body),
-  schema: MediaListSummarySchema,
+  schema: MediaListSummarySchema.nullable(),
   ttl: LIST_TTL,
 });

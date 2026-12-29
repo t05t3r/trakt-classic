@@ -17,7 +17,7 @@ const NOBODY: MediaCrew = { cast: [], guestStars: [], crew: [] };
 
 function titlePeopleQuery(
   address: TitleAddress,
-): CreateQueryOptions<MediaCrew, Error> {
+): CreateQueryOptions<MediaCrew | null, Error> {
   switch (address.type) {
     case 'movie':
       return moviePeopleQuery(address);
@@ -46,9 +46,7 @@ export function useTitlePeople(address$: Observable<TitleAddress>): {
       map(({ read, result }) =>
         toSectionStatus({
           result,
-          // Only a movie's answer with no body reads as null; the other reads throw on one.
-          select: (answer: MediaCrew | null) =>
-            toPeopleGroups(read.type, answer ?? NOBODY),
+          select: (answer) => toPeopleGroups(read.type, answer ?? NOBODY),
           isEmpty: hasNobody,
         })
       ),

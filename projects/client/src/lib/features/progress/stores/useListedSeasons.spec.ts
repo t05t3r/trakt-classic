@@ -20,6 +20,7 @@ import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderReads } from '$test/beds/store/renderReads.ts';
@@ -233,29 +234,13 @@ describe('store: useListedSeasons', () => {
     });
   });
 
-  it('should list the seasons with no Target when the seasons answer no body', async () => {
-    server.use(
-      http.get(SILO_SEASONS_URL, () => new HttpResponse(null, { status: 204 })),
-    );
+  it('should read as an error when the seasons answer no content', async () => {
+    server.use(http.get(SILO_SEASONS_URL, noContent));
 
-    const status = await readSiloSettled();
-
-    expect(status).toEqual({
-      kind: 'ready',
-      data: [
-        {
-          progress: SEASON_ONE,
-          target: undefined,
-          isHidden: false,
-          hides: undefined,
-        },
-        {
-          progress: SEASON_TWO,
-          target: undefined,
-          isHidden: false,
-          hides: undefined,
-        },
-      ],
+    expect(await readSiloSettled()).toEqual({
+      kind: 'error',
+      isRateLimited: false,
+      retry: expect.any(Function),
     });
   });
 

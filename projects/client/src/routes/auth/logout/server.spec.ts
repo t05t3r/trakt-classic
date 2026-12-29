@@ -7,6 +7,7 @@ import { server } from '$mocks/server.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
 import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -43,7 +44,7 @@ describe('POST /auth/logout', () => {
         async ({ request }) => {
           userAgents.push(request.headers.get('user-agent'));
           revokeBodies.push(await request.json());
-          return new HttpResponse(null, { status: 204 });
+          return noContent();
         },
       ),
     );

@@ -26,6 +26,6 @@ export const showSummaryQuery = defineQuery({
   dependencies: (params) => [params.slug],
   request: showSummaryRequest,
   mapper: (response) => mapToShowEntry(response.body),
-  schema: ShowEntrySchema,
+  schema: ShowEntrySchema.nullable(),
   ttl: time.hours(3),
 });

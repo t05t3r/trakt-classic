@@ -17,9 +17,10 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { z } from 'zod';
+import { z, type ZodType } from 'zod';
 import { defineInfiniteQuery, defineQuery } from './defineQuery.ts';
 import { useAllPagesInfiniteQuery } from './_internal/useAllPagesInfiniteQuery.ts';
+import { hasFetchStatus } from './hasFetchStatus.ts';
 
 type PagedResult = {
   data?: unknown;
@@ -201,5 +202,32 @@ describe('invalidations given by params', () => {
 
     expect(urls.at(1)).toBe(urls.at(0));
     expect(urls.at(2)).not.toBe(urls.at(0));
+  });
+});
+
+describe('defineQuery: an answer with no content', () => {
+  const specEmptyQuery = <TOutput extends ZodType>(schema: TOutput) =>
+    defineQuery({
+      key: 'defineQuerySpecEmpty',
+      invalidations: [],
+      dependencies: [],
+      request: () => Promise.resolve({ status: 204, body: undefined }),
+      mapper: () => {
+        throw new Error('An answer with no content reached the mapper');
+      },
+      schema,
+      ttl: null,
+    });
+
+  it('should read as null when the schema accepts null', async () => {
+    expect(await specEmptyQuery(z.string().nullable())().execute()).toBeNull();
+  });
+
+  it('should fail when the schema does not accept null', async () => {
+    const failure = specEmptyQuery(z.string())().execute();
+
+    await expect(failure).rejects.toSatisfy((error) =>
+      hasFetchStatus(error, 204)
+    );
   });
 });

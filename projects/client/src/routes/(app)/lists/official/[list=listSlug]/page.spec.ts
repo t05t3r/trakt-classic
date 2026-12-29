@@ -15,6 +15,7 @@ import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { http, HttpResponse, type HttpResponseResolver } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -98,7 +99,7 @@ describe('load: official List', () => {
   });
 
   it('should raise a 404 for a List the API answers with no content', async () => {
-    serveSlugSummary(() => new HttpResponse(null, { status: 204 }));
+    serveSlugSummary(noContent);
 
     expect(await httpErrorStatus(runSlugLoad)).toBe(404);
   });

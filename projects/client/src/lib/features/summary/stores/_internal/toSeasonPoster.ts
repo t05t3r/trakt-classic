@@ -7,7 +7,7 @@ import { isUnsettled } from './isUnsettled.ts';
 
 type SeasonPosterInput = {
   season: number;
-  show: ShowEntry | undefined;
+  show: ShowEntry | Nil;
   // Read for the season's own show; undefined until then.
   seasons: QueryObserverResult<ReadonlyArray<Season>> | undefined;
 };

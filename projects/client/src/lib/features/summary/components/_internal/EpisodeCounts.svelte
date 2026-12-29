@@ -4,7 +4,6 @@
   import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
   import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
   import { useQuery } from '$lib/features/query/useQuery.ts';
-  import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
   import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
   import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
@@ -33,9 +32,8 @@
 
   const status = $derived(toSectionStatus({ result: $stats }));
 
-  // An answer with no content lands as null, though the query's type leaves that out.
   const toFigure = (name: 'watchers' | 'plays' | 'lists') =>
-    toKnownFigure(status, (data: EpisodeStats | null) => data?.[name] ?? null);
+    toKnownFigure(status, (data) => data[name]);
 
   const commentsHref = $derived(
     UrlBuilder.titleComments(

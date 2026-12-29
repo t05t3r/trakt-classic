@@ -68,7 +68,7 @@ function createUseUserInstance() {
 
   return {
     user: userQuerySignal,
-    settings: userQuerySignal.pipe(map((query) => query.data)),
+    settings: userQuerySignal.pipe(map((query) => query.data ?? undefined)),
     history,
     historyStatus,
     ratings: ratingsQuerySignal.pipe(map((query) => query.data)),

@@ -28,6 +28,6 @@ export const moviePeopleQuery = defineQuery({
   dependencies: (params) => [params.slug],
   request: moviePeopleRequest,
   mapper: (response) => mapToMediaCrew(response.body),
-  schema: MediaCrewSchema,
+  schema: MediaCrewSchema.nullable(),
   ttl: time.hours(12),
 });

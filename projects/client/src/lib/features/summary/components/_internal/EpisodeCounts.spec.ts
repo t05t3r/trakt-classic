@@ -18,9 +18,10 @@ import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import EpisodeCounts from './EpisodeCounts.svelte';
 import type { EpisodeCountsProps } from './EpisodeCountsProps.ts';
@@ -166,12 +167,7 @@ describe('component: EpisodeCounts', () => {
     {
       answer: 'come with no content',
       serve: () =>
-        server.use(
-          http.get(
-            SILO_SEASON_EPISODE_STATS_URL,
-            () => new HttpResponse(null, { status: 204 }),
-          ),
-        ),
+        server.use(http.get(SILO_SEASON_EPISODE_STATS_URL, noContent)),
     },
   ])(
     'should dash the counts of the stats, and not the comments, with no retry and no message, when they $answer',

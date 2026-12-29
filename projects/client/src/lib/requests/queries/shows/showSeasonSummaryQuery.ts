@@ -32,6 +32,6 @@ export const showSeasonSummaryQuery = defineQuery({
   dependencies: (params) => [params.slug, params.season],
   request: showSeasonSummaryRequest,
   mapper: (response) => mapToSeason(response.body),
-  schema: SeasonSchema,
+  schema: SeasonSchema.nullable(),
   ttl: time.hours(3),
 });

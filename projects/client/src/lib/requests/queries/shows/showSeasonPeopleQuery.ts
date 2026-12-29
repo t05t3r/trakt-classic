@@ -20,6 +20,6 @@ export const showSeasonPeopleQuery = defineQuery({
   dependencies: (params) => [params.slug, params.season],
   request: showSeasonPeopleRequest,
   mapper: (response) => mapToMediaCrew(response.body),
-  schema: MediaCrewSchema,
+  schema: MediaCrewSchema.nullable(),
   ttl: time.hours(12),
 });

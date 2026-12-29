@@ -84,7 +84,7 @@ const showsOf = (address$: Observable<TitleAddress>): Observable<ShowParams> =>
 
 function useAddressed(
   address$: Observable<TitleAddress>,
-): Observable<Addressed | undefined> {
+): Observable<Addressed | Nil> {
   const movieFor = useReadFor(
     ofAddressType(address$, 'movie'),
     movieSummaryQuery,
@@ -100,7 +100,7 @@ function useAddressed(
   );
 
   return address$.pipe(
-    switchMap((address): Observable<Addressed | undefined> => {
+    switchMap((address): Observable<Addressed | Nil> => {
       const { type } = address;
       const show$ = showFor(toShowParams(address)).pipe(
         map((read) => read?.data),
@@ -136,7 +136,7 @@ function useAddressed(
 
 type TitleStreams = {
   address$: Observable<TitleAddress>;
-  addressed$: Observable<Addressed | undefined>;
+  addressed$: Observable<Addressed | Nil>;
 };
 
 function useTitleStreams(params: UseTitleParams): TitleStreams {
@@ -193,7 +193,7 @@ export function useTitle(params: UseTitleParams): {
               })),
             );
           default:
-            return of(title);
+            return of(title ?? undefined);
         }
       }),
     ),

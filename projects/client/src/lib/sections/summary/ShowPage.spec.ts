@@ -15,6 +15,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -111,12 +112,7 @@ describe('component: ShowPage', () => {
   it('should drop the Recent Episodes section and its sidebar link when nothing has aired', async () => {
     setLayout('desktop');
     openAt(`/shows/${SILO_SLUG}`);
-    server.use(
-      http.get(
-        SILO_LAST_EPISODE_URL,
-        () => new HttpResponse(null, { status: 204 }),
-      ),
-    );
+    server.use(http.get(SILO_LAST_EPISODE_URL, noContent));
     const { container } = renderPage();
     await screen.findByRole('link', { name: 'People' });
 

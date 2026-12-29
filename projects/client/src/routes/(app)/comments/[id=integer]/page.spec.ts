@@ -10,6 +10,7 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { waitFor } from '@testing-library/svelte';
@@ -104,6 +105,16 @@ describe('load: a comment', () => {
           type: 'list',
           list: ForeignListSummaryResponseMock,
         }),
+    },
+    {
+      name: 'a 404 for a comment that comes with no content',
+      status: 404,
+      serve: () => recordSearches(urlOf(TOP_ID), noContent),
+    },
+    {
+      name: 'a 404 for a title that comes with no content',
+      status: 404,
+      serve: () => serveItem(TOP_ID, noContent),
     },
     {
       name: 'the status of a comment read that failed',

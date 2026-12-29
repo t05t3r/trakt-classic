@@ -11,6 +11,7 @@ import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { noContent } from '$test/beds/request/noContent.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { HttpResponse } from 'msw';
@@ -301,7 +302,7 @@ describe('section: DashboardPage', () => {
   });
 
   it('should leave the hero without a poster wall when Up Next and the Watchlist are empty', async () => {
-    serveUpNext(() => new HttpResponse(null, { status: 204 }));
+    serveUpNext(noContent);
     servePaged({ url: WATCHLIST_URL, body: [] });
     const container = await renderPage();
 
