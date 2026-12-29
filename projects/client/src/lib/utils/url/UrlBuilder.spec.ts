@@ -1,6 +1,8 @@
 import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
 import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
 import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
+import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
+import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
 import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
@@ -119,6 +121,25 @@ describe('util: UrlBuilder', () => {
         '/people/joseph-kosinski',
       );
     });
+
+    it.each(
+      [
+        {
+          from: { ...HERETIC, department: 'directing' },
+          search: 'movie=916302&department=directing',
+        },
+        {
+          from: { ...SILO, department: 'created-by' },
+          search: 'show=180770&department=created-by',
+        },
+      ] as const,
+    )(
+      'should carry the $from.type and the Department the link stands under',
+      ({ from, search }) => {
+        expect(UrlBuilder.people('graham-yost', from))
+          .toBe(`/people/graham-yost?${search}`);
+      },
+    );
 
     it('should type the path as a person path', () => {
       expectTypeOf(UrlBuilder.people).returns
@@ -588,6 +609,27 @@ describe('util: UrlBuilder', () => {
   describe('title comments', () => {
     it.each(TITLES)("should point at $path's comments", ({ title, path }) => {
       expect(UrlBuilder.titleComments(title)).toBe(`${path}/comments`);
+    });
+  });
+
+  describe('title people', () => {
+    it.each(TITLES)("should point at $path's people", ({ title, path }) => {
+      expect(UrlBuilder.titlePeople(title)).toBe(`${path}/people`);
+    });
+
+    it.each(TITLES)(
+      "should put a Department in the search of $path's people",
+      ({ title, path }) => {
+        expect(UrlBuilder.titlePeople(title, 'guest-stars'))
+          .toBe(`${path}/people?department=guest-stars`);
+      },
+    );
+
+    it('should keep the path literal in its type', () => {
+      expectTypeOf(UrlBuilder.titlePeople(UrlBuilder.movie('heretic-2024')))
+        .toEqualTypeOf<
+          `/movies/${string}/people` | `/movies/${string}/people?${string}`
+        >();
     });
   });
 

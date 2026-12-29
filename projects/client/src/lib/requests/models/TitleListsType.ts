@@ -20,3 +20,8 @@ export const TitleListsSegmentSchema = TitleListsTypeSchema.exclude([
 ]);
 
 export type TitleListsSegment = z.infer<typeof TitleListsSegmentSchema>;
+
+// A title's Lists block shows one type at a time, so it has no All.
+export const BlockListsTypeSchema = TitleListsTypeSchema.exclude(['all']);
+
+export type BlockListsType = z.infer<typeof BlockListsTypeSchema>;

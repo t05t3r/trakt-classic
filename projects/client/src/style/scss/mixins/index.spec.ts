@@ -663,17 +663,32 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should draw a thin scrollbar, with the standard properties where the WebKit ones are missing', async () => {
+  // Shown, the standard bar has a thumb of its own.
+  const shownScrollbar = (selector: string) =>
+    [
+      `${selector}{--scrollbar-track: var(--color-scrollbar-track);`,
+      '--scrollbar-thumb: var(--color-scrollbar-thumb);',
+      '--scrollbar-thumb-hover: var(--color-scrollbar-thumb-hover)}',
+      '@supports not selector(::-webkit-scrollbar){',
+      `${selector}{--scrollbar-thumb: var(--color-scrollbar-thumb-standard)}}`,
+    ].join('');
+
+  it('should draw a thin scrollbar, clear until a mouse is over its scroller or a focus shows in it', async () => {
     expect(await compileRule('@include thin-scrollbar;')).toBe(
       [
+        'a{--scrollbar-track: transparent;--scrollbar-thumb: transparent;',
+        '--scrollbar-thumb-hover: transparent}',
+        '@media(hover: hover)and (pointer: fine){',
+        `${shownScrollbar('a:hover')}}`,
+        shownScrollbar('a:is(:focus-visible,:has(:global(:focus-visible)))'),
         'a::-webkit-scrollbar{width:var(--ni-6);height:var(--ni-6)}',
         'a::-webkit-scrollbar-track{border-radius:var(--border-radius-xs);',
-        'background:var(--color-scrollbar-track)}',
+        'background:var(--scrollbar-track)}',
         'a::-webkit-scrollbar-thumb{border-radius:var(--border-radius-xs);',
-        'background:var(--color-scrollbar-thumb)}',
-        'a::-webkit-scrollbar-thumb:hover{background:var(--color-scrollbar-thumb-hover)}',
+        'background:var(--scrollbar-thumb)}',
+        'a::-webkit-scrollbar-thumb:hover{background:var(--scrollbar-thumb-hover)}',
         '@supports not selector(::-webkit-scrollbar){a{scrollbar-width:thin;',
-        'scrollbar-color:var(--color-scrollbar-thumb-standard) var(--color-scrollbar-track)}}',
+        'scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track)}}',
       ].join(''),
     );
   });

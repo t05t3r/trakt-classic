@@ -3,6 +3,7 @@ import { expectCommentsAtOwnPath } from '$test/beds/summary/expectCommentsAtOwnP
 import { SILO_COMMENTS_URL } from '$mocks/data/shows/SILO_COMMENTS_URL.ts';
 import { expectOverviewHeading } from '$test/beds/summary/expectOverviewHeading.ts';
 import { expectSidebarListsCount } from '$test/beds/summary/expectSidebarListsCount.ts';
+import { readActorGroups } from '$test/beds/summary/readActorGroups.ts';
 import { SILO_ALL_LISTS_URL } from '$mocks/data/shows/SILO_ALL_LISTS_URL.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
@@ -13,12 +14,11 @@ import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
-import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -65,20 +65,20 @@ describe('component: ShowPage', () => {
     await expectOverviewHeading();
   });
 
-  describe('the actors', () => {
-    it('should follow Recent Episodes with the Actors section in the sidebar', async () => {
+  describe('the people', () => {
+    it('should follow Recent Episodes with the People section in the sidebar', async () => {
       setLayout('desktop');
       openAt(`/shows/${SILO_SLUG}`);
       const { container } = renderPage();
 
-      expect(await screen.findByRole('link', { name: 'Actors' }))
-        .toHaveAttribute('href', '#actors');
+      expect(await screen.findByRole('link', { name: 'People' }))
+        .toHaveAttribute('href', '#people');
       expect(
         [...container.querySelectorAll('section[id]')].map(({ id }) => id),
       ).toEqual([
         'overview',
         'recent-episodes',
-        'actors',
+        'people',
         'seasons',
         'comments',
         'lists',
@@ -90,22 +90,20 @@ describe('component: ShowPage', () => {
       openAt(`/shows/${SILO_SLUG}`);
       renderPage();
 
-      const block = await screen.findByRole('region', { name: 'Actors' });
-
-      await within(block).findAllByRole('tab');
-      expect(tabTexts(block)).toEqual(['Series Regulars 13', 'Guest Stars 2']);
+      expect(await readActorGroups('Actors: Series Regulars 13'))
+        .toEqual(['Series Regulars 13', 'Guest Stars 2']);
     });
 
-    it('should land on the Actors section when the URL opens on it', async () => {
+    it('should land on the People section when the URL opens on it', async () => {
       setLayout('desktop');
-      openAt(`/shows/${SILO_SLUG}#actors`);
+      openAt(`/shows/${SILO_SLUG}#people`);
       const scroll = stubScrollIntoView();
       const { container } = renderPage();
 
-      await screen.findByRole('region', { name: 'Actors' });
+      await screen.findByRole('region', { name: 'People' });
 
       expect(scroll.mock.contexts.at(0)).toBe(
-        container.querySelector('#actors'),
+        container.querySelector('#people'),
       );
     });
   });
@@ -120,7 +118,7 @@ describe('component: ShowPage', () => {
       ),
     );
     const { container } = renderPage();
-    await screen.findByRole('link', { name: 'Actors' });
+    await screen.findByRole('link', { name: 'People' });
 
     await waitFor(() =>
       expect(container.querySelector('section#recent-episodes')).toBeNull()

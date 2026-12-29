@@ -102,17 +102,26 @@
     if (tapped && readHint(tapped)?.keepOpenOnPress) show(tapped, true);
   };
 
+  // Its own focus or, where its hint asks for it, that of the link inside it.
+  const takesFocus = (element: HTMLElement, target: Element) =>
+    target === element ||
+    (readHint(element)?.opensOnFocusWithin && element.contains(target));
+
   const trackFocus = ({ target }: FocusEvent) => {
+    if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
+
     const hinted = closestHinted(target);
-    // Only the focused element matches, so a link inside a hinted box opens nothing.
-    if (!hinted?.matches(':focus-visible')) return;
+    if (!hinted || !takesFocus(hinted, target)) return;
 
     show(hinted);
     focusFrame = requestAnimationFrame(() => (focusFrame = 0));
   };
 
   const trackBlur = ({ target }: FocusEvent) => {
-    if (target === shownHinted()) hide();
+    const element = shownHinted();
+    if (element && target instanceof Element && takesFocus(element, target)) {
+      hideHint(element);
+    }
   };
 
   onMount(() => () => {

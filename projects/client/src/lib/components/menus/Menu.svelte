@@ -2,11 +2,9 @@
   import { getDocumentDirection } from '$lib/utils/intl/getDocumentDirection.ts';
   import { DropdownMenu } from 'bits-ui';
   import type { MenuProps } from './_internal/MenuProps.ts';
+  import { toCollisionPadding } from './_internal/toCollisionPadding.ts';
   import { INERT_TRIGGER_PROPS } from './INERT_TRIGGER_PROPS.ts';
   import { holdOpenFlyout } from './openFlyouts.ts';
-  import { VIEWPORT_GAP } from './VIEWPORT_GAP.ts';
-
-  const END_INSET = 5;
 
   const {
     label,
@@ -23,16 +21,6 @@
   // trigger's aria-controls names.
   const id = $props.id();
   const dir = getDocumentDirection();
-
-  // The end inset is a margin inside the box bits-ui places, so it is part of the gap already.
-  const endPadding = $derived(
-    isEndInset && align === 'end' ? VIEWPORT_GAP - END_INSET : VIEWPORT_GAP,
-  );
-  const collisionPadding = $derived(
-    dir === 'rtl'
-      ? { left: endPadding, right: VIEWPORT_GAP }
-      : { left: VIEWPORT_GAP, right: endPadding },
-  );
 
   let open = $state(false);
   let triggerRef = $state<HTMLElement | null>(null);
@@ -75,7 +63,7 @@
       {id}
       aria-label={label}
       {align}
-      {collisionPadding}
+      collisionPadding={toCollisionPadding({ dir, align, isEndInset })}
       {dir}
       onInteractOutside={() => (closedOutside = true)}
       onCloseAutoFocus={settleFocus}

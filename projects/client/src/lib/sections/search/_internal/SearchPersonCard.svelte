@@ -13,7 +13,7 @@
 </script>
 
 {#snippet image()}
-  <LazyImage src={person.headshot.url.thumb} alt="" kind="poster" />
+  <LazyImage src={person.headshot.url.thumb} alt="" kind="person" />
 {/snippet}
 
 {#snippet chips()}

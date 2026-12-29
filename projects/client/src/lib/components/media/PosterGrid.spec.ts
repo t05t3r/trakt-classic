@@ -101,6 +101,12 @@ describe('component: PosterGrid', () => {
     expect(grid).toHaveAttribute('data-gaps', 'rows');
   });
 
+  it('should mark a grid that keeps its gutters on phones', () => {
+    const { grid } = renderGrid({ phoneDivider: 'gutter' });
+
+    expect(grid).toHaveAttribute('data-phone-divider', 'gutter');
+  });
+
   // Stacking the rows flush on phones is CSS keyed on this mark.
   it('should mark a grid whose rows sit flush on phones', () => {
     const { grid } = renderGrid({ phoneGaps: 'none' });

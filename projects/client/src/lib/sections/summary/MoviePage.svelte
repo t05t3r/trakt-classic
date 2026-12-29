@@ -12,7 +12,7 @@
     collection,
     stats,
     commentsStatus,
-    castStatus,
+    peopleStatus,
     crew,
     studios,
     ratings: movieRatings,
@@ -50,7 +50,7 @@
       overview: $movie.overview,
       trailer: $movie.trailer,
     }}
-    cast={$castStatus}
+    people={$peopleStatus}
     lists={{
       status: $listsStatus,
       count: $listsCount,

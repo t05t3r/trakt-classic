@@ -102,6 +102,17 @@ describe('component: SearchPanelRow', () => {
     expect(tags()).toEqual(expected);
   });
 
+  it.each([
+    { name: "a person's image", row: HUGH, kind: 'person' },
+    { name: "a title's image", row: SILO, kind: 'poster' },
+    { name: "a list's image", row: QUEUE, kind: 'poster' },
+  ])('should draw $name as a $kind', ({ row, kind }) => {
+    renderRow(row);
+
+    expect(link().querySelector('.trakt-lazy-image'))
+      .toHaveAttribute('data-kind', kind);
+  });
+
   it("should put the day of a birthday on the accent, before the person's chips", () => {
     renderRow({ ...HUGH, birthday: new Date(1960, 8, 9) });
 

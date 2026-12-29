@@ -5,7 +5,7 @@ import { HERETIC_RELATED_URL } from '$mocks/data/movies/HERETIC_RELATED_URL.ts';
 import { MovieHereticRelatedMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticRelatedMappedMock.ts';
 import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
 import { MATRIX_SUMMARY_URL } from '$mocks/data/movies/MATRIX_SUMMARY_URL.ts';
-import { HERETIC_CAST_GROUPS } from '$mocks/data/summary/movies/heretic/HERETIC_CAST_GROUPS.ts';
+import { HERETIC_PEOPLE_GROUPS } from '$mocks/data/summary/movies/heretic/HERETIC_PEOPLE_GROUPS.ts';
 import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETIC_LISTS_BY_TYPE.ts';
 import { HereticCollectionListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticCollectionListsResponseMock.ts';
 import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
@@ -188,12 +188,12 @@ describe('store: useMovie', () => {
     });
   });
   describe('people', () => {
-    it('should read its own cast', async () => {
-      const { castStatus } = await renderMovie();
+    it('should read its own people', async () => {
+      const { peopleStatus } = await renderMovie();
 
-      const ready = await nextOf(castStatus, 'ready');
+      const ready = await nextOf(peopleStatus, 'ready');
 
-      expect(ready.data).toEqual(HERETIC_CAST_GROUPS);
+      expect(ready.data).toEqual(HERETIC_PEOPLE_GROUPS);
     });
   });
 

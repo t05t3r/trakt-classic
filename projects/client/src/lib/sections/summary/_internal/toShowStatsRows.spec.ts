@@ -1,4 +1,5 @@
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 import { ShowSiloStudiosMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloStudiosMappedMock.ts';
@@ -7,7 +8,7 @@ import { toShowStatsRows } from './toShowStatsRows.ts';
 
 const SILO = {
   show: ShowSiloMappedMock,
-  crew: ShowSiloPeopleMappedMock,
+  crew: ShowSiloPeopleMappedMock.crew,
   studios: ShowSiloStudiosMappedMock,
 };
 
@@ -53,16 +54,45 @@ describe('toShowStatsRows', () => {
   });
 
   it('should list only the crew with the Creator job as creators', () => {
-    const crew = {
-      ...ShowSiloPeopleMappedMock,
-      creators: [
-        ...ShowSiloPeopleMappedMock.creators,
-        { key: 'hugh-howey', name: 'Hugh Howey', jobs: ['Novel'] },
+    const crew = [{
+      name: 'created by',
+      members: [
+        {
+          key: 'graham-yost',
+          name: 'Graham Yost',
+          headshot: NO_HEADSHOT,
+          jobs: ['Creator'],
+        },
+        {
+          key: 'hugh-howey',
+          name: 'Hugh Howey',
+          headshot: NO_HEADSHOT,
+          jobs: ['Novel'],
+        },
       ],
-    };
+    }];
 
     expect(rowOf('creator', { ...SILO, crew })?.values).toEqual([
-      { key: 'graham-yost', text: 'Graham Yost', href: '/people/graham-yost' },
+      {
+        key: 'graham-yost',
+        text: 'Graham Yost',
+        href: '/people/graham-yost?show=180770&department=created-by',
+      },
+    ]);
+  });
+
+  it("should list the API's creator beside its created by as creators", () => {
+    expect(rowOf('creator')?.values).toEqual([
+      {
+        key: 'graham-yost',
+        text: 'Graham Yost',
+        href: '/people/graham-yost?show=180770&department=created-by',
+      },
+      {
+        key: 'hugh-howey',
+        text: 'Hugh Howey',
+        href: '/people/hugh-howey?show=180770&department=created-by',
+      },
     ]);
   });
 
@@ -77,10 +107,11 @@ describe('toShowStatsRows', () => {
       languages: [],
       genres: [],
     };
-    const crew = { ...ShowSiloPeopleMappedMock, creators: [] };
 
     expect(
-      toShowStatsRows({ show, crew, studios: [] }).flatMap((row) => row.values),
+      toShowStatsRows({ show, crew: [], studios: [] }).flatMap((row) =>
+        row.values
+      ),
     ).toEqual([]);
   });
 });

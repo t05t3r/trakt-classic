@@ -19,10 +19,10 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { tabTexts } from '$test/beds/dom/tabTexts.ts';
 import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
+import { readActorGroups } from '$test/beds/summary/readActorGroups.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import type { EpisodeResponse } from '@trakt/api';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -225,11 +225,9 @@ describe('component: EpisodePage', () => {
       const { cast, guestStars } = EpisodeSiloPeopleMappedMock;
       renderPage();
 
-      const block = await screen.findByRole('region', { name: 'Actors' });
-
-      expect(await within(block).findByRole('tab', { selected: true }))
-        .toHaveTextContent(`Season Regulars ${cast.length}`);
-      expect(tabTexts(block)).toEqual([
+      expect(
+        await readActorGroups(`Actors: Season Regulars ${cast.length}`),
+      ).toEqual([
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);

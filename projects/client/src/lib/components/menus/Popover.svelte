@@ -3,8 +3,8 @@
   import { getDocumentDirection } from '$lib/utils/intl/getDocumentDirection.ts';
   import { Popover } from 'bits-ui';
   import type { PopoverProps } from './_internal/PopoverProps.ts';
+  import { toCollisionPadding } from './_internal/toCollisionPadding.ts';
   import { holdOpenFlyout } from './openFlyouts.ts';
-  import { VIEWPORT_GAP } from './VIEWPORT_GAP.ts';
 
   let {
     label,
@@ -13,12 +13,14 @@
     children,
     side = 'bottom',
     align,
+    isEndInset = false,
     variant = 'default',
     width,
     open = $bindable(false),
   }: PopoverProps = $props();
   // The content drops its own id, so the dialog carries the one the trigger's aria-controls names.
   const id = $props.id();
+  const dir = getDocumentDirection();
 
   let triggerRef = $state<HTMLElement | null>(null);
   let contentRef = $state<HTMLElement | null>(null);
@@ -117,8 +119,8 @@
       {id}
       {side}
       {align}
-      collisionPadding={{ left: VIEWPORT_GAP, right: VIEWPORT_GAP }}
-      dir={getDocumentDirection()}
+      collisionPadding={toCollisionPadding({ dir, align, isEndInset })}
+      {dir}
       customAnchor={anchor}
       onInteractOutside={handleOutsidePress}
       onCloseAutoFocus={returnFocus}
@@ -130,6 +132,7 @@
             {id}
             class="trakt-popover"
             data-variant={variant}
+            data-end-inset={isEndInset || undefined}
             style:--popover-width={width}
             role="dialog"
             aria-label={label}

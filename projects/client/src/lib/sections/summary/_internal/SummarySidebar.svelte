@@ -2,6 +2,7 @@
   import { resolve } from '$app/paths';
   import OnwardLink from '$lib/components/headers/OnwardLink.svelte';
   import SeeMoreIcon from '$lib/components/headers/SeeMoreIcon.svelte';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
@@ -37,10 +38,13 @@
           </a>
         {/if}
         {#if section.more}
+          {@const { href, label } = section.more}
+          <!-- The tooltip opens over the entry above, whose press it must not take. -->
           <a
             class="sidebar-section-more"
-            href={resolve(section.more.href)}
-            aria-label={section.more.label}
+            href={resolve(href)}
+            aria-label={label}
+            {@attach hint(() => ({ content: label, isPassThrough: true }))}
           >
             <SeeMoreIcon />
           </a>

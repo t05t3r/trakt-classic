@@ -10,4 +10,6 @@ export type Hint = Readonly<{
   isPassThrough?: boolean;
   // For a blocked control, whose press does nothing: its reason stays up, and a tap opens it.
   keepOpenOnPress?: boolean;
+  // For an element around the one link the keyboard reaches: its focus opens the tooltip, which describes it.
+  opensOnFocusWithin?: boolean;
 }>;

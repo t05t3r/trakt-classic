@@ -1,4 +1,5 @@
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
 import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
 import { EpisodeSiloPeopleMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
 import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
@@ -8,7 +9,7 @@ import { toEpisodeStatsRows } from './toEpisodeStatsRows.ts';
 const SILO_PILOT = {
   episode: EpisodeSiloMappedMock,
   show: ShowSiloMappedMock,
-  crew: EpisodeSiloPeopleMappedMock,
+  crew: EpisodeSiloPeopleMappedMock.crew,
 };
 
 function rowOf(key: string, input = SILO_PILOT) {
@@ -68,30 +69,35 @@ describe('toEpisodeStatsRows', () => {
   });
 
   it('should list only the crew with the Director job as directors', () => {
-    const crew = {
-      ...EpisodeSiloPeopleMappedMock,
-      directors: [
-        ...EpisodeSiloPeopleMappedMock.directors,
+    const crew = EpisodeSiloPeopleMappedMock.crew.map((department) => ({
+      ...department,
+      members: [
+        ...department.members,
         {
           key: 'jane-doe',
           name: 'Jane Doe',
+          headshot: NO_HEADSHOT,
           jobs: ['First Assistant Director'],
         },
       ],
-    };
+    }));
 
     expect(rowOf('director', { ...SILO_PILOT, crew })?.values).toEqual([
       {
         key: 'morten-tyldum',
         text: 'Morten Tyldum',
-        href: '/people/morten-tyldum',
+        href: '/people/morten-tyldum?show=180770&department=directing',
       },
     ]);
   });
 
   it("should list the episode's writers", () => {
     expect(rowOf('writers')?.values).toEqual([
-      { key: 'graham-yost', text: 'Graham Yost', href: '/people/graham-yost' },
+      {
+        key: 'graham-yost',
+        text: 'Graham Yost',
+        href: '/people/graham-yost?show=180770&department=writing',
+      },
     ]);
   });
 
@@ -107,14 +113,11 @@ describe('toEpisodeStatsRows', () => {
       languages: [],
       genres: [],
     };
-    const crew = {
-      ...EpisodeSiloPeopleMappedMock,
-      directors: [],
-      writers: [],
-    };
 
     expect(
-      toEpisodeStatsRows({ episode, show, crew }).flatMap((row) => row.values),
+      toEpisodeStatsRows({ episode, show, crew: [] }).flatMap((row) =>
+        row.values
+      ),
     ).toEqual([]);
   });
 });

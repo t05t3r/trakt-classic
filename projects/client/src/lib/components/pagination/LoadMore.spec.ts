@@ -77,6 +77,16 @@ describe('component: LoadMore', () => {
     );
   });
 
+  // Where the pill stands is CSS keyed on this mark.
+  it('should mark a pill that stands in the flow', () => {
+    const { container } = renderLoadMore({ placement: 'flow' });
+
+    expect(container.querySelector('.trakt-load-more')).toHaveAttribute(
+      'data-placement',
+      'flow',
+    );
+  });
+
   it.each([
     { focused: 'more', remaining: 'less', limit: { showMore: false } },
     { focused: 'less', remaining: 'more', limit: { showLess: false } },

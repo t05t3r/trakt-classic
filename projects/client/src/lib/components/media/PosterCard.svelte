@@ -35,6 +35,12 @@
     ...toCardTooltip(media, tooltipLine),
     isPassThrough: true,
   });
+  // One on the whole card, as its parts all lead to the same page.
+  const personTooltip = $derived(
+    media.type === 'person'
+      ? { ...tooltip, opensOnFocusWithin: true }
+      : undefined,
+  );
   const heading = $derived(toCardHeading(media));
   const showTitle = $derived('show' in media ? media.show : undefined);
   const posterLabel = $derived(
@@ -56,6 +62,7 @@
   data-type={media.type}
   class:is-dropped={droppedAt != null}
   use:whenInViewport={() => (isInView = true)}
+  {@attach hint(() => personTooltip)}
 >
   {#if rank}
     <div class="poster-rank">{@render rank()}</div>
@@ -67,7 +74,6 @@
       href={resolve(href)}
       tabindex="-1"
       aria-hidden="true"
-      {@attach hint(() => tooltip)}
     >
       {@render image()}
     </a>
@@ -103,7 +109,7 @@
     <!-- The tooltip opens over the strip's icons, whose press it must not take. -->
     <h3
       class="card-title"
-      {@attach hint(() => tooltip)}
+      {@attach hint(() => personTooltip ? undefined : tooltip)}
     >
       <a class="title-link ellipsis" href={resolve(href)}>
         {#if media.type === 'episode'}
@@ -267,6 +273,7 @@
       .card-title {
         margin-block-start: var(--ni-8);
         font-size: var(--font-size-text);
+        font-weight: var(--font-weight-heading);
       }
 
       // The ring drawn on the headshot takes this colour.

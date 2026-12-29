@@ -34,18 +34,21 @@ function stubPageUrl(pathname: ResolvedPathname, search: string) {
   onTestFinished(() => void spy.mockRestore());
 }
 
+// Gives the entry's state from before, since a replace puts its own in `page.state`.
 function navigate(type: 'link' | 'popstate') {
+  const { state } = page;
   render(NavigationProvider, { props: { children } });
   fireNavigation(afterNavigate, { type });
+  return state;
 }
 
-function expectAddressBar(path: string) {
+function expectAddressBar(path: string, entryState: App.PageState) {
   const [target, state] = vi.mocked(replaceState).mock.calls.at(0) ?? [];
 
   expect(replaceState).toHaveBeenCalledOnce();
   expect(target).toBe(page.url);
   expect(target).toHaveProperty('href', `${window.location.origin}${path}`);
-  expect(state).toBe(page.state);
+  expect(state).toBe(entryState);
 }
 
 async function openRankMenu() {
@@ -82,9 +85,9 @@ describe('component: NavigationProvider', () => {
     openAt('/dashboard');
     stubPageUrl('/', '?returnTo=%2Fdashboard');
 
-    navigate('popstate');
+    const state = navigate('popstate');
 
-    expectAddressBar('/?returnTo=%2Fdashboard');
+    expectAddressBar('/?returnTo=%2Fdashboard', state);
   });
 
   it.each(
@@ -101,9 +104,9 @@ describe('component: NavigationProvider', () => {
       openAt('/dashboard');
       stubPageUrl(pathname, search);
 
-      navigate('popstate');
+      const state = navigate('popstate');
 
-      expectAddressBar(`${pathname}${search}`);
+      expectAddressBar(`${pathname}${search}`, state);
     },
   );
 

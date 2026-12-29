@@ -730,8 +730,35 @@ $_episode-type-colors: (
   scrollbar-width: none;
 }
 
+// The colours of a thin scrollbar while it shows.
+@mixin shown-scrollbar {
+  --scrollbar-track: var(--color-scrollbar-track);
+  --scrollbar-thumb: var(--color-scrollbar-thumb);
+  --scrollbar-thumb-hover: var(--color-scrollbar-thumb-hover);
+
+  @supports not selector(::-webkit-scrollbar) {
+    --scrollbar-thumb: var(--color-scrollbar-thumb-standard);
+  }
+}
+
 // The WebKit bar's width sizes a vertical scroller, its height a horizontal one.
+// Clear when idle, it keeps its room. Its colours stand on the scroller, for both kinds of bar.
 @mixin thin-scrollbar {
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: transparent;
+  --scrollbar-thumb-hover: transparent;
+
+  @include for-mouse {
+    &:hover {
+      @include shown-scrollbar;
+    }
+  }
+
+  // Global, since the element in focus may be another component's.
+  &:is(:focus-visible, :has(:global(:focus-visible))) {
+    @include shown-scrollbar;
+  }
+
   &::-webkit-scrollbar {
     width: var(--ni-6);
     height: var(--ni-6);
@@ -739,21 +766,20 @@ $_episode-type-colors: (
 
   &::-webkit-scrollbar-track {
     border-radius: var(--border-radius-xs);
-    background: var(--color-scrollbar-track);
+    background: var(--scrollbar-track);
   }
 
   &::-webkit-scrollbar-thumb {
     border-radius: var(--border-radius-xs);
-    background: var(--color-scrollbar-thumb);
+    background: var(--scrollbar-thumb);
 
     &:hover {
-      background: var(--color-scrollbar-thumb-hover);
+      background: var(--scrollbar-thumb-hover);
     }
   }
 
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-scrollbar-thumb-standard)
-      var(--color-scrollbar-track);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }

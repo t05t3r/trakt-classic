@@ -28,6 +28,15 @@ describe('fetchPeopleWithGuestStars', () => {
     expect(paths).toEqual(['/shows/silo/seasons/0/episodes/1/people']);
   });
 
+  it('should keep a crew Department the SDK does not name', async () => {
+    const { body } = await fetchPeopleWithGuestStars({
+      slug: ShowSiloResponseMock.ids.slug,
+    });
+
+    expect(body?.crew?.stunts?.map(({ person }) => person.name))
+      .toEqual(['Levan Doran']);
+  });
+
   it('should answer a failed request with its status and no body', async () => {
     server.use(http.get(SILO_PEOPLE_URL, notFound));
 

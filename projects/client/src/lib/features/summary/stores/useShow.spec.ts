@@ -3,7 +3,7 @@ import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/S
 import { expectListsCount } from '$test/beds/summary/expectListsCount.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
-import { SILO_CAST_GROUPS } from '$mocks/data/summary/shows/silo/SILO_CAST_GROUPS.ts';
+import { SILO_PEOPLE_GROUPS } from '$mocks/data/summary/shows/silo/SILO_PEOPLE_GROUPS.ts';
 import { SILO_LISTS_BY_TYPE } from '$mocks/data/summary/shows/silo/SILO_LISTS_BY_TYPE.ts';
 import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
 import { SILO_RELATED_URL } from '$mocks/data/shows/SILO_RELATED_URL.ts';
@@ -313,12 +313,12 @@ describe('store: useShow', () => {
     });
   });
   describe('people', () => {
-    it('should read its own cast', async () => {
-      const { castStatus } = await renderShow();
+    it('should read its own people', async () => {
+      const { peopleStatus } = await renderShow();
 
-      const ready = await nextOf(castStatus, 'ready');
+      const ready = await nextOf(peopleStatus, 'ready');
 
-      expect(ready.data).toEqual(SILO_CAST_GROUPS);
+      expect(ready.data).toEqual(SILO_PEOPLE_GROUPS);
     });
   });
 

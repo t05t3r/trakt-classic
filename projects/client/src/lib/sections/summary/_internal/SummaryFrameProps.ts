@@ -2,8 +2,8 @@ import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { NeighbourLinksProps } from '$lib/components/pagination/NeighbourLinksProps.ts';
 import type { CommentsBlockProps } from '$lib/features/comments/components/CommentsBlockProps.ts';
 import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type CastBlock from '$lib/features/summary/components/CastBlock.svelte';
 import type ListsBlock from '$lib/features/summary/components/ListsBlock.svelte';
+import type { PeopleBlockProps } from '$lib/features/summary/components/PeopleBlockProps.ts';
 import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
 import type { MediaStats } from '$lib/requests/models/MediaStats.ts';
 import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
@@ -25,7 +25,7 @@ export type SummaryHead = Pick<
   'media' | 'pageTitle' | 'hero' | 'poster' | 'links'
 >;
 
-export type AnchoredSection = InfoSection & { after: 'overview' | 'actors' };
+export type AnchoredSection = InfoSection & { after: 'overview' | 'people' };
 
 export type SummaryFrameProps = {
   media: QuickActionsTarget;
@@ -39,7 +39,7 @@ export type SummaryFrameProps = {
   progress?: SectionStatus<ProgressCount>;
   links: ReadonlyArray<ExternalLink>;
   switcher?: SeasonSwitcherProps;
-  cast: ComponentProps<typeof CastBlock>['status'];
+  people: PeopleBlockProps['status'];
   lists: Omit<ComponentProps<typeof ListsBlock>, 'target' | 'urlOf'> & {
     // How many lists of any type hold the title, unknown until read.
     count: number | undefined;

@@ -17,7 +17,7 @@
     show,
     stats,
     commentsStatus,
-    castStatus,
+    peopleStatus,
     crew,
     studios,
     seasonsStatus,
@@ -48,7 +48,7 @@
       label: countText.word({ count: $seasonCount, unit: 'seasons' }),
       count: $seasonCount,
       content: seasonsContent,
-      after: 'actors',
+      after: 'people',
     }],
   );
 
@@ -91,7 +91,7 @@
       trailer: $show.trailer,
     }}
     progress={$progressStatus}
-    cast={$castStatus}
+    people={$peopleStatus}
     lists={{
       status: $listsStatus,
       count: $listsCount,

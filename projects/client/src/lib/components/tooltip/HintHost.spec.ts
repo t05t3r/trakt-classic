@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const DELAY = 150;
 const BLOCKED = { content: 'Watch it first', keepOpenOnPress: true };
+const OPENS_WITHIN = { content: 'The box', opensOnFocusWithin: true };
 
 const poster = () => screen.getByRole('link', { name: 'Poster' });
 const box = () => screen.getByRole('group', { name: 'Box' });
@@ -514,6 +515,47 @@ describe('component: HintHost', () => {
       expect(inside()).toHaveFocus();
       expect(poster()).not.toHaveAttribute('aria-describedby');
       expect(box()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should open on the focus of a link inside an element that asks for it, and close as the focus leaves the link', async () => {
+      const { user } = setup({ box: OPENS_WITHIN });
+      await user.tab();
+      await user.tab();
+      await pass(0);
+
+      expect(inside()).toHaveFocus();
+      expect(inside()).toHaveAccessibleDescription('The box');
+      expect(box()).not.toHaveAttribute('aria-describedby');
+
+      // To no other hinted element, whose tooltip would take this one's place.
+      inside().blur();
+      await pass(0);
+
+      expect(inside()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should describe the link inside such an element when the focus reaches it under a tooltip a hover opened', async () => {
+      const { user, hover } = setup({ box: OPENS_WITHIN, isShown: false });
+      await hover(box());
+      const opened = tooltip();
+
+      await user.tab();
+      await pass(0);
+
+      expect(inside()).toHaveFocus();
+      expect(tooltip()).toBe(opened);
+      expect(inside()).toHaveAccessibleDescription('The box');
+    });
+
+    it("should stay shut on a focus inside such an element that is not the keyboard's", async () => {
+      emulateFocusVisible();
+      setup({ box: OPENS_WITHIN });
+
+      inside().focus();
+      await pass(DELAY);
+
+      expect(inside()).toHaveFocus();
+      expect(inside()).not.toHaveAttribute('aria-describedby');
     });
 
     it("should stay shut on a focus that is not the keyboard's", async () => {

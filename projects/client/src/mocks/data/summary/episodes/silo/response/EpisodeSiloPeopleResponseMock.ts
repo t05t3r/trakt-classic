@@ -333,5 +333,22 @@ export const EpisodeSiloPeopleResponseMock: PeopleResponse = {
         },
       },
     ],
+    'stunts': [
+      {
+        'job': 'Stunt Double',
+        'jobs': [
+          'Stunt Double',
+        ],
+        'person': {
+          'name': 'Kimberly Chiang',
+          'ids': {
+            'trakt': 1075625,
+            'slug': 'kimberly-chiang',
+            'imdb': null,
+            'tmdb': 1625156,
+          },
+        },
+      },
+    ],
   },
 };

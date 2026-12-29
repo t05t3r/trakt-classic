@@ -8,7 +8,7 @@ import { toMovieStatsRows } from './toMovieStatsRows.ts';
 
 const HERETIC = {
   movie: MovieHereticMappedMock,
-  crew: MovieHereticPeopleMappedMock,
+  crew: MovieHereticPeopleMappedMock.crew,
   studios: MovieHereticStudiosMappedMock,
 };
 
@@ -57,15 +57,31 @@ describe('toMovieStatsRows', () => {
 
   it('should list only the crew with the Director job as directors', () => {
     expect(rowOf('director')?.values).toEqual([
-      { key: 'scott-beck', text: 'Scott Beck', href: '/people/scott-beck' },
-      { key: 'bryan-woods', text: 'Bryan Woods', href: '/people/bryan-woods' },
+      {
+        key: 'scott-beck',
+        text: 'Scott Beck',
+        href: '/people/scott-beck?movie=916302&department=directing',
+      },
+      {
+        key: 'bryan-woods',
+        text: 'Bryan Woods',
+        href: '/people/bryan-woods?movie=916302&department=directing',
+      },
     ]);
   });
 
   it("should list the movie's writers", () => {
     expect(rowOf('writers')?.values).toEqual([
-      { key: 'scott-beck', text: 'Scott Beck', href: '/people/scott-beck' },
-      { key: 'bryan-woods', text: 'Bryan Woods', href: '/people/bryan-woods' },
+      {
+        key: 'scott-beck',
+        text: 'Scott Beck',
+        href: '/people/scott-beck?movie=916302&department=writing',
+      },
+      {
+        key: 'bryan-woods',
+        text: 'Bryan Woods',
+        href: '/people/bryan-woods?movie=916302&department=writing',
+      },
     ]);
   });
 
@@ -82,14 +98,9 @@ describe('toMovieStatsRows', () => {
       languages: [],
       genres: [],
     };
-    const crew = {
-      ...MovieHereticPeopleMappedMock,
-      directors: [],
-      writers: [],
-    };
 
     expect(
-      toMovieStatsRows({ movie, crew, studios: [] }).flatMap((row) =>
+      toMovieStatsRows({ movie, crew: [], studios: [] }).flatMap((row) =>
         row.values
       ),
     ).toEqual([]);

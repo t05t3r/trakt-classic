@@ -13,6 +13,11 @@ import { HERETIC_LISTS_BY_TYPE } from '$mocks/data/summary/movies/heretic/HERETI
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieHereticStatsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStatsMappedMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import { HERETIC_PEOPLE_GROUPS } from '$mocks/data/summary/movies/heretic/HERETIC_PEOPLE_GROUPS.ts';
+import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
+import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { SILO_SEASON_PEOPLE_GROUPS } from '$mocks/data/summary/seasons/silo/SILO_SEASON_PEOPLE_GROUPS.ts';
+import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { HERETIC_COMMENTS_URL } from '$mocks/data/movies/HERETIC_COMMENTS_URL.ts';
@@ -24,6 +29,7 @@ import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
@@ -61,7 +67,7 @@ const FRAME: SummaryFrameProps = {
   ratings: { rating: undefined, earliestReleaseDate: AIRED },
   overview: { overview: MovieHereticMappedMock.overview },
   links: [],
-  cast: { kind: 'empty' },
+  people: { kind: 'empty' },
   lists: { status: LOADING_STATUS, count: undefined },
   comments: { status: { kind: 'empty' }, target: HERETIC_ADDRESS },
 };
@@ -80,14 +86,14 @@ function content(text: string) {
 
 describe('component: SummaryFrame', () => {
   describe('the info column', () => {
-    it('should follow the overview with the actors, the comments, then the lists', async () => {
+    it('should follow the overview with the people, the comments, then the lists', async () => {
       const { container } = renderFrame();
 
-      expect(await screen.findByRole('link', { name: 'Actors' }))
-        .toHaveAttribute('href', '#actors');
+      expect(await screen.findByRole('link', { name: 'People' }))
+        .toHaveAttribute('href', '#people');
       expect(sectionIds(container)).toEqual([
         'overview',
-        'actors',
+        'people',
         'comments',
         'lists',
       ]);
@@ -101,7 +107,7 @@ describe('component: SummaryFrame', () => {
             id: 'seasons',
             label: 'Seasons',
             content: content('The seasons'),
-            after: 'actors',
+            after: 'people',
           },
           {
             id: 'recent-episodes',
@@ -117,7 +123,7 @@ describe('component: SummaryFrame', () => {
       expect(sectionIds(container)).toEqual([
         'overview',
         'recent-episodes',
-        'actors',
+        'people',
         'seasons',
         'comments',
         'lists',
@@ -184,13 +190,80 @@ describe('component: SummaryFrame', () => {
         },
       });
 
-      expect(await screen.findByRole('link', { name: 'Actors' }))
-        .toHaveAttribute('href', '#actors');
-      expect(sectionIds(container)).toEqual(['overview', 'actors', 'comments']);
+      expect(await screen.findByRole('link', { name: 'People' }))
+        .toHaveAttribute('href', '#people');
+      expect(sectionIds(container)).toEqual(['overview', 'people', 'comments']);
       expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
       expect(screen.queryByRole('link', { name: 'See all lists' })).toBeNull();
       expect(screen.queryByRole('region', { name: 'Popular Lists' }))
         .toBeNull();
+    });
+  });
+
+  describe('the people', () => {
+    const READY: SummaryFrameProps['people'] = {
+      kind: 'ready',
+      data: HERETIC_PEOPLE_GROUPS,
+    };
+
+    it('should link the header and the sidebar to the page of all people, the sidebar with no Department', async () => {
+      openAt(`${MOVIE_PATH}?department=directing`);
+      renderFrame({ people: READY });
+
+      const entry = await screen.findByRole('link', { name: 'People' });
+
+      expect(entry).toHaveAttribute('href', '#people');
+      expect(hrefsOf('All people').toSorted()).toEqual([
+        '/movies/heretic-2024/people',
+        '/movies/heretic-2024/people?department=directing',
+      ]);
+    });
+
+    it.each([
+      { name: 'they load', people: LOADING_STATUS },
+      { name: 'they have failed', people: FAILED_STATUS },
+      { name: 'the title has nobody', people: EMPTY_STATUS },
+    ])('should link neither while $name', async ({ people }) => {
+      renderFrame({ people });
+
+      expect(await screen.findByRole('link', { name: 'People' }))
+        .toHaveAttribute('href', '#people');
+      expect(screen.queryByRole('link', { name: 'All people' })).toBeNull();
+    });
+
+    it("should link a season's people from its show, and all of them to its own page", async () => {
+      openAt('/shows/silo/seasons/1');
+      renderFrame({
+        media: SILO_SEASON_ACTIONS_TARGET,
+        people: { kind: 'ready', data: SILO_SEASON_PEOPLE_GROUPS },
+        comments: { status: EMPTY_STATUS, target: SILO_SEASON_ADDRESS },
+      });
+
+      expect(await screen.findByRole('link', { name: 'Rebecca Ferguson' }))
+        .toHaveAttribute(
+          'href',
+          '/people/rebecca-ferguson?show=180770&department=acting',
+        );
+      expect(hrefsOf('All people')).toEqual([
+        '/shows/silo/seasons/1/people',
+        '/shows/silo/seasons/1/people',
+      ]);
+    });
+
+    it("should start the next title's row at its first card", async () => {
+      openAt(MOVIE_PATH);
+      const { rerender } = renderFrame({ people: READY });
+      const row = await screen.findByRole('list', { name: 'Actors: Cast' });
+      row.scrollLeft = 400;
+
+      await rerender({
+        ...FRAME,
+        media: MATRIX_ACTIONS_TARGET,
+        people: READY,
+      });
+
+      expect(screen.getByRole('list', { name: 'Actors: Cast' }).scrollLeft)
+        .toBe(0);
     });
   });
 
@@ -294,7 +367,7 @@ describe('component: SummaryFrame', () => {
         poster: { ...FRAME.poster, href: '/shows/silo' },
       });
 
-      await screen.findByRole('link', { name: 'Actors' });
+      await screen.findByRole('link', { name: 'People' });
 
       expect(container.querySelector('.hero-mobile-poster a'))
         .toHaveAttribute('href', '/shows/silo');
@@ -311,7 +384,7 @@ describe('component: SummaryFrame', () => {
         },
       });
 
-      await screen.findByRole('link', { name: 'Actors' });
+      await screen.findByRole('link', { name: 'People' });
 
       expect(container.querySelector('.hero-mobile-poster a'))
         .toHaveAccessibleName('"Heretic" poster');
@@ -324,7 +397,7 @@ describe('component: SummaryFrame', () => {
         poster: { ...FRAME.poster, title: '', href: '/shows/silo' },
       });
 
-      await screen.findByRole('link', { name: 'Actors' });
+      await screen.findByRole('link', { name: 'People' });
 
       expect(screen.getAllByRole('link', { name: 'Poster' })).toHaveLength(2);
       expect(screen.getAllByRole('img', { name: 'Poster' })).toHaveLength(2);
@@ -333,7 +406,7 @@ describe('component: SummaryFrame', () => {
     it('should load the sidebar poster eagerly and the phone poster lazily', async () => {
       const { container } = renderFrame();
 
-      await screen.findByRole('link', { name: 'Actors' });
+      await screen.findByRole('link', { name: 'People' });
 
       expect(container.querySelector('.sidebar-poster img.image'))
         .toHaveAttribute('loading', 'eager');
@@ -357,7 +430,7 @@ describe('component: SummaryFrame', () => {
   it('should keep the detail frame: a rated hero, no band and the Lists entry on its anchor', async () => {
     const { container } = renderFrame();
 
-    await screen.findByRole('link', { name: 'Actors' });
+    await screen.findByRole('link', { name: 'People' });
 
     expect(container.querySelector('.trakt-summary-hero'))
       .toHaveClass('has-ratings');
@@ -406,7 +479,7 @@ describe('component: SummaryFrame', () => {
 
     it('should leave them out when the page has none', async () => {
       renderFrame();
-      await screen.findByRole('link', { name: 'Actors' });
+      await screen.findByRole('link', { name: 'People' });
       await waitNegativeClaim();
 
       expect(screen.queryByRole('region', { name: /^If you like/ }))
