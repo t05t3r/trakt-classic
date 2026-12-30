@@ -3,7 +3,9 @@ import { FOREIGN_LIST_BY_ID } from '$mocks/data/lists/FOREIGN_LIST_BY_ID.ts';
 import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
 import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
 import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
+import { SHARED_LIST_BY_ID } from '$mocks/data/lists/SHARED_LIST_BY_ID.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { SHARED_MEDIA_LIST } from '$mocks/data/users/SHARED_MEDIA_LIST.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { readsAfterParamsChange } from '$test/beds/store/readsAfterParamsChange.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
@@ -32,6 +34,11 @@ describe('store: useProgressListRow', () => {
         kind: 'personal',
         list: FOREIGN_LIST_BY_ID,
         summary: ForeignListSummaryMappedMock,
+      },
+      {
+        kind: 'shared private',
+        list: SHARED_LIST_BY_ID,
+        summary: SHARED_MEDIA_LIST,
       },
       {
         kind: 'official',

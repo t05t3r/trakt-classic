@@ -6,11 +6,16 @@ import { LIST_PAGE_SEARCH } from '$mocks/data/lists/LIST_PAGE_SEARCH.ts';
 import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
 import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
 import { OwnerlessListSummaryResponseMock } from '$mocks/data/lists/response/OwnerlessListSummaryResponseMock.ts';
+import { SHARED_LIST } from '$mocks/data/lists/SHARED_LIST.ts';
+import { COLLABORATIONS_URL } from '$mocks/data/users/COLLABORATIONS_URL.ts';
+import { SHARED_MEDIA_LIST } from '$mocks/data/users/SHARED_MEDIA_LIST.ts';
 import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
+import { failOnce } from '$test/beds/request/failOnce.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
+import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { http, HttpResponse, type HttpResponseResolver } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { load } from './+page.ts';
@@ -60,10 +65,23 @@ describe('load: personal List', () => {
     });
   });
 
-  it('should raise a 404 for a List the API answers with no content', async () => {
+  it('should return a private List shared with the viewer', async () => {
+    expect(await runLoad(SHARED_LIST.slug)).toEqual({
+      list: SHARED_LIST,
+      summary: SHARED_MEDIA_LIST,
+    });
+  });
+
+  it('should raise a 404 for a List the API answers with no content and the viewer does not collaborate on', async () => {
     serveSummary(noContent);
 
     expect(await httpErrorStatus(runLoad)).toBe(404);
+  });
+
+  it("should raise the collaborations read's status, not a 404, when that read fails", async () => {
+    failOnce(COLLABORATIONS_URL, rateLimited());
+
+    expect(await httpErrorStatus(() => runLoad(SHARED_LIST.slug))).toBe(429);
   });
 
   it('should raise a 404 for a List the API does not know', async () => {

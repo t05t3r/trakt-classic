@@ -240,6 +240,7 @@ describe('util: UrlBuilder', () => {
         UrlBuilder.progress(),
         UrlBuilder.ratings(),
         UrlBuilder.lists.home(),
+        UrlBuilder.lists.collaborations(),
         UrlBuilder.lists.liked(),
         UrlBuilder.lists.likedOfficial(),
       ]).toEqual([
@@ -247,6 +248,7 @@ describe('util: UrlBuilder', () => {
         '/users/me/progress',
         '/users/me/ratings',
         '/users/me/lists',
+        '/users/me/collaborations',
         '/users/me/liked-lists',
         '/users/me/liked-lists/official',
       ]);
@@ -267,6 +269,8 @@ describe('util: UrlBuilder', () => {
         >();
       expectTypeOf(UrlBuilder.lists.home).returns
         .toEqualTypeOf<'/users/me/lists'>();
+      expectTypeOf(UrlBuilder.lists.collaborations).returns
+        .toEqualTypeOf<'/users/me/collaborations'>();
       expectTypeOf(UrlBuilder.lists.liked).returns
         .toEqualTypeOf<'/users/me/liked-lists'>();
       expectTypeOf(UrlBuilder.lists.likedOfficial).returns

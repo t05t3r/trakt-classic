@@ -15,6 +15,7 @@ describe('userNavItems', () => {
     ['/users/me/progress', 'progress'],
     ['/users/me/ratings/movies', 'ratings'],
     ['/users/me/lists/watched', 'lists'],
+    ['/users/me/collaborations', 'lists'],
     ['/users/me/liked-lists', 'lists'],
     ['/users/me/liked-lists/official', 'lists'],
   ])('should select the item of %s', (pathname, key) => {

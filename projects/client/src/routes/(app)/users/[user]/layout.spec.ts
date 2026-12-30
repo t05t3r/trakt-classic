@@ -61,7 +61,7 @@ describe('load: users layout', () => {
     ).toBe(404);
   });
 
-  it.each(['liked-lists', 'liked-lists/official'])(
+  it.each(['collaborations', 'liked-lists', 'liked-lists/official'])(
     "should redirect me's %s to the signed-in user's slug",
     async (tab) => {
       await expect(load(eventFor(`/users/me/${tab}`))).rejects
@@ -69,7 +69,7 @@ describe('load: users layout', () => {
     },
   );
 
-  it.each(['liked-lists', 'liked-lists/official'])(
+  it.each(['collaborations', 'liked-lists', 'liked-lists/official'])(
     "should pass the signed-in user's own %s",
     async (tab) => {
       await expect(load(eventFor(`/users/${SLUG}/${tab}`))).resolves
@@ -78,6 +78,7 @@ describe('load: users layout', () => {
   );
 
   it.each([
+    'collaborations',
     'liked-lists',
     'liked-lists/official',
     'watchlist',

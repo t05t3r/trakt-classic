@@ -274,6 +274,8 @@ export const UrlBuilder = {
     official: (id: number): `/lists/official/${number}` =>
       `/lists/official/${id}`,
     home: (): '/users/me/lists' => '/users/me/lists',
+    collaborations: (): '/users/me/collaborations' =>
+      '/users/me/collaborations',
     liked: (): '/users/me/liked-lists' => '/users/me/liked-lists',
     likedOfficial: (): '/users/me/liked-lists/official' =>
       '/users/me/liked-lists/official',

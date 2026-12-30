@@ -4219,6 +4219,10 @@
       "default": "You have no personal lists yet. Create one on trakt.tv.",
       "description": "Shown under the Built-in rows of the lists index when the user has no personal lists."
     },
+    "text_lists_empty_collaborations": {
+      "default": "You have no collaborations yet.",
+      "description": "Shown in place of the rows of the lists index's Collaborations view when the user collaborates on no lists."
+    },
     "text_lists_empty_liked_personal": {
       "default": "You have no liked personal lists yet.",
       "description": "Shown in place of the rows of the lists index's Liked Personal view when the user has liked no personal lists."
@@ -4229,7 +4233,7 @@
     },
     "label_lists_view": {
       "default": "View",
-      "description": "Accessible name of the lists index toolbar's view menu, which lists Personal under Lists, and Personal and Official under Liked."
+      "description": "Accessible name of the lists index toolbar's view menu, which lists Personal and Collaborations under Lists, and Personal and Official under Liked."
     },
     "button_label_lists_view": {
       "default": "{group}:",
@@ -4242,7 +4246,7 @@
     },
     "text_lists_view_group_lists": {
       "default": "Lists",
-      "description": "Heading of the lists index view menu's group of the user's own lists, drawn in capitals, and the group's name on the menu's button, as in 'Lists: Personal'; and accessible name of the lists menu of the search results page, and its name on that menu's button."
+      "description": "Heading of the lists index view menu's group of the user's own lists and the lists they collaborate on, drawn in capitals, and the group's name on the menu's button, as in 'Lists: Personal'; and accessible name of the lists menu of the search results page, and its name on that menu's button."
     },
     "text_lists_view_group_liked": {
       "default": "Liked",
@@ -4255,6 +4259,10 @@
     "text_lists_view_personal": {
       "default": "Personal",
       "description": "Row of the lists index view menu, under Lists and under Liked, that shows personal lists: the user's own or those the user has liked; and row of a detail page's lists block type menu, and of the title lists page's type menu, that shows the personal lists holding the movie, show, season or episode; and row of the lists menu of the search results page, that shows the popular personal lists."
+    },
+    "text_lists_view_collaborations": {
+      "default": "Collaborations",
+      "description": "Row of the lists index view menu, under Lists, and its button's text after 'Lists: ' while it is selected, that shows the lists of other users that the user collaborates on."
     },
     "text_lists_view_official": {
       "default": "Official",
