@@ -6,6 +6,7 @@ import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
 import { DavidKeighleyResponseMock } from '$mocks/data/people/response/DavidKeighleyResponseMock.ts';
 import { MattDamonResponseMock } from '$mocks/data/people/response/MattDamonResponseMock.ts';
 import { MickeyShilowichResponseMock } from '$mocks/data/people/response/MickeyShilowichResponseMock.ts';
+import { describeExtendedQuery } from '$test/beds/query/describeExtendedQuery.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
@@ -16,24 +17,17 @@ const readPerson = (slug: string) =>
 
 const readMattDamon = () => readPerson(MattDamonMappedMock.slug);
 
+describeExtendedQuery({
+  name: 'personSummaryQuery',
+  subject: 'the summary of Matt Damon',
+  query: () => personSummaryQuery({ slug: MattDamonMappedMock.slug }),
+  extended: 'full,markdown',
+  url: MATT_DAMON_SUMMARY_URL,
+  response: MattDamonResponseMock,
+  mapped: MattDamonMappedMock,
+});
+
 describe('personSummaryQuery', () => {
-  it('should query the summary of Matt Damon', async () => {
-    expect(await readMattDamon()).toEqual(MattDamonMappedMock);
-  });
-
-  it('should ask for the full person with markdown, without images', async () => {
-    const searches = recordSearches(
-      MATT_DAMON_SUMMARY_URL,
-      MattDamonResponseMock,
-    );
-
-    await readMattDamon();
-
-    expect(searches.map((search) => search.get('extended'))).toEqual([
-      'full,markdown',
-    ]);
-  });
-
   it('should read a person with no biography and no images', async () => {
     expect(await readPerson(DavidKeighleyResponseMock.ids.slug)).toMatchObject({
       biography: '',

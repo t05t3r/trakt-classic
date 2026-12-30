@@ -12,7 +12,7 @@
   import CreditYear from './_internal/CreditYear.svelte';
   import type { CreditsListProps } from './_internal/CreditsListProps.ts';
 
-  const { status, sortBy, resetOn }: CreditsListProps = $props();
+  const { status, sortBy }: CreditsListProps = $props();
 
   const credits = $derived(status.kind === 'ready' ? status.data : []);
   const isByYear = $derived(sortBy === 'released');
@@ -25,7 +25,7 @@
     ),
   );
 
-  const reveal = createStepReveal(() => ({ ends, resetOn }));
+  const reveal = createStepReveal(() => ends);
 </script>
 
 {#snippet rows(shown: ReadonlyArray<Credit>)}
@@ -40,12 +40,8 @@
   </ul>
 {/snippet}
 
-<div
-  class="trakt-credits-list"
-  class:is-flat={!isByYear}
-  class:has-message={status.kind !== 'ready'}
->
-  <StatusFrame {status}>
+<div class="trakt-credits-list" class:is-flat={!isByYear}>
+  <StatusFrame {status} hasMargin>
     {#snippet empty()}
       <EmptyState>{m.text_lists_empty_filtered()}</EmptyState>
     {/snippet}
@@ -70,10 +66,6 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-credits-list {
-    &.has-message {
-      margin-block: var(--ni-20);
-    }
-
     .credit-rows {
       display: grid;
       flex: 1;

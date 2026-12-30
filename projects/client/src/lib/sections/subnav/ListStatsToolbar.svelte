@@ -129,11 +129,8 @@
     {#if share !== null}
       <WatchedShareStat
         completed={share.watched}
-        total={share.count}
-        underCount={toWatchedItemCount({
-          watched: share.watched,
-          total: share.count,
-        })}
+        total={share.total}
+        underCount={toWatchedItemCount(share)}
       />
     {/if}
     {#if runtime !== null}

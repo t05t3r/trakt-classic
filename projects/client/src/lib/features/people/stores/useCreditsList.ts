@@ -20,6 +20,7 @@ import {
   toMediaCard,
 } from '$lib/features/media-card/toMediaCard.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import type { MediaType } from '$lib/requests/models/MediaType.ts';
 import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
@@ -27,7 +28,7 @@ import { multicast } from '$lib/utils/store/multicast.ts';
 import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 import type { CreditSortBy } from '../CREDIT_SORT.ts';
-import { toPeriodStart } from '../creditPeriods.ts';
+import { NO_PERIOD, toPeriodValue } from '../creditPeriods.ts';
 import { isSelfCredit } from '../isSelfCredit.ts';
 import { sortCredits } from '../sortCredits.ts';
 import type { CreditBook } from '../toCreditBook.ts';
@@ -42,9 +43,7 @@ export type CreditRow = CardedCredit & Readonly<{ isFaded: boolean }>;
 export type CreditsReading = Readonly<{
   status: SectionStatus<ReadonlyArray<CreditRow>>;
   // Undefined for a list with no rows, and until the watch history is known.
-  share: Readonly<{ watched: number; total: number }> | undefined;
-  // Changes when the list goes back to its first step.
-  resetOn: string;
+  share: WatchedCount | undefined;
 }>;
 
 // The picks are undefined until the credits are known.
@@ -56,10 +55,7 @@ type CreditFilters = Readonly<{
   term: string;
 }>;
 
-type SortedCredits = Readonly<{
-  status: SectionStatus<ReadonlyArray<CardedCredit>>;
-  resetOn: string;
-}>;
+type SortedStatus = SectionStatus<ReadonlyArray<CardedCredit>>;
 
 type UseCreditsListParams = {
   credits: Observable<SectionStatus<CreditBook>>;
@@ -69,7 +65,7 @@ type UseCreditsListParams = {
 function toSortedStatus(
   credits: SectionStatus<CreditBook>,
   { department, type, period, sort, term }: CreditFilters,
-): SortedCredits['status'] {
+): SortedStatus {
   if (credits.kind !== 'ready') return credits;
 
   const picked = credits.data.departments.find(({ value }) =>
@@ -80,8 +76,8 @@ function toSortedStatus(
 
   const shown = picked.credits.filter(({ media }) =>
     (type === null || media.type === type) &&
-    (period === '' ||
-      (media.year != null && String(toPeriodStart(media.year)) === period)) &&
+    (period === NO_PERIOD ||
+      (media.year != null && toPeriodValue(media.year) === period)) &&
     matchesTerm(media.title, term)
   );
 
@@ -95,16 +91,16 @@ function toSortedStatus(
 }
 
 function toReading(
-  [{ status, resetOn }, { judge }, history]: [
-    SortedCredits,
+  [status, { judge }, history]: [
+    SortedStatus,
     EyeReading<CardedCredit>,
     NeverEmptyStatus<UserHistory>,
   ],
 ): CreditsReading {
   const { status: eyed } = applyEye({ status, judge });
-  if (eyed.kind !== 'ready') return { status: eyed, share: undefined, resetOn };
+  if (eyed.kind !== 'ready') return { status: eyed, share: undefined };
   if (isEmpty(eyed.data)) {
-    return { status: { kind: 'empty' }, share: undefined, resetOn };
+    return { status: { kind: 'empty' }, share: undefined };
   }
 
   const rows = eyed.data.map(({ item, isFaded }) => ({ ...item, isFaded }));
@@ -118,7 +114,7 @@ function toReading(
     }
     : undefined;
 
-  return { status: { kind: 'ready', data: rows }, share, resetOn };
+  return { status: { kind: 'ready', data: rows }, share };
 }
 
 export function useCreditsList(
@@ -135,27 +131,15 @@ export function useCreditsList(
     sort.sort,
     terms.term,
   ]).pipe(
-    map(([status, departmentPick, type, periodPick, sortBy, term]) => {
-      const filters: CreditFilters = {
+    map(([status, departmentPick, type, periodPick, sortBy, term]) =>
+      toSortedStatus(status, {
         department: departmentPick?.shown,
         type,
         period: periodPick?.shown,
         sort: sortBy,
         term,
-      };
-
-      return {
-        status: toSortedStatus(status, filters),
-        resetOn: [
-          filters.department,
-          type,
-          filters.period,
-          sortBy.by,
-          sortBy.how,
-          term,
-        ].join(),
-      };
-    }),
+      })
+    ),
   );
 
   // Sorted before the eye joins, so a fade or a mark sorts nothing again.

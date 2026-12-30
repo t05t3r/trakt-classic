@@ -5,7 +5,6 @@ import { PersonSummarySchema } from './PersonSummary.ts';
 
 export const PersonSchema = PersonSummarySchema.omit({
   knownFor: true,
-  socialMedia: true,
 }).extend({
   // The API's own text, since it can name a Department our models lack.
   department: z.string().nullish(),

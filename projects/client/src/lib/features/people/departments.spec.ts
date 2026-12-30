@@ -1,3 +1,4 @@
+import { DEPARTMENTS } from '$mocks/data/people/DEPARTMENTS.ts';
 import { describe, expect, it } from 'vitest';
 import { mergeDepartments, toDepartment } from './departments.ts';
 
@@ -10,23 +11,12 @@ const namesOf = (crew: Parameters<typeof mergeDepartments>[0]) =>
   mergeDepartments(crew).map(({ name }) => name);
 
 describe('toDepartment', () => {
-  it.each([
-    ['acting', 'acting', 'Acting'],
-    ['created by', 'created-by', 'Created By'],
-    ['directing', 'directing', 'Directing'],
-    ['writing', 'writing', 'Writing'],
-    ['production', 'production', 'Production'],
-    ['art', 'art', 'Art'],
-    ['camera', 'camera', 'Camera'],
-    ['costume & make-up', 'costume-make-up', 'Costume & Make-Up'],
-    ['crew', 'crew', 'Crew'],
-    ['editing', 'editing', 'Editing'],
-    ['lighting', 'lighting', 'Lighting'],
-    ['sound', 'sound', 'Sound'],
-    ['visual effects', 'visual-effects', 'Visual Effects'],
-  ])('should give %s the value %s and the label %s', (name, value, label) => {
-    expect(toDepartment(name)).toEqual({ value, label });
-  });
+  it.each(Object.entries(DEPARTMENTS))(
+    'should give %s its value and label',
+    (name, department) => {
+      expect(toDepartment(name)).toEqual(department);
+    },
+  );
 
   it('should read creator as Created By', () => {
     expect(toDepartment('creator')).toEqual({
@@ -35,15 +25,11 @@ describe('toDepartment', () => {
     });
   });
 
-  it.each([
-    ['stunts', 'stunts', 'Stunts'],
-    [
-      'stunts & pre-visual work',
-      'stunts-pre-visual-work',
-      'Stunts & Pre-Visual Work',
-    ],
-  ])("should title-case the API's own text for %s", (name, value, label) => {
-    expect(toDepartment(name)).toEqual({ value, label });
+  it("should title-case the API's own text for any other", () => {
+    expect(toDepartment('stunts & pre-visual work')).toEqual({
+      value: 'stunts-pre-visual-work',
+      label: 'Stunts & Pre-Visual Work',
+    });
   });
 });
 

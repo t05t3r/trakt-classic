@@ -1,11 +1,10 @@
 import * as m from '$lib/features/i18n/messages.ts';
+import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import type { Locale } from '$lib/paraglide/runtime.js';
 import { toGroupedNumber } from './toGroupedNumber.ts';
 
-type WatchedItemCountProps = { watched: number; total: number };
-
 export function toWatchedItemCount(
-  { watched, total }: WatchedItemCountProps,
+  { watched, total }: WatchedCount,
   locale: Locale = 'en',
 ): string {
   return m.text_lists_watched_count({

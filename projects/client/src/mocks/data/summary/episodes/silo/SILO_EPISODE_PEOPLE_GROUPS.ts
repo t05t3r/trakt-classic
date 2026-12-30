@@ -23,43 +23,31 @@ export const SILO_EPISODE_PEOPLE_GROUPS: ReadonlyArray<PeopleGroup> = [
   crewGroup({
     crew: EpisodeSiloPeopleMappedMock.crew,
     department: 'directing',
-    value: 'directing',
-    label: 'Directing',
     roles: ['Director'],
   }),
   crewGroup({
     crew: EpisodeSiloPeopleMappedMock.crew,
     department: 'writing',
-    value: 'writing',
-    label: 'Writing',
     roles: ['Writer'],
   }),
   crewGroup({
     crew: EpisodeSiloPeopleMappedMock.crew,
     department: 'camera',
-    value: 'camera',
-    label: 'Camera',
     roles: ['Director of Photography'],
   }),
   crewGroup({
     crew: EpisodeSiloPeopleMappedMock.crew,
     department: 'crew',
-    value: 'crew',
-    label: 'Crew',
     roles: ['Stunts'],
   }),
   crewGroup({
     crew: EpisodeSiloPeopleMappedMock.crew,
     department: 'editing',
-    value: 'editing',
-    label: 'Editing',
     roles: ['Editor'],
   }),
   crewGroup({
     crew: EpisodeSiloPeopleMappedMock.crew,
     department: 'stunts',
-    value: 'stunts',
-    label: 'Stunts',
     roles: ['Stunt Double'],
   }),
 ];

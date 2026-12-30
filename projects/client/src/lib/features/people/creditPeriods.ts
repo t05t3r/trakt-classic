@@ -22,6 +22,9 @@ type CreditPeriodsParams = {
   history?: UserHistory;
 };
 
+// A period in the URL is its first year, as text; none is empty.
+export const NO_PERIOD = '';
+
 const PERIOD_YEARS = 5;
 const MAX_PERIODS = 10;
 
@@ -39,6 +42,10 @@ const HUES = [
 
 export function toPeriodStart(year: number): number {
   return Math.floor(year / PERIOD_YEARS) * PERIOD_YEARS;
+}
+
+export function toPeriodValue(year: number): string {
+  return String(toPeriodStart(year));
 }
 
 export function toPeriodEnd(year: number): number {

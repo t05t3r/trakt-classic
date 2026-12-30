@@ -67,7 +67,7 @@ describe('store: useWatchedCount', () => {
 
     expect(await readKnown(watched)).toEqual({
       watched: 1,
-      count: 2,
+      total: 2,
     });
   });
 
@@ -91,7 +91,7 @@ describe('store: useWatchedCount', () => {
     expect(requests).toEqual(['GET /users/me/watchlist/all/rank/asc']);
     expect(await readKnown(watched)).toEqual({
       watched: 2,
-      count: TWO_PAGE_COUNT,
+      total: TWO_PAGE_COUNT,
     });
   });
 
@@ -104,7 +104,7 @@ describe('store: useWatchedCount', () => {
 
       expect(reads.at(0)).toEqual({
         watched: 0,
-        count: 0,
+        total: 0,
       });
     }, { pathIncludes: '/watchlist/' });
 
@@ -131,7 +131,7 @@ describe('store: useWatchedCount', () => {
     second.release();
     expect(await readKnown(watched)).toEqual({
       watched: 2,
-      count: TWO_PAGE_COUNT,
+      total: TWO_PAGE_COUNT,
     });
   });
 
@@ -150,7 +150,7 @@ describe('store: useWatchedCount', () => {
     history.release();
     expect(await readKnown(watched)).toEqual({
       watched: 0,
-      count: WatchlistPreviewResponseMock.length,
+      total: WatchlistPreviewResponseMock.length,
     });
   });
 

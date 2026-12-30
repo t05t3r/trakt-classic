@@ -63,7 +63,7 @@ const rule = () => assertDefined(document.querySelector('hr'));
 
 const personalLists = () =>
   assertDefined(
-    document.querySelector('.trakt-list-rows-frame .list-rows-status'),
+    document.querySelector('.trakt-list-rows-frame .trakt-status-frame'),
   );
 
 describe('section: ListsIndexRows', () => {
@@ -180,14 +180,14 @@ describe('section: ListsIndexRows', () => {
     async (_, status) => {
       await renderRows({ status });
 
-      expect(personalLists()).toHaveClass('is-state');
+      expect(personalLists()).toHaveClass('has-margin');
     },
   );
 
   it('should leave the personal rows to their own gap', async () => {
     await renderRows();
 
-    expect(personalLists()).not.toHaveClass('is-state');
+    expect(personalLists()).not.toHaveClass('has-margin');
   });
 
   it('should offer a retry when the personal lists fail', async () => {

@@ -8,6 +8,7 @@
   import CreditPeriods from '$lib/features/people/components/CreditPeriods.svelte';
   import KnownFor from '$lib/features/people/components/KnownFor.svelte';
   import WatchedBox from '$lib/features/people/components/WatchedBox.svelte';
+  import { NO_PERIOD } from '$lib/features/people/creditPeriods.ts';
   import { useCreditsList } from '$lib/features/people/stores/useCreditsList.ts';
   import { usePersonCredits } from '$lib/features/people/stores/usePersonCredits.ts';
   import { usePersonParams } from '$lib/features/people/stores/usePersonParams.ts';
@@ -91,7 +92,7 @@
     const { pathname } = page.url;
     await selectPeriod(start);
     // The pick waits for a navigation in flight, which may leave this person.
-    if (!start || page.url.pathname !== pathname) return;
+    if (start === NO_PERIOD || page.url.pathname !== pathname) return;
 
     await tick();
     document.getElementById(CREDITS_ID)?.scrollIntoView();
@@ -187,7 +188,7 @@
     <div class="person-periods">
       <CreditPeriods
         periods={$periods}
-        selected={$period?.shown ?? ''}
+        selected={$period?.shown ?? NO_PERIOD}
         hasHints
         onPress={pressPeriod}
       />

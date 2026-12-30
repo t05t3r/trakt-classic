@@ -4,6 +4,9 @@ import { mergeMembers } from './mergeMembers.ts';
 
 type Member = { key: string; jobs: ReadonlyArray<string> };
 
+// The cast's Department, its name and its URL value alike.
+export const ACTING = 'acting';
+
 const CREATED_BY = 'created by';
 const LEADING_NAMES = [CREATED_BY, 'directing', 'writing', 'production'];
 

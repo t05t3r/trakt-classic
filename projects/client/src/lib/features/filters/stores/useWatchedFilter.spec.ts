@@ -248,7 +248,7 @@ describe('store: useWatchedFilter', () => {
   });
 
   it("should keep the history entry's state", async () => {
-    const state: App.PageState = { stepReveal: { step: 3, resetOn: 'cast' } };
+    const state: App.PageState = { stepReveal: { step: 3 } };
     landNavigations();
     openAt('/shows/silo');
     const { set } = await renderStore(() => useWatchedFilter());

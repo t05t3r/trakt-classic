@@ -9,6 +9,7 @@ import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
 import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { answerNewComment } from '$test/beds/comments/answerNewComment.ts';
 import { replyFigureOf } from '$test/beds/comments/replyFigureOf.ts';
 import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
@@ -17,7 +18,6 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { commentResponses } from '$test/beds/request/commentResponses.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';

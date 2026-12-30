@@ -1,4 +1,4 @@
-import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
+import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
@@ -12,7 +12,7 @@ describe('countWatched', () => {
       HERETIC_ACTIONS_TARGET,
       MATRIX_ACTIONS_TARGET,
       SILO_ACTIONS_TARGET,
-      { ...DEVS, episode: { count: 8 } },
+      DEVS_ACTIONS_TARGET,
     ];
 
     expect(countWatched({ targets, history: USER_HISTORY })).toBe(2);

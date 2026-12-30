@@ -61,10 +61,4 @@ export const MovieMatrixMappedMock: MovieEntry = {
   'imdbId': 'tt0133093',
   'tmdbId': 603,
   'homepage': 'https://www.warnerbros.com/matrix',
-  'socialMedia': {
-    'x': null,
-    'facebook': 'TheMatrixMovie',
-    'instagram': null,
-    'wikipedia': 'The_Matrix',
-  },
 };

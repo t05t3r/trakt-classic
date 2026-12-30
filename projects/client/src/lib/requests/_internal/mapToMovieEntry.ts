@@ -10,7 +10,6 @@ import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
 import { mapToPostCredits } from './mapToPostCredits.ts';
 import { mapToPoster } from './mapToPoster.ts';
-import { mapToSocialMedia } from './mapToSocialMedia.ts';
 import { mapToTrailerUrl } from './mapToTrailerUrl.ts';
 import { mapToTraktRating } from './mapToTraktRating.ts';
 
@@ -71,7 +70,6 @@ export function mapToMovieEntry(
     postCredits: mapToPostCredits(movie),
     rating: mapToTraktRating(movie.rating),
     homepage: prependHttps(movie.homepage),
-    socialMedia: mapToSocialMedia(movie),
     updatedAt: movie.updated_at ? new Date(movie.updated_at) : undefined,
   };
 }

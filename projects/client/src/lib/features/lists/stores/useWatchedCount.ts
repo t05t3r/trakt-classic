@@ -4,6 +4,7 @@ import { countWatched } from '$lib/features/media-actions/countWatched.ts';
 import type { WatchedInHistoryTarget } from '$lib/features/media-actions/isWatchedInHistory.ts';
 import type { PageQuery } from '$lib/features/paging/stores/usePagedItems.ts';
 import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
+import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { multicast } from '$lib/utils/store/multicast.ts';
 import {
@@ -13,11 +14,6 @@ import {
   type Observable,
   of,
 } from 'rxjs';
-
-export type WatchedCount = {
-  watched: number;
-  count: number;
-};
 
 type WatchedCountParams<TParams, TEntry> = {
   query: PageQuery<TParams, TEntry>;
@@ -51,14 +47,14 @@ function toReading<TEntry>(
     history,
   });
 
-  return { watched, count };
+  return { watched, total: count };
 }
 
 export function useWatchedCount<TParams, TEntry>(
   { query, params, count, toTarget }: WatchedCountParams<TParams, TEntry>,
 ): Observable<WatchedCount | null | undefined> {
   // combineLatest over no pages would complete without a reading.
-  if (count === 0) return of({ watched: 0, count: 0 });
+  if (count === 0) return of({ watched: 0, total: 0 });
 
   const pages = Array.from(
     { length: Math.ceil(count / LIST_PAGE_SIZE) },

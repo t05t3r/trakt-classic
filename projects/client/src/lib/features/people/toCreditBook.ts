@@ -3,7 +3,7 @@ import type {
   PersonCredits,
 } from '$lib/requests/models/PersonCredits.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { mergeDepartments, toDepartment } from './departments.ts';
+import { ACTING, mergeDepartments, toDepartment } from './departments.ts';
 
 export type CreditDepartment = Readonly<{
   value: string;
@@ -23,8 +23,6 @@ type CreditBookParams = {
   // The API's name of the Department the person is known for.
   department: string | Nil;
 };
-
-const ACTING = 'acting';
 
 function joinCrews(
   movies: PersonCredits['crew'],

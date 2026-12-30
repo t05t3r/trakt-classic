@@ -5,12 +5,11 @@
   import { trackImageLoaded } from '$lib/utils/image/trackImageLoaded.ts';
   import type { LazyImageProps } from './_internal/LazyImageProps.ts';
 
-  const { src, alt, kind, loading = 'lazy', animate = true }: LazyImageProps = $props();
+  const { src, alt, kind, loading = 'lazy' }: LazyImageProps = $props();
 
   let pending = $state(false);
   let failed = $state(false);
 
-  const fadeDuration = $derived(animate ? 'var(--transition-duration-short)' : '0ms');
   const { width, height } = $derived(INTRINSIC_SIZES[kind]);
   const image = $derived(src && !isPlaceholder(src) ? src : undefined);
   const hasFigure = $derived(kind === 'person' && (!image || failed));
@@ -22,7 +21,6 @@
   class:is-pending={pending}
   class:is-failed={failed}
   class:has-figure={hasFigure}
-  style="--lazy-image-fade-duration: {fadeDuration}"
 >
   {#if kind === 'person'}
     <svg class="placeholder" viewBox="0 0 {width} {height}" aria-hidden="true">
@@ -128,7 +126,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity var(--lazy-image-fade-duration) ease-in-out;
+      transition: opacity var(--transition-duration-short) ease-in-out;
     }
 
     /* It hides at once, so the fade runs only as the image comes in. */

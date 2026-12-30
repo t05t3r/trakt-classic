@@ -53,6 +53,7 @@ import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/resp
 import { ShowSiloStatsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloStatsResponseMock.ts';
 import { ShowSiloStudiosResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloStudiosResponseMock.ts';
 import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
+import { noContent } from '$mocks/noContent.ts';
 
 export const shows = [
   http.get(
@@ -117,9 +118,7 @@ export const shows = [
   ),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${SILO_MISSING_SEASON}/info`,
-    () => {
-      return new HttpResponse(null, { status: 204 });
-    },
+    noContent,
   ),
   http.get(
     SILO_SEASON_STATS_URL,

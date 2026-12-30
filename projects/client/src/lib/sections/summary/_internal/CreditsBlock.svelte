@@ -13,6 +13,7 @@
     CREDIT_SORT,
     type CreditSortBy,
   } from '$lib/features/people/CREDIT_SORT.ts';
+  import { NO_PERIOD } from '$lib/features/people/creditPeriods.ts';
   import type { CreditBook } from '$lib/features/people/toCreditBook.ts';
   import RenderFor from '$lib/guards/RenderFor.svelte';
   import { MediaTypeSchema } from '$lib/requests/models/MediaType.ts';
@@ -86,7 +87,7 @@
             <div class="credits-periods">
               <CreditPeriods
                 {periods}
-                selected={$periodPick?.shown ?? ''}
+                selected={$periodPick?.shown ?? NO_PERIOD}
                 hasHints={false}
                 onPress={onPeriod}
               />
@@ -146,11 +147,7 @@
           </OptionsRow>
         </div>
         {#if list}
-          <CreditsList
-            status={list.status}
-            sortBy={$sort.by}
-            resetOn={list.resetOn}
-          />
+          <CreditsList status={list.status} sortBy={$sort.by} />
         {/if}
       {/snippet}
     </SectionState>

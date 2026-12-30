@@ -74,6 +74,9 @@ function entry(name: string | RegExp) {
   return screen.findByRole('link', { name });
 }
 
+const commentsSection = () =>
+  assertDefined(document.querySelector('#comments'), 'no comments section');
+
 describe('SummaryInfo', () => {
   it('should render one section per entry, under its anchor id', async () => {
     setLayout('desktop');
@@ -122,14 +125,10 @@ describe('SummaryInfo', () => {
 
   it('should mark the entry of the section in view', async () => {
     setLayout('desktop');
-    const { container } = renderInfo();
+    renderInfo();
     const comments = await entry('1,233 Comments');
-    const section = assertDefined(
-      container.querySelector('#comments'),
-      'no comments section',
-    );
 
-    viewport.enter(section);
+    viewport.enter(commentsSection());
 
     await waitFor(() =>
       expect(comments).toHaveAttribute('aria-current', 'true')
@@ -219,18 +218,11 @@ describe('SummaryInfo', () => {
 
   it('should mark the given entry current, whatever section is in view', async () => {
     setLayout('desktop');
-    const { container } = renderComponent(SummaryInfo, {
-      props: { ...INFO, activeId: 'lists' },
-    });
+    renderComponent(SummaryInfo, { props: { ...INFO, activeId: 'lists' } });
     const lists = await entry('Lists');
     expect(lists).toHaveAttribute('aria-current', 'true');
 
-    viewport.enter(
-      assertDefined(
-        container.querySelector('#comments'),
-        'no comments section',
-      ),
-    );
+    viewport.enter(commentsSection());
     await waitNegativeClaim();
 
     expect(lists).toHaveAttribute('aria-current', 'true');
@@ -243,10 +235,7 @@ describe('SummaryInfo', () => {
       props: { ...INFO, activeId: null },
     });
     await entry('Lists');
-    const section = assertDefined(
-      container.querySelector('#comments'),
-      'no comments section',
-    );
+    const section = commentsSection();
 
     expect(viewport.rootMarginsOf(section)).toEqual([]);
     viewport.enter(section);
@@ -257,12 +246,9 @@ describe('SummaryInfo', () => {
 
   it('should mark no entry after the sidebar comes back until a section is in view', async () => {
     setLayout('desktop');
-    const { container } = renderInfo();
+    renderInfo();
     const before = await entry('1,233 Comments');
-    const section = assertDefined(
-      container.querySelector('#comments'),
-      'no comments section',
-    );
+    const section = commentsSection();
     viewport.enter(section);
     await waitFor(() => expect(before).toHaveAttribute('aria-current', 'true'));
 
@@ -284,14 +270,12 @@ describe('SummaryInfo', () => {
     setLayout('desktop');
     openAt('/movies/heretic-2024#comments');
     const scroll = stubScrollIntoView();
-    const { container } = renderInfo();
+    renderInfo();
 
     await screen.findByText('The comments');
 
     expect(scroll).toHaveBeenCalledWith({ block: 'start' });
-    expect(scroll.mock.contexts.at(0)).toBe(
-      container.querySelector('#comments'),
-    );
+    expect(scroll.mock.contexts.at(0)).toBe(commentsSection());
   });
 
   it("should stop holding the URL hash's section once it unmounts", async () => {
@@ -458,14 +442,10 @@ describe('SummaryInfo', () => {
       setLayout('desktop');
       openAt('/people/matt-damon#comments');
       const scroll = stubScrollIntoView();
-      const { container } = renderComponent(SummaryInfo, {
-        props: { ...INFO, intro },
-      });
+      renderComponent(SummaryInfo, { props: { ...INFO, intro } });
       await screen.findByText('The comments');
 
-      expect(scroll.mock.contexts.at(0)).toBe(
-        container.querySelector('#comments'),
-      );
+      expect(scroll.mock.contexts.at(0)).toBe(commentsSection());
     });
 
     it('should watch no intro and list no entries when there are no sections', async () => {
@@ -485,19 +465,14 @@ describe('SummaryInfo', () => {
 
     it('should watch a section that joins an intro alone', async () => {
       setLayout('desktop');
-      const { container, rerender } = renderComponent(SummaryInfo, {
+      const { rerender } = renderComponent(SummaryInfo, {
         props: { ...INFO, sections: [], intro },
       });
       await screen.findByRole('img', { name: 'The art' });
 
       await rerender({ ...INFO, intro });
       const comments = await entry('1,233 Comments');
-      viewport.enter(
-        assertDefined(
-          container.querySelector('#comments'),
-          'no comments section',
-        ),
-      );
+      viewport.enter(commentsSection());
 
       await waitFor(() =>
         expect(comments).toHaveAttribute('aria-current', 'true')

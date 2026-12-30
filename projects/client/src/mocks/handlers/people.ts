@@ -11,6 +11,7 @@ import { MickeyShilowichResponseMock } from '$mocks/data/people/response/MickeyS
 import { PEOPLE_THIS_MONTH_URL } from '$mocks/data/people/PEOPLE_THIS_MONTH_URL.ts';
 import { PeopleThisMonthResponseMock } from '$mocks/data/people/response/PeopleThisMonthResponseMock.ts';
 import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
+import { noContent } from '$mocks/noContent.ts';
 import type { PersonResponse } from '@trakt/api';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 
@@ -36,10 +37,7 @@ const servePerson = ({
     http.get(`${url}/shows`, () => HttpResponse.json(shows)),
     http.get(
       `${url}/known_for`,
-      () =>
-        knownFor
-          ? HttpResponse.json(knownFor)
-          : new HttpResponse(null, { status: 204 }),
+      () => knownFor ? HttpResponse.json(knownFor) : noContent(),
     ),
   ];
 };

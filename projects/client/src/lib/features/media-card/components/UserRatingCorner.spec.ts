@@ -1,14 +1,12 @@
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import UserRatingCorner from './UserRatingCorner.svelte';
 
-const TARGET = { type: 'movie', id: MovieHereticMappedMock.id } as const;
-
 describe('component: UserRatingCorner', () => {
   it('should set the rating in a corner of the default size', async () => {
-    renderComponent(UserRatingCorner, { props: { target: TARGET } });
+    renderComponent(UserRatingCorner, { props: { target: HERETIC } });
 
     expect(await screen.findByRole('img', { name: /^Your rating: / }))
       .not.toHaveAttribute('data-size');
@@ -16,7 +14,7 @@ describe('component: UserRatingCorner', () => {
 
   it('should hand its size to the corner', async () => {
     renderComponent(UserRatingCorner, {
-      props: { target: TARGET, size: 'sm' },
+      props: { target: HERETIC, size: 'sm' },
     });
 
     expect(await screen.findByRole('img', { name: /^Your rating: / }))

@@ -11,7 +11,11 @@ import {
 import { toTitleKey } from '$lib/requests/toTitleKey.ts';
 import { distinctUntilChanged, map } from 'rxjs';
 import { CREDIT_SORT } from '../CREDIT_SORT.ts';
-import type { CreditPeriod } from '../creditPeriods.ts';
+import {
+  type CreditPeriod,
+  NO_PERIOD,
+  toPeriodValue,
+} from '../creditPeriods.ts';
 import type { CreditDepartment } from '../toCreditBook.ts';
 
 // Both undefined until the credits are known.
@@ -24,8 +28,6 @@ type PersonParamsSources = {
 };
 
 export type PersonParams = ReturnType<typeof usePersonParams>;
-
-const NO_PERIOD = '';
 
 export function usePersonParams({ departments, periods }: PersonParamsSources) {
   const titles = useViewParam({ movie: ITEM_ID, show: ITEM_ID });
@@ -59,14 +61,13 @@ export function usePersonParams({ departments, periods }: PersonParamsSources) {
       type: media.values.pipe(map(({ display }) => display)),
       set: (type: MediaType | null) => media.set({ display: type }),
     },
-    // A period is its first year, as text; none is empty.
     period: useLatePick<string>({
       param: 'period',
       offer: () => {
         const known = periods();
 
         return known && {
-          keys: known.map(({ start }) => String(start)),
+          keys: known.map(({ start }) => toPeriodValue(start)),
           fallback: NO_PERIOD,
         };
       },

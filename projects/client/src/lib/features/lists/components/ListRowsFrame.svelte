@@ -4,8 +4,14 @@
   import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
   import type { ListRowsFrameProps } from './ListRowsFrameProps.ts';
 
-  const { status, empty: emptyText, describedBy, lead, row }:
-    ListRowsFrameProps = $props();
+  const {
+    status,
+    empty: emptyText,
+    describedBy,
+    hasMargin = true,
+    lead,
+    row,
+  }: ListRowsFrameProps = $props();
 
   let rows: HTMLElement | undefined = $state();
 
@@ -18,13 +24,8 @@
 
 <div class="trakt-list-rows-frame">
   {@render lead?.()}
-  <div
-    class="list-rows-status"
-    class:is-state={status.kind !== 'ready'}
-    bind:this={rows}
-    {@attach track}
-  >
-    <StatusFrame {status} {describedBy} hasSpinner={false}>
+  <div class="list-rows-status" bind:this={rows} {@attach track}>
+    <StatusFrame {status} {describedBy} {hasMargin} hasSpinner={false}>
       {#snippet empty()}
         <EmptyState>
           {#if typeof emptyText === 'string'}
@@ -49,12 +50,6 @@
   .trakt-list-rows-frame {
     .list-rows-status {
       @include fallback-focus-target;
-    }
-
-    // A row brings its own gap above; a state stands in for the rows, so it takes the same,
-    // unless the caller sets another with `--list-rows-state-margin`.
-    .list-rows-status.is-state {
-      margin-block: var(--list-rows-state-margin, var(--ni-20));
     }
   }
 </style>

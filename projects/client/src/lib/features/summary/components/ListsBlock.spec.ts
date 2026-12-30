@@ -229,8 +229,10 @@ describe('component: ListsBlock', () => {
       renderLists({ personal: [PERSONAL_MEDIA_LIST] });
 
       expect(
-        screen.getByText('Not on any lists yet.').closest('.list-rows-status'),
-      ).toHaveClass('is-state');
+        screen.getByText('Not on any lists yet.').closest(
+          '.trakt-status-frame',
+        ),
+      ).toHaveClass('has-margin');
     });
   });
 

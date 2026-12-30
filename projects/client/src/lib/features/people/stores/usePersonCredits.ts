@@ -12,6 +12,7 @@ import {
   type Tagged,
   useTaggedQuery,
 } from '$lib/features/query/useTaggedQuery.ts';
+import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import type { Person } from '$lib/requests/models/Person.ts';
 import type { PersonCredits } from '$lib/requests/models/PersonCredits.ts';
 import { personKnownForQuery } from '$lib/requests/queries/people/personKnownForQuery.ts';
@@ -34,7 +35,7 @@ type CreditedPerson = Pick<Person, 'slug' | 'department'>;
 // The total alone while the watch history loads, and no total while the credits do.
 export type WatchedFigure =
   | Readonly<{ kind: 'loading'; total?: number }>
-  | Readonly<{ kind: 'ready'; total: number; watched: number }>;
+  | Readonly<{ kind: 'ready' }> & WatchedCount;
 
 type CreditsRead = Readonly<{
   slug: string;

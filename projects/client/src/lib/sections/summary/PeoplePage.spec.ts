@@ -1,3 +1,5 @@
+import { goto } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
 import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
@@ -13,6 +15,7 @@ import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
@@ -45,6 +48,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import PeoplePage from './PeoplePage.svelte';
 
 const PATH = '/movies/heretic-2024/people';
+const MATRIX_PATH = `/movies/${MATRIX_ADDRESS.slug}/people` as const;
 const FILTER = 'Filter by name or role';
 const NOBODY = 'No people listed.';
 
@@ -84,6 +88,9 @@ async function renderPage(address: TitleAddress = HERETIC_ADDRESS) {
   return { ...page, ...(await page.hooks) };
 }
 
+// The frame that holds the people, or the state standing in for them.
+const peopleFrame = () => document.querySelector('.trakt-status-frame');
+
 const button = (name: string) => screen.queryByRole('button', { name });
 
 const names = () => posterCardNames(document.body);
@@ -104,13 +111,6 @@ async function pickDepartment(trigger: string, name: string) {
 async function pickSort(from: string, to: string) {
   await openMenuByClick(`Sort: ${from}`, 'Sort by');
   await pickMenuRadio(to);
-}
-
-async function applyTerm(term: string) {
-  await openDialogByClick(/^Filter by/, FILTER);
-  const field = screen.getByRole('textbox', { name: 'Search terms' });
-  await userEvent.clear(field);
-  await userEvent.type(field, `${term}{Enter}`);
 }
 
 const expectNoControls = () => {
@@ -307,7 +307,7 @@ describe('section: PeoplePage', () => {
       await renderPage();
       await expectShown(15);
 
-      await applyTerm('SISTER ');
+      await applyTerm(FILTER, 'SISTER ');
 
       expect(lastReplace()).toBe(`${PATH}?terms=SISTER`);
       expect(names()).toEqual(['Sophie Thatcher', 'Chloe East']);
@@ -323,7 +323,7 @@ describe('section: PeoplePage', () => {
         .toBeVisible();
       expect(button('Actors: Cast 15')).toBeVisible();
 
-      await applyTerm(' ');
+      await applyTerm(FILTER, ' ');
 
       expect(lastReplace()).toBe(PATH);
       expect(names()).toHaveLength(15);
@@ -391,7 +391,7 @@ describe('section: PeoplePage', () => {
             screen.getByRole('button', { name: 'Sort direction' }),
           ),
       },
-      { name: 'a term', change: () => applyTerm('extra') },
+      { name: 'a term', change: () => applyTerm(FILTER, 'extra') },
       {
         name: 'a Department pick and back',
         change: async () => {
@@ -429,7 +429,7 @@ describe('section: PeoplePage', () => {
       await renderPage();
       await expectShown(63);
 
-      await applyTerm('person 130');
+      await applyTerm(FILTER, 'person 130');
 
       expect(names()).toEqual(['Person 130']);
     });
@@ -447,6 +447,8 @@ describe('section: PeoplePage', () => {
       await expectShown(63);
       await userEvent.click(screen.getByRole('button', { name: 'more' }));
 
+      // As the router moves: the URL and the address together.
+      await goto(resolve(MATRIX_PATH));
       await rerender({ address: MATRIX_ADDRESS });
 
       await screen.findByRole('button', { name: 'Actors: Cast 140' });
@@ -524,11 +526,13 @@ describe('section: PeoplePage', () => {
       expect(toolbarSpinnerOf(container)).not.toBeNull();
       expectNoControls();
       expect(names()).toEqual([]);
+      expect(peopleFrame()).toHaveClass('has-margin');
 
       release();
       await expectShown(15);
 
       expect(toolbarSpinnerOf(container)).toBeNull();
+      expect(peopleFrame()).not.toHaveClass('has-margin');
     });
 
     it('should say a title lists nobody, with an empty toolbar', async () => {
@@ -536,6 +540,7 @@ describe('section: PeoplePage', () => {
       const { container } = await renderPage();
 
       expect(await screen.findByText(NOBODY)).toBeVisible();
+      expect(peopleFrame()).toHaveClass('has-margin');
       expect(toolbarSpinnerOf(container)).toBeNull();
       expectNoControls();
     });
@@ -559,6 +564,7 @@ describe('section: PeoplePage', () => {
         const { container } = await renderPage();
 
         expect(await screen.findByText(text, { exact: false })).toBeVisible();
+        expect(peopleFrame()).toHaveClass('has-margin');
         expect(toolbarSpinnerOf(container)).toBeNull();
         expectNoControls();
 

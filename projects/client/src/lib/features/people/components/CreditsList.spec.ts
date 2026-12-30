@@ -68,12 +68,11 @@ const LONG = [
 type ListProps = {
   status: SectionStatus<ReadonlyArray<CreditRow>>;
   sortBy?: CreditSortBy;
-  resetOn?: string;
 };
 
 const renderList = (
-  { status, sortBy = 'released', resetOn = 'one' }: ListProps,
-) => renderComponent(CreditsList, { props: { status, sortBy, resetOn } });
+  { status, sortBy = 'released' }: ListProps,
+) => renderComponent(CreditsList, { props: { status, sortBy } });
 
 const renderRows = (
   rows: ReadonlyArray<CreditRow>,
@@ -130,8 +129,8 @@ describe('component: CreditsList', () => {
         const { container } = renderList({ status });
 
         expect(
-          container.querySelector('.trakt-credits-list')
-            ?.classList.contains('has-message'),
+          container.querySelector('.trakt-credits-list .trakt-status-frame')
+            ?.classList.contains('has-margin'),
         ).toBe(hasMessage);
       },
     );
@@ -229,16 +228,6 @@ describe('component: CreditsList', () => {
 
       expect(button('more')).toHaveFocus();
     });
-
-    it('should go back to the first step when it is told to', async () => {
-      const status = { kind: 'ready', data: LONG } as const;
-      const { container, rerender } = renderList({ status });
-      await userEvent.click(screen.getByRole('button', { name: 'more' }));
-
-      await rerender({ status, sortBy: 'released', resetOn: 'two' });
-
-      expect(rowsShown(container)).toHaveLength(55);
-    });
   });
 
   describe('row', () => {
@@ -306,7 +295,6 @@ describe('component: CreditsList', () => {
       await rerender({
         status: { kind: 'ready', data: [rowOf({ id: 1 })] },
         sortBy: 'released',
-        resetOn: 'one',
       });
 
       await waitFor(() => expect(tooltip).not.toBeInTheDocument());

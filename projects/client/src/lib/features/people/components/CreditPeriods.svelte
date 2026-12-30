@@ -3,8 +3,10 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import {
     type CreditPeriod,
+    NO_PERIOD,
     toPeriodColors,
     toPeriodEnd,
+    toPeriodValue,
   } from '$lib/features/people/creditPeriods.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { clampedShare } from '$lib/utils/number/clampedShare.ts';
@@ -43,8 +45,8 @@
   aria-label={m.label_person_periods()}
 >
   {#each periods as period (period.start)}
-    {@const key = String(period.start)}
-    {@const isSelected = key === selected}
+    {@const value = toPeriodValue(period.start)}
+    {@const isSelected = value === selected}
     <li>
       <button
         type="button"
@@ -52,7 +54,7 @@
         aria-label={toName(period)}
         aria-pressed={isSelected}
         style={toPeriodColors(period.start)}
-        onclick={() => onPress(isSelected ? '' : key)}
+        onclick={() => onPress(isSelected ? NO_PERIOD : value)}
         {@attach hint(() =>
           hasHints && period.hint
             ? { content: m.tooltip_text_person_best_known_for({ role: period.hint }) }

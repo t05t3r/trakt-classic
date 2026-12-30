@@ -1,11 +1,11 @@
 import { time } from '$lib/utils/timing/time.ts';
 import { MATT_DAMON_KNOWN_FOR_URL } from '$mocks/data/people/MATT_DAMON_KNOWN_FOR_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
 import { server } from '$mocks/server.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { personKnownForQuery } from './personKnownForQuery.ts';

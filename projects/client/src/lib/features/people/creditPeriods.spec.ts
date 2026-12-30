@@ -8,6 +8,7 @@ import {
   toPeriodColors,
   toPeriodEnd,
   toPeriodStart,
+  toPeriodValue,
 } from './creditPeriods.ts';
 
 const creditsIn = (...years: ReadonlyArray<number | null>) =>
@@ -25,6 +26,15 @@ describe('toPeriodStart', () => {
     { year: 1994, start: 1990 },
   ])('should start the period of $year on $start', ({ year, start }) => {
     expect(toPeriodStart(year)).toBe(start);
+  });
+});
+
+describe('toPeriodValue', () => {
+  it.each([
+    { year: 2025, value: '2025' },
+    { year: 2024, value: '2020' },
+  ])('should name the period of $year "$value"', ({ year, value }) => {
+    expect(toPeriodValue(year)).toBe(value);
   });
 });
 

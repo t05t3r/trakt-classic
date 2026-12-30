@@ -18,6 +18,7 @@ import { SILO_EPISODE_COMMENTS_URL } from '$mocks/data/shows/SILO_EPISODE_COMMEN
 import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { SILO_SEASON_COMMENTS_URL } from '$mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { describePicksOverForm } from '$test/beds/comments/describePicksOverForm.ts';
@@ -48,7 +49,6 @@ import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';

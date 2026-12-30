@@ -13,6 +13,7 @@ import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { dropBody } from '$mocks/data/users/dropBody.ts';
 import { HiddenSeasonsAllSiloResponseMock } from '$mocks/data/users/response/HiddenSeasonsAllSiloResponseMock.ts';
 import { HiddenSeasonsResponseMock } from '$mocks/data/users/response/HiddenSeasonsResponseMock.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { server } from '$mocks/server.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
@@ -38,7 +39,6 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';

@@ -91,16 +91,9 @@
     }),
   );
 
-  const reveal = createStepReveal(() => ({
-    ends: toBatchEnds({ count: people.length, columns }),
-    resetOn: [
-      UrlBuilder.title(address),
-      ready?.shown.value,
-      $sort.by,
-      $sort.how,
-      $term,
-    ].join(),
-  }));
+  const reveal = createStepReveal(() =>
+    toBatchEnds({ count: people.length, columns })
+  );
 
   const status = $derived.by((): SectionStatus<ReadonlyArray<TitlePerson>> => {
     if ($peopleStatus.kind !== 'ready') return $peopleStatus;
@@ -168,32 +161,30 @@
   <TitleSubPage title={$title} current={m.list_title_people()}>
     {#snippet children({ info, media, href })}
       {#snippet content()}
-        <div class="people-content" class:is-state={status.kind !== 'ready'}>
-          <StatusFrame {status} hasSpinner={false}>
-            {#snippet empty()}
-              <EmptyState>{emptyText}</EmptyState>
-            {/snippet}
-            {#snippet children(batch)}
-              {#if ready}
-                {@const from = toCreditOrigin({
-                  origin: toPersonOrigin(media),
-                  group: ready.shown,
-                })}
-                <PosterGrid
-                  items={batch}
-                  key={({ key }) => key}
-                  columns={PEOPLE_COLUMNS}
-                  phoneDivider="gutter"
-                >
-                  {#snippet item(person)}
-                    <PersonCard {person} {from} />
-                  {/snippet}
-                </PosterGrid>
-              {/if}
-            {/snippet}
-          </StatusFrame>
-          <LoadMore {...reveal.foot} placement="flow" />
-        </div>
+        <StatusFrame {status} hasMargin hasSpinner={false}>
+          {#snippet empty()}
+            <EmptyState>{emptyText}</EmptyState>
+          {/snippet}
+          {#snippet children(batch)}
+            {#if ready}
+              {@const from = toCreditOrigin({
+                origin: toPersonOrigin(media),
+                group: ready.shown,
+              })}
+              <PosterGrid
+                items={batch}
+                key={({ key }) => key}
+                columns={PEOPLE_COLUMNS}
+                phoneDivider="gutter"
+              >
+                {#snippet item(person)}
+                  <PersonCard {person} {from} />
+                {/snippet}
+              </PosterGrid>
+            {/if}
+          {/snippet}
+        </StatusFrame>
+        <LoadMore {...reveal.foot} placement="flow" />
       {/snippet}
       {@render info({
         entry: {
@@ -221,9 +212,5 @@
     gap: var(--ni-7);
     min-width: var(--ni-0);
     color: var(--color-text-tertiary);
-  }
-
-  .people-content.is-state {
-    margin-block: var(--ni-20);
   }
 </style>

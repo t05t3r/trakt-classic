@@ -1,17 +1,18 @@
 import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
 import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { DEPARTMENTS } from '$mocks/data/people/DEPARTMENTS.ts';
 
-type CrewGroupMock = Pick<PeopleGroup, 'value' | 'label'> & {
+type CrewGroupMock = {
   crew: MediaCrew['crew'];
   // The Department's name in the answer.
-  department: string;
+  department: keyof typeof DEPARTMENTS;
   // A member's role each, in the answer's order.
   roles: ReadonlyArray<string>;
 };
 
 export function crewGroup(
-  { crew, department, value, label, roles }: CrewGroupMock,
+  { crew, department, roles }: CrewGroupMock,
 ): PeopleGroup {
   const { members } = assertDefined(
     crew.find(({ name }) => name === department),
@@ -20,8 +21,7 @@ export function crewGroup(
 
   return {
     kind: 'crew',
-    value,
-    label,
+    ...DEPARTMENTS[department],
     members: roles.map((role, index) => {
       const { key, name, headshot } = assertDefined(
         members.at(index),

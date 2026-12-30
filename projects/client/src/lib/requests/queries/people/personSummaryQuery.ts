@@ -28,9 +28,7 @@ function mapToSocial({ social_ids: ids }: PersonResponse): Person['social'] {
 }
 
 function mapToPerson(response: PersonResponse): Person {
-  const { knownFor: _, socialMedia: __, ...summary } = mapToPersonSummary(
-    response,
-  );
+  const { knownFor: _, ...summary } = mapToPersonSummary(response);
 
   return {
     ...summary,

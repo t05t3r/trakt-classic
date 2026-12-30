@@ -387,7 +387,7 @@ describe('store: useViewParam', () => {
   });
 
   describe("the history entry's state", () => {
-    const STATE: App.PageState = { stepReveal: { step: 3, resetOn: 'cast' } };
+    const STATE: App.PageState = { stepReveal: { step: 3 } };
 
     async function renderKeeping() {
       landNavigations();

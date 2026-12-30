@@ -10,7 +10,6 @@ import { mapToColors } from './mapToColors.ts';
 import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
 import { mapToPoster } from './mapToPoster.ts';
-import { mapToSocialMedia } from './mapToSocialMedia.ts';
 import { mapToTrailerUrl } from './mapToTrailerUrl.ts';
 import { mapToTraktRating } from './mapToTraktRating.ts';
 
@@ -82,7 +81,6 @@ export function mapToShowEntry(
       }
       : undefined,
     homepage: prependHttps(show.homepage),
-    socialMedia: mapToSocialMedia(show),
     updatedAt: show.updated_at ? new Date(show.updated_at) : undefined,
     lastAiredAt: show.last_aired ? new Date(show.last_aired) : undefined,
   };

@@ -14,7 +14,6 @@ export const PersonSearchMappedMock: PersonSummary[] = [
     headshot: assertDefined(MovieHereticPeopleMappedMock.cast.at(0)).headshot,
     height: 180,
     birthday: new Date(1960, 8, 9),
-    socialMedia: undefined,
     deathDate: null,
   },
 ];

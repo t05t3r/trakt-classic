@@ -270,7 +270,7 @@ describe('section: ListStatsToolbar', () => {
       listMinutes: null,
     };
     const ONE_PAGE = { ...PAGED, pages: { total: 1 }, itemCount: 5 };
-    const SHARE = { watched: 2, count: 5 };
+    const SHARE = { watched: 2, total: 5 };
 
     it('should show no stat while the items load', async () => {
       await renderToolbar();
@@ -308,7 +308,7 @@ describe('section: ListStatsToolbar', () => {
     it('should show the watched percentage over its under-count', async () => {
       await renderToolbar({
         reading: PAGED,
-        watched: { watched: 1234, count: 4567 },
+        watched: { watched: 1234, total: 4567 },
       });
 
       expect(countStat('Watched'))

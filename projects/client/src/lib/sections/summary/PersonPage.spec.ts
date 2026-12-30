@@ -10,19 +10,22 @@ import { MATT_DAMON_SUMMARY_URL } from '$mocks/data/people/MATT_DAMON_SUMMARY_UR
 import { MattDamonResponseMock } from '$mocks/data/people/response/MattDamonResponseMock.ts';
 import { MattDamonShowCreditsResponseMock } from '$mocks/data/people/response/MattDamonShowCreditsResponseMock.ts';
 import { THE_ODYSSEY_RESPONSE } from '$mocks/data/people/THE_ODYSSEY_RESPONSE.ts';
+import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
+import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -30,7 +33,6 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -137,13 +139,35 @@ const share = () =>
   queryCountStat('Watched')?.textContent.replace(/\s+/g, ' ').trim();
 const watchedBox = () => document.querySelector('.trakt-watched-box');
 
-async function applyTerm(term: string) {
-  await openDialogByClick('Filter by title', 'Filter by title');
-  await userEvent.type(
-    screen.getByRole('textbox', { name: 'Search terms' }),
-    `${term}{Enter}`,
+const NO_SHOW_CREDITS = http.get(
+  MATT_DAMON_SHOW_CREDITS_URL,
+  () => HttpResponse.json(PeopleEmptyResponseMock),
+);
+
+// Years whose first step ends at 55 of the 60, from the newest year or the oldest.
+const LONG_CREDITS = [2025, 2026, 2027]
+  .flatMap((year) => Array.from({ length: year === 2026 ? 50 : 5 }, () => year))
+  .map((year, index) => ({
+    characters: ['Extra'],
+    jobs: ['Producer'],
+    movie: {
+      ...THE_ODYSSEY_RESPONSE,
+      title: `Title ${index + 1}`,
+      year,
+      ids: { trakt: index + 1, slug: `title-${index + 1}` },
+    },
+  }));
+
+// The same movies as an actor and as a producer, so no pick shortens the list.
+const serveLongCredits = () =>
+  server.use(
+    http.get(MATT_DAMON_MOVIE_CREDITS_URL, () =>
+      HttpResponse.json({
+        cast: LONG_CREDITS,
+        crew: { production: LONG_CREDITS },
+      })),
+    NO_SHOW_CREDITS,
   );
-}
 
 describe('PersonPage', () => {
   describe('hero', () => {
@@ -487,7 +511,9 @@ describe('PersonPage', () => {
       expect(countStat('Watched').querySelector('.trakt-share-pie'))
         .toBeInTheDocument();
 
-      await applyTerm('odyssey');
+      expect(screen.getByRole('button', { name: 'Filter by title' }))
+        .toBeInTheDocument();
+      await applyTerm('Filter by title', 'odyssey');
       await waitFor(() => expect(creditTitles()).toEqual(['The Odyssey']));
       expect(share()).toMatch(/^100%/);
       expect(watchedBox()).toHaveTextContent('1 / 6 items');
@@ -601,16 +627,102 @@ describe('PersonPage', () => {
             }],
             crew: {},
           })),
-        http.get(
-          MATT_DAMON_SHOW_CREDITS_URL,
-          () => HttpResponse.json({ cast: [], crew: {} }),
-        ),
+        NO_SHOW_CREDITS,
       );
       await renderSettled();
 
       expect(creditTitles()).toEqual(['The Odyssey']);
       expect(document.querySelector('.trakt-credit-periods')).toBeNull();
       expect(document.querySelector('.person-periods')).toBeNull();
+    });
+  });
+
+  describe('the reveal of the credits', () => {
+    beforeEach(() => {
+      stubScrollIntoView();
+      serveLongCredits();
+    });
+
+    async function renderOpened() {
+      await renderSettled();
+      expect(creditTitles()).toHaveLength(55);
+      await userEvent.click(screen.getByRole('button', { name: 'more' }));
+      expect(creditTitles()).toHaveLength(60);
+    }
+
+    it.each([
+      {
+        name: 'a Department pick',
+        search: '?department=production',
+        change: async () => {
+          await openMenuByClick('Department: Acting 60', 'Department');
+          await pickMenuRadio('Production 60');
+        },
+        first: 55,
+      },
+      {
+        name: 'a Media pick',
+        search: '?display=movie',
+        change: async () => {
+          await openMenuByClick('Media: All', 'Media');
+          await pickMenuRadio('Movies');
+        },
+        first: 55,
+      },
+      {
+        name: 'a press on a period',
+        search: '?period=2025',
+        change: () =>
+          userEvent.click(screen.getByRole('button', { name: /^2025–2029/ })),
+        first: 55,
+      },
+      {
+        name: 'a sort pick',
+        search: '?sort=votes,desc',
+        change: async () => {
+          await openMenuByClick('Sort: Released', 'Sort by');
+          await pickMenuRadio('Votes');
+        },
+        first: 50,
+      },
+      {
+        name: 'a press of the direction',
+        search: '?sort=released,asc',
+        change: () =>
+          userEvent.click(
+            screen.getByRole('button', { name: 'Sort direction' }),
+          ),
+        first: 55,
+      },
+      {
+        name: 'a term',
+        search: '?terms=title',
+        change: () => applyTerm('Filter by title', 'title'),
+        first: 55,
+      },
+    ])(
+      'should go back to the first step on $name',
+      async ({ search, change, first }) => {
+        await renderOpened();
+
+        await change();
+
+        expect(creditTitles()).toHaveLength(first);
+        expect(window.location.search).toBe(search);
+        expect(screen.queryByRole('button', { name: 'less' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'more' })).toBeVisible();
+      },
+    );
+
+    it('should keep the open step on a change of the eye', async () => {
+      await renderOpened();
+
+      await openEyeMenu();
+      await pressMenuCheckbox('Hide Self');
+
+      expect(window.location.search).toBe('?hide=self');
+      expect(creditTitles()).toHaveLength(60);
+      expect(screen.getByRole('button', { name: 'less' })).toBeVisible();
     });
   });
 

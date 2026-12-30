@@ -2,9 +2,9 @@ import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { time } from '$lib/utils/timing/time.ts';
 import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
 import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { http, HttpResponse } from 'msw';
 import {

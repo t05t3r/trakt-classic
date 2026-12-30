@@ -5,6 +5,4 @@ import type { CreditRow } from '$lib/features/people/stores/useCreditsList.ts';
 export type CreditsListProps = {
   status: SectionStatus<ReadonlyArray<CreditRow>>;
   sortBy: CreditSortBy;
-  // The list goes back to its first step when this changes.
-  resetOn: string;
 };

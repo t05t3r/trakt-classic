@@ -38,7 +38,7 @@
     <ListRowsFrame
       status={results.status}
       empty={emptyText}
-      --list-rows-state-margin="var(--ni-0)"
+      hasMargin={false}
     >
       {#snippet row(list)}
         <div class="search-list-row"><TitleListRow {list} /></div>

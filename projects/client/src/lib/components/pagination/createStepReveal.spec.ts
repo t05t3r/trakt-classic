@@ -8,13 +8,11 @@ import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { createStepReveal } from './createStepReveal.svelte.ts';
 
-type Steps = { ends: ReadonlyArray<number>; resetOn: string };
+const ENDS: ReadonlyArray<number> = [14, 28, 35];
 
-const OPENED: Steps = { ends: [14, 28, 35], resetOn: 'cast' };
-
-// `counts` holds each count the reveal gave; `change` moves it to the second steps.
+// `counts` holds each count the reveal gave; `change` moves it to the second ends.
 // Each call is a new reveal, on the history entry the test stands on.
-async function renderReveal(first: Steps = OPENED, second: Steps = first) {
+async function renderReveal(first = ENDS, second = first) {
   const writer = createStateWriter();
   const { reveal, count } = await renderStore(() => {
     const reveal = createStepReveal(() => writer.writes === 0 ? first : second);
@@ -59,17 +57,17 @@ describe('createStepReveal', () => {
     { ends: [], count: 0 },
     { ends: [5], count: 5 },
   ])('should show no foot for the steps $ends', async ({ ends, count }) => {
-    const { counts, foot } = await renderReveal({ ends, resetOn: 'cast' });
+    const { counts, foot } = await renderReveal(ends);
 
     expect(counts).toEqual([count]);
     expect(foot()).toEqual({ showLess: false, showMore: false });
   });
 
   it('should keep the open step when the steps end elsewhere', async () => {
-    const { counts, more, change } = await renderReveal(OPENED, {
-      ends: [18, 36, 54],
-      resetOn: 'cast',
-    });
+    const { counts, more, change } = await renderReveal(
+      ENDS,
+      [18, 36, 54],
+    );
 
     more();
     change();
@@ -78,10 +76,10 @@ describe('createStepReveal', () => {
   });
 
   it('should take back the last step shown when fewer steps are left than were open', async () => {
-    const { counts, foot, more, less, change } = await renderReveal(OPENED, {
-      ends: [20, 35],
-      resetOn: 'cast',
-    });
+    const { counts, foot, more, less, change } = await renderReveal(
+      ENDS,
+      [20, 35],
+    );
 
     more();
     more();
@@ -90,19 +88,6 @@ describe('createStepReveal', () => {
     less();
 
     expect(counts).toEqual([14, 28, 35, 20]);
-  });
-
-  it('should go back to the first step when what it resets on changes', async () => {
-    const { counts, foot, more, change } = await renderReveal(OPENED, {
-      ...OPENED,
-      resetOn: 'guest-stars',
-    });
-
-    more();
-    change();
-
-    expect(counts).toEqual([14, 28, 14]);
-    expect(foot()).toEqual({ showLess: false, showMore: true });
   });
 
   it('should open where the last reveal on the history entry stood', async () => {
@@ -116,11 +101,13 @@ describe('createStepReveal', () => {
   });
 
   it("should keep the history entry's other state", async () => {
-    replaceState('', { preservedFilters: { hide: 'watched' } });
+    // Another state, which the type does not name: it has none but the step.
+    const state = { stepReveal: { step: 1 }, other: 'kept' };
+    replaceState('', state);
     const { more } = await renderReveal();
 
     more();
 
-    expect(page.state).toMatchObject({ preservedFilters: { hide: 'watched' } });
+    expect(page.state).toMatchObject({ ...state, stepReveal: { step: 2 } });
   });
 });

@@ -10,12 +10,12 @@ import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/Forei
 import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
 import { OwnerlessListSummaryResponseMock } from '$mocks/data/lists/response/OwnerlessListSummaryResponseMock.ts';
 import { LIST_SEARCH_URL } from '$mocks/data/search/LIST_SEARCH_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { http, HttpResponse, type HttpResponseResolver } from 'msw';
 import { describe, expect, it } from 'vitest';

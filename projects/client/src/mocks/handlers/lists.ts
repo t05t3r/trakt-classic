@@ -6,6 +6,7 @@ import { OfficialListItemsResponseMock } from '$mocks/data/lists/response/Offici
 import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
 import { PopularListsResponseMock } from '$mocks/data/lists/response/PopularListsResponseMock.ts';
 import { POPULAR_LISTS_URL } from '$mocks/data/lists/POPULAR_LISTS_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
 import { http, HttpResponse } from 'msw';
 
@@ -34,6 +35,6 @@ export const lists = [
         headers: pageHeaders({ itemCount: PopularListsResponseMock.length }),
       }),
   ),
-  http.post(LIST_LIKE_URL, () => new HttpResponse(null, { status: 204 })),
-  http.delete(LIST_LIKE_URL, () => new HttpResponse(null, { status: 204 })),
+  http.post(LIST_LIKE_URL, noContent),
+  http.delete(LIST_LIKE_URL, noContent),
 ];

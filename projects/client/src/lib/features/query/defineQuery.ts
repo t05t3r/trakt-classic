@@ -60,9 +60,7 @@ export function defineQuery<
 
   return (
     requestParams: TRequestParams = {} as TRequestParams,
-  ): CreateQueryOptions<z.infer<TOutput>, TError> & {
-    execute: () => Promise<z.infer<TOutput>>;
-  } => {
+  ): CreateQueryOptions<z.infer<TOutput>, TError> => {
     const resolvedInvalidations = resolveInvalidations(
       invalidations,
       requestParams,
@@ -75,8 +73,8 @@ export function defineQuery<
       invalidations: resolvedInvalidations,
     });
 
-    const execute = async (): Promise<z.infer<TOutput>> => {
-      // Get markers in execute to ensure they are up-to-date
+    const queryFn = async (): Promise<z.infer<TOutput>> => {
+      // Get markers in queryFn to ensure they are up-to-date
       const marker = markerChecksum(resolvedInvalidations);
 
       const response = await request({
@@ -93,8 +91,7 @@ export function defineQuery<
 
     return {
       queryKey,
-      queryFn: execute,
-      execute,
+      queryFn,
       ...buildCommonOptions(params, requestParams),
     };
   };

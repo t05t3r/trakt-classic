@@ -1118,7 +1118,7 @@ describe('store: useListItems', () => {
 
         expect(await readKnown(watched)).toEqual({
           watched: 1,
-          count: 2,
+          total: 2,
         });
       }, { pathIncludes: '/favorites/' });
 
@@ -1310,7 +1310,7 @@ describe('store: useListItems', () => {
 
         expect(await readKnown(watched)).toEqual({
           watched: 2,
-          count: 121,
+          total: 121,
         });
       }, { pathIncludes: path });
 

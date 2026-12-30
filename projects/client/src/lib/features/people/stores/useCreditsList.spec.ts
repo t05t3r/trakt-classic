@@ -183,30 +183,6 @@ describe('useCreditsList: a change', () => {
     expect(requests).toEqual([]);
   });
 
-  it('should go back to the first step for every change but the eye', async () => {
-    const { params, readings, waitForLateRequests } = await renderList();
-    await waitForLateRequests();
-    const resets = [readings.at(-1)?.resetOn];
-    const changes = [
-      () => params.department.select('production'),
-      () => params.display.set('movie'),
-      () => params.period.select('2025'),
-      () => params.sort.select('votes'),
-      () => params.sort.reverse(),
-      () => params.terms.set('land'),
-    ];
-    for (const change of changes) {
-      await change();
-      flushSync();
-      resets.push(readings.at(-1)?.resetOn);
-    }
-    await params.eye.set(withEyeStates({ self: 'hide' }));
-    flushSync();
-
-    expect(new Set(resets).size).toBe(changes.length + 1);
-    expect(readings.at(-1)?.resetOn).toBe(resets.at(-1));
-  });
-
   it('should keep every card, unsorted again, when a mark fades one', async () => {
     serveMoviePlays([]);
     const { reading, readings, invalidate, waitForLateRequests } =

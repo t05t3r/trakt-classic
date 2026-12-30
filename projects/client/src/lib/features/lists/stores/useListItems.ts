@@ -5,10 +5,8 @@ import {
   type ListDisplayType,
 } from '$lib/features/lists/LIST_TYPES.ts';
 import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
-import {
-  useWatchedCount,
-  type WatchedCount,
-} from '$lib/features/lists/stores/useWatchedCount.ts';
+import { useWatchedCount } from '$lib/features/lists/stores/useWatchedCount.ts';
+import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import { toItemRuntime } from '$lib/features/lists/toItemRuntime.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
 import { toFavoriteCard } from '$lib/features/media-card/toFavoriteCard.ts';

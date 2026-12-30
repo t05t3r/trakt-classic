@@ -8,6 +8,8 @@ export type ListRowsFrameProps = {
   empty: string | Snippet;
   // The id of what describes the retry, where a heading names the rows.
   describedBy?: string;
+  // Off when a state sits flush where the rows would; on when omitted.
+  hasMargin?: boolean;
   // Above the rows, whatever their status.
   lead?: Snippet;
   // A list and its index among the rows.
