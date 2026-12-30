@@ -28,6 +28,8 @@ type Lists = ReadonlyArray<MediaListSummary>;
 
 const SLUG = ExtendedUserSettingsMappedMock.slug;
 
+const EMPTY = 'No lists here.';
+
 const WATCHLIST_POSTERS = PERSONAL_MEDIA_LIST.posters.slice(0, 2);
 const FAVORITES_POSTERS = PERSONAL_MEDIA_LIST.posters.slice(2, 3);
 
@@ -51,6 +53,7 @@ async function renderRows({
     props: {
       builtIns: { watchlist: of(watchlist), favorites: of(favorites) },
       status: of(status),
+      empty: EMPTY,
       slug: SLUG,
     },
   });
@@ -151,12 +154,10 @@ describe('section: ListsIndexRows', () => {
     expect(countIn(row)).toHaveTextContent(/^3 Items$/);
   });
 
-  it('should say so when the user has no personal lists, under the Built-in rows', async () => {
+  it('should show the empty text under the Built-in rows when the user has no personal lists', async () => {
     await renderRows({ status: { kind: 'empty' } });
 
-    const empty = screen.getByText(
-      'You have no personal lists yet. Create one on trakt.tv.',
-    );
+    const empty = screen.getByText(EMPTY);
 
     expect(listRowNames()).toEqual(['Watchlist', 'Favorites']);
     expect(follows(rule(), empty)).toBe(true);

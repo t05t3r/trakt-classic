@@ -1,7 +1,6 @@
 <script lang="ts">
   import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
   import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
   import { BUILT_IN_LISTS } from '$lib/features/lists/BUILT_IN_LISTS.ts';
   import MediaListRow from '$lib/features/lists/components/MediaListRow.svelte';
   import { toBuiltInListRow } from '$lib/features/lists/toBuiltInListRow.ts';
@@ -13,7 +12,7 @@
 
   const KEYS = ['watchlist', 'favorites'] as const;
 
-  const { builtIns, status, slug }: ListsIndexRowsProps = $props();
+  const { builtIns, status, empty, slug }: ListsIndexRowsProps = $props();
 
   const user = useUser().settings;
   const { watchlist, favorites } = $derived(builtIns);
@@ -56,7 +55,7 @@
 
 <ListRowsFrame
   status={$status}
-  empty={m.text_lists_empty_personal()}
+  {empty}
   {lead}
   {row}
 />

@@ -3,6 +3,7 @@ import type { ListsType } from './ListsType.ts';
 export type PersonalListRef = Readonly<{
   kind: Extract<ListsType, 'personal'>;
   user: string;
+  // The List's slug, or its numeric id as text.
   slug: string;
 }>;
 

@@ -4,5 +4,6 @@ import type { PersonalLists } from '$lib/features/media-actions/stores/usePerson
 export type ListsIndexRowsProps = {
   builtIns: Pick<BuiltInListRows, 'watchlist' | 'favorites'>;
   status: PersonalLists['status'];
+  empty: string;
   slug: string;
 };

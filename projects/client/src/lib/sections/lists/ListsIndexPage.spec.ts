@@ -1,18 +1,25 @@
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { OwnerlessListSummaryResponseMock } from '$mocks/data/lists/response/OwnerlessListSummaryResponseMock.ts';
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { COLLABORATIONS_URL } from '$mocks/data/users/COLLABORATIONS_URL.ts';
+import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
 import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
 import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
+import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
+import { WATCH_NEXT_LIST_RESPONSE } from '$mocks/data/users/WATCH_NEXT_LIST_RESPONSE.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { hideByStyle } from '$test/beds/css/hideByStyle.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
+import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { listRowNamed } from '$test/beds/lists/listRowNamed.ts';
 import { listRowNames } from '$test/beds/lists/listRowNames.ts';
+import { progressLinkList } from '$test/beds/lists/progressLinkList.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { likedNamedList } from '$test/beds/request/likedNamedList.ts';
@@ -107,7 +114,12 @@ describe('section: ListsIndexPage', () => {
     ]);
   });
 
-  it.each<ListsIndexView>(['personal', 'liked-personal', 'liked-official'])(
+  it.each<ListsIndexView>([
+    'personal',
+    'collaborations',
+    'liked-personal',
+    'liked-official',
+  ])(
     'should name its section Lists on the %s view, with no heading level skipped down to the rows',
     async (view) => {
       await renderPage(view);
@@ -124,6 +136,33 @@ describe('section: ListsIndexPage', () => {
       await screen.findByRole('link', { name: 'Watchlist' }),
     );
   });
+
+  it.each<[ListsIndexView, string, string]>([
+    [
+      'personal',
+      LISTS_URL,
+      'You have no personal lists yet. Create one on trakt.tv.',
+    ],
+    ['collaborations', COLLABORATIONS_URL, 'You have no collaborations yet.'],
+    [
+      'liked-personal',
+      LIKED_LISTS_URL,
+      'You have no liked personal lists yet.',
+    ],
+    [
+      'liked-official',
+      LIKED_LISTS_URL,
+      'You have no liked official lists yet.',
+    ],
+  ])(
+    'should say so when the %s view has no lists',
+    async (view, url, empty) => {
+      servePaged({ url, body: [] });
+      await renderPage(view);
+
+      expect(await screen.findByText(empty)).toBeInTheDocument();
+    },
+  );
 
   describe('count', () => {
     it('should count the personal lists alone, by the align-left glyph', async () => {
@@ -227,6 +266,7 @@ describe('section: ListsIndexPage', () => {
 
     it.each<[ListsIndexView, string, boolean]>([
       ['personal', 'Lists: Personal', false],
+      ['collaborations', 'Lists: Collaborations', true],
       ['liked-personal', 'Liked: Personal', true],
       ['liked-official', 'Liked: Official', true],
     ])(
@@ -243,10 +283,11 @@ describe('section: ListsIndexPage', () => {
 
     it.each<[ListsIndexView, string, string, string]>([
       ['personal', 'Lists: Personal', 'Lists', 'Personal'],
+      ['collaborations', 'Lists: Collaborations', 'Lists', 'Collaborations'],
       ['liked-personal', 'Liked: Personal', 'Liked', 'Personal'],
       ['liked-official', 'Liked: Official', 'Liked', 'Official'],
     ])(
-      'should list Personal under Lists, Personal and Official under Liked, on the %s view checking its own row',
+      'should list Personal and Collaborations under Lists, Personal and Official under Liked, on the %s view checking its own row',
       async (view, trigger, group, row) => {
         await renderPage(view);
 
@@ -255,7 +296,7 @@ describe('section: ListsIndexPage', () => {
         expect(readMenuRows(
           'menuitemradio',
           screen.getByRole('group', { name: 'Lists' }),
-        )).toEqual(['Personal']);
+        )).toEqual(['Personal', 'Collaborations']);
         expect(readMenuRows(
           'menuitemradio',
           screen.getByRole('group', { name: 'Liked' }),
@@ -280,6 +321,13 @@ describe('section: ListsIndexPage', () => {
         '/users/me/liked-lists',
         'liked-official',
         'Liked: Official',
+      ],
+      [
+        'Lists',
+        'Collaborations',
+        '/users/me/collaborations',
+        'personal',
+        'Lists: Personal',
       ],
       [
         'Lists',
@@ -316,6 +364,10 @@ describe('section: ListsIndexPage', () => {
       // Each view is a route of its own, and the users layout redirects `me` to the slug.
       const ROUTES = {
         personal: { id: '/(app)/users/[user]/lists', segment: 'lists' },
+        collaborations: {
+          id: '/(app)/users/[user]/collaborations',
+          segment: 'collaborations',
+        },
         'liked-personal': {
           id: '/(app)/users/[user]/liked-lists',
           segment: 'liked-lists',
@@ -353,10 +405,12 @@ describe('section: ListsIndexPage', () => {
           },
         });
 
-      const pickLiked = async (row: string) => {
+      const pickFrom = async (group: string, row: string) => {
         await openMenuByClick('Lists: Personal', 'View');
-        await pickMenuRadio(row, screen.getByRole('group', { name: 'Liked' }));
+        await pickMenuRadio(row, screen.getByRole('group', { name: group }));
       };
+
+      const pickLiked = (row: string) => pickFrom('Liked', row);
 
       const pickOfficialAndSettle = async () => {
         await pickLiked('Official');
@@ -366,18 +420,24 @@ describe('section: ListsIndexPage', () => {
         await waitNegativeClaim();
       };
 
-      it("should focus the new page's view menu trigger once the pick lands, the gear hidden", async () => {
-        hideByStyle('.trakt-options-gear');
-        await renderPage();
-        remountOnPick({ view: 'liked-official' });
+      it.each<[string, string, ListsIndexView]>([
+        ['Liked', 'Official', 'liked-official'],
+        ['Lists', 'Collaborations', 'collaborations'],
+      ])(
+        "should focus the new page's view menu trigger once a pick of %s %s lands, the gear hidden",
+        async (group, row, view) => {
+          hideByStyle('.trakt-options-gear');
+          await renderPage();
+          remountOnPick({ view });
 
-        await pickLiked('Official');
+          await pickFrom(group, row);
 
-        await waitFor(() =>
-          expect(screen.getByRole('button', { name: 'Liked: Official' }))
-            .toHaveFocus()
-        );
-      });
+          await waitFor(() =>
+            expect(screen.getByRole('button', { name: `${group}: ${row}` }))
+              .toHaveFocus()
+          );
+        },
+      );
 
       it("should focus the new page's gear once a phone pick lands, its panel closed", async () => {
         hideByStyle('.toolbar-panel:not(.is-open)');
@@ -469,12 +529,70 @@ describe('section: ListsIndexPage', () => {
     });
   });
 
-  describe('liked views', () => {
+  describe('collaborations view', () => {
+    const NAME = 'Precinct 41 Movie Nights';
+
+    it("should credit each row to the List's owner and link it to the owner's List", async () => {
+      await renderPage('collaborations');
+
+      await screen.findByRole('heading', { level: 3, name: NAME });
+
+      expect(listRowNamed(NAME)).toHaveTextContent('by Harry Du Bois');
+      expect(hrefsOf(NAME)).toEqual([
+        '/users/harry_du_bois/lists/precinct-41-movie-nights',
+      ]);
+      expect(progressLinkList(listRowNamed(NAME))).toBe('harry_du_bois/97531');
+    });
+
+    it("should list the Lists in the API's order", async () => {
+      servePaged({
+        url: COLLABORATIONS_URL,
+        body: [WATCH_NEXT_LIST_RESPONSE, LIST_RESPONSE, SECOND_LIST_RESPONSE],
+      });
+      await renderPage('collaborations');
+
+      await screen.findByRole('heading', { level: 3, name: 'Watch next' });
+
+      expect(listRowNames()).toEqual([
+        'Watch next',
+        'My personal list',
+        'Rewatch',
+      ]);
+    });
+
+    it('should list a List whose owner has no slug, unlinked', async () => {
+      servePaged({
+        url: COLLABORATIONS_URL,
+        body: [OwnerlessListSummaryResponseMock],
+      });
+      await renderPage('collaborations');
+
+      const name = 'Digitally Released Series';
+      await screen.findByRole('heading', { level: 3, name });
+
+      expect(within(listRowNamed(name)).queryAllByRole('link')).toEqual([]);
+    });
+
+    it('should show no count when the read fails, and the rows on a retry', async () => {
+      failOnce(COLLABORATIONS_URL);
+      await renderPage('collaborations');
+      const retry = await screen.findByRole('button', { name: 'Retry' });
+      expect(queryCountStat('List')).toBeNull();
+
+      await userEvent.click(retry);
+
+      await screen.findByRole('heading', { level: 3, name: NAME });
+      expect(listRowNames()).toEqual([NAME]);
+    });
+  });
+
+  describe('views without Built-in rows', () => {
     it.each<[ListsIndexView, string]>([
+      ['collaborations', 'Precinct 41 Movie Nights'],
       ['liked-personal', 'Digitally Released Series'],
       ['liked-official', 'Heretic Collection'],
     ])(
-      'should list only the liked lists of the %s view, unranked, with no Built-ins or rule',
+      'should list only the lists of the %s view, unranked, with no Built-ins or rule',
       async (view, name) => {
         const container = await renderPage(view);
 
@@ -486,18 +604,22 @@ describe('section: ListsIndexPage', () => {
       },
     );
 
-    it('should link no avatar on a liked row', async () => {
-      const container = await renderPage('liked-personal');
+    it.each<[ListsIndexView, string]>([
+      ['collaborations', 'Precinct 41 Movie Nights'],
+      ['liked-personal', 'Digitally Released Series'],
+    ])(
+      'should link no avatar on a row of the %s view',
+      async (view, name) => {
+        const container = await renderPage(view);
 
-      await screen.findByRole('heading', {
-        level: 3,
-        name: 'Digitally Released Series',
-      });
+        await screen.findByRole('heading', { level: 3, name });
 
-      expect(container.querySelector('.owner-avatar-link')).toBeNull();
-    });
+        expect(container.querySelector('.owner-avatar-link')).toBeNull();
+      },
+    );
 
     it.each<[ListsIndexView, string, RegExp]>([
+      ['collaborations', 'List', /^1 List$/],
       ['liked-personal', 'Lists', /^2 Lists$/],
       ['liked-official', 'List', /^1 List$/],
     ])("should count the %s view's lists alone", async (view, unit, count) => {
@@ -505,16 +627,6 @@ describe('section: ListsIndexPage', () => {
       await renderPage(view);
 
       await waitFor(() => expect(countStat(unit)).toHaveTextContent(count));
-    });
-
-    it.each<[ListsIndexView, string]>([
-      ['liked-personal', 'You have no liked personal lists yet.'],
-      ['liked-official', 'You have no liked official lists yet.'],
-    ])('should say so when the %s view has no lists', async (view, empty) => {
-      servePaged({ url: LIKED_LISTS_URL, body: [] });
-      await renderPage(view);
-
-      expect(await screen.findByText(empty)).toBeInTheDocument();
     });
 
     describe('a row that leaves with the focus', () => {

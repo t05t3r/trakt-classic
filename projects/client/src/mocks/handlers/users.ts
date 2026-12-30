@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { noContent } from '$mocks/noContent.ts';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
 
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -13,6 +14,7 @@ import { ListedMoviesResponseMock } from '$mocks/data/lists/response/ListedMovie
 import { ListedShowsResponseMock } from '$mocks/data/lists/response/ListedShowsResponseMock.ts';
 import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
 import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
+import { SHARED_LIST } from '$mocks/data/lists/SHARED_LIST.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
 import { LikedListsResponseMock } from '$mocks/data/users/response/LikedListsResponseMock.ts';
@@ -23,6 +25,7 @@ import { ListItemIdsResponseMock } from '$mocks/data/users/response/ListItemIdsR
 import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
 import { EpisodeActivityHistoryResponseMock } from '$mocks/data/users/response/EpisodeActivityHistoryResponseMock.ts';
 import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
+import { CollaborationListsResponseMock } from '$mocks/data/users/response/CollaborationListsResponseMock.ts';
 import { FavoritedMediaResponseMock } from '$mocks/data/users/response/FavoritedMediaResponseMock.ts';
 import { FavoritedMoviesResponseMock } from '$mocks/data/users/response/FavoritedMoviesResponseMock.ts';
 import { FavoritedShowsResponseMock } from '$mocks/data/users/response/FavoritedShowsResponseMock.ts';
@@ -36,6 +39,7 @@ import { UserStatsResponseMock } from '$mocks/data/users/response/UserStatsRespo
 import { WatchedMoviesResponseMock } from '$mocks/data/users/response/WatchedMoviesResponseMock.ts';
 import { WatchedShowsMinimalResponseMock } from '$mocks/data/users/response/WatchedShowsMinimalResponseMock.ts';
 import { WatchedShowsResponseMock } from '$mocks/data/users/response/WatchedShowsResponseMock.ts';
+import { COLLABORATIONS_URL } from '$mocks/data/users/COLLABORATIONS_URL.ts';
 import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
 import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
 import { HISTORY_EPISODES_URL } from '$mocks/data/users/HISTORY_EPISODES_URL.ts';
@@ -189,7 +193,11 @@ export const users = [
   http.get(HISTORY_EPISODES_URL, () => {
     return HttpResponse.json(EpisodeActivityHistoryResponseMock);
   }),
-  // Before the broad lists handler below, which would answer it too.
+  // Before the broad lists handler below, which would answer both too.
+  http.get(
+    COLLABORATIONS_URL,
+    () => HttpResponse.json(CollaborationListsResponseMock),
+  ),
   http.get(
     'http://localhost/users/me/lists/:id/items*',
     () =>
@@ -231,6 +239,11 @@ export const users = [
   http.get(
     FOREIGN_LIST_ID_URL,
     () => HttpResponse.json(ForeignListSummaryResponseMock),
+  ),
+  // Trakt answers a private List's summary so, to its collaborators too.
+  http.get(
+    `http://localhost/users/${SHARED_LIST.user}/lists/:id`,
+    noContent,
   ),
   http.get(FOREIGN_LIST_ITEMS_URL, ({ request }) => {
     const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
