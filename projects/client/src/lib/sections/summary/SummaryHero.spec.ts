@@ -175,6 +175,21 @@ describe('component: SummaryHero', () => {
     expect(within(breadcrumb()).queryByRole('link')).toBeNull();
   });
 
+  it('should mark a current part that is no page as the current one of its set', () => {
+    render(SummaryHero, {
+      props: {
+        backdrop: BACKDROP,
+        title: 'Matt Damon',
+        year: null,
+        current: 'Acting',
+        currentAs: 'true',
+      },
+    });
+
+    expect(within(breadcrumb()).getByText('Acting'))
+      .toHaveAttribute('aria-current', 'true');
+  });
+
   it.each([
     [undefined, undefined],
     [[], undefined],

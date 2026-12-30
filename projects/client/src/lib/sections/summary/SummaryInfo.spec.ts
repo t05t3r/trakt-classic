@@ -1,9 +1,5 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
-import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
-import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
 import { follows } from '$test/beds/dom/follows.ts';
@@ -12,6 +8,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
 import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { tooltipOf } from '$test/beds/tooltip/tooltipOf.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
@@ -20,7 +17,6 @@ import { screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import type { InfoSection } from './InfoSection.ts';
-import type { ExternalLink } from './SummaryInfoProps.ts';
 import SummaryInfo from './SummaryInfo.svelte';
 
 const viewport = controlViewport();
@@ -30,19 +26,19 @@ const setLayout = fakeLayouts({
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-function content(text: string) {
-  return createRawSnippet(() => ({ render: () => `<p>${text}</p>` }));
-}
-
 const SECTIONS: ReadonlyArray<InfoSection> = [
-  { id: 'overview', label: 'Overview', content: content('The overview') },
+  {
+    id: 'overview',
+    label: 'Overview',
+    content: paragraphSnippet('The overview'),
+  },
   {
     id: 'comments',
     label: 'Comments',
     count: 1233,
-    content: content('The comments'),
+    content: paragraphSnippet('The comments'),
   },
-  { id: 'lists', label: 'Lists', content: content('The lists') },
+  { id: 'lists', label: 'Lists', content: paragraphSnippet('The lists') },
 ];
 
 const SECTIONS_WITH_MORE: ReadonlyArray<InfoSection> = [
@@ -51,7 +47,7 @@ const SECTIONS_WITH_MORE: ReadonlyArray<InfoSection> = [
     id: 'lists',
     label: 'Lists',
     more: { href: '/movies/heretic-2024/lists/all', label: 'See all lists' },
-    content: content('The lists'),
+    content: paragraphSnippet('The lists'),
   },
 ];
 
@@ -61,42 +57,17 @@ const SECTIONS_WITH_HREF: ReadonlyArray<InfoSection> = [
     id: 'lists',
     label: 'Lists',
     href: '/movies/heretic-2024/lists',
-    content: content('The lists'),
+    content: paragraphSnippet('The lists'),
   },
 ];
 
-const LINKS: ReadonlyArray<ExternalLink> = [
-  {
-    key: 'imdb',
-    label: 'IMDb',
-    href: 'https://www.imdb.com/title/tt28015403',
-  },
-  {
-    key: 'tmdb',
-    label: 'TMDB',
-    href: 'https://www.themoviedb.org/movie/1138194',
-  },
-];
+const INFO = {
+  art: createRawSnippet(() => ({ render: () => '<img alt="The art">' })),
+  sections: SECTIONS,
+};
 
-function infoProps(ratingTarget?: RatingStoreProps) {
-  return {
-    poster: {
-      src: MovieHereticMappedMock.poster.url.thumb,
-      title: MovieHereticMappedMock.title,
-      ratingTarget,
-    },
-    links: LINKS,
-    sections: SECTIONS,
-  };
-}
-
-function renderInfo(
-  sections: ReadonlyArray<InfoSection> = SECTIONS,
-  links: ReadonlyArray<ExternalLink> = LINKS,
-) {
-  return renderComponent(SummaryInfo, {
-    props: { ...infoProps(), links, sections },
-  });
+function renderInfo(sections: ReadonlyArray<InfoSection> = SECTIONS) {
+  return renderComponent(SummaryInfo, { props: { ...INFO, sections } });
 }
 
 function entry(name: string | RegExp) {
@@ -132,14 +103,14 @@ describe('SummaryInfo', () => {
   });
 
   // Safari drops the list role of a list with no markers unless it is explicit.
-  it('should keep an explicit list role on the sidebar lists', async () => {
+  it('should keep an explicit list role on the sidebar entries', async () => {
     setLayout('desktop');
     renderInfo();
-    await entry('IMDb');
+    await entry('Overview');
 
     expect(
       screen.getAllByRole('list').map((list) => list.getAttribute('role')),
-    ).toEqual(['list', 'list']);
+    ).toEqual(['list']);
   });
 
   it('should leave the count blank while it loads', async () => {
@@ -147,28 +118,6 @@ describe('SummaryInfo', () => {
     renderInfo();
 
     expect(await entry('Lists')).toHaveAttribute('href', '#lists');
-  });
-
-  it('should open the external links in a new tab', async () => {
-    setLayout('desktop');
-    renderInfo();
-
-    const imdb = await entry('IMDb');
-
-    expect(imdb).toHaveAttribute('href', LINKS.at(0)?.href);
-    expect(imdb).toHaveAttribute('target', '_blank');
-  });
-
-  it('should list an official site that shares its address with another chip', async () => {
-    setLayout('desktop');
-    const imdb = LINKS.at(0)?.href ?? '';
-    renderInfo(SECTIONS, [
-      { key: 'official', label: 'Official Site', href: imdb },
-      ...LINKS,
-    ]);
-
-    expect(await entry('Official Site')).toHaveAttribute('href', imdb);
-    expect(await entry('IMDb')).toHaveAttribute('href', imdb);
   });
 
   it('should mark the entry of the section in view', async () => {
@@ -204,7 +153,7 @@ describe('SummaryInfo', () => {
     setLayout('desktop');
     renderComponent(SummaryInfo, {
       props: {
-        ...infoProps(),
+        ...INFO,
         sections: SECTIONS_WITH_HREF,
         activeId: 'lists',
       },
@@ -243,7 +192,7 @@ describe('SummaryInfo', () => {
     setLayout('desktop');
     renderComponent(SummaryInfo, {
       props: {
-        ...infoProps(),
+        ...INFO,
         sections: SECTIONS_WITH_MORE,
         activeId: 'lists',
       },
@@ -271,7 +220,7 @@ describe('SummaryInfo', () => {
   it('should mark the given entry current, whatever section is in view', async () => {
     setLayout('desktop');
     const { container } = renderComponent(SummaryInfo, {
-      props: { ...infoProps(), activeId: 'lists' },
+      props: { ...INFO, activeId: 'lists' },
     });
     const lists = await entry('Lists');
     expect(lists).toHaveAttribute('aria-current', 'true');
@@ -291,7 +240,7 @@ describe('SummaryInfo', () => {
   it('should mark no entry and watch no section when given none as the current one', async () => {
     setLayout('desktop');
     const { container } = renderComponent(SummaryInfo, {
-      props: { ...infoProps(), activeId: null },
+      props: { ...INFO, activeId: null },
     });
     await entry('Lists');
     const section = assertDefined(
@@ -379,7 +328,7 @@ describe('SummaryInfo', () => {
       render: () => '<nav aria-label="Season">4 3 2 1</nav>',
     }));
     const { container } = renderComponent(SummaryInfo, {
-      props: { ...infoProps(), switcher },
+      props: { ...INFO, switcher },
     });
     await entry('Overview');
 
@@ -396,7 +345,7 @@ describe('SummaryInfo', () => {
       render: () => '<nav aria-label="Season"></nav>',
     }));
     const { container } = renderComponent(SummaryInfo, {
-      props: { ...infoProps(), switcher },
+      props: { ...INFO, switcher },
     });
     await entry('Overview');
 
@@ -423,7 +372,7 @@ describe('SummaryInfo', () => {
     it('should render the band above the grid', async () => {
       setLayout('desktop');
       const { container } = renderComponent(SummaryInfo, {
-        props: { ...infoProps(), band },
+        props: { ...INFO, band },
       });
       await entry('Overview');
 
@@ -440,7 +389,7 @@ describe('SummaryInfo', () => {
     it('should mark the info wrapper as holding a band', async () => {
       setLayout('desktop');
       const { container } = renderComponent(SummaryInfo, {
-        props: { ...infoProps(), band },
+        props: { ...INFO, band },
       });
       await entry('Overview');
 
@@ -471,25 +420,88 @@ describe('SummaryInfo', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
-  it("should show the viewer's rating in the sidebar poster's corner", async () => {
-    setLayout('desktop');
-    renderComponent(SummaryInfo, { props: infoProps(HERETIC) });
+  describe('the places', () => {
+    const intro = paragraphSnippet('The facts');
 
-    expect(await screen.findByRole('img', { name: 'Your rating: 10' }))
-      .toBeVisible();
-  });
+    it('should draw the art above the sidebar entries, and the aside under them', async () => {
+      setLayout('desktop');
+      renderComponent(SummaryInfo, {
+        props: { ...INFO, aside: paragraphSnippet('The aside') },
+      });
+      const art = await screen.findByRole('img', { name: 'The art' });
+      const entries = screen.getByRole('list');
 
-  it("should show the new target's own rating once the target changes", async () => {
-    setLayout('desktop');
-    const { rerender } = renderComponent(SummaryInfo, {
-      props: infoProps(HERETIC),
+      expect(follows(art, entries)).toBe(true);
+      expect(follows(entries, screen.getByText('The aside'))).toBe(true);
+      expect(entries).not.toContainElement(screen.getByText('The aside'));
     });
-    await screen.findByRole('img', { name: 'Your rating: 10' });
 
-    await rerender(infoProps(MATRIX));
+    it('should show the intro ahead of the sections, with no entry in the sidebar', async () => {
+      setLayout('desktop');
+      const { container } = renderComponent(SummaryInfo, {
+        props: { ...INFO, intro },
+      });
+      await entry('Overview');
 
-    await waitFor(() =>
-      expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull()
-    );
+      const facts = screen.getByText('The facts');
+      expect(container.querySelector('.info-column')).toContainElement(facts);
+      expect(facts.closest('section')).toBeNull();
+      expect(follows(facts, screen.getByText('The overview'))).toBe(true);
+      expect(
+        within(screen.getByRole('list')).getAllByRole('link').map((
+          { textContent },
+        ) => textContent?.trim()),
+      ).toEqual(['Overview', '1,233 Comments', 'Lists']);
+    });
+
+    it("should hold the URL hash's section under an intro", async () => {
+      setLayout('desktop');
+      openAt('/people/matt-damon#comments');
+      const scroll = stubScrollIntoView();
+      const { container } = renderComponent(SummaryInfo, {
+        props: { ...INFO, intro },
+      });
+      await screen.findByText('The comments');
+
+      expect(scroll.mock.contexts.at(0)).toBe(
+        container.querySelector('#comments'),
+      );
+    });
+
+    it('should watch no intro and list no entries when there are no sections', async () => {
+      setLayout('desktop');
+      openAt('/people/matt-damon#comments');
+      const scroll = stubScrollIntoView();
+      renderComponent(SummaryInfo, {
+        props: { ...INFO, sections: [], intro },
+      });
+      await screen.findByRole('img', { name: 'The art' });
+      await waitNegativeClaim();
+
+      expect(viewport.rootMarginsOf(screen.getByText('The facts'))).toEqual([]);
+      expect(screen.queryByRole('list')).toBeNull();
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('should watch a section that joins an intro alone', async () => {
+      setLayout('desktop');
+      const { container, rerender } = renderComponent(SummaryInfo, {
+        props: { ...INFO, sections: [], intro },
+      });
+      await screen.findByRole('img', { name: 'The art' });
+
+      await rerender({ ...INFO, intro });
+      const comments = await entry('1,233 Comments');
+      viewport.enter(
+        assertDefined(
+          container.querySelector('#comments'),
+          'no comments section',
+        ),
+      );
+
+      await waitFor(() =>
+        expect(comments).toHaveAttribute('aria-current', 'true')
+      );
+    });
   });
 });

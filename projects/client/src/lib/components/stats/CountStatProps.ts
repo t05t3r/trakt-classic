@@ -15,9 +15,9 @@ export type CountStatProps = CountStatGlyph & {
   size?: 'lg';
   // The tooltip's dimmer line under the label.
   underCount?: string;
-  // Shows the label beside the value above 991px, from 768px or at every
-  // width; unset, at every width on a row and otherwise only as the tooltip.
-  labelShown?: 'wide' | 'tablet' | 'always';
+  // Shows the label beside the value above 991px or at every width; unset, at
+  // every width on a row and otherwise only as the tooltip.
+  labelShown?: 'wide' | 'always';
   // `row` reads the label as words of a line.
   variant?: 'row';
   // The tooltip in place of the label; a row stat shows a tooltip only with one.

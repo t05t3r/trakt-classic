@@ -2,24 +2,35 @@
   import { resolve } from '$app/paths';
   import type { SegmentBarProps } from './SegmentBarProps.ts';
 
-  const { label, current, links, end }: SegmentBarProps = $props();
+  const {
+    label,
+    current,
+    currentAs = 'page',
+    links,
+    end,
+  }: SegmentBarProps = $props();
 </script>
 
 <div class="trakt-segment-bar no-wrap">
   {#if current || links.length > 0}
     <nav class="segment-nav" aria-label={label}>
       {#if current}
-        <span class="segment-current ellipsis" aria-current="page">{current}</span>
+        <span class="segment-current ellipsis" aria-current={currentAs}>{current}</span>
       {/if}
-      {#each links as link, index (link.href)}
+      <!-- Keyed by place: a plain segment has no address, and two labels can be equal. -->
+      {#each links as link, index (index)}
         {#if index > 0}
           <span class="segment-slash" aria-hidden="true">/</span>
         {/if}
-        <a
-          class="segment-link"
-          class:ellipsis={index === 0}
-          href={resolve(link.href)}
-        >{link.label}</a>
+        {#if link.href}
+          <a
+            class="segment-part segment-link"
+            class:ellipsis={index === 0}
+            href={resolve(link.href)}
+          >{link.label}</a>
+        {:else}
+          <span class="segment-part" class:ellipsis={index === 0}>{link.label}</span>
+        {/if}
       {/each}
     </nav>
   {/if}
@@ -58,9 +69,19 @@
       color: var(--color-text-primary);
       font-weight: var(--font-weight-heading-heavy);
 
-      & + .segment-link {
+      & + .segment-part {
         border-inline-start: var(--border-thickness-xxs) solid
           var(--color-segment-bar-divider);
+      }
+    }
+
+    .segment-part {
+      padding-inline: var(--segment-bar-padding-inline);
+      color: var(--color-text-tertiary);
+
+      // On the parts, not the slash, whose grid column cannot take less than no width.
+      &:not(:last-child) {
+        margin-inline-end: var(--segment-bar-slash-margin);
       }
     }
 
@@ -69,22 +90,15 @@
       @include tinted-link-style(var(--color-accent));
 
       position: relative;
-      padding-inline: var(--segment-bar-padding-inline);
-      color: var(--color-text-tertiary);
 
       @include inset-focus-ring;
-
-      // On the links, not the slash, whose grid column cannot take less than no width.
-      &:not(:last-child) {
-        margin-inline-end: var(--segment-bar-slash-margin);
-      }
     }
 
     .segment-slash {
       color: var(--color-segment-bar-slash);
       font-weight: var(--font-weight-heading-light);
 
-      & + .segment-link {
+      & + .segment-part {
         margin-inline-start: var(--segment-bar-slash-margin);
       }
     }

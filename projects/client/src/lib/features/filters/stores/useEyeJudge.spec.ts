@@ -291,6 +291,22 @@ describe('store: useEyeJudge', () => {
     );
   });
 
+  it('should match with Self only the rows its source names, with no request', async () => {
+    const { status, waitForLateRequests } = await renderJudge(
+      { self: 'hide' },
+      { isSelf: ({ card }) => card.target.id === HERETIC.id },
+    );
+
+    const requests = await captureRequests(async () => {
+      const { data: judge } = await nextOf(status, 'ready');
+      expect(judge({ card: { target: HERETIC_ACTIONS_TARGET } })).toBe('hide');
+      expect(judge({ card: { target: MATRIX_ACTIONS_TARGET } })).toBeNull();
+      await waitForLateRequests();
+    });
+
+    expect(requests).toEqual([]);
+  });
+
   it.each<{ states: EyeStates; expected: string | null }>([
     { states: { watched: 'hide', rated: 'fade' }, expected: 'hide' },
     { states: { watched: 'fade', rated: 'hide' }, expected: 'hide' },

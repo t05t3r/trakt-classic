@@ -2,16 +2,16 @@ import { getToken, setToken } from '$lib/features/auth/token.ts';
 import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
 import { isHydrated, setHydrated } from '$lib/utils/hydration/hydration.ts';
 import LayoutImagesHost from '$test/beds/hydration/LayoutImagesHost.svelte';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { QueryClient } from '@tanstack/query-core';
 import { render, screen } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { load } from './+layout.ts';
 import RootLayout from './+layout.svelte';
 
 type LoadEvent = Parameters<typeof load>[0];
 
-const page = createRawSnippet(() => ({ render: () => '<p>Page</p>' }));
+const page = paragraphSnippet('Page');
 
 describe('load: root layout', () => {
   afterEach(() => setToken(null));

@@ -36,7 +36,6 @@
 <StatRow>
   {#if total > 0}
     <CountStat
-      --count-stat-glyph-color="var(--color-action-watch)"
       glyph={pie}
       variant="row"
       value={m.text_progress_season_count({ completed, aired: total })}

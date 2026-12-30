@@ -1,13 +1,10 @@
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import {
-  isWatchedInHistory,
-  type WatchedInHistoryTarget,
-} from '$lib/features/media-actions/isWatchedInHistory.ts';
+import { countWatched } from '$lib/features/media-actions/countWatched.ts';
+import type { WatchedInHistoryTarget } from '$lib/features/media-actions/isWatchedInHistory.ts';
 import type { PageQuery } from '$lib/features/paging/stores/usePagedItems.ts';
 import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
-import { flooredPercent } from '$lib/utils/number/flooredPercent.ts';
 import { multicast } from '$lib/utils/store/multicast.ts';
 import {
   combineLatest,
@@ -17,13 +14,12 @@ import {
   of,
 } from 'rxjs';
 
-export type WatchedPercentage = {
+export type WatchedCount = {
   watched: number;
   count: number;
-  percentage: number;
 };
 
-type WatchedPercentageParams<TParams, TEntry> = {
+type WatchedCountParams<TParams, TEntry> = {
   query: PageQuery<TParams, TEntry>;
   params: TParams;
   count: number;
@@ -44,29 +40,25 @@ type ReadingParams<TEntry> = {
 // Undefined while a part loads; null once one failed.
 function toReading<TEntry>(
   { history, isHistoryFailed, pages, count, toTarget }: ReadingParams<TEntry>,
-): WatchedPercentage | null | undefined {
+): WatchedCount | null | undefined {
   if (isHistoryFailed || pages.includes(null)) return null;
   if (!history) return undefined;
   const landed = pages.filter((page) => page !== undefined && page !== null);
   if (landed.length < pages.length) return undefined;
 
-  const watched =
-    landed.flat().filter((entry) =>
-      isWatchedInHistory({ target: toTarget(entry), history })
-    ).length;
+  const watched = countWatched({
+    targets: landed.flat().map(toTarget),
+    history,
+  });
 
-  return {
-    watched,
-    count,
-    percentage: flooredPercent({ value: watched, total: count }),
-  };
+  return { watched, count };
 }
 
-export function useWatchedPercentage<TParams, TEntry>(
-  { query, params, count, toTarget }: WatchedPercentageParams<TParams, TEntry>,
-): Observable<WatchedPercentage | null | undefined> {
+export function useWatchedCount<TParams, TEntry>(
+  { query, params, count, toTarget }: WatchedCountParams<TParams, TEntry>,
+): Observable<WatchedCount | null | undefined> {
   // combineLatest over no pages would complete without a reading.
-  if (count === 0) return of({ watched: 0, count: 0, percentage: 0 });
+  if (count === 0) return of({ watched: 0, count: 0 });
 
   const pages = Array.from(
     { length: Math.ceil(count / LIST_PAGE_SIZE) },

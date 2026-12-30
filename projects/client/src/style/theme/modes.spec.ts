@@ -1,6 +1,8 @@
 import metacriticHighLogo from '$lib/assets/ratings/metacritic-high.svg?raw';
 import metacriticLowLogo from '$lib/assets/ratings/metacritic-low.svg?raw';
 import metacriticMediumLogo from '$lib/assets/ratings/metacritic-medium.svg?raw';
+import posterFile from '$lib/assets/placeholders/poster.svg?raw';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compileAsync } from 'sass-embedded';
@@ -27,6 +29,32 @@ const METACRITIC_LOGOS = [
   ['low', metacriticLowLogo],
 ] as const;
 
+const PERSON_TOKENS = [
+  ['color-period-light-blue', '#6eb6e0'],
+  ['color-period-light-blue-dim', '#47677a'],
+  ['color-period-green', '#40ae5a'],
+  ['color-period-green-dim', '#35633e'],
+  ['color-period-yellow', '#f2b233'],
+  ['color-period-yellow-dim', '#81652f'],
+  ['color-period-orange', '#e0662a'],
+  ['color-period-orange-dim', '#7a432a'],
+  ['color-period-red', '#d43b3c'],
+  ['color-period-red-dim', '#753131'],
+  ['color-period-pink', '#e8517a'],
+  ['color-period-pink-dim', '#7f3a4c'],
+  ['color-period-purple', '#9b59b6'],
+  ['color-period-purple-dim', '#5c3d67'],
+  ['color-period-blue', '#4e7dde'],
+  ['color-period-blue-dim', '#394e79'],
+  ['color-period-none', 'var(--shade-350)'],
+  ['color-period-track', 'var(--shade-870)'],
+  ['period-selected-opacity', '0.18'],
+  ['period-row-height', 'var(--ni-24)'],
+  ['credit-poster-width', 'var(--ni-54)'],
+  ['watched-box-height', 'var(--ni-60)'],
+  ['credit-action-size', 'var(--ni-32)'],
+] as const;
+
 const ringFillsOf = (svg: string) =>
   Array.from(
     new DOMParser()
@@ -34,6 +62,8 @@ const ringFillsOf = (svg: string) =>
       .querySelectorAll('path[fill]'),
     (path) => path.getAttribute('fill')?.toLowerCase(),
   ).filter((fill) => fill !== '#f2f2f2');
+
+const SHADES = readFileSync(join(STYLE_ROOT, 'palette/shade.scss'), 'utf8');
 
 const rootBlock = (css: string) => css.split('@media').at(0) ?? '';
 
@@ -150,6 +180,38 @@ describe('style: modes', () => {
 
     expect(root).toContain('--stat-min-width: var(--ni-97);');
     expect(media).not.toContain('--stat-min-width');
+  });
+
+  it("should colour a poster's Placeholder as its file does", async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--color-poster-placeholder: var(--shade-900);');
+    expect(root).toContain(
+      '--color-poster-placeholder-glyph: var(--shade-760);',
+    );
+    expect(root).toContain('--icon-stroke-badge: 2;');
+
+    const file = new DOMParser().parseFromString(posterFile, 'image/svg+xml');
+    const glyph = file.querySelector('svg svg');
+
+    expect(SHADES).toContain(
+      `--shade-900: ${file.querySelector('rect')?.getAttribute('fill')};`,
+    );
+    expect(SHADES).toContain(`--shade-760: ${glyph?.getAttribute('stroke')};`);
+    expect(glyph?.getAttribute('stroke-width')).toBe('2');
+  });
+
+  it("should set the person page's tokens", async () => {
+    const [root = '', ...media] = (await compileModes()).split('@media');
+
+    PERSON_TOKENS.forEach(([name, value]) =>
+      expect(root).toContain(`--person-${name}: ${value};`)
+    );
+    expect(
+      media.filter((block) => block.includes('--person-period-row-height')),
+    ).toEqual([
+      expect.stringContaining('--person-period-row-height: var(--ni-34);'),
+    ]);
   });
 
   it('should fill the box behind a photo #555', async () => {

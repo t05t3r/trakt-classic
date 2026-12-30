@@ -95,13 +95,13 @@ describe('component: ListSocialStats', () => {
   });
 
   it('should show both labels where the caller asks', async () => {
-    await renderStats({ counts: LIST_SOCIAL_COUNTS, labelShown: 'tablet' });
+    await renderStats({ counts: LIST_SOCIAL_COUNTS, labelShown: 'wide' });
 
     expect(
       ['Likes', 'Comments'].map((label) =>
         countStat(label).getAttribute('data-label')
       ),
-    ).toEqual(['tablet', 'tablet']);
+    ).toEqual(['wide', 'wide']);
   });
 
   it('should hide both labels by default', async () => {

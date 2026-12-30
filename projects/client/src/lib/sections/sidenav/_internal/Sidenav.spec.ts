@@ -1,5 +1,6 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
 import { follows } from '$test/beds/dom/follows.ts';
@@ -26,13 +27,9 @@ const description = createRawSnippet(() => ({
   render: () => '<span><b>11,629</b> people watching</span>',
 }));
 
-const controls = createRawSnippet(() => ({
-  render: () => '<button>Period</button>',
-}));
+const controls = buttonSnippet('Period');
 
-const titleMenu = createRawSnippet(() => ({
-  render: () => '<button>Type: People</button>',
-}));
+const titleMenu = buttonSnippet('Type: People');
 
 const nav = createRawSnippet(() => ({
   render: () => '<nav>Trakt</nav>',

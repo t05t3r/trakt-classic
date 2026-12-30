@@ -136,6 +136,11 @@ type TmdbSeasonParams = {
   season: number;
 };
 
+type WikipediaParams = {
+  page: string;
+  language?: string | Nil;
+};
+
 const tmdbSeason = ({ id, season }: TmdbSeasonParams) =>
   `https://www.themoviedb.org/tv/${id}/season/${season}`;
 
@@ -280,15 +285,24 @@ export const UrlBuilder = {
   external: {
     imdb: {
       media: (imdbId: string) => `https://www.imdb.com/title/${imdbId}`,
+      person: (imdbId: string) => `https://www.imdb.com/name/${imdbId}`,
       season: imdbSeason,
     },
     tmdb: {
       media: (tmdbId: string, type: 'tv' | 'movie') =>
         `https://www.themoviedb.org/${type}/${tmdbId}`,
+      person: (tmdbId: string) => `https://www.themoviedb.org/person/${tmdbId}`,
       season: tmdbSeason,
       episode: (
         { id, season, episode }: TmdbSeasonParams & { episode: number },
       ) => `${tmdbSeason({ id, season })}/episode/${episode}`,
     },
+    // Encoded but for its slashes, which stay part of a page's name.
+    wikipedia: ({ page, language }: WikipediaParams) =>
+      `https://${language ?? 'en'}.wikipedia.org/wiki/${
+        encodeURI(page).replaceAll('?', '%3F')
+      }`,
+    instagram: (name: string) => `https://www.instagram.com/${name}`,
+    wikidata: (id: string) => `https://www.wikidata.org/wiki/${id}`,
   },
 };

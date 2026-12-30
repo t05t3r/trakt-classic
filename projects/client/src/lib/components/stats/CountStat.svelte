@@ -94,20 +94,25 @@
     display: inline-flex;
     align-items: center;
     gap: var(--count-stat-gap, var(--ni-5));
-    color: var(--color-count);
-    font-family: var(--font-family-heading);
+    color: var(--color-text-primary);
     font-size: var(--count-stat-font-size, var(--font-size-small));
     text-transform: uppercase;
 
-    :global(.count-stat-glyph) {
+    :global(.count-stat-glyph),
+    :global(.trakt-pending-spinner) {
       flex: none;
+      color: var(--count-stat-glyph-color, var(--color-count));
+    }
+
+    :global(.count-stat-glyph) {
       width: var(--count-stat-glyph-shown-size);
       height: var(--count-stat-glyph-shown-size);
       stroke-width: var(--icon-stroke-chrome);
     }
 
-    :global(.trakt-pending-spinner) {
-      flex: none;
+    .count-stat-value,
+    .count-stat-label {
+      @include heavy-heading-font;
     }
 
     &[data-size='lg'] {
@@ -119,14 +124,7 @@
 
     &:is(button) {
       @include button-reset;
-
-      transition: color var(--transition-default);
-
-      @include for-mouse {
-        &:hover {
-          color: var(--color-text-primary);
-        }
-      }
+      @include tinted-link-style;
 
       // A phone's tap target, as tall as a list row's actions.
       @include for-mobile {
@@ -143,31 +141,17 @@
     }
 
     &[data-variant='row'] {
-      color: var(--color-text-primary);
       text-transform: none;
-
-      :global(.count-stat-glyph) {
-        color: var(--count-stat-glyph-color, var(--color-count));
-      }
-
-      .count-stat-value {
-        @include heavy-heading-font;
-      }
 
       .count-stat-label {
         color: var(--color-text-muted);
         font-family: var(--font-family-body);
+        font-weight: inherit;
       }
     }
 
     @include for-tablet-sm-and-below {
       &[data-label='wide'] .count-stat-label {
-        @include visually-hidden;
-      }
-    }
-
-    @include for-mobile {
-      &[data-label='tablet'] .count-stat-label {
         @include visually-hidden;
       }
     }

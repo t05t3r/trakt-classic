@@ -27,6 +27,29 @@ describe('component: HeroTag', () => {
     expect(tagIn(container)).toHaveAttribute('data-type', 'series_premiere');
   });
 
+  it('should cut a long role, in full in its text', () => {
+    const role = 'Executive Producer, Director, Writer';
+    const { container } = render(HeroTag, {
+      props: { type: 'role', text: role },
+    });
+
+    expect(tagIn(container)).toHaveAttribute('data-type', 'role');
+    expect(tagIn(container)).toHaveClass('ellipsis');
+    expect(tagIn(container)).toHaveTextContent(role);
+  });
+
+  it.each([
+    { type: 'series_premiere', text: 'Series Premiere' } as const,
+    CREDITS,
+  ])(
+    'should cut no $type tag',
+    (props) => {
+      const { container } = render(HeroTag, { props });
+
+      expect(tagIn(container)).not.toHaveClass('ellipsis');
+    },
+  );
+
   it('should show no tooltip without one', () => {
     const { container } = render(HeroTag, {
       props: { type: 'series_premiere', text: 'Series Premiere' },

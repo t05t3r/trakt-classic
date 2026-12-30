@@ -700,6 +700,15 @@
       "default": "Poster",
       "description": "Alt text for a movie, show, or episode's poster image when its title is empty."
     },
+    "image_alt_person_headshot": {
+      "default": "{name} headshot",
+      "description": "Alt text for a person's headshot on their page.",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
     "image_alt_media_fanart": {
       "default": "\"{title}\" fanart",
       "description": "Alt text for a movie's or a show's fanart image.",
@@ -1074,11 +1083,11 @@
     },
     "tag_text_movie": {
       "default": "Movie",
-      "description": "Tag on a movie's row in the search panel."
+      "description": "Tag on a movie's row in the search panel and in the credits of a person's page."
     },
     "tag_text_show": {
       "default": "Show",
-      "description": "Tag on a show's row in the search panel."
+      "description": "Tag on a show's row in the search panel and in the credits of a person's page."
     },
     "tag_text_person": {
       "default": "Person",
@@ -3216,15 +3225,27 @@
     },
     "text_external_official_site": {
       "default": "Official Site",
-      "description": "Detail-page sidebar chip that opens the movie's or show's official website in a new tab."
+      "description": "Detail-page sidebar chip that opens the movie's or show's official website in a new tab; also the name, and tooltip, of the person page's sidebar button that opens the person's."
+    },
+    "text_external_wikipedia": {
+      "default": "Wikipedia",
+      "description": "Name, and tooltip, of the person page's sidebar button that opens the person's Wikipedia page in a new tab."
+    },
+    "text_external_instagram": {
+      "default": "Instagram",
+      "description": "Name, and tooltip, of the person page's sidebar button that opens the person's Instagram page in a new tab."
+    },
+    "text_external_wikidata": {
+      "default": "Wikidata",
+      "description": "Name, and tooltip, of the person page's sidebar button that opens the person's Wikidata page in a new tab."
     },
     "text_rating_source_imdb": {
       "default": "IMDb",
-      "description": "Name of IMDb, as on the detail-page sidebar chip that opens the title's IMDb page in a new tab, and the alt text of IMDb's logo in a detail page's ratings bar."
+      "description": "Name of IMDb, as on the detail-page sidebar chip that opens the title's IMDb page in a new tab and on the person page's sidebar button that opens the person's, and the alt text of IMDb's logo in a detail page's ratings bar."
     },
     "text_rating_source_tmdb": {
       "default": "TMDB",
-      "description": "Name of TMDB (The Movie Database), as on the detail-page sidebar chip that opens the title's TMDB page in a new tab, and the alt text of TMDB's logo in a detail page's ratings bar."
+      "description": "Name of TMDB (The Movie Database), as on the detail-page sidebar chip that opens the title's TMDB page in a new tab and on the person page's sidebar button that opens the person's, and the alt text of TMDB's logo in a detail page's ratings bar."
     },
     "header_released": {
       "default": "Released",
@@ -3640,6 +3661,194 @@
     "text_people_filter_help": {
       "default": "Only display people with a name or role matching your search term.",
       "description": "Help line in the popover that filters a title's People page, under its search field."
+    },
+    "page_title_person": {
+      "default": "{name}",
+      "description": "Document-title label for a person's page: the person's name, as in 'Matt Damon'.",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "text_person_biography": {
+      "default": "Biography",
+      "description": "Name of the biography section of a person's page, and its entry in the sidebar."
+    },
+    "text_person_credits": {
+      "default": "Credits",
+      "description": "Heading of the section of a person's page that lists every title they are credited on, and its entry in the sidebar."
+    },
+    "button_label_person_department": {
+      "default": "Department:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the Department menu over a person's credits, before the shown Department, as in 'Department: Acting'."
+    },
+    "label_person_media": {
+      "default": "Media",
+      "description": "Accessible name of the menu over a person's credits that lists All, Movies and Shows."
+    },
+    "button_label_person_media": {
+      "default": "Media:",
+      "description": "Start of the text, and of the accessible name, of the button that opens the media menu over a person's credits, before the shown kind, as in 'Media: All'."
+    },
+    "button_text_sort_episode_count": {
+      "default": "Episode Count",
+      "description": "Row of the sort menu over a person's credits, and its button's text while it is selected, that orders the titles by how many episodes the person is credited on."
+    },
+    "button_text_sort_percentage": {
+      "default": "Percentage",
+      "description": "Row of the sort menu over a person's credits, and its button's text while it is selected, that orders the titles by their community rating."
+    },
+    "label_title_filter": {
+      "default": "Filter by title",
+      "description": "Accessible name and tooltip of the button, and heading of its popover, that filters a person's credits by a search term."
+    },
+    "text_title_filter_help": {
+      "default": "Only display items with a title matching your search term.",
+      "description": "Help line in the popover that filters a person's credits, under its search field."
+    },
+    "label_person_periods": {
+      "default": "Credits by period",
+      "description": "Accessible name of the person page's histogram: a list of five-year periods, one toggle button each, that filters the person's credits."
+    },
+    "text_person_period": {
+      "default": "{start}–{end}",
+      "description": "A five-year period in the person page's histogram, as in '2025–2029'; start is its first year and end its last.",
+      "variables": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        }
+      }
+    },
+    "label_person_period": {
+      "default": "{period}, {credits}",
+      "description": "Accessible name of a row of the person page's histogram while the viewer's watch history is not known, as in '2025–2029, 11 credits'; period is text_person_period and credits the count with its unit.",
+      "variables": {
+        "period": {
+          "type": "string"
+        },
+        "credits": {
+          "type": "string"
+        }
+      }
+    },
+    "label_person_period_watched": {
+      "default": "{period}, {credits}, {watched} watched",
+      "description": "Accessible name of a row of the person page's histogram, as in '2025–2029, 11 credits, 1 watched'; period is text_person_period, credits the count with its unit and watched how many of them the viewer has watched.",
+      "variables": {
+        "period": {
+          "type": "string"
+        },
+        "credits": {
+          "type": "string"
+        },
+        "watched": {
+          "type": "string"
+        }
+      }
+    },
+    "tooltip_text_person_best_known_for": {
+      "default": "Best known for {role}",
+      "description": "Tooltip of a row of the person page's histogram; role is the character, or the job, the person is best known for in that period, as in 'Best known for Odysseus'.",
+      "variables": {
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "text_person_credits_one": {
+      "default": "credit",
+      "description": "Unit word after a count of one of a person's credits: under a year of the person page's list, and in the accessible name of a row of its histogram, as in '1 credit'."
+    },
+    "text_person_credits_other": {
+      "default": "credits",
+      "description": "Unit word after any other count of a person's credits: under a year of the person page's list, and in the accessible name of a row of its histogram, as in '4 credits'."
+    },
+    "header_person_age": {
+      "default": "Age",
+      "description": "Label of the age of a living person, in whole years, in the facts of the person page."
+    },
+    "header_person_birthday": {
+      "default": "Birthday",
+      "description": "Label of the date a person was born in the facts of the person page."
+    },
+    "header_person_died": {
+      "default": "Died",
+      "description": "Label of the date a person died in the facts of the person page."
+    },
+    "text_person_aged": {
+      "default": "(aged {age})",
+      "description": "After the date a person died in the facts of the person page: their age at death in whole years, as in '22 January 2008 (aged 28)'.",
+      "variables": {
+        "age": {
+          "type": "number"
+        }
+      }
+    },
+    "header_person_height": {
+      "default": "Height",
+      "description": "Label of a person's height in the facts of the person page."
+    },
+    "text_person_height_feet": {
+      "default": "{feet}' {inches}\"",
+      "description": "A person's height in feet and inches in the facts of the person page; inches is under 12.",
+      "variables": {
+        "feet": {
+          "type": "number"
+        },
+        "inches": {
+          "type": "number"
+        }
+      }
+    },
+    "text_person_height_cm": {
+      "default": "({centimeters} cm)",
+      "description": "After a person's height in feet and inches in the facts of the person page: the same in whole centimeters, as in '(178 cm)'.",
+      "variables": {
+        "centimeters": {
+          "type": "number"
+        }
+      }
+    },
+    "header_person_gender": {
+      "default": "Gender",
+      "description": "Label of a person's gender in the facts of the person page."
+    },
+    "text_person_gender_male": {
+      "default": "Male",
+      "description": "A person's gender in the facts of the person page."
+    },
+    "text_person_gender_female": {
+      "default": "Female",
+      "description": "A person's gender in the facts of the person page."
+    },
+    "text_person_gender_non_binary": {
+      "default": "Non-binary",
+      "description": "A person's gender in the facts of the person page."
+    },
+    "header_person_birthplace": {
+      "default": "Birthplace",
+      "description": "Label of the place a person was born in the facts of the person page."
+    },
+    "header_person_known_for": {
+      "default": "Known For",
+      "description": "Label of the Department a person is best known for, such as Acting, in the facts of the person page, and the sidebar entry of the page's Known For section."
+    },
+    "text_person_known_for": {
+      "default": "<b>Known</b> For",
+      "description": "Heading of the person page's section with the six titles the person is best known for; the first word is bold."
+    },
+    "text_person_watched_total": {
+      "default": "{count} items",
+      "description": "Under 'Watched' in the watched box of a person's page while the viewer's watch history loads: how many titles the person is credited on, as in '192 items'; text_lists_watched_count takes its place.",
+      "variables": {
+        "count": {
+          "type": "string"
+        }
+      }
     },
     "text_people_empty": {
       "default": "No people listed.",

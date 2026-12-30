@@ -771,4 +771,43 @@ describe('util: UrlBuilder', () => {
       ).to.equal('https://www.themoviedb.org/tv/124364/season/1/episode/1');
     });
   });
+
+  describe('external links of a person', () => {
+    it('should point at their IMDb page', () => {
+      expect(UrlBuilder.external.imdb.person('nm0000354'))
+        .toBe('https://www.imdb.com/name/nm0000354');
+    });
+
+    it('should point at their TMDB page', () => {
+      expect(UrlBuilder.external.tmdb.person('1892'))
+        .toBe('https://www.themoviedb.org/person/1892');
+    });
+
+    it.each([
+      ['de', 'https://de.wikipedia.org/wiki/Matt_Damon'],
+      [undefined, 'https://en.wikipedia.org/wiki/Matt_Damon'],
+      [null, 'https://en.wikipedia.org/wiki/Matt_Damon'],
+    ])('should point at their Wikipedia page in %s', (language, url) => {
+      expect(UrlBuilder.external.wikipedia({ page: 'Matt_Damon', language }))
+        .toBe(url);
+    });
+
+    it.each([
+      ['Who?_(band)', 'https://en.wikipedia.org/wiki/Who%3F_(band)'],
+      ['100%_Wolf', 'https://en.wikipedia.org/wiki/100%25_Wolf'],
+      ['AC/DC', 'https://en.wikipedia.org/wiki/AC/DC'],
+    ])('should lead to the Wikipedia page named %s', (page, url) => {
+      expect(UrlBuilder.external.wikipedia({ page })).toBe(url);
+    });
+
+    it('should point at their Instagram page', () => {
+      expect(UrlBuilder.external.instagram('matt_damon_official'))
+        .toBe('https://www.instagram.com/matt_damon_official');
+    });
+
+    it('should point at their Wikidata page', () => {
+      expect(UrlBuilder.external.wikidata('Q175535'))
+        .toBe('https://www.wikidata.org/wiki/Q175535');
+    });
+  });
 });

@@ -1,6 +1,7 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
@@ -8,9 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SectionStatus } from './SectionStatus.ts';
 import StatusFrame from './StatusFrame.svelte';
 
-const empty = createRawSnippet(() => ({
-  render: () => '<p>Nothing here.</p>',
-}));
+const empty = paragraphSnippet('Nothing here.');
 
 const items = createRawSnippet((names: () => ReadonlyArray<string>) => ({
   render: () => `<p>${names().join(', ')}</p>`,

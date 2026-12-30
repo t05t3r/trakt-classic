@@ -1,6 +1,6 @@
-import { dedupe } from '$lib/utils/array/dedupe.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { toTranslatedDepartment } from '$lib/utils/formatting/string/toTranslatedDepartment.ts';
+import { mergeMembers } from './mergeMembers.ts';
 
 type Member = { key: string; jobs: ReadonlyArray<string> };
 
@@ -32,21 +32,6 @@ function compareNames(left: string, right: string): number {
     toDepartment(left).label.localeCompare(toDepartment(right).label);
 }
 
-// The API can list a person more than once in a Department, each time with other jobs.
-function mergeMembers<T extends Member>(
-  members: ReadonlyArray<T>,
-): ReadonlyArray<T> {
-  const byKey = Map.groupBy(members, ({ key }) => key);
-
-  return dedupe(({ key }) => key, members).map((member) => ({
-    ...member,
-    jobs: dedupe(
-      (job) => job,
-      ...(byKey.get(member.key) ?? []).map(({ jobs }) => jobs),
-    ),
-  }));
-}
-
 // The API names both `creator` and `created by`, and both read Created By.
 export function mergeDepartments<T extends Member>(
   { creator = [], [CREATED_BY]: createdBy = [], ...others }: Readonly<
@@ -60,6 +45,9 @@ export function mergeDepartments<T extends Member>(
 
   return Object.entries(crew)
     .filter(([, members]) => !isEmpty(members))
-    .map(([name, members]) => ({ name, members: mergeMembers(members) }))
+    .map(([name, members]) => ({
+      name,
+      members: mergeMembers('jobs', members),
+    }))
     .toSorted((left, right) => compareNames(left.name, right.name));
 }

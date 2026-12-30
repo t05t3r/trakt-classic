@@ -14,6 +14,7 @@ export type SummaryHeroProps = {
   certification?: string | Nil;
   // The page shown, ahead of the crumbs, on a page under the title's own.
   current?: string;
+  currentAs?: SegmentBarProps['currentAs'];
   crumbs?: SegmentBarProps['links'];
   // Last in the breadcrumb bar, and in a bar of its own above it on phones.
   tag?: HeroTagProps;

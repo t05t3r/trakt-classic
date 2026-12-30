@@ -31,10 +31,12 @@ export function useWatchedFilter(
   set(update: EyeUpdate): Promise<void>;
 } {
   // Any string, since a list of names would drop a comma list whole.
+  // Every write keeps the history entry's state, so a list opened step by step stays open.
   const { values, set } = useViewParam(
     Object.fromEntries(
       Object.keys(toWatchedSearch({}, hide)).map((param) => [param, ANY_VALUE]),
     ),
+    { keepsState: true },
   );
 
   const states = values.pipe(

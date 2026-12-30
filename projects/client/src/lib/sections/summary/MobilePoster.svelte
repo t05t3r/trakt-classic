@@ -1,12 +1,11 @@
 <script lang="ts">
-  import SummaryPosterImage from './_internal/SummaryPosterImage.svelte';
-  import type { SummaryPoster } from './SummaryInfoProps.ts';
+  import type { Snippet } from 'svelte';
 
-  const poster: SummaryPoster = $props();
+  const { children }: { children: Snippet } = $props();
 </script>
 
 <div class="trakt-mobile-poster">
-  <SummaryPosterImage {...poster} loading="lazy" />
+  {@render children()}
 </div>
 
 <style lang="scss">

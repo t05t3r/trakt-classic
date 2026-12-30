@@ -2,17 +2,15 @@ import { beforeNavigate } from '$app/navigation';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import HintsHost from '$test/beds/tooltip/HintsHost.svelte';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import Modal from './Modal.svelte';
 
-const children = createRawSnippet(() => ({
-  render: () => '<p>Body text</p>',
-}));
+const children = paragraphSnippet('Body text');
 
 const body = () => screen.getByText('Body text').parentElement;
 

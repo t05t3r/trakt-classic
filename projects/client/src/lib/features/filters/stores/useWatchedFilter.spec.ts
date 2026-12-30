@@ -1,4 +1,5 @@
-import { goto } from '$app/navigation';
+import { goto, replaceState } from '$app/navigation';
+import { page } from '$app/state';
 import {
   EYE_STATES,
   type EyeState,
@@ -14,6 +15,7 @@ import { renderStore } from '$test/beds/store/renderStore.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
+import { landNavigations } from '$test/beds/url/landNavigations.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
@@ -243,6 +245,19 @@ describe('store: useWatchedFilter', () => {
 
     expect(goto).toHaveBeenCalledTimes(2);
     expect(lastReplace()).toBe('/shows/silo?hide=dropped&fade=rated');
+  });
+
+  it("should keep the history entry's state", async () => {
+    const state: App.PageState = { stepReveal: { step: 3, resetOn: 'cast' } };
+    landNavigations();
+    openAt('/shows/silo');
+    const { set } = await renderStore(() => useWatchedFilter());
+    replaceState('', state);
+
+    await set(withEyeStates({ watched: 'hide' }));
+
+    expect(lastReplace()).toBe('/shows/silo?hide=watched');
+    expect(page.state).toEqual(state);
   });
 
   describe('the page', () => {

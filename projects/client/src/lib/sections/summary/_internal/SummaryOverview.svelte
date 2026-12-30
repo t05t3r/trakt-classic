@@ -7,7 +7,7 @@
   const {
     rows = [],
     tagline,
-    overview,
+    text,
     trailer,
     actions,
   }: SummaryOverviewProps = $props();
@@ -19,11 +19,9 @@
     {#if tagline}
       <p class="overview-tagline">{tagline}</p>
     {/if}
-    {#if overview}
+    {#if text}
       <div class="overview-text">
-        <ClampedText>
-          <p>{overview}</p>
-        </ClampedText>
+        <ClampedText>{@render text()}</ClampedText>
       </div>
     {/if}
     <TrailerChip {trailer} />
@@ -56,7 +54,8 @@
 
     .overview-actions {
       @include for-tablet-sm-and-below {
-        margin-block-start: var(--ni-10);
+        // A hook for a page whose actions stand closer to its text.
+        margin-block-start: var(--overview-actions-gap, var(--ni-10));
       }
 
       @include for-tablet-lg-and-above {

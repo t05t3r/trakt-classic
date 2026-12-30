@@ -1,3 +1,4 @@
+import { toTitleKey } from '$lib/requests/toTitleKey.ts';
 import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
@@ -37,7 +38,7 @@ export function mapToMovieEntry(
     id: movie.ids.trakt,
     imdbId: movie.ids.imdb,
     tmdbId: movie.ids.tmdb,
-    key: `movie-${movie.ids.trakt}`,
+    key: toTitleKey({ type: 'movie', id: movie.ids.trakt }),
     slug: movie.ids.slug,
     type: 'movie',
     title: movie.title,

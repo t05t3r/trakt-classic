@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { OutlineBadgeProps } from './OutlineBadgeProps.ts';
+  import type { OutlineBadgeProps } from './_internal/OutlineBadgeProps.ts';
 
   const { icon: Glyph, tone, children }: OutlineBadgeProps = $props();
 </script>

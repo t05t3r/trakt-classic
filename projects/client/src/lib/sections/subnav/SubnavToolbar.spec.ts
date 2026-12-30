@@ -1,5 +1,6 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
@@ -26,11 +27,6 @@ const setLayout = fakeLayouts({
 const slot = (text: string) =>
   createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 
-const control = (name: string) =>
-  createRawSnippet(() => ({
-    render: () => `<button type="button">${name}</button>`,
-  }));
-
 const statsOf = createRawSnippet((figures: () => string) => ({
   render: () => `<span>${figures()}</span>`,
 }));
@@ -55,6 +51,8 @@ function renderHost(props: ComponentProps<typeof SubnavToolbarHost> = {}) {
 
 const root = (container: HTMLElement) =>
   container.querySelector('.trakt-subnav-toolbar');
+const row = (container: HTMLElement) =>
+  container.querySelector('.trakt-options-row');
 const button = (name: string) => screen.getByRole('button', { name });
 const gear = () => button('Options');
 const panel = () => assertDefined(controlledBy(gear()));
@@ -93,7 +91,7 @@ describe('section: SubnavToolbar', () => {
     it('should mark the toolbar as having a start when it is given one', () => {
       const { container } = renderToolbar();
 
-      expect(root(container)).toHaveClass('has-start');
+      expect(row(container)).toHaveClass('has-start');
     });
   });
 
@@ -153,7 +151,7 @@ describe('section: SubnavToolbar', () => {
     it('should leave the toolbar unmarked, which puts the stats at the end of the row', () => {
       const { container } = renderToolbar({ start: undefined });
 
-      expect(root(container)).not.toHaveClass('has-start');
+      expect(row(container)).not.toHaveClass('has-start');
     });
 
     it.each(
@@ -172,17 +170,17 @@ describe('section: SubnavToolbar', () => {
     }) => {
       const { container } = renderToolbar({ start: undefined, ...props });
 
-      const row = container.querySelector('.toolbar-row');
-      expect(row?.lastElementChild?.classList.contains('toolbar-stats'))
+      const closing = row(container)?.lastElementChild;
+      expect(closing?.firstElementChild?.classList.contains('toolbar-stats'))
         .toBe(last);
     });
   });
 
   describe('once its start leaves', () => {
     const CONTROLS = {
-      start: control('Language'),
-      options: control('Sort'),
-      end: control('Add'),
+      start: buttonSnippet('Language'),
+      options: buttonSnippet('Sort'),
+      end: buttonSnippet('Add'),
     };
 
     it.each(['Language', 'Sort', 'Options'])(
@@ -194,7 +192,7 @@ describe('section: SubnavToolbar', () => {
         await rerender({ start: undefined });
 
         expect(screen.queryByRole('button', { name })).toBeNull();
-        expect(root(container)).toHaveFocus();
+        expect(row(container)).toHaveFocus();
       },
     );
 
@@ -204,7 +202,7 @@ describe('section: SubnavToolbar', () => {
 
       await rerender({ hasStart: false });
 
-      await waitFor(() => expect(root(container)).toHaveFocus());
+      await waitFor(() => expect(row(container)).toHaveFocus());
     });
 
     it('should leave the focus on a control that stays', async () => {
@@ -227,8 +225,8 @@ describe('section: SubnavToolbar', () => {
 
   describe('a pinned control', () => {
     const SIDES = ['start', 'end'] as const;
-    const pinnedAt = (phoneSide: 'start' | 'end') => ({
-      pinned: { control: control('Pinned'), phoneSide },
+    const pinnedAt = (foldedSide: 'start' | 'end') => ({
+      pinned: { control: buttonSnippet('Pinned'), foldedSide },
     });
 
     it.each(SIDES)(
@@ -313,7 +311,7 @@ describe('section: SubnavToolbar', () => {
           start: undefined,
         });
 
-        expect(root(container)).toHaveClass('has-start');
+        expect(row(container)).toHaveClass('has-start');
       });
 
       it('should stay in the row on phones, with no gear and no panel', () => {

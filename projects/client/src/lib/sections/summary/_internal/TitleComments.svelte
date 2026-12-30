@@ -124,7 +124,7 @@
     <SubnavToolbar
       host={{ loading: isLoading, escapeScope }}
       start={hasNone ? undefined : languageMenu}
-      pinned={{ control: addCommentControl, phoneSide: 'start' }}
+      pinned={{ control: addCommentControl, foldedSide: 'start' }}
       options={sortControls}
     />
   {/snippet}

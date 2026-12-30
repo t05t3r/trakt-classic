@@ -12,6 +12,7 @@ function renderGear(overrides: Partial<OptionsGearProps> = {}) {
   render(OptionsGear, {
     props: {
       id: GEAR_ID,
+      isFolded: false,
       open: false,
       panelId: PANEL_ID,
       ontoggle,
@@ -44,6 +45,15 @@ describe('component: OptionsGear', () => {
 
     expect(gear).toHaveAttribute('id', GEAR_ID);
   });
+
+  it.each([true, false])(
+    'should mark itself folded, which displays it, while folded is %s',
+    (isFolded) => {
+      const { gear } = renderGear({ isFolded });
+
+      expect(gear.classList.contains('is-folded')).toBe(isFolded);
+    },
+  );
 
   it('should toggle the panel when the gear is pressed', async () => {
     const { ontoggle, gear } = renderGear();

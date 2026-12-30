@@ -6,7 +6,7 @@
     useRating,
   } from '$lib/features/media-actions/stores/useRating.ts';
 
-  const { target }: { target: RatingStoreProps } = $props();
+  const { target, size }: { target: RatingStoreProps; size?: 'sm' } = $props();
 
   // Every caller keys the corner, by its card or a key block, so the target never changes.
   // svelte-ignore state_referenced_locally
@@ -17,5 +17,6 @@
   <CornerRating
     rating={$rating}
     label={m.label_your_rating({ rating: $rating })}
+    {size}
   />
 {/if}

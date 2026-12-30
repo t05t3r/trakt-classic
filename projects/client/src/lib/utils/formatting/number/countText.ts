@@ -23,7 +23,8 @@ export type CountUnit =
   | 'reads'
   | 'writes'
   | 'requests'
-  | 'results';
+  | 'results'
+  | 'credits';
 
 export type Count = { distinct: number; plays: number };
 
@@ -138,6 +139,10 @@ const UNIT_WORDS: Readonly<Record<CountUnit, UnitWords>> = {
   results: {
     one: m.text_search_count_one,
     other: m.text_search_count,
+  },
+  credits: {
+    one: m.text_person_credits_one,
+    other: m.text_person_credits_other,
   },
 };
 

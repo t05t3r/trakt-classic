@@ -1,13 +1,12 @@
 <script lang="ts">
+  import { resolve } from '$app/paths';
   import type { MarkdownNode } from './_internal/MarkdownNode.ts';
   import { toMarkdownNodes } from './_internal/toMarkdownNodes.ts';
+  import type { MarkdownBodyProps } from './MarkdownBodyProps.ts';
   import SpoilerReveal from './SpoilerReveal.svelte';
 
-  const { markdown, isRevealed = false }: {
-    markdown: string;
-    // Shows every spoiler, with no button.
-    isRevealed?: boolean;
-  } = $props();
+  const { markdown, isRevealed = false, toOwnPath }: MarkdownBodyProps =
+    $props();
 
   const nodes = $derived(toMarkdownNodes(markdown));
 
@@ -39,12 +38,19 @@
     {:else if node.kind === 'strikethrough'}
       <del>{@render renderNodes(node.children)}</del>
     {:else if node.kind === 'link'}
-      <a
-        class="markdown-link"
-        href={node.href}
-        target="_blank"
-        rel="external nofollow noopener noreferrer"
-      >{@render renderNodes(node.children)}</a>
+      {@const ownPath = toOwnPath?.(node.href)}
+      {#if ownPath}
+        <a class="markdown-link markdown-own-link" href={resolve(ownPath)}>
+          {@render renderNodes(node.children)}
+        </a>
+      {:else}
+        <a
+          class="markdown-link"
+          href={node.href}
+          target="_blank"
+          rel="external nofollow noopener noreferrer"
+        >{@render renderNodes(node.children)}</a>
+      {/if}
     {:else if node.kind === 'spoiler'}
       <SpoilerReveal
         display="inline"
@@ -88,6 +94,11 @@
     .markdown-link,
     .markdown-mention {
       @include content-link-style;
+    }
+
+    // The text sets a title in italics; its link stands upright.
+    .markdown-own-link em {
+      font-style: normal;
     }
   }
 </style>

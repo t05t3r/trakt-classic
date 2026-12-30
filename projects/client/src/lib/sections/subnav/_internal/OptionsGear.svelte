@@ -3,14 +3,15 @@
   import IconSettings from '@tabler/icons-svelte/icons/settings';
   import type { OptionsGearProps } from './OptionsGearProps.ts';
 
-  const { id, open, panelId, ontoggle, changed = false }: OptionsGearProps =
-    $props();
+  const { id, isFolded, open, panelId, ontoggle, changed = false }:
+    OptionsGearProps = $props();
 </script>
 
 <button
   {id}
   type="button"
   class="trakt-options-gear"
+  class:is-folded={isFolded}
   aria-label={m.button_label_options()}
   aria-expanded={open}
   aria-controls={panelId}
@@ -25,7 +26,7 @@
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  // Wider screens show the toolbar's controls inline, so only a phone toggles them.
+  // An unfolded row shows its controls inline, so only a folded one toggles them.
   .trakt-options-gear {
     @include button-reset;
     @include control-fade;
@@ -38,7 +39,7 @@
     padding-inline-end: var(--ni-4);
     color: inherit;
 
-    @include for-mobile {
+    &.is-folded {
       display: flex;
     }
 
@@ -46,7 +47,7 @@
       @include control-glyph;
     }
 
-    // At the glyph's top end corner, ringed in the toolbar's surface to stand clear of it.
+    // At the glyph's top end corner, ringed in the row's surface to stand clear of it.
     .options-gear-dot {
       position: absolute;
       inset-block-start: var(--ni-7);
@@ -56,7 +57,7 @@
       border-radius: var(--border-radius-round);
       background: var(--color-accent);
       box-shadow: var(--ni-0) var(--ni-0) var(--ni-0) var(--ni-2)
-        var(--color-surface-recessed);
+        var(--options-dot-ring-color);
     }
   }
 </style>

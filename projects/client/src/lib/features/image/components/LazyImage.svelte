@@ -31,6 +31,23 @@
         <path d="M12 177c0-41 19-62 47-62s47 21 47 62z" />
       {/if}
     </svg>
+  {:else if kind === 'poster'}
+    <!-- Drawn here, not from its file, so a page can set its colours. -->
+    <svg
+      class="placeholder"
+      viewBox="0 0 {width} {height}"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <svg x="102" y="177" width="96" height="96" viewBox="0 0 24 24">
+        <path d="M15 8h.01" />
+        <path
+          d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12"
+        />
+        <path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" />
+        <path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" />
+      </svg>
+    </svg>
   {:else}
     <img
       class="placeholder"
@@ -85,6 +102,15 @@
 
     &[data-kind='avatar'] .placeholder {
       aspect-ratio: 1 / 1;
+    }
+
+    &[data-kind='poster'] .placeholder {
+      background: var(--color-poster-placeholder);
+      fill: none;
+      stroke: var(--color-poster-placeholder-glyph);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: var(--icon-stroke-badge);
     }
 
     &[data-kind='person'] .placeholder {

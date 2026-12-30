@@ -122,7 +122,7 @@ function renderList<T extends ListDisplayType>(
   }));
 }
 
-// The grid's reading beside the watched percentage over `count` items.
+// The grid's reading beside the watched count over `count` items.
 function renderShare(
   { list, types, count }: ItemsOf & { count: number },
   values: Partial<ListValues> = {},
@@ -134,7 +134,7 @@ function renderShare(
       values: { ...DEFAULT_LIST_VALUES, ...values },
     });
 
-    return { reading: items.reading, percentage: items.watched(count) };
+    return { reading: items.reading, watched: items.watched(count) };
   });
 }
 
@@ -1106,20 +1106,19 @@ describe('store: useListItems', () => {
       ).toEqual([['1', '120']]);
     });
 
-    it("should read the watched percentage from the grid's own page", async () => {
+    it("should read the watched count from the grid's own page", async () => {
       openAt(FAVORITES_PATH);
 
       const requests = await captureRequests(async () => {
-        const { reading, percentage } = await renderShare({
+        const { reading, watched } = await renderShare({
           ...FAVORITES,
           count: 2,
         });
         await readyRows(reading);
 
-        expect(await readKnown(percentage)).toEqual({
+        expect(await readKnown(watched)).toEqual({
           watched: 1,
           count: 2,
-          percentage: 50,
         });
       }, { pathIncludes: '/favorites/' });
 
@@ -1210,19 +1209,19 @@ describe('store: useListItems', () => {
       { eye: 'no Hide', search: '', values: {} },
       { eye: 'a Hide', search: '?hide=watched', values: HIDES_WATCHED },
     ])(
-      'should read the watched percentage at 120 a page under $eye',
+      'should read the watched count at 120 a page under $eye',
       async ({ search, values }) => {
         openAt(`${pagePath}${search}`);
         const searches = recordSearches(
           url,
           () => pagedResponse({ body: [movieListItem(1)] }),
         );
-        const { percentage } = await renderShare(
+        const { watched } = await renderShare(
           { ...kind, count: 121 },
           values,
         );
 
-        await readKnown(percentage);
+        await readKnown(watched);
 
         expect(
           searches.map((search) => [search.get('page'), search.get('limit')]),
@@ -1294,7 +1293,7 @@ describe('store: useListItems', () => {
       ).toEqual([['1', String(MAX_PAGE_LIMIT), 'drama']]);
     });
 
-    it("should read the watched percentage over every page, the grid's own first page included", async () => {
+    it("should read the watched count over every page, the grid's own first page included", async () => {
       openAt(pagePath);
       serveTwoPages({
         url,
@@ -1303,16 +1302,15 @@ describe('store: useListItems', () => {
       });
 
       const requests = await captureRequests(async () => {
-        const { reading, percentage } = await renderShare({
+        const { reading, watched } = await renderShare({
           ...kind,
           count: 121,
         });
         await readyRows(reading);
 
-        expect(await readKnown(percentage)).toEqual({
+        expect(await readKnown(watched)).toEqual({
           watched: 2,
           count: 121,
-          percentage: 1,
         });
       }, { pathIncludes: path });
 

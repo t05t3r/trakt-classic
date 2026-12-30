@@ -132,11 +132,11 @@ describe('component: MediaListRow', () => {
       .toEqual([null, 'lg', 'lg']);
   });
 
-  it("should show each stat's label from the tablet's width", () => {
+  it("should show each stat's label on a wide screen alone, as the toolbars do", () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
     expect(countStats(container).map((stat) => stat.getAttribute('data-label')))
-      .toEqual(['tablet', 'tablet', 'tablet']);
+      .toEqual(['wide', 'wide', 'wide']);
   });
 
   it("should credit a Built-in list to the signed-in user's settings", () => {

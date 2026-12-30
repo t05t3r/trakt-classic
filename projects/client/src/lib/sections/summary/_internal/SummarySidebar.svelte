@@ -6,10 +6,9 @@
   import * as m from '$lib/features/i18n/messages.ts';
   import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import SummaryPosterImage from './SummaryPosterImage.svelte';
   import type { SummarySidebarProps } from './SummarySidebarProps.ts';
 
-  const { poster, links, sections, activeId }: SummarySidebarProps = $props();
+  const { art, aside, sections, activeId }: SummarySidebarProps = $props();
 
   const toEntryLabel = ({ label, count }: InfoSection) =>
     count === undefined
@@ -19,56 +18,43 @@
 
 <div class="trakt-summary-sidebar">
   <div class="sidebar-poster-frame">
-    <SummaryPosterImage {...poster} class="sidebar-poster" loading="eager" />
+    {@render art()}
   </div>
 
-  <ul class="sidebar-sections" role="list">
-    {#each sections as section (section.id)}
-      {@const isActive = section.id === activeId}
-      <li class="sidebar-section">
-        {#if section.href && !isActive}
-          <OnwardLink href={section.href} label={toEntryLabel(section)} />
-        {:else}
-          <a
-            class="sidebar-section-link"
-            href={section.href ? resolve(section.href) : `#${section.id}`}
-            aria-current={isActive ? 'true' : undefined}
-          >
-            {toEntryLabel(section)}
-          </a>
-        {/if}
-        {#if section.more}
-          {@const { href, label } = section.more}
-          <!-- The tooltip opens over the entry above, whose press it must not take. -->
-          <a
-            class="sidebar-section-more"
-            href={resolve(href)}
-            aria-label={label}
-            {@attach hint(() => ({ content: label, isPassThrough: true }))}
-          >
-            <SeeMoreIcon />
-          </a>
-        {/if}
-      </li>
-    {/each}
-  </ul>
-
-  {#if links.length > 0}
-    <ul class="sidebar-links" role="list">
-      {#each links as link (link.key)}
-        <li>
-          <a
-            class="sidebar-link"
-            href={link.href}
-            target="_blank"
-            rel="external noopener"
-          >
-            {link.label}
-          </a>
+  {#if sections.length > 0}
+    <ul class="sidebar-sections" role="list">
+      {#each sections as section (section.id)}
+        {@const isActive = section.id === activeId}
+        <li class="sidebar-section">
+          {#if section.href && !isActive}
+            <OnwardLink href={section.href} label={toEntryLabel(section)} />
+          {:else}
+            <a
+              class="sidebar-section-link"
+              href={section.href ? resolve(section.href) : `#${section.id}`}
+              aria-current={isActive ? 'true' : undefined}
+            >
+              {toEntryLabel(section)}
+            </a>
+          {/if}
+          {#if section.more}
+            {@const { href, label } = section.more}
+            <!-- The tooltip opens over the entry above, whose press it must not take. -->
+            <a
+              class="sidebar-section-more"
+              href={resolve(href)}
+              aria-label={label}
+              {@attach hint(() => ({ content: label, isPassThrough: true }))}
+            >
+              <SeeMoreIcon />
+            </a>
+          {/if}
         </li>
       {/each}
     </ul>
   {/if}
+
+  {@render aside?.()}
 </div>
 
 <style lang="scss">
@@ -80,14 +66,10 @@
       box-shadow: var(--shadow-poster);
     }
 
-    .sidebar-sections,
-    .sidebar-links {
-      padding: var(--ni-0);
-      list-style: none;
-    }
-
     .sidebar-sections {
       margin: var(--ni-10) var(--ni-0) var(--ni-0);
+      padding: var(--ni-0);
+      list-style: none;
 
       .sidebar-section {
         display: flex;
@@ -119,26 +101,6 @@
 
       display: inline-flex;
       padding-inline-start: var(--ni-6);
-    }
-
-    .sidebar-links {
-      display: flex;
-      flex-wrap: wrap;
-      margin-block: var(--ni-8);
-      margin-inline-start: var(--ni-neg-6);
-      padding-block-end: var(--ni-6);
-    }
-
-    .sidebar-link {
-      display: inline-block;
-      margin-block-start: var(--ni-6);
-      margin-inline-start: var(--ni-6);
-      padding: var(--ni-3) var(--ni-5);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-small);
-      font-weight: var(--font-weight-heading-light);
-
-      @include external-chip;
     }
   }
 </style>

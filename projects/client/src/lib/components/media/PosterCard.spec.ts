@@ -1,6 +1,7 @@
 import HintHost from '$lib/components/tooltip/HintHost.svelte';
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
 import { cardActions } from '$test/beds/media/cardActions.ts';
@@ -37,9 +38,7 @@ const sort = createRawSnippet(() => ({
   render: () => '<span>Added 3 days ago</span>',
 }));
 
-const showLead = createRawSnippet(() => ({
-  render: () => '<button type="button">Drop</button>',
-}));
+const showLead = buttonSnippet('Drop');
 
 const image = createRawSnippet(() => ({
   render: () => '<img src="/img/poster.jpg" alt="Poster">',

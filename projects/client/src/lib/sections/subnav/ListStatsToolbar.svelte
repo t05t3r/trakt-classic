@@ -12,12 +12,11 @@
   import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
   import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
   import type { SortBy } from '$lib/models/SortBy.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
+  import { toWatchedItemCount } from '$lib/utils/formatting/number/toWatchedItemCount.ts';
   import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
-  import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
   import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import WatchedShareStat from '$lib/components/stats/WatchedShareStat.svelte';
   import type {
     ListStatsReading,
     ListStatsToolbarProps,
@@ -128,14 +127,12 @@
   {/snippet}
   {#snippet stats({ items, runtime, share })}
     {#if share !== null}
-      <CountStat
-        icon={IconCheck}
-        size="lg"
-        value={toPercentage(share.percentage / 100)}
-        label={m.text_lists_watched()}
-        underCount={m.text_lists_watched_count({
-          watched: toGroupedNumber(share.watched),
-          count: toGroupedNumber(share.count),
+      <WatchedShareStat
+        completed={share.watched}
+        total={share.count}
+        underCount={toWatchedItemCount({
+          watched: share.watched,
+          total: share.count,
         })}
       />
     {/if}
