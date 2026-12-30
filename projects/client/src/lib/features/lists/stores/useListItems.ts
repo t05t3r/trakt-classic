@@ -5,10 +5,8 @@ import {
   type ListDisplayType,
 } from '$lib/features/lists/LIST_TYPES.ts';
 import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
-import {
-  useWatchedPercentage,
-  type WatchedPercentage,
-} from '$lib/features/lists/stores/useWatchedPercentage.ts';
+import { useWatchedCount } from '$lib/features/lists/stores/useWatchedCount.ts';
+import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import { toItemRuntime } from '$lib/features/lists/toItemRuntime.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
 import { toFavoriteCard } from '$lib/features/media-card/toFavoriteCard.ts';
@@ -72,7 +70,7 @@ type ListItemsReading =
 export type ListItems = {
   reading: Observable<ListItemsReading>;
   // Built once per count, so its caller keys it on the count.
-  watched: (count: number) => Observable<WatchedPercentage | null | undefined>;
+  watched: (count: number) => Observable<WatchedCount | null | undefined>;
 };
 
 type UseListItemsParams = {
@@ -114,7 +112,7 @@ function useArm<E extends ListEntry, P>(
   const read = { ...arm, pageSize: LIST_PAGE_SIZE, states, replacePage };
 
   const watched: Arm['watched'] = (count) =>
-    useWatchedPercentage({
+    useWatchedCount({
       query,
       params,
       count,
@@ -144,7 +142,7 @@ function useArm<E extends ListEntry, P>(
   };
 }
 
-// The grid and the watched percentage share these, so they share page 1.
+// The grid and the watched count share these, so they share page 1.
 function toReadParams<T extends ListDisplayType>(values: ListItemsValues<T>) {
   return {
     sortBy: values.sort.by,

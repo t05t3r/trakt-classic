@@ -5,6 +5,7 @@ import { createOAuthApp } from '$lib/features/auth/createOAuthApp.ts';
 import { createSessionRotator } from '$lib/features/auth/createSessionRotator.ts';
 import { handle as handleAuth } from '$lib/features/auth/handle.ts';
 import { handle as handleI18n } from '$lib/features/i18n/handle.ts';
+import { handle as handleReferrerPolicy } from '$lib/features/referrer-policy/handle.ts';
 import { handle as handleTheme } from '$lib/features/theme/handle.ts';
 import { createImageCache } from '$lib/features/image/createImageCache.ts';
 import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
@@ -81,6 +82,7 @@ const handleRuntime: Handle = ({ event, resolve }) => {
 
 export const handle = sequence(
   handleRuntime,
+  handleReferrerPolicy,
   handleI18n,
   handleTheme,
   handleAuth,

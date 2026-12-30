@@ -2,6 +2,7 @@ import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
 import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { draftComment } from '$test/beds/comments/draftComment.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
@@ -749,9 +750,7 @@ describe('CommentCard', () => {
     it('should hold React, then the reactions, Reply, then the toggle, Report and Share', () => {
       renderCard({
         comment: mediaComment({ id: 1, reactions: { like: 2, love: 5 } }),
-        repliesToggle: createRawSnippet(() => ({
-          render: () => '<button type="button">4 replies</button>',
-        })),
+        repliesToggle: buttonSnippet('4 replies'),
       });
 
       expect(buttonNames()).toEqual([

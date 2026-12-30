@@ -7,7 +7,6 @@ import { LogoUrlsSchema } from './LogoUrlsSchema.ts';
 import { MediaStatusSchema } from './MediaStatus.ts';
 import { MediaTypeSchema } from './MediaType.ts';
 import { PostCreditsSchema } from './PostCreditsSchema.ts';
-import { socialMediaSchema } from './SocialMedia.ts';
 
 export const MediaEntrySchema = z.object({
   id: z.number(),
@@ -47,7 +46,6 @@ export const MediaEntrySchema = z.object({
   postCredits: PostCreditsSchema.array(),
   rating: z.number().nullish(),
   homepage: HttpsUrlSchema.nullish(),
-  socialMedia: socialMediaSchema.optional(),
   updatedAt: z.date().nullish(),
 });
 

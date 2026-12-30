@@ -74,5 +74,4 @@ export const ShowDevsMappedMock: ShowEntry = {
   'imdbId': 'tt8134186',
   'tmdbId': 81349,
   'homepage': 'https://www.fxnetworks.com/shows/devs',
-  'socialMedia': undefined,
 };

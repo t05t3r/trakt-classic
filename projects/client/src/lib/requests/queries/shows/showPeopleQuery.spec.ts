@@ -3,16 +3,17 @@ import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/
 import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { server } from '$mocks/server.ts';
-import { describePeopleQuery } from '$test/beds/query/describePeopleQuery.ts';
+import { describeExtendedQuery } from '$test/beds/query/describeExtendedQuery.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showPeopleQuery } from './showPeopleQuery.ts';
 
-describePeopleQuery({
+describeExtendedQuery({
   name: 'showPeopleQuery',
-  subject: 'Silo (2023)',
+  subject: 'people for Silo (2023)',
   query: () => showPeopleQuery({ slug: ShowSiloResponseMock.ids.slug }),
+  extended: 'images,guest_stars',
   url: SILO_PEOPLE_URL,
   response: ShowSiloPeopleResponseMock,
   mapped: ShowSiloPeopleMappedMock,

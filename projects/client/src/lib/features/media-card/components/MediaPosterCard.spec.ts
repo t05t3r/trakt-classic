@@ -8,6 +8,7 @@ import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mappe
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { HISTORY_ID } from '$mocks/data/users/HISTORY_ID.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
@@ -37,17 +38,13 @@ const progress = createRawSnippet(() => ({
   render: () => '<div class="bar">3 of 8 watched</div>',
 }));
 
-const subtitle = createRawSnippet(() => ({
-  render: () => '<button type="button">Hide</button>',
-}));
+const subtitle = buttonSnippet('Hide');
 
 const line = createRawSnippet(() => ({
   render: () => '<span>Added 3 days ago</span>',
 }));
 
-const showLead = createRawSnippet(() => ({
-  render: () => '<button type="button">Drop</button>',
-}));
+const showLead = buttonSnippet('Drop');
 
 const season = itemOfType('season');
 const SILO_SEASON = {

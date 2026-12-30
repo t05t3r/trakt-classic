@@ -58,6 +58,8 @@ const REPLACE = { replaceState: true, noScroll: true, keepFocus: true };
 type PendingWrite = Readonly<{
   pathname: string;
   writeAt: (url: URL) => SearchParamWrite;
+  // Keeps the history entry's state, which a replace drops.
+  keepsState: boolean;
 }>;
 
 // page.url changes only once a replace lands, so sets made meanwhile wait.
@@ -93,20 +95,31 @@ function replacePending(): Promise<void> | undefined {
   const write = next.writeAt(page.url);
   if (holdsWrite({ url: page.url, write })) return;
 
-  return goto(withSearchParams({ url: page.url, params: write }), REPLACE);
+  return goto(
+    withSearchParams({ url: page.url, params: write }),
+    next.keepsState ? { ...REPLACE, state: page.state } : REPLACE,
+  );
 }
 
-function afterWrite(
-  first: PendingWrite['writeAt'],
-  second: PendingWrite['writeAt'],
-): PendingWrite['writeAt'] {
-  return (url) => {
-    const write = first(url);
-    return { ...write, ...second(withSearchParams({ url, params: write })) };
+function afterWrite(first: PendingWrite, second: PendingWrite): PendingWrite {
+  return {
+    pathname: second.pathname,
+    writeAt: (url) => {
+      const write = first.writeAt(url);
+      return {
+        ...write,
+        ...second.writeAt(withSearchParams({ url, params: write })),
+      };
+    },
+    // One replace has one state, so a write that drops it wins.
+    keepsState: first.keepsState && second.keepsState,
   };
 }
 
-export function useViewParam<S extends ViewParamSpec>(spec: S): {
+export function useViewParam<S extends ViewParamSpec>(
+  spec: S,
+  { keepsState = false }: { keepsState?: boolean } = {},
+): {
   values: Observable<ViewParamValues<S>>;
   set(update: ViewParamUpdate<S>): Promise<void>;
 } {
@@ -118,20 +131,21 @@ export function useViewParam<S extends ViewParamSpec>(spec: S): {
     set: (update) => {
       const { pathname } = page.url;
       const made = readValues(spec, page.url);
-      const writeAt = (url: URL) =>
-        toParamWrite({
-          spec,
-          patch: typeof update === 'function'
-            ? update(readValues(spec, url), made)
-            : update,
-        });
-      const waiting = pending;
-      pending = {
+      const next: PendingWrite = {
         pathname,
-        writeAt: waiting?.pathname === pathname
-          ? afterWrite(waiting.writeAt, writeAt)
-          : writeAt,
+        writeAt: (url) =>
+          toParamWrite({
+            spec,
+            patch: typeof update === 'function'
+              ? update(readValues(spec, url), made)
+              : update,
+          }),
+        keepsState,
       };
+      const waiting = pending;
+      pending = waiting?.pathname === pathname
+        ? afterWrite(waiting, next)
+        : next;
       // Merged into the waiting write, so a burst costs one replace.
       if (waiting) return pendingReplace;
 

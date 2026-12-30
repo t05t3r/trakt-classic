@@ -62,5 +62,4 @@ export const MovieHereticMappedMock: MovieEntry = {
   'imdbId': 'tt28015403',
   'tmdbId': 1138194,
   'homepage': 'https://a24films.com/films/heretic',
-  'socialMedia': undefined,
 };

@@ -191,6 +191,28 @@
   --color-tag-light: var(--shade-10);
   --color-tag-light-text: var(--shade-930);
   --color-photo-fill: var(--shade-700);
+  --color-poster-placeholder: var(--shade-900);
+  --color-poster-placeholder-glyph: var(--shade-760);
+  // Each period of a person's credits, then its unwatched part.
+  --person-color-period-light-blue: #6eb6e0;
+  --person-color-period-light-blue-dim: #47677a;
+  --person-color-period-green: #40ae5a;
+  --person-color-period-green-dim: #35633e;
+  --person-color-period-yellow: #f2b233;
+  --person-color-period-yellow-dim: #81652f;
+  --person-color-period-orange: #e0662a;
+  --person-color-period-orange-dim: #7a432a;
+  --person-color-period-red: #d43b3c;
+  --person-color-period-red-dim: #753131;
+  --person-color-period-pink: #e8517a;
+  --person-color-period-pink-dim: #7f3a4c;
+  --person-color-period-purple: #9b59b6;
+  --person-color-period-purple-dim: #5c3d67;
+  --person-color-period-blue: #4e7dde;
+  --person-color-period-blue-dim: #394e79;
+  --person-color-period-none: var(--shade-350);
+  --person-color-period-track: var(--shade-870);
+  --person-period-selected-opacity: 0.18;
   --color-mark-watched-border: #654075;
   --color-mark-watched-fill: color-mix(
     in srgb,
@@ -396,6 +418,10 @@
   --progress-card-column-span-desktop: 6;
   // Cards in view in a People block's row.
   --people-across: 7.25;
+  --person-period-row-height: var(--ni-24);
+  --person-credit-poster-width: var(--ni-54);
+  --person-watched-box-height: var(--ni-60);
+  --person-credit-action-size: var(--ni-32);
   --container-sm: var(--ni-740);
   --container-md: var(--ni-960);
   --container-lg: var(--ni-1160);
@@ -663,6 +689,7 @@
     --font-size-pagination: var(--ni-14);
     --font-size-progress-percentage: var(--ni-15);
     --people-across: 3.25;
+    --person-period-row-height: var(--ni-34);
 
     @media (orientation: portrait) {
       --modal-width: 90%;

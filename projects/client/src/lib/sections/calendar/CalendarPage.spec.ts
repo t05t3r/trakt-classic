@@ -56,6 +56,15 @@ function renderPage(week: Week = THIS_WEEK) {
   return renderComponent(CalendarPage, { props: { week } });
 }
 
+async function renderLoadingWeek() {
+  serveCalendarRows(CalendarMoviesResponseMock);
+  const { requested, release } = holdCalendarRows();
+  const { container } = renderPage();
+  await requested;
+
+  return { container, release };
+}
+
 describe('section: CalendarPage', () => {
   beforeEach(() => {
     fixNow(CALENDAR_NOW);
@@ -86,15 +95,12 @@ describe('section: CalendarPage', () => {
     });
 
     it('should show no count line and title the document Calendar until the count is known', async () => {
-      serveCalendarRows(CalendarMoviesResponseMock);
-      const calendar = holdCalendarRows();
-      renderPage();
-      await calendar.requested;
+      const { release } = await renderLoadingWeek();
 
       expect(countLine()).toBeNull();
       expect(document.title).toBe('Calendar · Trakt Classic');
 
-      calendar.release();
+      release();
 
       await waitFor(() =>
         expect(document.title).toBe(`${ONE_ITEM} · Trakt Classic`)
@@ -159,15 +165,12 @@ describe('section: CalendarPage', () => {
       screen.queryByRole('heading', { level: 2, name: 'Calendar' });
 
     it('should skip no level, the section named Calendar until the count line names it', async () => {
-      serveCalendarRows(CalendarMoviesResponseMock);
-      const calendar = holdCalendarRows();
-      renderPage();
-      await calendar.requested;
+      const { release } = await renderLoadingWeek();
 
       expect(calendarHeading()).toHaveClass('sidenav-subheading');
       expect(skippedHeadings()).toEqual([]);
 
-      calendar.release();
+      release();
 
       await waitFor(() => expect(countLine()).toHaveTextContent(ONE_ITEM));
       expect(calendarHeading()).toBeNull();
@@ -210,10 +213,7 @@ describe('section: CalendarPage', () => {
 
   describe('while the week loads', () => {
     it("should head the week's seven days with their dates and show no empty box", async () => {
-      serveCalendarRows(CalendarMoviesResponseMock);
-      const calendar = holdCalendarRows();
-      const { container } = renderPage();
-      await calendar.requested;
+      const { container } = await renderLoadingWeek();
 
       expect(separators(container).map(({ textContent }) => textContent))
         .toEqual([
@@ -229,15 +229,12 @@ describe('section: CalendarPage', () => {
     });
 
     it('should show the spinner and mark the week busy until the week is read', async () => {
-      serveCalendarRows(CalendarMoviesResponseMock);
-      const calendar = holdCalendarRows();
-      const { container } = renderPage();
-      await calendar.requested;
+      const { container, release } = await renderLoadingWeek();
 
       expect(pendingSpinnerOf(container)).not.toBeNull();
       expect(weekOf(container)).toHaveAttribute('aria-busy', 'true');
 
-      calendar.release();
+      release();
 
       await waitFor(() => expect(pendingSpinnerOf(container)).toBeNull());
       expect(weekOf(container)).toHaveAttribute('aria-busy', 'false');

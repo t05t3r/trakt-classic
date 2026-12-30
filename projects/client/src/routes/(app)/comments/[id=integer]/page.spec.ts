@@ -1,6 +1,7 @@
 import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
 import { HERETIC_ENTRY } from '$mocks/data/movies/HERETIC_ENTRY.ts';
 import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { commentBodies } from '$test/beds/comments/commentBodies.ts';
 import { mediaComment } from '$test/beds/comments/mediaComment.ts';
 import { layoutsData } from '$test/beds/component/layoutsData.ts';
@@ -10,7 +11,6 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
 import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { waitFor } from '@testing-library/svelte';

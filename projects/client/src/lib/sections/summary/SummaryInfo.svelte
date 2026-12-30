@@ -9,8 +9,9 @@
   import type { SummaryInfoProps } from './SummaryInfoProps.ts';
 
   const {
-    poster,
-    links,
+    art,
+    aside,
+    intro,
     sections,
     switcher,
     activeId: givenId,
@@ -25,12 +26,16 @@
   // A count that lands does not restart the tracking; a new or removed section does.
   const sectionIds = $derived(sections.map(({ id }) => id).join(' '));
 
+  const toSectionBlocks = (column: HTMLElement | undefined) => {
+    // No sections split to one empty id, which every element without an id would match.
+    const ids = sectionIds.split(' ').filter(Boolean);
+
+    return [...(column?.children ?? [])].filter(({ id }) => ids.includes(id));
+  };
+
   // The line a section passes to turn active is where the sidebar sticks.
   const spySections: Attachment<HTMLElement> = (sidebar) => {
-    const ids = sectionIds.split(' ');
-    const blocks = [...(infoColumn?.children ?? [])].filter((child) =>
-      ids.includes(child.id)
-    );
+    const blocks = toSectionBlocks(infoColumn);
 
     // A new tracker marks nothing until a section reaches the line.
     spiedId = undefined;
@@ -43,14 +48,11 @@
   };
 
   // Untracked, so a section added later does not scroll the page back to the hash.
-  const holdHash: Attachment<HTMLElement> = (column) => {
-    const ids = untrack(() => sectionIds).split(' ');
-
-    return holdHashSection({
-      sections: [...column.children].filter((child) => ids.includes(child.id)),
+  const holdHash: Attachment<HTMLElement> = (column) =>
+    holdHashSection({
+      sections: untrack(() => toSectionBlocks(column)),
       hash: location.hash,
     });
-  };
 </script>
 
 <div
@@ -73,7 +75,7 @@
           data-grid-column
           {@attach givenId === undefined && spySections}
         >
-          <SummarySidebar {poster} {links} {sections} {activeId} />
+          <SummarySidebar {art} {aside} {sections} {activeId} />
         </div>
       </RenderFor>
       <div
@@ -82,6 +84,7 @@
         bind:this={infoColumn}
         {@attach holdHash}
       >
+        {@render intro?.()}
         {#each sections as section (section.id)}
           <section id={section.id} class="info-section">
             {@render section.content()}

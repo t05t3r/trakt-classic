@@ -1,10 +1,12 @@
-import { goto } from '$app/navigation';
+import { goto, replaceState } from '$app/navigation';
+import { page } from '$app/state';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { dispatchPageShow } from '$test/beds/url/dispatchPageShow.ts';
 import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts';
 import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
+import { landNavigations } from '$test/beds/url/landNavigations.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { reloadFirstNavigation } from '$test/beds/url/reloadFirstNavigation.ts';
@@ -382,6 +384,64 @@ describe('store: useViewParam', () => {
     await set({ seasons: 'rating,desc', actors: 'regular' });
 
     expect(goto).not.toHaveBeenCalled();
+  });
+
+  describe("the history entry's state", () => {
+    const STATE: App.PageState = { stepReveal: { step: 3 } };
+
+    async function renderKeeping() {
+      landNavigations();
+      openAt('/movies/heretic-2024');
+      const stores = await renderStore(() => ({
+        plain: useViewParam(SPEC),
+        keeping: useViewParam(SPEC, { keepsState: true }),
+      }));
+      replaceState('', STATE);
+      return stores;
+    }
+
+    it('should drop with a set', async () => {
+      const { plain } = await renderKeeping();
+
+      await plain.set({ actors: 'guest' });
+
+      expect(page.state).toEqual({});
+    });
+
+    it('should stay with a set that keeps it', async () => {
+      const { keeping } = await renderKeeping();
+
+      await keeping.set({ actors: 'guest' });
+
+      expect(lastReplace()).toBe('/movies/heretic-2024?actors=guest');
+      expect(page.state).toEqual(STATE);
+    });
+
+    it.each<
+      {
+        first: 'plain' | 'keeping';
+        second: 'plain' | 'keeping';
+        outcome: 'stay' | 'drop';
+        state: App.PageState;
+      }
+    >([
+      { first: 'keeping', second: 'keeping', outcome: 'stay', state: STATE },
+      { first: 'keeping', second: 'plain', outcome: 'drop', state: {} },
+      { first: 'plain', second: 'keeping', outcome: 'drop', state: {} },
+    ])(
+      'should $outcome with a $first set and a $second one merged into one replace',
+      async ({ first, second, state }) => {
+        const stores = await renderKeeping();
+
+        await Promise.all([
+          stores[first].set({ actors: 'guest' }),
+          stores[second].set({ comments: 'likes' }),
+        ]);
+
+        expect(goto).toHaveBeenCalledOnce();
+        expect(page.state).toEqual(state);
+      },
+    );
   });
 
   it('should resolve when the replace fails', async () => {

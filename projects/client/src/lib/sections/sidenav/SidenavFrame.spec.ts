@@ -2,23 +2,20 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
 import { stubAnimations } from '$test/beds/css/stubAnimations.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import SidenavFrame from './SidenavFrame.svelte';
 
-const children = createRawSnippet(() => ({
-  render: () => '<p>The grid</p>',
-}));
+const children = paragraphSnippet('The grid');
 
 const description = createRawSnippet(() => ({
   render: () => '<span>The most watched shows</span>',
 }));
 
-const bar = createRawSnippet(() => ({
-  render: () => '<p>The bar</p>',
-}));
+const bar = paragraphSnippet('The bar');
 
 const renderFrame = () =>
   render(SidenavFrame, {

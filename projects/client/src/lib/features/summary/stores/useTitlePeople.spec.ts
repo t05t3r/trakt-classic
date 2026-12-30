@@ -22,12 +22,12 @@ import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/
 import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
 import { SILO_CREW_GROUPS } from '$mocks/data/summary/shows/silo/SILO_CREW_GROUPS.ts';
 import { SILO_PEOPLE_GROUPS } from '$mocks/data/summary/shows/silo/SILO_PEOPLE_GROUPS.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { readsAfterParamsChange } from '$test/beds/store/readsAfterParamsChange.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';

@@ -29,11 +29,12 @@ import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/res
 import { MovieHereticStatsResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticStatsResponseMock.ts';
 import { MovieStudiosResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieStudiosResponseMock.ts';
 
-// No releases, so the movie's own date decides: every `movie-<n>` a spec builds, as
-// `recommendedMovies` does, and The Batman of the watchlist fixtures.
+// No releases, so the movie's own date decides: every `movie-<n>` a spec builds,
+// The Batman of the watchlist fixtures, and a planned movie of Matt Damon's credits.
 const NO_RELEASE_PATHS = [
   'movie-:index',
   assertDefined(WATCHLIST_MOVIE_ROW.movie).ids.slug,
+  'ocean-s-fourteen',
 ];
 
 export const movies = [

@@ -1,3 +1,4 @@
+import posterFile from '$lib/assets/placeholders/poster.svg?raw';
 import { fireEvent, render } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
@@ -15,6 +16,21 @@ const POSTER_PROPS = {
   alt: 'Heretic',
   kind: 'poster',
 } as const;
+
+const drawingOf = (svg: Element | null) => {
+  const glyph = svg?.querySelector('svg');
+
+  return {
+    viewBox: svg?.getAttribute('viewBox'),
+    glyph: ['x', 'y', 'width', 'height', 'viewBox'].map((name) =>
+      glyph?.getAttribute(name)
+    ),
+    paths: Array.from(
+      glyph?.querySelectorAll('path') ?? [],
+      (path) => path.getAttribute('d'),
+    ),
+  };
+};
 
 describe('component: LazyImage', () => {
   it('should keep an image the page arrived with shown while it loads', () => {
@@ -52,7 +68,7 @@ describe('component: LazyImage', () => {
 
     const root = container.querySelector('.trakt-lazy-image');
     expect(root).toHaveClass('is-failed');
-    expect(container.querySelector('img.placeholder')).toBeVisible();
+    expect(container.querySelector('svg.placeholder')).toBeVisible();
   });
 
   it('should mark the root as failed when the image broke before hydration', () => {
@@ -70,7 +86,7 @@ describe('component: LazyImage', () => {
       props: { ...POSTER_PROPS, src: null },
     });
 
-    expect(container.querySelector('img.placeholder')).not.toBeNull();
+    expect(container.querySelector('svg.placeholder')).not.toBeNull();
     expect(container.querySelector('img.image')).toBeNull();
   });
 
@@ -79,7 +95,7 @@ describe('component: LazyImage', () => {
       props: { src: PLACEHOLDERS.poster, alt: 'Heretic', kind: 'poster' },
     });
 
-    expect(container.querySelector('img.placeholder')).not.toBeNull();
+    expect(container.querySelector('svg.placeholder')).not.toBeNull();
     expect(container.querySelector('img.image')).toBeNull();
     expect(container.querySelector('.loading-indicator')).toBeNull();
   });
@@ -124,14 +140,58 @@ describe('component: LazyImage', () => {
       'Heretic',
     );
 
+    expect(container.querySelector('svg.placeholder'))
+      .toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('should hide a placeholder file from assistive tech too', () => {
+    const { container } = render(LazyImage, {
+      props: { ...POSTER_PROPS, kind: 'fanart' },
+    });
+
     const placeholder = container.querySelector('img.placeholder');
     expect(placeholder).toHaveAttribute('alt', '');
     expect(placeholder).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it("should draw the poster's glyph behind the image, before and after it fails", async () => {
+    const { container } = render(LazyImage, { props: POSTER_PROPS });
+    const glyph = () => container.querySelectorAll('svg.placeholder path');
+
+    expect(glyph()).toHaveLength(4);
+
+    await fireEvent.error(
+      assertDefined(container.querySelector('img.image')),
+    );
+
+    expect(glyph()).toHaveLength(4);
+  });
+
+  it("should draw the poster's Placeholder as its file does", () => {
+    const { container } = render(LazyImage, {
+      props: { ...POSTER_PROPS, src: null },
+    });
+    const file = new DOMParser().parseFromString(posterFile, 'image/svg+xml');
+    const drawing = drawingOf(file.documentElement);
+
+    expect(drawing.paths).toHaveLength(4);
+    expect(drawingOf(container.querySelector('svg.placeholder')))
+      .toEqual(drawing);
+  });
+
+  it('should size the poster and its placeholder to the intrinsic size', () => {
+    const { container } = render(LazyImage, { props: POSTER_PROPS });
+
+    expect(container.querySelector('svg.placeholder'))
+      .toHaveAttribute('viewBox', '0 0 300 450');
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('width', '300');
+    expect(image).toHaveAttribute('height', '450');
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+  });
+
   it.each(
     [
-      { kind: 'poster', width: '300', height: '450' },
       { kind: 'fanart', width: '853', height: '480' },
       { kind: 'avatar', width: '256', height: '256' },
     ] as const,

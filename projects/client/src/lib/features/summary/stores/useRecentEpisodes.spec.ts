@@ -24,6 +24,7 @@ import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/res
 import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 import { ShowSiloSeasonsWithSpecialsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsWithSpecialsResponseMock.ts';
 import { ShowSiloSeasonsEmptySeasonTwoResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsEmptySeasonTwoResponseMock.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -33,7 +34,6 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';

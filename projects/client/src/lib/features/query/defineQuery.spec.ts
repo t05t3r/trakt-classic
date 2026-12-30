@@ -11,6 +11,8 @@ import { server } from '$mocks/server.ts';
 import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
 import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
+import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -190,15 +192,15 @@ describe('invalidations given by params', () => {
     const urls: string[] = [];
     const fetch = (input: RequestInfo | URL) => {
       urls.push(`${input}`);
-      return Promise.resolve(new Response());
+      return Promise.resolve(Response.json([]));
     };
     const query = specListQuery({ listId: 'marker-own', fetch });
 
-    await query.execute();
+    await readFetchedData(query);
     setMarker(InvalidateAction.ListedIn('marker-other'));
-    await query.execute();
+    await readFetchedData(query);
     setMarker(InvalidateAction.ListedIn('marker-own'));
-    await query.execute();
+    await readFetchedData(query);
 
     expect(urls.at(1)).toBe(urls.at(0));
     expect(urls.at(2)).not.toBe(urls.at(0));
@@ -220,14 +222,15 @@ describe('defineQuery: an answer with no content', () => {
     });
 
   it('should read as null when the schema accepts null', async () => {
-    expect(await specEmptyQuery(z.string().nullable())().execute()).toBeNull();
+    expect(await readFetchedData(specEmptyQuery(z.string().nullable())()))
+      .toBeNull();
   });
 
   it('should fail when the schema does not accept null', async () => {
-    const failure = specEmptyQuery(z.string())().execute();
-
-    await expect(failure).rejects.toSatisfy((error) =>
-      hasFetchStatus(error, 204)
+    const { error } = await readFetchedResult(() =>
+      createTestBedQuery(specEmptyQuery(z.string())())
     );
+
+    expect(error).toSatisfy((failure) => hasFetchStatus(failure, 204));
   });
 });

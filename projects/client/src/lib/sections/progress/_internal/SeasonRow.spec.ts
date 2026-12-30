@@ -5,6 +5,7 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
 import type { ListedSeason } from '$lib/features/progress/stores/useListedSeasons.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
@@ -13,7 +14,6 @@ import { countStat } from '$test/beds/stats/countStat.ts';
 import { queryCountStat } from '$test/beds/stats/queryCountStat.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SeasonRow from './SeasonRow.svelte';
 import type { SeasonRowProps } from './SeasonRowProps.ts';
@@ -100,9 +100,7 @@ describe('component: SeasonRow', () => {
   });
 
   it('should draw the menu it is given after its label', async () => {
-    const menu = createRawSnippet(() => ({
-      render: () => '<button type="button">Season 1 actions</button>',
-    }));
+    const menu = buttonSnippet('Season 1 actions');
     const row = await renderRow(PLAYED_ROW, { menu });
 
     expect(

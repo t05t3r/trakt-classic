@@ -1,5 +1,6 @@
 <script lang="ts">
   import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
+  import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
   import EpisodesWatchedBar from '$lib/components/progress/EpisodesWatchedBar.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
@@ -14,7 +15,6 @@
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import type { SeasonHoverProps } from './SeasonHoverProps.ts';
   import Bracketed from './Bracketed.svelte';
-  import OutlineBadge from './OutlineBadge.svelte';
   import TimeLeftStat from './TimeLeftStat.svelte';
 
   const { season, upNext }: SeasonHoverProps = $props();

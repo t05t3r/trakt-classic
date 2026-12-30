@@ -114,6 +114,11 @@
     display: flex;
     color: inherit;
 
+    &:focus-visible {
+      // A hook for a caller whose box would cut the ring.
+      outline-offset: var(--card-community-rating-outline-offset, var(--ni-0));
+    }
+
     &.is-blocked,
     &.is-inert {
       @include blocked-control;

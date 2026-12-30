@@ -45,6 +45,47 @@ describe('component: SegmentBar', () => {
     expect(bar()).toHaveTextContent(/^Lists\s?Silo\s?\/\s?Season 1$/);
   });
 
+  it('should mark a current part that is no page as the current one of its set', () => {
+    render(SegmentBar, {
+      props: {
+        label: 'Breadcrumb',
+        current: 'Acting',
+        currentAs: 'true',
+        links: LINKS,
+      },
+    });
+
+    expect(within(bar()).getByText('Acting'))
+      .toHaveAttribute('aria-current', 'true');
+  });
+
+  it('should show a segment with no address as plain text, a slash before it', () => {
+    render(SegmentBar, {
+      props: {
+        label: 'Breadcrumb',
+        links: [{ href: '/movies/heretic-2024', label: 'Heretic' }, {
+          label: '2024',
+        }],
+      },
+    });
+
+    expect(within(bar()).getAllByRole('link').map((link) => link.textContent))
+      .toEqual(['Heretic']);
+    expect(within(bar()).getByText('2024')).not.toHaveAttribute('aria-current');
+    expect(bar()).toHaveTextContent(/^Heretic\s?\/\s?2024$/);
+  });
+
+  it('should show two segments of one label', () => {
+    render(SegmentBar, {
+      props: {
+        label: 'Breadcrumb',
+        links: [{ href: '/movies/1917', label: '1917' }, { label: '1917' }],
+      },
+    });
+
+    expect(bar()).toHaveTextContent(/^1917\s?\/\s?1917$/);
+  });
+
   it('should mark no page as current when none is given', () => {
     const { container } = render(SegmentBar, {
       props: { label: 'Breadcrumb', links: LINKS },

@@ -281,13 +281,14 @@ describe('section: SearchResultsPage', () => {
         { pathname: '/search/lists', url: LIST_SEARCH_URL },
       ] as const,
     )(
-      'should say that nothing matches the term on $pathname, with no count',
+      'should say that nothing matches the term on $pathname, with no count and no margin',
       async ({ pathname, url }) => {
         servePaged({ url, body: [], itemCount: 0, pageCount: 0 });
         const { container } = renderPage(pathname, '?query=zzz');
 
-        expect(await screen.findByText('No results for “zzz”.'))
-          .toBeInTheDocument();
+        const box = await screen.findByText('No results for “zzz”.');
+        expect(box.closest('.trakt-status-frame'))
+          .not.toHaveClass('has-margin');
         expect(countOf(container)).toBeUndefined();
         expect(pageLinks()).toEqual([]);
       },

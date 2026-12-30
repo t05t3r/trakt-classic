@@ -249,6 +249,8 @@ describe('section: ProgressToolbar', () => {
         });
 
         expect(countStat('Watched')).toHaveTextContent(text);
+        expect(countStat('Watched').querySelector('.trakt-share-pie'))
+          .toBeInTheDocument();
       },
     );
 

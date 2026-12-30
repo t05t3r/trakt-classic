@@ -3,6 +3,7 @@
   import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
   import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
   import { isRatingShown } from '$lib/components/badges/isRatingShown.ts';
+  import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
   import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
@@ -18,7 +19,6 @@
   import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
   import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
   import type { EpisodeHoverCardProps } from './EpisodeHoverCardProps.ts';
-  import OutlineBadge from './OutlineBadge.svelte';
   import { toAirsText } from './toAirsText.ts';
 
   const { show, season, square }: EpisodeHoverCardProps = $props();

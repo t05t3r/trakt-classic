@@ -38,13 +38,15 @@
       : { prefix, count: picked?.count },
   );
 
-  type Row = { value: string; label: string; group?: string; count?: number };
+  type Row = Omit<ChoiceMenuProps<K>['choices'][number], 'value'> & {
+    value: string;
+  };
   type Run = { group?: string; rows: ReadonlyArray<Row> };
 
   const toRuns = (rows: ReadonlyArray<Row>): ReadonlyArray<Run> =>
     rows.reduce<ReadonlyArray<Run>>((runs, row) => {
       const last = runs.at(-1);
-      if (!last || last.group !== row.group) {
+      if (!last || row.startsRun || last.group !== row.group) {
         return [...runs, { group: row.group, rows: [row] }];
       }
       return [...runs.slice(0, -1), { ...last, rows: [...last.rows, row] }];

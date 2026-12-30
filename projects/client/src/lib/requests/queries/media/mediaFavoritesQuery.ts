@@ -15,6 +15,7 @@ import {
 } from '$lib/requests/models/FavoritedEntry.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
 import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
+import { toTitleKey } from '$lib/requests/toTitleKey.ts';
 import type { FavoriteMovieResponse, FavoriteShowResponse } from '@trakt/api';
 import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
 
@@ -37,7 +38,7 @@ function mapToFavoriteMovie(
   entry: FavoriteMovieResponse,
 ): FavoritedEntry {
   return {
-    key: `movie-${entry.movie.ids.trakt}`,
+    key: toTitleKey({ type: 'movie', id: entry.movie.ids.trakt }),
     favoritedAt: new Date(entry.listed_at),
     rank: entry.rank,
     item: mapToMovieEntry(entry.movie),
@@ -48,7 +49,7 @@ function mapToFavoriteShow(
   entry: FavoriteShowResponse,
 ): FavoritedEntry {
   return {
-    key: `show-${entry.show.ids.trakt}`,
+    key: toTitleKey({ type: 'show', id: entry.show.ids.trakt }),
     favoritedAt: new Date(entry.listed_at),
     rank: entry.rank,
     item: mapToShowEntry(entry.show),

@@ -1,5 +1,6 @@
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
+import { toTitleKey } from '$lib/requests/toTitleKey.ts';
 import { findDefined } from '$lib/utils/string/findDefined.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
 import { type ShowResponse } from '@trakt/api';
@@ -9,7 +10,6 @@ import { mapToColors } from './mapToColors.ts';
 import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
 import { mapToPoster } from './mapToPoster.ts';
-import { mapToSocialMedia } from './mapToSocialMedia.ts';
 import { mapToTrailerUrl } from './mapToTrailerUrl.ts';
 import { mapToTraktRating } from './mapToTraktRating.ts';
 
@@ -33,7 +33,7 @@ export function mapToShowEntry(
     id: show.ids.trakt,
     imdbId: show.ids.imdb,
     tmdbId: show.ids.tmdb,
-    key: `show-${show.ids.trakt}`,
+    key: toTitleKey({ type: 'show', id: show.ids.trakt }),
     slug: show.ids.slug,
     type: 'show',
     title: show.title,
@@ -81,7 +81,6 @@ export function mapToShowEntry(
       }
       : undefined,
     homepage: prependHttps(show.homepage),
-    socialMedia: mapToSocialMedia(show),
     updatedAt: show.updated_at ? new Date(show.updated_at) : undefined,
     lastAiredAt: show.last_aired ? new Date(show.last_aired) : undefined,
   };

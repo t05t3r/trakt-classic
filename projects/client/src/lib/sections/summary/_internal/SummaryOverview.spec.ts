@@ -1,9 +1,11 @@
 import { follows } from '$test/beds/dom/follows.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SummaryOverview from './SummaryOverview.svelte';
 
 const OVERVIEW = 'Two young missionaries are forced to prove their faith.';
+const text = paragraphSnippet(OVERVIEW);
 const TRAILER = 'https://youtube.com/watch?v=jpWUOxRozZg';
 const ROWS = [{
   key: 'genres',
@@ -14,7 +16,7 @@ const ROWS = [{
 describe('SummaryOverview', () => {
   it('should show the tagline above the overview', () => {
     render(SummaryOverview, {
-      props: { tagline: 'Believe in something.', overview: OVERVIEW },
+      props: { tagline: 'Believe in something.', text },
     });
 
     const tagline = screen.getByText('Believe in something.');
@@ -25,22 +27,21 @@ describe('SummaryOverview', () => {
 
   it('should leave out an empty tagline', () => {
     const { container } = render(SummaryOverview, {
-      props: { tagline: '', overview: OVERVIEW },
+      props: { tagline: '', text },
     });
 
     expect(container.querySelector('.overview-tagline')).toBeNull();
   });
 
-  it('should show any non-empty overview, TBD included', () => {
-    render(SummaryOverview, { props: { overview: 'TBD' } });
+  it('should clamp the text given', () => {
+    const { container } = render(SummaryOverview, { props: { text } });
 
-    expect(screen.getByText('TBD')).toBeInTheDocument();
+    expect(container.querySelector('.trakt-clamped-text'))
+      .toContainElement(screen.getByText(OVERVIEW));
   });
 
-  it('should leave out an empty overview', () => {
-    const { container } = render(SummaryOverview, {
-      props: { overview: '' },
-    });
+  it('should leave the text out without one', () => {
+    const { container } = render(SummaryOverview, { props: { rows: ROWS } });
 
     expect(container.querySelector('.trakt-clamped-text')).toBeNull();
   });
@@ -50,7 +51,7 @@ describe('SummaryOverview', () => {
       props: {
         rows: ROWS,
         tagline: 'Believe in something.',
-        overview: OVERVIEW,
+        text,
         trailer: TRAILER,
       },
     });
@@ -66,7 +67,7 @@ describe('SummaryOverview', () => {
   });
 
   it('should leave out the trailer when there is none', () => {
-    render(SummaryOverview, { props: { overview: OVERVIEW, trailer: null } });
+    render(SummaryOverview, { props: { text, trailer: null } });
 
     expect(screen.queryByRole('link', { name: 'Trailer' })).toBeNull();
   });

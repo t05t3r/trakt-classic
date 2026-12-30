@@ -168,9 +168,8 @@ declare global {
     // interface Error {}
     // interface PageData {}
     interface PageState {
-      preservedFilters?: Record<string, string>;
-      // How far a stepped reveal is open, and the `resetOn` it was opened under.
-      stepReveal?: { step: number; resetOn: string };
+      // How far a stepped reveal is open.
+      stepReveal?: { step: number };
     }
     // interface Platform {}
     interface Locals {

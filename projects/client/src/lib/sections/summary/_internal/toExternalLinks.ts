@@ -1,12 +1,12 @@
 import * as m from '$lib/features/i18n/messages.ts';
-import type { ExternalLink } from '$lib/sections/summary/SummaryInfoProps.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { ExternalLink } from './TitleInfoProps.ts';
 
 type MediaIds = {
   homepage?: HttpsUrl | Nil;
   imdbId?: string | Nil;
   tmdbId?: number | Nil;
-  type: 'movie' | 'show';
+  type: 'movie' | 'show' | 'person';
 };
 
 type EpisodeIds = {
@@ -33,6 +33,10 @@ function toImdbHref(ids: ExternalIds, imdbId: string): string {
     return UrlBuilder.external.imdb.season(imdbId, ids.season);
   }
 
+  if (ids.type === 'person') {
+    return UrlBuilder.external.imdb.person(imdbId);
+  }
+
   return UrlBuilder.external.imdb.media(imdbId);
 }
 
@@ -42,6 +46,8 @@ function toTmdbHref(ids: ExternalIds, tmdbId: string): string {
       return UrlBuilder.external.tmdb.media(tmdbId, 'movie');
     case 'show':
       return UrlBuilder.external.tmdb.media(tmdbId, 'tv');
+    case 'person':
+      return UrlBuilder.external.tmdb.person(tmdbId);
     case 'season':
       return UrlBuilder.external.tmdb.season({
         id: tmdbId,
@@ -62,9 +68,9 @@ export function toExternalLinks(
   ids: ExternalIds,
 ): ReadonlyArray<ExternalLink> {
   const { imdbId, tmdbId } = ids;
-  const homepage = ids.type === 'movie' || ids.type === 'show'
-    ? ids.homepage
-    : null;
+  const homepage = ids.type === 'season' || ids.type === 'episode'
+    ? null
+    : ids.homepage;
 
   const official: ReadonlyArray<ExternalLink> = homepage
     ? [{

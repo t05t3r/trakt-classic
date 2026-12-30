@@ -12,7 +12,14 @@ type ChoiceMenuFrame<K extends string> = {
   // A value is never `''`, the All row's. A run sharing a `group` is listed under that heading.
   // A `count` is shown in its row and, while it is picked, on a text trigger.
   choices: ReadonlyArray<
-    { value: K; label: string; group?: string; count?: number }
+    {
+      value: K;
+      label: string;
+      group?: string;
+      // A divider before this row, with no heading, among rows that have no `group`.
+      startsRun?: true;
+      count?: number;
+    }
   >;
   // Picking the checked row reports through `onRepick`, if given, not `onChange`.
   onRepick?: () => void;

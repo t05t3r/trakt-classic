@@ -14,13 +14,14 @@
   import MobilePoster from '$lib/sections/summary/MobilePoster.svelte';
   import SeasonSwitcher from '$lib/sections/summary/SeasonSwitcher.svelte';
   import SummaryHero from '$lib/sections/summary/SummaryHero.svelte';
-  import SummaryInfo from '$lib/sections/summary/SummaryInfo.svelte';
   import SummaryRatings from '$lib/sections/summary/SummaryRatings.svelte';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import RelatedBlock from './RelatedBlock.svelte';
   import type { AnchoredSection, SummaryFrameProps } from './SummaryFrameProps.ts';
   import SummaryOverview from './SummaryOverview.svelte';
+  import SummaryPosterImage from './SummaryPosterImage.svelte';
+  import TitleInfo from './TitleInfo.svelte';
   import { toPersonOrigin } from './toPersonOrigin.ts';
 
   const {
@@ -46,6 +47,8 @@
     type: media.type,
     id: media.id,
   });
+
+  const { overview: synopsis, ...details } = $derived(overview);
 
   const titlePath = $derived(UrlBuilder.title(comments.target));
 
@@ -102,11 +105,15 @@
 
 <PageTitle title={pageTitle} />
 
+{#snippet overviewText()}
+  <p>{synopsis}</p>
+{/snippet}
+
 {#snippet overviewContent()}
   <HiddenHeading title={m.text_sidebar_overview()} />
   <!-- Keyed, so the next Target's overview starts clamped and its column gets its own Target. -->
   {#key toTargetKey(media.type, media.id)}
-    <SummaryOverview {...overview}>
+    <SummaryOverview {...details} text={synopsis ? overviewText : undefined}>
       {#snippet actions()}
         <ActionColumn target={media} {progress} />
       {/snippet}
@@ -141,7 +148,9 @@
 {/snippet}
 
 {#snippet mobilePoster()}
-  <MobilePoster {...poster} {ratingTarget} />
+  <MobilePoster>
+    <SummaryPosterImage {...poster} {ratingTarget} loading="lazy" />
+  </MobilePoster>
 {/snippet}
 
 {#snippet ratingsBar()}
@@ -167,7 +176,7 @@
     ratings={ratingsBar}
     neighbours={neighbours ? neighbourLinks : undefined}
   />
-  <SummaryInfo
+  <TitleInfo
     poster={{ ...poster, ratingTarget }}
     {links}
     {sections}

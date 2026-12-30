@@ -21,6 +21,13 @@ const children = createRawSnippet(() => ({
   render: () => '<section>Stats toolbar</section>',
 }));
 
+const NAMED_PROPS = {
+  cover: COVER,
+  coverChoice: { selected: 'lists' },
+  hiddenHeading: 'Lists',
+  children,
+} as const;
+
 const renderPage = async (
   coverChoice: UserCoverChoice = { selected: 'lists' },
 ) => {
@@ -71,12 +78,7 @@ describe('component: UserCoverPage', () => {
 
   it('should name its section between the cover and its children when it is given a name', async () => {
     const { userLoaded } = renderComponent(UserCoverPage, {
-      props: {
-        cover: COVER,
-        coverChoice: { selected: 'lists' },
-        hiddenHeading: 'Lists',
-        children,
-      },
+      props: NAMED_PROPS,
     });
     await userLoaded;
 
@@ -89,14 +91,7 @@ describe('component: UserCoverPage', () => {
 
   it('should skip no heading level down to its section before the settings land', async () => {
     const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });
-    renderComponent(UserCoverPage, {
-      props: {
-        cover: COVER,
-        coverChoice: { selected: 'lists' },
-        hiddenHeading: 'Lists',
-        children,
-      },
-    });
+    renderComponent(UserCoverPage, { props: NAMED_PROPS });
     await settings.requested;
 
     expectOneSection('Lists');

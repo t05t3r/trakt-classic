@@ -8,16 +8,13 @@ import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
 import type { MediaStats } from '$lib/requests/models/MediaStats.ts';
 import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
 import type { SeasonSwitcherProps } from '$lib/sections/summary/SeasonSwitcherProps.ts';
-import type {
-  ExternalLink,
-  SummaryPoster,
-} from '$lib/sections/summary/SummaryInfoProps.ts';
 import type { SummaryRatingsProps } from '$lib/sections/summary/SummaryRatingsProps.ts';
 import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
 import type { ComponentProps } from 'svelte';
 import type RelatedBlock from './RelatedBlock.svelte';
 import type { SummaryHeroProps } from './SummaryHeroProps.ts';
 import type { SummaryOverviewProps } from './SummaryOverviewProps.ts';
+import type { ExternalLink, SummaryPoster } from './TitleInfoProps.ts';
 
 // What a title's pages share above and beside their content.
 export type SummaryHead = Pick<
@@ -35,7 +32,9 @@ export type SummaryFrameProps = {
   poster: Omit<SummaryPoster, 'ratingTarget'>;
   stats: EpisodeStats | MediaStats | Nil;
   ratings: Omit<SummaryRatingsProps, 'target' | 'stats'>;
-  overview: Omit<SummaryOverviewProps, 'actions'>;
+  overview: Omit<SummaryOverviewProps, 'actions' | 'text'> & {
+    overview: string;
+  };
   progress?: SectionStatus<ProgressCount>;
   links: ReadonlyArray<ExternalLink>;
   switcher?: SeasonSwitcherProps;

@@ -30,6 +30,33 @@ describe('toExternalLinks', () => {
     ]);
   });
 
+  it('should link the official site, IMDb and TMDB of a person', () => {
+    const links = toExternalLinks({
+      homepage: 'https://mattdamon.example/',
+      imdbId: 'nm0000354',
+      tmdbId: 1892,
+      type: 'person',
+    });
+
+    expect(links).toEqual([
+      {
+        key: 'official',
+        label: 'Official Site',
+        href: 'https://mattdamon.example/',
+      },
+      {
+        key: 'imdb',
+        label: 'IMDb',
+        href: 'https://www.imdb.com/name/nm0000354',
+      },
+      {
+        key: 'tmdb',
+        label: 'TMDB',
+        href: 'https://www.themoviedb.org/person/1892',
+      },
+    ]);
+  });
+
   it('should link a show on TMDB as a TV title', () => {
     const links = toExternalLinks({ tmdbId: 124364, type: 'show' });
 

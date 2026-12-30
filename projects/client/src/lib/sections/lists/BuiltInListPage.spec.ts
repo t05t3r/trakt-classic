@@ -583,7 +583,9 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage();
 
       const gear = screen.getByRole('button', { name: 'Options' });
-      expect(container.querySelector('.trakt-subnav-toolbar .toolbar-row'))
+      expect(
+        container.querySelector('.trakt-subnav-toolbar .trakt-options-row'),
+      )
         .toContainElement(gear);
       expect(
         assertDefined(container.querySelector('.trakt-list-title-bar'))

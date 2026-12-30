@@ -1,25 +1,13 @@
-import type { Pathname } from '$app/types';
-import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
 import type { Snippet } from 'svelte';
 import type { InfoSection } from './InfoSection.ts';
 
-export type SummaryPoster = {
-  src: ImageUrl;
-  href?: Pathname;
-  title: string;
-  ratingTarget?: RatingStoreProps;
-};
-
-export type ExternalLink = {
-  key: 'official' | 'imdb' | 'tmdb';
-  label: string;
-  href: string;
-};
-
 export type SummaryInfoProps = {
-  poster: SummaryPoster;
-  links: ReadonlyArray<ExternalLink>;
+  // Fills the sidebar's poster frame.
+  art: Snippet;
+  // Under the sidebar's entries.
+  aside?: Snippet;
+  // Ahead of the sections in the column, with no entry in the sidebar.
+  intro?: Snippet;
   sections: ReadonlyArray<InfoSection>;
   switcher?: Snippet;
   // The current section, given in place of the one the scroll reaches; null marks none.

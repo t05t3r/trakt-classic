@@ -1,4 +1,5 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
@@ -8,9 +9,9 @@ import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { storeRecentSearches } from '$test/beds/store/storeRecentSearches.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import SearchFrame from './SearchFrame.svelte';
 import type { SearchFrameProps } from './SearchFrameProps.ts';
@@ -23,11 +24,9 @@ const TYPE_NAMES = [
   ['lists', 'Lists'],
 ] as const;
 
-const children = createRawSnippet(() => ({ render: () => '<p>Results</p>' }));
+const children = paragraphSnippet('Results');
 
-const controls = createRawSnippet(() => ({
-  render: () => '<button>Lists: All lists</button>',
-}));
+const controls = buttonSnippet('Lists: All lists');
 
 function renderFrame(overrides: Partial<SearchFrameProps> = {}) {
   const onTypeChange = vi.fn();

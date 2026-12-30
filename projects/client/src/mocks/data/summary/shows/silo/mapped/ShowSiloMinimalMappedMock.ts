@@ -53,6 +53,5 @@ export const ShowSiloMinimalMappedMock: ShowEntry = {
   'imdbId': 'tt14688458',
   'tmdbId': 125988,
   'homepage': undefined,
-  'socialMedia': undefined,
   'airs': undefined,
 };

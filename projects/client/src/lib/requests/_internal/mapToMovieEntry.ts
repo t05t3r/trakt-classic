@@ -1,3 +1,4 @@
+import { toTitleKey } from '$lib/requests/toTitleKey.ts';
 import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { prependHttps } from '$lib/utils/url/prependHttps.ts';
@@ -9,7 +10,6 @@ import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
 import { mapToPostCredits } from './mapToPostCredits.ts';
 import { mapToPoster } from './mapToPoster.ts';
-import { mapToSocialMedia } from './mapToSocialMedia.ts';
 import { mapToTrailerUrl } from './mapToTrailerUrl.ts';
 import { mapToTraktRating } from './mapToTraktRating.ts';
 
@@ -37,7 +37,7 @@ export function mapToMovieEntry(
     id: movie.ids.trakt,
     imdbId: movie.ids.imdb,
     tmdbId: movie.ids.tmdb,
-    key: `movie-${movie.ids.trakt}`,
+    key: toTitleKey({ type: 'movie', id: movie.ids.trakt }),
     slug: movie.ids.slug,
     type: 'movie',
     title: movie.title,
@@ -70,7 +70,6 @@ export function mapToMovieEntry(
     postCredits: mapToPostCredits(movie),
     rating: mapToTraktRating(movie.rating),
     homepage: prependHttps(movie.homepage),
-    socialMedia: mapToSocialMedia(movie),
     updatedAt: movie.updated_at ? new Date(movie.updated_at) : undefined,
   };
 }

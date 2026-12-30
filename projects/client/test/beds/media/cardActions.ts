@@ -1,5 +1,3 @@
-import { createRawSnippet } from 'svelte';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 
-export const cardActions = createRawSnippet(() => ({
-  render: () => '<button type="button">Mark as watched</button>',
-}));
+export const cardActions = buttonSnippet('Mark as watched');

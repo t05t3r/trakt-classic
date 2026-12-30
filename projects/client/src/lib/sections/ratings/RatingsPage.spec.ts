@@ -17,7 +17,6 @@ import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
@@ -25,6 +24,7 @@ import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
+import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
 import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -36,8 +36,6 @@ const renderPage = renderFiltersPage(RatingsPage, RATINGS_PATH);
 
 const dayDivider = () =>
   screen.findByRole('button', { name: /^Thursday 16 January 2025/ });
-
-const gear = () => screen.getByRole('button', { name: 'Options' });
 
 const EMPTY = "You haven't rated anything yet.";
 const EMPTY_FILTERED = 'Nothing matches these filters.';
@@ -396,17 +394,12 @@ describe('section: RatingsPage', () => {
   describe('the phone panel', () => {
     it('should stay open when the eye writes', async () => {
       await renderPage();
-      await userEvent.click(gear());
-      await openEyeMenu();
 
-      await pressMenuCheckbox('Fade Watched');
+      await expectEyeKeepsPanelOpen();
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${RATINGS_PATH}?fade=watched`)
-      );
-      await waitNegativeClaim();
-
-      expect(controlledBy(gear())).toHaveClass('is-open');
+      expect(lastReplace()).toBe(`${RATINGS_PATH}?fade=watched`);
+      expect(controlledBy(screen.getByRole('button', { name: 'Options' })))
+        .toHaveClass('is-open');
     });
   });
 });

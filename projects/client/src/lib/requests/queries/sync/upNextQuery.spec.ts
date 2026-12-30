@@ -6,10 +6,10 @@ import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock
 import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { UP_NEXT_URL } from '$mocks/data/sync/UP_NEXT_URL.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { serveUpNext } from '$test/beds/dashboard/serveUpNext.ts';
 import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
 import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import type { UpNextResponse } from '@trakt/api';
 import { HttpResponse } from 'msw';

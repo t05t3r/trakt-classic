@@ -37,9 +37,9 @@
 {/snippet}
 
 {#snippet stats()}
-  <ItemCountStat itemCount={list.count} labelShown="tablet" />
+  <ItemCountStat itemCount={list.count} labelShown="wide" />
   {#if list.likeCount !== undefined}
-    <ListSocialStats counts={list} labelShown="tablet" />
+    <ListSocialStats counts={list} labelShown="wide" />
   {/if}
 {/snippet}
 

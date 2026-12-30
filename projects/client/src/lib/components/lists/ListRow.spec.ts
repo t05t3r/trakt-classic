@@ -1,4 +1,5 @@
 import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -137,16 +138,12 @@ describe('component: ListRow', () => {
   });
 
   it("should show the actions at the stats row's end, after the stats", () => {
-    const actions = createRawSnippet(() => ({
-      render: () => '<button class="action">Share</button>',
-    }));
+    const actions = buttonSnippet('Share');
 
     const { container } = renderRow({ actions });
 
     const stat = assertDefined(container.querySelector('.stat'));
-    const action = assertDefined(
-      container.querySelector<HTMLElement>('.action'),
-    );
+    const action = screen.getByRole('button', { name: 'Share' });
 
     expect(follows(stat, action)).toBe(true);
     expect(stat.closest('.list-row-stats')).toContainElement(action);

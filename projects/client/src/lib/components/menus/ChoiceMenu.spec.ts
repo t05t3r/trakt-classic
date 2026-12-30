@@ -4,6 +4,7 @@ import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
+import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
@@ -12,6 +13,7 @@ import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { screen } from '@testing-library/svelte';
+import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ChoiceMenu from './ChoiceMenu.svelte';
 import type { ChoiceMenuProps } from './_internal/ChoiceMenuProps.ts';
@@ -347,6 +349,67 @@ describe('component: ChoiceMenu', () => {
         screen.getByRole('group', { name: 'Liked' }),
       )).toEqual(['Personal', 'Official']);
       expect(screen.getAllByRole('separator')).toHaveLength(2);
+    });
+  });
+
+  describe('with a choice that starts a run', () => {
+    const SPLIT: ChoiceProps['choices'] = [
+      { value: 'movie', label: 'Movies' },
+      { value: 'show', label: 'Shows', startsRun: true },
+    ];
+
+    it('should put a separator before it, with no heading', async () => {
+      renderMenu({ choices: SPLIT });
+
+      const menu = await openMenu('Type: Shows');
+
+      const groups = screen.getAllByRole('group');
+      expect(groups.map((group) => readMenuRows('menuitemradio', group)))
+        .toEqual([['Movies'], ['Shows']]);
+      expect(groups.map((group) => group.getAttribute('aria-labelledby')))
+        .toEqual([null, null]);
+      expect(screen.getAllByRole('separator')).toHaveLength(1);
+      expect(menu).toHaveTextContent(/^Movies\s*Shows$/);
+    });
+
+    it('should check one row across the runs', async () => {
+      renderMenu({ choices: SPLIT });
+
+      await openMenu('Type: Shows');
+
+      expect(screen.getAllByRole('menuitemradio', { checked: true }))
+        .toHaveLength(1);
+      expect(readCheckedMenuRow()).toBe('Shows');
+    });
+
+    it('should report a choice picked from the other run', async () => {
+      const { onChange } = renderMenu({ choices: SPLIT });
+      await openMenu('Type: Shows');
+
+      await pickMenuRadio('Movies');
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith('movie');
+    });
+
+    it('should cross the separator with the arrow keys', async () => {
+      renderMenu({ choices: SPLIT });
+      await openMenuFromKeyboard(trigger(), 'Movies');
+
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getByRole('menuitemradio', { name: 'Shows' }))
+        .toHaveFocus();
+      await userEvent.keyboard('{ArrowUp}');
+
+      expect(screen.getByRole('menuitemradio', { name: 'Movies' }))
+        .toHaveFocus();
+    });
+
+    it('should draw no separator above the first row', async () => {
+      renderMenu({ choices: SPLIT.slice(1) });
+
+      await openMenu('Type: Shows');
+
+      expect(screen.queryByRole('separator')).not.toBeInTheDocument();
     });
   });
 

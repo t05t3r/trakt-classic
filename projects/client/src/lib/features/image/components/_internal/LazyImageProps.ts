@@ -5,5 +5,4 @@ export type LazyImageProps = {
   alt: string;
   kind: 'poster' | 'fanart' | 'avatar' | 'person';
   loading?: 'lazy' | 'eager';
-  animate?: boolean;
 };

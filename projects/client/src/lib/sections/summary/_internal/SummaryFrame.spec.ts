@@ -37,11 +37,11 @@ import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLink
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { http } from 'msw';
-import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import SummaryFrame from './SummaryFrame.svelte';
 import type { SummaryFrameProps } from './SummaryFrameProps.ts';
@@ -80,10 +80,6 @@ function renderFrame(props: Partial<SummaryFrameProps> = {}) {
 const sectionIds = (container: HTMLElement) =>
   [...container.querySelectorAll('section[id]')].map(({ id }) => id);
 
-function content(text: string) {
-  return createRawSnippet(() => ({ render: () => `<p>${text}</p>` }));
-}
-
 describe('component: SummaryFrame', () => {
   describe('the info column', () => {
     it('should follow the overview with the people, the comments, then the lists', async () => {
@@ -106,13 +102,13 @@ describe('component: SummaryFrame', () => {
           {
             id: 'seasons',
             label: 'Seasons',
-            content: content('The seasons'),
+            content: paragraphSnippet('The seasons'),
             after: 'people',
           },
           {
             id: 'recent-episodes',
             label: 'Recent Episodes',
-            content: content('The recent episodes'),
+            content: paragraphSnippet('The recent episodes'),
             after: 'overview',
           },
         ],
@@ -196,6 +192,23 @@ describe('component: SummaryFrame', () => {
       expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
       expect(screen.queryByRole('link', { name: 'See all lists' })).toBeNull();
       expect(screen.queryByRole('region', { name: 'Popular Lists' }))
+        .toBeNull();
+    });
+  });
+
+  describe('the overview', () => {
+    it('should show any non-empty overview, TBD included', async () => {
+      renderFrame({ overview: { overview: 'TBD' } });
+
+      expect(await screen.findByText('TBD')).toBeInTheDocument();
+    });
+
+    it('should leave out an empty overview', async () => {
+      const { container } = renderFrame({ overview: { overview: '' } });
+      await screen.findByRole('link', { name: 'Overview' });
+
+      expect(container.querySelector('#overview')).not.toBeNull();
+      expect(container.querySelector('#overview .trakt-clamped-text'))
         .toBeNull();
     });
   });

@@ -1,16 +1,19 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { READY_STATUS } from '$test/beds/status/READY_STATUS.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
+import { LOADING_STATUS } from './LOADING_STATUS.ts';
 import type { SectionStatus } from './SectionStatus.ts';
 import StatusFrame from './StatusFrame.svelte';
 
-const empty = createRawSnippet(() => ({
-  render: () => '<p>Nothing here.</p>',
-}));
+const empty = paragraphSnippet('Nothing here.');
 
 const items = createRawSnippet((names: () => ReadonlyArray<string>) => ({
   render: () => `<p>${names().join(', ')}</p>`,
@@ -19,6 +22,7 @@ const items = createRawSnippet((names: () => ReadonlyArray<string>) => ({
 type FrameOptions = {
   describedBy?: string;
   hasSpinner?: boolean;
+  hasMargin?: boolean;
   fallback?: HTMLElement;
 };
 
@@ -65,6 +69,28 @@ describe('component: StatusFrame', () => {
     expect(frame).toHaveAttribute('aria-busy', 'false');
     expect(frame).toHaveTextContent(/^Silo, Devs$/);
     expect(pendingSpinnerOf(frame)).toBeNull();
+  });
+
+  it.each<
+    { status: SectionStatus<ReadonlyArray<string>>; isApart: boolean }
+  >([
+    { status: LOADING_STATUS, isApart: true },
+    { status: FAILED_STATUS, isApart: true },
+    { status: EMPTY_STATUS, isApart: true },
+    { status: READY_STATUS, isApart: false },
+  ])(
+    'should take the margin its caller asks for while $status.kind: $isApart',
+    ({ status, isApart }) => {
+      const { frame } = renderFrame(status, { hasMargin: true });
+
+      expect(frame.classList.contains('has-margin')).toBe(isApart);
+    },
+  );
+
+  it('should take no margin when its caller asks for none', () => {
+    const { frame } = renderFrame(EMPTY_STATUS);
+
+    expect(frame).not.toHaveClass('has-margin');
   });
 
   it('should offer a retry, described by what it is handed', () => {

@@ -7,6 +7,7 @@
 
 <span
   class="trakt-hero-tag no-wrap"
+  class:ellipsis={type === 'role'}
   data-type={type}
   {@attach hint(() => (tooltip ? { content: tooltip } : undefined))}
 >
@@ -31,6 +32,10 @@
     &[data-type='credits'] {
       background-color: var(--color-credits-tag-background);
       color: var(--color-credits-tag-text);
+    }
+
+    &[data-type='role'] {
+      background-color: var(--color-accent);
     }
 
     .tag-tooltip {

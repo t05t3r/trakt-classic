@@ -1,3 +1,4 @@
+import type { Pathname } from '$app/types';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { commentResponse } from '$test/beds/request/commentResponse.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -84,6 +85,56 @@ describe('MarkdownBody', () => {
       'rel',
       'external nofollow noopener noreferrer',
     );
+  });
+
+  describe('for a reader with paths of its own', () => {
+    const toOwnPath = (href: string): Pathname | undefined =>
+      href === 'https://trakt.tv/movies/heretic-2024'
+        ? '/movies/heretic-2024'
+        : undefined;
+
+    const renderLink = (markdown: string) => {
+      render(MarkdownBody, { props: { markdown, toOwnPath } });
+      return screen.getByRole('link');
+    };
+
+    it('should open a link it has a path for in the app, in the same tab', () => {
+      const link = renderLink(
+        '[*Heretic*](https://trakt.tv/movies/heretic-2024)',
+      );
+
+      expect(link).toHaveTextContent('Heretic');
+      expect(link).toHaveAttribute('href', '/movies/heretic-2024');
+      expect(link).not.toHaveAttribute('target');
+      expect(link).not.toHaveAttribute('rel');
+    });
+
+    it('should print no space beside its own link', () => {
+      const link = renderLink(
+        'In [*Heretic*](https://trakt.tv/movies/heretic-2024), he',
+      );
+
+      expect(link.closest('p')?.textContent).toBe('In Heretic, he');
+    });
+
+    it('should leave a link it has no path for in a new tab', () => {
+      const link = renderLink('[a link](https://trakt.tv/about)');
+
+      expect(link).toHaveAttribute('href', 'https://trakt.tv/about');
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute(
+        'rel',
+        'external nofollow noopener noreferrer',
+      );
+    });
+
+    it('should open its own link in the app inside a spoiler too', () => {
+      const link = renderLink(
+        '[spoiler][Heretic](https://trakt.tv/movies/heretic-2024)[/spoiler]',
+      );
+
+      expect(link).toHaveAttribute('href', '/movies/heretic-2024');
+    });
   });
 
   it('should space a quote as the blocks beside it', () => {

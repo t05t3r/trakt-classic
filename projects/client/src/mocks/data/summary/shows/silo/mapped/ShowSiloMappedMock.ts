@@ -69,10 +69,4 @@ export const ShowSiloMappedMock: ShowEntry = {
   'imdbId': 'tt14688458',
   'tmdbId': 125988,
   'homepage': 'https://tv.apple.com/show/umc.cmc.3yksgc857px0k0rqe5zd4jice',
-  'socialMedia': {
-    'x': null,
-    'facebook': null,
-    'instagram': null,
-    'wikipedia': 'Silo_(TV_series)',
-  },
 };

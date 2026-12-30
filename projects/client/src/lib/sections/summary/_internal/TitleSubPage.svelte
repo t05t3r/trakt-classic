@@ -5,7 +5,8 @@
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import MobilePoster from '$lib/sections/summary/MobilePoster.svelte';
   import SummaryHero from '$lib/sections/summary/SummaryHero.svelte';
-  import SummaryInfo from '$lib/sections/summary/SummaryInfo.svelte';
+  import SummaryPosterImage from './SummaryPosterImage.svelte';
+  import TitleInfo from './TitleInfo.svelte';
   import type { TitleSubPageInfo, TitleSubPageProps } from './TitleSubPageProps.ts';
   import { toTitleHead } from './toTitleHead.ts';
 
@@ -32,14 +33,16 @@
 />
 
 {#snippet mobilePoster()}
-  <MobilePoster {...poster} />
+  <MobilePoster>
+    <SummaryPosterImage {...poster} loading="lazy" />
+  </MobilePoster>
 {/snippet}
 
 {#snippet info({ entry, toolbar, content }: TitleSubPageInfo)}
   {#snippet band()}
     {@render toolbar?.(root)}
   {/snippet}
-  <SummaryInfo
+  <TitleInfo
     {poster}
     links={head.links}
     sections={[{ ...entry, content }]}

@@ -8,7 +8,7 @@ export type OptionsPanel = {
   closeAfter: (apply: () => void) => void;
   // Adds a control's "off its default" to the gear's dot; returns its removal.
   report: (read: () => boolean) => () => void;
-  // The phone form: the gear's panel holds the controls, each at its row's start.
+  // The row is folded: the gear's panel holds the controls, each at its row's start.
   isFolded: () => boolean;
 };
 

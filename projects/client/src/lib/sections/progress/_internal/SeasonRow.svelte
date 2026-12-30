@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
@@ -9,7 +10,6 @@
   import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import PercentageBar from './PercentageBar.svelte';
   import ProgressStats from './ProgressStats.svelte';
-  import OutlineBadge from './OutlineBadge.svelte';
   import type { SeasonRowProps } from './SeasonRowProps.ts';
 
   const {

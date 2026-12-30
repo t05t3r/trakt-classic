@@ -9,11 +9,10 @@
     type ProgressView,
   } from '$lib/features/progress/PROGRESS_SORTS.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toFlooredPercentage } from '$lib/utils/formatting/number/toFlooredPercentage.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
   import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import WatchedShareStat from '$lib/components/stats/WatchedShareStat.svelte';
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from './PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
@@ -57,14 +56,9 @@
       {#snippet timeLeft()}
         <HumanizedMinutes minutes={totals.minutesLeft} />
       {/snippet}
-      <CountStat
-        icon={IconCheck}
-        size="lg"
-        value={toFlooredPercentage({
-          value: totals.completed,
-          total: totals.aired,
-        })}
-        label={m.text_lists_watched()}
+      <WatchedShareStat
+        completed={totals.completed}
+        total={totals.aired}
         underCount={m.text_progress_episodes_of({
           completed: toGroupedNumber(totals.completed),
           aired: toGroupedNumber(totals.aired),

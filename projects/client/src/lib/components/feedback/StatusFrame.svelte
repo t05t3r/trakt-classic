@@ -9,6 +9,7 @@
     children,
     describedBy,
     hasSpinner = true,
+    hasMargin = false,
     fallback,
   }: StatusFrameProps<T> = $props();
 
@@ -21,6 +22,7 @@
 
 <div
   class="trakt-status-frame"
+  class:has-margin={hasMargin && status.kind !== 'ready'}
   aria-busy={status.kind === 'loading'}
   bind:this={frame}
 >
@@ -39,6 +41,11 @@
 
   .trakt-status-frame {
     @include fallback-focus-target;
+
+    // The content brings its own gaps; a state stands in for it, so it takes this one.
+    &.has-margin {
+      margin-block: var(--ni-20);
+    }
 
     .status-frame-pending {
       --pending-spinner-size: var(--icon-size-heading);

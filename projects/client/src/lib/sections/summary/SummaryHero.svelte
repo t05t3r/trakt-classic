@@ -16,6 +16,7 @@
     year,
     certification,
     current,
+    currentAs,
     crumbs = [],
     tag,
     poster,
@@ -69,6 +70,7 @@
               <SegmentBar
                 label={m.label_breadcrumb_navigation()}
                 {current}
+                {currentAs}
                 links={crumbs}
                 end={heroTag}
               />
@@ -149,9 +151,9 @@
       margin-block-end: var(--ni-8);
     }
 
+    // No box of its own, so the bar's flex item is the tag, which a role lets shrink.
     .hero-bar-tags {
-      display: flex;
-      flex: none;
+      display: contents;
     }
 
     // A linked title keeps its heading's colour until hovered.

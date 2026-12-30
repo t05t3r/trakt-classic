@@ -118,7 +118,7 @@ describe('component: CountStat', () => {
     expect(container.querySelector('.count-stat-under-count')).toBeNull();
   });
 
-  it.each(['wide', 'tablet', 'always'] as const)(
+  it.each(['wide', 'always'] as const)(
     'should mark the label shown %s when asked',
     (labelShown) => {
       const { container } = render(CountStat, {
@@ -279,19 +279,19 @@ describe('component: CountStat', () => {
       expect(container).toHaveTextContent(/^8 plays$/);
     });
 
-    it('should mark its label shown from tablet up when asked', () => {
+    it('should mark its label shown on a wide screen alone when asked', () => {
       const { container } = render(CountStat, {
         props: {
           icon: IconFile,
           value: '8',
           label: 'plays',
           variant: 'row',
-          labelShown: 'tablet',
+          labelShown: 'wide',
         },
       });
 
       expect(container.querySelector('.trakt-count-stat'))
-        .toHaveAttribute('data-label', 'tablet');
+        .toHaveAttribute('data-label', 'wide');
     });
 
     it('should show its hint in the tooltip, in place of the label', async () => {

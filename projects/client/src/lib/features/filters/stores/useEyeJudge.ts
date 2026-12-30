@@ -54,6 +54,8 @@ type StoreStatuses = Readonly<
 type EyeSources<T> = {
   // A row's own counts, which answer Watched with no store.
   progressOf?: (row: T) => ProgressCount;
+  // What Self matches; without it, nothing.
+  isSelf?: (row: T) => boolean;
 };
 
 type IsMatch<T> = (row: T) => boolean;
@@ -67,7 +69,7 @@ const holdsTarget = ({ card: { target } }: TargetCard, held: TargetsByType) =>
   held[`${target.type}s` as const].has(target.id);
 
 function toEyeRules<T extends TargetCard>(
-  { progressOf }: EyeSources<T>,
+  { progressOf, isSelf = () => false }: EyeSources<T>,
 ): EyeRules<T> {
   const ruleOf = <S extends EyeStore>(
     store: S,
@@ -117,7 +119,7 @@ function toEyeRules<T extends TargetCard>(
     noreleasedate: storelessRule(({ card }) =>
       !toKnownDate(card.target.airDate)
     ),
-    self: storelessRule(() => false),
+    self: storelessRule(isSelf),
   };
 }
 

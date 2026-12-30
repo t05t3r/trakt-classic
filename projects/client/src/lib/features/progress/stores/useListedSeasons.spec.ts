@@ -11,6 +11,7 @@ import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mappe
 import { ShowSiloProgressHiddenSeasonTwoResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressHiddenSeasonTwoResponseMock.ts';
 import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
 import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { server } from '$mocks/server.ts';
 import { serveSiloHidingSeasonTwo } from '$test/beds/progress/serveSiloHidingSeasonTwo.ts';
 import { serveSiloProgress } from '$test/beds/progress/serveSiloProgress.ts';
@@ -20,7 +21,6 @@ import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { noContent } from '$test/beds/request/noContent.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { readSettled } from '$test/beds/store/readSettled.ts';
 import { renderReads } from '$test/beds/store/renderReads.ts';

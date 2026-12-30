@@ -1,4 +1,5 @@
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
+import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
 import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
 import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
@@ -82,7 +83,7 @@ describe('isWatchedInHistory', () => {
 
   describe('for shows', () => {
     it('should read a show with every regular episode played as watched', () => {
-      expect(isWatched({ ...DEVS, episode: { count: 8 } })).toBe(true);
+      expect(isWatched(DEVS_ACTIONS_TARGET)).toBe(true);
     });
 
     it('should read a show with episodes left to play as unwatched', () => {

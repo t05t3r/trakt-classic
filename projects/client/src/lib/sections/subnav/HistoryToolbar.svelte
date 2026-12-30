@@ -37,7 +37,7 @@
 <SubnavToolbar
   {host}
   {figures}
-  pinned={{ control: dateRange, phoneSide: 'end' }}
+  pinned={{ control: dateRange, foldedSide: 'end' }}
 >
   {#snippet start()}
     <TypeMenu

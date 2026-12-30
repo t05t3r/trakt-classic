@@ -244,7 +244,8 @@
       }
 
       .metadata {
-        padding-inline-end: var(--ni-5);
+        // A hook for a caller that pads the metadata itself.
+        padding-inline-end: var(--quick-actions-end-padding, var(--ni-5));
       }
     }
   }

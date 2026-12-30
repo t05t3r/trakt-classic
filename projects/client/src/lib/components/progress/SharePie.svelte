@@ -25,7 +25,7 @@
 <style lang="scss">
   .trakt-share-pie {
     fill: none;
-    stroke: currentColor;
+    stroke: var(--color-progress-fill);
     stroke-width: var(--icon-stroke-chrome);
   }
 </style>

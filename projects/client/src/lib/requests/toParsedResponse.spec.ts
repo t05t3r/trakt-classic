@@ -1,4 +1,4 @@
-import { noContent } from '$test/beds/request/noContent.ts';
+import { noContent } from '$mocks/noContent.ts';
 import { rateLimited } from '$test/beds/request/rateLimited.ts';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
