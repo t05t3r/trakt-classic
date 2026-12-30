@@ -1,5 +1,4 @@
 import { isSummarySlug } from '$lib/utils/url/isSummarySlug.ts';
-import { isTraktSlug } from '$lib/utils/url/isTraktSlug.ts';
 import { toUrl } from '$lib/utils/url/toUrl.ts';
 import { type TitlePath, UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
@@ -13,17 +12,16 @@ const MOVIE_PATH = /^\/movies\/([^/]+)\/?$/;
 const SHOW_PATH =
   /^\/shows\/([^/]+)(?:\/seasons\/(\d+)(?:\/episodes\/(\d+))?)?\/?$/;
 
-const isTitleSlug = (slug: string | undefined): slug is string =>
-  slug !== undefined && isTraktSlug(slug) && isSummarySlug(slug);
-
 function toMoviePath(path: string): TitlePath | undefined {
   const slug = MOVIE_PATH.exec(path)?.at(1);
-  return isTitleSlug(slug) ? UrlBuilder.movie(slug) : undefined;
+  if (!slug || !isSummarySlug(slug)) return undefined;
+
+  return UrlBuilder.movie(slug);
 }
 
 function toShowPath(path: string): TitlePath | undefined {
   const [, slug, season, episode] = SHOW_PATH.exec(path) ?? [];
-  if (!isTitleSlug(slug)) return undefined;
+  if (!slug || !isSummarySlug(slug)) return undefined;
   if (!season) return UrlBuilder.show(slug);
   if (!episode) return UrlBuilder.season(slug, Number(season));
 

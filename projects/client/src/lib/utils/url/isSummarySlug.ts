@@ -1,14 +1,20 @@
-// Classic's list pages share the summary path, so their kinds never name a title.
-const LIST_KINDS: ReadonlySet<string> = new Set([
+import { isTraktSlug } from './isTraktSlug.ts';
+
+// Classic or Trakt's API has a list under each of these words, never a title.
+const LIST_SEGMENTS: ReadonlySet<string> = new Set([
   'trending',
   'popular',
   'anticipated',
   'recommendations',
+  'recommended',
   'boxoffice',
   'watched',
   'favorited',
+  'played',
+  'collected',
+  'updates',
 ]);
 
 export function isSummarySlug(value: string): boolean {
-  return !LIST_KINDS.has(value);
+  return isTraktSlug(value) && !LIST_SEGMENTS.has(value);
 }
