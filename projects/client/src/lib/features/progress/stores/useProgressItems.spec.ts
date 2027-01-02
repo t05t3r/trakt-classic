@@ -20,6 +20,7 @@ import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { DEVS_DROP_SHOW } from '$mocks/data/media-actions/DEVS_DROP_SHOW.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { SILO_DROP_SHOW } from '$mocks/data/media-actions/SILO_DROP_SHOW.ts';
+import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { LATEST_WATCHED_AT } from '$mocks/data/sync/LATEST_WATCHED_AT.ts';
@@ -85,12 +86,16 @@ const DROPPED = {
 const VALUES: ProgressItemsValues = {
   filters: WATCHED,
   hidden: {},
+  term: '',
   show: null,
   list: null,
   page: 1,
 };
 
 const OTHER = siloUnderId(99);
+
+// A show of a list that the served progress lacks.
+const ADDED_ID = 7;
 
 const SILO_ROW = watchedProgressRow({
   show: ShowSiloResponseMock,
@@ -297,6 +302,108 @@ describe('store: useProgressItems', () => {
     });
   });
 
+  describe('narrowed to a term', () => {
+    const NO_STATS = { completed: 0, aired: 0, minutesLeft: 0, shows: 0 };
+
+    const serveRows = (...body: ReadonlyArray<object>) => {
+      servePaged({ url: DROPPED_URL, body: [] });
+      servePaged({ url: WATCHED_PROGRESS_URL, body: [...body] });
+    };
+
+    it('should list only the shows whose title matches, and count and sum them', async () => {
+      serveRows(SILO_STARTED_ROW, DEVS_ROW);
+      const { reading } = await renderStore(
+        progressItems({ term: 'DEV' }).store,
+      );
+
+      expect(await readyIdsOf(reading)).toEqual([DEVS.id]);
+      expect(await readingOf(reading, 'itemCount')).toBe(1);
+      expect(await readingOf(reading, 'stats')).toEqual({
+        completed: 5,
+        aired: 8,
+        minutesLeft: 150,
+        shows: 1,
+      });
+    });
+
+    it('should read a term that matches no show as empty, with nothing summed', async () => {
+      serveRows(SILO_STARTED_ROW, DEVS_ROW);
+      const { reading } = await renderStore(
+        progressItems({ term: 'lamb' }).store,
+      );
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(await readingOf(reading, 'stats')).toEqual(NO_STATS);
+    });
+
+    it.each(['next_episode', 'last_episode'])(
+      'should leave out a show whose %s alone matches',
+      async (key) => {
+        serveRows({
+          ...SILO_STARTED_ROW,
+          progress: {
+            ...SILO_STARTED_ROW.progress,
+            [key]: { ...EpisodeSiloResponseMock, title: 'Devs' },
+          },
+        }, DEVS_ROW);
+        const { reading } = await renderStore(
+          progressItems({ term: 'devs' }).store,
+        );
+
+        expect(await readyIdsOf(reading)).toEqual([DEVS.id]);
+      },
+    );
+
+    it('should list and sum the matches a Hide leaves', async () => {
+      serveRows(SILO_STARTED_ROW, OTHER_COMPLETE_ROW, DEVS_ROW);
+      const { reading } = await renderStore(
+        progressItems({ term: 'silo', ...HIDES_WATCHED }).store,
+      );
+
+      expect(await readyIdsOf(reading)).toEqual([SILO.id]);
+      expect(await readingOf(reading, 'stats')).toEqual({
+        completed: 4,
+        aired: 10,
+        minutesLeft: 300,
+        shows: 1,
+      });
+    });
+
+    it('should read a term and a show that keep no row together as empty', async () => {
+      serveRows(SILO_STARTED_ROW, DEVS_ROW);
+      const { reading } = await renderStore(
+        progressItems({ term: 'devs', show: SILO.id }).store,
+      );
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(await readingOf(reading, 'stats')).toEqual(NO_STATS);
+    });
+
+    it.each([
+      { shown: 'a served show', term: 'silo', ids: [SILO.id] },
+      { shown: 'a show never started', term: 'alpha', ids: [ADDED_ID] },
+    ])(
+      'should list $shown of a list that matches, and no other',
+      async ({ term, ids }) => {
+        serveRows(SILO_ROW, DEVS_ROW);
+        servePaged({
+          url: FOREIGN_LIST_ID_ITEMS_URL,
+          body: [
+            showListItem(SILO.id),
+            showListItem(ADDED_ID, { title: 'Alpha' }),
+          ],
+        });
+        const { reading } = await renderStore(
+          progressItems({ term, list: FOREIGN_LIST_BY_ID }).store,
+        );
+
+        expect(await readyIdsOf(reading)).toEqual(ids);
+      },
+    );
+  });
+
   describe('narrowed to a list', () => {
     // A movie that shares the other show's trakt id lists no show.
     const LISTED = [showListItem(SILO.id), movieListItem(OTHER.ids.trakt)];
@@ -427,8 +534,6 @@ describe('store: useProgressItems', () => {
     );
 
     describe('with shows the served progress lacks', () => {
-      const ADDED_ID = 7;
-
       const serveSiloRow = () =>
         servePaged({ url: WATCHED_PROGRESS_URL, body: [SILO_ROW] });
 
@@ -811,6 +916,7 @@ describe('store: useProgressItems', () => {
                   type: 'show',
                   genre: null,
                   hidden: {},
+                  term: '',
                   page: 1,
                 },
               }).reading,
@@ -1282,6 +1388,25 @@ describe('store: useProgressItems', () => {
         url: DROPPED_URL,
         body: [...DroppedShowsResponseMock, SILO_DROPPED, ...others],
       });
+
+    it('should list only the dropped shows whose title matches the term, and sum them', async () => {
+      serveBothDropped();
+      servePaged({
+        url: WATCHED_PROGRESS_URL,
+        body: [DEVS_ROW, SILO_COMPLETE_ROW],
+      });
+      const { reading } = await renderStore(
+        droppedItems({ term: 'devs' }).store,
+      );
+
+      expect(await readyIdsOf(reading)).toEqual([DEVS.id]);
+      expect(await readingOf(reading, 'stats')).toEqual({
+        completed: 5,
+        aired: 8,
+        minutesLeft: 150,
+        shows: 1,
+      });
+    });
 
     it('should read rows with no dropped show among them as empty, with nothing summed', async () => {
       servePaged({ url: WATCHED_PROGRESS_URL, body: [SILO_COMPLETE_ROW] });

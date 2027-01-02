@@ -12,6 +12,7 @@
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
+  import TitleFilter from './TitleFilter.svelte';
 
   const TYPE_CHOICES = toChoices(RATINGS_TYPES, TYPE_LABELS);
 
@@ -57,6 +58,7 @@
   {/snippet}
   {#snippet end()}
     <DividersToggle {dividers} />
+    <TitleFilter terms={params.terms} />
     <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>

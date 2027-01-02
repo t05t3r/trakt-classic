@@ -18,6 +18,7 @@ import { pagers } from '$test/beds/pagination/pagers.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
+import { expectNothingMatches } from '$test/beds/lists/expectNothingMatches.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterCards } from '$test/beds/media/posterCards.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
@@ -167,28 +168,66 @@ describe('section: ListDetailPage', () => {
     );
   });
 
-  it('should tell of the whole filtered List in the toolbar under a Hide, and page the view', async () => {
-    serveTwoPages({
-      url: FOREIGN.itemsRead.url,
-      first: PartlyWatchedWatchlistResponseMock.slice(0, 2),
-      second: PartlyWatchedWatchlistResponseMock.slice(2),
-    });
-    const container = await renderPage({
-      ...FOREIGN,
-      pagePath: `${FOREIGN.pagePath}?display=movie&hide=watched`,
+  describe('under a Hide', () => {
+    const renderHide = async () => {
+      serveTwoPages({
+        url: FOREIGN.itemsRead.url,
+        first: PartlyWatchedWatchlistResponseMock.slice(0, 2),
+        second: PartlyWatchedWatchlistResponseMock.slice(2),
+      });
+      const container = await renderPage({
+        ...FOREIGN,
+        pagePath: `${FOREIGN.pagePath}?display=movie&hide=watched`,
+      });
+      await waitFor(() =>
+        expect(posterCardNames(container)).toEqual(['Se7en'])
+      );
+    };
+
+    it('should tell of what the Hide leaves of the List in the toolbar, and page it', async () => {
+      await renderHide();
+
+      await waitFor(() =>
+        expect(countStat('Item')).toHaveTextContent(/^1 Item$/)
+      );
+      // 127 for Se7en.
+      expect(countStat('Runtime')).toHaveTextContent(/^2h 7m Runtime$/);
+      expect(pagers()).toEqual([]);
     });
 
-    await waitFor(() => expect(posterCardNames(container)).toEqual(['Se7en']));
-    await waitFor(() =>
-      expect(countStat('Watched')).toHaveTextContent(
-        /^66% Watched 2 \/ 3 items$/,
-      )
-    );
-    expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
-    // 111 for Heretic, 52 by 8 episodes for Devs and 127 for Se7en.
-    expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/);
-    expect(pagers()).toEqual([]);
+    it('should count the watched share of what the Hide leaves', async () => {
+      await renderHide();
+
+      await waitFor(() =>
+        expect(countStat('Watched')).toHaveTextContent(
+          /^0% Watched 0 \/ 1 items$/,
+        )
+      );
+    });
   });
+
+  it.each([
+    { filter: 'a term no title holds', search: '?terms=lamb' },
+    {
+      filter: 'a term whose matches a Hide drops',
+      search: '?terms=heretic&hide=watched',
+    },
+    { filter: 'a Hide', search: '?hide=watched' },
+  ])(
+    'should give the filtered copy and show every figure at zero when $filter leaves nothing',
+    async ({ search }) => {
+      servePaged({
+        url: FOREIGN.itemsRead.url,
+        body: [movieListItem(HERETIC.id)],
+      });
+      const container = await renderPage({
+        ...FOREIGN,
+        pagePath: `${FOREIGN.pagePath}${search}`,
+      });
+
+      await expectNothingMatches(container, ['892 Likes', '2 Comments']);
+    },
+  );
 
   it("should show the List's runtime from its summary's latest read, not the one it was handed", async () => {
     servePaged({

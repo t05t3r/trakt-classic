@@ -1,4 +1,6 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
@@ -19,6 +21,7 @@ import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -32,6 +35,7 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
+import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
@@ -40,6 +44,11 @@ import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ListStatsToolbar from './ListStatsToolbar.svelte';
 import type { ListStatsToolbarProps } from './_internal/ListStatsToolbarProps.ts';
+
+const setLayout = fakeLayouts({
+  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
+  tablet: WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow,
+});
 
 type WatchlistType = (typeof LIST_TYPES.watchlist)[number];
 type ToolbarValues = Partial<
@@ -102,6 +111,7 @@ const button = (name: string) => screen.getByRole('button', { name });
 
 beforeEach(() => {
   stubClientRects();
+  setLayout('desktop');
 });
 
 describe('section: ListStatsToolbar', () => {
@@ -532,8 +542,44 @@ describe('section: ListStatsToolbar', () => {
     });
   });
 
-  describe('the phone gear', () => {
-    it('should lead the panel and the eye, under a title bar too', async () => {
+  describe('title filter', () => {
+    it('should replace the URL on a term, dropping the page', async () => {
+      await renderToolbar({ search: '?hide=watched&page=2' });
+
+      await applyTerm('Filter by title', 'silo');
+
+      await waitFor(() => expectOneReplace());
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched&terms=silo`);
+    });
+
+    it('should show the term the URL holds, the gear undotted', async () => {
+      await renderToolbar({ search: '?terms=silo' });
+
+      expect(button('Filter by title: silo')).toBeInTheDocument();
+      expect(isGearDotted()).toBe(false);
+    });
+  });
+
+  describe('the fold', () => {
+    it.each(
+      [
+        { layout: 'tablet', isFolded: true },
+        { layout: 'desktop', isFolded: false },
+      ] as const,
+    )(
+      'should read folded $isFolded at $layout',
+      async ({ layout, isFolded }) => {
+        setLayout(layout);
+        const { container } = await renderToolbar();
+
+        const row = container.querySelector('.trakt-options-row');
+        expect(row?.classList.contains('is-folded')).toBe(isFolded);
+      },
+    );
+  });
+
+  describe('the gear', () => {
+    it('should lead the panel, the title filter and the eye, under a title bar too', async () => {
       await renderToolbar();
 
       expect(buttonNames()).toEqual([
@@ -542,6 +588,7 @@ describe('section: ListStatsToolbar', () => {
         'Genre: All Genres',
         'Sort: Rank',
         'Sort direction',
+        'Filter by title',
         'Fade or hide',
       ]);
       expect(controlledBy(button('Options')))

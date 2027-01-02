@@ -17,6 +17,7 @@
   import PanelSortControls from './PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
   import SubnavToolbar from './SubnavToolbar.svelte';
+  import TitleFilter from './TitleFilter.svelte';
 
   const VIEW_CHOICES: ReadonlyArray<{ value: ProgressView; label: string }> = [
     { value: 'watched', label: m.text_progress_view_watched() },
@@ -87,6 +88,7 @@
     />
   {/snippet}
   {#snippet end()}
+    <TitleFilter terms={params.terms} />
     <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>

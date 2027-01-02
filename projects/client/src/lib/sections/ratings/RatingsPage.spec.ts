@@ -13,7 +13,9 @@ import { UserRatingsResponseMock } from '$mocks/data/users/response/UserRatingsR
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
+import { renderLatePage } from '$test/beds/lists/renderLatePage.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -347,20 +349,12 @@ describe('section: RatingsPage', () => {
   });
 
   describe('under a Hide', () => {
-    it('should drop a late page in one replace, and page and count every rating', async () => {
-      servePaged({
+    it('should drop a late page in one replace, and page and count what the Hide leaves', async () => {
+      const { container, waitForLateRequests } = await renderLatePage({
         url: USER_RATINGS_URL,
         body: UserRatingsResponseMock,
-        page: 3,
-        pageCount: 3,
-        itemCount: 641,
+        renderPage,
       });
-      const { container, waitForLateRequests } = await renderPage({
-        search: '?page=3',
-        follows: true,
-      });
-      await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
-      servePaged({ url: USER_RATINGS_URL, body: UserRatingsResponseMock });
       await openEyeMenu();
 
       await pressMenuCheckbox('Hide Watched');
@@ -370,7 +364,7 @@ describe('section: RatingsPage', () => {
       expectOneReplace();
       expect(lastReplace()).toBe(`${RATINGS_PATH}?hide=watched`);
       expect(pagers()).toEqual([]);
-      expect(countStat('Items')).toHaveTextContent(/^4 Items$/);
+      expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
     });
 
     it('should settle a write once the Hide is cleared and its whole read has gone', async () => {
@@ -389,6 +383,39 @@ describe('section: RatingsPage', () => {
       await expect(invalidate(InvalidateAction.Rated('movie'))).resolves
         .toBeUndefined();
     });
+  });
+
+  describe('with a term', () => {
+    it('should drop a late page in one replace, and show and count the matches', async () => {
+      const { container, waitForLateRequests } = await renderLatePage({
+        url: USER_RATINGS_URL,
+        body: UserRatingsResponseMock,
+        renderPage,
+      });
+
+      await applyTerm('Filter by title', 'silo');
+
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
+      await waitForLateRequests();
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${RATINGS_PATH}?terms=silo`);
+      expect(pagers()).toEqual([]);
+      expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
+    });
+
+    it.each([
+      { name: 'alone', search: '?terms=lamb' },
+      { name: 'with a Hide on', search: '?terms=lamb&hide=watched' },
+    ])(
+      'should give the filtered copy and count none when a term $name matches nothing',
+      async ({ search }) => {
+        await renderPage({ search });
+
+        expect(await screen.findByText(EMPTY_FILTERED)).toBeInTheDocument();
+        expect(screen.queryByText(EMPTY)).toBeNull();
+        expect(countStat('Items')).toHaveTextContent(/^0 Items$/);
+      },
+    );
   });
 
   describe('the phone panel', () => {

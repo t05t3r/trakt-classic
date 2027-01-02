@@ -1,66 +1,75 @@
+import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { useUser } from '$lib/features/auth/stores/useUser.ts';
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import { matchesItemTerm } from '$lib/features/media-card/matchesItemTerm.ts';
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
+import type { ListItem } from '$lib/requests/models/ListItem.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
-import { FOREIGN_LIST } from '$mocks/data/lists/FOREIGN_LIST.ts';
-import { FOREIGN_LIST_ITEMS_URL } from '$mocks/data/lists/FOREIGN_LIST_ITEMS_URL.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { server } from '$mocks/server.ts';
+import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { holdResponse } from '$test/beds/request/holdResponse.ts';
-import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
-import { showListItem } from '$test/beds/request/showListItem.ts';
+import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
-import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
 import { pagedItemsOf } from '$test/beds/store/pagedItemsOf.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { renderWatchedChange } from '$test/beds/store/renderWatchedChange.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
+import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import { http } from 'msw';
 import type { Observable } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
-import { usePagedItems } from './usePagedItems.ts';
+import { describe, expect, it } from 'vitest';
 import { useWholeItems } from './useWholeItems.ts';
 
+type Items = SectionStatus<ReadonlyArray<ListItem>>;
+
 type WholeItemsProps = {
-  values: { page: number; hidden: EyeStates };
+  values: { items: Items; term: string; page: number; hidden: EyeStates };
   states: Observable<EyeStates>;
   replacePage: (page: number) => void;
 };
 
-const LIST_READ = {
-  list: FOREIGN_LIST,
-  sortBy: 'rank',
-  sortHow: 'asc',
-} as const;
+const MOVIE = itemOfType('movie');
 
-const watched = (id: number) => movieListItem(HERETIC.id, id);
+// A list's row `id`, a movie of an id of its own unless given one.
+const movie = (
+  id: number,
+  { movieId = 9000 + id, title = MOVIE.entry.title } = {},
+): ListItem => ({
+  ...MOVIE,
+  id,
+  key: `movie-${id}`,
+  entry: { ...MOVIE.entry, id: movieId, title },
+});
+const watched = (id: number, title?: string) =>
+  movie(id, { movieId: HERETIC.id, title });
+
+const ready = (data: ReadonlyArray<ListItem>): Items => ({
+  kind: 'ready',
+  data,
+});
 
 const wholeItems = pagedItemsOf(
-  ({ values: { page, hidden }, states, replacePage }: WholeItemsProps) =>
+  (
+    { values: { items, term, page, hidden }, states, replacePage }:
+      WholeItemsProps,
+  ) =>
     useWholeItems({
-      query: listItemsQuery,
-      params: LIST_READ,
+      items: valueObservable(items),
+      matches: matchesItemTerm,
+      term,
       page,
       pageSize: 2,
       toCard: toListItemCard,
@@ -68,16 +77,16 @@ const wholeItems = pagedItemsOf(
       states,
       hidden,
       replacePage,
-    }),
-  { page: FIRST_PAGE, ...HIDES_WATCHED },
+    }).reading,
+  { items: ready([]), term: '', page: FIRST_PAGE, ...HIDES_WATCHED },
 );
 
 type Reading = ReturnType<ReturnType<typeof wholeItems>['store']>['reading'];
 
 async function shownOf(reading: Reading) {
-  const ready = await nextOf(statusOf(reading), 'ready');
+  const { data } = await nextOf(statusOf(reading), 'ready');
 
-  return ready.data.map(({ entry }) => entry.id);
+  return data.map(({ entry }) => entry.id);
 }
 
 describe('store: useWholeItems', () => {
@@ -85,66 +94,59 @@ describe('store: useWholeItems', () => {
     { page: 1, shown: [2, 4] },
     { page: 2, shown: [5] },
   ])(
-    'should fill page $page of the view from every page of the list, and count the view',
+    'should count what the Hide leaves over every page, on page $page of the view',
     async ({ page, shown }) => {
-      serveTwoPages({
-        url: FOREIGN_LIST_ITEMS_URL,
-        first: [watched(1), movieListItem(2)],
-        second: [watched(3), movieListItem(4), movieListItem(5)],
-      });
-      const { reading } = await renderStore(wholeItems({ page }).store);
+      const items = ready([
+        watched(1),
+        movie(2),
+        watched(3),
+        movie(4),
+        movie(5),
+      ]);
+      const { reading } = await renderStore(wholeItems({ items, page }).store);
 
       expect(await shownOf(reading)).toEqual(shown);
       expect(await readingOf(reading, 'pages')).toEqual({
         current: page,
         total: 2,
       });
+      expect(await readingOf(reading, 'itemCount')).toBe(3);
+      expect(await readingOf(reading, 'entries')).toMatchObject([
+        { id: 2 },
+        { id: 4 },
+        { id: 5 },
+      ]);
     },
   );
 
-  it('should count the whole list, and take its entries and cover, with the hidden ones', async () => {
-    serveTwoPages({
-      url: FOREIGN_LIST_ITEMS_URL,
-      first: [watched(1), movieListItem(2)],
-      second: [watched(3), movieListItem(4)],
-    });
-    const { reading } = await renderStore(wholeItems({}).store);
+  it("should keep the list's first cover, though the Hide takes its item, on a later page too", async () => {
+    const items = ready([watched(1), movie(2), movie(3), movie(4)]);
+    const { reading } = await renderStore(wholeItems({ items, page: 2 }).store);
 
-    expect(await shownOf(reading)).toEqual([2, 4]);
-    expect(await readingOf(reading, 'itemCount')).toBe(4);
-    expect(await readingOf(reading, 'entries')).toMatchObject([
-      { id: 1 },
-      { id: 2 },
-      { id: 3 },
-      { id: 4 },
-    ]);
-    expect(await readingOf(reading, 'cover')).toBe('/covers/1.jpg');
-  });
-
-  it("should keep the list's first cover on a later page of the view", async () => {
-    serveTwoPages({
-      url: FOREIGN_LIST_ITEMS_URL,
-      first: [movieListItem(1), movieListItem(2)],
-      second: [movieListItem(3)],
-    });
-    const { reading } = await renderStore(wholeItems({ page: 2 }).store);
-
-    expect(await shownOf(reading)).toEqual([3]);
+    expect(await shownOf(reading)).toEqual([4]);
     expect(await readingOf(reading, 'cover')).toBe('/covers/1.jpg');
   });
 
   it.each([
     {
       name: 'a view the Hide emptied',
-      rows: [watched(1), watched(2), watched(3)],
+      items: ready([watched(1), watched(2), watched(3)]),
       isEmptiedByHide: true,
     },
-    { name: 'a list that holds nothing', rows: [], isEmptiedByHide: false },
+    {
+      name: 'a list that holds nothing',
+      items: ready([]),
+      isEmptiedByHide: false,
+    },
+    {
+      name: 'a list read as empty',
+      items: EMPTY_STATUS,
+      isEmptiedByHide: false,
+    },
   ])(
-    'should read $name as one empty page, emptied by the Hide: $isEmptiedByHide',
-    async ({ rows, isEmptiedByHide }) => {
-      servePaged({ url: FOREIGN_LIST_ITEMS_URL, body: rows });
-      const { reading } = await renderStore(wholeItems({}).store);
+    'should read $name as one empty page of no items, emptied by the Hide: $isEmptiedByHide',
+    async ({ items, isEmptiedByHide }) => {
+      const { reading } = await renderStore(wholeItems({ items }).store);
       const readings = collectStates(reading);
 
       await nextOf(statusOf(reading), 'empty');
@@ -152,79 +154,129 @@ describe('store: useWholeItems', () => {
       expect(readings.at(-1)).toMatchObject({
         isEmptiedByHide,
         pages: { current: 1, total: 1 },
-        itemCount: rows.length,
+        itemCount: 0,
+        entries: [],
       });
     },
   );
 
-  it('should show two entries of one title, and an entry two pages serve once', async () => {
-    serveTwoPages({
-      url: FOREIGN_LIST_ITEMS_URL,
-      first: [movieListItem(9000, 1)],
-      second: [movieListItem(9000, 1), movieListItem(9000, 2)],
-    });
-    const { reading } = await renderStore(wholeItems({}).store);
+  it('should show two entries of one title, and an entry held twice once', async () => {
+    const items = ready([
+      movie(1, { movieId: 9000 }),
+      movie(1, { movieId: 9000 }),
+      movie(2, { movieId: 9000 }),
+    ]);
+    const { reading } = await renderStore(wholeItems({ items }).store);
 
     expect(await shownOf(reading)).toEqual([1, 2]);
     expect(await readingOf(reading, 'itemCount')).toBe(2);
   });
 
   it("should carry a dropped show's date on its row", async () => {
-    servePaged({ url: FOREIGN_LIST_ITEMS_URL, body: [showListItem(DEVS.id)] });
+    const show = itemOfType('show');
+    const items = ready([{ ...show, entry: { ...show.entry, id: DEVS.id } }]);
     const { reading, dropped } = await renderStore(() => ({
-      ...wholeItems({ hidden: { rated: 'hide' } }).store(),
+      ...wholeItems({ items, hidden: { rated: 'hide' } }).store(),
       dropped: useUser().dropped,
     }));
     await readKnown(dropped);
 
-    const ready = await nextOf(statusOf(reading), 'ready');
+    const { data } = await nextOf(statusOf(reading), 'ready');
 
-    expect(ready.data.map(({ droppedAt }) => droppedAt)).toEqual([DROPPED_AT]);
+    expect(data.map(({ droppedAt }) => droppedAt)).toEqual([DROPPED_AT]);
+  });
+
+  describe('with a term', () => {
+    const LAMB = [
+      movie(1, { title: 'Heretic' }),
+      watched(2, 'Lamb'),
+      movie(3, { title: 'The Silence of the Lambs' }),
+      movie(4, { title: 'Se7en' }),
+      movie(5, { title: 'Lamb Chops' }),
+      movie(6, { title: 'Lambada' }),
+    ];
+
+    it.each([
+      { page: 1, shown: [2, 3] },
+      { page: 2, shown: [5, 6] },
+    ])(
+      'should page, count and cover the matches alone, on page $page',
+      async ({ page, shown }) => {
+        const { reading } = await renderStore(
+          wholeItems({ items: ready(LAMB), term: 'lamb', hidden: {}, page })
+            .store,
+        );
+
+        expect(await shownOf(reading)).toEqual(shown);
+        expect(await readingOf(reading, 'pages')).toEqual({
+          current: page,
+          total: 2,
+        });
+        expect(await readingOf(reading, 'itemCount')).toBe(4);
+        expect(await readingOf(reading, 'entries')).toMatchObject([
+          { id: 2 },
+          { id: 3 },
+          { id: 5 },
+          { id: 6 },
+        ]);
+        expect(await readingOf(reading, 'cover')).toBe('/covers/2.jpg');
+      },
+    );
+
+    it('should hide among the matches, the cover still the first match', async () => {
+      const { reading } = await renderStore(
+        wholeItems({ items: ready(LAMB), term: 'lamb' }).store,
+      );
+
+      expect(await shownOf(reading)).toEqual([3, 5]);
+      expect(await readingOf(reading, 'itemCount')).toBe(3);
+      expect(await readingOf(reading, 'cover')).toBe('/covers/2.jpg');
+    });
+
+    it('should read no match as empty, not as emptied by the Hide', async () => {
+      const { reading } = await renderStore(
+        wholeItems({ items: ready(LAMB), term: 'silo' }).store,
+      );
+      const readings = collectStates(reading);
+
+      await nextOf(statusOf(reading), 'empty');
+
+      expect(readings.at(-1)).toMatchObject({
+        isEmptiedByHide: false,
+        pages: { current: 1, total: 1 },
+        itemCount: 0,
+        cover: undefined,
+        entries: [],
+      });
+    });
   });
 
   describe('until the view is known', () => {
-    it('should count nothing and replace no page while a later page of the read is held, then replace a page past the last once', async () => {
-      const second = holdResponse(() =>
-        pagedResponse({
-          body: [watched(3), movieListItem(4), movieListItem(5)],
-          page: 2,
-          pageCount: 2,
-        })
-      );
-      serveTwoPages({
-        url: FOREIGN_LIST_ITEMS_URL,
-        first: [watched(1), movieListItem(2)],
-        second: second.answer,
-      });
-      const { store, replacePage } = wholeItems({ page: 9 });
-      const { reading, waitForLateRequests } = await renderStore(() => ({
-        ...store(),
-        waitForLateRequests: useWaitForLateRequests(),
-      }));
-      const readings = collectStates(reading);
+    it.each<Items>([LOADING_STATUS, FAILED_STATUS])(
+      'should pass a $kind list through, with no counts',
+      async (items) => {
+        const { store, replacePage } = wholeItems({ items, page: 9 });
+        const { reading } = await renderStore(store);
+        const readings = collectStates(reading);
 
-      await second.requested;
-      await waitNegativeClaim();
-      expect(readings.at(-1)).toMatchObject({
-        status: { kind: 'loading' },
-        pages: { current: 9, total: undefined },
-        itemCount: undefined,
-      });
-      expect(replacePage).not.toHaveBeenCalled();
+        await nextOf(statusOf(reading), items.kind);
+        await waitNegativeClaim();
 
-      second.release();
-      await waitForLateRequests();
-      expect(replacePage.mock.calls).toEqual([[2]]);
-    });
+        expect(readings.at(-1)).toMatchObject({
+          status: { kind: items.kind },
+          pages: { current: 9, total: undefined },
+          itemCount: undefined,
+          cover: undefined,
+          entries: undefined,
+        });
+        expect(replacePage).not.toHaveBeenCalled();
+      },
+    );
 
-    it('should count the list but not the view while a store the eye needs is held, then replace a page past the last once', async () => {
+    it('should count nothing while a store the eye needs is held, then replace a page past the last once', async () => {
       const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      serveTwoPages({
-        url: FOREIGN_LIST_ITEMS_URL,
-        first: [watched(1), movieListItem(2)],
-        second: [movieListItem(3), movieListItem(4)],
-      });
-      const { store, replacePage } = wholeItems({ page: 9 });
+      const items = ready([watched(1), movie(2), movie(3), movie(4)]);
+      const { store, replacePage } = wholeItems({ items, page: 9 });
       const { reading, waitForLateRequests } = await renderStore(() => ({
         ...store(),
         waitForLateRequests: useWaitForLateRequests(),
@@ -232,11 +284,13 @@ describe('store: useWholeItems', () => {
       const readings = collectStates(reading);
 
       await history.requested;
-      expect(await readingOf(reading, 'itemCount')).toBe(4);
       await waitNegativeClaim();
       expect(readings.at(-1)).toMatchObject({
         status: { kind: 'loading' },
         pages: { current: 9, total: undefined },
+        itemCount: undefined,
+        entries: undefined,
+        cover: '/covers/1.jpg',
       });
       expect(replacePage).not.toHaveBeenCalled();
 
@@ -244,35 +298,99 @@ describe('store: useWholeItems', () => {
       await waitForLateRequests();
       expect(replacePage.mock.calls).toEqual([[2]]);
     });
+
+    it('should count nothing once a store the eye needs fails', async () => {
+      server.use(http.get(WATCHED_MOVIES_URL, notFound));
+      const items = ready([watched(1), movie(2)]);
+      const { reading } = await renderStore(wholeItems({ items }).store);
+      const readings = collectStates(reading);
+
+      await nextOf(statusOf(reading), 'error');
+
+      expect(readings.at(-1)).toMatchObject({
+        pages: { current: 1, total: undefined },
+        itemCount: undefined,
+        entries: undefined,
+      });
+    });
   });
 
-  it('should read a failed later page as error, and land the view on Retry', async () => {
-    const second = vi.fn(() =>
-      pagedResponse({ body: [movieListItem(3)], page: 2, pageCount: 2 })
-    ).mockImplementationOnce(notFound);
-    serveTwoPages({
-      url: FOREIGN_LIST_ITEMS_URL,
-      first: [movieListItem(1)],
-      second,
+  describe('under a Fade alone whose store is not known', () => {
+    const FADES_WATCHED = valueObservable<EyeStates>({ watched: 'fade' });
+    const items = ready([
+      watched(1),
+      movie(2, { title: 'Lamb' }),
+      movie(3),
+      movie(4, { title: 'Lambada' }),
+      movie(5, { title: 'Lamb Chops' }),
+    ]);
+    const FIGURES = [
+      { by: 'no term', term: '', ids: [1, 2, 3, 4, 5], total: 3 },
+      { by: 'a term', term: 'lamb', ids: [2, 4, 5], total: 2 },
+    ];
+
+    it.each(FIGURES)(
+      'should count every match while the store is held, the cards loading, under $by',
+      async ({ term, ids, total }) => {
+        const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
+        const { reading } = await renderStore(
+          wholeItems({ items, term, hidden: {} }, FADES_WATCHED).store,
+        );
+        const readings = collectStates(reading);
+
+        await history.requested;
+        await waitNegativeClaim();
+
+        expect(readings.at(-1)).toMatchObject({
+          status: { kind: 'loading' },
+          pages: { current: 1, total },
+          itemCount: ids.length,
+          entries: ids.map((id) => ({ id })),
+        });
+      },
+    );
+
+    it.each(FIGURES)(
+      'should count every match once the store fails, the cards failed, under $by',
+      async ({ term, ids, total }) => {
+        server.use(http.get(WATCHED_MOVIES_URL, notFound));
+        const { reading } = await renderStore(
+          wholeItems({ items, term, hidden: {} }, FADES_WATCHED).store,
+        );
+        const readings = collectStates(reading);
+
+        await nextOf(statusOf(reading), 'error');
+
+        expect(readings.at(-1)).toMatchObject({
+          status: { kind: 'error' },
+          pages: { current: 1, total },
+          itemCount: ids.length,
+          entries: ids.map((id) => ({ id })),
+        });
+      },
+    );
+
+    it('should replace a page past the last once, while the store is held', async () => {
+      const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
+      const { store, replacePage } = wholeItems(
+        { items, hidden: {}, page: 9 },
+        FADES_WATCHED,
+      );
+      const { reading } = await renderStore(store);
+      collectStates(reading);
+
+      await history.requested;
+      await waitNegativeClaim();
+
+      expect(replacePage.mock.calls).toEqual([[3]]);
     });
-    const { reading } = await renderStore(wholeItems({}).store);
-    const kinds = kindsOf(statusOf(reading));
-
-    const failed = await nextOf(statusOf(reading), 'error');
-    failed.retry();
-
-    expect(await shownOf(reading)).toEqual([1, 3]);
-    expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
   });
 
   it('should fade by the live states, but hide only by the Hide it was built with', async () => {
-    serveTwoPages({
-      url: FOREIGN_LIST_ITEMS_URL,
-      first: [movieListItem(1)],
-      second: [movieListItem(2), movieListItem(3)],
-    });
+    const items = ready([movie(1), movie(2), movie(3)]);
     const { states, statuses, waitForLateRequests } = await renderWatchedChange(
-      wholeItems,
+      (values: Parameters<typeof wholeItems>[0], live) =>
+        wholeItems({ items, ...values }, live),
     );
     const fadesOf = (status: (typeof statuses)[number] | undefined) =>
       status?.kind === 'ready' &&
@@ -285,43 +403,5 @@ describe('store: useWholeItems', () => {
     states.next({ watched: 'hide', released: 'fade' });
     await waitForLateRequests();
     expect(fadesOf(statuses.at(-1))).toEqual([[1, true], [2, true]]);
-  });
-
-  it("should leave a write's wait to end once its view is gone, while a page of the list stays on screen", async () => {
-    const { passReadGrace } = fakeReadGrace();
-    serveTwoPages({
-      url: FOREIGN_LIST_ITEMS_URL,
-      first: [watched(1)],
-      second: [movieListItem(2)],
-    });
-    const query = listItemsQuery({
-      ...LIST_READ,
-      limit: MAX_PAGE_LIMIT,
-      page: FIRST_PAGE,
-    });
-    const { reading, plain, invalidateAll, waitForUnobserved } =
-      await renderStore(() => ({
-        ...wholeItems({}).store(),
-        plain: usePagedItems({
-          query: listItemsQuery,
-          params: LIST_READ,
-          page: FIRST_PAGE,
-          pageSize: LIST_PAGE_SIZE,
-          toCard: toListItemCard,
-          toCover: toListItemCover,
-          replacePage: NOOP_FN,
-        }),
-        ...useInvalidator(),
-        waitForUnobserved: useWaitForUnobserved(),
-      }));
-    kindsOf(statusOf(plain));
-    await nextOf(statusOf(plain), 'ready');
-    // Its only subscription, so the whole read leaves with it.
-    expect(await shownOf(reading)).toEqual([2]);
-    await passReadGrace();
-    await waitForUnobserved({ queryKey: query.queryKey, exact: true });
-
-    await expect(invalidateAll([InvalidateAction.Listed])).resolves
-      .toBeUndefined();
   });
 });

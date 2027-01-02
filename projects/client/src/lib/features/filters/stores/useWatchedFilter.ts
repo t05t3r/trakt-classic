@@ -1,11 +1,10 @@
 import type { EyeState, EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { eyeStatesIn } from '$lib/features/filters/eyeStatesIn.ts';
 import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
+import { dropPageOnChange } from '$lib/features/view-params/dropPageOnChange.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { HIDE_WATCHED } from '$lib/utils/url/HIDE_WATCHED.ts';
-import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
 import {
   type HideParam,
   toEyeStates,
@@ -54,11 +53,11 @@ export function useWatchedFilter(
       set((params) => {
         const current = toEyeStates(params, hide);
         const next = update(current);
-        const write = toWatchedSearch(next, hide);
 
-        return isShallowEqual(toHidden(current), toHidden(next))
-          ? write
-          : { ...write, ...toPageSearch(FIRST_PAGE) };
+        return dropPageOnChange({
+          write: toWatchedSearch(next, hide),
+          isChanged: !isShallowEqual(toHidden(current), toHidden(next)),
+        });
       }),
   };
 }

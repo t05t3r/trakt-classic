@@ -27,7 +27,6 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import type { PagedResponseParams } from '$test/beds/request/pagedResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
@@ -39,11 +38,11 @@ import { valueObservable } from '$test/beds/store/valueObservable.ts';
 import { waitFor } from '@testing-library/svelte';
 import type { Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { type CountRead, usePagedItems } from './usePagedItems.ts';
+import { usePagedItems } from './usePagedItems.ts';
 
 type HistoryItemsOptions = {
   page?: number;
-  countRead?: CountRead;
+  countRead?: Observable<SectionStatus<number>>;
   states?: Observable<EyeStates>;
   toCard?: (entry: ActivityHistory) => MediaCard;
 };
@@ -177,22 +176,6 @@ describe('store: usePagedItems', () => {
   });
 
   describe('counts', () => {
-    it("should read a 'length' count read's counts from page 1 and replace a later page with page 1", async () => {
-      const searches = recordSearches(HISTORY_URL, ActivityHistoryResponseMock);
-      const { store, replacePage } = historyItems({
-        page: 2,
-        countRead: 'length',
-      });
-      const { reading } = await renderStore(store);
-      const kinds = kindsOf(statusOf(reading));
-
-      await waitFor(() => expect(replacePage).toHaveBeenCalledWith(1));
-
-      expect(searches.map((search) => search.get('page'))).toEqual(['1']);
-      expect(await readingOf(reading, 'itemCount')).toBe(2);
-      expect(kinds).toEqual(['loading']);
-    });
-
     it.each([
       {
         name: 'the page',

@@ -19,6 +19,8 @@ function renderWatchlistParams() {
   return renderStore(() => useListParams({ types: LIST_TYPES.watchlist }));
 }
 
+type WatchlistParams = Awaited<ReturnType<typeof renderWatchlistParams>>;
+
 function renderParamsAtOffMenuDefault() {
   return renderStore(() =>
     useListParams({
@@ -180,6 +182,13 @@ describe('store: useListParams', () => {
     });
   });
 
+  it('should read ?terms=silo as the term', async () => {
+    openAt(`${WATCHLIST_PATH}?terms=silo`);
+    const { terms } = await renderWatchlistParams();
+
+    expect(await readKnown(terms.term)).toBe('silo');
+  });
+
   describe('writing', () => {
     it('should select a sort at its default direction and drop the page in one replace', async () => {
       openAt(`${WATCHLIST_PATH}?page=3&hide=watched`);
@@ -246,6 +255,55 @@ describe('store: useListParams', () => {
       expectOneReplace();
       expect(lastReplace()).toBe(WATCHLIST_PATH);
     });
+
+    it('should set the term and drop the page in one replace', async () => {
+      openAt(`${WATCHLIST_PATH}?genres=drama&hide=watched&page=3`);
+      const { terms } = await renderWatchlistParams();
+
+      await terms.set('silo');
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(
+        `${WATCHLIST_PATH}?genres=drama&hide=watched&terms=silo`,
+      );
+    });
+
+    it.each<{
+      change: string;
+      write: (params: WatchlistParams) => Promise<void>;
+      next: string;
+    }>([
+      {
+        change: 'type',
+        write: ({ setType }) => setType('movie'),
+        next: 'display=movie',
+      },
+      {
+        change: 'genre',
+        write: ({ setGenre }) => setGenre('drama'),
+        next: 'genres=drama',
+      },
+      {
+        change: 'sort',
+        write: ({ selectSort }) => selectSort('added'),
+        next: 'sort=added,desc',
+      },
+      {
+        change: 'eye state',
+        write: ({ setStates }) => setStates(withEyeStates({ watched: 'hide' })),
+        next: 'hide=watched',
+      },
+    ])(
+      'should keep the term through a change of the $change',
+      async ({ write, next }) => {
+        openAt(`${WATCHLIST_PATH}?terms=silo&page=3`);
+
+        await write(await renderWatchlistParams());
+
+        expectOneReplace();
+        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?terms=silo&${next}`);
+      },
+    );
 
     it('should replace the page and keep the other params', async () => {
       openAt(`${WATCHLIST_PATH}?genres=drama&page=5`);

@@ -1,7 +1,6 @@
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
 import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
@@ -12,6 +11,7 @@ import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { USER_RATINGS_URL } from '$mocks/data/users/USER_RATINGS_URL.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { expectWholeRead } from '$test/beds/request/expectWholeRead.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
 import { pageIds } from '$test/beds/request/pageIds.ts';
@@ -30,10 +30,16 @@ const VALUES: RatingsItemsValues = {
   type: 'all',
   rating: 'all',
   hidden: {},
+  term: '',
   page: 1,
 };
 
 const ratingsItems = pagedItemsOf(useRatingsItems, VALUES);
+
+const ratedMovie = (id: number) => ({
+  ...RATINGS_MOVIE_ROW,
+  movie: movieListItem(id).movie,
+});
 
 describe('store: useRatingsItems', () => {
   it("should read the page's ratings, each with its list item card", async () => {
@@ -108,17 +114,13 @@ describe('store: useRatingsItems', () => {
   });
 
   describe('under a Hide', () => {
-    const ratedMovie = (id: number) => ({
-      ...RATINGS_MOVIE_ROW,
-      movie: movieListItem(id).movie,
-    });
     const unwatched = (id: number) => ratedMovie(9000 + id);
 
     it.each([
       { page: 1, count: HISTORY_PAGE_SIZE },
       { page: 2, count: 1 },
     ])(
-      'should fill page $page of the view, its pages counting the view and its items every rating',
+      'should fill page $page of the view, its pages and its items counting what the Hide leaves',
       async ({ page, count }) => {
         // One rating more than a page of the view is left, the last on the second page read.
         serveTwoPages({
@@ -141,7 +143,7 @@ describe('store: useRatingsItems', () => {
           total: 2,
         });
         expect(await readingOf(reading, 'itemCount')).toBe(
-          HISTORY_PAGE_SIZE + 2,
+          HISTORY_PAGE_SIZE + 1,
         );
       },
     );
@@ -168,9 +170,41 @@ describe('store: useRatingsItems', () => {
       );
 
       expect(requests).toEqual([`GET ${RATINGS_PATH}/movies/8`]);
-      expect(
-        searches.map((search) => [search.get('page'), search.get('limit')]),
-      ).toEqual([['1', String(MAX_PAGE_LIMIT)]]);
+      expectWholeRead(searches, 1);
+    });
+  });
+
+  describe('with a term', () => {
+    it.each([
+      { term: 'silo', types: ['show', 'season', 'episode'] },
+      { term: 'season 1', types: ['season'] },
+      { term: 'heretic', types: ['movie'] },
+    ])(
+      'should show and count the ratings of titles that hold "$term"',
+      async ({ term, types }) => {
+        const { reading } = await renderStore(ratingsItems({ term }).store);
+
+        const ready = await nextOf(statusOf(reading), 'ready');
+
+        expect(ready.data.map((row) => row.entry.type)).toEqual(types);
+        expect(await readingOf(reading, 'itemCount')).toBe(types.length);
+      },
+    );
+
+    it('should hide among the matches', async () => {
+      serveTwoPages({
+        url: USER_RATINGS_URL,
+        first: [ratedMovie(HERETIC.id)],
+        second: [ratedMovie(9001)],
+      });
+      const { reading } = await renderStore(
+        ratingsItems({ ...HIDES_WATCHED, term: 'heretic' }).store,
+      );
+
+      const ready = await nextOf(statusOf(reading), 'ready');
+
+      expect(ready.data.map((row) => row.card.target.id)).toEqual([9001]);
+      expect(await readingOf(reading, 'itemCount')).toBe(1);
     });
   });
 });

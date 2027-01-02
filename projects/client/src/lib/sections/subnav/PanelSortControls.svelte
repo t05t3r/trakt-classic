@@ -3,7 +3,7 @@
   import { useOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { PanelSortControlsProps } from './PanelSortControlsProps.ts';
 
-  const { value, choices, onSelect, facts, onReverse, align = 'end' }:
+  const { value, choices, onSelect, facts, onReverse }:
     PanelSortControlsProps<K> = $props();
 
   const panel = useOptionsPanel();
@@ -18,5 +18,5 @@
   onRepick={panel.close}
   {facts}
   onReverse={() => panel.closeAfter(onReverse)}
-  align={panel.isFolded() ? 'start' : align}
+  align={panel.isFolded() ? 'start' : 'end'}
 />

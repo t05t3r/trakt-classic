@@ -9,6 +9,7 @@ import { useProgressParams } from '$lib/features/progress/stores/useProgressPara
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
@@ -21,6 +22,7 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -207,6 +209,29 @@ describe('section: ProgressToolbar', () => {
     });
   });
 
+  describe('title filter', () => {
+    it.each(['', 'dropped'])(
+      'should replace the URL on a term at "%s", dropping the page',
+      async (filters) => {
+        await renderToolbar({ filters, search: '?fade=watched&page=2' });
+
+        await applyTerm('Filter by title', 'silo');
+
+        await waitFor(() => expectOneReplace());
+        expect(lastReplace()).toBe(
+          `${filtersPath(PROGRESS_PATH, filters)}?fade=watched&terms=silo`,
+        );
+      },
+    );
+
+    it('should show the term the URL holds, the gear undotted', async () => {
+      await renderToolbar({ search: '?terms=silo' });
+
+      expect(button('Filter by title: silo')).toBeInTheDocument();
+      expect(isGearDotted()).toBe(false);
+    });
+  });
+
   describe('eye', () => {
     it('should show the state the URL holds', async () => {
       await renderToolbar({ search: '?hide_completed=true' });
@@ -283,7 +308,7 @@ describe('section: ProgressToolbar', () => {
   });
 
   describe('the frame', () => {
-    it('should hold the controls in order, the gear before the panel and the eye after it', async () => {
+    it('should hold the controls in order, the gear before the panel, the title filter and the eye after it', async () => {
       await renderToolbar();
 
       expect(buttonNames()).toEqual([
@@ -291,6 +316,7 @@ describe('section: ProgressToolbar', () => {
         'View: Watched',
         'Sort: Watched Date',
         'Sort direction',
+        'Filter by title',
         'Fade or hide',
       ]);
     });
@@ -306,10 +332,11 @@ describe('section: ProgressToolbar', () => {
       expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
 
-    it('should keep the stats and the eye in the row, outside the panel', async () => {
+    it('should keep the stats, the title filter and the eye in the row, outside the panel', async () => {
       const { container } = await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
+      expect(panel).not.toContainElement(button('Filter by title'));
       expect(panel).not.toContainElement(button('Fade or hide'));
       expect(panel).not.toContainElement(
         container.querySelector('.trakt-count-stat'),

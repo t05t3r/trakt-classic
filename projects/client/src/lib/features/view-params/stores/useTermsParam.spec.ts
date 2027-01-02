@@ -35,6 +35,38 @@ describe('store: useTermsParam', () => {
     );
   });
 
+  it.each([
+    { change: 'a term is set', from: '', term: 'lamb', to: '&terms=lamb' },
+    {
+      change: 'the term changes',
+      from: '&terms=lamb',
+      term: 'cartwright',
+      to: '&terms=cartwright',
+    },
+    { change: 'the term is taken out', from: '&terms=lamb', term: '', to: '' },
+  ])(
+    'should drop the page in the same replace when $change',
+    async ({ from, term, to }) => {
+      openAt(`${MOVIE_PATH}?sort=name,asc${from}&page=3`);
+      const { set } = await renderStore(useTermsParam);
+
+      await set(term);
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${MOVIE_PATH}?sort=name,asc${to}`);
+    },
+  );
+
+  it('should keep the page when the term that is on is set again', async () => {
+    openAt(`${MOVIE_PATH}?terms=lamb&page=3`);
+    const { set } = await renderStore(useTermsParam);
+
+    await set(' lamb ');
+    await waitNegativeClaim();
+
+    expect(goto).not.toHaveBeenCalled();
+  });
+
   it.each(['', '  '])('should take the term out for "%s"', async (term) => {
     openAt(`${MOVIE_PATH}?terms=lamb&sort=name,asc`);
     const { set } = await renderStore(useTermsParam);

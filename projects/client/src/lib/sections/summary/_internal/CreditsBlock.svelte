@@ -2,7 +2,6 @@
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import TextFilterPopover from '$lib/components/forms/TextFilterPopover.svelte';
   import { toChoices } from '$lib/components/menus/toChoices.ts';
   import WatchedShareStat from '$lib/components/stats/WatchedShareStat.svelte';
   import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
@@ -20,6 +19,7 @@
   import OptionsRow from '$lib/sections/subnav/OptionsRow.svelte';
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
+  import TitleFilter from '$lib/sections/subnav/TitleFilter.svelte';
   import { isEmpty } from '$lib/utils/array/isEmpty.ts';
   import { toWatchedItemCount } from '$lib/utils/formatting/number/toWatchedItemCount.ts';
   import type { CreditsBlockProps } from './CreditsBlockProps.ts';
@@ -58,7 +58,6 @@
   const type = $derived(params.display.type);
   const sort = $derived(params.sort.sort);
   const facts = $derived(params.sort.facts);
-  const term = $derived(params.terms.term);
   const states = $derived(params.eye.states);
 
   // The pick lands a pass after the credits it picks from.
@@ -132,16 +131,10 @@
                 onSelect={params.sort.select}
                 facts={$facts}
                 onReverse={params.sort.reverse}
-                align="start"
               />
             {/snippet}
             {#snippet end()}
-              <TextFilterPopover
-                label={m.label_title_filter()}
-                help={m.text_title_filter_help()}
-                value={$term}
-                onApply={params.terms.set}
-              />
+              <TitleFilter terms={params.terms} />
               <WatchedFilterMenu states={$states} onChange={params.eye.set} hasSelf />
             {/snippet}
           </OptionsRow>

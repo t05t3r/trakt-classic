@@ -23,6 +23,7 @@
       type: params.type,
       genre: params.genre,
       hidden: params.hidden,
+      term: params.terms.term,
       page: params.page,
     }),
   );

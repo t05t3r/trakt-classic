@@ -651,6 +651,99 @@ describe('store: useProgressParams', () => {
     });
   });
 
+  describe('terms', () => {
+    it.each([WATCHED_TITLE, DROPPED_HIDDEN])(
+      'should read ?terms=silo as the term on the $view view',
+      async (at) => {
+        const { terms } = await renderAt(at, '?terms=silo');
+
+        expect(await readKnown(terms.term)).toBe('silo');
+      },
+    );
+
+    it('should replace the term, dropping the page and keeping the rest', async () => {
+      const { terms } = await renderAt(
+        WATCHED_TITLE,
+        '?hide_completed=true&show=12&page=3&fade=watched',
+      );
+
+      await terms.set('silo');
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(
+        `${
+          UrlBuilder.progress(WATCHED_TITLE)
+        }?hide_completed=true&show=12&fade=watched&terms=silo`,
+      );
+    });
+
+    it.each(
+      [
+        { from: WATCHED_TITLE, to: 'dropped' },
+        { from: DROPPED_HIDDEN, to: 'watched' },
+      ] as const,
+    )(
+      'should keep the term through a change to the $to view',
+      async ({ from, to }) => {
+        const { setView } = await renderAt(from, '?terms=silo&page=3');
+
+        await setView(to);
+
+        expect(lastPush()).toBe(
+          `${UrlBuilder.progress({ view: to })}?terms=silo`,
+        );
+      },
+    );
+
+    it('should keep the term through a change of the sort and its reverse', async () => {
+      const { selectSort, reverseSort } = await renderAt(
+        WATCHED_TITLE,
+        '?terms=silo&page=3',
+      );
+
+      await selectSort('added');
+      expect(lastPush()).toBe(
+        `${
+          UrlBuilder.progress({
+            view: 'watched',
+            sort: { by: 'added', how: 'asc' },
+          })
+        }?terms=silo`,
+      );
+
+      await reverseSort();
+      expect(lastPush()).toBe(
+        `${
+          UrlBuilder.progress({
+            view: 'watched',
+            sort: { by: 'title', how: 'asc' },
+          })
+        }?terms=silo`,
+      );
+    });
+
+    it.each(
+      [
+        { clear: 'clearShow', param: 'show=12' },
+        { clear: 'clearList', param: 'list=2345' },
+      ] as const,
+    )(
+      'should keep the term through $clear',
+      async ({ clear, param }) => {
+        const params = await renderAt(
+          WATCHED_TITLE,
+          `?${param}&terms=silo&page=3`,
+        );
+
+        await params[clear]();
+
+        expect(lastReplace()).toBe(
+          `${UrlBuilder.progress(WATCHED_TITLE)}?terms=silo`,
+        );
+      },
+    );
+  });
+
   describe('page', () => {
     it('should read ?page=4 as page 4', async () => {
       const params = await renderAt(WATCHED_TITLE, '?page=4');

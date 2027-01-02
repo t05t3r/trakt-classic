@@ -225,6 +225,38 @@ describe('store: useRatingsParams', () => {
     );
   });
 
+  describe('terms', () => {
+    it('should read ?terms=silo as the term', async () => {
+      openAt(`${RATINGS_PATH}?terms=silo`);
+      const { terms } = await renderParams();
+
+      expect(await readKnown(terms.term)).toBe('silo');
+    });
+
+    it('should replace the term, dropping the page and keeping the rest', async () => {
+      openAt(`${RATINGS_PATH}/movies/8?hide=watched&page=4`);
+      const { terms } = await renderParams('movies/8');
+
+      await terms.set('silo');
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(
+        `${RATINGS_PATH}/movies/8?hide=watched&terms=silo`,
+      );
+    });
+
+    it('should keep the term through a change of the type and the rating', async () => {
+      openAt(`${RATINGS_PATH}/all/8?terms=silo&page=4`);
+      const { setType, setRating } = await renderParams('all/8');
+
+      await setType('shows');
+      expect(lastPush()).toBe(`${RATINGS_PATH}/shows/8?terms=silo`);
+
+      await setRating('10');
+      expect(lastPush()).toBe(`${RATINGS_PATH}/all/10?terms=silo`);
+    });
+  });
+
   describe('page', () => {
     it('should read ?page=4 as page 4', async () => {
       openAt(`${RATINGS_PATH}?page=4`);

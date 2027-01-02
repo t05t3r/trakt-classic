@@ -23,9 +23,11 @@
   const { filters }: { filters: string } = $props();
 
   const toEmptyText = (
-    { filters, hidden, show, list }: ProgressItemsValues,
+    { filters, hidden, term, show, list }: ProgressItemsValues,
     reading: ProgressReading | undefined,
   ) => {
+    if (term !== '') return m.text_lists_empty_filtered();
+
     const isEmptiedByHide = reading?.isEmptiedByHide ?? false;
     const isDropped = filters.view === 'dropped';
     const hidesWatchedAtMost = Object.keys(hidden)
@@ -46,6 +48,7 @@
   const values = combineLatest({
     filters: params.filters,
     hidden: params.hidden,
+    term: params.terms.term,
     show: params.show,
     list: params.list,
     page: params.page,

@@ -15,7 +15,8 @@ export type OptionsRowProps = {
   start?: Snippet;
   // Never behind the gear: last in the start block, or in the row itself once folded.
   pinned?: PinnedControl;
-  stats?: Snippet;
+  // Handed whether the row is folded.
+  stats?: Snippet<[isFolded: boolean]>;
   // Renders only with a start, which it joins in the panel that the gear opens once folded.
   options?: Snippet;
   end?: Snippet;

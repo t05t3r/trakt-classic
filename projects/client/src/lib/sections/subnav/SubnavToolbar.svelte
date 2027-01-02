@@ -4,8 +4,16 @@
   import OptionsRow from './OptionsRow.svelte';
   import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
-  const { host, start, pinned, figures, stats, options, end }:
-    SubnavToolbarProps<S> = $props();
+  const {
+    foldAt = 'mobile',
+    host,
+    start,
+    pinned,
+    figures,
+    stats,
+    options,
+    end,
+  }: SubnavToolbarProps<S> = $props();
 
   // Plain, not state: each derivation holds against what the one before showed.
   let known: S | undefined;
@@ -17,9 +25,9 @@
   });
 </script>
 
-{#snippet heldStats()}
-  <!-- Kept while the figures load, as it holds a folded row's height. -->
-  <div class="toolbar-stats">
+{#snippet heldStats(isFolded: boolean)}
+  <!-- Kept while the figures load, as it holds a phone row's height. -->
+  <div class="toolbar-stats" class:is-folded={isFolded}>
     {#if shown !== undefined}
       {@render stats?.(shown)}
     {/if}
@@ -33,7 +41,7 @@
   <ContainerPage>
     <div class="toolbar-line">
       <OptionsRow
-        foldAt="mobile"
+        {foldAt}
         escapeScope={host?.escapeScope}
         {start}
         {pinned}
@@ -50,13 +58,16 @@
 
   .trakt-subnav-toolbar {
     --options-row-gap: var(--icon-button-gap);
-    --options-panel-padding-top: var(--ni-0);
+    --options-panel-padding-top: var(--ni-10);
     --options-dot-ring-color: var(--color-surface-recessed);
 
     padding-block: var(--toolbar-padding-block);
     background: var(--color-surface-recessed);
 
+    // The stats bring the padding here, above an open panel too.
     @include for-mobile {
+      --options-panel-padding-top: var(--ni-0);
+
       padding-block: var(--ni-0);
     }
 
@@ -75,11 +86,20 @@
       // As tall with no stats as with a line of them.
       @include for-mobile {
         box-sizing: border-box;
+        min-block-size: var(--ni-36);
+        padding-block: var(--ni-8);
+      }
+
+      // The stats start the row here, so the spinner takes the end of their box, by the gear.
+      &.is-folded {
         flex: 1;
         flex-wrap: wrap;
         min-width: var(--ni-0);
-        min-block-size: var(--ni-36);
-        padding-block: var(--ni-8);
+
+        .toolbar-spinner {
+          inset-inline-end: var(--ni-0);
+          margin-inline-end: var(--ni-0);
+        }
       }
     }
 
@@ -94,12 +114,6 @@
       display: flex;
       align-items: center;
       margin-inline-end: var(--toolbar-stat-gap);
-
-      // The stats start the row here, so the spinner takes the end of their box, by the gear.
-      @include for-mobile {
-        inset-inline-end: var(--ni-0);
-        margin-inline-end: var(--ni-0);
-      }
     }
   }
 </style>

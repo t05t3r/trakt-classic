@@ -6,6 +6,7 @@ import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
 import { rankBadges } from '$test/beds/media-card/rankBadges.ts';
 import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
 import { countStats } from '$test/beds/stats/countStats.ts';
 import { countStatTexts } from '$test/beds/stats/countStatTexts.ts';
@@ -25,6 +26,8 @@ import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { server } from '$mocks/server.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
+import { expectNothingMatches } from '$test/beds/lists/expectNothingMatches.ts';
+import { renderLatePage } from '$test/beds/lists/renderLatePage.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -206,6 +209,37 @@ describe('section: BuiltInListPage', () => {
       );
       expect(pagers()).toEqual([]);
     });
+    it.each([
+      { filter: 'a term no title holds', search: '?terms=lamb' },
+      { filter: 'a Hide', search: '?hide=watched' },
+    ])(
+      'should give the filtered copy and show every figure at zero when $filter leaves nothing',
+      async ({ search }) => {
+        serveFavorites({ body: [WatchedWatchlistResponseMock.at(0)] });
+        const { container } = await renderPage({ list: 'favorites', search });
+
+        await expectNothingMatches(container);
+      },
+    );
+
+    it('should show the favourites that hold a term, and count what it leaves', async () => {
+      serveFavorites({ body: PartlyWatchedWatchlistResponseMock });
+      const { container } = await renderPage({
+        list: 'favorites',
+        search: '?terms=devs',
+      });
+
+      await waitFor(() => expect(posterCardNames(container)).toEqual(['Devs']));
+      await waitFor(() =>
+        // 52 by 8 episodes.
+        expect(countStatTexts(container)).toEqual([
+          '100% Watched 1 / 1 items',
+          '6h 56m Runtime',
+          '1 Item',
+        ])
+      );
+    });
+
     it("should hand the toolbar the favourites' watched share", async () => {
       serveFavorites({
         body: PartlyWatchedWatchlistResponseMock,
@@ -366,6 +400,7 @@ describe('section: BuiltInListPage', () => {
       it.each([
         ['a type filter', '?display=movie'],
         ['a genre filter', '?genres=drama'],
+        ['a term', '?terms=silo'],
       ])('should show the filtered empty text under %s', async (_, search) => {
         serveWatchlist({ body: [] });
         await renderPage({ search });
@@ -411,19 +446,12 @@ describe('section: BuiltInListPage', () => {
       });
     });
 
-    it('should drop a late page in one replace on a Hide, and page and count the whole watchlist', async () => {
-      serveWatchlist({
+    it('should drop a late page in one replace on a Hide, and page, count and time what it leaves', async () => {
+      const { container, waitForLateRequests } = await renderLatePage({
+        url: USER_WATCHLIST_URL,
         body: PartlyWatchedWatchlistResponseMock,
-        page: 3,
-        pageCount: 3,
-        itemCount: 300,
+        renderPage,
       });
-      const { container, waitForLateRequests } = await renderPage({
-        search: '?page=3',
-        follows: true,
-      });
-      await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
-      serveWatchlist({ body: PartlyWatchedWatchlistResponseMock });
       await openEyeMenu();
 
       await pressMenuCheckbox('Hide Watched');
@@ -435,8 +463,27 @@ describe('section: BuiltInListPage', () => {
       expectOneReplace();
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched`);
       expect(pagers()).toEqual([]);
-      expect(countStat('Items')).toHaveTextContent(/^3 Items$/);
-      expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/);
+      expect(countStat('Item')).toHaveTextContent(/^1 Item$/);
+      expect(countStat('Runtime')).toHaveTextContent(/^2h 7m Runtime$/);
+    });
+
+    it('should drop a late page in one replace on a term, and page, count and time what it leaves', async () => {
+      const { container, waitForLateRequests } = await renderLatePage({
+        url: USER_WATCHLIST_URL,
+        body: PartlyWatchedWatchlistResponseMock,
+        renderPage,
+      });
+
+      await applyTerm('Filter by title', 'se7en');
+
+      await waitFor(() =>
+        expect(posterCardNames(container)).toEqual(['Se7en'])
+      );
+      await waitForLateRequests();
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?terms=se7en`);
+      expect(pagers()).toEqual([]);
+      expect(countStatTexts(container)).toEqual(['2h 7m Runtime', '1 Item']);
     });
 
     it('should settle a write once a Hide is cleared and its whole read has gone', async () => {

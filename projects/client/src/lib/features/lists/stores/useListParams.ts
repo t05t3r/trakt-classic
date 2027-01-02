@@ -20,6 +20,10 @@ import {
   type SortParam,
   useSortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
+import {
+  type TermsParam,
+  useTermsParam,
+} from '$lib/features/view-params/stores/useTermsParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import type { SortFacts } from '$lib/features/view-params/toSortFacts.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
@@ -34,6 +38,7 @@ export type ListParams<T extends ListDisplayType> = PageParam & {
   states: Observable<EyeStates>;
   // Every hidden state, since a Hide is made before the entries are paged.
   hidden: Observable<EyeStates>;
+  terms: TermsParam;
   selectSort(by: string): Promise<void>;
   reverseSort(): Promise<void>;
   setType(type: T | null): Promise<void>;
@@ -75,6 +80,7 @@ export function useListParams<T extends ListDisplayType>(
     page,
     states,
     hidden,
+    terms: useTermsParam(),
     selectSort: (by) => withPageDropped(sorting.select(by)),
     reverseSort: () => withPageDropped(sorting.reverse()),
     setType: (type) => withPageDropped(set({ display: type })),

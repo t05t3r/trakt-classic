@@ -5,6 +5,7 @@ import {
   LIST_TYPES,
   type ListDisplayType,
 } from '$lib/features/lists/LIST_TYPES.ts';
+import { useBuiltInListRows } from '$lib/features/lists/stores/useBuiltInListRows.ts';
 import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
@@ -23,6 +24,7 @@ import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsRes
 import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
 import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { WATCHLIST_SEASON_ROW } from '$mocks/data/sync/WATCHLIST_SEASON_ROW.ts';
 import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { PartlyWatchedWatchlistResponseMock } from '$mocks/data/users/response/PartlyWatchedWatchlistResponseMock.ts';
 import { WatchedWatchlistResponseMock } from '$mocks/data/users/response/WatchedWatchlistResponseMock.ts';
@@ -32,6 +34,7 @@ import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
 import { FavoritedMediaResponseMock } from '$mocks/data/users/response/FavoritedMediaResponseMock.ts';
+import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { server } from '$mocks/server.ts';
@@ -42,6 +45,7 @@ import { nextOf } from '$test/beds/query/nextOf.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { expectWholeRead } from '$test/beds/request/expectWholeRead.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
@@ -53,6 +57,7 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
+import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
@@ -134,7 +139,11 @@ function renderShare(
       values: { ...DEFAULT_LIST_VALUES, ...values },
     });
 
-    return { reading: items.reading, watched: items.watched(count) };
+    return {
+      reading: items.reading,
+      watched: items.watched(count),
+      waitForLateRequests: useWaitForLateRequests(),
+    };
   });
 }
 
@@ -284,7 +293,7 @@ describe('store: useListItems', () => {
       expect(rows.map((row) => row.isFaded)).toEqual([false, false, false]);
     });
 
-    it('should drop the watched rows under hide, leaving the counts', async () => {
+    it('should drop the watched rows under hide, from the count too', async () => {
       openAt(`${WATCHLIST_PATH}?hide=watched`);
       servePaged({
         url: USER_WATCHLIST_URL,
@@ -296,7 +305,7 @@ describe('store: useListItems', () => {
       const rows = await readyRows(reading);
 
       expect(rows.map((row) => row.card.posterTitle)).toEqual(['Se7en']);
-      expect(await readingOf(reading, 'itemCount')).toBe(3);
+      expect(await readingOf(reading, 'itemCount')).toBe(1);
     });
 
     it.each(FILTERED)(
@@ -308,7 +317,8 @@ describe('store: useListItems', () => {
         const { reading } = await renderCold(values);
         const states = shownOf(reading);
 
-        await landedReading(reading);
+        // The cover lands with the list, before the eye can judge it.
+        await readingOf(reading, 'cover');
         await history.requested;
         history.release();
         await readyRows(reading);
@@ -398,6 +408,8 @@ describe('store: useListItems', () => {
         { values: {}, isFiltered: false },
         { values: { type: 'movie' }, isFiltered: true },
         { values: { genre: 'drama' }, isFiltered: true },
+        { values: { term: 'silo' }, isFiltered: true },
+        { values: HIDES_WATCHED, isFiltered: false },
       ] as const,
     )(
       'should read $values as filtered: $isFiltered',
@@ -748,7 +760,7 @@ describe('store: useListItems', () => {
       expect((await landedReading(reading)).listMinutes).toBeNull();
     });
 
-    it("should read no List runtime when hide leaves none of the favourites' page", async () => {
+    it("should sum to 0 when hide leaves none of the favourites' page, not read its total", async () => {
       openAt(`${FAVORITES_PATH}?hide=watched`);
       servePaged({
         url: USER_FAVORITES_URL,
@@ -759,10 +771,13 @@ describe('store: useListItems', () => {
 
       await nextOf(statusOf(reading), 'empty');
 
-      expect((await landedReading(reading)).listMinutes).toBeNull();
+      expect(await landedReading(reading)).toMatchObject({
+        listMinutes: 0,
+        itemCount: 0,
+      });
     });
 
-    it("should read the List's runtime when hide leaves some of the favourites' page", async () => {
+    it("should sum what hide leaves of the favourites' page, not read its total", async () => {
       openAt(`${FAVORITES_PATH}?hide=watched`);
       servePaged({
         url: USER_FAVORITES_URL,
@@ -785,10 +800,41 @@ describe('store: useListItems', () => {
       );
 
       // Of Heretic and Silo, the Hide leaves Silo.
-      expect(shown).toEqual({ titles: ['Silo'], listMinutes: 5000 });
+      expect(shown).toEqual({ titles: ['Silo'], listMinutes: 900 });
     });
 
-    describe('under a Hide', () => {
+    it("should read no List runtime for the favourites of a type, though the page's header has one", async () => {
+      openAt(`${FAVORITES_PATH}?display=movie`);
+      servePaged({
+        url: USER_FAVORITES_URL,
+        body: [WATCHED_MOVIE_ROW],
+        listTotalRuntime: 5000,
+      });
+      const { reading } = await renderList(FAVORITES, { type: 'movie' });
+
+      expect((await landedReading(reading)).listMinutes).toBeNull();
+    });
+
+    it('should keep every figure of the favourites under a Fade', async () => {
+      openAt(`${FAVORITES_PATH}?fade=watched`);
+      servePaged({
+        url: USER_FAVORITES_URL,
+        body: FavoritedMediaResponseMock,
+        listTotalRuntime: 5000,
+      });
+      const { reading } = await renderList(FAVORITES);
+
+      const rows = await readyRows(reading);
+
+      expect(rows.map(({ isFaded }) => isFaded)).toEqual([true, false]);
+      expect(await landedReading(reading)).toMatchObject({
+        listMinutes: 5000,
+        minutes: 1011,
+        itemCount: 2,
+      });
+    });
+
+    describe('under a Hide or a term', () => {
       // A movie of 111 minutes on each of the two pages read, the first one watched.
       const serveOverTwoReads = (url: string) =>
         serveTwoPages({
@@ -797,7 +843,7 @@ describe('store: useListItems', () => {
           second: [movieListItem(2)],
         });
 
-      it('should read the total it is given, though the Hide leaves none of the list', async () => {
+      it('should sum to 0 when the Hide leaves none of the list, not read the total it is given', async () => {
         openAt(`${OFFICIAL_LIST_PAGE_PATH}?hide=watched`);
         servePaged({ url: OFFICIAL_LIST_ITEMS_URL, body: [WATCHED_MOVIE_ROW] });
         const { reading } = await renderList(
@@ -805,16 +851,17 @@ describe('store: useListItems', () => {
           HIDES_WATCHED,
         );
 
-        expect((await landedReading(reading)).listMinutes).toBe(11768);
+        expect((await landedReading(reading)).listMinutes).toBe(0);
       });
 
       it.each(
         [
+          { by: 'nothing else', values: {} },
           { by: 'a type', values: { type: 'movie' } },
           { by: 'a genre', values: { genre: 'drama' } },
         ] as const,
       )(
-        'should sum the whole list filtered by $by, not read the total it is given',
+        'should sum what the Hide leaves of the list filtered by $by, not read the total it is given',
         async ({ values }) => {
           openAt(`${OFFICIAL_LIST_PAGE_PATH}?hide=watched`);
           serveOverTwoReads(OFFICIAL_LIST_ITEMS_URL);
@@ -823,11 +870,33 @@ describe('store: useListItems', () => {
             { ...HIDES_WATCHED, ...values },
           );
 
-          expect((await landedReading(reading)).listMinutes).toBe(222);
+          expect((await landedReading(reading)).listMinutes).toBe(111);
         },
       );
 
-      it('should sum the whole list without a total, only once it is all in', async () => {
+      it.each([
+        { by: 'a term', values: { term: 'heretic' }, minutes: 222 },
+        {
+          by: 'a term and a Hide',
+          values: { term: 'heretic', ...HIDES_WATCHED },
+          minutes: 111,
+        },
+        { by: 'a term nothing matches', values: { term: 'lamb' }, minutes: 0 },
+      ])(
+        'should sum what $by leaves of the list, not read the total it is given',
+        async ({ values, minutes }) => {
+          openAt(OFFICIAL_LIST_PAGE_PATH);
+          serveOverTwoReads(OFFICIAL_LIST_ITEMS_URL);
+          const { reading } = await renderList(
+            { ...OFFICIAL, totalRuntime: of(11768) },
+            values,
+          );
+
+          expect((await landedReading(reading)).listMinutes).toBe(minutes);
+        },
+      );
+
+      it('should sum what the Hide leaves without a total, only once the whole list is in', async () => {
         openAt(`${WATCHLIST_PATH}?hide=watched`);
         serveOverTwoReads(USER_WATCHLIST_URL);
         const { reading } = await renderItems(HIDES_WATCHED);
@@ -837,17 +906,17 @@ describe('store: useListItems', () => {
 
         await landedReading(reading);
 
-        expect(listMinutes).toEqual([undefined, 222]);
+        expect(listMinutes).toEqual([undefined, 111]);
       });
 
-      it('should sum the whole list when the Hide leaves none of it', async () => {
+      it('should sum to 0 when the Hide leaves none of the list', async () => {
         openAt(`${WATCHLIST_PATH}?hide=watched`);
         serveWatchlist([WATCHED_MOVIE_ROW]);
         const { reading } = await renderItems(HIDES_WATCHED);
 
         await nextOf(statusOf(reading), 'empty');
 
-        expect((await landedReading(reading)).listMinutes).toBe(111);
+        expect((await landedReading(reading)).listMinutes).toBe(0);
       });
     });
 
@@ -1082,10 +1151,35 @@ describe('store: useListItems', () => {
       await waitFor(() => expect(lastReplace()).toBe(FAVORITES_PATH));
 
       expect(searches.map((search) => search.get('page'))).toEqual(['1']);
+      expect(await readingOf(reading, 'itemCount')).toBe(2);
       expect(kinds).toEqual(['loading']);
     });
 
-    it('should read the favourites under a Hide as with none, in one page of 120', async () => {
+    it("should leave a write's wait to end once the page is left, while its cache entry stays read", async () => {
+      openAt(`${FAVORITES_PATH}?hide=watched`);
+      servePaged({ url: USER_FAVORITES_URL, body: FavoritedMediaResponseMock });
+      const { passReadGrace } = fakeReadGrace();
+      const { reading, row, invalidateAll } = await renderSettledHistory(
+        () => ({
+          ...useListItems({
+            list: 'favorites',
+            params: useListParams({ types: LIST_TYPES.favorites }),
+            values: { ...DEFAULT_LIST_VALUES, ...HIDES_WATCHED },
+          }),
+          row: useBuiltInListRows().favorites,
+          ...useInvalidator(),
+        }),
+      );
+      collectStates(row);
+      // Its only subscription, so the page's read leaves with it.
+      await readyRows(reading);
+      await passReadGrace();
+
+      await expect(invalidateAll([InvalidateAction.Favorited('movie')]))
+        .resolves.toBeUndefined();
+    });
+
+    it('should read the favourites under a Hide in the one page of 120 read with none, and count what it leaves', async () => {
       openAt(`${FAVORITES_PATH}?hide=watched`);
       const searches = recordSearches(
         USER_FAVORITES_URL,
@@ -1100,7 +1194,7 @@ describe('store: useListItems', () => {
       await waitForLateRequests();
 
       expect(rows.map((row) => row.card.posterTitle)).toEqual(['Silo']);
-      expect(await readingOf(reading, 'itemCount')).toBe(2);
+      expect(await readingOf(reading, 'itemCount')).toBe(1);
       expect(
         searches.map((search) => [search.get('page'), search.get('limit')]),
       ).toEqual([['1', '120']]);
@@ -1124,6 +1218,112 @@ describe('store: useListItems', () => {
 
       expect(requests).toEqual([toRequestLabel('GET', FAVORITES_READ_URL)]);
     });
+
+    it.each(
+      [
+        {
+          filter: 'a term',
+          values: { term: 'silo' },
+          left: { titles: ['Silo'], itemCount: 1, listMinutes: 900 },
+        },
+        {
+          filter: 'a term that nothing matches',
+          values: { term: 'lamb' },
+          left: { titles: [], itemCount: 0, listMinutes: 0 },
+        },
+        {
+          filter: 'a term whose one match a Hide drops',
+          values: { term: 'heretic', ...HIDES_WATCHED },
+          left: { titles: [], itemCount: 0, listMinutes: 0 },
+        },
+        {
+          filter: 'a term and a type',
+          values: { term: 'silo', type: 'show' },
+          left: { titles: ['Silo'], itemCount: 1, listMinutes: 900 },
+        },
+      ] as const,
+    )(
+      'should show, count and sum the favourites $filter leaves, from the one page of 120',
+      async ({ values, left }) => {
+        openAt(FAVORITES_PATH);
+        const answer = () =>
+          pagedResponse({
+            body: FavoritedMediaResponseMock,
+            listTotalRuntime: 5000,
+          });
+        const searches = recordSearches(USER_FAVORITES_URL, answer);
+        const { reading, waitForLateRequests } = await renderList(
+          FAVORITES,
+          values,
+        );
+
+        const { status, itemCount, listMinutes } = await landedReading(reading);
+        await waitForLateRequests();
+
+        const rows = status.kind === 'ready' ? status.data : [];
+        expect({
+          titles: rows.map(({ card }) => card.posterTitle),
+          itemCount,
+          listMinutes,
+        }).toEqual(left);
+        expect(
+          searches.map((search) => [search.get('page'), search.get('limit')]),
+        ).toEqual([['1', '120']]);
+      },
+    );
+
+    it('should count the watched favourites a Hide leaves', async () => {
+      openAt(`${FAVORITES_PATH}?hide=watched`);
+      const { watched } = await renderShare(
+        { ...FAVORITES, count: 1 },
+        HIDES_WATCHED,
+      );
+
+      // Of Heretic, watched, and Silo, the Hide leaves Silo.
+      expect(await readKnown(watched)).toEqual({ watched: 0, total: 1 });
+    });
+
+    it.each([
+      {
+        name: 'is held',
+        kind: 'loading',
+        setRatings: () => {
+          holdRequest({ method: 'get', url: RATED_MOVIES_URL });
+        },
+      },
+      {
+        name: 'failed',
+        kind: 'error',
+        setRatings: () => failOnce(RATED_MOVIES_URL),
+      },
+    ])(
+      'should keep the count, the runtime and the watched share under a Fade whose store $name',
+      async ({ kind, setRatings }) => {
+        openAt(`${FAVORITES_PATH}?fade=rated`);
+        servePaged({
+          url: USER_FAVORITES_URL,
+          body: FavoritedMediaResponseMock,
+          listTotalRuntime: 5000,
+        });
+        setRatings();
+        const { reading, watched } = await renderShare({
+          ...FAVORITES,
+          count: 2,
+        });
+        const readings = collectStates(reading);
+
+        await waitFor(() =>
+          expect(readings.at(-1)).toMatchObject({
+            status: { kind },
+            itemCount: 2,
+            pages: { current: 1, total: 1 },
+            minutes: 1011,
+            listMinutes: 5000,
+          })
+        );
+        expect(await readKnown(watched)).toEqual({ watched: 1, total: 2 });
+      },
+    );
   });
 
   describe.each(LISTS)('$name', (kind) => {
@@ -1205,27 +1405,73 @@ describe('store: useListItems', () => {
       ).toBe(2);
     });
 
+    it("should read no watched count once a page of the count's own read fails", async () => {
+      openAt(pagePath);
+      serveTwoPages({ url, first: [movieListItem(1)], second: notFound });
+      const { watched } = await renderShare({
+        ...kind,
+        count: LIST_PAGE_SIZE + 1,
+      });
+
+      expect(await readKnown(watched)).toBeNull();
+    });
+
+    it('should read the watched count at 120 a page without a Hide', async () => {
+      openAt(pagePath);
+      const searches = recordSearches(
+        url,
+        () => pagedResponse({ body: [movieListItem(1)] }),
+      );
+      const { watched } = await renderShare({ ...kind, count: 121 });
+
+      await readKnown(watched);
+
+      expect(
+        searches.map((search) => [search.get('page'), search.get('limit')]),
+      ).toEqual([['1', '120'], ['2', '120']]);
+    });
+
     it.each([
-      { eye: 'no Hide', search: '', values: {} },
-      { eye: 'a Hide', search: '?hide=watched', values: HIDES_WATCHED },
+      {
+        filter: 'a Hide',
+        values: HIDES_WATCHED,
+        // Movies 1 and 2, neither watched.
+        share: { watched: 0, total: 2 },
+      },
+      {
+        filter: 'a term',
+        values: { term: 'heretic' },
+        share: { watched: 2, total: 4 },
+      },
+      {
+        filter: 'a term and a Hide',
+        values: { term: 'heretic', ...HIDES_WATCHED },
+        share: { watched: 0, total: 2 },
+      },
     ])(
-      'should read the watched count at 120 a page under $eye',
-      async ({ search, values }) => {
-        openAt(`${pagePath}${search}`);
-        const searches = recordSearches(
+      'should count the watched items $filter leaves over every page, with no read but the whole one',
+      async ({ values, share }) => {
+        openAt(pagePath);
+        const rowsOf = (page: number) => [
+          movieListItem(HERETIC.id, 10 + page),
+          { ...WATCHED_SHOW_ROW, id: 20 + page },
+          movieListItem(page),
+        ];
+        const searches = serveTwoPages({
           url,
-          () => pagedResponse({ body: [movieListItem(1)] }),
-        );
-        const { watched } = await renderShare(
-          { ...kind, count: 121 },
+          first: rowsOf(1),
+          second: rowsOf(2),
+        });
+        const { reading, watched, waitForLateRequests } = await renderShare(
+          { ...kind, count: share.total },
           values,
         );
 
-        await readKnown(watched);
+        expect(await readingOf(reading, 'itemCount')).toBe(share.total);
+        expect(await readKnown(watched)).toEqual(share);
+        await waitForLateRequests();
 
-        expect(
-          searches.map((search) => [search.get('page'), search.get('limit')]),
-        ).toEqual([['1', '120'], ['2', '120']]);
+        expectWholeRead(searches, 2);
       },
     );
 
@@ -1233,7 +1479,7 @@ describe('store: useListItems', () => {
       { page: 1, shown: { count: LIST_PAGE_SIZE, first: 'movie-2' } },
       { page: 2, shown: { count: 1, first: `movie-${LIST_PAGE_SIZE + 2}` } },
     ])(
-      'should fill page $page of the view under a Hide, its pages counting the view and its items the List',
+      'should fill page $page of the view under a Hide, its pages and its items counting what the Hide leaves',
       async ({ page, shown }) => {
         openAt(`${pagePath}?hide=watched&page=${page}`);
         // A watched movie leads each page read, and one more than a page of the view is left.
@@ -1262,9 +1508,61 @@ describe('store: useListItems', () => {
           current: page,
           total: 2,
         });
-        expect(await readingOf(reading, 'itemCount')).toBe(LIST_PAGE_SIZE + 3);
+        expect(await readingOf(reading, 'itemCount')).toBe(LIST_PAGE_SIZE + 1);
       },
     );
+
+    it('should show, count and page the titles that hold a term, from every page of a type', async () => {
+      openAt(`${pagePath}?display=movie&terms=heretic`);
+      serveTwoPages({
+        url,
+        first: [movieListItem(1), WATCHLIST_MOVIE_ROW],
+        second: [movieListItem(2)],
+      });
+
+      const requests = await captureRequests(async () => {
+        const { reading } = await renderList(kind, {
+          type: 'movie',
+          term: 'heretic',
+        });
+
+        const rows = await readyRows(reading);
+
+        expect(rows.map(({ entry }) => entry.key)).toEqual([
+          'movie-1',
+          'movie-2',
+        ]);
+        expect(await readingOf(reading, 'itemCount')).toBe(2);
+        expect(await readingOf(reading, 'pages')).toEqual({
+          current: 1,
+          total: 1,
+        });
+      }, { pathIncludes: path });
+
+      expect(requests).toEqual([
+        `GET ${path}/movies/rank/asc`,
+        `GET ${path}/movies/rank/asc`,
+      ]);
+    });
+
+    it('should match a season by the label its card shows', async () => {
+      openAt(`${pagePath}?terms=season+2`);
+      const season = (number: number) => ({
+        ...WATCHLIST_SEASON_ROW,
+        id: number,
+        season: {
+          ...WATCHLIST_SEASON_ROW.season,
+          number,
+          title: `Season ${number}`,
+        },
+      });
+      servePaged({ url, body: [season(1), season(2), movieListItem(3)] });
+      const { reading } = await renderList(kind, { term: 'season 2' });
+
+      const rows = await readyRows(reading);
+
+      expect(rows.map(({ entry }) => entry.key)).toEqual(['season-2']);
+    });
 
     it('should read the whole list under a Hide and a genre at the most a page holds, with no count read', async () => {
       openAt(`${pagePath}?display=movie&genres=drama&hide=watched`);

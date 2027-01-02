@@ -11,6 +11,7 @@ import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -234,8 +235,26 @@ describe('section: RatingsToolbar', () => {
     });
   });
 
+  describe('title filter', () => {
+    it('should replace the URL on a term, dropping the page', async () => {
+      await renderToolbar({ search: '?hide=watched&page=2' });
+
+      await applyTerm('Filter by title', 'silo');
+
+      await waitFor(() => expectOneReplace());
+      expect(lastReplace()).toBe(`${RATINGS_PATH}?hide=watched&terms=silo`);
+    });
+
+    it('should show the term the URL holds, the gear undotted', async () => {
+      await renderToolbar({ search: '?terms=silo' });
+
+      expect(button('Filter by title: silo')).toBeInTheDocument();
+      expect(isGearDotted()).toBe(false);
+    });
+  });
+
   describe('the frame', () => {
-    it('should hold the controls in order, the gear before the panel and the toggle and the eye after it', async () => {
+    it('should hold the controls in order, the gear before the panel and the toggle, the title filter and the eye after it', async () => {
       await renderToolbar();
 
       expect(buttonNames()).toEqual([
@@ -243,6 +262,7 @@ describe('section: RatingsToolbar', () => {
         'Type: All Types',
         'Rating: All Ratings',
         'Toggle Dividers',
+        'Filter by title',
         'Fade or hide',
       ]);
     });

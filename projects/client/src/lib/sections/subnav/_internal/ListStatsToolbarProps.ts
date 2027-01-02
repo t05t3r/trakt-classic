@@ -10,7 +10,7 @@ export type ListStatsReading =
   & Readonly<{
     // The total runtime of the loaded items.
     minutes: number | undefined;
-    // The whole List's runtime, shown in place of the loaded items' wherever known.
+    // The whole List's runtime, or what a term or a Hide leaves of it; shown over `minutes`.
     // Undefined while it may still land, which holds back every stat; null for none.
     listMinutes: number | null | undefined;
   }>;

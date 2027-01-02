@@ -23,6 +23,7 @@ import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
 const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
+  tablet: WELL_KNOWN_MEDIA_QUERY.tabletSmallAndBelow,
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
@@ -94,6 +95,41 @@ describe('section: SubnavToolbar', () => {
       const { container } = renderToolbar();
 
       expect(row(container)).toHaveClass('has-start');
+    });
+  });
+
+  describe('the fold', () => {
+    const FOLDED = ['.trakt-options-row', '.toolbar-stats'];
+    const foldedParts = (container: HTMLElement) =>
+      FOLDED.filter((part) =>
+        container.querySelector(part)?.classList.contains('is-folded')
+      );
+
+    it.each(
+      [
+        { layout: 'mobile', foldAt: undefined, isFolded: true },
+        { layout: 'tablet', foldAt: undefined, isFolded: false },
+        { layout: 'tablet', foldAt: 'tabletSmallAndBelow', isFolded: true },
+        { layout: 'desktop', foldAt: 'tabletSmallAndBelow', isFolded: false },
+      ] as const,
+    )(
+      'should read folded $isFolded, row and stats alike, at $layout with foldAt $foldAt',
+      ({ layout, foldAt, isFolded }) => {
+        setLayout(layout);
+        const { container } = renderToolbar({ foldAt });
+
+        expect(foldedParts(container)).toEqual(isFolded ? FOLDED : []);
+      },
+    );
+
+    it('should have the stats follow the row under a drawn toolbar', async () => {
+      const { container } = renderToolbar();
+
+      setLayout('mobile');
+      await waitFor(() => expect(foldedParts(container)).toEqual(FOLDED));
+
+      setLayout('desktop');
+      await waitFor(() => expect(foldedParts(container)).toEqual([]));
     });
   });
 

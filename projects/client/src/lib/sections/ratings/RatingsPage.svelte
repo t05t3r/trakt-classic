@@ -18,8 +18,8 @@
 
   const { filters }: { filters: string } = $props();
 
-  const toOwnEmptyText = ({ type, rating }: RatingsItemsValues) =>
-    type === 'all' && rating === 'all'
+  const toOwnEmptyText = ({ type, rating, term }: RatingsItemsValues) =>
+    type === 'all' && rating === 'all' && term === ''
       ? m.list_placeholder_ratings()
       : m.text_lists_empty_filtered();
 
@@ -28,6 +28,7 @@
     type: params.type,
     rating: params.rating,
     hidden: params.hidden,
+    term: params.terms.term,
     page: params.page,
   });
 

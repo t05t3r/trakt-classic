@@ -31,18 +31,11 @@ import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
 import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
 import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-import { combineLatest, isObservable, map, type Observable, of } from 'rxjs';
+import { combineLatest, map, type Observable, of } from 'rxjs';
 
 export type PageQuery<TParams, TEntry> = (
   params: TParams & { page: number },
 ) => InfiniteQuery<TEntry>;
-
-export type CountRead =
-  // The page's own length, for a list read as one page: page 1 is read, so a later page
-  // clamps to 1 as long as the read's limit is no larger than `pageSize`.
-  | 'length'
-  // A read of its own, for a filter the page headers ignore.
-  | Observable<SectionStatus<number>>;
 
 export type PagedCard = Pick<MediaCard, 'target'>;
 
@@ -58,7 +51,7 @@ export type PagedReading<E, C extends PagedCard> =
     pages: Readonly<{ current: number; total: number | undefined }>;
     itemCount: number | undefined;
     cover: ImageUrl | undefined;
-    // Once landed, the entries read: a page's or the whole list's, the hidden ones included.
+    // Once landed, a page's entries, the hidden ones included, or all a whole read's view shows.
     entries: ReadonlyArray<E> | undefined;
     meta: PageMeta | undefined;
   }>;
@@ -68,8 +61,8 @@ export type UsePagedItemsParams<E, P, C extends PagedCard> = {
   params: P;
   page: number;
   pageSize: number;
-  // The page headers when omitted.
-  countRead?: CountRead;
+  // For a filter the page headers ignore; the counts are the headers' when omitted.
+  countRead?: Observable<SectionStatus<number>>;
   toCard: (entry: E) => C;
   toCover: (entry: E) => ImageUrl;
   // No fade or hide when omitted.
@@ -161,43 +154,24 @@ function firstPageOf<E>(result: PageResult<E>) {
   return result.data?.pages.at(0);
 }
 
-type PageCountsParams = {
-  countRead: Exclude<CountRead, Observable<unknown>> | undefined;
-  pageSize: number;
-};
-
-function countsOfPage<E>(
-  result: PageResult<E>,
-  { countRead, pageSize }: PageCountsParams,
-): PageCounts {
-  const page = firstPageOf(result);
-
-  if (page === undefined) return NO_COUNTS;
-  if (countRead === undefined) return countsOfMeta(page.page);
-
-  return countsOfCount(page.entries.length, pageSize);
-}
-
-type WithCountsParams<E> = {
-  read: Observable<PageResult<E>>;
-  countRead: CountRead | undefined;
-  pageSize: number;
-};
+type WithCountsParams<E> =
+  & Pick<UsePagedItemsParams<E, unknown, PagedCard>, 'countRead' | 'pageSize'>
+  & { read: Observable<PageResult<E>> };
 
 // A page's own counts come in its emission, so no reading pairs a page with stale counts.
 function withCounts<E>(
   { read, countRead, pageSize }: WithCountsParams<E>,
 ): Observable<[PageResult<E>, PageCounts]> {
-  if (isObservable(countRead)) {
-    return combineLatest([
-      read,
-      countRead.pipe(map((status) => countsOfStatus(status, pageSize))),
-    ]);
+  if (countRead === undefined) {
+    return read.pipe(
+      map((result) => [result, countsOfMeta(firstPageOf(result)?.page)]),
+    );
   }
 
-  const counting = { countRead, pageSize };
-
-  return read.pipe(map((result) => [result, countsOfPage(result, counting)]));
+  return combineLatest([
+    read,
+    countRead.pipe(map((status) => countsOfStatus(status, pageSize))),
+  ]);
 }
 
 type ReadingParams<E, C extends PagedCard> = {
@@ -252,8 +226,7 @@ export function usePagedItems<E, P, C extends PagedCard>(
     replacePage,
   }: UsePagedItemsParams<E, P, C>,
 ): Observable<PagedReading<E, C>> {
-  const readPage = countRead === 'length' ? FIRST_PAGE : page;
-  const read = useInfiniteQuery(query({ ...params, page: readPage }));
+  const read = useInfiniteQuery(query({ ...params, page }));
   const counted = withCounts({ read, countRead, pageSize });
   const pageRead = counted.pipe(
     map(([result, counts]) => toPageRead({ result, counts, toCard, toCover })),

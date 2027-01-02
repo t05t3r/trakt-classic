@@ -30,6 +30,7 @@ import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
+import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { posterStackSources } from '$test/beds/media/posterStackSources.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
@@ -55,6 +56,7 @@ import { useProgressParams } from '$lib/features/progress/stores/useProgressPara
 import { servePaged } from '$test/beds/request/servePaged.ts';
 import { SILO_COMPLETE_ROW } from '$test/beds/request/SILO_COMPLETE_ROW.ts';
 import { watchedProgressRow } from '$test/beds/request/watchedProgressRow.ts';
+import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
@@ -193,15 +195,15 @@ describe('section: ProgressPage', () => {
   const renderListed = async () => {
     serveRows();
     const page = await renderPage({ follows: true });
-    // page.url is shared, so a second instance's write moves the page's eye.
-    const { setStates } = await renderStore(() =>
+    // page.url is shared, so a second instance's write moves the page's.
+    const { setStates, terms } = await renderStore(() =>
       useProgressParams(valueObservable(''))
     );
     await waitFor(() =>
       expect(rowTitles(page.container)).toEqual(['Silo', 'Devs'])
     );
 
-    return { ...page, setStates };
+    return { ...page, setStates, terms };
   };
 
   it('should title the document Progress', async () => {
@@ -311,6 +313,11 @@ describe('section: ProgressPage', () => {
         change: ({ setStates }: Listed) =>
           setStates(withEyeStates({ watched: 'hide' })),
         titles: ['Silo'],
+      },
+      {
+        name: 'a term taking a show off',
+        change: ({ terms }: Listed) => terms.set('dev'),
+        titles: ['Devs'],
       },
       {
         name: 'another sort',
@@ -430,6 +437,42 @@ describe('section: ProgressPage', () => {
         body: [SILO_ROW],
         text: EMPTY_SHOW,
       },
+      {
+        name: 'a term matching no show',
+        search: '?terms=lamb',
+        body: [SILO_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a term with no show to match',
+        search: '?terms=lamb',
+        body: [],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a term matching no show while hiding',
+        search: '?terms=lamb&hide_completed=true',
+        body: [DEVS_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'every match of a term complete while hiding',
+        search: '?terms=devs&hide_completed=true',
+        body: [SILO_ROW, DEVS_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a term that does not match the show of its own page',
+        search: `?terms=lamb&show=${SILO.id}`,
+        body: [SILO_ROW],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a term in a list holding no row',
+        search: `${LIST_SEARCH}&terms=silo`,
+        body: [SILO_ROW],
+        text: EMPTY_FILTERED,
+      },
     ])('should give its own copy for $name', async ({ search, body, text }) => {
       serveRows(body);
       // A movie that shares the show's id lists no show.
@@ -493,6 +536,54 @@ describe('section: ProgressPage', () => {
       await waitFor(() => expect(busy(container)).toBeNull());
       expect(rows(container)).toHaveLength(2);
     });
+  });
+
+  describe('the title filter', () => {
+    it('should drop the page in one replace, and list and count the matches', async () => {
+      stubClientRects();
+      serveRows([
+        SILO_ROW,
+        ...Array.from(
+          { length: PROGRESS_PAGE_SIZE },
+          (_, index) => devsNumbered(index),
+        ),
+      ]);
+      const { container, waitForLateRequests } = await renderPage({
+        search: '?page=2',
+        follows: true,
+      });
+      await waitFor(() => expect(rows(container)).toHaveLength(1));
+
+      await applyTerm('Filter by title', 'silo');
+
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Silo']));
+      await waitForLateRequests();
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${PROGRESS_PATH}?terms=silo`);
+      expect(countStat('show')).toHaveTextContent(/^1 show$/);
+      expect(countStat('Watched'))
+        .toHaveTextContent(/^40% Watched 4 \/ 10 episodes$/);
+    });
+
+    it.each([
+      { name: 'the watched view', filters: '' },
+      { name: 'the dropped view', filters: 'dropped' },
+    ])(
+      'should show every stat at zero on $name when a term matches nothing',
+      async ({ filters }) => {
+        servePaged({ url: DROPPED_URL, body: DroppedShowsResponseMock });
+        servePaged({ url: WATCHED_PROGRESS_URL, body: [SILO_ROW, DEVS_ROW] });
+        await renderPage({ filters, search: '?terms=lamb' });
+
+        await expectEmptyText(EMPTY_FILTERED);
+
+        expect(countStat('shows')).toHaveTextContent(/^0 shows$/);
+        expect(countStat('Watched'))
+          .toHaveTextContent(/^0% Watched 0 \/ 0 episodes$/);
+        expect(countStat('Time left to watch'))
+          .toHaveTextContent(/^0m Time left to watch 0 episodes$/);
+      },
+    );
   });
 
   describe('the show filter', () => {
@@ -969,6 +1060,18 @@ describe('section: ProgressPage', () => {
       {
         name: 'another state taking every dropped row off',
         search: '?hide=dropped',
+        dropped: [DEVS_DROPPED],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a term matching no dropped show',
+        search: '?terms=lamb',
+        dropped: [DEVS_DROPPED],
+        text: EMPTY_FILTERED,
+      },
+      {
+        name: 'a term matching no dropped show while hiding',
+        search: '?terms=silo&hide_completed=true',
         dropped: [DEVS_DROPPED],
         text: EMPTY_FILTERED,
       },

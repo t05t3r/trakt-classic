@@ -14,6 +14,10 @@ import {
   type PageParam,
   usePageParam,
 } from '$lib/features/view-params/stores/usePageParam.ts';
+import {
+  type TermsParam,
+  useTermsParam,
+} from '$lib/features/view-params/stores/useTermsParam.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 import {
   distinctUntilChanged,
@@ -28,6 +32,7 @@ export type RatingsParams = PageParam & {
   states: Observable<EyeStates>;
   // Every hidden state, since a Hide is made before the ratings are paged.
   hidden: Observable<EyeStates>;
+  terms: TermsParam;
   setType(type: RatingsTypeFilter): Promise<void>;
   setRating(rating: RatingFilter): Promise<void>;
   setStates(update: EyeUpdate): Promise<void>;
@@ -52,6 +57,7 @@ export function useRatingsParams(filters: Observable<string>): RatingsParams {
     rating: slots.pipe(map(({ rating }) => rating), distinctUntilChanged()),
     states,
     hidden,
+    terms: useTermsParam(),
     page,
     setType: (type) => pushSlot({ type }),
     setRating: (rating) => pushSlot({ rating }),

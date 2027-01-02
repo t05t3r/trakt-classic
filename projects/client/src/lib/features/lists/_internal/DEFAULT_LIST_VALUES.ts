@@ -8,5 +8,6 @@ export const DEFAULT_LIST_VALUES: ListItemsValues<never> = {
   type: null,
   genre: null,
   hidden: {},
+  term: '',
   page: FIRST_PAGE,
 };

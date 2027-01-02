@@ -115,7 +115,7 @@
   {/if}
   <!-- Kept with no stats in it, as it holds the row's layout. -->
   <div class="row-stats">
-    {@render stats?.()}
+    {@render stats?.($isFolded)}
   </div>
   {#if start}
     <OptionsGear

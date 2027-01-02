@@ -1,5 +1,6 @@
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
+import { toPageStatus } from '$lib/features/paging/_internal/toPageStatus.ts';
 import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
 import type {
   PagedCard,
@@ -7,7 +8,6 @@ import type {
   PagedRow,
 } from '$lib/features/paging/stores/usePagedItems.ts';
 import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 
 export type ToClientPageParams<T, E, C extends PagedCard> = {
   status: SectionStatus<ReadonlyArray<T>>;
@@ -20,9 +20,10 @@ export type ToClientPageParams<T, E, C extends PagedCard> = {
 export function toClientPage<T, E, C extends PagedCard>(
   { status, page, pageSize, toRow, toCover }: ToClientPageParams<T, E, C>,
 ): PagedReading<E, C> {
-  if (status.kind === 'loading' || status.kind === 'error') {
+  const shown = toPageStatus({ status, page, pageSize });
+  if (shown.kind === 'loading' || shown.kind === 'error') {
     return {
-      status,
+      status: shown,
       isEmptiedByHide: false,
       pages: { current: page, total: undefined },
       itemCount: undefined,
@@ -32,15 +33,15 @@ export function toClientPage<T, E, C extends PagedCard>(
     };
   }
 
-  const all = status.kind === 'ready' ? status.data : [];
-  const items = all.slice((page - 1) * pageSize, page * pageSize);
+  const itemCount = status.kind === 'ready' ? status.data.length : 0;
+  const items = shown.kind === 'ready' ? shown.data : [];
   const rows = items.map(toRow);
 
   return {
-    status: isEmpty(rows) ? { kind: 'empty' } : { kind: 'ready', data: rows },
+    status: shown.kind === 'ready' ? { kind: 'ready', data: rows } : shown,
     isEmptiedByHide: false,
-    pages: { current: page, total: toPageCount(all.length, pageSize) },
-    itemCount: all.length,
+    pages: { current: page, total: toPageCount(itemCount, pageSize) },
+    itemCount,
     cover: toFirstCover(items, toCover),
     entries: rows.map(({ entry }) => entry),
     meta: undefined,

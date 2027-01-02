@@ -4,27 +4,37 @@ import {
   LIST_TYPES,
   type ListDisplayType,
 } from '$lib/features/lists/LIST_TYPES.ts';
+import { useListEntries } from '$lib/features/lists/stores/_internal/useListEntries.ts';
 import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
 import { useWatchedCount } from '$lib/features/lists/stores/useWatchedCount.ts';
 import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import { toItemRuntime } from '$lib/features/lists/toItemRuntime.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
+import { matchesItemTerm } from '$lib/features/media-card/matchesItemTerm.ts';
 import { toFavoriteCard } from '$lib/features/media-card/toFavoriteCard.ts';
+import { toFavoritedInput } from '$lib/features/media-card/toFavoritedInput.ts';
 import {
   type ListItemCard,
   toListItemCard,
 } from '$lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
+import { isNarrowed } from '$lib/features/paging/isNarrowed.ts';
 import {
-  type PagedReading,
-  type PagedRow,
-  usePagedItems,
-  type UsePagedItemsParams,
+  type FilteredItems,
+  useFilteredItems,
+  type UseFilteredItemsParams,
+} from '$lib/features/paging/stores/useFilteredItems.ts';
+import type {
+  PagedReading,
+  PagedRow,
+  UsePagedItemsParams,
 } from '$lib/features/paging/stores/usePagedItems.ts';
 import { useWholeItems } from '$lib/features/paging/stores/useWholeItems.ts';
+import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import type { ListItem } from '$lib/requests/models/ListItem.ts';
 import type { ListRef } from '$lib/requests/models/ListRef.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
 import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
@@ -32,7 +42,6 @@ import { mediaFavoritesQuery } from '$lib/requests/queries/media/mediaFavoritesQ
 import { listGenreCountQuery } from '$lib/requests/queries/lists/listGenreCountQuery.ts';
 import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
 import { watchlistQuery } from '$lib/requests/queries/users/watchlistQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
 import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
 import { sum } from '$lib/utils/number/sum.ts';
@@ -50,6 +59,7 @@ export type ListItemsValues<T extends ListDisplayType> = Readonly<{
   type: T | null;
   genre: string | null;
   hidden: EyeStates;
+  term: string;
   page: number;
 }>;
 
@@ -58,12 +68,12 @@ export type ListItemsRow = PagedRow<ListEntry, ListItemCard>;
 type ListItemsReading =
   & Omit<PagedReading<ListEntry, ListItemCard>, 'entries' | 'meta'>
   & Readonly<{
-    // The runtime of the items read, a page or under a Hide the whole list, the hidden ones included.
+    // The runtime of a page's items, the hidden ones included, or of all a whole read's view shows.
     minutes: number | undefined;
-    // The whole List's runtime: the API's total where no filter applies, or a whole read's sum.
-    // Undefined while it may still land; null for none, as when a Hide empties Favorites.
+    // The whole list's runtime: the API's total with no filter, or what a term or a Hide leaves.
+    // Undefined while it may still land; null for none, as under a type or a genre alone.
     listMinutes: number | null | undefined;
-    // By type or genre; the eye's hide is `isEmptiedByHide`'s to tell.
+    // By type, genre or term; the eye's hide is `isEmptiedByHide`'s to tell.
     isFiltered: boolean;
   }>;
 
@@ -82,64 +92,59 @@ type UseListItemsParams = {
 };
 
 type Arm = {
-  // The reading's entries are the whole list, not one page of it.
-  isWhole: boolean;
   reading: Observable<PagedReading<ListEntry, ListItemCard>>;
-  // The API's total, which page 1 alone carries; null for a whole read, which sums its own.
-  // Undefined while page 1 may still land; null once it failed or landed without one.
+  // The API's total, which page 1 alone carries. Undefined while page 1 may still land; null
+  // once it failed or landed without one.
   totalRuntime: Observable<number | null | undefined>;
   watched: ListItems['watched'];
 };
 
 type ArmParams<E extends ListEntry, P> =
-  & Omit<
-    UsePagedItemsParams<E, P, ListItemCard>,
-    'pageSize' | 'states' | 'replacePage'
-  >
-  & {
-    // Reads the whole list to page what this Hide leaves; one page is read when omitted.
-    hidden?: EyeStates;
-  };
+  & Pick<UsePagedItemsParams<E, P, ListItemCard>, 'query' | 'params' | 'toCard'>
+  & { items: FilteredItems<E, ListItemCard> };
 
-type Paging = UseListItemsParams['params'];
-
-// The list's params carry a page stream too, so only these two reach the store.
 function useArm<E extends ListEntry, P>(
-  { hidden, countRead, ...arm }: ArmParams<E, P>,
-  { states, replacePage }: Paging,
+  { query, params, toCard, items: { reading, whole } }: ArmParams<E, P>,
 ): Arm {
-  const { query, params, toCard } = arm;
-  const read = { ...arm, pageSize: LIST_PAGE_SIZE, states, replacePage };
-
-  const watched: Arm['watched'] = (count) =>
-    useWatchedCount({
-      query,
-      params,
-      count,
-      toTarget: (entry) => toCard(entry).target,
-    });
-
-  // A whole read counts itself, and a count read nothing subscribes to sends no request.
-  if (hidden !== undefined) {
-    return {
-      isWhole: true,
-      reading: useWholeItems({ ...read, hidden }),
-      totalRuntime: of(null),
-      watched,
-    };
-  }
-
   return {
-    isWhole: false,
-    reading: usePagedItems({ ...read, countRead }),
+    reading,
+    // Nothing subscribes to it while a filter is on, so it sends no request then.
     totalRuntime: useInfiniteQuery(query({ ...params, page: FIRST_PAGE })).pipe(
       map(({ data, isPending }) =>
         toPaginatedMeta(data?.pages.at(0)?.page)?.listTotalRuntime ??
           (isPending ? undefined : null)
       ),
     ),
-    watched,
+    watched: (count) =>
+      useWatchedCount({
+        entries: whole ?? useListEntries({ query, params, count }),
+        count,
+        toTarget: (entry) => toCard(entry).target,
+      }),
   };
+}
+
+type Paging = UseListItemsParams['params'];
+
+// The list's params carry a page stream too, so only these two reach the store.
+function toView(
+  { page, term, hidden }: ListItemsValues<ListDisplayType>,
+  { states, replacePage }: Paging,
+) {
+  return {
+    page,
+    pageSize: LIST_PAGE_SIZE,
+    term,
+    states,
+    hidden,
+    replacePage,
+  };
+}
+
+function useItemsRead<E extends ListItem, P>(
+  read: UseFilteredItemsParams<E, P, ListItemCard>,
+): Arm {
+  return useArm({ ...read, items: useFilteredItems(read) });
 }
 
 // The grid and the watched count share these, so they share page 1.
@@ -162,29 +167,28 @@ type ItemsArmParams = {
 function useItemsArm({ values, paging, list }: ItemsArmParams): Arm {
   const params = toReadParams(values);
   const { type, filter } = params;
-  const hidden = isEmpty(Object.keys(values.hidden))
-    ? undefined
-    : values.hidden;
-  const arm = {
-    page: values.page,
-    hidden,
+  const read = {
+    ...toView(values, paging),
+    // A count read nothing subscribes to sends no request.
     countRead: filter === undefined ? undefined : useSnapshotStatus(
       listGenreCountQuery({ list, type, filter }),
       { select: (entries) => entries.length, isEmpty: (count) => count === 0 },
     ),
+    matches: matchesItemTerm,
     toCard: toListItemCard,
     toCover: toListItemCover,
   };
 
-  // useArm ties a query to its params, so each query takes a call of its own.
+  // A read ties a query to its params, so each query takes a call of its own.
   if (list === undefined) {
-    return useArm({ ...arm, query: watchlistQuery, params }, paging);
+    return useItemsRead({ ...read, query: watchlistQuery, params });
   }
 
-  return useArm(
-    { ...arm, query: listItemsQuery, params: { list, ...params } },
-    paging,
-  );
+  return useItemsRead({
+    ...read,
+    query: listItemsQuery,
+    params: { list, ...params },
+  });
 }
 
 // Shared with the Built-in row's fan, so its read keys the page's cache entry.
@@ -201,14 +205,34 @@ function useFavoritesArm(
   values: ListItemsValues<ListDisplayType>,
   paging: Paging,
 ): Arm {
-  return useArm({
+  const read = {
     query: mediaFavoritesQuery,
     params: toFavoritesReadParams(values),
-    page: values.page,
-    countRead: 'length',
     toCard: toFavoriteCard,
-    toCover: ({ item }) => item.cover.url.full,
-  }, paging);
+  };
+  // Page 1 holds every favourite. A Snapshot of its entry, which other views read too, would
+  // hold a write's wait after this page is left.
+  const favorites = useInfiniteQuery(
+    read.query({ ...read.params, page: FIRST_PAGE }),
+  ).pipe(
+    map((result) =>
+      toSectionStatus({
+        result,
+        select: ({ pages }) => pages.at(0)?.entries ?? [],
+      })
+    ),
+  );
+
+  return useArm({
+    ...read,
+    items: useWholeItems({
+      ...toView(values, paging),
+      items: favorites,
+      matches: (entry, term) => matchesItemTerm(toFavoritedInput(entry), term),
+      toCard: read.toCard,
+      toCover: ({ item }) => item.cover.url.full,
+    }),
+  });
 }
 
 function useListArm({ list, params, values }: UseListItemsParams): Arm {
@@ -224,23 +248,23 @@ function useListArm({ list, params, values }: UseListItemsParams): Arm {
   }
 }
 
-type ReadingParams = Pick<Arm, 'isWhole'> & {
+type ReadingParams = Readonly<{
   paged: PagedReading<ListEntry, ListItemCard>;
   isFiltered: boolean;
+  isSummed: boolean;
   total: number | null | undefined;
-};
+}>;
 
 function toReading(
-  { paged, isWhole, isFiltered, total }: ReadingParams,
+  { paged, isFiltered, isSummed, total }: ReadingParams,
 ): ListItemsReading {
   const { entries, meta: _, ...reading } = paged;
   const minutes = entries && sum(entries.map(toItemRuntime));
-  const pageTotal = reading.isEmptiedByHide ? null : total;
 
   return {
     ...reading,
     minutes,
-    listMinutes: isWhole ? total ?? minutes : pageTotal,
+    listMinutes: isSummed ? minutes : total,
     isFiltered,
   };
 }
@@ -249,9 +273,11 @@ export function useListItems(
   { list, params, values, totalRuntime }: UseListItemsParams,
 ): ListItems {
   const arm = useListArm({ list, params, values });
-  const isFiltered = values.type !== null || values.genre !== null;
-  // A filtered read holds only part of the List, so the List's total is not its runtime.
-  const total: Arm['totalRuntime'] = isFiltered
+  const isFiltered = values.type !== null || values.genre !== null ||
+    values.term !== '';
+  const isSummed = isNarrowed(values);
+  // The API's total is of the whole list, so any filter rules it out.
+  const total: Arm['totalRuntime'] = isFiltered || isSummed
     ? of(null)
     // Not known yet reads as none, so a List's summary never holds its stats back.
     : totalRuntime?.pipe(map((minutes) => minutes ?? null)) ?? arm.totalRuntime;
@@ -263,7 +289,7 @@ export function useListItems(
       total.pipe(distinctUntilChanged()),
     ]).pipe(
       map(([paged, $total]) =>
-        toReading({ paged, isWhole: arm.isWhole, isFiltered, total: $total })
+        toReading({ paged, isFiltered, isSummed, total: $total })
       ),
       shareReplay({ bufferSize: 1, refCount: true }),
     ),

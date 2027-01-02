@@ -3743,11 +3743,11 @@
     },
     "label_title_filter": {
       "default": "Filter by title",
-      "description": "Accessible name and tooltip of the button, and heading of its popover, that filters a person's credits by a search term."
+      "description": "Accessible name and tooltip of the button, and heading of its popover, that filters a page's items by their title: a person's credits, a list, the watchlist, the favorites, the ratings page or the progress page."
     },
     "text_title_filter_help": {
       "default": "Only display items with a title matching your search term.",
-      "description": "Help line in the popover that filters a person's credits, under its search field."
+      "description": "Help line in the popover that filters a page's items by their title, under its search field: the popover label_title_filter names."
     },
     "label_person_periods": {
       "default": "Credits by period",
@@ -4316,7 +4316,7 @@
     },
     "text_lists_empty_filtered": {
       "default": "Nothing matches these filters.",
-      "description": "Shown in place of a list's grid when its type or genre filter leaves no items, of the history page's grid when its type, genre or title filter leaves no plays and no date range is set, and of the ratings page's grid when its type or rating filter leaves no ratings, and of a title's People page's grid when the search term leaves nobody. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead. Also shown in place of the progress page's rows, in the dropped view when a hidden state empties it, and in the main view when a hidden state empties it and one other than Watched is hidden."
+      "description": "Shown in place of the grid of a list, the watchlist or the favorites when the type, genre or title filter leaves no items, of the history page's grid when its type or genre filter, or the one title it is narrowed to, leaves no plays and no date range is set, of the ratings page's grid when its type, rating or title filter leaves no ratings, of the progress page's rows when the title filter leaves none, in every view, of a title's People page's grid when the search term leaves nobody, and of a person's credits when their filters leave none. Also shown in place of the grid of a list, the ratings page, the search results page or a shows or movies list page, such as trending, when the eye menu hides every item and there is no other page, or the number of pages is not known; with other pages, text_lists_empty_filtered_page shows instead. Also shown in place of the progress page's rows, in the dropped view when a hidden state empties it, and in the main view when a hidden state empties it and one other than Watched is hidden."
     },
     "text_lists_empty_filtered_page": {
       "default": "Nothing on this page matches these filters.",

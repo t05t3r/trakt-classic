@@ -9,7 +9,7 @@ type PanelChoiceMenuFrame<K extends string> =
   & {
     // Never holds `allValue`.
     choices: ComponentProps<typeof ChoiceMenu<K>>['choices'];
-    // In the toolbar's row; in the phone's panel the menu always starts with its trigger.
+    // In the toolbar's row; in the gear's panel the menu always starts with its trigger.
     align?: ComponentProps<typeof ChoiceMenu<K>>['align'];
   };
 

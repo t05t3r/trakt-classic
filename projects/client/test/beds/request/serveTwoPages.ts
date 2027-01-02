@@ -23,16 +23,21 @@ function answerPage(
     : pagedResponse({ body: answer, pageCount: 2, ...meta });
 }
 
+// Returns the search params of each request it answered, in order.
 export function serveTwoPages(
   { url, first, second, listTotalRuntime }: ServeTwoPagesParams,
-) {
+): ReadonlyArray<URLSearchParams> {
+  const searches: URLSearchParams[] = [];
   server.use(
     http.get(url, ({ request }) => {
-      const page = new URL(request.url).searchParams.get('page') ?? '1';
+      const search = new URL(request.url).searchParams;
+      searches.push(search);
 
-      return page === '1'
+      return (search.get('page') ?? '1') === '1'
         ? answerPage(first, { listTotalRuntime })
         : answerPage(second, { page: 2 });
     }),
   );
+
+  return searches;
 }

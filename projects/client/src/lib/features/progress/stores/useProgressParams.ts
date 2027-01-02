@@ -26,6 +26,10 @@ import type {
   SortList,
   SortParam,
 } from '$lib/features/view-params/stores/useSortParam.ts';
+import {
+  type TermsParam,
+  useTermsParam,
+} from '$lib/features/view-params/stores/useTermsParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
 import {
   type SortFacts,
@@ -54,6 +58,7 @@ export type ProgressParams = PageParam & {
   states: Observable<EyeStates>;
   // Every hidden state, since each Hide is made before the rows are paged.
   hidden: Observable<EyeStates>;
+  terms: TermsParam;
   show: Observable<number | null>;
   list: Observable<ProgressListFilter | null>;
   // Both filters at once, null while neither applies.
@@ -143,6 +148,7 @@ export function useProgressParams(
     ),
     states,
     hidden,
+    terms: useTermsParam(),
     show: onWatchedView('show').pipe(map(toShow)),
     // Two values it cannot read both read null.
     list: onWatchedView('list').pipe(map(toList), distinctUntilChanged()),

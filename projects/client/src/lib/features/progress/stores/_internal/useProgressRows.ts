@@ -12,6 +12,7 @@ import {
   type PendingDropLookup,
   usePendingDrops,
 } from '$lib/features/media-actions/stores/usePendingDrops.ts';
+import { matchesItemTerm } from '$lib/features/media-card/matchesItemTerm.ts';
 import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
 import { partitionByDropped } from '$lib/features/progress/_internal/partitionByDropped.ts';
 import { sortProgressRows } from '$lib/features/progress/_internal/sortProgressRows.ts';
@@ -48,6 +49,8 @@ const dedupeShows = (rows: ReadonlyArray<WatchedShowProgress>) =>
 
 export type ProgressRowsValues = Readonly<{
   filters: ProgressFilters;
+  // Matched against the show's title alone; empty for none.
+  term: string;
   show: number | null;
   // Narrows the rows to the list's shows, and adds the ones never started.
   list: ProgressListFilter | null;
@@ -56,7 +59,7 @@ export type ProgressRowsValues = Readonly<{
 // Loading until the dropped list is known too, so a dropped show's row never shows and then leaves.
 function toRowsStatus(
   [rows, dropped, isPending, list]: ProgressRowsReads,
-  { filters, show }: Omit<ProgressRowsValues, 'list'>,
+  { filters, term, show }: Omit<ProgressRowsValues, 'list'>,
 ): NeverEmptyStatus<ReadonlyArray<CardedProgressEntry>> {
   const failed = toFailedStatus([rows, dropped, list]);
   if (failed) return failed;
@@ -70,7 +73,10 @@ function toRowsStatus(
   const listed = list.data === null
     ? rows.data
     : toListRows({ served: rows.data, list: list.data });
-  const shown = listed.filter((row) => show === null || row.show.id === show);
+  const shown = listed.filter((row) =>
+    (show === null || row.show.id === show) &&
+    matchesItemTerm({ type: 'show', show: row.show }, term)
+  );
   const partition = partitionByDropped({
     rows: shown,
     dropped: dropped.data,

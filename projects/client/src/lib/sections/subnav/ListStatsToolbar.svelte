@@ -26,6 +26,7 @@
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';
+  import TitleFilter from './TitleFilter.svelte';
 
   const SORT_LABELS: Record<SortBy, () => string> = {
     rank: m.button_text_sort_rank,
@@ -106,7 +107,7 @@
   });
 </script>
 
-<SubnavToolbar {host} {figures}>
+<SubnavToolbar foldAt="tabletSmallAndBelow" {host} {figures}>
   {#snippet start()}
     <TypeMenu
       value={$type}
@@ -161,6 +162,7 @@
     />
   {/snippet}
   {#snippet end()}
+    <TitleFilter terms={params.terms} />
     <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>
