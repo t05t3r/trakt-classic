@@ -119,6 +119,8 @@
     }
 
     .cover-title {
+      // Its own formatting root, so a long name in one box wraps beside the floated avatar, not under it.
+      display: flow-root;
       margin: var(--ni-0);
       padding-block-start: var(--cover-title-padding-block-start);
       font-size: var(--font-size-cover-title);
@@ -130,6 +132,7 @@
 
     .cover-name {
       @include inherited-link-style;
+      @include wrapping-link;
     }
 
     .cover-subtitle {

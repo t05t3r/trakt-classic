@@ -98,7 +98,7 @@
 
     .spoiler-content {
       /* It takes focus only from script, once the button leaves. */
-      @include fallback-focus-target;
+      @include no-focus-ring;
 
       &.is-blurred {
         @include spoiler-blur;

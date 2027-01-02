@@ -72,11 +72,6 @@
         var(--border-radius-l)
       );
 
-      // A pair whose other button overlaps this one sets it, to keep the focus ring whole.
-      &:focus-visible {
-        z-index: var(--dropdown-button-focus-layer, auto);
-      }
-
       .dropdown-button-prefix {
         @include control-fade;
 

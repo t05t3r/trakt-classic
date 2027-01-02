@@ -204,8 +204,7 @@
       --quick-icon-width-sm: var(--person-credit-action-size);
       --quick-icons-height-sm: var(--person-credit-action-size);
       --quick-actions-end-padding: var(--ni-0);
-      // Drawn inside the box, as its neighbours' rings are.
-      --card-community-rating-outline-offset: var(--ni-neg-1);
+      --quick-icons-start-radius: var(--border-radius-l);
       // As high as the box, which would cut a taller rating's focus ring.
       --line-height-stat-sm: var(--person-credit-action-size);
 
@@ -214,6 +213,11 @@
       border: var(--border-thickness-xxs) solid var(--color-control-border);
       border-radius: var(--border-radius-l);
       background: var(--color-surface-raised);
+
+      // A rating after the icons takes the box's end.
+      &:not(:has(:global(.trakt-card-community-rating))) {
+        --quick-icons-end-radius: var(--border-radius-l);
+      }
 
       @include for-tablet-sm-and-below {
         grid-column: 2;

@@ -50,6 +50,9 @@
     visibility: visible;
     transition: color var(--transition-default);
 
+    // Drawn inside the box, which starts at the window's edge.
+    @include inset-focus-ring;
+
     @include for-mouse {
       &:hover {
         color: var(--color-text-primary);

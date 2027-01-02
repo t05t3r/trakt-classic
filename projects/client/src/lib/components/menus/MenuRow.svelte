@@ -109,4 +109,13 @@
       height: var(--icon-size-menu-check);
     }
   }
+
+  // The control around the row has the focus, and the row, which holds the fill, draws the ring inside it.
+  :global(:focus-visible:has(> .trakt-menu-row)) {
+    @include no-focus-ring;
+  }
+
+  :global(:focus-visible) > .trakt-menu-row::after {
+    @include focus-ring-layer;
+  }
 </style>

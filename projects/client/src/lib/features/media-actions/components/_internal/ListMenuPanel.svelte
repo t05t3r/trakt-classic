@@ -187,11 +187,14 @@
             {/if}
           </ul>
         {/each}
-        {#if !unsettledLists && groups.length === 0}
-          <p class="list-menu-no-match">
-            {m.text_list_menu_no_match({ term: term.trim() })}
-          </p>
-        {/if}
+        <!-- Here before its line is, since a screen reader announces only a change in a status it knows. -->
+        <div role="status">
+          {#if !unsettledLists && groups.length === 0}
+            <p class="list-menu-no-match">
+              {m.text_list_menu_no_match({ term: term.trim() })}
+            </p>
+          {/if}
+        </div>
         {#if count.kind === 'error'}
           <div class="list-menu-error">
             <SectionError status={count} fallback={panel} />
@@ -206,7 +209,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-list-menu-panel {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     display: flex;
     flex-direction: column;

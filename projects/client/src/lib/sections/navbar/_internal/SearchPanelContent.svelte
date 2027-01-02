@@ -299,12 +299,12 @@
       overflow-wrap: anywhere;
     }
 
-    // The ring's room, where the panel scrolls a link to its edge.
+    // Room for a focused row's ring or the highlighted row's outline, where the panel scrolls the row to its edge.
     :global(.search-panel-target) {
-      scroll-margin-block: var(--ni-4);
+      scroll-margin-block: var(--focus-ring-room);
     }
 
-    // The focus stays in the field, so the row draws the ring it would have.
+    // The focus stays in the field, so the row takes the browser's outline as its mark.
     :global(.search-panel-target.is-highlighted) {
       background: var(--color-surface-raised);
       outline: auto;

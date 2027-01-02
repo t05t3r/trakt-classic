@@ -49,7 +49,7 @@
 
   .trakt-list-rows-frame {
     .list-rows-status {
-      @include fallback-focus-target;
+      @include no-focus-ring;
     }
   }
 </style>

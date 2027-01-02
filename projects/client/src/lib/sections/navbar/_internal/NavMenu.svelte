@@ -175,11 +175,15 @@
     .nav-menu-trigger {
       @include button-reset;
 
+      position: relative;
       display: grid;
       border-start-start-radius: var(--border-radius-l);
       border-start-end-radius: var(--border-radius-l);
       color: inherit;
       text-shadow: var(--text-shadow-on-image);
+
+      // Drawn inside the box, since the open panel covers what lies under it, and a phone's edge cuts its end.
+      @include inset-focus-ring;
 
       &[aria-expanded='true'] {
         background: var(--color-surface-menu);

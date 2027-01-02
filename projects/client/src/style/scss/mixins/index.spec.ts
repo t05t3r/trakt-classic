@@ -33,6 +33,18 @@ const CONTROL_FRAME = [
   'border-radius:var(--border-radius-l);',
 ];
 
+const FOCUS_RING_LAYER = [
+  'content:"";',
+  'position:absolute;',
+  'inset:var(--ni-0);',
+  'z-index:var(--layer-raised);',
+  'border-radius:inherit;',
+  'outline:var(--border-thickness-xs) solid var(--color-focus-ring);',
+  'outline-offset:var(--ni-neg-3);',
+  'box-shadow:inset 0 0 0 var(--focus-ring-room) var(--color-focus-ring-edge);',
+  'pointer-events:none',
+].join('');
+
 describe('style: mixins', () => {
   it('should apply for-short-viewport at heights up to and including 256px', async () => {
     expect(await includeMixin('for-short-viewport')).toBe(
@@ -271,38 +283,58 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should draw the outline given above the box, letting presses through', async () => {
-    expect(await compileRule('@include focus-ring-copy(auto);')).toBe(
+  it('should draw the focus ring outside the box, white with a black edge on both sides', async () => {
+    expect(await compileRule('@include focus-ring;')).toBe(
       [
-        'a{content:"";',
-        'position:absolute;',
-        'inset:var(--ni-0);',
-        'z-index:var(--layer-raised);',
-        'outline:auto;',
-        'pointer-events:none}',
+        'a{outline:var(--border-thickness-xs) solid var(--color-focus-ring);',
+        'outline-offset:var(--ni-1);',
+        'box-shadow:0 0 0 var(--focus-ring-room) var(--color-focus-ring-edge)}',
       ].join(''),
     );
   });
 
-  it('should draw the focus ring inside the box, rounded as the box, with a copy above the content', async () => {
+  it('should draw the focus ring as a layer inside the box it covers, rounded as the box, letting presses through', async () => {
+    expect(await compileRule('@include focus-ring-layer;')).toBe(
+      `a{${FOCUS_RING_LAYER}}`,
+    );
+  });
+
+  it('should draw the focus ring inside the box alone, with neither the outside ring nor its lift', async () => {
     expect(await compileRule('@include inset-focus-ring;')).toBe(
       [
-        'a:focus-visible{outline-offset:var(--ni-neg-1)}',
-        'a:focus-visible::after{content:"";',
-        'position:absolute;',
-        'inset:var(--ni-0);',
-        'z-index:var(--layer-raised);',
-        'outline:inherit;',
-        'pointer-events:none;',
-        'border-radius:inherit;',
-        'outline-offset:inherit}',
+        'a:focus-visible{outline:none;box-shadow:none;z-index:auto}',
+        `a:focus-visible::after{${FOCUS_RING_LAYER}}`,
       ].join(''),
     );
   });
 
-  it('should draw no focus ring on a fallback focus target', async () => {
-    expect(await compileRule('@include fallback-focus-target;')).toBe(
-      'a:focus{outline:none}',
+  it('should draw no part of the focus ring', async () => {
+    expect(await compileRule('@include no-focus-ring;')).toBe(
+      'a{outline:none;box-shadow:none}',
+    );
+  });
+
+  it("should hold the focus ring's room inside a box that clips, moving nothing around it", async () => {
+    expect(await compileRule('@include focus-ring-room;')).toBe(
+      [
+        'a{margin:var(--focus-ring-room-negative);',
+        'padding:var(--focus-ring-room)}',
+      ].join(''),
+    );
+  });
+
+  it("should hold the focus ring's room on the one side it is given", async () => {
+    expect(await compileRule('@include focus-ring-room(inline-end);')).toBe(
+      [
+        'a{margin-inline-end:var(--focus-ring-room-negative);',
+        'padding-inline-end:var(--focus-ring-room)}',
+      ].join(''),
+    );
+  });
+
+  it('should set a link that can wrap as one box, no wider than its container, which breaks a long word', async () => {
+    expect(await compileRule('@include wrapping-link;')).toBe(
+      'a{display:inline-block;max-inline-size:100%;overflow-wrap:anywhere}',
     );
   });
 
@@ -337,10 +369,11 @@ describe('style: mixins', () => {
     ).rejects.toThrow("Mixin doesn't accept a content block.");
   });
 
-  it('should set phone poster cells gutterless, with a divider before each even cell', async () => {
+  it("should set phone poster cells gutterless, with room for a title's focus ring and a divider before each even cell", async () => {
     expect(await compileRule("@include phone-poster-cells('.cell');")).toBe(
       [
         '@media(max-width: 767px){a .cell{padding-inline:var(--ni-0)}}',
+        '@media(max-width: 767px){a .cell{--poster-card-titles-padding: var(--focus-ring-room)}}',
         '@media(max-width: 767px){a .cell:nth-child(even){',
         '--poster-card-divider: var(--border-thickness-xxs) solid var(--color-border-subtle);',
         '--poster-card-divider-offset: var(--ni-neg-1)}}',
@@ -348,12 +381,17 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should set phone poster cells gutterless with no divider', async () => {
+  it("should set phone poster cells gutterless, with room for a title's focus ring and no divider", async () => {
     expect(
       await compileRule(
         "@include phone-poster-cells('.cell', $divider: false);",
       ),
-    ).toBe('@media(max-width: 767px){a .cell{padding-inline:var(--ni-0)}}');
+    ).toBe(
+      [
+        '@media(max-width: 767px){a .cell{padding-inline:var(--ni-0)}}',
+        '@media(max-width: 767px){a .cell{--poster-card-titles-padding: var(--focus-ring-room)}}',
+      ].join(''),
+    );
   });
 
   it("should set a heading's lead glyph at the width it is given, on the heading's line", async () => {
@@ -472,7 +510,7 @@ describe('style: mixins', () => {
       box: '--box',
     },
   ])(
-    'should hang the box of a control that is its icon alone past $scenario',
+    'should hang the box of a control that is its icon alone past $scenario, with its focus ring inside it on phones',
     async ({ args, room, box }) => {
       expect(await compileRule(`@include hanging-icon-control${args};`)).toBe(
         [
@@ -483,6 +521,9 @@ describe('style: mixins', () => {
           `width:var(${box});height:var(${box});`,
           'border-radius:var(--border-radius-l);',
           `margin:calc((var(${room}) - var(${box}))/2)}`,
+          '@media(max-width: 767px){a{position:relative}',
+          'a:focus-visible{outline:none;box-shadow:none;z-index:auto}',
+          `a:focus-visible::after{${FOCUS_RING_LAYER}}}`,
         ].join(''),
       );
     },

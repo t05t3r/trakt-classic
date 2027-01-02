@@ -25,6 +25,21 @@ textarea {
   font: inherit;
 }
 
+// Lifted, so no neighbour covers the ring; the margin keeps it whole where a scroll brings the focus into view.
+// `:where` adds no weight, so a component's scoped class still outranks the rule.
+:focus-visible:where(:not([role='dialog'], [role='menu'])) {
+  @include focus-ring;
+
+  scroll-margin: var(--focus-ring-room);
+  z-index: var(--layer-base);
+}
+
+// Not controls: a press on their empty parts focuses them, and they keep their own shadow and layer.
+[role='dialog']:focus-visible,
+[role='menu']:focus-visible {
+  outline: none;
+}
+
 h1,
 h2,
 h3,

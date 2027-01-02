@@ -311,7 +311,8 @@ describe('component: SummaryHero', () => {
   });
 
   describe('an episode', () => {
-    it('should link the episode number with its title', () => {
+    // The part is drawn over the link's focus ring, whose edge would cover any text beside it.
+    it('should link the episode number with its title, all in one part that leaves the names of the link and the heading as they are', () => {
       render(SummaryHero, {
         props: {
           backdrop: BACKDROP,
@@ -322,10 +323,15 @@ describe('component: SummaryHero', () => {
         },
       });
 
-      const link = within(screen.getByRole('heading', { level: 1 }))
-        .getByRole('link');
+      const heading = screen.getByRole('heading', { level: 1 });
+      const link = within(heading).getByRole('link');
       expect(link).toHaveTextContent(/^4x01 The Arrival$/);
       expect(link).toHaveAttribute('href', '/shows/from/seasons/4/episodes/1');
+      expect(link.children).toHaveLength(1);
+      expect(link.firstElementChild).toHaveClass('hero-link-text');
+      expect(link.firstElementChild?.textContent).toBe(link.textContent);
+      expect(link).toHaveAccessibleName('4x01 The Arrival');
+      expect(heading).toHaveAccessibleName('4x01 The Arrival 2026');
     });
 
     it('should title the page with the episode number before its title', () => {

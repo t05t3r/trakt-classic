@@ -110,6 +110,8 @@
     @include for-mobile {
       overflow: hidden;
 
+      @include focus-ring-room;
+
       // The section clips its overflow here, so the chart keeps to its box.
       .minutes-row {
         margin-inline: var(--ni-0);

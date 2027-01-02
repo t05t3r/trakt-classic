@@ -64,13 +64,6 @@
         inset-block: var(--ni-neg-20) var(--ni-neg-1);
         inset-inline: var(--gutter-half-negative);
       }
-
-      // The browser's auto ring bulges around the text, taller than this tight line.
-      &:focus-visible {
-        outline-width: var(--border-thickness-xs);
-        outline-style: solid;
-        outline-offset: var(--ni-2);
-      }
     }
 
     :global(.date-divider-glyph) {

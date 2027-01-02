@@ -94,6 +94,11 @@
       font-weight: var(--font-weight-heading);
     }
 
+    .title-link,
+    .episode-link {
+      @include wrapping-link;
+    }
+
     .title-link {
       @include inherited-link-style;
 

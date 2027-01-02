@@ -96,7 +96,6 @@
     );
 
     @include menu-panel-look;
-    @include fallback-focus-target;
 
     box-sizing: border-box;
     min-width: var(--dropdown-min-width);

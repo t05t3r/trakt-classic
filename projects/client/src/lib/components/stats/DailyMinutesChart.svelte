@@ -236,6 +236,8 @@
       position: absolute;
       inset-block: var(--ni-0);
       inset-inline-start: var(--ni-0);
+      // Over the focused column, whose lifted ring would cross the tooltip's text.
+      z-index: var(--layer-raised);
       width: var(--ni-0);
       pointer-events: none;
       transform: translate(var(--tooltip-x), var(--tooltip-y));

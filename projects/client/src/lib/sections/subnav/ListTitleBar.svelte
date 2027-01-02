@@ -36,6 +36,7 @@
 
     .list-title-link {
       @include inherited-link-style;
+      @include wrapping-link;
     }
   }
 </style>

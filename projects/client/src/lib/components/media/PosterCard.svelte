@@ -176,11 +176,6 @@
       display: contents;
     }
 
-    .title-link:focus-visible,
-    .show-link:focus-visible {
-      outline-offset: var(--ni-neg-1);
-    }
-
     // Hooks a grid sets to draw a divider before the poster and its strip.
     .poster,
     .poster-strip {
@@ -205,6 +200,12 @@
       display: flow-root;
       margin-block-end: var(--ni-5);
       text-align: center;
+    }
+
+    // Room for a title link's focus ring, which a grid sets where its cells have no padding.
+    // A person's name shows its ring on the headshot.
+    &:not([data-type='person']) .titles {
+      padding-inline: var(--poster-card-titles-padding, var(--ni-0));
     }
 
     .card-progress {
@@ -276,11 +277,6 @@
         font-weight: var(--font-weight-heading);
       }
 
-      // The ring drawn on the headshot takes this colour.
-      .poster {
-        color: inherit;
-      }
-
       // No part of a person's card changes under a hover.
       .title-link:hover {
         text-decoration: none;
@@ -288,13 +284,11 @@
 
       // The name is the one tab stop, and its ring shows on the headshot.
       .title-link:focus-visible {
-        outline: none;
+        @include no-focus-ring;
       }
 
       &:has(.title-link:focus-visible) .poster::after {
-        @include focus-ring-copy(auto);
-
-        outline-offset: var(--ni-neg-1);
+        @include focus-ring-layer;
       }
     }
   }

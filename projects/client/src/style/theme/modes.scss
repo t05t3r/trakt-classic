@@ -46,6 +46,9 @@
   --color-prev-next-disabled: var(--shade-760);
   --color-link: var(--purple-300);
   --color-toggle-selected: var(--color-link);
+  // Ours, not a value of Classic.
+  --color-focus-ring: var(--shade-10);
+  --color-focus-ring-edge: var(--shade-930);
   --color-border: var(--shade-760);
   --color-border-subtle: var(--shade-850);
   --color-border-strong: var(--shade-640);
@@ -361,6 +364,9 @@
   --gutter-half: var(--ni-10);
   --gutter-half-negative: var(--ni-neg-10);
   --gutter: var(--ni-20);
+  // Ours, not a value of Classic: a line of 2 between two edges of 1.
+  --focus-ring-room: var(--ni-4);
+  --focus-ring-room-negative: var(--ni-neg-4);
   --page-min-height: 100vh;
   --grid-column-count: 12;
   // 60 = lcm(12, 5), so five-up spans land on the 12-column grid's tracks.

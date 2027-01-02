@@ -204,11 +204,7 @@
     .row-show-link {
       @include inherited-link-style;
 
-      position: relative;
       color: var(--color-text-secondary);
-
-      // Drawn inside the box, which the ellipsis clips.
-      @include inset-focus-ring;
     }
 
     .row-year {

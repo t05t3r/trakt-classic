@@ -121,7 +121,7 @@
     &.is-blocked,
     &.is-inert {
       // The side icons keep their own cursor, so only the main button takes the blocked one.
-      @include blocked-control(':has(:focus-visible)', $cursor: null);
+      @include blocked-control(':has(:global(:focus-visible))', $cursor: null);
     }
 
     @include for-mouse {
@@ -146,8 +146,15 @@
       display: flex;
       flex: 1;
       min-width: var(--ni-0);
+      // The frame's corners, which the focus ring follows, but square beside the side strip.
+      border-radius: inherit;
       color: inherit;
       text-align: start;
+
+      &:has(+ .action-button-side) {
+        border-start-end-radius: var(--border-radius-none);
+        border-end-end-radius: var(--border-radius-none);
+      }
     }
 
     &.is-blocked .action-button-main,

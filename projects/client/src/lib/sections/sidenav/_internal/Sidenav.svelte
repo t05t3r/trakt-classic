@@ -229,6 +229,18 @@
         flex: none;
         margin-inline-start: var(--ni-neg-10);
         padding-inline: var(--ni-10) var(--sidenav-caret-gap);
+
+        // The screen's edge would cut a ring outside it.
+        @include for-desktop-and-below {
+          position: relative;
+
+          @include inset-focus-ring;
+
+          // The box starts this far off screen, so the ring starts at the edge.
+          &:focus-visible::after {
+            inset-inline-start: var(--ni-2);
+          }
+        }
       }
     }
 

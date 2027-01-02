@@ -40,8 +40,6 @@
 
     &:focus-visible {
       --menu-row-fill: var(--color-menu-fill-raised);
-
-      outline: none;
     }
 
     @include for-mouse {

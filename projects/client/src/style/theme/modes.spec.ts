@@ -2,26 +2,14 @@ import metacriticHighLogo from '$lib/assets/ratings/metacritic-high.svg?raw';
 import metacriticLowLogo from '$lib/assets/ratings/metacritic-low.svg?raw';
 import metacriticMediumLogo from '$lib/assets/ratings/metacritic-medium.svg?raw';
 import posterFile from '$lib/assets/placeholders/poster.svg?raw';
+import { compileStyle } from '$test/beds/css/compileStyle.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { compileAsync } from 'sass-embedded';
 import { describe, expect, it } from 'vitest';
 
 const STYLE_ROOT = join(import.meta.dirname, '..');
 
-const compileModes = async () => {
-  const { css } = await compileAsync(join(import.meta.dirname, 'modes.scss'), {
-    importers: [{
-      findFileUrl: (url) =>
-        url.startsWith('$style/')
-          ? pathToFileURL(join(STYLE_ROOT, url.slice('$style/'.length)))
-          : null,
-    }],
-  });
-
-  return css;
-};
+const compileModes = () => compileStyle('theme/modes.scss');
 
 const METACRITIC_LOGOS = [
   ['high', metacriticHighLogo],
@@ -73,6 +61,16 @@ const rootAndMedia = (css: string) => {
 };
 
 describe('style: modes', () => {
+  it('should draw the focus ring white between black edges, in 4px of room, at every width', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--color-focus-ring: var(--shade-10);');
+    expect(root).toContain('--color-focus-ring-edge: var(--shade-930);');
+    expect(root).toContain('--focus-ring-room: var(--ni-4);');
+    expect(root).toContain('--focus-ring-room-negative: var(--ni-neg-4);');
+    expect(media).not.toContain('focus-ring');
+  });
+
   it("should set the list subnav at Classic's description surface", async () => {
     const root = rootBlock(await compileModes());
 

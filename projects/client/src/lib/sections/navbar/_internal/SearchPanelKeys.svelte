@@ -115,7 +115,7 @@
       display: flex;
       margin-inline-start: auto;
 
-      // The ring's room, taken back so the button moves nothing around it.
+      // A larger press area, taken back by the margin so the button moves nothing around it.
       :global(.key-hint) {
         @include button-reset;
 

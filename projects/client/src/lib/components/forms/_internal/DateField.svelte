@@ -46,13 +46,15 @@
     }
 
     .date-field-input {
+      // The box's glow stands in for it.
+      @include no-focus-ring;
+
       box-sizing: border-box;
       inline-size: 100%;
       min-inline-size: var(--ni-0);
       padding: var(--ni-0);
 
       border: none;
-      outline: none;
       background: transparent;
       color: var(--color-text-tertiary);
       font-size: var(--font-size-field);

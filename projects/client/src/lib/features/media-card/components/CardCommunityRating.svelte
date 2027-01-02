@@ -111,13 +111,15 @@
   .trakt-card-community-rating {
     @include button-reset;
 
+    position: relative;
     display: flex;
     color: inherit;
 
-    &:focus-visible {
-      // A hook for a caller whose box would cut the ring.
-      outline-offset: var(--card-community-rating-outline-offset, var(--ni-0));
-    }
+    // Keeps the figure clear of the ring inside the box.
+    @include focus-ring-room(inline);
+
+    // Drawn inside the box, since a credit row's box and a strip at the screen's edge would cut it.
+    @include inset-focus-ring;
 
     &.is-blocked,
     &.is-inert {

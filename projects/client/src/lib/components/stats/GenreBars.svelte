@@ -95,7 +95,8 @@
 
   .trakt-genre-bars {
     display: flex;
-    padding-block: var(--genre-bars-padding-block-start) var(--ni-50);
+    // The end holds the counts under a bar and the last one's focus ring, which the box clips.
+    padding-block: var(--genre-bars-padding-block-start) var(--ni-54);
     overflow-x: auto;
     overflow-y: hidden;
 
@@ -137,7 +138,7 @@
       inset-inline-start: var(--ni-0);
       inset-block-end: 100%;
       padding-block: var(--ni-2);
-      padding-inline: var(--ni-4) var(--ni-0);
+      padding-inline-start: var(--ni-4);
       border-inline-start: var(--border-thickness-xxs) solid
         var(--genre-bar-color);
       color: var(--color-genre-label);
@@ -148,6 +149,9 @@
       text-align: start;
       text-transform: uppercase;
       transition: color var(--transition-default);
+
+      // Holds a count's focus ring, which the scroller would cut after the last bar, and a name wraps where it did.
+      @include focus-ring-room(inline-end);
     }
 
     .genre-bar[data-label='below'] .genre-label {
@@ -194,6 +198,16 @@
       .genre-counts {
         color: var(--color-genre-count-hover);
       }
+    }
+
+    // Dimmed, the bars after it would lie over a count wider than its own bar, and over its focus ring.
+    .genre-bar:focus-within {
+      z-index: var(--layer-base);
+    }
+
+    // A last label as wide as its bar ends its own ring room past it, which would let the row scroll.
+    @include for-tablet-sm-and-above {
+      @include focus-ring-room(inline-end);
     }
 
     @include for-mobile {

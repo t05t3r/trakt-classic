@@ -1,13 +1,10 @@
-import { join } from 'node:path';
-import { compileAsync } from 'sass-embedded';
+import { compileStyle } from '$test/beds/css/compileStyle.ts';
 import { describe, expect, it } from 'vitest';
 
 const RULE = /([^{}]+)\{([^{}]*)\}/g;
 
 const propertiesDeclaredOn = async (selector: string) => {
-  const { css } = await compileAsync(join(import.meta.dirname, 'index.scss'), {
-    style: 'compressed',
-  });
+  const css = await compileStyle('typography/index.scss', 'compressed');
 
   return [...css.matchAll(RULE)]
     .filter(([, selectors = '']) =>

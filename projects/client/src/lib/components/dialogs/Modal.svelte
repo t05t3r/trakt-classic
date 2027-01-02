@@ -102,9 +102,9 @@
       min-block-size: 0;
       // Here, not on the box, so the scroller doesn't clip a focus ring at its inline edge.
       padding-inline: var(--modal-padding-inline);
-      // Room for a last field's glow, given back so that nothing after the scroller moves.
-      padding-block-end: var(--ni-10);
-      margin-block-end: var(--ni-neg-10);
+      // Room for a first field's focus ring and a last field's glow, given back so that nothing around the scroller moves.
+      padding-block: var(--focus-ring-room) var(--ni-10);
+      margin-block: var(--focus-ring-room-negative) var(--ni-neg-10);
       overflow-y: auto;
     }
 
@@ -124,6 +124,9 @@
       :global(.trakt-dialog-close) {
         top: 0;
         inset-inline-end: 0;
+
+        // In the box's corner, where the scroller would cut a ring outside it.
+        @include inset-focus-ring;
       }
 
       :global(.modal-body) {

@@ -159,7 +159,7 @@
   // Its caller sets `--options-row-gap`, `--options-panel-padding-top` and
   // `--options-dot-ring-color`, the colour of the surface under the row.
   .trakt-options-row {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     // As tall as a start's dropdowns, so it keeps its height with no start or while loading.
     display: flex;

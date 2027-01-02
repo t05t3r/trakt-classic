@@ -70,6 +70,11 @@
           opacity: var(--neighbour-link-opacity-hover);
         }
       }
+
+      // In full, since the link's opacity would dim its focus ring too.
+      &:focus-visible {
+        opacity: 1;
+      }
     }
 
     // A lone next link still sits at the end, its glyph against its outer edge.

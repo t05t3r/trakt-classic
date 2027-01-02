@@ -35,9 +35,15 @@
 {/if}
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   :global(.trakt-menu-item) {
-    outline: none;
     cursor: pointer;
+  }
+
+  // The class alone would only tie with the global ring.
+  :global(.trakt-menu-item:focus-visible) {
+    @include no-focus-ring;
   }
 
   // The content reads the fill, so it can inset it.

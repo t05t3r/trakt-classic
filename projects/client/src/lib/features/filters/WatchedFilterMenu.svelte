@@ -142,6 +142,7 @@
 
     // Its fill starts before the label, so the label stays in line with the rows' below.
     .eye-show-all {
+      position: relative;
       display: flex;
       align-items: center;
       height: var(--control-height);
@@ -161,7 +162,7 @@
     }
 
     .eye-toggle {
-      // Holds the hidden name in place, so it adds nothing to the menu's scroll height.
+      // Holds the focus ring, and keeps the hidden name from adding to the menu's scroll height.
       position: relative;
       display: flex;
       align-items: center;
@@ -183,5 +184,11 @@
     :global([aria-checked='true'] .eye-toggle) {
       color: var(--color-toggle-selected);
     }
+  }
+
+  // The menu item around each has the focus.
+  :global(:focus-visible) > .eye-show-all::after,
+  :global(:focus-visible) > .eye-toggle::after {
+    @include focus-ring-layer;
   }
 </style>

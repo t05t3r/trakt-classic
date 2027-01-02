@@ -41,7 +41,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-comment-cards {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     margin-block-start: var(--ni-20);
   }

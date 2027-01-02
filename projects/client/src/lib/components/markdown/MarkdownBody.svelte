@@ -77,9 +77,11 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-markdown-body {
-    // The ring's room, where the browser scrolls to the focus, and the fixed navbar's.
+    // The fixed navbar's room and the focus ring's, where the browser scrolls up to the focus.
     :global(:focus) {
-      scroll-margin-block: calc(var(--header-height) + var(--ni-4)) var(--ni-4);
+      scroll-margin-block-start: calc(
+        var(--header-height) + var(--focus-ring-room)
+      );
     }
 
     .markdown-block {

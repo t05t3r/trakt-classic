@@ -130,14 +130,32 @@
 </div>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-up-next-section {
     .up-next-progress {
       display: block;
     }
 
-    // Drawn inside the box, so a cell at the viewport's edge keeps the ring on screen.
-    .up-next-progress:focus-visible {
-      outline-offset: var(--ni-neg-1);
+    // The bar runs to the screen's edge and is too low for a ring inside it, so its ring starts short of both ends.
+    @include for-mobile {
+      .up-next-progress {
+        position: relative;
+
+        &:focus-visible {
+          @include no-focus-ring;
+
+          &::after {
+            @include focus-ring;
+
+            content: '';
+            position: absolute;
+            inset-block: var(--ni-0);
+            inset-inline: var(--focus-ring-room);
+            pointer-events: none;
+          }
+        }
+      }
     }
   }
 </style>

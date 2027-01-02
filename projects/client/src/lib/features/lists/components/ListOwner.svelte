@@ -76,12 +76,8 @@
     }
 
     .owner-avatar-link {
-      position: relative;
       display: block;
       border-radius: var(--border-radius-round);
-
-      // Drawn inside the box, round as the avatar that clips it.
-      @include inset-focus-ring;
     }
   }
 </style>

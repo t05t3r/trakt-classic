@@ -117,6 +117,6 @@
   }
 
   .trakt-calendar-week {
-    @include fallback-focus-target;
+    @include no-focus-ring;
   }
 </style>

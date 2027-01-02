@@ -41,7 +41,7 @@
       flex-grow: 1;
       isolation: isolate;
 
-      @include fallback-focus-target;
+      @include no-focus-ring;
     }
 
     /* Only an error page grows to fill the main area, so no other page's flow changes. */

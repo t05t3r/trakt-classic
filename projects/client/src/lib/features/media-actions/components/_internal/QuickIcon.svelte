@@ -61,6 +61,7 @@
     --pending-spinner-size: var(--quick-icon-glyph-size);
     --pending-spinner-stroke: var(--icon-stroke-strip);
 
+    position: relative;
     display: grid;
     place-items: center;
     width: var(--quick-icon-slot-width);
@@ -84,8 +85,17 @@
     }
 
     // Drawn inside the box, so a strip at the viewport's edge keeps the ring on screen.
-    &:focus-visible {
-      outline-offset: var(--ni-neg-1);
+    @include inset-focus-ring;
+
+    // Hooks a box that clips its strip at rounded corners sets, so the ring at each end follows them.
+    &:first-child {
+      border-start-start-radius: var(--quick-icons-start-radius, var(--ni-0));
+      border-end-start-radius: var(--quick-icons-start-radius, var(--ni-0));
+    }
+
+    &:last-child {
+      border-start-end-radius: var(--quick-icons-end-radius, var(--ni-0));
+      border-end-end-radius: var(--quick-icons-end-radius, var(--ni-0));
     }
 
     &.is-selected {

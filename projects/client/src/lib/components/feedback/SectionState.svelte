@@ -64,7 +64,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-section-state {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     .section-state-header {
       display: flex;

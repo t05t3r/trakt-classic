@@ -134,18 +134,16 @@
     color: var(--color-text-primary);
 
     .ratings-frame {
-      box-sizing: border-box;
       height: var(--ratings-bar-height);
-      padding-block-start: var(--ni-15);
       overflow: hidden;
     }
 
-    // The padding holds the scrollbar below the frame's clipped edge.
+    // The end padding holds the scrollbar below the frame's clipped edge, the start one a focus ring, which the row clips.
     .ratings-row {
       display: flex;
       align-items: flex-start;
       overflow-x: auto;
-      padding-block-end: var(--ni-30);
+      padding-block: var(--ni-15) var(--ni-30);
       margin-block-end: var(--ni-neg-30);
 
       @include summary-info-column;
@@ -243,13 +241,10 @@
     @include for-mobile {
       border-block-start: var(--ni-1) solid var(--color-border-ratings-bar);
 
-      .ratings-frame {
-        padding-block-start: var(--ni-10);
-      }
-
       .ratings-row {
         flex-direction: column;
         align-items: stretch;
+        padding-block-start: var(--ni-10);
       }
 
       .ratings-stats {

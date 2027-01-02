@@ -40,7 +40,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-status-frame {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     // The content brings its own gaps; a state stands in for it, so it takes this one.
     &.has-margin {

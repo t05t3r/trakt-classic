@@ -92,7 +92,7 @@
     @include section-surface;
 
     .list-items-body {
-      @include fallback-focus-target;
+      @include no-focus-ring;
     }
 
     .list-items-state {

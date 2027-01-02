@@ -86,6 +86,10 @@ const openSearch = async () => {
   await waitFor(() => expect(field()).toHaveFocus());
 };
 
+// The menu holds a second status, for its no-match line, outside the rows.
+const loadingStatus = (menu: HTMLElement) =>
+  within(within(menu).getByRole('list')).getByRole('status');
+
 const trigger = () => screen.findByRole('button', { name: 'Lists' });
 const dialog = () => screen.queryByRole('dialog', { name: 'Add to lists' });
 
@@ -267,7 +271,7 @@ describe('component: ListMenu', () => {
 
       expect(screen.getAllByRole('checkbox')).toEqual([watchlistRow()]);
       expect(pendingSpinnersOf(menu)).toHaveLength(0);
-      const status = within(menu).getByRole('status');
+      const status = loadingStatus(menu);
       expect(follows(watchlistRow(), status)).toBe(true);
       expect(watchlistRow()).not.toContainElement(status);
       expect(status).toHaveTextContent('Loading lists…');
@@ -604,6 +608,19 @@ describe('component: ListMenu', () => {
       },
     );
 
+    // A screen reader announces only what changes in a status it already knows.
+    it('should say that no list matches in the status it holds while some do', async () => {
+      const menu = await openSearched('w');
+      const status = within(menu).getByRole('status');
+      expect(rowNames()).toEqual(['Watchlist', 'Watch next']);
+      expect(status).toBeEmptyDOMElement();
+
+      await userEvent.keyboard('estern');
+      expect(screen.queryAllByRole('checkbox')).toEqual([]);
+      expect(status).toBeInTheDocument();
+      expect(status).toHaveTextContent('No list matches “western”.');
+    });
+
     it('should say that no list matches, and bring every list back as it closes', async () => {
       const menu = await openSearched('western ');
 
@@ -641,8 +658,7 @@ describe('component: ListMenu', () => {
       await userEvent.keyboard('western');
 
       expect(screen.queryAllByRole('checkbox')).toEqual([]);
-      expect(within(menu).getByRole('status'))
-        .toHaveTextContent('Loading lists…');
+      expect(loadingStatus(menu)).toHaveTextContent('Loading lists…');
       expect(menu).not.toHaveTextContent('No list matches');
     });
 

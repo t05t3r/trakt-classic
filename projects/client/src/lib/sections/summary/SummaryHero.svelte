@@ -79,7 +79,9 @@
           <!-- No whitespace between the year and the chip: the chip's margin is the whole gap. -->
           <h1 class="hero-title" data-variant={sxe ? 'episode' : undefined}>
             {#if titleHref}
-              <a class="hero-link" href={resolve(titleHref)}>{@render titleText()}</a>
+              <a class="hero-link" href={resolve(titleHref)}>
+                <span class="hero-link-text">{@render titleText()}</span>
+              </a>
             {:else}
               {@render titleText()}
             {/if}
@@ -161,6 +163,13 @@
       @include tinted-link-style(var(--color-accent));
 
       color: inherit;
+    }
+
+    // Inline, so the year follows on the title's last line. The link is lifted over the phone poster's shadow,
+    // and its text over its own focus ring, which would cover the letters of a wrapped title.
+    .hero-link,
+    .hero-link-text {
+      position: relative;
     }
 
     .hero-title {

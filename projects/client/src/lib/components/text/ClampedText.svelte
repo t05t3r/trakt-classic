@@ -110,6 +110,8 @@
       &.is-clamped {
         max-height: var(--clamp-max-height);
         overflow: hidden;
+
+        @include focus-ring-room;
       }
     }
 
@@ -126,6 +128,11 @@
         var(--clamp-shade-color, var(--color-background))
       );
       pointer-events: none;
+    }
+
+    // It would cover the focus ring of a link in the last lines.
+    .clamped-content:has(:global(:focus-visible)) .clamped-shade {
+      display: none;
     }
 
     .read-more-button {

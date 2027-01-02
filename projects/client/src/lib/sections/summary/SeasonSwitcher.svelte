@@ -75,9 +75,10 @@
       flex: 1;
       min-width: 0;
       min-height: var(--line-height-switcher);
-      margin: var(--ni-0);
-      padding: var(--ni-0);
       list-style: none;
+
+      // In place of the list's own margin and padding.
+      @include focus-ring-room;
     }
 
     .switcher-entry {

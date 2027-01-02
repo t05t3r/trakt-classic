@@ -158,6 +158,8 @@
       position: absolute;
       inset-block-end: var(--art-caption-inset-block);
       inset-inline-start: var(--art-caption-inset-inline);
+      // Room for a title link's focus ring: padding, not an inset, so the box stays as narrow as its text.
+      padding-inline-end: var(--focus-ring-room);
     }
 
     &[data-show-line='phone'] .show-title {
@@ -194,6 +196,11 @@
     .card-title {
       color: var(--color-text-primary);
       font-size: var(--font-size-card-title-lg);
+    }
+
+    .show-link,
+    .title-link {
+      @include wrapping-link;
     }
 
     .show-link {

@@ -132,6 +132,7 @@
 
     .list-row-name-link {
       @include inherited-link-style;
+      @include wrapping-link;
     }
 
     .list-row-tags {

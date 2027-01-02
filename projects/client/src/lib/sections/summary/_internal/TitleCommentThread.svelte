@@ -116,7 +116,7 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-title-comment-thread {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     .all-comments {
       margin-block-start: var(--ni-20);

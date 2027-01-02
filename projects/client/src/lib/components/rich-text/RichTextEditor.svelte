@@ -240,9 +240,10 @@
       min-block-size: var(--editor-text-min-height);
       padding-block-start: var(--ni-10);
       padding-inline: var(--ni-18);
-      // The frame's glow stands in for it.
-      outline: none;
       overflow-wrap: anywhere;
+
+      // The frame's glow stands in for it.
+      @include no-focus-ring;
     }
 
     .editor-source {

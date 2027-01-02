@@ -58,7 +58,7 @@
 
   // The caller may set a margin around the empty and error boxes with `--frame-grid-state-margin`.
   .trakt-frame-grid {
-    @include fallback-focus-target;
+    @include no-focus-ring;
 
     &.is-state .frame-grid-content {
       margin: var(--frame-grid-state-margin, var(--ni-0));

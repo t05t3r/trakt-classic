@@ -152,6 +152,7 @@
     // Last, so the frame's flush cells win over the gaps' rules.
     &[data-variant='frame'] {
       --fanart-strip-surface: var(--color-surface);
+      --poster-card-titles-padding: var(--focus-ring-room);
 
       margin: var(--ni-0);
 
