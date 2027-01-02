@@ -36,7 +36,7 @@
   <div class="trakt-search-panel-recent" bind:this={body} {@attach track}>
     <SearchPanelGroup heading={m.text_comments_tab_recent()}>
       {#each $recent as search (toRecentSearchKey(search))}
-        {@const link = toRecentLink(search, page.url)}
+        {const link = $derived(toRecentLink(search, page.url))}
         <SearchPanelLink
           {link}
           target={target(toRecentSearchKey(search))}

@@ -3,7 +3,7 @@
   import type { Pathname } from '$app/types';
   import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
+  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
   import { toCardHeading } from './_internal/toCardHeading.ts';
   import { toCardTooltip } from './_internal/toCardTooltip.ts';
   import EpisodeTitle from './EpisodeTitle.svelte';
@@ -58,10 +58,9 @@
 {/snippet}
 
 <div
-  class="trakt-poster-card"
+  class={['trakt-poster-card', { 'is-dropped': droppedAt != null }]}
   data-type={media.type}
-  class:is-dropped={droppedAt != null}
-  use:whenInViewport={() => (isInView = true)}
+  {@attach whenInViewport(() => (isInView = true))}
   {@attach hint(() => personTooltip)}
 >
   {#if rank}
@@ -102,7 +101,7 @@
       {/if}
     </div>
   {/if}
-  <div class="titles" class:has-progress={progress != null}>
+  <div class={['titles', { 'has-progress': progress != null }]}>
     {#if progress}
       <div class="card-progress">{@render progress()}</div>
     {/if}

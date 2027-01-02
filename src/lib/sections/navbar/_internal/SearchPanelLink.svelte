@@ -6,7 +6,7 @@
     $props();
 </script>
 
-<div class="trakt-search-panel-link" class:has-action={action}>
+<div class={['trakt-search-panel-link', { 'has-action': action }]}>
   <a
     id={target.id}
     class={['search-link-anchor', target.class]}

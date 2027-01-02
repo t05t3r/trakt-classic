@@ -157,7 +157,7 @@
       {:else}
         <ListRowsFrame status={$status} {empty}>
           {#snippet row(list)}
-            {@const links = toListLinks(list)}
+            {const links = $derived(toListLinks(list))}
             <MediaListRow
               {list}
               href={links?.href}

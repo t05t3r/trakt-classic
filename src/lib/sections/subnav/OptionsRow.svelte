@@ -98,9 +98,10 @@
 {/snippet}
 
 <div
-  class="trakt-options-row"
-  class:has-start={hasStartBlock}
-  class:is-folded={$isFolded}
+  class={[
+    'trakt-options-row',
+    { 'has-start': hasStartBlock, 'is-folded': $isFolded },
+  ]}
   bind:this={row}
   {@attach retention.track}
   {@attach open && closeOnEscape}
@@ -124,7 +125,7 @@
   {/if}
   <!-- One block with and without a start, so a pinned control in it keeps the focus. -->
   {#if hasStartBlock}
-    <div id={panelId} class="toolbar-panel" class:is-open={open}>
+    <div id={panelId} class={['toolbar-panel', { 'is-open': open }]}>
       <div class="toolbar-start">
         {@render start?.()}
         {#if isPinnedInStart}

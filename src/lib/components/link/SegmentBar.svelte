@@ -24,12 +24,11 @@
         {/if}
         {#if link.href}
           <a
-            class="segment-part segment-link"
-            class:ellipsis={index === 0}
+            class={['segment-part segment-link', { ellipsis: index === 0 }]}
             href={resolve(link.href)}
           >{link.label}</a>
         {:else}
-          <span class="segment-part" class:ellipsis={index === 0}>{link.label}</span>
+          <span class={['segment-part', { ellipsis: index === 0 }]}>{link.label}</span>
         {/if}
       {/each}
     </nav>

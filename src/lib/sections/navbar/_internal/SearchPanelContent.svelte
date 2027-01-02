@@ -208,7 +208,9 @@
 
   <!-- What Enter opens with no row highlighted. -->
   {#if isSearchTerm(term)}
-    {@const link = toSearchLink({ type: $type, query: term, url: page.url })}
+    {const link = $derived(
+      toSearchLink({ type: $type, query: term, url: page.url }),
+    )}
     <a
       bind:this={fieldLink}
       hidden
@@ -230,7 +232,7 @@
         aria-busy={held.pending}
       >
         {#if sections.length > 0}
-          <div class="search-panel-sections" class:has-columns={hasColumns}>
+          <div class={['search-panel-sections', { 'has-columns': hasColumns }]}>
             {#each sections as section (section.source)}
               <SearchPanelSection
                 heading={HEADINGS[section.source]()}

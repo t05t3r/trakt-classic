@@ -27,7 +27,7 @@
 </script>
 
 {#if lastEpisode}
-  {@const name = episodeName(lastEpisode)}
+  {const name = $derived(episodeName(lastEpisode))}
   <a
     class="trakt-last-watched-pill"
     href={resolve(

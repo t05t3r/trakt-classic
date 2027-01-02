@@ -30,8 +30,7 @@
 {/snippet}
 
 <div
-  class="trakt-frame-grid"
-  class:is-state={isBoxStatus(status)}
+  class={['trakt-frame-grid', { 'is-state': isBoxStatus(status) }]}
   bind:this={body}
   {@attach track}
 >

@@ -16,7 +16,7 @@
   import ListReader from '$lib/features/query/ListReader.svelte';
   import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
   import { toUnsettledStatus } from '$lib/features/query/toUnsettledStatus.ts';
-  import { observeResize } from '$lib/utils/actions/observeResize.ts';
+  import { observeResize } from '$lib/utils/attachments/observeResize.ts';
   import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import IconX from '@tabler/icons-svelte/icons/x';
@@ -111,18 +111,20 @@
 
 <ListReader values={{ lists, type, id }} read={useListMemberships}>
   {#snippet children(memberships)}
-    {@const membershipOf = ({ key, ref }: ListMenuEntry) =>
+    {const membershipOf = ({ key, ref }: ListMenuEntry) =>
       ref ? memberships?.get(key) : watchlist}
-    {@const count = toListMenuCount({
-      lists: listReads,
-      memberships: rows.map(membershipOf),
-    })}
+    {const count = $derived(
+      toListMenuCount({
+        lists: listReads,
+        memberships: rows.map(membershipOf),
+      }),
+    )}
     <div
       class="trakt-list-menu-panel"
       tabindex="-1"
       style:--list-menu-kept-height={isSearching ? `${keptHeight}px` : undefined}
       bind:this={panel}
-      use:observeResize={keepHeight}
+      {@attach observeResize(keepHeight)}
     >
       <header class="list-menu-head">
         <div class="list-menu-title">
@@ -168,7 +170,7 @@
             aria-labelledby="{uid}-{group.key}"
           >
             {#each group.rows as row (row.key)}
-              {@const membership = membershipOf(row)}
+              {const membership = $derived(membershipOf(row))}
               <ListMenuRow
                 name={row.name}
                 icon={row.icon}

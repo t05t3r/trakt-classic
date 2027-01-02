@@ -54,7 +54,7 @@
   <span class="credit-fact"><OutlineBadge tone="neutral">{text}</OutlineBadge></span>
 {/snippet}
 
-<div class="trakt-credit-row" class:is-dropped={droppedAt != null}>
+<div class={['trakt-credit-row', { 'is-dropped': droppedAt != null }]}>
   <div class="credit-poster">
     <!-- The title links to the same page. -->
     <a href={resolve(card.href)} tabindex="-1" aria-hidden="true">

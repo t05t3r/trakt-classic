@@ -35,7 +35,7 @@
   {#snippet roleLine()}
     <span class="known-for-role ellipsis">{role}</span>
   {/snippet}
-  {@const card = toFavoriteCard({ item: media })}
+  {const card = $derived(toFavoriteCard({ item: media }))}
   <UserGridCard
     {card}
     {...droppedAtOf({ card }, $dropped)}

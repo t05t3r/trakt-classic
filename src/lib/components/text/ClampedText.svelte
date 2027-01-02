@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as m from '$lib/features/i18n/messages.ts';
-  import { observeResize } from '$lib/utils/actions/observeResize.ts';
+  import { observeResize } from '$lib/utils/attachments/observeResize.ts';
   import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
   import { type Snippet, tick } from 'svelte';
 
@@ -71,13 +71,17 @@
 <div bind:this={root} class="trakt-clamped-text" data-fit={fit}>
   <div
     bind:this={content}
-    class="clamped-content"
-    class:is-clamped={isClamped}
-    class:is-contained={fit === 'container' && !isExpanded}
-    use:observeResize={measureOverflow}
+    class={[
+      'clamped-content',
+      {
+        'is-clamped': isClamped,
+        'is-contained': fit === 'container' && !isExpanded,
+      },
+    ]}
+    {@attach observeResize(measureOverflow)}
     onscroll={openScrolled}
   >
-    <div use:observeResize={measureContent}>
+    <div {@attach observeResize(measureContent)}>
       {@render children()}
     </div>
     {#if isTruncated}

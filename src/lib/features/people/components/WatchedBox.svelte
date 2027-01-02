@@ -28,8 +28,10 @@
 
 <div class="trakt-watched-box">
   <div
-    class="watched-box"
-    class:has-watched={known !== undefined && known.value > 0}
+    class={[
+      'watched-box',
+      { 'has-watched': known !== undefined && known.value > 0 },
+    ]}
     aria-busy={!known}
   >
     <span class="watched-box-glyph" aria-hidden="true">

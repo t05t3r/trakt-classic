@@ -49,7 +49,9 @@
 {#snippet nav()}
   <div class="trakt-search-frame">
     {#if count}
-      {@const { figure, word } = countText.parts({ count, unit: 'results' })}
+      {const { figure, word } = $derived(
+        countText.parts({ count, unit: 'results' }),
+      )}
       <p class="search-count"><b>{figure}</b> {word}</p>
     {/if}
     <form class="search-form" role="search" onsubmit={send}>

@@ -8,7 +8,7 @@ import type { createSessionRotator } from '$lib/features/auth/createSessionRotat
 import type { Session } from '$lib/features/auth/models/Session.ts';
 import type { createImageProxy } from '$lib/features/image/createImageProxy.ts';
 import type { Theme } from '$lib/features/theme/models/Theme.ts';
-import type { ClickOutsideEventDetail } from '$lib/utils/actions/clickOutside.ts';
+import type { ClickOutsideEventDetail } from '$lib/utils/attachments/clickOutside.ts';
 declare global {
   const APP_NAME: string;
   const APP_VERSION: string;
@@ -185,7 +185,7 @@ declare global {
   namespace svelteHTML {
     interface HTMLAttributes {
       /**
-       * Works only in conjunction with the `clickOutside` action.
+       * Works only in conjunction with the `clickOutside` attachment.
        */
       'onclickoutside'?: (ev: CustomEvent<ClickOutsideEventDetail>) => void;
       'onfiles'?: (ev: CustomEvent<{ files: FileList }>) => void;

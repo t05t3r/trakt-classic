@@ -63,7 +63,7 @@
         variant="fanart"
       >
         {#snippet item(entry)}
-          {@const card = toRecentlyWatchedCard(entry)}
+          {const card = $derived(toRecentlyWatchedCard(entry))}
           <!-- No whitespace between tags: Classic spaces them by their margin alone. -->
           {#snippet caption()}
             {#if card.episodeType}<EpisodeTypeTag

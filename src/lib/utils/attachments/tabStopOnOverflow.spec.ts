@@ -1,6 +1,7 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
+import { describe, expect, it, vi } from 'vitest';
 import { tabStopOnOverflow } from './tabStopOnOverflow.ts';
 
 function mountScroller(contentHeight: number) {
@@ -11,16 +12,11 @@ function mountScroller(contentHeight: number) {
   return { node, scrollHeight };
 }
 
-function track(node: HTMLElement) {
-  const { destroy } = tabStopOnOverflow(node);
-  onTestFinished(() => destroy?.());
-}
-
 describe('tabStopOnOverflow', () => {
   it('should make an overflowing element a tab stop', () => {
     const { node } = mountScroller(101);
 
-    track(node);
+    attachTo(node, tabStopOnOverflow);
 
     expect(node).toHaveAttribute('tabindex', '0');
   });
@@ -28,7 +24,7 @@ describe('tabStopOnOverflow', () => {
   it('should leave an element that fits out of the tab order', () => {
     const { node } = mountScroller(100);
 
-    track(node);
+    attachTo(node, tabStopOnOverflow);
 
     expect(node).not.toHaveAttribute('tabindex');
   });
@@ -36,7 +32,7 @@ describe('tabStopOnOverflow', () => {
   it('should follow a resize both ways', () => {
     const { resize } = controlResize();
     const { node, scrollHeight } = mountScroller(100);
-    track(node);
+    attachTo(node, tabStopOnOverflow);
 
     scrollHeight.mockReturnValue(101);
     resize(node);

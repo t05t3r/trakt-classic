@@ -10,7 +10,7 @@
   const isEnough = $derived(count >= COMMENT_MIN_WORDS);
 </script>
 
-<span class="trakt-word-chip" class:is-enough={isEnough}>
+<span class={['trakt-word-chip', { 'is-enough': isEnough }]}>
   {#if isEnough}
     <IconCircleCheckFilled class="word-chip-glyph" aria-hidden="true" />
   {:else}

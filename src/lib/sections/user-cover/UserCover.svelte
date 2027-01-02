@@ -22,7 +22,7 @@
   const DASHBOARD = UrlBuilder.dashboard();
 </script>
 
-<section class="trakt-user-cover" class:has-tabs={tabs !== undefined}>
+<section class={['trakt-user-cover', { 'has-tabs': tabs !== undefined }]}>
   <HeroBackdrop src={cover} position="cover" />
   {#if !tabs || hasFade}
     <div class="cover-shade"></div>
@@ -30,7 +30,7 @@
   <div class="cover-content">
     <ContainerPage>
       {#if user}
-        {@const name = toDisplayableName(user)}
+        {const name = $derived(toDisplayableName(user))}
         {#snippet avatar()}
           <LazyImage src={user.avatar.url} alt="" kind="avatar" loading="eager" />
         {/snippet}

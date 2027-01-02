@@ -31,8 +31,7 @@
       {...props}
       bind:this={control}
       type="button"
-      class="trakt-season-menu"
-      class:is-inert={isInert}
+      class={['trakt-season-menu', { 'is-inert': isInert }]}
       aria-label={label}
       {@attach hint(() => ({ content: label }))}
     >

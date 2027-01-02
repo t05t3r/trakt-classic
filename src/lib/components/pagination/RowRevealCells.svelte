@@ -76,10 +76,9 @@
 >
   <div class="row-reveal-rows">
     {#each items as entry, index (key(entry))}
-      {@const isCollapsed = index >= revealed.visibleCount}
+      {const isCollapsed = $derived(index >= revealed.visibleCount)}
       <div
-        class="row-reveal-cell"
-        class:is-collapsed={isCollapsed}
+        class={['row-reveal-cell', { 'is-collapsed': isCollapsed }]}
         inert={isCollapsed}
       >
         {@render item(entry)}

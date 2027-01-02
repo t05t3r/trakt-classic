@@ -1,3 +1,5 @@
+import { untrack } from 'svelte';
+
 type Callback = (
   entries: IntersectionObserverEntry[],
   observer: IntersectionObserver,
@@ -26,7 +28,8 @@ globalThis.IntersectionObserver = class MockIntersectionObserver
       rootBounds: null,
       target,
     };
-    this.#callback([entry], this);
+    // A browser reports after the effect that observes, which tracks none of it.
+    untrack(() => this.#callback([entry], this));
   }
   disconnect() {}
   unobserve() {}

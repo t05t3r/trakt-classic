@@ -47,16 +47,19 @@
 <StatusFrame {status} empty={none} {describedBy}>
   {#snippet children(listed)}
     <!-- A season with no aired episode has no episodes to expand. -->
-    {@const airedSeasons = listed
-      .filter(({ progress }) => progress.total > 0)
-      .map(({ progress }) => progress.number)}
+    {const airedSeasons = $derived(
+      listed
+        .filter(({ progress }) => progress.total > 0)
+        .map(({ progress }) => progress.number),
+    )}
     {#if listed.length > 0}
       <ul class="seasons-list-rows" role="list">
         {#each listed as row (row.progress.number)}
-          {@const season = row.progress.number}
-          {@const episodesId = `${listId}-${season}`}
-          {@const isExpanded = expansion.has(season) &&
-            airedSeasons.includes(season)}
+          {const season = $derived(row.progress.number)}
+          {const episodesId = $derived(`${listId}-${season}`)}
+          {const isExpanded = $derived(
+            expansion.has(season) && airedSeasons.includes(season),
+          )}
           <li>
             <SeasonRow
               {row}
@@ -95,8 +98,10 @@
   <!-- The list above holds its seasons, so only its wait and its failure show here.
     Kept mounted, since it takes the focus of its own pressed retry. -->
   <div
-    class="seasons-list-hidden-read"
-    class:is-apart={hasListed && $hiddenRead.kind !== 'ready'}
+    class={[
+      'seasons-list-hidden-read',
+      { 'is-apart': hasListed && $hiddenRead.kind !== 'ready' },
+    ]}
   >
     <StatusFrame
       status={hasListed ? $hiddenRead : { kind: 'empty' }}

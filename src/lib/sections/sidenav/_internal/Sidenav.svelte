@@ -108,7 +108,7 @@
   {/if}
 {/snippet}
 
-<div class="trakt-sidenav" class:is-collapsed={!collapse.expanded}>
+<div class={['trakt-sidenav', { 'is-collapsed': !collapse.expanded }]}>
   {#if titleMenu}
     <h1 class="sidenav-label">{title}</h1>
     <div class="sidenav-title has-menu">

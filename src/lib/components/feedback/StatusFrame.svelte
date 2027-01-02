@@ -21,8 +21,10 @@
 {/snippet}
 
 <div
-  class="trakt-status-frame"
-  class:has-margin={hasMargin && status.kind !== 'ready'}
+  class={[
+    'trakt-status-frame',
+    { 'has-margin': hasMargin && status.kind !== 'ready' },
+  ]}
   aria-busy={status.kind === 'loading'}
   bind:this={frame}
 >

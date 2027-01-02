@@ -4,7 +4,7 @@
   const { struck, children }: { struck: boolean; children: Snippet } = $props();
 </script>
 
-<span class="trakt-struck-glyph" class:is-struck={struck}>
+<span class={['trakt-struck-glyph', { 'is-struck': struck }]}>
   {@render children()}
   <span class="glyph-strike"></span>
 </span>

@@ -688,6 +688,7 @@ describe('component: HintHost', () => {
     });
 
     it('should leave a press on its element to close the popover it is over', async () => {
+      emulateFocusVisible();
       const { hover } = setup();
       await openPopover();
       const dialog = () => screen.queryByRole('dialog');

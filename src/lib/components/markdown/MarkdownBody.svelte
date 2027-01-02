@@ -38,7 +38,7 @@
     {:else if node.kind === 'strikethrough'}
       <del>{@render renderNodes(node.children)}</del>
     {:else if node.kind === 'link'}
-      {@const ownPath = toOwnPath?.(node.href)}
+      {const ownPath = $derived(toOwnPath?.(node.href))}
       {#if ownPath}
         <a class="markdown-link markdown-own-link" href={resolve(ownPath)}>
           {@render renderNodes(node.children)}

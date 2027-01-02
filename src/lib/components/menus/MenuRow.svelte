@@ -12,8 +12,7 @@
 </script>
 
 <span
-  class="trakt-menu-row no-wrap"
-  class:is-checked={checked}
+  class={['trakt-menu-row no-wrap', { 'is-checked': checked }]}
   data-variant={variant}
 >
   {#if glyph}

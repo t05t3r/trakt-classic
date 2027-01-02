@@ -126,15 +126,17 @@
         onblur={blur}
       >
         <span
-          class="chart-bar"
-          class:is-active={isVisible && shown?.key === day.key}
+          class={[
+            'chart-bar',
+            { 'is-active': isVisible && shown?.key === day.key },
+          ]}
           style:--bar-height="{heightOf(day.minutes)}%"
         ></span>
       </a>
     {/each}
 
     {#if shown !== undefined}
-      {@const lines = countLines(shown)}
+      {const lines = $derived(countLines(shown))}
       <div
         class="chart-tooltip-anchor"
         style:--tooltip-x="{((shownIndex + 0.5) * 100) / days.length}cqw"
@@ -142,8 +144,7 @@
       >
         <!-- Each bar's link name carries the tooltip's text. -->
         <div
-          class="chart-tooltip no-wrap"
-          class:is-visible={isVisible}
+          class={['chart-tooltip no-wrap', { 'is-visible': isVisible }]}
           aria-hidden="true"
         >
           <div>
@@ -167,7 +168,7 @@
   <!-- Each bar's link name carries its date already. -->
   <div class="chart-labels" aria-hidden="true">
     {#each days as day, index (day.key)}
-      <span class="chart-label" class:is-alternate={isAlternate(index)}>
+      <span class={['chart-label', { 'is-alternate': isAlternate(index) }]}>
         {toHumanPatternDate(day.date, 'd')}
       </span>
     {/each}

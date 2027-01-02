@@ -51,29 +51,37 @@
                 {#snippet children(hasPlay)}
                   <RatingPopover {target} label={rateThis} {hasPlay}>
                     {#snippet trigger({ props, shown, gate })}
-                      {@const isRated = shown !== null && shown.kind !== 'unrate'}
-                      {@const isStored = shown?.kind === 'stored'}
-                      {@const blockedState = toBlockedState({
-                        label: rateThis,
-                        blocked: gate.blockedReason,
-                      })}
+                      {const rated = $derived(
+                        shown?.kind === 'unrate' ? null : shown,
+                      )}
+                      {const isStored = $derived(shown?.kind === 'stored')}
+                      {const blockedState = $derived(
+                        toBlockedState({
+                          label: rateThis,
+                          blocked: gate.blockedReason,
+                        }),
+                      )}
                       <!-- Only a stored rating, whose tooltip is off, takes the tooltip's description slot. -->
                       <button
                         type="button"
-                        class="ratings-user"
-                        class:is-rated={isRated}
-                        class:is-blocked={blockedState.isBlocked}
-                        class:is-inert={gate.isInert}
+                        class={[
+                          'ratings-user',
+                          {
+                            'is-rated': rated !== null,
+                            'is-blocked': blockedState.isBlocked,
+                            'is-inert': gate.isInert,
+                          },
+                        ]}
                         aria-label={blockedState.name}
                         {...props}
                         {...isStored ? { 'aria-describedby': yourRatingId } : {}}
                         {@attach hint(() => blockedState.hint)}
                       >
-                        {#if isRated}
+                        {#if rated}
                           <IconHeartFilled
                             class="ratings-user-heart"
                             aria-hidden="true"
-                            data-rating={shown.value}
+                            data-rating={rated.value}
                           />
                         {:else}
                           <IconHeart class="ratings-user-heart" aria-hidden="true" />

@@ -115,10 +115,10 @@
 {/snippet}
 
 {#snippet frame(held: Held)}
-  {@const status = toCardsStatus(held.section?.status)}
-  {@const isLoading = held.pending || status.kind === 'loading'}
-  {@const hasNone = status.kind === 'empty' && total.kind === 'empty'}
-  {@const count = held.shown.reading?.meta?.itemCount}
+  {const status = $derived(toCardsStatus(held.section?.status))}
+  {const isLoading = $derived(held.pending || status.kind === 'loading')}
+  {const hasNone = $derived(status.kind === 'empty' && total.kind === 'empty')}
+  {const count = $derived(held.shown.reading?.meta?.itemCount)}
   {#snippet toolbar(escapeScope: HTMLElement | undefined)}
     <!-- With no comments in any language there is nothing to pick. -->
     <SubnavToolbar

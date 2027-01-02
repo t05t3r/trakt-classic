@@ -167,10 +167,12 @@
           {/snippet}
           {#snippet children(batch)}
             {#if ready}
-              {@const from = toCreditOrigin({
-                origin: toPersonOrigin(media),
-                group: ready.shown,
-              })}
+              {const from = $derived(
+                toCreditOrigin({
+                  origin: toPersonOrigin(media),
+                  group: ready.shown,
+                }),
+              )}
               <PosterGrid
                 items={batch}
                 key={({ key }) => key}

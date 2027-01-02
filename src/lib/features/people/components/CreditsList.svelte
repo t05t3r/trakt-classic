@@ -40,7 +40,7 @@
   </ul>
 {/snippet}
 
-<div class="trakt-credits-list" class:is-flat={!isByYear}>
+<div class={['trakt-credits-list', { 'is-flat': !isByYear }]}>
   <StatusFrame {status} hasMargin>
     {#snippet empty()}
       <EmptyState>{m.text_lists_empty_filtered()}</EmptyState>

@@ -285,9 +285,11 @@ describe('section: DiscoverListPage', () => {
   ])('should inset the $box box by 10px', ({ status }) => {
     const { container } = renderPage({ status });
 
+    // Not its real 10px, so a length written out in its place fails here.
+    container.style.setProperty('--ni-10', '7px');
     const body = bodyOf(container);
     expect(body).toHaveClass('is-state');
     expect(getComputedStyle(body).getPropertyValue('--frame-grid-state-margin'))
-      .toBe('var(--ni-10)');
+      .toBe('7px');
   });
 });

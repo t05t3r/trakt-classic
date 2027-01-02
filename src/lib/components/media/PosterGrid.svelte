@@ -54,9 +54,13 @@
 >
   {#each items as entry, index (key(entry))}
     <li
-      class="poster-grid-cell"
-      class:is-past-tablet-limit={isPastTabletLimit(index)}
-      class:is-hero={isHero(index)}
+      class={[
+        'poster-grid-cell',
+        {
+          'is-past-tablet-limit': isPastTabletLimit(index),
+          'is-hero': isHero(index),
+        },
+      ]}
     >
       {@render item(entry, art)}
     </li>

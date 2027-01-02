@@ -2,7 +2,7 @@
   import { resolve } from '$app/paths';
   import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
+  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
   import { toCardHeading } from './_internal/toCardHeading.ts';
   import { toCardTooltip } from './_internal/toCardTooltip.ts';
   import EpisodeTitle from './EpisodeTitle.svelte';
@@ -36,12 +36,11 @@
 </script>
 
 <div
-  class="trakt-fanart-card"
+  class={['trakt-fanart-card', { 'is-dropped': droppedAt != null }]}
   data-type={media.type}
   data-variant={variant}
   data-show-line={showLine}
-  class:is-dropped={droppedAt != null}
-  use:whenInViewport={() => (isInView = true)}
+  {@attach whenInViewport(() => (isInView = true))}
 >
   <div class="fanart" {@attach hint(() => tooltip)}>
     {@render badges?.()}
@@ -73,8 +72,7 @@
         {#if media.type === 'episode' && showLine !== 'never'}
           <!-- In the heading, so it reads the show; under a logo, read, not seen, and unlinked so no hidden link takes focus. -->
           <span
-            class="show-title"
-            class:is-visually-hidden={logo !== undefined}
+            class={['show-title', { 'is-visually-hidden': logo !== undefined }]}
           >
             {#if showHref && !logo}
               <a class="show-link" href={resolve(showHref)}>{media.show}</a>

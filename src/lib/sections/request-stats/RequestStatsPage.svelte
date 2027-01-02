@@ -45,7 +45,7 @@
 {/snippet}
 
 {#snippet countCell(count: number)}
-  <td class:is-zero={count === 0}>{toGroupedNumber(count)}</td>
+  <td class={{ 'is-zero': count === 0 }}>{toGroupedNumber(count)}</td>
 {/snippet}
 
 <PageTitle title={m.page_title_requests()} />

@@ -13,7 +13,6 @@ const DIRECTION_PLACEHOLDER = '%paraglide.textDirection%';
 const localeStorage = new AsyncLocalStorage<{
   locale?: Locale;
   origin?: string;
-  messageCalls?: Set<string>;
 }>();
 overwriteServerAsyncLocalStorage(localeStorage);
 

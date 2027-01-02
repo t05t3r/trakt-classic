@@ -37,9 +37,9 @@
   >
     {#snippet children(groups)}
       {#if $pick}
-        {@const { shown, isDefault } = $pick}
-        {@const menu = toDepartmentMenu({ groups, shown })}
-        {@const from = toCreditOrigin({ origin, group: shown })}
+        {const { shown, isDefault } = $derived($pick)}
+        {const menu = $derived(toDepartmentMenu({ groups, shown }))}
+        {const from = $derived(toCreditOrigin({ origin, group: shown }))}
         <div class="people-menu">
           <ChoiceMenu {...menu} onChange={select} changed={!isDefault} />
         </div>

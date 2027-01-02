@@ -1,3 +1,5 @@
+import { untrack } from 'svelte';
+
 // The observers watching an element, so a spec can report a later resize.
 export const RESIZE_OBSERVERS = new Set<MockResizeObserver>();
 
@@ -21,11 +23,12 @@ class MockResizeObserver implements ResizeObserver {
     this.#callback = callback;
   }
 
-  // A browser reports a target's first size once it is observed.
+  // A browser reports a target's first size once it is observed, after the
+  // effect that observes it, so the callback's reads are not that effect's.
   observe(target: Element) {
     this.targets.add(target);
     RESIZE_OBSERVERS.add(this);
-    this.report(target);
+    untrack(() => this.report(target));
   }
 
   unobserve(target: Element) {

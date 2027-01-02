@@ -32,7 +32,9 @@
 {/snippet}
 
 {#snippet total(count: PlayCount, unit: CountUnit)}
-  {@const parts = countText.withPlays({ count, unit, form: 'spelled' })}
+  {const parts = $derived(
+    countText.withPlays({ count, unit, form: 'spelled' }),
+  )}
   <span class="help-total">
     <b class="help-figure">{parts.figure}</b>
     {#if parts.plays}
@@ -65,7 +67,7 @@
     emptyText={m.text_dashboard_empty_last_30_days()}
   >
     {#snippet children(data)}
-      {@const charts = toLast30DaysCharts({ data })}
+      {const charts = $derived(toLast30DaysCharts({ data }))}
       <div class="chart-row minutes-row">
         <DailyMinutesChart days={charts.days} />
       </div>

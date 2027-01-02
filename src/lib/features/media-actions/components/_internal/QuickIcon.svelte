@@ -33,11 +33,15 @@
 <button
   {...rest}
   type="button"
-  class="trakt-quick-icon"
+  class={[
+    'trakt-quick-icon',
+    {
+      'is-selected': isSelected,
+      'is-blocked': isBlocked,
+      'is-inert': isShownInert,
+    },
+  ]}
   data-action={action}
-  class:is-selected={isSelected}
-  class:is-blocked={isBlocked}
-  class:is-inert={isShownInert}
   aria-label={label}
   aria-busy={isPending}
   aria-disabled={isIgnoringClicks}

@@ -8,8 +8,7 @@
 </script>
 
 <div
-  class="trakt-credit-year"
-  class:is-tba={year === undefined}
+  class={['trakt-credit-year', { 'is-tba': year === undefined }]}
   style={year === undefined ? undefined : toPeriodColors(year)}
 >
   <div class="year-head">

@@ -18,8 +18,7 @@
 </script>
 
 <div
-  class="trakt-schedule-episode"
-  class:is-same-show={isSameShow}
+  class={['trakt-schedule-episode', { 'is-same-show': isSameShow }]}
   data-media-key={props.mediaKey}
 >
   {#if !isSameShow}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tabStopOnOverflow } from "$lib/utils/actions/tabStopOnOverflow.ts";
+  import { tabStopOnOverflow } from "$lib/utils/attachments/tabStopOnOverflow.ts";
   import { keepOpenWhileComposing } from "$lib/utils/events/keepOpenWhileComposing.ts";
   import { focusInside } from "$lib/utils/focus/focusInside.ts";
   import { closeOnNavigate } from "$lib/utils/navigation/closeOnNavigate.ts";
@@ -37,7 +37,7 @@
           <h2 {...props} class="modal-title">{title}</h2>
         {/snippet}
       </Dialog.Title>
-      <div class="modal-body" use:tabStopOnOverflow>
+      <div class="modal-body" {@attach tabStopOnOverflow}>
         {@render children()}
       </div>
       {#if footer}

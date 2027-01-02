@@ -103,8 +103,7 @@
   <button
     {...props}
     type="button"
-    class="trakt-drop-menu"
-    class:is-inert={isInert}
+    class={['trakt-drop-menu', { 'is-inert': isInert }]}
     aria-label={label}
     {@attach holdFocusAcrossSwap}
     {@attach hint(() => ({ content: label, isPassThrough: true }))}

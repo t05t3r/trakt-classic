@@ -7,6 +7,7 @@ import IconCheck from '@tabler/icons-svelte/icons/check';
 import { describe, expect, it, vi } from 'vitest';
 import ActionButtonHost from '$test/beds/buttons/ActionButtonHost.svelte';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import ActionButton from './ActionButton.svelte';
 
 function renderActionButton(
@@ -180,6 +181,7 @@ describe('component: ActionButton', () => {
 
   describe('while blocked', () => {
     it('should ignore a click and keep the focus, with its reason in a tooltip and at the end of its name', async () => {
+      emulateFocusVisible();
       const { onclick, root } = renderActionButton({
         selected: false,
         blockedReason: 'Not released yet',

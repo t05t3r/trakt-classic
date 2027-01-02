@@ -103,7 +103,7 @@
         variant="posters"
       >
         {#snippet item(item)}
-          {@const card = toListItemCard(item)}
+          {const card = $derived(toListItemCard(item))}
           <MediaPosterCard
             {card}
             poster={card.poster}

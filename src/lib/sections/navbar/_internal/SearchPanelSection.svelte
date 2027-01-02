@@ -12,8 +12,10 @@
 </script>
 
 <div
-  class="trakt-search-panel-section"
-  class:is-loading={status.kind === 'loading'}
+  class={[
+    'trakt-search-panel-section',
+    { 'is-loading': status.kind === 'loading' },
+  ]}
 >
   <SearchPanelGroup {heading}>
     <div class="search-section-rows">

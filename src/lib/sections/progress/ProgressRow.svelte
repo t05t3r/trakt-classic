@@ -6,7 +6,7 @@
   import DropMenu from '$lib/features/media-actions/components/DropMenu.svelte';
   import { useProgressRowDetail } from '$lib/features/progress/stores/useProgressRowDetail.ts';
   import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
-  import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
+  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import ProgressRowCard from './_internal/ProgressRowCard.svelte';
@@ -32,12 +32,13 @@
 </script>
 
 <div
-  class="trakt-progress-row"
-  class:is-faded={isFaded}
-  class:is-dropped={droppedAt != null}
+  class={[
+    'trakt-progress-row',
+    { 'is-faded': isFaded, 'is-dropped': droppedAt != null },
+  ]}
   data-layout="grid"
   data-grid-variant="twenty-four-columns"
-  use:whenInViewport={() => (isInView = true)}
+  {@attach whenInViewport(() => (isInView = true))}
 >
   <!-- The title beside it links to the same page. -->
   <a

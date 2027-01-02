@@ -23,7 +23,7 @@
     </div>
   {:else}
     {#each shown as entry, index (key(entry))}
-      <div class="poster-stack-item" class:is-front={index === 0}>
+      <div class={['poster-stack-item', { 'is-front': index === 0 }]}>
         <div class="poster-stack-poster">
           {@render poster(entry)}
         </div>

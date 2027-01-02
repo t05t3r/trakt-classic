@@ -124,9 +124,10 @@
         live,
         counts,
       }: HeldCounts<PagedValues, SearchResultsReading>)}
-        {@const results = live ??
-        (values && { kind: values.kind, status: LOADING_STATUS })}
-        {@const steps = toPageSteps({ pages: counts.pages, hrefOf })}
+        {const results = $derived(
+          live ?? (values && { kind: values.kind, status: LOADING_STATUS }),
+        )}
+        {const steps = $derived(toPageSteps({ pages: counts.pages, hrefOf }))}
         <!-- No spread of the steps: with one, a page change wipes the typed text. -->
         <SearchFrame
           {type}

@@ -12,9 +12,10 @@
 </script>
 
 <img
-  class="trakt-backdrop-image"
-  class:is-pending={pending}
-  class:is-failed={failed}
+  class={[
+    'trakt-backdrop-image',
+    { 'is-pending': pending, 'is-failed': failed },
+  ]}
   data-position={position}
   {src}
   alt=""

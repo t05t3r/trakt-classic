@@ -35,7 +35,7 @@
   );
 </script>
 
-<div class="trakt-season-row" class:is-hidden={isHidden}>
+<div class={['trakt-season-row', { 'is-hidden': isHidden }]}>
   <div class="season-head">
     {#if hasAired}
       <button

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import { scrollActiveItemIntoView } from '$lib/utils/actions/scrollActiveItemIntoView.ts';
+  import { scrollActiveItemIntoView } from '$lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
   import type { SeasonSwitcherProps } from './SeasonSwitcherProps.ts';
 
   const { label, entries }: SeasonSwitcherProps = $props();
@@ -18,7 +18,7 @@
           {#each entries as entry (entry.href)}
             <li
               class="switcher-entry"
-              use:scrollActiveItemIntoView={entry.isCurrent}
+              {@attach scrollActiveItemIntoView(() => entry.isCurrent)}
             >
               <a
                 class="switcher-link"

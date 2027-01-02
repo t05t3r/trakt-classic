@@ -13,22 +13,22 @@
 </script>
 
 <div
-  class="trakt-tick-progress-bar"
+  class={['trakt-tick-progress-bar', { 'has-highlight': highlight }]}
   role="progressbar"
   aria-valuenow={percent}
   aria-valuemin={0}
   aria-valuemax={100}
   aria-label={label}
   data-size={size}
-  class:has-highlight={highlight}
   style="--progress-share: {share}"
 >
   {#if segments}
     {#each toRuns(segments, highlight) as run (run.start)}
       <span
-        class="progress-run"
-        class:is-filled={run.isFilled}
-        class:is-dimmed={run.isDimmed}
+        class={[
+          'progress-run',
+          { 'is-filled': run.isFilled, 'is-dimmed': run.isDimmed },
+        ]}
         style="--run-length: {run.length}"
       ></span>
     {/each}

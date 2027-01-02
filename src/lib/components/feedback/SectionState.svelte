@@ -46,8 +46,7 @@
     {@render sectionHeader()}
   {/if}
   <div
-    class="section-state-body"
-    class:is-state={isBoxStatus(status)}
+    class={['section-state-body', { 'is-state': isBoxStatus(status) }]}
   >
     <StatusBody {status} fallback={section} describedBy={titleId}>
       {#snippet empty()}

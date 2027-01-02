@@ -1,3 +1,4 @@
+import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { clickOutside } from './clickOutside.ts';
 
@@ -19,7 +20,7 @@ describe('clickOutside', () => {
       eventFired = true;
     });
 
-    clickOutside(node);
+    attachTo(node, clickOutside);
     document.body.click();
 
     expect(eventFired).toBe(true);
@@ -34,20 +35,19 @@ describe('clickOutside', () => {
     const childNode = document.createElement('div');
     node.appendChild(childNode);
 
-    clickOutside(node);
+    attachTo(node, clickOutside);
     childNode.click();
 
     expect(eventFired).toBe(false);
   });
 
-  it('should clean up event listeners when destroyed', () => {
+  it('should clean up event listeners when detached', () => {
     let eventFired = false;
     node.addEventListener('clickoutside', () => {
       eventFired = true;
     });
 
-    const action = clickOutside(node);
-    action.destroy();
+    attachTo(node, clickOutside)();
     document.body.click();
 
     expect(eventFired).toBe(false);
@@ -59,7 +59,7 @@ describe('clickOutside', () => {
       eventFired = true;
     });
 
-    clickOutside(node);
+    attachTo(node, clickOutside);
     globalThis.window.dispatchEvent(new Event('resize'));
 
     expect(eventFired).toBe(true);
@@ -71,7 +71,7 @@ describe('clickOutside', () => {
       eventFired = true;
     });
 
-    clickOutside(node);
+    attachTo(node, clickOutside);
     globalThis.window.dispatchEvent(new Event('scroll'));
 
     expect(eventFired).toBe(true);

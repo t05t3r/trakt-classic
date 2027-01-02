@@ -95,7 +95,7 @@
 {@render info(controls)}
 
 <!-- Mounted and read while open, so a closed box reads neither the progress nor the seasons. -->
-<div id={listId} class="trakt-seasons-list" class:is-open={isOpen}>
+<div id={listId} class={['trakt-seasons-list', { 'is-open': isOpen }]}>
   {#if isOpen}
     <SeasonsList
       {show}

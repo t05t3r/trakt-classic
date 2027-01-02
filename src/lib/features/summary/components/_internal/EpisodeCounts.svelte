@@ -5,7 +5,7 @@
   import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
   import { useQuery } from '$lib/features/query/useQuery.ts';
   import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
-  import { whenInViewport } from '$lib/utils/actions/whenInViewport.ts';
+  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconListDetails from '@tabler/icons-svelte/icons/list-details';
@@ -44,7 +44,7 @@
 
 <div
   class="trakt-episode-counts"
-  use:whenInViewport={() => (isInView = true)}
+  {@attach whenInViewport(() => (isInView = true))}
 >
   <CountButton
     count={toFigure('watchers')}

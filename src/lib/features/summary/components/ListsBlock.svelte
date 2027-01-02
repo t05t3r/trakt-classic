@@ -78,7 +78,7 @@
 {#snippet block(rowsStatus: SectionStatus<ShownLists>)}
   {#snippet tools()}
     {#if rowsStatus.kind === 'ready' && $pick}
-      {@const { count } = rowsStatus.data}
+      {const { count } = $derived(rowsStatus.data)}
       <SeeMoreLink
         href={urlOf($pick.shown)}
         label={count === undefined

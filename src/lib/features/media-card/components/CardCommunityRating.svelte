@@ -49,7 +49,7 @@
 </script>
 
 {#snippet ratingButton(earliestReleaseDate: Date)}
-  {@const shownRating = toShown(earliestReleaseDate)}
+  {const shownRating = $derived(toShown(earliestReleaseDate))}
   {#if shownRating != null}
     {#key toTargetKey(target.type, target.id)}
       <RatingPopover
@@ -59,13 +59,14 @@
         {hasPlay}
       >
         {#snippet trigger({ props, shown, isOpen, gate })}
-          {@const hover = toHover(gate, shown !== null)}
+          {const hover = $derived(toHover(gate, shown !== null))}
           <!-- The tooltip opens over the card's title, whose click it must not take. -->
           <button
             type="button"
-            class="trakt-card-community-rating"
-            class:is-blocked={gate.isBlocked}
-            class:is-inert={gate.isInert}
+            class={[
+              'trakt-card-community-rating',
+              { 'is-blocked': gate.isBlocked, 'is-inert': gate.isInert },
+            ]}
             aria-label={toName({ percent: shownRating.percent, gate, hover })}
             {@attach hint(() =>
               isOpen || gate.isInert ? undefined : {

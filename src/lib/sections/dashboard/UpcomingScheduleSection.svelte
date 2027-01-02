@@ -83,7 +83,7 @@
 {/snippet}
 
 {#snippet scheduleDay(day: ScheduleDay, column: 'near' | 'far')}
-  {@const entries = toScheduleEpisodes({ lines: day.items })}
+  {const entries = $derived(toScheduleEpisodes({ lines: day.items }))}
   <div
     class="schedule-day"
     role="group"
@@ -96,12 +96,22 @@
       {toHumanPatternDate(day.date, 'd MMM')}
     </h3>
     {#if column === 'near'}
-      {@const posters = dedupe((media) => media.key, entries.map(({ media }) => media))}
-      {@const shownKey = shownMediaKey(day.key, posters)}
+      {const posters = $derived(
+        dedupe(
+          (media) => media.key,
+          entries.map(({ media }) => media),
+        ),
+      )}
+      {const shownKey = $derived(shownMediaKey(day.key, posters))}
       <div class="schedule-day-body" data-layout="grid">
         <div class="schedule-poster-column" data-grid-column>
           {#each posters as media (media.key)}
-            <div class="schedule-poster" class:is-shown={media.key === shownKey}>
+            <div
+              class={[
+                'schedule-poster',
+                { 'is-shown': media.key === shownKey },
+              ]}
+            >
               <LazyImage src={media.poster} alt="" kind="poster" />
             </div>
           {/each}
@@ -128,7 +138,7 @@
     emptyText={m.text_dashboard_empty_schedule()}
   >
     {#snippet children(days)}
-      {@const farDays = days.slice(NEAR_DATE_COUNT)}
+      {const farDays = $derived(days.slice(NEAR_DATE_COUNT))}
       <div class="schedule-columns" data-layout="grid">
         <div class="schedule-near-column" data-grid-column>
           <div class="schedule-days" data-layout="grid">

@@ -16,6 +16,8 @@
   } from '$lib/features/media-actions/stores/useCommentWrite.ts';
   import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
   import { onMount, untrack } from 'svelte';
+  import type { Attachment } from 'svelte/attachments';
+  import { on } from 'svelte/events';
   import { useCommentForms } from '../commentForms.ts';
   import { useWrittenComment } from '../stores/useWrittenComment.ts';
   import { toCommentAuthorName } from '../toCommentAuthorName.ts';
@@ -115,13 +117,17 @@
   };
 
   // Taken before the editor, whose own use of the keys is a line break.
-  const sendByKeys = (event: KeyboardEvent & { currentTarget: HTMLFormElement }) => {
-    if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
-    if (event.target instanceof HTMLButtonElement) return;
+  const sendByKeys: Attachment<HTMLFormElement> = (form) => {
+    const onKeydown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+      if (event.target instanceof HTMLButtonElement) return;
 
-    event.preventDefault();
-    event.stopPropagation();
-    event.currentTarget.requestSubmit();
+      event.preventDefault();
+      event.stopPropagation();
+      form.requestSubmit();
+    };
+
+    return on(form, 'keydown', onKeydown, { capture: true });
   };
 </script>
 
@@ -130,7 +136,7 @@
   data-kind={target.kind}
   aria-labelledby={titleId}
   onsubmit={submit}
-  onkeydowncapture={sendByKeys}
+  {@attach sendByKeys}
 >
   <svelte:element
     this={target.kind === 'post' ? 'h3' : 'h4'}

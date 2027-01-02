@@ -6,8 +6,7 @@
 </script>
 
 <span
-  class="trakt-hero-tag no-wrap"
-  class:ellipsis={type === 'role'}
+  class={['trakt-hero-tag no-wrap', { ellipsis: type === 'role' }]}
   data-type={type}
   {@attach hint(() => (tooltip ? { content: tooltip } : undefined))}
 >

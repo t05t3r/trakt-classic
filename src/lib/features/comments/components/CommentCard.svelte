@@ -93,8 +93,7 @@
 </script>
 
 <article
-  class="trakt-comment-card"
-  class:is-leaving={isLeaving}
+  class={['trakt-comment-card', { 'is-leaving': isLeaving }]}
   data-placement={placement}
   aria-current={isCurrent && placement === 'reply' ? 'true' : undefined}
   {@attach $sentId === comment.id && receive}

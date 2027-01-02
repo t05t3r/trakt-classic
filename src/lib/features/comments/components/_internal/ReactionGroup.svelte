@@ -37,8 +37,7 @@
   {#each parts as part (part.type)}
     <button
       type="button"
-      class="reaction-part"
-      class:is-inert={isInert}
+      class={['reaction-part', { 'is-inert': isInert }]}
       aria-label={m.button_label_reaction_count(nameOf(part))}
       aria-pressed={part.type === own}
       aria-busy={part.type === busyPart || undefined}
@@ -62,8 +61,7 @@
       <button
         {...props}
         type="button"
-        class="reaction-part reaction-more"
-        class:is-inert={isInert}
+        class={['reaction-part reaction-more', { 'is-inert': isInert }]}
         aria-label={m.button_label_all_reactions()}
         {...inertProps}
         {@attach hint(() => ({ content: m.button_label_all_reactions() }))}
@@ -77,8 +75,7 @@
         {#each reactions as reaction (reaction.type)}
           <button
             type="button"
-            class="reaction-row"
-            class:is-none={reaction.count === 0}
+            class={['reaction-row', { 'is-none': reaction.count === 0 }]}
             aria-label={reaction.type === own
               ? m.button_label_reaction_count_own(nameOf(reaction))
               : m.button_label_reaction_count(nameOf(reaction))}

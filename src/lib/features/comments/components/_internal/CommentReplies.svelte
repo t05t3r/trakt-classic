@@ -29,9 +29,9 @@
   {#snippet children(replies)}
     <ul class="comment-replies-list" role="list">
       {#each replies as reply (reply.key)}
-        {@const isOp = reply.user.id === comment.user.id}
-        {@const isCurrent = reply.id === currentId}
-        <li class="comment-reply" class:is-op={isOp}>
+        {const isOp = $derived(reply.user.id === comment.user.id)}
+        {const isCurrent = $derived(reply.id === currentId)}
+        <li class={['comment-reply', { 'is-op': isOp }]}>
           <CommentCard
             comment={reply}
             placement="reply"

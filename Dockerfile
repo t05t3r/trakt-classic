@@ -8,7 +8,7 @@ WORKDIR /src
 
 # Dependency layer: the files the install reads only, so source edits do not
 # re-run it.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Node ships no Corepack, and npm may block pnpm's install script unless it is named.
 RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
 RUN pnpm install --frozen-lockfile

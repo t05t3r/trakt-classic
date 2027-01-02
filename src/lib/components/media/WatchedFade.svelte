@@ -4,7 +4,7 @@
   const { isFaded, children }: WatchedFadeProps = $props();
 </script>
 
-<div class="trakt-watched-fade" class:is-faded={isFaded}>
+<div class={['trakt-watched-fade', { 'is-faded': isFaded }]}>
   {@render children()}
 </div>
 

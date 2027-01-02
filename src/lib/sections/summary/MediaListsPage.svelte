@@ -107,10 +107,10 @@
   held: HeldReading<ShownValues, MediaListsReading>,
   info: Snippet<[TitleSubPageInfo]>,
 )}
-  {@const status = held.section?.status ?? LOADING_STATUS}
-  {@const pages = toHeldPages(held)}
-  {@const count = held.shown.reading?.itemCount}
-  {@const isLoading = held.pending || status.kind === 'loading'}
+  {const status = $derived(held.section?.status ?? LOADING_STATUS)}
+  {const pages = $derived(toHeldPages(held))}
+  {const count = $derived(held.shown.reading?.itemCount)}
+  {const isLoading = $derived(held.pending || status.kind === 'loading')}
   {#snippet toolbar(escapeScope: HTMLElement | undefined)}
     <SubnavToolbar host={{ loading: isLoading, escapeScope }}>
       {#snippet start()}

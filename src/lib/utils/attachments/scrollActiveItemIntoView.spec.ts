@@ -4,8 +4,11 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
-import { describe, expect, it, onTestFinished } from 'vitest';
-import { scrollActiveItemIntoView } from './scrollActiveItemIntoView.ts';
+import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
+import { flushSync } from 'svelte';
+import { fromStore, writable } from 'svelte/store';
+import { describe, expect, it } from 'vitest';
+import { scrollActiveItemIntoView } from './scrollActiveItemIntoView.svelte.ts';
 
 const setMotion = fakeLayouts({
   reduced: WELL_KNOWN_MEDIA_QUERY.reducedMotion,
@@ -22,13 +25,20 @@ function renderStrip() {
 }
 
 function attach(element: HTMLElement, active: boolean) {
-  const action = scrollActiveItemIntoView(element, active);
-  onTestFinished(() => action.destroy());
+  // A new object each time, as a page's update gives its items anew.
+  const item = writable({ active });
+  const rune = fromStore(item);
+  attachTo(element, scrollActiveItemIntoView(() => rune.current.active));
 
-  return action;
+  return {
+    update(next: boolean) {
+      item.set({ active: next });
+      flushSync();
+    },
+  };
 }
 
-describe('action: scrollActiveItemIntoView', () => {
+describe('attachment: scrollActiveItemIntoView', () => {
   it('should scroll the strip to the current item on the next frame', async () => {
     const { scrollTo, strip, eighth } = renderStrip();
 
@@ -41,8 +51,21 @@ describe('action: scrollActiveItemIntoView', () => {
   it('should not scroll the strip to an item that stopped being current before the frame', async () => {
     const { scrollTo, eighth } = renderStrip();
 
-    const action = attach(eighth, true);
-    action.update(false);
+    const item = attach(eighth, true);
+    item.update(false);
+    await nextFrame();
+
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('should keep a scroll by hand when an update repeats the value', async () => {
+    const { scrollTo, strip, eighth } = renderStrip();
+    const item = attach(eighth, true);
+    await nextFrame();
+    strip.scrollLeft = 0;
+    scrollTo.mockClear();
+
+    item.update(true);
     await nextFrame();
 
     expect(scrollTo).not.toHaveBeenCalled();
@@ -59,8 +82,8 @@ describe('action: scrollActiveItemIntoView', () => {
       setMotion(motion);
       const { scrollTo, eighth } = renderStrip();
 
-      const action = attach(eighth, false);
-      action.update(true);
+      const item = attach(eighth, false);
+      item.update(true);
       await nextFrame();
 
       expect(scrollTo.mock.calls).toEqual([[{ left: 272, behavior }]]);
@@ -71,9 +94,9 @@ describe('action: scrollActiveItemIntoView', () => {
     setMotion('full');
     const { scrollTo, eighth } = renderStrip();
 
-    const action = attach(eighth, false);
+    const item = attach(eighth, false);
     setMotion('reduced');
-    action.update(true);
+    item.update(true);
     await nextFrame();
 
     expect(scrollTo.mock.calls).toEqual([

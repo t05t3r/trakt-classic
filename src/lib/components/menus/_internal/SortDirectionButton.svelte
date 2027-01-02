@@ -24,8 +24,10 @@
 
 <button
   type="button"
-  class="trakt-sort-direction-button"
-  class:is-blocked={blockedState.isBlocked}
+  class={[
+    'trakt-sort-direction-button',
+    { 'is-blocked': blockedState.isBlocked },
+  ]}
   aria-label={blockedState.name ?? label}
   aria-pressed={isReversed}
   onclick={onReverse}

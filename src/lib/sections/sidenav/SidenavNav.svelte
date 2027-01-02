@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends SidenavNavItem">
   import { resolve } from '$app/paths';
-  import { scrollActiveItemIntoView } from '$lib/utils/actions/scrollActiveItemIntoView.ts';
+  import { scrollActiveItemIntoView } from '$lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import type { SidenavNavItem, SidenavNavProps } from './SidenavNavProps.ts';
 
@@ -31,7 +31,7 @@
     {#each items as item, index (item.href)}
       <div
         class="sidenav-nav-row"
-        use:scrollActiveItemIntoView={item.selected && index}
+        {@attach scrollActiveItemIntoView(() => item.selected && index)}
       >
         <a
           class="sidenav-nav-link"

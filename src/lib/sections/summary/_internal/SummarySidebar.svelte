@@ -24,7 +24,7 @@
   {#if sections.length > 0}
     <ul class="sidebar-sections" role="list">
       {#each sections as section (section.id)}
-        {@const isActive = section.id === activeId}
+        {const isActive = $derived(section.id === activeId)}
         <li class="sidebar-section">
           {#if section.href && !isActive}
             <OnwardLink href={section.href} label={toEntryLabel(section)} />
@@ -38,7 +38,7 @@
             </a>
           {/if}
           {#if section.more}
-            {@const { href, label } = section.more}
+            {const { href, label } = $derived(section.more)}
             <!-- The tooltip opens over the entry above, whose press it must not take. -->
             <a
               class="sidebar-section-more"

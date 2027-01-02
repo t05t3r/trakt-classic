@@ -33,7 +33,10 @@
 {/if}
 
 {#each cards as id (id)}
-  {@const targets = [{ kind: 'reply', id }, { kind: 'edit', id }] as const}
+  {const targets = $derived([
+    { kind: 'reply', id },
+    { kind: 'edit', id },
+  ] as const)}
   <article aria-label="Comment {id}" {@attach $sentId === id && receive}>
     {#each targets as target (target.kind)}
       <button onclick={() => toggle(target)} {@attach opener(target)}>

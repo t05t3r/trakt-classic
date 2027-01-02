@@ -87,11 +87,13 @@
         variant="posters"
       >
         {#snippet item(entry)}
-          {@const card = toListItemCard({
-            type: 'episode',
-            show: entry.show,
-            episode: entry,
-          })}
+          {const card = $derived(
+            toListItemCard({
+              type: 'episode',
+              show: entry.show,
+              episode: entry,
+            }),
+          )}
           <MediaPosterCard
             {card}
             poster={card.poster}
@@ -102,10 +104,12 @@
               <EpisodeTypeCornerTag type={entry.type} />
             {/snippet}
             {#snippet progress()}
-              {@const label = m.progress_label_episodes_watched({
-                completed: entry.completed,
-                total: entry.total,
-              })}
+              {const label = $derived(
+                m.progress_label_episodes_watched({
+                  completed: entry.completed,
+                  total: entry.total,
+                }),
+              )}
               <!-- Inside a link the bar counts as a range, which names the link by its value alone. -->
               <a
                 class="up-next-progress"

@@ -16,11 +16,11 @@
 </script>
 
 <div
-  class="trakt-lazy-image"
+  class={[
+    'trakt-lazy-image',
+    { 'is-pending': pending, 'is-failed': failed, 'has-figure': hasFigure },
+  ]}
   data-kind={kind}
-  class:is-pending={pending}
-  class:is-failed={failed}
-  class:has-figure={hasFigure}
 >
   {#if kind === 'person'}
     <svg class="placeholder" viewBox="0 0 {width} {height}" aria-hidden="true">

@@ -1,12 +1,11 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { controlResize } from '$test/beds/resize/controlResize.ts';
+import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { observeResize } from './observeResize.ts';
 
 function observe(node: HTMLElement, onResize: (node: HTMLElement) => void) {
-  const action = observeResize(node, onResize);
-  onTestFinished(() => action.destroy?.());
-  return action;
+  return attachTo(node, observeResize(onResize));
 }
 
 // Each call's `this` is the observer that watches the element.
@@ -53,28 +52,30 @@ describe('observeResize', () => {
     expect(onSecond).toHaveBeenCalledExactlyOnceWith(second);
   });
 
-  it('should report a resize to the callback the update gave', () => {
+  it('should report a resize to the callback attached last', () => {
     const { resize } = controlResize();
     const node = mountElement('div');
     const before = vi.fn();
     const after = vi.fn();
-    const action = observe(node, before);
+    const detach = observe(node, before);
     before.mockClear();
 
-    action.update?.(after);
+    detach();
+    observe(node, after);
+    after.mockClear();
     resize(node);
 
     expect(before).not.toHaveBeenCalled();
     expect(after).toHaveBeenCalledExactlyOnceWith(node);
   });
 
-  it('should stop reporting an element once it is destroyed', () => {
+  it('should stop reporting an element once it is detached', () => {
     const { resize } = controlResize();
     const gone = mountElement('div');
     const kept = mountElement('div');
     const onGone = vi.fn();
     observe(kept, vi.fn());
-    observe(gone, onGone).destroy?.();
+    observe(gone, onGone)();
     onGone.mockClear();
 
     resize(gone);
@@ -86,7 +87,7 @@ describe('observeResize', () => {
     const observed = spyOnObserver('observe');
     const disconnected = spyOnObserver('disconnect');
 
-    observe(mountElement('div'), vi.fn()).destroy?.();
+    observe(mountElement('div'), vi.fn())();
     observe(mountElement('div'), vi.fn());
 
     const [first, second] = observed.mock.contexts;

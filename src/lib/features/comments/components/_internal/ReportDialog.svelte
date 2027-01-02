@@ -79,7 +79,7 @@
           label={m.button_label_report_reason({ reason: reasonText })}
           isInert={$isSending}
         >
-          <span class:is-unpicked={!picked}>{reasonText}</span>
+          <span class={{ 'is-unpicked': !picked }}>{reasonText}</span>
         </DropdownButton>
       {/snippet}
 

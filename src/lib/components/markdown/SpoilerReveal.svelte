@@ -42,16 +42,14 @@
 <svelte:element
   this={tag}
   bind:this={root}
-  class="trakt-spoiler-reveal"
-  class:is-concealed={!isRevealed}
+  class={['trakt-spoiler-reveal', { 'is-concealed': !isRevealed }]}
   data-display={display}
 >
   <!-- No line break may follow it: it would print as a space after the words. -->
   <svelte:element
     this={tag}
     bind:this={content}
-    class="spoiler-content"
-    class:is-blurred={!isRevealed}
+    class={['spoiler-content', { 'is-blurred': !isRevealed }]}
     inert={isRevealed ? undefined : true}
     tabindex="-1"
   >

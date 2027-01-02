@@ -42,7 +42,9 @@
   {/if}
 {/snippet}
 
-<section class="trakt-summary-hero" class:has-ratings={ratings !== undefined}>
+<section
+  class={['trakt-summary-hero', { 'has-ratings': ratings !== undefined }]}
+>
   <HeroBackdrop src={backdrop} position="hero" />
   <div class="hero-shade"></div>
   {#if neighbours}

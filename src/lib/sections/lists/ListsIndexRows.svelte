@@ -22,7 +22,9 @@
 {#snippet lead()}
   {#if $user}
     {#each KEYS as key (key)}
-      {@const { title, description, href, tagColor } = BUILT_IN_LISTS[key]}
+      {const { title, description, href, tagColor } = $derived(
+        BUILT_IN_LISTS[key],
+      )}
       {#snippet tags()}
         <CaptionTag color={tagColor}>{title()}</CaptionTag>
       {/snippet}
@@ -43,7 +45,7 @@
 {/snippet}
 
 {#snippet row(list: MediaListSummary, index: number)}
-  {@const links = toListLinks(list)}
+  {const links = $derived(toListLinks(list))}
   <MediaListRow
     {list}
     href={links?.href}

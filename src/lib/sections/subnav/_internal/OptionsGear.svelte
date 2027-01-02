@@ -11,8 +11,7 @@
 <button
   {id}
   type="button"
-  class="trakt-options-gear"
-  class:is-folded={isFolded}
+  class={['trakt-options-gear', { 'is-folded': isFolded }]}
   aria-label={m.button_label_options()}
   aria-expanded={open}
   aria-controls={panelId}

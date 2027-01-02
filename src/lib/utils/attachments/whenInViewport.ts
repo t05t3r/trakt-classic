@@ -1,4 +1,4 @@
-import type { ActionReturn } from 'svelte/action';
+import type { Attachment } from 'svelte/attachments';
 
 type Callback = () => void;
 
@@ -31,18 +31,15 @@ function getPool(options: IntersectionObserverInit): Pool {
   return pool;
 }
 
-export function whenInViewport(
-  element: HTMLElement,
-  callback: Callback,
-): ActionReturn<undefined> {
-  const pool = getPool({ threshold: 0.1 });
-  pool.callbacks.set(element, callback);
-  pool.observer.observe(element);
+export function whenInViewport(callback: Callback): Attachment<HTMLElement> {
+  return (element) => {
+    const pool = getPool({ threshold: 0.1 });
+    pool.callbacks.set(element, callback);
+    pool.observer.observe(element);
 
-  return {
-    destroy() {
+    return () => {
       pool.observer.unobserve(element);
       pool.callbacks.delete(element);
-    },
+    };
   };
 }

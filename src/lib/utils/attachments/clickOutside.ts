@@ -33,12 +33,10 @@ export function clickOutside(node: HTMLElement) {
   const destroyScroll = instance.register('scroll', () => dispatch('scroll'));
   const destroyKeyPress = instance.register('keydown', handleKeyDown);
 
-  return {
-    destroy() {
-      destroyClick();
-      destroyResize();
-      destroyScroll();
-      destroyKeyPress();
-    },
+  return () => {
+    destroyClick();
+    destroyResize();
+    destroyScroll();
+    destroyKeyPress();
   };
 }

@@ -9,9 +9,8 @@
   import {
     clickOutside,
     type ClickOutsideEventDetail,
-  } from '$lib/utils/actions/clickOutside.ts';
+  } from '$lib/utils/attachments/clickOutside.ts';
   import { nextRowIndex } from '$lib/utils/events/nextRowIndex.ts';
-  import { fromAction } from 'svelte/attachments';
   import type { NavMenuProps, NavMenuRow } from './NavMenuProps.ts';
 
   const { label, trigger, items, action, slug }: NavMenuProps<K> = $props();
@@ -22,7 +21,6 @@
     tabindex: -1,
   };
 
-  const outside = fromAction(clickOutside);
   const isMouse = useMedia(WELL_KNOWN_MEDIA_QUERY.mouse);
 
   let isOpen = $state(false);
@@ -117,9 +115,8 @@
 
 <div
   bind:this={root}
-  class="trakt-nav-menu"
-  class:is-hover-suppressed={isHoverSuppressed}
-  {@attach isOpen && outside}
+  class={['trakt-nav-menu', { 'is-hover-suppressed': isHoverSuppressed }]}
+  {@attach isOpen && clickOutside}
   onclickoutside={onOutside}
   onfocusout={onFocusOut}
 >

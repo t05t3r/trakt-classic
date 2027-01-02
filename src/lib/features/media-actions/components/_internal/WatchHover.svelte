@@ -46,7 +46,7 @@
   const lines = $derived(toLines(hover));
 </script>
 
-<div class="trakt-watch-hover" class:has-bar={hover.kind === 'progress'}>
+<div class={['trakt-watch-hover', { 'has-bar': hover.kind === 'progress' }]}>
   <p><MessageWithBold message={lines.main} /></p>
   {#if lines.detail}
     <TooltipDetail text={lines.detail} />

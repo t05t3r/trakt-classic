@@ -54,7 +54,7 @@
 </script>
 
 {#snippet end(direction: PaginationEnd, target: number | null)}
-  {@const { label, icon: Arrow } = ENDS[direction]}
+  {const { label, icon: Arrow } = $derived(ENDS[direction])}
   <PaginationStep
     href={target === null ? null : hrefTo(target)}
     class="pagination-entry pagination-arrow"

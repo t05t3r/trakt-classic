@@ -48,7 +48,7 @@
   {#if episode}
     <span class="hover-card-pills">
       {#if isAnnounced}
-        {@const airs = toAirsText(episode.airDate)}
+        {const airs = $derived(toAirsText(episode.airDate))}
         {#if airs}
           <OutlineBadge tone="neutral">{airs}</OutlineBadge>
         {/if}

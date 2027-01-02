@@ -107,7 +107,7 @@
   {/if}
 
   <!-- Mounted once open, so the replies load only once asked for. -->
-  <div id={repliesId} class="thread-replies" class:is-open={isShown}>
+  <div id={repliesId} class={['thread-replies', { 'is-open': isShown }]}>
     {#if isShown}
       <CommentReplies
         {comment}

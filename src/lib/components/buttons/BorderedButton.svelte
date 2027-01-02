@@ -29,11 +29,15 @@
 <button
   {...rest}
   type="button"
-  class="trakt-bordered-button no-wrap"
-  class:has-glyph={glyph}
-  class:has-figure={figure}
-  class:is-label-hidden-on-phone={isLabelHiddenOnPhone}
-  class:is-blocked={blockedState.isBlocked}
+  class={[
+    'trakt-bordered-button no-wrap',
+    {
+      'has-glyph': glyph,
+      'has-figure': figure,
+      'is-label-hidden-on-phone': isLabelHiddenOnPhone,
+      'is-blocked': blockedState.isBlocked,
+    },
+  ]}
   data-look={look}
   aria-label={blockedState.name ?? accessibleName}
   {...blockedState.props}

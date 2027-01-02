@@ -43,8 +43,7 @@
             <button
               {...props}
               type="button"
-              class="toolbar-tool"
-              class:is-inert={isInert}
+              class={['toolbar-tool', { 'is-inert': isInert }]}
               aria-label={action.label}
               aria-pressed={toolbarState[action.key]}
               aria-disabled={isInert}
@@ -61,8 +60,10 @@
           <button
             {...props}
             type="button"
-            class="toolbar-markdown"
-            class:is-blocked={toggleState.isBlocked}
+            class={[
+              'toolbar-markdown',
+              { 'is-blocked': toggleState.isBlocked },
+            ]}
             aria-label={toggleState.name}
             aria-pressed={markdown.isOn}
             aria-disabled={toggleState.isBlocked}

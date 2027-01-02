@@ -21,8 +21,7 @@
 <button
   {...rest}
   type="button"
-  class="trakt-action-side-icon"
-  class:is-blocked={blockedState.isBlocked}
+  class={['trakt-action-side-icon', { 'is-blocked': blockedState.isBlocked }]}
   aria-label={blockedState.name ?? label}
   {...blockedState.props}
   {@attach hint(() => blockedState.hint ?? ownHint)}

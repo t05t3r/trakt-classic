@@ -27,7 +27,7 @@
 
 {#snippet heldStats(isFolded: boolean)}
   <!-- Kept while the figures load, as it holds a phone row's height. -->
-  <div class="toolbar-stats" class:is-folded={isFolded}>
+  <div class={['toolbar-stats', { 'is-folded': isFolded }]}>
     {#if shown !== undefined}
       {@render stats?.(shown)}
     {/if}

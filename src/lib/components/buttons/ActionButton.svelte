@@ -39,11 +39,15 @@
 
 <div
   bind:this={root}
-  class="trakt-action-button"
+  class={[
+    'trakt-action-button',
+    {
+      'is-selected': selected === true,
+      'is-blocked': isBlocked,
+      'is-inert': isShownInert,
+    },
+  ]}
   data-color={color}
-  class:is-selected={selected === true}
-  class:is-blocked={isBlocked}
-  class:is-inert={isShownInert}
 >
   <button
     type="button"
@@ -61,7 +65,7 @@
         <Glyph class="action-button-icon" />
       {/if}
     </span>
-    <span class="action-button-text" class:has-under-info={underInfo}>
+    <span class={['action-button-text', { 'has-under-info': underInfo }]}>
       <span class="action-button-label">{label}</span>
       {#if underInfo}
         <span class="action-button-under-info">{underInfo}</span>

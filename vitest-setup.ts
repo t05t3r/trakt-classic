@@ -26,15 +26,12 @@ import { server } from '$mocks/server.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
 import { act, cleanup } from '@testing-library/svelte';
 import process from 'node:process';
-import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll } from 'vitest';
 
 process.env.TZ = 'UTC';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => {
-  vi.clearAllMocks();
-  server.resetHandlers();
-});
+afterEach(() => server.resetHandlers());
 // The toast list is module state, so a toast would outlive its test.
 afterEach(() => {
   const { toasts, dismiss } = useToasts();

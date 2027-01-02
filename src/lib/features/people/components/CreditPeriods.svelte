@@ -45,8 +45,8 @@
   aria-label={m.label_person_periods()}
 >
   {#each periods as period (period.start)}
-    {@const value = toPeriodValue(period.start)}
-    {@const isSelected = value === selected}
+    {const value = $derived(toPeriodValue(period.start))}
+    {const isSelected = $derived(value === selected)}
     <li>
       <button
         type="button"

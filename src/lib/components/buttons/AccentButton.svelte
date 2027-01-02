@@ -27,9 +27,10 @@
 <button
   {...rest}
   {type}
-  class="trakt-accent-button no-wrap"
-  class:has-glyph={glyph}
-  class:is-blocked={blockedState.isBlocked}
+  class={[
+    'trakt-accent-button no-wrap',
+    { 'has-glyph': glyph, 'is-blocked': blockedState.isBlocked },
+  ]}
   aria-label={blockedState.name}
   aria-busy={isBusy}
   {...blockedState.isBlocked || isBusy ? REFUSED_PROPS : {}}

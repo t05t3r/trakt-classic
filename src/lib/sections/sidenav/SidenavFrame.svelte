@@ -37,9 +37,10 @@
 </script>
 
 <div
-  class="trakt-sidenav-frame"
-  class:is-collapsed={$isCollapsed}
-  class:is-animated={isAnimated}
+  class={[
+    'trakt-sidenav-frame',
+    { 'is-collapsed': $isCollapsed, 'is-animated': isAnimated },
+  ]}
 >
   <div
     class="sidenav-column"

@@ -19,7 +19,7 @@
     subtitle={coverChoice.subtitle}
   />
 {:else}
-  {@const { selected, hasFade } = coverChoice}
+  {const { selected, hasFade } = $derived(coverChoice)}
   <UserCover {cover} user={$user} isPrivate={$user?.isPrivate} {hasFade}>
     {#snippet tabs()}
       <ProfileTabs {selected} />

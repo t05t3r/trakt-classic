@@ -26,10 +26,14 @@
 <button
   {...rest}
   type="button"
-  class="trakt-dropdown-button"
-  class:no-wrap={variant !== 'title'}
-  class:is-selected={selected}
-  class:is-inert={isInert}
+  class={[
+    'trakt-dropdown-button',
+    {
+      'no-wrap': variant !== 'title',
+      'is-selected': selected,
+      'is-inert': isInert,
+    },
+  ]}
   data-variant={variant}
   aria-label={label}
 >

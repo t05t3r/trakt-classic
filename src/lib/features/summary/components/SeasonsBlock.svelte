@@ -61,7 +61,7 @@
   grid={GRID}
 >
   {#snippet item(season, card)}
-    {@const watched = progressOf(season)}
+    {const watched = $derived(progressOf(season))}
     {#snippet seasonProgress()}
       {#if watched && watched.completed > 0}
         <EpisodesWatchedBar

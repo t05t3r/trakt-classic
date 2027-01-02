@@ -1,6 +1,4 @@
-import type { ActionReturn } from 'svelte/action';
-
-type OnResize = (node: HTMLElement) => void;
+import type { Attachment } from 'svelte/attachments';
 
 const reports = new Map<Element, () => void>();
 let observer: ResizeObserver | undefined;
@@ -22,19 +20,13 @@ function release(node: HTMLElement) {
 }
 
 export function observeResize(
-  node: HTMLElement,
-  onResize: OnResize,
-): ActionReturn<OnResize> {
-  // Set before observing, since a report may follow as soon as it is observed.
-  reports.set(node, () => onResize(node));
-  sharedObserver().observe(node);
+  onResize: (node: HTMLElement) => void,
+): Attachment<HTMLElement> {
+  return (node) => {
+    // Set before observing, since a report may follow as soon as it is observed.
+    reports.set(node, () => onResize(node));
+    sharedObserver().observe(node);
 
-  return {
-    update(next) {
-      reports.set(node, () => next(node));
-    },
-    destroy() {
-      release(node);
-    },
+    return () => release(node);
   };
 }

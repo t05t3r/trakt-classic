@@ -57,9 +57,10 @@
 
 <div
   id="info-wrapper"
-  class="trakt-summary-info"
-  class:has-switcher={switcher !== undefined}
-  class:has-band={band !== undefined}
+  class={[
+    'trakt-summary-info',
+    { 'has-switcher': switcher !== undefined, 'has-band': band !== undefined },
+  ]}
 >
   {#if switcher}
     {@render switcher()}

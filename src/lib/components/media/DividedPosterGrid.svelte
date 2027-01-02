@@ -39,8 +39,8 @@
 <div class="trakt-divided-poster-grid">
   {#if divided}
     {#each days as day (day.key)}
-      {@const controls = `${id}-${day.key}`}
-      {@const expanded = !hiddenDays.has(day.key)}
+      {const controls = $derived(`${id}-${day.key}`)}
+      {const expanded = $derived(!hiddenDays.has(day.key))}
       <DateDivider
         date={day.date}
         minutes={day.minutes}

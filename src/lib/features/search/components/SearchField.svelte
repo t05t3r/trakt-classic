@@ -16,7 +16,7 @@
   };
 </script>
 
-<div class="trakt-search-field" class:has-clear={value}>
+<div class={['trakt-search-field', { 'has-clear': value }]}>
   <IconSearch class="search-field-glyph" aria-hidden="true" />
   <input
     {...rest}

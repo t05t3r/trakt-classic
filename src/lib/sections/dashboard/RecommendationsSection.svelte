@@ -117,8 +117,8 @@
 {/snippet}
 
 {#snippet recommendationCard(recommendation: RecommendationCard)}
-  {@const { entry, hide: hideTarget } = recommendation}
-  {@const card = toFavoriteCard({ item: entry })}
+  {const { entry, hide: hideTarget } = $derived(recommendation)}
+  {const card = $derived(toFavoriteCard({ item: entry }))}
   <UserGridCard {card} {...droppedAtOf({ card }, $dropped)}>
     {#snippet subtitle()}
       <button
@@ -158,8 +158,10 @@
   {/snippet}
 
   <div
-    class="recommendations-column"
-    class:has-navigator={isShown && hasNavigator}
+    class={[
+      'recommendations-column',
+      { 'has-navigator': isShown && hasNavigator },
+    ]}
   >
     <SectionState
       header={{
