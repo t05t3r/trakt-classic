@@ -1,10 +1,11 @@
 import { getToken, setToken } from '$lib/features/auth/token.ts';
 import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
 import { isHydrated, setHydrated } from '$lib/utils/hydration/hydration.ts';
+import { throwUncaught } from '$test/beds/errors/throwUncaught.ts';
 import LayoutImagesHost from '$test/beds/hydration/LayoutImagesHost.svelte';
 import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { QueryClient } from '@tanstack/query-core';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import { load } from './+layout.ts';
 import RootLayout from './+layout.svelte';
@@ -34,12 +35,36 @@ describe('load: root layout', () => {
 describe('component: root layout', () => {
   afterEach(() => setHydrated(false));
 
+  it("should replace the app with the 500 error page, announced, once the app's own code throws", async () => {
+    renderLayout();
+
+    throwUncaught();
+
+    const alert = await within(await screen.findByRole('main'))
+      .findByRole('alert');
+    expect(within(alert).getByRole('heading', { level: 1 }))
+      .toHaveTextContent('Something went wrong');
+    expect(within(alert).getByText('500')).toBeVisible();
+    expect(within(alert).getByText('Try again in a moment.')).toBeVisible();
+    expect(within(alert).getByRole('button', { name: 'Reload' })).toBeVisible();
+    expect(within(alert).getByRole('link', { name: 'Go to dashboard' }))
+      .toHaveAttribute('href', '/');
+    expect(screen.queryByText('Page')).toBeNull();
+  });
+
+  it("should load the page anew from the crash page's dashboard link", async () => {
+    renderLayout();
+
+    throwUncaught();
+
+    const link = await screen.findByRole('link', { name: 'Go to dashboard' });
+    expect(link.closest('[data-sveltekit-reload]')).not.toBeNull();
+  });
+
   it('should mark the app hydrated once its first render has mounted', async () => {
     expect(isHydrated()).toBe(false);
 
-    render(RootLayout, {
-      props: { data: { queryClient: createQueryClient() }, children: page },
-    });
+    renderLayout();
 
     expect(await screen.findByText('Page')).toBeInTheDocument();
     expect(isHydrated()).toBe(true);
@@ -65,6 +90,12 @@ describe('component: root layout', () => {
     );
   });
 });
+
+function renderLayout() {
+  return render(RootLayout, {
+    props: { data: { queryClient: createQueryClient() }, children: page },
+  });
+}
 
 function renderLayoutImages() {
   return render(LayoutImagesHost, {

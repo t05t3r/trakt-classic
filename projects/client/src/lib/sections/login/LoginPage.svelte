@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import FailureLine from '$lib/components/feedback/FailureLine.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
   import { clearRequestLog } from '$lib/features/request-stats/requestLog.ts';
@@ -30,7 +31,7 @@
     <h1 id="login-title" class="bold">{m.text_app_name()}</h1>
     <p class="help">{m.text_sign_in_help()}</p>
     {#if error !== null}
-      <p class="error" role="alert">{errorMessages[error]()}</p>
+      <FailureLine message={errorMessages[error]()} />
     {/if}
     <a class="sign-in" data-variant="primary" href={resolve(UrlBuilder.auth.login({ returnTo }))} data-sveltekit-reload>
       <span class="bold">{m.button_text_sign_in_with_trakt()}</span>
@@ -67,18 +68,9 @@
     }
 
     .help,
-    .error,
-    .attribution {
-      font-size: var(--font-size-small);
-    }
-
-    .help,
     .attribution {
       color: var(--color-text-help);
-    }
-
-    .error {
-      color: var(--color-danger);
+      font-size: var(--font-size-small);
     }
 
     .sign-in {

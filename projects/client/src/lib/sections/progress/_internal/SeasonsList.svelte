@@ -2,6 +2,7 @@
   import EmptyState from '$lib/components/feedback/EmptyState.svelte';
   import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
   import EpisodeSquares from './EpisodeSquares.svelte';
   import SeasonMenu from './SeasonMenu.svelte';
   import SeasonRow from './SeasonRow.svelte';
@@ -22,6 +23,19 @@
   }: SeasonsListProps = $props();
 
   const listId = $props.id();
+
+  const hasListed = $derived(
+    $seasons.kind === 'ready' && $seasons.data.length > 0,
+  );
+  // Until a season is listed, one line above stands for both reads: the seasons' wait, a failure, the hidden read's wait.
+  const status = $derived.by(() => {
+    if (hasListed || $seasons.kind === 'loading' || !$hiddenRead) {
+      return $seasons;
+    }
+
+    return toFailedStatus([$seasons, $hiddenRead]) ??
+      ($hiddenRead.kind === 'loading' ? $hiddenRead : $seasons);
+  });
 </script>
 
 {#snippet none()}
@@ -30,7 +44,7 @@
 
 {#snippet nothing()}{/snippet}
 
-<StatusFrame status={$seasons} empty={none} {describedBy}>
+<StatusFrame {status} empty={none} {describedBy}>
   {#snippet children(listed)}
     <!-- A season with no aired episode has no episodes to expand. -->
     {@const airedSeasons = listed
@@ -78,13 +92,19 @@
   {/snippet}
 </StatusFrame>
 {#if $hiddenRead}
-  <!-- The list above holds its seasons, so only its wait and its failure show here. -->
-  <StatusFrame
-    status={$hiddenRead}
-    empty={nothing}
-    children={nothing}
-    {describedBy}
-  />
+  <!-- The list above holds its seasons, so only its wait and its failure show here.
+    Kept mounted, since it takes the focus of its own pressed retry. -->
+  <div
+    class="seasons-list-hidden-read"
+    class:is-apart={hasListed && $hiddenRead.kind !== 'ready'}
+  >
+    <StatusFrame
+      status={hasListed ? $hiddenRead : { kind: 'empty' }}
+      empty={nothing}
+      children={nothing}
+      {describedBy}
+    />
+  </div>
 {/if}
 
 <style lang="scss">
@@ -96,5 +116,9 @@
 
   .seasons-list-episodes:not(:empty) {
     padding-block: var(--ni-5);
+  }
+
+  .seasons-list-hidden-read.is-apart {
+    margin-block-start: var(--ni-10);
   }
 </style>

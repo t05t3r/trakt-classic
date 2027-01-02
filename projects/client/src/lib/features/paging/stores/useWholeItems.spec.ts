@@ -24,6 +24,7 @@ import { collectStates } from '$test/beds/store/collectStates.ts';
 import { pagedItemsOf } from '$test/beds/store/pagedItemsOf.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
+import { readyIdsOf } from '$test/beds/store/readyIdsOf.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { renderWatchedChange } from '$test/beds/store/renderWatchedChange.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
@@ -81,14 +82,6 @@ const wholeItems = pagedItemsOf(
   { items: ready([]), term: '', page: FIRST_PAGE, ...HIDES_WATCHED },
 );
 
-type Reading = ReturnType<ReturnType<typeof wholeItems>['store']>['reading'];
-
-async function shownOf(reading: Reading) {
-  const { data } = await nextOf(statusOf(reading), 'ready');
-
-  return data.map(({ entry }) => entry.id);
-}
-
 describe('store: useWholeItems', () => {
   it.each([
     { page: 1, shown: [2, 4] },
@@ -105,7 +98,7 @@ describe('store: useWholeItems', () => {
       ]);
       const { reading } = await renderStore(wholeItems({ items, page }).store);
 
-      expect(await shownOf(reading)).toEqual(shown);
+      expect(await readyIdsOf(reading)).toEqual(shown);
       expect(await readingOf(reading, 'pages')).toEqual({
         current: page,
         total: 2,
@@ -123,7 +116,7 @@ describe('store: useWholeItems', () => {
     const items = ready([watched(1), movie(2), movie(3), movie(4)]);
     const { reading } = await renderStore(wholeItems({ items, page: 2 }).store);
 
-    expect(await shownOf(reading)).toEqual([4]);
+    expect(await readyIdsOf(reading)).toEqual([4]);
     expect(await readingOf(reading, 'cover')).toBe('/covers/1.jpg');
   });
 
@@ -168,7 +161,7 @@ describe('store: useWholeItems', () => {
     ]);
     const { reading } = await renderStore(wholeItems({ items }).store);
 
-    expect(await shownOf(reading)).toEqual([1, 2]);
+    expect(await readyIdsOf(reading)).toEqual([1, 2]);
     expect(await readingOf(reading, 'itemCount')).toBe(2);
   });
 
@@ -207,7 +200,7 @@ describe('store: useWholeItems', () => {
             .store,
         );
 
-        expect(await shownOf(reading)).toEqual(shown);
+        expect(await readyIdsOf(reading)).toEqual(shown);
         expect(await readingOf(reading, 'pages')).toEqual({
           current: page,
           total: 2,
@@ -228,7 +221,7 @@ describe('store: useWholeItems', () => {
         wholeItems({ items: ready(LAMB), term: 'lamb' }).store,
       );
 
-      expect(await shownOf(reading)).toEqual([3, 5]);
+      expect(await readyIdsOf(reading)).toEqual([3, 5]);
       expect(await readingOf(reading, 'itemCount')).toBe(3);
       expect(await readingOf(reading, 'cover')).toBe('/covers/2.jpg');
     });

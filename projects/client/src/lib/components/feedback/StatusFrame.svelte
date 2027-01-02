@@ -17,7 +17,7 @@
 </script>
 
 {#snippet spinner()}
-  <div class="status-frame-pending"><PendingSpinner /></div>
+  <PendingSpinner />
 {/snippet}
 
 <div
@@ -45,11 +45,6 @@
     // The content brings its own gaps; a state stands in for it, so it takes this one.
     &.has-margin {
       margin-block: var(--ni-20);
-    }
-
-    .status-frame-pending {
-      --pending-spinner-size: var(--icon-size-heading);
-      --pending-spinner-stroke: var(--icon-stroke-chrome);
     }
   }
 </style>

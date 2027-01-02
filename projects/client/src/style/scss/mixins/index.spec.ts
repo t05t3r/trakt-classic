@@ -658,6 +658,17 @@ describe('style: mixins', () => {
     );
   });
 
+  it('should draw the action of an empty or error box as a content link underlined at rest, one box with a press area 24px high', async () => {
+    const link = await compileRule(
+      '@include content-link-style($underlined: true);',
+    );
+    const pressArea = await compileRule('@include hit-area(var(--ni-24));');
+
+    expect(await compileRule('@include box-action;')).toBe(
+      `${link}${pressArea}a{position:relative;display:inline-block}`,
+    );
+  });
+
   it("should make a glyph trigger's rounded box as high as a control, hang it past its glyph, but for its end side, and fill it while raised", async () => {
     expect(await compileRule('@include glyph-trigger-box;')).toBe(
       [

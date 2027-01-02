@@ -13,8 +13,8 @@
     box-sizing: border-box;
     width: 100%;
     margin: var(--ni-0);
-    padding: var(--ni-15);
-    border: var(--border-thickness-xxs) solid transparent;
+    // A hook a caller sets where its own box holds the text, so it stands as plain text there.
+    padding: var(--empty-state-padding, var(--ni-16));
     // A hook a caller sets to square a box that runs edge to edge.
     border-radius: var(--empty-state-radius, var(--border-radius-l));
     background: var(--color-surface-menu);

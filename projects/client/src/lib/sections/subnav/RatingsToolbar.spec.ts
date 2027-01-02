@@ -1,4 +1,6 @@
 import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
+import { expectTermReplaces } from '$test/beds/subnav/expectTermReplaces.ts';
+import { expectTermShown } from '$test/beds/subnav/expectTermShown.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -11,7 +13,6 @@ import { RATINGS_PATH } from '$mocks/data/users/RATINGS_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { follows } from '$test/beds/dom/follows.ts';
-import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -239,17 +240,13 @@ describe('section: RatingsToolbar', () => {
     it('should replace the URL on a term, dropping the page', async () => {
       await renderToolbar({ search: '?hide=watched&page=2' });
 
-      await applyTerm('Filter by title', 'silo');
-
-      await waitFor(() => expectOneReplace());
-      expect(lastReplace()).toBe(`${RATINGS_PATH}?hide=watched&terms=silo`);
+      await expectTermReplaces(`${RATINGS_PATH}?hide=watched&terms=silo`);
     });
 
     it('should show the term the URL holds, the gear undotted', async () => {
       await renderToolbar({ search: '?terms=silo' });
 
-      expect(button('Filter by title: silo')).toBeInTheDocument();
-      expect(isGearDotted()).toBe(false);
+      expectTermShown('silo');
     });
   });
 

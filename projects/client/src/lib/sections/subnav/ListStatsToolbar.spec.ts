@@ -5,6 +5,8 @@ import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
+import { expectTermReplaces } from '$test/beds/subnav/expectTermReplaces.ts';
+import { expectTermShown } from '$test/beds/subnav/expectTermShown.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -21,7 +23,6 @@ import { OFF_MENU_LIST_SORT } from '$mocks/data/lists/OFF_MENU_LIST_SORT.ts';
 import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
-import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
@@ -35,7 +36,6 @@ import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { openAt } from '$test/beds/url/openAt.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
@@ -546,17 +546,13 @@ describe('section: ListStatsToolbar', () => {
     it('should replace the URL on a term, dropping the page', async () => {
       await renderToolbar({ search: '?hide=watched&page=2' });
 
-      await applyTerm('Filter by title', 'silo');
-
-      await waitFor(() => expectOneReplace());
-      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched&terms=silo`);
+      await expectTermReplaces(`${WATCHLIST_PATH}?hide=watched&terms=silo`);
     });
 
     it('should show the term the URL holds, the gear undotted', async () => {
       await renderToolbar({ search: '?terms=silo' });
 
-      expect(button('Filter by title: silo')).toBeInTheDocument();
-      expect(isGearDotted()).toBe(false);
+      expectTermShown('silo');
     });
   });
 

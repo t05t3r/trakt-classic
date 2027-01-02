@@ -64,6 +64,15 @@ function renderBlock(status: SectionStatus<ListsByType>) {
   });
 }
 
+// The box's link is the block's only one, and leads to every type's page.
+function expectOnlySeeAll(box: HTMLElement) {
+  const link = screen.getByRole('link');
+
+  expect(box).toContainElement(link);
+  expect(link).toHaveAccessibleName('See all lists');
+  expect(link).toHaveAttribute('href', movieListsPath('all'));
+}
+
 type ListsOfType = Partial<
   Record<ListsType, ReadonlyArray<MediaListSummary>>
 >;
@@ -112,6 +121,7 @@ describe('component: ListsBlock', () => {
     renderBlock({ kind: 'empty' });
 
     expect(screen.getByText('Not on any lists yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('should retry the lists once they fail', async () => {
@@ -416,22 +426,19 @@ describe('component: ListsBlock', () => {
         .toHaveAttribute('href', movieListsPath('official'));
     });
 
-    it('should show no link when the shown type has no lists', () => {
+    it('should link only every type, from the empty box, when the shown type has no lists', () => {
       openAt(`${MOVIE_PATH}?lists=official`);
       renderLists({ personal: [PERSONAL_MEDIA_LIST] }, { official: 0 });
 
-      expect(screen.getByText('Not on any lists yet.')).toBeInTheDocument();
-      expect(screen.queryByRole('link')).toBeNull();
+      expectOnlySeeAll(screen.getByText('Not on any lists yet.'));
     });
 
-    it('should show no link when the title is on none of Mine', async () => {
+    it('should link only every type, from the empty box, when the title is on none of Mine', async () => {
       openAt(`${MOVIE_PATH}?lists=me`);
       servePaged({ url: LISTS_EXACT_URL, body: [] });
       renderLists(BOTH_TYPES);
 
-      expect(await screen.findByText('Not on any lists yet.'))
-        .toBeInTheDocument();
-      expect(screen.queryByRole('link')).toBeNull();
+      expectOnlySeeAll(await screen.findByText('Not on any lists yet.'));
     });
 
     it('should show no link while the lists load', () => {

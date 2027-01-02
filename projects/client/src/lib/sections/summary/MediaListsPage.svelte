@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { resolve } from '$app/paths';
   import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
   import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
   import { toChoices } from '$lib/components/menus/toChoices.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import MineLists from '$lib/features/lists/components/MineLists.svelte';
   import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
+  import TitleListsEmpty from '$lib/features/lists/components/TitleListsEmpty.svelte';
   import { sortMediaLists } from '$lib/features/lists/sortMediaLists.ts';
   import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
   import ListReader from '$lib/features/query/ListReader.svelte';
@@ -101,12 +101,7 @@
 </script>
 
 {#snippet emptyContent()}
-  {m.text_lists_block_empty()}
-  {#if type !== 'all'}
-    <a class="see-all-lists" href={resolve(urlOf('all'))}>
-      {m.link_text_lists_see_all()}
-    </a>
-  {/if}
+  <TitleListsEmpty allHref={type === 'all' ? undefined : urlOf('all')} />
 {/snippet}
 
 {#snippet frame(
@@ -192,13 +187,3 @@
     {/snippet}
   </TitleSubPage>
 {/if}
-
-<style lang="scss">
-  @use '$style/scss/mixins/index' as *;
-
-  .see-all-lists {
-    @include content-link-style($underlined: true);
-
-    font-style: normal;
-  }
-</style>

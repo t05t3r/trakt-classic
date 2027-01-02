@@ -860,7 +860,11 @@
     },
     "button_text_retry": {
       "default": "Retry",
-      "description": "Text for the retry button. Used for things like error pages and failed authentications."
+      "description": "Text of the button that asks again for what failed: in a section's box, and on the account box, the full-page error shown when the current-user request fails."
+    },
+    "button_text_reload": {
+      "default": "Reload",
+      "description": "Text of the button on the error pages, the one a crash shows included, that reloads the page."
     },
     "button_text_view_history": {
       "default": "View history",
@@ -1014,10 +1018,6 @@
     "button_text_movies": {
       "default": "Movies",
       "description": "Text for the button that allows users to toggle movies in the watchlist, and the Movies row of a list, history or ratings toolbar's type menu, which shows only that screen's movies; and the label of the search type that finds movies, read after 'in' as in 'in Movies', and by screen readers as the heading of the results."
-    },
-    "error_text_unexpected_error_short": {
-      "default": "Uh oh... this wasn't planned. If this keeps happening, please contact Trakt support.",
-      "description": "Short text shown on the unexpected error page, informing the user that something went wrong."
     },
     "button_text_delete": {
       "default": "Delete",
@@ -1666,11 +1666,11 @@
     },
     "error_text_generic_title": {
       "default": "Something went wrong",
-      "description": "Heading and document title of the error page for any error other than not found or a rate limit, and of the account box when the current-user request fails for any reason other than a rate limit."
+      "description": "Heading and document title of the error page for any error other than not found or a rate limit, a crash included, and of the account box when the current-user request fails for any reason other than a rate limit."
     },
     "error_text_generic_help": {
       "default": "Try again in a moment.",
-      "description": "Help line on the error page for any error other than not found or a rate limit."
+      "description": "Help line on the error page for any error other than not found or a rate limit, a crash included."
     },
     "error_text_rate_limited_title": {
       "default": "Too many requests",
@@ -4341,7 +4341,7 @@
     },
     "link_text_lists_see_all": {
       "default": "See all lists",
-      "description": "Link to a title lists page: in the header of a detail page's lists block, to the type the block shows, when that type's count is unknown; under the title lists page's empty state off All, to the page of every type; also the name of the icon link that ends a detail page's sidebar Lists entry, to the page of every type."
+      "description": "Link to a title lists page: in the header of a detail page's lists block, to the type the block shows, when that type's count is unknown; in the empty state of a type other than All, in that block and on the title lists page, to the page of every type; also the name of the icon link that ends a detail page's sidebar Lists entry, to the page of every type."
     },
     "list_title_popular_lists": {
       "default": "Popular Lists",

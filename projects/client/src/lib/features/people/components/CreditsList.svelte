@@ -66,6 +66,9 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-credits-list {
+    // As large as the one beside the block's heading.
+    @include control-spinner;
+
     .credit-rows {
       display: grid;
       flex: 1;

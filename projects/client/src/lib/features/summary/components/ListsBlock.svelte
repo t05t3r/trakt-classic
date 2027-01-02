@@ -9,6 +9,7 @@
   import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
   import MineLists from '$lib/features/lists/components/MineLists.svelte';
   import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
+  import TitleListsEmpty from '$lib/features/lists/components/TitleListsEmpty.svelte';
   import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
   import { useLatePick } from '$lib/features/view-params/stores/useLatePick.ts';
   import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
@@ -70,6 +71,10 @@
   }
 </script>
 
+{#snippet emptyContent()}
+  <TitleListsEmpty allHref={urlOf('all')} />
+{/snippet}
+
 {#snippet block(rowsStatus: SectionStatus<ShownLists>)}
   {#snippet tools()}
     {#if rowsStatus.kind === 'ready' && $pick}
@@ -109,7 +114,7 @@
       {/if}
       <ListRowsFrame
         status={toShownRows(rowsStatus)}
-        empty={m.text_lists_block_empty()}
+        empty={emptyContent}
         describedBy={titleId}
       >
         {#snippet row(list)}

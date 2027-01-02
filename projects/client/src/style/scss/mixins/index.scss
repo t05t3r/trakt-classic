@@ -809,3 +809,12 @@ $_episode-type-colors: (
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }
+
+// The action of an empty or error box: a content link in one box, so its press area holds all of it.
+@mixin box-action {
+  @include content-link-style($underlined: true);
+  @include hit-area(var(--ni-24));
+
+  position: relative;
+  display: inline-block;
+}

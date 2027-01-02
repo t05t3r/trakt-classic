@@ -8,9 +8,11 @@
 </script>
 
 <EmptyState>
-  {status.isRateLimited
-    ? m.error_text_section_rate_limited()
-    : m.error_text_section_load()}
+  <span role="alert">
+    {status.isRateLimited
+      ? m.error_text_section_rate_limited()
+      : m.error_text_section_load()}
+  </span>
   <button
     type="button"
     class="section-error-retry"
@@ -27,9 +29,6 @@
 
   .section-error-retry {
     @include button-reset;
-    @include content-link-style($underlined: true);
-    @include hit-area(var(--ni-24));
-
-    position: relative;
+    @include box-action;
   }
 </style>

@@ -15,7 +15,10 @@ import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { follows } from '$test/beds/dom/follows.ts';
+import { observeMutations } from '$test/beds/dom/observeMutations.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { pendingSpinnersOf } from '$test/beds/feedback/pendingSpinnersOf.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '$test/beds/progress/openSeasons.ts';
@@ -29,12 +32,19 @@ import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { notFound } from '$test/beds/request/notFound.ts';
 import { recordBodies } from '$test/beds/request/recordBodies.ts';
 import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
+
+// Every season hidden, so none is listed until the hidden seasons are shown and read.
+const NO_VISIBLE_SEASON = {
+  ...ShowSiloProgressHiddenSeasonTwoResponseMock,
+  seasons: [],
+};
 
 async function renderBox() {
   const { container: box, userLoaded, rerender, hooks } = renderComponent(
@@ -69,15 +79,43 @@ async function openSeasonOne(box: HTMLElement) {
   await within(box).findByRole('link', { name: 'Season 1' });
 }
 
-async function openWithHiddenSeasons(box: HTMLElement) {
+const findHiddenToggle = (box: HTMLElement) =>
+  within(box).findByRole('button', { name: '1 hidden season' });
+
+// Opens the box on Season 1, the hidden season counted but not yet shown.
+async function openBesideHiddenSeason(box: HTMLElement) {
   await openSeasonOne(box);
-  const hidden = await within(box).findByRole('button', {
-    name: '1 hidden season',
-  });
+
+  return findHiddenToggle(box);
+}
+
+async function openWithHiddenSeasons(box: HTMLElement) {
+  const hidden = await openBesideHiddenSeason(box);
   await userEvent.click(hidden);
   await within(box).findByRole('link', { name: 'Season 2' });
 
   return hidden;
+}
+
+// Opens the box over a failed seasons read, the hidden seasons not yet shown.
+async function openFailedSeasons() {
+  serveSiloHidingSeasonTwo();
+  failOnce(SILO_SEASONS_URL);
+  const { box, toggle, waitForLateRequests } = await renderBox();
+  await userEvent.click(toggle);
+  const hidden = await findHiddenToggle(box);
+
+  return { box, hidden, waitForLateRequests };
+}
+
+// Shows the hidden seasons over a failed seasons read, their own read failing too.
+async function failBothReads() {
+  const { box, hidden, waitForLateRequests } = await openFailedSeasons();
+  failOnce(SILO_PROGRESS_URL);
+  await userEvent.click(hidden);
+  await waitForLateRequests();
+
+  return box;
 }
 
 async function expectFocusHeld(element: HTMLElement) {
@@ -360,11 +398,8 @@ describe('component: SeasonsBox', () => {
       serveSiloHidingSeasonTwo();
       const { box, toggle } = await renderBox();
 
-      await openSeasonOne(box);
+      const hidden = await openBesideHiddenSeason(box);
 
-      const hidden = await within(box).findByRole('button', {
-        name: '1 hidden season',
-      });
       expect(toggle.nextElementSibling).toBe(hidden);
       expect(hidden).toHaveAttribute('aria-pressed', 'false');
       expect(glyphClasses(hidden)).toEqual([
@@ -375,10 +410,7 @@ describe('component: SeasonsBox', () => {
     it('should open the box with them from a press while it is closed', async () => {
       serveSiloHidingSeasonTwo();
       const { box, toggle } = await renderBox();
-      await openSeasonOne(box);
-      const hidden = await within(box).findByRole('button', {
-        name: '1 hidden season',
-      });
+      const hidden = await openBesideHiddenSeason(box);
       await userEvent.click(toggle);
 
       await userEvent.click(hidden);
@@ -527,10 +559,7 @@ describe('component: SeasonsBox', () => {
     it('should offer to retry hidden seasons that fail to load', async () => {
       serveSiloHidingSeasonTwo();
       const { box, waitForLateRequests } = await renderBox();
-      await openSeasonOne(box);
-      const hidden = await within(box).findByRole('button', {
-        name: '1 hidden season',
-      });
+      const hidden = await openBesideHiddenSeason(box);
       failOnce(SILO_PROGRESS_URL);
 
       await userEvent.click(hidden);
@@ -543,19 +572,141 @@ describe('component: SeasonsBox', () => {
         .toBeVisible();
     });
 
-    it('should offer one retry when the seasons fail while the hidden seasons are shown', async () => {
+    it('should set the wait and the failure of the hidden seasons apart from the seasons above, and no loaded read', async () => {
       serveSiloHidingSeasonTwo();
-      failOnce(SILO_SEASONS_URL);
-      const { box, toggle, waitForLateRequests } = await renderBox();
-      await userEvent.click(toggle);
+      const { box, waitForLateRequests } = await renderBox();
+      const hidden = await openBesideHiddenSeason(box);
+      const read = holdRequest({
+        method: 'get',
+        url: SILO_PROGRESS_URL,
+        answer: notFound,
+      });
+      const apart = () => box.querySelector('.is-apart');
 
-      await userEvent.click(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      );
+      await userEvent.click(hidden);
+      await read.requested;
+      expect(assertDefined(apart()).contains(pendingSpinnerOf(box))).toBe(true);
+      read.release();
+      const retry = await within(box).findByRole('button', { name: 'Retry' });
+      expect(apart()).toContainElement(retry);
+
+      serveSiloProgress(ShowSiloProgressResponseMock);
+      await userEvent.click(retry);
+      await within(box).findByRole('link', { name: 'Season 2' });
+      await waitForLateRequests();
+      expect(apart()).toBeNull();
+    });
+
+    it('should leave the wait of the hidden seasons at the edge while no season is listed above it', async () => {
+      serveSiloProgress(NO_VISIBLE_SEASON);
+      const { box, toggle } = await renderBox();
+      await userEvent.click(toggle);
+      const hidden = await findHiddenToggle(box);
+      const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
+
+      await userEvent.click(hidden);
+      await read.requested;
+
+      expect(pendingSpinnersOf(box)).toHaveLength(1);
+      expect(box.querySelector('.is-apart')).toBeNull();
+      read.release();
+    });
+
+    it('should offer one retry when the seasons fail while the hidden seasons are shown', async () => {
+      const { box, hidden, waitForLateRequests } = await openFailedSeasons();
+
+      await userEvent.click(hidden);
       await waitForLateRequests();
 
       expect(within(box).getAllByRole('button', { name: 'Retry' }))
         .toHaveLength(1);
+    });
+
+    it('should keep the failure of the seasons, with no spinner, while the hidden seasons load', async () => {
+      const { box, hidden } = await openFailedSeasons();
+      const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
+
+      await userEvent.click(hidden);
+      await read.requested;
+
+      expect(within(box).getAllByRole('alert')).toHaveLength(1);
+      expect(pendingSpinnersOf(box)).toHaveLength(0);
+      read.release();
+    });
+
+    it("should announce one failure when, with no season listed, the hidden seasons fail while the seasons' ids load and those fail after", async () => {
+      serveSiloProgress(NO_VISIBLE_SEASON);
+      const seasons = holdRequest({
+        method: 'get',
+        url: SILO_SEASONS_URL,
+        answer: notFound,
+      });
+      const { box, toggle, waitForLateRequests } = await renderBox();
+      await userEvent.click(toggle);
+      const hidden = await findHiddenToggle(box);
+      failOnce(SILO_PROGRESS_URL);
+      const alerts = new Set<HTMLElement>();
+      observeMutations(() =>
+        within(box).queryAllByRole('alert').forEach((alert) =>
+          alerts.add(alert)
+        )
+      );
+
+      await userEvent.click(hidden);
+      const alert = await within(box).findByRole('alert');
+      await seasons.requested;
+      seasons.release();
+      await waitForLateRequests();
+
+      expect([...alerts]).toEqual([alert]);
+      expect(within(box).getByRole('alert')).toBe(alert);
+    });
+
+    it('should keep the failure of the hidden seasons under the listed ones once the seasons that loaded beside it arrive', async () => {
+      serveSiloHidingSeasonTwo();
+      const seasons = holdRequest({ method: 'get', url: SILO_SEASONS_URL });
+      const { box, waitForLateRequests } = await renderBox();
+      const hidden = await openBesideHiddenSeason(box);
+      failOnce(SILO_PROGRESS_URL);
+      await userEvent.click(hidden);
+      await within(box).findByRole('alert');
+
+      seasons.release();
+      await waitForLateRequests();
+
+      expect(seasonLinks(box)).toEqual(['Season 1']);
+      const alert = within(box).getByRole('alert');
+      expect(box.querySelector('.is-apart')).toContainElement(alert);
+      expect(
+        follows(within(box).getByRole('link', { name: 'Season 1' }), alert),
+      )
+        .toBe(true);
+    });
+
+    it('should say once that the seasons and the hidden seasons failed, then read both again from one retry', async () => {
+      const box = await failBothReads();
+
+      expect(within(box).getAllByText("Couldn't load this section."))
+        .toHaveLength(1);
+      const retry = within(box).getByRole('button', { name: 'Retry' });
+
+      await userEvent.click(retry);
+
+      await waitFor(() =>
+        expect(seasonLinks(box)).toEqual(['Season 1', 'Season 2'])
+      );
+      expect(within(box).queryByRole('button', { name: 'Retry' })).toBeNull();
+    });
+
+    it('should show one spinner while the seasons and the hidden seasons load again together', async () => {
+      const box = await failBothReads();
+      const seasons = holdRequest({ method: 'get', url: SILO_SEASONS_URL });
+      const progress = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
+
+      await userEvent.click(within(box).getByRole('button', { name: 'Retry' }));
+      await Promise.all([seasons.requested, progress.requested]);
+
+      expect(pendingSpinnersOf(box)).toHaveLength(1);
     });
 
     it('should keep the last hidden season listed, its menu focused, while its unhide is in flight', async () => {
@@ -669,9 +820,10 @@ describe('component: SeasonsBox', () => {
 
       write.release();
 
-      expect(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      ).toHaveAttribute('aria-pressed', 'true');
+      expect(await findHiddenToggle(box)).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
       expect(seasonLinks(box)).toEqual(['Season 1', 'Season 2']);
       expect(
         within(box).getByRole('link', { name: 'Season 2' })
@@ -700,9 +852,10 @@ describe('component: SeasonsBox', () => {
 
       await userEvent.click(toggle);
 
-      expect(
-        await within(box).findByRole('button', { name: '1 hidden season' }),
-      ).toHaveAttribute('aria-pressed', 'false');
+      expect(await findHiddenToggle(box)).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
       expect(seasonLinks(box)).toEqual(['Season 1']);
     });
 

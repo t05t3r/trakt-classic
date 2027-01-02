@@ -32,6 +32,7 @@ import { collectStates } from '$test/beds/store/collectStates.ts';
 import { fakeReadGrace } from '$test/beds/store/fakeReadGrace.ts';
 import { readingOf } from '$test/beds/store/readingOf.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
+import { readyIdsOf } from '$test/beds/store/readyIdsOf.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { statusOf } from '$test/beds/store/statusOf.ts';
 import { valueObservable } from '$test/beds/store/valueObservable.ts';
@@ -76,14 +77,6 @@ function filteredItems(
     });
 
   return { store, replacePage };
-}
-
-type Reading = ReturnType<ReturnType<typeof filteredItems>['store']>['reading'];
-
-async function shownOf(reading: Reading) {
-  const ready = await nextOf(statusOf(reading), 'ready');
-
-  return ready.data.map(({ entry }) => entry.id);
 }
 
 describe('store: useFilteredItems', () => {
@@ -161,7 +154,7 @@ describe('store: useFilteredItems', () => {
         filteredItems({ ...HIDES_WATCHED, page }).store,
       );
 
-      expect(await shownOf(reading)).toEqual(shown);
+      expect(await readyIdsOf(reading)).toEqual(shown);
       expect(await readingOf(reading, 'pages')).toEqual({
         current: page,
         total: 2,
@@ -184,7 +177,7 @@ describe('store: useFilteredItems', () => {
       filteredItems({ term: 'heretic' }).store,
     );
 
-    expect(await shownOf(reading)).toEqual([1, 3]);
+    expect(await readyIdsOf(reading)).toEqual([1, 3]);
     expect(await readingOf(reading, 'itemCount')).toBe(2);
   });
 
@@ -273,7 +266,7 @@ describe('store: useFilteredItems', () => {
     const failed = await nextOf(statusOf(reading), 'error');
     failed.retry();
 
-    expect(await shownOf(reading)).toEqual([1, 3]);
+    expect(await readyIdsOf(reading)).toEqual([1, 3]);
     expect(kinds).toEqual(['loading', 'error', 'loading', 'ready']);
   });
 
@@ -307,7 +300,7 @@ describe('store: useFilteredItems', () => {
     kindsOf(statusOf(plain));
     await nextOf(statusOf(plain), 'ready');
     // Its only subscription, so the whole read leaves with it.
-    expect(await shownOf(reading)).toEqual([2]);
+    expect(await readyIdsOf(reading)).toEqual([2]);
     await passReadGrace();
     await waitForUnobserved({ queryKey: query.queryKey, exact: true });
 

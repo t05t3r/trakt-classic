@@ -14,6 +14,15 @@ describe('component: LoginPage', () => {
     expect(document.title).toBe('Sign in · Trakt Classic');
   });
 
+  it('should announce a failed sign-in once, as a failure line', () => {
+    render(LoginPage, { props: { returnTo: '/dashboard', error: 'denied' } });
+
+    const line = screen.getByRole('alert');
+
+    expect(line).toHaveTextContent('Sign-in was cancelled on Trakt.');
+    expect(line).toHaveClass('trakt-failure-line');
+  });
+
   it("should show Trakt's not-endorsed disclaimer, linking Trakt to trakt.tv", () => {
     render(LoginPage, { props: { returnTo: '/dashboard', error: null } });
 

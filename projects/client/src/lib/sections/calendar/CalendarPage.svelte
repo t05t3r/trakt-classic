@@ -99,7 +99,9 @@
     {@attach track}
   >
     {#if $reading.status.kind === 'error'}
-      <SectionError status={$reading.status} fallback={body} />
+      <div class="calendar-week-error">
+        <SectionError status={$reading.status} fallback={body} />
+      </div>
     {:else}
       {#each $reading.days as day (day.key)}
         <CalendarDay {day} isPending={isLoading} />
@@ -118,5 +120,10 @@
 
   .trakt-calendar-week {
     @include no-focus-ring;
+
+    // Padding, since a margin would collapse through the week.
+    .calendar-week-error {
+      padding: var(--ni-10);
+    }
   }
 </style>

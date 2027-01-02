@@ -1,4 +1,6 @@
 import { expectEyeKeepsPanelOpen } from '$test/beds/subnav/expectEyeKeepsPanelOpen.ts';
+import { expectTermReplaces } from '$test/beds/subnav/expectTermReplaces.ts';
+import { expectTermShown } from '$test/beds/subnav/expectTermShown.ts';
 import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
 import { isTriggerChanged } from '$test/beds/subnav/isTriggerChanged.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -9,7 +11,6 @@ import { useProgressParams } from '$lib/features/progress/stores/useProgressPara
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
 import { buttonNames } from '$test/beds/dom/buttonNames.ts';
-import { applyTerm } from '$test/beds/forms/applyTerm.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
@@ -22,7 +23,6 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { filtersPath } from '$test/beds/lists/filtersPath.ts';
 import { renderFiltersToolbar } from '$test/beds/subnav/renderFiltersToolbar.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
 import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -215,10 +215,7 @@ describe('section: ProgressToolbar', () => {
       async (filters) => {
         await renderToolbar({ filters, search: '?fade=watched&page=2' });
 
-        await applyTerm('Filter by title', 'silo');
-
-        await waitFor(() => expectOneReplace());
-        expect(lastReplace()).toBe(
+        await expectTermReplaces(
           `${filtersPath(PROGRESS_PATH, filters)}?fade=watched&terms=silo`,
         );
       },
@@ -227,8 +224,7 @@ describe('section: ProgressToolbar', () => {
     it('should show the term the URL holds, the gear undotted', async () => {
       await renderToolbar({ search: '?terms=silo' });
 
-      expect(button('Filter by title: silo')).toBeInTheDocument();
-      expect(isGearDotted()).toBe(false);
+      expectTermShown('silo');
     });
   });
 

@@ -2,10 +2,9 @@
   import { afterNavigate } from '$app/navigation';
   import { isInjectedScriptError } from '$lib/features/errors/_internal/isInjectedScriptError.ts';
   import { EXTENSION_PROTOCOLS } from '$lib/features/errors/constants/index.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
   import type { Snippet } from 'svelte';
 
-  const { children }: { children: Snippet } = $props();
+  const { failed, children }: { failed: Snippet; children: Snippet } = $props();
   let unexpectedError = $state<Error | undefined>();
 
   afterNavigate(() => {
@@ -34,15 +33,13 @@
       return;
     }
 
-    // No error-reporting service here, so an in-page alert is the only report.
+    // No error-reporting service here, so the page shown is the only report.
     unexpectedError = caught;
   }}
 />
 
 {#if unexpectedError}
-  <section role="alert">
-    <p>{m.error_text_unexpected_error_short()}</p>
-  </section>
+  {@render failed()}
 {:else}
   {@render children()}
 {/if}

@@ -22,22 +22,28 @@
   const showsCells = $derived(stats !== undefined || $query.status === 'error');
 </script>
 
-{#snippet figure(count: number | undefined)}
-  <strong class="stats-number">
-    {count === undefined
-      ? m.text_dashboard_stats_unavailable()
-      : toGroupedNumber(count)}
+{#snippet dash()}
+  <strong class="stats-number" aria-hidden="true">
+    {m.text_dashboard_stats_unavailable()}
   </strong>
 {/snippet}
 
+{#snippet figure(count: number | undefined)}
+  {#if count === undefined}
+    {@render dash()}
+  {:else}
+    <strong class="stats-number">{toGroupedNumber(count)}</strong>
+  {/if}
+{/snippet}
+
 {#snippet minutes(total: number | undefined)}
-  <strong class="stats-number">
-    {#if total === undefined}
-      {m.text_dashboard_stats_unavailable()}
-    {:else}
+  {#if total === undefined}
+    {@render dash()}
+  {:else}
+    <strong class="stats-number">
       <HumanizedMinutes minutes={total} swap={false} />
-    {/if}
-  </strong>
+    </strong>
+  {/if}
 {/snippet}
 
 <div class="trakt-stats-strip">

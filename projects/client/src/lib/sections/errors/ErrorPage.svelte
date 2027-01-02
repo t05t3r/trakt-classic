@@ -8,7 +8,7 @@
     frame,
     status,
     help,
-    retry = () => window.location.reload(),
+    retry,
     homeHref,
   }: ErrorPageProps = $props();
 
@@ -34,8 +34,16 @@
   );
   const title = $derived(copy.title());
   const helpLine = $derived(help ?? copy.help());
+  const action = $derived(
+    retry
+      ? { label: m.button_text_retry(), run: retry }
+      : {
+        label: m.button_text_reload(),
+        run: () => window.location.reload(),
+      },
+  );
   // A missing page stays missing, however often it is asked for.
-  const hasRetry = $derived(status !== 404);
+  const hasAction = $derived(status !== 404);
 </script>
 
 <PageTitle {title} />
@@ -54,15 +62,15 @@
   <div class="error-page-body">
     <p class="error-page-help">{helpLine}</p>
     <div class="error-page-actions">
-      {#if hasRetry}
-        <button type="button" class="error-page-retry" onclick={() => retry()}>
-          <span class="bold">{m.button_text_retry()}</span>
+      {#if hasAction}
+        <button type="button" class="error-page-button" onclick={() => action.run()}>
+          <span class="bold">{action.label}</span>
         </button>
       {/if}
       {#if homeHref}
         <a
           class="error-page-link"
-          data-variant={hasRetry ? 'text' : 'primary'}
+          data-variant={hasAction ? 'text' : 'primary'}
           href={resolve(homeHref)}
         >
           <span class="bold">{m.button_text_go_to_dashboard()}</span>
@@ -142,7 +150,7 @@
       gap: var(--ni-20);
     }
 
-    .error-page-retry,
+    .error-page-button,
     .error-page-link[data-variant='primary'] {
       @include accent-button;
     }

@@ -56,6 +56,17 @@ describe('component: StatusFrame', () => {
     expect(pendingSpinnerOf(frame)).toBeNull();
   });
 
+  it('should announce a retry that fails again with an alert of its own', async () => {
+    const { rerender } = renderFrame(FAILED_STATUS);
+    const first = screen.getByRole('alert');
+
+    await rerender({ status: LOADING_STATUS });
+    expect(screen.queryByRole('alert')).toBeNull();
+    await rerender({ status: FAILED_STATUS });
+
+    expect(screen.getByRole('alert')).not.toBe(first);
+  });
+
   it('should render its empty content when the status holds nothing', () => {
     const { frame } = renderFrame({ kind: 'empty' });
 

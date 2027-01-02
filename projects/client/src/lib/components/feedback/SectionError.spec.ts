@@ -1,14 +1,13 @@
 import { mountElement } from '$test/beds/dom/mountElement.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
 import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
 import { describe, expect, it, vi } from 'vitest';
 import SectionError from './SectionError.svelte';
 import type { FailedStatus } from './SectionStatus.ts';
 
-function renderError(
-  status: FailedStatus = { kind: 'error', retry: vi.fn() },
-) {
+function renderError(status: FailedStatus = FAILED_STATUS) {
   const fallback = mountElement('section');
   const title = mountElement('h2');
   title.id = 'pane-title';
@@ -21,21 +20,32 @@ function renderError(
 }
 
 describe('component: SectionError', () => {
-  it('should say the section failed and offer a retry in the empty box', () => {
-    const { container } = renderError();
+  it.each<{ name: string; status: FailedStatus; message: string }>([
+    {
+      name: 'the section failed',
+      status: FAILED_STATUS,
+      message: "Couldn't load this section.",
+    },
+    {
+      name: 'Trakt rate-limited the section',
+      status: RATE_LIMITED_STATUS,
+      message:
+        "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes.",
+    },
+  ])(
+    'should announce that $name, and offer a retry outside the alert in the same empty box',
+    ({ status, message }) => {
+      const { container } = renderError(status);
 
-    expect(container.querySelector('.trakt-empty-state')?.textContent)
-      .toBe("Couldn't load this section. Retry");
-  });
-
-  it('should name the rate limit and still offer a retry when Trakt rate-limited the section', () => {
-    const { container } = renderError(RATE_LIMITED_STATUS);
-
-    expect(container.querySelector('.trakt-empty-state')?.textContent)
-      .toBe(
-        "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes. Retry",
-      );
-  });
+      expect(container.querySelector('.trakt-empty-state')?.textContent)
+        .toBe(`${message} Retry`);
+      const alert = screen.getByRole('alert');
+      expect(alert.textContent).toBe(message);
+      const retry = screen.getByRole('button', { name: 'Retry' });
+      expect(retry).toBeVisible();
+      expect(alert).not.toContainElement(retry);
+    },
+  );
 
   it('should describe the retry by the element it is given', () => {
     renderError();

@@ -86,18 +86,18 @@ describe('section: ErrorPage', () => {
     { status: 500, label: 'any other status' },
     { status: undefined, label: 'no status' },
   ])(
-    'should offer Retry before the dashboard link for $label',
+    'should offer Reload before the dashboard link for $label',
     ({ status }) => {
       renderPage({ status });
 
-      const retry = screen.getByRole('button', { name: 'Retry' });
+      const reload = screen.getByRole('button', { name: 'Reload' });
       const link = screen.getByRole('link', { name: 'Go to dashboard' });
 
-      expect(follows(retry, link)).toBe(true);
+      expect(follows(reload, link)).toBe(true);
     },
   );
 
-  it('should offer no Retry for a 404', () => {
+  it('should offer no button for a 404', () => {
     renderPage({ status: 404 });
 
     expect(screen.queryByRole('button')).toBeNull();
@@ -105,7 +105,7 @@ describe('section: ErrorPage', () => {
 
   it.each([
     { status: 404, variant: 'primary', label: 'the only action' },
-    { status: 500, variant: 'text', label: 'after Retry' },
+    { status: 500, variant: 'text', label: 'after Reload' },
   ])(
     'should give the dashboard link the $variant look as $label',
     ({ status, variant }) => {
@@ -127,11 +127,11 @@ describe('section: ErrorPage', () => {
     expect(location.reload).not.toHaveBeenCalled();
   });
 
-  it('should reload the page on Retry when given no retry', async () => {
+  it('should reload the page on Reload when given no retry', async () => {
     const location = stubLocation();
     renderPage({ status: 500 });
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 
     expect(location.reload).toHaveBeenCalledOnce();
   });

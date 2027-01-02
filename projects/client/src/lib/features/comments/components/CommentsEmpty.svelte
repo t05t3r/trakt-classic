@@ -44,11 +44,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .comments-empty-link {
-    @include content-link-style($underlined: true);
-    @include hit-area(var(--ni-24));
+    @include box-action;
 
-    position: relative;
-    display: inline-block;
     font-style: normal;
   }
 </style>

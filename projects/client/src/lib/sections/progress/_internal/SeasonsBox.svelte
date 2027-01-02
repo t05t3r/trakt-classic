@@ -147,6 +147,9 @@
 
   // A grid row of its own, under the row's cells and as wide as its divider.
   .trakt-seasons-list {
+    // The panel is the box, in the empty state's own colour.
+    --empty-state-padding: var(--ni-0);
+
     grid-row: 2;
     grid-column: 1 / -1;
     margin-inline: var(--gutter-half);
