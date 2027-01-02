@@ -148,24 +148,24 @@ describe('resolveImageUrl', () => {
   });
 
   describe('for Gravatar URLs', () => {
-    it("should ask for a 404 instead of Trakt's placeholder", () => {
+    it("should ask for a transparent image instead of Trakt's placeholder", () => {
       expect(
         resolveImageUrl(
           'https://secure.gravatar.com/avatar/abc?d=https%3A%2F%2Fmedia.trakt.tv%2Fhotlink-ok%2Fplaceholders%2Fmedium%2Fzoidberg.png&r=pg&s=256',
         ),
-      ).toBe('https://secure.gravatar.com/avatar/abc?d=404&r=pg&s=256');
+      ).toBe('https://secure.gravatar.com/avatar/abc?d=blank&r=pg&s=256');
     });
 
-    it('should ask for a 404 when the URL names no fallback', () => {
+    it('should ask for a transparent image when the URL names no fallback', () => {
       expect(resolveImageUrl('https://secure.gravatar.com/avatar/abc')).toBe(
-        'https://secure.gravatar.com/avatar/abc?d=404',
+        'https://secure.gravatar.com/avatar/abc?d=blank',
       );
     });
 
     it('should keep every other parameter', () => {
       expect(
         resolveImageUrl('https://secure.gravatar.com/avatar/abc?r=pg&s=256'),
-      ).toBe('https://secure.gravatar.com/avatar/abc?r=pg&s=256&d=404');
+      ).toBe('https://secure.gravatar.com/avatar/abc?r=pg&s=256&d=blank');
     });
   });
 

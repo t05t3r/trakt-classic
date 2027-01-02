@@ -37,6 +37,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
 
+  // The content security policy refuses a data: URL, for a font or an image.
+  build: { assetsInlineLimit: 0 },
+
   plugins: [
     sveltekit({
       preprocess: vitePreprocess(),

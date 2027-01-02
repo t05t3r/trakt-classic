@@ -4,10 +4,10 @@ import { isBrandPath } from './isBrandPath.ts';
 import { isImagePath } from './isImagePath.ts';
 import { isMediaRootPath } from './isMediaRootPath.ts';
 
-// Gravatar's `d` fallback redirects to a host img-src blocks; a 404 does not.
+// Trakt's `d` fallback redirects to a host img-src blocks. A transparent image shows our placeholder.
 function toGravatarUrl(url: string): ImageUrl {
   const gravatar = new URL(url);
-  gravatar.searchParams.set('d', '404');
+  gravatar.searchParams.set('d', 'blank');
 
   return gravatar.toString();
 }

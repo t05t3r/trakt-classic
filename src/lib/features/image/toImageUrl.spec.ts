@@ -15,13 +15,13 @@ describe('toImageUrl', () => {
     ).toBe(POSTER_SRC);
   });
 
-  it('should keep Gravatar URLs, asking for a 404 on a missing avatar', () => {
+  it('should keep Gravatar URLs, asking for a transparent image on a missing avatar', () => {
     expect(
       toImageUrl({
         url: 'https://secure.gravatar.com/avatar/abc',
         placeholder,
       }),
-    ).toBe('https://secure.gravatar.com/avatar/abc?d=404');
+    ).toBe('https://secure.gravatar.com/avatar/abc?d=blank');
   });
 
   it('should use the placeholder for invalid hosts and paths', () => {

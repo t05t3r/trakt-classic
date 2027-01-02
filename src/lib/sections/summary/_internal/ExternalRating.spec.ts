@@ -1,5 +1,5 @@
-import imdbLogo from '#lib/assets/ratings/imdb.svg?no-inline';
-import metacriticMediumLogo from '#lib/assets/ratings/metacritic-medium.svg?no-inline';
+import imdbLogo from '#lib/assets/ratings/imdb.svg';
+import metacriticMediumLogo from '#lib/assets/ratings/metacritic-medium.svg';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ExternalRating from './ExternalRating.svelte';
