@@ -23,6 +23,19 @@ describe('mapToListItems', () => {
     ]);
   });
 
+  it('should read no genres from a show whose genres are null', () => {
+    const row = {
+      ...WATCHLIST_SHOW_ROW,
+      show: { ...WATCHLIST_SHOW_ROW.show, genres: null },
+    };
+
+    expect(mapToListItems([row])).toEqual([
+      expect.objectContaining({
+        entry: expect.objectContaining({ genres: [] }),
+      }),
+    ]);
+  });
+
   it('should drop a genre the API schema lacks from its movies and shows, keeping the known ones', () => {
     const rows = [
       {

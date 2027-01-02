@@ -5,25 +5,20 @@ import {
   type Permission,
   permissionSchema,
 } from '#lib/requests/models/Permission.ts';
-import { SortDirectionSchema } from '#lib/requests/models/SortDirection.ts';
 import { UserNameSchema } from '#lib/requests/models/UserName.ts';
 import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { parseLocalDate } from '#lib/utils/date/parseLocalDate.ts';
 import { toUserName } from '#lib/utils/formatting/string/toUserName.ts';
-import {
-  genreOptionSchema,
-  type SettingsResponse,
-  upNextSortOptionSchema,
-} from '@trakt/api';
+import type { SettingsResponse } from '@trakt/api';
 import { z } from 'zod';
 import { time } from '#lib/utils/timing/time.ts';
 import { Theme } from '#lib/features/theme/models/Theme.ts';
 
 const UserSettingsSchema = z.object({
   id: z.union([z.number(), z.string()]),
-  email: z.string().email().optional(),
+  email: z.email().optional(),
   key: z.string(),
   slug: z.string(),
   token: z.string().nullish(),
@@ -39,12 +34,6 @@ const UserSettingsSchema = z.object({
   isDirector: z.boolean(),
   isPrivate: z.boolean(),
   preferences: z.object({
-    progress: z.object({
-      sort: z.object({
-        by: upNextSortOptionSchema,
-        direction: SortDirectionSchema.optional(),
-      }),
-    }),
     watch: z.object({
       action: z.enum(['now', 'released', 'unknown']),
     }),
@@ -55,7 +44,7 @@ const UserSettingsSchema = z.object({
     hideCommentSpoilers: z.boolean(),
   }),
   genres: z.object({
-    loved: genreOptionSchema.array(),
+    loved: z.array(z.string()),
   }),
   services: z.object({
     country: z.string().nullish(),
@@ -69,7 +58,7 @@ const UserSettingsSchema = z.object({
       itemLimit: z.number(),
     }),
   }),
-  preferredTheme: z.nativeEnum(Theme),
+  preferredTheme: z.enum(Theme),
   locale: z.string().nullish(),
   birthday: z.date().nullish(),
 });
@@ -134,12 +123,6 @@ function mapUserSettingsResponse(response: SettingsResponse): UserSettings {
       hasWatchAgain: !(browsing?.watch_only_once ?? true),
       showRatingPrompt: browsing?.show_rating_prompt ?? true,
       displayEarlyRatings: browsing?.display_early_ratings ?? false,
-      progress: {
-        sort: {
-          by: 'added',
-          direction: browsing?.progress.on_deck.sort_how,
-        },
-      },
       isSpoilerHidden: [
         browsing?.spoilers.episodes,
         browsing?.spoilers.movies,

@@ -1,12 +1,11 @@
 import { type EpisodeType } from '#lib/requests/models/EpisodeType.ts';
-import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
 import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
 import { time } from '#lib/utils/timing/time.ts';
 
 type HasAiredProps = {
   type: TargetMediaType | EpisodeType;
   effectiveReleaseDate: Date;
-  status?: MediaStatus;
+  status?: string;
 };
 
 // Timezone and scheduling skew: an episode or a season counts as aired up to a day early.

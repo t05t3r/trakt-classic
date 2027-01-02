@@ -1,11 +1,14 @@
 import { findDefined } from '#lib/utils/string/findDefined.ts';
 import { resolveImageUrl } from '#lib/features/image/resolveImageUrl.ts';
 import { withSize } from '#lib/features/image/withSize.ts';
-import type { MovieResponse, ShowResponse } from '@trakt/api';
 import type { MediaEntry } from '../models/MediaEntry.ts';
 
+type Images = {
+  logo?: string[];
+};
+
 export function mapToLogo(
-  images: ShowResponse['images'] | MovieResponse['images'],
+  images: Images | Nil,
 ): MediaEntry['logo'] {
   const logoCandidate = findDefined(...(images?.logo ?? []));
 

@@ -21,6 +21,17 @@ type DefineSearchQueryProps<TEntry, TParams> = {
   entrySchema: ZodType<TEntry>;
 };
 
+const inFlight = new Map<string, AbortController>();
+
+// Aborts the last read under the same id, and gives the new one its signal.
+function supersede(id: string): AbortSignal {
+  inFlight.get(id)?.abort();
+
+  const controller = new AbortController();
+  inFlight.set(id, controller);
+  return controller.signal;
+}
+
 export function defineSearchQuery<
   TEntry,
   TParams extends SearchQueryParams = SearchQueryParams,
@@ -43,9 +54,8 @@ export function defineSearchQuery<
 
       return api({
         fetch,
-        cancellable: true,
-        // The default id has no limit in it, so the panel's read would abort the results page's.
-        cancellationId: `search/${type}/${limit}`,
+        // The limit keeps the panel's read from aborting the results page's.
+        signal: supersede(`${type}/${limit}`),
       }).search.query({
         params: { type },
         query: { query, page, limit, extended: 'full,images' },

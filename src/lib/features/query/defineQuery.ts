@@ -84,7 +84,7 @@ export function defineQuery<
       if (isValidResponse(response, queryKey.at(0))) {
         return mapper(response, requestParams);
       }
-      if (mayAnswerEmpty) return null;
+      if (mayAnswerEmpty) return null as z.infer<TOutput>;
 
       throw new FetchError(response, `No content for: ${queryKey.at(0)}`);
     };

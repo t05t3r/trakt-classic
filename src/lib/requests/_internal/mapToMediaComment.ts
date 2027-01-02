@@ -1,23 +1,28 @@
 import type { MediaComment } from '../models/MediaComment.ts';
-import { commentResponseSchema, reactionsSchema } from '@trakt/api';
+import { ReactionTypeSchema } from '../models/ReactionType.ts';
 import { z } from 'zod';
 import { mapToUserProfile, ProfileFieldsSchema } from './mapToUserProfile.ts';
 
-// The fields a comment maps from, its dates loose, since `new Date` reads any.
-export const CommentFieldsSchema = commentResponseSchema.pick({
-  id: true,
-  parent_id: true,
-  comment: true,
-  gif: true,
-  spoiler: true,
-  review: true,
-  replies: true,
-  user_stats: true,
-}).extend({
+// The fields a comment maps from.
+export const CommentFieldsSchema = z.object({
+  id: z.number(),
+  parent_id: z.number(),
   created_at: z.string(),
   updated_at: z.string(),
+  comment: z.string(),
+  gif: z.object({ url: z.string() }).nullish(),
+  spoiler: z.boolean(),
+  review: z.boolean(),
+  replies: z.number(),
+  user_stats: z.object({
+    rating: z.number().nullish(),
+    play_count: z.number(),
+    completed_count: z.number(),
+  }),
   user: ProfileFieldsSchema,
-  reactions: z.object({ distribution: z.record(z.number()) }).nullish(),
+  reactions: z.object({
+    distribution: z.record(z.string(), z.number()),
+  }).nullish(),
 });
 
 export type CommentFields = z.infer<typeof CommentFieldsSchema>;
@@ -36,7 +41,7 @@ export function mapToMediaComment(
     isSpoiler: commentResponse.spoiler,
     isReview: commentResponse.review,
     replyCount: commentResponse.replies,
-    reactions: reactionsSchema.options.map((type) => ({
+    reactions: ReactionTypeSchema.options.map((type) => ({
       type,
       count: commentResponse.reactions?.distribution[type] ?? 0,
     })),

@@ -9,13 +9,13 @@ type JsonCookieOptions = {
   maxAge: number;
 };
 
-type CreateJsonCookieParams<Schema extends z.ZodTypeAny> = {
+type CreateJsonCookieParams<Schema extends z.ZodType> = {
   name: string;
   schema: Schema;
   options: JsonCookieOptions;
 };
 
-export function createJsonCookie<Schema extends z.ZodTypeAny>(
+export function createJsonCookie<Schema extends z.ZodType>(
   { name, schema, options }: CreateJsonCookieParams<Schema>,
 ) {
   const clear = (cookies: Cookies) => {

@@ -1,4 +1,3 @@
-import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
 import { describe, expect, it } from 'vitest';
 import { hasEnded } from './hasEnded.ts';
 
@@ -12,7 +11,7 @@ describe('util: hasEnded', () => {
   });
 
   it('should return false for shows that are still airing', () => {
-    const airingStatuses: MediaStatus[] = [
+    const airingStatuses: string[] = [
       'returning series',
       'continuing',
       'in production',

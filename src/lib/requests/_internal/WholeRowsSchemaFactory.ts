@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-type RowSchema<T> = z.ZodType<T, z.ZodTypeDef, unknown>;
+type RowSchema<T> = z.ZodType<T>;
 
 // Drops a row its schema refuses, so one odd row never fails the page it is on.
 export const WholeRowsSchemaFactory = <T>(rowSchema: RowSchema<T>) =>

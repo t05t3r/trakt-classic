@@ -3,18 +3,35 @@ import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
 import { toTitleKey } from '#lib/requests/toTitleKey.ts';
 import { findDefined } from '#lib/utils/string/findDefined.ts';
 import { prependHttps } from '#lib/utils/url/prependHttps.ts';
-import { type ShowResponse } from '@trakt/api';
+import { isKnownGenre } from '#lib/utils/formatting/string/toTranslatedGenre.ts';
+import { z } from 'zod';
 import type { ShowEntry } from '../models/ShowEntry.ts';
-import { isKnownGenre } from './isKnownGenre.ts';
 import { mapToColors } from './mapToColors.ts';
 import { mapToCover } from './mapToCover.ts';
 import { mapToLogo } from './mapToLogo.ts';
 import { mapToPoster } from './mapToPoster.ts';
 import { mapToTrailerUrl } from './mapToTrailerUrl.ts';
 import { mapToTraktRating } from './mapToTraktRating.ts';
+import { TitleFieldsSchema } from './TitleFieldsSchema.ts';
+
+// The fields a show maps from.
+export const ShowFieldsSchema = TitleFieldsSchema.extend({
+  first_aired: z.string().nullish(),
+  last_aired: z.string().nullish(),
+  airs: z.object({
+    day: z.string().nullish(),
+    time: z.string().nullish(),
+    timezone: z.string().nullish(),
+  }).nullish(),
+  aired_episodes: z.number().nullish(),
+  total_runtime: z.number().nullish(),
+  network: z.string().nullish(),
+});
+
+export type ShowFields = z.infer<typeof ShowFieldsSchema>;
 
 export function mapToShowEntry(
-  show: ShowResponse,
+  show: ShowFields,
 ): ShowEntry {
   const poster = mapToPoster(show.images);
   const cover = mapToCover(show.images);

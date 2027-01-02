@@ -7,6 +7,13 @@ const PARAGLIDE_MESSAGES = {
     "Import messages with `import * as m from '#lib/features/i18n/messages.ts'`.",
 };
 
+// Its code brings Zod 3 along, which our own client and schemas keep out of the bundle.
+const SDK_CODE = {
+  regex: '^@trakt/api$',
+  allowTypeImports: true,
+  message: 'Import only types from the SDK: `import type { … } from`.',
+};
+
 // Every file sits in a feature's or a component group's folder, where one `..` stays in the layer.
 const DEEP_RELATIVE = {
   regex: '(^|/)\\.\\./(.*/)?\\.\\.(/|$)',
@@ -34,7 +41,9 @@ export default defineConfig({
     'no-fallthrough': 'error',
     'no-prototype-builtins': 'error',
     'no-regex-spaces': 'error',
-    'no-restricted-imports': ['error', { patterns: [PARAGLIDE_MESSAGES] }],
+    'no-restricted-imports': ['error', {
+      patterns: [PARAGLIDE_MESSAGES, SDK_CODE],
+    }],
     'no-unexpected-multiline': 'error',
     'no-unused-vars': ['error', {
       args: 'all',
@@ -74,6 +83,7 @@ export default defineConfig({
         'no-restricted-imports': ['error', {
           patterns: [
             PARAGLIDE_MESSAGES,
+            SDK_CODE,
             DEEP_RELATIVE,
             {
               regex: '^#lib/sections/',
@@ -90,6 +100,7 @@ export default defineConfig({
         'no-restricted-imports': ['error', {
           patterns: [
             PARAGLIDE_MESSAGES,
+            SDK_CODE,
             DEEP_RELATIVE,
             {
               group: [

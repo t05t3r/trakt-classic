@@ -2,23 +2,23 @@ import type { UserProfile } from '#lib/requests/models/UserProfile.ts';
 import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
 import { toUserName } from '#lib/utils/formatting/string/toUserName.ts';
-import { profileResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 
-// The fields a profile maps from, its date loose, since `new Date` reads any.
-export const ProfileFieldsSchema = profileResponseSchema.pick({
-  username: true,
-  private: true,
-  deleted: true,
-  name: true,
-  vip: true,
-  vip_ep: true,
-  director: true,
-  ids: true,
-  location: true,
-  about: true,
-  images: true,
-}).extend({ joined_at: z.string().nullish() });
+// The fields a profile maps from.
+export const ProfileFieldsSchema = z.object({
+  username: z.string(),
+  private: z.boolean(),
+  deleted: z.boolean(),
+  name: z.string().nullish(),
+  vip: z.boolean().nullish(),
+  vip_ep: z.boolean().nullish(),
+  director: z.boolean().nullish(),
+  ids: z.object({ trakt: z.number(), slug: z.string().nullish() }),
+  joined_at: z.string().nullish(),
+  location: z.string().nullish(),
+  about: z.string().nullish(),
+  images: z.object({ avatar: z.object({ full: z.string() }) }).nullish(),
+});
 
 export type ProfileFields = z.infer<typeof ProfileFieldsSchema>;
 

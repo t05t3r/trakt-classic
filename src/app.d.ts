@@ -2,7 +2,6 @@
 // for information about these interfaces
 /// <reference lib="dom" />
 
-import { Environment } from '@trakt/api';
 import type { createOAuthApp } from '#lib/features/auth/createOAuthApp.ts';
 import type { createSessionRotator } from '#lib/features/auth/createSessionRotator.ts';
 import type { Session } from '#lib/features/auth/models/Session.ts';
@@ -13,7 +12,7 @@ declare global {
   const APP_NAME: string;
   const APP_VERSION: string;
   const TRAKT_MODE: 'development' | 'production' | 'test';
-  const TRAKT_TARGET_ENVIRONMENT: Environment;
+  const TRAKT_TARGET_ENVIRONMENT: 'https://api.trakt.tv';
 
   type Nil = null | undefined;
 

@@ -24,12 +24,6 @@ export const ExtendedUserSettingsMappedMock: UserSettings = {
     'last': 'Du Bois',
   },
   'preferences': {
-    'progress': {
-      'sort': {
-        'by': 'added',
-        'direction': 'asc',
-      },
-    },
     'watch': {
       'action': 'now',
     },

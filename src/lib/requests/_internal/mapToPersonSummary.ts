@@ -1,21 +1,23 @@
-import { personResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 import { crewPositionSchema } from '../models/CrewPosition.ts';
 import type { PersonSummary } from '../models/PersonSummary.ts';
 import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
 import { mapToHeadshot } from './mapToHeadshot.ts';
 
-// The fields a person maps from, with any department, since the SDK lists only those it knows.
-export const PersonFieldsSchema = personResponseSchema.pick({
-  name: true,
-  ids: true,
-  biography: true,
-  birthday: true,
-  height: true,
-  death: true,
-  images: true,
-}).extend({
+// The fields a person maps from, with any department, known to us or not.
+export const PersonFieldsSchema = z.object({
+  name: z.string(),
+  ids: z.object({
+    trakt: z.number(),
+    slug: z.string(),
+    imdb: z.string().nullish(),
+  }),
+  biography: z.string().nullish(),
+  birthday: z.string().nullish(),
+  height: z.number().nullish(),
+  death: z.string().nullish(),
   known_for_department: z.string().nullish(),
+  images: z.object({ headshot: z.array(z.string()) }).nullish(),
 });
 
 export type PersonFields = z.infer<typeof PersonFieldsSchema>;

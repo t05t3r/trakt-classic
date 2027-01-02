@@ -15,16 +15,16 @@ export const RatedMediaSchema = z.object({
 });
 export type RatedEntry = z.infer<typeof RatedMediaSchema>;
 
-const RatedSeasonResponseSchema = z.object({
-  rated_at: z.string().datetime(),
+const RatedSeasonResponseSchema = z.looseObject({
+  rated_at: z.iso.datetime(),
   rating: z.number().int().min(1).max(10),
   type: z.literal('season'),
-  season: z.object({
-    ids: z.object({
+  season: z.looseObject({
+    ids: z.looseObject({
       trakt: z.number().int(),
-    }).passthrough(),
-  }).passthrough().nullish(),
-}).passthrough();
+    }),
+  }).nullish(),
+});
 const RatedSeasonsResponseSchema = z.array(RatedSeasonResponseSchema);
 type RatedSeasonResponse = z.infer<typeof RatedSeasonResponseSchema>;
 

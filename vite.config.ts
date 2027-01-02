@@ -3,13 +3,12 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
-import { Environment } from '@trakt/api';
 import { join } from 'node:path';
 import process from 'node:process';
 import { defineConfig } from 'vite';
 import { csp } from './csp.config.ts';
 import pkg from './package.json' with { type: 'json' };
-const TRAKT_TARGET_ENVIRONMENT = Environment.production;
+const TRAKT_TARGET_ENVIRONMENT = 'https://api.trakt.tv';
 
 export default defineConfig(({ mode }) => ({
   define: {

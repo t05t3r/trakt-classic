@@ -1,6 +1,6 @@
 import { UserProfileSchema } from '#lib/requests/models/UserProfile.ts';
-import { reactionsSchema } from '@trakt/api';
 import { z } from 'zod';
+import { ReactionTypeSchema } from './ReactionType.ts';
 
 export const MediaCommentSchema = z.object({
   id: z.number(),
@@ -14,7 +14,7 @@ export const MediaCommentSchema = z.object({
   isReview: z.boolean(),
   replyCount: z.number(),
   reactions: z.array(z.object({
-    type: reactionsSchema,
+    type: ReactionTypeSchema,
     count: z.number(),
   })),
   user: UserProfileSchema.extend({

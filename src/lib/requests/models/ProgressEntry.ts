@@ -6,11 +6,9 @@ const BaseProgressEntrySchema = z.object({
   show: ShowEntrySchema,
 });
 
-export const DroppedProgressEntrySchema = BaseProgressEntrySchema.merge(
-  z.object({
-    type: z.literal('dropped'),
-    hiddenAt: z.date(),
-  }),
-);
+export const DroppedProgressEntrySchema = BaseProgressEntrySchema.extend({
+  type: z.literal('dropped'),
+  hiddenAt: z.date(),
+});
 
 export type DroppedProgressEntry = z.infer<typeof DroppedProgressEntrySchema>;

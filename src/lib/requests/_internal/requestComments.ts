@@ -1,12 +1,12 @@
 import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
 import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
 import { buildParamString } from '#lib/utils/url/buildParamString.ts';
-import type { ZodType, ZodTypeDef } from 'zod';
+import type { ZodType } from 'zod';
 
 type RequestCommentsParams<T> = Pick<ApiParams, 'fetch'> & {
   path: string;
   search?: Parameters<typeof buildParamString>[0];
-  schema: ZodType<T, ZodTypeDef, unknown>;
+  schema: ZodType<T>;
 };
 
 // The SDK's comment routes don't take `extended=reactions`, though the API answers it.

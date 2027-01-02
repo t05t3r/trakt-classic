@@ -1,4 +1,13 @@
-import type { reactionsSchema } from '@trakt/api';
-import type { z } from 'zod';
+import { z } from 'zod';
 
-export type ReactionType = z.infer<typeof reactionsSchema>;
+export const ReactionTypeSchema = z.enum([
+  'like',
+  'dislike',
+  'love',
+  'laugh',
+  'shocked',
+  'bravo',
+  'spoiler',
+]);
+
+export type ReactionType = z.infer<typeof ReactionTypeSchema>;

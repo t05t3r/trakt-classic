@@ -8,9 +8,11 @@ import { extractPageMeta } from '#lib/requests/_internal/extractPageMeta.ts';
 import { hasDateTime } from '#lib/requests/_internal/hasDateTime.ts';
 import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts';
 import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
-import { mapToSeason } from '#lib/requests/_internal/mapToSeason.ts';
+import {
+  mapToSeason,
+  SeasonFieldsSchema,
+} from '#lib/requests/_internal/mapToSeason.ts';
 import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
-import { withoutNullSeasonAirDate } from '#lib/requests/_internal/withoutNullSeasonAirDate.ts';
 import { api, type ApiParams } from '#lib/requests/api.ts';
 import { EpisodeEntrySchema } from '#lib/requests/models/EpisodeEntry.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
@@ -20,7 +22,7 @@ import { SeasonSchema } from '#lib/requests/models/Season.ts';
 import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { time } from '#lib/utils/timing/time.ts';
-import { type RatedItemResponse, seasonResponseSchema } from '@trakt/api';
+import type { RatedItemResponse } from '@trakt/api';
 import { z } from 'zod';
 import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts';
 
@@ -85,10 +87,8 @@ const isSupportedRating = (
   item: RatedItemResponse,
 ): item is SupportedRatingResponse => SUPPORTED_RATING_TYPE_SET.has(item.type);
 
-const RatedSeasonRowSchema = z.preprocess(
-  withoutNullSeasonAirDate,
-  z.object({ season: seasonResponseSchema }),
-);
+// The SDK types a rated season by its number and ids alone.
+const RatedSeasonRowSchema = z.object({ season: SeasonFieldsSchema });
 
 const mapToRatingEntry = (item: SupportedRatingResponse): UserRatingEntry => {
   const common = {

@@ -23,10 +23,10 @@ export const EpisodeTypeSchema = z.union([
 ]);
 export type EpisodeType = z.infer<typeof EpisodeTypeSchema>;
 
-export const EpisodeFinaleType = EpisodeFinaleTypeSchema.Enum;
+export const EpisodeFinaleType = EpisodeFinaleTypeSchema.enum;
 
-export const EpisodePremiereType = EpisodePremiereTypeSchema.Enum;
+export const EpisodePremiereType = EpisodePremiereTypeSchema.enum;
 
-export const EpisodeUnknownType = EpisodeUnknownTypeSchema.Enum;
+export const EpisodeUnknownType = EpisodeUnknownTypeSchema.enum;
 
-export const EpisodeComputedType = EpisodeComputedTypeSchema.Enum;
+export const EpisodeComputedType = EpisodeComputedTypeSchema.enum;

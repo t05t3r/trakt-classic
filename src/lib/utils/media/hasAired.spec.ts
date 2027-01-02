@@ -1,4 +1,3 @@
-import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
 import { addDays } from '#lib/utils/date/addDays.ts';
 import { fixNow } from '#test/beds/date/fixNow.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -22,7 +21,7 @@ describe('hasAired', () => {
     });
 
     it('should return false for movies with status other than "released"', () => {
-      const nonReleasedStatuses: MediaStatus[] = [
+      const nonReleasedStatuses: string[] = [
         'rumored',
         'planned',
         'in production',

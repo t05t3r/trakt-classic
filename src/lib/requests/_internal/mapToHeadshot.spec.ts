@@ -5,7 +5,6 @@ describe('mapToHeadshot', () => {
   it('should proxy a headshot at the media host at every display size', () => {
     const { url } = mapToHeadshot({
       headshot: ['media.trakt.tv/people/415018/medium/headshot.webp'],
-      fanart: [],
     });
 
     expect(url).toEqual({

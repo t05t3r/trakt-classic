@@ -3,10 +3,28 @@ import { mapToTraktRating } from '#lib/requests/_internal/mapToTraktRating.ts';
 import { toDistinctSeasonTitle } from '#lib/requests/_internal/toDistinctSeasonTitle.ts';
 import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { findDefined } from '#lib/utils/string/findDefined.ts';
-import type { SeasonsResponse } from '@trakt/api';
+import { z } from 'zod';
 import type { Season } from '../models/Season.ts';
 
-export const mapToSeason = (item: SeasonsResponse[0]): Season => {
+// The fields a season maps from.
+export const SeasonFieldsSchema = z.object({
+  number: z.number(),
+  ids: z.object({ trakt: z.number() }),
+  title: z.string().nullish(),
+  overview: z.string().nullish(),
+  first_aired: z.string().nullish(),
+  episode_count: z.number().nullish(),
+  aired_episodes: z.number().nullish(),
+  total_runtime: z.number().nullish(),
+  network: z.string().nullish(),
+  rating: z.number().nullish(),
+  votes: z.number().nullish(),
+  images: z.object({ poster: z.array(z.string()) }).nullish(),
+});
+
+export type SeasonFields = z.infer<typeof SeasonFieldsSchema>;
+
+export const mapToSeason = (item: SeasonFields): Season => {
   const poster = findDefined(
     ...(item.images?.poster ?? []),
   );

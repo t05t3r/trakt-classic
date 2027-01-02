@@ -168,7 +168,7 @@ describe('api', () => {
       const searches: string[] = [];
       server.use(
         http.get(
-          `http://localhost/shows/${slug}/seasons/${season}/comments/likes`,
+          'http://localhost/movies/popular',
           ({ request }) => {
             searches.push(new URL(request.url).search);
             return HttpResponse.json([]);
@@ -176,10 +176,7 @@ describe('api', () => {
         ),
       );
 
-      await api().shows.season.comments({
-        params: { id: slug, season, sort: 'likes' },
-        query: { page: 0, limit: 0 },
-      });
+      await api().movies.popular({ query: { page: 0, limit: 0 } });
 
       expect(searches).toEqual(['?page=0&limit=0']);
     });

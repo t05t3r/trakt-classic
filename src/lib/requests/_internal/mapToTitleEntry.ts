@@ -1,23 +1,17 @@
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
-import type {
-  EpisodeResponse,
-  MovieResponse,
-  SeasonsResponse,
-  ShowResponse,
-} from '@trakt/api';
 import type { TargetMediaType } from '../models/TargetMediaType.ts';
 import type { TitleEntry } from '../models/TitleEntry.ts';
-import { mapToEpisodeEntry } from './mapToEpisodeEntry.ts';
-import { mapToMovieEntry } from './mapToMovieEntry.ts';
-import { mapToSeason } from './mapToSeason.ts';
-import { mapToShowEntry } from './mapToShowEntry.ts';
+import { type EpisodeFields, mapToEpisodeEntry } from './mapToEpisodeEntry.ts';
+import { mapToMovieEntry, type MovieFields } from './mapToMovieEntry.ts';
+import { mapToSeason, type SeasonFields } from './mapToSeason.ts';
+import { mapToShowEntry, type ShowFields } from './mapToShowEntry.ts';
 
 type TitleResponse = {
   type: TargetMediaType;
-  movie?: MovieResponse | Nil;
-  show?: ShowResponse | Nil;
-  season?: SeasonsResponse[number] | Nil;
-  episode?: EpisodeResponse | Nil;
+  movie?: MovieFields | Nil;
+  show?: ShowFields | Nil;
+  season?: SeasonFields | Nil;
+  episode?: EpisodeFields | Nil;
 };
 
 export function mapToTitleEntry(

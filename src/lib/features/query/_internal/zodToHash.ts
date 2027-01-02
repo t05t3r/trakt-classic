@@ -1,10 +1,9 @@
 import { checksum } from '#lib/utils/string/checksum.ts';
-import type { z } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 
 /*
   Keyed on the schema instance: keying on the serialized schema meant
-  `zodToJsonSchema` + `JSON.stringify` - the expensive half - ran on every
+  `toJSONSchema` + `JSON.stringify` - the expensive half - ran on every
   call and only `checksum` was ever skipped.
 */
 const GLOBAL_CACHE = new WeakMap<z.ZodType, string>();
@@ -16,7 +15,9 @@ export function zodToHash(schema: z.ZodType): string {
     return cached;
   }
 
-  const hash = checksum(JSON.stringify(zodToJsonSchema(schema)));
+  const hash = checksum(
+    JSON.stringify(z.toJSONSchema(schema, { unrepresentable: 'any' })),
+  );
   GLOBAL_CACHE.set(schema, hash);
 
   return hash;

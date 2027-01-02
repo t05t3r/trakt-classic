@@ -1,4 +1,3 @@
-import { genreOptionSchema } from '@trakt/api';
 import { z } from 'zod';
 import { EpisodeTypeSchema } from './EpisodeType.ts';
 import { ImageUrlsSchema } from './ImageUrlsSchema.ts';
@@ -16,7 +15,7 @@ export const EpisodeEntrySchema = z.object({
   cover: z.object({
     url: ImageUrlsSchema,
   }),
-  genres: genreOptionSchema.array(),
+  genres: z.array(z.string()),
   airDate: z.date(),
   releaseDate: z.date(),
   effectiveReleaseDate: z.date(),

@@ -1,10 +1,8 @@
-import { genreOptionSchema } from '@trakt/api';
 import { z } from 'zod';
 import { HttpsUrlSchema } from './HttpsUrlSchema.ts';
 import { ImageUrlsSchema } from './ImageUrlsSchema.ts';
 import { ImageUrlSchema } from './ImageUrlSchema.ts';
 import { LogoUrlsSchema } from './LogoUrlsSchema.ts';
-import { MediaStatusSchema } from './MediaStatus.ts';
 import { MediaTypeSchema } from './MediaType.ts';
 import { PostCreditsSchema } from './PostCreditsSchema.ts';
 
@@ -32,8 +30,8 @@ export const MediaEntrySchema = z.object({
   thumb: z.object({
     url: ImageUrlSchema,
   }),
-  genres: genreOptionSchema.array(),
-  status: MediaStatusSchema,
+  genres: z.array(z.string()),
+  status: z.string(),
   overview: z.string(),
   trailer: HttpsUrlSchema.nullish(),
   airDate: z.date(),

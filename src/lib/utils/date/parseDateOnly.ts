@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isValidDate } from './isValidDate.ts';
 import { parseLocalDate } from './parseLocalDate.ts';
 
-const DateOnlySchema = z.string().date();
+const DateOnlySchema = z.iso.date();
 
 export function parseDateOnly(value: string | Nil): Date | undefined {
   const dateOnly = DateOnlySchema.safeParse(value);

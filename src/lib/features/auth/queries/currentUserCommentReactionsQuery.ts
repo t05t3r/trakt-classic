@@ -6,20 +6,20 @@ import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
 import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts';
+import { ReactionTypeSchema } from '#lib/requests/models/ReactionType.ts';
 import { time } from '#lib/utils/timing/time.ts';
-import { reactionsSchema } from '@trakt/api';
 import { z } from 'zod';
 
 const OwnCommentReactionSchema = z.object({
   id: z.number(),
-  type: reactionsSchema,
+  type: ReactionTypeSchema,
 });
 export type OwnCommentReaction = z.infer<typeof OwnCommentReactionSchema>;
 
 const OwnReactionRowsSchema = WholeRowsSchemaFactory(
   z.object({
     comment: z.object({ id: z.number() }),
-    reaction: z.object({ type: reactionsSchema }),
+    reaction: z.object({ type: ReactionTypeSchema }),
   }),
 );
 

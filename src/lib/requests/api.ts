@@ -1,18 +1,19 @@
 import { createAuthenticatedFetch } from '#lib/requests/_internal/createAuthenticatedFetch.ts';
+import { createTraktClient } from '#lib/requests/_internal/createTraktClient.ts';
 import { PUBLIC_TRAKT_CLIENT_ID } from '$app/env/public';
 import { ClientEnvironment } from '#lib/requests/ClientEnvironment.ts';
 import { IS_PREVIEW } from '#lib/utils/IS_PREVIEW.ts';
-import { traktApi, type TraktApiOptions } from '@trakt/api';
 
 type RawApiFetchParams = {
-  environment?: TraktApiOptions['environment'];
+  environment?: string;
   fetch?: typeof fetch;
   path: string;
   init?: Omit<RequestInit, 'headers'> & { headers?: Record<string, string> };
 };
 
-export type ApiParams = Omit<TraktApiOptions, 'apiKey' | 'environment'> & {
-  environment?: TraktApiOptions['environment'];
+export type ApiParams = {
+  environment?: string;
+  fetch?: typeof fetch;
   onResponse?: (response: Response) => void;
   signal?: AbortSignal;
 };
@@ -20,9 +21,14 @@ export type ApiParams = Omit<TraktApiOptions, 'apiKey' | 'environment'> & {
 const IS_DEV = TRAKT_MODE.startsWith('development');
 const IS_TEST = TRAKT_MODE.startsWith('test');
 
-const ENV = ((): TraktApiOptions['environment'] => {
+const TRAKT_HEADERS = {
+  'trakt-api-version': '2',
+  'trakt-api-key': PUBLIC_TRAKT_CLIENT_ID,
+};
+
+const ENV = ((): string => {
   if (IS_DEV || IS_PREVIEW) {
-    return ClientEnvironment.development as unknown as HttpsUrl;
+    return ClientEnvironment.development;
   }
 
   if (IS_TEST) {
@@ -54,57 +60,25 @@ function withSignal(
   return (input, init) => baseFetch(input, { ...init, signal });
 }
 
-// ts-rest drops a falsy path param, so a season or an episode 0 goes as a string.
-const toPathValue = (value: unknown) =>
-  typeof value === 'number' ? `${value}` : value;
-
-const isObject = (value: unknown): value is object =>
-  typeof value === 'object' && value !== null;
-
-function withStringParams(args: unknown): unknown {
-  if (!isObject(args) || !('params' in args)) return args;
-  if (!isObject(args.params)) return args;
-
-  const params = Object.entries(args.params)
-    .map(([key, value]) => [key, toPathValue(value)]);
-
-  return { ...args, params: Object.fromEntries(params) };
-}
-
-function keepZeroPathParams<T extends object>(node: T): T {
-  return new Proxy(node, {
-    get(target, key) {
-      const value: unknown = Reflect.get(target, key);
-      if (!Object.hasOwn(target, key)) return value;
-      if (typeof value === 'function') {
-        return (args: unknown) => value(withStringParams(args));
-      }
-      if (isObject(value)) return keepZeroPathParams(value);
-
-      return value;
-    },
-  });
-}
-
 export const api = ({
   environment = ENV,
   fetch = globalThis.fetch,
-  cancellable = false,
-  cancellationId,
   onResponse,
   signal,
-}: ApiParams = {}) =>
-  keepZeroPathParams(traktApi({
-    apiKey: PUBLIC_TRAKT_CLIENT_ID,
-    environment,
-    // Applied outside the authenticated fetch so it never aborts a refresh.
-    fetch: tapResponse(
-      withSignal(createAuthenticatedFetch(fetch), signal),
-      onResponse,
-    ),
-    cancellable,
-    cancellationId,
-  }));
+}: ApiParams = {}) => {
+  // Applied outside the authenticated fetch so it never aborts a refresh.
+  const send = tapResponse(
+    withSignal(createAuthenticatedFetch(fetch), signal),
+    onResponse,
+  );
+
+  return createTraktClient((path, init) =>
+    send(`${environment}${path}`, {
+      ...init,
+      headers: { ...TRAKT_HEADERS, 'content-type': 'application/json' },
+    })
+  );
+};
 
 export const rawApiFetch = ({
   environment = ENV,
@@ -115,10 +89,6 @@ export const rawApiFetch = ({
   const { headers: additionalHeaders, ...restInit } = init ?? {};
   return createAuthenticatedFetch(fetch)(`${environment}${path}`, {
     ...restInit,
-    headers: {
-      'trakt-api-version': '2',
-      'trakt-api-key': PUBLIC_TRAKT_CLIENT_ID,
-      ...additionalHeaders,
-    },
+    headers: { ...TRAKT_HEADERS, ...additionalHeaders },
   });
 };

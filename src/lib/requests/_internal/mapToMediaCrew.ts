@@ -5,10 +5,40 @@ import type {
   CrewMember,
   MediaCrew,
 } from '#lib/requests/models/MediaCrew.ts';
-import type { CastResponse, CrewResponse, PeopleResponse } from '@trakt/api';
+import { z } from 'zod';
 import { mapToHeadshot } from './mapToHeadshot.ts';
 
-function toMember(response: CrewResponse | CastResponse) {
+const MemberFieldsSchema = z.object({
+  person: z.object({
+    name: z.string(),
+    ids: z.object({ slug: z.string() }),
+    images: z.object({ headshot: z.array(z.string()) }).nullish(),
+  }),
+  episode_count: z.number().nullish(),
+});
+
+const CastFieldsSchema = MemberFieldsSchema.extend({
+  character: z.string(),
+  characters: z.array(z.string()),
+});
+
+const CrewFieldsSchema = MemberFieldsSchema.extend({
+  jobs: z.array(z.string()),
+});
+
+// The fields a title's people map from, with any department, known to us or not.
+export const PeopleFieldsSchema = z.object({
+  cast: z.array(CastFieldsSchema).nullish(),
+  guest_stars: z.array(CastFieldsSchema).nullish(),
+  crew: z.record(z.string(), z.array(CrewFieldsSchema)).nullish(),
+});
+
+type MemberFields = z.infer<typeof MemberFieldsSchema>;
+type CastFields = z.infer<typeof CastFieldsSchema>;
+type CrewFields = z.infer<typeof CrewFieldsSchema>;
+type PeopleFields = z.infer<typeof PeopleFieldsSchema>;
+
+function toMember(response: MemberFields) {
   return ({
     name: response.person.name,
     key: response.person.ids.slug,
@@ -20,7 +50,7 @@ function toMember(response: CrewResponse | CastResponse) {
 }
 
 function toCrewMember(
-  crewResponse: CrewResponse,
+  crewResponse: CrewFields,
 ): CrewMember {
   return ({
     ...toMember(crewResponse),
@@ -29,7 +59,7 @@ function toCrewMember(
 }
 
 function toCastMember(
-  castResponse: CastResponse,
+  castResponse: CastFields,
 ): CastMember {
   const characters = castResponse.characters ?? [];
 
@@ -41,7 +71,7 @@ function toCastMember(
 }
 
 function toDepartments(
-  crew: Readonly<Record<string, ReadonlyArray<CrewResponse>>>,
+  crew: Readonly<Record<string, ReadonlyArray<CrewFields>>>,
 ): MediaCrew['crew'] {
   const members = Object.fromEntries(
     Object.entries(crew).map(([name, rows]) => [name, rows.map(toCrewMember)]),
@@ -51,7 +81,7 @@ function toDepartments(
 }
 
 export function mapToMediaCrew(
-  response: PeopleResponse | undefined,
+  response: PeopleFields | undefined,
 ): MediaCrew {
   const people = assertDefined(
     response,

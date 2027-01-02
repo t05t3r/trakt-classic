@@ -1,8 +1,8 @@
-import type { ZodType, ZodTypeDef } from 'zod';
+import type { ZodType } from 'zod';
 
 type ToParsedResponseParams<T> = {
   response: Response;
-  schema: ZodType<T, ZodTypeDef, unknown>;
+  schema: ZodType<T>;
 };
 
 export async function toParsedResponse<T>(

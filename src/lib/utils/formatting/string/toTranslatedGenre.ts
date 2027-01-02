@@ -42,6 +42,10 @@ const GENRE_MAP = {
   science_fiction: m.translated_value_genre_science_fiction,
 } as const;
 
+// Trakt also sends genres it does not document (`tv-movie`), which have no label.
+export const isKnownGenre = (genre: string): boolean =>
+  Object.hasOwn(GENRE_MAP, normalizeTranslationKey(genre));
+
 export function toTranslatedGenre(
   genre: string | (keyof typeof GENRE_MAP),
   data?: Record<string, unknown>,

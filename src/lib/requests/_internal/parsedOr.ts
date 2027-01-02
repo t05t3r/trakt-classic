@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 type ParsedOrParams<T> = {
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>;
+  schema: z.ZodType<T>;
   value: unknown;
   fallback: T;
 };
