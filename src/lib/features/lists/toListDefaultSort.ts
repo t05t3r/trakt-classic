@@ -1,6 +1,6 @@
-import { DEFAULT_LIST_SORT } from '$lib/features/lists/_internal/DEFAULT_LIST_SORT.ts';
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import { DEFAULT_LIST_SORT } from '#lib/features/lists/_internal/DEFAULT_LIST_SORT.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 
 // The API sorts a List by any key it sends, the ones the menu lacks included.
 export function toListDefaultSort(

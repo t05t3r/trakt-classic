@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { mapToAuthData } from '$lib/features/auth/mapToAuthData.ts';
-  import type { AuthData } from '$lib/features/auth/models/AuthData.ts';
+  import { mapToAuthData } from '#lib/features/auth/mapToAuthData.ts';
+  import type { AuthData } from '#lib/features/auth/models/AuthData.ts';
   import type { QueryClient } from '@tanstack/query-core';
   import type { Component, Snippet } from 'svelte';
 

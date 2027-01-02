@@ -1,19 +1,19 @@
 <script lang="ts">
-  import Tag from '$lib/components/badges/Tag.svelte';
-  import TagPair from '$lib/components/badges/TagPair.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
+  import Tag from '#lib/components/badges/Tag.svelte';
+  import TagPair from '#lib/components/badges/TagPair.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { isProgressComplete } from '#lib/utils/media/isProgressComplete.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconCircleCheckFilled from '@tabler/icons-svelte/icons/circle-check-filled';
   import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
   import IconMessageCircleFilled from '@tabler/icons-svelte/icons/message-circle-filled';
   import IconPencil from '@tabler/icons-svelte/icons/pencil';
-  import { toWatchedStat } from '$lib/features/comments/_internal/toWatchedStat.ts';
-  import { toCommentAuthorName } from '$lib/features/comments/toCommentAuthorName.ts';
+  import { toWatchedStat } from '#lib/features/comments/_internal/toWatchedStat.ts';
+  import { toCommentAuthorName } from '#lib/features/comments/toCommentAuthorName.ts';
   import type { CommentTagsProps } from './CommentTagsProps.ts';
 
   const { comment, airedEpisodes, isOp, isMarked }: CommentTagsProps = $props();
@@ -89,7 +89,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // The caller sets the gap above with `--comment-tags-offset`.
   .trakt-comment-tags {

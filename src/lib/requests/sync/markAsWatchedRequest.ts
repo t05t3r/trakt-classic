@@ -1,4 +1,4 @@
-import { api, type ApiParams } from '$lib/requests/api.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
 import type { HistoryAddRequest } from '@trakt/api';
 
 export type MarkAsWatchedParams = {

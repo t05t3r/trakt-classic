@@ -1,15 +1,15 @@
 import {
   useSnapshot,
   useSnapshotStatus,
-} from '$lib/features/query/useSnapshot.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { PersonalListRef } from '$lib/requests/models/ListRef.ts';
-import type { TargetId } from '$lib/requests/models/TargetId.ts';
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
-import { addToListRequest } from '$lib/requests/queries/users/addToListRequest.ts';
-import { removeFromListRequest } from '$lib/requests/queries/users/removeFromListRequest.ts';
-import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
-import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
+} from '#lib/features/query/useSnapshot.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { PersonalListRef } from '#lib/requests/models/ListRef.ts';
+import type { TargetId } from '#lib/requests/models/TargetId.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
+import { addToListRequest } from '#lib/requests/queries/users/addToListRequest.ts';
+import { removeFromListRequest } from '#lib/requests/queries/users/removeFromListRequest.ts';
+import { listItemIdsQuery } from '#lib/requests/queries/lists/listItemIdsQuery.ts';
+import { toBulkPayload } from '#lib/requests/sync/toBulkPayload.ts';
 import { identity } from 'rxjs';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';

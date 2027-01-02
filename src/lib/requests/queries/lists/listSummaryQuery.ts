@@ -1,15 +1,15 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { getListDependencies } from '$lib/requests/_internal/getListDependencies.ts';
-import { LIST_TTL } from '$lib/requests/_internal/LIST_TTL.ts';
-import { mapToMediaListSummary } from '$lib/requests/_internal/mapToMediaListSummary.ts';
-import { requestCollaborationLists } from '$lib/requests/_internal/requestCollaborationLists.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { getListDependencies } from '#lib/requests/_internal/getListDependencies.ts';
+import { LIST_TTL } from '#lib/requests/_internal/LIST_TTL.ts';
+import { mapToMediaListSummary } from '#lib/requests/_internal/mapToMediaListSummary.ts';
+import { requestCollaborationLists } from '#lib/requests/_internal/requestCollaborationLists.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import type {
   ListSummaryRef,
   PersonalListRef,
-} from '$lib/requests/models/ListRef.ts';
-import { MediaListSummarySchema } from '$lib/requests/models/MediaListSummary.ts';
+} from '#lib/requests/models/ListRef.ts';
+import { MediaListSummarySchema } from '#lib/requests/models/MediaListSummary.ts';
 import type { ListResponse } from '@trakt/api';
 
 type ListSummaryParams = { list: ListSummaryRef } & ApiParams;

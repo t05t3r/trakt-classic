@@ -1,10 +1,10 @@
-import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
-import { applyDateField } from '$test/beds/forms/applyDateField.ts';
-import { DATE_FIELD_CLOSES } from '$test/beds/forms/DATE_FIELD_CLOSES.ts';
-import { dateField } from '$test/beds/forms/dateField.ts';
-import { dateFieldDialog } from '$test/beds/forms/dateFieldDialog.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { expectClosedOn } from '#test/beds/menus/expectClosedOn.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
+import { applyDateField } from '#test/beds/forms/applyDateField.ts';
+import { DATE_FIELD_CLOSES } from '#test/beds/forms/DATE_FIELD_CLOSES.ts';
+import { dateField } from '#test/beds/forms/dateField.ts';
+import { dateFieldDialog } from '#test/beds/forms/dateFieldDialog.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

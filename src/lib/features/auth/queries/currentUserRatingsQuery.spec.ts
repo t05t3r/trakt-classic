@@ -1,10 +1,10 @@
-import { UserRatedMappedMock } from '$mocks/data/users/mapped/UserRatedMappedMock.ts';
-import { RATED_SEASONS_URL } from '$mocks/data/users/RATED_SEASONS_URL.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { rateLimited } from '$test/beds/request/rateLimited.ts';
+import { UserRatedMappedMock } from '#mocks/data/users/mapped/UserRatedMappedMock.ts';
+import { RATED_SEASONS_URL } from '#mocks/data/users/RATED_SEASONS_URL.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { rateLimited } from '#test/beds/request/rateLimited.ts';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { currentUserRatingsQuery } from './currentUserRatingsQuery.ts';

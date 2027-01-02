@@ -1,5 +1,5 @@
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import type { ListRef } from '$lib/requests/models/ListRef.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import type { ListRef } from '#lib/requests/models/ListRef.ts';
 
 type ListItemsArgs = Parameters<
   ReturnType<typeof api>['lists']['items']['typedSorted']

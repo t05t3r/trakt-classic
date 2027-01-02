@@ -1,4 +1,4 @@
-import type { WatchlistedTarget } from '$lib/features/auth/queries/currentUserWatchlistQuery.ts';
+import type { WatchlistedTarget } from '#lib/features/auth/queries/currentUserWatchlistQuery.ts';
 
 export const WatchlistAllMappedMock: WatchlistedTarget[] = [
   { type: 'movie', id: 481, listedAt: new Date('2024-01-01T12:00:00.000Z') },

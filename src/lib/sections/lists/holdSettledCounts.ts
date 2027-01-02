@@ -1,12 +1,12 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { settledReading } from '$lib/features/query/settledReading.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { settledReading } from '#lib/features/query/settledReading.ts';
 import {
   type CountedValues,
   holdPagedCounts,
   type PagedCounts,
   type PagedValues,
-} from '$lib/sections/lists/holdPagedCounts.ts';
-import type { LiveReading } from '$lib/sections/lists/LiveReading.ts';
+} from '#lib/sections/lists/holdPagedCounts.ts';
+import type { LiveReading } from '#lib/sections/lists/LiveReading.ts';
 
 export type HeldCounts<V, R> =
   & Pick<LiveReading<V, R>, 'live'>

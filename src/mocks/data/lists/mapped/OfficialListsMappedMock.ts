@@ -1,5 +1,5 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { BRAND_MARK_PATH } from '#mocks/data/images/BRAND_MARK_PATH.ts';
 
 export const OfficialListsMappedMock: MediaListSummary[] = [
   {

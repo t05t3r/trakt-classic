@@ -1,7 +1,7 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ProgressStats from './ProgressStats.svelte';

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import { useCommentDelete } from '$lib/features/media-actions/stores/useCommentDelete.ts';
-  import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
-  import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import { useCommentDelete } from '#lib/features/media-actions/stores/useCommentDelete.ts';
+  import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
+  import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
   import IconMessages from '@tabler/icons-svelte/icons/messages';
   import { untrack } from 'svelte';
   import { replyCounts } from '../_internal/replyCounts.ts';
@@ -121,7 +121,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-comment-thread {
     .thread-form,

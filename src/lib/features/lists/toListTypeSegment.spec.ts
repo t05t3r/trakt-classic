@@ -1,4 +1,4 @@
-import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
+import { LIST_TYPES } from '#lib/features/lists/LIST_TYPES.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { toListTypeSegment } from './toListTypeSegment.ts';
 

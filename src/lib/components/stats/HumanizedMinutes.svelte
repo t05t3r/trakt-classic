@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { toHumanMinuteTotal } from '$lib/utils/formatting/date/toHumanMinuteTotal.ts';
-  import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
-  import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
+  import { toHumanMinuteTotal } from '#lib/utils/formatting/date/toHumanMinuteTotal.ts';
+  import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
+  import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
   import SwapText from './_internal/SwapText.svelte';
 
   const { minutes, swap = true }: { minutes: number; swap?: boolean } =

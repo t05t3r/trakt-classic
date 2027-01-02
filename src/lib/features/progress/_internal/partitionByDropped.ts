@@ -1,6 +1,6 @@
-import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
-import { isShowDropped } from '$lib/features/media-actions/isShowDropped.ts';
-import type { PendingDropLookup } from '$lib/features/media-actions/stores/usePendingDrops.ts';
+import type { UserDropped } from '#lib/features/auth/stores/useUser.ts';
+import { isShowDropped } from '#lib/features/media-actions/isShowDropped.ts';
+import type { PendingDropLookup } from '#lib/features/media-actions/stores/usePendingDrops.ts';
 
 type PartitionByDroppedParams<T> = {
   rows: ReadonlyArray<T>;

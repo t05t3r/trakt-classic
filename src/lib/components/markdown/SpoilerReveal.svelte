@@ -1,6 +1,6 @@
 <script lang="ts">
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
   import { tick, untrack } from 'svelte';
   import type { SpoilerRevealProps } from './SpoilerRevealProps.ts';
@@ -77,7 +77,7 @@
 </svelte:element>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-spoiler-reveal {
     position: relative;

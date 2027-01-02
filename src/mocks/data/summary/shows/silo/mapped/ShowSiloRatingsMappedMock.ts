@@ -1,4 +1,4 @@
-import type { MediaRating } from '$lib/requests/models/MediaRating.ts';
+import type { MediaRating } from '#lib/requests/models/MediaRating.ts';
 
 export const ShowSiloRatingsMappedMock: MediaRating = {
   'trakt': {

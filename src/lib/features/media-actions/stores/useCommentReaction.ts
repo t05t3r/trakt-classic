@@ -1,9 +1,9 @@
-import { currentUserCommentReactionsQuery } from '$lib/features/auth/queries/currentUserCommentReactionsQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
-import { addCommentReactionRequest } from '$lib/requests/queries/comments/addCommentReactionRequest.ts';
-import { removeCommentReactionRequest } from '$lib/requests/queries/comments/removeCommentReactionRequest.ts';
+import { currentUserCommentReactionsQuery } from '#lib/features/auth/queries/currentUserCommentReactionsQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
+import { addCommentReactionRequest } from '#lib/requests/queries/comments/addCommentReactionRequest.ts';
+import { removeCommentReactionRequest } from '#lib/requests/queries/comments/removeCommentReactionRequest.ts';
 import {
   combineLatest,
   distinctUntilChanged,

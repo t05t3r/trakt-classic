@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { MediaEntry } from '#lib/requests/models/MediaEntry.ts';
 
 export function toMediaFanart(media: Pick<MediaEntry, 'title' | 'cover'>) {
   return {

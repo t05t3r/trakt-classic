@@ -1,10 +1,10 @@
-import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
-import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { describeExtendedQuery } from '$test/beds/query/describeExtendedQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { SILO_PEOPLE_URL } from '#mocks/data/shows/SILO_PEOPLE_URL.ts';
+import { ShowSiloPeopleMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
+import { ShowSiloPeopleResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { server } from '#mocks/server.ts';
+import { describeExtendedQuery } from '#test/beds/query/describeExtendedQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showPeopleQuery } from './showPeopleQuery.ts';

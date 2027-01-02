@@ -1,4 +1,4 @@
-import type { SearchResultsPageProps } from '$lib/sections/search/SearchResultsPageProps.ts';
+import type { SearchResultsPageProps } from '#lib/sections/search/SearchResultsPageProps.ts';
 import type { PageLoad } from './$types';
 
 // The sidenav's collapse and Recent live in this browser's local storage, which the server never reads.

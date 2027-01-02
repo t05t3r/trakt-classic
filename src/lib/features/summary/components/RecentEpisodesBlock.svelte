@@ -1,12 +1,12 @@
 <script lang="ts">
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import SectionHeader from '$lib/components/headers/SectionHeader.svelte';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import EpisodeFanartCard from '$lib/features/media-card/components/EpisodeFanartCard.svelte';
-  import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import SectionHeader from '#lib/components/headers/SectionHeader.svelte';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import type { PosterGridColumns } from '#lib/components/media/PosterGridProps.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import EpisodeFanartCard from '#lib/features/media-card/components/EpisodeFanartCard.svelte';
+  import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
   import type { RecentEpisodes } from '../_internal/recentEpisodes.ts';
 
   const COLUMNS = {
@@ -79,7 +79,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-recent-episodes-block {
     // Classic's col-md-4: one card's column of the row below, gutter included.

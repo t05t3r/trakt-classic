@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
+  import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { whenInViewport } from '#lib/utils/attachments/whenInViewport.ts';
   import { toCardHeading } from './_internal/toCardHeading.ts';
   import { toCardTooltip } from './_internal/toCardTooltip.ts';
   import EpisodeTitle from './EpisodeTitle.svelte';
@@ -109,7 +109,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-fanart-card {
     .fanart {

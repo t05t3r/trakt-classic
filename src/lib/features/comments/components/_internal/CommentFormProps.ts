@@ -1,6 +1,6 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { CommentWriteTarget } from '$lib/features/media-actions/stores/useCommentWrite.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { CommentWriteTarget } from '#lib/features/media-actions/stores/useCommentWrite.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 
 type TargetOf<K extends CommentWriteTarget['kind']> = Extract<
   CommentWriteTarget,

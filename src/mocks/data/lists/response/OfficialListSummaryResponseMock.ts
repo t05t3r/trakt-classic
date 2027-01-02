@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { OfficialListsResponseMock } from '$mocks/data/lists/response/OfficialListsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { OfficialListsResponseMock } from '#mocks/data/lists/response/OfficialListsResponseMock.ts';
 import type { ListResponse } from '@trakt/api';
 
 // The Heretic movie's collection serves this list too, so an edit reaches the movie's specs.

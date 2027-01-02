@@ -1,5 +1,5 @@
-import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
-import { isUndisplayed } from '$lib/utils/focus/isUndisplayed.ts';
+import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
+import { isUndisplayed } from '#lib/utils/focus/isUndisplayed.ts';
 
 // Only a folded row displays the gear; elsewhere its panel's controls are in the row.
 export function firstPanelControl(within: ParentNode): HTMLElement | undefined {

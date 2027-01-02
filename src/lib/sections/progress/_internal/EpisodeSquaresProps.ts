@@ -1,5 +1,5 @@
-import type { SeasonProgress } from '$lib/requests/models/ShowProgressDetail.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import type { SeasonProgress } from '#lib/requests/models/ShowProgressDetail.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 
 export type EpisodeSquaresProps = {
   show: ShowEntry;

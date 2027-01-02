@@ -1,5 +1,5 @@
-import type { Season } from '$lib/requests/models/Season.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 import { nearestNumber } from './nearestNumber.ts';
 import { seasonsWithEpisodes } from './seasonsWithEpisodes.ts';
 

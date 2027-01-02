@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 import type { SeasonsResponse } from '@trakt/api';
 
 export const SeasonSiloResponseMock: SeasonsResponse[0] = {

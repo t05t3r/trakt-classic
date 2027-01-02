@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import type { ErrorPageProps } from './_internal/ErrorPageProps.ts';
 
   const {
@@ -81,7 +81,7 @@
 </section>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // Classic's 404 splits at its vertical middle: the status above, the way out below.
   .trakt-error-page {

@@ -1,9 +1,9 @@
-import type { ListSocialStatsProps } from '$lib/features/lists/components/ListSocialStatsProps.ts';
-import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
-import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
-import type { CountedReading } from '$lib/features/paging/toKnownItemCount.ts';
-import type { WatchedCount } from '$lib/models/WatchedCount.ts';
-import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
+import type { ListSocialStatsProps } from '#lib/features/lists/components/ListSocialStatsProps.ts';
+import type { ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
+import type { ListParams } from '#lib/features/lists/stores/useListParams.ts';
+import type { CountedReading } from '#lib/features/paging/toKnownItemCount.ts';
+import type { WatchedCount } from '#lib/models/WatchedCount.ts';
+import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
 
 export type ListStatsReading =
   & CountedReading

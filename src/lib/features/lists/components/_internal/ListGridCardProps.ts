@@ -1,5 +1,5 @@
-import type { ListEntry } from '$lib/features/lists/ListEntry.ts';
-import type { UserGridCardProps } from '$lib/features/media-card/components/UserGridCardProps.ts';
+import type { ListEntry } from '#lib/features/lists/ListEntry.ts';
+import type { UserGridCardProps } from '#lib/features/media-card/components/UserGridCardProps.ts';
 
 export type ListGridCardProps =
   & {

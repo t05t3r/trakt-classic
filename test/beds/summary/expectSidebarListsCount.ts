@@ -1,6 +1,6 @@
-import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
-import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { LIST_RESPONSE } from '#mocks/data/users/LIST_RESPONSE.ts';
+import { hrefsOf } from '#test/beds/dom/hrefsOf.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

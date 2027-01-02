@@ -1,9 +1,9 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
+import { RATE_LIMITED_STATUS } from '#test/beds/status/RATE_LIMITED_STATUS.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';

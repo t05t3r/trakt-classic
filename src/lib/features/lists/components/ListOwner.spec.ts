@@ -1,8 +1,8 @@
-import { avatarImage } from '$test/beds/media/avatarImage.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { avatarImage } from '#test/beds/media/avatarImage.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+import { PERSONAL_MEDIA_LIST } from '#mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ListOwner from './ListOwner.svelte';

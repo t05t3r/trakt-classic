@@ -1,5 +1,5 @@
 import type { PeopleResponse } from '@trakt/api';
-import { PeopleEmptyResponseMock } from '$mocks/data/summary/response/PeopleEmptyResponseMock.ts';
+import { PeopleEmptyResponseMock } from '#mocks/data/summary/response/PeopleEmptyResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToMediaCrew } from './mapToMediaCrew.ts';
 

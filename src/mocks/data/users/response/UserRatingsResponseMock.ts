@@ -1,7 +1,7 @@
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { SeasonSiloResponseMock } from '$mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { SeasonSiloResponseMock } from '#mocks/data/summary/seasons/silo/response/SeasonSiloResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import type { RatedItemResponse } from '@trakt/api';
 
 export const UserRatingsResponseMock: RatedItemResponse[] = [

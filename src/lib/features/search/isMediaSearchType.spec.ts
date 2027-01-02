@@ -1,4 +1,4 @@
-import type { MediaSearchType } from '$lib/requests/models/SearchType.ts';
+import type { MediaSearchType } from '#lib/requests/models/SearchType.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { isMediaSearchType } from './isMediaSearchType.ts';
 

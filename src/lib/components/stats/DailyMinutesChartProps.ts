@@ -1,5 +1,5 @@
 import type { Pathname } from '$app/types';
-import type { Count } from '$lib/utils/formatting/number/countText.ts';
+import type { Count } from '#lib/utils/formatting/number/countText.ts';
 
 export type ChartDay = {
   key: string;

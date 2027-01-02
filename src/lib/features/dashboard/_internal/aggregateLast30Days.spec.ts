@@ -1,8 +1,8 @@
-import type { ActivityHistory } from '$lib/requests/queries/users/activityHistoryQuery.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import type { ActivityHistory } from '#lib/requests/queries/users/activityHistoryQuery.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { aggregateLast30Days } from './aggregateLast30Days.ts';
 

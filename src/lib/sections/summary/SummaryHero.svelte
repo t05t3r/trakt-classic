@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import Certification from '$lib/components/badges/Certification.svelte';
-  import SegmentBar from '$lib/components/link/SegmentBar.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import HeroBackdrop from '$lib/features/image/components/HeroBackdrop.svelte';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import Certification from '#lib/components/badges/Certification.svelte';
+  import SegmentBar from '#lib/components/link/SegmentBar.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import HeroBackdrop from '#lib/features/image/components/HeroBackdrop.svelte';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import HeroTag from './_internal/HeroTag.svelte';
   import type { SummaryHeroProps } from './_internal/SummaryHeroProps.ts';
 
@@ -103,7 +103,7 @@
 </section>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-summary-hero {
     position: relative;

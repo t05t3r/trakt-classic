@@ -1,11 +1,11 @@
 <script lang="ts">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { WatchedFigure } from '$lib/features/people/stores/usePersonCredits.ts';
-  import { toFlooredPercentage } from '$lib/utils/formatting/number/toFlooredPercentage.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { toWatchedItemCount } from '$lib/utils/formatting/number/toWatchedItemCount.ts';
-  import { clampedShare } from '$lib/utils/number/clampedShare.ts';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { WatchedFigure } from '#lib/features/people/stores/usePersonCredits.ts';
+  import { toFlooredPercentage } from '#lib/utils/formatting/number/toFlooredPercentage.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { toWatchedItemCount } from '#lib/utils/formatting/number/toWatchedItemCount.ts';
+  import { clampedShare } from '#lib/utils/number/clampedShare.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
 
   const { figure }: { figure: WatchedFigure } = $props();
@@ -68,7 +68,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-watched-box {
     .watched-box {

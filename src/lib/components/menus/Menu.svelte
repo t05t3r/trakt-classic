@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getDocumentDirection } from '$lib/utils/intl/getDocumentDirection.ts';
+  import { getDocumentDirection } from '#lib/utils/intl/getDocumentDirection.ts';
   import { DropdownMenu } from 'bits-ui';
   import type { MenuProps } from './_internal/MenuProps.ts';
   import { toCollisionPadding } from './_internal/toCollisionPadding.ts';
@@ -85,7 +85,7 @@
 </DropdownMenu.Root>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-menu {
     // The available height leaves out the gap margin toward the trigger.

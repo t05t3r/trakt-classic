@@ -1,5 +1,5 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { CommentSortType } from '#lib/requests/models/CommentSortType.ts';
 import type { CommentSortBy } from '../COMMENT_SORT.ts';
 
 // The API's order for a sort of the comments page.

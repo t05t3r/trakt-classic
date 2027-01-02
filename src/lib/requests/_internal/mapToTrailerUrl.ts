@@ -1,4 +1,4 @@
-import { prependHttps } from '$lib/utils/url/prependHttps.ts';
+import { prependHttps } from '#lib/utils/url/prependHttps.ts';
 
 export function mapToTrailerUrl(url: string | Nil): HttpsUrl | undefined {
   const httpsUrl = prependHttps(url);

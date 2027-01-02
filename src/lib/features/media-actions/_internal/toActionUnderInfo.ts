@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
 
 export type ActionUnderInfoInput =
   | { kind: 'played'; at: Date | Nil }

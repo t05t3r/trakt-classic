@@ -1,7 +1,7 @@
 import { beforeNavigate, goto } from '$app/navigation';
 import type { RouteId } from '$app/types';
-import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { fireNavigation } from '#test/beds/url/fireNavigation.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { onTestFinished, vi } from 'vitest';
 
 type GuardNavigationsParams = {

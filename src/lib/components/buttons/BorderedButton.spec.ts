@@ -1,8 +1,8 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
-import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
-import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { describeSharedButton } from '#test/beds/buttons/describeSharedButton.ts';
+import { expectExpanderIcon } from '#test/beds/buttons/expectExpanderIcon.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import BorderedButton from './BorderedButton.svelte';

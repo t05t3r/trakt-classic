@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { hasAuthSession } from './hasAuthSession.ts';
 import type { Session } from './models/Session.ts';
 

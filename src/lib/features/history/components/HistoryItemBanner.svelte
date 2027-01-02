@@ -1,13 +1,13 @@
 <script lang="ts">
-  import FilterBanner from '$lib/components/headers/FilterBanner.svelte';
-  import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
-  import type { HistoryEntry } from '$lib/features/history/stores/useHistoryItems.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { toEpisodeScreenshot } from '$lib/features/media-card/toEpisodeScreenshot.ts';
-  import { episodeLabel } from '$lib/utils/intl/episodeLabel.ts';
-  import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import FilterBanner from '#lib/components/headers/FilterBanner.svelte';
+  import type { HistoryItem } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
+  import type { HistoryEntry } from '#lib/features/history/stores/useHistoryItems.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import { toEpisodeScreenshot } from '#lib/features/media-card/toEpisodeScreenshot.ts';
+  import { episodeLabel } from '#lib/utils/intl/episodeLabel.ts';
+  import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import { filter } from 'rxjs';
   import type { HistoryItemBannerProps } from './_internal/HistoryItemBannerProps.ts';
 
@@ -87,7 +87,7 @@
 />
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .banner-image {
     flex-shrink: 0;

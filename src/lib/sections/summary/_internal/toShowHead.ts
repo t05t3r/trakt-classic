@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 import type { SummaryHead } from './SummaryFrameProps.ts';
 import { toExternalLinks } from './toExternalLinks.ts';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
-  import ClampedText from '$lib/components/text/ClampedText.svelte';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import MarkdownBody from '#lib/components/markdown/MarkdownBody.svelte';
+  import ClampedText from '#lib/components/text/ClampedText.svelte';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
 
   const { text }: { text: string } = $props();
 </script>

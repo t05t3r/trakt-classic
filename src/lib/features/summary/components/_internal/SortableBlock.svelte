@@ -1,17 +1,17 @@
 <script lang="ts" generics="T, K extends string, C extends TargetCard['card']">
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import WatchedFade from '$lib/components/media/WatchedFade.svelte';
-  import SortControls from '$lib/components/menus/SortControls.svelte';
-  import { applyEye } from '$lib/features/filters/applyEye.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import WatchedFade from '#lib/components/media/WatchedFade.svelte';
+  import SortControls from '#lib/components/menus/SortControls.svelte';
+  import { applyEye } from '#lib/features/filters/applyEye.ts';
   import {
     type TargetCard,
     useEyeJudge,
-  } from '$lib/features/filters/stores/useEyeJudge.ts';
-  import { useWatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
-  import type { CardedEntry } from '$lib/features/paging/stores/usePagedItems.ts';
-  import { useSortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+  } from '#lib/features/filters/stores/useEyeJudge.ts';
+  import { useWatchedFilter } from '#lib/features/filters/stores/useWatchedFilter.ts';
+  import WatchedFilterMenu from '#lib/features/filters/WatchedFilterMenu.svelte';
+  import type { CardedEntry } from '#lib/features/paging/stores/usePagedItems.ts';
+  import { useSortParam } from '#lib/features/view-params/stores/useSortParam.ts';
   import type { SortableBlockProps } from './SortableBlockProps.ts';
 
   const {

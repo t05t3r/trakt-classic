@@ -1,6 +1,6 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

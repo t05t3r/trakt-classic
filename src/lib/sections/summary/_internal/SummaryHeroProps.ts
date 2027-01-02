@@ -1,6 +1,6 @@
 import type { Pathname } from '$app/types';
-import type { SegmentBarProps } from '$lib/components/link/SegmentBarProps.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import type { SegmentBarProps } from '#lib/components/link/SegmentBarProps.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 import type { Snippet } from 'svelte';
 import type { HeroTagProps } from './HeroTagProps.ts';
 

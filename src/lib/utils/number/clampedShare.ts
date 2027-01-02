@@ -1,5 +1,5 @@
-import { clamp } from '$lib/utils/number/clamp.ts';
-import { ratio } from '$lib/utils/number/ratio.ts';
+import { clamp } from '#lib/utils/number/clamp.ts';
+import { ratio } from '#lib/utils/number/ratio.ts';
 
 type ClampedShareProps = {
   value: number;

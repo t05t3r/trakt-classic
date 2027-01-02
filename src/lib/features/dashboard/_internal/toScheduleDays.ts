@@ -1,7 +1,7 @@
-import { bucketByLocalDate } from '$lib/features/calendar/bucketByLocalDate.ts';
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import type { ScheduleDay } from '$lib/features/dashboard/models/ScheduleDay.ts';
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
+import { bucketByLocalDate } from '#lib/features/calendar/bucketByLocalDate.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import type { ScheduleDay } from '#lib/features/dashboard/models/ScheduleDay.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
 
 type ToScheduleDaysParams = {
   entries: ReadonlyArray<CalendarEntry>;

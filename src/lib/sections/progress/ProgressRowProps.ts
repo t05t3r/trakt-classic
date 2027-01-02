@@ -1,4 +1,4 @@
-import type { ProgressListEntry } from '$lib/features/progress/ProgressReading.ts';
+import type { ProgressListEntry } from '#lib/features/progress/ProgressReading.ts';
 
 export type ProgressRowProps = {
   row: ProgressListEntry;

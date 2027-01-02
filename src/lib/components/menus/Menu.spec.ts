@@ -1,5 +1,5 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { expectClosedOn } from '#test/beds/menus/expectClosedOn.ts';
 import {
   fireEvent,
   render,
@@ -10,20 +10,20 @@ import {
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
-import { controlledBy } from '$test/beds/dom/controlledBy.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
-import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import MenuHost from '$test/beds/menus/MenuHost.svelte';
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
-import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
-import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { setDocumentDirection } from '#test/beds/direction/setDocumentDirection.ts';
+import { controlledBy } from '#test/beds/dom/controlledBy.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { closeFromOutside } from '#test/beds/menus/closeFromOutside.ts';
+import { expectPanelLeft } from '#test/beds/menus/expectPanelLeft.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import MenuHost from '#test/beds/menus/MenuHost.svelte';
+import { openMenuByClick } from '#test/beds/menus/openMenuByClick.ts';
+import { openMenuFromKeyboard } from '#test/beds/menus/openMenuFromKeyboard.ts';
+import { placeMenuTrigger } from '#test/beds/menus/placeMenuTrigger.ts';
+import { readMenuRows } from '#test/beds/menus/readMenuRows.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { isMenuRowChecked } from '#test/beds/subnav/isMenuRowChecked.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 
 const trigger = () => screen.getByRole('button', { name: 'Rank' });
 const menu = () => screen.queryByRole('menu', { name: 'Sort by' });

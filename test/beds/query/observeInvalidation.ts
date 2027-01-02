@@ -1,8 +1,8 @@
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
-import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
+import { waitForSuccess } from '#test/beds/query/waitForSuccess.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { type Observable, Subscription } from 'rxjs';
 import { onTestFinished } from 'vitest';
 

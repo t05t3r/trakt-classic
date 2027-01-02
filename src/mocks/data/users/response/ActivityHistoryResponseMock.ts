@@ -1,6 +1,6 @@
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import type { ActivityHistoryResponse } from '@trakt/api';
 
 export const ActivityHistoryResponseMock: ActivityHistoryResponse[] = [

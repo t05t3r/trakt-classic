@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
   import type { QuickIconProps } from './QuickIconProps.ts';
 
   const {
@@ -55,7 +55,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // The caller sets the slot and glyph sizes, for its strip or its toggle.
   .trakt-quick-icon {

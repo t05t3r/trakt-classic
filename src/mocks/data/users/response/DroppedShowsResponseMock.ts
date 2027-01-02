@@ -1,4 +1,4 @@
-import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
+import { ShowDevsResponseMock } from '#mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import type { HiddenShowItemResponse } from '@trakt/api';
 
 export const DroppedShowsResponseMock: HiddenShowItemResponse[] = [

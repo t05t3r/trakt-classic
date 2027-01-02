@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import RankBadge from '$lib/components/badges/RankBadge.svelte';
-  import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
-  import ClampedText from '$lib/components/text/ClampedText.svelte';
+  import RankBadge from '#lib/components/badges/RankBadge.svelte';
+  import MarkdownBody from '#lib/components/markdown/MarkdownBody.svelte';
+  import ClampedText from '#lib/components/text/ClampedText.svelte';
   import type { ListRowProps } from './ListRowProps.ts';
 
   const {
@@ -68,7 +68,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-row {
     display: flex;

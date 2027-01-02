@@ -1,4 +1,4 @@
-import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
+import { OAuthTokenResponseMock } from '#mocks/data/auth/response/OAuthTokenResponseMock.ts';
 import { HttpResponse } from 'msw';
 
 export function answerOAuthToken() {

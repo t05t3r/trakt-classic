@@ -1,6 +1,6 @@
-import { ShowSiloSeasonFourMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonFourMappedMock.ts';
-import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
-import { ShowSiloSeasonsWithSpecialsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsWithSpecialsMappedMock.ts';
+import { ShowSiloSeasonFourMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonFourMappedMock.ts';
+import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
+import { ShowSiloSeasonsWithSpecialsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsWithSpecialsMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { seasonsWithEpisodes } from './seasonsWithEpisodes.ts';
 

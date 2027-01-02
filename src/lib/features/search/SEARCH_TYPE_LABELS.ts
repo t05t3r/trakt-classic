@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { SearchType } from '#lib/requests/models/SearchType.ts';
 
 export const SEARCH_TYPE_LABELS: Readonly<Record<SearchType, () => string>> = {
   media: m.text_calendar_tab_shows_movies,

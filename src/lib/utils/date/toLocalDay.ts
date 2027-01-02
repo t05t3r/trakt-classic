@@ -1,4 +1,4 @@
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
 
 export type LocalDay = {
   key: string;

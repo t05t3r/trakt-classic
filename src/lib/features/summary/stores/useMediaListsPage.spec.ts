@@ -1,20 +1,20 @@
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
-import { HERETIC_LIKES_LISTS_URL } from '$mocks/data/movies/HERETIC_LIKES_LISTS_URL.ts';
-import { HereticListsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
-import { HereticListsResponseMock } from '$mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
-import { noContent } from '$mocks/noContent.ts';
-import { movieListsPath } from '$test/beds/lists/movieListsPath.ts';
-import { kindsOf } from '$test/beds/query/kindsOf.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { readyReadingOf } from '$test/beds/store/readyReadingOf.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { statusOf } from '$test/beds/store/statusOf.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
-import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
+import { HERETIC_LIKES_LISTS_URL } from '#mocks/data/movies/HERETIC_LIKES_LISTS_URL.ts';
+import { HereticListsMappedMock } from '#mocks/data/summary/movies/heretic/mapped/HereticListsMappedMock.ts';
+import { HereticListsResponseMock } from '#mocks/data/summary/movies/heretic/response/HereticListsResponseMock.ts';
+import { noContent } from '#mocks/noContent.ts';
+import { movieListsPath } from '#test/beds/lists/movieListsPath.ts';
+import { kindsOf } from '#test/beds/query/kindsOf.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { pagedResponse } from '#test/beds/request/pagedResponse.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { readyReadingOf } from '#test/beds/store/readyReadingOf.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { statusOf } from '#test/beds/store/statusOf.ts';
+import { expectOneReplace } from '#test/beds/url/expectOneReplace.ts';
+import { lastReplace } from '#test/beds/url/lastReplace.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type MediaListsReadValues,

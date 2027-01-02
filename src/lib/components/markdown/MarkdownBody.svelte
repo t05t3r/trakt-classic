@@ -74,7 +74,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-markdown-body {
     // The fixed navbar's room and the focus ring's, where the browser scrolls up to the focus.

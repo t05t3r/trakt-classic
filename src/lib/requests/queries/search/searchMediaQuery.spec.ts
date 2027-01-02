@@ -1,15 +1,15 @@
-import { SearchHereticMappedMock } from '$mocks/data/search/mapped/SearchHereticMappedMock.ts';
-import { SearchSiloMappedMock } from '$mocks/data/search/mapped/SearchSiloMappedMock.ts';
-import { MEDIA_HITS } from '$mocks/data/search/MEDIA_HITS.ts';
-import { MEDIA_HITS_RESPONSE } from '$mocks/data/search/MEDIA_HITS_RESPONSE.ts';
-import { SearchHereticResponseMock } from '$mocks/data/search/response/SearchHereticResponseMock.ts';
-import { SearchSiloResponseMock } from '$mocks/data/search/response/SearchSiloResponseMock.ts';
-import { SEARCH_URL } from '$mocks/data/search/SEARCH_URL.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { describeSearchQuery } from '$test/beds/query/describeSearchQuery.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { SearchHereticMappedMock } from '#mocks/data/search/mapped/SearchHereticMappedMock.ts';
+import { SearchSiloMappedMock } from '#mocks/data/search/mapped/SearchSiloMappedMock.ts';
+import { MEDIA_HITS } from '#mocks/data/search/MEDIA_HITS.ts';
+import { MEDIA_HITS_RESPONSE } from '#mocks/data/search/MEDIA_HITS_RESPONSE.ts';
+import { SearchHereticResponseMock } from '#mocks/data/search/response/SearchHereticResponseMock.ts';
+import { SearchSiloResponseMock } from '#mocks/data/search/response/SearchSiloResponseMock.ts';
+import { SEARCH_URL } from '#mocks/data/search/SEARCH_URL.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { describeSearchQuery } from '#test/beds/query/describeSearchQuery.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import { describe, expect, it } from 'vitest';
 import { searchMediaQuery } from './searchMediaQuery.ts';
 

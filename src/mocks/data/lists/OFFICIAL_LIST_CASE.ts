@@ -1,12 +1,12 @@
-import { OfficialListItemsMappedMock } from '$mocks/data/lists/mapped/OfficialListItemsMappedMock.ts';
-import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
-import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
-import { OFFICIAL_LIST_ITEMS_URL } from '$mocks/data/lists/OFFICIAL_LIST_ITEMS_URL.ts';
-import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
-import { OFFICIAL_LIST_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PATH.ts';
-import { OFFICIAL_LIST_URL } from '$mocks/data/lists/OFFICIAL_LIST_URL.ts';
-import { OfficialListItemsResponseMock } from '$mocks/data/lists/response/OfficialListItemsResponseMock.ts';
-import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
+import { OfficialListItemsMappedMock } from '#mocks/data/lists/mapped/OfficialListItemsMappedMock.ts';
+import { OfficialListSummaryMappedMock } from '#mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
+import { OFFICIAL_LIST } from '#mocks/data/lists/OFFICIAL_LIST.ts';
+import { OFFICIAL_LIST_ITEMS_URL } from '#mocks/data/lists/OFFICIAL_LIST_ITEMS_URL.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '#mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { OFFICIAL_LIST_PATH } from '#mocks/data/lists/OFFICIAL_LIST_PATH.ts';
+import { OFFICIAL_LIST_URL } from '#mocks/data/lists/OFFICIAL_LIST_URL.ts';
+import { OfficialListItemsResponseMock } from '#mocks/data/lists/response/OfficialListItemsResponseMock.ts';
+import { OfficialListSummaryResponseMock } from '#mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
 
 export const OFFICIAL_LIST_CASE = {
   name: 'an official List',

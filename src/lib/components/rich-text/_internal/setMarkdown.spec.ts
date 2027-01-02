@@ -1,4 +1,4 @@
-import { createEmptyRichTextEditor } from '$test/beds/rich-text/createEmptyRichTextEditor.ts';
+import { createEmptyRichTextEditor } from '#test/beds/rich-text/createEmptyRichTextEditor.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { setMarkdown } from './setMarkdown.ts';
 

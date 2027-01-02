@@ -1,7 +1,7 @@
 import type { Pathname } from '$app/types';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
-import type { PersonOrigin } from '$lib/requests/models/PersonOrigin.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { PeopleGroup } from '#lib/features/summary/PeopleGroup.ts';
+import type { PersonOrigin } from '#lib/requests/models/PersonOrigin.ts';
 
 export type PeopleBlockProps = {
   status: SectionStatus<ReadonlyArray<PeopleGroup>>;

@@ -1,4 +1,4 @@
-import type { AvailableLocale } from '$lib/features/i18n/index.ts';
+import type { AvailableLocale } from '#lib/features/i18n/index.ts';
 
 const RTL_LOCALES = new Set<AvailableLocale>(['fa-IR', 'ar-SA']);
 

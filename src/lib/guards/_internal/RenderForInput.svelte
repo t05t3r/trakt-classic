@@ -1,9 +1,9 @@
 <script lang="ts">
   import { browser } from '$app/environment';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { useDebouncedValue } from '$lib/stores/useDebouncedValue.ts';
-  import { time } from '$lib/utils/timing/time.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { useDebouncedValue } from '#lib/stores/useDebouncedValue.ts';
+  import { time } from '#lib/utils/timing/time.ts';
   import type { Snippet } from 'svelte';
   import type { InputProps } from './InputProps.ts';
 
@@ -33,7 +33,7 @@
 {/if}
 
 <style lang="scss">
-  @use "$style/scss/mixins/index" as *;
+  @use "#style/scss/mixins/index.scss" as *;
 
   .trakt-render-for-input {
     display: contents;

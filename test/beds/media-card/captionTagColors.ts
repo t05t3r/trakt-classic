@@ -1,4 +1,4 @@
-import { captionTags } from '$test/beds/media-card/captionTags.ts';
+import { captionTags } from '#test/beds/media-card/captionTags.ts';
 
 // The `data-color` of each tag on a fanart card's caption line, in order.
 export function captionTagColors(card: Element): ReadonlyArray<string | null> {

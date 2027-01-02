@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { Locale } from '$lib/paraglide/runtime.js';
-import { time } from '$lib/utils/timing/time.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { Locale } from '#lib/paraglide/runtime.js';
+import { time } from '#lib/utils/timing/time.ts';
 
 type ToRelativeHumanTimeProps = {
   date: Date;

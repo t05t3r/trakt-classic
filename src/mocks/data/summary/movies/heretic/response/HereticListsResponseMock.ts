@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { PersonalListsResponseMock } from '#mocks/data/users/response/PersonalListsResponseMock.ts';
 import type { ListResponse } from '@trakt/api';
 
 export const HereticListsResponseMock: ListResponse[] = [

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
-  import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
+  import PanelSortControls from '#lib/sections/subnav/PanelSortControls.svelte';
+  import SubnavToolbar from '#lib/sections/subnav/SubnavToolbar.svelte';
+  import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
   type Genre = 'action' | 'drama';
   type View = 'watched' | 'dropped';

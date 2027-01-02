@@ -1,4 +1,4 @@
-import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
+import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
 import { describe, expect, it } from 'vitest';
 import { hasEpisodeTypeTag } from './hasEpisodeTypeTag.ts';
 

@@ -1,9 +1,9 @@
 import type { ResolvedPathname } from '$app/types';
-import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
+import type { DiscoverView } from '#lib/requests/models/DiscoverPeriod.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { followNavigations } from '#test/beds/url/followNavigations.svelte.ts';
 import type { JsonBodyType } from 'msw';
 import type { Component } from 'svelte';
 

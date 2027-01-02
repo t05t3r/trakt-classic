@@ -1,6 +1,6 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 import type { TitleSubPageFrame } from './TitleSubPageProps.ts';
 
 export type TitleCommentsProps = TitleSubPageFrame & {

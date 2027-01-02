@@ -1,13 +1,13 @@
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import { collapsedCells } from '#test/beds/pagination/collapsedCells.ts';
 import {
   type NumberedPoster,
   numberedPosters,
-} from '$test/beds/pagination/numberedPosters.ts';
-import { numberedRowReveal } from '$test/beds/pagination/numberedRowReveal.ts';
-import RowRevealCellsHost from '$test/beds/pagination/RowRevealCellsHost.svelte';
-import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+} from '#test/beds/pagination/numberedPosters.ts';
+import { numberedRowReveal } from '#test/beds/pagination/numberedRowReveal.ts';
+import RowRevealCellsHost from '#test/beds/pagination/RowRevealCellsHost.svelte';
+import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, tick } from 'svelte';

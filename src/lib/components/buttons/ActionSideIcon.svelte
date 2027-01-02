@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { isInertTrigger } from '$lib/components/menus/isInertTrigger.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import type { Hint } from '$lib/components/tooltip/Hint.ts';
+  import { isInertTrigger } from '#lib/components/menus/isInertTrigger.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import type { Hint } from '#lib/components/tooltip/Hint.ts';
   import type { ActionSideIconProps } from './_internal/ActionSideIconProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
@@ -30,7 +30,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // `ActionButton` sets the strip's corners, and the colours except the strip's own hover background.
   .trakt-action-side-icon {

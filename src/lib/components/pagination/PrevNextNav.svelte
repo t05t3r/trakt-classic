@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
   import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
   import PaginationStep from './_internal/PaginationStep.svelte';
@@ -25,7 +25,7 @@
 </nav>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-prev-next-nav {
     display: flex;

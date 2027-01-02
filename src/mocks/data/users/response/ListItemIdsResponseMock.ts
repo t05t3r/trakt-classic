@@ -1,6 +1,6 @@
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
-import { ShowSiloMinimalResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { MovieMatrixResponseMock } from '#mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
+import { ShowSiloMinimalResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
 
 export const ListItemIdsResponseMock = [
   {

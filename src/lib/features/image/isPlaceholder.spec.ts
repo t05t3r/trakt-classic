@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isPlaceholder } from './isPlaceholder.ts';
 import { PLACEHOLDERS } from './placeholders.ts';
-import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
+import { POSTER_SRC } from '#mocks/data/images/POSTER_SRC.ts';
 
 describe('isPlaceholder', () => {
   it('should recognise the poster Placeholder', () => {

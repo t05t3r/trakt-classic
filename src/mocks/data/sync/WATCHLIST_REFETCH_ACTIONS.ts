@@ -1,7 +1,7 @@
 import {
   InvalidateAction,
   type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
+} from '#lib/requests/models/InvalidateAction.ts';
 
 // Spelled out rather than read from the app's list, since the specs that read it pin that list.
 export const WATCHLIST_REFETCH_ACTIONS: ReadonlyArray<InvalidateActionOptions> =

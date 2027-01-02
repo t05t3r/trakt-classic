@@ -4,20 +4,20 @@ import {
   EYE_STATES,
   type EyeState,
   type EyeStates,
-} from '$lib/features/filters/EYE_STATES.ts';
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
-import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
-import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
-import { landNavigations } from '$test/beds/url/landNavigations.ts';
-import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+} from '#lib/features/filters/EYE_STATES.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
+import { withEyeStates } from '#test/beds/filters/withEyeStates.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { expectOneReplace } from '#test/beds/url/expectOneReplace.ts';
+import { followNavigations } from '#test/beds/url/followNavigations.svelte.ts';
+import { holdFirstNavigation } from '#test/beds/url/holdFirstNavigation.ts';
+import { landNavigations } from '#test/beds/url/landNavigations.ts';
+import { lastReplace } from '#test/beds/url/lastReplace.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { useWatchedFilter } from './useWatchedFilter.ts';
 

@@ -1,4 +1,4 @@
-import { buildParamString } from '$lib/utils/url/buildParamString.ts';
+import { buildParamString } from '#lib/utils/url/buildParamString.ts';
 import type { FilterParam } from '../models/FilterParams.ts';
 import type { LimitParams } from '../models/LimitParams.ts';
 

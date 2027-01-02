@@ -1,7 +1,7 @@
-import { lastMonthHistoryParams } from '$mocks/data/users/lastMonthHistoryParams.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { lastMonthHistoryParams } from '#mocks/data/users/lastMonthHistoryParams.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
-import { ShowActivityHistoryMappedMock } from '$mocks/data/users/mapped/ShowActivityHistoryMappedMock.ts';
+import { ShowActivityHistoryMappedMock } from '#mocks/data/users/mapped/ShowActivityHistoryMappedMock.ts';
 import { showActivityHistoryQuery } from './showActivityHistoryQuery.ts';
 
 describe('showActivityHistoryQuery', () => {

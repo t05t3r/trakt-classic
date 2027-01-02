@@ -1,9 +1,9 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
-import { lastScroll } from '$test/beds/layout/lastScroll.ts';
-import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
-import { nextFrame } from '$test/beds/promise/nextFrame.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { expectExpanderIcon } from '#test/beds/buttons/expectExpanderIcon.ts';
+import { lastScroll } from '#test/beds/layout/lastScroll.ts';
+import { stubRowLayout } from '#test/beds/layout/stubRowLayout.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';

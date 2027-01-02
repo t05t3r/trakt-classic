@@ -1,11 +1,11 @@
 import { goto } from '$app/navigation';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { COMMENT_DRAFT } from '$mocks/data/comments/COMMENT_DRAFT.ts';
-import { COMMENT_LANGUAGE_STORAGE_KEY } from '$mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
-import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
-import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { lastReplace } from '$test/beds/url/lastReplace.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { COMMENT_DRAFT } from '#mocks/data/comments/COMMENT_DRAFT.ts';
+import { COMMENT_LANGUAGE_STORAGE_KEY } from '#mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
+import { waitForEnabled } from '#test/beds/buttons/waitForEnabled.ts';
+import { answerDialog } from '#test/beds/dialogs/answerDialog.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { lastReplace } from '#test/beds/url/lastReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { expect, it } from 'vitest';
 import { commentBodies } from './commentBodies.ts';

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import AccentButton from '$lib/components/buttons/AccentButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import AccentButton from '#lib/components/buttons/AccentButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
   import { useCommentForms } from '../commentForms.ts';
   import type { CommentFacts } from '../stores/useCommentFacts.ts';

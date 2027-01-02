@@ -1,9 +1,9 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { movieSummaryQuery } from '$lib/requests/queries/movies/movieSummaryQuery.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import ListReaderHost from '$test/beds/lists/ListReaderHost.svelte';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { movieSummaryQuery } from '#lib/requests/queries/movies/movieSummaryQuery.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import ListReaderHost from '#test/beds/lists/ListReaderHost.svelte';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { render, screen } from '@testing-library/svelte';
 import { BehaviorSubject, map, of, Subject } from 'rxjs';
 import { tick } from 'svelte';

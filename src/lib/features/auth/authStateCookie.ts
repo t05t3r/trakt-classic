@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { z } from 'zod';
 import { createJsonCookie } from './_internal/createJsonCookie.ts';
 

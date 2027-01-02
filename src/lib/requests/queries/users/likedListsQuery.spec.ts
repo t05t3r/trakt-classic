@@ -1,14 +1,14 @@
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
-import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
-import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
-import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
-import { LikedListsResponseMock } from '$mocks/data/users/response/LikedListsResponseMock.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { likedList } from '$test/beds/request/likedList.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { ForeignListSummaryMappedMock } from '#mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
+import { ForeignListSummaryResponseMock } from '#mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
+import { OfficialListSummaryMappedMock } from '#mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
+import { LIKED_LISTS_URL } from '#mocks/data/users/LIKED_LISTS_URL.ts';
+import { LikedListsResponseMock } from '#mocks/data/users/response/LikedListsResponseMock.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { likedList } from '#test/beds/request/likedList.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { likedListsQuery } from './likedListsQuery.ts';
 

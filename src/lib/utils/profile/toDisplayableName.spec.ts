@@ -1,4 +1,4 @@
-import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toDisplayableName } from './toDisplayableName.ts';
 

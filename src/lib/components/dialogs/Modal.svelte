@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { tabStopOnOverflow } from "$lib/utils/attachments/tabStopOnOverflow.ts";
-  import { keepOpenWhileComposing } from "$lib/utils/events/keepOpenWhileComposing.ts";
-  import { focusInside } from "$lib/utils/focus/focusInside.ts";
-  import { closeOnNavigate } from "$lib/utils/navigation/closeOnNavigate.ts";
+  import { tabStopOnOverflow } from "#lib/utils/attachments/tabStopOnOverflow.ts";
+  import { keepOpenWhileComposing } from "#lib/utils/events/keepOpenWhileComposing.ts";
+  import { focusInside } from "#lib/utils/focus/focusInside.ts";
+  import { closeOnNavigate } from "#lib/utils/navigation/closeOnNavigate.ts";
   import { Dialog } from "bits-ui";
   import DialogClose from "./DialogClose.svelte";
   import type { ModalProps } from "./_internal/ModalProps.ts";
@@ -50,7 +50,7 @@
 </Dialog.Root>
 
 <style lang="scss">
-  @use "$style/scss/mixins/index" as *;
+  @use "#style/scss/mixins/index.scss" as *;
 
   :global(.trakt-modal-overlay) {
     position: fixed;

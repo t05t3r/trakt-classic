@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
-  import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import RingedAvatar from '#lib/features/image/components/RingedAvatar.svelte';
+  import { toDisplayableName } from '#lib/utils/profile/toDisplayableName.ts';
   import type { ListOwnerProps } from './ListOwnerProps.ts';
 
   const { user, avatarHref }: ListOwnerProps = $props();
@@ -41,7 +41,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-owner {
     display: flex;

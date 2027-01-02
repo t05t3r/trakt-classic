@@ -1,8 +1,8 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toEpisodeHead } from './toEpisodeHead.ts';
 

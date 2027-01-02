@@ -1,5 +1,5 @@
-import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { HERETIC } from '#mocks/data/media-actions/HERETIC.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import UserRatingCorner from './UserRatingCorner.svelte';

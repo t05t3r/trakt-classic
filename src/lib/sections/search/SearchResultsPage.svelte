@@ -1,34 +1,34 @@
 <script lang="ts">
   import { page as currentPage } from '$app/state';
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import { toPageSteps } from '$lib/components/pagination/toPageSteps.ts';
-  import { useWatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
-  import { isMediaSearchType } from '$lib/features/search/isMediaSearchType.ts';
-  import { useRecentSearches } from '$lib/features/search/stores/useRecentSearches.ts';
-  import { useSearchParams } from '$lib/features/search/stores/useSearchParams.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import { toPageSteps } from '#lib/components/pagination/toPageSteps.ts';
+  import { useWatchedFilter } from '#lib/features/filters/stores/useWatchedFilter.ts';
+  import { toEmptyViewText } from '#lib/features/filters/toEmptyViewText.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
+  import { isMediaSearchType } from '#lib/features/search/isMediaSearchType.ts';
+  import { useRecentSearches } from '#lib/features/search/stores/useRecentSearches.ts';
+  import { useSearchParams } from '#lib/features/search/stores/useSearchParams.ts';
   import {
     type SearchResultsReading,
     useSearchResults,
-  } from '$lib/features/search/stores/useSearchResults.ts';
+  } from '#lib/features/search/stores/useSearchResults.ts';
   import {
     type SearchResultsValues,
     toResultsValues,
-  } from '$lib/features/search/toResultsValues.ts';
-  import { toSearchLink } from '$lib/features/search/toSearchLink.ts';
-  import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-  import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import type { PagedValues } from '$lib/sections/lists/holdPagedCounts.ts';
+  } from '#lib/features/search/toResultsValues.ts';
+  import { toSearchLink } from '#lib/features/search/toSearchLink.ts';
+  import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
+  import { toPaginatedMeta } from '#lib/requests/models/toPaginatedMeta.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import type { PagedValues } from '#lib/sections/lists/holdPagedCounts.ts';
   import {
     type HeldCounts,
     holdSettledCounts,
-  } from '$lib/sections/lists/holdSettledCounts.ts';
-  import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
+  } from '#lib/sections/lists/holdSettledCounts.ts';
+  import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
+  import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
   import SearchFrame from './_internal/SearchFrame.svelte';
   import SearchListsMenu from './_internal/SearchListsMenu.svelte';
   import SearchResults from './_internal/SearchResults.svelte';

@@ -1,8 +1,8 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { filtersPath } from '$test/beds/lists/filtersPath.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { filtersPath } from '#test/beds/lists/filtersPath.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import type { Observable } from 'rxjs';
 import type { Component } from 'svelte';
 

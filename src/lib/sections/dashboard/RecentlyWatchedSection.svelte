@@ -1,17 +1,17 @@
 <script lang="ts">
-  import CaptionDateTag from '$lib/components/badges/CaptionDateTag.svelte';
-  import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import MediaFanartCard from '$lib/features/media-card/components/MediaFanartCard.svelte';
-  import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-  import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-  import { activityHistoryQuery } from '$lib/requests/queries/users/activityHistoryQuery.ts';
-  import { useRowCount } from '$lib/stores/useRowCount.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import CaptionDateTag from '#lib/components/badges/CaptionDateTag.svelte';
+  import EpisodeTypeTag from '#lib/components/badges/EpisodeTypeTag.svelte';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import RowRevealGrid from '#lib/components/pagination/RowRevealGrid.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import MediaFanartCard from '#lib/features/media-card/components/MediaFanartCard.svelte';
+  import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+  import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+  import { activityHistoryQuery } from '#lib/requests/queries/users/activityHistoryQuery.ts';
+  import { useRowCount } from '#lib/stores/useRowCount.ts';
+  import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
   import { toRecentlyWatchedCard } from './_internal/toRecentlyWatchedCard.ts';
 

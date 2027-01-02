@@ -1,7 +1,7 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import type { ShowProgressResponse } from '@trakt/api';
-import { ShowSiloProgressResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
-import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import { ShowSiloProgressResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloProgressResponseMock.ts';
+import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 
 const [seasonOne] = ShowSiloProgressResponseMock.seasons;
 

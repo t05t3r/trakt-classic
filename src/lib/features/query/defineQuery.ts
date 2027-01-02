@@ -1,16 +1,16 @@
-import type { ApiParams } from '$lib/requests/api.ts';
-import { getMarker } from '$lib/utils/date/marker.ts';
-import { monitor } from '$lib/utils/perf/monitor.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
+import { getMarker } from '#lib/utils/date/marker.ts';
+import { monitor } from '#lib/utils/perf/monitor.ts';
 import type {
   CreateInfiniteQueryOptions,
   CreateQueryOptions,
-} from '$lib/features/query/QueryOptions.ts';
+} from '#lib/features/query/QueryOptions.ts';
 import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import { type z, type ZodType } from 'zod';
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
-import { EMPTY_PAGE_META } from '$lib/requests/models/EMPTY_PAGE_META.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
-import { checksum } from '$lib/utils/string/checksum.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
+import { EMPTY_PAGE_META } from '#lib/requests/models/EMPTY_PAGE_META.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
+import { checksum } from '#lib/utils/string/checksum.ts';
 import { buildCommonOptions } from './_internal/buildCommonOptions.ts';
 import { buildQueryKeys } from './_internal/buildQueryKeys.ts';
 import { createMarkerFetch } from './_internal/createMarkerFetch.ts';

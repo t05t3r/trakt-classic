@@ -2,15 +2,15 @@
   import { afterNavigate } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import MenuRow from '$lib/components/menus/MenuRow.svelte';
-  import { selectedNavItem } from '$lib/features/navigation/selectedNavItem.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
+  import MenuRow from '#lib/components/menus/MenuRow.svelte';
+  import { selectedNavItem } from '#lib/features/navigation/selectedNavItem.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
   import {
     clickOutside,
     type ClickOutsideEventDetail,
-  } from '$lib/utils/attachments/clickOutside.ts';
-  import { nextRowIndex } from '$lib/utils/events/nextRowIndex.ts';
+  } from '#lib/utils/attachments/clickOutside.ts';
+  import { nextRowIndex } from '#lib/utils/events/nextRowIndex.ts';
   import type { NavMenuProps, NavMenuRow } from './NavMenuProps.ts';
 
   const { label, trigger, items, action, slug }: NavMenuProps<K> = $props();
@@ -164,7 +164,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-nav-menu {
     position: relative;

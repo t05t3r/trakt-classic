@@ -1,5 +1,5 @@
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
+import type { CommentSortType } from '#lib/requests/models/CommentSortType.ts';
 import { map, type Observable } from 'rxjs';
 
 export type CommentsFilter = Extract<CommentSortType, 'likes' | 'newest'>;

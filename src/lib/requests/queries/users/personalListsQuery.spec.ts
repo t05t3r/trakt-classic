@@ -1,11 +1,11 @@
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
-import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
-import { PersonalListsResponseMock } from '$mocks/data/users/response/PersonalListsResponseMock.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { LISTS_URL } from '#mocks/data/users/LISTS_URL.ts';
+import { PersonalListsMappedMock } from '#mocks/data/users/mapped/PersonalListsMappedMock.ts';
+import { PersonalListsResponseMock } from '#mocks/data/users/response/PersonalListsResponseMock.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { personalListsQuery } from './personalListsQuery.ts';
 

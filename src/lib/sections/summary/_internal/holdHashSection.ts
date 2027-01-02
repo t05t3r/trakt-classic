@@ -1,5 +1,5 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { holdAtTop } from '$lib/utils/scroll/holdAtTop.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { holdAtTop } from '#lib/utils/scroll/holdAtTop.ts';
 
 type HoldHashSectionParams = {
   sections: ReadonlyArray<Element>;

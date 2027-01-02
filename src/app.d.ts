@@ -3,12 +3,12 @@
 /// <reference lib="dom" />
 
 import { Environment } from '@trakt/api';
-import type { createOAuthApp } from '$lib/features/auth/createOAuthApp.ts';
-import type { createSessionRotator } from '$lib/features/auth/createSessionRotator.ts';
-import type { Session } from '$lib/features/auth/models/Session.ts';
-import type { createImageProxy } from '$lib/features/image/createImageProxy.ts';
-import type { Theme } from '$lib/features/theme/models/Theme.ts';
-import type { ClickOutsideEventDetail } from '$lib/utils/attachments/clickOutside.ts';
+import type { createOAuthApp } from '#lib/features/auth/createOAuthApp.ts';
+import type { createSessionRotator } from '#lib/features/auth/createSessionRotator.ts';
+import type { Session } from '#lib/features/auth/models/Session.ts';
+import type { createImageProxy } from '#lib/features/image/createImageProxy.ts';
+import type { Theme } from '#lib/features/theme/models/Theme.ts';
+import type { ClickOutsideEventDetail } from '#lib/utils/attachments/clickOutside.ts';
 declare global {
   const APP_NAME: string;
   const APP_VERSION: string;

@@ -1,7 +1,7 @@
-import type { HistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
-import type { HistoryStats } from '$lib/features/history/stores/useHistoryStats.ts';
-import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
-import type { Dividers } from '$lib/stores/useDividers.ts';
+import type { HistoryParams } from '#lib/features/history/stores/useHistoryParams.ts';
+import type { HistoryStats } from '#lib/features/history/stores/useHistoryStats.ts';
+import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
+import type { Dividers } from '#lib/stores/useDividers.ts';
 
 export type HistoryToolbarProps = {
   // The screen's own instance, so the toolbar adds no second one.

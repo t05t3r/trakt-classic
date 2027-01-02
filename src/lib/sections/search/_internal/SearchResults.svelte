@@ -1,9 +1,9 @@
 <script lang="ts">
-  import PrevNextNav from '$lib/components/pagination/PrevNextNav.svelte';
-  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
-  import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import FrameGrid from '$lib/sections/sidenav/FrameGrid.svelte';
+  import PrevNextNav from '#lib/components/pagination/PrevNextNav.svelte';
+  import ListRowsFrame from '#lib/features/lists/components/ListRowsFrame.svelte';
+  import TitleListRow from '#lib/features/lists/components/TitleListRow.svelte';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
+  import FrameGrid from '#lib/sections/sidenav/FrameGrid.svelte';
   import SearchMediaCard from './SearchMediaCard.svelte';
   import SearchPersonCard from './SearchPersonCard.svelte';
   import type { SearchResultsProps } from './SearchResultsProps.ts';
@@ -51,7 +51,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-search-results {
     .search-list-row {

@@ -1,12 +1,12 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   SuggestionsReading,
   SuggestionsSection,
   SuggestionsValues,
-} from '$lib/features/search/stores/useSearchSuggestions.ts';
-import { liveReadingOf } from '$test/beds/lists/liveReadingOf.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+} from '#lib/features/search/stores/useSearchSuggestions.ts';
+import { liveReadingOf } from '#test/beds/lists/liveReadingOf.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { holdSuggestions } from './holdSuggestions.ts';
 

@@ -1,8 +1,8 @@
-import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
-import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
+import { LIKED_LISTS_URL } from '#mocks/data/users/LIKED_LISTS_URL.ts';
+import { renderSnapshot } from '#test/beds/query/renderSnapshot.ts';
+import { pagedResponse } from '#test/beds/request/pagedResponse.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { describe, expect, it } from 'vitest';
 import { currentUserLikedListsQuery } from './currentUserLikedListsQuery.ts';
 

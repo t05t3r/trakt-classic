@@ -1,10 +1,10 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import { usePeoplePick } from '../stores/usePeoplePick.ts';
   import { toCreditOrigin } from '../toCreditOrigin.ts';
   import { toDepartmentMenu } from '../toDepartmentMenu.ts';
@@ -67,7 +67,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-people-block {
     .people-menu {

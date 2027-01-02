@@ -1,12 +1,12 @@
 import { beforeNavigate, goto } from '$app/navigation';
-import { ConfirmationType } from '$lib/features/confirmation/models/ConfirmationType.ts';
-import { useConfirm } from '$lib/features/confirmation/useConfirm.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
-import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+import { ConfirmationType } from '#lib/features/confirmation/models/ConfirmationType.ts';
+import { useConfirm } from '#lib/features/confirmation/useConfirm.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
+import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import type { BeforeNavigate } from '@sveltejs/kit';
 import {
   BehaviorSubject,

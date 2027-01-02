@@ -1,4 +1,4 @@
-import type { Session } from '$lib/features/auth/models/Session.ts';
+import type { Session } from '#lib/features/auth/models/Session.ts';
 import { serveImage } from './_internal/serveImage.ts';
 import type { createImageCache } from './createImageCache.ts';
 

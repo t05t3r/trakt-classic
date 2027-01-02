@@ -1,5 +1,5 @@
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 
 const MARKER_STORAGE_KEY = 'trakt-marker';
 const DEFAULT_MARKER = Date.now();

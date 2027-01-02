@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
-import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
+import { OnePixelWebpResponseMock } from '#mocks/data/images/response/OnePixelWebpResponseMock.ts';
 
 export const images = [
   http.get(

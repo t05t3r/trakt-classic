@@ -1,4 +1,4 @@
-import { THE_ODYSSEY_RESPONSE } from '$mocks/data/people/THE_ODYSSEY_RESPONSE.ts';
+import { THE_ODYSSEY_RESPONSE } from '#mocks/data/people/THE_ODYSSEY_RESPONSE.ts';
 import type { MovieResponse, PeopleMovieCreditsResponse } from '@trakt/api';
 
 const MAKING_OF: MovieResponse = {

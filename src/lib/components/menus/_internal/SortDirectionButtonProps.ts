@@ -1,4 +1,4 @@
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
+import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
 
 export type SortDirectionButtonProps = {
   // The order on screen, which the glyph draws.

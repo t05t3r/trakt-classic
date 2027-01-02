@@ -1,14 +1,14 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ConfirmationProvider from '$lib/features/confirmation/ConfirmationProvider.svelte';
-  import ErrorProvider from '$lib/features/errors/ErrorProvider.svelte';
-  import WriteQueueProvider from '$lib/features/media-actions/WriteQueueProvider.svelte';
-  import NavigationProvider from '$lib/features/navigation/NavigationProvider.svelte';
-  import QueryClientProvider from '$lib/features/query/QueryClientProvider.svelte';
-  import ErrorAlert from '$lib/sections/errors/ErrorAlert.svelte';
-  import { setHydrated } from '$lib/utils/hydration/hydration.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-  import '$style/index.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ConfirmationProvider from '#lib/features/confirmation/ConfirmationProvider.svelte';
+  import ErrorProvider from '#lib/features/errors/ErrorProvider.svelte';
+  import WriteQueueProvider from '#lib/features/media-actions/WriteQueueProvider.svelte';
+  import NavigationProvider from '#lib/features/navigation/NavigationProvider.svelte';
+  import QueryClientProvider from '#lib/features/query/QueryClientProvider.svelte';
+  import ErrorAlert from '#lib/sections/errors/ErrorAlert.svelte';
+  import { setHydrated } from '#lib/utils/hydration/hydration.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+  import '#style/index.ts';
   import { onMount } from 'svelte';
 
   const { children, data } = $props();

@@ -1,11 +1,11 @@
-import { commentBodies } from '$test/beds/comments/commentBodies.ts';
+import { commentBodies } from '#test/beds/comments/commentBodies.ts';
 import {
   type LayoutsData,
   layoutsData,
-} from '$test/beds/component/layoutsData.ts';
-import { commentPage } from '$test/beds/request/commentPage.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { itLoadsAsTitlePage } from '$test/beds/summary/itLoadsAsTitlePage.ts';
+} from '#test/beds/component/layoutsData.ts';
+import { commentPage } from '#test/beds/request/commentPage.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { itLoadsAsTitlePage } from '#test/beds/summary/itLoadsAsTitlePage.ts';
 import { waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
-  import Popover from '$lib/components/menus/Popover.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
+  import Popover from '#lib/components/menus/Popover.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
   import IconMoodPlus from '@tabler/icons-svelte/icons/mood-plus';
   import IconX from '@tabler/icons-svelte/icons/x';
   import { tick } from 'svelte';
@@ -65,7 +65,7 @@
 </Popover>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-reaction-panel {
     .reaction-panel-head {

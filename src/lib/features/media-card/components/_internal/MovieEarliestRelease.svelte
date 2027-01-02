@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { useQuery } from '$lib/features/query/useQuery.ts';
-  import { movieReleasesQuery } from '$lib/requests/queries/movies/movieReleasesQuery.ts';
-  import { toEarliestReleaseDate } from '$lib/utils/media/toEarliestReleaseDate.ts';
+  import { useQuery } from '#lib/features/query/useQuery.ts';
+  import { movieReleasesQuery } from '#lib/requests/queries/movies/movieReleasesQuery.ts';
+  import { toEarliestReleaseDate } from '#lib/utils/media/toEarliestReleaseDate.ts';
   import type { Snippet } from 'svelte';
 
   const {

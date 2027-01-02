@@ -1,4 +1,4 @@
-import type ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
+import type ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
 import type { ComponentProps } from 'svelte';
 
 // The `choices` never hold `allValue`.

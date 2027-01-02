@@ -5,7 +5,7 @@ import {
   breakpointTabletLgMin,
   breakpointTabletSmMax,
   breakpointTabletSmMin,
-} from '$style/scss/variables/index.ts';
+} from '#style/scss/variables/index.ts';
 
 export const WELL_KNOWN_MEDIA_QUERY = {
   mobile: `(max-width: ${breakpointMobile})`,

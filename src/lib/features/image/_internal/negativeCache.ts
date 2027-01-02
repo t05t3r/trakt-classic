@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 const NEGATIVE_TTL_MS = time.hours(1);
 const MAX_ENTRIES = 10_000;

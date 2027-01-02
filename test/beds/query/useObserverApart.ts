@@ -1,8 +1,8 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
-import { useWaitForQueryPaused } from '$test/beds/query/useWaitForQueryPaused.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { useWaitForQueriesIdle } from '#test/beds/query/useWaitForQueriesIdle.ts';
+import { useWaitForQueryPaused } from '#test/beds/query/useWaitForQueryPaused.ts';
 import { onTestFinished } from 'vitest';
 
 // Reads the test bed's QueryClient, so call it inside the render factory;

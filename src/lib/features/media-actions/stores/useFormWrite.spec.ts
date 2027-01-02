@@ -1,9 +1,9 @@
-import { expireSession } from '$lib/features/auth/sessionExpired.ts';
-import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
-import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
-import { holdResponse } from '$test/beds/request/holdResponse.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { renderRemovableStore } from '$test/beds/store/renderRemovableStore.ts';
+import { expireSession } from '#lib/features/auth/sessionExpired.ts';
+import { FAILED_WRITE_TOAST } from '#mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
+import { toastMessages } from '#test/beds/feedback/toastMessages.ts';
+import { holdResponse } from '#test/beds/request/holdResponse.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { renderRemovableStore } from '#test/beds/store/renderRemovableStore.ts';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useFormWrite } from './useFormWrite.ts';

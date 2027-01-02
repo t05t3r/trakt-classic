@@ -1,4 +1,4 @@
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 export function submitLogout(): void {
   const form = globalThis.document.createElement('form');

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-  import { useWatchedState } from '$lib/features/media-actions/stores/useWatchedState.ts';
-  import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
+  import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+  import { useWatchedState } from '#lib/features/media-actions/stores/useWatchedState.ts';
+  import { toWatchedProps } from '#lib/features/media-actions/toWatchedProps.ts';
   import type { Snippet } from 'svelte';
 
   const {

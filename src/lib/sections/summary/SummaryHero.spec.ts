@@ -1,9 +1,9 @@
-import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import { MovieMatrixMappedMock } from '#mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { type ComponentProps, createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import { follows } from '$test/beds/dom/follows.ts';
-import { expectTagAfterBreadcrumb } from '$test/beds/summary/expectTagAfterBreadcrumb.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { expectTagAfterBreadcrumb } from '#test/beds/summary/expectTagAfterBreadcrumb.ts';
 import SummaryHero from './SummaryHero.svelte';
 
 const BACKDROP = MovieMatrixMappedMock.cover.url.full;

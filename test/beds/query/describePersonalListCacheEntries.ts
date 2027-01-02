@@ -1,5 +1,5 @@
-import type { PersonalListRef } from '$lib/requests/models/ListRef.ts';
-import { FOREIGN_LIST } from '$mocks/data/lists/FOREIGN_LIST.ts';
+import type { PersonalListRef } from '#lib/requests/models/ListRef.ts';
+import { FOREIGN_LIST } from '#mocks/data/lists/FOREIGN_LIST.ts';
 import type { QueryKey } from '@tanstack/query-core';
 import { describe, expect, it } from 'vitest';
 

@@ -1,10 +1,10 @@
 import {
   defineHistoryQuery,
   type HistoryParams,
-} from '$lib/requests/_internal/defineHistoryQuery.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
+} from '#lib/requests/_internal/defineHistoryQuery.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
 import type { MovieActivityHistoryResponse } from '@trakt/api';
 import { z } from 'zod';
 

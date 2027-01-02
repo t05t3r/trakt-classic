@@ -1,14 +1,14 @@
-import { useWatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
-import { useLatePick } from '$lib/features/view-params/stores/useLatePick.ts';
-import { useSortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import { useTermsParam } from '$lib/features/view-params/stores/useTermsParam.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import { useWatchedFilter } from '#lib/features/filters/stores/useWatchedFilter.ts';
+import { ITEM_ID } from '#lib/features/view-params/ITEM_ID.ts';
+import { useLatePick } from '#lib/features/view-params/stores/useLatePick.ts';
+import { useSortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import { useTermsParam } from '#lib/features/view-params/stores/useTermsParam.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import {
   type MediaType,
   MediaTypeSchema,
-} from '$lib/requests/models/MediaType.ts';
-import { toTitleKey } from '$lib/requests/toTitleKey.ts';
+} from '#lib/requests/models/MediaType.ts';
+import { toTitleKey } from '#lib/requests/toTitleKey.ts';
 import { distinctUntilChanged, map } from 'rxjs';
 import { CREDIT_SORT } from '../CREDIT_SORT.ts';
 import {

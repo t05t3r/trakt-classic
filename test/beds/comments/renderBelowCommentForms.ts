@@ -1,5 +1,5 @@
-import CommentFormsProvider from '$test/beds/comments/CommentFormsProvider.svelte';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import CommentFormsProvider from '#test/beds/comments/CommentFormsProvider.svelte';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import type { Component } from 'svelte';
 
 type BelowCommentFormsParams<T, F> = {

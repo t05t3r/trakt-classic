@@ -1,12 +1,12 @@
-import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
-import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
-import { mapToMediaListSummary } from '$lib/requests/_internal/mapToMediaListSummary.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { MediaListSummarySchema } from '$lib/requests/models/MediaListSummary.ts';
-import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
-import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineInfiniteQuery } from '#lib/features/query/defineQuery.ts';
+import { extractPageMeta } from '#lib/requests/_internal/extractPageMeta.ts';
+import { mapToMediaListSummary } from '#lib/requests/_internal/mapToMediaListSummary.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { MediaListSummarySchema } from '#lib/requests/models/MediaListSummary.ts';
+import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
+import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts';
+import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 type PopularListsParams =
   & { type: ApiListsType }

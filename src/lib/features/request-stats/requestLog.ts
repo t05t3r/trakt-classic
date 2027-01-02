@@ -1,9 +1,9 @@
 import { browser } from '$app/environment';
-import { parseJsonWith } from '$lib/utils/json/parseJsonWith.ts';
-import { safeJsonParse } from '$lib/utils/json/safeJsonParse.ts';
-import { RATE_LIMITED } from '$lib/utils/requests/RATE_LIMITED.ts';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { parseJsonWith } from '#lib/utils/json/parseJsonWith.ts';
+import { safeJsonParse } from '#lib/utils/json/safeJsonParse.ts';
+import { RATE_LIMITED } from '#lib/utils/requests/RATE_LIMITED.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import {
   BehaviorSubject,
   defer,

@@ -1,6 +1,6 @@
 import { render } from '@testing-library/svelte';
 import type { Component } from 'svelte';
-import ComponentTestBed from '$test/beds/component/ComponentTestBed.svelte';
+import ComponentTestBed from '#test/beds/component/ComponentTestBed.svelte';
 
 type RenderComponentProps<T extends Record<string, unknown>, F> = {
   props: T;

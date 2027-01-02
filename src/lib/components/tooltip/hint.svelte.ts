@@ -1,4 +1,4 @@
-import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
+import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
 import type { Attachment } from 'svelte/attachments';
 import type { Hint } from './Hint.ts';
 

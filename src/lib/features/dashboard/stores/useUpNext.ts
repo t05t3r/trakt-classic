@@ -1,18 +1,18 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import type { UpNextEntry } from '$lib/requests/models/UpNextEntry.ts';
-import { upNextQuery } from '$lib/requests/queries/sync/upNextQuery.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import type { UpNextEntry } from '#lib/requests/models/UpNextEntry.ts';
+import { upNextQuery } from '#lib/requests/queries/sync/upNextQuery.ts';
 import {
   type HiddenSeason,
   hiddenSeasonsQuery,
-} from '$lib/requests/queries/users/hiddenSeasonsQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/requests/queries/users/hiddenSeasonsQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { combineLatest, map, type Observable } from 'rxjs';
 

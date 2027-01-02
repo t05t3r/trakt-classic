@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toHumanNumber } from '$lib/utils/formatting/number/toHumanNumber.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toHumanNumber } from '#lib/utils/formatting/number/toHumanNumber.ts';
   import type { CountButtonProps } from './_internal/CountButtonProps.ts';
 
   const { glyph, count, unit, label, href }: CountButtonProps = $props();
@@ -47,7 +47,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-count-button {
     @include control-box;

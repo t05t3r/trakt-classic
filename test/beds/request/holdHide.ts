@@ -1,4 +1,4 @@
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { HttpResponse } from 'msw';
 
 // Holds each hide until released, then fails it with `failureStatus` or hands it to the default handler.

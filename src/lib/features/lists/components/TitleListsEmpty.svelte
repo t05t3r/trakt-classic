@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
 
   // The title's lists of every type, left out where those are the empty ones.
   const { allHref }: { allHref?: Pathname } = $props();
@@ -15,7 +15,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-title-lists-empty {
     @include box-action;

@@ -1,4 +1,4 @@
-import type { CountUnit } from '$lib/utils/formatting/number/countText.ts';
+import type { CountUnit } from '#lib/utils/formatting/number/countText.ts';
 import type { Pathname } from '$app/types';
 import type { Snippet } from 'svelte';
 

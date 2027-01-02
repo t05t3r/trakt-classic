@@ -1,4 +1,4 @@
-import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
+import { stubRowLayout } from '#test/beds/layout/stubRowLayout.ts';
 import { placeElement } from './placeElement.ts';
 
 type MenuTriggerPlace = { left?: number; width?: number };

@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 
 // A choice of two that the browser keeps, off until it is made.
 export function useStoredToggle(key: string) {

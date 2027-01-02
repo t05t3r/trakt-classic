@@ -1,4 +1,4 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
 
 type YearGroup<T> = Readonly<{
   // Undefined for the credits with no year, TBA.

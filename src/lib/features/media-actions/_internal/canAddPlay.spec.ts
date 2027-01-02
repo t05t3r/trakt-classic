@@ -1,5 +1,5 @@
-import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
-import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
+import { AIRED } from '#mocks/data/media-actions/AIRED.ts';
+import { UNAIRED } from '#mocks/data/media-actions/UNAIRED.ts';
 import { describe, expect, it } from 'vitest';
 import { canAddPlay } from './canAddPlay.ts';
 

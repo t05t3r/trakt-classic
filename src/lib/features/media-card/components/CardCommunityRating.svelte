@@ -1,13 +1,13 @@
 <script lang="ts">
-  import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
-  import { toShownRating } from '$lib/components/badges/toShownRating.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { useDisplayEarlyRatings } from '$lib/features/auth/stores/useDisplayEarlyRatings.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import RatingPopover from '$lib/features/media-actions/components/RatingPopover.svelte';
-  import type { PlayGate } from '$lib/features/media-actions/toPlayGate.ts';
-  import { toRateThisLabel } from '$lib/features/media-actions/toRateThisLabel.ts';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
+  import CommunityRating from '#lib/components/badges/CommunityRating.svelte';
+  import { toShownRating } from '#lib/components/badges/toShownRating.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { useDisplayEarlyRatings } from '#lib/features/auth/stores/useDisplayEarlyRatings.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import RatingPopover from '#lib/features/media-actions/components/RatingPopover.svelte';
+  import type { PlayGate } from '#lib/features/media-actions/toPlayGate.ts';
+  import { toRateThisLabel } from '#lib/features/media-actions/toRateThisLabel.ts';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
   import MovieEarliestRelease from './_internal/MovieEarliestRelease.svelte';
   import type { CardCommunityRatingProps } from './CardCommunityRatingProps.ts';
 
@@ -107,7 +107,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-card-community-rating {
     @include button-reset;

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useHiddenSeasons } from '$lib/features/media-actions/stores/useHiddenSeasons.ts';
-  import { useListedSeasons } from '$lib/features/progress/stores/useListedSeasons.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
-  import { createPressHold } from '$lib/utils/focus/createPressHold.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useHiddenSeasons } from '#lib/features/media-actions/stores/useHiddenSeasons.ts';
+  import { useListedSeasons } from '#lib/features/progress/stores/useListedSeasons.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
+  import { createPressHold } from '#lib/utils/focus/createPressHold.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import IconBan from '@tabler/icons-svelte/icons/ban';
   import type { SeasonsBoxProps } from './SeasonsBoxProps.ts';
   import SeasonsList from './SeasonsList.svelte';
@@ -113,7 +113,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-seasons-controls {
     display: flex;

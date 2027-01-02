@@ -1,5 +1,5 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { RATE_LIMITED } from '$lib/utils/requests/RATE_LIMITED.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { RATE_LIMITED } from '#lib/utils/requests/RATE_LIMITED.ts';
 import type { createOAuthApp } from './createOAuthApp.ts';
 import { mapToSession } from './_internal/mapToSession.ts';
 import { postToAuthHost } from './_internal/postToAuthHost.ts';

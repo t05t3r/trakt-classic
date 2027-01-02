@@ -1,15 +1,15 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { PROGRESS_ROUTE } from '$mocks/data/navigation/PROGRESS_ROUTE.ts';
-import { SHOW_ROUTE } from '$mocks/data/navigation/SHOW_ROUTE.ts';
-import { HISTORY_PATH } from '$mocks/data/users/HISTORY_PATH.ts';
-import { PROGRESS_PATH } from '$mocks/data/users/PROGRESS_PATH.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { gotoCallsBeforeLanding } from '$test/beds/url/gotoCallsBeforeLanding.ts';
-import { lastPush } from '$test/beds/url/lastPush.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
-import { startNavigation } from '$test/beds/url/startNavigation.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import { PROGRESS_ROUTE } from '#mocks/data/navigation/PROGRESS_ROUTE.ts';
+import { SHOW_ROUTE } from '#mocks/data/navigation/SHOW_ROUTE.ts';
+import { HISTORY_PATH } from '#mocks/data/users/HISTORY_PATH.ts';
+import { PROGRESS_PATH } from '#mocks/data/users/PROGRESS_PATH.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { gotoCallsBeforeLanding } from '#test/beds/url/gotoCallsBeforeLanding.ts';
+import { lastPush } from '#test/beds/url/lastPush.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
+import { startNavigation } from '#test/beds/url/startNavigation.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { pushKeepingSearch } from './pushKeepingSearch.ts';
 

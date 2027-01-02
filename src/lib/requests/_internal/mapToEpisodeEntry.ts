@@ -1,7 +1,7 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { findDefined } from '$lib/utils/string/findDefined.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { findDefined } from '#lib/utils/string/findDefined.ts';
 import type {
   CalendarShowResponse,
   EpisodeResponse as TraktEpisodeResponse,

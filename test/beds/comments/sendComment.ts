@@ -1,4 +1,4 @@
-import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
+import { waitForEnabled } from '#test/beds/buttons/waitForEnabled.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 

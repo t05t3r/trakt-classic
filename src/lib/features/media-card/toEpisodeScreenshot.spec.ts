@@ -1,4 +1,4 @@
-import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
+import { EPISODE_PLAY } from '#mocks/data/users/EPISODE_PLAY.ts';
 import { describe, expect, it } from 'vitest';
 import { toEpisodeScreenshot } from './toEpisodeScreenshot.ts';
 

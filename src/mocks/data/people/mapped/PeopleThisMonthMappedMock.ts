@@ -1,5 +1,5 @@
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
 
 export const PeopleThisMonthMappedMock: PersonSummary[] = [
   HUGH_GRANT,

@@ -1,14 +1,14 @@
-import { SILO_LAST_EPISODE_URL } from '$mocks/data/shows/SILO_LAST_EPISODE_URL.ts';
-import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { ShowSiloLastEpisodeResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloLastEpisodeResponseMock.ts';
-import { noContent } from '$mocks/noContent.ts';
-import { server } from '$mocks/server.ts';
-import { describeExtendedQuery } from '$test/beds/query/describeExtendedQuery.ts';
+import { SILO_LAST_EPISODE_URL } from '#mocks/data/shows/SILO_LAST_EPISODE_URL.ts';
+import { ShowSiloLastEpisodeMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { ShowSiloLastEpisodeResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloLastEpisodeResponseMock.ts';
+import { noContent } from '#mocks/noContent.ts';
+import { server } from '#mocks/server.ts';
+import { describeExtendedQuery } from '#test/beds/query/describeExtendedQuery.ts';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showLastEpisodeQuery } from './showLastEpisodeQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 const query = () => showLastEpisodeQuery({ slug: ShowSiloMappedMock.slug });
 

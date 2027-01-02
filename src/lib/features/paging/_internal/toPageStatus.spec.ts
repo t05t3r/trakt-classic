@@ -1,6 +1,6 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { toPageStatus } from './toPageStatus.ts';
 

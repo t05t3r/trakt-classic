@@ -1,4 +1,4 @@
-import { renderReplyDelete } from '$test/beds/comments/renderReplyDelete.ts';
+import { renderReplyDelete } from '#test/beds/comments/renderReplyDelete.ts';
 import { describe, expect, it } from 'vitest';
 import { resetReplyCounts } from './resetReplyCounts.ts';
 

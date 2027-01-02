@@ -1,18 +1,18 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
   import type {
     NeverEmptyStatus,
     SectionStatus,
-  } from '$lib/components/feedback/SectionStatus.ts';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
-  import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
-  import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
+  } from '#lib/components/feedback/SectionStatus.ts';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
+  import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
+  import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
   import { COMMENT_LANGUAGE_CHOICES } from '../COMMENT_LANGUAGE_CHOICES.ts';
   import { createCommentForms } from '../commentForms.ts';
   import { DEFAULT_COMMENT_LANGUAGE } from '../DEFAULT_COMMENT_LANGUAGE.ts';
@@ -139,7 +139,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-comments-block {
     // The phone's padding below would keep the box's end margin from merging with the next heading's.

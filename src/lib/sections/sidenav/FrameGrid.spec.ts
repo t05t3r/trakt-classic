@@ -1,18 +1,18 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
-import { posterGrid } from '$test/beds/media/posterGrid.ts';
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
+import { frameGridColumns } from '#test/beds/media/frameGridColumns.ts';
+import { posterGrid } from '#test/beds/media/posterGrid.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
 import {
   type NumberedPoster,
   numberedPosters,
-} from '$test/beds/pagination/numberedPosters.ts';
-import { posterControls } from '$test/beds/pagination/posterControls.ts';
-import { posterItem } from '$test/beds/pagination/posterItem.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+} from '#test/beds/pagination/numberedPosters.ts';
+import { posterControls } from '#test/beds/pagination/posterControls.ts';
+import { posterItem } from '#test/beds/pagination/posterItem.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

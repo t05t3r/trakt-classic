@@ -1,11 +1,11 @@
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
-import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
+import { emulateFocusVisible } from '#test/beds/focus/emulateFocusVisible.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import DailyMinutesChart from './DailyMinutesChart.svelte';
-import type { Count } from '$lib/utils/formatting/number/countText.ts';
+import type { Count } from '#lib/utils/formatting/number/countText.ts';
 import type { ChartDay } from './DailyMinutesChartProps.ts';
 
 const NONE: Count = { distinct: 0, plays: 0 };

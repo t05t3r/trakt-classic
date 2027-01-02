@@ -1,4 +1,4 @@
-import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
+import { WATCHLIST_PATH } from '#mocks/data/users/WATCHLIST_PATH.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ListTitleBar from './ListTitleBar.svelte';

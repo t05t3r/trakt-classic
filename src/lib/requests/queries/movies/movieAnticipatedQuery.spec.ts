@@ -1,8 +1,8 @@
-import { MOVIE_ANTICIPATED_URL } from '$mocks/data/movies/MOVIE_ANTICIPATED_URL.ts';
-import { MoviesAnticipatedMappedMock } from '$mocks/data/movies/mapped/MoviesAnticipatedMappedMock.ts';
-import { MoviesAnticipatedResponseMock } from '$mocks/data/movies/response/MoviesAnticipatedResponseMock.ts';
-import { describeDiscoverListQuery } from '$test/beds/query/describeDiscoverListQuery.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { MOVIE_ANTICIPATED_URL } from '#mocks/data/movies/MOVIE_ANTICIPATED_URL.ts';
+import { MoviesAnticipatedMappedMock } from '#mocks/data/movies/mapped/MoviesAnticipatedMappedMock.ts';
+import { MoviesAnticipatedResponseMock } from '#mocks/data/movies/response/MoviesAnticipatedResponseMock.ts';
+import { describeDiscoverListQuery } from '#test/beds/query/describeDiscoverListQuery.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 import { movieAnticipatedQuery } from './movieAnticipatedQuery.ts';
 

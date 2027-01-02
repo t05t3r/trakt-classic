@@ -1,10 +1,10 @@
-import { TOP_NAV_LINKS } from '$mocks/data/navigation/TOP_NAV_LINKS.ts';
+import { TOP_NAV_LINKS } from '#mocks/data/navigation/TOP_NAV_LINKS.ts';
 import { page } from '$app/state';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { isMenuRowChecked } from '#test/beds/subnav/isMenuRowChecked.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import MobileMenu from './MobileMenu.svelte';
 
 const renderAt = (pathname: string) => {

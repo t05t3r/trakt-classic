@@ -1,8 +1,8 @@
-import type { EpisodeActivityHistory } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
-import type { MovieActivityHistory } from '$lib/requests/queries/users/movieActivityHistoryQuery.ts';
-import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
-import { MOVIE_PLAY } from '$mocks/data/users/MOVIE_PLAY.ts';
-import { SHOW_PLAYS } from '$mocks/data/users/SHOW_PLAYS.ts';
+import type { EpisodeActivityHistory } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+import type { MovieActivityHistory } from '#lib/requests/queries/users/movieActivityHistoryQuery.ts';
+import { EPISODE_PLAY } from '#mocks/data/users/EPISODE_PLAY.ts';
+import { MOVIE_PLAY } from '#mocks/data/users/MOVIE_PLAY.ts';
+import { SHOW_PLAYS } from '#mocks/data/users/SHOW_PLAYS.ts';
 import { describe, expect, it } from 'vitest';
 import { toPlayMinutes } from './toPlayMinutes.ts';
 

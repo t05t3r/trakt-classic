@@ -1,8 +1,8 @@
 <script lang="ts">
-  import PosterStack from '$lib/components/media/PosterStack.svelte';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import { dedupe } from '$lib/utils/array/dedupe.ts';
+  import PosterStack from '#lib/components/media/PosterStack.svelte';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+  import { dedupe } from '#lib/utils/array/dedupe.ts';
 
   type ListPosterFanProps = {
     // Undefined until known.

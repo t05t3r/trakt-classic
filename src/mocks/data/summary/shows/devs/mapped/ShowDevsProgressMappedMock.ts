@@ -1,6 +1,6 @@
-import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowDevsSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/devs/mapped/ShowDevsSeasonEpisodesMappedMock.ts';
+import type { ShowProgressDetail } from '#lib/requests/models/ShowProgressDetail.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowDevsSeasonEpisodesMappedMock } from '#mocks/data/summary/shows/devs/mapped/ShowDevsSeasonEpisodesMappedMock.ts';
 
 const WATCHED = 5;
 const RUNTIME = 52;

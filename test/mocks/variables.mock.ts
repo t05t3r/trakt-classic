@@ -14,7 +14,7 @@ const readPairs = (file: string, pair: RegExp) =>
   );
 
 // Vitest empties every `.scss` import, so the module's exports are read from its text.
-vi.mock('$style/scss/variables/index.module.scss', () => {
+vi.mock('#style/scss/variables/index.module.scss', () => {
   const widths = new Map(readPairs('index.scss', /^\$([\w-]+): (\w+);$/gm));
   const exported = readPairs(
     'index.module.scss',

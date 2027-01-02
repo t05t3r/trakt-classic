@@ -1,9 +1,9 @@
-import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
-import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
-import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
-import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
-import { UNAIRED } from '$mocks/data/media-actions/UNAIRED.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { DEVS_SEASON_ACTIONS_TARGET } from '#mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
+import { HERETIC_ACTIONS_TARGET } from '#mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
+import { SILO_ACTIONS_TARGET } from '#mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
+import { SILO_EPISODE_ACTIONS_TARGET } from '#mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
+import { UNAIRED } from '#mocks/data/media-actions/UNAIRED.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { describe, expect, it } from 'vitest';
 import type { QuickActionsTarget } from '../QuickActionsProps.ts';
 import { toWatchHover } from './toWatchHover.ts';

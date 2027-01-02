@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListsIndexPage from '$lib/sections/lists/ListsIndexPage.svelte';
+  import ListsIndexPage from '#lib/sections/lists/ListsIndexPage.svelte';
   import type { PageProps } from './$types';
 
   const { params }: PageProps = $props();

@@ -1,8 +1,8 @@
-import { exchangeAuthorizationCode } from '$lib/features/auth/exchangeAuthorizationCode.ts';
-import { authStateCookie } from '$lib/features/auth/authStateCookie.ts';
-import { sessionPersistence } from '$lib/features/auth/sessionPersistence.ts';
-import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { exchangeAuthorizationCode } from '#lib/features/auth/exchangeAuthorizationCode.ts';
+import { authStateCookie } from '#lib/features/auth/authStateCookie.ts';
+import { sessionPersistence } from '#lib/features/auth/sessionPersistence.ts';
+import type { LandingError } from '#lib/features/auth/models/LandingError.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { redirect, type RequestHandler } from '@sveltejs/kit';
 
 function loginError(error: LandingError): never {

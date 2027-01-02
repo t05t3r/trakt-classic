@@ -1,12 +1,12 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { queueNavigation } from '$lib/features/view-params/queueNavigation.svelte.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+import { queueNavigation } from '#lib/features/view-params/queueNavigation.svelte.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import {
   type SearchParamWrite,
   withSearchParams,
-} from '$lib/utils/url/withSearchParams.ts';
+} from '#lib/utils/url/withSearchParams.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
 type ViewParamValuesSpec =

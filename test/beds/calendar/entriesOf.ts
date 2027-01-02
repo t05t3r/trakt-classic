@@ -1,5 +1,5 @@
-import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
+import { toLineKey } from '#lib/features/calendar/toLineKey.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
 
 type WeekLine = { item: CalendarEntry; isFaded: boolean };
 

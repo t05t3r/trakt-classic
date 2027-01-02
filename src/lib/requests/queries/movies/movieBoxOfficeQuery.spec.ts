@@ -1,13 +1,13 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { MOVIE_BOX_OFFICE_URL } from '$mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
-import { MoviesBoxOfficeMappedMock } from '$mocks/data/movies/mapped/MoviesBoxOfficeMappedMock.ts';
-import { MoviesBoxOfficeResponseMock } from '$mocks/data/movies/response/MoviesBoxOfficeResponseMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { MOVIE_BOX_OFFICE_URL } from '#mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
+import { MoviesBoxOfficeMappedMock } from '#mocks/data/movies/mapped/MoviesBoxOfficeMappedMock.ts';
+import { MoviesBoxOfficeResponseMock } from '#mocks/data/movies/response/MoviesBoxOfficeResponseMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { movieBoxOfficeQuery } from './movieBoxOfficeQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 function readBoxOffice() {
   return readFetchedData(movieBoxOfficeQuery());

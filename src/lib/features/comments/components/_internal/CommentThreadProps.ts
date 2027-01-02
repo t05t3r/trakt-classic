@@ -1,5 +1,5 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { CommentFacts } from '#lib/features/comments/stores/useCommentFacts.ts';
 
 export type CommentThreadProps = {
   comment: MediaComment;

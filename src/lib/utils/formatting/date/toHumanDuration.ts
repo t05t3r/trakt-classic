@@ -1,5 +1,5 @@
-import type { AvailableLanguage } from '$lib/features/i18n/index.ts';
-import { getIntlLocale } from '$lib/features/i18n/getIntlLocale.ts';
+import type { AvailableLanguage } from '#lib/features/i18n/index.ts';
+import { getIntlLocale } from '#lib/features/i18n/getIntlLocale.ts';
 import { createUnitFormatter } from './_internal/createUnitFormatter.ts';
 
 type DurationUnit = 'day' | 'hour';

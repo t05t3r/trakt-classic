@@ -1,8 +1,8 @@
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import RenderForMountHost from '$test/beds/guards/RenderForMountHost.svelte';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import RenderForMountHost from '#test/beds/guards/RenderForMountHost.svelte';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';

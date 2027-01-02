@@ -1,4 +1,4 @@
-import { pageMetaOf } from '$test/beds/lists/pageMetaOf.ts';
+import { pageMetaOf } from '#test/beds/lists/pageMetaOf.ts';
 import { describe, expect, it } from 'vitest';
 import { holdPagedCounts } from './holdPagedCounts.ts';
 

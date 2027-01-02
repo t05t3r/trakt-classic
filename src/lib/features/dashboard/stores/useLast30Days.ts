@@ -1,10 +1,10 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { Last30Days } from '$lib/features/dashboard/models/Last30Days.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { activityHistoryQuery } from '$lib/requests/queries/users/activityHistoryQuery.ts';
-import { getStartOfDay } from '$lib/utils/date/getStartOfDay.ts';
-import { subtractDays } from '$lib/utils/date/subtractDays.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { Last30Days } from '#lib/features/dashboard/models/Last30Days.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { activityHistoryQuery } from '#lib/requests/queries/users/activityHistoryQuery.ts';
+import { getStartOfDay } from '#lib/utils/date/getStartOfDay.ts';
+import { subtractDays } from '#lib/utils/date/subtractDays.ts';
 import type { Observable } from 'rxjs';
 import { aggregateLast30Days } from '../_internal/aggregateLast30Days.ts';
 

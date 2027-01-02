@@ -1,13 +1,13 @@
 import type { Pathname } from '$app/types';
-import type { PosterCardMedia } from '$lib/components/media/PosterCardProps.ts';
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { PosterCardMedia } from '#lib/components/media/PosterCardProps.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+import { toEpisodeRuntime } from '#lib/utils/media/toEpisodeRuntime.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 export type MediaCardInput =
   | { type: 'movie'; movie: MovieEntry }

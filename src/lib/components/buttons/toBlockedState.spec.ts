@@ -1,4 +1,4 @@
-import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
+import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
 import { describe, expect, it } from 'vitest';
 import { toBlockedState } from './toBlockedState.ts';
 

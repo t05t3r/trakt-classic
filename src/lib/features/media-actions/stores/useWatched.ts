@@ -1,29 +1,29 @@
-import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { ConfirmationType } from '$lib/features/confirmation/models/ConfirmationType.ts';
-import { useConfirm } from '$lib/features/confirmation/useConfirm.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import { useQueryFetcher } from '$lib/features/query/useQueryFetcher.ts';
-import type { MarkAsWatchedAt } from '$lib/models/MarkAsWatchedAt.ts';
-import type { ExtendedMediaStoreProps } from '$lib/models/MediaStoreProps.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { useToasts } from '#lib/features/action-toast/stores/useToasts.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { ConfirmationType } from '#lib/features/confirmation/models/ConfirmationType.ts';
+import { useConfirm } from '#lib/features/confirmation/useConfirm.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { useQueryFetcher } from '#lib/features/query/useQueryFetcher.ts';
+import type { MarkAsWatchedAt } from '#lib/models/MarkAsWatchedAt.ts';
+import type { ExtendedMediaStoreProps } from '#lib/models/MediaStoreProps.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import type {
   SeasonProgress,
   ShowProgressDetail,
-} from '$lib/requests/models/ShowProgressDetail.ts';
-import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
+} from '#lib/requests/models/ShowProgressDetail.ts';
+import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
 import {
   type MarkAsWatchedParams,
   markAsWatchedRequest,
-} from '$lib/requests/sync/markAsWatchedRequest.ts';
+} from '#lib/requests/sync/markAsWatchedRequest.ts';
 import {
   type RemoveWatchedParams,
   removeWatchedRequest,
-} from '$lib/requests/sync/removeWatchedRequest.ts';
-import { toMarkAsWatchedPayload } from '$lib/requests/sync/toMarkAsWatchedPayload.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+} from '#lib/requests/sync/removeWatchedRequest.ts';
+import { toMarkAsWatchedPayload } from '#lib/requests/sync/toMarkAsWatchedPayload.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 import {
   BehaviorSubject,
   combineLatest,

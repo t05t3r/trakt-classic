@@ -1,4 +1,4 @@
-import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
+import { GlobalEventBus } from '#lib/utils/events/GlobalEventBus.ts';
 
 // A page whose height ends in a fraction can clamp the scroll by up to a pixel
 // when it shrinks, so a move that small is still the hold's own.

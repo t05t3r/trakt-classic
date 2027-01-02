@@ -1,4 +1,4 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import CaptionDateTag from './CaptionDateTag.svelte';

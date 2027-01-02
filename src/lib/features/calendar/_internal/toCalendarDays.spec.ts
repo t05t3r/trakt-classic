@@ -1,10 +1,10 @@
-import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
-import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
-import { calendarDayItem } from '$test/beds/calendar/calendarDayItem.ts';
-import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
-import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
-import { movieOn } from '$test/beds/calendar/movieOn.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { toLineKey } from '#lib/features/calendar/toLineKey.ts';
+import { parseLocalDate } from '#lib/utils/date/parseLocalDate.ts';
+import { calendarDayItem } from '#test/beds/calendar/calendarDayItem.ts';
+import { entriesOf } from '#test/beds/calendar/entriesOf.ts';
+import { episodeAt } from '#test/beds/calendar/episodeAt.ts';
+import { movieOn } from '#test/beds/calendar/movieOn.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toCalendarDays } from './toCalendarDays.ts';
 

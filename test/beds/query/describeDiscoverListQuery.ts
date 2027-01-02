@@ -1,16 +1,16 @@
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import type { DiscoverListParams } from '$lib/requests/_internal/defineDiscoverListQuery.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import type { DiscoverListParams } from '#lib/requests/_internal/defineDiscoverListQuery.ts';
 import {
   type DiscoverPeriod,
   type DiscoverPeriodParams,
   DiscoverPeriodSchema,
-} from '$lib/requests/models/DiscoverPeriod.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { describeIgnoreWatched } from '$test/beds/query/describeIgnoreWatched.ts';
-import { describePageMapping } from '$test/beds/query/describePageMapping.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+} from '#lib/requests/models/DiscoverPeriod.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
+import { describeIgnoreWatched } from '#test/beds/query/describeIgnoreWatched.ts';
+import { describePageMapping } from '#test/beds/query/describePageMapping.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 

@@ -1,4 +1,4 @@
-import type { TargetId } from '$lib/requests/models/TargetId.ts';
+import type { TargetId } from '#lib/requests/models/TargetId.ts';
 
 export const ListItemIdsMappedMock: TargetId[] = [
   { type: 'movie', id: 481 },

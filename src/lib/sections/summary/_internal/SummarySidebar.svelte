@@ -1,11 +1,11 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import OnwardLink from '$lib/components/headers/OnwardLink.svelte';
-  import SeeMoreIcon from '$lib/components/headers/SeeMoreIcon.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import OnwardLink from '#lib/components/headers/OnwardLink.svelte';
+  import SeeMoreIcon from '#lib/components/headers/SeeMoreIcon.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { InfoSection } from '#lib/sections/summary/InfoSection.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
   import type { SummarySidebarProps } from './SummarySidebarProps.ts';
 
   const { art, aside, sections, activeId }: SummarySidebarProps = $props();
@@ -58,7 +58,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-summary-sidebar {
     .sidebar-poster-frame {

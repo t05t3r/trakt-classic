@@ -1,5 +1,5 @@
-import type { Title } from '$lib/features/summary/stores/useTitle.ts';
-import { type TitlePath, UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { Title } from '#lib/features/summary/stores/useTitle.ts';
+import { type TitlePath, UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { SummaryHead } from './SummaryFrameProps.ts';
 import { toEpisodeHead } from './toEpisodeHead.ts';
 import { toMovieHead } from './toMovieHead.ts';

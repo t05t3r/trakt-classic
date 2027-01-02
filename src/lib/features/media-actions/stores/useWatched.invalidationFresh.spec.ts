@@ -1,5 +1,5 @@
-import { renderAddWhileRefetchHeld } from '$test/beds/media-actions/renderAddWhileRefetchHeld.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { renderAddWhileRefetchHeld } from '#test/beds/media-actions/renderAddWhileRefetchHeld.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { describe, expect, it } from 'vitest';
 
 // The invalidation hook fires once per query id per module, so this probe needs a module where it has seen none.

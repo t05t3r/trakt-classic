@@ -1,7 +1,7 @@
-import { toListLinks } from '$lib/features/lists/toListLinks.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { isPositiveIntegerText } from '$lib/utils/number/isPositiveIntegerText.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { toListLinks } from '#lib/features/lists/toListLinks.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { isPositiveIntegerText } from '#lib/utils/number/isPositiveIntegerText.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 type FindOfficialRouteRedirectParams = {
   param: string;

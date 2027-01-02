@@ -1,4 +1,4 @@
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 import { BehaviorSubject } from 'rxjs';
 
 const ROW_COUNT_STORAGE_KEY = 'trakt-row-count';

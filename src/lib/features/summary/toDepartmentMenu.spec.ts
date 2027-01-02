@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SILO_PEOPLE_GROUPS } from '$mocks/data/summary/shows/silo/SILO_PEOPLE_GROUPS.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SILO_PEOPLE_GROUPS } from '#mocks/data/summary/shows/silo/SILO_PEOPLE_GROUPS.ts';
 import { describe, expect, it } from 'vitest';
 import { toDepartmentMenu } from './toDepartmentMenu.ts';
 

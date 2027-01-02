@@ -1,6 +1,6 @@
-import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
-import { ShowSiloSpecialsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSpecialsMappedMock.ts';
-import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
+import { ShowSiloSeasonEpisodesMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
+import { ShowSiloSpecialsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSpecialsMappedMock.ts';
+import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toSwitcherEntries } from './toSwitcherEntries.ts';
 

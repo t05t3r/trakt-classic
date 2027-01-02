@@ -1,15 +1,15 @@
 <script lang="ts">
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import DateRangePopover from '$lib/components/forms/DateRangePopover.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { dateRangePresets } from '$lib/features/history/dateRangePresets.ts';
-  import type { HistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { DateRangeDays } from '$lib/models/DateRangeDays.ts';
-  import { hasDateRange } from '$lib/utils/date/hasDateRange.ts';
-  import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
-  import { toDateRangeDays } from '$lib/utils/date/toDateRangeDays.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import DateRangePopover from '#lib/components/forms/DateRangePopover.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { dateRangePresets } from '#lib/features/history/dateRangePresets.ts';
+  import type { HistoryParams } from '#lib/features/history/stores/useHistoryParams.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { DateRangeDays } from '#lib/models/DateRangeDays.ts';
+  import { hasDateRange } from '#lib/utils/date/hasDateRange.ts';
+  import { parseLocalDate } from '#lib/utils/date/parseLocalDate.ts';
+  import { toDateRangeDays } from '#lib/utils/date/toDateRangeDays.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import IconCalendar from '@tabler/icons-svelte/icons/calendar';
 
   const { params }: { params: HistoryParams } = $props();

@@ -1,4 +1,4 @@
-import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
+import { mockRequestEvent } from '#test/beds/request/mockRequestEvent.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { handle } from './handle.ts';
 

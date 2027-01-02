@@ -1,4 +1,4 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 
 export type CommentReactionsProps = {
   comment: MediaComment;

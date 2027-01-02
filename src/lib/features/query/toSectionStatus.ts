@@ -1,7 +1,7 @@
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { readStatus } from './_internal/readStatus.ts';
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
-  import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+  import { isPlaceholder } from '#lib/features/image/isPlaceholder.ts';
+  import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
   import BackdropImage from './_internal/BackdropImage.svelte';
   import type { BackdropPosition } from './_internal/BackdropPosition.ts';
 

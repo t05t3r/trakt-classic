@@ -1,9 +1,9 @@
-import { MATT_DAMON_SHOW_CREDITS_URL } from '$mocks/data/people/MATT_DAMON_SHOW_CREDITS_URL.ts';
-import { MattDamonShowCreditsMappedMock } from '$mocks/data/people/mapped/MattDamonShowCreditsMappedMock.ts';
-import { MattDamonShowCreditsResponseMock } from '$mocks/data/people/response/MattDamonShowCreditsResponseMock.ts';
-import { describePersonCreditsQuery } from '$test/beds/query/describePersonCreditsQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { MATT_DAMON_SHOW_CREDITS_URL } from '#mocks/data/people/MATT_DAMON_SHOW_CREDITS_URL.ts';
+import { MattDamonShowCreditsMappedMock } from '#mocks/data/people/mapped/MattDamonShowCreditsMappedMock.ts';
+import { MattDamonShowCreditsResponseMock } from '#mocks/data/people/response/MattDamonShowCreditsResponseMock.ts';
+import { describePersonCreditsQuery } from '#test/beds/query/describePersonCreditsQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { personShowCreditsQuery } from './personShowCreditsQuery.ts';
 

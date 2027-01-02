@@ -1,4 +1,4 @@
-import { SILO } from '$mocks/data/media-actions/SILO.ts';
+import { SILO } from '#mocks/data/media-actions/SILO.ts';
 import { describe, expect, it } from 'vitest';
 import { toCreditOrigin } from './toCreditOrigin.ts';
 

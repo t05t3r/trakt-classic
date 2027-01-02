@@ -1,9 +1,9 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToEpisodeStats } from '$lib/requests/_internal/mapToEpisodeStats.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { EpisodeStatsSchema } from '$lib/requests/models/EpisodeStats.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToEpisodeStats } from '#lib/requests/_internal/mapToEpisodeStats.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { EpisodeStatsSchema } from '#lib/requests/models/EpisodeStats.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 type ShowSeasonStatsParams = {
   slug: string;

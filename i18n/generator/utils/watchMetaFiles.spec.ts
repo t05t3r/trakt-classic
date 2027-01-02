@@ -1,5 +1,5 @@
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {

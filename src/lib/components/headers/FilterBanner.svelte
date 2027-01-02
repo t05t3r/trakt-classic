@@ -1,5 +1,5 @@
 <script lang="ts">
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { FilterBannerProps } from './FilterBannerProps.ts';
 
@@ -32,7 +32,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-filter-banner {
     display: flex;

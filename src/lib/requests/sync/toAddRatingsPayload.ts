@@ -1,4 +1,4 @@
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
 import type { RatingsSyncRequest } from '@trakt/api';
 
 type RatedTarget = {

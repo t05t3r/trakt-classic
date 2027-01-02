@@ -1,9 +1,9 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import type { UpNextEntry } from '$lib/requests/models/UpNextEntry.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { UpNextMappedMock } from '$mocks/data/sync/mapped/UpNextMappedMock.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import type { UpNextEntry } from '#lib/requests/models/UpNextEntry.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { UpNextMappedMock } from '#mocks/data/sync/mapped/UpNextMappedMock.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { describe, expect, it } from 'vitest';
 import { toHeroPosters } from './toHeroPosters.ts';
 

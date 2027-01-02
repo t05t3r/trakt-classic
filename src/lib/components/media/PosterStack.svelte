@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconList from '@tabler/icons-svelte/icons/list';
   import type { PosterStackProps } from './PosterStackProps.ts';
 
@@ -36,7 +36,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-poster-stack {
     display: flex;

@@ -1,4 +1,4 @@
-import type { NumberedPoster } from '$test/beds/pagination/numberedPosters.ts';
+import type { NumberedPoster } from '#test/beds/pagination/numberedPosters.ts';
 import { createRawSnippet } from 'svelte';
 
 // Draws a numbered poster as two buttons, "Watch N" and "List N".

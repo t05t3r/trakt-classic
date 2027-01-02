@@ -1,4 +1,4 @@
-import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
+import { episodeAt } from '#test/beds/calendar/episodeAt.ts';
 
 // Silo's premiere as calendar entry 1, airing Monday 6 July 2026 at noon UTC.
 export const SILO_CALENDAR_EPISODE = episodeAt({

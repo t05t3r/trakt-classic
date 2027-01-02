@@ -1,10 +1,10 @@
 <script lang="ts">
-  import CornerRating from '$lib/components/badges/CornerRating.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import CornerRating from '#lib/components/badges/CornerRating.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import {
     type RatingStoreProps,
     useRating,
-  } from '$lib/features/media-actions/stores/useRating.ts';
+  } from '#lib/features/media-actions/stores/useRating.ts';
 
   const { target, size }: { target: RatingStoreProps; size?: 'sm' } = $props();
 

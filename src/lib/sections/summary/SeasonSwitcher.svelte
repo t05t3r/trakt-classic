@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import { scrollActiveItemIntoView } from '$lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import { scrollActiveItemIntoView } from '#lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
   import type { SeasonSwitcherProps } from './SeasonSwitcherProps.ts';
 
   const { label, entries }: SeasonSwitcherProps = $props();
@@ -36,7 +36,7 @@
 </nav>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-season-switcher {
     background: var(--color-surface-recessed);

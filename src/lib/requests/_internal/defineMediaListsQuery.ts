@@ -1,16 +1,16 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import type { Dependency } from '$lib/features/query/models/Dependency.ts';
-import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
-import { mapToMediaListSummary } from '$lib/requests/_internal/mapToMediaListSummary.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { MediaListsSort } from '$lib/requests/models/MediaListsSort.ts';
-import { MediaListSummarySchema } from '$lib/requests/models/MediaListSummary.ts';
-import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
-import type { RowsResponse } from '$lib/requests/models/RowsResponse.ts';
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { DEFAULT_MEDIA_LISTS_SORT } from '$lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import type { Dependency } from '#lib/features/query/models/Dependency.ts';
+import { extractPageMeta } from '#lib/requests/_internal/extractPageMeta.ts';
+import { mapToMediaListSummary } from '#lib/requests/_internal/mapToMediaListSummary.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { MediaListsSort } from '#lib/requests/models/MediaListsSort.ts';
+import { MediaListSummarySchema } from '#lib/requests/models/MediaListSummary.ts';
+import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
+import type { RowsResponse } from '#lib/requests/models/RowsResponse.ts';
+import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { DEFAULT_MEDIA_LISTS_SORT } from '#lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
 import type { ListResponse } from '@trakt/api';
 
 // Without a limit: three personal lists; official or all lists at the page size the API defaults to.

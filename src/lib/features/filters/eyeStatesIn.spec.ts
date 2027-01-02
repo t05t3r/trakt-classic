@@ -1,4 +1,4 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import { describe, expect, it } from 'vitest';
 import { eyeStatesIn } from './eyeStatesIn.ts';
 

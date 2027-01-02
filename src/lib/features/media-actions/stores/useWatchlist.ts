@@ -1,10 +1,10 @@
-import { currentUserWatchlistQuery } from '$lib/features/auth/queries/currentUserWatchlistQuery.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
-import { addToWatchlistRequest } from '$lib/requests/sync/addToWatchlistRequest.ts';
-import { removeFromWatchlistRequest } from '$lib/requests/sync/removeFromWatchlistRequest.ts';
-import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
+import { currentUserWatchlistQuery } from '#lib/features/auth/queries/currentUserWatchlistQuery.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
+import { addToWatchlistRequest } from '#lib/requests/sync/addToWatchlistRequest.ts';
+import { removeFromWatchlistRequest } from '#lib/requests/sync/removeFromWatchlistRequest.ts';
+import { toBulkPayload } from '#lib/requests/sync/toBulkPayload.ts';
 import { map } from 'rxjs';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';

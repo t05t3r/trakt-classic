@@ -1,4 +1,4 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
 // Asks `isMatch` on every read, so a spec flips layouts without new lists.
 export class FakeMediaQueryList extends EventTarget implements MediaQueryList {

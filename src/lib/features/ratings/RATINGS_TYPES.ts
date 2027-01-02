@@ -1,8 +1,8 @@
-import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
+import { LIST_TYPES } from '#lib/features/lists/LIST_TYPES.ts';
 import {
   type ListTypeSegment,
   toListTypeSegment,
-} from '$lib/features/lists/toListTypeSegment.ts';
+} from '#lib/features/lists/toListTypeSegment.ts';
 
 export type RatingsTypeFilter = ListTypeSegment<'watchlist'>;
 

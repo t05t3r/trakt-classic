@@ -1,7 +1,7 @@
-import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
-import { toastTone } from '$test/beds/feedback/toastTone.ts';
+import { useToasts } from '#lib/features/action-toast/stores/useToasts.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { toastTexts } from '#test/beds/feedback/toastTexts.ts';
+import { toastTone } from '#test/beds/feedback/toastTone.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

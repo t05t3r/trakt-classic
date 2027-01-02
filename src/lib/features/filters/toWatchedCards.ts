@@ -1,9 +1,9 @@
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import type { UserDropped } from '#lib/features/auth/stores/useUser.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { applyEye, type EyedRows } from './applyEye.ts';
 import { droppedAtOf } from './droppedAtOf.ts';
 import type { EyeJudge, TargetCard } from './stores/useEyeJudge.ts';

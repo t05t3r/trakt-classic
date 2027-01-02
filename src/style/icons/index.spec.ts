@@ -1,4 +1,4 @@
-import { compileStyle } from '$test/beds/css/compileStyle.ts';
+import { compileStyle } from '#test/beds/css/compileStyle.ts';
 import { describe, expect, it } from 'vitest';
 
 describe('style: icons', () => {

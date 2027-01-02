@@ -1,6 +1,6 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { HIDES_WATCHED } from '$mocks/data/filters/HIDES_WATCHED.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { HIDES_WATCHED } from '#mocks/data/filters/HIDES_WATCHED.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { withHeldHide } from './withHeldHide.ts';

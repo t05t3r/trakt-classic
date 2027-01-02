@@ -1,6 +1,6 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, tick } from 'svelte';

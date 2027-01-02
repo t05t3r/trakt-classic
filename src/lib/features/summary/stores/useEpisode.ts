@@ -1,17 +1,17 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
 import {
   type Tagged,
   useTaggedQuery,
-} from '$lib/features/query/useTaggedQuery.ts';
-import { episodeRatingQuery } from '$lib/requests/queries/episode/episodeRatingQuery.ts';
-import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
-import { episodeSummaryQuery } from '$lib/requests/queries/episode/episodeSummaryQuery.ts';
-import { showSeasonEpisodesQuery } from '$lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
-import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
-import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+} from '#lib/features/query/useTaggedQuery.ts';
+import { episodeRatingQuery } from '#lib/requests/queries/episode/episodeRatingQuery.ts';
+import { episodeStatsQuery } from '#lib/requests/queries/episode/episodeStatsQuery.ts';
+import { episodeSummaryQuery } from '#lib/requests/queries/episode/episodeSummaryQuery.ts';
+import { showSeasonEpisodesQuery } from '#lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
+import { showSeasonsQuery } from '#lib/requests/queries/shows/showSeasonsQuery.ts';
+import { showSummaryQuery } from '#lib/requests/queries/shows/showSummaryQuery.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { combineLatest, type Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { adjacentSeasons } from '../_internal/adjacentSeasons.ts';

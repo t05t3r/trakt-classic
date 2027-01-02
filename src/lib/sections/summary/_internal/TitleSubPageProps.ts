@@ -1,8 +1,8 @@
 import type { Pathname } from '$app/types';
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type { Title } from '$lib/features/summary/stores/useTitle.ts';
-import type { InfoSection } from '$lib/sections/summary/InfoSection.ts';
-import type { TitlePath } from '$lib/utils/url/UrlBuilder.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import type { Title } from '#lib/features/summary/stores/useTitle.ts';
+import type { InfoSection } from '#lib/sections/summary/InfoSection.ts';
+import type { TitlePath } from '#lib/utils/url/UrlBuilder.ts';
 import type { Snippet } from 'svelte';
 
 export type TitleSubPageInfo = {

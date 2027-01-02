@@ -2,7 +2,7 @@
   import {
     type CommentFormTarget,
     createCommentForms,
-  } from '$lib/features/comments/commentForms.ts';
+  } from '#lib/features/comments/commentForms.ts';
   import CommentFormStandIn from './CommentFormStandIn.svelte';
 
   const { cards, onpick }: {

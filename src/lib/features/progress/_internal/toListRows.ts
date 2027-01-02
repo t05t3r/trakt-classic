@@ -1,5 +1,5 @@
-import type { ProgressListEntry } from '$lib/features/progress/ProgressReading.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import type { ProgressListEntry } from '#lib/features/progress/ProgressReading.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 
 export type ListShows = Readonly<{
   ids: ReadonlySet<number>;

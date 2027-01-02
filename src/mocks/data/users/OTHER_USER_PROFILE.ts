@@ -1,5 +1,5 @@
-import type { UserProfile } from '$lib/requests/models/UserProfile.ts';
-import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
+import type { UserProfile } from '#lib/requests/models/UserProfile.ts';
+import { UserProfileHarryMappedMock } from '#mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
 
 // Another user than the signed-in one, so a cover's name and avatar tell them apart.
 export const OTHER_USER_PROFILE: UserProfile = {

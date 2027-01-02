@@ -1,5 +1,5 @@
-import { OFFICIAL_MEDIA_LIST } from '$mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
-import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
+import { OFFICIAL_MEDIA_LIST } from '#mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
+import { PERSONAL_MEDIA_LIST } from '#mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { describe, expect, it } from 'vitest';
 import { toListLinks } from './toListLinks.ts';
 

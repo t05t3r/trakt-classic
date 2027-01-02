@@ -1,7 +1,7 @@
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
-import { SHARED_LIST_BY_ID } from '$mocks/data/lists/SHARED_LIST_BY_ID.ts';
-import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
-import { SHARED_MEDIA_LIST } from '$mocks/data/users/SHARED_MEDIA_LIST.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
+import { SHARED_LIST_BY_ID } from '#mocks/data/lists/SHARED_LIST_BY_ID.ts';
+import { LIST_RESPONSE } from '#mocks/data/users/LIST_RESPONSE.ts';
+import { SHARED_MEDIA_LIST } from '#mocks/data/users/SHARED_MEDIA_LIST.ts';
 import { describe, expect, it } from 'vitest';
 import { listItemIdsQuery } from './queries/lists/listItemIdsQuery.ts';
 import { toPersonalListRef } from './toPersonalListRef.ts';

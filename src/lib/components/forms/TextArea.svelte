@@ -13,7 +13,7 @@
 ></textarea>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-text-area {
     @include glowing-field;

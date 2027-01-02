@@ -1,4 +1,4 @@
-import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
 import { describe, expect, it } from 'vitest';
 import { sumProgressStats } from './sumProgressStats.ts';
 

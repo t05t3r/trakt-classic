@@ -1,25 +1,25 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import {
   type ListItemCard,
   toListItemCard,
-} from '$lib/features/media-card/toListItemCard.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
+} from '#lib/features/media-card/toListItemCard.ts';
+import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import {
   type PagedReading,
   type PagedRow,
   usePagedItems,
-} from '$lib/features/paging/stores/usePagedItems.ts';
-import { usePageReading } from '$lib/features/paging/stores/usePageReading.ts';
-import type { PageReading } from '$lib/features/paging/toPageReading.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-import { popularListsQuery } from '$lib/requests/queries/lists/popularListsQuery.ts';
-import { searchListsQuery } from '$lib/requests/queries/search/searchListsQuery.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
+import { usePageReading } from '#lib/features/paging/stores/usePageReading.ts';
+import type { PageReading } from '#lib/features/paging/toPageReading.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+import { popularListsQuery } from '#lib/requests/queries/lists/popularListsQuery.ts';
+import { searchListsQuery } from '#lib/requests/queries/search/searchListsQuery.ts';
 import {
   type MediaSearchHit,
   searchMediaQuery,
-} from '$lib/requests/queries/search/searchMediaQuery.ts';
-import { searchPeopleQuery } from '$lib/requests/queries/search/searchPeopleQuery.ts';
+} from '#lib/requests/queries/search/searchMediaQuery.ts';
+import { searchPeopleQuery } from '#lib/requests/queries/search/searchPeopleQuery.ts';
 import { map, type Observable } from 'rxjs';
 import type { SearchResultsValues } from '../toResultsValues.ts';
 

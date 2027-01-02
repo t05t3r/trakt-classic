@@ -1,8 +1,8 @@
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { DEVS_SEARCH } from '$mocks/data/search/DEVS_SEARCH.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { DEVS_SEARCH } from '#mocks/data/search/DEVS_SEARCH.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { type RecentSearch, useRecentSearches } from './useRecentSearches.ts';
 

@@ -1,4 +1,4 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToImage } from './mapToImage.ts';
 

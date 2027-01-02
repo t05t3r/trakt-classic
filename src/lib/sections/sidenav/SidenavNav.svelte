@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends SidenavNavItem">
   import { resolve } from '$app/paths';
-  import { scrollActiveItemIntoView } from '$lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
+  import { scrollActiveItemIntoView } from '#lib/utils/attachments/scrollActiveItemIntoView.svelte.ts';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import type { SidenavNavItem, SidenavNavProps } from './SidenavNavProps.ts';
 
@@ -53,7 +53,7 @@
 </nav>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-sidenav-nav {
     margin-block-start: var(--ni-24);

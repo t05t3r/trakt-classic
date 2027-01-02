@@ -1,11 +1,11 @@
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
-import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
-import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { commentPage } from '$test/beds/request/commentPage.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
+import { HERETIC_COMMENTS_LIKES_URL } from '#mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
+import { ageLoadedData } from '#test/beds/query/ageLoadedData.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { commentPage } from '#test/beds/request/commentPage.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { useComments, type UseCommentsParams } from './useComments.ts';
 

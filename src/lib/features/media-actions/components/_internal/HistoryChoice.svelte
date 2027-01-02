@@ -1,10 +1,10 @@
 <script lang="ts">
-  import ActionSideIcon from '$lib/components/buttons/ActionSideIcon.svelte';
-  import DateTimePopover from '$lib/components/forms/DateTimePopover.svelte';
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { MarkAsWatchedAt } from '$lib/models/MarkAsWatchedAt.ts';
+  import ActionSideIcon from '#lib/components/buttons/ActionSideIcon.svelte';
+  import DateTimePopover from '#lib/components/forms/DateTimePopover.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { MarkAsWatchedAt } from '#lib/models/MarkAsWatchedAt.ts';
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
   import type { Attachment } from 'svelte/attachments';
 

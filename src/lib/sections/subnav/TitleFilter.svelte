@@ -1,7 +1,7 @@
 <script lang="ts">
-  import TextFilterPopover from '$lib/components/forms/TextFilterPopover.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { TermsParam } from '$lib/features/view-params/stores/useTermsParam.ts';
+  import TextFilterPopover from '#lib/components/forms/TextFilterPopover.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { TermsParam } from '#lib/features/view-params/stores/useTermsParam.ts';
 
   const { terms }: { terms: TermsParam } = $props();
 

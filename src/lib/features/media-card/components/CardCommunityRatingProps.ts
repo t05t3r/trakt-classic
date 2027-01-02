@@ -1,6 +1,6 @@
-import type CommunityRating from '$lib/components/badges/CommunityRating.svelte';
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type { MediaCard } from '$lib/features/media-card/toMediaCard.ts';
+import type CommunityRating from '#lib/components/badges/CommunityRating.svelte';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import type { MediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import type { ComponentProps } from 'svelte';
 
 export type CardCommunityRatingProps = {

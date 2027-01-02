@@ -1,10 +1,10 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import { toAirYear } from '$lib/features/summary/toAirYear.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import { toAirYear } from '#lib/features/summary/toAirYear.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { SummaryHead } from './SummaryFrameProps.ts';
 import { toExternalLinks } from './toExternalLinks.ts';
 

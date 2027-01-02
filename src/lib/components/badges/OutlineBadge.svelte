@@ -12,7 +12,7 @@
 </span>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-outline-badge {
     --outline-badge-color: var(--color-danger);

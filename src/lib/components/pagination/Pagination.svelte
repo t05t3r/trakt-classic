@@ -1,9 +1,9 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
-  import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
+  import { toPageSearch } from '#lib/utils/url/toPageSearch.ts';
   import type { Icon } from '@tabler/icons-svelte';
   import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
   import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
@@ -94,7 +94,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-pagination {
     .pagination-list {

@@ -1,7 +1,7 @@
-import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
-import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
-import { BRAND_MARK_URL } from '$mocks/data/images/BRAND_MARK_URL.ts';
-import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
+import { AVATAR_PATH } from '#mocks/data/images/AVATAR_PATH.ts';
+import { BRAND_MARK_PATH } from '#mocks/data/images/BRAND_MARK_PATH.ts';
+import { BRAND_MARK_URL } from '#mocks/data/images/BRAND_MARK_URL.ts';
+import { MOVIE_ART_PATH } from '#mocks/data/images/MOVIE_ART_PATH.ts';
 import { describe, expect, it } from 'vitest';
 import { resolveImageUrl } from './resolveImageUrl.ts';
 

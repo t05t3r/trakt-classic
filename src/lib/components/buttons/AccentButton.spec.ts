@@ -1,9 +1,9 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { mountForm } from '$test/beds/forms/mountForm.ts';
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { describeSharedButton } from '#test/beds/buttons/describeSharedButton.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
+import { mountForm } from '#test/beds/forms/mountForm.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

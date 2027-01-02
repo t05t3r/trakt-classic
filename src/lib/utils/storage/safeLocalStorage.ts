@@ -1,5 +1,5 @@
 import { browser } from '$app/environment';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
 const Noop_storage: Storage = {
   length: 0,

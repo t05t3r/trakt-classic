@@ -1,6 +1,6 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { useTaggedQuery } from '$lib/features/query/useTaggedQuery.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { useTaggedQuery } from '#lib/features/query/useTaggedQuery.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { map, type Observable } from 'rxjs';
 

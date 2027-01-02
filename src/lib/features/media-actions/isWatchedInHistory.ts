@@ -1,5 +1,5 @@
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { getShowWatchState } from '$lib/utils/media/getShowWatchState.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { getShowWatchState } from '#lib/utils/media/getShowWatchState.ts';
 import { findPlayHistory } from './_internal/findPlayHistory.ts';
 
 export type WatchedInHistoryTarget =

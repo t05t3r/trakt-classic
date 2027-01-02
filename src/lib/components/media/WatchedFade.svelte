@@ -9,7 +9,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-watched-fade.is-faded {
     @include watched-fade;

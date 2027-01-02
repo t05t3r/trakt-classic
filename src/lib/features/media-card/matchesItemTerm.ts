@@ -1,6 +1,6 @@
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+import { matchesTerm } from '#lib/utils/string/matchesTerm.ts';
 import { toCardInput } from './_internal/toCardInput.ts';
 import type { MediaCardInput } from './toMediaCard.ts';
 

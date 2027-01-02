@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import * as exports from '$style/scss/variables/index.module.scss';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import * as exports from '#style/scss/variables/index.module.scss';
 
 const variables = exports.default as {
   'breakpoint-desktop': `${string}px`;

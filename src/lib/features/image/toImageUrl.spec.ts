@@ -1,4 +1,4 @@
-import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
+import { POSTER_SRC } from '#mocks/data/images/POSTER_SRC.ts';
 import { describe, expect, it } from 'vitest';
 import { toImageUrl } from './toImageUrl.ts';
 

@@ -1,4 +1,4 @@
-import type { MediaStudio } from '$lib/requests/models/MediaStudio.ts';
+import type { MediaStudio } from '#lib/requests/models/MediaStudio.ts';
 
 export const MovieHereticStudiosMappedMock: MediaStudio[] = [
   {

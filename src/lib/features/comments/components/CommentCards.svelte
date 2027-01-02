@@ -1,7 +1,7 @@
 <script lang="ts">
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
-  import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
+  import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
   import { createCommentRetention } from '../createCommentRetention.ts';
   import type { CommentCardsProps } from './_internal/CommentCardsProps.ts';
   import CommentCells from './CommentCells.svelte';
@@ -38,7 +38,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-comment-cards {
     @include no-focus-ring;

@@ -1,10 +1,10 @@
 import type { Pathname } from '$app/types';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type {
   PagedCard,
   PagedReading,
-} from '$lib/features/paging/stores/usePagedItems.ts';
-import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
+import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
 import type { Snippet } from 'svelte';
 
 // A page's reading, unmapped: `total` is undefined until a read gives a count.

@@ -1,19 +1,19 @@
 <script lang="ts">
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import DailyMinutesChart from '$lib/components/stats/DailyMinutesChart.svelte';
-  import GenreBars from '$lib/components/stats/GenreBars.svelte';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import DailyMinutesChart from '#lib/components/stats/DailyMinutesChart.svelte';
+  import GenreBars from '#lib/components/stats/GenreBars.svelte';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
   import type {
     Last30Days,
     PlayCount,
-  } from '$lib/features/dashboard/models/Last30Days.ts';
-  import { useLast30Days } from '$lib/features/dashboard/stores/useLast30Days.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  } from '#lib/features/dashboard/models/Last30Days.ts';
+  import { useLast30Days } from '#lib/features/dashboard/stores/useLast30Days.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import {
     type CountUnit,
     countText,
-  } from '$lib/utils/formatting/number/countText.ts';
+  } from '#lib/utils/formatting/number/countText.ts';
   import IconChartBar from '@tabler/icons-svelte/icons/chart-bar';
   import { toLast30DaysCharts } from './_internal/toLast30DaysCharts.ts';
 
@@ -79,7 +79,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-last-30-days-section {
     .help-figure {

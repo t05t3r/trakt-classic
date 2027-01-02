@@ -1,6 +1,6 @@
-import type { HiddenSeasonResponse } from '$lib/requests/queries/users/hiddenSeasonsQuery.ts';
-import { ShowSiloMinimalResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
-import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import type { HiddenSeasonResponse } from '#lib/requests/queries/users/hiddenSeasonsQuery.ts';
+import { ShowSiloMinimalResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
+import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 
 // Every season of Silo hidden, so its show progress lists none of them.
 export const HiddenSeasonsAllSiloResponseMock: HiddenSeasonResponse[] =

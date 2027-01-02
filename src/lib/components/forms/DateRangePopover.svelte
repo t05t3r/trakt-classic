@@ -1,7 +1,7 @@
 <script lang="ts">
-  import MenuCheckboxRow from '$lib/components/menus/MenuCheckboxRow.svelte';
-  import Popover from '$lib/components/menus/Popover.svelte';
-  import type { DateRangeDays } from '$lib/models/DateRangeDays.ts';
+  import MenuCheckboxRow from '#lib/components/menus/MenuCheckboxRow.svelte';
+  import Popover from '#lib/components/menus/Popover.svelte';
+  import type { DateRangeDays } from '#lib/models/DateRangeDays.ts';
   import type { DateRangePopoverProps } from './DateRangePopoverProps.ts';
   import DateRangeFields from './_internal/DateRangeFields.svelte';
 

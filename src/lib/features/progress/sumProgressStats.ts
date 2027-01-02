@@ -1,6 +1,6 @@
-import type { ShowProgress } from '$lib/requests/models/ShowProgress.ts';
-import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+import type { ShowProgress } from '#lib/requests/models/ShowProgress.ts';
+import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 
 type ProgressCounts = Pick<ShowProgress, 'completed' | 'total' | 'minutesLeft'>;
 

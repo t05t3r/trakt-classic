@@ -1,5 +1,5 @@
-import { SearchTypeSchema } from '$lib/requests/models/SearchType.ts';
-import { ApiListsTypeSchema } from '$lib/requests/models/TitleListsType.ts';
+import { SearchTypeSchema } from '#lib/requests/models/SearchType.ts';
+import { ApiListsTypeSchema } from '#lib/requests/models/TitleListsType.ts';
 import { describe, expect, it } from 'vitest';
 import { toResultsValues } from './toResultsValues.ts';
 

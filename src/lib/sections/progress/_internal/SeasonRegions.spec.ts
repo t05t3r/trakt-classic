@@ -1,10 +1,10 @@
-import type { SeasonProgress } from '$lib/requests/models/ShowProgressDetail.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
-import { tooltipOf } from '$test/beds/tooltip/tooltipOf.ts';
+import type { SeasonProgress } from '#lib/requests/models/ShowProgressDetail.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowSiloProgressMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
+import { tooltipOf } from '#test/beds/tooltip/tooltipOf.ts';
 import { within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

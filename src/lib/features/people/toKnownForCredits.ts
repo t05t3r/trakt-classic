@@ -1,4 +1,4 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
 import { sortCredits } from './sortCredits.ts';
 
 type KnownForCreditsParams = {

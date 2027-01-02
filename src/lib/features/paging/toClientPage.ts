@@ -1,13 +1,13 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
-import { toPageStatus } from '$lib/features/paging/_internal/toPageStatus.ts';
-import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toPageCount } from '#lib/features/paging/_internal/toPageCount.ts';
+import { toPageStatus } from '#lib/features/paging/_internal/toPageStatus.ts';
+import { toFirstCover } from '#lib/features/paging/toFirstCover.ts';
 import type {
   PagedCard,
   PagedReading,
   PagedRow,
-} from '$lib/features/paging/stores/usePagedItems.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 
 export type ToClientPageParams<T, E, C extends PagedCard> = {
   status: SectionStatus<ReadonlyArray<T>>;

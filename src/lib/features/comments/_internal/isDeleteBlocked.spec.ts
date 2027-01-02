@@ -1,4 +1,4 @@
-import { fixNow } from '$test/beds/date/fixNow.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
 import { describe, expect, it } from 'vitest';
 import { isDeleteBlocked } from './isDeleteBlocked.ts';
 

@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 vi.mock('$app/navigation', async () => {
-  const { pageState } = await import('$test/mocks/pageState.svelte.ts');
+  const { pageState } = await import('#test/mocks/pageState.svelte.ts');
   return {
     goto: vi.fn(function () {
       return Promise.resolve();

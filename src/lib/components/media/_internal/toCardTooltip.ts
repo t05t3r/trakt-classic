@@ -1,7 +1,7 @@
-import type { Hint } from '$lib/components/tooltip/Hint.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
+import type { Hint } from '#lib/components/tooltip/Hint.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { episodeSxeLabel } from '#lib/utils/intl/episodeSxeLabel.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
 import type { PosterCardMedia } from '../PosterCardProps.ts';
 
 function toTitleWithYear(title: string, year?: number): string {

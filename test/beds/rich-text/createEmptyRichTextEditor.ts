@@ -1,5 +1,5 @@
-import { createRichTextEditor } from '$lib/components/rich-text/_internal/createRichTextEditor.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { createRichTextEditor } from '#lib/components/rich-text/_internal/createRichTextEditor.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import type { Editor } from '@tiptap/core';
 import { onTestFinished } from 'vitest';
 

@@ -1,10 +1,10 @@
-import { settledReading } from '$lib/features/query/settledReading.ts';
-import type { ListItemsSectionReading } from '$lib/sections/lists/ListItemsSectionProps.ts';
+import { settledReading } from '#lib/features/query/settledReading.ts';
+import type { ListItemsSectionReading } from '#lib/sections/lists/ListItemsSectionProps.ts';
 import {
   holdPagedCounts,
   type PagedValues,
-} from '$lib/sections/lists/holdPagedCounts.ts';
-import type { LiveReading } from '$lib/sections/lists/LiveReading.ts';
+} from '#lib/sections/lists/holdPagedCounts.ts';
+import type { LiveReading } from '#lib/sections/lists/LiveReading.ts';
 
 type SectionReading = ListItemsSectionReading<unknown>;
 

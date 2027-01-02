@@ -1,5 +1,5 @@
-import { MY_SHOWS_AND_MOVIES } from '$mocks/data/calendars/MY_SHOWS_AND_MOVIES.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import { MY_SHOWS_AND_MOVIES } from '#mocks/data/calendars/MY_SHOWS_AND_MOVIES.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { calendarNavGroups } from './calendarNavGroups.ts';
 

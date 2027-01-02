@@ -1,6 +1,6 @@
 import { redirect, type RequestHandler } from '@sveltejs/kit';
-import { authStateCookie } from '$lib/features/auth/authStateCookie.ts';
-import { createAuthorizationRequest } from '$lib/features/auth/createAuthorizationRequest.ts';
+import { authStateCookie } from '#lib/features/auth/authStateCookie.ts';
+import { createAuthorizationRequest } from '#lib/features/auth/createAuthorizationRequest.ts';
 
 export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   const { oauthApp } = locals;

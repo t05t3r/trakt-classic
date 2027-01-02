@@ -1,11 +1,11 @@
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { WatchlistAllMappedMock } from '$mocks/data/sync/mapped/WatchlistAllMappedMock.ts';
-import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { WatchlistAllMappedMock } from '#mocks/data/sync/mapped/WatchlistAllMappedMock.ts';
+import { WATCHLIST_REFETCH_ACTIONS } from '#mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
+import { WATCHLIST_URL } from '#mocks/data/sync/WATCHLIST_URL.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { currentUserWatchlistQuery } from './currentUserWatchlistQuery.ts';
 

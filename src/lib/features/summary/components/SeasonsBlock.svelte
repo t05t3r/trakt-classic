@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
-  import EpisodesWatchedBar from '$lib/components/progress/EpisodesWatchedBar.svelte';
-  import CountTitle from '$lib/components/text/CountTitle.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
-  import UserRatingCorner from '$lib/features/media-card/components/UserRatingCorner.svelte';
-  import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-  import type { Season } from '$lib/requests/models/Season.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { indexByNumber } from '$lib/utils/media/indexByNumber.ts';
+  import type { PosterGridColumns } from '#lib/components/media/PosterGridProps.ts';
+  import EpisodesWatchedBar from '#lib/components/progress/EpisodesWatchedBar.svelte';
+  import CountTitle from '#lib/components/text/CountTitle.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import MediaPosterCard from '#lib/features/media-card/components/MediaPosterCard.svelte';
+  import UserRatingCorner from '#lib/features/media-card/components/UserRatingCorner.svelte';
+  import { toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
+  import type { Season } from '#lib/requests/models/Season.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { indexByNumber } from '#lib/utils/media/indexByNumber.ts';
   import { SEASONS_SORT } from '../_internal/SEASONS_SORT.ts';
   import { sortSeasons } from '../_internal/sortSeasons.ts';
   import type { SeasonsBlockProps } from './_internal/SeasonsBlockProps.ts';

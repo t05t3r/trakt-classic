@@ -1,6 +1,6 @@
-import { findDefined } from '$lib/utils/string/findDefined.ts';
-import { resolveImageUrl } from '$lib/features/image/resolveImageUrl.ts';
-import { withSize } from '$lib/features/image/withSize.ts';
+import { findDefined } from '#lib/utils/string/findDefined.ts';
+import { resolveImageUrl } from '#lib/features/image/resolveImageUrl.ts';
+import { withSize } from '#lib/features/image/withSize.ts';
 import type { MovieResponse, ShowResponse } from '@trakt/api';
 import type { MediaEntry } from '../models/MediaEntry.ts';
 

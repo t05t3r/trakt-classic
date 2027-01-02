@@ -1,6 +1,6 @@
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import {
   combineLatest,
   distinctUntilChanged,

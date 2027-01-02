@@ -1,5 +1,5 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { OFFICIAL_MEDIA_LIST } from '$mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { OFFICIAL_MEDIA_LIST } from '#mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
 
 export const OfficialListSummaryMappedMock: MediaListSummary = {
   ...OFFICIAL_MEDIA_LIST,

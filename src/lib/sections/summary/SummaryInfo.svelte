@@ -1,6 +1,6 @@
 <script lang="ts">
-  import RenderFor from '$lib/guards/RenderFor.svelte';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import RenderFor from '#lib/guards/RenderFor.svelte';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import { untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { holdHashSection } from './_internal/holdHashSection.ts';
@@ -97,7 +97,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-summary-info {
     background: var(--color-surface);

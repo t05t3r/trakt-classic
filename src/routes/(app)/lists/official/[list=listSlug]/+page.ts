@@ -1,10 +1,10 @@
-import { findOfficialRouteRedirect } from '$lib/features/lists/findOfficialRouteRedirect.ts';
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import { queryOrFail } from '$lib/features/query/queryOrFail.ts';
-import type { ListRef } from '$lib/requests/models/ListRef.ts';
-import { listSummaryQuery } from '$lib/requests/queries/lists/listSummaryQuery.ts';
-import { officialListIdQuery } from '$lib/requests/queries/lists/officialListIdQuery.ts';
-import { toLocationKeepingSearch } from '$lib/utils/url/toLocationKeepingSearch.ts';
+import { findOfficialRouteRedirect } from '#lib/features/lists/findOfficialRouteRedirect.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import { queryOrFail } from '#lib/features/query/queryOrFail.ts';
+import type { ListRef } from '#lib/requests/models/ListRef.ts';
+import { listSummaryQuery } from '#lib/requests/queries/lists/listSummaryQuery.ts';
+import { officialListIdQuery } from '#lib/requests/queries/lists/officialListIdQuery.ts';
+import { toLocationKeepingSearch } from '#lib/utils/url/toLocationKeepingSearch.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 

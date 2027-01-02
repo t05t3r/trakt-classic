@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { useAuth } from '$lib/features/auth/stores/useAuth.ts';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
+  import { useAuth } from '#lib/features/auth/stores/useAuth.ts';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
   import type { RenderForAudienceProps } from './RenderForAudienceProps.ts';
 
   const { children, audience }: RenderForAudienceProps = $props();

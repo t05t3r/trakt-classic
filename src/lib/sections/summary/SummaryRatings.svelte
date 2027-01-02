@@ -1,14 +1,14 @@
 <script lang="ts">
-  import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
-  import { toBlockedState } from '$lib/components/buttons/toBlockedState.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { useDisplayEarlyRatings } from '$lib/features/auth/stores/useDisplayEarlyRatings.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import HasPlay from '$lib/features/media-actions/components/HasPlay.svelte';
-  import RatingPopover from '$lib/features/media-actions/components/RatingPopover.svelte';
-  import { toRateThisLabel } from '$lib/features/media-actions/toRateThisLabel.ts';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import CommunityRating from '#lib/components/badges/CommunityRating.svelte';
+  import { toBlockedState } from '#lib/components/buttons/toBlockedState.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { useDisplayEarlyRatings } from '#lib/features/auth/stores/useDisplayEarlyRatings.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import HasPlay from '#lib/features/media-actions/components/HasPlay.svelte';
+  import RatingPopover from '#lib/features/media-actions/components/RatingPopover.svelte';
+  import { toRateThisLabel } from '#lib/features/media-actions/toRateThisLabel.ts';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import IconHeart from '@tabler/icons-svelte/icons/heart';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
   import ExternalRating from './_internal/ExternalRating.svelte';
@@ -135,7 +135,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-summary-ratings {
     background-color: var(--color-overlay-dark-75);

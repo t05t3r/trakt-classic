@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ListPagination from '$lib/sections/lists/ListPagination.svelte';
+  import ListPagination from '#lib/sections/lists/ListPagination.svelte';
   import type { PagedColumnProps } from './PagedColumnProps.ts';
 
   const { pages, busy, children }: PagedColumnProps = $props();

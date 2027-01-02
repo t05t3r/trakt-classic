@@ -1,12 +1,12 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
 import {
   CommentFieldsSchema,
   mapToMediaComment,
-} from '$lib/requests/_internal/mapToMediaComment.ts';
-import { requestComments } from '$lib/requests/_internal/requestComments.ts';
-import type { ApiParams } from '$lib/requests/api.ts';
-import { MediaCommentSchema } from '$lib/requests/models/MediaComment.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/_internal/mapToMediaComment.ts';
+import { requestComments } from '#lib/requests/_internal/requestComments.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
+import { MediaCommentSchema } from '#lib/requests/models/MediaComment.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 type CommentParams = { id: number } & ApiParams;
 

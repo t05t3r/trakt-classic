@@ -1,6 +1,6 @@
-import type { OwnCommentReaction } from '$lib/features/auth/queries/currentUserCommentReactionsQuery.ts';
-import { OWN_COMMENT_REACTIONS_URL } from '$mocks/data/users/OWN_COMMENT_REACTIONS_URL.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import type { OwnCommentReaction } from '#lib/features/auth/queries/currentUserCommentReactionsQuery.ts';
+import { OWN_COMMENT_REACTIONS_URL } from '#mocks/data/users/OWN_COMMENT_REACTIONS_URL.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 
 // Each `id` is a comment's; a comment left out has no reaction of the viewer's.
 export function serveOwnReactions(

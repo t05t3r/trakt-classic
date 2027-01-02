@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { ShowProgressDetail } from '#lib/requests/models/ShowProgressDetail.ts';
 import type { QuickActionsTarget } from '../QuickActionsProps.ts';
 
 export type ActionColumnProps = {

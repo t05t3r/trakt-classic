@@ -1,5 +1,5 @@
 <script lang="ts">
-  import LoginPage from '$lib/sections/login/LoginPage.svelte';
+  import LoginPage from '#lib/sections/login/LoginPage.svelte';
 
   const { data } = $props();
 </script>

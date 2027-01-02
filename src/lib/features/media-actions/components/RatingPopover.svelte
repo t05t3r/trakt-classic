@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
-  import Popover from '$lib/components/menus/Popover.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { RATING_VALUES } from '$lib/features/media-actions/RATING_VALUES.ts';
-  import { useRating } from '$lib/features/media-actions/stores/useRating.ts';
-  import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
-  import { toRatingLabel } from '$lib/features/media-actions/toRatingLabel.ts';
-  import { hasShortcutModifier } from '$lib/utils/events/hasShortcutModifier.ts';
-  import { toRovingIndex } from '$lib/utils/events/toRovingIndex.ts';
+  import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
+  import Popover from '#lib/components/menus/Popover.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { RATING_VALUES } from '#lib/features/media-actions/RATING_VALUES.ts';
+  import { useRating } from '#lib/features/media-actions/stores/useRating.ts';
+  import { toPlayGate } from '#lib/features/media-actions/toPlayGate.ts';
+  import { toRatingLabel } from '#lib/features/media-actions/toRatingLabel.ts';
+  import { hasShortcutModifier } from '#lib/utils/events/hasShortcutModifier.ts';
+  import { toRovingIndex } from '#lib/utils/events/toRovingIndex.ts';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
   import type {
     RatingPopoverProps,
@@ -149,7 +149,7 @@
 </Popover>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-rating-popover {
     display: flex;

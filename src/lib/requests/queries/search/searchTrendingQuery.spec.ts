@@ -1,14 +1,14 @@
-import type { MediaSearchType } from '$lib/requests/models/SearchType.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { SearchTrendingMoviesMappedMock } from '$mocks/data/search/mapped/SearchTrendingMoviesMappedMock.ts';
-import { SearchTrendingShowsMappedMock } from '$mocks/data/search/mapped/SearchTrendingShowsMappedMock.ts';
-import { SearchTrendingMoviesResponseMock } from '$mocks/data/search/response/SearchTrendingMoviesResponseMock.ts';
-import { SearchTrendingShowsResponseMock } from '$mocks/data/search/response/SearchTrendingShowsResponseMock.ts';
-import { SEARCH_TRENDING_MOVIES_URL } from '$mocks/data/search/SEARCH_TRENDING_MOVIES_URL.ts';
-import { SEARCH_TRENDING_SHOWS_URL } from '$mocks/data/search/SEARCH_TRENDING_SHOWS_URL.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import type { MediaSearchType } from '#lib/requests/models/SearchType.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { SearchTrendingMoviesMappedMock } from '#mocks/data/search/mapped/SearchTrendingMoviesMappedMock.ts';
+import { SearchTrendingShowsMappedMock } from '#mocks/data/search/mapped/SearchTrendingShowsMappedMock.ts';
+import { SearchTrendingMoviesResponseMock } from '#mocks/data/search/response/SearchTrendingMoviesResponseMock.ts';
+import { SearchTrendingShowsResponseMock } from '#mocks/data/search/response/SearchTrendingShowsResponseMock.ts';
+import { SEARCH_TRENDING_MOVIES_URL } from '#mocks/data/search/SEARCH_TRENDING_MOVIES_URL.ts';
+import { SEARCH_TRENDING_SHOWS_URL } from '#mocks/data/search/SEARCH_TRENDING_SHOWS_URL.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { searchTrendingQuery } from './searchTrendingQuery.ts';
 

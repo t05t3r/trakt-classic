@@ -1,8 +1,8 @@
 <script lang="ts">
-  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import ProfileTabs from '$lib/sections/user-cover/ProfileTabs.svelte';
-  import UserCover from '$lib/sections/user-cover/UserCover.svelte';
+  import HiddenHeading from '#lib/components/headers/HiddenHeading.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import ProfileTabs from '#lib/sections/user-cover/ProfileTabs.svelte';
+  import UserCover from '#lib/sections/user-cover/UserCover.svelte';
   import type { UserCoverPageProps } from './_internal/UserCoverPageProps.ts';
 
   const { cover, coverChoice, hiddenHeading, children }: UserCoverPageProps =

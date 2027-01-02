@@ -1,6 +1,6 @@
-import { isSummarySlug } from '$lib/utils/url/isSummarySlug.ts';
-import { toUrl } from '$lib/utils/url/toUrl.ts';
-import { type TitlePath, UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { isSummarySlug } from '#lib/utils/url/isSummarySlug.ts';
+import { toUrl } from '#lib/utils/url/toUrl.ts';
+import { type TitlePath, UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 const TRAKT_HOSTS: ReadonlySet<string> = new Set([
   'trakt.tv',

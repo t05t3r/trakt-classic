@@ -1,7 +1,7 @@
-import type { ActivityHistory } from '$lib/requests/queries/users/activityHistoryQuery.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { ActivityHistory } from '#lib/requests/queries/users/activityHistoryQuery.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 
 export const ActivityHistoryMappedMock: ActivityHistory[] = [
   {

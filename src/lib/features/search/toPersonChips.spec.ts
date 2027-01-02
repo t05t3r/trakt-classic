@@ -1,4 +1,4 @@
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
 import { describe, expect, it } from 'vitest';
 import { toPersonChips } from './toPersonChips.ts';
 

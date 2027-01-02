@@ -1,12 +1,12 @@
 <script lang="ts">
-  import SharePie from '$lib/components/progress/SharePie.svelte';
-  import CountStat from '$lib/components/stats/CountStat.svelte';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import StatRow from '$lib/components/stats/StatRow.svelte';
-  import TooltipDetail from '$lib/components/tooltip/TooltipDetail.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import SharePie from '#lib/components/progress/SharePie.svelte';
+  import CountStat from '#lib/components/stats/CountStat.svelte';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import StatRow from '#lib/components/stats/StatRow.svelte';
+  import TooltipDetail from '#lib/components/tooltip/TooltipDetail.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
   import IconCalendar from '@tabler/icons-svelte/icons/calendar';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconHistory from '@tabler/icons-svelte/icons/history';

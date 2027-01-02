@@ -1,9 +1,9 @@
 import { fireEvent } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
-import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
-import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
+import { emulateHydrated } from '#test/beds/hydration/emulateHydrated.ts';
+import { markImageLoaded } from '#test/beds/image/markImageLoaded.ts';
+import { POSTER_SRC } from '#mocks/data/images/POSTER_SRC.ts';
+import { stubSettledImage } from '#test/beds/image/stubSettledImage.ts';
 import { trackImageLoaded } from './trackImageLoaded.ts';
 
 function attachTo(image: HTMLImageElement) {

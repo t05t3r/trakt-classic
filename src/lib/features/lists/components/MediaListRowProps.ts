@@ -1,6 +1,6 @@
 import type { Pathname } from '$app/types';
-import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import type { Snippet } from 'svelte';
 import type { ListOwnerProps } from './ListOwnerProps.ts';
 import type { ListSocialStatsProps } from './ListSocialStatsProps.ts';

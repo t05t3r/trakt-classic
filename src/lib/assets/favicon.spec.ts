@@ -1,5 +1,5 @@
 import IconPlayerPlay from '@tabler/icons-svelte/icons/player-play';
-import favicon from '$static/favicon.svg?raw';
+import favicon from '#static/favicon.svg?raw';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 

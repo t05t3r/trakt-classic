@@ -1,5 +1,5 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { SortBy } from '#lib/models/SortBy.ts';
 
 export const LIST_DEFAULT_SORT = {
   by: 'title',

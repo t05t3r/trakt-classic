@@ -1,6 +1,6 @@
 import type { Pathname } from '$app/types';
-import type { PosterCardSubtitles } from '$lib/components/media/PosterCardProps.ts';
-import type { ListItemCard } from '$lib/features/media-card/toListItemCard.ts';
+import type { PosterCardSubtitles } from '#lib/components/media/PosterCardProps.ts';
+import type { ListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import type { Snippet } from 'svelte';
 import type { MediaPosterCardProps } from './MediaPosterCardProps.ts';
 

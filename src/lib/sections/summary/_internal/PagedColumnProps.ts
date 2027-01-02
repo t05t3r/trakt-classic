@@ -1,4 +1,4 @@
-import type { ListPaginationProps } from '$lib/sections/lists/ListPaginationProps.ts';
+import type { ListPaginationProps } from '#lib/sections/lists/ListPaginationProps.ts';
 import type { Snippet } from 'svelte';
 
 export type PagedColumnProps = {

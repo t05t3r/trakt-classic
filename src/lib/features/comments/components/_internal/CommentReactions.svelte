@@ -1,15 +1,15 @@
 <script lang="ts">
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useCommentReaction } from '$lib/features/media-actions/stores/useCommentReaction.ts';
-  import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import { createFlyoutRetention } from '#lib/components/menus/createFlyoutRetention.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useCommentReaction } from '#lib/features/media-actions/stores/useCommentReaction.ts';
+  import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import IconMoodPlus from '@tabler/icons-svelte/icons/mood-plus';
-  import { toRankedReactions } from '$lib/features/comments/_internal/toRankedReactions.ts';
-  import { toReactionLabel } from '$lib/features/comments/_internal/toReactionLabel.ts';
+  import { toRankedReactions } from '#lib/features/comments/_internal/toRankedReactions.ts';
+  import { toReactionLabel } from '#lib/features/comments/_internal/toReactionLabel.ts';
   import type { CommentReactionsProps } from './CommentReactionsProps.ts';
   import ReactionEmoji from './ReactionEmoji.svelte';
   import ReactionGroup from './ReactionGroup.svelte';
@@ -132,7 +132,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // Its button and its group are parts of the card's action row.
   .trakt-comment-reactions {

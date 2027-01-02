@@ -1,6 +1,6 @@
-import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useWaitForQueriesIdle } from '#test/beds/query/useWaitForQueriesIdle.ts';
+import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import type { Observable } from 'rxjs';
 
 // The last read once every query has settled, a failed one included.

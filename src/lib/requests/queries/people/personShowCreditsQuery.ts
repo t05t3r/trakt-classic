@@ -1,7 +1,7 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { PersonCreditsSchema } from '$lib/requests/models/PersonCredits.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { PersonCreditsSchema } from '#lib/requests/models/PersonCredits.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { mapToPersonCredits } from './personMovieCreditsQuery.ts';
 
 type PersonShowCreditsParams = { slug: string } & ApiParams;

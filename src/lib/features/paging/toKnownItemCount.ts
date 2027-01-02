@@ -1,7 +1,7 @@
 import type {
   PagedCard,
   PagedReading,
-} from '$lib/features/paging/stores/usePagedItems.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
 
 type Reading = PagedReading<unknown, PagedCard>;
 

@@ -1,19 +1,19 @@
 import { http, HttpResponse } from 'msw';
-import { pageHeaders } from '$mocks/pageHeaders.ts';
+import { pageHeaders } from '#mocks/pageHeaders.ts';
 
-import { WATCHED_PROGRESS_URL } from '$mocks/data/sync/WATCHED_PROGRESS_URL.ts';
-import { UpNextResponseMock } from '$mocks/data/sync/response/UpNextResponseMock.ts';
-import { WatchlistAllResponseMock } from '$mocks/data/sync/response/WatchlistAllResponseMock.ts';
-import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
-import { SYNC_FAVORITES_REMOVE_URL } from '$mocks/data/sync/SYNC_FAVORITES_REMOVE_URL.ts';
-import { SYNC_FAVORITES_URL } from '$mocks/data/sync/SYNC_FAVORITES_URL.ts';
-import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
-import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
-import { SYNC_RATINGS_REMOVE_URL } from '$mocks/data/sync/SYNC_RATINGS_REMOVE_URL.ts';
-import { SYNC_RATINGS_URL } from '$mocks/data/sync/SYNC_RATINGS_URL.ts';
-import { SYNC_WATCHLIST_REMOVE_URL } from '$mocks/data/sync/SYNC_WATCHLIST_REMOVE_URL.ts';
-import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
+import { WATCHED_PROGRESS_URL } from '#mocks/data/sync/WATCHED_PROGRESS_URL.ts';
+import { UpNextResponseMock } from '#mocks/data/sync/response/UpNextResponseMock.ts';
+import { WatchlistAllResponseMock } from '#mocks/data/sync/response/WatchlistAllResponseMock.ts';
+import { WatchlistPreviewResponseMock } from '#mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { SYNC_FAVORITES_REMOVE_URL } from '#mocks/data/sync/SYNC_FAVORITES_REMOVE_URL.ts';
+import { SYNC_FAVORITES_URL } from '#mocks/data/sync/SYNC_FAVORITES_URL.ts';
+import { SYNC_HISTORY_REMOVE_URL } from '#mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
+import { SYNC_HISTORY_URL } from '#mocks/data/sync/SYNC_HISTORY_URL.ts';
+import { SYNC_RATINGS_REMOVE_URL } from '#mocks/data/sync/SYNC_RATINGS_REMOVE_URL.ts';
+import { SYNC_RATINGS_URL } from '#mocks/data/sync/SYNC_RATINGS_URL.ts';
+import { SYNC_WATCHLIST_REMOVE_URL } from '#mocks/data/sync/SYNC_WATCHLIST_REMOVE_URL.ts';
+import { SYNC_WATCHLIST_URL } from '#mocks/data/sync/SYNC_WATCHLIST_URL.ts';
+import { WATCHLIST_URL } from '#mocks/data/sync/WATCHLIST_URL.ts';
 
 export const sync = [
   http.post(

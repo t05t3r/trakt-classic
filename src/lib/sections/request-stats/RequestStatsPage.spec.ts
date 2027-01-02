@@ -1,8 +1,8 @@
-import { recordRequest } from '$lib/features/request-stats/requestLog.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
-import { countStat } from '$test/beds/stats/countStat.ts';
+import { recordRequest } from '#lib/features/request-stats/requestLog.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
+import { skippedHeadings } from '#test/beds/dom/skippedHeadings.ts';
+import { countStat } from '#test/beds/stats/countStat.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import RequestStatsPage from './RequestStatsPage.svelte';

@@ -1,4 +1,4 @@
-import { hrefsOf } from '$test/beds/dom/hrefsOf.ts';
+import { hrefsOf } from '#test/beds/dom/hrefsOf.ts';
 import { screen, within } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

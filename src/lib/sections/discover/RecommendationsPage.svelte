@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import { useDiscoverParams } from '$lib/features/discover/stores/useDiscoverParams.ts';
-  import { useRecommendationCards } from '$lib/features/discover/stores/useRecommendationCards.ts';
-  import { useWatchedCards } from '$lib/features/filters/stores/useWatchedCards.ts';
-  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
-  import { DISCOVER_PAGE_SIZE } from '$lib/utils/DISCOVER_PAGE_SIZE.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import { useDiscoverParams } from '#lib/features/discover/stores/useDiscoverParams.ts';
+  import { useRecommendationCards } from '#lib/features/discover/stores/useRecommendationCards.ts';
+  import { useWatchedCards } from '#lib/features/filters/stores/useWatchedCards.ts';
+  import { toEmptyViewText } from '#lib/features/filters/toEmptyViewText.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
+  import { DISCOVER_PAGE_SIZE } from '#lib/utils/DISCOVER_PAGE_SIZE.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import DiscoverListPage from './DiscoverListPage.svelte';
   import type { RecommendationsPageProps } from './RecommendationsPageProps.ts';
 

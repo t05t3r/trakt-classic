@@ -1,4 +1,4 @@
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { createWriteQueueContext } from './createWriteQueueContext.ts';

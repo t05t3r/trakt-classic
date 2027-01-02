@@ -1,5 +1,5 @@
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { dropPageOnChange } from '$lib/features/view-params/dropPageOnChange.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { dropPageOnChange } from '#lib/features/view-params/dropPageOnChange.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 import { useViewParam } from './useViewParam.ts';
 

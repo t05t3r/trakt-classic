@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconBrandYoutube from '@tabler/icons-svelte/icons/brand-youtube';
 
   const { trailer }: { trailer: HttpsUrl | Nil } = $props();
@@ -16,7 +16,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-trailer-chip {
     .trailer-title {

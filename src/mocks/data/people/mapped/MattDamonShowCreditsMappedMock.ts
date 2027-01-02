@@ -1,5 +1,5 @@
-import type { PersonCredits } from '$lib/requests/models/PersonCredits.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import type { PersonCredits } from '#lib/requests/models/PersonCredits.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 
 const SKIP_INTRO: ShowEntry = {
   id: 318054,

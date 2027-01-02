@@ -1,7 +1,7 @@
 import {
   defineMediaListsQuery,
   type MediaListsParams,
-} from '$lib/requests/_internal/defineMediaListsQuery.ts';
+} from '#lib/requests/_internal/defineMediaListsQuery.ts';
 
 type ShowSeasonListsParams = { season: number } & MediaListsParams;
 

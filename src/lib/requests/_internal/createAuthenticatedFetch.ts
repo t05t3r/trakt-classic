@@ -1,8 +1,8 @@
-import { expireSession } from '$lib/features/auth/sessionExpired.ts';
-import { RefreshResponseSchema } from '$lib/features/auth/models/RefreshResponseSchema.ts';
-import { getToken, setToken } from '$lib/features/auth/token.ts';
-import { recordRequest } from '$lib/features/request-stats/requestLog.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { expireSession } from '#lib/features/auth/sessionExpired.ts';
+import { RefreshResponseSchema } from '#lib/features/auth/models/RefreshResponseSchema.ts';
+import { getToken, setToken } from '#lib/features/auth/token.ts';
+import { recordRequest } from '#lib/features/request-stats/requestLog.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 async function renewSession(
   baseFetch: typeof fetch,

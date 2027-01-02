@@ -1,5 +1,5 @@
-import { UserStatsMappedMock } from '$mocks/data/users/mapped/UserStatsMappedMock.ts';
-import { UserStatsResponseMock } from '$mocks/data/users/response/UserStatsResponseMock.ts';
+import { UserStatsMappedMock } from '#mocks/data/users/mapped/UserStatsMappedMock.ts';
+import { UserStatsResponseMock } from '#mocks/data/users/response/UserStatsResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToUserStats } from './mapToUserStats.ts';
 

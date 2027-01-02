@@ -2,8 +2,8 @@
 import {
   type NumberedPoster,
   numberedPosters,
-} from '$test/beds/pagination/numberedPosters.ts';
-import { numberedRowReveal } from '$test/beds/pagination/numberedRowReveal.ts';
+} from '#test/beds/pagination/numberedPosters.ts';
+import { numberedRowReveal } from '#test/beds/pagination/numberedRowReveal.ts';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
 import RowRevealGrid from './RowRevealGrid.svelte';

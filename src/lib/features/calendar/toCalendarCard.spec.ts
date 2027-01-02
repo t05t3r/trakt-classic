@@ -1,5 +1,5 @@
-import { SILO_CALENDAR_EPISODE } from '$test/beds/calendar/SILO_CALENDAR_EPISODE.ts';
-import { movieOn } from '$test/beds/calendar/movieOn.ts';
+import { SILO_CALENDAR_EPISODE } from '#test/beds/calendar/SILO_CALENDAR_EPISODE.ts';
+import { movieOn } from '#test/beds/calendar/movieOn.ts';
 import { describe, expect, it } from 'vitest';
 import { toCalendarCard } from './toCalendarCard.ts';
 

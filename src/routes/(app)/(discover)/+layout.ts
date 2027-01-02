@@ -1,7 +1,7 @@
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import type { BoxOfficePageProps } from '$lib/sections/discover/BoxOfficePageProps.ts';
-import type { DiscoverPagedPageProps } from '$lib/sections/discover/DiscoverPagedPageProps.ts';
-import type { RecommendationsPageProps } from '$lib/sections/discover/RecommendationsPageProps.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import type { BoxOfficePageProps } from '#lib/sections/discover/BoxOfficePageProps.ts';
+import type { DiscoverPagedPageProps } from '#lib/sections/discover/DiscoverPagedPageProps.ts';
+import type { RecommendationsPageProps } from '#lib/sections/discover/RecommendationsPageProps.ts';
 import { error } from '@sveltejs/kit';
 import type { LayoutLoad, LayoutLoadEvent } from './$types';
 

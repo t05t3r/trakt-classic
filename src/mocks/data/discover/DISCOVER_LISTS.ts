@@ -1,15 +1,15 @@
-import type { DiscoverPagedView } from '$lib/features/discover/stores/useDiscoverList.ts';
-import type { DiscoverCardInput } from '$lib/features/discover/toDiscoverCard.ts';
-import { MoviesAnticipatedMappedMock } from '$mocks/data/movies/mapped/MoviesAnticipatedMappedMock.ts';
-import { MoviesFavoritedMappedMock } from '$mocks/data/movies/mapped/MoviesFavoritedMappedMock.ts';
-import { MoviesPopularMappedMock } from '$mocks/data/movies/mapped/MoviesPopularMappedMock.ts';
-import { MoviesTrendingMappedMock } from '$mocks/data/movies/mapped/MoviesTrendingMappedMock.ts';
-import { MoviesWatchedMappedMock } from '$mocks/data/movies/mapped/MoviesWatchedMappedMock.ts';
-import { ShowsAnticipatedMappedMock } from '$mocks/data/shows/mapped/ShowsAnticipatedMappedMock.ts';
-import { ShowsFavoritedMappedMock } from '$mocks/data/shows/mapped/ShowsFavoritedMappedMock.ts';
-import { ShowsPopularMappedMock } from '$mocks/data/shows/mapped/ShowsPopularMappedMock.ts';
-import { ShowsTrendingMappedMock } from '$mocks/data/shows/mapped/ShowsTrendingMappedMock.ts';
-import { ShowsWatchedMappedMock } from '$mocks/data/shows/mapped/ShowsWatchedMappedMock.ts';
+import type { DiscoverPagedView } from '#lib/features/discover/stores/useDiscoverList.ts';
+import type { DiscoverCardInput } from '#lib/features/discover/toDiscoverCard.ts';
+import { MoviesAnticipatedMappedMock } from '#mocks/data/movies/mapped/MoviesAnticipatedMappedMock.ts';
+import { MoviesFavoritedMappedMock } from '#mocks/data/movies/mapped/MoviesFavoritedMappedMock.ts';
+import { MoviesPopularMappedMock } from '#mocks/data/movies/mapped/MoviesPopularMappedMock.ts';
+import { MoviesTrendingMappedMock } from '#mocks/data/movies/mapped/MoviesTrendingMappedMock.ts';
+import { MoviesWatchedMappedMock } from '#mocks/data/movies/mapped/MoviesWatchedMappedMock.ts';
+import { ShowsAnticipatedMappedMock } from '#mocks/data/shows/mapped/ShowsAnticipatedMappedMock.ts';
+import { ShowsFavoritedMappedMock } from '#mocks/data/shows/mapped/ShowsFavoritedMappedMock.ts';
+import { ShowsPopularMappedMock } from '#mocks/data/shows/mapped/ShowsPopularMappedMock.ts';
+import { ShowsTrendingMappedMock } from '#mocks/data/shows/mapped/ShowsTrendingMappedMock.ts';
+import { ShowsWatchedMappedMock } from '#mocks/data/shows/mapped/ShowsWatchedMappedMock.ts';
 
 type DiscoverList = {
   view: DiscoverPagedView;

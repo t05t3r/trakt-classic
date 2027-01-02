@@ -1,7 +1,7 @@
 <script lang="ts">
-  import AccentButton from '$lib/components/buttons/AccentButton.svelte';
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import Modal from '$lib/components/dialogs/Modal.svelte';
+  import AccentButton from '#lib/components/buttons/AccentButton.svelte';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import Modal from '#lib/components/dialogs/Modal.svelte';
   import type { ConfirmationDialogProps } from './ConfirmationDialogProps.ts';
 
   const {

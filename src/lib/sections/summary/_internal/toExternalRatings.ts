@@ -1,26 +1,26 @@
-import imdbLogo from '$lib/assets/ratings/imdb.svg?no-inline';
-import letterboxdLogo from '$lib/assets/ratings/letterboxd.svg?no-inline';
-import metacriticHighLogo from '$lib/assets/ratings/metacritic-high.svg?no-inline';
-import metacriticLowLogo from '$lib/assets/ratings/metacritic-low.svg?no-inline';
-import metacriticMediumLogo from '$lib/assets/ratings/metacritic-medium.svg?no-inline';
-import rtAudienceFreshLogo from '$lib/assets/ratings/rt-audience-fresh.svg?no-inline';
-import rtAudienceRottenLogo from '$lib/assets/ratings/rt-audience-rotten.svg?no-inline';
-import rtCriticFreshLogo from '$lib/assets/ratings/rt-critic-fresh.svg?no-inline';
-import rtCriticRottenLogo from '$lib/assets/ratings/rt-critic-rotten.svg?no-inline';
-import tmdbLogo from '$lib/assets/ratings/tmdb.svg?no-inline';
-import { languageTag } from '$lib/features/i18n/languageTag.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { MediaRating } from '$lib/requests/models/MediaRating.ts';
-import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-import { toHumanNumber } from '$lib/utils/formatting/number/toHumanNumber.ts';
-import { toIMDBRating } from '$lib/utils/formatting/number/toIMDBRating.ts';
-import { toLetterboxdRating } from '$lib/utils/formatting/number/toLetterboxdRating.ts';
-import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
+import imdbLogo from '#lib/assets/ratings/imdb.svg?no-inline';
+import letterboxdLogo from '#lib/assets/ratings/letterboxd.svg?no-inline';
+import metacriticHighLogo from '#lib/assets/ratings/metacritic-high.svg?no-inline';
+import metacriticLowLogo from '#lib/assets/ratings/metacritic-low.svg?no-inline';
+import metacriticMediumLogo from '#lib/assets/ratings/metacritic-medium.svg?no-inline';
+import rtAudienceFreshLogo from '#lib/assets/ratings/rt-audience-fresh.svg?no-inline';
+import rtAudienceRottenLogo from '#lib/assets/ratings/rt-audience-rotten.svg?no-inline';
+import rtCriticFreshLogo from '#lib/assets/ratings/rt-critic-fresh.svg?no-inline';
+import rtCriticRottenLogo from '#lib/assets/ratings/rt-critic-rotten.svg?no-inline';
+import tmdbLogo from '#lib/assets/ratings/tmdb.svg?no-inline';
+import { languageTag } from '#lib/features/i18n/languageTag.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { MediaRating } from '#lib/requests/models/MediaRating.ts';
+import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+import { toHumanNumber } from '#lib/utils/formatting/number/toHumanNumber.ts';
+import { toIMDBRating } from '#lib/utils/formatting/number/toIMDBRating.ts';
+import { toLetterboxdRating } from '#lib/utils/formatting/number/toLetterboxdRating.ts';
+import { toPercentage } from '#lib/utils/formatting/number/toPercentage.ts';
 import {
   type RottenTomatoRating,
   toRottenCriticRating,
-} from '$lib/utils/formatting/number/toRottenCriticRating.ts';
+} from '#lib/utils/formatting/number/toRottenCriticRating.ts';
 
 export type MetascoreBand = 'high' | 'medium' | 'low';
 

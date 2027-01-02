@@ -1,4 +1,4 @@
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
 import { within } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

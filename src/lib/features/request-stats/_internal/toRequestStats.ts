@@ -1,10 +1,10 @@
 import type {
   RequestCounts,
   RequestStats,
-} from '$lib/features/request-stats/requestLog.ts';
+} from '#lib/features/request-stats/requestLog.ts';
 import { MINUTE } from './MINUTE.ts';
-import { REQUEST_WINDOW_MINUTES } from '$lib/features/request-stats/REQUEST_WINDOW_MINUTES.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+import { REQUEST_WINDOW_MINUTES } from '#lib/features/request-stats/REQUEST_WINDOW_MINUTES.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 
 export type RequestEntry = {
   at: number;

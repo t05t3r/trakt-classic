@@ -1,5 +1,5 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
 
 type DevsEpisode = Pick<EpisodeEntry, 'id' | 'number' | 'type'> & {
   aired: string;

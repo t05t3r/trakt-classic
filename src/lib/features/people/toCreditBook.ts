@@ -1,8 +1,8 @@
 import type {
   PersonCredit,
   PersonCredits,
-} from '$lib/requests/models/PersonCredits.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/requests/models/PersonCredits.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { ACTING, mergeDepartments, toDepartment } from './departments.ts';
 
 export type CreditDepartment = Readonly<{

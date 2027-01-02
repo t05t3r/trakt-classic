@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toHumanNumber } from '$lib/utils/formatting/number/toHumanNumber.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toHumanNumber } from '#lib/utils/formatting/number/toHumanNumber.ts';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
   import type { CommunityRatingProps } from './_internal/CommunityRatingProps.ts';
   import { toHeartRating } from './_internal/toHeartRating.ts';

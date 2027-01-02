@@ -1,15 +1,15 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToEpisodeEntry } from '$lib/requests/_internal/mapToEpisodeEntry.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { mapToShowProgress } from '$lib/requests/_internal/mapToShowProgress.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { mapToShowProgress } from '#lib/requests/_internal/mapToShowProgress.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import {
   type UpNextEntry,
   UpNextEntrySchema,
-} from '$lib/requests/models/UpNextEntry.ts';
-import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/models/UpNextEntry.ts';
+import { toEpisodeRuntime } from '#lib/utils/media/toEpisodeRuntime.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { UpNextResponse } from '@trakt/api';
 
 // Enough for three rows of six; the section never asks for a second page.

@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
   import type { RowReveal } from './RowReveal.ts';
   import { createFocusKeeper } from './_internal/createFocusKeeper.ts';
   import type { RowRevealCellsProps } from './_internal/RowRevealCellsProps.ts';
@@ -90,7 +90,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-row-reveal-cells {
     --row-reveal-columns: var(--row-reveal-columns-desktop);

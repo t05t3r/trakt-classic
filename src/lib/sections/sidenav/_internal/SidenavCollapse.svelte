@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconArrowsDiagonal from '@tabler/icons-svelte/icons/arrows-diagonal';
   import IconArrowsDiagonalMinimize2 from '@tabler/icons-svelte/icons/arrows-diagonal-minimize-2';
   import type { SidenavCollapseProps } from './SidenavCollapseProps.ts';
@@ -29,7 +29,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // Hangs off the sidenav's start edge, past its end edge once collapsed.
   .trakt-sidenav-collapse {

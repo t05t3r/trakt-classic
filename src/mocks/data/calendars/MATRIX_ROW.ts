@@ -1,4 +1,4 @@
-import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
+import { MovieMatrixResponseMock } from '#mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
 import type { HotReleaseResponse } from '@trakt/api';
 
 // Released the same Friday as Heretic, which the mocked watched history holds a play of.

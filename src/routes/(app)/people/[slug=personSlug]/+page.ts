@@ -1,5 +1,5 @@
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import { personSummaryQuery } from '$lib/requests/queries/people/personSummaryQuery.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import { personSummaryQuery } from '#lib/requests/queries/people/personSummaryQuery.ts';
 import type { PageLoad } from './$types';
 
 // The summary read carries the viewer's token, which the server never holds.

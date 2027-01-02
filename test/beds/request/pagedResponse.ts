@@ -1,4 +1,4 @@
-import { pageHeaders, type PageHeadersParams } from '$mocks/pageHeaders.ts';
+import { pageHeaders, type PageHeadersParams } from '#mocks/pageHeaders.ts';
 import { HttpResponse, type JsonBodyType } from 'msw';
 
 export type PagedResponseParams = PageHeadersParams & { body: JsonBodyType };

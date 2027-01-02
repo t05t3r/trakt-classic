@@ -1,10 +1,10 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { pendingSpinnersOf } from '$test/beds/feedback/pendingSpinnersOf.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { pendingSpinnersOf } from '#test/beds/feedback/pendingSpinnersOf.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SeasonsList from './SeasonsList.svelte';

@@ -1,4 +1,4 @@
-import TextAreaHost from '$test/beds/forms/TextAreaHost.svelte';
+import TextAreaHost from '#test/beds/forms/TextAreaHost.svelte';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

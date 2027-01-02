@@ -1,4 +1,4 @@
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+page.ts';
 

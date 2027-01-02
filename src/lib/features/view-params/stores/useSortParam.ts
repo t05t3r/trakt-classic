@@ -1,11 +1,11 @@
 import {
   type SortFacts,
   toSortFacts,
-} from '$lib/features/view-params/toSortFacts.ts';
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { DIRECTIONS } from '$lib/utils/sort/DIRECTIONS.ts';
-import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
+} from '#lib/features/view-params/toSortFacts.ts';
+import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
+import { DIRECTIONS } from '#lib/utils/sort/DIRECTIONS.ts';
+import { flipDirection } from '#lib/utils/sort/flipDirection.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 import { useViewParam } from './useViewParam.ts';
 

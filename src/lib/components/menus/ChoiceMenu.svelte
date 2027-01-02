@@ -1,6 +1,6 @@
 <script lang="ts" generics="K extends string">
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import Menu from './Menu.svelte';
   import MenuDivider from './MenuDivider.svelte';
   import MenuGroup from './MenuGroup.svelte';

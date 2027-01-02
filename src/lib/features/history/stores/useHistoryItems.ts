@@ -1,26 +1,26 @@
-import type { ShowPlays } from '$lib/features/history/_internal/groupPlaysByShow.ts';
-import { useShowCards } from '$lib/features/history/_internal/useShowCards.ts';
-import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
-import type { HistoryTypeFilter } from '$lib/features/history/stores/useHistoryParams.ts';
+import type { ShowPlays } from '#lib/features/history/_internal/groupPlaysByShow.ts';
+import { useShowCards } from '#lib/features/history/_internal/useShowCards.ts';
+import type { HistoryItem } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
+import type { HistoryTypeFilter } from '#lib/features/history/stores/useHistoryParams.ts';
 import {
   type ListItemCard,
   toListItemCard,
-} from '$lib/features/media-card/toListItemCard.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
+} from '#lib/features/media-card/toListItemCard.ts';
+import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import {
   type PagedReading,
   type PagedRow,
   usePagedItems,
-} from '$lib/features/paging/stores/usePagedItems.ts';
-import type { DateRangeParams } from '$lib/requests/models/DateRangeParams.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
+import type { DateRangeParams } from '#lib/requests/models/DateRangeParams.ts';
 import {
   type ActivityHistory,
   activityHistoryQuery,
-} from '$lib/requests/queries/users/activityHistoryQuery.ts';
-import { episodeActivityHistoryQuery } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
-import { movieActivityHistoryQuery } from '$lib/requests/queries/users/movieActivityHistoryQuery.ts';
-import { showActivityHistoryQuery } from '$lib/requests/queries/users/showActivityHistoryQuery.ts';
-import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
+} from '#lib/requests/queries/users/activityHistoryQuery.ts';
+import { episodeActivityHistoryQuery } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+import { movieActivityHistoryQuery } from '#lib/requests/queries/users/movieActivityHistoryQuery.ts';
+import { showActivityHistoryQuery } from '#lib/requests/queries/users/showActivityHistoryQuery.ts';
+import { HISTORY_PAGE_SIZE } from '#lib/utils/HISTORY_PAGE_SIZE.ts';
 import type { Observable } from 'rxjs';
 
 export type HistoryItemsValues = Readonly<{

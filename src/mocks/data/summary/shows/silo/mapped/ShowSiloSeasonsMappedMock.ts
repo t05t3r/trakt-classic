@@ -1,5 +1,5 @@
-import type { Season } from '$lib/requests/models/Season.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 
 export const ShowSiloSeasonsMappedMock: Season[] = [
   {

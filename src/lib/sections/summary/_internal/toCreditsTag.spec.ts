@@ -1,4 +1,4 @@
-import type { PostCredits } from '$lib/requests/models/PostCreditsSchema.ts';
+import type { PostCredits } from '#lib/requests/models/PostCreditsSchema.ts';
 import { describe, expect, it } from 'vitest';
 import { toCreditsTag } from './toCreditsTag.ts';
 

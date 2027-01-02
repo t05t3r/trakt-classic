@@ -1,13 +1,13 @@
-import { OwnerlessListSummaryMappedMock } from '$mocks/data/lists/mapped/OwnerlessListSummaryMappedMock.ts';
-import { OwnerlessListSummaryResponseMock } from '$mocks/data/lists/response/OwnerlessListSummaryResponseMock.ts';
-import { COLLABORATIONS_URL } from '$mocks/data/users/COLLABORATIONS_URL.ts';
-import { CollaborationListsMappedMock } from '$mocks/data/users/mapped/CollaborationListsMappedMock.ts';
-import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
-import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { OwnerlessListSummaryMappedMock } from '#mocks/data/lists/mapped/OwnerlessListSummaryMappedMock.ts';
+import { OwnerlessListSummaryResponseMock } from '#mocks/data/lists/response/OwnerlessListSummaryResponseMock.ts';
+import { COLLABORATIONS_URL } from '#mocks/data/users/COLLABORATIONS_URL.ts';
+import { CollaborationListsMappedMock } from '#mocks/data/users/mapped/CollaborationListsMappedMock.ts';
+import { PersonalListsMappedMock } from '#mocks/data/users/mapped/PersonalListsMappedMock.ts';
+import { LIST_RESPONSE } from '#mocks/data/users/LIST_RESPONSE.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { useCollaborationLists } from './useCollaborationLists.ts';
 

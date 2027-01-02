@@ -1,23 +1,23 @@
 <script lang="ts">
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
-  import SectionError from '$lib/components/feedback/SectionError.svelte';
-  import FilterField from '$lib/components/forms/FilterField.svelte';
-  import MenuRow from '$lib/components/menus/MenuRow.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useCollaborationLists } from '$lib/features/media-actions/stores/useCollaborationLists.ts';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
+  import SectionError from '#lib/components/feedback/SectionError.svelte';
+  import FilterField from '#lib/components/forms/FilterField.svelte';
+  import MenuRow from '#lib/components/menus/MenuRow.svelte';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useCollaborationLists } from '#lib/features/media-actions/stores/useCollaborationLists.ts';
   import {
     type ListMembership,
     useListMemberships,
-  } from '$lib/features/media-actions/stores/useListMemberships.ts';
-  import { usePersonalLists } from '$lib/features/media-actions/stores/usePersonalLists.ts';
-  import { useWatchlist } from '$lib/features/media-actions/stores/useWatchlist.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
-  import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
-  import { toUnsettledStatus } from '$lib/features/query/toUnsettledStatus.ts';
-  import { observeResize } from '$lib/utils/attachments/observeResize.ts';
-  import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
+  } from '#lib/features/media-actions/stores/useListMemberships.ts';
+  import { usePersonalLists } from '#lib/features/media-actions/stores/usePersonalLists.ts';
+  import { useWatchlist } from '#lib/features/media-actions/stores/useWatchlist.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
+  import { toKnownFigure } from '#lib/features/query/toKnownFigure.ts';
+  import { toUnsettledStatus } from '#lib/features/query/toUnsettledStatus.ts';
+  import { observeResize } from '#lib/utils/attachments/observeResize.ts';
+  import { matchesTerm } from '#lib/utils/string/matchesTerm.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import IconX from '@tabler/icons-svelte/icons/x';
   import { identity } from 'rxjs';
@@ -208,7 +208,7 @@
 </ListReader>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-menu-panel {
     @include no-focus-ring;

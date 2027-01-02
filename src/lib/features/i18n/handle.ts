@@ -1,9 +1,9 @@
-import { getPreferredLocale, setLocale } from '$lib/features/i18n/index.ts';
-import { getTextDirection } from '$lib/features/i18n/getTextDirection.ts';
+import { getPreferredLocale, setLocale } from '#lib/features/i18n/index.ts';
+import { getTextDirection } from '#lib/features/i18n/getTextDirection.ts';
 import {
   type Locale,
   overwriteServerAsyncLocalStorage,
-} from '$lib/paraglide/runtime.js';
+} from '#lib/paraglide/runtime.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Handle } from '@sveltejs/kit';
 

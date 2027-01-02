@@ -1,6 +1,6 @@
 <script lang="ts">
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { ToastProps } from './ToastProps.ts';
 
@@ -13,7 +13,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-toast {
     display: flex;

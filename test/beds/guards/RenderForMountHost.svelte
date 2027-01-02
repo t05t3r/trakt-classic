@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { DeviceProps } from '$lib/guards/_internal/DeviceProps.ts';
-  import RenderFor from '$lib/guards/RenderFor.svelte';
+  import type { DeviceProps } from '#lib/guards/_internal/DeviceProps.ts';
+  import RenderFor from '#lib/guards/RenderFor.svelte';
   import { onMount } from 'svelte';
 
   type RenderForMountHostProps = DeviceProps & {

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import { POSTER_PATH } from '#mocks/data/images/POSTER_PATH.ts';
   import type { QueryClient } from '@tanstack/query-core';
   import type { Component, Snippet } from 'svelte';
 

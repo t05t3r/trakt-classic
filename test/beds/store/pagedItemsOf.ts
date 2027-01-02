@@ -1,5 +1,5 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import type { Observable } from 'rxjs';
 import { type Mock, vi } from 'vitest';
 

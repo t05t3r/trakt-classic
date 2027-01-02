@@ -1,4 +1,4 @@
-import { isWebUrl } from '$lib/utils/url/isWebUrl.ts';
+import { isWebUrl } from '#lib/utils/url/isWebUrl.ts';
 import { Extension, type JSONContent } from '@tiptap/core';
 
 // Whether the words, typed as they stand, would link to the same address.

@@ -1,5 +1,5 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { creditOf } from '$test/beds/people/creditOf.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { creditOf } from '#test/beds/people/creditOf.ts';
 import { describe, expect, it } from 'vitest';
 import type { CreditSortBy } from './CREDIT_SORT.ts';
 import { sortCredits } from './sortCredits.ts';

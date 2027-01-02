@@ -1,7 +1,7 @@
-import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
-import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
+import { AVATAR_PATH } from '#mocks/data/images/AVATAR_PATH.ts';
+import { MOVIE_ART_PATH } from '#mocks/data/images/MOVIE_ART_PATH.ts';
 import { describe, expect, it } from 'vitest';
-import { MEDIA_ART_SIZES } from '$lib/features/image/imageSizes.ts';
+import { MEDIA_ART_SIZES } from '#lib/features/image/imageSizes.ts';
 import { isImagePath } from './isImagePath.ts';
 
 describe('isImagePath', () => {

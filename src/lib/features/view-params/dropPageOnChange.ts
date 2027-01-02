@@ -1,6 +1,6 @@
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
-import type { SearchParamWrite } from '$lib/utils/url/withSearchParams.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
+import { toPageSearch } from '#lib/utils/url/toPageSearch.ts';
+import type { SearchParamWrite } from '#lib/utils/url/withSearchParams.ts';
 
 type DropPageOnChangeParams<W> = {
   write: W;

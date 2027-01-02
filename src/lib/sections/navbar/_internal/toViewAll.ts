@@ -1,11 +1,11 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { SEARCH_TYPE_LABELS } from '$lib/features/search/SEARCH_TYPE_LABELS.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { SEARCH_TYPE_LABELS } from '#lib/features/search/SEARCH_TYPE_LABELS.ts';
 import type {
   SuggestionsSection,
   SuggestionsValues,
-} from '$lib/features/search/stores/useSearchSuggestions.ts';
-import { toSearchLink } from '$lib/features/search/toSearchLink.ts';
-import { countText } from '$lib/utils/formatting/number/countText.ts';
+} from '#lib/features/search/stores/useSearchSuggestions.ts';
+import { toSearchLink } from '#lib/features/search/toSearchLink.ts';
+import { countText } from '#lib/utils/formatting/number/countText.ts';
 import type { SearchPanelViewAll } from './SearchPanelSectionProps.ts';
 
 const COUNT_CAP = 50;

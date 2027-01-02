@@ -1,6 +1,6 @@
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
-import { renderBelowCommentForms } from '$test/beds/comments/renderBelowCommentForms.ts';
-import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
+import { renderBelowCommentForms } from '#test/beds/comments/renderBelowCommentForms.ts';
+import { COMMENT_FACTS } from '#mocks/data/comments/COMMENT_FACTS.ts';
 import { screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import CommentCells from './CommentCells.svelte';

@@ -1,5 +1,5 @@
 import type { Pathname } from '$app/types';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 
 export type SearchSuggestion = Readonly<{
   key: string;

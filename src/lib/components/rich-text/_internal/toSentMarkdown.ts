@@ -1,6 +1,6 @@
-import { MENTION } from '$lib/components/markdown/MENTION.ts';
-import { replaceAddresses } from '$lib/components/markdown/replaceAddresses.ts';
-import { trimBlankLines } from '$lib/components/markdown/trimBlankLines.ts';
+import { MENTION } from '#lib/components/markdown/MENTION.ts';
+import { replaceAddresses } from '#lib/components/markdown/replaceAddresses.ts';
+import { trimBlankLines } from '#lib/components/markdown/trimBlankLines.ts';
 
 const TYPED_BY_ENTITY = new Map([
   ['&amp;', '&'],

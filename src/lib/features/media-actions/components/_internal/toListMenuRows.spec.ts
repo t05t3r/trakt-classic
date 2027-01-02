@@ -1,7 +1,7 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { OwnerlessListSummaryMappedMock } from '$mocks/data/lists/mapped/OwnerlessListSummaryMappedMock.ts';
-import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
-import { SHARED_MEDIA_LIST } from '$mocks/data/users/SHARED_MEDIA_LIST.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { OwnerlessListSummaryMappedMock } from '#mocks/data/lists/mapped/OwnerlessListSummaryMappedMock.ts';
+import { PersonalListsMappedMock } from '#mocks/data/users/mapped/PersonalListsMappedMock.ts';
+import { SHARED_MEDIA_LIST } from '#mocks/data/users/SHARED_MEDIA_LIST.ts';
 import IconBookmark from '@tabler/icons-svelte/icons/bookmark';
 import IconList from '@tabler/icons-svelte/icons/list';
 import IconLock from '@tabler/icons-svelte/icons/lock';

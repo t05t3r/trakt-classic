@@ -1,4 +1,4 @@
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 
 export type LazyImageProps = {
   src: ImageUrl | Nil;

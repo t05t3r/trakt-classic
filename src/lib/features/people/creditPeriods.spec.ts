@@ -1,7 +1,7 @@
-import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
-import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
-import { USER_HISTORY } from '$mocks/data/users/USER_HISTORY.ts';
-import { creditOf } from '$test/beds/people/creditOf.ts';
+import { DEVS } from '#mocks/data/media-actions/DEVS.ts';
+import { HERETIC_ACTIONS_TARGET } from '#mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
+import { USER_HISTORY } from '#mocks/data/users/USER_HISTORY.ts';
+import { creditOf } from '#test/beds/people/creditOf.ts';
 import { describe, expect, it } from 'vitest';
 import {
   toCreditPeriods,

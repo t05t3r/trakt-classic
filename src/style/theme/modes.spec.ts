@@ -1,8 +1,8 @@
-import metacriticHighLogo from '$lib/assets/ratings/metacritic-high.svg?raw';
-import metacriticLowLogo from '$lib/assets/ratings/metacritic-low.svg?raw';
-import metacriticMediumLogo from '$lib/assets/ratings/metacritic-medium.svg?raw';
-import posterFile from '$lib/assets/placeholders/poster.svg?raw';
-import { compileStyle } from '$test/beds/css/compileStyle.ts';
+import metacriticHighLogo from '#lib/assets/ratings/metacritic-high.svg?raw';
+import metacriticLowLogo from '#lib/assets/ratings/metacritic-low.svg?raw';
+import metacriticMediumLogo from '#lib/assets/ratings/metacritic-medium.svg?raw';
+import posterFile from '#lib/assets/placeholders/poster.svg?raw';
+import { compileStyle } from '#test/beds/css/compileStyle.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';

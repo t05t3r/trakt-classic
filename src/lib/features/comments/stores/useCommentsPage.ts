@@ -1,19 +1,19 @@
 import {
   type PageReading,
   toPageReading,
-} from '$lib/features/paging/toPageReading.ts';
-import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
+} from '#lib/features/paging/toPageReading.ts';
+import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import { usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
 import {
   type SortParam,
   useSortParam,
-} from '$lib/features/view-params/stores/useSortParam.ts';
-import type { SortFacts } from '$lib/features/view-params/toSortFacts.ts';
-import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
+} from '#lib/features/view-params/stores/useSortParam.ts';
+import type { SortFacts } from '#lib/features/view-params/toSortFacts.ts';
+import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import { mediaCommentsQuery } from '#lib/requests/queries/comments/mediaCommentsQuery.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 import { COMMENTS_PAGE_SIZE } from '../_internal/COMMENTS_PAGE_SIZE.ts';
 import { toCommentSortType } from '../_internal/toCommentSortType.ts';

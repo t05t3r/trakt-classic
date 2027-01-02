@@ -1,5 +1,5 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { UserProfileHarryMappedMock } from '#mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
 
 export const SiloListsMappedMock: MediaListSummary[] = [
   {

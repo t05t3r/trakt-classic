@@ -1,5 +1,5 @@
-import { showsSame } from '$lib/components/markdown/showsSame.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { showsSame } from '#lib/components/markdown/showsSame.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import type { Editor } from '@tiptap/core';
 import { toSentMarkdown } from './toSentMarkdown.ts';
 

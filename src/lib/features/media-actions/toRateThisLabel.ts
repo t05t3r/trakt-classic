@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
 
 const LABELS = {
   movie: m.text_rate_this_movie,

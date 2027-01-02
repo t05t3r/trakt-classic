@@ -1,4 +1,4 @@
-import { FakeMediaQueryList } from '$test/beds/css/FakeMediaQueryList.ts';
+import { FakeMediaQueryList } from '#test/beds/css/FakeMediaQueryList.ts';
 import { afterAll, vi } from 'vitest';
 
 // Maps each layout to the one query it matches; `null` matches none.

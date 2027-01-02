@@ -1,28 +1,28 @@
 import {
   RATING_VALUES,
   type RatingFilter,
-} from '$lib/features/media-actions/RATING_VALUES.ts';
-import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
-import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
-import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
-import { hasDateTime } from '$lib/requests/_internal/hasDateTime.ts';
-import { mapToEpisodeEntry } from '$lib/requests/_internal/mapToEpisodeEntry.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { mapToSeason } from '$lib/requests/_internal/mapToSeason.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { withoutNullSeasonAirDate } from '$lib/requests/_internal/withoutNullSeasonAirDate.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { EpisodeEntrySchema } from '$lib/requests/models/EpisodeEntry.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
-import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
-import { SeasonSchema } from '$lib/requests/models/Season.ts';
-import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/features/media-actions/RATING_VALUES.ts';
+import { defineInfiniteQuery } from '#lib/features/query/defineQuery.ts';
+import type { RatingsTypeFilter } from '#lib/features/ratings/RATINGS_TYPES.ts';
+import { extractPageMeta } from '#lib/requests/_internal/extractPageMeta.ts';
+import { hasDateTime } from '#lib/requests/_internal/hasDateTime.ts';
+import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { mapToSeason } from '#lib/requests/_internal/mapToSeason.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { withoutNullSeasonAirDate } from '#lib/requests/_internal/withoutNullSeasonAirDate.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { EpisodeEntrySchema } from '#lib/requests/models/EpisodeEntry.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
+import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
+import { SeasonSchema } from '#lib/requests/models/Season.ts';
+import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { type RatedItemResponse, seasonResponseSchema } from '@trakt/api';
 import { z } from 'zod';
-import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
+import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts';
 
 const MovieRatingEntrySchema = z.object({
   key: z.string(),

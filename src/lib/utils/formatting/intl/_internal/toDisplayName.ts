@@ -1,4 +1,4 @@
-import type { AvailableLanguage } from '$lib/features/i18n/index.ts';
+import type { AvailableLanguage } from '#lib/features/i18n/index.ts';
 
 type DisplayNamesType = 'language' | 'region';
 

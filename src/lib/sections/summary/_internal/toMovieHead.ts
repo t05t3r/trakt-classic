@@ -1,8 +1,8 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { SummaryHead } from './SummaryFrameProps.ts';
 import { toCreditsTag } from './toCreditsTag.ts';
 import { toExternalLinks } from './toExternalLinks.ts';

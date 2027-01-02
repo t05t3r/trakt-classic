@@ -1,7 +1,7 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import { isSearchShortcut } from './_internal/isSearchShortcut.ts';
   import SearchPanel from './_internal/SearchPanel.svelte';
@@ -52,7 +52,7 @@
 <SearchPanel bind:open={isOpen} bind:term />
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-navbar-search {
     @include button-reset;

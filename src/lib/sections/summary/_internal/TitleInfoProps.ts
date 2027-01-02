@@ -1,7 +1,7 @@
 import type { Pathname } from '$app/types';
-import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { SummaryInfoProps } from '$lib/sections/summary/SummaryInfoProps.ts';
+import type { RatingStoreProps } from '#lib/features/media-actions/stores/useRating.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { SummaryInfoProps } from '#lib/sections/summary/SummaryInfoProps.ts';
 
 export type SummaryPoster = {
   src: ImageUrl;

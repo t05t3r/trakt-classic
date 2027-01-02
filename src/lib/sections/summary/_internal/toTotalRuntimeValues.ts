@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { StatsValue } from '$lib/sections/summary/StatsRow.ts';
-import { countText } from '$lib/utils/formatting/number/countText.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { StatsValue } from '#lib/sections/summary/StatsRow.ts';
+import { countText } from '#lib/utils/formatting/number/countText.ts';
 
 function toEpisodeCount(count: number): string {
   return m.text_total_runtime_episodes({

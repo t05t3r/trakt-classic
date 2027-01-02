@@ -1,6 +1,6 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import { toKnownTime } from '$lib/utils/date/toKnownTime.ts';
-import { sortByValue } from '$lib/utils/sort/sortByValue.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import { toKnownTime } from '#lib/utils/date/toKnownTime.ts';
+import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
 import type { ProgressListEntry } from '../ProgressReading.ts';
 import type { ProgressSortBy, ProgressView } from '../PROGRESS_SORTS.ts';
 

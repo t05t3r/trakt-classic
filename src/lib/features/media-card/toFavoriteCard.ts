@@ -1,4 +1,4 @@
-import type { FavoritedEntry } from '$lib/requests/models/FavoritedEntry.ts';
+import type { FavoritedEntry } from '#lib/requests/models/FavoritedEntry.ts';
 import { toFavoritedInput } from './toFavoritedInput.ts';
 import { type ListItemCard, toListItemCard } from './toListItemCard.ts';
 

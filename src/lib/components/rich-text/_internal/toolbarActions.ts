@@ -1,4 +1,4 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import IconBold from '@tabler/icons-svelte/icons/bold';
 import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
 import IconItalic from '@tabler/icons-svelte/icons/italic';

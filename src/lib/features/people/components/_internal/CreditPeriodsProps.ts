@@ -1,4 +1,4 @@
-import type { CreditPeriod } from '$lib/features/people/creditPeriods.ts';
+import type { CreditPeriod } from '#lib/features/people/creditPeriods.ts';
 
 export type CreditPeriodsProps = {
   periods: ReadonlyArray<CreditPeriod>;

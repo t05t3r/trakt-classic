@@ -1,12 +1,12 @@
 import { goto } from '$app/navigation';
-import { SEASON_PATH } from '$mocks/data/navigation/SEASON_PATH.ts';
-import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { holdFirstNavigation } from '$test/beds/url/holdFirstNavigation.ts';
-import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { SEASON_PATH } from '#mocks/data/navigation/SEASON_PATH.ts';
+import { SHOW_PATH } from '#mocks/data/navigation/SHOW_PATH.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { holdFirstNavigation } from '#test/beds/url/holdFirstNavigation.ts';
+import { lastReplace } from '#test/beds/url/lastReplace.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { useSortParam } from './useSortParam.ts';
 

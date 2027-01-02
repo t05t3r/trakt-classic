@@ -1,9 +1,9 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import type {
   PageMeta,
   Paginatable,
-} from '$lib/requests/models/Paginatable.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/requests/models/Paginatable.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 
 type LoweredParams = {
   meta: PageMeta;

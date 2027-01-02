@@ -1,4 +1,4 @@
-import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { commentResponse } from '#test/beds/request/commentResponse.ts';
 import { describe, expect, it } from 'vitest';
 import type { MarkdownNode } from './MarkdownNode.ts';
 import { toMarkdownNodes } from './toMarkdownNodes.ts';

@@ -1,4 +1,4 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
 import { error, type NumericRange } from '@sveltejs/kit';
 import type { QueryClient } from '@tanstack/query-core';
 import { FetchError } from './_internal/FetchError.ts';

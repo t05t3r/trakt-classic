@@ -1,7 +1,7 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { sum } from '$lib/utils/number/sum.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { sum } from '#lib/utils/number/sum.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 const TEMP_FILE_MAX_AGE_MS = time.minutes(10);
 const EVICT_TARGET_RATIO = 0.9;

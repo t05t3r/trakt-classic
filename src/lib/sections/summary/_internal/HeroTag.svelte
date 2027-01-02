@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import type { HeroTagProps } from './HeroTagProps.ts';
 
   const { type, text, tooltip }: HeroTagProps = $props();
@@ -17,7 +17,7 @@
 </span>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-hero-tag {
     @include heavy-heading-font;

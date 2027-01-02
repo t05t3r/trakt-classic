@@ -1,5 +1,5 @@
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { describe, expect, it } from 'vitest';
 import { useStoredToggle } from './useStoredToggle.ts';
 

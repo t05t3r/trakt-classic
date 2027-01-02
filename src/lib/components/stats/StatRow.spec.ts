@@ -1,4 +1,4 @@
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import StatRow from './StatRow.svelte';

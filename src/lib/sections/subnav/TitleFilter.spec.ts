@@ -1,8 +1,8 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { applyTerm } from '$test/beds/forms/applyTerm.ts';
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { applyTerm } from '#test/beds/forms/applyTerm.ts';
+import { openDialogByClick } from '#test/beds/menus/openDialogByClick.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import TitleFilter from './TitleFilter.svelte';

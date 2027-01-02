@@ -1,7 +1,7 @@
 import type {
   EpisodeProgress,
   ShowProgressDetail,
-} from '$lib/requests/models/ShowProgressDetail.ts';
+} from '#lib/requests/models/ShowProgressDetail.ts';
 
 const SEASON_ONE_WATCHED_AT = new Date('2024-12-27T19:40:26.000Z');
 const SEASON_TWO_WATCHED_AT = new Date('2024-12-27T19:40:28.000Z');

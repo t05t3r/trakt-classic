@@ -1,4 +1,4 @@
-import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
+import { stubClipboard } from '#test/beds/environment/stubClipboard.ts';
 import { describe, expect, it } from 'vitest';
 import { copyToClipboard } from './copyToClipboard.ts';
 

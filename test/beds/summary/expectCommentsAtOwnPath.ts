@@ -1,6 +1,6 @@
-import { server } from '$mocks/server.ts';
-import { toRequestLabel } from '$mocks/toRequestLabel.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import { server } from '#mocks/server.ts';
+import { toRequestLabel } from '#mocks/toRequestLabel.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { screen, within } from '@testing-library/svelte';
 import { http } from 'msw';
 import { expect } from 'vitest';

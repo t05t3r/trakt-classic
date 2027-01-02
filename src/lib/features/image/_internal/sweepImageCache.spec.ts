@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sweepImageCache } from './sweepImageCache.ts';
 

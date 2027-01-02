@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
-import { createEmptyRichTextEditor } from '$test/beds/rich-text/createEmptyRichTextEditor.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { silenceWarnings } from '#test/beds/console/silenceWarnings.ts';
+import { createEmptyRichTextEditor } from '#test/beds/rich-text/createEmptyRichTextEditor.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { keepsText } from './keepsText.ts';
 

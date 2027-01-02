@@ -1,16 +1,16 @@
-import { defineInfiniteQuery } from '$lib/features/query/defineQuery.ts';
-import { extractPageMeta } from '$lib/requests/_internal/extractPageMeta.ts';
+import { defineInfiniteQuery } from '#lib/features/query/defineQuery.ts';
+import { extractPageMeta } from '#lib/requests/_internal/extractPageMeta.ts';
 import {
   CommentFieldsSchema,
   mapToMediaComment,
-} from '$lib/requests/_internal/mapToMediaComment.ts';
-import { requestComments } from '$lib/requests/_internal/requestComments.ts';
-import { WholeRowsSchemaFactory } from '$lib/requests/_internal/WholeRowsSchemaFactory.ts';
-import type { ApiParams } from '$lib/requests/api.ts';
-import { CommentsPageSchema } from '$lib/requests/models/CommentsPage.ts';
-import { EMPTY_PAGE_META } from '$lib/requests/models/EMPTY_PAGE_META.ts';
-import type { PaginationParams } from '$lib/requests/models/PaginationParams.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/_internal/mapToMediaComment.ts';
+import { requestComments } from '#lib/requests/_internal/requestComments.ts';
+import { WholeRowsSchemaFactory } from '#lib/requests/_internal/WholeRowsSchemaFactory.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
+import { CommentsPageSchema } from '#lib/requests/models/CommentsPage.ts';
+import { EMPTY_PAGE_META } from '#lib/requests/models/EMPTY_PAGE_META.ts';
+import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 export type CommentsParams = PaginationParams & ApiParams;
 

@@ -1,8 +1,8 @@
-import type { EpisodeActivityHistory } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
-import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
-import { LATEST_WATCHED_AT } from '$mocks/data/sync/LATEST_WATCHED_AT.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
+import type { EpisodeActivityHistory } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+import { ShowDevsMappedMock } from '#mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
+import { LATEST_WATCHED_AT } from '#mocks/data/sync/LATEST_WATCHED_AT.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { EPISODE_PLAY } from '#mocks/data/users/EPISODE_PLAY.ts';
 import { describe, expect, it } from 'vitest';
 import { groupPlaysByShow } from './groupPlaysByShow.ts';
 

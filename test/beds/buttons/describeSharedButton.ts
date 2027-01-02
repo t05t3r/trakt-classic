@@ -1,5 +1,5 @@
-import type { SharedButtonProps } from '$lib/components/buttons/_internal/SharedButtonProps.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import type { SharedButtonProps } from '#lib/components/buttons/_internal/SharedButtonProps.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

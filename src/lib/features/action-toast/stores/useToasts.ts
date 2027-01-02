@@ -1,5 +1,5 @@
-import type { ToastProps } from '$lib/components/feedback/ToastProps.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import type { ToastProps } from '#lib/components/feedback/ToastProps.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { BehaviorSubject, type Observable } from 'rxjs';
 
 type ToastTone = ToastProps['tone'];

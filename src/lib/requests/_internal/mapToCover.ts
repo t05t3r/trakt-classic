@@ -1,5 +1,5 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { findDefined } from '$lib/utils/string/findDefined.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { findDefined } from '#lib/utils/string/findDefined.ts';
 import type { MediaEntry } from '../models/MediaEntry.ts';
 import { mapToImage } from './mapToImage.ts';
 

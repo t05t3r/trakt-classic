@@ -1,7 +1,7 @@
-import { toTitleKey } from '$lib/requests/toTitleKey.ts';
-import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { prependHttps } from '$lib/utils/url/prependHttps.ts';
+import { toTitleKey } from '#lib/requests/toTitleKey.ts';
+import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { prependHttps } from '#lib/utils/url/prependHttps.ts';
 import type { MovieCertificationResponse, MovieResponse } from '@trakt/api';
 import type { MovieEntry } from '../models/MovieEntry.ts';
 import { isKnownGenre } from './isKnownGenre.ts';

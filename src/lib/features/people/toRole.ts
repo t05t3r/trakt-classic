@@ -1,5 +1,5 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 import { toRoleText } from './toRoleText.ts';
 
 const NO_ROLES: ReadonlyArray<string> = ['In Memory Of', 'Thanks'];

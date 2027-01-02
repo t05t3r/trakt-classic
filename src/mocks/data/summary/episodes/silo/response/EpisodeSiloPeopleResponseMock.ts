@@ -1,5 +1,5 @@
 import type { PeopleResponse } from '@trakt/api';
-import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
+import { ShowSiloPeopleResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
 
 export const EpisodeSiloPeopleResponseMock: PeopleResponse = {
   'cast': [

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { useRecentSearches } from '$lib/features/search/stores/useRecentSearches.ts';
-  import { useSearchType } from '$lib/features/search/stores/useSearchType.ts';
+  import { useRecentSearches } from '#lib/features/search/stores/useRecentSearches.ts';
+  import { useSearchType } from '#lib/features/search/stores/useSearchType.ts';
 
   const { type, setType } = useSearchType();
   const { recent, add } = useRecentSearches();

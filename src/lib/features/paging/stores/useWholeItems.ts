@@ -1,31 +1,31 @@
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
 import {
   type UserDropped,
   useUser,
-} from '$lib/features/auth/stores/useUser.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { isHideOn } from '$lib/features/filters/isHideOn.ts';
+} from '#lib/features/auth/stores/useUser.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { isHideOn } from '#lib/features/filters/isHideOn.ts';
 import {
   type EyeJudge,
   useEyeJudge,
-} from '$lib/features/filters/stores/useEyeJudge.ts';
-import { toWatchedCards } from '$lib/features/filters/toWatchedCards.ts';
-import { withHeldHide } from '$lib/features/filters/withHeldHide.ts';
+} from '#lib/features/filters/stores/useEyeJudge.ts';
+import { toWatchedCards } from '#lib/features/filters/toWatchedCards.ts';
+import { withHeldHide } from '#lib/features/filters/withHeldHide.ts';
 import type {
   CardedEntry,
   PagedCard,
   PagedReading,
   UsePagedItemsParams,
-} from '$lib/features/paging/stores/usePagedItems.ts';
-import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
-import { toPageStatus } from '$lib/features/paging/_internal/toPageStatus.ts';
-import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
-import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
-import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
+import { toPageCount } from '#lib/features/paging/_internal/toPageCount.ts';
+import { toPageStatus } from '#lib/features/paging/_internal/toPageStatus.ts';
+import { toFirstCover } from '#lib/features/paging/toFirstCover.ts';
+import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
+import { toKnownFigure } from '#lib/features/query/toKnownFigure.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 import {
   combineLatest,
   distinctUntilChanged,

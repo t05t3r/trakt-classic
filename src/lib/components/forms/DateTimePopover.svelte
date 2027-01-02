@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Popover from '$lib/components/menus/Popover.svelte';
+  import Popover from '#lib/components/menus/Popover.svelte';
   import type { DateTimePopoverProps } from './DateTimePopoverProps.ts';
   import DateTimeFields from './_internal/DateTimeFields.svelte';
 

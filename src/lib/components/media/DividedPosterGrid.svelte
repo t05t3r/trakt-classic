@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
-  import DateDivider from '$lib/components/headers/DateDivider.svelte';
-  import { bucketByLocalDay } from '$lib/utils/date/bucketByLocalDay.ts';
+  import DateDivider from '#lib/components/headers/DateDivider.svelte';
+  import { bucketByLocalDay } from '#lib/utils/date/bucketByLocalDay.ts';
   import type { DividedPosterGridProps } from './DividedPosterGridProps.ts';
   import PosterGrid from './PosterGrid.svelte';
 

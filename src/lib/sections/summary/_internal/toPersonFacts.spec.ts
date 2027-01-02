@@ -1,7 +1,7 @@
-import type { Person } from '$lib/requests/models/Person.ts';
-import type { StatsValue } from '$lib/sections/summary/StatsRow.ts';
-import { MattDamonMappedMock } from '$mocks/data/people/mapped/MattDamonMappedMock.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import type { Person } from '#lib/requests/models/Person.ts';
+import type { StatsValue } from '#lib/sections/summary/StatsRow.ts';
+import { MattDamonMappedMock } from '#mocks/data/people/mapped/MattDamonMappedMock.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toPersonFacts } from './toPersonFacts.ts';
 

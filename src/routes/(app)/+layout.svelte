@@ -1,11 +1,11 @@
 <script lang="ts">
-  import HintHost from '$lib/components/tooltip/HintHost.svelte';
-  import AuthProvider from '$lib/features/auth/AuthProvider.svelte';
-  import SearchProvider from '$lib/features/search/SearchProvider.svelte';
-  import AccountBox from '$lib/sections/errors/AccountBox.svelte';
-  import Footer from '$lib/sections/footer/Footer.svelte';
-  import Navbar from '$lib/sections/navbar/Navbar.svelte';
-  import ToastRegion from '$lib/sections/navbar/ToastRegion.svelte';
+  import HintHost from '#lib/components/tooltip/HintHost.svelte';
+  import AuthProvider from '#lib/features/auth/AuthProvider.svelte';
+  import SearchProvider from '#lib/features/search/SearchProvider.svelte';
+  import AccountBox from '#lib/sections/errors/AccountBox.svelte';
+  import Footer from '#lib/sections/footer/Footer.svelte';
+  import Navbar from '#lib/sections/navbar/Navbar.svelte';
+  import ToastRegion from '#lib/sections/navbar/ToastRegion.svelte';
 
   const { children, data } = $props();
 </script>
@@ -28,7 +28,7 @@
 </AuthProvider>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   /* On a page shorter than the viewport, the footer sits at its bottom. */
   .trakt-app-frame {

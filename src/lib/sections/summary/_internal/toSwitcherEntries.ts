@@ -1,9 +1,9 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { SwitcherEntry } from '$lib/sections/summary/SeasonSwitcherProps.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { SwitcherEntry } from '#lib/sections/summary/SeasonSwitcherProps.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 type SeasonEntries = {
   type: 'season';

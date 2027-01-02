@@ -1,7 +1,7 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import { toKnownTime } from '$lib/utils/date/toKnownTime.ts';
-import { sortByValue } from '$lib/utils/sort/sortByValue.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import { toKnownTime } from '#lib/utils/date/toKnownTime.ts';
+import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
 import { SEASONS_SORT } from './SEASONS_SORT.ts';
 
 export type SeasonsSort = SortParam<

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import type { Snippet } from 'svelte';
 
   const { children }: { children: Snippet } = $props();

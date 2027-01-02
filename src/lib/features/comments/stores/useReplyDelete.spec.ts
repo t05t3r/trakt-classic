@@ -1,5 +1,5 @@
-import { renderReplyDelete } from '$test/beds/comments/renderReplyDelete.ts';
-import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
+import { renderReplyDelete } from '#test/beds/comments/renderReplyDelete.ts';
+import { holdCommentDelete } from '#test/beds/request/holdCommentDelete.ts';
 import { describe, expect, it } from 'vitest';
 
 describe('store: useReplyDelete', () => {

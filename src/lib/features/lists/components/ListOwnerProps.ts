@@ -1,5 +1,5 @@
 import type { Pathname } from '$app/types';
-import type { UserProfile } from '$lib/requests/models/UserProfile.ts';
+import type { UserProfile } from '#lib/requests/models/UserProfile.ts';
 
 export type ListOwnerProps = {
   user: Pick<UserProfile, 'username' | 'name' | 'avatar' | 'isVip'>;

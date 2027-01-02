@@ -1,6 +1,6 @@
 import type { Pathname } from '$app/types';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { commentResponse } from '$test/beds/request/commentResponse.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { commentResponse } from '#test/beds/request/commentResponse.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

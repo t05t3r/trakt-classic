@@ -1,7 +1,7 @@
-import { currentUserLikedListsQuery } from '$lib/features/auth/queries/currentUserLikedListsQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { likeListRequest } from '$lib/requests/queries/lists/likeListRequest.ts';
-import { unlikeListRequest } from '$lib/requests/queries/lists/unlikeListRequest.ts';
+import { currentUserLikedListsQuery } from '#lib/features/auth/queries/currentUserLikedListsQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { likeListRequest } from '#lib/requests/queries/lists/likeListRequest.ts';
+import { unlikeListRequest } from '#lib/requests/queries/lists/unlikeListRequest.ts';
 import { firstValueFrom, type Observable } from 'rxjs';
 import type { WriteTask } from '../_internal/createWriteQueue.ts';
 import { listLikeCounts } from '../_internal/listLikeCounts.ts';

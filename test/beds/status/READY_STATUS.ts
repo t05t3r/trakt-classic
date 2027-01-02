@@ -1,4 +1,4 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 
 export const READY_STATUS = {
   kind: 'ready',

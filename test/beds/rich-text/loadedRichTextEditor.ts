@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import type { Editor } from '@tiptap/core';
 import { onTestFinished } from 'vitest';

@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 
-vi.mock(import('$lib/features/i18n/messages.ts'), async (importOriginal) => {
+vi.mock(import('#lib/features/i18n/messages.ts'), async (importOriginal) => {
   const originalMessages = await importOriginal();
   return {
     ...originalMessages,

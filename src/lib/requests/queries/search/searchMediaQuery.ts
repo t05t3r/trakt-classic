@@ -1,12 +1,12 @@
 import {
   defineSearchQuery,
   type SearchQueryParams,
-} from '$lib/requests/_internal/defineSearchQuery.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
-import type { MediaSearchType } from '$lib/requests/models/SearchType.ts';
-import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
+} from '#lib/requests/_internal/defineSearchQuery.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
+import type { MediaSearchType } from '#lib/requests/models/SearchType.ts';
+import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
 import type { SearchResultResponse } from '@trakt/api';
 import { z } from 'zod';
 

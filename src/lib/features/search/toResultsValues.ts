@@ -1,8 +1,8 @@
 import type {
   MediaSearchType,
   SearchType,
-} from '$lib/requests/models/SearchType.ts';
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
+} from '#lib/requests/models/SearchType.ts';
+import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
 import { isMediaSearchType } from './isMediaSearchType.ts';
 import { toReadTerm } from './toReadTerm.ts';
 

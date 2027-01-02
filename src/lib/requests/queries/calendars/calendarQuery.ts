@@ -1,20 +1,20 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToEpisodeEntry } from '$lib/requests/_internal/mapToEpisodeEntry.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
 import {
   type CalendarEntry,
   CalendarEntrySchema,
-} from '$lib/requests/models/CalendarEntry.ts';
+} from '#lib/requests/models/CalendarEntry.ts';
 import type {
   CalendarTab,
   CalendarView,
-} from '$lib/requests/models/CalendarTab.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
-import { parseDateTime } from '$lib/utils/date/parseDateTime.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/models/CalendarTab.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
+import { parseDateTime } from '#lib/utils/date/parseDateTime.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { HotReleaseResponse } from '@trakt/api';
 
 type CalendarParams =

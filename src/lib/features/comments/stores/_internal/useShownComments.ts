@@ -1,10 +1,10 @@
-import { withoutDeleted } from '$lib/features/comments/_internal/withoutDeleted.ts';
-import { withWritten } from '$lib/features/comments/_internal/withWritten.ts';
-import type { WrittenOverRead } from '$lib/features/comments/_internal/writtenComments.ts';
-import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
-import type { CommentsPage } from '$lib/requests/models/CommentsPage.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import { withoutDeleted } from '#lib/features/comments/_internal/withoutDeleted.ts';
+import { withWritten } from '#lib/features/comments/_internal/withWritten.ts';
+import type { WrittenOverRead } from '#lib/features/comments/_internal/writtenComments.ts';
+import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
+import type { CommentsPage } from '#lib/requests/models/CommentsPage.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
 type ToShown = (page: CommentsPage) => Paginatable<MediaComment>;

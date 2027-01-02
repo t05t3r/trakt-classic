@@ -1,8 +1,8 @@
 <script lang="ts">
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import IconClock from '@tabler/icons-svelte/icons/clock';
   import type { DateDividerProps } from './DateDividerProps.ts';
@@ -48,7 +48,7 @@
 </h2>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-date-divider {
     margin-block-start: var(--ni-20);

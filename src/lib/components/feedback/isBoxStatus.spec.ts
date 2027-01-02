@@ -1,6 +1,6 @@
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { READY_STATUS } from '$test/beds/status/READY_STATUS.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
+import { READY_STATUS } from '#test/beds/status/READY_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { isBoxStatus } from './isBoxStatus.ts';
 import { LOADING_STATUS } from './LOADING_STATUS.ts';

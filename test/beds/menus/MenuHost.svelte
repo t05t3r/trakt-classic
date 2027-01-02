@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
   import type { ComponentProps } from 'svelte';
 
   type MenuHostProps = {

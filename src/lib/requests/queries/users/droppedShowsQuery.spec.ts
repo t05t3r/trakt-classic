@@ -1,10 +1,10 @@
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { DroppedShowsResponseMock } from '$mocks/data/users/response/DroppedShowsResponseMock.ts';
-import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
-import { server } from '$mocks/server.ts';
-import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { DroppedShowsResponseMock } from '#mocks/data/users/response/DroppedShowsResponseMock.ts';
+import { DROPPED_URL } from '#mocks/data/users/DROPPED_URL.ts';
+import { server } from '#mocks/server.ts';
+import { renderSnapshot } from '#test/beds/query/renderSnapshot.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { droppedShowsQuery } from './droppedShowsQuery.ts';

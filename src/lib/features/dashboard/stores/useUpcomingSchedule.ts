@@ -1,11 +1,11 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { ScheduleDay } from '$lib/features/dashboard/models/ScheduleDay.ts';
-import { calendarQuery } from '$lib/requests/queries/calendars/calendarQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
-import { subtractDays } from '$lib/utils/date/subtractDays.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import type { ScheduleDay } from '#lib/features/dashboard/models/ScheduleDay.ts';
+import { calendarQuery } from '#lib/requests/queries/calendars/calendarQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
+import { subtractDays } from '#lib/utils/date/subtractDays.ts';
 import { map, type Observable } from 'rxjs';
 import { toScheduleDays } from '../_internal/toScheduleDays.ts';
 

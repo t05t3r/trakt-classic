@@ -1,13 +1,13 @@
 <script lang="ts">
-  import TickProgressBar from '$lib/components/progress/TickProgressBar.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import TooltipBand from '$lib/components/tooltip/TooltipBand.svelte';
-  import TooltipDetail from '$lib/components/tooltip/TooltipDetail.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
+  import TickProgressBar from '#lib/components/progress/TickProgressBar.svelte';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import TooltipBand from '#lib/components/tooltip/TooltipBand.svelte';
+  import TooltipDetail from '#lib/components/tooltip/TooltipDetail.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toPercentage } from '#lib/utils/formatting/number/toPercentage.ts';
   import type { WatchHoverContent } from './toWatchHover.ts';
 
   const { hover }: { hover: WatchHoverContent } = $props();

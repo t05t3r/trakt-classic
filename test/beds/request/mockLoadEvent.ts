@@ -1,8 +1,8 @@
-import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
+import { createQueryClient } from '#lib/features/query/createQueryClient.ts';
 import {
   type MockRequestEvent,
   mockRequestEvent,
-} from '$test/beds/request/mockRequestEvent.ts';
+} from '#test/beds/request/mockRequestEvent.ts';
 
 type MockLoadEventProps<E> = {
   load: (event: E) => unknown;

@@ -1,25 +1,25 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { countWatched } from '$lib/features/media-actions/countWatched.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { countWatched } from '#lib/features/media-actions/countWatched.ts';
+import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
 import {
   type Tagged,
   useTaggedQuery,
-} from '$lib/features/query/useTaggedQuery.ts';
-import type { WatchedCount } from '$lib/models/WatchedCount.ts';
-import type { Person } from '$lib/requests/models/Person.ts';
-import type { PersonCredits } from '$lib/requests/models/PersonCredits.ts';
-import { personKnownForQuery } from '$lib/requests/queries/people/personKnownForQuery.ts';
-import { personMovieCreditsQuery } from '$lib/requests/queries/people/personMovieCreditsQuery.ts';
-import { personShowCreditsQuery } from '$lib/requests/queries/people/personShowCreditsQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+} from '#lib/features/query/useTaggedQuery.ts';
+import type { WatchedCount } from '#lib/models/WatchedCount.ts';
+import type { Person } from '#lib/requests/models/Person.ts';
+import type { PersonCredits } from '#lib/requests/models/PersonCredits.ts';
+import { personKnownForQuery } from '#lib/requests/queries/people/personKnownForQuery.ts';
+import { personMovieCreditsQuery } from '#lib/requests/queries/people/personMovieCreditsQuery.ts';
+import { personShowCreditsQuery } from '#lib/requests/queries/people/personShowCreditsQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import {
   combineLatest,
   distinctUntilChanged,

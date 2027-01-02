@@ -1,9 +1,9 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import {
   EpisodeFinaleType,
   EpisodePremiereType,
   type EpisodeType,
-} from '$lib/requests/models/EpisodeType.ts';
+} from '#lib/requests/models/EpisodeType.ts';
 
 export const EPISODE_TYPE_TEXT: Readonly<
   Partial<Record<EpisodeType, () => string>>

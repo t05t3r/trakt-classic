@@ -1,5 +1,5 @@
-import type { MediaCardInput } from '$lib/features/media-card/toMediaCard.ts';
-import type { FavoritedEntry } from '$lib/requests/models/FavoritedEntry.ts';
+import type { MediaCardInput } from '#lib/features/media-card/toMediaCard.ts';
+import type { FavoritedEntry } from '#lib/requests/models/FavoritedEntry.ts';
 
 export type FavoritedInput = Extract<
   MediaCardInput,

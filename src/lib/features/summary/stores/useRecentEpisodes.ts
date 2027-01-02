@@ -1,24 +1,24 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
 import {
   type Tagged,
   useTaggedQuery,
-} from '$lib/features/query/useTaggedQuery.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
-import { showLastEpisodeQuery } from '$lib/requests/queries/shows/showLastEpisodeQuery.ts';
-import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
-import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
+} from '#lib/features/query/useTaggedQuery.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { ShowProgressDetail } from '#lib/requests/models/ShowProgressDetail.ts';
+import { showLastEpisodeQuery } from '#lib/requests/queries/shows/showLastEpisodeQuery.ts';
+import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
+import { showSeasonsQuery } from '#lib/requests/queries/shows/showSeasonsQuery.ts';
 import { combineLatest, filter, map, type Observable } from 'rxjs';
-import { firstSeasonNumber } from '$lib/features/summary/_internal/firstSeasonNumber.ts';
-import { previousSeasonNumber } from '$lib/features/summary/_internal/previousSeasonNumber.ts';
-import { RECENT_EPISODES_CARD_COUNT } from '$lib/features/summary/_internal/RECENT_EPISODES_CARD_COUNT.ts';
+import { firstSeasonNumber } from '#lib/features/summary/_internal/firstSeasonNumber.ts';
+import { previousSeasonNumber } from '#lib/features/summary/_internal/previousSeasonNumber.ts';
+import { RECENT_EPISODES_CARD_COUNT } from '#lib/features/summary/_internal/RECENT_EPISODES_CARD_COUNT.ts';
 import {
   type RecentEpisodes,
   recentEpisodes,
-} from '$lib/features/summary/_internal/recentEpisodes.ts';
+} from '#lib/features/summary/_internal/recentEpisodes.ts';
 import { isUnsettled } from './_internal/isUnsettled.ts';
 import type { SeasonRead } from './_internal/isSameRead.ts';
 import { listFor } from './_internal/listFor.ts';

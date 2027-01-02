@@ -1,17 +1,17 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { EyeMode } from '$lib/features/filters/EYE_STATES.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
-import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { EyeMode } from '#lib/features/filters/EYE_STATES.ts';
+import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
+import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import type {
   ProgressListEntry,
   ProgressReading,
-} from '$lib/features/progress/ProgressReading.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { PROGRESS_PAGE_SIZE } from '$lib/utils/PROGRESS_PAGE_SIZE.ts';
-import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+} from '#lib/features/progress/ProgressReading.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { PROGRESS_PAGE_SIZE } from '#lib/utils/PROGRESS_PAGE_SIZE.ts';
+import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { DROPPED_AT } from '#mocks/data/users/DROPPED_AT.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { toProgressReading } from './toProgressReading.ts';
 

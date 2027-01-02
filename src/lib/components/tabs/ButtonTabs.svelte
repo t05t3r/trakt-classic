@@ -1,6 +1,6 @@
 <script lang="ts" generics="K extends string">
-  import { hasShortcutModifier } from '$lib/utils/events/hasShortcutModifier.ts';
-  import { toRovingIndex } from '$lib/utils/events/toRovingIndex.ts';
+  import { hasShortcutModifier } from '#lib/utils/events/hasShortcutModifier.ts';
+  import { toRovingIndex } from '#lib/utils/events/toRovingIndex.ts';
   import type { ButtonTabsProps } from './_internal/ButtonTabsProps.ts';
 
   const { label, tabs, value, onValueChange, children }: ButtonTabsProps<K> =
@@ -71,7 +71,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-button-tabs {
     .button-tab-list {

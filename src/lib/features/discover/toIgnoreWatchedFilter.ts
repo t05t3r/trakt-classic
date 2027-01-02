@@ -1,4 +1,4 @@
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
+import type { FilterParams } from '#lib/requests/models/FilterParams.ts';
 
 export function toIgnoreWatchedFilter(
   hidesWatched: boolean,

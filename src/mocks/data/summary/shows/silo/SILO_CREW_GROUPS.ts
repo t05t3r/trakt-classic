@@ -1,6 +1,6 @@
-import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
-import { crewGroup } from '$mocks/data/people/crewGroup.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
+import type { PeopleGroup } from '#lib/features/summary/PeopleGroup.ts';
+import { crewGroup } from '#mocks/data/people/crewGroup.ts';
+import { ShowSiloPeopleMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 
 export const SILO_CREW_GROUPS: ReadonlyArray<PeopleGroup> = [
   crewGroup({

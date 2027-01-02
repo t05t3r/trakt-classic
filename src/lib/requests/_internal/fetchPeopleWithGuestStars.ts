@@ -1,5 +1,5 @@
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
+import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
 import { crewResponseSchema, peopleResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 import { type ShowPathParams, toShowPath } from './toShowPath.ts';

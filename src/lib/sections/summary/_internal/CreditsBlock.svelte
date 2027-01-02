@@ -1,27 +1,27 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import WatchedShareStat from '$lib/components/stats/WatchedShareStat.svelte';
-  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import CreditPeriods from '$lib/features/people/components/CreditPeriods.svelte';
-  import CreditsList from '$lib/features/people/components/CreditsList.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import WatchedShareStat from '#lib/components/stats/WatchedShareStat.svelte';
+  import WatchedFilterMenu from '#lib/features/filters/WatchedFilterMenu.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import CreditPeriods from '#lib/features/people/components/CreditPeriods.svelte';
+  import CreditsList from '#lib/features/people/components/CreditsList.svelte';
   import {
     CREDIT_SORT,
     type CreditSortBy,
-  } from '$lib/features/people/CREDIT_SORT.ts';
-  import { NO_PERIOD } from '$lib/features/people/creditPeriods.ts';
-  import type { CreditBook } from '$lib/features/people/toCreditBook.ts';
-  import RenderFor from '$lib/guards/RenderFor.svelte';
-  import { MediaTypeSchema } from '$lib/requests/models/MediaType.ts';
-  import OptionsRow from '$lib/sections/subnav/OptionsRow.svelte';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
-  import TitleFilter from '$lib/sections/subnav/TitleFilter.svelte';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-  import { toWatchedItemCount } from '$lib/utils/formatting/number/toWatchedItemCount.ts';
+  } from '#lib/features/people/CREDIT_SORT.ts';
+  import { NO_PERIOD } from '#lib/features/people/creditPeriods.ts';
+  import type { CreditBook } from '#lib/features/people/toCreditBook.ts';
+  import RenderFor from '#lib/guards/RenderFor.svelte';
+  import { MediaTypeSchema } from '#lib/requests/models/MediaType.ts';
+  import OptionsRow from '#lib/sections/subnav/OptionsRow.svelte';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
+  import PanelSortControls from '#lib/sections/subnav/PanelSortControls.svelte';
+  import TitleFilter from '#lib/sections/subnav/TitleFilter.svelte';
+  import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+  import { toWatchedItemCount } from '#lib/utils/formatting/number/toWatchedItemCount.ts';
   import type { CreditsBlockProps } from './CreditsBlockProps.ts';
 
   const SORT_LABELS: Readonly<Record<CreditSortBy, () => string>> = {

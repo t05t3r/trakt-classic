@@ -1,7 +1,7 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MattDamonMovieCreditsMappedMock } from '$mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MattDamonMovieCreditsMappedMock } from '#mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
 
 type CreditOfParams =
   & Partial<Pick<PersonCredit, 'characters' | 'jobs' | 'episodeCount'>>

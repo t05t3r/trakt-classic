@@ -1,4 +1,4 @@
-import { avatarImage } from '$test/beds/media/avatarImage.ts';
+import { avatarImage } from '#test/beds/media/avatarImage.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import RingedAvatar from './RingedAvatar.svelte';

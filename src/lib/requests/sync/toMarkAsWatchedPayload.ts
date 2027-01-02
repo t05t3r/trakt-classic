@@ -1,5 +1,5 @@
-import type { MarkAsWatchedAt } from '$lib/models/MarkAsWatchedAt.ts';
-import type { ExtendedMediaStoreProps } from '$lib/models/MediaStoreProps.ts';
+import type { MarkAsWatchedAt } from '#lib/models/MarkAsWatchedAt.ts';
+import type { ExtendedMediaStoreProps } from '#lib/models/MediaStoreProps.ts';
 
 type WatchedPayload = {
   ids: { trakt: number };

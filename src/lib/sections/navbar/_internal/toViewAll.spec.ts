@@ -1,5 +1,5 @@
-import type { SuggestionsValues } from '$lib/features/search/stores/useSearchSuggestions.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import type { SuggestionsValues } from '#lib/features/search/stores/useSearchSuggestions.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { toViewAll } from './toViewAll.ts';
 

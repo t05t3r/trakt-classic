@@ -1,23 +1,23 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
-  import MineLists from '$lib/features/lists/components/MineLists.svelte';
-  import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
-  import TitleListsEmpty from '$lib/features/lists/components/TitleListsEmpty.svelte';
-  import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
-  import { useLatePick } from '$lib/features/view-params/stores/useLatePick.ts';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListRowsFrame from '#lib/features/lists/components/ListRowsFrame.svelte';
+  import MineLists from '#lib/features/lists/components/MineLists.svelte';
+  import TitleListRow from '#lib/features/lists/components/TitleListRow.svelte';
+  import TitleListsEmpty from '#lib/features/lists/components/TitleListsEmpty.svelte';
+  import { TITLE_LISTS_TYPE_LABELS } from '#lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
+  import { useLatePick } from '#lib/features/view-params/stores/useLatePick.ts';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
   import {
     type BlockListsType,
     BlockListsTypeSchema,
-  } from '$lib/requests/models/TitleListsType.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
+  } from '#lib/requests/models/TitleListsType.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
   import type { ListsByType } from '../_internal/ListsByType.ts';
   import type { ListsBlockProps } from './ListsBlockProps.ts';
 

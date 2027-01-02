@@ -1,5 +1,5 @@
-import type { EpisodeSquare } from '$lib/features/progress/stores/useEpisodeSquares.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import type { EpisodeSquare } from '#lib/features/progress/stores/useEpisodeSquares.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 
 export type EpisodeHoverCardProps = {
   show: ShowEntry;

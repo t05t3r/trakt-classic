@@ -1,7 +1,7 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { isUnsettled } from './isUnsettled.ts';
 

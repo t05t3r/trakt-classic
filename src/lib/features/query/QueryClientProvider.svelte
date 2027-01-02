@@ -1,6 +1,6 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
-  import { iffy } from "$lib/utils/function/iffy";
+  import { iffy } from "#lib/utils/function/iffy.ts";
   import type { QueryClient } from "@tanstack/query-core";
   import { onMount, type Snippet } from 'svelte';
   import { setQueryClient } from "./_internal/queryClientContext";

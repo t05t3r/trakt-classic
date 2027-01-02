@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
-  import SubnavToolbarHost from '$test/beds/subnav/SubnavToolbarHost.svelte';
+  import ToolbarFilterBand from '#lib/sections/lists/ToolbarFilterBand.svelte';
+  import SubnavToolbarHost from '#test/beds/subnav/SubnavToolbarHost.svelte';
 
   type ToolbarFilterBandHostProps = { filter: string | null };
 

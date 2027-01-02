@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import {
     type CreditPeriod,
     NO_PERIOD,
     toPeriodColors,
     toPeriodEnd,
     toPeriodValue,
-  } from '$lib/features/people/creditPeriods.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { clampedShare } from '$lib/utils/number/clampedShare.ts';
+  } from '#lib/features/people/creditPeriods.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { clampedShare } from '#lib/utils/number/clampedShare.ts';
   import type { CreditPeriodsProps } from './_internal/CreditPeriodsProps.ts';
 
   const { periods, selected, hasHints, onPress }: CreditPeriodsProps = $props();
@@ -73,7 +73,7 @@
 </ul>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-credit-periods {
     margin: var(--ni-0);

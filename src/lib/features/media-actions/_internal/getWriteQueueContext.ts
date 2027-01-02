@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { getContext } from 'svelte';
 import type { WriteQueue } from './createWriteQueue.ts';
 import { WRITE_QUEUE_CONTEXT_KEY } from './WRITE_QUEUE_CONTEXT_KEY.ts';

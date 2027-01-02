@@ -1,11 +1,11 @@
 <script lang="ts">
-  import CaptionDateTag from '$lib/components/badges/CaptionDateTag.svelte';
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
-  import { toEpisodeScreenshot } from '$lib/features/media-card/toEpisodeScreenshot.ts';
-  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-  import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
-  import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
+  import CaptionDateTag from '#lib/components/badges/CaptionDateTag.svelte';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import EpisodeTypeTag from '#lib/components/badges/EpisodeTypeTag.svelte';
+  import { toEpisodeScreenshot } from '#lib/features/media-card/toEpisodeScreenshot.ts';
+  import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+  import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
+  import { toEpisodeRuntime } from '#lib/utils/media/toEpisodeRuntime.ts';
   import type { EpisodeFanartCardProps } from './EpisodeFanartCardProps.ts';
   import MediaFanartCard from './MediaFanartCard.svelte';
 

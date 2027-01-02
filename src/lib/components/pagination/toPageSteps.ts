@@ -1,6 +1,6 @@
 import type { Pathname } from '$app/types';
-import * as m from '$lib/features/i18n/messages.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
 import type { PrevNextNavProps } from './PrevNextNavProps.ts';
 
 type PageStepsParams = {

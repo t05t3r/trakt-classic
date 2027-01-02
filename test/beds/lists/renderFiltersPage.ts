@@ -1,13 +1,13 @@
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { filtersPath } from '$test/beds/lists/filtersPath.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import { ITEM_ID } from '#lib/features/view-params/ITEM_ID.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { filtersPath } from '#test/beds/lists/filtersPath.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { followNavigations } from '#test/beds/url/followNavigations.svelte.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import type { Component } from 'svelte';
 
 type RenderFiltersPageParams =

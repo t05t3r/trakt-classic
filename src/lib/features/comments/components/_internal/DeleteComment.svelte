@@ -1,10 +1,10 @@
 <script lang="ts">
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
-  import { isDeleteBlocked } from '$lib/features/comments/_internal/isDeleteBlocked.ts';
-  import { replyCounts } from '$lib/features/comments/_internal/replyCounts.ts';
-  import { ConfirmationType } from '$lib/features/confirmation/models/ConfirmationType.ts';
-  import { useConfirm } from '$lib/features/confirmation/useConfirm.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
+  import { isDeleteBlocked } from '#lib/features/comments/_internal/isDeleteBlocked.ts';
+  import { replyCounts } from '#lib/features/comments/_internal/replyCounts.ts';
+  import { ConfirmationType } from '#lib/features/confirmation/models/ConfirmationType.ts';
+  import { useConfirm } from '#lib/features/confirmation/useConfirm.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconTrash from '@tabler/icons-svelte/icons/trash';
   import type { DeleteCommentProps } from './DeleteCommentProps.ts';
 

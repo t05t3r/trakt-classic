@@ -1,20 +1,20 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import SectionError from '$lib/components/feedback/SectionError.svelte';
-  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
-  import PrevNextNav from '$lib/components/pagination/PrevNextNav.svelte';
-  import type { StepLink } from '$lib/components/pagination/StepLink.ts';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import { useCalendarWeek } from '$lib/features/calendar/stores/useCalendarWeek.ts';
-  import { useWatchedFilter } from '$lib/features/filters/stores/useWatchedFilter.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import SidenavFrame from '$lib/sections/sidenav/SidenavFrame.svelte';
-  import SidenavNav from '$lib/sections/sidenav/SidenavNav.svelte';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { splitBold } from '$lib/utils/string/splitBold.ts';
-  import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import SectionError from '#lib/components/feedback/SectionError.svelte';
+  import { createCellRetention } from '#lib/components/menus/createCellRetention.svelte.ts';
+  import PrevNextNav from '#lib/components/pagination/PrevNextNav.svelte';
+  import type { StepLink } from '#lib/components/pagination/StepLink.ts';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import { useCalendarWeek } from '#lib/features/calendar/stores/useCalendarWeek.ts';
+  import { useWatchedFilter } from '#lib/features/filters/stores/useWatchedFilter.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import SidenavFrame from '#lib/sections/sidenav/SidenavFrame.svelte';
+  import SidenavNav from '#lib/sections/sidenav/SidenavNav.svelte';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+  import { splitBold } from '#lib/utils/string/splitBold.ts';
+  import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { calendarNavGroups } from './_internal/calendarNavGroups.ts';
   import { toCountLine } from './_internal/toCountLine.ts';
   import CalendarDay from './CalendarDay.svelte';
@@ -111,7 +111,7 @@
 </SidenavFrame>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // Names the section to a screen reader until the count line, which the page shows, does.
   .calendar-section-name {

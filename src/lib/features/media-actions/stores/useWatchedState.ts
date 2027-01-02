@@ -1,13 +1,13 @@
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
 import type {
   ExtendedMediaStoreProps,
   SeasonMedia,
-} from '$lib/models/MediaStoreProps.ts';
-import { getLatestDate } from '$lib/utils/date/getLatestDate.ts';
-import { countWatchedEpisodes } from '$lib/utils/media/countWatchedEpisodes.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+} from '#lib/models/MediaStoreProps.ts';
+import { getLatestDate } from '#lib/utils/date/getLatestDate.ts';
+import { countWatchedEpisodes } from '#lib/utils/media/countWatchedEpisodes.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 import {
   combineLatest,
   distinctUntilChanged,

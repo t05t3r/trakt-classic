@@ -1,5 +1,5 @@
-import type { CommentWithReactions } from '$mocks/data/comments/CommentWithReactions.ts';
-import { UserProfileHarryResponseMock } from '$mocks/data/users/response/UserProfileHarryResponseMock.ts';
+import type { CommentWithReactions } from '#mocks/data/comments/CommentWithReactions.ts';
+import { UserProfileHarryResponseMock } from '#mocks/data/users/response/UserProfileHarryResponseMock.ts';
 
 export const ShowSiloCommentsResponseMock: CommentWithReactions[] = [
   {

@@ -1,5 +1,5 @@
-import { useListLike } from '$lib/features/media-actions/stores/useListLike.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import { useListLike } from '#lib/features/media-actions/stores/useListLike.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import { renderOwnMark } from './_internal/renderOwnMark.ts';
 
 // Resolves once the liked Lists read has settled, known or failed; `readCount` moves the read count.

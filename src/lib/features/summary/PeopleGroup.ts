@@ -1,4 +1,4 @@
-import type { CrewMember } from '$lib/requests/models/MediaCrew.ts';
+import type { CrewMember } from '#lib/requests/models/MediaCrew.ts';
 
 export type TitlePerson = Readonly<{
   key: string;

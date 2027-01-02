@@ -1,13 +1,13 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
 import type {
   EpisodeProgress,
   SeasonProgress,
-} from '$lib/requests/models/ShowProgressDetail.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
-import { showSeasonEpisodesQuery } from '$lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
-import { indexByNumber } from '$lib/utils/media/indexByNumber.ts';
+} from '#lib/requests/models/ShowProgressDetail.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
+import { showSeasonEpisodesQuery } from '#lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
+import { indexByNumber } from '#lib/utils/media/indexByNumber.ts';
 import { combineLatest, type Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 

@@ -1,8 +1,8 @@
-import { SearchTypeSchema } from '$lib/requests/models/SearchType.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
-import { parseJsonWith } from '$lib/utils/json/parseJsonWith.ts';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { getOrCreateContext } from '$lib/utils/store/getOrCreateContext.ts';
+import { SearchTypeSchema } from '#lib/requests/models/SearchType.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
+import { parseJsonWith } from '#lib/utils/json/parseJsonWith.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { getOrCreateContext } from '#lib/utils/store/getOrCreateContext.ts';
 import { BehaviorSubject } from 'rxjs';
 import { z } from 'zod';
 import { toRecentSearchKey } from '../toRecentSearchKey.ts';

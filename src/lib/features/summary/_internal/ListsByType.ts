@@ -1,5 +1,5 @@
-import type { ListsType } from '$lib/requests/models/ListsType.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import type { ListsType } from '#lib/requests/models/ListsType.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 
 export type ListsByType = Readonly<
   Record<

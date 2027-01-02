@@ -1,7 +1,7 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { countStat } from '$test/beds/stats/countStat.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { countStat } from '#test/beds/stats/countStat.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import WatchedShareStat from './WatchedShareStat.svelte';

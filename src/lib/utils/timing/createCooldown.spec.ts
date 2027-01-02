@@ -1,5 +1,5 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
 import { describe, expect, it } from 'vitest';
 import { createCooldown } from './createCooldown.ts';
 

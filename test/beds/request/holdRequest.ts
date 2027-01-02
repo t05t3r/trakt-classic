@@ -1,5 +1,5 @@
-import { server } from '$mocks/server.ts';
-import { holdResponse } from '$test/beds/request/holdResponse.ts';
+import { server } from '#mocks/server.ts';
+import { holdResponse } from '#test/beds/request/holdResponse.ts';
 import { http, type HttpResponseResolver } from 'msw';
 
 type HoldRequestParams = {

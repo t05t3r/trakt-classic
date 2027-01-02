@@ -1,9 +1,9 @@
-import type { EpisodeStats } from '$lib/requests/models/EpisodeStats.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
-import { movieStatsQuery } from '$lib/requests/queries/movies/movieStatsQuery.ts';
-import { showSeasonStatsQuery } from '$lib/requests/queries/shows/showSeasonStatsQuery.ts';
-import { showStatsQuery } from '$lib/requests/queries/shows/showStatsQuery.ts';
+import type { EpisodeStats } from '#lib/requests/models/EpisodeStats.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import { episodeStatsQuery } from '#lib/requests/queries/episode/episodeStatsQuery.ts';
+import { movieStatsQuery } from '#lib/requests/queries/movies/movieStatsQuery.ts';
+import { showSeasonStatsQuery } from '#lib/requests/queries/shows/showSeasonStatsQuery.ts';
+import { showStatsQuery } from '#lib/requests/queries/shows/showStatsQuery.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { type Observable, switchMap } from 'rxjs';
 import { ofAddressType } from './ofAddressType.ts';

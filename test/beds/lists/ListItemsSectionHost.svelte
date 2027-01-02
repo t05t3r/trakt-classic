@@ -1,15 +1,15 @@
 <script lang="ts">
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import ListItemsSection from '$lib/sections/lists/ListItemsSection.svelte';
-  import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-  import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
-  import MenuHost from '$test/beds/menus/MenuHost.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import DividedPosterGrid from '#lib/components/media/DividedPosterGrid.svelte';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import ListItemsSection from '#lib/sections/lists/ListItemsSection.svelte';
+  import SubnavToolbar from '#lib/sections/subnav/SubnavToolbar.svelte';
+  import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+  import { WATCHLIST_PATH } from '#mocks/data/users/WATCHLIST_PATH.ts';
+  import MenuHost from '#test/beds/menus/MenuHost.svelte';
 
   type Entry = Readonly<{
     id: number;

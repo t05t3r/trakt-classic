@@ -1,11 +1,11 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-  import ShareButton from '$lib/features/share/components/ShareButton.svelte';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+  import ShareButton from '#lib/features/share/components/ShareButton.svelte';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconLayoutList from '@tabler/icons-svelte/icons/layout-list';
 
   const { href, name, progress }: {
@@ -40,7 +40,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-row-actions {
     display: flex;

@@ -1,43 +1,43 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import MineLists from '$lib/features/lists/components/MineLists.svelte';
-  import TitleListRow from '$lib/features/lists/components/TitleListRow.svelte';
-  import TitleListsEmpty from '$lib/features/lists/components/TitleListsEmpty.svelte';
-  import { sortMediaLists } from '$lib/features/lists/sortMediaLists.ts';
-  import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import MineLists from '#lib/features/lists/components/MineLists.svelte';
+  import TitleListRow from '#lib/features/lists/components/TitleListRow.svelte';
+  import TitleListsEmpty from '#lib/features/lists/components/TitleListsEmpty.svelte';
+  import { sortMediaLists } from '#lib/features/lists/sortMediaLists.ts';
+  import { TITLE_LISTS_TYPE_LABELS } from '#lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
   import {
     type MediaListsReading,
     useMediaListsPage,
-  } from '$lib/features/summary/stores/useMediaListsPage.ts';
-  import { useTitle } from '$lib/features/summary/stores/useTitle.ts';
+  } from '#lib/features/summary/stores/useMediaListsPage.ts';
+  import { useTitle } from '#lib/features/summary/stores/useTitle.ts';
   import {
     type MediaListsSort,
     MediaListsSortSchema,
-  } from '$lib/requests/models/MediaListsSort.ts';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+  } from '#lib/requests/models/MediaListsSort.ts';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+  import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
   import {
     type TitleListsType,
     TitleListsTypeSchema,
-  } from '$lib/requests/models/TitleListsType.ts';
+  } from '#lib/requests/models/TitleListsType.ts';
   import {
     type HeldReading,
     holdShownReading,
-  } from '$lib/sections/lists/holdShownReading.ts';
-  import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import { toHeldPages } from '$lib/sections/lists/toHeldPages.ts';
-  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { DEFAULT_MEDIA_LISTS_SORT } from '$lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  } from '#lib/sections/lists/holdShownReading.ts';
+  import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
+  import { toHeldPages } from '#lib/sections/lists/toHeldPages.ts';
+  import ListRowsFrame from '#lib/features/lists/components/ListRowsFrame.svelte';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
+  import SubnavToolbar from '#lib/sections/subnav/SubnavToolbar.svelte';
+  import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { DEFAULT_MEDIA_LISTS_SORT } from '#lib/utils/url/DEFAULT_MEDIA_LISTS_SORT.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import type { Snippet } from 'svelte';
   import PagedColumn from './_internal/PagedColumn.svelte';
   import TitleSubPage from './_internal/TitleSubPage.svelte';

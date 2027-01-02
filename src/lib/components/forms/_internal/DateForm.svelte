@@ -1,6 +1,6 @@
 <script lang="ts">
-  import AccentButton from '$lib/components/buttons/AccentButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import AccentButton from '#lib/components/buttons/AccentButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import type { DateFormProps } from './DateFormProps.ts';
 
   const {
@@ -29,7 +29,7 @@
 </form>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-date-form {
     padding-block: var(--popover-padding-block);

@@ -1,4 +1,4 @@
-import { ActivityHistoryMappedMock } from '$mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
+import { ActivityHistoryMappedMock } from '#mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   type RecentlyWatchedCard,

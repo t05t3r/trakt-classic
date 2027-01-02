@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { DiscoverView } from '#lib/requests/models/DiscoverPeriod.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
 import { PERIOD_PHRASES } from './PERIOD_PHRASES.ts';
 import type { PeriodPhraseParams } from './PeriodPhraseParams.ts';
 

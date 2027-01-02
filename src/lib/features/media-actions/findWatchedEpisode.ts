@@ -1,5 +1,5 @@
-import type { WatchedEpisode } from '$lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
+import type { WatchedEpisode } from '#lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
 
 type FindWatchedEpisodeParams = {
   history: UserHistory;

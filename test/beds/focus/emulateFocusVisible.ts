@@ -1,4 +1,4 @@
-import { answerMatches } from '$test/beds/dom/answerMatches.ts';
+import { answerMatches } from '#test/beds/dom/answerMatches.ts';
 import { onTestFinished } from 'vitest';
 
 // Chromium matches `:focus-visible` on focus a key moved, script included, and

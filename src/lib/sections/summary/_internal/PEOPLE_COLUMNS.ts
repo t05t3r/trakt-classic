@@ -1,4 +1,4 @@
-import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
+import type { PosterGridColumns } from '#lib/components/media/PosterGridProps.ts';
 
 export const PEOPLE_COLUMNS = {
   desktop: 7,

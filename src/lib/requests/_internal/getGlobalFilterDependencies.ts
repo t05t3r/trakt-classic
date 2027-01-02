@@ -1,4 +1,4 @@
-import { FILTER_KEYS } from '$lib/features/filters/filterKeys.ts';
+import { FILTER_KEYS } from '#lib/features/filters/filterKeys.ts';
 
 const FILTER_KEY_SET: ReadonlySet<string> = new Set(FILTER_KEYS);
 

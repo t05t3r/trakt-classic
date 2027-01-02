@@ -1,4 +1,4 @@
-import { lookupPendingOverride } from '$test/beds/media-actions/lookupPendingOverride.ts';
+import { lookupPendingOverride } from '#test/beds/media-actions/lookupPendingOverride.ts';
 import { describe, expect, it } from 'vitest';
 import {
   type PendingOverrideKey,

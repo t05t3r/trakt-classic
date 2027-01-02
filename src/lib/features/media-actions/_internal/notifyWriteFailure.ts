@@ -1,4 +1,4 @@
-import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
+import { useToasts } from '#lib/features/action-toast/stores/useToasts.ts';
 import type { WriteStatusWords } from '../WriteStatusWords.ts';
 import { toWriteErrorMessage } from './toWriteErrorMessage.ts';
 

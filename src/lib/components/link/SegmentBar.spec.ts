@@ -1,6 +1,6 @@
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SegmentBar from './SegmentBar.svelte';

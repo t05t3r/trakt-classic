@@ -1,6 +1,6 @@
-import type { ListRef } from '$lib/requests/models/ListRef.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
+import type { ListRef } from '#lib/requests/models/ListRef.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ForeignListSummaryResponseMock } from '#mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
 
 export const FOREIGN_LIST = {
   kind: 'personal',

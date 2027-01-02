@@ -1,4 +1,4 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { holdFallbackFocus } from './holdFallbackFocus.ts';
 

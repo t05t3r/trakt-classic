@@ -1,5 +1,5 @@
-import type { Session } from '$lib/features/auth/models/Session.ts';
-import StoreTestBed from '$test/beds/store/StoreTestBed.svelte';
+import type { Session } from '#lib/features/auth/models/Session.ts';
+import StoreTestBed from '#test/beds/store/StoreTestBed.svelte';
 import { render } from '@testing-library/svelte';
 
 export async function renderRemovableStore<T>(

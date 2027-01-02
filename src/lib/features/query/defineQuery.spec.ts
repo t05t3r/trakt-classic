@@ -1,21 +1,21 @@
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import {
   type PageMeta,
   PaginatableSchemaFactory,
-} from '$lib/requests/models/Paginatable.ts';
-import { setMarker } from '$lib/utils/date/marker.ts';
-import { ITEMS_URL } from '$mocks/data/users/ITEMS_URL.ts';
-import { LIST_ID } from '$mocks/data/users/LIST_ID.ts';
-import { server } from '$mocks/server.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { movieListItem } from '$test/beds/request/movieListItem.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+} from '#lib/requests/models/Paginatable.ts';
+import { setMarker } from '#lib/utils/date/marker.ts';
+import { ITEMS_URL } from '#mocks/data/users/ITEMS_URL.ts';
+import { LIST_ID } from '#mocks/data/users/LIST_ID.ts';
+import { server } from '#mocks/server.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { movieListItem } from '#test/beds/request/movieListItem.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { http, HttpResponse } from 'msw';
 import { filter, firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';

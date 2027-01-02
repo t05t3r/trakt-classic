@@ -1,14 +1,14 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import DropMenu from '$lib/features/media-actions/components/DropMenu.svelte';
-  import { useProgressRowDetail } from '$lib/features/progress/stores/useProgressRowDetail.ts';
-  import { isProgressComplete } from '$lib/utils/media/isProgressComplete.ts';
-  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import DropMenu from '#lib/features/media-actions/components/DropMenu.svelte';
+  import { useProgressRowDetail } from '#lib/features/progress/stores/useProgressRowDetail.ts';
+  import { isProgressComplete } from '#lib/utils/media/isProgressComplete.ts';
+  import { whenInViewport } from '#lib/utils/attachments/whenInViewport.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import ProgressRowCard from './_internal/ProgressRowCard.svelte';
   import LastWatchedPill from './_internal/LastWatchedPill.svelte';
   import PercentageBar from './_internal/PercentageBar.svelte';
@@ -138,7 +138,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-progress-row {
     margin-block-end: var(--gutter-half);

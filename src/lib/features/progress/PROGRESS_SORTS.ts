@@ -1,8 +1,8 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import type {
   SortEntry,
   SortList,
-} from '$lib/features/view-params/stores/useSortParam.ts';
+} from '#lib/features/view-params/stores/useSortParam.ts';
 import type { UpNextSortOption } from '@trakt/api';
 
 type ProgressSort<K extends string> =

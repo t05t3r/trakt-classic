@@ -1,8 +1,8 @@
 <script lang="ts">
-  import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
-  import type { QuickActionsProps } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-  import CardCommunityRating from '$lib/features/media-card/components/CardCommunityRating.svelte';
-  import type { CardCommunityRatingProps } from '$lib/features/media-card/components/CardCommunityRatingProps.ts';
+  import QuickActions from '#lib/features/media-actions/components/QuickActions.svelte';
+  import type { QuickActionsProps } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+  import CardCommunityRating from '#lib/features/media-card/components/CardCommunityRating.svelte';
+  import type { CardCommunityRatingProps } from '#lib/features/media-card/components/CardCommunityRatingProps.ts';
 
   type Card =
     & Pick<QuickActionsProps, 'target' | 'historyId' | 'hasPlay'>

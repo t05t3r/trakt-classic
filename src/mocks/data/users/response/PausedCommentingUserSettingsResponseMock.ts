@@ -1,4 +1,4 @@
-import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
+import { ExtendedUserSettingsResponseMock } from '#mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
 
 export const PausedCommentingUserSettingsResponseMock = {
   ...ExtendedUserSettingsResponseMock,

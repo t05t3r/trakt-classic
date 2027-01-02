@@ -1,4 +1,4 @@
-import { barRuns } from '$test/beds/progress/barRuns.ts';
+import { barRuns } from '#test/beds/progress/barRuns.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import TickProgressBar from './TickProgressBar.svelte';

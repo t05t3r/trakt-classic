@@ -1,10 +1,10 @@
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
-import { captionTag } from '$test/beds/badges/captionTag.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
-import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
+import { captionTag } from '#test/beds/badges/captionTag.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
+import { cardArtOf } from '#test/beds/media/cardArtOf.ts';
 import { screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import SearchPersonCard from './SearchPersonCard.svelte';

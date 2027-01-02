@@ -1,7 +1,7 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowSiloLastEpisodeMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
-import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
-import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowSiloLastEpisodeMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloLastEpisodeMappedMock.ts';
+import { ShowSiloProgressMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloProgressMappedMock.ts';
+import { ShowSiloSeasonEpisodesMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { recentEpisodes } from './recentEpisodes.ts';
 

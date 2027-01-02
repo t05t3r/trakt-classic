@@ -1,10 +1,10 @@
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
-import { server } from '$mocks/server.ts';
-import SignedInPage from '$test/beds/auth/SignedInPage.svelte';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { rateLimited } from '$test/beds/request/rateLimited.ts';
+import { USER_SETTINGS_URL } from '#mocks/data/users/USER_SETTINGS_URL.ts';
+import { server } from '#mocks/server.ts';
+import SignedInPage from '#test/beds/auth/SignedInPage.svelte';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { rateLimited } from '#test/beds/request/rateLimited.ts';
 import { screen, within } from '@testing-library/svelte';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';

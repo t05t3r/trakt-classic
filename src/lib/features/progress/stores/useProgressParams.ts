@@ -1,44 +1,44 @@
 import {
   EYE_STATES,
   type EyeStates,
-} from '$lib/features/filters/EYE_STATES.ts';
+} from '#lib/features/filters/EYE_STATES.ts';
 import {
   type EyeUpdate,
   useWatchedFilter,
-} from '$lib/features/filters/stores/useWatchedFilter.ts';
-import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-import { toProgressFilters } from '$lib/features/progress/_internal/toProgressFilters.ts';
-import { toProgressList } from '$lib/features/progress/_internal/toProgressList.ts';
+} from '#lib/features/filters/stores/useWatchedFilter.ts';
+import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+import { toProgressFilters } from '#lib/features/progress/_internal/toProgressFilters.ts';
+import { toProgressList } from '#lib/features/progress/_internal/toProgressList.ts';
 import {
   PROGRESS_SORTS,
   type ProgressSortBy,
   type ProgressView,
-} from '$lib/features/progress/PROGRESS_SORTS.ts';
-import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
-import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
+} from '#lib/features/progress/PROGRESS_SORTS.ts';
+import type { ProgressFilters } from '#lib/features/progress/ProgressFilters.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { ITEM_ID } from '#lib/features/view-params/ITEM_ID.ts';
+import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
 import {
   type PageParam,
   usePageParam,
-} from '$lib/features/view-params/stores/usePageParam.ts';
+} from '#lib/features/view-params/stores/usePageParam.ts';
 import type {
   SortList,
   SortParam,
-} from '$lib/features/view-params/stores/useSortParam.ts';
+} from '#lib/features/view-params/stores/useSortParam.ts';
 import {
   type TermsParam,
   useTermsParam,
-} from '$lib/features/view-params/stores/useTermsParam.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+} from '#lib/features/view-params/stores/useTermsParam.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import {
   type SortFacts,
   toSortFacts,
-} from '$lib/features/view-params/toSortFacts.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
-import { HIDE_COMPLETED } from '$lib/utils/url/HIDE_COMPLETED.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/features/view-params/toSortFacts.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
+import { flipDirection } from '#lib/utils/sort/flipDirection.ts';
+import { HIDE_COMPLETED } from '#lib/utils/url/HIDE_COMPLETED.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import {
   combineLatest,
   distinctUntilChanged,

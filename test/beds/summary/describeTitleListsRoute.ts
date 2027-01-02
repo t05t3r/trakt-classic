@@ -1,13 +1,13 @@
-import type { TitleListsSegment } from '$lib/requests/models/TitleListsType.ts';
-import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
-import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
+import type { TitleListsSegment } from '#lib/requests/models/TitleListsType.ts';
+import { LIST_RESPONSE } from '#mocks/data/users/LIST_RESPONSE.ts';
+import { SECOND_LIST_RESPONSE } from '#mocks/data/users/SECOND_LIST_RESPONSE.ts';
 import {
   type LayoutsData,
   layoutsData,
-} from '$test/beds/component/layoutsData.ts';
-import { listRowNames } from '$test/beds/lists/listRowNames.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { itLoadsAsTitlePage } from '$test/beds/summary/itLoadsAsTitlePage.ts';
+} from '#test/beds/component/layoutsData.ts';
+import { listRowNames } from '#test/beds/lists/listRowNames.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { itLoadsAsTitlePage } from '#test/beds/summary/itLoadsAsTitlePage.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 

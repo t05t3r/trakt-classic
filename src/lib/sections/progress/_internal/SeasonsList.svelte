@@ -1,8 +1,8 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
   import EpisodeSquares from './EpisodeSquares.svelte';
   import SeasonMenu from './SeasonMenu.svelte';
   import SeasonRow from './SeasonRow.svelte';

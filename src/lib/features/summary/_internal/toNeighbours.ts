@@ -1,7 +1,7 @@
 import type { Pathname } from '$app/types';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { highest } from './highest.ts';
 import { lowest } from './lowest.ts';
 import { nearestNumber } from './nearestNumber.ts';

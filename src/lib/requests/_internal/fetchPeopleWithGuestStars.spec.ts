@@ -1,10 +1,10 @@
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
-import { SILO_PEOPLE_URL } from '$mocks/data/shows/SILO_PEOPLE_URL.ts';
-import { SILO_SUMMARY_URL } from '$mocks/data/shows/SILO_SUMMARY_URL.ts';
-import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
+import { SILO_PEOPLE_URL } from '#mocks/data/shows/SILO_PEOPLE_URL.ts';
+import { SILO_SUMMARY_URL } from '#mocks/data/shows/SILO_SUMMARY_URL.ts';
+import { ShowSiloPeopleResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { server } from '#mocks/server.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { fetchPeopleWithGuestStars } from './fetchPeopleWithGuestStars.ts';

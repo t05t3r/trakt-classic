@@ -1,4 +1,4 @@
-import { api, type ApiParams } from '$lib/requests/api.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
 
 type DeleteCommentParams = { id: number } & ApiParams;
 

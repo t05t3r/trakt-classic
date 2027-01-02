@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
+  import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
   import { EPISODE_TYPE_TEXT } from './EPISODE_TYPE_TEXT.ts';
 
   const { type }: { type: EpisodeType } = $props();
@@ -12,7 +12,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-episode-type-tag {
     @include caption-tag-box;

@@ -1,5 +1,5 @@
-import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
-import { DIRECTIONS } from '$lib/utils/sort/DIRECTIONS.ts';
+import { LIST_SORT } from '#lib/features/lists/LIST_SORT.ts';
+import { DIRECTIONS } from '#lib/utils/sort/DIRECTIONS.ts';
 import { describe, expect, it } from 'vitest';
 import { toListDefaultSort } from './toListDefaultSort.ts';
 

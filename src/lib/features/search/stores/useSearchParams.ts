@@ -1,18 +1,18 @@
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
 import {
   type PageParam,
   usePageParam,
-} from '$lib/features/view-params/stores/usePageParam.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
+} from '#lib/features/view-params/stores/usePageParam.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
+import type { SearchType } from '#lib/requests/models/SearchType.ts';
 import {
   type ApiListsType,
   ApiListsTypeSchema,
-} from '$lib/requests/models/TitleListsType.ts';
-import { DEFAULT_LISTS_TYPE } from '$lib/utils/url/DEFAULT_LISTS_TYPE.ts';
-import { toTermSearch } from '$lib/utils/url/toTermSearch.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/requests/models/TitleListsType.ts';
+import { DEFAULT_LISTS_TYPE } from '#lib/utils/url/DEFAULT_LISTS_TYPE.ts';
+import { toTermSearch } from '#lib/utils/url/toTermSearch.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 import { toTypeWrite } from '../_internal/toTypeWrite.ts';
 

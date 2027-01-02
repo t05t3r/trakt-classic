@@ -1,11 +1,11 @@
-import type { UserSettings } from '$lib/features/auth/queries/currentUserSettingsQuery.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
+import type { UserSettings } from '#lib/features/auth/queries/currentUserSettingsQuery.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
 import {
   type CommentText,
   type CommentWriteTarget,
   useCommentWrite,
-} from '$lib/features/media-actions/stores/useCommentWrite.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+} from '#lib/features/media-actions/stores/useCommentWrite.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import { firstValueFrom } from 'rxjs';
 import { replyCounts } from '../_internal/replyCounts.ts';
 import { writtenComments } from '../_internal/writtenComments.ts';

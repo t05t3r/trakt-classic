@@ -1,6 +1,6 @@
 <script lang="ts">
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
   import IconCornerDownLeft from '@tabler/icons-svelte/icons/corner-down-left';
   import SearchPanelGroup from './SearchPanelGroup.svelte';
   import SearchPanelLink from './SearchPanelLink.svelte';

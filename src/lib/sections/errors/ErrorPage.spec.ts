@@ -1,5 +1,5 @@
-import { follows } from '$test/beds/dom/follows.ts';
-import { stubLocation } from '$test/beds/url/stubLocation.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { stubLocation } from '#test/beds/url/stubLocation.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';

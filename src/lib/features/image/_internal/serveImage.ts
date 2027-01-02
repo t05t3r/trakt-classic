@@ -1,8 +1,8 @@
-import { hasAuthSession } from '$lib/features/auth/hasAuthSession.ts';
-import type { Session } from '$lib/features/auth/models/Session.ts';
-import { createWarnOnce } from '$lib/utils/console/createWarnOnce.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { hasAuthSession } from '#lib/features/auth/hasAuthSession.ts';
+import type { Session } from '#lib/features/auth/models/Session.ts';
+import { createWarnOnce } from '#lib/utils/console/createWarnOnce.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { BRAND_IMAGE_ORIGIN } from '../BRAND_IMAGE_ORIGIN.ts';
 import type { createImageCache } from '../createImageCache.ts';
 import { isBrandPath } from '../isBrandPath.ts';

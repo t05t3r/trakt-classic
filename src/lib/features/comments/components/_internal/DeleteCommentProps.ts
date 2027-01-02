@@ -1,4 +1,4 @@
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import type { CommentCardProps } from './CommentCardProps.ts';
 
 export type DeleteCommentProps =

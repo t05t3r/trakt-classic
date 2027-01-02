@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MediaListsPage from '$lib/sections/summary/MediaListsPage.svelte';
+  import MediaListsPage from '#lib/sections/summary/MediaListsPage.svelte';
   import type { PageProps } from './$types';
 
   const { params }: PageProps = $props();

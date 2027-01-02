@@ -1,6 +1,6 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { controlResize } from '#test/beds/resize/controlResize.ts';
+import { attachTo } from '#test/beds/svelte/attachTo.svelte.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { observeResize } from './observeResize.ts';
 

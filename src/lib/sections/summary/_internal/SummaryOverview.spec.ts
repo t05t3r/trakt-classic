@@ -1,5 +1,5 @@
-import { follows } from '$test/beds/dom/follows.ts';
-import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { paragraphSnippet } from '#test/beds/text/paragraphSnippet.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SummaryOverview from './SummaryOverview.svelte';

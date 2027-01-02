@@ -1,9 +1,9 @@
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import type { WatchedShowProgress } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
-import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
-import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
-import { LATEST_WATCHED_AT } from '$mocks/data/sync/LATEST_WATCHED_AT.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import type { WatchedShowProgress } from '#lib/requests/queries/sync/watchedShowsProgressQuery.ts';
+import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { ShowDevsMappedMock } from '#mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
+import { LATEST_WATCHED_AT } from '#mocks/data/sync/LATEST_WATCHED_AT.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toShowPlays } from './toShowPlays.ts';
 

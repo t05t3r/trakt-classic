@@ -1,8 +1,8 @@
-import type { DateRangeParams } from '$lib/requests/models/DateRangeParams.ts';
-import { addDays } from '$lib/utils/date/addDays.ts';
-import { getEndOfDay } from '$lib/utils/date/getEndOfDay.ts';
-import { getStartOfDay } from '$lib/utils/date/getStartOfDay.ts';
-import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
+import type { DateRangeParams } from '#lib/requests/models/DateRangeParams.ts';
+import { addDays } from '#lib/utils/date/addDays.ts';
+import { getEndOfDay } from '#lib/utils/date/getEndOfDay.ts';
+import { getStartOfDay } from '#lib/utils/date/getStartOfDay.ts';
+import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
 
 type DateRangeSearch = Readonly<
   Record<'start_at' | 'end_at' | 'days', string | null>

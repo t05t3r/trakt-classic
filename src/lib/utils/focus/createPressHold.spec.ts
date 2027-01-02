@@ -1,4 +1,4 @@
-import { createPressHold } from '$lib/utils/focus/createPressHold.ts';
+import { createPressHold } from '#lib/utils/focus/createPressHold.ts';
 import { describe, expect, it } from 'vitest';
 
 const PENDING = () => new Promise<void>(() => undefined);

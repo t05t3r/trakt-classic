@@ -1,6 +1,6 @@
 <script lang="ts">
-  import RatingPopover from '$lib/features/media-actions/components/RatingPopover.svelte';
-  import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
+  import RatingPopover from '#lib/features/media-actions/components/RatingPopover.svelte';
+  import type { RatingStoreProps } from '#lib/features/media-actions/stores/useRating.ts';
   import type { ComponentProps } from 'svelte';
 
   const hostProps: {

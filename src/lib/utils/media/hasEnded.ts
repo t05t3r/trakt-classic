@@ -1,4 +1,4 @@
-import type { MediaStatus } from '$lib/requests/models/MediaStatus.ts';
+import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
 
 /**
  * Statuses that mean a show will not air new episodes. Every other status -

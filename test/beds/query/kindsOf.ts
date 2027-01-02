@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
 import { map, type Observable } from 'rxjs';
 
 export function kindsOf<T>(

@@ -1,4 +1,4 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monitor } from './monitor.ts';
 

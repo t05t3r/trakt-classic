@@ -1,4 +1,4 @@
-import type { UserStats } from '$lib/requests/models/UserStats.ts';
+import type { UserStats } from '#lib/requests/models/UserStats.ts';
 import type { UserStatsResponse } from '@trakt/api';
 
 export function mapToUserStats(response: UserStatsResponse): UserStats {

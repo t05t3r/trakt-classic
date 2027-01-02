@@ -1,4 +1,4 @@
-import { trackMounted } from '$lib/utils/lifecycle/trackMounted.ts';
+import { trackMounted } from '#lib/utils/lifecycle/trackMounted.ts';
 import { getConfirmationContext } from './_internal/getConfirmationContext.ts';
 import type { ConfirmationParams } from './models/ConfirmationParams.ts';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import TextArea from '$lib/components/forms/TextArea.svelte';
+  import TextArea from '#lib/components/forms/TextArea.svelte';
 
   let value = $state('Spoils');
 </script>

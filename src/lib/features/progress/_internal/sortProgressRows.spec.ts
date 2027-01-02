@@ -1,6 +1,6 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
 import { describe, expect, it } from 'vitest';
 import {
   PROGRESS_SORTS,

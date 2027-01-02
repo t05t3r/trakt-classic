@@ -1,12 +1,12 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
-import type { CommentSortType } from '$lib/requests/models/CommentSortType.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import type { CommentsPage } from '$lib/requests/models/CommentsPage.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { mediaCommentsQuery } from '$lib/requests/queries/comments/mediaCommentsQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
+import type { CommentSortType } from '#lib/requests/models/CommentSortType.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import type { CommentsPage } from '#lib/requests/models/CommentsPage.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { mediaCommentsQuery } from '#lib/requests/queries/comments/mediaCommentsQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import {
   distinctUntilChanged,
   map,

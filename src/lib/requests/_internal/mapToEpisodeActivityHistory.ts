@@ -1,4 +1,4 @@
-import type { EpisodeActivityHistory } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+import type { EpisodeActivityHistory } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
 import type { EpisodeActivityHistoryResponse } from '@trakt/api';
 import { mapToEpisodeEntry } from './mapToEpisodeEntry.ts';
 import { mapToShowEntry } from './mapToShowEntry.ts';

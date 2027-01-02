@@ -1,4 +1,4 @@
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
 import { describe, expect, it } from 'vitest';
 import type { TitlePerson } from './PeopleGroup.ts';
 import { toShownPeople } from './toShownPeople.ts';

@@ -1,5 +1,5 @@
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
+import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
 import type { QueryKey } from '@tanstack/query-core';
 import type { WriteStatusWords } from '../WriteStatusWords.ts';
 import type { WriteTask } from './createWriteQueue.ts';

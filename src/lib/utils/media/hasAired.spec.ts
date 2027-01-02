@@ -1,6 +1,6 @@
-import type { MediaStatus } from '$lib/requests/models/MediaStatus.ts';
-import { addDays } from '$lib/utils/date/addDays.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
+import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
+import { addDays } from '#lib/utils/date/addDays.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { hasAired } from './hasAired.ts';
 

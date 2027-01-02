@@ -1,12 +1,12 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { PeopleThisMonthMappedMock } from '$mocks/data/people/mapped/PeopleThisMonthMappedMock.ts';
-import { PEOPLE_THIS_MONTH_URL } from '$mocks/data/people/PEOPLE_THIS_MONTH_URL.ts';
-import { PeopleThisMonthResponseMock } from '$mocks/data/people/response/PeopleThisMonthResponseMock.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { PeopleThisMonthMappedMock } from '#mocks/data/people/mapped/PeopleThisMonthMappedMock.ts';
+import { PEOPLE_THIS_MONTH_URL } from '#mocks/data/people/PEOPLE_THIS_MONTH_URL.ts';
+import { PeopleThisMonthResponseMock } from '#mocks/data/people/response/PeopleThisMonthResponseMock.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { peopleThisMonthQuery } from './peopleThisMonthQuery.ts';
 

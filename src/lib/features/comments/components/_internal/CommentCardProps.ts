@@ -1,7 +1,7 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import type { Snippet } from 'svelte';
-import type { useCommentDelete } from '$lib/features/media-actions/stores/useCommentDelete.ts';
-import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
+import type { useCommentDelete } from '#lib/features/media-actions/stores/useCommentDelete.ts';
+import type { CommentFacts } from '#lib/features/comments/stores/useCommentFacts.ts';
 
 export type CommentCardProps = {
   comment: MediaComment;

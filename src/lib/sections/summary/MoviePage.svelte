@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { useMovie } from '$lib/features/summary/stores/useMovie.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import { useMovie } from '#lib/features/summary/stores/useMovie.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import { toMovieStatsRows } from './_internal/toMovieStatsRows.ts';
   import { toTitleHead } from './_internal/toTitleHead.ts';

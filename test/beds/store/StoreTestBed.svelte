@@ -1,7 +1,7 @@
 <script lang="ts">
-  import TestProvider from "$test/beds/_internal/TestProvider.svelte";
-  import type { Session } from '$lib/features/auth/models/Session.ts';
-  import StoreRunner from "$test/beds/store/_internal/StoreRunner.svelte";
+  import TestProvider from "#test/beds/_internal/TestProvider.svelte";
+  import type { Session } from '#lib/features/auth/models/Session.ts';
+  import StoreRunner from "#test/beds/store/_internal/StoreRunner.svelte";
 
   const {
     run,

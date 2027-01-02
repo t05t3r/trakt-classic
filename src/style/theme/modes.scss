@@ -1,5 +1,5 @@
-@use '$style/scss/mixins/index' as *;
-@use '$style/scss/variables/index' as *;
+@use '../scss/mixins/index.scss' as *;
+@use '../scss/variables/index.scss' as *;
 
 @mixin dark-theme {
   // Match native UI (scrollbars, form controls) to the theme, so the browser

@@ -1,6 +1,6 @@
-import { USER_STATS_URL } from '$mocks/data/users/USER_STATS_URL.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
+import { USER_STATS_URL } from '#mocks/data/users/USER_STATS_URL.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import StatsStrip from './StatsStrip.svelte';

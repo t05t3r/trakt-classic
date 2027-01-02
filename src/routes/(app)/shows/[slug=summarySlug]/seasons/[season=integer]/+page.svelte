@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SeasonPage from '$lib/sections/summary/SeasonPage.svelte';
+  import SeasonPage from '#lib/sections/summary/SeasonPage.svelte';
   import type { PageProps } from './$types';
 
   const { params }: PageProps = $props();

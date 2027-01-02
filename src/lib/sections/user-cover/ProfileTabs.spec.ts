@@ -1,4 +1,4 @@
-import { USER_NAV_LINKS } from '$mocks/data/navigation/USER_NAV_LINKS.ts';
+import { USER_NAV_LINKS } from '#mocks/data/navigation/USER_NAV_LINKS.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ProfileTabs from './ProfileTabs.svelte';

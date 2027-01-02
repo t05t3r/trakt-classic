@@ -1,5 +1,5 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { creditOf } from '$test/beds/people/creditOf.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { creditOf } from '#test/beds/people/creditOf.ts';
 import { describe, expect, it } from 'vitest';
 import { toCreditBook } from './toCreditBook.ts';
 import { toHeroCredit } from './toHeroCredit.ts';

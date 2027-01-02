@@ -1,9 +1,9 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
-import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { ForeignListSummaryMappedMock } from '#mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
+import { OfficialListSummaryMappedMock } from '#mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToSearchSuggestion } from './mapToSearchSuggestion.ts';
 

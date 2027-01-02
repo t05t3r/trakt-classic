@@ -1,9 +1,9 @@
-import { getToken, setToken } from '$lib/features/auth/token.ts';
-import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
-import { isHydrated, setHydrated } from '$lib/utils/hydration/hydration.ts';
-import { throwUncaught } from '$test/beds/errors/throwUncaught.ts';
-import LayoutImagesHost from '$test/beds/hydration/LayoutImagesHost.svelte';
-import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
+import { getToken, setToken } from '#lib/features/auth/token.ts';
+import { createQueryClient } from '#lib/features/query/createQueryClient.ts';
+import { isHydrated, setHydrated } from '#lib/utils/hydration/hydration.ts';
+import { throwUncaught } from '#test/beds/errors/throwUncaught.ts';
+import LayoutImagesHost from '#test/beds/hydration/LayoutImagesHost.svelte';
+import { paragraphSnippet } from '#test/beds/text/paragraphSnippet.ts';
 import { QueryClient } from '@tanstack/query-core';
 import { render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';

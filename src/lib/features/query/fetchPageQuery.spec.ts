@@ -1,9 +1,9 @@
-import { movieSummaryQuery } from '$lib/requests/queries/movies/movieSummaryQuery.ts';
-import { HERETIC_SUMMARY_URL } from '$mocks/data/movies/HERETIC_SUMMARY_URL.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { server } from '$mocks/server.ts';
+import { movieSummaryQuery } from '#lib/requests/queries/movies/movieSummaryQuery.ts';
+import { HERETIC_SUMMARY_URL } from '#mocks/data/movies/HERETIC_SUMMARY_URL.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { server } from '#mocks/server.ts';
 import { http, HttpResponse } from 'msw';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
 import { describe, expect, it } from 'vitest';
 import { createQueryClient } from './createQueryClient.ts';
 import { fetchPageQuery } from './fetchPageQuery.ts';

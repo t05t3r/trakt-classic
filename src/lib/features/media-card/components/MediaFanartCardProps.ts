@@ -1,8 +1,8 @@
-import type { FanartCardProps } from '$lib/components/media/FanartCardProps.ts';
-import type { QuickActionsProps } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type { MediaPosterCardProps } from '$lib/features/media-card/components/MediaPosterCardProps.ts';
-import type { MediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import type { FanartCardProps } from '#lib/components/media/FanartCardProps.ts';
+import type { QuickActionsProps } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import type { MediaPosterCardProps } from '#lib/features/media-card/components/MediaPosterCardProps.ts';
+import type { MediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 import type { Snippet } from 'svelte';
 
 export type MediaFanartCardProps = {

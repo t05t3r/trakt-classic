@@ -1,7 +1,7 @@
-import { MATRIX_SUMMARY_URL } from '$mocks/data/movies/MATRIX_SUMMARY_URL.ts';
-import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import { MATRIX_SUMMARY_URL } from '#mocks/data/movies/MATRIX_SUMMARY_URL.ts';
+import { MovieMatrixResponseMock } from '#mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
+import { server } from '#mocks/server.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import { http, HttpResponse } from 'msw';
 
 // Listed first, so it wins over the catch-all that fails every other Matrix request.

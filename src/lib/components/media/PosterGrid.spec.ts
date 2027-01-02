@@ -1,15 +1,15 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import { posterItem } from '$test/beds/pagination/posterItem.ts';
-import { frameGridColumns } from '$test/beds/media/frameGridColumns.ts';
-import { posterGrid } from '$test/beds/media/posterGrid.ts';
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
-import PosterGridRetentionHost from '$test/beds/media/PosterGridRetentionHost.svelte';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
+import { posterItem } from '#test/beds/pagination/posterItem.ts';
+import { frameGridColumns } from '#test/beds/media/frameGridColumns.ts';
+import { posterGrid } from '#test/beds/media/posterGrid.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
+import PosterGridRetentionHost from '#test/beds/media/PosterGridRetentionHost.svelte';
 import {
   type NumberedPoster,
   numberedPosters,
-} from '$test/beds/pagination/numberedPosters.ts';
-import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
+} from '#test/beds/pagination/numberedPosters.ts';
+import { posterGridColumns } from '#test/beds/media/posterGridColumns.ts';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';

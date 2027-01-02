@@ -1,10 +1,10 @@
-import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { MovieMatrixMappedMock } from '#mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
-import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
+import { emulateHydrated } from '#test/beds/hydration/emulateHydrated.ts';
+import { markImageLoaded } from '#test/beds/image/markImageLoaded.ts';
+import { stubSettledImage } from '#test/beds/image/stubSettledImage.ts';
 import HeroBackdrop from './HeroBackdrop.svelte';
 
 const BACKDROP = MovieMatrixMappedMock.cover.url.full;

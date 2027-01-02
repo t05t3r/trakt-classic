@@ -1,4 +1,4 @@
-import { UserProfileSchema } from '$lib/requests/models/UserProfile.ts';
+import { UserProfileSchema } from '#lib/requests/models/UserProfile.ts';
 import { z } from 'zod';
 import { ImageUrlsSchema } from './ImageUrlsSchema.ts';
 import { ListPrivacySchema } from './ListPrivacy.ts';

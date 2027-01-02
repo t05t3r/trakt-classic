@@ -1,6 +1,6 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { scrollIntoViewAfterTick } from './scrollIntoViewAfterTick.ts';

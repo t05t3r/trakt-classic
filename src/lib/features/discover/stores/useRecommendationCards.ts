@@ -1,21 +1,21 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import {
   type DiscoverCardData,
   toDiscoverCard,
-} from '$lib/features/discover/toDiscoverCard.ts';
-import { toIgnoreWatchedFilter } from '$lib/features/discover/toIgnoreWatchedFilter.ts';
+} from '#lib/features/discover/toDiscoverCard.ts';
+import { toIgnoreWatchedFilter } from '#lib/features/discover/toIgnoreWatchedFilter.ts';
 import {
   type HideTarget,
   useHideRecommendation,
-} from '$lib/features/media-actions/stores/useHideRecommendation.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { recommendedMoviesQuery } from '$lib/requests/queries/recommendations/recommendedMoviesQuery.ts';
-import { recommendedShowsQuery } from '$lib/requests/queries/recommendations/recommendedShowsQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/features/media-actions/stores/useHideRecommendation.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { recommendedMoviesQuery } from '#lib/requests/queries/recommendations/recommendedMoviesQuery.ts';
+import { recommendedShowsQuery } from '#lib/requests/queries/recommendations/recommendedShowsQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
 export type RecommendationCard = Readonly<{

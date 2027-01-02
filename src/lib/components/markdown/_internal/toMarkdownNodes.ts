@@ -1,4 +1,4 @@
-import { isWebUrl } from '$lib/utils/url/isWebUrl.ts';
+import { isWebUrl } from '#lib/utils/url/isWebUrl.ts';
 import type { Token } from 'marked';
 import { hasSpoilerTag } from '../hasSpoilerTag.ts';
 import { MENTION } from '../MENTION.ts';

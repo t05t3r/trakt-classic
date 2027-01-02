@@ -1,27 +1,27 @@
 <script lang="ts">
   import { page } from '$app/state';
   import type { Pathname, RouteId } from '$app/types';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import MediaListRow from '$lib/features/lists/components/MediaListRow.svelte';
-  import { useBuiltInListRows } from '$lib/features/lists/stores/useBuiltInListRows.ts';
-  import { useLikedLists } from '$lib/features/lists/stores/useLikedLists.ts';
-  import { toListLinks } from '$lib/features/lists/toListLinks.ts';
-  import { useCollaborationLists } from '$lib/features/media-actions/stores/useCollaborationLists.ts';
-  import { usePersonalLists } from '$lib/features/media-actions/stores/usePersonalLists.ts';
-  import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
-  import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
-  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import { firstPanelControl } from '$lib/sections/subnav/firstPanelControl.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import MediaListRow from '#lib/features/lists/components/MediaListRow.svelte';
+  import { useBuiltInListRows } from '#lib/features/lists/stores/useBuiltInListRows.ts';
+  import { useLikedLists } from '#lib/features/lists/stores/useLikedLists.ts';
+  import { toListLinks } from '#lib/features/lists/toListLinks.ts';
+  import { useCollaborationLists } from '#lib/features/media-actions/stores/useCollaborationLists.ts';
+  import { usePersonalLists } from '#lib/features/media-actions/stores/usePersonalLists.ts';
+  import { toKnownFigure } from '#lib/features/query/toKnownFigure.ts';
+  import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import UserCoverPage from '#lib/sections/layout/UserCoverPage.svelte';
+  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
+  import SubnavToolbar from '#lib/sections/subnav/SubnavToolbar.svelte';
+  import { firstPanelControl } from '#lib/sections/subnav/firstPanelControl.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
-  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
+  import ListRowsFrame from '#lib/features/lists/components/ListRowsFrame.svelte';
   import type { Observable } from 'rxjs';
   import type { ListsIndexPageProps, ListsIndexView } from './ListsIndexPageProps.ts';
   import ListsIndexRows from './ListsIndexRows.svelte';
@@ -171,7 +171,7 @@
 </UserCoverPage>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-lists-index-page {
     @include section-surface;

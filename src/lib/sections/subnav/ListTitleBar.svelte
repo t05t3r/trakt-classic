@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import SectionHeader from '$lib/components/headers/SectionHeader.svelte';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import SectionHeader from '#lib/components/headers/SectionHeader.svelte';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import type { ListTitleBarProps } from './ListTitleBarProps.ts';
 
   const { title, href, titleId }: ListTitleBarProps = $props();
@@ -23,7 +23,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-title-bar {
     padding-block: var(--ni-4) var(--ni-6);

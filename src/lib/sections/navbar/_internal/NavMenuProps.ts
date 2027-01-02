@@ -1,4 +1,4 @@
-import type { NavItem } from '$lib/features/navigation/topNavItems.ts';
+import type { NavItem } from '#lib/features/navigation/topNavItems.ts';
 import type { Snippet } from 'svelte';
 
 export type NavMenuRow = {

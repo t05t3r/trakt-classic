@@ -1,8 +1,8 @@
-import { RecommendedMoviesMappedMock } from '$mocks/data/recommendations/mapped/RecommendedMoviesMappedMock.ts';
-import { RecommendedMoviesResponseMock } from '$mocks/data/recommendations/response/RecommendedMoviesResponseMock.ts';
-import { RECOMMENDED_MOVIES_URL } from '$mocks/data/recommendations/RECOMMENDED_MOVIES_URL.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { describeRecommendedQuery } from '$test/beds/query/describeRecommendedQuery.ts';
+import { RecommendedMoviesMappedMock } from '#mocks/data/recommendations/mapped/RecommendedMoviesMappedMock.ts';
+import { RecommendedMoviesResponseMock } from '#mocks/data/recommendations/response/RecommendedMoviesResponseMock.ts';
+import { RECOMMENDED_MOVIES_URL } from '#mocks/data/recommendations/RECOMMENDED_MOVIES_URL.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { describeRecommendedQuery } from '#test/beds/query/describeRecommendedQuery.ts';
 import { recommendedMoviesQuery } from './recommendedMoviesQuery.ts';
 
 describeRecommendedQuery({

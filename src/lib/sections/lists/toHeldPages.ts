@@ -1,5 +1,5 @@
-import type { HeldReading } from '$lib/sections/lists/holdShownReading.ts';
-import type { ListItemsSectionReading } from '$lib/sections/lists/ListItemsSectionProps.ts';
+import type { HeldReading } from '#lib/sections/lists/holdShownReading.ts';
+import type { ListItemsSectionReading } from '#lib/sections/lists/ListItemsSectionProps.ts';
 
 type Reading = ListItemsSectionReading<unknown>;
 

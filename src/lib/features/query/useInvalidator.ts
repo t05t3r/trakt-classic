@@ -2,10 +2,10 @@ import { browser } from '$app/environment';
 import {
   InvalidateAction,
   type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
-import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
-import { setMarker } from '$lib/utils/date/marker.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+} from '#lib/requests/models/InvalidateAction.ts';
+import { useQueryClient } from '#lib/features/query/_internal/queryClientContext.ts';
+import { setMarker } from '#lib/utils/date/marker.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import type {
   Query,
   QueryCache,

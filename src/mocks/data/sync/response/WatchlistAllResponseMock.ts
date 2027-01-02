@@ -1,8 +1,8 @@
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
-import { ShowSiloMinimalResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
-import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { MovieMatrixResponseMock } from '#mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
+import { ShowSiloMinimalResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
+import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 
 const SILO_SEASON_1 = assertDefined(ShowSiloSeasonsResponseMock.at(0));
 

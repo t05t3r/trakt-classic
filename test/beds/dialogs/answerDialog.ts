@@ -1,4 +1,4 @@
-import { bodyUnlocked } from '$test/beds/scroll-lock/bodyUnlocked.ts';
+import { bodyUnlocked } from '#test/beds/scroll-lock/bodyUnlocked.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';

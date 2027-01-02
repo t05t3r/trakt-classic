@@ -1,4 +1,4 @@
-import type { HideTarget } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
+import type { HideTarget } from '#lib/features/media-actions/stores/useHideRecommendation.ts';
 import type { Snippet } from 'svelte';
 
 export type QuickActionsTarget =

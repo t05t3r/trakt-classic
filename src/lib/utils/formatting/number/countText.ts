@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { Locale } from '$lib/paraglide/runtime.js';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { Locale } from '#lib/paraglide/runtime.js';
 import { toGroupedNumber } from './toGroupedNumber.ts';
 
 export type CountUnit =

@@ -1,4 +1,4 @@
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 
 // The API can list a member more than once, each time with other texts, such as jobs.
 export function mergeMembers<

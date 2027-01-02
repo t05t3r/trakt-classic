@@ -1,19 +1,19 @@
 <script lang="ts">
-  import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
-  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
-  import RatingGridCard from '$lib/features/ratings/components/RatingGridCard.svelte';
+  import DividedPosterGrid from '#lib/components/media/DividedPosterGrid.svelte';
+  import { toEmptyViewText } from '#lib/features/filters/toEmptyViewText.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toKnownItemCount } from '#lib/features/paging/toKnownItemCount.ts';
+  import RatingGridCard from '#lib/features/ratings/components/RatingGridCard.svelte';
   import {
     type RatingsItemsValues,
     useRatingsItems,
-  } from '$lib/features/ratings/stores/useRatingsItems.ts';
-  import { useRatingsParams } from '$lib/features/ratings/stores/useRatingsParams.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
-  import RatingsToolbar from '$lib/sections/subnav/RatingsToolbar.svelte';
-  import { useDividers } from '$lib/stores/useDividers.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  } from '#lib/features/ratings/stores/useRatingsItems.ts';
+  import { useRatingsParams } from '#lib/features/ratings/stores/useRatingsParams.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import ListItemsPage from '#lib/sections/lists/ListItemsPage.svelte';
+  import RatingsToolbar from '#lib/sections/subnav/RatingsToolbar.svelte';
+  import { useDividers } from '#lib/stores/useDividers.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import { combineLatest } from 'rxjs';
 
   const { filters }: { filters: string } = $props();

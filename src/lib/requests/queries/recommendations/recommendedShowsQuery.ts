@@ -1,19 +1,19 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { LimitParams } from '$lib/requests/models/LimitParams.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { getGlobalFilterDependencies } from '#lib/requests/_internal/getGlobalFilterDependencies.ts';
+import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
+import type { FilterParams } from '#lib/requests/models/FilterParams.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { LimitParams } from '#lib/requests/models/LimitParams.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { z } from 'zod';
-import { getRecommendedSearchParams } from '$lib/requests/_internal/getRecommendedSearchParams.ts';
-import { SHOW_DISCOVER_INVALIDATIONS } from '$lib/requests/_internal/SHOW_DISCOVER_INVALIDATIONS.ts';
-import { mapToRecommendationSource } from '$lib/requests/_internal/mapToRecommendationSource.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { RecommendationSourceSchema } from '$lib/requests/models/RecommendationSource.ts';
-import { RecommendationsShowResponseSchema } from '$lib/requests/models/RecommendationsResponse.ts';
-import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
+import { getRecommendedSearchParams } from '#lib/requests/_internal/getRecommendedSearchParams.ts';
+import { SHOW_DISCOVER_INVALIDATIONS } from '#lib/requests/_internal/SHOW_DISCOVER_INVALIDATIONS.ts';
+import { mapToRecommendationSource } from '#lib/requests/_internal/mapToRecommendationSource.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { RecommendationSourceSchema } from '#lib/requests/models/RecommendationSource.ts';
+import { RecommendationsShowResponseSchema } from '#lib/requests/models/RecommendationsResponse.ts';
+import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
 
 const RecommendedShowSchema = ShowEntrySchema.extend({
   sources: z.array(RecommendationSourceSchema),

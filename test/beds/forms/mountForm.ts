@@ -1,4 +1,4 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { vi } from 'vitest';
 
 export function mountForm() {

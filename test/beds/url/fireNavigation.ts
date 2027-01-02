@@ -2,9 +2,9 @@ import type { RouteId } from '$app/types';
 import {
   fireHook,
   type NavigationHook,
-} from '$test/beds/url/_internal/fireHook.ts';
-import { navigationTargetOf } from '$test/beds/url/_internal/navigationTargetOf.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+} from '#test/beds/url/_internal/fireHook.ts';
+import { navigationTargetOf } from '#test/beds/url/_internal/navigationTargetOf.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import type { NavigationTarget } from '@sveltejs/kit';
 
 type FiredType = 'goto' | 'link' | 'popstate';

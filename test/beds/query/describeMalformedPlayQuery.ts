@@ -1,6 +1,6 @@
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 
 type PlayRow = { id: number };

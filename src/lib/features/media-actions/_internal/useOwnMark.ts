@@ -1,7 +1,7 @@
-import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import { distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 import type { WriteTask } from './createWriteQueue.ts';

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ActionButton from '$lib/components/buttons/ActionButton.svelte';
-  import ActionSideIcon from '$lib/components/buttons/ActionSideIcon.svelte';
+  import ActionButton from '#lib/components/buttons/ActionButton.svelte';
+  import ActionSideIcon from '#lib/components/buttons/ActionSideIcon.svelte';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';

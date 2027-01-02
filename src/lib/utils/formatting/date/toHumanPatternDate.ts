@@ -1,5 +1,5 @@
-import type { AvailableLocale } from '$lib/features/i18n/index.ts';
-import { isValidDate } from '$lib/utils/date/isValidDate.ts';
+import type { AvailableLocale } from '#lib/features/i18n/index.ts';
+import { isValidDate } from '#lib/utils/date/isValidDate.ts';
 import { format } from 'date-fns/format';
 import { LOCALE_MAP } from './LOCALE_MAP.ts';
 

@@ -1,7 +1,7 @@
-import { expireSession } from '$lib/features/auth/sessionExpired.ts';
-import type { WriteQueue } from '$lib/features/media-actions/_internal/createWriteQueue.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import WriteQueueHost from '$test/beds/media-actions/WriteQueueHost.svelte';
+import { expireSession } from '#lib/features/auth/sessionExpired.ts';
+import type { WriteQueue } from '#lib/features/media-actions/_internal/createWriteQueue.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import WriteQueueHost from '#test/beds/media-actions/WriteQueueHost.svelte';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';

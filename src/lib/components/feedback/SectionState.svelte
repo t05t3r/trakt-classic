@@ -1,5 +1,5 @@
 <script lang="ts" generics="T">
-  import SectionHeader from '$lib/components/headers/SectionHeader.svelte';
+  import SectionHeader from '#lib/components/headers/SectionHeader.svelte';
   import StatusBody from './_internal/StatusBody.svelte';
   import EmptyState from './EmptyState.svelte';
   import { isBoxStatus } from './isBoxStatus.ts';
@@ -60,7 +60,7 @@
 </section>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-section-state {
     @include no-focus-ring;

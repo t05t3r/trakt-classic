@@ -1,8 +1,8 @@
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { buttonSnippet } from '#test/beds/buttons/buttonSnippet.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import { controlledBy } from '#test/beds/dom/controlledBy.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import OptionsRow from './OptionsRow.svelte';

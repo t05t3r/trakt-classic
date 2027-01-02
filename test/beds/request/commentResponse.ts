@@ -1,4 +1,4 @@
-import { VIEWER_ID } from '$mocks/data/users/VIEWER_ID.ts';
+import { VIEWER_ID } from '#mocks/data/users/VIEWER_ID.ts';
 import type { CommentResponse } from '@trakt/api';
 
 export type CommentVariant =

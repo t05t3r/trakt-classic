@@ -1,31 +1,31 @@
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import type { CalendarView } from '$lib/requests/models/CalendarTab.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import type { CalendarView } from '#lib/requests/models/CalendarTab.ts';
 import type {
   DiscoverPeriod,
   DiscoverView,
-} from '$lib/requests/models/DiscoverPeriod.ts';
-import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
-import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
-import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
-import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
-import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
-import type { ProgressSortBy } from '$lib/features/progress/PROGRESS_SORTS.ts';
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import { isListRef } from '$lib/requests/models/isListRef.ts';
-import type { CreditOrigin } from '$lib/requests/models/CreditOrigin.ts';
+} from '#lib/requests/models/DiscoverPeriod.ts';
+import type { LandingError } from '#lib/features/auth/models/LandingError.ts';
+import type { HistoryItem } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
+import type { HistoryType } from '#lib/features/history/HISTORY_TYPES.ts';
+import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+import type { RatingFilter } from '#lib/features/media-actions/RATING_VALUES.ts';
+import type { RatingsTypeFilter } from '#lib/features/ratings/RATINGS_TYPES.ts';
+import type { ProgressSortBy } from '#lib/features/progress/PROGRESS_SORTS.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import { isListRef } from '#lib/requests/models/isListRef.ts';
+import type { CreditOrigin } from '#lib/requests/models/CreditOrigin.ts';
 import type {
   SearchType,
   SearchTypeSegment,
-} from '$lib/requests/models/SearchType.ts';
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+} from '#lib/requests/models/SearchType.ts';
+import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import type {
   TitleListsSegment,
   TitleListsType,
-} from '$lib/requests/models/TitleListsType.ts';
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+} from '#lib/requests/models/TitleListsType.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 import { buildParamString } from './buildParamString.ts';
 import { HIDE_COMPLETED } from './HIDE_COMPLETED.ts';
 import { SIGNED_IN_ALIAS } from './SIGNED_IN_ALIAS.ts';

@@ -1,4 +1,4 @@
-import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
+import type { PageMeta } from '#lib/requests/models/Paginatable.ts';
 import { describe, expect, it } from 'vitest';
 import { toDiscoverDescription } from './toDiscoverDescription.ts';
 

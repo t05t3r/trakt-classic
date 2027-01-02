@@ -1,6 +1,6 @@
 <script lang="ts">
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import type { SearchFieldProps } from './_internal/SearchFieldProps.ts';
 
@@ -35,7 +35,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-search-field {
     position: relative;

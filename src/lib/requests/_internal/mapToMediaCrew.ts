@@ -1,10 +1,10 @@
-import { mergeDepartments } from '$lib/features/people/departments.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { mergeDepartments } from '#lib/features/people/departments.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import type {
   CastMember,
   CrewMember,
   MediaCrew,
-} from '$lib/requests/models/MediaCrew.ts';
+} from '#lib/requests/models/MediaCrew.ts';
 import type { CastResponse, CrewResponse, PeopleResponse } from '@trakt/api';
 import { mapToHeadshot } from './mapToHeadshot.ts';
 

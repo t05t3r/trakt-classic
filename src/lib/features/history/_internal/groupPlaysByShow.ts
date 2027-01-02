@@ -1,6 +1,6 @@
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import type { EpisodeActivityHistory } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import type { EpisodeActivityHistory } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 
 export type ShowPlays = Readonly<{
   type: 'show';

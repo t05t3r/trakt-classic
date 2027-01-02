@@ -1,8 +1,8 @@
-import { useReplyDelete } from '$lib/features/comments/stores/useReplyDelete.ts';
-import { useCommentDelete } from '$lib/features/media-actions/stores/useCommentDelete.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
+import { useReplyDelete } from '#lib/features/comments/stores/useReplyDelete.ts';
+import { useCommentDelete } from '#lib/features/media-actions/stores/useCommentDelete.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
 
 type RemoveByIdParams = {
   title?: TitleAddress;

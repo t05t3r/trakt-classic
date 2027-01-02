@@ -2,8 +2,8 @@ import { browser } from '$app/environment';
 import type {
   CreateInfiniteQueryOptions,
   CreateQueryOptions,
-} from '$lib/features/query/QueryOptions.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+} from '#lib/features/query/QueryOptions.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import {
   type DefaultedQueryObserverOptions,
   type InfiniteData,

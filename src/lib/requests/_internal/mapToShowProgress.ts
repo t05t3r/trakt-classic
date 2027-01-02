@@ -1,4 +1,4 @@
-import type { ShowProgress } from '$lib/requests/models/ShowProgress.ts';
+import type { ShowProgress } from '#lib/requests/models/ShowProgress.ts';
 import type { UpNextResponse } from '@trakt/api';
 
 export function mapToShowProgress(

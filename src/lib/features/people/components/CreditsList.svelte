@@ -1,13 +1,13 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import WatchedFade from '$lib/components/media/WatchedFade.svelte';
-  import { createStepReveal } from '$lib/components/pagination/createStepReveal.svelte.ts';
-  import LoadMore from '$lib/components/pagination/LoadMore.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { CreditRow as Credit } from '$lib/features/people/stores/useCreditsList.ts';
-  import { toStepEnds } from '$lib/features/people/toStepEnds.ts';
-  import { toYearGroups } from '$lib/features/people/toYearGroups.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import WatchedFade from '#lib/components/media/WatchedFade.svelte';
+  import { createStepReveal } from '#lib/components/pagination/createStepReveal.svelte.ts';
+  import LoadMore from '#lib/components/pagination/LoadMore.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { CreditRow as Credit } from '#lib/features/people/stores/useCreditsList.ts';
+  import { toStepEnds } from '#lib/features/people/toStepEnds.ts';
+  import { toYearGroups } from '#lib/features/people/toYearGroups.ts';
   import CreditRow from './_internal/CreditRow.svelte';
   import CreditYear from './_internal/CreditYear.svelte';
   import type { CreditsListProps } from './_internal/CreditsListProps.ts';
@@ -63,7 +63,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-credits-list {
     // As large as the one beside the block's heading.

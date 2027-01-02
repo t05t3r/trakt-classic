@@ -1,6 +1,6 @@
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 
 type EpisodeAtParams = {
   id: number;

@@ -1,6 +1,6 @@
-import { useLatePick } from '$lib/features/view-params/stores/useLatePick.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+import { useLatePick } from '#lib/features/view-params/stores/useLatePick.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 import type { PeopleGroup } from '../PeopleGroup.ts';
 

@@ -1,4 +1,4 @@
-import { countStats } from '$test/beds/stats/countStats.ts';
+import { countStats } from '#test/beds/stats/countStats.ts';
 
 export function countStatTexts(
   root: ParentNode,

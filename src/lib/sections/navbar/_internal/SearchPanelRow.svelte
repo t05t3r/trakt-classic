@@ -1,11 +1,11 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import CaptionDateTag from '$lib/components/badges/CaptionDateTag.svelte';
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import OwnListTag from '$lib/features/lists/components/OwnListTag.svelte';
-  import type { SearchSuggestion } from '$lib/features/search/SearchSuggestion.ts';
+  import CaptionDateTag from '#lib/components/badges/CaptionDateTag.svelte';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import OwnListTag from '#lib/features/lists/components/OwnListTag.svelte';
+  import type { SearchSuggestion } from '#lib/features/search/SearchSuggestion.ts';
   import type { SearchPanelRowProps } from './SearchPanelRowProps.ts';
 
   const { row, target, onopen }: SearchPanelRowProps = $props();
@@ -62,7 +62,7 @@
 </a>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-search-panel-row {
     // On the title alone: an underline on the row would run under the year and the tags.

@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { describe, expect, it } from 'vitest';
 import { hasTargetAired } from './hasTargetAired.ts';
 

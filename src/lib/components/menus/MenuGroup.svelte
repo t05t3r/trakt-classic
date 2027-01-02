@@ -13,7 +13,7 @@
 </DropdownMenu.Group>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   :global(.trakt-menu-group-heading) {
     @include sidenav-heading-look;

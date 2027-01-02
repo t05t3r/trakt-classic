@@ -1,7 +1,7 @@
 <script lang="ts">
-  import ArtCornerTag from '$lib/components/badges/ArtCornerTag.svelte';
-  import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
-  import WatchedFade from '$lib/components/media/WatchedFade.svelte';
+  import ArtCornerTag from '#lib/components/badges/ArtCornerTag.svelte';
+  import EpisodeTypeCornerTag from '#lib/components/badges/EpisodeTypeCornerTag.svelte';
+  import WatchedFade from '#lib/components/media/WatchedFade.svelte';
   import MediaPosterCard from './MediaPosterCard.svelte';
   import UserRatingCorner from './UserRatingCorner.svelte';
   import type { UserGridCardProps } from './UserGridCardProps.ts';

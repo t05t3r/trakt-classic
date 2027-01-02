@@ -1,4 +1,4 @@
-import { navigating } from '$test/mocks/navigating.svelte.ts';
+import { navigating } from '#test/mocks/navigating.svelte.ts';
 
 type DispatchPageShowParams = {
   persisted: boolean;

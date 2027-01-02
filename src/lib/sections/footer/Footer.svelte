@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import TraktDisclaimer from './TraktDisclaimer.svelte';
 </script>
 
@@ -22,7 +22,7 @@
 </footer>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-footer {
     padding: var(--gutter);

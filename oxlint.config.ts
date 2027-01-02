@@ -4,14 +4,14 @@ import { defineConfig } from 'oxlint';
 const PARAGLIDE_MESSAGES = {
   regex: '(^|/)paraglide/messages(?:\\.js|/.*)?$',
   message:
-    "Import messages with `import * as m from '$lib/features/i18n/messages.ts'`.",
+    "Import messages with `import * as m from '#lib/features/i18n/messages.ts'`.",
 };
 
 // Every file sits in a feature's or a component group's folder, where one `..` stays in the layer.
 const DEEP_RELATIVE = {
   regex: '(^|/)\\.\\./(.*/)?\\.\\.(/|$)',
   message:
-    'Always use aliases over deep relative paths: import through `$lib/`.',
+    'Always use aliases over deep relative paths: import through `#lib/`.',
 };
 
 export default defineConfig({
@@ -76,7 +76,7 @@ export default defineConfig({
             PARAGLIDE_MESSAGES,
             DEEP_RELATIVE,
             {
-              regex: '^\\$lib/sections/',
+              regex: '^#lib/sections/',
               message:
                 'Features never import sections: take the markup as a Snippet the route or section fills.',
             },
@@ -93,8 +93,8 @@ export default defineConfig({
             DEEP_RELATIVE,
             {
               group: [
-                '$lib/features/**',
-                '!$lib/features/i18n/messages.ts',
+                '#lib/features/**',
+                '!#lib/features/i18n/messages.ts',
               ],
               message:
                 'Components never import features: take the output as a Snippet or as data.',

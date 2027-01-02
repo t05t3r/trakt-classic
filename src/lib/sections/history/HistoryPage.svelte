@@ -1,24 +1,24 @@
 <script lang="ts">
-  import DividedPosterGrid from '$lib/components/media/DividedPosterGrid.svelte';
-  import HistoryGridCard from '$lib/features/history/components/HistoryGridCard.svelte';
-  import HistoryItemBanner from '$lib/features/history/components/HistoryItemBanner.svelte';
+  import DividedPosterGrid from '#lib/components/media/DividedPosterGrid.svelte';
+  import HistoryGridCard from '#lib/features/history/components/HistoryGridCard.svelte';
+  import HistoryItemBanner from '#lib/features/history/components/HistoryItemBanner.svelte';
   import {
     type HistoryItemsValues,
     useHistoryItems,
-  } from '$lib/features/history/stores/useHistoryItems.ts';
-  import { useHistoryParams } from '$lib/features/history/stores/useHistoryParams.ts';
-  import { useHistoryStats } from '$lib/features/history/stores/useHistoryStats.ts';
-  import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
-  import { toPlayMinutes } from '$lib/features/history/toPlayMinutes.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
-  import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
-  import HistoryToolbar from '$lib/sections/subnav/HistoryToolbar.svelte';
-  import { useDividers } from '$lib/stores/useDividers.ts';
-  import { hasDateRange } from '$lib/utils/date/hasDateRange.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  } from '#lib/features/history/stores/useHistoryItems.ts';
+  import { useHistoryParams } from '#lib/features/history/stores/useHistoryParams.ts';
+  import { useHistoryStats } from '#lib/features/history/stores/useHistoryStats.ts';
+  import { toKnownItemCount } from '#lib/features/paging/toKnownItemCount.ts';
+  import { toPlayMinutes } from '#lib/features/history/toPlayMinutes.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import ListItemsPage from '#lib/sections/lists/ListItemsPage.svelte';
+  import ToolbarFilterBand from '#lib/sections/lists/ToolbarFilterBand.svelte';
+  import HistoryToolbar from '#lib/sections/subnav/HistoryToolbar.svelte';
+  import { useDividers } from '#lib/stores/useDividers.ts';
+  import { hasDateRange } from '#lib/utils/date/hasDateRange.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import { combineLatest } from 'rxjs';
 
   const { filters }: { filters: string } = $props();

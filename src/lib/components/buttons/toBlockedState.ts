@@ -1,6 +1,6 @@
-import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
-import type { Hint } from '$lib/components/tooltip/Hint.ts';
-import * as m from '$lib/features/i18n/messages.ts';
+import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
+import type { Hint } from '#lib/components/tooltip/Hint.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 
 type BlockedStateParams = {
   label: string;

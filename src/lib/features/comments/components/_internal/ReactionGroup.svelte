@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { sum } from '$lib/utils/number/sum.ts';
+  import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { sum } from '#lib/utils/number/sum.ts';
   import IconDots from '@tabler/icons-svelte/icons/dots';
-  import { toReactionLabel } from '$lib/features/comments/_internal/toReactionLabel.ts';
+  import { toReactionLabel } from '#lib/features/comments/_internal/toReactionLabel.ts';
   import ReactionEmoji from './ReactionEmoji.svelte';
   import type { ReactionGroupProps } from './ReactionGroupProps.ts';
   import ReactionPanel from './ReactionPanel.svelte';
@@ -96,7 +96,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-reaction-group {
     display: inline-flex;

@@ -1,7 +1,7 @@
 import type { Pathname } from '$app/types';
-import type CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-import * as m from '$lib/features/i18n/messages.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+import * as m from '#lib/features/i18n/messages.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { ComponentProps } from 'svelte';
 
 type BuiltInList = Readonly<{

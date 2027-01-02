@@ -1,4 +1,4 @@
-import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
+import { LIST_RESPONSE } from '#mocks/data/users/LIST_RESPONSE.ts';
 
 export const WATCH_NEXT_LIST_RESPONSE = {
   ...LIST_RESPONSE,

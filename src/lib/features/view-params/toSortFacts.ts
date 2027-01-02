@@ -2,9 +2,9 @@ import type {
   SortEntry,
   SortList,
   SortParam,
-} from '$lib/features/view-params/stores/useSortParam.ts';
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
-import { flipDirection } from '$lib/utils/sort/flipDirection.ts';
+} from '#lib/features/view-params/stores/useSortParam.ts';
+import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
+import { flipDirection } from '#lib/utils/sort/flipDirection.ts';
 
 export type SortFacts = Readonly<{
   // The order on screen, not always the URL's.

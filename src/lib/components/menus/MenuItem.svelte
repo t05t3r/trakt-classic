@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CountBox from '$lib/components/badges/CountBox.svelte';
+  import CountBox from '#lib/components/badges/CountBox.svelte';
   import MenuItemShell from './MenuItemShell.svelte';
   import MenuRow from './MenuRow.svelte';
   import type { MenuItemProps } from './_internal/MenuItemProps.ts';

@@ -1,11 +1,11 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { NeverEmptyStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { NeverEmptyStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
 import {
   useSnapshot,
   useSnapshotStatus,
-} from '$lib/features/query/useSnapshot.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+} from '#lib/features/query/useSnapshot.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import { combineLatest, distinctUntilChanged, map, Observable } from 'rxjs';
 import {
   currentUserWatchedMoviesQuery,

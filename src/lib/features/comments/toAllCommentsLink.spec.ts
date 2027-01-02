@@ -1,8 +1,8 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import { MOVIE_COMMENTS_PATH } from '$mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
-import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import { MOVIE_COMMENTS_PATH } from '#mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
+import { MOVIE_PATH } from '#mocks/data/navigation/MOVIE_PATH.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { toAllCommentsLink } from './toAllCommentsLink.ts';
 

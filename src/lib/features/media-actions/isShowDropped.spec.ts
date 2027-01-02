@@ -1,7 +1,7 @@
-import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
-import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
-import { SILO } from '$mocks/data/media-actions/SILO.ts';
-import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
+import type { UserDropped } from '#lib/features/auth/stores/useUser.ts';
+import { DEVS } from '#mocks/data/media-actions/DEVS.ts';
+import { SILO } from '#mocks/data/media-actions/SILO.ts';
+import { DROPPED_AT } from '#mocks/data/users/DROPPED_AT.ts';
 import { describe, expect, it } from 'vitest';
 import { isShowDropped } from './isShowDropped.ts';
 

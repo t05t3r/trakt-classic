@@ -1,7 +1,7 @@
-import { follows } from '$test/beds/dom/follows.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import ToolbarFilterBandHost from '$test/beds/lists/ToolbarFilterBandHost.svelte';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
+import ToolbarFilterBandHost from '#test/beds/lists/ToolbarFilterBandHost.svelte';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 

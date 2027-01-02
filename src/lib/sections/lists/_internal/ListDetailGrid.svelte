@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import {
     LIST_TYPES,
     type ListDisplayType,
-  } from '$lib/features/lists/LIST_TYPES.ts';
-  import { isOwnList } from '$lib/features/lists/isOwnList.ts';
-  import { useListItems } from '$lib/features/lists/stores/useListItems.ts';
-  import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
-  import { toListDefaultSort } from '$lib/features/lists/toListDefaultSort.ts';
-  import { useQuery } from '$lib/features/query/useQuery.ts';
-  import type { ListRef } from '$lib/requests/models/ListRef.ts';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import { listSummaryQuery } from '$lib/requests/queries/lists/listSummaryQuery.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  } from '#lib/features/lists/LIST_TYPES.ts';
+  import { isOwnList } from '#lib/features/lists/isOwnList.ts';
+  import { useListItems } from '#lib/features/lists/stores/useListItems.ts';
+  import { useListParams } from '#lib/features/lists/stores/useListParams.ts';
+  import { toListDefaultSort } from '#lib/features/lists/toListDefaultSort.ts';
+  import { useQuery } from '#lib/features/query/useQuery.ts';
+  import type { ListRef } from '#lib/requests/models/ListRef.ts';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+  import { listSummaryQuery } from '#lib/requests/queries/lists/listSummaryQuery.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { map } from 'rxjs';
   import ListGridPage from '../ListGridPage.svelte';
   import type {

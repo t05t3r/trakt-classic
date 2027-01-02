@@ -1,4 +1,4 @@
-import type { WatchedInHistoryTarget } from '$lib/features/media-actions/isWatchedInHistory.ts';
+import type { WatchedInHistoryTarget } from '#lib/features/media-actions/isWatchedInHistory.ts';
 
 type SeasonOfParams = { show: number; number: number; aired: number };
 

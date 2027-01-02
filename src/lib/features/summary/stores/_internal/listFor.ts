@@ -1,4 +1,4 @@
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { isSameRead, type SeasonRead } from './isSameRead.ts';
 import type { EpisodesRead } from './useSeasonEpisodes.ts';

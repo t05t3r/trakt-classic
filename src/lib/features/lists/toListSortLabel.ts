@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { isListSortKey } from '$lib/features/lists/isListSortKey.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { isListSortKey } from '#lib/features/lists/isListSortKey.ts';
+import type { SortBy } from '#lib/models/SortBy.ts';
 
 const SORT_LABELS: Readonly<Record<SortBy, () => string>> = {
   rank: m.button_text_sort_rank,

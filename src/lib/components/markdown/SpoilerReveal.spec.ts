@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/svelte';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';

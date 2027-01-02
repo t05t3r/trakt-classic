@@ -1,4 +1,4 @@
-import { isGearDotted } from '$test/beds/subnav/isGearDotted.ts';
+import { isGearDotted } from '#test/beds/subnav/isGearDotted.ts';
 import { screen } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

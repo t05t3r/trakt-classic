@@ -1,4 +1,4 @@
-import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
+import { setDocumentDirection } from '#test/beds/direction/setDocumentDirection.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { getDocumentDirection } from './getDocumentDirection.ts';
 

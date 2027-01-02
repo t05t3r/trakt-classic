@@ -1,8 +1,8 @@
-import type { Session } from '$lib/features/auth/models/Session.ts';
+import type { Session } from '#lib/features/auth/models/Session.ts';
 import {
   type MockRequestEvent,
   mockRequestEvent,
-} from '$test/beds/request/mockRequestEvent.ts';
+} from '#test/beds/request/mockRequestEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+layout.server.ts';
 

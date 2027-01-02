@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { INTRINSIC_SIZES } from '$lib/features/image/INTRINSIC_SIZES.ts';
-  import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-  import { trackImageLoaded } from '$lib/utils/image/trackImageLoaded.ts';
+  import { INTRINSIC_SIZES } from '#lib/features/image/INTRINSIC_SIZES.ts';
+  import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+  import { trackImageLoaded } from '#lib/utils/image/trackImageLoaded.ts';
   import type { BackdropPosition } from './BackdropPosition.ts';
 
   const { src, position }: { src: ImageUrl; position: BackdropPosition } =

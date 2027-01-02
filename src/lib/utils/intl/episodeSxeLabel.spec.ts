@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 import { episodeSxeLabel } from './episodeSxeLabel.ts';
 
 describe('util: episodeSxeLabel', () => {

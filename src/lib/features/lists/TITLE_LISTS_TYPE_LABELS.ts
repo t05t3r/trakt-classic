@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { TitleListsType } from '$lib/requests/models/TitleListsType.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { TitleListsType } from '#lib/requests/models/TitleListsType.ts';
 
 export const TITLE_LISTS_TYPE_LABELS: Readonly<
   Record<TitleListsType, () => string>

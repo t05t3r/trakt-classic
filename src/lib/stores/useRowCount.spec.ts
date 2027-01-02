@@ -1,5 +1,5 @@
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { runQuery } from '#test/beds/query/runQuery.ts';
 import { describe, expect, it } from 'vitest';
 import { useRowCount } from './useRowCount.ts';
 

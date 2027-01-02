@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
-import type { ApiParams } from '$lib/requests/api.ts';
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
 import type { DefineQueryProps } from '../models/DefineQueryProps.ts';
 import { dependencyId } from './dependencyId.ts';
 import { queryId } from './queryId.ts';

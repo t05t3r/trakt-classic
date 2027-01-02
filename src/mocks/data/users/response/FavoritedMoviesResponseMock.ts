@@ -1,5 +1,5 @@
 import type { FavoriteMovieResponse } from '@trakt/api';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 
 export const FavoritedMoviesResponseMock: FavoriteMovieResponse[] = [
   {

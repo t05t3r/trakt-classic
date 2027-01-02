@@ -1,10 +1,10 @@
-import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
-import { placeElement } from '$test/beds/menus/placeElement.ts';
-import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import HintsHost from '$test/beds/tooltip/HintsHost.svelte';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
-import { tooltipOf } from '$test/beds/tooltip/tooltipOf.ts';
+import { expectPanelLeft } from '#test/beds/menus/expectPanelLeft.ts';
+import { placeElement } from '#test/beds/menus/placeElement.ts';
+import { placeMenuTrigger } from '#test/beds/menus/placeMenuTrigger.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import HintsHost from '#test/beds/tooltip/HintsHost.svelte';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
+import { tooltipOf } from '#test/beds/tooltip/tooltipOf.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, it } from 'vitest';
 

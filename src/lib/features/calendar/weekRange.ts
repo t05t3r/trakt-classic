@@ -1,8 +1,8 @@
-import { addDays } from '$lib/utils/date/addDays.ts';
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
-import { getStartOfDay } from '$lib/utils/date/getStartOfDay.ts';
-import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
-import { subtractDays } from '$lib/utils/date/subtractDays.ts';
+import { addDays } from '#lib/utils/date/addDays.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
+import { getStartOfDay } from '#lib/utils/date/getStartOfDay.ts';
+import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
+import { subtractDays } from '#lib/utils/date/subtractDays.ts';
 import { WEEK_DAYS } from './_internal/WEEK_DAYS.ts';
 
 type WeekRangeParams = {

@@ -1,5 +1,5 @@
-import { MOVIE_COMMENTS_PATH } from '$mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
-import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { MOVIE_COMMENTS_PATH } from '#mocks/data/navigation/MOVIE_COMMENTS_PATH.ts';
+import { expectDirectionalIcon } from '#test/beds/direction/expectDirectionalIcon.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import OnwardLink from './OnwardLink.svelte';

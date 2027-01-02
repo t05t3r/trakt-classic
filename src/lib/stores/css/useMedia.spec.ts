@@ -1,6 +1,6 @@
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import { runQuery } from '#test/beds/query/runQuery.ts';
 import { describe, expect, it } from 'vitest';
 import { useMedia } from './useMedia.ts';
 

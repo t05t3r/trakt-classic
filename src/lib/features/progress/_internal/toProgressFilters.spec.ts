@@ -1,5 +1,5 @@
-import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
-import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
+import { PROGRESS_SORTS } from '#lib/features/progress/PROGRESS_SORTS.ts';
+import type { ProgressFilters } from '#lib/features/progress/ProgressFilters.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { toProgressFilters } from './toProgressFilters.ts';
 

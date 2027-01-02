@@ -1,19 +1,19 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { UserSettings } from '$lib/features/auth/queries/currentUserSettingsQuery.ts';
-import { useHideCommentSpoilers } from '$lib/features/auth/stores/useHideCommentSpoilers.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { airedEpisodesOf } from '$lib/features/media-actions/airedEpisodesOf.ts';
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import { useWatchedState } from '$lib/features/media-actions/stores/useWatchedState.ts';
-import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { UserSettings } from '#lib/features/auth/queries/currentUserSettingsQuery.ts';
+import { useHideCommentSpoilers } from '#lib/features/auth/stores/useHideCommentSpoilers.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { airedEpisodesOf } from '#lib/features/media-actions/airedEpisodesOf.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import { useWatchedState } from '#lib/features/media-actions/stores/useWatchedState.ts';
+import { toWatchedProps } from '#lib/features/media-actions/toWatchedProps.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import {
   isProgressComplete,
   type ProgressCount,
-} from '$lib/utils/media/isProgressComplete.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+} from '#lib/utils/media/isProgressComplete.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import {
   combineLatest,
   distinctUntilChanged,

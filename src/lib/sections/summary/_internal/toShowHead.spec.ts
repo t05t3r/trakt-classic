@@ -1,4 +1,4 @@
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toShowHead } from './toShowHead.ts';
 

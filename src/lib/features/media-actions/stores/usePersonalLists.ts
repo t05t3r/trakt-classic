@@ -1,8 +1,8 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { personalListsQuery } from '$lib/requests/queries/users/personalListsQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { personalListsQuery } from '#lib/requests/queries/users/personalListsQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { identity, type Observable } from 'rxjs';
 
 type Lists = ReadonlyArray<MediaListSummary>;

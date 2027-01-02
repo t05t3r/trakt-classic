@@ -1,6 +1,6 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { statusOf } from '$test/beds/store/statusOf.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { statusOf } from '#test/beds/store/statusOf.ts';
 import type { Observable } from 'rxjs';
 
 type IdentifiedEntry = { id: number } | { show: { id: number } };

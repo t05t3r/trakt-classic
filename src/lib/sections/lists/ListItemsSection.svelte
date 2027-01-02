@@ -1,13 +1,13 @@
 <script lang="ts" generics="T">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import SectionError from '$lib/components/feedback/SectionError.svelte';
-  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import ListDescription from '$lib/sections/subnav/ListDescription.svelte';
-  import ListTitleBar from '$lib/sections/subnav/ListTitleBar.svelte';
-  import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-  import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import SectionError from '#lib/components/feedback/SectionError.svelte';
+  import { createCellRetention } from '#lib/components/menus/createCellRetention.svelte.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import ListDescription from '#lib/sections/subnav/ListDescription.svelte';
+  import ListTitleBar from '#lib/sections/subnav/ListTitleBar.svelte';
+  import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
+  import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
   import type { ListItemsSectionProps } from './ListItemsSectionProps.ts';
   import ListPagination from './ListPagination.svelte';
 
@@ -86,7 +86,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-items-section {
     @include section-surface;

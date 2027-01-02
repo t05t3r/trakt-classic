@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SummaryInfo from '$lib/sections/summary/SummaryInfo.svelte';
+  import SummaryInfo from '#lib/sections/summary/SummaryInfo.svelte';
   import SummaryPosterImage from './SummaryPosterImage.svelte';
   import type { TitleInfoProps } from './TitleInfoProps.ts';
 
@@ -32,7 +32,7 @@
 <SummaryInfo {...info} {art} {aside} />
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-title-info-links {
     display: flex;

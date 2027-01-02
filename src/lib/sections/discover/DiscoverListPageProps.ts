@@ -1,11 +1,11 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { PrevNextNavProps } from '$lib/components/pagination/PrevNextNavProps.ts';
-import type { WatchedFilterMenuProps } from '$lib/features/filters/WatchedFilterMenuProps.ts';
-import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { PrevNextNavProps } from '#lib/components/pagination/PrevNextNavProps.ts';
+import type { WatchedFilterMenuProps } from '#lib/features/filters/WatchedFilterMenuProps.ts';
+import type { PageMeta } from '#lib/requests/models/Paginatable.ts';
 import type {
   DiscoverPeriod,
   DiscoverView,
-} from '$lib/requests/models/DiscoverPeriod.ts';
+} from '#lib/requests/models/DiscoverPeriod.ts';
 import type { DiscoverCardProps } from './_internal/DiscoverCardProps.ts';
 
 export type DiscoverListPageProps = {

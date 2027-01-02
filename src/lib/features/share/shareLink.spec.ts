@@ -1,8 +1,8 @@
-import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
-import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
-import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
-import { toastTone } from '$test/beds/feedback/toastTone.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '#mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { stubClipboard } from '#test/beds/environment/stubClipboard.ts';
+import { toastTexts } from '#test/beds/feedback/toastTexts.ts';
+import { toastTone } from '#test/beds/feedback/toastTone.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { shareLink } from './shareLink.ts';

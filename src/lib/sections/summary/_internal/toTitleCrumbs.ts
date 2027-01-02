@@ -1,6 +1,6 @@
-import type { SegmentBarProps } from '$lib/components/link/SegmentBarProps.ts';
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { SegmentBarProps } from '#lib/components/link/SegmentBarProps.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 // The title, linked to its page, then its year as plain text.
 export function toTitleCrumbs(

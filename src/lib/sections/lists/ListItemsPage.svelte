@@ -2,12 +2,12 @@
   lang="ts"
   generics="V extends Readonly<{ page: number }>, R extends ListItemsSectionReading<RowOf<R>> & { cover: ImageUrl | undefined }"
 >
-  import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-  import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
+  import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+  import UserCoverPage from '#lib/sections/layout/UserCoverPage.svelte';
   import type { ListItemsPageProps, RowOf } from './ListItemsPageProps.ts';
   import ListItemsSection from './ListItemsSection.svelte';
   import type { ListItemsSectionReading } from './ListItemsSectionProps.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
+  import ListReader from '#lib/features/query/ListReader.svelte';
   import ReadingHold from './ReadingHold.svelte';
   import { type HeldReading, holdShownReading } from './holdShownReading.ts';
 

@@ -1,7 +1,7 @@
-import { type EpisodeType } from '$lib/requests/models/EpisodeType.ts';
-import type { MediaStatus } from '$lib/requests/models/MediaStatus.ts';
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { type EpisodeType } from '#lib/requests/models/EpisodeType.ts';
+import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 type HasAiredProps = {
   type: TargetMediaType | EpisodeType;

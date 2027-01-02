@@ -1,7 +1,7 @@
-import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
-import { withSize } from '$lib/features/image/withSize.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { ImageUrls } from '$lib/requests/models/ImageUrlsSchema.ts';
+import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
+import { withSize } from '#lib/features/image/withSize.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { ImageUrls } from '#lib/requests/models/ImageUrlsSchema.ts';
 
 type MapToImageParams = {
   candidate: string | Nil;

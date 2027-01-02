@@ -1,8 +1,8 @@
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
-import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
-import { movieOn } from '$test/beds/calendar/movieOn.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import { entriesOf } from '#test/beds/calendar/entriesOf.ts';
+import { episodeAt } from '#test/beds/calendar/episodeAt.ts';
+import { movieOn } from '#test/beds/calendar/movieOn.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { bucketByLocalDate } from './bucketByLocalDate.ts';
 

@@ -1,8 +1,8 @@
 import { goto } from '$app/navigation';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { nextFrame } from '$test/beds/promise/nextFrame.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
-import { pageState } from '$test/mocks/pageState.svelte.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
+import { pageState } from '#test/mocks/pageState.svelte.ts';
 import { onTestFinished, vi } from 'vitest';
 
 type LandNavigationsParams = {

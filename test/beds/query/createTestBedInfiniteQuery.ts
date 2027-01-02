@@ -1,6 +1,6 @@
-import { infiniteQueryBridge } from '$lib/features/query/_internal/queryBridge.ts';
-import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
-import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
+import { infiniteQueryBridge } from '#lib/features/query/_internal/queryBridge.ts';
+import { useQueryClient } from '#lib/features/query/_internal/queryClientContext.ts';
+import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOptions.ts';
 import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 
 export function createTestBedInfiniteQuery<

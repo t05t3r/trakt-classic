@@ -1,8 +1,8 @@
-import { getIntlLocale } from '$lib/features/i18n/getIntlLocale.ts';
+import { getIntlLocale } from '#lib/features/i18n/getIntlLocale.ts';
 import type {
   AvailableLanguage,
   AvailableLocale,
-} from '$lib/features/i18n/index.ts';
+} from '#lib/features/i18n/index.ts';
 
 export function toGroupedNumber(
   value: number,

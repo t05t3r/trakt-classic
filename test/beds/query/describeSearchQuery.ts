@@ -1,12 +1,12 @@
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import type { SearchQueryParams } from '$lib/requests/_internal/defineSearchQuery.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { SEARCH_URL } from '$mocks/data/search/SEARCH_URL.ts';
-import { describePageMapping } from '$test/beds/query/describePageMapping.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import type { SearchQueryParams } from '#lib/requests/_internal/defineSearchQuery.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { SEARCH_URL } from '#mocks/data/search/SEARCH_URL.ts';
+import { describePageMapping } from '#test/beds/query/describePageMapping.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import type { SearchResultResponse } from '@trakt/api';
 import { describe, expect, it } from 'vitest';
 

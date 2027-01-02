@@ -1,4 +1,4 @@
-import { describeRowFade } from '$test/beds/media-card/describeRowFade.ts';
+import { describeRowFade } from '#test/beds/media-card/describeRowFade.ts';
 import { within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 

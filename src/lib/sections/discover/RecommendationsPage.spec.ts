@@ -1,25 +1,25 @@
-import type { RecommendationsMovieResponse } from '$lib/requests/models/RecommendationsResponse.ts';
-import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
-import { MOVIE_ONE_HIDE_URL } from '$mocks/data/recommendations/MOVIE_ONE_HIDE_URL.ts';
-import { MOVIE_ONE_HIDE_WRITE } from '$mocks/data/recommendations/MOVIE_ONE_HIDE_WRITE.ts';
-import { NO_RECOMMENDATIONS } from '$mocks/data/recommendations/NO_RECOMMENDATIONS.ts';
-import { RECOMMENDED_MOVIES_URL } from '$mocks/data/recommendations/RECOMMENDED_MOVIES_URL.ts';
-import { RECOMMENDED_SHOWS_URL } from '$mocks/data/recommendations/RECOMMENDED_SHOWS_URL.ts';
-import { RecommendedMoviesResponseMock } from '$mocks/data/recommendations/response/RecommendedMoviesResponseMock.ts';
-import { describeUnpagedDiscoverPage } from '$test/beds/discover/describeUnpagedDiscoverPage.ts';
+import type { RecommendationsMovieResponse } from '#lib/requests/models/RecommendationsResponse.ts';
+import { FAILED_WRITE_TOAST } from '#mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
+import { MOVIE_ONE_HIDE_URL } from '#mocks/data/recommendations/MOVIE_ONE_HIDE_URL.ts';
+import { MOVIE_ONE_HIDE_WRITE } from '#mocks/data/recommendations/MOVIE_ONE_HIDE_WRITE.ts';
+import { NO_RECOMMENDATIONS } from '#mocks/data/recommendations/NO_RECOMMENDATIONS.ts';
+import { RECOMMENDED_MOVIES_URL } from '#mocks/data/recommendations/RECOMMENDED_MOVIES_URL.ts';
+import { RECOMMENDED_SHOWS_URL } from '#mocks/data/recommendations/RECOMMENDED_SHOWS_URL.ts';
+import { RecommendedMoviesResponseMock } from '#mocks/data/recommendations/response/RecommendedMoviesResponseMock.ts';
+import { describeUnpagedDiscoverPage } from '#test/beds/discover/describeUnpagedDiscoverPage.ts';
 import {
   renderUnpagedDiscoverPage,
   type UnpagedDiscoverPage,
-} from '$test/beds/discover/renderUnpagedDiscoverPage.ts';
-import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
-import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
-import { holdHide } from '$test/beds/request/holdHide.ts';
-import { recommendedMovies } from '$test/beds/request/recommendedMovies.ts';
-import { recommendedShows } from '$test/beds/request/recommendedShows.ts';
-import { recordWrites } from '$test/beds/request/recordWrites.ts';
+} from '#test/beds/discover/renderUnpagedDiscoverPage.ts';
+import { toastTexts } from '#test/beds/feedback/toastTexts.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
+import { hideLabel } from '#test/beds/media-actions/hideLabel.ts';
+import { posterCardNames } from '#test/beds/media/posterCardNames.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
+import { holdHide } from '#test/beds/request/holdHide.ts';
+import { recommendedMovies } from '#test/beds/request/recommendedMovies.ts';
+import { recommendedShows } from '#test/beds/request/recommendedShows.ts';
+import { recordWrites } from '#test/beds/request/recordWrites.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

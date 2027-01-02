@@ -1,19 +1,19 @@
 <script lang="ts" generics="T extends ListDisplayType">
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import { toEmptyViewText } from '$lib/features/filters/toEmptyViewText.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListGridCard from '$lib/features/lists/components/ListGridCard.svelte';
-  import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import { toEmptyViewText } from '#lib/features/filters/toEmptyViewText.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListGridCard from '#lib/features/lists/components/ListGridCard.svelte';
+  import type { ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
   import type {
     ListItems,
     ListItemsValues,
-  } from '$lib/features/lists/stores/useListItems.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import ListStatsToolbar from '$lib/sections/subnav/ListStatsToolbar.svelte';
+  } from '#lib/features/lists/stores/useListItems.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import ListStatsToolbar from '#lib/sections/subnav/ListStatsToolbar.svelte';
   import { combineLatest, EMPTY, map } from 'rxjs';
   import type { ListGridPageProps } from './ListGridPageProps.ts';
   import ListItemsPage from './ListItemsPage.svelte';
-  import ListReader from '$lib/features/query/ListReader.svelte';
+  import ListReader from '#lib/features/query/ListReader.svelte';
 
   const { params, read, list, ownerCover }: ListGridPageProps<T> = $props();
 

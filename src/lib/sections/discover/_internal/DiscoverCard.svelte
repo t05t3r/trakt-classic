@@ -1,11 +1,11 @@
 <script lang="ts">
-  import CaptionDateTag from '$lib/components/badges/CaptionDateTag.svelte';
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import WatchedFade from '$lib/components/media/WatchedFade.svelte';
-  import MediaFanartCard from '$lib/features/media-card/components/MediaFanartCard.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import CaptionDateTag from '#lib/components/badges/CaptionDateTag.svelte';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import WatchedFade from '#lib/components/media/WatchedFade.svelte';
+  import MediaFanartCard from '#lib/features/media-card/components/MediaFanartCard.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
   import type { DiscoverCardProps } from './DiscoverCardProps.ts';
 
   const { card, isFaded, droppedAt, hide }: DiscoverCardProps = $props();

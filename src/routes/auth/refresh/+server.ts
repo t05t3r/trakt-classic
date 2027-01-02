@@ -1,5 +1,5 @@
-import { RefreshResponseSchema } from '$lib/features/auth/models/RefreshResponseSchema.ts';
-import { sessionPersistence } from '$lib/features/auth/sessionPersistence.ts';
+import { RefreshResponseSchema } from '#lib/features/auth/models/RefreshResponseSchema.ts';
+import { sessionPersistence } from '#lib/features/auth/sessionPersistence.ts';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { z } from 'zod';
 

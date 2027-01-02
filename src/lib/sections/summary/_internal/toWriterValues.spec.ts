@@ -1,6 +1,6 @@
-import type { CrewMember } from '$lib/requests/models/MediaCrew.ts';
-import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
+import type { CrewMember } from '#lib/requests/models/MediaCrew.ts';
+import { HERETIC } from '#mocks/data/media-actions/HERETIC.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
 import { describe, expect, it } from 'vitest';
 import { toWriterValues } from './toWriterValues.ts';
 

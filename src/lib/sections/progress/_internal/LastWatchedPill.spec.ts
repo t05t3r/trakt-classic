@@ -1,7 +1,7 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
-import { TEN_HOURS_AFTER_DEVS_WATCH } from '$mocks/data/sync/TEN_HOURS_AFTER_DEVS_WATCH.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { TEN_HOURS_AFTER_DEVS_WATCH } from '#mocks/data/sync/TEN_HOURS_AFTER_DEVS_WATCH.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import LastWatchedPill from './LastWatchedPill.svelte';

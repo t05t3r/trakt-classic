@@ -1,6 +1,6 @@
-import type { WatchedFigure } from '$lib/features/people/stores/usePersonCredits.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import type { WatchedFigure } from '#lib/features/people/stores/usePersonCredits.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import WatchedBox from './WatchedBox.svelte';

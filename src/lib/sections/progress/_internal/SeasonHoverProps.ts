@@ -1,4 +1,4 @@
-import type { SeasonProgress } from '$lib/requests/models/ShowProgressDetail.ts';
+import type { SeasonProgress } from '#lib/requests/models/ShowProgressDetail.ts';
 
 export type SeasonHoverProps = {
   season: SeasonProgress;

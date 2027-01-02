@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { getContext } from 'svelte';
 import { CONFIRMATION_CONTEXT_KEY } from './CONFIRMATION_CONTEXT_KEY.ts';
 import type { ConfirmationContext } from './ConfirmationContext.ts';

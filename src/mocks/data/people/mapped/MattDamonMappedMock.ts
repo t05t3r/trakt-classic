@@ -1,4 +1,4 @@
-import type { Person } from '$lib/requests/models/Person.ts';
+import type { Person } from '#lib/requests/models/Person.ts';
 
 export const MattDamonMappedMock: Person = {
   id: 4696,

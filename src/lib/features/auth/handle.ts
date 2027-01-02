@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { Handle } from '@sveltejs/kit';
 import { sessionPersistence } from './sessionPersistence.ts';
 

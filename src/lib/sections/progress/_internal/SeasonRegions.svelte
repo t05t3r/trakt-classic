@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import { sum } from '$lib/utils/number/sum.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { sum } from '#lib/utils/number/sum.ts';
   import SeasonHover from './SeasonHover.svelte';
   import type { SeasonRegionsProps } from './SeasonRegionsProps.ts';
 

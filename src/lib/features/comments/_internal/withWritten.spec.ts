@@ -1,6 +1,6 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
 import { describe, expect, it } from 'vitest';
 import { withWritten } from './withWritten.ts';
 

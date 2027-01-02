@@ -1,4 +1,4 @@
-import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
+import type { UserDropped } from '#lib/features/auth/stores/useUser.ts';
 import type { PendingDropLookup } from './stores/usePendingDrops.ts';
 
 type IsShowDroppedParams = {

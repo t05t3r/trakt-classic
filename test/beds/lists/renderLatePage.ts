@@ -1,5 +1,5 @@
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import { waitFor } from '@testing-library/svelte';
 import type { JsonBodyType } from 'msw';
 import { expect } from 'vitest';

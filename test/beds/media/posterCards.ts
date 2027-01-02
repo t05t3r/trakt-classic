@@ -1,4 +1,4 @@
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
 
 function cardName(cell: Element) {
   const link = cell.querySelector('a:not([aria-hidden="true"])');

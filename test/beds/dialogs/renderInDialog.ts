@@ -1,4 +1,4 @@
-import DialogHost from '$test/beds/dialogs/_internal/DialogHost.svelte';
+import DialogHost from '#test/beds/dialogs/_internal/DialogHost.svelte';
 import { render } from '@testing-library/svelte';
 import type { Component } from 'svelte';
 

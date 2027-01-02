@@ -1,4 +1,4 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { filter, firstValueFrom, type Observable } from 'rxjs';
 
 export function readyReadingOf<

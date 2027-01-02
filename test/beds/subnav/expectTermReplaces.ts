@@ -1,6 +1,6 @@
-import { applyTerm } from '$test/beds/forms/applyTerm.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
-import { lastReplace } from '$test/beds/url/lastReplace.ts';
+import { applyTerm } from '#test/beds/forms/applyTerm.ts';
+import { expectOneReplace } from '#test/beds/url/expectOneReplace.ts';
+import { lastReplace } from '#test/beds/url/lastReplace.ts';
 import { waitFor } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

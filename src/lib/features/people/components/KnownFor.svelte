@@ -1,14 +1,14 @@
 <script lang="ts">
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
-  import { toFavoriteCard } from '$lib/features/media-card/toFavoriteCard.ts';
-  import type { KnownForTitle } from '$lib/features/people/toKnownForTitles.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import { droppedAtOf } from '#lib/features/filters/droppedAtOf.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import UserGridCard from '#lib/features/media-card/components/UserGridCard.svelte';
+  import { toFavoriteCard } from '#lib/features/media-card/toFavoriteCard.ts';
+  import type { KnownForTitle } from '#lib/features/people/toKnownForTitles.ts';
   import type { Snippet } from 'svelte';
 
   const { status }: { status: SectionStatus<ReadonlyArray<KnownForTitle>> } =
@@ -52,7 +52,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .known-for-role {
     @include clipped-inline-box;

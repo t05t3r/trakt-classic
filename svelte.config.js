@@ -1,25 +1,12 @@
 import adapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-import { fileURLToPath } from 'node:url';
-
-import { dirname, join } from 'node:path';
 import process from 'node:process';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
   // Consult https://svelte.dev/docs/kit/integrations
   // for more information about preprocessors
-  preprocess: vitePreprocess({
-    style: {
-      resolve: {
-        alias: {
-          $style: join(__dirname, 'src/style'),
-        },
-      },
-    },
-  }),
+  preprocess: vitePreprocess(),
 
   kit: {
     // See https://svelte.dev/docs/kit/adapters for more information about adapters.
@@ -53,13 +40,6 @@ const config = {
     },
     paths: {
       relative: false,
-    },
-    alias: {
-      '$mocks': './src/mocks',
-      '$test': './test',
-      '$style': 'src/style',
-      '$static': './static',
-      '$types': './.svelte-kit/types/src/routes',
     },
   },
 };

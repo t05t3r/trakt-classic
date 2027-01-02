@@ -1,8 +1,8 @@
-import { redirectForAudience } from '$lib/features/auth/redirectForAudience.ts';
+import { redirectForAudience } from '#lib/features/auth/redirectForAudience.ts';
 import {
   type LandingError,
   LandingErrorSchema,
-} from '$lib/features/auth/models/LandingError.ts';
+} from '#lib/features/auth/models/LandingError.ts';
 import type { PageServerLoad } from './$types';
 
 const landingError = (params: URLSearchParams): LandingError | null =>

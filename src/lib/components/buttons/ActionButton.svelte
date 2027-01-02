@@ -1,7 +1,7 @@
 <script lang="ts">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
-  import TickProgressBar from '$lib/components/progress/TickProgressBar.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
+  import TickProgressBar from '#lib/components/progress/TickProgressBar.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import type { ActionButtonProps } from './_internal/ActionButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
@@ -85,7 +85,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-action-button {
     --action-button-color: var(--color-action-watch);

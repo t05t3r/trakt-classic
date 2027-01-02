@@ -1,5 +1,5 @@
-import { mapToAuthData } from '$lib/features/auth/mapToAuthData.ts';
-import { redirectForAudience } from '$lib/features/auth/redirectForAudience.ts';
+import { mapToAuthData } from '#lib/features/auth/mapToAuthData.ts';
+import { redirectForAudience } from '#lib/features/auth/redirectForAudience.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = (

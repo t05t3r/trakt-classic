@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { selectedNavItem } from '$lib/features/navigation/selectedNavItem.ts';
-  import { topNavItems } from '$lib/features/navigation/topNavItems.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { selectedNavItem } from '#lib/features/navigation/selectedNavItem.ts';
+  import { topNavItems } from '#lib/features/navigation/topNavItems.ts';
 
   const selected = $derived(
     selectedNavItem({
@@ -27,7 +27,7 @@
 </nav>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-navbar-links {
     display: grid;

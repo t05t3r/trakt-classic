@@ -7,12 +7,12 @@ const DAYS_INDEX: Record<string, number> = {
   Friday: 5,
   Saturday: 6,
 };
-import { getIntlLocale } from '$lib/features/i18n/getIntlLocale.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { getIntlLocale } from '#lib/features/i18n/getIntlLocale.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type {
   AvailableLanguage,
   AvailableLocale,
-} from '$lib/features/i18n/index.ts';
+} from '#lib/features/i18n/index.ts';
 
 type ToHumanDayTimeProps = {
   day: string;

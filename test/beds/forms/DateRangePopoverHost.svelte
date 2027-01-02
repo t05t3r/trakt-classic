@@ -1,6 +1,6 @@
 <script lang="ts">
-  import DateRangePopover from '$lib/components/forms/DateRangePopover.svelte';
-  import type { DateRangePopoverProps } from '$lib/components/forms/DateRangePopoverProps.ts';
+  import DateRangePopover from '#lib/components/forms/DateRangePopover.svelte';
+  import type { DateRangePopoverProps } from '#lib/components/forms/DateRangePopoverProps.ts';
 
   const {
     presets,

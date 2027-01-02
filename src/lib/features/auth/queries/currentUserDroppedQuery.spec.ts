@@ -1,8 +1,8 @@
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
-import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { DROPPED_URL } from '#mocks/data/users/DROPPED_URL.ts';
+import { renderSnapshot } from '#test/beds/query/renderSnapshot.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { describe, expect, it } from 'vitest';
 import { currentUserDroppedQuery } from './currentUserDroppedQuery.ts';
 

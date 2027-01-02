@@ -1,13 +1,13 @@
 <script lang="ts">
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import { BUILT_IN_LISTS } from '$lib/features/lists/BUILT_IN_LISTS.ts';
-  import MediaListRow from '$lib/features/lists/components/MediaListRow.svelte';
-  import { toBuiltInListRow } from '$lib/features/lists/toBuiltInListRow.ts';
-  import { toListLinks } from '$lib/features/lists/toListLinks.ts';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-  import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import { BUILT_IN_LISTS } from '#lib/features/lists/BUILT_IN_LISTS.ts';
+  import MediaListRow from '#lib/features/lists/components/MediaListRow.svelte';
+  import { toBuiltInListRow } from '#lib/features/lists/toBuiltInListRow.ts';
+  import { toListLinks } from '#lib/features/lists/toListLinks.ts';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+  import ListRowsFrame from '#lib/features/lists/components/ListRowsFrame.svelte';
   import type { ListsIndexRowsProps } from './ListsIndexRowsProps.ts';
 
   const KEYS = ['watchlist', 'favorites'] as const;

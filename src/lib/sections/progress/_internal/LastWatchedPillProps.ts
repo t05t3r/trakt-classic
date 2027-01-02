@@ -1,4 +1,4 @@
-import type { WatchedShowProgress } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
+import type { WatchedShowProgress } from '#lib/requests/queries/sync/watchedShowsProgressQuery.ts';
 
 export type LastWatchedPillProps = {
   row: WatchedShowProgress;

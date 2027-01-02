@@ -1,4 +1,4 @@
-import type { StatsValue } from '$lib/sections/summary/StatsRow.ts';
+import type { StatsValue } from '#lib/sections/summary/StatsRow.ts';
 import {
   type DepartmentPeopleParams,
   toDepartmentPeople,

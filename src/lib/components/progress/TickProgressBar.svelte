@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { clampedShare } from '$lib/utils/number/clampedShare.ts';
-  import { flooredPercent } from '$lib/utils/number/flooredPercent.ts';
+  import { clampedShare } from '#lib/utils/number/clampedShare.ts';
+  import { flooredPercent } from '#lib/utils/number/flooredPercent.ts';
   import type { TickProgressBarProps } from './_internal/TickProgressBarProps.ts';
   import { toRuns } from './_internal/toRuns.ts';
 

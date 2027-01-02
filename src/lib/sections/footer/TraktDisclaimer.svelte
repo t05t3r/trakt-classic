@@ -1,6 +1,6 @@
 <script lang="ts">
-  import MessageWithLink from '$lib/components/link/MessageWithLink.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import MessageWithLink from '#lib/components/link/MessageWithLink.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
 </script>
 
 <MessageWithLink

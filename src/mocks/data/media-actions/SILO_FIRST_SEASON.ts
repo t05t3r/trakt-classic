@@ -1,7 +1,7 @@
-import type { WatchedStoreProps } from '$lib/features/media-actions/stores/useWatched.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
+import type { WatchedStoreProps } from '#lib/features/media-actions/stores/useWatched.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 
 const SEASON_ONE = assertDefined(ShowSiloSeasonsMappedMock.at(0));
 

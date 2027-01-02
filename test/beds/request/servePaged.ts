@@ -1,8 +1,8 @@
-import { server } from '$mocks/server.ts';
+import { server } from '#mocks/server.ts';
 import {
   pagedResponse,
   type PagedResponseParams,
-} from '$test/beds/request/pagedResponse.ts';
+} from '#test/beds/request/pagedResponse.ts';
 import { http } from 'msw';
 
 export function servePaged(

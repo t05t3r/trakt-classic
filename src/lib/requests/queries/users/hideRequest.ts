@@ -1,4 +1,4 @@
-import { api, type ApiParams } from '$lib/requests/api.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
 import type { HiddenMediaRequest } from '@trakt/api';
 
 type HideParams = {

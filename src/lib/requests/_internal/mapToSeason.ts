@@ -1,8 +1,8 @@
-import { mapToPoster } from '$lib/requests/_internal/mapToPoster.ts';
-import { mapToTraktRating } from '$lib/requests/_internal/mapToTraktRating.ts';
-import { toDistinctSeasonTitle } from '$lib/requests/_internal/toDistinctSeasonTitle.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { findDefined } from '$lib/utils/string/findDefined.ts';
+import { mapToPoster } from '#lib/requests/_internal/mapToPoster.ts';
+import { mapToTraktRating } from '#lib/requests/_internal/mapToTraktRating.ts';
+import { toDistinctSeasonTitle } from '#lib/requests/_internal/toDistinctSeasonTitle.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { findDefined } from '#lib/utils/string/findDefined.ts';
 import type { SeasonsResponse } from '@trakt/api';
 import type { Season } from '../models/Season.ts';
 

@@ -1,4 +1,4 @@
-@use '$style/scss/mixins/index' as *;
+@use '../scss/mixins/index.scss' as *;
 
 // Global baseline reset, not component-scoped styling.
 html {

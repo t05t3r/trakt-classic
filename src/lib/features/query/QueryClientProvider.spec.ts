@@ -1,9 +1,9 @@
-import { server } from '$mocks/server.ts';
-import { setVisibility } from '$test/beds/environment/setVisibility.ts';
-import { setNetwork } from '$test/beds/network/setNetwork.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { probeQuery } from '$test/beds/query/probeQuery.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
+import { server } from '#mocks/server.ts';
+import { setVisibility } from '#test/beds/environment/setVisibility.ts';
+import { setNetwork } from '#test/beds/network/setNetwork.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { probeQuery } from '#test/beds/query/probeQuery.ts';
+import { runQuery } from '#test/beds/query/runQuery.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';

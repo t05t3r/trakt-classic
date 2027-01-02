@@ -1,8 +1,8 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { RELATED_LIMIT } from '$lib/requests/RELATED_LIMIT.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import type { RowsResponse } from '$lib/requests/models/RowsResponse.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { RELATED_LIMIT } from '#lib/requests/RELATED_LIMIT.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import type { RowsResponse } from '#lib/requests/models/RowsResponse.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { ZodType } from 'zod';
 
 type RelatedParams = { slug: string } & ApiParams;

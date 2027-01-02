@@ -1,4 +1,4 @@
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
+import { emulateHydrated } from '#test/beds/hydration/emulateHydrated.ts';
 import { describe, expect, it } from 'vitest';
 import { isHydrated } from './hydration.ts';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toRelativeHumanTime } from '$lib/utils/formatting/date/toRelativeHumanTime.ts';
+  import { toRelativeHumanTime } from '#lib/utils/formatting/date/toRelativeHumanTime.ts';
 
   const { date }: { date: Date } = $props();
 

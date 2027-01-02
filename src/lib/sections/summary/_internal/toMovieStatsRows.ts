@@ -1,9 +1,9 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import type { MediaStudio } from '$lib/requests/models/MediaStudio.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
-import type { PersonOrigin } from '$lib/requests/models/PersonOrigin.ts';
-import type { StatsRow } from '$lib/sections/summary/StatsRow.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { MediaCrew } from '#lib/requests/models/MediaCrew.ts';
+import type { MediaStudio } from '#lib/requests/models/MediaStudio.ts';
+import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
+import type { PersonOrigin } from '#lib/requests/models/PersonOrigin.ts';
+import type { StatsRow } from '#lib/sections/summary/StatsRow.ts';
 import { toCrewRows } from './toCrewRows.ts';
 import { toDayValues } from './toDayValues.ts';
 import { toMediaMetaRows } from './toMediaMetaRows.ts';

@@ -1,10 +1,10 @@
-import { showSeasonSummaryQuery } from '$lib/requests/queries/shows/showSeasonSummaryQuery.ts';
-import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
-import { SILO_MISSING_SEASON } from '$mocks/data/shows/SILO_MISSING_SEASON.ts';
-import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { showSeasonSummaryQuery } from '#lib/requests/queries/shows/showSeasonSummaryQuery.ts';
+import { showSummaryQuery } from '#lib/requests/queries/shows/showSummaryQuery.ts';
+import { SILO_MISSING_SEASON } from '#mocks/data/shows/SILO_MISSING_SEASON.ts';
+import { SeasonSiloMappedMock } from '#mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { load, ssr } from './+page.ts';
 

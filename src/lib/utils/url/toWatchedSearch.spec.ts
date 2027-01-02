@@ -1,4 +1,4 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import { describe, expect, it } from 'vitest';
 import { HIDE_COMPLETED } from './HIDE_COMPLETED.ts';
 import { toEyeStates, toWatchedSearch } from './toWatchedSearch.ts';

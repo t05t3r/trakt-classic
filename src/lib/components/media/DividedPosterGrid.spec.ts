@@ -1,5 +1,5 @@
-import { posterGridColumns } from '$test/beds/media/posterGridColumns.ts';
-import { controlledBy } from '$test/beds/dom/controlledBy.ts';
+import { posterGridColumns } from '#test/beds/media/posterGridColumns.ts';
+import { controlledBy } from '#test/beds/dom/controlledBy.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';

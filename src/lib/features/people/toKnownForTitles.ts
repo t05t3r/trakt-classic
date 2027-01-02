@@ -1,5 +1,5 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 import type { CreditBook } from './toCreditBook.ts';
 import { toKnownForCredits } from './toKnownForCredits.ts';
 import { toRole } from './toRole.ts';

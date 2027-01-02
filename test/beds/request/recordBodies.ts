@@ -1,4 +1,4 @@
-import { server } from '$mocks/server.ts';
+import { server } from '#mocks/server.ts';
 import { http, HttpResponse } from 'msw';
 import { firstValueFrom, type Observable } from 'rxjs';
 

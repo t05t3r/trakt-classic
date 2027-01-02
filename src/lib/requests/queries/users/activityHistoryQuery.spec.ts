@@ -1,14 +1,14 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { ActivityHistoryMappedMock } from '$mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
-import { HISTORY_SEASONS_URL } from '$mocks/data/users/HISTORY_SEASONS_URL.ts';
-import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { ActivityHistoryMappedMock } from '#mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { ActivityHistoryResponseMock } from '#mocks/data/users/response/ActivityHistoryResponseMock.ts';
+import { HISTORY_SEASONS_URL } from '#mocks/data/users/HISTORY_SEASONS_URL.ts';
+import { HISTORY_URL } from '#mocks/data/users/HISTORY_URL.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import type { ActivityHistoryResponse } from '@trakt/api';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 import { activityHistoryQuery } from './activityHistoryQuery.ts';
 

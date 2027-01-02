@@ -1,10 +1,10 @@
-import { HERETIC_RELEASES_URL } from '$mocks/data/movies/HERETIC_RELEASES_URL.ts';
-import { MovieHereticReleasesResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticReleasesResponseMock.ts';
-import { MovieHereticReleasesMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticReleasesMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { server } from '$mocks/server.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { HERETIC_RELEASES_URL } from '#mocks/data/movies/HERETIC_RELEASES_URL.ts';
+import { MovieHereticReleasesResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticReleasesResponseMock.ts';
+import { MovieHereticReleasesMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticReleasesMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { server } from '#mocks/server.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { movieReleasesQuery } from './movieReleasesQuery.ts';

@@ -3,8 +3,8 @@
     EYE_STATES,
     type EyeMode,
     type EyeState,
-  } from '$lib/features/filters/EYE_STATES.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  } from '#lib/features/filters/EYE_STATES.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
 
   const LABELS: Readonly<Record<EyeState, () => string>> = {
     watched: m.tag_text_watched,
@@ -31,12 +31,12 @@
 </script>
 
 <script lang="ts">
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import StruckGlyph from '$lib/components/buttons/StruckGlyph.svelte';
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuDivider from '$lib/components/menus/MenuDivider.svelte';
-  import MenuItemShell from '$lib/components/menus/MenuItemShell.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import StruckGlyph from '#lib/components/buttons/StruckGlyph.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuDivider from '#lib/components/menus/MenuDivider.svelte';
+  import MenuItemShell from '#lib/components/menus/MenuItemShell.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import IconContrastFilled from '@tabler/icons-svelte/icons/contrast-filled';
   import IconEye from '@tabler/icons-svelte/icons/eye';
   import IconEyeFilled from '@tabler/icons-svelte/icons/eye-filled';
@@ -124,7 +124,7 @@
 </Menu>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-watched-filter-menu {
     display: inline-flex;

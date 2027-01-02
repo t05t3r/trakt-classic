@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 
 type ToPageStatusParams<T> = {
   // The whole list's.

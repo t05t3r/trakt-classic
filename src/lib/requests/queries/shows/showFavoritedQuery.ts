@@ -1,9 +1,9 @@
-import { defineDiscoverListQuery } from '$lib/requests/_internal/defineDiscoverListQuery.ts';
-import { getDiscoverPeriodDependencies } from '$lib/requests/_internal/getDiscoverPeriodDependencies.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineDiscoverListQuery } from '#lib/requests/_internal/defineDiscoverListQuery.ts';
+import { getDiscoverPeriodDependencies } from '#lib/requests/_internal/getDiscoverPeriodDependencies.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { ShowFavoritedResponse } from '@trakt/api';
 import { z } from 'zod';
 

@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MovieActivityHistoryMappedMock } from '$mocks/data/users/mapped/MovieActivityHistoryMappedMock.ts';
-import { ShowActivityHistoryMappedMock } from '$mocks/data/users/mapped/ShowActivityHistoryMappedMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MovieActivityHistoryMappedMock } from '#mocks/data/users/mapped/MovieActivityHistoryMappedMock.ts';
+import { ShowActivityHistoryMappedMock } from '#mocks/data/users/mapped/ShowActivityHistoryMappedMock.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

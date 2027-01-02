@@ -1,5 +1,5 @@
-import { useMedia } from '$lib/stores/css/useMedia.ts';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { useMedia } from '#lib/stores/css/useMedia.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import type { Attachment } from 'svelte/attachments';
 
 // Whether the item is the current one, or its place among the items while it is.

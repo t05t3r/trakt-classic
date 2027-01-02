@@ -1,5 +1,5 @@
 import type { FavoriteShowResponse } from '@trakt/api';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 
 export const FavoritedShowsResponseMock: FavoriteShowResponse[] = [
   {

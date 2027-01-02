@@ -1,8 +1,8 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { countText } from '$lib/utils/formatting/number/countText.ts';
-import { toFlooredPercentage } from '$lib/utils/formatting/number/toFlooredPercentage.ts';
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { countText } from '#lib/utils/formatting/number/countText.ts';
+import { toFlooredPercentage } from '#lib/utils/formatting/number/toFlooredPercentage.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 
 type WatchedStatParams = {
   stats: MediaComment['user']['stats'];

@@ -1,8 +1,8 @@
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
 import {
   isProgressComplete,
   type ProgressCount,
-} from '$lib/utils/media/isProgressComplete.ts';
+} from '#lib/utils/media/isProgressComplete.ts';
 import { findPlayHistory } from './_internal/findPlayHistory.ts';
 import {
   isWatchedInHistory,

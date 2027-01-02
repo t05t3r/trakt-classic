@@ -1,22 +1,22 @@
 <script lang="ts">
-  import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toListSortLabel } from '$lib/features/lists/toListSortLabel.ts';
-  import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
-  import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-  import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-  import { useQuery } from '$lib/features/query/useQuery.ts';
-  import { watchlistPreviewQuery } from '$lib/requests/queries/sync/watchlistPreviewQuery.ts';
-  import { useRowCount } from '$lib/stores/useRowCount.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { toSortDirectionLabel } from '$lib/utils/sort/toSortDirectionLabel.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import EpisodeTypeCornerTag from '#lib/components/badges/EpisodeTypeCornerTag.svelte';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import RowRevealGrid from '#lib/components/pagination/RowRevealGrid.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import { droppedAtOf } from '#lib/features/filters/droppedAtOf.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toListSortLabel } from '#lib/features/lists/toListSortLabel.ts';
+  import MediaPosterCard from '#lib/features/media-card/components/MediaPosterCard.svelte';
+  import { toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
+  import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+  import { useQuery } from '#lib/features/query/useQuery.ts';
+  import { watchlistPreviewQuery } from '#lib/requests/queries/sync/watchlistPreviewQuery.ts';
+  import { useRowCount } from '#lib/stores/useRowCount.ts';
+  import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { toSortDirectionLabel } from '#lib/utils/sort/toSortDirectionLabel.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconArrowDown from '@tabler/icons-svelte/icons/arrow-down';
   import IconArrowUp from '@tabler/icons-svelte/icons/arrow-up';
   import IconListCheck from '@tabler/icons-svelte/icons/list-check';
@@ -122,7 +122,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-watchlist-section {
     .watchlist-help-direction {

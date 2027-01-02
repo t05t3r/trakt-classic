@@ -1,9 +1,9 @@
-import { defineDiscoverListQuery } from '$lib/requests/_internal/defineDiscoverListQuery.ts';
-import { getDiscoverPeriodDependencies } from '$lib/requests/_internal/getDiscoverPeriodDependencies.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineDiscoverListQuery } from '#lib/requests/_internal/defineDiscoverListQuery.ts';
+import { getDiscoverPeriodDependencies } from '#lib/requests/_internal/getDiscoverPeriodDependencies.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { MovieFavoritedResponse } from '@trakt/api';
 import { z } from 'zod';
 

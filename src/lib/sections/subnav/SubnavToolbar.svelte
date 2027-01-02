@@ -1,6 +1,6 @@
 <script lang="ts" generics="S">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import OptionsRow from './OptionsRow.svelte';
   import type { SubnavToolbarProps } from './SubnavToolbarProps.ts';
 
@@ -54,7 +54,7 @@
 </section>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-subnav-toolbar {
     --options-row-gap: var(--icon-button-gap);

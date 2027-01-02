@@ -1,5 +1,5 @@
-import { fetchError } from '$test/beds/query/fetchError.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
+import { fetchError } from '#test/beds/query/fetchError.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
 import { from } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { loadFailure, type LoadResult } from './loadFailure.ts';

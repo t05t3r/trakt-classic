@@ -1,4 +1,4 @@
-import type { UserProfile } from '$lib/requests/models/UserProfile.ts';
+import type { UserProfile } from '#lib/requests/models/UserProfile.ts';
 
 export const UserProfileHarryMappedMock: UserProfile = {
   'name': {

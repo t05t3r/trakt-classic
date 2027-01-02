@@ -1,6 +1,6 @@
 import { render } from '@testing-library/svelte';
 import type { Observable } from 'rxjs';
-import QueryTestBed from '$test/beds/query/QueryTestBed.svelte';
+import QueryTestBed from '#test/beds/query/QueryTestBed.svelte';
 
 type RunQueryProps<T> = {
   factory: () => Observable<T>;

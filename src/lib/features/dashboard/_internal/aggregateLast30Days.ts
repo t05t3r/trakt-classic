@@ -3,16 +3,16 @@ import type {
   Last30Day,
   Last30Days,
   PlayCount,
-} from '$lib/features/dashboard/models/Last30Days.ts';
-import { toPlayMinutes } from '$lib/features/history/toPlayMinutes.ts';
-import type { ActivityHistory } from '$lib/requests/queries/users/activityHistoryQuery.ts';
-import type { EpisodeActivityHistory } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
-import type { MovieActivityHistory } from '$lib/requests/queries/users/movieActivityHistoryQuery.ts';
+} from '#lib/features/dashboard/models/Last30Days.ts';
+import { toPlayMinutes } from '#lib/features/history/toPlayMinutes.ts';
+import type { ActivityHistory } from '#lib/requests/queries/users/activityHistoryQuery.ts';
+import type { EpisodeActivityHistory } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+import type { MovieActivityHistory } from '#lib/requests/queries/users/movieActivityHistoryQuery.ts';
 import {
   bucketByWindowDay,
   type WindowDay,
-} from '$lib/utils/date/bucketByWindowDay.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+} from '#lib/utils/date/bucketByWindowDay.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 
 type AggregateLast30DaysParams = {
   entries: ReadonlyArray<ActivityHistory>;

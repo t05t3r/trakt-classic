@@ -1,4 +1,4 @@
-import type { OwnCommentReaction } from '$lib/features/auth/queries/currentUserCommentReactionsQuery.ts';
+import type { OwnCommentReaction } from '#lib/features/auth/queries/currentUserCommentReactionsQuery.ts';
 
 export const OwnCommentReactionsMappedMock: ReadonlyArray<OwnCommentReaction> =
   [

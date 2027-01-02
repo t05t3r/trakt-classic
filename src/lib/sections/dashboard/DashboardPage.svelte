@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import DashboardSection from './_internal/DashboardSection.svelte';
   import GreetingHero from './_internal/GreetingHero.svelte';
   import HeroPosterWall from './_internal/HeroPosterWall.svelte';

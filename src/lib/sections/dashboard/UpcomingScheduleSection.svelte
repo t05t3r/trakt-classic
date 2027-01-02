@@ -1,15 +1,15 @@
 <script lang="ts">
-  import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import ScheduleEpisode from '$lib/components/media/ScheduleEpisode.svelte';
-  import type { ScheduleDay } from '$lib/features/dashboard/models/ScheduleDay.ts';
-  import { useUpcomingSchedule } from '$lib/features/dashboard/stores/useUpcomingSchedule.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { dedupe } from '$lib/utils/array/dedupe.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import EpisodeTypeTag from '#lib/components/badges/EpisodeTypeTag.svelte';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import ScheduleEpisode from '#lib/components/media/ScheduleEpisode.svelte';
+  import type { ScheduleDay } from '#lib/features/dashboard/models/ScheduleDay.ts';
+  import { useUpcomingSchedule } from '#lib/features/dashboard/stores/useUpcomingSchedule.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import { dedupe } from '#lib/utils/array/dedupe.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconCalendar from '@tabler/icons-svelte/icons/calendar';
   import type { Attachment } from 'svelte/attachments';
   import {
@@ -162,7 +162,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-upcoming-schedule-section {
     .schedule-near-column {

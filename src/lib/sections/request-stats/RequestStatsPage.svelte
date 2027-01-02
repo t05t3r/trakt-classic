@@ -1,20 +1,20 @@
 <script lang="ts">
-  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
-  import SectionHeader from '$lib/components/headers/SectionHeader.svelte';
-  import CountStat from '$lib/components/stats/CountStat.svelte';
-  import StatRow from '$lib/components/stats/StatRow.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { REQUEST_WINDOW_MINUTES } from '$lib/features/request-stats/REQUEST_WINDOW_MINUTES.ts';
+  import HiddenHeading from '#lib/components/headers/HiddenHeading.svelte';
+  import SectionHeader from '#lib/components/headers/SectionHeader.svelte';
+  import CountStat from '#lib/components/stats/CountStat.svelte';
+  import StatRow from '#lib/components/stats/StatRow.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { REQUEST_WINDOW_MINUTES } from '#lib/features/request-stats/REQUEST_WINDOW_MINUTES.ts';
   import {
     type RequestCounts,
     requestStats,
-  } from '$lib/features/request-stats/requestLog.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { ratio } from '$lib/utils/number/ratio.ts';
+  } from '#lib/features/request-stats/requestLog.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { ratio } from '#lib/utils/number/ratio.ts';
   import IconActivity from '@tabler/icons-svelte/icons/activity';
   import IconChartBar from '@tabler/icons-svelte/icons/chart-bar';
   import IconDownload from '@tabler/icons-svelte/icons/download';
@@ -120,7 +120,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // The header is fixed, so the page starts below it.
   .trakt-request-stats-page {

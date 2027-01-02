@@ -1,7 +1,7 @@
 <script lang="ts">
-  import BoxOfficePage from '$lib/sections/discover/BoxOfficePage.svelte';
-  import DiscoverPagedPage from '$lib/sections/discover/DiscoverPagedPage.svelte';
-  import RecommendationsPage from '$lib/sections/discover/RecommendationsPage.svelte';
+  import BoxOfficePage from '#lib/sections/discover/BoxOfficePage.svelte';
+  import DiscoverPagedPage from '#lib/sections/discover/DiscoverPagedPage.svelte';
+  import RecommendationsPage from '#lib/sections/discover/RecommendationsPage.svelte';
   import type { LayoutProps } from './$types';
 
   const { data, children }: LayoutProps = $props();

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import {
     type UserNavKey,
     userNavItems,
-  } from '$lib/features/navigation/userNavItems.ts';
+  } from '#lib/features/navigation/userNavItems.ts';
 
   const { selected }: { selected: UserNavKey } = $props();
 </script>
@@ -22,7 +22,7 @@
 </nav>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-profile-tabs {
     height: var(--tab-bar-height);

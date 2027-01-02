@@ -1,4 +1,4 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import type { Observable } from 'rxjs';
 import { writtenComments } from '../_internal/writtenComments.ts';
 

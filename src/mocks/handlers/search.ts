@@ -1,12 +1,12 @@
 import { http, HttpResponse } from 'msw';
 
-import { LIST_SEARCH_URL } from '$mocks/data/search/LIST_SEARCH_URL.ts';
-import { ListSearchResponseMock } from '$mocks/data/search/response/ListSearchResponseMock.ts';
-import { SearchTrendingMoviesResponseMock } from '$mocks/data/search/response/SearchTrendingMoviesResponseMock.ts';
-import { SearchTrendingShowsResponseMock } from '$mocks/data/search/response/SearchTrendingShowsResponseMock.ts';
-import { SEARCH_TRENDING_MOVIES_URL } from '$mocks/data/search/SEARCH_TRENDING_MOVIES_URL.ts';
-import { SEARCH_TRENDING_SHOWS_URL } from '$mocks/data/search/SEARCH_TRENDING_SHOWS_URL.ts';
-import { SEARCH_URL } from '$mocks/data/search/SEARCH_URL.ts';
+import { LIST_SEARCH_URL } from '#mocks/data/search/LIST_SEARCH_URL.ts';
+import { ListSearchResponseMock } from '#mocks/data/search/response/ListSearchResponseMock.ts';
+import { SearchTrendingMoviesResponseMock } from '#mocks/data/search/response/SearchTrendingMoviesResponseMock.ts';
+import { SearchTrendingShowsResponseMock } from '#mocks/data/search/response/SearchTrendingShowsResponseMock.ts';
+import { SEARCH_TRENDING_MOVIES_URL } from '#mocks/data/search/SEARCH_TRENDING_MOVIES_URL.ts';
+import { SEARCH_TRENDING_SHOWS_URL } from '#mocks/data/search/SEARCH_TRENDING_SHOWS_URL.ts';
+import { SEARCH_URL } from '#mocks/data/search/SEARCH_URL.ts';
 
 export const search = [
   http.get(LIST_SEARCH_URL, () => HttpResponse.json(ListSearchResponseMock)),

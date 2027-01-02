@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import type { QueryClient } from '@tanstack/query-core';
 import { getContext, setContext } from 'svelte';
 

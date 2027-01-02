@@ -1,12 +1,12 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import type { Pathname } from '$app/types';
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import type { SearchType } from '#lib/requests/models/SearchType.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { followNavigations } from '#test/beds/url/followNavigations.svelte.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { tick } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { useSearchType } from './useSearchType.ts';

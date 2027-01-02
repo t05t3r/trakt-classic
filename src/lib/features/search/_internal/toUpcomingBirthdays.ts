@@ -1,4 +1,4 @@
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
 
 type ToUpcomingBirthdaysParams = {
   people: ReadonlyArray<PersonSummary>;

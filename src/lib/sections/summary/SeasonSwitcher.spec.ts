@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/svelte';
-import { nextFrame } from '$test/beds/promise/nextFrame.ts';
-import { lastScroll } from '$test/beds/layout/lastScroll.ts';
-import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
+import { lastScroll } from '#test/beds/layout/lastScroll.ts';
+import { stubRowLayout } from '#test/beds/layout/stubRowLayout.ts';
 import { describe, expect, it } from 'vitest';
 import SeasonSwitcher from './SeasonSwitcher.svelte';
 import type { SwitcherEntry } from './SeasonSwitcherProps.ts';

@@ -1,27 +1,27 @@
 // @vitest-environment node
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
-import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
-import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
-import { AVATAR_URL } from '$mocks/data/images/AVATAR_URL.ts';
-import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
-import { BRAND_MARK_URL } from '$mocks/data/images/BRAND_MARK_URL.ts';
-import { IMAGE_ORIGIN } from '$mocks/data/images/IMAGE_ORIGIN.ts';
-import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
-import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
-import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
-import { BlankSvgResponseMock } from '$mocks/data/images/response/BlankSvgResponseMock.ts';
-import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
-import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
-import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
-import { writeCachedFile } from '$test/beds/image/writeCachedFile.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { OAuthAppMappedMock } from '#mocks/data/auth/mapped/OAuthAppMappedMock.ts';
+import { SessionMappedMock } from '#mocks/data/auth/mapped/SessionMappedMock.ts';
+import { AVATAR_PATH } from '#mocks/data/images/AVATAR_PATH.ts';
+import { AVATAR_URL } from '#mocks/data/images/AVATAR_URL.ts';
+import { BRAND_MARK_PATH } from '#mocks/data/images/BRAND_MARK_PATH.ts';
+import { BRAND_MARK_URL } from '#mocks/data/images/BRAND_MARK_URL.ts';
+import { IMAGE_ORIGIN } from '#mocks/data/images/IMAGE_ORIGIN.ts';
+import { MOVIE_ART_PATH } from '#mocks/data/images/MOVIE_ART_PATH.ts';
+import { MOVIE_ART_URL } from '#mocks/data/images/MOVIE_ART_URL.ts';
+import { POSTER_PATH } from '#mocks/data/images/POSTER_PATH.ts';
+import { BlankSvgResponseMock } from '#mocks/data/images/response/BlankSvgResponseMock.ts';
+import { OnePixelWebpResponseMock } from '#mocks/data/images/response/OnePixelWebpResponseMock.ts';
+import { server } from '#mocks/server.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
+import { buildImageProxy } from '#test/beds/image/buildImageProxy.ts';
+import { serveMediaRoot } from '#test/beds/image/serveMediaRoot.ts';
+import { writeCachedFile } from '#test/beds/image/writeCachedFile.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import { http, HttpResponse } from 'msw';
 import {
   afterEach,

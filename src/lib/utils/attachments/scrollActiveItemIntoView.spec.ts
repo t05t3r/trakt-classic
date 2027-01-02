@@ -1,10 +1,10 @@
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
-import { nextFrame } from '$test/beds/promise/nextFrame.ts';
-import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { stubRowLayout } from '#test/beds/layout/stubRowLayout.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
+import { attachTo } from '#test/beds/svelte/attachTo.svelte.ts';
 import { flushSync } from 'svelte';
 import { fromStore, writable } from 'svelte/store';
 import { describe, expect, it } from 'vitest';

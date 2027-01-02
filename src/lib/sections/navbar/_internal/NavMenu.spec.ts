@@ -1,19 +1,19 @@
 import { afterNavigate } from '$app/navigation';
 import { page } from '$app/state';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
-import { clickWith } from '$test/beds/pointer/clickWith.ts';
-import { emulateHover } from '$test/beds/pointer/emulateHover.ts';
-import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
-import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import NavMenuHost from '#test/beds/navbar/NavMenuHost.svelte';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { menuLinkRows } from '#test/beds/menus/menuLinkRows.ts';
+import { clickWith } from '#test/beds/pointer/clickWith.ts';
+import { emulateHover } from '#test/beds/pointer/emulateHover.ts';
+import { isMenuRowChecked } from '#test/beds/subnav/isMenuRowChecked.ts';
+import { fireNavigation } from '#test/beds/url/fireNavigation.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 
 // The whole spec runs on a mouse.
 const setLayout = fakeLayouts({ mouse: WELL_KNOWN_MEDIA_QUERY.mouse });

@@ -1,8 +1,8 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { toDepartment } from '$lib/features/people/departments.ts';
-import type { Person } from '$lib/requests/models/Person.ts';
-import type { StatsRow, StatsValue } from '$lib/sections/summary/StatsRow.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { toDepartment } from '#lib/features/people/departments.ts';
+import type { Person } from '#lib/requests/models/Person.ts';
+import type { StatsRow, StatsValue } from '#lib/sections/summary/StatsRow.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { differenceInYears } from 'date-fns/differenceInYears';
 import { toDayValues } from './toDayValues.ts';
 

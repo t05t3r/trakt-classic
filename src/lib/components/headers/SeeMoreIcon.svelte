@@ -8,7 +8,7 @@
 />
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   :global(.trakt-see-more-icon) {
     @include control-glyph;

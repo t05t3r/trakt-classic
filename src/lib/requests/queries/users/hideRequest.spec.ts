@@ -1,10 +1,10 @@
-import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
-import { DROP_URL } from '$mocks/data/users/DROP_URL.ts';
-import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
-import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
-import { UNHIDE_PROGRESS_URL } from '$mocks/data/users/UNHIDE_PROGRESS_URL.ts';
-import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
-import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { showIdsBody } from '#mocks/data/sync/showIdsBody.ts';
+import { DROP_URL } from '#mocks/data/users/DROP_URL.ts';
+import { HIDE_PROGRESS_URL } from '#mocks/data/users/HIDE_PROGRESS_URL.ts';
+import { RESTORE_URL } from '#mocks/data/users/RESTORE_URL.ts';
+import { UNHIDE_PROGRESS_URL } from '#mocks/data/users/UNHIDE_PROGRESS_URL.ts';
+import { describeWriteRequest } from '#test/beds/request/describeWriteRequest.ts';
+import { recordBodies } from '#test/beds/request/recordBodies.ts';
 import { describe, expect, it } from 'vitest';
 import { hideRequest } from './hideRequest.ts';
 

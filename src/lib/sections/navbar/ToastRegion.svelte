@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Toast from '$lib/components/feedback/Toast.svelte';
+  import Toast from '#lib/components/feedback/Toast.svelte';
   import {
     type ToastEntry,
     useToasts,
-  } from '$lib/features/action-toast/stores/useToasts.ts';
-  import { holdFallbackFocus } from '$lib/utils/focus/holdFallbackFocus.ts';
+  } from '#lib/features/action-toast/stores/useToasts.ts';
+  import { holdFallbackFocus } from '#lib/utils/focus/holdFallbackFocus.ts';
   import { onDestroy, tick } from 'svelte';
 
   const { toasts, dismiss } = useToasts();

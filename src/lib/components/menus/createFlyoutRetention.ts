@@ -1,7 +1,7 @@
 import {
   createFocusRetention,
   type FocusRetentionOptions,
-} from '$lib/utils/focus/createFocusRetention.ts';
+} from '#lib/utils/focus/createFocusRetention.ts';
 import type { Attachment } from 'svelte/attachments';
 import { openFlyoutIn, watchFlyoutsIn } from './openFlyouts.ts';
 

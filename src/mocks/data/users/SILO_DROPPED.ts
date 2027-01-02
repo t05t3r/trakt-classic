@@ -1,4 +1,4 @@
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import type { HiddenShowItemResponse } from '@trakt/api';
 
 // Dropped before Devs, so the Dropped Date order differs from the Watched Date one.

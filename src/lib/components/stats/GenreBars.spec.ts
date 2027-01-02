@@ -1,4 +1,4 @@
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { ariaLabelsOf } from '#test/beds/dom/ariaLabelsOf.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import GenreBars from './GenreBars.svelte';

@@ -1,9 +1,9 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { stubOverflow } from '#test/beds/layout/stubOverflow.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { controlResize } from '#test/beds/resize/controlResize.ts';
+import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte';

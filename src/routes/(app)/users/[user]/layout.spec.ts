@@ -1,9 +1,9 @@
-import { FOREIGN_LIST } from '$mocks/data/lists/FOREIGN_LIST.ts';
-import { FOREIGN_LIST_PAGE_PATH } from '$mocks/data/lists/FOREIGN_LIST_PAGE_PATH.ts';
-import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import { FOREIGN_LIST } from '#mocks/data/lists/FOREIGN_LIST.ts';
+import { FOREIGN_LIST_PAGE_PATH } from '#mocks/data/lists/FOREIGN_LIST_PAGE_PATH.ts';
+import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+layout.ts';
 

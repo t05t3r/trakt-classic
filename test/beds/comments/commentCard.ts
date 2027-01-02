@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { screen } from '@testing-library/svelte';
 
 // The card of the comment `commentResponse` built under `id`, failing when none is drawn.

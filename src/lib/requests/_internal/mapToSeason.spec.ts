@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToSeason } from './mapToSeason.ts';
 

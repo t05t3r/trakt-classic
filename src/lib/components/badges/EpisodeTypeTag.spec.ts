@@ -1,4 +1,4 @@
-import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
+import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import EpisodeTypeTag from './EpisodeTypeTag.svelte';

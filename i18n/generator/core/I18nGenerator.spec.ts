@@ -2,7 +2,7 @@
  * Integration tests for I18nGenerator
  */
 
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';

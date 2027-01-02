@@ -1,8 +1,8 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
-import { toTitleKey } from '$lib/requests/toTitleKey.ts';
-import { findDefined } from '$lib/utils/string/findDefined.ts';
-import { prependHttps } from '$lib/utils/url/prependHttps.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
+import { toTitleKey } from '#lib/requests/toTitleKey.ts';
+import { findDefined } from '#lib/utils/string/findDefined.ts';
+import { prependHttps } from '#lib/utils/url/prependHttps.ts';
 import { type ShowResponse } from '@trakt/api';
 import type { ShowEntry } from '../models/ShowEntry.ts';
 import { isKnownGenre } from './isKnownGenre.ts';

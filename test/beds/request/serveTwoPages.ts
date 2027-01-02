@@ -1,6 +1,6 @@
-import type { PageHeadersParams } from '$mocks/pageHeaders.ts';
-import { server } from '$mocks/server.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
+import type { PageHeadersParams } from '#mocks/pageHeaders.ts';
+import { server } from '#mocks/server.ts';
+import { pagedResponse } from '#test/beds/request/pagedResponse.ts';
 import { http, type JsonBodyType } from 'msw';
 
 // A body, or an answer of the caller's own, so a spec can hold or fail that page or give it headers.

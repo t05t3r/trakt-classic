@@ -1,6 +1,6 @@
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

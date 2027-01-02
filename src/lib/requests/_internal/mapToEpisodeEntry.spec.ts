@@ -1,6 +1,6 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToEpisodeEntry } from './mapToEpisodeEntry.ts';
 

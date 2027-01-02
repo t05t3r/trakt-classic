@@ -1,8 +1,8 @@
-import { SILO_SEASON_PARAMS } from '$mocks/data/shows/SILO_SEASON_PARAMS.ts';
-import { SILO_SEASON_PEOPLE_URL } from '$mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
-import { ShowSiloPeopleResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
-import { describeExtendedQuery } from '$test/beds/query/describeExtendedQuery.ts';
+import { SILO_SEASON_PARAMS } from '#mocks/data/shows/SILO_SEASON_PARAMS.ts';
+import { SILO_SEASON_PEOPLE_URL } from '#mocks/data/shows/SILO_SEASON_PEOPLE_URL.ts';
+import { ShowSiloPeopleMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
+import { ShowSiloPeopleResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloPeopleResponseMock.ts';
+import { describeExtendedQuery } from '#test/beds/query/describeExtendedQuery.ts';
 import { showSeasonPeopleQuery } from './showSeasonPeopleQuery.ts';
 
 describeExtendedQuery({

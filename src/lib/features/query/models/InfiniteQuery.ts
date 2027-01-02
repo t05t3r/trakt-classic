@@ -1,6 +1,6 @@
 import type { CreateInfiniteQueryOptions } from '../QueryOptions.ts';
 import type { InfiniteData } from '@tanstack/query-core';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 
 export type InfiniteQuery<
   T,

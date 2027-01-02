@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SiloListsResponseMock } from '#mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import type { ListResponse } from '@trakt/api';
 
 const { images, ...SILO_LIST } = assertDefined(SiloListsResponseMock.at(0));

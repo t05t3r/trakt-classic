@@ -7,7 +7,7 @@
 <span class="trakt-art-corner-tag">{@render children()}</span>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-art-corner-tag {
     // The inset alone sets the gap below the tag.

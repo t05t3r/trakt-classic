@@ -1,14 +1,14 @@
-import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
-import { REPLIED_COMMENT_URL } from '$mocks/data/comments/REPLIED_COMMENT_URL.ts';
-import { MovieHereticCommentsMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticCommentsMappedMock.ts';
-import { MovieHereticCommentsResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticCommentsResponseMock.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { commentResponse } from '$test/beds/request/commentResponse.ts';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { createQueryClient } from '#lib/features/query/createQueryClient.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import { REPLIED_COMMENT_ID } from '#mocks/data/comments/REPLIED_COMMENT_ID.ts';
+import { REPLIED_COMMENT_URL } from '#mocks/data/comments/REPLIED_COMMENT_URL.ts';
+import { MovieHereticCommentsMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticCommentsMappedMock.ts';
+import { MovieHereticCommentsResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticCommentsResponseMock.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { commentResponse } from '#test/beds/request/commentResponse.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { commentQuery } from './commentQuery.ts';
 

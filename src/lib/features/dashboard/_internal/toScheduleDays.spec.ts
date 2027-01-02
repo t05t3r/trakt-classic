@@ -1,13 +1,13 @@
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { EpisodeComputedType } from '$lib/requests/models/EpisodeType.ts';
-import { subtractDays } from '$lib/utils/date/subtractDays.ts';
-import { SILO_CALENDAR_EPISODE } from '$test/beds/calendar/SILO_CALENDAR_EPISODE.ts';
-import { entriesOf } from '$test/beds/calendar/entriesOf.ts';
-import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
-import { movieOn } from '$test/beds/calendar/movieOn.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { EpisodeComputedType } from '#lib/requests/models/EpisodeType.ts';
+import { subtractDays } from '#lib/utils/date/subtractDays.ts';
+import { SILO_CALENDAR_EPISODE } from '#test/beds/calendar/SILO_CALENDAR_EPISODE.ts';
+import { entriesOf } from '#test/beds/calendar/entriesOf.ts';
+import { episodeAt } from '#test/beds/calendar/episodeAt.ts';
+import { movieOn } from '#test/beds/calendar/movieOn.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toScheduleDays } from './toScheduleDays.ts';
 

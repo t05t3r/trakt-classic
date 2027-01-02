@@ -1,6 +1,6 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
-import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
+import { silenceWarnings } from '#test/beds/console/silenceWarnings.ts';
 import { describe, expect, it } from 'vitest';
 import { createWarnOnce } from './createWarnOnce.ts';
 

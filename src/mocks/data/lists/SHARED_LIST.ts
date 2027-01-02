@@ -1,6 +1,6 @@
-import type { ListRef } from '$lib/requests/models/ListRef.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SHARED_LIST_RESPONSE } from '$mocks/data/users/SHARED_LIST_RESPONSE.ts';
+import type { ListRef } from '#lib/requests/models/ListRef.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SHARED_LIST_RESPONSE } from '#mocks/data/users/SHARED_LIST_RESPONSE.ts';
 
 const { ids, user } = SHARED_LIST_RESPONSE;
 

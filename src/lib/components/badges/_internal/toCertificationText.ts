@@ -1,4 +1,4 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 
 // A Map, so a name such as 'constructor' cannot reach Object.prototype.
 const CERTIFICATION_TEXT: ReadonlyMap<string, () => string> = new Map([

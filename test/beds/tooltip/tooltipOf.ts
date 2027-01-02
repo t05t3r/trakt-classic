@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 
 // The open tooltip that describes the element.
 export function tooltipOf(trigger: Element): HTMLElement {

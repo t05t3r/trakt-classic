@@ -2,7 +2,7 @@ import {
   HISTORY_ITEM_TYPES,
   type HistoryItem,
   type HistoryItemType,
-} from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
+} from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
 
 export function toHistoryItem(
   values: Readonly<Record<HistoryItemType, string | null>>,

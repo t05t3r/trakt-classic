@@ -1,19 +1,19 @@
 <script lang="ts">
-  import CountStat from '$lib/components/stats/CountStat.svelte';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { DEFAULT_PROGRESS_VIEW } from '$lib/features/progress/DEFAULT_PROGRESS_VIEW.ts';
+  import CountStat from '#lib/components/stats/CountStat.svelte';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import WatchedFilterMenu from '#lib/features/filters/WatchedFilterMenu.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { DEFAULT_PROGRESS_VIEW } from '#lib/features/progress/DEFAULT_PROGRESS_VIEW.ts';
   import {
     PROGRESS_SORTS,
     type ProgressView,
-  } from '$lib/features/progress/PROGRESS_SORTS.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  } from '#lib/features/progress/PROGRESS_SORTS.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
-  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
-  import WatchedShareStat from '$lib/components/stats/WatchedShareStat.svelte';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
+  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
+  import WatchedShareStat from '#lib/components/stats/WatchedShareStat.svelte';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from './PanelSortControls.svelte';
   import type { ProgressToolbarProps } from './_internal/ProgressToolbarProps.ts';
   import SubnavToolbar from './SubnavToolbar.svelte';

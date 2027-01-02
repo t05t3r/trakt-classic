@@ -1,17 +1,17 @@
-import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import type { DiscoverView } from '#lib/requests/models/DiscoverPeriod.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import {
   renderUnpagedDiscoverPage,
   type UnpagedDiscoverPage,
-} from '$test/beds/discover/renderUnpagedDiscoverPage.ts';
-import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
-import { posterCards } from '$test/beds/media/posterCards.ts';
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
-import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
-import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { followNavigations } from '$test/beds/url/followNavigations.svelte.ts';
+} from '#test/beds/discover/renderUnpagedDiscoverPage.ts';
+import { posterCardNames } from '#test/beds/media/posterCardNames.ts';
+import { posterCards } from '#test/beds/media/posterCards.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
+import { openEyeMenu } from '#test/beds/menus/openEyeMenu.ts';
+import { pressMenuCheckbox } from '#test/beds/menus/pressMenuCheckbox.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { followNavigations } from '#test/beds/url/followNavigations.svelte.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import type { JsonBodyType } from 'msw';

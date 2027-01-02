@@ -3,7 +3,7 @@ import {
   type EyeMode,
   type EyeState,
   type EyeStates,
-} from '$lib/features/filters/EYE_STATES.ts';
+} from '#lib/features/filters/EYE_STATES.ts';
 import { HIDE_WATCHED } from './HIDE_WATCHED.ts';
 import type { SearchParamWrite } from './withSearchParams.ts';
 

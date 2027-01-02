@@ -1,18 +1,18 @@
 <script lang="ts">
-  import AccentButton from '$lib/components/buttons/AccentButton.svelte';
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import Modal from '$lib/components/dialogs/Modal.svelte';
-  import FailureLine from '$lib/components/feedback/FailureLine.svelte';
-  import TextArea from '$lib/components/forms/TextArea.svelte';
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import MenuRadioGroup from '$lib/components/menus/MenuRadioGroup.svelte';
-  import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
-  import { REPORT_REASON_CHOICES } from '$lib/features/comments/_internal/REPORT_REASON_CHOICES.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useFormWrite } from '$lib/features/media-actions/stores/useFormWrite.ts';
-  import { reportCommentRequest } from '$lib/requests/queries/comments/reportCommentRequest.ts';
+  import AccentButton from '#lib/components/buttons/AccentButton.svelte';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import Modal from '#lib/components/dialogs/Modal.svelte';
+  import FailureLine from '#lib/components/feedback/FailureLine.svelte';
+  import TextArea from '#lib/components/forms/TextArea.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import MenuRadioGroup from '#lib/components/menus/MenuRadioGroup.svelte';
+  import { useToasts } from '#lib/features/action-toast/stores/useToasts.ts';
+  import { REPORT_REASON_CHOICES } from '#lib/features/comments/_internal/REPORT_REASON_CHOICES.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useFormWrite } from '#lib/features/media-actions/stores/useFormWrite.ts';
+  import { reportCommentRequest } from '#lib/requests/queries/comments/reportCommentRequest.ts';
   import type { ReportDialogProps } from './ReportDialogProps.ts';
 
   const { id, onClose }: ReportDialogProps = $props();

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { FavoritedInput } from '$lib/features/media-card/toFavoritedInput.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { FavoritedInput } from '#lib/features/media-card/toFavoritedInput.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import RelatedCard from './RelatedCard.svelte';
 
   const { title, status }: {
@@ -49,7 +49,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-related-block {
     display: flow-root;

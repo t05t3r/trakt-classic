@@ -1,5 +1,5 @@
-import type { RecommendationsMovieResponse } from '$lib/requests/models/RecommendationsResponse.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import type { RecommendationsMovieResponse } from '#lib/requests/models/RecommendationsResponse.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 
 export const RecommendedMoviesResponseMock: RecommendationsMovieResponse = [
   {

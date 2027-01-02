@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CommentPage from '$lib/sections/summary/CommentPage.svelte';
+  import CommentPage from '#lib/sections/summary/CommentPage.svelte';
   import type { PageProps } from './$types';
 
   const { data }: PageProps = $props();

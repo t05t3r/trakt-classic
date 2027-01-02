@@ -1,24 +1,24 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useInfiniteQuery, useQuery } from '$lib/features/query/useQuery.ts';
-import type { ListsType } from '$lib/requests/models/ListsType.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useInfiniteQuery, useQuery } from '#lib/features/query/useQuery.ts';
+import type { ListsType } from '#lib/requests/models/ListsType.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
 import type {
   MediaSearchType,
   SearchType,
-} from '$lib/requests/models/SearchType.ts';
-import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
-import { popularListsQuery } from '$lib/requests/queries/lists/popularListsQuery.ts';
-import { peopleThisMonthQuery } from '$lib/requests/queries/people/peopleThisMonthQuery.ts';
-import { searchListsQuery } from '$lib/requests/queries/search/searchListsQuery.ts';
-import { searchMediaQuery } from '$lib/requests/queries/search/searchMediaQuery.ts';
-import { searchPeopleQuery } from '$lib/requests/queries/search/searchPeopleQuery.ts';
-import { searchTrendingQuery } from '$lib/requests/queries/search/searchTrendingQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { debounceAfterFirst } from '$lib/utils/store/debounceAfterFirst.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/models/SearchType.ts';
+import { toPaginatedMeta } from '#lib/requests/models/toPaginatedMeta.ts';
+import { popularListsQuery } from '#lib/requests/queries/lists/popularListsQuery.ts';
+import { peopleThisMonthQuery } from '#lib/requests/queries/people/peopleThisMonthQuery.ts';
+import { searchListsQuery } from '#lib/requests/queries/search/searchListsQuery.ts';
+import { searchMediaQuery } from '#lib/requests/queries/search/searchMediaQuery.ts';
+import { searchPeopleQuery } from '#lib/requests/queries/search/searchPeopleQuery.ts';
+import { searchTrendingQuery } from '#lib/requests/queries/search/searchTrendingQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { debounceAfterFirst } from '#lib/utils/store/debounceAfterFirst.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import {
   combineLatest,
   distinctUntilChanged,

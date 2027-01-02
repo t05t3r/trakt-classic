@@ -1,7 +1,7 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { expectDirectionalIcon } from '#test/beds/direction/expectDirectionalIcon.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import NeighbourLinks from './NeighbourLinks.svelte';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+  import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
   import type { CommentFacts } from '../stores/useCommentFacts.ts';
   import CommentThread from './CommentThread.svelte';
 

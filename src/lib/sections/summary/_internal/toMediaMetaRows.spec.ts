@@ -1,5 +1,5 @@
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { MovieHereticStudiosMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStudiosMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieHereticStudiosMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticStudiosMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toMediaMetaRows } from './toMediaMetaRows.ts';
 

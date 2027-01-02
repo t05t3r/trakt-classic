@@ -1,4 +1,4 @@
-import { ShowSiloRatingsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloRatingsResponseMock.ts';
+import { ShowSiloRatingsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloRatingsResponseMock.ts';
 import type { RatingsResponse } from '@trakt/api';
 
 const SHOW = ShowSiloRatingsResponseMock;

@@ -1,8 +1,8 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
-import { MovieHereticStudiosMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticStudiosMappedMock.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieHereticPeopleMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
+import { MovieHereticStudiosMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticStudiosMappedMock.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toMovieStatsRows } from './toMovieStatsRows.ts';
 

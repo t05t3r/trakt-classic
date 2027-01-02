@@ -1,4 +1,4 @@
-import { answerMatches } from '$test/beds/dom/answerMatches.ts';
+import { answerMatches } from '#test/beds/dom/answerMatches.ts';
 import { onTestFinished } from 'vitest';
 
 // A pointer rests on what it last clicked; jsdom matches `:hover` on nothing.

@@ -2,7 +2,7 @@
  * Tests for WebGenerator
  */
 
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { MetaMessages } from '../model/MetaMessages.ts';
 import type { PlatformGenerator } from '../model/PlatformGenerator.ts';

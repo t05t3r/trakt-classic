@@ -1,6 +1,6 @@
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import { ForeignListItemsMappedMock } from '$mocks/data/lists/mapped/ForeignListItemsMappedMock.ts';
-import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import { ForeignListItemsMappedMock } from '#mocks/data/lists/mapped/ForeignListItemsMappedMock.ts';
+import { MovieMatrixMappedMock } from '#mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 
 export const OfficialListItemsMappedMock: ListItem[] = [
   ...ForeignListItemsMappedMock,

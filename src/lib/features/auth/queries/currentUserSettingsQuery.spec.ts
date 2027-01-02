@@ -1,10 +1,10 @@
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { HideCommentSpoilersUserSettingsResponseMock } from '$mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
-import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '#mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { HideCommentSpoilersUserSettingsResponseMock } from '#mocks/data/users/response/HideCommentSpoilersUserSettingsResponseMock.ts';
+import { serveUserSettings } from '#test/beds/auth/serveUserSettings.ts';
 import { describe, expect, it } from 'vitest';
-import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
 import { currentUserSettingsQuery } from './currentUserSettingsQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 describe('currentUserSettingsQuery', () => {
   it('should query for user profile', async () => {

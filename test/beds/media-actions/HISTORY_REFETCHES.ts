@@ -1,5 +1,5 @@
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import { holdHistoryRefetch } from './holdHistoryRefetch.ts';
 
 type Refetch = Omit<Parameters<typeof holdHistoryRefetch>[0], 'answer'>;

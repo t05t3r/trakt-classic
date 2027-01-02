@@ -1,1 +1,1 @@
-export * from '$lib/paraglide/messages.js';
+export * from '#lib/paraglide/messages.js';

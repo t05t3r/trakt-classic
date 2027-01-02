@@ -1,27 +1,27 @@
-import { DEFAULT_LIST_VALUES } from '$lib/features/lists/_internal/DEFAULT_LIST_VALUES.ts';
-import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
-import { useListItems } from '$lib/features/lists/stores/useListItems.ts';
-import { useListParams } from '$lib/features/lists/stores/useListParams.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
-import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
-import { FAVORITES_PATH } from '$mocks/data/users/FAVORITES_PATH.ts';
-import { FAVORITES_READ_URL } from '$mocks/data/users/FAVORITES_READ_URL.ts';
-import { server } from '$mocks/server.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { readSettled } from '$test/beds/store/readSettled.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { statusOf } from '$test/beds/store/statusOf.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { DEFAULT_LIST_VALUES } from '#lib/features/lists/_internal/DEFAULT_LIST_VALUES.ts';
+import { LIST_TYPES } from '#lib/features/lists/LIST_TYPES.ts';
+import { useListItems } from '#lib/features/lists/stores/useListItems.ts';
+import { useListParams } from '#lib/features/lists/stores/useListParams.ts';
+import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { WatchlistPreviewMappedMock } from '#mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
+import { SYNC_WATCHLIST_URL } from '#mocks/data/sync/SYNC_WATCHLIST_URL.ts';
+import { WATCHLIST_URL } from '#mocks/data/sync/WATCHLIST_URL.ts';
+import { FAVORITES_PATH } from '#mocks/data/users/FAVORITES_PATH.ts';
+import { FAVORITES_READ_URL } from '#mocks/data/users/FAVORITES_READ_URL.ts';
+import { server } from '#mocks/server.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { readSettled } from '#test/beds/store/readSettled.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { statusOf } from '#test/beds/store/statusOf.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { http } from 'msw';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,7 @@ import {
   type BuiltInListRow,
   useBuiltInListRows,
 } from './useBuiltInListRows.ts';
-import { toRequestLabel } from '$mocks/toRequestLabel.ts';
+import { toRequestLabel } from '#mocks/toRequestLabel.ts';
 
 const countOf = (row: Observable<BuiltInListRow>) =>
   readKnown(row.pipe(map(({ count }) => count)));

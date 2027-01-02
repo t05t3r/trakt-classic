@@ -1,4 +1,4 @@
-import type { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
+import type { stubRowLayout } from '#test/beds/layout/stubRowLayout.ts';
 
 type LastScrollParams = {
   scrollTo: ReturnType<typeof stubRowLayout>;

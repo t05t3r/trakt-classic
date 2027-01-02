@@ -1,8 +1,8 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useTitle } from '$lib/features/summary/stores/useTitle.ts';
-  import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useTitle } from '#lib/features/summary/stores/useTitle.ts';
+  import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import TitleComments from './_internal/TitleComments.svelte';
   import TitleSubPage from './_internal/TitleSubPage.svelte';
 

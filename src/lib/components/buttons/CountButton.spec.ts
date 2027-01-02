@@ -1,11 +1,11 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { spokenParts } from '$test/beds/buttons/spokenParts.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { spokenParts } from '#test/beds/buttons/spokenParts.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { describe, expect, it } from 'vitest';
 import type { CountButtonProps } from './_internal/CountButtonProps.ts';
 import CountButton from './CountButton.svelte';

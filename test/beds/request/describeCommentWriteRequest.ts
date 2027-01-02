@@ -1,8 +1,8 @@
-import type { ApiParams } from '$lib/requests/api.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { EpisodeSiloCommentReplyMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloCommentReplyMappedMock.ts';
-import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
-import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { EpisodeSiloCommentReplyMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloCommentReplyMappedMock.ts';
+import { describeWriteRequest } from '#test/beds/request/describeWriteRequest.ts';
+import { recordBodies } from '#test/beds/request/recordBodies.ts';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 

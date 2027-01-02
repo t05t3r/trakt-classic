@@ -1,10 +1,10 @@
-import { MATT_DAMON_MOVIE_CREDITS_URL } from '$mocks/data/people/MATT_DAMON_MOVIE_CREDITS_URL.ts';
-import { MattDamonMovieCreditsMappedMock } from '$mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
-import { MattDamonMovieCreditsResponseMock } from '$mocks/data/people/response/MattDamonMovieCreditsResponseMock.ts';
-import { THE_ODYSSEY_RESPONSE } from '$mocks/data/people/THE_ODYSSEY_RESPONSE.ts';
-import { describePersonCreditsQuery } from '$test/beds/query/describePersonCreditsQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { MATT_DAMON_MOVIE_CREDITS_URL } from '#mocks/data/people/MATT_DAMON_MOVIE_CREDITS_URL.ts';
+import { MattDamonMovieCreditsMappedMock } from '#mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
+import { MattDamonMovieCreditsResponseMock } from '#mocks/data/people/response/MattDamonMovieCreditsResponseMock.ts';
+import { THE_ODYSSEY_RESPONSE } from '#mocks/data/people/THE_ODYSSEY_RESPONSE.ts';
+import { describePersonCreditsQuery } from '#test/beds/query/describePersonCreditsQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { personMovieCreditsQuery } from './personMovieCreditsQuery.ts';
 

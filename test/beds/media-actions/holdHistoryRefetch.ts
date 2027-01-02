@@ -1,9 +1,9 @@
-import type { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import type { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { WATCHED_MOVIES_URL } from '#mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { WATCHED_SHOWS_URL } from '#mocks/data/users/WATCHED_SHOWS_URL.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import type { HttpResponseResolver } from 'msw';
 
 const WATCHED_URLS = {

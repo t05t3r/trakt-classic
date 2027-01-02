@@ -1,4 +1,4 @@
-import { creditOf } from '$test/beds/people/creditOf.ts';
+import { creditOf } from '#test/beds/people/creditOf.ts';
 import { describe, expect, it } from 'vitest';
 import { toRoleText } from './toRoleText.ts';
 

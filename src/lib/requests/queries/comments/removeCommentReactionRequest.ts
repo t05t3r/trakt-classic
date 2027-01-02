@@ -1,5 +1,5 @@
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 
 type RemoveCommentReactionParams =
   & { id: number; type: ReactionType }

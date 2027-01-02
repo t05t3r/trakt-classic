@@ -2,8 +2,8 @@ import type {
   GenreShare,
   Last30Day,
   Last30Days,
-} from '$lib/features/dashboard/models/Last30Days.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+} from '#lib/features/dashboard/models/Last30Days.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toLast30DaysCharts } from './toLast30DaysCharts.ts';
 

@@ -1,10 +1,10 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
-import { replyFigureOf } from '$test/beds/comments/replyFigureOf.ts';
-import { useRemoveById } from '$test/beds/comments/useRemoveById.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
+import { replyFigureOf } from '#test/beds/comments/replyFigureOf.ts';
+import { useRemoveById } from '#test/beds/comments/useRemoveById.ts';
+import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 
 type Parent = Pick<MediaComment, 'id' | 'replyCount'>;
 

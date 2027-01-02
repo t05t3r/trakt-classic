@@ -1,4 +1,4 @@
-import { server } from '$mocks/server.ts';
+import { server } from '#mocks/server.ts';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 
 type SearchAnswer = JsonBodyType | (() => Response | Promise<Response>);

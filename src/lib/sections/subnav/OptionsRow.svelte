@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { createFlyoutRetention } from '$lib/components/menus/createFlyoutRetention.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
-  import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
+  import { createFlyoutRetention } from '#lib/components/menus/createFlyoutRetention.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { GlobalEventBus } from '#lib/utils/events/GlobalEventBus.ts';
+  import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
   import { tick, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import OptionsGear from './_internal/OptionsGear.svelte';
@@ -150,7 +150,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // Its caller sets `--options-row-gap`, `--options-panel-padding-top` and
   // `--options-dot-ring-color`, the colour of the surface under the row.

@@ -1,7 +1,7 @@
-import type { PersonCredits } from '$lib/requests/models/PersonCredits.ts';
-import { MattDamonMovieCreditsMappedMock } from '$mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
-import { MattDamonShowCreditsMappedMock } from '$mocks/data/people/mapped/MattDamonShowCreditsMappedMock.ts';
-import { creditOf } from '$test/beds/people/creditOf.ts';
+import type { PersonCredits } from '#lib/requests/models/PersonCredits.ts';
+import { MattDamonMovieCreditsMappedMock } from '#mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
+import { MattDamonShowCreditsMappedMock } from '#mocks/data/people/mapped/MattDamonShowCreditsMappedMock.ts';
+import { creditOf } from '#test/beds/people/creditOf.ts';
 import { describe, expect, it } from 'vitest';
 import { toCreditBook } from './toCreditBook.ts';
 

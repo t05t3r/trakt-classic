@@ -1,14 +1,14 @@
-import posterFile from '$lib/assets/placeholders/poster.svg?raw';
+import posterFile from '#lib/assets/placeholders/poster.svg?raw';
 import { fireEvent, render } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { POSTER_SRC } from '$mocks/data/images/POSTER_SRC.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
-import { emulateHydrated } from '$test/beds/hydration/emulateHydrated.ts';
-import { markImageLoaded } from '$test/beds/image/markImageLoaded.ts';
-import { stubSettledImage } from '$test/beds/image/stubSettledImage.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { POSTER_SRC } from '#mocks/data/images/POSTER_SRC.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
+import { emulateHydrated } from '#test/beds/hydration/emulateHydrated.ts';
+import { markImageLoaded } from '#test/beds/image/markImageLoaded.ts';
+import { stubSettledImage } from '#test/beds/image/stubSettledImage.ts';
 import LazyImage from './LazyImage.svelte';
 
 const POSTER_PROPS = {

@@ -1,24 +1,24 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import DialogClose from '$lib/components/dialogs/DialogClose.svelte';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import ButtonTabs from '$lib/components/tabs/ButtonTabs.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import SearchField from '$lib/features/search/components/SearchField.svelte';
-  import { isSearchTerm } from '$lib/features/search/isSearchTerm.ts';
-  import { SEARCH_TYPE_LABELS } from '$lib/features/search/SEARCH_TYPE_LABELS.ts';
-  import { useRecentSearches } from '$lib/features/search/stores/useRecentSearches.ts';
-  import type { SuggestionsSection } from '$lib/features/search/stores/useSearchSuggestions.ts';
-  import { useSearchType } from '$lib/features/search/stores/useSearchType.ts';
-  import { toRecentSearchKey } from '$lib/features/search/toRecentSearchKey.ts';
-  import { toSearchLink } from '$lib/features/search/toSearchLink.ts';
-  import RenderFor from '$lib/guards/RenderFor.svelte';
-  import { SearchTypeSchema } from '$lib/requests/models/SearchType.ts';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { hasShortcutModifier } from '$lib/utils/events/hasShortcutModifier.ts';
-  import { isComposingKey } from '$lib/utils/events/isComposingKey.ts';
+  import DialogClose from '#lib/components/dialogs/DialogClose.svelte';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import ButtonTabs from '#lib/components/tabs/ButtonTabs.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import SearchField from '#lib/features/search/components/SearchField.svelte';
+  import { isSearchTerm } from '#lib/features/search/isSearchTerm.ts';
+  import { SEARCH_TYPE_LABELS } from '#lib/features/search/SEARCH_TYPE_LABELS.ts';
+  import { useRecentSearches } from '#lib/features/search/stores/useRecentSearches.ts';
+  import type { SuggestionsSection } from '#lib/features/search/stores/useSearchSuggestions.ts';
+  import { useSearchType } from '#lib/features/search/stores/useSearchType.ts';
+  import { toRecentSearchKey } from '#lib/features/search/toRecentSearchKey.ts';
+  import { toSearchLink } from '#lib/features/search/toSearchLink.ts';
+  import RenderFor from '#lib/guards/RenderFor.svelte';
+  import { SearchTypeSchema } from '#lib/requests/models/SearchType.ts';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { hasShortcutModifier } from '#lib/utils/events/hasShortcutModifier.ts';
+  import { isComposingKey } from '#lib/utils/events/isComposingKey.ts';
   import type { HeldSuggestions } from './holdSuggestions.ts';
   import type { PanelTarget } from './PanelTarget.ts';
   import SearchPanelKeys from './SearchPanelKeys.svelte';
@@ -261,7 +261,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-search-panel-content {
     .search-panel-bar {

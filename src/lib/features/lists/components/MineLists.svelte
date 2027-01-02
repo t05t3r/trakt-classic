@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
   import type {
     NeverEmptyStatus,
     SectionStatus,
-  } from '$lib/components/feedback/SectionStatus.ts';
-  import { usePersonalLists } from '$lib/features/media-actions/stores/usePersonalLists.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import type { TargetId } from '$lib/requests/models/TargetId.ts';
+  } from '#lib/components/feedback/SectionStatus.ts';
+  import { usePersonalLists } from '#lib/features/media-actions/stores/usePersonalLists.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+  import type { TargetId } from '#lib/requests/models/TargetId.ts';
   import type { Snippet } from 'svelte';
   import { useMineLists } from '../stores/useMineLists.ts';
 

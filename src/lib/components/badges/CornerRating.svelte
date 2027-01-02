@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
 
   const {
     rating,
@@ -22,7 +22,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-corner-rating {
     position: absolute;

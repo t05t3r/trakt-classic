@@ -1,6 +1,6 @@
-import type { MediaRating } from '$lib/requests/models/MediaRating.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowSiloRatingsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloRatingsMappedMock.ts';
+import type { MediaRating } from '#lib/requests/models/MediaRating.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowSiloRatingsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloRatingsMappedMock.ts';
 
 const SHOW = ShowSiloRatingsMappedMock;
 

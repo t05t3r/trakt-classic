@@ -1,9 +1,9 @@
 import type {
   AvailableLanguage,
   AvailableLocale,
-} from '$lib/features/i18n/index.ts';
-import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
-import { flooredPercent } from '$lib/utils/number/flooredPercent.ts';
+} from '#lib/features/i18n/index.ts';
+import { toPercentage } from '#lib/utils/formatting/number/toPercentage.ts';
+import { flooredPercent } from '#lib/utils/number/flooredPercent.ts';
 
 type FlooredPercentageProps = {
   value: number;

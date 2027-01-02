@@ -1,5 +1,5 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toDateOnNetworkValues } from './toDateOnNetworkValues.ts';
 

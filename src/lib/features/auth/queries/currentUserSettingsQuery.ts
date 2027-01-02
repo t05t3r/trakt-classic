@@ -1,25 +1,25 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import {
   type Permission,
   permissionSchema,
-} from '$lib/requests/models/Permission.ts';
-import { SortDirectionSchema } from '$lib/requests/models/SortDirection.ts';
-import { UserNameSchema } from '$lib/requests/models/UserName.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
-import { toUserName } from '$lib/utils/formatting/string/toUserName.ts';
+} from '#lib/requests/models/Permission.ts';
+import { SortDirectionSchema } from '#lib/requests/models/SortDirection.ts';
+import { UserNameSchema } from '#lib/requests/models/UserName.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { parseLocalDate } from '#lib/utils/date/parseLocalDate.ts';
+import { toUserName } from '#lib/utils/formatting/string/toUserName.ts';
 import {
   genreOptionSchema,
   type SettingsResponse,
   upNextSortOptionSchema,
 } from '@trakt/api';
 import { z } from 'zod';
-import { time } from '$lib/utils/timing/time.ts';
-import { Theme } from '$lib/features/theme/models/Theme.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { Theme } from '#lib/features/theme/models/Theme.ts';
 
 const UserSettingsSchema = z.object({
   id: z.union([z.number(), z.string()]),

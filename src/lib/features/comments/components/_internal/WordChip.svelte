@@ -1,9 +1,9 @@
 <script lang="ts">
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
   import IconCircleCheckFilled from '@tabler/icons-svelte/icons/circle-check-filled';
-  import { COMMENT_MIN_WORDS } from '$lib/features/media-actions/COMMENT_MIN_WORDS.ts';
+  import { COMMENT_MIN_WORDS } from '#lib/features/media-actions/COMMENT_MIN_WORDS.ts';
 
   const { count }: { count: number } = $props();
 
@@ -39,7 +39,7 @@
 </span>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-word-chip {
     @include control-font;

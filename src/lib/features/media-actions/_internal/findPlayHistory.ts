@@ -1,7 +1,7 @@
-import type { WatchedMovie } from '$lib/features/auth/queries/currentUserWatchedMoviesQuery.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { getLatestDate } from '$lib/utils/date/getLatestDate.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+import type { WatchedMovie } from '#lib/features/auth/queries/currentUserWatchedMoviesQuery.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { getLatestDate } from '#lib/utils/date/getLatestDate.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 import { findWatchedEpisode } from '../findWatchedEpisode.ts';
 import type { WatchedInHistoryTarget } from '../isWatchedInHistory.ts';
 

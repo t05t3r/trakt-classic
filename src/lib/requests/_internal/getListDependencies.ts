@@ -1,5 +1,5 @@
-import type { Dependency } from '$lib/features/query/models/Dependency.ts';
-import type { ListSummaryRef } from '$lib/requests/models/ListRef.ts';
+import type { Dependency } from '#lib/features/query/models/Dependency.ts';
+import type { ListSummaryRef } from '#lib/requests/models/ListRef.ts';
 
 export function getListDependencies(
   list: ListSummaryRef | Nil,

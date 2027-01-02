@@ -1,8 +1,8 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { RATE_LIMITED_STATUS } from '$test/beds/status/RATE_LIMITED_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
+import { RATE_LIMITED_STATUS } from '#test/beds/status/RATE_LIMITED_STATUS.ts';
 import { describe, expect, it, vi } from 'vitest';
 import SectionError from './SectionError.svelte';
 import type { FailedStatus } from './SectionStatus.ts';

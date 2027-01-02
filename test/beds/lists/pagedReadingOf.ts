@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { ListItemsSectionReading } from '$lib/sections/lists/ListItemsSectionProps.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { ListItemsSectionReading } from '#lib/sections/lists/ListItemsSectionProps.ts';
 
 type PagedReadingParams<T> = {
   status: SectionStatus<ReadonlyArray<T>>;

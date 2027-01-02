@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { keepOpenWhileComposing } from '$lib/utils/events/keepOpenWhileComposing.ts';
-  import { FOCUSABLE_CONTROLS } from '$lib/utils/focus/FOCUSABLE_CONTROLS.ts';
-  import { getDocumentDirection } from '$lib/utils/intl/getDocumentDirection.ts';
+  import { keepOpenWhileComposing } from '#lib/utils/events/keepOpenWhileComposing.ts';
+  import { FOCUSABLE_CONTROLS } from '#lib/utils/focus/FOCUSABLE_CONTROLS.ts';
+  import { getDocumentDirection } from '#lib/utils/intl/getDocumentDirection.ts';
   import { Popover } from 'bits-ui';
   import type { PopoverProps } from './_internal/PopoverProps.ts';
   import { toCollisionPadding } from './_internal/toCollisionPadding.ts';
@@ -152,7 +152,7 @@
 </Popover.Root>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-popover {
     @include menu-panel-look;

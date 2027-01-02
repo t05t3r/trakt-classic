@@ -1,14 +1,14 @@
-import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-import type { MediaResultRow } from '$lib/features/search/stores/useSearchResults.ts';
-import type { MediaSearchHit } from '$lib/requests/queries/search/searchMediaQuery.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SearchHereticMappedMock } from '$mocks/data/search/mapped/SearchHereticMappedMock.ts';
-import { SearchSiloMappedMock } from '$mocks/data/search/mapped/SearchSiloMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { captionTag } from '$test/beds/badges/captionTag.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { cornerTags } from '$test/beds/media/cornerTags.ts';
-import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
+import { toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
+import type { MediaResultRow } from '#lib/features/search/stores/useSearchResults.ts';
+import type { MediaSearchHit } from '#lib/requests/queries/search/searchMediaQuery.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SearchHereticMappedMock } from '#mocks/data/search/mapped/SearchHereticMappedMock.ts';
+import { SearchSiloMappedMock } from '#mocks/data/search/mapped/SearchSiloMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { captionTag } from '#test/beds/badges/captionTag.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { cornerTags } from '#test/beds/media/cornerTags.ts';
+import { describeRowFlags } from '#test/beds/media-card/describeRowFlags.ts';
 import { describe, expect, it } from 'vitest';
 import SearchMediaCard from './SearchMediaCard.svelte';
 

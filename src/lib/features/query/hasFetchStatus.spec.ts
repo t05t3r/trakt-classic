@@ -1,4 +1,4 @@
-import { fetchError } from '$test/beds/query/fetchError.ts';
+import { fetchError } from '#test/beds/query/fetchError.ts';
 import { describe, expect, it } from 'vitest';
 import { hasFetchStatus } from './hasFetchStatus.ts';
 

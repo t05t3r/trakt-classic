@@ -1,5 +1,5 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { placeElement } from '$test/beds/menus/placeElement.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { placeElement } from '#test/beds/menus/placeElement.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { toShownAnchor } from './toShownAnchor.ts';
 

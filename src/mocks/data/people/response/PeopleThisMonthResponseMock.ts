@@ -1,4 +1,4 @@
-import { HUGH_GRANT_RESPONSE } from '$mocks/data/search/HUGH_GRANT_RESPONSE.ts';
+import { HUGH_GRANT_RESPONSE } from '#mocks/data/search/HUGH_GRANT_RESPONSE.ts';
 import type { PersonResponse } from '@trakt/api';
 
 type PersonThisMonthResponse = PersonResponse & {

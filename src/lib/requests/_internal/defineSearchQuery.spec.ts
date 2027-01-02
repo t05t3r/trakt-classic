@@ -1,10 +1,10 @@
-import { PersonSearchResponseMock } from '$mocks/data/search/response/PersonSearchResponseMock.ts';
-import { SEARCH_URL } from '$mocks/data/search/SEARCH_URL.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { mapToEntries } from '$test/beds/query/mapToEntries.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { holdResponse } from '$test/beds/request/holdResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { PersonSearchResponseMock } from '#mocks/data/search/response/PersonSearchResponseMock.ts';
+import { SEARCH_URL } from '#mocks/data/search/SEARCH_URL.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
+import { mapToEntries } from '#test/beds/query/mapToEntries.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { holdResponse } from '#test/beds/request/holdResponse.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { waitFor } from '@testing-library/svelte';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';

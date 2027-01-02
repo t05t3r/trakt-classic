@@ -1,7 +1,7 @@
 import { page } from '$app/state';
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-import { getOrCreateContext } from '$lib/utils/store/getOrCreateContext.ts';
+import type { SearchType } from '#lib/requests/models/SearchType.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+import { getOrCreateContext } from '#lib/utils/store/getOrCreateContext.ts';
 import { BehaviorSubject } from 'rxjs';
 import { toSearchPathType } from '../_internal/toSearchPathType.ts';
 

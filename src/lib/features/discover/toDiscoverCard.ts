@@ -1,21 +1,21 @@
-import type { MediaFanartCardProps } from '$lib/features/media-card/components/MediaFanartCardProps.ts';
-import { toFavoritedInput } from '$lib/features/media-card/toFavoritedInput.ts';
+import type { MediaFanartCardProps } from '#lib/features/media-card/components/MediaFanartCardProps.ts';
+import { toFavoritedInput } from '#lib/features/media-card/toFavoritedInput.ts';
 import {
   type MediaCard,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
-import { toMediaFanart } from '$lib/features/media-card/toMediaFanart.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import type { BoxOfficeMovie } from '$lib/requests/queries/movies/movieBoxOfficeQuery.ts';
-import type { AnticipatedMovie } from '$lib/requests/queries/movies/movieAnticipatedQuery.ts';
-import type { FavoritedMovie } from '$lib/requests/queries/movies/movieFavoritedQuery.ts';
-import type { TrendingMovie } from '$lib/requests/queries/movies/movieTrendingQuery.ts';
-import type { WatchedMovie } from '$lib/requests/queries/movies/movieWatchedQuery.ts';
-import type { AnticipatedShow } from '$lib/requests/queries/shows/showAnticipatedQuery.ts';
-import type { FavoritedShow } from '$lib/requests/queries/shows/showFavoritedQuery.ts';
-import type { TrendingShow } from '$lib/requests/queries/shows/showTrendingQuery.ts';
-import type { WatchedShow } from '$lib/requests/queries/shows/showWatchedQuery.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
+import { toMediaFanart } from '#lib/features/media-card/toMediaFanart.ts';
+import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import type { BoxOfficeMovie } from '#lib/requests/queries/movies/movieBoxOfficeQuery.ts';
+import type { AnticipatedMovie } from '#lib/requests/queries/movies/movieAnticipatedQuery.ts';
+import type { FavoritedMovie } from '#lib/requests/queries/movies/movieFavoritedQuery.ts';
+import type { TrendingMovie } from '#lib/requests/queries/movies/movieTrendingQuery.ts';
+import type { WatchedMovie } from '#lib/requests/queries/movies/movieWatchedQuery.ts';
+import type { AnticipatedShow } from '#lib/requests/queries/shows/showAnticipatedQuery.ts';
+import type { FavoritedShow } from '#lib/requests/queries/shows/showFavoritedQuery.ts';
+import type { TrendingShow } from '#lib/requests/queries/shows/showTrendingQuery.ts';
+import type { WatchedShow } from '#lib/requests/queries/shows/showWatchedQuery.ts';
 
 export type DiscoverCardInput =
   | { kind: 'trending'; entry: TrendingMovie | TrendingShow }

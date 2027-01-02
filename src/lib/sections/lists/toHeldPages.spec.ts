@@ -1,10 +1,10 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import { liveReadingOf } from '$test/beds/lists/liveReadingOf.ts';
-import { pagedReadingOf } from '$test/beds/lists/pagedReadingOf.ts';
-import { shownReadingOf } from '$test/beds/lists/shownReadingOf.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
-import { READY_STATUS } from '$test/beds/status/READY_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import { liveReadingOf } from '#test/beds/lists/liveReadingOf.ts';
+import { pagedReadingOf } from '#test/beds/lists/pagedReadingOf.ts';
+import { shownReadingOf } from '#test/beds/lists/shownReadingOf.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { FAILED_STATUS } from '#test/beds/status/FAILED_STATUS.ts';
+import { READY_STATUS } from '#test/beds/status/READY_STATUS.ts';
 import { describe, expect, it } from 'vitest';
 import { holdShownReading } from './holdShownReading.ts';
 import { toHeldPages } from './toHeldPages.ts';

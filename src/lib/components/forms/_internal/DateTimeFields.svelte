@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { formatLocalDateTime } from '$lib/utils/date/formatLocalDateTime.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { formatLocalDateTime } from '#lib/utils/date/formatLocalDateTime.ts';
   import DateField from './DateField.svelte';
   import DateForm from './DateForm.svelte';
   import type { DateTimeFieldsProps } from './DateTimeFieldsProps.ts';

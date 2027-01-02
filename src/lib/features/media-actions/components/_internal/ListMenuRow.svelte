@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import MenuCheckboxRow from '$lib/components/menus/MenuCheckboxRow.svelte';
-  import MenuRow from '$lib/components/menus/MenuRow.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import MenuCheckboxRow from '#lib/components/menus/MenuCheckboxRow.svelte';
+  import MenuRow from '#lib/components/menus/MenuRow.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import type { ListMenuRowProps } from './ListMenuRowProps.ts';
 
@@ -43,7 +43,7 @@
 </li>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-menu-row {
     // How far the arrow reaches into the row, and a gap.

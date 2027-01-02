@@ -1,6 +1,6 @@
-import type { WatchedMovie } from '$lib/requests/queries/movies/movieWatchedQuery.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import type { WatchedMovie } from '#lib/requests/queries/movies/movieWatchedQuery.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { MovieMatrixMappedMock } from '#mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 
 export const MoviesWatchedMappedMock: WatchedMovie[] = [
   {

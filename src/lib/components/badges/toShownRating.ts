@@ -1,4 +1,4 @@
-import { toTraktRating } from '$lib/utils/formatting/number/toTraktRating.ts';
+import { toTraktRating } from '#lib/utils/formatting/number/toTraktRating.ts';
 import { isRatingShown, type IsRatingShownParams } from './isRatingShown.ts';
 
 export function toShownRating(params: IsRatingShownParams) {

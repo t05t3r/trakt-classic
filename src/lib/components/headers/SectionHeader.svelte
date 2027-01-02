@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
   import type { SectionHeaderProps } from './SectionHeaderProps.ts';
 
   const {
@@ -41,7 +41,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-section-header {
     .section-header-line {

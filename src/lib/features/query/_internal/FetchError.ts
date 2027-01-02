@@ -1,4 +1,4 @@
-import { error as printError } from '$lib/utils/console/error.ts';
+import { error as printError } from '#lib/utils/console/error.ts';
 import type { RequestResponse } from '../models/ResponseDefinitions.ts';
 import { isExpectedResponse } from './isExpectedResponse.ts';
 

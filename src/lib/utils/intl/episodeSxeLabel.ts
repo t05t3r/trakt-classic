@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 
 export function episodeSxeLabel(
   { season, number }: { season: number; number: number },

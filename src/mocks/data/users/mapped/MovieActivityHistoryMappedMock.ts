@@ -1,5 +1,5 @@
-import type { MovieActivityHistory } from '$lib/requests/queries/users/movieActivityHistoryQuery.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import type { MovieActivityHistory } from '#lib/requests/queries/users/movieActivityHistoryQuery.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 
 export const MovieActivityHistoryMappedMock: MovieActivityHistory[] = [
   {

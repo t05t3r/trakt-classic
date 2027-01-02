@@ -1,5 +1,5 @@
-import type { AvailableLanguage } from '$lib/features/i18n/index.ts';
-import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
+import type { AvailableLanguage } from '#lib/features/i18n/index.ts';
+import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
 import { toHumanDuration } from './toHumanDuration.ts';
 import { toHumanMinuteTotal } from './toHumanMinuteTotal.ts';
 

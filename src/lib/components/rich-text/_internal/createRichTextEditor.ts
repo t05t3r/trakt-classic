@@ -1,5 +1,5 @@
-import { MARKED_OPTIONS } from '$lib/components/markdown/MARKED_OPTIONS.ts';
-import { isWebUrl } from '$lib/utils/url/isWebUrl.ts';
+import { MARKED_OPTIONS } from '#lib/components/markdown/MARKED_OPTIONS.ts';
+import { isWebUrl } from '#lib/utils/url/isWebUrl.ts';
 import type { Editor } from '@tiptap/core';
 import { focusAtEnd } from './focusAtEnd.ts';
 import { stripPastedLinks } from './stripPastedLinks.ts';

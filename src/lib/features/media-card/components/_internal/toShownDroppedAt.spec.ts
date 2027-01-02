@@ -1,5 +1,5 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { DROPPED_AT } from '#mocks/data/users/DROPPED_AT.ts';
 import { describe, expect, it } from 'vitest';
 import { toShownDroppedAt } from './toShownDroppedAt.ts';
 

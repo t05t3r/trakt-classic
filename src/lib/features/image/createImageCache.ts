@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { imageCache } from './_internal/imageCache.ts';
 import { negativeCache } from './_internal/negativeCache.ts';
 import { sniffImageType } from './_internal/sniffImageType.ts';

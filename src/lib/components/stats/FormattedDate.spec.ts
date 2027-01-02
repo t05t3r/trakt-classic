@@ -1,5 +1,5 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
 import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';

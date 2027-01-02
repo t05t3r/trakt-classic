@@ -1,4 +1,4 @@
-import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
+import { useQueryClient } from '#lib/features/query/_internal/queryClientContext.ts';
 import type { QueryFilters } from '@tanstack/query-core';
 
 // Reads the test bed's QueryClient, so call it inside the render factory.

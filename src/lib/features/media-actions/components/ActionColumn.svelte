@@ -1,15 +1,15 @@
 <script lang="ts">
-  import ActionButton from '$lib/components/buttons/ActionButton.svelte';
-  import ActionSideIcon from '$lib/components/buttons/ActionSideIcon.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useDrop } from '$lib/features/media-actions/stores/useDrop.ts';
-  import { useFavorite } from '$lib/features/media-actions/stores/useFavorite.ts';
-  import { useWatched } from '$lib/features/media-actions/stores/useWatched.ts';
-  import { useWatchlist } from '$lib/features/media-actions/stores/useWatchlist.ts';
-  import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
-  import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
+  import ActionButton from '#lib/components/buttons/ActionButton.svelte';
+  import ActionSideIcon from '#lib/components/buttons/ActionSideIcon.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useDrop } from '#lib/features/media-actions/stores/useDrop.ts';
+  import { useFavorite } from '#lib/features/media-actions/stores/useFavorite.ts';
+  import { useWatched } from '#lib/features/media-actions/stores/useWatched.ts';
+  import { useWatchlist } from '#lib/features/media-actions/stores/useWatchlist.ts';
+  import { toPlayGate } from '#lib/features/media-actions/toPlayGate.ts';
+  import { toWatchedProps } from '#lib/features/media-actions/toWatchedProps.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toPercentage } from '#lib/utils/formatting/number/toPercentage.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';

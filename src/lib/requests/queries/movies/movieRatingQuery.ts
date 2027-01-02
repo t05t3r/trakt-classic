@@ -1,8 +1,8 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { MediaRatingSchema } from '$lib/requests/models/MediaRating.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { mapToMediaRating } from '$lib/requests/_internal/mapToMediaRating.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { MediaRatingSchema } from '#lib/requests/models/MediaRating.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { mapToMediaRating } from '#lib/requests/_internal/mapToMediaRating.ts';
 
 type MovieRatingParams = { slug: string } & ApiParams;
 

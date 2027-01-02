@@ -1,8 +1,8 @@
-import { MONDAY } from '$mocks/data/calendars/MONDAY.ts';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { MONDAY } from '#mocks/data/calendars/MONDAY.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { expectExpanderIcon } from '#test/beds/buttons/expectExpanderIcon.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

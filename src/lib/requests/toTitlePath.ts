@@ -1,4 +1,4 @@
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { toShowPath } from './_internal/toShowPath.ts';
 
 // The API's path of a title of any type.

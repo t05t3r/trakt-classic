@@ -1,15 +1,15 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { toDepartment } from '$lib/features/people/departments.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { toDepartment } from '#lib/features/people/departments.ts';
 import type {
   PeopleGroup,
   TitlePerson,
-} from '$lib/features/summary/PeopleGroup.ts';
+} from '#lib/features/summary/PeopleGroup.ts';
 import type {
   CastMember,
   CrewMember,
   MediaCrew,
-} from '$lib/requests/models/MediaCrew.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+} from '#lib/requests/models/MediaCrew.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 
 type TitleType = TitleAddress['type'];
 

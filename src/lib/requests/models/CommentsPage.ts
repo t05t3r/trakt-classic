@@ -1,5 +1,5 @@
-import { MediaCommentSchema } from '$lib/requests/models/MediaComment.ts';
-import { PaginatableSchemaFactory } from '$lib/requests/models/Paginatable.ts';
+import { MediaCommentSchema } from '#lib/requests/models/MediaComment.ts';
+import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
 import { z } from 'zod';
 
 export const CommentsPageSchema = PaginatableSchemaFactory(MediaCommentSchema)

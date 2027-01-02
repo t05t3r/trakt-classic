@@ -1,4 +1,4 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
 
 type SortValue = number | string;
 

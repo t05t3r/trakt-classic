@@ -1,4 +1,4 @@
-import { toUserAgent } from '$lib/utils/requests/toUserAgent.ts';
+import { toUserAgent } from '#lib/utils/requests/toUserAgent.ts';
 import { describe, expect, it } from 'vitest';
 import { createOAuthApp } from './createOAuthApp.ts';
 

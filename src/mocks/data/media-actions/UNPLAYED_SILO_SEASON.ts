@@ -1,7 +1,7 @@
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SILO } from '$mocks/data/media-actions/SILO.ts';
-import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SILO } from '#mocks/data/media-actions/SILO.ts';
+import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 
 const SEASON_TWO = assertDefined(ShowSiloSeasonsMappedMock.at(1));
 

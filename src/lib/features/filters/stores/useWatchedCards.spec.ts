@@ -1,25 +1,25 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import {
   type MediaCard,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
-import { DEVS_CARD } from '$mocks/data/media-card/DEVS_CARD.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
-import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
-import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { kindsOf } from '$test/beds/query/kindsOf.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { statusOf } from '$test/beds/store/statusOf.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
+import { DEVS_CARD } from '#mocks/data/media-card/DEVS_CARD.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { DROPPED_AT } from '#mocks/data/users/DROPPED_AT.ts';
+import { DROPPED_URL } from '#mocks/data/users/DROPPED_URL.ts';
+import { WATCHED_MOVIES_URL } from '#mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { kindsOf } from '#test/beds/query/kindsOf.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { renderSettledHistory } from '#test/beds/store/renderSettledHistory.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { statusOf } from '#test/beds/store/statusOf.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { describe, expect, it } from 'vitest';
 import { useWatchedCards } from './useWatchedCards.ts';
 

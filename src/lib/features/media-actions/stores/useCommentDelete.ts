@@ -1,9 +1,9 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import { deleteCommentRequest } from '$lib/requests/queries/comments/deleteCommentRequest.ts';
-import { MEDIA_COMMENTS_KEY } from '$lib/requests/queries/comments/MEDIA_COMMENTS_KEY.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import { deleteCommentRequest } from '#lib/requests/queries/comments/deleteCommentRequest.ts';
+import { MEDIA_COMMENTS_KEY } from '#lib/requests/queries/comments/MEDIA_COMMENTS_KEY.ts';
 import { getCommentInvalidations } from '../_internal/getCommentInvalidations.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 

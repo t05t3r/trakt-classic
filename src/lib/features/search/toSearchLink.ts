@@ -1,10 +1,10 @@
 import type { Pathname } from '$app/types';
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
-import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
-import { toTermSearch } from '$lib/utils/url/toTermSearch.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { SearchType } from '#lib/requests/models/SearchType.ts';
+import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
+import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
+import { toPageSearch } from '#lib/utils/url/toPageSearch.ts';
+import { toTermSearch } from '#lib/utils/url/toTermSearch.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { toSearchPathType } from './_internal/toSearchPathType.ts';
 import { toTypeWrite } from './_internal/toTypeWrite.ts';
 

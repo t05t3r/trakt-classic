@@ -1,8 +1,8 @@
-import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
-import type { CastMember } from '$lib/requests/models/MediaCrew.ts';
-import { castGroup } from '$mocks/data/people/castGroup.ts';
-import { crewGroup } from '$mocks/data/people/crewGroup.ts';
-import { EpisodeSiloPeopleMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
+import type { PeopleGroup } from '#lib/features/summary/PeopleGroup.ts';
+import type { CastMember } from '#lib/requests/models/MediaCrew.ts';
+import { castGroup } from '#mocks/data/people/castGroup.ts';
+import { crewGroup } from '#mocks/data/people/crewGroup.ts';
+import { EpisodeSiloPeopleMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
 
 const uncounted = (
   { episodeCount: _, ...member }: CastMember,

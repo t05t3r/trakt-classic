@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import NavMenuHost from '$test/beds/navbar/NavMenuHost.svelte';
-import { clickWith } from '$test/beds/pointer/clickWith.ts';
+import NavMenuHost from '#test/beds/navbar/NavMenuHost.svelte';
+import { clickWith } from '#test/beds/pointer/clickWith.ts';
 
 // The global matchMedia mock matches no query, so NavMenu reads a touch device.
 describe('component: NavMenu on a touch device', () => {

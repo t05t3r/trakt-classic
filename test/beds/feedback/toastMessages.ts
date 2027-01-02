@@ -1,4 +1,4 @@
-import { useToasts } from '$lib/features/action-toast/stores/useToasts.ts';
+import { useToasts } from '#lib/features/action-toast/stores/useToasts.ts';
 import { firstValueFrom } from 'rxjs';
 
 // Each toast's message, newest first, as the toast store holds them.

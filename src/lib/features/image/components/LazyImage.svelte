@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { INTRINSIC_SIZES } from '$lib/features/image/INTRINSIC_SIZES.ts';
-  import { isPlaceholder } from '$lib/features/image/isPlaceholder.ts';
-  import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-  import { trackImageLoaded } from '$lib/utils/image/trackImageLoaded.ts';
+  import { INTRINSIC_SIZES } from '#lib/features/image/INTRINSIC_SIZES.ts';
+  import { isPlaceholder } from '#lib/features/image/isPlaceholder.ts';
+  import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+  import { trackImageLoaded } from '#lib/utils/image/trackImageLoaded.ts';
   import type { LazyImageProps } from './_internal/LazyImageProps.ts';
 
   const { src, alt, kind, loading = 'lazy' }: LazyImageProps = $props();

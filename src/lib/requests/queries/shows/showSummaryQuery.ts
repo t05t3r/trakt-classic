@@ -1,8 +1,8 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
 
 type ShowSummaryParams = { slug: string } & ApiParams;
 

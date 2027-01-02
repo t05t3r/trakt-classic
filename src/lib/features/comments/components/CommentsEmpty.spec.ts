@@ -1,9 +1,9 @@
 import { goto } from '$app/navigation';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { COMMENT_LANGUAGE_STORAGE_KEY } from '$mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
-import { SHOW_PATH } from '$mocks/data/navigation/SHOW_PATH.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { COMMENT_LANGUAGE_STORAGE_KEY } from '#mocks/data/comments/COMMENT_LANGUAGE_STORAGE_KEY.ts';
+import { SHOW_PATH } from '#mocks/data/navigation/SHOW_PATH.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { render, screen } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';

@@ -1,4 +1,4 @@
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import type { ListedMovieResponse } from '@trakt/api';
 
 export const ListedMoviesResponseMock: ListedMovieResponse[] = [

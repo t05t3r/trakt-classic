@@ -1,8 +1,8 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   FailedStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
 import { toFailedStatus } from './toFailedStatus.ts';
 
 // Undefined once every read is known, for the caller to build its own status from them.

@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
 import { render, screen } from '@testing-library/svelte';
 import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
 import { createRawSnippet } from 'svelte';

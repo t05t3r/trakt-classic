@@ -1,7 +1,7 @@
-import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
-import { LikedListsResponseMock } from '$mocks/data/users/response/LikedListsResponseMock.ts';
-import { likedNamedList } from '$test/beds/request/likedNamedList.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { LIKED_LISTS_URL } from '#mocks/data/users/LIKED_LISTS_URL.ts';
+import { LikedListsResponseMock } from '#mocks/data/users/response/LikedListsResponseMock.ts';
+import { likedNamedList } from '#test/beds/request/likedNamedList.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 
 type LikedListsChange = { added: number } | { removed: number };
 

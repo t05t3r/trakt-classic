@@ -1,5 +1,5 @@
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { toTranslatedDepartment } from '$lib/utils/formatting/string/toTranslatedDepartment.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { toTranslatedDepartment } from '#lib/utils/formatting/string/toTranslatedDepartment.ts';
 import { mergeMembers } from './mergeMembers.ts';
 
 type Member = { key: string; jobs: ReadonlyArray<string> };

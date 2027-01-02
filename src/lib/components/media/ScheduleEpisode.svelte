@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import type { ScheduleEpisodeProps } from './ScheduleEpisodeProps.ts';
 
   const props: ScheduleEpisodeProps = $props();
@@ -46,7 +46,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-schedule-episode {
     &:not(:first-child) {

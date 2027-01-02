@@ -1,6 +1,6 @@
-import type { PageQuery } from '$lib/features/paging/stores/usePagedItems.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
+import type { PageQuery } from '#lib/features/paging/stores/usePagedItems.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import { LIST_PAGE_SIZE } from '#lib/utils/LIST_PAGE_SIZE.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
 type UseListEntriesParams<TParams, TEntry> = {

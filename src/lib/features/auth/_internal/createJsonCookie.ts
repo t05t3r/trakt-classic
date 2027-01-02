@@ -1,4 +1,4 @@
-import { parseJsonWith } from '$lib/utils/json/parseJsonWith.ts';
+import { parseJsonWith } from '#lib/utils/json/parseJsonWith.ts';
 import type { Cookies } from '@sveltejs/kit';
 import type { z } from 'zod';
 

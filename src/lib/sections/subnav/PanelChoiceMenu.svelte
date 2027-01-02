@@ -1,5 +1,5 @@
 <script lang="ts" generics="K extends string, A extends string | null">
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
+  import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
   import { useOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { PanelChoiceMenuProps } from './_internal/PanelChoiceMenuProps.ts';
 

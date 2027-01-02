@@ -1,4 +1,4 @@
-import { Theme } from '$lib/features/theme/models/Theme.ts';
+import { Theme } from '#lib/features/theme/models/Theme.ts';
 import type { Handle } from '@sveltejs/kit';
 
 const THEME_PLACEHOLDER = '%theme.current%';

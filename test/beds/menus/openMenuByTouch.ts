@@ -1,4 +1,4 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { expect, onTestFinished } from 'vitest';

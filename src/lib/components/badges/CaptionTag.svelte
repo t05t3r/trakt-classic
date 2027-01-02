@@ -13,7 +13,7 @@
 <span class="trakt-caption-tag" data-color={color}>{@render children()}</span>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-caption-tag {
     @include caption-tag-box;

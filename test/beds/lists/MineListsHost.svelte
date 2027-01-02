@@ -1,8 +1,8 @@
 <script lang="ts">
-  import MineLists from '$lib/features/lists/components/MineLists.svelte';
-  import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-  import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-  import type { TargetId } from '$lib/requests/models/TargetId.ts';
+  import MineLists from '#lib/features/lists/components/MineLists.svelte';
+  import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+  import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+  import type { TargetId } from '#lib/requests/models/TargetId.ts';
 
   const { target }: { target: TargetId } = $props();
 

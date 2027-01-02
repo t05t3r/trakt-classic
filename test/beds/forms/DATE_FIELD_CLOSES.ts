@@ -1,4 +1,4 @@
-import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
+import { closeFromOutside } from '#test/beds/menus/closeFromOutside.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 

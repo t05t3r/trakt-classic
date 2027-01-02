@@ -1,14 +1,14 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { MATT_DAMON_SUMMARY_URL } from '$mocks/data/people/MATT_DAMON_SUMMARY_URL.ts';
-import { MattDamonMappedMock } from '$mocks/data/people/mapped/MattDamonMappedMock.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
-import { DavidKeighleyResponseMock } from '$mocks/data/people/response/DavidKeighleyResponseMock.ts';
-import { MattDamonResponseMock } from '$mocks/data/people/response/MattDamonResponseMock.ts';
-import { MickeyShilowichResponseMock } from '$mocks/data/people/response/MickeyShilowichResponseMock.ts';
-import { describeExtendedQuery } from '$test/beds/query/describeExtendedQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { MATT_DAMON_SUMMARY_URL } from '#mocks/data/people/MATT_DAMON_SUMMARY_URL.ts';
+import { MattDamonMappedMock } from '#mocks/data/people/mapped/MattDamonMappedMock.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
+import { DavidKeighleyResponseMock } from '#mocks/data/people/response/DavidKeighleyResponseMock.ts';
+import { MattDamonResponseMock } from '#mocks/data/people/response/MattDamonResponseMock.ts';
+import { MickeyShilowichResponseMock } from '#mocks/data/people/response/MickeyShilowichResponseMock.ts';
+import { describeExtendedQuery } from '#test/beds/query/describeExtendedQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { personSummaryQuery } from './personSummaryQuery.ts';
 

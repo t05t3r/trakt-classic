@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { follows } from '$test/beds/dom/follows.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { follows } from '#test/beds/dom/follows.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';

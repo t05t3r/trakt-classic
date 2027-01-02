@@ -1,10 +1,10 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { countStat } from '$test/beds/stats/countStat.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { countStat } from '#test/beds/stats/countStat.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import IconFile from '@tabler/icons-svelte/icons/file';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';

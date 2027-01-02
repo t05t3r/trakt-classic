@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';

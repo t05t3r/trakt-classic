@@ -1,21 +1,21 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
 import type {
   CalendarTab,
   CalendarView,
-} from '$lib/requests/models/CalendarTab.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { CalendarMediaMappedMock } from '$mocks/data/calendars/mapped/CalendarMediaMappedMock.ts';
-import { CALENDAR_URLS } from '$mocks/data/calendars/CALENDAR_URLS.ts';
-import { MY_SHOWS_AND_MOVIES } from '$mocks/data/calendars/MY_SHOWS_AND_MOVIES.ts';
-import { CalendarMoviesResponseMock } from '$mocks/data/calendars/response/CalendarMoviesResponseMock.ts';
-import { SILO_ROW } from '$mocks/data/calendars/SILO_ROW.ts';
-import { EpisodeSiloResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
-import { serveCalendarRows } from '$test/beds/calendar/serveCalendarRows.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+} from '#lib/requests/models/CalendarTab.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { CalendarMediaMappedMock } from '#mocks/data/calendars/mapped/CalendarMediaMappedMock.ts';
+import { CALENDAR_URLS } from '#mocks/data/calendars/CALENDAR_URLS.ts';
+import { MY_SHOWS_AND_MOVIES } from '#mocks/data/calendars/MY_SHOWS_AND_MOVIES.ts';
+import { CalendarMoviesResponseMock } from '#mocks/data/calendars/response/CalendarMoviesResponseMock.ts';
+import { SILO_ROW } from '#mocks/data/calendars/SILO_ROW.ts';
+import { EpisodeSiloResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloResponseMock.ts';
+import { serveCalendarRows } from '#test/beds/calendar/serveCalendarRows.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { calendarQuery } from './calendarQuery.ts';
 

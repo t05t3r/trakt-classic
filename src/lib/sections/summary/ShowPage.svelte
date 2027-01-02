@@ -1,11 +1,11 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import RecentEpisodesBlock from '$lib/features/summary/components/RecentEpisodesBlock.svelte';
-  import SeasonsBlock from '$lib/features/summary/components/SeasonsBlock.svelte';
-  import { useRecentEpisodes } from '$lib/features/summary/stores/useRecentEpisodes.ts';
-  import { useShow } from '$lib/features/summary/stores/useShow.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import RecentEpisodesBlock from '#lib/features/summary/components/RecentEpisodesBlock.svelte';
+  import SeasonsBlock from '#lib/features/summary/components/SeasonsBlock.svelte';
+  import { useRecentEpisodes } from '#lib/features/summary/stores/useRecentEpisodes.ts';
+  import { useShow } from '#lib/features/summary/stores/useShow.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import type { AnchoredSection } from './_internal/SummaryFrameProps.ts';
   import { toShowStatsRows } from './_internal/toShowStatsRows.ts';

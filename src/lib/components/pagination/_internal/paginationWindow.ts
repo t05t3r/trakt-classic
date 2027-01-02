@@ -1,4 +1,4 @@
-import { clamp } from '$lib/utils/number/clamp.ts';
+import { clamp } from '#lib/utils/number/clamp.ts';
 
 export type PaginationSlot = Readonly<
   { key: string } & ({ kind: 'page'; page: number } | { kind: 'gap' })

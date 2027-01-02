@@ -1,8 +1,8 @@
 import {
   type CellRetentionOptions,
   createCellRetention,
-} from '$lib/components/menus/createCellRetention.svelte.ts';
-import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
+} from '#lib/components/menus/createCellRetention.svelte.ts';
+import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
 import { merge, skip } from 'rxjs';
 import type { Attachment } from 'svelte/attachments';
 import { createSubscriber } from 'svelte/reactivity';

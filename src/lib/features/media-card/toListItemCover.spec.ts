@@ -1,5 +1,5 @@
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { describe, expect, it } from 'vitest';
 import type { MediaCardInput } from './toMediaCard.ts';
 import { toListItemCover } from './toListItemCover.ts';

@@ -1,5 +1,5 @@
-import { follows } from '$test/beds/dom/follows.ts';
-import { mountForm } from '$test/beds/forms/mountForm.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { mountForm } from '#test/beds/forms/mountForm.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

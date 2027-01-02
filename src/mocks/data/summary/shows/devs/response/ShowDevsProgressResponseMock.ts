@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import type { ShowProgressResponse } from '@trakt/api';
-import { ShowDevsSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/devs/response/ShowDevsSeasonEpisodesResponseMock.ts';
+import { ShowDevsSeasonEpisodesResponseMock } from '#mocks/data/summary/shows/devs/response/ShowDevsSeasonEpisodesResponseMock.ts';
 
 const WATCHED = 5;
 const RUNTIME = 52;

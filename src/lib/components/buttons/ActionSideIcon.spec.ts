@@ -1,13 +1,13 @@
-import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { describeSharedButton } from '#test/beds/buttons/describeSharedButton.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import ActionSideIconMenuHost from '$test/beds/buttons/ActionSideIconMenuHost.svelte';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
+import ActionSideIconMenuHost from '#test/beds/buttons/ActionSideIconMenuHost.svelte';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
 import ActionSideIcon from './ActionSideIcon.svelte';
 
 beforeEach(() => {

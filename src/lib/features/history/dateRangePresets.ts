@@ -1,7 +1,7 @@
-import type { DateRangePreset } from '$lib/components/forms/DateRangePopoverProps.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
-import { subtractDays } from '$lib/utils/date/subtractDays.ts';
+import type { DateRangePreset } from '#lib/components/forms/DateRangePopoverProps.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
+import { subtractDays } from '#lib/utils/date/subtractDays.ts';
 
 export function dateRangePresets(today: Date): ReadonlyArray<DateRangePreset> {
   const year = today.getFullYear();

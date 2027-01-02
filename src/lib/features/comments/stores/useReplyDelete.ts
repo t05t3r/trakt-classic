@@ -1,5 +1,5 @@
-import { useCommentDelete } from '$lib/features/media-actions/stores/useCommentDelete.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import { useCommentDelete } from '#lib/features/media-actions/stores/useCommentDelete.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import { replyCounts } from '../_internal/replyCounts.ts';
 
 type RemoveReply = ReturnType<typeof useCommentDelete>['remove'];

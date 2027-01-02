@@ -1,5 +1,5 @@
-import type { NumberedPoster } from '$test/beds/pagination/numberedPosters.ts';
-import { posterItem } from '$test/beds/pagination/posterItem.ts';
+import type { NumberedPoster } from '#test/beds/pagination/numberedPosters.ts';
+import { posterItem } from '#test/beds/pagination/posterItem.ts';
 import type { Snippet } from 'svelte';
 
 type NumberedRowRevealParams = {

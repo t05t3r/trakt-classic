@@ -1,4 +1,4 @@
-import type { ApiParams } from '$lib/requests/api.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
 import type { ZodType } from 'zod';
 import type { DefineQueryProps } from '../models/DefineQueryProps.ts';
 

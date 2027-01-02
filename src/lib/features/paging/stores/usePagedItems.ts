@@ -1,36 +1,36 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   FailedStatus,
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
 import {
   type UserDropped,
   useUser,
-} from '$lib/features/auth/stores/useUser.ts';
-import type { EyedRows } from '$lib/features/filters/applyEye.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+} from '#lib/features/auth/stores/useUser.ts';
+import type { EyedRows } from '#lib/features/filters/applyEye.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import {
   type EyeJudge,
   useEyeJudge,
-} from '$lib/features/filters/stores/useEyeJudge.ts';
+} from '#lib/features/filters/stores/useEyeJudge.ts';
 import {
   toWatchedCards,
   type WatchedCard,
-} from '$lib/features/filters/toWatchedCards.ts';
-import type { MediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
-import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
-import { toPageCount } from '$lib/features/paging/_internal/toPageCount.ts';
-import { toFirstCover } from '$lib/features/paging/toFirstCover.ts';
-import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
+} from '#lib/features/filters/toWatchedCards.ts';
+import type { MediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { PageMeta } from '#lib/requests/models/Paginatable.ts';
+import { toPaginatedMeta } from '#lib/requests/models/toPaginatedMeta.ts';
+import { toPageCount } from '#lib/features/paging/_internal/toPageCount.ts';
+import { toFirstCover } from '#lib/features/paging/toFirstCover.ts';
+import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
 import { combineLatest, map, type Observable, of } from 'rxjs';
 
 export type PageQuery<TParams, TEntry> = (

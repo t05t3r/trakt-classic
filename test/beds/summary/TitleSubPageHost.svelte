@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Title } from '$lib/features/summary/stores/useTitle.ts';
-  import TitleSubPage from '$lib/sections/summary/_internal/TitleSubPage.svelte';
+  import type { Title } from '#lib/features/summary/stores/useTitle.ts';
+  import TitleSubPage from '#lib/sections/summary/_internal/TitleSubPage.svelte';
 
   const { title, current }: { title: Title; current: string } = $props();
 </script>

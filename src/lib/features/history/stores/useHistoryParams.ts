@@ -1,22 +1,22 @@
-import { toDateRangeQuery } from '$lib/features/history/_internal/toDateRangeQuery.ts';
-import { toHistoryFilters } from '$lib/features/history/_internal/toHistoryFilters.ts';
-import { toHistoryItem } from '$lib/features/history/_internal/toHistoryItem.ts';
+import { toDateRangeQuery } from '#lib/features/history/_internal/toDateRangeQuery.ts';
+import { toHistoryFilters } from '#lib/features/history/_internal/toHistoryFilters.ts';
+import { toHistoryItem } from '#lib/features/history/_internal/toHistoryItem.ts';
 import type {
   HistoryItem,
   HistoryItemType,
-} from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
-import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { ITEM_ID } from '$lib/features/view-params/ITEM_ID.ts';
-import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
+} from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
+import type { HistoryType } from '#lib/features/history/HISTORY_TYPES.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { ITEM_ID } from '#lib/features/view-params/ITEM_ID.ts';
+import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
 import {
   type PageParam,
   usePageParam,
-} from '$lib/features/view-params/stores/usePageParam.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import type { DateRangeDays } from '$lib/models/DateRangeDays.ts';
-import type { DateRangeParams } from '$lib/requests/models/DateRangeParams.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/features/view-params/stores/usePageParam.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
+import type { DateRangeDays } from '#lib/models/DateRangeDays.ts';
+import type { DateRangeParams } from '#lib/requests/models/DateRangeParams.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import {
   combineLatest,
   distinctUntilChanged,

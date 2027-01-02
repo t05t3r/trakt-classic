@@ -1,9 +1,9 @@
 import { beforeNavigate } from '$app/navigation';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { renderRemovableStore } from '$test/beds/store/renderRemovableStore.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { renderRemovableStore } from '#test/beds/store/renderRemovableStore.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { fireNavigation } from '#test/beds/url/fireNavigation.ts';
 import { screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';

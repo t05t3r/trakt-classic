@@ -1,15 +1,15 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { REPLIED_COMMENT_ID } from '$mocks/data/comments/REPLIED_COMMENT_ID.ts';
-import { REPLIED_COMMENT_URL } from '$mocks/data/comments/REPLIED_COMMENT_URL.ts';
-import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
-import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
-import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
-import { WATCHLIST_SHOW_ROW } from '$mocks/data/sync/WATCHLIST_SHOW_ROW.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { REPLIED_COMMENT_ID } from '#mocks/data/comments/REPLIED_COMMENT_ID.ts';
+import { REPLIED_COMMENT_URL } from '#mocks/data/comments/REPLIED_COMMENT_URL.ts';
+import { ForeignListSummaryResponseMock } from '#mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
+import { WatchlistPreviewResponseMock } from '#mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_MOVIE_ROW } from '#mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { WATCHLIST_SHOW_ROW } from '#mocks/data/sync/WATCHLIST_SHOW_ROW.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { commentItemQuery } from './commentItemQuery.ts';
 

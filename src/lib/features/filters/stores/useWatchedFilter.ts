@@ -1,15 +1,15 @@
-import type { EyeState, EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { eyeStatesIn } from '$lib/features/filters/eyeStatesIn.ts';
-import { ANY_VALUE } from '$lib/features/view-params/ANY_VALUE.ts';
-import { dropPageOnChange } from '$lib/features/view-params/dropPageOnChange.ts';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { HIDE_WATCHED } from '$lib/utils/url/HIDE_WATCHED.ts';
+import type { EyeState, EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { eyeStatesIn } from '#lib/features/filters/eyeStatesIn.ts';
+import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
+import { dropPageOnChange } from '#lib/features/view-params/dropPageOnChange.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
+import { HIDE_WATCHED } from '#lib/utils/url/HIDE_WATCHED.ts';
 import {
   type HideParam,
   toEyeStates,
   toWatchedSearch,
-} from '$lib/utils/url/toWatchedSearch.ts';
+} from '#lib/utils/url/toWatchedSearch.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
 type UseWatchedFilterParams = {

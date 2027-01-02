@@ -1,14 +1,14 @@
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
-import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
-import { SILO_ADDRESS } from '$mocks/data/shows/SILO_ADDRESS.ts';
-import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
-import { SILO_EPISODE_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_EPISODE_OFFICIAL_LISTS_URL.ts';
-import { SILO_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_OFFICIAL_LISTS_URL.ts';
-import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
-import { SILO_SEASON_OFFICIAL_LISTS_URL } from '$mocks/data/shows/SILO_SEASON_OFFICIAL_LISTS_URL.ts';
-import { SECOND_LIST_RESPONSE } from '$mocks/data/users/SECOND_LIST_RESPONSE.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
+import { HERETIC_OFFICIAL_LISTS_URL } from '#mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { SILO_ADDRESS } from '#mocks/data/shows/SILO_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '#mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_EPISODE_OFFICIAL_LISTS_URL } from '#mocks/data/shows/SILO_EPISODE_OFFICIAL_LISTS_URL.ts';
+import { SILO_OFFICIAL_LISTS_URL } from '#mocks/data/shows/SILO_OFFICIAL_LISTS_URL.ts';
+import { SILO_SEASON_ADDRESS } from '#mocks/data/shows/SILO_SEASON_ADDRESS.ts';
+import { SILO_SEASON_OFFICIAL_LISTS_URL } from '#mocks/data/shows/SILO_SEASON_OFFICIAL_LISTS_URL.ts';
+import { SECOND_LIST_RESPONSE } from '#mocks/data/users/SECOND_LIST_RESPONSE.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { titleListsQuery } from './titleListsQuery.ts';
 

@@ -1,8 +1,8 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToSeason } from '$lib/requests/_internal/mapToSeason.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { SeasonSchema } from '$lib/requests/models/Season.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToSeason } from '#lib/requests/_internal/mapToSeason.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { SeasonSchema } from '#lib/requests/models/Season.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 type ShowSeasonSummaryParams = {
   slug: string;

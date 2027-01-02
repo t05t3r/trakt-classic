@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import RelativeDate from '$lib/components/stats/RelativeDate.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-  import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import RelativeDate from '#lib/components/stats/RelativeDate.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+  import { episodeSxeLabel } from '#lib/utils/intl/episodeSxeLabel.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconHistory from '@tabler/icons-svelte/icons/history';
   import type { LastWatchedPillProps } from './LastWatchedPillProps.ts';
 
@@ -49,7 +49,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-last-watched-pill {
     @include content-link-style;

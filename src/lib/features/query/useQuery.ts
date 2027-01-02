@@ -1,11 +1,11 @@
 import { browser } from '$app/environment';
-import { multicast } from '$lib/utils/store/multicast.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type {
   CreateInfiniteQueryOptions,
   CreateQueryOptions,
-} from '$lib/features/query/QueryOptions.ts';
-import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
+} from '#lib/features/query/QueryOptions.ts';
+import { useQueryClient } from '#lib/features/query/_internal/queryClientContext.ts';
 import type {
   InfiniteData,
   InfiniteQueryObserverResult,
@@ -19,7 +19,7 @@ import {
   type OperatorFunction,
   pipe,
 } from 'rxjs';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import { findInvalidationId } from './_internal/findInvalidationId.ts';
 import { findQueryId } from './_internal/findQueryId.ts';
 import { invalidationPredicate } from './_internal/invalidationPredicate.ts';

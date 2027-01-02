@@ -1,15 +1,15 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
-import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
-import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
-import { LikedListsResponseMock } from '$mocks/data/users/response/LikedListsResponseMock.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { likedNamedList } from '$test/beds/request/likedNamedList.ts';
-import { pagedResponse } from '$test/beds/request/pagedResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { ForeignListSummaryMappedMock } from '#mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
+import { OfficialListSummaryMappedMock } from '#mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
+import { LIKED_LISTS_URL } from '#mocks/data/users/LIKED_LISTS_URL.ts';
+import { LikedListsResponseMock } from '#mocks/data/users/response/LikedListsResponseMock.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { likedNamedList } from '#test/beds/request/likedNamedList.ts';
+import { pagedResponse } from '#test/beds/request/pagedResponse.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { serveTwoPages } from '#test/beds/request/serveTwoPages.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { useLikedLists } from './useLikedLists.ts';
 

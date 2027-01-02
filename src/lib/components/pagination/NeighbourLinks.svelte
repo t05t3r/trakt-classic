@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import IconChevronLeft from '@tabler/icons-svelte/icons/chevron-left';
   import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import type { NeighbourLinksProps } from './NeighbourLinksProps.ts';
@@ -48,7 +48,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-neighbour-links {
     display: flex;

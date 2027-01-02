@@ -1,11 +1,11 @@
-import type { ListSocialStatsProps } from '$lib/features/lists/components/ListSocialStatsProps.ts';
-import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
+import type { ListSocialStatsProps } from '#lib/features/lists/components/ListSocialStatsProps.ts';
+import type { ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
 import type {
   ListItems,
   ListItemsValues,
-} from '$lib/features/lists/stores/useListItems.ts';
-import type { ListParams } from '$lib/features/lists/stores/useListParams.ts';
-import type { UserCoverChoice } from '$lib/sections/layout/UserCoverChoice.ts';
+} from '#lib/features/lists/stores/useListItems.ts';
+import type { ListParams } from '#lib/features/lists/stores/useListParams.ts';
+import type { UserCoverChoice } from '#lib/sections/layout/UserCoverChoice.ts';
 import type { ListItemsSectionProps } from './ListItemsSectionProps.ts';
 
 export type ListGridDescriptor = Readonly<{

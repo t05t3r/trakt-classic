@@ -1,6 +1,6 @@
-import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
+import type { MediaCrew } from '#lib/requests/models/MediaCrew.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
+import { ShowSiloPeopleMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
 
 export const EpisodeSiloPeopleMappedMock: MediaCrew = {
   'cast': [

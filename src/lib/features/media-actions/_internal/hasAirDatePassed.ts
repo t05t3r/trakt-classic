@@ -1,4 +1,4 @@
-import { hasAired } from '$lib/utils/media/hasAired.ts';
+import { hasAired } from '#lib/utils/media/hasAired.ts';
 import type { AirableTarget } from '../hasTargetAired.ts';
 
 export function hasAirDatePassed(

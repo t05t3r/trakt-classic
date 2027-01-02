@@ -1,4 +1,4 @@
-import { IS_PROD } from '$lib/utils/IS_PROD.ts';
+import { IS_PROD } from '#lib/utils/IS_PROD.ts';
 
 export enum LogLevel {
   Log = 'log',

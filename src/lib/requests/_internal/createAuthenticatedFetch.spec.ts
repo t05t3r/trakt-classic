@@ -1,13 +1,13 @@
-import { sessionExpired } from '$lib/features/auth/sessionExpired.ts';
-import { getToken, setToken } from '$lib/features/auth/token.ts';
-import { requestStats } from '$lib/features/request-stats/requestLog.ts';
-import { RefreshResponseMock } from '$mocks/data/auth/response/RefreshResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { toRequestLabel } from '$mocks/toRequestLabel.ts';
-import { importWithBrowser } from '$test/beds/environment/importWithBrowser.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { serveRejectedToken } from '$test/beds/request/serveRejectedToken.ts';
+import { sessionExpired } from '#lib/features/auth/sessionExpired.ts';
+import { getToken, setToken } from '#lib/features/auth/token.ts';
+import { requestStats } from '#lib/features/request-stats/requestLog.ts';
+import { RefreshResponseMock } from '#mocks/data/auth/response/RefreshResponseMock.ts';
+import { server } from '#mocks/server.ts';
+import { toRequestLabel } from '#mocks/toRequestLabel.ts';
+import { importWithBrowser } from '#test/beds/environment/importWithBrowser.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { serveRejectedToken } from '#test/beds/request/serveRejectedToken.ts';
 import { http, HttpResponse } from 'msw';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -153,7 +153,7 @@ describe('createAuthenticatedFetch', () => {
     const { setServerToken, createServerFetch } = await importWithBrowser({
       browser: false,
       load: async () => ({
-        setServerToken: (await import('$lib/features/auth/token.ts')).setToken,
+        setServerToken: (await import('#lib/features/auth/token.ts')).setToken,
         createServerFetch: (await import('./createAuthenticatedFetch.ts'))
           .createAuthenticatedFetch,
       }),

@@ -1,5 +1,5 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { PERSONAL_MEDIA_LIST } from '#mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { describe, expect, it } from 'vitest';
 import { sortMediaLists } from './sortMediaLists.ts';
 

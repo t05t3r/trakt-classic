@@ -1,4 +1,4 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import type { Confirmation } from '../models/Confirmation.ts';
 import type { ConfirmationParams } from '../models/ConfirmationParams.ts';
 import { ConfirmationType } from '../models/ConfirmationType.ts';

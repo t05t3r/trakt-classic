@@ -1,13 +1,13 @@
-import { WatchedMoviesMappedMock } from '$mocks/data/users/mapped/WatchedMoviesMappedMock.ts';
-import { WatchedMoviesResponseMock } from '$mocks/data/users/response/WatchedMoviesResponseMock.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { renderSnapshot } from '$test/beds/query/renderSnapshot.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { serveHeaderlessPages } from '$test/beds/request/serveHeaderlessPages.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
+import { WatchedMoviesMappedMock } from '#mocks/data/users/mapped/WatchedMoviesMappedMock.ts';
+import { WatchedMoviesResponseMock } from '#mocks/data/users/response/WatchedMoviesResponseMock.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { WATCHED_MOVIES_URL } from '#mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { renderSnapshot } from '#test/beds/query/renderSnapshot.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { serveHeaderlessPages } from '#test/beds/request/serveHeaderlessPages.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { describe, expect, it } from 'vitest';
 import { currentUserWatchedMoviesQuery } from './currentUserWatchedMoviesQuery.ts';
 

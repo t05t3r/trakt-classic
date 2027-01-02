@@ -1,4 +1,4 @@
-import type { SortParamSpec } from '$lib/features/view-params/stores/useSortParam.ts';
+import type { SortParamSpec } from '#lib/features/view-params/stores/useSortParam.ts';
 
 export type PeopleSortBy = 'billing' | 'name' | 'role';
 

@@ -1,4 +1,4 @@
-import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
+import { skippedHeadings } from '#test/beds/dom/skippedHeadings.ts';
 import { screen } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

@@ -1,6 +1,6 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { commentRepliesQuery } from '#lib/requests/queries/comments/commentRepliesQuery.ts';
 import type { Observable } from 'rxjs';
 import { writtenComments } from '../_internal/writtenComments.ts';
 import { useFirstComments } from './_internal/useFirstComments.ts';

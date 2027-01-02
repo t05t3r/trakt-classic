@@ -1,9 +1,9 @@
-import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
-import DateRangePopoverHost from '$test/beds/forms/DateRangePopoverHost.svelte';
-import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { expectClosedOn } from '#test/beds/menus/expectClosedOn.ts';
+import DateRangePopoverHost from '#test/beds/forms/DateRangePopoverHost.svelte';
+import { closeFromOutside } from '#test/beds/menus/closeFromOutside.ts';
+import { openDialogByClick } from '#test/beds/menus/openDialogByClick.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

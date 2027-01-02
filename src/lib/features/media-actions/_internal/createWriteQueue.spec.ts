@@ -1,6 +1,6 @@
-import { WriteError } from '$lib/features/media-actions/WriteError.ts';
-import { MAX_RETRY_AFTER_SECONDS } from '$lib/utils/requests/MAX_RETRY_AFTER_SECONDS.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { WriteError } from '#lib/features/media-actions/WriteError.ts';
+import { MAX_RETRY_AFTER_SECONDS } from '#lib/utils/requests/MAX_RETRY_AFTER_SECONDS.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWriteQueue, type WriteTask } from './createWriteQueue.ts';

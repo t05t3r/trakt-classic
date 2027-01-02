@@ -1,4 +1,4 @@
-import { invalidationId } from '$lib/requests/models/InvalidateAction.ts';
+import { invalidationId } from '#lib/requests/models/InvalidateAction.ts';
 import { describe, expect, it } from 'vitest';
 import { findInvalidationId } from './findInvalidationId.ts';
 

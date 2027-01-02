@@ -1,5 +1,5 @@
-import { toUserAgent } from '$lib/utils/requests/toUserAgent.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { toUserAgent } from '#lib/utils/requests/toUserAgent.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import { AUTH_HOST } from './AUTH_HOST.ts';
 
 type CreateOAuthAppParams = {

@@ -1,5 +1,5 @@
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
-import { renderCommentReaction } from '$test/beds/media-actions/renderCommentReaction.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
+import { renderCommentReaction } from '#test/beds/media-actions/renderCommentReaction.ts';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { resetReactionCounts } from './resetReactionCounts.ts';

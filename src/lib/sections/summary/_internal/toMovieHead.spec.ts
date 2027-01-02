@@ -1,5 +1,5 @@
-import { OFFICIAL_MEDIA_LIST } from '$mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { OFFICIAL_MEDIA_LIST } from '#mocks/data/lists/OFFICIAL_MEDIA_LIST.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toMovieHead } from './toMovieHead.ts';
 

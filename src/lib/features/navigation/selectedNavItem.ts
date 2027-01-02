@@ -1,5 +1,5 @@
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
-import { USER_SEGMENT } from '$lib/utils/url/USER_SEGMENT.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
+import { USER_SEGMENT } from '#lib/utils/url/USER_SEGMENT.ts';
 import type { NavItem } from './topNavItems.ts';
 
 type SelectedNavItemParams<K extends string> = {

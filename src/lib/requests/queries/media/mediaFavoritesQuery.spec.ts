@@ -1,14 +1,14 @@
-import { FavoritedMoviesMappedMock } from '$mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
-import { FavoritedShowsMappedMock } from '$mocks/data/users/mapped/FavoritedShowsMappedMock.ts';
-import { FavoritedMoviesResponseMock } from '$mocks/data/users/response/FavoritedMoviesResponseMock.ts';
-import { FAVORITES_SEGMENTS } from '$mocks/data/users/FAVORITES_SEGMENTS.ts';
-import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
+import { FavoritedMoviesMappedMock } from '#mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
+import { FavoritedShowsMappedMock } from '#mocks/data/users/mapped/FavoritedShowsMappedMock.ts';
+import { FavoritedMoviesResponseMock } from '#mocks/data/users/response/FavoritedMoviesResponseMock.ts';
+import { FAVORITES_SEGMENTS } from '#mocks/data/users/FAVORITES_SEGMENTS.ts';
+import { USER_FAVORITES_URL } from '#mocks/data/users/USER_FAVORITES_URL.ts';
 import {
   describeListReadQuery,
   type ListReadParams,
-} from '$test/beds/query/describeListReadQuery.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
+} from '#test/beds/query/describeListReadQuery.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { toListReadArgs } from '#test/beds/query/toListReadArgs.ts';
 import { describe, expect, it } from 'vitest';
 import {
   type FavoritesType,

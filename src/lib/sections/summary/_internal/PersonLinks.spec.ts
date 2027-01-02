@@ -1,9 +1,9 @@
-import type { Person } from '$lib/requests/models/Person.ts';
-import { MattDamonMappedMock } from '$mocks/data/people/mapped/MattDamonMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClipboard } from '$test/beds/environment/stubClipboard.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import type { Person } from '#lib/requests/models/Person.ts';
+import { MattDamonMappedMock } from '#mocks/data/people/mapped/MattDamonMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClipboard } from '#test/beds/environment/stubClipboard.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

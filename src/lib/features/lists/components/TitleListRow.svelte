@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+  import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
   import { toListLinks } from '../toListLinks.ts';
   import MediaListRow from './MediaListRow.svelte';
   import OwnListTag from './OwnListTag.svelte';

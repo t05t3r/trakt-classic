@@ -1,7 +1,7 @@
-import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
-import { castGroup } from '$mocks/data/people/castGroup.ts';
-import { crewGroup } from '$mocks/data/people/crewGroup.ts';
-import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
+import type { PeopleGroup } from '#lib/features/summary/PeopleGroup.ts';
+import { castGroup } from '#mocks/data/people/castGroup.ts';
+import { crewGroup } from '#mocks/data/people/crewGroup.ts';
+import { MovieHereticPeopleMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
 
 export const HERETIC_PEOPLE_GROUPS: ReadonlyArray<PeopleGroup> = [
   castGroup({

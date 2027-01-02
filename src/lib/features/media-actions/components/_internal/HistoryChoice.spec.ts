@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { dateField } from '$test/beds/forms/dateField.ts';
-import { describeDateFieldMenu } from '$test/beds/forms/describeDateFieldMenu.ts';
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { dateField } from '#test/beds/forms/dateField.ts';
+import { describeDateFieldMenu } from '#test/beds/forms/describeDateFieldMenu.ts';
+import { openMenuByClick } from '#test/beds/menus/openMenuByClick.ts';
+import { readMenuRows } from '#test/beds/menus/readMenuRows.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import HistoryChoice from './HistoryChoice.svelte';
 
 const trigger = () => screen.getByRole('button', { name: 'Add another play' });

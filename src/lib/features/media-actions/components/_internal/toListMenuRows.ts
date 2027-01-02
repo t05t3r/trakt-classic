@@ -1,10 +1,10 @@
 import type { Pathname } from '$app/types';
-import * as m from '$lib/features/i18n/messages.ts';
-import type { PersonalListRef } from '$lib/requests/models/ListRef.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import { toPersonalListRef } from '$lib/requests/toPersonalListRef.ts';
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { PersonalListRef } from '#lib/requests/models/ListRef.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import { toPersonalListRef } from '#lib/requests/toPersonalListRef.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { Icon } from '@tabler/icons-svelte';
 import IconBookmark from '@tabler/icons-svelte/icons/bookmark';
 import IconList from '@tabler/icons-svelte/icons/list';

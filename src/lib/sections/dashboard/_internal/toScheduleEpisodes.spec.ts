@@ -1,10 +1,10 @@
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { movieOn } from '$test/beds/calendar/movieOn.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { movieOn } from '#test/beds/calendar/movieOn.ts';
 import { describe, expect, it } from 'vitest';
 import { toScheduleEpisodes } from './toScheduleEpisodes.ts';
 

@@ -1,5 +1,5 @@
-import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
-import type { CastMember } from '$lib/requests/models/MediaCrew.ts';
+import type { PeopleGroup } from '#lib/features/summary/PeopleGroup.ts';
+import type { CastMember } from '#lib/requests/models/MediaCrew.ts';
 
 type CastGroupMock = Pick<PeopleGroup, 'value' | 'label'> & {
   members: ReadonlyArray<CastMember>;

@@ -7,7 +7,7 @@
 </svelte:element>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // Names a page or a section to a screen reader where the page shows no heading for it.
   .trakt-hidden-heading {

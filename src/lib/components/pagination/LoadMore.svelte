@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
-  import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
+  import { scrollIntoViewAfterTick } from '#lib/utils/scroll/scrollIntoViewAfterTick.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
   import type { LoadMoreProps } from './_internal/LoadMoreProps.ts';
@@ -59,7 +59,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // One frame, whose height its one or two buttons fill.
   .trakt-load-more {

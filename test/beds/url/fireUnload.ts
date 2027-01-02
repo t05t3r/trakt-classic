@@ -1,7 +1,7 @@
 import { beforeNavigate } from '$app/navigation';
-import { fireHook } from '$test/beds/url/_internal/fireHook.ts';
-import { navigationTargetOf } from '$test/beds/url/_internal/navigationTargetOf.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import { fireHook } from '#test/beds/url/_internal/fireHook.ts';
+import { navigationTargetOf } from '#test/beds/url/_internal/navigationTargetOf.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 
 /**
  * A link out of the app to `to`, or without one a reload or a closed tab, as

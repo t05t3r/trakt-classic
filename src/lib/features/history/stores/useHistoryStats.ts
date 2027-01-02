@@ -1,12 +1,12 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
 import type {
   HistoryParams,
   HistoryTypeFilter,
-} from '$lib/features/history/stores/useHistoryParams.ts';
-import type { UserStats } from '$lib/requests/models/UserStats.ts';
-import { userStatsQuery } from '$lib/requests/queries/users/userStatsQuery.ts';
-import { hasDateRange } from '$lib/utils/date/hasDateRange.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+} from '#lib/features/history/stores/useHistoryParams.ts';
+import type { UserStats } from '#lib/requests/models/UserStats.ts';
+import { userStatsQuery } from '#lib/requests/queries/users/userStatsQuery.ts';
+import { hasDateRange } from '#lib/utils/date/hasDateRange.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import {
   combineLatest,
   distinctUntilChanged,

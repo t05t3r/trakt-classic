@@ -1,5 +1,5 @@
-import { createCooldown } from '$lib/utils/timing/createCooldown.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { createCooldown } from '#lib/utils/timing/createCooldown.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 const HIDE_WINDOW_MS = time.seconds(0.5);
 const HIDE_KEY = 'hide';

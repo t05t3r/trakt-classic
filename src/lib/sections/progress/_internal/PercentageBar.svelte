@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  import { toFlooredPercentage } from '$lib/utils/formatting/number/toFlooredPercentage.ts';
+  import { toFlooredPercentage } from '#lib/utils/formatting/number/toFlooredPercentage.ts';
 
   const WIDEST_PERCENTAGE = toFlooredPercentage({ value: 1, total: 1 });
 </script>
 
 <script lang="ts">
-  import EpisodesWatchedBar from '$lib/components/progress/EpisodesWatchedBar.svelte';
+  import EpisodesWatchedBar from '#lib/components/progress/EpisodesWatchedBar.svelte';
   import type { PercentageBarProps } from './PercentageBarProps.ts';
 
   const { overlay, ...props }: PercentageBarProps = $props();
@@ -32,7 +32,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-percentage-bar {
     display: flex;

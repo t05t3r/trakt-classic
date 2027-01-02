@@ -1,8 +1,8 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import MenuHost from '$test/beds/menus/MenuHost.svelte';
-import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import MenuHost from '#test/beds/menus/MenuHost.svelte';
+import { openMenuFromKeyboard } from '#test/beds/menus/openMenuFromKeyboard.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';

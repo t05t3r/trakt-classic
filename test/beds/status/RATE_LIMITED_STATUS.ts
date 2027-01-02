@@ -1,5 +1,5 @@
-import type { FailedStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import type { FailedStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
 export const RATE_LIMITED_STATUS = {
   kind: 'error',

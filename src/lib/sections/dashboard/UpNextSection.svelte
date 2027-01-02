@@ -1,23 +1,23 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
-  import EpisodeTypeCornerTag from '$lib/components/badges/EpisodeTypeCornerTag.svelte';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
-  import EpisodesWatchedBar from '$lib/components/progress/EpisodesWatchedBar.svelte';
-  import { useUpNext } from '$lib/features/dashboard/stores/useUpNext.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import DropMenu from '$lib/features/media-actions/components/DropMenu.svelte';
-  import { usePendingDrops } from '$lib/features/media-actions/stores/usePendingDrops.ts';
-  import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
-  import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-  import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
-  import type { UpNextEntry } from '$lib/requests/models/UpNextEntry.ts';
-  import { useRowCount } from '$lib/stores/useRowCount.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import EpisodeTypeCornerTag from '#lib/components/badges/EpisodeTypeCornerTag.svelte';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import RowRevealGrid from '#lib/components/pagination/RowRevealGrid.svelte';
+  import EpisodesWatchedBar from '#lib/components/progress/EpisodesWatchedBar.svelte';
+  import { useUpNext } from '#lib/features/dashboard/stores/useUpNext.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import DropMenu from '#lib/features/media-actions/components/DropMenu.svelte';
+  import { usePendingDrops } from '#lib/features/media-actions/stores/usePendingDrops.ts';
+  import MediaPosterCard from '#lib/features/media-card/components/MediaPosterCard.svelte';
+  import { toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
+  import { PROGRESS_SORTS } from '#lib/features/progress/PROGRESS_SORTS.ts';
+  import type { UpNextEntry } from '#lib/requests/models/UpNextEntry.ts';
+  import { useRowCount } from '#lib/stores/useRowCount.ts';
+  import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconPlayerTrackNext from '@tabler/icons-svelte/icons/player-track-next';
 
   const ROW_MAX = 3;
@@ -134,7 +134,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-up-next-section {
     // Its press area lies over the bottom of the quick icons above it, which keep 24 of their height.

@@ -1,13 +1,13 @@
-import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
-import { OfficialListSummaryResponseMock } from '$mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
-import { LIST_SEARCH_URL } from '$mocks/data/search/LIST_SEARCH_URL.ts';
-import { ListSearchResponseMock } from '$mocks/data/search/response/ListSearchResponseMock.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { OFFICIAL_LIST } from '#mocks/data/lists/OFFICIAL_LIST.ts';
+import { OfficialListSummaryResponseMock } from '#mocks/data/lists/response/OfficialListSummaryResponseMock.ts';
+import { LIST_SEARCH_URL } from '#mocks/data/search/LIST_SEARCH_URL.ts';
+import { ListSearchResponseMock } from '#mocks/data/search/response/ListSearchResponseMock.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { SearchResultResponse } from '@trakt/api';
 import { describe, expect, it } from 'vitest';
 import { officialListIdQuery } from './officialListIdQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 const SLUG = OfficialListSummaryResponseMock.ids.slug;
 

@@ -1,5 +1,5 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { isHideOn } from '$lib/features/filters/isHideOn.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { isHideOn } from '#lib/features/filters/isHideOn.ts';
 
 type IsNarrowedParams = {
   // Empty for none.

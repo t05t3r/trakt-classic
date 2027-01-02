@@ -1,6 +1,6 @@
-import type { DateRangeDays } from '$lib/models/DateRangeDays.ts';
-import type { DateRangeParams } from '$lib/requests/models/DateRangeParams.ts';
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
+import type { DateRangeDays } from '#lib/models/DateRangeDays.ts';
+import type { DateRangeParams } from '#lib/requests/models/DateRangeParams.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
 import { subMilliseconds } from 'date-fns/subMilliseconds';
 
 export function toDateRangeDays(

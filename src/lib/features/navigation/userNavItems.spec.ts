@@ -1,4 +1,4 @@
-import { USER_NAV_LINKS } from '$mocks/data/navigation/USER_NAV_LINKS.ts';
+import { USER_NAV_LINKS } from '#mocks/data/navigation/USER_NAV_LINKS.ts';
 import { describe, expect, it } from 'vitest';
 import { selectedNavItem } from './selectedNavItem.ts';
 import { userNavItems } from './userNavItems.ts';

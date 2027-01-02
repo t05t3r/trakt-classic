@@ -2,7 +2,7 @@ import {
   type PendingOverride,
   type PendingOverrideKey,
   pendingOverrides,
-} from '$lib/features/media-actions/_internal/pendingOverrides.ts';
+} from '#lib/features/media-actions/_internal/pendingOverrides.ts';
 import { firstValueFrom } from 'rxjs';
 
 export function lookupPendingOverride(

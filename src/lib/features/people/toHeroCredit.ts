@@ -1,4 +1,4 @@
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
 import type { CreditBook, CreditDepartment } from './toCreditBook.ts';
 
 type HeroCreditParams = {

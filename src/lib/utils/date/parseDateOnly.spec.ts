@@ -1,4 +1,4 @@
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { parseDateOnly } from './parseDateOnly.ts';
 

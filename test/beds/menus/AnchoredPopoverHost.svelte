@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Popover from '$lib/components/menus/Popover.svelte';
+  import Popover from '#lib/components/menus/Popover.svelte';
 
   const { isSwapped = false }: { isSwapped?: boolean } = $props();
 

@@ -1,9 +1,9 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
-import { toPaginatedMeta } from '$lib/requests/models/toPaginatedMeta.ts';
-import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { DiscoverView } from '#lib/requests/models/DiscoverPeriod.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import type { PageMeta } from '#lib/requests/models/Paginatable.ts';
+import { toPaginatedMeta } from '#lib/requests/models/toPaginatedMeta.ts';
+import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
 import { PERIOD_PHRASES } from './PERIOD_PHRASES.ts';
 import type { PeriodPhraseParams } from './PeriodPhraseParams.ts';
 

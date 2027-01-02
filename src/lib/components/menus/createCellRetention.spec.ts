@@ -1,7 +1,7 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import PosterGridRetentionHost from '$test/beds/media/PosterGridRetentionHost.svelte';
-import { numberedPosters } from '$test/beds/pagination/numberedPosters.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
+import PosterGridRetentionHost from '#test/beds/media/PosterGridRetentionHost.svelte';
+import { numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 

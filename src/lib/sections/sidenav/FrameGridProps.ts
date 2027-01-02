@@ -1,6 +1,6 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { PosterGridProps } from '$lib/components/media/PosterGridProps.ts';
-import type { PrevNextNavProps } from '$lib/components/pagination/PrevNextNavProps.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { PosterGridProps } from '#lib/components/media/PosterGridProps.ts';
+import type { PrevNextNavProps } from '#lib/components/pagination/PrevNextNavProps.ts';
 
 export type FrameGridProps<T> =
   & {

@@ -1,4 +1,4 @@
-import { MONDAY } from '$mocks/data/calendars/MONDAY.ts';
+import { MONDAY } from '#mocks/data/calendars/MONDAY.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import DateSeparator from './DateSeparator.svelte';

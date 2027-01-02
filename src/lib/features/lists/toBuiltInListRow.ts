@@ -1,6 +1,6 @@
-import { BUILT_IN_LISTS } from '$lib/features/lists/BUILT_IN_LISTS.ts';
-import type { ListOwnerProps } from '$lib/features/lists/components/ListOwnerProps.ts';
-import type { BuiltInListRow } from '$lib/features/lists/stores/useBuiltInListRows.ts';
+import { BUILT_IN_LISTS } from '#lib/features/lists/BUILT_IN_LISTS.ts';
+import type { ListOwnerProps } from '#lib/features/lists/components/ListOwnerProps.ts';
+import type { BuiltInListRow } from '#lib/features/lists/stores/useBuiltInListRows.ts';
 
 type ToBuiltInListRowParams = {
   key: keyof typeof BUILT_IN_LISTS;

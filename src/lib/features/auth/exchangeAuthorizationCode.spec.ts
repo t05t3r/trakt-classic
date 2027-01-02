@@ -1,8 +1,8 @@
-import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
-import { OAuthTokenResponseMock } from '$mocks/data/auth/response/OAuthTokenResponseMock.ts';
-import { OAUTH_TOKEN_URL } from '$mocks/data/auth/OAUTH_TOKEN_URL.ts';
-import { server } from '$mocks/server.ts';
-import { silenceWarnings } from '$test/beds/console/silenceWarnings.ts';
+import { OAuthAppMappedMock } from '#mocks/data/auth/mapped/OAuthAppMappedMock.ts';
+import { OAuthTokenResponseMock } from '#mocks/data/auth/response/OAuthTokenResponseMock.ts';
+import { OAUTH_TOKEN_URL } from '#mocks/data/auth/OAUTH_TOKEN_URL.ts';
+import { server } from '#mocks/server.ts';
+import { silenceWarnings } from '#test/beds/console/silenceWarnings.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { exchangeAuthorizationCode } from './exchangeAuthorizationCode.ts';

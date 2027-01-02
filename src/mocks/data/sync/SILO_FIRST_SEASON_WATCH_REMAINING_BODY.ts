@@ -1,4 +1,4 @@
-import { SILO } from '$mocks/data/media-actions/SILO.ts';
+import { SILO } from '#mocks/data/media-actions/SILO.ts';
 
 // Watch remaining's add for Silo's first season with only its first two episodes watched.
 export const SILO_FIRST_SEASON_WATCH_REMAINING_BODY = {

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { toBlockedState } from '$lib/components/buttons/toBlockedState.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toSortDirectionLabel } from '$lib/utils/sort/toSortDirectionLabel.ts';
+  import { toBlockedState } from '#lib/components/buttons/toBlockedState.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toSortDirectionLabel } from '#lib/utils/sort/toSortDirectionLabel.ts';
   import IconSortAscending from '@tabler/icons-svelte/icons/sort-ascending';
   import IconSortDescending from '@tabler/icons-svelte/icons/sort-descending';
   import type { SortDirectionButtonProps } from './SortDirectionButtonProps.ts';
@@ -38,7 +38,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-sort-direction-button {
     @include button-reset;

@@ -1,4 +1,4 @@
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import {
   BehaviorSubject,
   distinctUntilChanged,

@@ -1,4 +1,4 @@
-import type { Season } from '$lib/requests/models/Season.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
 import { nearestNumber } from './nearestNumber.ts';
 import { previousSeasonNumber } from './previousSeasonNumber.ts';
 import { seasonsWithEpisodes } from './seasonsWithEpisodes.ts';

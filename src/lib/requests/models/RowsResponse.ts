@@ -1,4 +1,4 @@
-import type { api } from '$lib/requests/api.ts';
+import type { api } from '#lib/requests/api.ts';
 
 // Read off one route, as the history and discover routes share these statuses.
 type FailureStatus = Exclude<

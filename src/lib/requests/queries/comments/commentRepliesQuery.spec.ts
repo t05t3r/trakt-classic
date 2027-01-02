@@ -1,9 +1,9 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SILO_EPISODE_COMMENT_REPLIES_URL } from '$mocks/data/shows/SILO_EPISODE_COMMENT_REPLIES_URL.ts';
-import { EpisodeSiloCommentReplyMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloCommentReplyMappedMock.ts';
-import { ShowSiloCommentsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloCommentsMappedMock.ts';
-import { EpisodeSiloCommentReplyResponseMock } from '$mocks/data/summary/episodes/silo/response/EpisodeSiloCommentReplyResponseMock.ts';
-import { describeCommentsQuery } from '$test/beds/query/describeCommentsQuery.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SILO_EPISODE_COMMENT_REPLIES_URL } from '#mocks/data/shows/SILO_EPISODE_COMMENT_REPLIES_URL.ts';
+import { EpisodeSiloCommentReplyMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloCommentReplyMappedMock.ts';
+import { ShowSiloCommentsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloCommentsMappedMock.ts';
+import { EpisodeSiloCommentReplyResponseMock } from '#mocks/data/summary/episodes/silo/response/EpisodeSiloCommentReplyResponseMock.ts';
+import { describeCommentsQuery } from '#test/beds/query/describeCommentsQuery.ts';
 import { commentRepliesQuery } from './commentRepliesQuery.ts';
 
 describeCommentsQuery({

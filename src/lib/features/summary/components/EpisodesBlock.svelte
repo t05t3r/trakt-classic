@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { PosterGridColumns } from '$lib/components/media/PosterGridProps.ts';
-  import ClampedText from '$lib/components/text/ClampedText.svelte';
-  import CountTitle from '$lib/components/text/CountTitle.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import EpisodeFanartCard from '$lib/features/media-card/components/EpisodeFanartCard.svelte';
-  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-  import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
+  import type { PosterGridColumns } from '#lib/components/media/PosterGridProps.ts';
+  import ClampedText from '#lib/components/text/ClampedText.svelte';
+  import CountTitle from '#lib/components/text/CountTitle.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import EpisodeFanartCard from '#lib/features/media-card/components/EpisodeFanartCard.svelte';
+  import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+  import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
   import { EPISODES_SORT } from '../_internal/EPISODES_SORT.ts';
   import { sortEpisodes } from '../_internal/sortEpisodes.ts';
   import type { EpisodesBlockProps } from './_internal/EpisodesBlockProps.ts';
@@ -76,7 +76,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-episodes-block {
     // The phone cells already run gutterless, so neither the row nor its card column adds a gutter there.

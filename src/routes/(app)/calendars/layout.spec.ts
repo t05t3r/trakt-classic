@@ -1,5 +1,5 @@
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { load, ssr } from './+layout.ts';
 

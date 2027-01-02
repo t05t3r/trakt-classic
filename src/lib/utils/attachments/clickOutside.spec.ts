@@ -1,4 +1,4 @@
-import { attachTo } from '$test/beds/svelte/attachTo.svelte.ts';
+import { attachTo } from '#test/beds/svelte/attachTo.svelte.ts';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { clickOutside } from './clickOutside.ts';
 

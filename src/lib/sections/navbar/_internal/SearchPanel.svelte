@@ -1,11 +1,11 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
-  import { useSearchSuggestions } from '$lib/features/search/stores/useSearchSuggestions.ts';
-  import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import { keepOpenWhileComposing } from '$lib/utils/events/keepOpenWhileComposing.ts';
-  import { focusInside } from '$lib/utils/focus/focusInside.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
+  import { useSearchSuggestions } from '#lib/features/search/stores/useSearchSuggestions.ts';
+  import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
+  import { keepOpenWhileComposing } from '#lib/utils/events/keepOpenWhileComposing.ts';
+  import { focusInside } from '#lib/utils/focus/focusInside.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import { Dialog } from 'bits-ui';
   import { type HeldSuggestions, holdSuggestions } from './holdSuggestions.ts';
   import SearchPanelContent from './SearchPanelContent.svelte';
@@ -44,7 +44,7 @@
 </Dialog.Root>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   :global(.trakt-search-panel-overlay) {
     position: fixed;

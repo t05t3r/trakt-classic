@@ -1,4 +1,4 @@
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 
 // A catalogue List's slug ends in -collection, yet it is no film's collection.
 const CATALOGUE_LIST_SLUGS: ReadonlySet<string> = new Set([

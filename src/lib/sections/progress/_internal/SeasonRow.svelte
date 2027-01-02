@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import OutlineBadge from '#lib/components/badges/OutlineBadge.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconBan from '@tabler/icons-svelte/icons/ban';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import PercentageBar from './PercentageBar.svelte';
@@ -82,7 +82,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-season-row {
     padding-block: var(--ni-5);

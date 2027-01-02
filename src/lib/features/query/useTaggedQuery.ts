@@ -1,5 +1,5 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { filter, map, type Observable, tap } from 'rxjs';
 

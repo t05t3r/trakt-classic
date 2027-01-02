@@ -1,4 +1,4 @@
-import { ShowSiloMinimalResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
+import { ShowSiloMinimalResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloMinimalResponseMock.ts';
 import type { WatchedShowsResponse } from '@trakt/api';
 
 export const WatchedShowsResponseMock: WatchedShowsResponse = [

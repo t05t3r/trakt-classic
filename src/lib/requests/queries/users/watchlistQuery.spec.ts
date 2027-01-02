@@ -1,19 +1,19 @@
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
-import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
-import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
-import { USER_WATCHLIST_URL } from '$mocks/data/users/USER_WATCHLIST_URL.ts';
-import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
-import { WATCHLIST_SEGMENTS } from '$mocks/data/users/WATCHLIST_SEGMENTS.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { WatchlistPreviewMappedMock } from '#mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
+import { WatchlistPreviewResponseMock } from '#mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_REFETCH_ACTIONS } from '#mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
+import { USER_WATCHLIST_URL } from '#mocks/data/users/USER_WATCHLIST_URL.ts';
+import { WATCHLIST_PATH } from '#mocks/data/users/WATCHLIST_PATH.ts';
+import { WATCHLIST_SEGMENTS } from '#mocks/data/users/WATCHLIST_SEGMENTS.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
 import {
   describeListReadQuery,
   type ListReadParams,
-} from '$test/beds/query/describeListReadQuery.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+} from '#test/beds/query/describeListReadQuery.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { toListReadArgs } from '#test/beds/query/toListReadArgs.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { watchlistQuery, type WatchlistType } from './watchlistQuery.ts';
 

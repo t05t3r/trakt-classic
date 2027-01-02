@@ -1,8 +1,8 @@
 <script lang="ts">
-  import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
-  import type { HistoryRow } from '$lib/features/history/stores/useHistoryItems.ts';
-  import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
-  import type { UserGridCardProps } from '$lib/features/media-card/components/UserGridCardProps.ts';
+  import FormattedDate from '#lib/components/stats/FormattedDate.svelte';
+  import type { HistoryRow } from '#lib/features/history/stores/useHistoryItems.ts';
+  import UserGridCard from '#lib/features/media-card/components/UserGridCard.svelte';
+  import type { UserGridCardProps } from '#lib/features/media-card/components/UserGridCardProps.ts';
 
   const { row, art }: { row: HistoryRow; art?: UserGridCardProps['art'] } =
     $props();

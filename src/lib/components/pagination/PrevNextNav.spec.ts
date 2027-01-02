@@ -1,5 +1,5 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
-import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { expectDirectionalIcon } from '#test/beds/direction/expectDirectionalIcon.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import PrevNextNav from './PrevNextNav.svelte';

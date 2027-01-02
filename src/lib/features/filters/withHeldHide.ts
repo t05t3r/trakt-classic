@@ -1,6 +1,6 @@
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { eyeStatesIn } from '$lib/features/filters/eyeStatesIn.ts';
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { eyeStatesIn } from '#lib/features/filters/eyeStatesIn.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
 type WithHeldHideParams = {

@@ -1,4 +1,4 @@
-import { captionLine } from '$test/beds/media-card/captionLine.ts';
+import { captionLine } from '#test/beds/media-card/captionLine.ts';
 
 const textOf = (tag: Element) => tag.textContent?.trim();
 

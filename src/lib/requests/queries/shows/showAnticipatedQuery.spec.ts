@@ -1,8 +1,8 @@
-import { SHOW_ANTICIPATED_URL } from '$mocks/data/shows/SHOW_ANTICIPATED_URL.ts';
-import { ShowsAnticipatedMappedMock } from '$mocks/data/shows/mapped/ShowsAnticipatedMappedMock.ts';
-import { ShowsAnticipatedResponseMock } from '$mocks/data/shows/response/ShowsAnticipatedResponseMock.ts';
-import { describeDiscoverListQuery } from '$test/beds/query/describeDiscoverListQuery.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { SHOW_ANTICIPATED_URL } from '#mocks/data/shows/SHOW_ANTICIPATED_URL.ts';
+import { ShowsAnticipatedMappedMock } from '#mocks/data/shows/mapped/ShowsAnticipatedMappedMock.ts';
+import { ShowsAnticipatedResponseMock } from '#mocks/data/shows/response/ShowsAnticipatedResponseMock.ts';
+import { describeDiscoverListQuery } from '#test/beds/query/describeDiscoverListQuery.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 import { showAnticipatedQuery } from './showAnticipatedQuery.ts';
 

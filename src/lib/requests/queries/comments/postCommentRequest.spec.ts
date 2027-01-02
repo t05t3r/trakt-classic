@@ -1,5 +1,5 @@
-import { COMMENTS_URL } from '$mocks/data/comments/COMMENTS_URL.ts';
-import { describeCommentWriteRequest } from '$test/beds/request/describeCommentWriteRequest.ts';
+import { COMMENTS_URL } from '#mocks/data/comments/COMMENTS_URL.ts';
+import { describeCommentWriteRequest } from '#test/beds/request/describeCommentWriteRequest.ts';
 import { postCommentRequest } from './postCommentRequest.ts';
 
 const BODY = {

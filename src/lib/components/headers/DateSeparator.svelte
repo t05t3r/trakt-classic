@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import type { DateSeparatorProps } from './DateSeparatorProps.ts';
 
   const { date, isToday = false }: DateSeparatorProps = $props();

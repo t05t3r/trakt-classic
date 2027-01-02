@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import UserRatingCorner from '$lib/features/media-card/components/UserRatingCorner.svelte';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
+  import UserRatingCorner from '#lib/features/media-card/components/UserRatingCorner.svelte';
   import type { SummaryPosterImageProps } from './SummaryPosterImageProps.ts';
 
   const {

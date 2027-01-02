@@ -1,9 +1,9 @@
-import type { PersonCredits } from '$lib/requests/models/PersonCredits.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import type { PersonCredits } from '#lib/requests/models/PersonCredits.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import {
   describeExtendedQuery,
   type DescribeExtendedQueryProps,
-} from '$test/beds/query/describeExtendedQuery.ts';
+} from '#test/beds/query/describeExtendedQuery.ts';
 import { describe, expect, it } from 'vitest';
 
 export function describePersonCreditsQuery(

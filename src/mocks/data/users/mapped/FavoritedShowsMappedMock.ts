@@ -1,5 +1,5 @@
-import type { FavoritedEntry } from '$lib/requests/models/FavoritedEntry.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { FavoritedEntry } from '#lib/requests/models/FavoritedEntry.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 
 export const FavoritedShowsMappedMock: FavoritedEntry[] = [
   {

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import CountStat from '$lib/components/stats/CountStat.svelte';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
+  import CountStat from '#lib/components/stats/CountStat.svelte';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
   import IconHourglass from '@tabler/icons-svelte/icons/hourglass';
   import Bracketed from './Bracketed.svelte';
   import type { TimeLeftStatProps } from './TimeLeftStatProps.ts';

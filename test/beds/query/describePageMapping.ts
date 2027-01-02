@@ -1,7 +1,7 @@
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 

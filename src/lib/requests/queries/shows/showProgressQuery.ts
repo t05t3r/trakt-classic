@@ -1,16 +1,16 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToEpisodeEntry } from '$lib/requests/_internal/mapToEpisodeEntry.ts';
-import { toDistinctSeasonTitle } from '$lib/requests/_internal/toDistinctSeasonTitle.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts';
+import { toDistinctSeasonTitle } from '#lib/requests/_internal/toDistinctSeasonTitle.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import {
   type EpisodeProgress,
   type SeasonProgress,
   type ShowProgressDetail,
   ShowProgressDetailSchema,
-} from '$lib/requests/models/ShowProgressDetail.ts';
-import { getLatestDate } from '$lib/utils/date/getLatestDate.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/models/ShowProgressDetail.ts';
+import { getLatestDate } from '#lib/utils/date/getLatestDate.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { ShowProgressResponse } from '@trakt/api';
 
 type ShowProgressParams = {

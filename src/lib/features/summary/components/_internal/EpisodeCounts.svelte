@@ -1,13 +1,13 @@
 <script lang="ts">
-  import CountButton from '$lib/components/buttons/CountButton.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
-  import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-  import { useQuery } from '$lib/features/query/useQuery.ts';
-  import { episodeStatsQuery } from '$lib/requests/queries/episode/episodeStatsQuery.ts';
-  import { whenInViewport } from '$lib/utils/attachments/whenInViewport.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import CountButton from '#lib/components/buttons/CountButton.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toKnownFigure } from '#lib/features/query/toKnownFigure.ts';
+  import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+  import { useQuery } from '#lib/features/query/useQuery.ts';
+  import { episodeStatsQuery } from '#lib/requests/queries/episode/episodeStatsQuery.ts';
+  import { whenInViewport } from '#lib/utils/attachments/whenInViewport.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconListDetails from '@tabler/icons-svelte/icons/list-details';
   import IconMessageCircle from '@tabler/icons-svelte/icons/message-circle';
   import IconPlayerPlay from '@tabler/icons-svelte/icons/player-play';
@@ -78,7 +78,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-episode-counts {
     display: flex;

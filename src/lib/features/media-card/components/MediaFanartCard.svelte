@@ -1,10 +1,10 @@
 <script lang="ts">
-  import FanartCard from '$lib/components/media/FanartCard.svelte';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-  import { trackImageLoaded } from '$lib/utils/image/trackImageLoaded.ts';
+  import FanartCard from '#lib/components/media/FanartCard.svelte';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import QuickActions from '#lib/features/media-actions/components/QuickActions.svelte';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
+  import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+  import { trackImageLoaded } from '#lib/utils/image/trackImageLoaded.ts';
   import { toShownDroppedAt } from './_internal/toShownDroppedAt.ts';
   import CardCommunityRating from './CardCommunityRating.svelte';
   import type { MediaFanartCardProps } from './MediaFanartCardProps.ts';

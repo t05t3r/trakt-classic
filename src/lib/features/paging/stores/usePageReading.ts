@@ -1,10 +1,10 @@
 import {
   type PageReading,
   toPageReading,
-} from '$lib/features/paging/toPageReading.ts';
-import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
+} from '#lib/features/paging/toPageReading.ts';
+import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
 import { map, type Observable } from 'rxjs';
 
 type UsePageReadingParams<E> = {

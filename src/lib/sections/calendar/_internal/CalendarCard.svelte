@@ -1,9 +1,9 @@
 <script lang="ts">
-  import CaptionDateTag from '$lib/components/badges/CaptionDateTag.svelte';
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import EpisodeTypeTag from '$lib/components/badges/EpisodeTypeTag.svelte';
-  import WatchedFade from '$lib/components/media/WatchedFade.svelte';
-  import MediaFanartCard from '$lib/features/media-card/components/MediaFanartCard.svelte';
+  import CaptionDateTag from '#lib/components/badges/CaptionDateTag.svelte';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import EpisodeTypeTag from '#lib/components/badges/EpisodeTypeTag.svelte';
+  import WatchedFade from '#lib/components/media/WatchedFade.svelte';
+  import MediaFanartCard from '#lib/features/media-card/components/MediaFanartCard.svelte';
   import type { CalendarCardProps } from './CalendarCardProps.ts';
 
   const { card, isFaded }: CalendarCardProps = $props();

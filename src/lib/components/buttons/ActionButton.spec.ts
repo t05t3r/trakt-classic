@@ -1,13 +1,13 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { pendingSpinnerOf } from '#test/beds/feedback/pendingSpinnerOf.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import IconCheck from '@tabler/icons-svelte/icons/check';
 import { describe, expect, it, vi } from 'vitest';
-import ActionButtonHost from '$test/beds/buttons/ActionButtonHost.svelte';
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
-import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
+import ActionButtonHost from '#test/beds/buttons/ActionButtonHost.svelte';
+import { ariaLabelsOf } from '#test/beds/dom/ariaLabelsOf.ts';
+import { emulateFocusVisible } from '#test/beds/focus/emulateFocusVisible.ts';
 import ActionButton from './ActionButton.svelte';
 
 function renderActionButton(

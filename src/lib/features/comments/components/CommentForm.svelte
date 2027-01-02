@@ -1,19 +1,19 @@
 <script lang="ts">
-  import AccentButton from '$lib/components/buttons/AccentButton.svelte';
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import FailureLine from '$lib/components/feedback/FailureLine.svelte';
-  import { countWords } from '$lib/components/markdown/countWords.ts';
-  import { showsSame } from '$lib/components/markdown/showsSame.ts';
-  import { trimBlankLines } from '$lib/components/markdown/trimBlankLines.ts';
-  import RichTextEditor from '$lib/components/rich-text/RichTextEditor.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
-  import { COMMENT_MIN_WORDS } from '$lib/features/media-actions/COMMENT_MIN_WORDS.ts';
+  import AccentButton from '#lib/components/buttons/AccentButton.svelte';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import FailureLine from '#lib/components/feedback/FailureLine.svelte';
+  import { countWords } from '#lib/components/markdown/countWords.ts';
+  import { showsSame } from '#lib/components/markdown/showsSame.ts';
+  import { trimBlankLines } from '#lib/components/markdown/trimBlankLines.ts';
+  import RichTextEditor from '#lib/components/rich-text/RichTextEditor.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import RingedAvatar from '#lib/features/image/components/RingedAvatar.svelte';
+  import { COMMENT_MIN_WORDS } from '#lib/features/media-actions/COMMENT_MIN_WORDS.ts';
   import type {
     CommentText,
     CommentWriteTarget,
-  } from '$lib/features/media-actions/stores/useCommentWrite.ts';
+  } from '#lib/features/media-actions/stores/useCommentWrite.ts';
   import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
   import { onMount, untrack } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
@@ -210,7 +210,7 @@
 </form>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-comment-form {
     --form-avatar-size: var(--avatar-size-m);

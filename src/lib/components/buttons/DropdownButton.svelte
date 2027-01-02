@@ -1,6 +1,6 @@
 <script lang="ts">
-  import CountBox from '$lib/components/badges/CountBox.svelte';
-  import MenuGlyph from '$lib/components/menus/MenuGlyph.svelte';
+  import CountBox from '#lib/components/badges/CountBox.svelte';
+  import MenuGlyph from '#lib/components/menus/MenuGlyph.svelte';
   import IconCaretDownFilled from '@tabler/icons-svelte/icons/caret-down-filled';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import type { DropdownButtonProps } from './_internal/DropdownButtonProps.ts';
@@ -50,7 +50,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-dropdown-button {
     @include button-reset;

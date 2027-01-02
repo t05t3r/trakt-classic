@@ -1,8 +1,8 @@
-import { defineDiscoverListQuery } from '$lib/requests/_internal/defineDiscoverListQuery.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { SHOW_DISCOVER_INVALIDATIONS } from '$lib/requests/_internal/SHOW_DISCOVER_INVALIDATIONS.ts';
-import { ShowEntrySchema } from '$lib/requests/models/ShowEntry.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineDiscoverListQuery } from '#lib/requests/_internal/defineDiscoverListQuery.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { SHOW_DISCOVER_INVALIDATIONS } from '#lib/requests/_internal/SHOW_DISCOVER_INVALIDATIONS.ts';
+import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 export const showPopularQuery = defineDiscoverListQuery({
   key: 'showPopular',

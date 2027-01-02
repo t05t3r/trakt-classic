@@ -1,6 +1,6 @@
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { SILO_FIRST_EPISODE } from '$mocks/data/summary/shows/silo/SILO_FIRST_EPISODE.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { SILO_FIRST_EPISODE } from '#mocks/data/summary/shows/silo/SILO_FIRST_EPISODE.ts';
 import { describe, expect, it } from 'vitest';
 import { type EpisodesSort, sortEpisodes } from './sortEpisodes.ts';
 

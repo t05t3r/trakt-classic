@@ -1,6 +1,6 @@
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
-import { buildParamString } from '$lib/utils/url/buildParamString.ts';
+import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
+import { buildParamString } from '#lib/utils/url/buildParamString.ts';
 import type { ZodType, ZodTypeDef } from 'zod';
 
 type RequestCommentsParams<T> = Pick<ApiParams, 'fetch'> & {

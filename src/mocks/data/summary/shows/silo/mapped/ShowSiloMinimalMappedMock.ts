@@ -1,6 +1,6 @@
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 
 export const ShowSiloMinimalMappedMock: ShowEntry = {
   'airDate': MAX_DATE,

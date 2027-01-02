@@ -1,11 +1,11 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import type { PagedItems } from '$test/beds/store/pagedItemsOf.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { statusOf } from '$test/beds/store/statusOf.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import type { PagedItems } from '#test/beds/store/pagedItemsOf.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { statusOf } from '#test/beds/store/statusOf.ts';
 import { BehaviorSubject, type Observable } from 'rxjs';
 
 type Reading<T> = Observable<Readonly<{ status: SectionStatus<T> }>>;

@@ -1,17 +1,17 @@
 import { building } from '$app/environment';
 import { env as privateEnv } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
-import { createOAuthApp } from '$lib/features/auth/createOAuthApp.ts';
-import { createSessionRotator } from '$lib/features/auth/createSessionRotator.ts';
-import { handle as handleAuth } from '$lib/features/auth/handle.ts';
-import { handle as handleI18n } from '$lib/features/i18n/handle.ts';
-import { handle as handleReferrerPolicy } from '$lib/features/referrer-policy/handle.ts';
-import { handle as handleTheme } from '$lib/features/theme/handle.ts';
-import { createImageCache } from '$lib/features/image/createImageCache.ts';
-import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
-import { assertRuntimeEnv } from '$lib/utils/env/assertRuntimeEnv.ts';
-import { parseEnvInt } from '$lib/utils/env/parseEnvInt.ts';
-import { parseEnvString } from '$lib/utils/env/parseEnvString.ts';
+import { createOAuthApp } from '#lib/features/auth/createOAuthApp.ts';
+import { createSessionRotator } from '#lib/features/auth/createSessionRotator.ts';
+import { handle as handleAuth } from '#lib/features/auth/handle.ts';
+import { handle as handleI18n } from '#lib/features/i18n/handle.ts';
+import { handle as handleReferrerPolicy } from '#lib/features/referrer-policy/handle.ts';
+import { handle as handleTheme } from '#lib/features/theme/handle.ts';
+import { createImageCache } from '#lib/features/image/createImageCache.ts';
+import { createImageProxy } from '#lib/features/image/createImageProxy.ts';
+import { assertRuntimeEnv } from '#lib/utils/env/assertRuntimeEnv.ts';
+import { parseEnvInt } from '#lib/utils/env/parseEnvInt.ts';
+import { parseEnvString } from '#lib/utils/env/parseEnvString.ts';
 import { error, type Handle } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
 

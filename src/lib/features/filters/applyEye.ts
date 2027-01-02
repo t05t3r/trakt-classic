@@ -1,9 +1,9 @@
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import type { EyeJudge } from './stores/useEyeJudge.ts';
 
 export type EyedRows<T> = Readonly<{

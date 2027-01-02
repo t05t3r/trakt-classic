@@ -1,10 +1,10 @@
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 import {
   bucketByWindowDay,
   type WindowDay,
-} from '$lib/utils/date/bucketByWindowDay.ts';
-import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
+} from '#lib/utils/date/bucketByWindowDay.ts';
+import { parseLocalDate } from '#lib/utils/date/parseLocalDate.ts';
 import { toLineKey } from './toLineKey.ts';
 
 type BucketByLocalDateParams<T> = {

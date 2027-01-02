@@ -1,6 +1,6 @@
-import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { menuLabel } from '$test/beds/menus/menuLabel.ts';
+import { expectExpanderIcon } from '#test/beds/buttons/expectExpanderIcon.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { menuLabel } from '#test/beds/menus/menuLabel.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

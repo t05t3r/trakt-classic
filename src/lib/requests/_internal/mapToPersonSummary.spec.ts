@@ -1,5 +1,5 @@
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
-import { HUGH_GRANT_RESPONSE } from '$mocks/data/search/HUGH_GRANT_RESPONSE.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
+import { HUGH_GRANT_RESPONSE } from '#mocks/data/search/HUGH_GRANT_RESPONSE.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToPersonSummary } from './mapToPersonSummary.ts';
 

@@ -1,4 +1,4 @@
-import type { ApiParams } from '$lib/requests/api.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
 import { type z, type ZodType } from 'zod';
 import type { SuccessResponse } from './ResponseDefinitions.ts';
 

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
-  import type { StepLink } from '$lib/components/pagination/StepLink.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
+  import type { StepLink } from '#lib/components/pagination/StepLink.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import WatchedFilterMenu from '#lib/features/filters/WatchedFilterMenu.svelte';
   import IconCaretLeftFilled from '@tabler/icons-svelte/icons/caret-left-filled';
   import IconCaretRightFilled from '@tabler/icons-svelte/icons/caret-right-filled';
   import type { Snippet } from 'svelte';
@@ -133,7 +133,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-sidenav {
     // Hidden once the slide ends, so its links leave the tab order.

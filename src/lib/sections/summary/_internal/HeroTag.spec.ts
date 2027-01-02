@@ -1,8 +1,8 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { readHint } from '#lib/components/tooltip/hint.svelte.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { render } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

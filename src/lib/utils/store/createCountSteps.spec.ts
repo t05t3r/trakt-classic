@@ -1,4 +1,4 @@
-import { collectStates } from '$test/beds/store/collectStates.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
 import { BehaviorSubject, firstValueFrom, map, of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { createCountSteps } from './createCountSteps.ts';

@@ -1,4 +1,4 @@
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ReactionEmoji from './ReactionEmoji.svelte';

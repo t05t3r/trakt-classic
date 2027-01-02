@@ -1,4 +1,4 @@
-import { importWithBrowser } from '$test/beds/environment/importWithBrowser.ts';
+import { importWithBrowser } from '#test/beds/environment/importWithBrowser.ts';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
 function loadSafeLocalStorage(browser: boolean) {

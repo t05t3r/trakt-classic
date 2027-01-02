@@ -1,7 +1,7 @@
-import { isShallowEqual } from '$lib/utils/object/isShallowEqual.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import {
   BehaviorSubject,
   distinctUntilChanged,

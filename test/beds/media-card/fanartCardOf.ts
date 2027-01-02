@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 
 // The fanart card under an element; throws when the element holds none.
 export function fanartCardOf(element: Element): HTMLElement {

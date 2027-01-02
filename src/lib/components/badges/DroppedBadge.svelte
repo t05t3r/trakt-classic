@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
   import { toDroppedText } from './toDroppedText.ts';
 
@@ -20,7 +20,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-dropped-badge {
     --dropped-badge-size: var(--icon-size-badge-dropped);

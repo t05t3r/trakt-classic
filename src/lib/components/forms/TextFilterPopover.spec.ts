@@ -1,10 +1,10 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
-import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
-import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { closeFromOutside } from '#test/beds/menus/closeFromOutside.ts';
+import { expectClosedOn } from '#test/beds/menus/expectClosedOn.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { openDialogByClick } from '#test/beds/menus/openDialogByClick.ts';
+import { placeMenuTrigger } from '#test/beds/menus/placeMenuTrigger.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

@@ -1,7 +1,7 @@
 <script lang="ts">
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
-  import type { MediaResultRow } from '$lib/features/search/stores/useSearchResults.ts';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import UserGridCard from '#lib/features/media-card/components/UserGridCard.svelte';
+  import type { MediaResultRow } from '#lib/features/search/stores/useSearchResults.ts';
   import { toHitCaption } from './toHitCaption.ts';
 
   const { row }: { row: MediaResultRow } = $props();

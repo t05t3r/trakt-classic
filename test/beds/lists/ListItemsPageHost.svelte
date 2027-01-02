@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-  import type { UserCoverChoice } from '$lib/sections/layout/UserCoverChoice.ts';
-  import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
-  import type { ListItemsSectionReading } from '$lib/sections/lists/ListItemsSectionProps.ts';
+  import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+  import type { UserCoverChoice } from '#lib/sections/layout/UserCoverChoice.ts';
+  import ListItemsPage from '#lib/sections/lists/ListItemsPage.svelte';
+  import type { ListItemsSectionReading } from '#lib/sections/lists/ListItemsSectionProps.ts';
   import type { Observable } from 'rxjs';
 
   type HostValues = Readonly<{ page: number; sort?: string }>;

@@ -1,6 +1,6 @@
-import { defineRelatedQuery } from '$lib/requests/_internal/defineRelatedQuery.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
+import { defineRelatedQuery } from '#lib/requests/_internal/defineRelatedQuery.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
 
 export const movieRelatedQuery = defineRelatedQuery({
   key: 'movieRelated',

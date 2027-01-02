@@ -1,13 +1,13 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useQuery } from '$lib/features/query/useQuery.ts';
-  import { userStatsQuery } from '$lib/requests/queries/users/userStatsQuery.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useQuery } from '#lib/features/query/useQuery.ts';
+  import { userStatsQuery } from '#lib/requests/queries/users/userStatsQuery.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconDeviceTvOld from '@tabler/icons-svelte/icons/device-tv-old';
   import IconMovie from '@tabler/icons-svelte/icons/movie';
 
@@ -97,7 +97,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-stats-strip {
     box-sizing: border-box;

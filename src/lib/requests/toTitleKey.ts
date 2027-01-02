@@ -1,4 +1,4 @@
-import type { TargetId } from '$lib/requests/models/TargetId.ts';
+import type { TargetId } from '#lib/requests/models/TargetId.ts';
 
 // A URL gives the id as text.
 type TitleKeyProps = Pick<TargetId, 'type'> & { id: number | string };

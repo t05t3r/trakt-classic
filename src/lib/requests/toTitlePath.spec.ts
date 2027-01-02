@@ -1,5 +1,5 @@
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
-import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '#mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
 import { describe, expect, it } from 'vitest';
 import { toTitlePath } from './toTitlePath.ts';
 

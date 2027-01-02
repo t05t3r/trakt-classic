@@ -1,5 +1,5 @@
-import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
+import type { MediaCrew } from '#lib/requests/models/MediaCrew.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
 
 const GRAHAM_YOST_HEADSHOT = {
   'url': {

@@ -1,5 +1,5 @@
-import { SILO_EPISODE_ADDRESS } from '$mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
-import { SILO_SEASON_ADDRESS } from '$mocks/data/shows/SILO_SEASON_ADDRESS.ts';
+import { SILO_EPISODE_ADDRESS } from '#mocks/data/shows/SILO_EPISODE_ADDRESS.ts';
+import { SILO_SEASON_ADDRESS } from '#mocks/data/shows/SILO_SEASON_ADDRESS.ts';
 import { describe, expect, it } from 'vitest';
 import {
   InvalidateAction,

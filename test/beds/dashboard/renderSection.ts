@@ -1,4 +1,4 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { screen } from '@testing-library/svelte';
 import type { Component } from 'svelte';
 

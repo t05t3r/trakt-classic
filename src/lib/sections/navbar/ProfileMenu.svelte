@@ -1,11 +1,11 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import MenuRow from '$lib/components/menus/MenuRow.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { profileMenuItems } from '$lib/features/navigation/profileMenuItems.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import MenuRow from '#lib/components/menus/MenuRow.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { profileMenuItems } from '#lib/features/navigation/profileMenuItems.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import NavMenu from './_internal/NavMenu.svelte';
 
@@ -64,7 +64,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-profile-menu {
     margin-inline-start: var(--ni-16);

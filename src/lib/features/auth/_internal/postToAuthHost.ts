@@ -1,5 +1,5 @@
-import { createWarnOnce } from '$lib/utils/console/createWarnOnce.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { createWarnOnce } from '#lib/utils/console/createWarnOnce.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { createOAuthApp } from '../createOAuthApp.ts';
 
 type PostToAuthHostParams = {

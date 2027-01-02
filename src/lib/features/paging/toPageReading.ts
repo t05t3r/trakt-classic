@@ -1,11 +1,11 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import {
   type PaginatedMeta,
   toPaginatedMeta,
-} from '$lib/requests/models/toPaginatedMeta.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+} from '#lib/requests/models/toPaginatedMeta.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 
 export type PageReading<E> = Readonly<{

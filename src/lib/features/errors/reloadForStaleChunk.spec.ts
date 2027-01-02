@@ -1,6 +1,6 @@
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { startNavigation } from '$test/beds/url/startNavigation.ts';
-import { stubLocation } from '$test/beds/url/stubLocation.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { startNavigation } from '#test/beds/url/startNavigation.ts';
+import { stubLocation } from '#test/beds/url/stubLocation.ts';
 import { waitFor } from '@testing-library/svelte';
 import { updated } from '$app/state';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

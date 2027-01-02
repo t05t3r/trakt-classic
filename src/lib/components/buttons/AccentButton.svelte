@@ -1,7 +1,7 @@
 <script lang="ts">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
+  import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import type { AccentButtonProps } from './_internal/AccentButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
@@ -46,7 +46,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-accent-button {
     @include accent-button;

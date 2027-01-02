@@ -1,10 +1,10 @@
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { menuLabel } from '$test/beds/menus/menuLabel.ts';
-import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
-import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { menuLabel } from '#test/beds/menus/menuLabel.ts';
+import { isMenuRowChecked } from '#test/beds/subnav/isMenuRowChecked.ts';
+import { paragraphSnippet } from '#test/beds/text/paragraphSnippet.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import MenuRow from './MenuRow.svelte';

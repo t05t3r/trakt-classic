@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { toDisplayableName } from '#lib/utils/profile/toDisplayableName.ts';
 
 // The API still sends the name of an author who has deleted their account.
 export function toCommentAuthorName(

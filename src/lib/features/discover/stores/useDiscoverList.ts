@@ -2,27 +2,27 @@ import {
   type DiscoverCardData,
   type DiscoverCardInput,
   toDiscoverCard,
-} from '$lib/features/discover/toDiscoverCard.ts';
-import { toIgnoreWatchedFilter } from '$lib/features/discover/toIgnoreWatchedFilter.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
+} from '#lib/features/discover/toDiscoverCard.ts';
+import { toIgnoreWatchedFilter } from '#lib/features/discover/toIgnoreWatchedFilter.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import {
   type PagedReading,
   usePagedItems,
   type UsePagedItemsParams,
-} from '$lib/features/paging/stores/usePagedItems.ts';
-import type { DiscoverView } from '$lib/requests/models/DiscoverPeriod.ts';
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
-import { movieAnticipatedQuery } from '$lib/requests/queries/movies/movieAnticipatedQuery.ts';
-import { movieFavoritedQuery } from '$lib/requests/queries/movies/movieFavoritedQuery.ts';
-import { moviePopularQuery } from '$lib/requests/queries/movies/moviePopularQuery.ts';
-import { movieTrendingQuery } from '$lib/requests/queries/movies/movieTrendingQuery.ts';
-import { movieWatchedQuery } from '$lib/requests/queries/movies/movieWatchedQuery.ts';
-import { showAnticipatedQuery } from '$lib/requests/queries/shows/showAnticipatedQuery.ts';
-import { showFavoritedQuery } from '$lib/requests/queries/shows/showFavoritedQuery.ts';
-import { showPopularQuery } from '$lib/requests/queries/shows/showPopularQuery.ts';
-import { showTrendingQuery } from '$lib/requests/queries/shows/showTrendingQuery.ts';
-import { showWatchedQuery } from '$lib/requests/queries/shows/showWatchedQuery.ts';
-import { DISCOVER_PAGE_SIZE } from '$lib/utils/DISCOVER_PAGE_SIZE.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
+import type { DiscoverView } from '#lib/requests/models/DiscoverPeriod.ts';
+import type { FilterParams } from '#lib/requests/models/FilterParams.ts';
+import { movieAnticipatedQuery } from '#lib/requests/queries/movies/movieAnticipatedQuery.ts';
+import { movieFavoritedQuery } from '#lib/requests/queries/movies/movieFavoritedQuery.ts';
+import { moviePopularQuery } from '#lib/requests/queries/movies/moviePopularQuery.ts';
+import { movieTrendingQuery } from '#lib/requests/queries/movies/movieTrendingQuery.ts';
+import { movieWatchedQuery } from '#lib/requests/queries/movies/movieWatchedQuery.ts';
+import { showAnticipatedQuery } from '#lib/requests/queries/shows/showAnticipatedQuery.ts';
+import { showFavoritedQuery } from '#lib/requests/queries/shows/showFavoritedQuery.ts';
+import { showPopularQuery } from '#lib/requests/queries/shows/showPopularQuery.ts';
+import { showTrendingQuery } from '#lib/requests/queries/shows/showTrendingQuery.ts';
+import { showWatchedQuery } from '#lib/requests/queries/shows/showWatchedQuery.ts';
+import { DISCOVER_PAGE_SIZE } from '#lib/utils/DISCOVER_PAGE_SIZE.ts';
 import { map, type Observable } from 'rxjs';
 
 export type DiscoverPagedView =

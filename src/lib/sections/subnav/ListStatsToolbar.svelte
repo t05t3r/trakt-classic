@@ -1,26 +1,26 @@
 <script lang="ts" generics="T extends ListDisplayType">
-  import CountStat from '$lib/components/stats/CountStat.svelte';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import { GENRES } from '$lib/features/filters/GENRES.ts';
-  import WatchedFilterMenu from '$lib/features/filters/WatchedFilterMenu.svelte';
-  import ListSocialStats from '$lib/features/lists/components/ListSocialStats.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { isListSortKey } from '$lib/features/lists/isListSortKey.ts';
-  import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
-  import type { ListDisplayType } from '$lib/features/lists/LIST_TYPES.ts';
-  import { toListSortLabel } from '$lib/features/lists/toListSortLabel.ts';
-  import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
-  import { toKnownItemCount } from '$lib/features/paging/toKnownItemCount.ts';
-  import { toWatchedItemCount } from '$lib/utils/formatting/number/toWatchedItemCount.ts';
-  import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
+  import CountStat from '#lib/components/stats/CountStat.svelte';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import { GENRES } from '#lib/features/filters/GENRES.ts';
+  import WatchedFilterMenu from '#lib/features/filters/WatchedFilterMenu.svelte';
+  import ListSocialStats from '#lib/features/lists/components/ListSocialStats.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { isListSortKey } from '#lib/features/lists/isListSortKey.ts';
+  import { LIST_SORT } from '#lib/features/lists/LIST_SORT.ts';
+  import type { ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
+  import { toListSortLabel } from '#lib/features/lists/toListSortLabel.ts';
+  import { toListTypeSegment } from '#lib/features/lists/toListTypeSegment.ts';
+  import { toKnownItemCount } from '#lib/features/paging/toKnownItemCount.ts';
+  import { toWatchedItemCount } from '#lib/utils/formatting/number/toWatchedItemCount.ts';
+  import { toTranslatedGenre } from '#lib/utils/formatting/string/toTranslatedGenre.ts';
   import IconClockPlay from '@tabler/icons-svelte/icons/clock-play';
-  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
-  import WatchedShareStat from '$lib/components/stats/WatchedShareStat.svelte';
+  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
+  import WatchedShareStat from '#lib/components/stats/WatchedShareStat.svelte';
   import type {
     ListStatsReading,
     ListStatsToolbarProps,
   } from './_internal/ListStatsToolbarProps.ts';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
   import PanelSortControls from './PanelSortControls.svelte';
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';

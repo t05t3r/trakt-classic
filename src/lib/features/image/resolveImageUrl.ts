@@ -1,4 +1,4 @@
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 import { BRAND_IMAGE_ORIGIN } from './BRAND_IMAGE_ORIGIN.ts';
 import { isBrandPath } from './isBrandPath.ts';
 import { isImagePath } from './isImagePath.ts';

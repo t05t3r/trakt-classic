@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useStoredToggle } from '$lib/stores/useStoredToggle.ts';
+  import { useStoredToggle } from '#lib/stores/useStoredToggle.ts';
   import { tick } from 'svelte';
   import Sidenav from './_internal/Sidenav.svelte';
   import type { SidenavFrameProps } from './_internal/SidenavFrameProps.ts';
@@ -59,7 +59,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // The flex stretch keeps the column as tall as the frame, so the panel sticks.
   .trakt-sidenav-frame {

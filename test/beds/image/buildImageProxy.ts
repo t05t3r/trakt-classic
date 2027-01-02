@@ -1,7 +1,7 @@
-import { createImageCache } from '$lib/features/image/createImageCache.ts';
-import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
-import { OAuthAppMappedMock } from '$mocks/data/auth/mapped/OAuthAppMappedMock.ts';
-import { IMAGE_ORIGIN } from '$mocks/data/images/IMAGE_ORIGIN.ts';
+import { createImageCache } from '#lib/features/image/createImageCache.ts';
+import { createImageProxy } from '#lib/features/image/createImageProxy.ts';
+import { OAuthAppMappedMock } from '#mocks/data/auth/mapped/OAuthAppMappedMock.ts';
+import { IMAGE_ORIGIN } from '#mocks/data/images/IMAGE_ORIGIN.ts';
 
 type BuildImageProxyParams = { dir: string; imageOrigin?: string };
 

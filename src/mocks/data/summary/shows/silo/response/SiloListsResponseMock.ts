@@ -1,4 +1,4 @@
-import { UserProfileHarryResponseMock } from '$mocks/data/users/response/UserProfileHarryResponseMock.ts';
+import { UserProfileHarryResponseMock } from '#mocks/data/users/response/UserProfileHarryResponseMock.ts';
 import type { ListResponse } from '@trakt/api';
 
 export const SiloListsResponseMock: ListResponse[] = [

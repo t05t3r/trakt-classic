@@ -1,4 +1,4 @@
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
+import { openDialogByClick } from '#test/beds/menus/openDialogByClick.ts';
 import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 

@@ -1,4 +1,4 @@
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { filter, type Observable } from 'rxjs';
 
 export type AddressOf<T extends TitleAddress['type']> = Extract<

@@ -1,37 +1,37 @@
 <script lang="ts">
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import { COMMENT_LANGUAGE_CHOICES } from '$lib/features/comments/COMMENT_LANGUAGE_CHOICES.ts';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import { COMMENT_LANGUAGE_CHOICES } from '#lib/features/comments/COMMENT_LANGUAGE_CHOICES.ts';
   import {
     COMMENT_SORT,
     type CommentSortBy,
-  } from '$lib/features/comments/COMMENT_SORT.ts';
-  import { createCommentForms } from '$lib/features/comments/commentForms.ts';
-  import AddComment from '$lib/features/comments/components/AddComment.svelte';
-  import CommentCards from '$lib/features/comments/components/CommentCards.svelte';
-  import NewCommentForm from '$lib/features/comments/components/NewCommentForm.svelte';
-  import { DEFAULT_COMMENT_LANGUAGE } from '$lib/features/comments/DEFAULT_COMMENT_LANGUAGE.ts';
-  import { useCommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
+  } from '#lib/features/comments/COMMENT_SORT.ts';
+  import { createCommentForms } from '#lib/features/comments/commentForms.ts';
+  import AddComment from '#lib/features/comments/components/AddComment.svelte';
+  import CommentCards from '#lib/features/comments/components/CommentCards.svelte';
+  import NewCommentForm from '#lib/features/comments/components/NewCommentForm.svelte';
+  import { DEFAULT_COMMENT_LANGUAGE } from '#lib/features/comments/DEFAULT_COMMENT_LANGUAGE.ts';
+  import { useCommentFacts } from '#lib/features/comments/stores/useCommentFacts.ts';
   import {
     type CommentsReading,
     type CommentsReadValues,
     useCommentsPage,
-  } from '$lib/features/comments/stores/useCommentsPage.ts';
-  import { withCommentFacts } from '$lib/features/comments/withCommentFacts.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListReader from '$lib/features/query/ListReader.svelte';
+  } from '#lib/features/comments/stores/useCommentsPage.ts';
+  import { withCommentFacts } from '#lib/features/comments/withCommentFacts.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListReader from '#lib/features/query/ListReader.svelte';
   import {
     type HeldReading,
     holdShownReading,
-  } from '$lib/sections/lists/holdShownReading.ts';
-  import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import { toHeldPages } from '$lib/sections/lists/toHeldPages.ts';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
-  import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  } from '#lib/sections/lists/holdShownReading.ts';
+  import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
+  import { toHeldPages } from '#lib/sections/lists/toHeldPages.ts';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
+  import PanelSortControls from '#lib/sections/subnav/PanelSortControls.svelte';
+  import SubnavToolbar from '#lib/sections/subnav/SubnavToolbar.svelte';
+  import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import PagedColumn from './PagedColumn.svelte';
   import type { TitleCommentsProps } from './TitleCommentsProps.ts';
 

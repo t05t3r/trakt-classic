@@ -1,9 +1,9 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToTitleEntry } from '$lib/requests/_internal/mapToTitleEntry.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { TargetMediaTypeSchema } from '$lib/requests/models/TargetMediaType.ts';
-import { TitleEntrySchema } from '$lib/requests/models/TitleEntry.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToTitleEntry } from '#lib/requests/_internal/mapToTitleEntry.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { TargetMediaTypeSchema } from '#lib/requests/models/TargetMediaType.ts';
+import { TitleEntrySchema } from '#lib/requests/models/TitleEntry.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 type CommentItemParams = { id: number } & ApiParams;
 

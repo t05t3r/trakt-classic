@@ -1,11 +1,11 @@
-import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
-import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
-import { rateLimited } from '$test/beds/request/rateLimited.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { SYNC_WATCHLIST_URL } from '#mocks/data/sync/SYNC_WATCHLIST_URL.ts';
+import { WATCHLIST_PATH } from '#mocks/data/users/WATCHLIST_PATH.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
+import { rateLimited } from '#test/beds/request/rateLimited.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+page.ts';
 

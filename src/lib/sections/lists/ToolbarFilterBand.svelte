@@ -1,7 +1,7 @@
 <script lang="ts" generics="T">
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import { firstPanelControl } from '$lib/sections/subnav/firstPanelControl.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import { firstPanelControl } from '#lib/sections/subnav/firstPanelControl.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
   import { tick } from 'svelte';
   import type { ToolbarFilterBandProps } from './ToolbarFilterBandProps.ts';
 

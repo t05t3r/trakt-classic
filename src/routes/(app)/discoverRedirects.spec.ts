@@ -1,4 +1,4 @@
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { load as moviesFavorited } from './movies/favorited/+page.ts';
 import { load as movies } from './movies/+page.ts';

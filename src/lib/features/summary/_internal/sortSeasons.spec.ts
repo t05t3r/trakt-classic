@@ -1,6 +1,6 @@
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { describe, expect, it } from 'vitest';
 import { type SeasonsSort, sortSeasons } from './sortSeasons.ts';
 

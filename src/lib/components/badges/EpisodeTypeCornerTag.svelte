@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
+  import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
   import ArtCornerTag from './ArtCornerTag.svelte';
   import EpisodeTypeTag from './EpisodeTypeTag.svelte';
   import { hasEpisodeTypeTag } from './hasEpisodeTypeTag.ts';

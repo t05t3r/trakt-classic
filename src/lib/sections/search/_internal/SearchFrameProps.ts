@@ -1,5 +1,5 @@
-import type { SearchType } from '$lib/requests/models/SearchType.ts';
-import type SidenavFrame from '$lib/sections/sidenav/SidenavFrame.svelte';
+import type { SearchType } from '#lib/requests/models/SearchType.ts';
+import type SidenavFrame from '#lib/sections/sidenav/SidenavFrame.svelte';
 import type { ComponentProps } from 'svelte';
 
 export type SearchFrameProps =

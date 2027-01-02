@@ -1,4 +1,4 @@
-import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
+import { describeWriteRequest } from '#test/beds/request/describeWriteRequest.ts';
 import { describe, expect, it } from 'vitest';
 import { hideRecommendedShowRequest } from './hideRecommendedShowRequest.ts';
 

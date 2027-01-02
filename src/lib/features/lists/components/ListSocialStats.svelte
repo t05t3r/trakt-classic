@@ -1,8 +1,8 @@
 <script lang="ts">
-  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useListLike } from '$lib/features/media-actions/stores/useListLike.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useListLike } from '#lib/features/media-actions/stores/useListLike.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import IconThumbUp from '@tabler/icons-svelte/icons/thumb-up';
   import IconThumbUpFilled from '@tabler/icons-svelte/icons/thumb-up-filled';
   import type { ListSocialStatsProps } from './ListSocialStatsProps.ts';

@@ -1,5 +1,5 @@
 <script lang="ts" generics="K extends string">
-  import SortControls from '$lib/components/menus/SortControls.svelte';
+  import SortControls from '#lib/components/menus/SortControls.svelte';
   import { useOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { PanelSortControlsProps } from './PanelSortControlsProps.ts';
 

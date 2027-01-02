@@ -1,6 +1,6 @@
-import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { WATCHED_MOVIES_URL } from '#mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
 
 const READ = { method: 'get', url: WATCHED_MOVIES_URL } as const;
 

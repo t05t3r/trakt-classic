@@ -1,14 +1,14 @@
-import { hasEpisodeTypeTag } from '$lib/components/badges/hasEpisodeTypeTag.ts';
-import type { ScheduleEpisodeProps } from '$lib/components/media/ScheduleEpisodeProps.ts';
-import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
+import { hasEpisodeTypeTag } from '#lib/components/badges/hasEpisodeTypeTag.ts';
+import type { ScheduleEpisodeProps } from '#lib/components/media/ScheduleEpisodeProps.ts';
+import { toLineKey } from '#lib/features/calendar/toLineKey.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
 import {
   EpisodeComputedType,
   type EpisodeType,
-} from '$lib/requests/models/EpisodeType.ts';
-import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/requests/models/EpisodeType.ts';
+import { episodeSxeLabel } from '#lib/utils/intl/episodeSxeLabel.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 type EpisodeLine = Extract<CalendarEntry, { kind: 'episode' }>;
 

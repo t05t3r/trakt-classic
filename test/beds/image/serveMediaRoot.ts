@@ -1,5 +1,5 @@
-import { server } from '$mocks/server.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import { server } from '#mocks/server.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import { http, HttpResponse } from 'msw';
 
 const MEDIA_ROOT_ROUTES = [

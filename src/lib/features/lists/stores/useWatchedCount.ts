@@ -1,9 +1,9 @@
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { countWatched } from '$lib/features/media-actions/countWatched.ts';
-import type { WatchedInHistoryTarget } from '$lib/features/media-actions/isWatchedInHistory.ts';
-import type { WatchedCount } from '$lib/models/WatchedCount.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { countWatched } from '#lib/features/media-actions/countWatched.ts';
+import type { WatchedInHistoryTarget } from '#lib/features/media-actions/isWatchedInHistory.ts';
+import type { WatchedCount } from '#lib/models/WatchedCount.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import {
   combineLatest,
   distinctUntilChanged,

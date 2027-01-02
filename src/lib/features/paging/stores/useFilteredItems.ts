@@ -1,18 +1,18 @@
-import { isNarrowed } from '$lib/features/paging/isNarrowed.ts';
+import { isNarrowed } from '#lib/features/paging/isNarrowed.ts';
 import {
   type PagedCard,
   usePagedItems,
   type UsePagedItemsParams,
-} from '$lib/features/paging/stores/usePagedItems.ts';
+} from '#lib/features/paging/stores/usePagedItems.ts';
 import {
   type KeyedEntry,
   useWholeItems,
   type UseWholeItemsParams,
   type WholeItems,
-} from '$lib/features/paging/stores/useWholeItems.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
+} from '#lib/features/paging/stores/useWholeItems.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
 
 export type FilteredItems<E, C extends PagedCard> =
   & Pick<WholeItems<E, C>, 'reading'>

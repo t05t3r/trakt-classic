@@ -1,4 +1,4 @@
-import { ForeignListSummaryResponseMock } from '$mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
+import { ForeignListSummaryResponseMock } from '#mocks/data/lists/response/ForeignListSummaryResponseMock.ts';
 import type { ListResponse } from '@trakt/api';
 
 export const CollaborationListsResponseMock: ListResponse[] = [

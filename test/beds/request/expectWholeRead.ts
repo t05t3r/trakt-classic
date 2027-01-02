@@ -1,4 +1,4 @@
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
 import { expect } from 'vitest';
 
 // One request per page of the list, in order, each at the most a page holds, and no other.

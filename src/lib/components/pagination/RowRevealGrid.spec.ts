@@ -1,23 +1,23 @@
-import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
+import { collapsedCells } from '#test/beds/pagination/collapsedCells.ts';
 import {
   type NumberedPoster,
   numberedPosters,
-} from '$test/beds/pagination/numberedPosters.ts';
-import { numberedRowReveal } from '$test/beds/pagination/numberedRowReveal.ts';
-import { posterControls } from '$test/beds/pagination/posterControls.ts';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { honourInert } from '$test/beds/focus/honourInert.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import MenuHost from '$test/beds/menus/MenuHost.svelte';
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
-import { openMenuByTouch } from '$test/beds/menus/openMenuByTouch.ts';
-import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import RowRevealMenuGridHost from '$test/beds/pagination/RowRevealMenuGridHost.svelte';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+} from '#test/beds/pagination/numberedPosters.ts';
+import { numberedRowReveal } from '#test/beds/pagination/numberedRowReveal.ts';
+import { posterControls } from '#test/beds/pagination/posterControls.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { honourInert } from '#test/beds/focus/honourInert.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
+import MenuHost from '#test/beds/menus/MenuHost.svelte';
+import { openDialogByClick } from '#test/beds/menus/openDialogByClick.ts';
+import { openMenuByTouch } from '#test/beds/menus/openMenuByTouch.ts';
+import { openMenuFromKeyboard } from '#test/beds/menus/openMenuFromKeyboard.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import RowRevealMenuGridHost from '#test/beds/pagination/RowRevealMenuGridHost.svelte';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { createRawSnippet, tick } from 'svelte';

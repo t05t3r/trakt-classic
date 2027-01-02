@@ -1,5 +1,5 @@
-import type { FavoritedEntry } from '$lib/requests/models/FavoritedEntry.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import type { FavoritedEntry } from '#lib/requests/models/FavoritedEntry.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 
 export const FavoritedMoviesMappedMock: FavoritedEntry[] = [
   {

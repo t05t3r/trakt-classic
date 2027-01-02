@@ -1,6 +1,6 @@
-import { toTitlePath } from '$lib/requests/toTitlePath.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import { toTitlePath } from '#lib/requests/toTitlePath.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { BehaviorSubject, map, type Observable } from 'rxjs';
 
 type Comments = ReadonlyArray<MediaComment>;

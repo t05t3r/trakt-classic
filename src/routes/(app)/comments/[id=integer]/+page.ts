@@ -1,7 +1,7 @@
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { commentItemQuery } from '$lib/requests/queries/comments/commentItemQuery.ts';
-import { commentQuery } from '$lib/requests/queries/comments/commentQuery.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { commentItemQuery } from '#lib/requests/queries/comments/commentItemQuery.ts';
+import { commentQuery } from '#lib/requests/queries/comments/commentQuery.ts';
 import type { PageLoad } from './$types';
 
 // The reads carry the viewer's token, which the server never holds.

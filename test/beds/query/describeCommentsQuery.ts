@@ -1,9 +1,9 @@
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import type { CommentsPage } from '$lib/requests/models/CommentsPage.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import type { CommentsPage } from '#lib/requests/models/CommentsPage.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { JsonBodyType } from 'msw';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 
 type DescribeCommentsQueryProps = {

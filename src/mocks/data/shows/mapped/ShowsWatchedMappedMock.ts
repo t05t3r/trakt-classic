@@ -1,6 +1,6 @@
-import type { WatchedShow } from '$lib/requests/queries/shows/showWatchedQuery.ts';
-import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { WatchedShow } from '#lib/requests/queries/shows/showWatchedQuery.ts';
+import { ShowDevsMappedMock } from '#mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 
 export const ShowsWatchedMappedMock: WatchedShow[] = [
   {

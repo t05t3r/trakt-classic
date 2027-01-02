@@ -1,4 +1,4 @@
-import type { MediaStatus } from '$lib/requests/models/MediaStatus.ts';
+import type { MediaStatus } from '#lib/requests/models/MediaStatus.ts';
 import { describe, expect, it } from 'vitest';
 import { hasEnded } from './hasEnded.ts';
 

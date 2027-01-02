@@ -1,4 +1,4 @@
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
 import { describe, expect, it } from 'vitest';
 import { toRankedReactions } from './toRankedReactions.ts';
 

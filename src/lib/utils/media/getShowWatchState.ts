@@ -1,5 +1,5 @@
-import type { WatchedShow } from '$lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
-import { countWatchedEpisodes } from '$lib/utils/media/countWatchedEpisodes.ts';
+import type { WatchedShow } from '#lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
+import { countWatchedEpisodes } from '#lib/utils/media/countWatchedEpisodes.ts';
 
 type ShowWatchStateProps = {
   watchedShow: WatchedShow | Nil;

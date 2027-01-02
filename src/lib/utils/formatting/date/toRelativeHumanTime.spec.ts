@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { describe, expect, it } from 'vitest';
 import { toRelativeHumanTime } from './toRelativeHumanTime.ts';
 

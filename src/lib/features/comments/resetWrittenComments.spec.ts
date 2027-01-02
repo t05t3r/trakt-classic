@@ -1,5 +1,5 @@
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { writtenComments } from './_internal/writtenComments.ts';

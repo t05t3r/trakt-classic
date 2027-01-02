@@ -1,7 +1,7 @@
-import { createAuthenticatedFetch } from '$lib/requests/_internal/createAuthenticatedFetch.ts';
+import { createAuthenticatedFetch } from '#lib/requests/_internal/createAuthenticatedFetch.ts';
 import { env } from '$env/dynamic/public';
-import { ClientEnvironment } from '$lib/requests/ClientEnvironment.ts';
-import { IS_PREVIEW } from '$lib/utils/IS_PREVIEW.ts';
+import { ClientEnvironment } from '#lib/requests/ClientEnvironment.ts';
+import { IS_PREVIEW } from '#lib/utils/IS_PREVIEW.ts';
 import { traktApi, type TraktApiOptions } from '@trakt/api';
 
 type RawApiFetchParams = {

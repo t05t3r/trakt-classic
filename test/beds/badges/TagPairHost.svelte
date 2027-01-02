@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Tag from '$lib/components/badges/Tag.svelte';
-  import TagPair from '$lib/components/badges/TagPair.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import Tag from '#lib/components/badges/Tag.svelte';
+  import TagPair from '#lib/components/badges/TagPair.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
 

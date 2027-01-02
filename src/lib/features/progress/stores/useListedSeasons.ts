@@ -1,23 +1,23 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { useHiddenSeasons } from '$lib/features/media-actions/stores/useHiddenSeasons.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { useHiddenSeasons } from '#lib/features/media-actions/stores/useHiddenSeasons.ts';
 import {
   type MediaCard,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
+import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
 import type {
   SeasonProgress,
   SeasonRef,
   ShowProgressDetail,
-} from '$lib/requests/models/ShowProgressDetail.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
-import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { indexByNumber } from '$lib/utils/media/indexByNumber.ts';
+} from '#lib/requests/models/ShowProgressDetail.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
+import { showSeasonsQuery } from '#lib/requests/queries/shows/showSeasonsQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { indexByNumber } from '#lib/utils/media/indexByNumber.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { combineLatest, type Observable, of } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';

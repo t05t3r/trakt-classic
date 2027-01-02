@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { NavItem } from './topNavItems.ts';
 import { userNavItems, type UserNavKey } from './userNavItems.ts';
 

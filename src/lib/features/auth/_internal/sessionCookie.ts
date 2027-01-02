@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { createJsonCookie } from './createJsonCookie.ts';
 import { SessionSchema } from '../models/SessionSchema.ts';
 

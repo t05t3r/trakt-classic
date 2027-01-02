@@ -1,7 +1,7 @@
-import type { PeopleGroup } from '$lib/features/summary/PeopleGroup.ts';
-import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { DEPARTMENTS } from '$mocks/data/people/DEPARTMENTS.ts';
+import type { PeopleGroup } from '#lib/features/summary/PeopleGroup.ts';
+import type { MediaCrew } from '#lib/requests/models/MediaCrew.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { DEPARTMENTS } from '#mocks/data/people/DEPARTMENTS.ts';
 
 type CrewGroupMock = {
   crew: MediaCrew['crew'];

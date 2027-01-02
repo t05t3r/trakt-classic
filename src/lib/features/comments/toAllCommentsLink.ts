@@ -1,7 +1,7 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import { countText } from '$lib/utils/formatting/number/countText.ts';
-import { type TitlePath, UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { countText } from '#lib/utils/formatting/number/countText.ts';
+import { type TitlePath, UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 // The link to all of a title's comments, named by its total in every language.
 export function toAllCommentsLink(

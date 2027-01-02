@@ -1,4 +1,4 @@
-import { RESIZE_OBSERVERS } from '$test/mocks/ResizeObserver.mock.ts';
+import { RESIZE_OBSERVERS } from '#test/mocks/ResizeObserver.mock.ts';
 
 export function controlResize() {
   return {

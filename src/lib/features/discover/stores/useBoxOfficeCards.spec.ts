@@ -1,8 +1,8 @@
-import { MOVIE_BOX_OFFICE_URL } from '$mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
-import { MoviesBoxOfficeMappedMock } from '$mocks/data/movies/mapped/MoviesBoxOfficeMappedMock.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { MOVIE_BOX_OFFICE_URL } from '#mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
+import { MoviesBoxOfficeMappedMock } from '#mocks/data/movies/mapped/MoviesBoxOfficeMappedMock.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { useBoxOfficeCards } from './useBoxOfficeCards.ts';
 

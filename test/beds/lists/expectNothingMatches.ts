@@ -1,4 +1,4 @@
-import { countStatTexts } from '$test/beds/stats/countStatTexts.ts';
+import { countStatTexts } from '#test/beds/stats/countStatTexts.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

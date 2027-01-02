@@ -1,4 +1,4 @@
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
+import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
 import { DEFAULT_LISTS_TYPE } from './DEFAULT_LISTS_TYPE.ts';
 
 type TermSearch = Readonly<{ query: string | null; type: string | null }>;

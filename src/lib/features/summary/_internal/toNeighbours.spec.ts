@@ -1,8 +1,8 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
-import { ShowSiloSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
-import { ShowSiloSeasonsWithSpecialsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsWithSpecialsMappedMock.ts';
-import { ShowSiloSeasonsMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
+import { ShowSiloSeasonEpisodesMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonEpisodesMappedMock.ts';
+import { ShowSiloSeasonsWithSpecialsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsWithSpecialsMappedMock.ts';
+import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloSeasonsMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { type SeasonEpisodes, toNeighbours } from './toNeighbours.ts';
 

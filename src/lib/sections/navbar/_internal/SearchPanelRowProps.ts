@@ -1,4 +1,4 @@
-import type { SearchSuggestion } from '$lib/features/search/SearchSuggestion.ts';
+import type { SearchSuggestion } from '#lib/features/search/SearchSuggestion.ts';
 import type { PanelTargetProps } from './PanelTarget.ts';
 
 export type SearchPanelRowProps = {

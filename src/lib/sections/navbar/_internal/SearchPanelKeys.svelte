@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconArrowDown from '@tabler/icons-svelte/icons/arrow-down';
   import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
   import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
@@ -90,7 +90,7 @@
 </ul>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-search-panel-keys {
     display: flex;

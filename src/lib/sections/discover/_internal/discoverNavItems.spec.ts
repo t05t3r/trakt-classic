@@ -1,4 +1,4 @@
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { discoverNavItems } from './discoverNavItems.ts';
 

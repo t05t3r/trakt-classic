@@ -1,5 +1,5 @@
 import { afterEach, vi } from 'vitest';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { pageState } from './pageState.svelte.ts';
 
 const page = vi.hoisted(() => ({
@@ -20,8 +20,8 @@ const updated = vi.hoisted(() => ({
 
 // No navigation is in flight; a spec starts one with startNavigation.
 vi.mock('$app/state', async () => {
-  const { navigating } = await import('$test/mocks/navigating.svelte.ts');
-  const { pageState } = await import('$test/mocks/pageState.svelte.ts');
+  const { navigating } = await import('#test/mocks/navigating.svelte.ts');
+  const { pageState } = await import('#test/mocks/pageState.svelte.ts');
   Object.defineProperty(page, 'state', { get: () => pageState.current });
   return { page, navigating, updated };
 });

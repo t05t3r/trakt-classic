@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Popover from '$lib/components/menus/Popover.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import Popover from '#lib/components/menus/Popover.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import ListMenuPanel from './_internal/ListMenuPanel.svelte';
   import type { ListMenuProps } from './_internal/ListMenuProps.ts';
 

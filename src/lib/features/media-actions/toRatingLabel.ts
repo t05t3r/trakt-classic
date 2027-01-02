@@ -1,4 +1,4 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 
 const LABELS = [
   m.text_rating_1,

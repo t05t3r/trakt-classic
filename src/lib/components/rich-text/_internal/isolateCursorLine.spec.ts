@@ -1,4 +1,4 @@
-import { createEmptyRichTextEditor } from '$test/beds/rich-text/createEmptyRichTextEditor.ts';
+import { createEmptyRichTextEditor } from '#test/beds/rich-text/createEmptyRichTextEditor.ts';
 import type { Editor } from '@tiptap/core';
 import { describe, expect, it } from 'vitest';
 import { isolateCursorLine } from './isolateCursorLine.ts';

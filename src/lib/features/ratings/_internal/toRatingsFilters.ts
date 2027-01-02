@@ -1,6 +1,6 @@
-import { RATING_VALUES } from '$lib/features/media-actions/RATING_VALUES.ts';
-import { RATINGS_TYPES } from '$lib/features/ratings/RATINGS_TYPES.ts';
-import { pickSegment } from '$lib/utils/url/pickSegment.ts';
+import { RATING_VALUES } from '#lib/features/media-actions/RATING_VALUES.ts';
+import { RATINGS_TYPES } from '#lib/features/ratings/RATINGS_TYPES.ts';
+import { pickSegment } from '#lib/utils/url/pickSegment.ts';
 
 export function toRatingsFilters(filters: string) {
   return {

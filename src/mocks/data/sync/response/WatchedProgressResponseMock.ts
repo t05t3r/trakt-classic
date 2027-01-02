@@ -1,5 +1,5 @@
-import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
-import { ShowDevsProgressResponseMock } from '$mocks/data/summary/shows/devs/response/ShowDevsProgressResponseMock.ts';
+import { ShowDevsResponseMock } from '#mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
+import { ShowDevsProgressResponseMock } from '#mocks/data/summary/shows/devs/response/ShowDevsProgressResponseMock.ts';
 import type { UpNextResponse } from '@trakt/api';
 
 const {

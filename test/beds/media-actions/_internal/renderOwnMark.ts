@@ -1,6 +1,6 @@
-import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useWaitForQueriesIdle } from '#test/beds/query/useWaitForQueriesIdle.ts';
+import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { BehaviorSubject, type Observable } from 'rxjs';
 
 type OwnMarkStoreParams<S, R> = {

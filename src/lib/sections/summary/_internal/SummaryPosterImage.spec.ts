@@ -1,7 +1,7 @@
-import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
-import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { HERETIC } from '#mocks/data/media-actions/HERETIC.ts';
+import { MATRIX } from '#mocks/data/media-actions/MATRIX.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SummaryPosterImage from './SummaryPosterImage.svelte';

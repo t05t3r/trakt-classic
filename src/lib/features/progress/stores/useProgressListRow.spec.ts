@@ -1,14 +1,14 @@
-import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-import { FOREIGN_LIST_BY_ID } from '$mocks/data/lists/FOREIGN_LIST_BY_ID.ts';
-import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
-import { OfficialListSummaryMappedMock } from '$mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
-import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
-import { SHARED_LIST_BY_ID } from '$mocks/data/lists/SHARED_LIST_BY_ID.ts';
-import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
-import { SHARED_MEDIA_LIST } from '$mocks/data/users/SHARED_MEDIA_LIST.ts';
-import { readSettled } from '$test/beds/store/readSettled.ts';
-import { readsAfterParamsChange } from '$test/beds/store/readsAfterParamsChange.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+import { FOREIGN_LIST_BY_ID } from '#mocks/data/lists/FOREIGN_LIST_BY_ID.ts';
+import { ForeignListSummaryMappedMock } from '#mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
+import { OfficialListSummaryMappedMock } from '#mocks/data/lists/mapped/OfficialListSummaryMappedMock.ts';
+import { OFFICIAL_LIST } from '#mocks/data/lists/OFFICIAL_LIST.ts';
+import { SHARED_LIST_BY_ID } from '#mocks/data/lists/SHARED_LIST_BY_ID.ts';
+import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { SHARED_MEDIA_LIST } from '#mocks/data/users/SHARED_MEDIA_LIST.ts';
+import { readSettled } from '#test/beds/store/readSettled.ts';
+import { readsAfterParamsChange } from '#test/beds/store/readsAfterParamsChange.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { filter, firstValueFrom, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import {

@@ -1,5 +1,5 @@
-import { holdResponse } from '$test/beds/request/holdResponse.ts';
-import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { holdResponse } from '#test/beds/request/holdResponse.ts';
+import { recordBodies } from '#test/beds/request/recordBodies.ts';
 import { HttpResponse } from 'msw';
 
 // Holds each write until released, then answers it with `status` and no body.

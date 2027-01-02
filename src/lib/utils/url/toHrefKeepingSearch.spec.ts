@@ -1,5 +1,5 @@
-import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import { WATCHLIST_PATH } from '#mocks/data/users/WATCHLIST_PATH.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { toHrefKeepingSearch } from './toHrefKeepingSearch.ts';
 import { toPageSearch } from './toPageSearch.ts';

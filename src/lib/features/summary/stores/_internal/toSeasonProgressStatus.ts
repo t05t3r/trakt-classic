@@ -1,8 +1,8 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import type { ShowProgressDetail } from '#lib/requests/models/ShowProgressDetail.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 
 type SeasonEntry = ShowProgressDetail['seasons'][number];

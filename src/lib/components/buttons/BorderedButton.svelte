@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import IconCaretDownFilled from '@tabler/icons-svelte/icons/caret-down-filled';
   import type { BorderedButtonProps } from './_internal/BorderedButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
@@ -64,7 +64,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-bordered-button {
     @include control-box;

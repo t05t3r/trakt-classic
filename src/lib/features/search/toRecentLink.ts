@@ -1,4 +1,4 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import { SEARCH_TYPE_LABELS } from './SEARCH_TYPE_LABELS.ts';
 import type { RecentSearch } from './stores/useRecentSearches.ts';
 import { type SearchLink, toSearchLink } from './toSearchLink.ts';

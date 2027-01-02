@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import type { Snippet } from 'svelte';
 
 export type ListRowsFrameProps = {

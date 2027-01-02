@@ -1,41 +1,41 @@
 <script lang="ts">
-  import CountBox from '$lib/components/badges/CountBox.svelte';
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import TextFilterPopover from '$lib/components/forms/TextFilterPopover.svelte';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import { createStepReveal } from '$lib/components/pagination/createStepReveal.svelte.ts';
-  import LoadMore from '$lib/components/pagination/LoadMore.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import PersonCard from '$lib/features/summary/components/PersonCard.svelte';
+  import CountBox from '#lib/components/badges/CountBox.svelte';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import TextFilterPopover from '#lib/components/forms/TextFilterPopover.svelte';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import { createStepReveal } from '#lib/components/pagination/createStepReveal.svelte.ts';
+  import LoadMore from '#lib/components/pagination/LoadMore.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import PersonCard from '#lib/features/summary/components/PersonCard.svelte';
   import {
     PEOPLE_SORT,
     type PeopleSortBy,
-  } from '$lib/features/summary/PEOPLE_SORT.ts';
+  } from '#lib/features/summary/PEOPLE_SORT.ts';
   import type {
     PeopleGroup,
     TitlePerson,
-  } from '$lib/features/summary/PeopleGroup.ts';
-  import { usePeoplePick } from '$lib/features/summary/stores/usePeoplePick.ts';
-  import { useTitle } from '$lib/features/summary/stores/useTitle.ts';
-  import { useTitlePeople } from '$lib/features/summary/stores/useTitlePeople.ts';
-  import { toCreditOrigin } from '$lib/features/summary/toCreditOrigin.ts';
-  import { toDepartmentMenu } from '$lib/features/summary/toDepartmentMenu.ts';
-  import { toShownPeople } from '$lib/features/summary/toShownPeople.ts';
-  import { useSortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-  import { useTermsParam } from '$lib/features/view-params/stores/useTermsParam.ts';
-  import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-  import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
-  import PanelSortControls from '$lib/sections/subnav/PanelSortControls.svelte';
-  import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
-  import { useMedia } from '$lib/stores/css/useMedia.ts';
-  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  } from '#lib/features/summary/PeopleGroup.ts';
+  import { usePeoplePick } from '#lib/features/summary/stores/usePeoplePick.ts';
+  import { useTitle } from '#lib/features/summary/stores/useTitle.ts';
+  import { useTitlePeople } from '#lib/features/summary/stores/useTitlePeople.ts';
+  import { toCreditOrigin } from '#lib/features/summary/toCreditOrigin.ts';
+  import { toDepartmentMenu } from '#lib/features/summary/toDepartmentMenu.ts';
+  import { toShownPeople } from '#lib/features/summary/toShownPeople.ts';
+  import { useSortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+  import { useTermsParam } from '#lib/features/view-params/stores/useTermsParam.ts';
+  import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+  import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
+  import PanelSortControls from '#lib/sections/subnav/PanelSortControls.svelte';
+  import SubnavToolbar from '#lib/sections/subnav/SubnavToolbar.svelte';
+  import { useMedia } from '#lib/stores/css/useMedia.ts';
+  import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { PEOPLE_COLUMNS } from './_internal/PEOPLE_COLUMNS.ts';
   import TitleSubPage from './_internal/TitleSubPage.svelte';
   import { toBatchEnds } from './_internal/toBatchEnds.ts';
@@ -203,7 +203,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .people-group {
     @include control-font;

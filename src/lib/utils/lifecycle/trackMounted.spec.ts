@@ -1,4 +1,4 @@
-import { renderRemovableStore } from '$test/beds/store/renderRemovableStore.ts';
+import { renderRemovableStore } from '#test/beds/store/renderRemovableStore.ts';
 import { describe, expect, it } from 'vitest';
 import { trackMounted } from './trackMounted.ts';
 

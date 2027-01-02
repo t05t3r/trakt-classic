@@ -1,7 +1,7 @@
-import type { UserProfile } from '$lib/requests/models/UserProfile.ts';
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import { toImageUrl } from '$lib/features/image/toImageUrl.ts';
-import { toUserName } from '$lib/utils/formatting/string/toUserName.ts';
+import type { UserProfile } from '#lib/requests/models/UserProfile.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
+import { toUserName } from '#lib/utils/formatting/string/toUserName.ts';
 import { profileResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 

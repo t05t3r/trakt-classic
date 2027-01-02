@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { topNavItems } from '$lib/features/navigation/topNavItems.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { topNavItems } from '#lib/features/navigation/topNavItems.ts';
   import IconMenu2 from '@tabler/icons-svelte/icons/menu-2';
   import NavMenu from './_internal/NavMenu.svelte';
 </script>
@@ -16,7 +16,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-mobile-menu {
     display: none;

@@ -1,4 +1,4 @@
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import type { InfiniteData } from '@tanstack/query-core';
 
 type PaginatedResponse<T> = {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CalendarPage from '$lib/sections/calendar/CalendarPage.svelte';
+  import CalendarPage from '#lib/sections/calendar/CalendarPage.svelte';
   import type { LayoutProps } from './$types';
 
   const { data, children }: LayoutProps = $props();

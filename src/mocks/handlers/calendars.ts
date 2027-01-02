@@ -3,11 +3,11 @@ import { http, HttpResponse } from 'msw';
 import {
   type CalendarTab,
   CalendarTabSchema,
-} from '$lib/requests/models/CalendarTab.ts';
-import { CALENDAR_URLS } from '$mocks/data/calendars/CALENDAR_URLS.ts';
-import { CalendarMediaResponseMock } from '$mocks/data/calendars/response/CalendarMediaResponseMock.ts';
-import { CalendarMoviesResponseMock } from '$mocks/data/calendars/response/CalendarMoviesResponseMock.ts';
-import { CalendarShowsResponseMock } from '$mocks/data/calendars/response/CalendarShowsResponseMock.ts';
+} from '#lib/requests/models/CalendarTab.ts';
+import { CALENDAR_URLS } from '#mocks/data/calendars/CALENDAR_URLS.ts';
+import { CalendarMediaResponseMock } from '#mocks/data/calendars/response/CalendarMediaResponseMock.ts';
+import { CalendarMoviesResponseMock } from '#mocks/data/calendars/response/CalendarMoviesResponseMock.ts';
+import { CalendarShowsResponseMock } from '#mocks/data/calendars/response/CalendarShowsResponseMock.ts';
 import type { HotReleaseResponse } from '@trakt/api';
 
 const ROWS: Record<CalendarTab, ReadonlyArray<HotReleaseResponse>> = {

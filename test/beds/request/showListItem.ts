@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ListedShowsResponseMock } from '$mocks/data/lists/response/ListedShowsResponseMock.ts';
-import { siloUnderId } from '$test/beds/request/siloUnderId.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ListedShowsResponseMock } from '#mocks/data/lists/response/ListedShowsResponseMock.ts';
+import { siloUnderId } from '#test/beds/request/siloUnderId.ts';
 import type { ListedShowResponse, ShowResponse } from '@trakt/api';
 
 const ITEM = assertDefined(ListedShowsResponseMock.at(0));

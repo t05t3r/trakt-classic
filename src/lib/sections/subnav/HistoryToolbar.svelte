@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import CountStat from '$lib/components/stats/CountStat.svelte';
-  import { HISTORY_TYPES } from '$lib/features/history/HISTORY_TYPES.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import CountStat from '#lib/components/stats/CountStat.svelte';
+  import { HISTORY_TYPES } from '#lib/features/history/HISTORY_TYPES.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import DateRangeButton from './_internal/DateRangeButton.svelte';
   import DividersToggle from './_internal/DividersToggle.svelte';
   import type { HistoryToolbarProps } from './_internal/HistoryToolbarProps.ts';
-  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
+  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
   import { TYPE_LABELS } from './_internal/TYPE_LABELS.ts';
   import TypeMenu from './_internal/TypeMenu.svelte';
   import SubnavToolbar from './SubnavToolbar.svelte';

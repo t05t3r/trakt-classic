@@ -1,9 +1,9 @@
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
-import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
-import { ShowDevsProgressMappedMock } from '$mocks/data/summary/shows/devs/mapped/ShowDevsProgressMappedMock.ts';
-import { ShowDevsSeasonEpisodesMappedMock } from '$mocks/data/summary/shows/devs/mapped/ShowDevsSeasonEpisodesMappedMock.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { AIRED } from '#mocks/data/media-actions/AIRED.ts';
+import { DEVS } from '#mocks/data/media-actions/DEVS.ts';
+import { ShowDevsProgressMappedMock } from '#mocks/data/summary/shows/devs/mapped/ShowDevsProgressMappedMock.ts';
+import { ShowDevsSeasonEpisodesMappedMock } from '#mocks/data/summary/shows/devs/mapped/ShowDevsSeasonEpisodesMappedMock.ts';
 
 const DEVS_PROGRESS_SEASON = assertDefined(
   ShowDevsProgressMappedMock.seasons.at(0),

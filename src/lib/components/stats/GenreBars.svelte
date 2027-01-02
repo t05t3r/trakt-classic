@@ -1,12 +1,12 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import type { Pathname } from '$app/types';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import {
     type CountUnit,
     countText,
-  } from '$lib/utils/formatting/number/countText.ts';
-  import { toPercentage } from '$lib/utils/formatting/number/toPercentage.ts';
+  } from '#lib/utils/formatting/number/countText.ts';
+  import { toPercentage } from '#lib/utils/formatting/number/toPercentage.ts';
   import type {
     GenreBar,
     GenreBarsProps,
@@ -91,7 +91,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-genre-bars {
     display: flex;

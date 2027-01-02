@@ -2,10 +2,10 @@
 import { rmSync } from 'node:fs';
 import { mkdir, stat, utimes } from 'node:fs/promises';
 import { join } from 'node:path';
-import { time } from '$lib/utils/timing/time.ts';
-import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
-import { writeCachedFile } from '$test/beds/image/writeCachedFile.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { POSTER_PATH } from '#mocks/data/images/POSTER_PATH.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
+import { writeCachedFile } from '#test/beds/image/writeCachedFile.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createImageCache } from './createImageCache.ts';
 

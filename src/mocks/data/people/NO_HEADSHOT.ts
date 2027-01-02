@@ -1,4 +1,4 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 
 export const NO_HEADSHOT = {
   url: {

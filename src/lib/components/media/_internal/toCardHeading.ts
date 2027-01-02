@@ -1,5 +1,5 @@
-import { episodeLabel } from '$lib/utils/intl/episodeLabel.ts';
-import { seasonLabel } from '$lib/utils/intl/seasonLabel.ts';
+import { episodeLabel } from '#lib/utils/intl/episodeLabel.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
 import type { PosterCardMedia } from '../PosterCardProps.ts';
 
 export function toCardHeading(media: PosterCardMedia): string {

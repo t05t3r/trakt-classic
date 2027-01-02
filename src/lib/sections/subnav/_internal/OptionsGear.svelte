@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconSettings from '@tabler/icons-svelte/icons/settings';
   import type { OptionsGearProps } from './OptionsGearProps.ts';
 
@@ -25,7 +25,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // An unfolded row shows its controls inline, so only a folded one toggles them.
   .trakt-options-gear {

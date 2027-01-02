@@ -1,9 +1,9 @@
-import type { CrewPosition } from '$lib/requests/models/CrewPosition.ts';
-import { toDepartment } from '$lib/features/people/departments.ts';
-import type { MediaCrew } from '$lib/requests/models/MediaCrew.ts';
-import type { PersonOrigin } from '$lib/requests/models/PersonOrigin.ts';
-import type { StatsValue } from '$lib/sections/summary/StatsRow.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import type { CrewPosition } from '#lib/requests/models/CrewPosition.ts';
+import { toDepartment } from '#lib/features/people/departments.ts';
+import type { MediaCrew } from '#lib/requests/models/MediaCrew.ts';
+import type { PersonOrigin } from '#lib/requests/models/PersonOrigin.ts';
+import type { StatsValue } from '#lib/sections/summary/StatsRow.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 export type DepartmentPeopleParams = {
   crew: MediaCrew['crew'];

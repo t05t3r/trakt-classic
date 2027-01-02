@@ -1,4 +1,4 @@
-import { UserProfileSchema } from '$lib/requests/models/UserProfile.ts';
+import { UserProfileSchema } from '#lib/requests/models/UserProfile.ts';
 import { reactionsSchema } from '@trakt/api';
 import { z } from 'zod';
 

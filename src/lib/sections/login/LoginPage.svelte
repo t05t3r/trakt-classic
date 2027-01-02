@@ -1,12 +1,12 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import FailureLine from '$lib/components/feedback/FailureLine.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { LandingError } from '$lib/features/auth/models/LandingError.ts';
-  import { clearRequestLog } from '$lib/features/request-stats/requestLog.ts';
-  import TraktDisclaimer from '$lib/sections/footer/TraktDisclaimer.svelte';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import FailureLine from '#lib/components/feedback/FailureLine.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { LandingError } from '#lib/features/auth/models/LandingError.ts';
+  import { clearRequestLog } from '#lib/features/request-stats/requestLog.ts';
+  import TraktDisclaimer from '#lib/sections/footer/TraktDisclaimer.svelte';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { onMount } from 'svelte';
 
   const { returnTo, error }: { returnTo: string; error: LandingError | null } =
@@ -41,7 +41,7 @@
 </main>
 
 <style lang="scss">
-  @use "$style/scss/mixins/index" as *;
+  @use "#style/scss/mixins/index.scss" as *;
 
   .trakt-login-page {
     display: grid;

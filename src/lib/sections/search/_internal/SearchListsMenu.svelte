@@ -1,10 +1,10 @@
 <script lang="ts">
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { TITLE_LISTS_TYPE_LABELS } from '$lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
-  import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-  import { DEFAULT_LISTS_TYPE } from '$lib/utils/url/DEFAULT_LISTS_TYPE.ts';
+  import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { TITLE_LISTS_TYPE_LABELS } from '#lib/features/lists/TITLE_LISTS_TYPE_LABELS.ts';
+  import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
+  import { DEFAULT_LISTS_TYPE } from '#lib/utils/url/DEFAULT_LISTS_TYPE.ts';
 
   const {
     value,

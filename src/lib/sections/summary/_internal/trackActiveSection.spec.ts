@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { nextFrame } from '$test/beds/promise/nextFrame.ts';
-import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
+import { controlViewport } from '#test/beds/viewport/controlViewport.ts';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { trackActiveSection } from './trackActiveSection.ts';
 

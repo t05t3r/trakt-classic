@@ -1,8 +1,8 @@
-import type { WeekCount } from '$lib/features/calendar/stores/useCalendarWeek.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import type { CalendarTab } from '$lib/requests/models/CalendarTab.ts';
-import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+import type { WeekCount } from '#lib/features/calendar/stores/useCalendarWeek.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { CalendarTab } from '#lib/requests/models/CalendarTab.ts';
+import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
 
 type CountParams = { count: string; start: string; end: string };
 

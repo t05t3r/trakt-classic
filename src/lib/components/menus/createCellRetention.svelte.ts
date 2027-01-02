@@ -1,5 +1,5 @@
-import { POSTER_GRID_CELLS } from '$lib/components/media/POSTER_GRID_CELLS.ts';
-import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
+import { POSTER_GRID_CELLS } from '#lib/components/media/POSTER_GRID_CELLS.ts';
+import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
 import type { Attachment } from 'svelte/attachments';
 import { createFlyoutRetention } from './createFlyoutRetention.ts';
 

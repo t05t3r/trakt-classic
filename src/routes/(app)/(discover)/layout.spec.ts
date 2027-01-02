@@ -1,10 +1,10 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
-import { layoutsData } from '$test/beds/component/layoutsData.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { glyphSnippet } from '#test/beds/buttons/glyphSnippet.ts';
+import { layoutsData } from '#test/beds/component/layoutsData.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
 import { screen } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';

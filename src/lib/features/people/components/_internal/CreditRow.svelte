@@ -1,25 +1,25 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
-  import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
-  import { toDroppedText } from '$lib/components/badges/toDroppedText.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
-  import CardCommunityRating from '$lib/features/media-card/components/CardCommunityRating.svelte';
-  import UserRatingCorner from '$lib/features/media-card/components/UserRatingCorner.svelte';
-  import type { CreditSortBy } from '$lib/features/people/CREDIT_SORT.ts';
-  import type { CreditRow } from '$lib/features/people/stores/useCreditsList.ts';
-  import { toRoleText } from '$lib/features/people/toRoleText.ts';
-  import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
-  import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-  import { toTranslatedStatus } from '$lib/utils/formatting/string/toTranslatedStatus.ts';
-  import { isKnownDate } from '$lib/utils/date/isKnownDate.ts';
-  import { toKnownDate } from '$lib/utils/date/toKnownDate.ts';
-  import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import DroppedBadge from '#lib/components/badges/DroppedBadge.svelte';
+  import OutlineBadge from '#lib/components/badges/OutlineBadge.svelte';
+  import { toDroppedText } from '#lib/components/badges/toDroppedText.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import QuickActions from '#lib/features/media-actions/components/QuickActions.svelte';
+  import CardCommunityRating from '#lib/features/media-card/components/CardCommunityRating.svelte';
+  import UserRatingCorner from '#lib/features/media-card/components/UserRatingCorner.svelte';
+  import type { CreditSortBy } from '#lib/features/people/CREDIT_SORT.ts';
+  import type { CreditRow } from '#lib/features/people/stores/useCreditsList.ts';
+  import { toRoleText } from '#lib/features/people/toRoleText.ts';
+  import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
+  import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+  import { toTranslatedStatus } from '#lib/utils/formatting/string/toTranslatedStatus.ts';
+  import { isKnownDate } from '#lib/utils/date/isKnownDate.ts';
+  import { toKnownDate } from '#lib/utils/date/toKnownDate.ts';
+  import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
 
   const { credit, sortBy }: { credit: CreditRow; sortBy: CreditSortBy } =
     $props();
@@ -115,7 +115,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-credit-row {
     display: flex;

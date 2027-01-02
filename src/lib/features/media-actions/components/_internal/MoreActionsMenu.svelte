@@ -1,16 +1,16 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import ActionSideIcon from '$lib/components/buttons/ActionSideIcon.svelte';
-  import DateTimePopover from '$lib/components/forms/DateTimePopover.svelte';
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
-  import { createPressHold } from '$lib/utils/focus/createPressHold.ts';
-  import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import ActionSideIcon from '#lib/components/buttons/ActionSideIcon.svelte';
+  import DateTimePopover from '#lib/components/forms/DateTimePopover.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
+  import { createPressHold } from '#lib/utils/focus/createPressHold.ts';
+  import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconDots from '@tabler/icons-svelte/icons/dots';
   import type { Attachment } from 'svelte/attachments';
   import type { MoreActionsMenuProps } from './MoreActionsMenuProps.ts';

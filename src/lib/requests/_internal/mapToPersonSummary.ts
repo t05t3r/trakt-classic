@@ -2,7 +2,7 @@ import { personResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 import { crewPositionSchema } from '../models/CrewPosition.ts';
 import type { PersonSummary } from '../models/PersonSummary.ts';
-import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
+import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
 import { mapToHeadshot } from './mapToHeadshot.ts';
 
 // The fields a person maps from, with any department, since the SDK lists only those it knows.

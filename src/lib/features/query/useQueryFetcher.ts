@@ -1,5 +1,5 @@
-import { useQueryClient } from '$lib/features/query/_internal/queryClientContext.ts';
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
+import { useQueryClient } from '#lib/features/query/_internal/queryClientContext.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
 
 const FETCHER_ENTRY = 'fetcher';
 

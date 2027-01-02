@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 
 export const COMPLETE_PROGRESS = {
   kind: 'ready',

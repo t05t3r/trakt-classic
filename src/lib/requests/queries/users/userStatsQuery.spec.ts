@@ -1,8 +1,8 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { UserStatsMappedMock } from '$mocks/data/users/mapped/UserStatsMappedMock.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { UserStatsMappedMock } from '#mocks/data/users/mapped/UserStatsMappedMock.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 import { describe, expect, it } from 'vitest';
 import { userStatsQuery } from './userStatsQuery.ts';
 

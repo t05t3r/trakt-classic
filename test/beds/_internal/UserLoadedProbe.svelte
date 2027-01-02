@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
   import { filter, take } from 'rxjs';
   import { onDestroy, tick } from 'svelte';
 

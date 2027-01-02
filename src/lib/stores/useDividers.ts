@@ -1,4 +1,4 @@
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 import { BehaviorSubject, type Observable } from 'rxjs';
 
 const DIVIDERS_STORAGE_KEY = 'trakt-dividers';

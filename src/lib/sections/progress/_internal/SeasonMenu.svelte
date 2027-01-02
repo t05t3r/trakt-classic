@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { SeasonRef } from '$lib/requests/models/ShowProgressDetail.ts';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { SeasonRef } from '#lib/requests/models/ShowProgressDetail.ts';
   import IconBan from '@tabler/icons-svelte/icons/ban';
   import IconDots from '@tabler/icons-svelte/icons/dots';
   import IconEye from '@tabler/icons-svelte/icons/eye';
@@ -59,7 +59,7 @@
 </Menu>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-season-menu {
     @include inline-icon-control(var(--season-control-room));

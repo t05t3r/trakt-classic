@@ -1,8 +1,8 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { NO_HEADSHOT } from '$mocks/data/people/NO_HEADSHOT.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { ShowSiloPeopleMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
-import { ShowSiloStudiosMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloStudiosMappedMock.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { NO_HEADSHOT } from '#mocks/data/people/NO_HEADSHOT.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { ShowSiloPeopleMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloPeopleMappedMock.ts';
+import { ShowSiloStudiosMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloStudiosMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toShowStatsRows } from './toShowStatsRows.ts';
 

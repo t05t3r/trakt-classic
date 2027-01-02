@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { createOAuthApp } from './createOAuthApp.ts';
 import { mapToSession } from './_internal/mapToSession.ts';
 import { postToAuthHost } from './_internal/postToAuthHost.ts';

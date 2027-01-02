@@ -1,8 +1,8 @@
-import { HERETIC_OFFICIAL_LISTS_URL } from '$mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
-import { HERETIC_PERSONAL_LISTS_URL } from '$mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { describeTitleListsRoute } from '$test/beds/summary/describeTitleListsRoute.ts';
+import { HERETIC_OFFICIAL_LISTS_URL } from '#mocks/data/movies/HERETIC_OFFICIAL_LISTS_URL.ts';
+import { HERETIC_PERSONAL_LISTS_URL } from '#mocks/data/movies/HERETIC_PERSONAL_LISTS_URL.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { describeTitleListsRoute } from '#test/beds/summary/describeTitleListsRoute.ts';
 import { load as titleLoad } from '../../+page.ts';
 import { load, ssr } from './+page.ts';
 import Page from './+page.svelte';

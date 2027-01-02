@@ -1,8 +1,8 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { CreditPeriod } from '$lib/features/people/creditPeriods.ts';
-import type { CreditsReading } from '$lib/features/people/stores/useCreditsList.ts';
-import type { PersonParams } from '$lib/features/people/stores/usePersonParams.ts';
-import type { CreditBook } from '$lib/features/people/toCreditBook.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { CreditPeriod } from '#lib/features/people/creditPeriods.ts';
+import type { CreditsReading } from '#lib/features/people/stores/useCreditsList.ts';
+import type { PersonParams } from '#lib/features/people/stores/usePersonParams.ts';
+import type { CreditBook } from '#lib/features/people/toCreditBook.ts';
 
 export type CreditsBlockProps = {
   credits: SectionStatus<CreditBook>;

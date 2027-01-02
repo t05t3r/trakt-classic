@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { PERSONAL_MEDIA_LIST } from '$mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
-import { SiloListsResponseMock } from '$mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { PERSONAL_MEDIA_LIST } from '#mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
+import { SiloListsResponseMock } from '#mocks/data/summary/shows/silo/response/SiloListsResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToMediaListSummary } from './mapToMediaListSummary.ts';
 

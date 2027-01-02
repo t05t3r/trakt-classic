@@ -1,8 +1,8 @@
 <script lang="ts">
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import ListRow from '$lib/components/lists/ListRow.svelte';
-  import ItemCountStat from '$lib/components/stats/ItemCountStat.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import ListRow from '#lib/components/lists/ListRow.svelte';
+  import ItemCountStat from '#lib/components/stats/ItemCountStat.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import ListRowActions from './_internal/ListRowActions.svelte';
   import ListOwner from './ListOwner.svelte';
   import ListPosterFan from './ListPosterFan.svelte';

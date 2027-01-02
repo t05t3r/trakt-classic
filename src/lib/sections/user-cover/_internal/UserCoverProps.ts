@@ -1,5 +1,5 @@
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { UserName } from '$lib/requests/models/UserName.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { UserName } from '#lib/requests/models/UserName.ts';
 import type { Snippet } from 'svelte';
 
 export type UserCoverProps = {

@@ -1,6 +1,6 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import type { InvalidateActionOptions } from '$lib/requests/models/InvalidateAction.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
 import { z } from 'zod';
 
 type ProbeQueryProps = {

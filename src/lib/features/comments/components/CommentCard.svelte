@@ -1,19 +1,19 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
-  import { hasSpoilerTag } from '$lib/components/markdown/hasSpoilerTag.ts';
-  import { isWhollySpoiler } from '$lib/components/markdown/isWhollySpoiler.ts';
-  import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
-  import SpoilerReveal from '$lib/components/markdown/SpoilerReveal.svelte';
-  import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
-  import ClampedText from '$lib/components/text/ClampedText.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import RingedAvatar from '$lib/features/image/components/RingedAvatar.svelte';
-  import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
-  import ShareButton from '$lib/features/share/components/ShareButton.svelte';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
+  import { hasSpoilerTag } from '#lib/components/markdown/hasSpoilerTag.ts';
+  import { isWhollySpoiler } from '#lib/components/markdown/isWhollySpoiler.ts';
+  import MarkdownBody from '#lib/components/markdown/MarkdownBody.svelte';
+  import SpoilerReveal from '#lib/components/markdown/SpoilerReveal.svelte';
+  import FormattedDate from '#lib/components/stats/FormattedDate.svelte';
+  import ClampedText from '#lib/components/text/ClampedText.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import RingedAvatar from '#lib/features/image/components/RingedAvatar.svelte';
+  import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
+  import ShareButton from '#lib/features/share/components/ShareButton.svelte';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconArrowBackUp from '@tabler/icons-svelte/icons/arrow-back-up';
   import IconPencil from '@tabler/icons-svelte/icons/pencil';
   import { useCommentForms } from '../commentForms.ts';
@@ -224,7 +224,7 @@
 </article>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-comment-card {
     --clamp-max-height: var(--comment-clamp-height);

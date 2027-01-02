@@ -1,7 +1,7 @@
-import type { useHiddenSeasons } from '$lib/features/media-actions/stores/useHiddenSeasons.ts';
-import type { useListedSeasons } from '$lib/features/progress/stores/useListedSeasons.ts';
-import type { SeasonRef } from '$lib/requests/models/ShowProgressDetail.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import type { useHiddenSeasons } from '#lib/features/media-actions/stores/useHiddenSeasons.ts';
+import type { useListedSeasons } from '#lib/features/progress/stores/useListedSeasons.ts';
+import type { SeasonRef } from '#lib/requests/models/ShowProgressDetail.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 import type { SeasonExpansion } from './toggleSeasonExpansion.ts';
 
 type ListedSeasons = ReturnType<typeof useListedSeasons>;

@@ -1,9 +1,9 @@
-import { DISCOVER_PAGE_SIZE } from '$lib/utils/DISCOVER_PAGE_SIZE.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-import type { PageHeadersParams } from '$mocks/pageHeaders.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { pageIds } from '$test/beds/request/pageIds.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { DISCOVER_PAGE_SIZE } from '#lib/utils/DISCOVER_PAGE_SIZE.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
+import type { PageHeadersParams } from '#mocks/pageHeaders.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { pageIds } from '#test/beds/request/pageIds.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import type { JsonBodyType } from 'msw';
 
 type DiscoverRowIds = { trakt: number; slug: string };

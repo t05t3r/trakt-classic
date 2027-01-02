@@ -1,6 +1,6 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import {
   distinctUntilChanged,
   filter,

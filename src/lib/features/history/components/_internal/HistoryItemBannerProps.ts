@@ -1,5 +1,5 @@
-import type { HistoryItem } from '$lib/features/history/HISTORY_ITEM_TYPES.ts';
-import type { HistoryEntry } from '$lib/features/history/stores/useHistoryItems.ts';
+import type { HistoryItem } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
+import type { HistoryEntry } from '#lib/features/history/stores/useHistoryItems.ts';
 
 export type HistoryItemBannerProps = {
   item: HistoryItem;

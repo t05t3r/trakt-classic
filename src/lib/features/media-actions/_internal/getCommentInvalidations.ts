@@ -1,8 +1,8 @@
 import {
   InvalidateAction,
   type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+} from '#lib/requests/models/InvalidateAction.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 
 // What a change of the number of comments on a title makes stale.
 export function getCommentInvalidations(

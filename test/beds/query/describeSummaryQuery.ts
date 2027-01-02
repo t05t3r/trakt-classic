@@ -1,10 +1,10 @@
-import { setToken } from '$lib/features/auth/token.ts';
-import { server } from '$mocks/server.ts';
+import { setToken } from '#lib/features/auth/token.ts';
+import { server } from '#mocks/server.ts';
 import {
   describeExtendedQuery,
   type DescribeExtendedQueryProps,
-} from '$test/beds/query/describeExtendedQuery.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
+} from '#test/beds/query/describeExtendedQuery.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, onTestFinished } from 'vitest';
 

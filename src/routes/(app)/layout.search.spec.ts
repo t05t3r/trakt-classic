@@ -1,8 +1,8 @@
-import { createQueryClient } from '$lib/features/query/createQueryClient.ts';
-import AppLayoutHost from '$test/beds/component/AppLayoutHost.svelte';
-import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import SearchReader from '$test/beds/search/SearchReader.svelte';
+import { createQueryClient } from '#lib/features/query/createQueryClient.ts';
+import AppLayoutHost from '#test/beds/component/AppLayoutHost.svelte';
+import { openDialogByClick } from '#test/beds/menus/openDialogByClick.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import SearchReader from '#test/beds/search/SearchReader.svelte';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

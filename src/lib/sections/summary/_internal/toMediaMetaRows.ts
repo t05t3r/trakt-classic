@@ -1,11 +1,11 @@
-import { languageTag } from '$lib/features/i18n/languageTag.ts';
-import * as m from '$lib/features/i18n/messages.ts';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
-import type { MediaStudio } from '$lib/requests/models/MediaStudio.ts';
-import { toCountryName } from '$lib/utils/formatting/intl/toCountryName.ts';
-import { toLanguageName } from '$lib/utils/formatting/intl/toLanguageName.ts';
-import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
-import type { StatsRow } from '$lib/sections/summary/StatsRow.ts';
+import { languageTag } from '#lib/features/i18n/languageTag.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { MediaEntry } from '#lib/requests/models/MediaEntry.ts';
+import type { MediaStudio } from '#lib/requests/models/MediaStudio.ts';
+import { toCountryName } from '#lib/utils/formatting/intl/toCountryName.ts';
+import { toLanguageName } from '#lib/utils/formatting/intl/toLanguageName.ts';
+import { toTranslatedGenre } from '#lib/utils/formatting/string/toTranslatedGenre.ts';
+import type { StatsRow } from '#lib/sections/summary/StatsRow.ts';
 
 type MediaMetaInput = {
   media: MediaEntry;

@@ -1,6 +1,6 @@
 import type { Pathname } from '$app/types';
-import * as m from '$lib/features/i18n/messages.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 export type NavKey = 'dashboard' | 'shows' | 'movies' | 'calendar';
 

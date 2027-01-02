@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Popover from '$lib/components/menus/Popover.svelte';
-  import type { PopoverProps } from '$lib/components/menus/_internal/PopoverProps.ts';
+  import Popover from '#lib/components/menus/Popover.svelte';
+  import type { PopoverProps } from '#lib/components/menus/_internal/PopoverProps.ts';
 
   const { side, align, isEndInset, variant, width, isAnchored = false }:
     & Pick<

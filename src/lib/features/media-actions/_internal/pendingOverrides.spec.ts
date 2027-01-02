@@ -1,5 +1,5 @@
-import { lookupPendingOverride } from '$test/beds/media-actions/lookupPendingOverride.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
+import { lookupPendingOverride } from '#test/beds/media-actions/lookupPendingOverride.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
 import { describe, expect, it } from 'vitest';
 import { type PendingOverride, pendingOverrides } from './pendingOverrides.ts';
 

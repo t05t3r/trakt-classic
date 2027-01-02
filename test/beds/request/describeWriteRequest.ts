@@ -1,5 +1,5 @@
-import type { ApiParams } from '$lib/requests/api.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
+import type { ApiParams } from '#lib/requests/api.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { describe, expect, it, vi } from 'vitest';
 
 type DescribeWriteRequestProps = {

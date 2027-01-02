@@ -1,9 +1,9 @@
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import { EpisodeSiloMappedMock } from '$mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
-import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
-import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { MovieHereticMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { SeasonSiloMappedMock } from '#mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { describe, expect, it } from 'vitest';
 import { matchesItemTerm } from './matchesItemTerm.ts';
 import type { MediaCardInput } from './toMediaCard.ts';

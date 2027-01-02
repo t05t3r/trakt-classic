@@ -1,10 +1,10 @@
-import { MOVIE_PATH } from '$mocks/data/navigation/MOVIE_PATH.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
-import { lastReplace } from '$test/beds/url/lastReplace.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { MOVIE_PATH } from '#mocks/data/navigation/MOVIE_PATH.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { expectOneReplace } from '#test/beds/url/expectOneReplace.ts';
+import { lastReplace } from '#test/beds/url/lastReplace.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { goto } from '$app/navigation';
 import { describe, expect, it } from 'vitest';
 import { useTermsParam } from './useTermsParam.ts';

@@ -1,8 +1,8 @@
 import type {
   AvailableLanguage,
   AvailableLocale,
-} from '$lib/features/i18n/index.ts';
-import { languageTag } from '$lib/features/i18n/languageTag.ts';
+} from '#lib/features/i18n/index.ts';
+import { languageTag } from '#lib/features/i18n/languageTag.ts';
 
 /**
  * Returns a locale string suitable for `Intl.*` constructors.

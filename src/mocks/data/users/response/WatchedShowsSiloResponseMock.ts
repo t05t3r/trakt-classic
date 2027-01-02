@@ -1,8 +1,8 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
-import { ShowSiloSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonEpisodesResponseMock.ts';
-import { ShowSiloSeasonsResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
-import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ShowSiloResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
+import { ShowSiloSeasonEpisodesResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonEpisodesResponseMock.ts';
+import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/response/ShowSiloSeasonsResponseMock.ts';
+import { ActivityHistoryResponseMock } from '#mocks/data/users/response/ActivityHistoryResponseMock.ts';
 
 const seasonKey = (index: number) => {
   const { ids, number } = assertDefined(ShowSiloSeasonsResponseMock.at(index));

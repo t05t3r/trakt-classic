@@ -1,5 +1,5 @@
-import type { TriggerSnippet } from '$lib/components/menus/TriggerSnippet.ts';
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import type { TriggerSnippet } from '#lib/components/menus/TriggerSnippet.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import type { Snippet } from 'svelte';
 import type { CommentReactionsProps } from './CommentReactionsProps.ts';
 

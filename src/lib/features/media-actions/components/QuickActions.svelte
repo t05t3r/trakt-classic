@@ -1,14 +1,14 @@
 <script lang="ts">
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useFavorite } from '$lib/features/media-actions/stores/useFavorite.ts';
-  import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
-  import { useWatched } from '$lib/features/media-actions/stores/useWatched.ts';
-  import { useWatchlist } from '$lib/features/media-actions/stores/useWatchlist.ts';
-  import { toPlayGate } from '$lib/features/media-actions/toPlayGate.ts';
-  import { toWatchedProps } from '$lib/features/media-actions/toWatchedProps.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useFavorite } from '#lib/features/media-actions/stores/useFavorite.ts';
+  import { useHideRecommendation } from '#lib/features/media-actions/stores/useHideRecommendation.ts';
+  import { useWatched } from '#lib/features/media-actions/stores/useWatched.ts';
+  import { useWatchlist } from '#lib/features/media-actions/stores/useWatchlist.ts';
+  import { toPlayGate } from '#lib/features/media-actions/toPlayGate.ts';
+  import { toWatchedProps } from '#lib/features/media-actions/toWatchedProps.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
   import IconBan from '@tabler/icons-svelte/icons/ban';
   import IconStarFilled from '@tabler/icons-svelte/icons/star-filled';

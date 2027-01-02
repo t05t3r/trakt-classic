@@ -1,7 +1,7 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { blurOnMoveAndRemoval } from '$test/beds/focus/blurOnMoveAndRemoval.ts';
-import { honourInert } from '$test/beds/focus/honourInert.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { blurOnMoveAndRemoval } from '#test/beds/focus/blurOnMoveAndRemoval.ts';
+import { honourInert } from '#test/beds/focus/honourInert.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createFocusRetention } from './createFocusRetention.ts';
 

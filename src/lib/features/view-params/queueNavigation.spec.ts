@@ -1,11 +1,11 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
-import { NEGATIVE_CLAIM_WINDOW } from '$test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
-import { settleWithin } from '$test/beds/promise/settleWithin.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { dispatchPageShow } from '$test/beds/url/dispatchPageShow.ts';
-import { reloadFirstNavigation } from '$test/beds/url/reloadFirstNavigation.ts';
-import { startNavigation } from '$test/beds/url/startNavigation.ts';
+import { NEGATIVE_CLAIM_WINDOW } from '#test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
+import { settleWithin } from '#test/beds/promise/settleWithin.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { dispatchPageShow } from '#test/beds/url/dispatchPageShow.ts';
+import { reloadFirstNavigation } from '#test/beds/url/reloadFirstNavigation.ts';
+import { startNavigation } from '#test/beds/url/startNavigation.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { queueNavigation } from './queueNavigation.svelte.ts';
 

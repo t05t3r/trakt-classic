@@ -1,12 +1,12 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { toMap } from '$lib/utils/array/toMap.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { toMap } from '#lib/utils/array/toMap.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import type { RatedItemResponse } from '@trakt/api';
 import { z } from 'zod';
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 export const RatedMediaSchema = z.object({
   rating: z.number(),

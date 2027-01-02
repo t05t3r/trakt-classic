@@ -1,10 +1,10 @@
-import { settledReading } from '$lib/features/query/settledReading.ts';
+import { settledReading } from '#lib/features/query/settledReading.ts';
 import type {
   SuggestionsReading,
   SuggestionsValues,
-} from '$lib/features/search/stores/useSearchSuggestions.ts';
-import type { ShownReading } from '$lib/sections/lists/holdShownReading.ts';
-import type { LiveReading } from '$lib/sections/lists/LiveReading.ts';
+} from '#lib/features/search/stores/useSearchSuggestions.ts';
+import type { ShownReading } from '#lib/sections/lists/holdShownReading.ts';
+import type { LiveReading } from '#lib/sections/lists/LiveReading.ts';
 
 export type HeldSuggestions =
   & Omit<ShownReading<SuggestionsValues, SuggestionsReading>, 'key'>

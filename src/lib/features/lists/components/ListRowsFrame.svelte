@@ -1,7 +1,7 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import { createCellRetention } from '#lib/components/menus/createCellRetention.svelte.ts';
   import type { ListRowsFrameProps } from './ListRowsFrameProps.ts';
 
   const {
@@ -45,7 +45,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-list-rows-frame {
     .list-rows-status {

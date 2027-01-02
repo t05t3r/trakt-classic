@@ -1,4 +1,4 @@
-import { nextRowIndex } from '$lib/utils/events/nextRowIndex.ts';
+import { nextRowIndex } from '#lib/utils/events/nextRowIndex.ts';
 
 type ToNextTargetIdParams = {
   key: string;

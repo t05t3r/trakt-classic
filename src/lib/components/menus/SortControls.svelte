@@ -1,5 +1,5 @@
 <script lang="ts" generics="K extends string">
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import ChoiceMenu from './ChoiceMenu.svelte';
   import type { SortControlsProps } from './_internal/SortControlsProps.ts';
   import SortDirectionButton from './_internal/SortDirectionButton.svelte';

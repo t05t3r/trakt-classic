@@ -1,7 +1,7 @@
 import type {
   AvailableLanguage,
   AvailableLocale,
-} from '$lib/features/i18n/index.ts';
+} from '#lib/features/i18n/index.ts';
 import { toPercentage } from './toPercentage.ts';
 
 export function toTraktRating(

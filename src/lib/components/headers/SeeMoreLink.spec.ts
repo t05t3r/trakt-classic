@@ -1,4 +1,4 @@
-import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { expectDirectionalIcon } from '#test/beds/direction/expectDirectionalIcon.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import SeeMoreLink from './SeeMoreLink.svelte';

@@ -1,5 +1,5 @@
-import { RATING_VALUES } from '$lib/features/media-actions/RATING_VALUES.ts';
-import { HttpsUrlSchema } from '$lib/requests/models/HttpsUrlSchema.ts';
+import { RATING_VALUES } from '#lib/features/media-actions/RATING_VALUES.ts';
+import { HttpsUrlSchema } from '#lib/requests/models/HttpsUrlSchema.ts';
 import { z } from 'zod';
 
 // Shared shape for external audience ratings (TMDB, MyAnimeList, Letterboxd):

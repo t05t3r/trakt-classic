@@ -1,4 +1,4 @@
-import type EpisodesWatchedBar from '$lib/components/progress/EpisodesWatchedBar.svelte';
+import type EpisodesWatchedBar from '#lib/components/progress/EpisodesWatchedBar.svelte';
 import type { ComponentProps, Snippet } from 'svelte';
 
 export type PercentageBarProps = ComponentProps<typeof EpisodesWatchedBar> & {

@@ -1,4 +1,4 @@
-import type { PageMeta } from '$lib/requests/models/Paginatable.ts';
+import type { PageMeta } from '#lib/requests/models/Paginatable.ts';
 
 // Page 1 of 3 of a list of 190 items, watched by `trendingUserCount` users.
 export function pageMetaOf(trendingUserCount: number): PageMeta {

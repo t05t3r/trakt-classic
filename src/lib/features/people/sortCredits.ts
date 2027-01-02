@@ -1,7 +1,7 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
-import { sortByValue } from '$lib/utils/sort/sortByValue.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
+import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
 import type { CreditSortBy } from './CREDIT_SORT.ts';
 
 type SortCreditsParams = {

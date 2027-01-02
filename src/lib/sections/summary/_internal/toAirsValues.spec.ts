@@ -1,7 +1,7 @@
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { toAirsValues } from './toAirsValues.ts';
 

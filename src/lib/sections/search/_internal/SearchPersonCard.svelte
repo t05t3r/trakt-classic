@@ -1,11 +1,11 @@
 <script lang="ts">
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import PosterCard from '$lib/components/media/PosterCard.svelte';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import { toPersonChips } from '$lib/features/search/toPersonChips.ts';
-  import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import PosterCard from '#lib/components/media/PosterCard.svelte';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import { toPersonChips } from '#lib/features/search/toPersonChips.ts';
+  import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+  import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
   const { person }: { person: PersonSummary } = $props();
 

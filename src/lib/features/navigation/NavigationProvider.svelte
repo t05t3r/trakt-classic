@@ -1,8 +1,8 @@
 <script lang="ts">
   import { afterNavigate, replaceState } from '$app/navigation';
   import { page } from '$app/state';
-  import { closeOpenFlyouts } from '$lib/components/menus/openFlyouts.ts';
-  import { closeOnNavigate } from '$lib/utils/navigation/closeOnNavigate.ts';
+  import { closeOpenFlyouts } from '#lib/components/menus/openFlyouts.ts';
+  import { closeOnNavigate } from '#lib/utils/navigation/closeOnNavigate.ts';
   import type { Snippet } from 'svelte';
 
   const { children }: { children: Snippet } = $props();

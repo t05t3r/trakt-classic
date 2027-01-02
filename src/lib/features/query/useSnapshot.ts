@@ -1,11 +1,11 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import type {
   InfiniteData,
   InfiniteQueryObserverResult,

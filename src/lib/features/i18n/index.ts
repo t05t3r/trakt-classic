@@ -1,12 +1,12 @@
-import type { Locale } from '$lib/paraglide/runtime.js';
+import type { Locale } from '#lib/paraglide/runtime.js';
 import {
   baseLocale,
   getLocale as _getLocale,
   locales,
   setLocale as _setLocale,
-} from '$lib/paraglide/runtime.js';
-import { availableLocales } from '$lib/features/i18n/availableLocales.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+} from '#lib/paraglide/runtime.js';
+import { availableLocales } from '#lib/features/i18n/availableLocales.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { resolveAcceptLanguage } from 'resolve-accept-language';
 
 const DEFAULT_REGION_EN = 'us';

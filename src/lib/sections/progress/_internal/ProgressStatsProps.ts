@@ -1,4 +1,4 @@
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 
 export type ProgressStatsProps = ProgressCount & {
   minutesLeft: number;

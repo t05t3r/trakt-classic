@@ -1,8 +1,8 @@
-import { toListLinks } from '$lib/features/lists/toListLinks.ts';
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import type { ListRef } from '$lib/requests/models/ListRef.ts';
-import { listSummaryQuery } from '$lib/requests/queries/lists/listSummaryQuery.ts';
-import { toLocationKeepingSearch } from '$lib/utils/url/toLocationKeepingSearch.ts';
+import { toListLinks } from '#lib/features/lists/toListLinks.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import type { ListRef } from '#lib/requests/models/ListRef.ts';
+import { listSummaryQuery } from '#lib/requests/queries/lists/listSummaryQuery.ts';
+import { toLocationKeepingSearch } from '#lib/utils/url/toLocationKeepingSearch.ts';
 import { redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 

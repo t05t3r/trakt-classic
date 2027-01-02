@@ -1,6 +1,6 @@
 <script lang="ts">
-  import DateTimePopover from '$lib/components/forms/DateTimePopover.svelte';
-  import type { DateTimePopoverProps } from '$lib/components/forms/DateTimePopoverProps.ts';
+  import DateTimePopover from '#lib/components/forms/DateTimePopover.svelte';
+  import type { DateTimePopoverProps } from '#lib/components/forms/DateTimePopoverProps.ts';
 
   const { onApply }: Pick<DateTimePopoverProps, 'onApply'> = $props();
 

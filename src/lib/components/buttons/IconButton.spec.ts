@@ -1,7 +1,7 @@
-import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { describeSharedButton } from '#test/beds/buttons/describeSharedButton.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import IconFlag from '@tabler/icons-svelte/icons/flag';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';

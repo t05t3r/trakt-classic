@@ -1,6 +1,6 @@
 <script lang="ts">
-  import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
+  import FormattedDate from '#lib/components/stats/FormattedDate.svelte';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
   import type { SortValueProps } from './_internal/SortValueProps.ts';
 
   const { value }: SortValueProps = $props();

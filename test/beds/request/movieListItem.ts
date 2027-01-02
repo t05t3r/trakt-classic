@@ -1,6 +1,6 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { ListedMoviesResponseMock } from '$mocks/data/lists/response/ListedMoviesResponseMock.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { ListedMoviesResponseMock } from '#mocks/data/lists/response/ListedMoviesResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import type { ListedMovieResponse } from '@trakt/api';
 
 const ITEM = assertDefined(ListedMoviesResponseMock.at(0));

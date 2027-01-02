@@ -1,4 +1,4 @@
-import { debounceAfterFirst } from '$lib/utils/store/debounceAfterFirst.ts';
+import { debounceAfterFirst } from '#lib/utils/store/debounceAfterFirst.ts';
 import { distinctUntilChanged, Subject } from 'rxjs';
 
 export function useDebouncedValue<T>(delay: number) {

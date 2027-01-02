@@ -1,5 +1,5 @@
-import type { DiscoverCardData } from '$lib/features/discover/toDiscoverCard.ts';
-import type { HideTarget } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
+import type { DiscoverCardData } from '#lib/features/discover/toDiscoverCard.ts';
+import type { HideTarget } from '#lib/features/media-actions/stores/useHideRecommendation.ts';
 
 export type DiscoverCardProps = {
   card: DiscoverCardData;

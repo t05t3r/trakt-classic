@@ -1,5 +1,5 @@
-import type { SuggestionsSection } from '$lib/features/search/stores/useSearchSuggestions.ts';
-import type { SearchLink } from '$lib/features/search/toSearchLink.ts';
+import type { SuggestionsSection } from '#lib/features/search/stores/useSearchSuggestions.ts';
+import type { SearchLink } from '#lib/features/search/toSearchLink.ts';
 import type { PanelTarget } from './PanelTarget.ts';
 import type { SearchPanelRowProps } from './SearchPanelRowProps.ts';
 

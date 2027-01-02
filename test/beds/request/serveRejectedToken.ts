@@ -1,5 +1,5 @@
-import { setToken } from '$lib/features/auth/token.ts';
-import { server } from '$mocks/server.ts';
+import { setToken } from '#lib/features/auth/token.ts';
+import { server } from '#mocks/server.ts';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 

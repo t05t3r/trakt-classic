@@ -1,4 +1,4 @@
-import { BRAND_MARK_URL } from '$mocks/data/images/BRAND_MARK_URL.ts';
+import { BRAND_MARK_URL } from '#mocks/data/images/BRAND_MARK_URL.ts';
 import type { ListResponse } from '@trakt/api';
 
 export const OfficialListsResponseMock: ListResponse[] = [

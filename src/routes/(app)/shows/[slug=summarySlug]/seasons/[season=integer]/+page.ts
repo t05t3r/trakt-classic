@@ -1,6 +1,6 @@
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import { showSeasonSummaryQuery } from '$lib/requests/queries/shows/showSeasonSummaryQuery.ts';
-import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import { showSeasonSummaryQuery } from '#lib/requests/queries/shows/showSeasonSummaryQuery.ts';
+import { showSummaryQuery } from '#lib/requests/queries/shows/showSummaryQuery.ts';
 import type { PageLoad } from './$types';
 
 // The summary reads carry the viewer's token, which the server never holds.

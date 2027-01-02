@@ -1,7 +1,7 @@
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
-import { landNavigations } from '$test/beds/url/landNavigations.ts';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { landNavigations } from '#test/beds/url/landNavigations.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import { onTestFinished, vi } from 'vitest';
 
 const windowUrl = () => new URL(window.location.href);

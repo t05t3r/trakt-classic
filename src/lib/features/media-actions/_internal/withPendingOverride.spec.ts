@@ -1,4 +1,4 @@
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { pendingOverrides } from './pendingOverrides.ts';

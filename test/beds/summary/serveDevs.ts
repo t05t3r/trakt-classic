@@ -1,7 +1,7 @@
-import { DEVS_SUMMARY_URL } from '$mocks/data/shows/DEVS_SUMMARY_URL.ts';
-import { ShowDevsSeasonEpisodesResponseMock } from '$mocks/data/summary/shows/devs/response/ShowDevsSeasonEpisodesResponseMock.ts';
-import { server } from '$mocks/server.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import { DEVS_SUMMARY_URL } from '#mocks/data/shows/DEVS_SUMMARY_URL.ts';
+import { ShowDevsSeasonEpisodesResponseMock } from '#mocks/data/summary/shows/devs/response/ShowDevsSeasonEpisodesResponseMock.ts';
+import { server } from '#mocks/server.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import type { SeasonsResponse } from '@trakt/api';
 import { http, HttpResponse } from 'msw';
 

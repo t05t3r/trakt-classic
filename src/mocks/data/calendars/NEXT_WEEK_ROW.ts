@@ -1,4 +1,4 @@
-import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
+import { MovieMatrixResponseMock } from '#mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
 import type { HotReleaseResponse } from '@trakt/api';
 
 // The Matrix again, a week after Heretic's release.

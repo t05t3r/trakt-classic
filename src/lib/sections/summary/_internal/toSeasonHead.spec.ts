@@ -1,7 +1,7 @@
-import type { Season } from '$lib/requests/models/Season.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { SeasonSiloMappedMock } from '$mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { SeasonSiloMappedMock } from '#mocks/data/summary/seasons/silo/mapped/SeasonSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
 import { describe, expect, it } from 'vitest';
 import { toSeasonHead } from './toSeasonHead.ts';
 

@@ -1,7 +1,7 @@
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import { hideRecommendedMovieRequest } from '$lib/requests/queries/recommendations/hideRecommendedMovieRequest.ts';
-import { hideRecommendedShowRequest } from '$lib/requests/queries/recommendations/hideRecommendedShowRequest.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import { hideRecommendedMovieRequest } from '#lib/requests/queries/recommendations/hideRecommendedMovieRequest.ts';
+import { hideRecommendedShowRequest } from '#lib/requests/queries/recommendations/hideRecommendedShowRequest.ts';
 import { map, type Observable } from 'rxjs';
 import type { WriteTask } from '../_internal/createWriteQueue.ts';
 import { hideWindow } from '../_internal/hideWindow.ts';

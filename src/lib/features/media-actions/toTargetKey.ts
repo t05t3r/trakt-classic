@@ -1,4 +1,4 @@
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
 
 /**
  * Canonical identity of a Target, since Trakt numbers each type apart: a

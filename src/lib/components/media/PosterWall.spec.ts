@@ -1,4 +1,4 @@
-import { imageHrefs } from '$test/beds/media/imageHrefs.ts';
+import { imageHrefs } from '#test/beds/media/imageHrefs.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import PosterWall from './PosterWall.svelte';

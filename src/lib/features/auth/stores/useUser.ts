@@ -1,12 +1,12 @@
-import type { DroppedProgressEntry } from '$lib/requests/models/ProgressEntry.ts';
+import type { DroppedProgressEntry } from '#lib/requests/models/ProgressEntry.ts';
 import { map } from 'rxjs';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
 import {
   useSnapshot,
   useSnapshotStatus,
-} from '$lib/features/query/useSnapshot.ts';
-import { getOrCreateContext } from '$lib/utils/store/getOrCreateContext.ts';
+} from '#lib/features/query/useSnapshot.ts';
+import { getOrCreateContext } from '#lib/utils/store/getOrCreateContext.ts';
 import { currentUserDroppedQuery } from '../queries/currentUserDroppedQuery.ts';
 import { currentUserFavoritesQuery } from '../queries/currentUserFavoritesQuery.ts';
 import { currentUserRatingsQuery } from '../queries/currentUserRatingsQuery.ts';

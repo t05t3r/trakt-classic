@@ -1,15 +1,15 @@
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
-import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
-import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
-import { WATCHLIST_REFETCH_ACTIONS } from '$mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import type { PagedResponseParams } from '$test/beds/request/pagedResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { WatchlistPreviewMappedMock } from '#mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
+import { WatchlistPreviewResponseMock } from '#mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { SYNC_WATCHLIST_URL } from '#mocks/data/sync/SYNC_WATCHLIST_URL.ts';
+import { WATCHLIST_REFETCH_ACTIONS } from '#mocks/data/sync/WATCHLIST_REFETCH_ACTIONS.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import type { PagedResponseParams } from '#test/beds/request/pagedResponse.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
 import { describe, expect, it } from 'vitest';
 import { watchlistPreviewQuery } from './watchlistPreviewQuery.ts';
 

@@ -1,17 +1,17 @@
 // @vitest-environment node
-import { SessionMappedMock } from '$mocks/data/auth/mapped/SessionMappedMock.ts';
-import { AVATAR_PATH } from '$mocks/data/images/AVATAR_PATH.ts';
-import { AVATAR_URL } from '$mocks/data/images/AVATAR_URL.ts';
-import { MOVIE_ART_PATH } from '$mocks/data/images/MOVIE_ART_PATH.ts';
-import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
-import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
-import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
-import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
-import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
-import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
-import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
+import { SessionMappedMock } from '#mocks/data/auth/mapped/SessionMappedMock.ts';
+import { AVATAR_PATH } from '#mocks/data/images/AVATAR_PATH.ts';
+import { AVATAR_URL } from '#mocks/data/images/AVATAR_URL.ts';
+import { MOVIE_ART_PATH } from '#mocks/data/images/MOVIE_ART_PATH.ts';
+import { MOVIE_ART_URL } from '#mocks/data/images/MOVIE_ART_URL.ts';
+import { POSTER_PATH } from '#mocks/data/images/POSTER_PATH.ts';
+import { OnePixelWebpResponseMock } from '#mocks/data/images/response/OnePixelWebpResponseMock.ts';
+import { createImageProxy } from '#lib/features/image/createImageProxy.ts';
+import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
+import { buildImageProxy } from '#test/beds/image/buildImageProxy.ts';
+import { serveMediaRoot } from '#test/beds/image/serveMediaRoot.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { mockRequestEvent } from '#test/beds/request/mockRequestEvent.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GET } from './+server.ts';
 

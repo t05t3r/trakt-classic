@@ -1,4 +1,4 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { submitLogout } from './submitLogout.ts';
 

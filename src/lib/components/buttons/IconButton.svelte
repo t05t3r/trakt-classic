@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import type { IconButtonProps } from './_internal/IconButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
@@ -28,7 +28,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-icon-button {
     @include button-reset;

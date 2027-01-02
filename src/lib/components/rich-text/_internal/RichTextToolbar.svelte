@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { toBlockedState } from '$lib/components/buttons/toBlockedState.ts';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import { toBlockedState } from '#lib/components/buttons/toBlockedState.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import { Toolbar } from 'bits-ui';
   import type { RichTextToolbarProps } from './RichTextToolbarProps.ts';
   import type { ToolbarAction } from './ToolbarAction.ts';
@@ -79,7 +79,7 @@
 </Toolbar.Root>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-rich-text-toolbar {
     display: flex;

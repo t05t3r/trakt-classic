@@ -1,11 +1,11 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import FrameGrid from '$lib/sections/sidenav/FrameGrid.svelte';
-  import SidenavFrame from '$lib/sections/sidenav/SidenavFrame.svelte';
-  import SidenavNav from '$lib/sections/sidenav/SidenavNav.svelte';
+  import MessageWithBold from '#lib/components/text/MessageWithBold.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import FrameGrid from '#lib/sections/sidenav/FrameGrid.svelte';
+  import SidenavFrame from '#lib/sections/sidenav/SidenavFrame.svelte';
+  import SidenavNav from '#lib/sections/sidenav/SidenavNav.svelte';
   import DiscoverCard from './_internal/DiscoverCard.svelte';
   import { discoverNavItems } from './_internal/discoverNavItems.ts';
   import PeriodMenu from './_internal/PeriodMenu.svelte';

@@ -1,4 +1,4 @@
-import { renderInDialog } from '$test/beds/dialogs/renderInDialog.ts';
+import { renderInDialog } from '#test/beds/dialogs/renderInDialog.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';

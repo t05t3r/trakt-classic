@@ -1,11 +1,11 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import IconButton from '$lib/components/buttons/IconButton.svelte';
-  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useRecentSearches } from '$lib/features/search/stores/useRecentSearches.ts';
-  import { toRecentLink } from '$lib/features/search/toRecentLink.ts';
-  import { toRecentSearchKey } from '$lib/features/search/toRecentSearchKey.ts';
+  import IconButton from '#lib/components/buttons/IconButton.svelte';
+  import { createCellRetention } from '#lib/components/menus/createCellRetention.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useRecentSearches } from '#lib/features/search/stores/useRecentSearches.ts';
+  import { toRecentLink } from '#lib/features/search/toRecentLink.ts';
+  import { toRecentSearchKey } from '#lib/features/search/toRecentSearchKey.ts';
   import IconHistory from '@tabler/icons-svelte/icons/history';
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { PanelTarget } from './PanelTarget.ts';

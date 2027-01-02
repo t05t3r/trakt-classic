@@ -1,15 +1,15 @@
-import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { WatchedMoviesMappedMock } from '$mocks/data/users/mapped/WatchedMoviesMappedMock.ts';
-import { WatchedShowsMappedMock } from '$mocks/data/users/mapped/WatchedShowsMappedMock.ts';
-import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
-import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
-import { kindsOf } from '$test/beds/query/kindsOf.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { useWaitForQueriesIdle } from '$test/beds/query/useWaitForQueriesIdle.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { WatchedMoviesMappedMock } from '#mocks/data/users/mapped/WatchedMoviesMappedMock.ts';
+import { WatchedShowsMappedMock } from '#mocks/data/users/mapped/WatchedShowsMappedMock.ts';
+import { WATCHED_MOVIES_URL } from '#mocks/data/users/WATCHED_MOVIES_URL.ts';
+import { WATCHED_SHOWS_URL } from '#mocks/data/users/WATCHED_SHOWS_URL.ts';
+import { kindsOf } from '#test/beds/query/kindsOf.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { useWaitForQueriesIdle } from '#test/beds/query/useWaitForQueriesIdle.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { useCurrentUserHistory } from './useCurrentUserHistory.ts';
 

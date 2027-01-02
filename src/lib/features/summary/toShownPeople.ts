@@ -1,6 +1,6 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import { sortByValue } from '$lib/utils/sort/sortByValue.ts';
-import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
+import { matchesTerm } from '#lib/utils/string/matchesTerm.ts';
 import type { PeopleSortBy } from './PEOPLE_SORT.ts';
 import type { TitlePerson } from './PeopleGroup.ts';
 

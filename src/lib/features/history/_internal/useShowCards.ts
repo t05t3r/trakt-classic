@@ -1,31 +1,31 @@
 import {
   type UserDropped,
   useUser,
-} from '$lib/features/auth/stores/useUser.ts';
-import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
+} from '#lib/features/auth/stores/useUser.ts';
+import { droppedAtOf } from '#lib/features/filters/droppedAtOf.ts';
 import {
   groupPlaysByShow,
   type ShowPlays,
-} from '$lib/features/history/_internal/groupPlaysByShow.ts';
-import type { HistoryReading } from '$lib/features/history/stores/useHistoryItems.ts';
-import { toShowPlays } from '$lib/features/history/_internal/toShowPlays.ts';
+} from '#lib/features/history/_internal/groupPlaysByShow.ts';
+import type { HistoryReading } from '#lib/features/history/stores/useHistoryItems.ts';
+import { toShowPlays } from '#lib/features/history/_internal/toShowPlays.ts';
 import {
   type ListItemCard,
   toListItemCard,
-} from '$lib/features/media-card/toListItemCard.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
-import type { PagedRow } from '$lib/features/paging/stores/usePagedItems.ts';
-import { toClientPage } from '$lib/features/paging/toClientPage.ts';
-import { withPageClamp } from '$lib/features/paging/withPageClamp.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import { watchedShowsProgressQuery } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
+} from '#lib/features/media-card/toListItemCard.ts';
+import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
+import type { PagedRow } from '#lib/features/paging/stores/usePagedItems.ts';
+import { toClientPage } from '#lib/features/paging/toClientPage.ts';
+import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import { watchedShowsProgressQuery } from '#lib/requests/queries/sync/watchedShowsProgressQuery.ts';
 import {
   type ShowActivityHistoryParams,
   showActivityHistoryQuery,
-} from '$lib/requests/queries/users/showActivityHistoryQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
-import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
+} from '#lib/requests/queries/users/showActivityHistoryQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
+import { HISTORY_PAGE_SIZE } from '#lib/utils/HISTORY_PAGE_SIZE.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
 function toRow(

@@ -1,12 +1,12 @@
-import { DEFAULT_PROGRESS_VIEW } from '$lib/features/progress/DEFAULT_PROGRESS_VIEW.ts';
-import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
-import type { ProgressFilters } from '$lib/features/progress/ProgressFilters.ts';
+import { DEFAULT_PROGRESS_VIEW } from '#lib/features/progress/DEFAULT_PROGRESS_VIEW.ts';
+import { PROGRESS_SORTS } from '#lib/features/progress/PROGRESS_SORTS.ts';
+import type { ProgressFilters } from '#lib/features/progress/ProgressFilters.ts';
 import type {
   SortList,
   SortParam,
-} from '$lib/features/view-params/stores/useSortParam.ts';
-import { DIRECTIONS } from '$lib/utils/sort/DIRECTIONS.ts';
-import { pickSegment } from '$lib/utils/url/pickSegment.ts';
+} from '#lib/features/view-params/stores/useSortParam.ts';
+import { DIRECTIONS } from '#lib/utils/sort/DIRECTIONS.ts';
+import { pickSegment } from '#lib/utils/url/pickSegment.ts';
 
 // A miss on either segment takes the view's default, so a sort never meets another's direction.
 function pickSort<K extends string>(

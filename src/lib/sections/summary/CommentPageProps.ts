@@ -1,5 +1,5 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { TitleEntry } from '$lib/requests/models/TitleEntry.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { TitleEntry } from '#lib/requests/models/TitleEntry.ts';
 
 export type CommentPageProps = {
   // The title the comment is on.

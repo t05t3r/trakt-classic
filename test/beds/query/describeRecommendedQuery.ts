@@ -1,13 +1,13 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
-import type { LimitParams } from '$lib/requests/models/LimitParams.ts';
-import { server } from '$mocks/server.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { describeIgnoreWatched } from '$test/beds/query/describeIgnoreWatched.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { runQuery } from '$test/beds/query/runQuery.ts';
-import { rateLimited } from '$test/beds/request/rateLimited.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import type { FilterParams } from '#lib/requests/models/FilterParams.ts';
+import type { LimitParams } from '#lib/requests/models/LimitParams.ts';
+import { server } from '#mocks/server.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { describeIgnoreWatched } from '#test/beds/query/describeIgnoreWatched.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { runQuery } from '#test/beds/query/runQuery.ts';
+import { rateLimited } from '#test/beds/request/rateLimited.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 

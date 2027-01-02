@@ -1,7 +1,7 @@
-import type { CreateInfiniteQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { rethrowUnlessCancelled } from '$lib/features/query/rethrowUnlessCancelled.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import type { Paginatable } from '$lib/requests/models/Paginatable.ts';
+import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { rethrowUnlessCancelled } from '#lib/features/query/rethrowUnlessCancelled.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import type {
   InfiniteData,
   InfiniteQueryObserverResult,

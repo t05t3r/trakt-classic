@@ -1,6 +1,6 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToMovieEntry } from './mapToMovieEntry.ts';
 

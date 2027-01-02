@@ -1,22 +1,22 @@
 <script lang="ts">
   import { afterNavigate, goto } from '$app/navigation';
   import { resolve } from '$app/paths';
-  import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import OnwardLink from '$lib/components/headers/OnwardLink.svelte';
-  import { createCommentForms } from '$lib/features/comments/commentForms.ts';
-  import CommentThread from '$lib/features/comments/components/CommentThread.svelte';
-  import { createCommentRetention } from '$lib/features/comments/createCommentRetention.ts';
-  import { useCommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
-  import { toAllCommentsLink } from '$lib/features/comments/toAllCommentsLink.ts';
-  import { withCommentFacts } from '$lib/features/comments/withCommentFacts.ts';
-  import { useDeletedComments } from '$lib/features/media-actions/stores/useDeletedComments.ts';
-  import { queueNavigation } from '$lib/features/view-params/queueNavigation.svelte.ts';
-  import RenderFor from '$lib/guards/RenderFor.svelte';
-  import { trackMounted } from '$lib/utils/lifecycle/trackMounted.ts';
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-  import { holdAtTop } from '$lib/utils/scroll/holdAtTop.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import OnwardLink from '#lib/components/headers/OnwardLink.svelte';
+  import { createCommentForms } from '#lib/features/comments/commentForms.ts';
+  import CommentThread from '#lib/features/comments/components/CommentThread.svelte';
+  import { createCommentRetention } from '#lib/features/comments/createCommentRetention.ts';
+  import { useCommentFacts } from '#lib/features/comments/stores/useCommentFacts.ts';
+  import { toAllCommentsLink } from '#lib/features/comments/toAllCommentsLink.ts';
+  import { withCommentFacts } from '#lib/features/comments/withCommentFacts.ts';
+  import { useDeletedComments } from '#lib/features/media-actions/stores/useDeletedComments.ts';
+  import { queueNavigation } from '#lib/features/view-params/queueNavigation.svelte.ts';
+  import RenderFor from '#lib/guards/RenderFor.svelte';
+  import { trackMounted } from '#lib/utils/lifecycle/trackMounted.ts';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+  import { holdAtTop } from '#lib/utils/scroll/holdAtTop.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { onDestroy } from 'svelte';
   import type { TitleCommentThreadProps } from './TitleCommentThreadProps.ts';
 
@@ -113,7 +113,7 @@
 {@render info({ entry: { id: 'comment', ...allComments }, content })}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-title-comment-thread {
     @include no-focus-ring;

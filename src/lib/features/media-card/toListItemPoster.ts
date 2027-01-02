@@ -1,5 +1,5 @@
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import type { MediaEntry } from '#lib/requests/models/MediaEntry.ts';
 import { toCardInput } from './_internal/toCardInput.ts';
 import type { MediaCardInput } from './toMediaCard.ts';
 

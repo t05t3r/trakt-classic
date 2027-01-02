@@ -1,8 +1,8 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { RELATED_LIMIT } from '$lib/requests/RELATED_LIMIT.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { readFetchedData } from '$test/beds/query/readFetchedData.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { RELATED_LIMIT } from '#lib/requests/RELATED_LIMIT.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 

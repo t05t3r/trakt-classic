@@ -1,10 +1,10 @@
-import { mapToMediaComment } from '$lib/requests/_internal/mapToMediaComment.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import { mapToMediaComment } from '#lib/requests/_internal/mapToMediaComment.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import {
   commentResponse,
   type CommentResponseParams,
-} from '$test/beds/request/commentResponse.ts';
+} from '#test/beds/request/commentResponse.ts';
 
 type MediaCommentParams = CommentResponseParams & {
   // A kind left out counts 0.

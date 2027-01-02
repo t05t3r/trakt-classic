@@ -1,5 +1,5 @@
-import { server } from '$mocks/server.ts';
-import { toRequestLabel } from '$mocks/toRequestLabel.ts';
+import { server } from '#mocks/server.ts';
+import { toRequestLabel } from '#mocks/toRequestLabel.ts';
 
 type CaptureRequestsOptions = {
   pathIncludes?: string;

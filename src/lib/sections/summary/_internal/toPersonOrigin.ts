@@ -1,5 +1,5 @@
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type { PersonOrigin } from '$lib/requests/models/PersonOrigin.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import type { PersonOrigin } from '#lib/requests/models/PersonOrigin.ts';
 
 export function toPersonOrigin(target: QuickActionsTarget): PersonOrigin {
   switch (target.type) {

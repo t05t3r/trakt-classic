@@ -1,5 +1,5 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { createFocusKeeper } from './createFocusKeeper.ts';
 

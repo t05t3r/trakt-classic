@@ -1,5 +1,5 @@
-import { SILO_PROGRESS_URL } from '$mocks/data/shows/SILO_PROGRESS_URL.ts';
-import { server } from '$mocks/server.ts';
+import { SILO_PROGRESS_URL } from '#mocks/data/shows/SILO_PROGRESS_URL.ts';
+import { server } from '#mocks/server.ts';
 import type { ShowProgressResponse } from '@trakt/api';
 import { http, HttpResponse } from 'msw';
 

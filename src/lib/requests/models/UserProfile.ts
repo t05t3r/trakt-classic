@@ -1,5 +1,5 @@
-import { UserNameSchema } from '$lib/requests/models/UserName.ts';
-import { ImageUrlSchema } from '$lib/requests/models/ImageUrlSchema.ts';
+import { UserNameSchema } from '#lib/requests/models/UserName.ts';
+import { ImageUrlSchema } from '#lib/requests/models/ImageUrlSchema.ts';
 import z from 'zod';
 
 export const UserProfileSchema = z.object({

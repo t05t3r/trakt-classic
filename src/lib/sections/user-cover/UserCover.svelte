@@ -1,13 +1,13 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
-  import HeroBackdrop from '$lib/features/image/components/HeroBackdrop.svelte';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-  import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import HiddenHeading from '#lib/components/headers/HiddenHeading.svelte';
+  import HeroBackdrop from '#lib/features/image/components/HeroBackdrop.svelte';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
+  import { toDisplayableName } from '#lib/utils/profile/toDisplayableName.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import type { UserCoverProps } from './_internal/UserCoverProps.ts';
 
   const {
@@ -68,7 +68,7 @@
 </section>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-user-cover {
     position: relative;

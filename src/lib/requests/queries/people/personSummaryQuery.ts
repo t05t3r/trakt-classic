@@ -1,10 +1,10 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToCover } from '$lib/requests/_internal/mapToCover.ts';
-import { mapToPersonSummary } from '$lib/requests/_internal/mapToPersonSummary.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { type Person, PersonSchema } from '$lib/requests/models/Person.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { prependHttps } from '$lib/utils/url/prependHttps.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToCover } from '#lib/requests/_internal/mapToCover.ts';
+import { mapToPersonSummary } from '#lib/requests/_internal/mapToPersonSummary.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { type Person, PersonSchema } from '#lib/requests/models/Person.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { prependHttps } from '#lib/utils/url/prependHttps.ts';
 import type { PersonResponse } from '@trakt/api';
 
 type PersonSummaryParams = { slug: string } & ApiParams;

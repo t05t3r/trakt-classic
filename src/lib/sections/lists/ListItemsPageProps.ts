@@ -1,7 +1,7 @@
-import type { UserCoverChoice } from '$lib/sections/layout/UserCoverChoice.ts';
+import type { UserCoverChoice } from '#lib/sections/layout/UserCoverChoice.ts';
 import type { Observable } from 'rxjs';
 import type { Snippet } from 'svelte';
-import type { ToolbarHost } from '$lib/sections/subnav/ToolbarHost.ts';
+import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
 import type {
   ListItemsSectionProps,
   ListItemsSectionReading,

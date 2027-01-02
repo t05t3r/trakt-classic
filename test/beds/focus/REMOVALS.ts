@@ -1,5 +1,5 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { blurOnMoveAndRemoval } from '$test/beds/focus/blurOnMoveAndRemoval.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { blurOnMoveAndRemoval } from '#test/beds/focus/blurOnMoveAndRemoval.ts';
 
 type Removal = { removal: string; emulate: () => void };
 

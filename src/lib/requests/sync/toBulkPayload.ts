@@ -1,4 +1,4 @@
-import type { ExtendedMediaStoreProps } from '$lib/models/MediaStoreProps.ts';
+import type { ExtendedMediaStoreProps } from '#lib/models/MediaStoreProps.ts';
 
 type TraktId = { ids: { trakt: number } };
 type BulkPayloadType = ExtendedMediaStoreProps['type'];

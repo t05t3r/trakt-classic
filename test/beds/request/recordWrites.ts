@@ -1,5 +1,5 @@
-import { server } from '$mocks/server.ts';
-import { toRequestLabel } from '$mocks/toRequestLabel.ts';
+import { server } from '#mocks/server.ts';
+import { toRequestLabel } from '#mocks/toRequestLabel.ts';
 import { onTestFinished } from 'vitest';
 
 // Records every request but a GET, as `METHOD /path`, until the test ends.

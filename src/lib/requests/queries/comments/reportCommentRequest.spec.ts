@@ -1,6 +1,6 @@
-import { COMMENT_REPORT_URL } from '$mocks/data/comments/COMMENT_REPORT_URL.ts';
-import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
-import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { COMMENT_REPORT_URL } from '#mocks/data/comments/COMMENT_REPORT_URL.ts';
+import { describeWriteRequest } from '#test/beds/request/describeWriteRequest.ts';
+import { recordBodies } from '#test/beds/request/recordBodies.ts';
 import { describe, expect, it } from 'vitest';
 import { reportCommentRequest } from './reportCommentRequest.ts';
 

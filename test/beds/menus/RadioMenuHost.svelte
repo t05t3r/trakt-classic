@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import MenuRadioGroup from '$lib/components/menus/MenuRadioGroup.svelte';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import MenuRadioGroup from '#lib/components/menus/MenuRadioGroup.svelte';
 
   type RadioMenuHostProps = {
     value: string | null;

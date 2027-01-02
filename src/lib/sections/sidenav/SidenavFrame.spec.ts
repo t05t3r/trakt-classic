@@ -1,8 +1,8 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { stubAnimations } from '$test/beds/css/stubAnimations.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { stubAnimations } from '#test/beds/css/stubAnimations.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { paragraphSnippet } from '#test/beds/text/paragraphSnippet.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet } from 'svelte';

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
-  import { isInjectedScriptError } from '$lib/features/errors/_internal/isInjectedScriptError.ts';
-  import { EXTENSION_PROTOCOLS } from '$lib/features/errors/constants/index.ts';
+  import { isInjectedScriptError } from '#lib/features/errors/_internal/isInjectedScriptError.ts';
+  import { EXTENSION_PROTOCOLS } from '#lib/features/errors/constants/index.ts';
   import type { Snippet } from 'svelte';
 
   const { failed, children }: { failed: Snippet; children: Snippet } = $props();

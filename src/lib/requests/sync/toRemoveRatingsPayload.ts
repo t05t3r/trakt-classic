@@ -1,4 +1,4 @@
-import type { TargetMediaType } from '$lib/requests/models/TargetMediaType.ts';
+import type { TargetMediaType } from '#lib/requests/models/TargetMediaType.ts';
 import type { RemoveRatingsParams } from '@trakt/api';
 
 export function toRemoveRatingsPayload(

@@ -1,6 +1,6 @@
 import { browser } from '$app/environment';
 import { navigating } from '$app/state';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
 type NavigationStep = () => Promise<void> | undefined;
 

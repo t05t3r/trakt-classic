@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useEpisode } from '$lib/features/summary/stores/useEpisode.ts';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useEpisode } from '#lib/features/summary/stores/useEpisode.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import type { EpisodePageProps } from './_internal/EpisodePageProps.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
   import { toEpisodeStatsRows } from './_internal/toEpisodeStatsRows.ts';

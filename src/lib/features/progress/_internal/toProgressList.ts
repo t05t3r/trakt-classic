@@ -1,7 +1,7 @@
-import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-import { isPositiveIntegerText } from '$lib/utils/number/isPositiveIntegerText.ts';
-import { isTraktSlug } from '$lib/utils/url/isTraktSlug.ts';
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
+import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+import { isPositiveIntegerText } from '#lib/utils/number/isPositiveIntegerText.ts';
+import { isTraktSlug } from '#lib/utils/url/isTraktSlug.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
 
 const BUILT_INS: ReadonlyMap<string, ProgressListFilter> = new Map([
   [`${SIGNED_IN_ALIAS}/watchlist`, 'watchlist'],

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
   import { DropdownMenu } from 'bits-ui';
   import type { MenuItemShellProps } from './_internal/MenuItemShellProps.ts';
 
@@ -35,7 +35,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   :global(.trakt-menu-item) {
     cursor: pointer;

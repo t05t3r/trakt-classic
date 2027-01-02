@@ -1,4 +1,4 @@
-import type { WatchedMovie } from '$lib/features/auth/queries/currentUserWatchedMoviesQuery.ts';
+import type { WatchedMovie } from '#lib/features/auth/queries/currentUserWatchedMoviesQuery.ts';
 
 export const WatchedMoviesMappedMock: WatchedMovie[] = [
   {

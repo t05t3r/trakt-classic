@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import { toCertificationText } from './_internal/toCertificationText.ts';
 
   const { certification }: { certification: string } = $props();
@@ -15,7 +15,7 @@
 >{certification}</span>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-certification {
     @include outlined-label-box;

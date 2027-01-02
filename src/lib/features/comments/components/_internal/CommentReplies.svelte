@@ -1,10 +1,10 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import StatusFrame from '$lib/components/feedback/StatusFrame.svelte';
-  import { useCommentForms } from '$lib/features/comments/commentForms.ts';
-  import { useCommentReplies } from '$lib/features/comments/stores/useCommentReplies.ts';
-  import { useReplyDelete } from '$lib/features/comments/stores/useReplyDelete.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import StatusFrame from '#lib/components/feedback/StatusFrame.svelte';
+  import { useCommentForms } from '#lib/features/comments/commentForms.ts';
+  import { useCommentReplies } from '#lib/features/comments/stores/useCommentReplies.ts';
+  import { useReplyDelete } from '#lib/features/comments/stores/useReplyDelete.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import CommentCard from '../CommentCard.svelte';
   import CommentForm from '../CommentForm.svelte';
   import type { CommentRepliesProps } from './CommentRepliesProps.ts';
@@ -55,7 +55,7 @@
 </StatusFrame>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .comment-replies-list {
     margin: var(--ni-0);

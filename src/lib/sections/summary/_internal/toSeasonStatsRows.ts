@@ -1,7 +1,7 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
-import type { StatsRow } from '$lib/sections/summary/StatsRow.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import type { StatsRow } from '#lib/sections/summary/StatsRow.ts';
 import { toDateOnNetworkValues } from './toDateOnNetworkValues.ts';
 import { toMediaMetaRows } from './toMediaMetaRows.ts';
 import { toRuntimeValues } from './toRuntimeValues.ts';

@@ -1,12 +1,12 @@
-import { toListLinks } from '$lib/features/lists/toListLinks.ts';
-import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-import type { MediaSearchHit } from '$lib/requests/queries/search/searchMediaQuery.ts';
-import { countText } from '$lib/utils/formatting/number/countText.ts';
-import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
-import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+import { toListLinks } from '#lib/features/lists/toListLinks.ts';
+import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+import type { MediaSearchHit } from '#lib/requests/queries/search/searchMediaQuery.ts';
+import { countText } from '#lib/utils/formatting/number/countText.ts';
+import { toTranslatedGenre } from '#lib/utils/formatting/string/toTranslatedGenre.ts';
+import { toDisplayableName } from '#lib/utils/profile/toDisplayableName.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import type { SearchSuggestion } from '../SearchSuggestion.ts';
 import { toPersonChips } from '../toPersonChips.ts';
 

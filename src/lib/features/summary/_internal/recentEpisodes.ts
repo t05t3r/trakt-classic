@@ -1,5 +1,5 @@
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import type { ShowProgressDetail } from '$lib/requests/models/ShowProgressDetail.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import type { ShowProgressDetail } from '#lib/requests/models/ShowProgressDetail.ts';
 import { RECENT_EPISODES_CARD_COUNT } from './RECENT_EPISODES_CARD_COUNT.ts';
 
 export type RecentEpisodes = {

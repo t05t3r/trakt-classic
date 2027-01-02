@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { Locale } from '$lib/paraglide/runtime.js';
-import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { Locale } from '#lib/paraglide/runtime.js';
+import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
 import { differenceInYears } from 'date-fns/differenceInYears';
 
 type ToLifeChipParams = {

@@ -1,8 +1,8 @@
-import type { UserDropped } from '$lib/features/auth/stores/useUser.ts';
-import type { PendingDropLookup } from '$lib/features/media-actions/stores/usePendingDrops.ts';
-import { DEVS_WATCHED_PROGRESS } from '$mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
-import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
-import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
+import type { UserDropped } from '#lib/features/auth/stores/useUser.ts';
+import type { PendingDropLookup } from '#lib/features/media-actions/stores/usePendingDrops.ts';
+import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { DROPPED_AT } from '#mocks/data/users/DROPPED_AT.ts';
 import { describe, expect, it } from 'vitest';
 import { partitionByDropped } from './partitionByDropped.ts';
 

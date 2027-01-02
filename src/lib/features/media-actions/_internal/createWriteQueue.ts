@@ -1,9 +1,9 @@
-import { WriteError } from '$lib/features/media-actions/WriteError.ts';
-import { DEFAULT_RETRY_AFTER_SECONDS } from '$lib/utils/requests/DEFAULT_RETRY_AFTER_SECONDS.ts';
-import { MAX_RETRY_AFTER_SECONDS } from '$lib/utils/requests/MAX_RETRY_AFTER_SECONDS.ts';
-import { parseRetryAfter } from '$lib/utils/requests/parseRetryAfter.ts';
-import { RATE_LIMITED } from '$lib/utils/requests/RATE_LIMITED.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { WriteError } from '#lib/features/media-actions/WriteError.ts';
+import { DEFAULT_RETRY_AFTER_SECONDS } from '#lib/utils/requests/DEFAULT_RETRY_AFTER_SECONDS.ts';
+import { MAX_RETRY_AFTER_SECONDS } from '#lib/utils/requests/MAX_RETRY_AFTER_SECONDS.ts';
+import { parseRetryAfter } from '#lib/utils/requests/parseRetryAfter.ts';
+import { RATE_LIMITED } from '#lib/utils/requests/RATE_LIMITED.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type { Observable } from 'rxjs';
 import { WRITE_ATTEMPT_TIMEOUT_MS } from './WRITE_ATTEMPT_TIMEOUT_MS.ts';
 import { WRITE_GAP_MS } from './WRITE_GAP_MS.ts';

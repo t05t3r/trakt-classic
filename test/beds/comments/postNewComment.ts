@@ -1,6 +1,6 @@
-import { COMMENTS_URL } from '$mocks/data/comments/COMMENTS_URL.ts';
-import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
-import { recordBodies } from '$test/beds/request/recordBodies.ts';
+import { COMMENTS_URL } from '#mocks/data/comments/COMMENTS_URL.ts';
+import { waitForEnabled } from '#test/beds/buttons/waitForEnabled.ts';
+import { recordBodies } from '#test/beds/request/recordBodies.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { expect } from 'vitest';
 import { answerNewComment } from './answerNewComment.ts';

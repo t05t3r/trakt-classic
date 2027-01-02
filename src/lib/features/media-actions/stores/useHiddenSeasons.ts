@@ -1,13 +1,13 @@
-import { ConfirmationType } from '$lib/features/confirmation/models/ConfirmationType.ts';
-import { useConfirm } from '$lib/features/confirmation/useConfirm.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { Season } from '$lib/requests/models/Season.ts';
-import type { SeasonRef } from '$lib/requests/models/ShowProgressDetail.ts';
-import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
-import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
-import { hideRequest } from '$lib/requests/queries/users/hideRequest.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+import { ConfirmationType } from '#lib/features/confirmation/models/ConfirmationType.ts';
+import { useConfirm } from '#lib/features/confirmation/useConfirm.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { SeasonRef } from '#lib/requests/models/ShowProgressDetail.ts';
+import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
+import { showSeasonsQuery } from '#lib/requests/queries/shows/showSeasonsQuery.ts';
+import { hideRequest } from '#lib/requests/queries/users/hideRequest.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import {
   combineLatest,
   firstValueFrom,

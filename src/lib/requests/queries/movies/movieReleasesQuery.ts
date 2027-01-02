@@ -1,7 +1,7 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { parseDateOnly } from '$lib/utils/date/parseDateOnly.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { z } from 'zod';
 
 type MovieReleasesParams = { slug: string } & ApiParams;

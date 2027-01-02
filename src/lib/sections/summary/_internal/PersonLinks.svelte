@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { shareLink } from '$lib/features/share/shareLink.ts';
-  import type { Person } from '$lib/requests/models/Person.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { shareLink } from '#lib/features/share/shareLink.ts';
+  import type { Person } from '#lib/requests/models/Person.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import type { Icon } from '@tabler/icons-svelte';
   import IconBarcode from '@tabler/icons-svelte/icons/barcode';
   import IconBrandInstagram from '@tabler/icons-svelte/icons/brand-instagram';
@@ -93,7 +93,7 @@
 </ul>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-person-links {
     display: grid;

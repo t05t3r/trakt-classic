@@ -1,4 +1,4 @@
-import type { CalendarPageProps } from '$lib/sections/calendar/CalendarPageProps.ts';
+import type { CalendarPageProps } from '#lib/sections/calendar/CalendarPageProps.ts';
 import { error } from '@sveltejs/kit';
 import type { LayoutLoad } from './$types';
 

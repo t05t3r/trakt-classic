@@ -1,7 +1,7 @@
-import HintHost from '$lib/components/tooltip/HintHost.svelte';
-import { renderInDialog } from '$test/beds/dialogs/renderInDialog.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import HintHost from '#lib/components/tooltip/HintHost.svelte';
+import { renderInDialog } from '#test/beds/dialogs/renderInDialog.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

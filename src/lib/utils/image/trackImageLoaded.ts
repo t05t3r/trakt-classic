@@ -1,4 +1,4 @@
-import { isHydrated } from '$lib/utils/hydration/hydration.ts';
+import { isHydrated } from '#lib/utils/hydration/hydration.ts';
 import type { Attachment } from 'svelte/attachments';
 
 type TrackImageLoadedProps = {

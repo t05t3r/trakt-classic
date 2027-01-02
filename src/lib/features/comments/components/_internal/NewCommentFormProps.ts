@@ -1,5 +1,5 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 
 export type NewCommentFormProps = {
   title: TitleAddress;

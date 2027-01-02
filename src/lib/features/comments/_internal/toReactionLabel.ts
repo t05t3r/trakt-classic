@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 
 const REACTION_LABELS: Readonly<Record<ReactionType, () => string>> = {
   like: m.text_reaction_like,

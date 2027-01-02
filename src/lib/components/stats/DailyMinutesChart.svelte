@@ -1,15 +1,15 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import HumanizedMinutes from './HumanizedMinutes.svelte';
-  import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
   import {
     type Count,
     type CountUnit,
     countText,
-  } from '$lib/utils/formatting/number/countText.ts';
-  import { ratio } from '$lib/utils/number/ratio.ts';
+  } from '#lib/utils/formatting/number/countText.ts';
+  import { ratio } from '#lib/utils/number/ratio.ts';
   import type { Attachment } from 'svelte/attachments';
   import type {
     ChartDay,
@@ -176,7 +176,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-daily-minutes-chart {
     display: flex;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { splitBold } from "$lib/utils/string/splitBold.ts";
+  import { splitBold } from "#lib/utils/string/splitBold.ts";
 
   const { message }: { message: string } = $props();
 

@@ -1,4 +1,4 @@
-import { withKnownGenres } from '$lib/requests/_internal/withKnownGenres.ts';
+import { withKnownGenres } from '#lib/requests/_internal/withKnownGenres.ts';
 import { movieResponseSchema, showResponseSchema } from '@trakt/api';
 import { z } from 'zod';
 

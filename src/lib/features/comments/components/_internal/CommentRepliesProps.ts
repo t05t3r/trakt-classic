@@ -1,6 +1,6 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { CommentFacts } from '$lib/features/comments/stores/useCommentFacts.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { CommentFacts } from '#lib/features/comments/stores/useCommentFacts.ts';
 
 export type CommentRepliesProps = {
   // The comment replied to.

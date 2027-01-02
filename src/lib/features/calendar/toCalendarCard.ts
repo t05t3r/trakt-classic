@@ -1,12 +1,12 @@
-import type { MediaFanartCardProps } from '$lib/features/media-card/components/MediaFanartCardProps.ts';
+import type { MediaFanartCardProps } from '#lib/features/media-card/components/MediaFanartCardProps.ts';
 import {
   type MediaCard,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
-import { toMediaFanart } from '$lib/features/media-card/toMediaFanart.ts';
-import type { CalendarEntry } from '$lib/requests/models/CalendarEntry.ts';
-import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
+import { toMediaFanart } from '#lib/features/media-card/toMediaFanart.ts';
+import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
+import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
 
 export type CalendarCardData = MediaCard<'movie' | 'episode'> & {
   fanart: MediaFanartCardProps['fanart'];

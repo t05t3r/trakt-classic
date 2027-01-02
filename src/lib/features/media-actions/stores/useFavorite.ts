@@ -1,10 +1,10 @@
-import { currentUserFavoritesQuery } from '$lib/features/auth/queries/currentUserFavoritesQuery.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import { addToFavoritesRequest } from '$lib/requests/sync/addToFavoritesRequest.ts';
-import { removeFromFavoritesRequest } from '$lib/requests/sync/removeFromFavoritesRequest.ts';
-import { toBulkPayload } from '$lib/requests/sync/toBulkPayload.ts';
+import { currentUserFavoritesQuery } from '#lib/features/auth/queries/currentUserFavoritesQuery.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import { addToFavoritesRequest } from '#lib/requests/sync/addToFavoritesRequest.ts';
+import { removeFromFavoritesRequest } from '#lib/requests/sync/removeFromFavoritesRequest.ts';
+import { toBulkPayload } from '#lib/requests/sync/toBulkPayload.ts';
 import { map } from 'rxjs';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { withPendingOverride } from '../_internal/withPendingOverride.ts';

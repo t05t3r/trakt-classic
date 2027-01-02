@@ -1,8 +1,8 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { SeeMoreLinkProps } from '$lib/components/headers/SeeMoreLinkProps.ts';
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { SeeMoreLinkProps } from '#lib/components/headers/SeeMoreLinkProps.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 
 export type CommentsBlockProps = {
   // How many comments the title has in every language, empty at none.

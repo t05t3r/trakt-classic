@@ -1,16 +1,16 @@
 <script lang="ts">
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import DateTimePopover from '$lib/components/forms/DateTimePopover.svelte';
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useDrop } from '$lib/features/media-actions/stores/useDrop.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
-  import { createPressHold } from '$lib/utils/focus/createPressHold.ts';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import DateTimePopover from '#lib/components/forms/DateTimePopover.svelte';
+  import { INERT_TRIGGER_PROPS } from '#lib/components/menus/INERT_TRIGGER_PROPS.ts';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useDrop } from '#lib/features/media-actions/stores/useDrop.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
+  import { createPressHold } from '#lib/utils/focus/createPressHold.ts';
+  import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
   import IconPlayerTrackPrev from '@tabler/icons-svelte/icons/player-track-prev';
   import type { Attachment } from 'svelte/attachments';
@@ -176,7 +176,7 @@
 />
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-drop-menu {
     @include inline-icon-control(var(--icon-size-inline));

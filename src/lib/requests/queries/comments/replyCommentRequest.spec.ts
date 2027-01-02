@@ -1,5 +1,5 @@
-import { COMMENT_REPLIES_URL } from '$mocks/data/comments/COMMENT_REPLIES_URL.ts';
-import { describeCommentWriteRequest } from '$test/beds/request/describeCommentWriteRequest.ts';
+import { COMMENT_REPLIES_URL } from '#mocks/data/comments/COMMENT_REPLIES_URL.ts';
+import { describeCommentWriteRequest } from '#test/beds/request/describeCommentWriteRequest.ts';
 import { replyCommentRequest } from './replyCommentRequest.ts';
 
 const BODY = { comment: 'I could not agree more.', spoiler: false };

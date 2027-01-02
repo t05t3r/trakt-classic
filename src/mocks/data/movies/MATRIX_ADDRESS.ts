@@ -1,4 +1,4 @@
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 
 export const MATRIX_ADDRESS = {
   type: 'movie',

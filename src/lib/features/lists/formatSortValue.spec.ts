@@ -1,9 +1,9 @@
-import type { SortBy } from '$lib/models/SortBy.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { FavoritedMoviesMappedMock } from '$mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
-import { FavoritedShowsMappedMock } from '$mocks/data/users/mapped/FavoritedShowsMappedMock.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
+import type { SortBy } from '#lib/models/SortBy.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { FavoritedMoviesMappedMock } from '#mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
+import { FavoritedShowsMappedMock } from '#mocks/data/users/mapped/FavoritedShowsMappedMock.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { describe, expect, it } from 'vitest';
 import { formatSortValue, type FormattedSortValue } from './formatSortValue.ts';
 import type { ListEntry } from './ListEntry.ts';

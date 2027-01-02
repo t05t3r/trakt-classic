@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
-import { nextFrame } from '$test/beds/promise/nextFrame.ts';
+import { nextFrame } from '#test/beds/promise/nextFrame.ts';
 
 export async function openMenuFromKeyboard(
   trigger: HTMLElement,

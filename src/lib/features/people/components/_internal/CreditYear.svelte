@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toPeriodColors } from '$lib/features/people/creditPeriods.ts';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toPeriodColors } from '#lib/features/people/creditPeriods.ts';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
   import type { CreditYearProps } from './CreditYearProps.ts';
 
   const { year, count, children }: CreditYearProps = $props();
@@ -20,7 +20,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-credit-year {
     display: flex;

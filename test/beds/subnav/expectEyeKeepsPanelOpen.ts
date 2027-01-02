@@ -1,8 +1,8 @@
-import { controlledBy } from '$test/beds/dom/controlledBy.ts';
-import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
-import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { expectOneReplace } from '$test/beds/url/expectOneReplace.ts';
+import { controlledBy } from '#test/beds/dom/controlledBy.ts';
+import { openEyeMenu } from '#test/beds/menus/openEyeMenu.ts';
+import { pressMenuCheckbox } from '#test/beds/menus/pressMenuCheckbox.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { expectOneReplace } from '#test/beds/url/expectOneReplace.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';

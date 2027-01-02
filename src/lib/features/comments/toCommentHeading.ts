@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import { toCommentAuthorName } from './toCommentAuthorName.ts';
 
 // What names a comment: its kind and its author.

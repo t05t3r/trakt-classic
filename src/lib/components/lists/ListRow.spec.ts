@@ -1,7 +1,7 @@
-import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
-import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
-import { follows } from '$test/beds/dom/follows.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '#mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { buttonSnippet } from '#test/beds/buttons/buttonSnippet.ts';
+import { follows } from '#test/beds/dom/follows.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it } from 'vitest';

@@ -2,10 +2,10 @@ import {
   type MediaCard,
   type MediaCardInput,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
-import type { EpisodeType } from '$lib/requests/models/EpisodeType.ts';
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
+import type { EpisodeType } from '#lib/requests/models/EpisodeType.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import type { MediaEntry } from '#lib/requests/models/MediaEntry.ts';
 import { toCardInput } from './_internal/toCardInput.ts';
 import { toEpisodeScreenshot } from './toEpisodeScreenshot.ts';
 import { toListItemPoster } from './toListItemPoster.ts';

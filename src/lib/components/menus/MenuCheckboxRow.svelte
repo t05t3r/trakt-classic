@@ -1,5 +1,5 @@
 <script lang="ts">
-  import PendingSpinner from '$lib/components/feedback/PendingSpinner.svelte';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
   import IconCheck from '@tabler/icons-svelte/icons/check';
   import MenuRow from './MenuRow.svelte';
   import type { MenuCheckboxRowProps } from './_internal/MenuCheckboxRowProps.ts';
@@ -48,7 +48,7 @@
 </button>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-menu-checkbox-row {
     @include button-reset;

@@ -1,7 +1,7 @@
-import type { SortBy } from '$lib/models/SortBy.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
-import { setTimeZone } from '$test/beds/date/setTimeZone.ts';
+import type { SortBy } from '#lib/models/SortBy.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
+import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { formatSortValue } from '../formatSortValue.ts';

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
-  import { holdPressedFocus } from '$lib/utils/focus/holdPressedFocus.ts';
-  import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
+  import { holdPressedFocus } from '#lib/utils/focus/holdPressedFocus.ts';
+  import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
   import { toCommentLanguageLabel } from '../toCommentLanguageLabel.ts';
 
   const { language, fallback }: {
@@ -42,7 +42,7 @@
 </EmptyState>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .comments-empty-link {
     @include box-action;

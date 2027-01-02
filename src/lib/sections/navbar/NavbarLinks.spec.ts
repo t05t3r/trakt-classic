@@ -1,8 +1,8 @@
-import { TOP_NAV_LINKS } from '$mocks/data/navigation/TOP_NAV_LINKS.ts';
+import { TOP_NAV_LINKS } from '#mocks/data/navigation/TOP_NAV_LINKS.ts';
 import { page } from '$app/state';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import { openAt } from '$test/beds/url/openAt.ts';
+import { openAt } from '#test/beds/url/openAt.ts';
 import NavbarLinks from './NavbarLinks.svelte';
 
 const renderAt = (pathname: string, error: App.Error | null = null) => {

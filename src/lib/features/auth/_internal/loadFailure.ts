@@ -1,4 +1,4 @@
-import { hasFetchStatus } from '$lib/features/query/hasFetchStatus.ts';
+import { hasFetchStatus } from '#lib/features/query/hasFetchStatus.ts';
 import { distinctUntilChanged, type OperatorFunction, pipe, scan } from 'rxjs';
 
 export type LoadResult = Readonly<{

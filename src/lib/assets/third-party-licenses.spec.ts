@@ -1,5 +1,5 @@
 import tablerLicense from '/node_modules/@tabler/icons-svelte/LICENSE?raw';
-import notice from '$static/third-party-licenses.txt?raw';
+import notice from '#static/third-party-licenses.txt?raw';
 import { describe, expect, it } from 'vitest';
 
 describe('asset: third-party-licenses.txt', () => {

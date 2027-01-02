@@ -1,4 +1,4 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import type { CommentReportRequest } from '@trakt/api';
 
 type ReportReasonChoice = {

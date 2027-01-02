@@ -1,6 +1,6 @@
-import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
-import { urlAt } from '$test/beds/url/urlAt.ts';
+import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+import { urlAt } from '#test/beds/url/urlAt.ts';
 import { describe, expect, it } from 'vitest';
 import { toProgressList } from './toProgressList.ts';
 

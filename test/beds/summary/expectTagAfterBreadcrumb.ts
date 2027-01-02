@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { follows } from '$test/beds/dom/follows.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { follows } from '#test/beds/dom/follows.ts';
 import { within } from '@testing-library/svelte';
 import { expect } from 'vitest';
 

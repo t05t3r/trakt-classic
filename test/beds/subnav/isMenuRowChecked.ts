@@ -1,4 +1,4 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 
 // True while the menu row in `scope` takes the colour of a checked row; throws
 // with no row, so a row that is not checked must exist.

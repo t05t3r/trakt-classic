@@ -1,40 +1,40 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { toListItemCover } from '$lib/features/media-card/toListItemCover.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import {
   type MediaCard,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
 import {
   type ActivityHistory,
   activityHistoryQuery,
-} from '$lib/requests/queries/users/activityHistoryQuery.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-import { HISTORY_PAGE_SIZE } from '$lib/utils/HISTORY_PAGE_SIZE.ts';
-import { DEVS_CARD } from '$mocks/data/media-card/DEVS_CARD.ts';
-import { DEVS_ID_MOVIE_CARD } from '$mocks/data/media-card/DEVS_ID_MOVIE_CARD.ts';
-import { WATCHLIST_URL } from '$mocks/data/sync/WATCHLIST_URL.ts';
-import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
-import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
-import { ActivityHistoryMappedMock } from '$mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
-import { ActivityHistoryResponseMock } from '$mocks/data/users/response/ActivityHistoryResponseMock.ts';
-import { kindsOf } from '$test/beds/query/kindsOf.ts';
-import { nextOf } from '$test/beds/query/nextOf.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { failOnce } from '$test/beds/request/failOnce.ts';
-import type { PagedResponseParams } from '$test/beds/request/pagedResponse.ts';
-import { servePaged } from '$test/beds/request/servePaged.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
-import { readingOf } from '$test/beds/store/readingOf.ts';
-import { renderSettledHistory } from '$test/beds/store/renderSettledHistory.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { statusOf } from '$test/beds/store/statusOf.ts';
-import { valueObservable } from '$test/beds/store/valueObservable.ts';
+} from '#lib/requests/queries/users/activityHistoryQuery.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
+import { HISTORY_PAGE_SIZE } from '#lib/utils/HISTORY_PAGE_SIZE.ts';
+import { DEVS_CARD } from '#mocks/data/media-card/DEVS_CARD.ts';
+import { DEVS_ID_MOVIE_CARD } from '#mocks/data/media-card/DEVS_ID_MOVIE_CARD.ts';
+import { WATCHLIST_URL } from '#mocks/data/sync/WATCHLIST_URL.ts';
+import { DROPPED_AT } from '#mocks/data/users/DROPPED_AT.ts';
+import { HISTORY_URL } from '#mocks/data/users/HISTORY_URL.ts';
+import { ActivityHistoryMappedMock } from '#mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
+import { ActivityHistoryResponseMock } from '#mocks/data/users/response/ActivityHistoryResponseMock.ts';
+import { kindsOf } from '#test/beds/query/kindsOf.ts';
+import { nextOf } from '#test/beds/query/nextOf.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { failOnce } from '#test/beds/request/failOnce.ts';
+import type { PagedResponseParams } from '#test/beds/request/pagedResponse.ts';
+import { servePaged } from '#test/beds/request/servePaged.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
+import { readingOf } from '#test/beds/store/readingOf.ts';
+import { renderSettledHistory } from '#test/beds/store/renderSettledHistory.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { statusOf } from '#test/beds/store/statusOf.ts';
+import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { waitFor } from '@testing-library/svelte';
 import type { Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';

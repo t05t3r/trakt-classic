@@ -1,4 +1,4 @@
-import { SPECIALS } from '$lib/utils/media/SPECIALS.ts';
+import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 import { describe, expect, it } from 'vitest';
 import { episodeLabel } from './episodeLabel.ts';
 

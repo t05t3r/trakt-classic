@@ -1,4 +1,4 @@
-import type { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
+import type { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 
 type IntrinsicSize = Readonly<{ width: number; height: number }>;
 

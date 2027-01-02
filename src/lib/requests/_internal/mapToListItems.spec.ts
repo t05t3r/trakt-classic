@@ -1,9 +1,9 @@
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
-import { WatchlistPreviewMappedMock } from '$mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
-import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
-import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
-import { WATCHLIST_SHOW_ROW } from '$mocks/data/sync/WATCHLIST_SHOW_ROW.ts';
-import { UnairedSeasonWatchlistResponseMock } from '$mocks/data/users/response/UnairedSeasonWatchlistResponseMock.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
+import { WatchlistPreviewMappedMock } from '#mocks/data/sync/mapped/WatchlistPreviewMappedMock.ts';
+import { WatchlistPreviewResponseMock } from '#mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { WATCHLIST_MOVIE_ROW } from '#mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
+import { WATCHLIST_SHOW_ROW } from '#mocks/data/sync/WATCHLIST_SHOW_ROW.ts';
+import { UnairedSeasonWatchlistResponseMock } from '#mocks/data/users/response/UnairedSeasonWatchlistResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToListItems } from './mapToListItems.ts';
 

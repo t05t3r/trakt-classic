@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { NavItem } from '$lib/features/navigation/topNavItems.ts';
-  import NavMenu from '$lib/sections/navbar/_internal/NavMenu.svelte';
+  import type { NavItem } from '#lib/features/navigation/topNavItems.ts';
+  import NavMenu from '#lib/sections/navbar/_internal/NavMenu.svelte';
 
   type ProfileKey = 'history' | 'lists';
 

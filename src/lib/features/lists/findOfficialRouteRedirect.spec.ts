@@ -1,8 +1,8 @@
-import { FOREIGN_LIST_PAGE_PATH } from '$mocks/data/lists/FOREIGN_LIST_PAGE_PATH.ts';
-import { ForeignListSummaryMappedMock } from '$mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
-import { OFFICIAL_LIST } from '$mocks/data/lists/OFFICIAL_LIST.ts';
-import { OFFICIAL_LIST_PAGE_PATH } from '$mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
-import { OwnerlessListSummaryMappedMock } from '$mocks/data/lists/mapped/OwnerlessListSummaryMappedMock.ts';
+import { FOREIGN_LIST_PAGE_PATH } from '#mocks/data/lists/FOREIGN_LIST_PAGE_PATH.ts';
+import { ForeignListSummaryMappedMock } from '#mocks/data/lists/mapped/ForeignListSummaryMappedMock.ts';
+import { OFFICIAL_LIST } from '#mocks/data/lists/OFFICIAL_LIST.ts';
+import { OFFICIAL_LIST_PAGE_PATH } from '#mocks/data/lists/OFFICIAL_LIST_PAGE_PATH.ts';
+import { OwnerlessListSummaryMappedMock } from '#mocks/data/lists/mapped/OwnerlessListSummaryMappedMock.ts';
 import { describe, expect, it, vi } from 'vitest';
 import { findOfficialRouteRedirect } from './findOfficialRouteRedirect.ts';
 

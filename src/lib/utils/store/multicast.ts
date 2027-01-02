@@ -1,4 +1,4 @@
-import { time } from '$lib/utils/timing/time.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { type OperatorFunction, ReplaySubject, share, timer } from 'rxjs';
 
 const DEFAULT_GRACE_MS = time.seconds(1);

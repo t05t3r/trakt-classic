@@ -1,4 +1,4 @@
-import type { CommentFormTarget } from '$lib/features/comments/commentForms.ts';
+import type { CommentFormTarget } from '#lib/features/comments/commentForms.ts';
 import type { CommentFormProps } from './CommentFormProps.ts';
 
 /** The form a target opens, by the comment it stands on. */

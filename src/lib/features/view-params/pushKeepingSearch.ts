@@ -1,9 +1,9 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
-import { queueNavigation } from '$lib/features/view-params/queueNavigation.svelte.ts';
-import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
-import type { SearchParamWrite } from '$lib/utils/url/withSearchParams.ts';
+import { queueNavigation } from '#lib/features/view-params/queueNavigation.svelte.ts';
+import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
+import type { SearchParamWrite } from '#lib/utils/url/withSearchParams.ts';
 
 type Path = `/${string}`;
 

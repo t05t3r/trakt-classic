@@ -1,36 +1,36 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
 import {
   type UserDropped,
   useUser,
-} from '$lib/features/auth/stores/useUser.ts';
+} from '#lib/features/auth/stores/useUser.ts';
 import {
   type EyeReading,
   useEyeJudge,
-} from '$lib/features/filters/stores/useEyeJudge.ts';
+} from '#lib/features/filters/stores/useEyeJudge.ts';
 import {
   toWatchedCards,
   type WatchedCard,
-} from '$lib/features/filters/toWatchedCards.ts';
-import { countWatched } from '$lib/features/media-actions/countWatched.ts';
+} from '#lib/features/filters/toWatchedCards.ts';
+import { countWatched } from '#lib/features/media-actions/countWatched.ts';
 import {
   type FavoritedInput,
   toFavoritedInput,
-} from '$lib/features/media-card/toFavoritedInput.ts';
+} from '#lib/features/media-card/toFavoritedInput.ts';
 import {
   type MediaCard,
   toMediaCard,
-} from '$lib/features/media-card/toMediaCard.ts';
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { WatchedCount } from '$lib/models/WatchedCount.ts';
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
-import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
+} from '#lib/features/media-card/toMediaCard.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { WatchedCount } from '#lib/models/WatchedCount.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
+import { matchesTerm } from '#lib/utils/string/matchesTerm.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 import type { CreditSortBy } from '../CREDIT_SORT.ts';
 import { NO_PERIOD, toPeriodValue } from '../creditPeriods.ts';

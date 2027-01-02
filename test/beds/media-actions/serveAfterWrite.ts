@@ -1,5 +1,5 @@
-import { SYNC_HISTORY_URL } from '$mocks/data/sync/SYNC_HISTORY_URL.ts';
-import { server } from '$mocks/server.ts';
+import { SYNC_HISTORY_URL } from '#mocks/data/sync/SYNC_HISTORY_URL.ts';
+import { server } from '#mocks/server.ts';
 import { http, HttpResponse } from 'msw';
 
 type ServeAfterWriteParams = {

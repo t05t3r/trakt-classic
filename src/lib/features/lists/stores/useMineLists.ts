@@ -1,10 +1,10 @@
-import type { NeverEmptyStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toUnsettledStatus } from '$lib/features/query/toUnsettledStatus.ts';
-import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
-import type { TargetId } from '$lib/requests/models/TargetId.ts';
-import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
-import { toPersonalListRef } from '$lib/requests/toPersonalListRef.ts';
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
+import type { NeverEmptyStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toUnsettledStatus } from '#lib/features/query/toUnsettledStatus.ts';
+import { useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
+import type { TargetId } from '#lib/requests/models/TargetId.ts';
+import { listItemIdsQuery } from '#lib/requests/queries/lists/listItemIdsQuery.ts';
+import { toPersonalListRef } from '#lib/requests/toPersonalListRef.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
 import { combineLatest, map, type Observable, of } from 'rxjs';
 
 type MineListsParams = {

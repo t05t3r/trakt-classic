@@ -1,12 +1,12 @@
 <script lang="ts">
-  import ChoiceMenu from '$lib/components/menus/ChoiceMenu.svelte';
-  import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import SearchField from '$lib/features/search/components/SearchField.svelte';
-  import { SEARCH_TYPE_LABELS } from '$lib/features/search/SEARCH_TYPE_LABELS.ts';
-  import { SearchTypeSchema } from '$lib/requests/models/SearchType.ts';
-  import SidenavFrame from '$lib/sections/sidenav/SidenavFrame.svelte';
-  import { countText } from '$lib/utils/formatting/number/countText.ts';
+  import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
+  import { toChoices } from '#lib/components/menus/toChoices.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import SearchField from '#lib/features/search/components/SearchField.svelte';
+  import { SEARCH_TYPE_LABELS } from '#lib/features/search/SEARCH_TYPE_LABELS.ts';
+  import { SearchTypeSchema } from '#lib/requests/models/SearchType.ts';
+  import SidenavFrame from '#lib/sections/sidenav/SidenavFrame.svelte';
+  import { countText } from '#lib/utils/formatting/number/countText.ts';
   import RecentSearches from './RecentSearches.svelte';
   import type { SearchFrameProps } from './SearchFrameProps.ts';
 
@@ -74,7 +74,7 @@
 />
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   // The type menu shows the type, so only the section's heading names it again.
   .search-section-name {

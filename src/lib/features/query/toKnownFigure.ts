@@ -1,7 +1,7 @@
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
 
 // Undefined while the data may still land; null once the read failed.
 export function toKnownFigure<E, F>(

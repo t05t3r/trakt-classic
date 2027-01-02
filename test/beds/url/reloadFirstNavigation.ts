@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation';
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { startNavigation } from '$test/beds/url/startNavigation.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { startNavigation } from '#test/beds/url/startNavigation.ts';
 import { onTestFinished, vi } from 'vitest';
 
 // The first navigation reloads the page: it stays shown, and neither it nor its goto settles.

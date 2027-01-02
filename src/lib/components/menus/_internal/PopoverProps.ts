@@ -1,4 +1,4 @@
-import type { TriggerSnippet } from '$lib/components/menus/TriggerSnippet.ts';
+import type { TriggerSnippet } from '#lib/components/menus/TriggerSnippet.ts';
 import type { Snippet } from 'svelte';
 
 type PopoverBaseProps = {

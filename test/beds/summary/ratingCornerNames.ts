@@ -1,4 +1,4 @@
-import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { ariaLabelsOf } from '#test/beds/dom/ariaLabelsOf.ts';
 import { screen } from '@testing-library/svelte';
 
 export function ratingCornerNames(): ReadonlyArray<string | null> {

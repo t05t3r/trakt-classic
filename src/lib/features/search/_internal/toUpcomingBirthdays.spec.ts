@@ -1,5 +1,5 @@
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-import { HUGH_GRANT } from '$mocks/data/search/HUGH_GRANT.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+import { HUGH_GRANT } from '#mocks/data/search/HUGH_GRANT.ts';
 import { describe, expect, it } from 'vitest';
 import { toUpcomingBirthdays } from './toUpcomingBirthdays.ts';
 

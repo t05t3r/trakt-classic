@@ -1,11 +1,11 @@
 import { page } from '$app/state';
-import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
+import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import {
   type CommentLanguage,
   CommentLanguageSchema,
-} from '$lib/requests/models/CommentLanguage.ts';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+} from '#lib/requests/models/CommentLanguage.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import {
   BehaviorSubject,
   combineLatest,

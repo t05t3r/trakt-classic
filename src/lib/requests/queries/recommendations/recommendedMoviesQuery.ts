@@ -1,19 +1,19 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { getGlobalFilterDependencies } from '$lib/requests/_internal/getGlobalFilterDependencies.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { LimitParams } from '$lib/requests/models/LimitParams.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { getGlobalFilterDependencies } from '#lib/requests/_internal/getGlobalFilterDependencies.ts';
+import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
+import type { FilterParams } from '#lib/requests/models/FilterParams.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { LimitParams } from '#lib/requests/models/LimitParams.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { z } from 'zod';
-import { getRecommendedSearchParams } from '$lib/requests/_internal/getRecommendedSearchParams.ts';
-import { MOVIE_DISCOVER_INVALIDATIONS } from '$lib/requests/_internal/MOVIE_DISCOVER_INVALIDATIONS.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { mapToRecommendationSource } from '$lib/requests/_internal/mapToRecommendationSource.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
-import { RecommendationSourceSchema } from '$lib/requests/models/RecommendationSource.ts';
-import { RecommendationsMovieResponseSchema } from '$lib/requests/models/RecommendationsResponse.ts';
+import { getRecommendedSearchParams } from '#lib/requests/_internal/getRecommendedSearchParams.ts';
+import { MOVIE_DISCOVER_INVALIDATIONS } from '#lib/requests/_internal/MOVIE_DISCOVER_INVALIDATIONS.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { mapToRecommendationSource } from '#lib/requests/_internal/mapToRecommendationSource.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
+import { RecommendationSourceSchema } from '#lib/requests/models/RecommendationSource.ts';
+import { RecommendationsMovieResponseSchema } from '#lib/requests/models/RecommendationsResponse.ts';
 
 const RecommendedMovieSchema = MovieEntrySchema.extend({
   sources: z.array(RecommendationSourceSchema),

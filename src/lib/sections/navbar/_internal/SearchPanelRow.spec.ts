@@ -1,6 +1,6 @@
-import type { SearchSuggestion } from '$lib/features/search/SearchSuggestion.ts';
-import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import type { SearchSuggestion } from '#lib/features/search/SearchSuggestion.ts';
+import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { fireEvent, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import SearchPanelRow from './SearchPanelRow.svelte';

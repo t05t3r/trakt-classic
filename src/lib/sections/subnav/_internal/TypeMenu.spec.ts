@@ -1,5 +1,5 @@
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { openMenuByClick } from '#test/beds/menus/openMenuByClick.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { render, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import TypeMenu from './TypeMenu.svelte';

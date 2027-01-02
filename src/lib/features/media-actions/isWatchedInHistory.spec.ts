@@ -1,13 +1,13 @@
-import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
-import { DEVS_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
-import { HERETIC_ACTIONS_TARGET } from '$mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
-import { MATRIX_ACTIONS_TARGET } from '$mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
-import { SILO } from '$mocks/data/media-actions/SILO.ts';
-import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
-import { SILO_EPISODE_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
-import { SILO_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
-import { USER_HISTORY } from '$mocks/data/users/USER_HISTORY.ts';
-import { seasonOf } from '$test/beds/media-actions/seasonOf.ts';
+import { DEVS } from '#mocks/data/media-actions/DEVS.ts';
+import { DEVS_ACTIONS_TARGET } from '#mocks/data/media-actions/DEVS_ACTIONS_TARGET.ts';
+import { HERETIC_ACTIONS_TARGET } from '#mocks/data/media-actions/HERETIC_ACTIONS_TARGET.ts';
+import { MATRIX_ACTIONS_TARGET } from '#mocks/data/media-actions/MATRIX_ACTIONS_TARGET.ts';
+import { SILO } from '#mocks/data/media-actions/SILO.ts';
+import { SILO_ACTIONS_TARGET } from '#mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
+import { SILO_EPISODE_ACTIONS_TARGET } from '#mocks/data/media-actions/SILO_EPISODE_ACTIONS_TARGET.ts';
+import { SILO_SEASON_ACTIONS_TARGET } from '#mocks/data/media-actions/SILO_SEASON_ACTIONS_TARGET.ts';
+import { USER_HISTORY } from '#mocks/data/users/USER_HISTORY.ts';
+import { seasonOf } from '#test/beds/media-actions/seasonOf.ts';
 import { describe, expect, it } from 'vitest';
 import {
   isWatchedInHistory,

@@ -1,16 +1,16 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-import type { TitleAddress } from '$lib/requests/models/TitleAddress.ts';
-import type { TitleEntry } from '$lib/requests/models/TitleEntry.ts';
-import { episodeSummaryQuery } from '$lib/requests/queries/episode/episodeSummaryQuery.ts';
-import { movieListsQuery } from '$lib/requests/queries/movies/movieListsQuery.ts';
-import { movieSummaryQuery } from '$lib/requests/queries/movies/movieSummaryQuery.ts';
-import { showProgressQuery } from '$lib/requests/queries/shows/showProgressQuery.ts';
-import { showSeasonsQuery } from '$lib/requests/queries/shows/showSeasonsQuery.ts';
-import { showSeasonSummaryQuery } from '$lib/requests/queries/shows/showSeasonSummaryQuery.ts';
-import { showSummaryQuery } from '$lib/requests/queries/shows/showSummaryQuery.ts';
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
-import { multicast } from '$lib/utils/store/multicast.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
+import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
+import type { TitleEntry } from '#lib/requests/models/TitleEntry.ts';
+import { episodeSummaryQuery } from '#lib/requests/queries/episode/episodeSummaryQuery.ts';
+import { movieListsQuery } from '#lib/requests/queries/movies/movieListsQuery.ts';
+import { movieSummaryQuery } from '#lib/requests/queries/movies/movieSummaryQuery.ts';
+import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
+import { showSeasonsQuery } from '#lib/requests/queries/shows/showSeasonsQuery.ts';
+import { showSeasonSummaryQuery } from '#lib/requests/queries/shows/showSeasonSummaryQuery.ts';
+import { showSummaryQuery } from '#lib/requests/queries/shows/showSummaryQuery.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
 import {
   combineLatest,
   filter,

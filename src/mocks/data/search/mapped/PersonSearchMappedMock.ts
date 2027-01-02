@@ -1,6 +1,6 @@
-import type { PersonSummary } from '$lib/requests/models/PersonSummary.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MovieHereticPeopleMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
+import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MovieHereticPeopleMappedMock } from '#mocks/data/summary/movies/heretic/mapped/MovieHereticPeopleMappedMock.ts';
 
 export const PersonSearchMappedMock: PersonSummary[] = [
   {

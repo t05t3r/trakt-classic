@@ -1,6 +1,6 @@
-import type { HistoryEntry } from '$lib/features/history/stores/useHistoryItems.ts';
-import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
-import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
+import type { HistoryEntry } from '#lib/features/history/stores/useHistoryItems.ts';
+import { toEpisodeRuntime } from '#lib/utils/media/toEpisodeRuntime.ts';
+import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
 
 function runtimeOf(play: HistoryEntry): number {
   if (play.type === 'movie') return play.movie.runtime;

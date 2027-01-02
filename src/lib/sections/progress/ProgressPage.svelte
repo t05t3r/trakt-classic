@@ -1,21 +1,21 @@
 <script lang="ts">
-  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
-  import FilterBanner from '$lib/components/headers/FilterBanner.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import ListOwner from '$lib/features/lists/components/ListOwner.svelte';
-  import ListPosterFan from '$lib/features/lists/components/ListPosterFan.svelte';
-  import type { ProgressReading } from '$lib/features/progress/ProgressReading.ts';
+  import BorderedButton from '#lib/components/buttons/BorderedButton.svelte';
+  import FilterBanner from '#lib/components/headers/FilterBanner.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import ListOwner from '#lib/features/lists/components/ListOwner.svelte';
+  import ListPosterFan from '#lib/features/lists/components/ListPosterFan.svelte';
+  import type { ProgressReading } from '#lib/features/progress/ProgressReading.ts';
   import {
     type ProgressItemsValues,
     useProgressItems,
-  } from '$lib/features/progress/stores/useProgressItems.ts';
-  import { useProgressListRow } from '$lib/features/progress/stores/useProgressListRow.ts';
-  import { useProgressParams } from '$lib/features/progress/stores/useProgressParams.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import ListItemsPage from '$lib/sections/lists/ListItemsPage.svelte';
-  import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
-  import ProgressToolbar from '$lib/sections/subnav/ProgressToolbar.svelte';
-  import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  } from '#lib/features/progress/stores/useProgressItems.ts';
+  import { useProgressListRow } from '#lib/features/progress/stores/useProgressListRow.ts';
+  import { useProgressParams } from '#lib/features/progress/stores/useProgressParams.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import ListItemsPage from '#lib/sections/lists/ListItemsPage.svelte';
+  import ToolbarFilterBand from '#lib/sections/lists/ToolbarFilterBand.svelte';
+  import ProgressToolbar from '#lib/sections/subnav/ProgressToolbar.svelte';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import IconX from '@tabler/icons-svelte/icons/x';
   import { combineLatest, filter } from 'rxjs';
   import ProgressRow from './ProgressRow.svelte';

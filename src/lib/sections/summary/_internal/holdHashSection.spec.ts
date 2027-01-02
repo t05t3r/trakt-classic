@@ -1,6 +1,6 @@
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { stubScrollIntoView } from '$test/beds/scroll/stubScrollIntoView.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { controlResize } from '#test/beds/resize/controlResize.ts';
+import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { holdHashSection } from './holdHashSection.ts';
 

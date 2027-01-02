@@ -1,8 +1,8 @@
 import {
   type LayoutsData,
   layoutsData,
-} from '$test/beds/component/layoutsData.ts';
-import { itLoadsAsTitlePage } from '$test/beds/summary/itLoadsAsTitlePage.ts';
+} from '#test/beds/component/layoutsData.ts';
+import { itLoadsAsTitlePage } from '#test/beds/summary/itLoadsAsTitlePage.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 

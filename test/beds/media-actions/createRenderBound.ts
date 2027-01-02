@@ -1,5 +1,5 @@
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { filter, firstValueFrom, type Observable, Subscription } from 'rxjs';
 import { onTestFinished } from 'vitest';
 

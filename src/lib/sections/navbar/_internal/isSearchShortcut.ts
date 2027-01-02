@@ -1,4 +1,4 @@
-import { hasShortcutModifier } from '$lib/utils/events/hasShortcutModifier.ts';
+import { hasShortcutModifier } from '#lib/utils/events/hasShortcutModifier.ts';
 
 const KEEPS_ITS_KEYS = [
   'input',

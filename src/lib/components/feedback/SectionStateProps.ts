@@ -1,4 +1,4 @@
-import type { SectionHeaderProps } from '$lib/components/headers/SectionHeaderProps.ts';
+import type { SectionHeaderProps } from '#lib/components/headers/SectionHeaderProps.ts';
 import type { Snippet } from 'svelte';
 import type { NeverEmptyStatus, SectionStatus } from './SectionStatus.ts';
 

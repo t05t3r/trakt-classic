@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { observeResize } from '$lib/utils/attachments/observeResize.ts';
-  import { scrollIntoViewAfterTick } from '$lib/utils/scroll/scrollIntoViewAfterTick.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { observeResize } from '#lib/utils/attachments/observeResize.ts';
+  import { scrollIntoViewAfterTick } from '#lib/utils/scroll/scrollIntoViewAfterTick.ts';
   import { type Snippet, tick } from 'svelte';
 
   const {
@@ -102,7 +102,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-clamped-text {
     // Scrolled back into view after Read less, it stops below the fixed navbar.

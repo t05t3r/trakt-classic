@@ -1,7 +1,7 @@
 import {
   recordRequest,
   requestStats,
-} from '$lib/features/request-stats/requestLog.ts';
+} from '#lib/features/request-stats/requestLog.ts';
 import { render, screen } from '@testing-library/svelte';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';

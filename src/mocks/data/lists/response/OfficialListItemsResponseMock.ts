@@ -1,5 +1,5 @@
-import { ForeignListItemsResponseMock } from '$mocks/data/lists/response/ForeignListItemsResponseMock.ts';
-import { MovieMatrixResponseMock } from '$mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
+import { ForeignListItemsResponseMock } from '#mocks/data/lists/response/ForeignListItemsResponseMock.ts';
+import { MovieMatrixResponseMock } from '#mocks/data/summary/movies/matrix/MovieMatrixResponseMock.ts';
 import type { ListedAllResponse } from '@trakt/api';
 
 // Every item of a three-item List, by rank.

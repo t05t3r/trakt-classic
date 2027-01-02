@@ -1,4 +1,4 @@
-import { BRAND_MARK_PATH } from '$mocks/data/images/BRAND_MARK_PATH.ts';
+import { BRAND_MARK_PATH } from '#mocks/data/images/BRAND_MARK_PATH.ts';
 import { describe, expect, it } from 'vitest';
 import { isBrandPath } from './isBrandPath.ts';
 

@@ -1,5 +1,5 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { UserProfileHarryMappedMock } from '$mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { UserProfileHarryMappedMock } from '#mocks/data/users/mapped/UserProfileHarryMappedMock.ts';
 
 export const ShowSiloCommentsMappedMock: MediaComment[] = [
   {

@@ -1,5 +1,5 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import type { CommentReactionsProps } from './CommentReactionsProps.ts';
 
 type Reactions = MediaComment['reactions'];

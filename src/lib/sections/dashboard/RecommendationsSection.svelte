@@ -1,27 +1,27 @@
 <script lang="ts">
   import type { Pathname } from '$app/types';
-  import SectionState from '$lib/components/feedback/SectionState.svelte';
-  import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-  import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
-  import { combineReveals } from '$lib/components/pagination/combineReveals.ts';
-  import LoadMore from '$lib/components/pagination/LoadMore.svelte';
-  import type { RowReveal } from '$lib/components/pagination/RowReveal.ts';
-  import RowRevealCells from '$lib/components/pagination/RowRevealCells.svelte';
-  import { rowRevealSteps } from '$lib/components/pagination/rowRevealSteps.ts';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
+  import SectionState from '#lib/components/feedback/SectionState.svelte';
+  import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+  import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
+  import { combineReveals } from '#lib/components/pagination/combineReveals.ts';
+  import LoadMore from '#lib/components/pagination/LoadMore.svelte';
+  import type { RowReveal } from '#lib/components/pagination/RowReveal.ts';
+  import RowRevealCells from '#lib/components/pagination/RowRevealCells.svelte';
+  import { rowRevealSteps } from '#lib/components/pagination/rowRevealSteps.ts';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
   import {
     type RecommendationCard,
     useRecommendationCards,
-  } from '$lib/features/discover/stores/useRecommendationCards.ts';
-  import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
-  import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
-  import { toFavoriteCard } from '$lib/features/media-card/toFavoriteCard.ts';
-  import RenderFor from '$lib/guards/RenderFor.svelte';
-  import { useRowCount } from '$lib/stores/useRowCount.ts';
-  import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  } from '#lib/features/discover/stores/useRecommendationCards.ts';
+  import { droppedAtOf } from '#lib/features/filters/droppedAtOf.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useHideRecommendation } from '#lib/features/media-actions/stores/useHideRecommendation.ts';
+  import UserGridCard from '#lib/features/media-card/components/UserGridCard.svelte';
+  import { toFavoriteCard } from '#lib/features/media-card/toFavoriteCard.ts';
+  import RenderFor from '#lib/guards/RenderFor.svelte';
+  import { useRowCount } from '#lib/stores/useRowCount.ts';
+  import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import type { Icon } from '@tabler/icons-svelte';
   import IconBan from '@tabler/icons-svelte/icons/ban';
   import IconDeviceTvOld from '@tabler/icons-svelte/icons/device-tv-old';
@@ -255,7 +255,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-recommendations-section {
     --load-more-overhang: var(--control-height);

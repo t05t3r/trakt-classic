@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import Pagination from '$lib/components/pagination/Pagination.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import Pagination from '#lib/components/pagination/Pagination.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import type { ListPaginationProps } from './ListPaginationProps.ts';
 
   const LABELS = {

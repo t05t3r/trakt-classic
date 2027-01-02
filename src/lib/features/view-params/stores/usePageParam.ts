@@ -1,6 +1,6 @@
-import { isLaterPage } from '$lib/features/view-params/isLaterPage.ts';
-import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
-import { toPageSearch } from '$lib/utils/url/toPageSearch.ts';
+import { isLaterPage } from '#lib/features/view-params/isLaterPage.ts';
+import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
+import { toPageSearch } from '#lib/utils/url/toPageSearch.ts';
 import { map, type Observable } from 'rxjs';
 import { useViewParam } from './useViewParam.ts';
 

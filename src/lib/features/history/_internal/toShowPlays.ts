@@ -1,6 +1,6 @@
-import type { ShowPlays } from '$lib/features/history/_internal/groupPlaysByShow.ts';
-import type { WatchedShowProgress } from '$lib/requests/queries/sync/watchedShowsProgressQuery.ts';
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import type { ShowPlays } from '#lib/features/history/_internal/groupPlaysByShow.ts';
+import type { WatchedShowProgress } from '#lib/requests/queries/sync/watchedShowsProgressQuery.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 
 // A show with no date has no Play the route counts: it lists watchlisted shows, and it ignores specials.
 function toShowPlay(

@@ -1,9 +1,9 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { openMenuByClick } from '#test/beds/menus/openMenuByClick.ts';
+import { readMenuRows } from '#test/beds/menus/readMenuRows.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

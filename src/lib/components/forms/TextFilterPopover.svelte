@@ -1,8 +1,8 @@
 <script lang="ts">
-  import DropdownButton from '$lib/components/buttons/DropdownButton.svelte';
-  import Popover from '$lib/components/menus/Popover.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import DropdownButton from '#lib/components/buttons/DropdownButton.svelte';
+  import Popover from '#lib/components/menus/Popover.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import TextFilterFields from './_internal/TextFilterFields.svelte';
   import type { TextFilterPopoverProps } from './_internal/TextFilterPopoverProps.ts';

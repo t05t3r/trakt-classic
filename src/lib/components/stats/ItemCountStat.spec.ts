@@ -1,8 +1,8 @@
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
-import { countStat } from '$test/beds/stats/countStat.ts';
-import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { countStat } from '#test/beds/stats/countStat.ts';
+import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';

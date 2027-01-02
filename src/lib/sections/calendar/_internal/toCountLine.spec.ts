@@ -1,5 +1,5 @@
-import { weekRange } from '$lib/features/calendar/weekRange.ts';
-import type { CalendarTab } from '$lib/requests/models/CalendarTab.ts';
+import { weekRange } from '#lib/features/calendar/weekRange.ts';
+import type { CalendarTab } from '#lib/requests/models/CalendarTab.ts';
 import { describe, expect, it } from 'vitest';
 import { toCountLine } from './toCountLine.ts';
 

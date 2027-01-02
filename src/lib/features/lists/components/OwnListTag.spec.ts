@@ -1,5 +1,5 @@
-import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { ExtendedUserSettingsMappedMock } from '#mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import OwnListTag from './OwnListTag.svelte';

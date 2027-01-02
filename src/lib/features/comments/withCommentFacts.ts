@@ -1,5 +1,5 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { CommentFacts } from './stores/useCommentFacts.ts';
 
 // `T` is what the read shows: a list of comments, or one.

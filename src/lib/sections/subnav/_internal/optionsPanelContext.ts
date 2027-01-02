@@ -1,4 +1,4 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { getContext, setContext } from 'svelte';
 
 export type OptionsPanel = {

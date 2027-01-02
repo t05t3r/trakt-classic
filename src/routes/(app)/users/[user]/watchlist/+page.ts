@@ -1,5 +1,5 @@
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import { watchlistPreviewQuery } from '$lib/requests/queries/sync/watchlistPreviewQuery.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import { watchlistPreviewQuery } from '#lib/requests/queries/sync/watchlistPreviewQuery.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ parent, fetch }) => {

@@ -1,4 +1,4 @@
-import type { Season } from '$lib/requests/models/Season.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
 
 export function seasonsWithEpisodes(
   seasons: ReadonlyArray<Season>,

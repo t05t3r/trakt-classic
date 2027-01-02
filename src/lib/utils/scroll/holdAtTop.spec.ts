@@ -1,8 +1,8 @@
-import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
-import { mountElement } from '$test/beds/dom/mountElement.ts';
-import { controlResize } from '$test/beds/resize/controlResize.ts';
-import { ELEMENT_TOP } from '$test/beds/scroll/ELEMENT_TOP.ts';
-import { stubElementScroll } from '$test/beds/scroll/stubElementScroll.ts';
+import { GlobalEventBus } from '#lib/utils/events/GlobalEventBus.ts';
+import { mountElement } from '#test/beds/dom/mountElement.ts';
+import { controlResize } from '#test/beds/resize/controlResize.ts';
+import { ELEMENT_TOP } from '#test/beds/scroll/ELEMENT_TOP.ts';
+import { stubElementScroll } from '#test/beds/scroll/stubElementScroll.ts';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { holdAtTop } from './holdAtTop.ts';
 

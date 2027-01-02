@@ -1,5 +1,5 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { StatsValue } from '$lib/sections/summary/StatsRow.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { StatsValue } from '#lib/sections/summary/StatsRow.ts';
 import {
   type DepartmentPeopleParams,
   toDepartmentPeople,

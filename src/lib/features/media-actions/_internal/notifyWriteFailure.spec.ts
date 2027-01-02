@@ -1,4 +1,4 @@
-import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
+import { toastMessages } from '#test/beds/feedback/toastMessages.ts';
 import { describe, expect, it } from 'vitest';
 import { WriteError } from '../WriteError.ts';
 import { notifyWriteFailure } from './notifyWriteFailure.ts';

@@ -1,4 +1,4 @@
-import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 
 export const ShowSiloMappedMock: ShowEntry = {
   'cover': {

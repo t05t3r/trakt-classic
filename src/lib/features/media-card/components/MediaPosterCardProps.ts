@@ -1,7 +1,7 @@
-import type { PosterCardSubtitles } from '$lib/components/media/PosterCardProps.ts';
-import type { MediaCard } from '$lib/features/media-card/toMediaCard.ts';
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
+import type { PosterCardSubtitles } from '#lib/components/media/PosterCardProps.ts';
+import type { MediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { MediaEntry } from '#lib/requests/models/MediaEntry.ts';
 import type { Snippet } from 'svelte';
 
 export type MediaPosterCardProps =

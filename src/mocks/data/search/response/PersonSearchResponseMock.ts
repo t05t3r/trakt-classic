@@ -1,5 +1,5 @@
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MovieHereticPeopleResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticPeopleResponseMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MovieHereticPeopleResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticPeopleResponseMock.ts';
 import type { SearchResultResponse } from '@trakt/api';
 
 export const PersonSearchResponseMock: SearchResultResponse[] = [

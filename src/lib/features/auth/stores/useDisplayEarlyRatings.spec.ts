@@ -1,9 +1,9 @@
-import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
-import { readWithSettings } from '$test/beds/auth/readWithSettings.ts';
-import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
-import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
-import { holdRequest } from '$test/beds/request/holdRequest.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { EarlyRatingsUserSettingsResponseMock } from '#mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
+import { readWithSettings } from '#test/beds/auth/readWithSettings.ts';
+import { serveUserSettings } from '#test/beds/auth/serveUserSettings.ts';
+import { USER_SETTINGS_URL } from '#mocks/data/users/USER_SETTINGS_URL.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useDisplayEarlyRatings } from './useDisplayEarlyRatings.ts';

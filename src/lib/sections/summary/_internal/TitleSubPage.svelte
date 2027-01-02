@@ -1,10 +1,10 @@
 <script lang="ts">
-  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toTargetKey } from '$lib/features/media-actions/toTargetKey.ts';
-  import PageTitle from '$lib/sections/layout/PageTitle.svelte';
-  import MobilePoster from '$lib/sections/summary/MobilePoster.svelte';
-  import SummaryHero from '$lib/sections/summary/SummaryHero.svelte';
+  import HiddenHeading from '#lib/components/headers/HiddenHeading.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
+  import PageTitle from '#lib/sections/layout/PageTitle.svelte';
+  import MobilePoster from '#lib/sections/summary/MobilePoster.svelte';
+  import SummaryHero from '#lib/sections/summary/SummaryHero.svelte';
   import SummaryPosterImage from './SummaryPosterImage.svelte';
   import TitleInfo from './TitleInfo.svelte';
   import type { TitleSubPageInfo, TitleSubPageProps } from './TitleSubPageProps.ts';

@@ -1,8 +1,8 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { server } from '$mocks/server.ts';
-import { httpErrorStatus } from '$test/beds/request/httpErrorStatus.ts';
-import { mockLoadEvent } from '$test/beds/request/mockLoadEvent.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { server } from '#mocks/server.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 

@@ -1,4 +1,4 @@
-import { setToken } from '$lib/features/auth/token.ts';
+import { setToken } from '#lib/features/auth/token.ts';
 import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = ({ data }) => {

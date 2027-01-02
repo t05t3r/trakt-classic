@@ -1,6 +1,6 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { navigationTargetOf } from '$test/beds/url/_internal/navigationTargetOf.ts';
-import { navigating } from '$test/mocks/navigating.svelte.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
+import { navigationTargetOf } from '#test/beds/url/_internal/navigationTargetOf.ts';
+import { navigating } from '#test/mocks/navigating.svelte.ts';
 import type { NavigationType } from '@sveltejs/kit';
 import { onTestFinished } from 'vitest';
 

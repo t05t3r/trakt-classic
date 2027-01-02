@@ -1,4 +1,4 @@
-import { REDUCED_MOTION } from '$test/beds/css/REDUCED_MOTION.ts';
+import { REDUCED_MOTION } from '#test/beds/css/REDUCED_MOTION.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';

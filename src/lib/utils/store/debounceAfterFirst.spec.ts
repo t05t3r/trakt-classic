@@ -1,4 +1,4 @@
-import { collectStates } from '$test/beds/store/collectStates.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { debounceAfterFirst } from './debounceAfterFirst.ts';

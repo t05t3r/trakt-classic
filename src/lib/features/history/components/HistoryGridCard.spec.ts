@@ -1,23 +1,23 @@
 import type {
   HistoryEntry,
   HistoryRow,
-} from '$lib/features/history/stores/useHistoryItems.ts';
-import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
-import { REMOVE_SILO } from '$mocks/data/media-actions/REMOVE_SILO.ts';
-import { SYNC_HISTORY_REMOVE_URL } from '$mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
-import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
-import { MOVIE_PLAY } from '$mocks/data/users/MOVIE_PLAY.ts';
-import { NO_DATE } from '$mocks/data/users/NO_DATE.ts';
-import { SHOW_PLAYS } from '$mocks/data/users/SHOW_PLAYS.ts';
-import { cardArtOf } from '$test/beds/media/cardArtOf.ts';
-import { settledButton } from '$test/beds/buttons/settledButton.ts';
-import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
-import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
-import { cardLines } from '$test/beds/media-card/cardLines.ts';
-import { describeRowFlags } from '$test/beds/media-card/describeRowFlags.ts';
-import { recordBodies } from '$test/beds/request/recordBodies.ts';
+} from '#lib/features/history/stores/useHistoryItems.ts';
+import { toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
+import { REMOVE_FREEDOM_DAY } from '#mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
+import { REMOVE_SILO } from '#mocks/data/media-actions/REMOVE_SILO.ts';
+import { SYNC_HISTORY_REMOVE_URL } from '#mocks/data/sync/SYNC_HISTORY_REMOVE_URL.ts';
+import { EPISODE_PLAY } from '#mocks/data/users/EPISODE_PLAY.ts';
+import { MOVIE_PLAY } from '#mocks/data/users/MOVIE_PLAY.ts';
+import { NO_DATE } from '#mocks/data/users/NO_DATE.ts';
+import { SHOW_PLAYS } from '#mocks/data/users/SHOW_PLAYS.ts';
+import { cardArtOf } from '#test/beds/media/cardArtOf.ts';
+import { settledButton } from '#test/beds/buttons/settledButton.ts';
+import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { answerDialog } from '#test/beds/dialogs/answerDialog.ts';
+import { dialogButtonLabels } from '#test/beds/dialogs/dialogButtonLabels.ts';
+import { cardLines } from '#test/beds/media-card/cardLines.ts';
+import { describeRowFlags } from '#test/beds/media-card/describeRowFlags.ts';
+import { recordBodies } from '#test/beds/request/recordBodies.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

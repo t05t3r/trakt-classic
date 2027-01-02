@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { useRating } from '$lib/features/media-actions/stores/useRating.ts';
-  import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
+  import { useRating } from '#lib/features/media-actions/stores/useRating.ts';
+  import UserGridCard from '#lib/features/media-card/components/UserGridCard.svelte';
   import { formatSortValue } from '../formatSortValue.ts';
   import type { ListGridCardProps } from './_internal/ListGridCardProps.ts';
   import SortValue from './SortValue.svelte';

@@ -1,9 +1,9 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
-import { isMaxDate } from '$lib/utils/date/isMaxDate.ts';
-import type { DatePattern } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
-import { toTraktRating } from '$lib/utils/formatting/number/toTraktRating.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
+import { isMaxDate } from '#lib/utils/date/isMaxDate.ts';
+import type { DatePattern } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
+import { toGroupedNumber } from '#lib/utils/formatting/number/toGroupedNumber.ts';
+import { toTraktRating } from '#lib/utils/formatting/number/toTraktRating.ts';
 import type { ListEntry } from './ListEntry.ts';
 import { isFavorited } from './_internal/isFavorited.ts';
 import { isListSortKey } from './isListSortKey.ts';

@@ -1,5 +1,5 @@
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import { time } from '#lib/utils/timing/time.ts';
 
 const BLOCKED_AGE = time.weeks(2);
 

@@ -1,4 +1,4 @@
-import { MickeyShilowichResponseMock } from '$mocks/data/people/response/MickeyShilowichResponseMock.ts';
+import { MickeyShilowichResponseMock } from '#mocks/data/people/response/MickeyShilowichResponseMock.ts';
 import type { PersonResponse } from '@trakt/api';
 
 // An invented person, with no credits.

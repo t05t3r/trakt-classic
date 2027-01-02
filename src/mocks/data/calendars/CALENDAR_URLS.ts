@@ -1,4 +1,4 @@
-import type { CalendarTab } from '$lib/requests/models/CalendarTab.ts';
+import type { CalendarTab } from '#lib/requests/models/CalendarTab.ts';
 
 const CALENDARS = 'http://localhost/calendars/:target';
 

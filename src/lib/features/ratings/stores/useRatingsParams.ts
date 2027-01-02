@@ -1,24 +1,24 @@
 import {
   EYE_STATES,
   type EyeStates,
-} from '$lib/features/filters/EYE_STATES.ts';
+} from '#lib/features/filters/EYE_STATES.ts';
 import {
   type EyeUpdate,
   useWatchedFilter,
-} from '$lib/features/filters/stores/useWatchedFilter.ts';
-import type { RatingFilter } from '$lib/features/media-actions/RATING_VALUES.ts';
-import { toRatingsFilters } from '$lib/features/ratings/_internal/toRatingsFilters.ts';
-import type { RatingsTypeFilter } from '$lib/features/ratings/RATINGS_TYPES.ts';
-import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
+} from '#lib/features/filters/stores/useWatchedFilter.ts';
+import type { RatingFilter } from '#lib/features/media-actions/RATING_VALUES.ts';
+import { toRatingsFilters } from '#lib/features/ratings/_internal/toRatingsFilters.ts';
+import type { RatingsTypeFilter } from '#lib/features/ratings/RATINGS_TYPES.ts';
+import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
 import {
   type PageParam,
   usePageParam,
-} from '$lib/features/view-params/stores/usePageParam.ts';
+} from '#lib/features/view-params/stores/usePageParam.ts';
 import {
   type TermsParam,
   useTermsParam,
-} from '$lib/features/view-params/stores/useTermsParam.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/features/view-params/stores/useTermsParam.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 import {
   distinctUntilChanged,
   firstValueFrom,

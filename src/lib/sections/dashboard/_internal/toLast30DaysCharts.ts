@@ -1,14 +1,14 @@
-import type { ChartDay } from '$lib/components/stats/DailyMinutesChartProps.ts';
-import type { GenreBar } from '$lib/components/stats/GenreBarsProps.ts';
+import type { ChartDay } from '#lib/components/stats/DailyMinutesChartProps.ts';
+import type { GenreBar } from '#lib/components/stats/GenreBarsProps.ts';
 import type {
   GenreShare,
   Last30Day,
   Last30Days,
-} from '$lib/features/dashboard/models/Last30Days.ts';
-import type { HistoryType } from '$lib/features/history/HISTORY_TYPES.ts';
-import { subtractDays } from '$lib/utils/date/subtractDays.ts';
-import { toTranslatedGenre } from '$lib/utils/formatting/string/toTranslatedGenre.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/features/dashboard/models/Last30Days.ts';
+import type { HistoryType } from '#lib/features/history/HISTORY_TYPES.ts';
+import { subtractDays } from '#lib/utils/date/subtractDays.ts';
+import { toTranslatedGenre } from '#lib/utils/formatting/string/toTranslatedGenre.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 export type Last30DaysCharts = {
   days: ReadonlyArray<ChartDay>;

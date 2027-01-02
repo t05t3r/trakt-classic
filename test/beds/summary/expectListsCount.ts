@@ -1,9 +1,9 @@
 import {
   pagedResponse,
   type PagedResponseParams,
-} from '$test/beds/request/pagedResponse.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { readSettled } from '$test/beds/store/readSettled.ts';
+} from '#test/beds/request/pagedResponse.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { readSettled } from '#test/beds/store/readSettled.ts';
 import type { Observable } from 'rxjs';
 import { expect } from 'vitest';
 

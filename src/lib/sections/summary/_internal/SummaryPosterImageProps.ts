@@ -1,5 +1,5 @@
-import type LazyImage from '$lib/features/image/components/LazyImage.svelte';
-import type UserRatingCorner from '$lib/features/media-card/components/UserRatingCorner.svelte';
+import type LazyImage from '#lib/features/image/components/LazyImage.svelte';
+import type UserRatingCorner from '#lib/features/media-card/components/UserRatingCorner.svelte';
 import type { ComponentProps } from 'svelte';
 import type { SummaryPoster } from './TitleInfoProps.ts';
 

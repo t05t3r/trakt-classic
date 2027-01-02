@@ -1,4 +1,4 @@
-import type { MediaType } from '$lib/requests/models/MediaType.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
 import { z } from 'zod';
 
 export const DiscoverPeriodSchema = z.enum([

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
+  import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import type { DashboardSectionProps } from './DashboardSectionProps.ts';
 
   const { name, children, bleed }: DashboardSectionProps = $props();
@@ -13,7 +13,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-dashboard-section {
     @include section-surface;

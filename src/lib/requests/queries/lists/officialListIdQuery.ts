@@ -1,6 +1,6 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { LIST_TTL } from '$lib/requests/_internal/LIST_TTL.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { LIST_TTL } from '#lib/requests/_internal/LIST_TTL.ts';
 import type { SearchResultResponse } from '@trakt/api';
 import z from 'zod';
 

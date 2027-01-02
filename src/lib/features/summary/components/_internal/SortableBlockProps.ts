@@ -1,10 +1,10 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { PosterGridProps } from '$lib/components/media/PosterGridProps.ts';
-import type { TargetCard } from '$lib/features/filters/stores/useEyeJudge.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { PosterGridProps } from '#lib/components/media/PosterGridProps.ts';
+import type { TargetCard } from '#lib/features/filters/stores/useEyeJudge.ts';
 import type {
   SortParam,
   SortParamSpec,
-} from '$lib/features/view-params/stores/useSortParam.ts';
+} from '#lib/features/view-params/stores/useSortParam.ts';
 import type { Snippet } from 'svelte';
 
 export type SortableBlockProps<

@@ -1,6 +1,6 @@
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { countWatched } from '$lib/features/media-actions/countWatched.ts';
-import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { countWatched } from '#lib/features/media-actions/countWatched.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
 import { isSelfCredit } from './isSelfCredit.ts';
 import { toKnownForCredits } from './toKnownForCredits.ts';
 import { toRole } from './toRole.ts';

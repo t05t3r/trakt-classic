@@ -1,5 +1,5 @@
-import type { FilterParams } from '$lib/requests/models/FilterParams.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import type { FilterParams } from '#lib/requests/models/FilterParams.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { QueryKey } from '@tanstack/query-core';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';

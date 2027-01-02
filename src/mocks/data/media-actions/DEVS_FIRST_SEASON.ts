@@ -1,5 +1,5 @@
-import type { WatchedStoreProps } from '$lib/features/media-actions/stores/useWatched.ts';
-import { DEVS_SEASON_ACTIONS_TARGET } from '$mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
+import type { WatchedStoreProps } from '#lib/features/media-actions/stores/useWatched.ts';
+import { DEVS_SEASON_ACTIONS_TARGET } from '#mocks/data/media-actions/DEVS_SEASON_ACTIONS_TARGET.ts';
 
 const { id, number, episodes, show } = DEVS_SEASON_ACTIONS_TARGET;
 

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import RankBadge from '$lib/components/badges/RankBadge.svelte';
-  import PosterCard from '$lib/components/media/PosterCard.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
+  import RankBadge from '#lib/components/badges/RankBadge.svelte';
+  import PosterCard from '#lib/components/media/PosterCard.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import QuickActions from '#lib/features/media-actions/components/QuickActions.svelte';
   import { toShownDroppedAt } from './_internal/toShownDroppedAt.ts';
   import CardCommunityRating from './CardCommunityRating.svelte';
   import type { MediaPosterCardProps } from './MediaPosterCardProps.ts';

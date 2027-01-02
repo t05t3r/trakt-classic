@@ -1,4 +1,4 @@
-import { tooltipOf } from '$test/beds/tooltip/tooltipOf.ts';
+import { tooltipOf } from '#test/beds/tooltip/tooltipOf.ts';
 import { waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 

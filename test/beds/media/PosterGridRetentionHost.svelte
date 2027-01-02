@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import type { NumberedPoster } from '$test/beds/pagination/numberedPosters.ts';
+  import { createCellRetention } from '#lib/components/menus/createCellRetention.svelte.ts';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import type { NumberedPoster } from '#test/beds/pagination/numberedPosters.ts';
 
   const { items, fallback }: {
     items: ReadonlyArray<NumberedPoster>;

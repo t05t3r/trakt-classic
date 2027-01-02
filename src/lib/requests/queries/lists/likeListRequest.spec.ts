@@ -1,4 +1,4 @@
-import { describeWriteRequest } from '$test/beds/request/describeWriteRequest.ts';
+import { describeWriteRequest } from '#test/beds/request/describeWriteRequest.ts';
 import { likeListRequest } from './likeListRequest.ts';
 
 describeWriteRequest({

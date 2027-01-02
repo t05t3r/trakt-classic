@@ -1,7 +1,7 @@
 import { afterNavigate } from '$app/navigation';
-import { throwUncaught } from '$test/beds/errors/throwUncaught.ts';
-import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
-import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
+import { throwUncaught } from '#test/beds/errors/throwUncaught.ts';
+import { paragraphSnippet } from '#test/beds/text/paragraphSnippet.ts';
+import { fireNavigation } from '#test/beds/url/fireNavigation.ts';
 import { render, screen } from '@testing-library/svelte';
 import { tick } from 'svelte';
 import { describe, expect, it } from 'vitest';

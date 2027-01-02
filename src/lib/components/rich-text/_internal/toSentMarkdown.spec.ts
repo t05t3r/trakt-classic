@@ -1,5 +1,5 @@
-import MarkdownBody from '$lib/components/markdown/MarkdownBody.svelte';
-import { createEmptyRichTextEditor } from '$test/beds/rich-text/createEmptyRichTextEditor.ts';
+import MarkdownBody from '#lib/components/markdown/MarkdownBody.svelte';
+import { createEmptyRichTextEditor } from '#test/beds/rich-text/createEmptyRichTextEditor.ts';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { keepsText } from './keepsText.ts';

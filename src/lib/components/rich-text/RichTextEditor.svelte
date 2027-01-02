@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { useStoredToggle } from '$lib/stores/useStoredToggle.ts';
-  import { error as printError } from '$lib/utils/console/error.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { useStoredToggle } from '#lib/stores/useStoredToggle.ts';
+  import { error as printError } from '#lib/utils/console/error.ts';
   import type { Editor } from '@tiptap/core';
   import { tick, untrack } from 'svelte';
   import { createRichTextEditor } from './_internal/createRichTextEditor.ts';
@@ -206,7 +206,7 @@
 </div>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-rich-text-editor {
     @include glowing-field(

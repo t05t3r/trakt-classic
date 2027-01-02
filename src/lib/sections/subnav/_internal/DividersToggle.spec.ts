@@ -1,6 +1,6 @@
-import { useDividers } from '$lib/stores/useDividers.ts';
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
-import { readKnown } from '$test/beds/store/readKnown.ts';
+import { useDividers } from '#lib/stores/useDividers.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';

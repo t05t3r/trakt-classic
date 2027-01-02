@@ -1,9 +1,9 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { commentRepliesQuery } from '$lib/requests/queries/comments/commentRepliesQuery.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
+import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { commentRepliesQuery } from '#lib/requests/queries/comments/commentRepliesQuery.ts';
+import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 import type { useShownComments } from './useShownComments.ts';
 

@@ -1,4 +1,4 @@
-import { dedupe } from '$lib/utils/array/dedupe.ts';
+import { dedupe } from '#lib/utils/array/dedupe.ts';
 import type { RecommendationSource } from '../models/RecommendationSource.ts';
 import type { Source } from '../models/RecommendationsResponse.ts';
 import { mapToMovieEntry } from './mapToMovieEntry.ts';

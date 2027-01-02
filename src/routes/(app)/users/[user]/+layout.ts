@@ -1,9 +1,9 @@
-import { currentUserSettingsQuery } from '$lib/features/auth/queries/currentUserSettingsQuery.ts';
-import { fetchPageQuery } from '$lib/features/query/fetchPageQuery.ts';
-import { isTraktSlug } from '$lib/utils/url/isTraktSlug.ts';
-import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
-import { toLocationKeepingSearch } from '$lib/utils/url/toLocationKeepingSearch.ts';
-import { USER_SEGMENT } from '$lib/utils/url/USER_SEGMENT.ts';
+import { currentUserSettingsQuery } from '#lib/features/auth/queries/currentUserSettingsQuery.ts';
+import { fetchPageQuery } from '#lib/features/query/fetchPageQuery.ts';
+import { isTraktSlug } from '#lib/utils/url/isTraktSlug.ts';
+import { SIGNED_IN_ALIAS } from '#lib/utils/url/SIGNED_IN_ALIAS.ts';
+import { toLocationKeepingSearch } from '#lib/utils/url/toLocationKeepingSearch.ts';
+import { USER_SEGMENT } from '#lib/utils/url/USER_SEGMENT.ts';
 import { error, redirect } from '@sveltejs/kit';
 import type { LayoutLoad } from './$types';
 

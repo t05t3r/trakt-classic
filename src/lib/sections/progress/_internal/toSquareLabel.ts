@@ -1,6 +1,6 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import type { EpisodeSquare } from '$lib/features/progress/stores/useEpisodeSquares.ts';
-import { episodeLabel } from '$lib/utils/intl/episodeLabel.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import type { EpisodeSquare } from '#lib/features/progress/stores/useEpisodeSquares.ts';
+import { episodeLabel } from '#lib/utils/intl/episodeLabel.ts';
 import { toAirsText } from './toAirsText.ts';
 
 function toStateText({ state, episode }: EpisodeSquare): string | undefined {

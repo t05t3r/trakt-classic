@@ -1,8 +1,8 @@
-import type { CreateQueryOptions } from '$lib/features/query/QueryOptions.ts';
-import { useQuery } from '$lib/features/query/useQuery.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { readSettled } from '$test/beds/store/readSettled.ts';
-import { renderReads } from '$test/beds/store/renderReads.ts';
+import type { CreateQueryOptions } from '#lib/features/query/QueryOptions.ts';
+import { useQuery } from '#lib/features/query/useQuery.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { readSettled } from '#test/beds/store/readSettled.ts';
+import { renderReads } from '#test/beds/store/renderReads.ts';
 import { combineLatest, map } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 

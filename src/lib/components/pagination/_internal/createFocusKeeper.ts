@@ -2,9 +2,9 @@ import {
   createFlyoutRetention,
   type FlyoutRetention,
   type FlyoutRetentionOptions,
-} from '$lib/components/menus/createFlyoutRetention.ts';
-import { openFlyoutIn } from '$lib/components/menus/openFlyouts.ts';
-import { holdFallbackFocus } from '$lib/utils/focus/holdFallbackFocus.ts';
+} from '#lib/components/menus/createFlyoutRetention.ts';
+import { openFlyoutIn } from '#lib/components/menus/openFlyouts.ts';
+import { holdFallbackFocus } from '#lib/utils/focus/holdFallbackFocus.ts';
 
 const NAVIGATOR = '.trakt-load-more';
 

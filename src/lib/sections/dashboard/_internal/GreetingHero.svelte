@@ -1,10 +1,10 @@
 <script lang="ts">
-  import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
-  import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import LazyImage from '$lib/features/image/components/LazyImage.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { toDisplayableName } from '$lib/utils/profile/toDisplayableName.ts';
+  import HiddenHeading from '#lib/components/headers/HiddenHeading.svelte';
+  import FormattedDate from '#lib/components/stats/FormattedDate.svelte';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import LazyImage from '#lib/features/image/components/LazyImage.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { toDisplayableName } from '#lib/utils/profile/toDisplayableName.ts';
 
   const user = useUser().settings;
 </script>
@@ -35,7 +35,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-greeting-hero {
     color: var(--color-text-primary);

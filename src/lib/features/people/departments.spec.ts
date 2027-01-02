@@ -1,4 +1,4 @@
-import { DEPARTMENTS } from '$mocks/data/people/DEPARTMENTS.ts';
+import { DEPARTMENTS } from '#mocks/data/people/DEPARTMENTS.ts';
 import { describe, expect, it } from 'vitest';
 import { mergeDepartments, toDepartment } from './departments.ts';
 

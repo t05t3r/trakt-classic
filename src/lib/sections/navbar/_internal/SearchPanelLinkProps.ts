@@ -1,4 +1,4 @@
-import type { SearchLink } from '$lib/features/search/toSearchLink.ts';
+import type { SearchLink } from '#lib/features/search/toSearchLink.ts';
 import type { Snippet } from 'svelte';
 import type { PanelTargetProps } from './PanelTarget.ts';
 

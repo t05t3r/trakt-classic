@@ -1,10 +1,10 @@
 <script lang="ts">
-  import EmptyState from '$lib/components/feedback/EmptyState.svelte';
-  import DateSeparator from '$lib/components/headers/DateSeparator.svelte';
-  import PosterGrid from '$lib/components/media/PosterGrid.svelte';
-  import type { CalendarWeekDay } from '$lib/features/calendar/models/CalendarWeekDay.ts';
-  import { toLineKey } from '$lib/features/calendar/toLineKey.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import EmptyState from '#lib/components/feedback/EmptyState.svelte';
+  import DateSeparator from '#lib/components/headers/DateSeparator.svelte';
+  import PosterGrid from '#lib/components/media/PosterGrid.svelte';
+  import type { CalendarWeekDay } from '#lib/features/calendar/models/CalendarWeekDay.ts';
+  import { toLineKey } from '#lib/features/calendar/toLineKey.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
   import CalendarCard from './_internal/CalendarCard.svelte';
   import type { CalendarDayProps } from './CalendarDayProps.ts';
 

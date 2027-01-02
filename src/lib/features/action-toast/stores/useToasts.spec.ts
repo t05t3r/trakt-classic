@@ -1,5 +1,5 @@
-import { toastMessages } from '$test/beds/feedback/toastMessages.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
+import { toastMessages } from '#test/beds/feedback/toastMessages.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useToasts } from './useToasts.ts';

@@ -1,10 +1,10 @@
 import {
   defineHistoryQuery,
   type HistoryParams,
-} from '$lib/requests/_internal/defineHistoryQuery.ts';
-import { mapToEpisodeActivityHistory } from '$lib/requests/_internal/mapToEpisodeActivityHistory.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { EpisodeActivityHistorySchema } from '$lib/requests/queries/users/episodeActivityHistoryQuery.ts';
+} from '#lib/requests/_internal/defineHistoryQuery.ts';
+import { mapToEpisodeActivityHistory } from '#lib/requests/_internal/mapToEpisodeActivityHistory.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { EpisodeActivityHistorySchema } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
 
 export type ShowActivityHistoryParams = HistoryParams & { id?: number };
 

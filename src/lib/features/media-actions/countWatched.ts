@@ -1,4 +1,4 @@
-import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
 import {
   isWatchedInHistory,
   type WatchedInHistoryTarget,

@@ -1,7 +1,7 @@
 import {
   InvalidateAction,
   type InvalidateActionOptions,
-} from '$lib/requests/models/InvalidateAction.ts';
+} from '#lib/requests/models/InvalidateAction.ts';
 
 export const MOVIE_DISCOVER_INVALIDATIONS: ReadonlyArray<
   InvalidateActionOptions

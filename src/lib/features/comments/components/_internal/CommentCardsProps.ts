@@ -1,7 +1,7 @@
-import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { CommentLanguage } from '$lib/requests/models/CommentLanguage.ts';
-import type { MediaComment } from '$lib/requests/models/MediaComment.ts';
-import type { ShownComments } from '$lib/features/comments/withCommentFacts.ts';
+import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
+import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
+import type { ShownComments } from '#lib/features/comments/withCommentFacts.ts';
 
 export type CommentCardsProps = {
   status: SectionStatus<ShownComments<ReadonlyArray<MediaComment>>>;

@@ -1,17 +1,17 @@
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import type { ListRef } from '$lib/requests/models/ListRef.ts';
-import { FOREIGN_LIST_CASE } from '$mocks/data/lists/FOREIGN_LIST_CASE.ts';
-import { OFFICIAL_LIST_CASE } from '$mocks/data/lists/OFFICIAL_LIST_CASE.ts';
-import { WATCHLIST_SEGMENTS } from '$mocks/data/users/WATCHLIST_SEGMENTS.ts';
-import { describeListCacheEntries } from '$test/beds/query/describeListCacheEntries.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import type { ListRef } from '#lib/requests/models/ListRef.ts';
+import { FOREIGN_LIST_CASE } from '#mocks/data/lists/FOREIGN_LIST_CASE.ts';
+import { OFFICIAL_LIST_CASE } from '#mocks/data/lists/OFFICIAL_LIST_CASE.ts';
+import { WATCHLIST_SEGMENTS } from '#mocks/data/users/WATCHLIST_SEGMENTS.ts';
+import { describeListCacheEntries } from '#test/beds/query/describeListCacheEntries.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
 import {
   describeListReadQuery,
   type ListReadParams,
-} from '$test/beds/query/describeListReadQuery.ts';
-import { observeInvalidation } from '$test/beds/query/observeInvalidation.ts';
-import { readFetchedResult } from '$test/beds/query/readFetchedResult.ts';
-import { toListReadArgs } from '$test/beds/query/toListReadArgs.ts';
+} from '#test/beds/query/describeListReadQuery.ts';
+import { observeInvalidation } from '#test/beds/query/observeInvalidation.ts';
+import { readFetchedResult } from '#test/beds/query/readFetchedResult.ts';
+import { toListReadArgs } from '#test/beds/query/toListReadArgs.ts';
 import { describe, expect, it } from 'vitest';
 import { listItemsQuery, type ListItemsType } from './listItemsQuery.ts';
 

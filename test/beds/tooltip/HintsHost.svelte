@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Menu from '$lib/components/menus/Menu.svelte';
-  import MenuItem from '$lib/components/menus/MenuItem.svelte';
-  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import type { Hint } from '$lib/components/tooltip/Hint.ts';
-  import HintHost from '$lib/components/tooltip/HintHost.svelte';
-  import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+  import Menu from '#lib/components/menus/Menu.svelte';
+  import MenuItem from '#lib/components/menus/MenuItem.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import type { Hint } from '#lib/components/tooltip/Hint.ts';
+  import HintHost from '#lib/components/tooltip/HintHost.svelte';
+  import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 
   const {
     poster = { content: 'The poster' },

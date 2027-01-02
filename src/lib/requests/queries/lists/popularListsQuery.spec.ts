@@ -1,12 +1,12 @@
-import type { ApiListsType } from '$lib/requests/models/TitleListsType.ts';
-import { time } from '$lib/utils/timing/time.ts';
-import { PopularListsMappedMock } from '$mocks/data/lists/mapped/PopularListsMappedMock.ts';
-import { POPULAR_LISTS_URL } from '$mocks/data/lists/POPULAR_LISTS_URL.ts';
-import { PopularListsResponseMock } from '$mocks/data/lists/response/PopularListsResponseMock.ts';
-import { describePageMapping } from '$test/beds/query/describePageMapping.ts';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { PopularListsMappedMock } from '#mocks/data/lists/mapped/PopularListsMappedMock.ts';
+import { POPULAR_LISTS_URL } from '#mocks/data/lists/POPULAR_LISTS_URL.ts';
+import { PopularListsResponseMock } from '#mocks/data/lists/response/PopularListsResponseMock.ts';
+import { describePageMapping } from '#test/beds/query/describePageMapping.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { popularListsQuery } from './popularListsQuery.ts';
 

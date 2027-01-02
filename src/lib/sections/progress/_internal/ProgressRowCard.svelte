@@ -1,12 +1,12 @@
 <script lang="ts">
-  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
-  import EpisodeFanartCard from '$lib/features/media-card/components/EpisodeFanartCard.svelte';
-  import MediaFanartCard from '$lib/features/media-card/components/MediaFanartCard.svelte';
-  import { toMediaCard } from '$lib/features/media-card/toMediaCard.ts';
-  import { toMediaFanart } from '$lib/features/media-card/toMediaFanart.ts';
-  import { toTranslatedStatus } from '$lib/utils/formatting/string/toTranslatedStatus.ts';
-  import { hasEnded } from '$lib/utils/media/hasEnded.ts';
+  import CaptionTag from '#lib/components/badges/CaptionTag.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import EpisodeFanartCard from '#lib/features/media-card/components/EpisodeFanartCard.svelte';
+  import MediaFanartCard from '#lib/features/media-card/components/MediaFanartCard.svelte';
+  import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+  import { toMediaFanart } from '#lib/features/media-card/toMediaFanart.ts';
+  import { toTranslatedStatus } from '#lib/utils/formatting/string/toTranslatedStatus.ts';
+  import { hasEnded } from '#lib/utils/media/hasEnded.ts';
   import IconCircleCheckFilled from '@tabler/icons-svelte/icons/circle-check-filled';
   import type { ProgressRowCardProps } from './ProgressRowCardProps.ts';
 

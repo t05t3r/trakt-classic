@@ -1,16 +1,16 @@
-import type { MovieBoxOfficeResponse } from '$lib/requests/queries/movies/movieBoxOfficeQuery.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { MOVIE_BOX_OFFICE_URL } from '$mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
-import { MoviesBoxOfficeResponseMock } from '$mocks/data/movies/response/MoviesBoxOfficeResponseMock.ts';
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
-import { describeUnpagedDiscoverPage } from '$test/beds/discover/describeUnpagedDiscoverPage.ts';
+import type { MovieBoxOfficeResponse } from '#lib/requests/queries/movies/movieBoxOfficeQuery.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { MOVIE_BOX_OFFICE_URL } from '#mocks/data/movies/MOVIE_BOX_OFFICE_URL.ts';
+import { MoviesBoxOfficeResponseMock } from '#mocks/data/movies/response/MoviesBoxOfficeResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { describeUnpagedDiscoverPage } from '#test/beds/discover/describeUnpagedDiscoverPage.ts';
 import {
   renderUnpagedDiscoverPage,
   type UnpagedDiscoverPage,
-} from '$test/beds/discover/renderUnpagedDiscoverPage.ts';
-import { captionTags } from '$test/beds/media-card/captionTags.ts';
-import { posterGrid } from '$test/beds/media/posterGrid.ts';
-import { posterGridCells } from '$test/beds/media/posterGridCells.ts';
+} from '#test/beds/discover/renderUnpagedDiscoverPage.ts';
+import { captionTags } from '#test/beds/media-card/captionTags.ts';
+import { posterGrid } from '#test/beds/media/posterGrid.ts';
+import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import BoxOfficePage from './BoxOfficePage.svelte';

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
-  import * as m from '$lib/features/i18n/messages.ts';
+  import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
   import type { StatsValue } from './StatsRow.ts';
   import type { AdditionalStatsProps } from './AdditionalStatsProps.ts';
 
@@ -30,7 +30,7 @@
 {/if}
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-additional-stats {
     margin: var(--ni-0) var(--ni-0) var(--ni-20);

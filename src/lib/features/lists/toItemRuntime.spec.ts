@@ -1,7 +1,7 @@
-import { FavoritedMoviesMappedMock } from '$mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
-import { FavoritedShowsMappedMock } from '$mocks/data/users/mapped/FavoritedShowsMappedMock.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
+import { FavoritedMoviesMappedMock } from '#mocks/data/users/mapped/FavoritedMoviesMappedMock.ts';
+import { FavoritedShowsMappedMock } from '#mocks/data/users/mapped/FavoritedShowsMappedMock.ts';
+import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { describe, expect, it } from 'vitest';
 import { toItemRuntime } from './toItemRuntime.ts';
 

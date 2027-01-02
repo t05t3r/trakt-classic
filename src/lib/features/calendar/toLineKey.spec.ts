@@ -1,5 +1,5 @@
-import { episodeAt } from '$test/beds/calendar/episodeAt.ts';
-import { movieOn } from '$test/beds/calendar/movieOn.ts';
+import { episodeAt } from '#test/beds/calendar/episodeAt.ts';
+import { movieOn } from '#test/beds/calendar/movieOn.ts';
 import { describe, expect, it } from 'vitest';
 import { toLineKey } from './toLineKey.ts';
 

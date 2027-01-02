@@ -1,4 +1,4 @@
-import { fadeCells } from '$test/beds/media/fadeCells.ts';
+import { fadeCells } from '#test/beds/media/fadeCells.ts';
 import { expect, it } from 'vitest';
 
 export function describeRowFade(

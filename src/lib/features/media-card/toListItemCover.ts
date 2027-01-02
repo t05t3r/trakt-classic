@@ -1,5 +1,5 @@
-import type { ImageUrl } from '$lib/requests/models/ImageUrlSchema.ts';
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
+import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
 import { toCardInput } from './_internal/toCardInput.ts';
 import type { MediaCardInput } from './toMediaCard.ts';
 

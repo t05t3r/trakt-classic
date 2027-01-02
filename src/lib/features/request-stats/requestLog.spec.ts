@@ -1,9 +1,9 @@
-import { time } from '$lib/utils/timing/time.ts';
-import { fixNow } from '$test/beds/date/fixNow.ts';
-import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
-import { importWithBrowser } from '$test/beds/environment/importWithBrowser.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { safeLocalStorage } from '$lib/utils/storage/safeLocalStorage.ts';
+import { time } from '#lib/utils/timing/time.ts';
+import { fixNow } from '#test/beds/date/fixNow.ts';
+import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { importWithBrowser } from '#test/beds/environment/importWithBrowser.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearRequestLog, recordRequest, requestStats } from './requestLog.ts';

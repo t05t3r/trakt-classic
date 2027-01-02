@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clampedShare } from '$lib/utils/number/clampedShare.ts';
+  import { clampedShare } from '#lib/utils/number/clampedShare.ts';
   import type { SharePieProps } from './SharePieProps.ts';
 
   const { completed, total, class: className }: SharePieProps = $props();

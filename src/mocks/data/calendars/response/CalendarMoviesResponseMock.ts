@@ -1,4 +1,4 @@
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import type { CalendarMovieResponse } from '@trakt/api';
 
 export const CalendarMoviesResponseMock: CalendarMovieResponse[] = [

@@ -1,4 +1,4 @@
-import { createCooldown } from '$lib/utils/timing/createCooldown.ts';
+import { createCooldown } from '#lib/utils/timing/createCooldown.ts';
 
 type CreateWarnOnceParams = {
   readonly windowMs: number;

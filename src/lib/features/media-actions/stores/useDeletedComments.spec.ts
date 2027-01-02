@@ -1,8 +1,8 @@
-import { HERETIC_ADDRESS } from '$mocks/data/movies/HERETIC_ADDRESS.ts';
-import { mediaComment } from '$test/beds/comments/mediaComment.ts';
-import { holdCommentDelete } from '$test/beds/request/holdCommentDelete.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { HERETIC_ADDRESS } from '#mocks/data/movies/HERETIC_ADDRESS.ts';
+import { mediaComment } from '#test/beds/comments/mediaComment.ts';
+import { holdCommentDelete } from '#test/beds/request/holdCommentDelete.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { combineLatest, map } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { useCommentDelete } from './useCommentDelete.ts';

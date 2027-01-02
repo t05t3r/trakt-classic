@@ -1,6 +1,6 @@
-import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
-import { PROGRESS_SORTS } from '$lib/features/progress/PROGRESS_SORTS.ts';
-import { LIST_DEFAULT_SORT } from '$mocks/data/lists/LIST_DEFAULT_SORT.ts';
+import { LIST_SORT } from '#lib/features/lists/LIST_SORT.ts';
+import { PROGRESS_SORTS } from '#lib/features/progress/PROGRESS_SORTS.ts';
+import { LIST_DEFAULT_SORT } from '#mocks/data/lists/LIST_DEFAULT_SORT.ts';
 import { describe, expect, it } from 'vitest';
 import { toSortFacts } from './toSortFacts.ts';
 

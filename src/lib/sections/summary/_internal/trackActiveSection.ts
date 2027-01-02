@@ -1,4 +1,4 @@
-import { GlobalEventBus } from '$lib/utils/events/GlobalEventBus.ts';
+import { GlobalEventBus } from '#lib/utils/events/GlobalEventBus.ts';
 
 type TrackActiveSectionParams = {
   sections: ReadonlyArray<Element>;

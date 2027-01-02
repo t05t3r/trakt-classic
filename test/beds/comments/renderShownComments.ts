@@ -1,11 +1,11 @@
-import { HERETIC_COMMENTS_LIKES_URL } from '$mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
-import { createTestBedInfiniteQuery } from '$test/beds/query/createTestBedInfiniteQuery.ts';
-import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
-import { useWaitForUnobserved } from '$test/beds/query/useWaitForUnobserved.ts';
-import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
-import { collectStates } from '$test/beds/store/collectStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+import { HERETIC_COMMENTS_LIKES_URL } from '#mocks/data/movies/HERETIC_COMMENTS_LIKES_URL.ts';
+import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
+import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { useWaitForUnobserved } from '#test/beds/query/useWaitForUnobserved.ts';
+import { waitForSuccess } from '#test/beds/query/waitForSuccess.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
+import { collectStates } from '#test/beds/store/collectStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import { onTestFinished } from 'vitest';
 import { HERETIC_COMMENTS_QUERY } from './HERETIC_COMMENTS_QUERY.ts';
 

@@ -1,5 +1,5 @@
-import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
-import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
+import { setDocumentDirection } from '#test/beds/direction/setDocumentDirection.ts';
+import { paragraphSnippet } from '#test/beds/text/paragraphSnippet.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';

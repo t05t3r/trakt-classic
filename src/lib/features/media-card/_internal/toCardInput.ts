@@ -1,5 +1,5 @@
-import type { MediaCardInput } from '$lib/features/media-card/toMediaCard.ts';
-import type { ListItem } from '$lib/requests/models/ListItem.ts';
+import type { MediaCardInput } from '#lib/features/media-card/toMediaCard.ts';
+import type { ListItem } from '#lib/requests/models/ListItem.ts';
 
 export function toCardInput(item: ListItem | MediaCardInput): MediaCardInput {
   if (!('entry' in item)) return item;

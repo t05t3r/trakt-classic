@@ -1,13 +1,13 @@
-import { LIST_SORT } from '$lib/features/lists/LIST_SORT.ts';
-import type { InfiniteQuery } from '$lib/features/query/models/InfiniteQuery.ts';
-import type { SortBy } from '$lib/models/SortBy.ts';
-import { MAX_PAGE_LIMIT } from '$lib/requests/MAX_PAGE_LIMIT.ts';
-import type { SortDirection } from '$lib/requests/models/SortDirection.ts';
-import { LIST_PAGE_SIZE } from '$lib/utils/LIST_PAGE_SIZE.ts';
-import { captureRequests } from '$test/beds/request/captureRequests.ts';
-import { recordSearches } from '$test/beds/request/recordSearches.ts';
+import { LIST_SORT } from '#lib/features/lists/LIST_SORT.ts';
+import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
+import type { SortBy } from '#lib/models/SortBy.ts';
+import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
+import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
+import { LIST_PAGE_SIZE } from '#lib/utils/LIST_PAGE_SIZE.ts';
+import { captureRequests } from '#test/beds/request/captureRequests.ts';
+import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { JsonBodyType } from 'msw';
-import { readFetchedEntries } from '$test/beds/query/readFetchedEntries.ts';
+import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { describe, expect, it } from 'vitest';
 
 export type ListReadParams<T extends string> = {

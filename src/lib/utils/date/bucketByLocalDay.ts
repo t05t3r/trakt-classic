@@ -1,7 +1,7 @@
-import { formatLocalDate } from '$lib/utils/date/formatLocalDate.ts';
-import { parseLocalDate } from '$lib/utils/date/parseLocalDate.ts';
-import { type LocalDay, toLocalDay } from '$lib/utils/date/toLocalDay.ts';
-import { sum } from '$lib/utils/number/sum.ts';
+import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
+import { parseLocalDate } from '#lib/utils/date/parseLocalDate.ts';
+import { type LocalDay, toLocalDay } from '#lib/utils/date/toLocalDay.ts';
+import { sum } from '#lib/utils/number/sum.ts';
 
 export type LocalDayGroup<T> = LocalDay & {
   items: ReadonlyArray<T>;

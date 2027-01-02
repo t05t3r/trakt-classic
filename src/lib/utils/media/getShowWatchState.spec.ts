@@ -1,4 +1,4 @@
-import type { WatchedShow } from '$lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
+import type { WatchedShow } from '#lib/features/auth/queries/currentUserWatchedShowsQuery.ts';
 import { describe, expect, it } from 'vitest';
 import { getShowWatchState } from './getShowWatchState.ts';
 

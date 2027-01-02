@@ -1,14 +1,14 @@
-import { mergeMembers } from '$lib/features/people/mergeMembers.ts';
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { mapToShowEntry } from '$lib/requests/_internal/mapToShowEntry.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
+import { mergeMembers } from '#lib/features/people/mergeMembers.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
 import {
   type PersonCredit,
   type PersonCredits,
   PersonCreditsSchema,
-} from '$lib/requests/models/PersonCredits.ts';
-import { time } from '$lib/utils/timing/time.ts';
+} from '#lib/requests/models/PersonCredits.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import type {
   MovieResponse,
   PeopleMovieCreditsResponse,

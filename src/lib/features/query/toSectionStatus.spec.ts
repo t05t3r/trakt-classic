@@ -1,18 +1,18 @@
 import type {
   NeverEmptyStatus,
   SectionStatus,
-} from '$lib/components/feedback/SectionStatus.ts';
-import { type ApiParams, rawApiFetch } from '$lib/requests/api.ts';
-import { toParsedResponse } from '$lib/requests/toParsedResponse.ts';
-import { server } from '$mocks/server.ts';
-import { setNetwork } from '$test/beds/network/setNetwork.ts';
-import { createTestBedQuery } from '$test/beds/query/createTestBedQuery.ts';
-import { useWaitForQueryPaused } from '$test/beds/query/useWaitForQueryPaused.ts';
-import { notFound } from '$test/beds/request/notFound.ts';
-import { rateLimited } from '$test/beds/request/rateLimited.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
-import { readSettled } from '$test/beds/store/readSettled.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
+} from '#lib/components/feedback/SectionStatus.ts';
+import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
+import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
+import { server } from '#mocks/server.ts';
+import { setNetwork } from '#test/beds/network/setNetwork.ts';
+import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
+import { useWaitForQueryPaused } from '#test/beds/query/useWaitForQueryPaused.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { rateLimited } from '#test/beds/request/rateLimited.ts';
+import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
+import { readSettled } from '#test/beds/store/readSettled.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { http, HttpResponse } from 'msw';
 import {

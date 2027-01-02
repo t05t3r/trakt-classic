@@ -1,11 +1,11 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { navigating, page } from '$app/state';
-  import { sessionExpired } from '$lib/features/auth/sessionExpired.ts';
-  import { submitLogout } from '$lib/features/auth/submitLogout.ts';
-  import { useUser } from '$lib/features/auth/stores/useUser.ts';
-  import { iffy } from '$lib/utils/function/iffy.ts';
-  import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+  import { sessionExpired } from '#lib/features/auth/sessionExpired.ts';
+  import { submitLogout } from '#lib/features/auth/submitLogout.ts';
+  import { useUser } from '#lib/features/auth/stores/useUser.ts';
+  import { iffy } from '#lib/utils/function/iffy.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import {
     filter,
     fromEvent,

@@ -1,5 +1,5 @@
-import type { HistoryEntry } from '$lib/features/history/stores/useHistoryItems.ts';
-import { EPISODE_PLAY } from '$mocks/data/users/EPISODE_PLAY.ts';
+import type { HistoryEntry } from '#lib/features/history/stores/useHistoryItems.ts';
+import { EPISODE_PLAY } from '#mocks/data/users/EPISODE_PLAY.ts';
 
 const { show, watchedAt } = EPISODE_PLAY;
 

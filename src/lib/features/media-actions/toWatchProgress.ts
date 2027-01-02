@@ -1,7 +1,7 @@
-import * as m from '$lib/features/i18n/messages.ts';
-import { countText } from '$lib/utils/formatting/number/countText.ts';
-import type { ProgressCount } from '$lib/utils/media/isProgressComplete.ts';
-import { flooredPercent } from '$lib/utils/number/flooredPercent.ts';
+import * as m from '#lib/features/i18n/messages.ts';
+import { countText } from '#lib/utils/formatting/number/countText.ts';
+import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
+import { flooredPercent } from '#lib/utils/number/flooredPercent.ts';
 
 type WatchProgressInput = ProgressCount & { plays: number | Nil };
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import * as m from '$lib/features/i18n/messages.ts';
-  import { holdPressedFocus } from '$lib/utils/focus/holdPressedFocus.ts';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import { holdPressedFocus } from '#lib/utils/focus/holdPressedFocus.ts';
   import EmptyState from './EmptyState.svelte';
   import type { SectionErrorProps } from './SectionErrorProps.ts';
 
@@ -25,7 +25,7 @@
 </EmptyState>
 
 <style lang="scss">
-  @use '$style/scss/mixins/index' as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .section-error-retry {
     @include button-reset;

@@ -1,5 +1,5 @@
-import { toFavoritedInput } from '$lib/features/media-card/toFavoritedInput.ts';
-import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
+import { toFavoritedInput } from '#lib/features/media-card/toFavoritedInput.ts';
+import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
 import type { ListEntry } from './ListEntry.ts';
 import { isFavorited } from './_internal/isFavorited.ts';
 

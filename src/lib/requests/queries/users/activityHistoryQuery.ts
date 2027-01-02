@@ -1,9 +1,9 @@
 import {
   defineHistoryQuery,
   type HistoryParams,
-} from '$lib/requests/_internal/defineHistoryQuery.ts';
-import { mapToEpisodeActivityHistory } from '$lib/requests/_internal/mapToEpisodeActivityHistory.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
+} from '#lib/requests/_internal/defineHistoryQuery.ts';
+import { mapToEpisodeActivityHistory } from '#lib/requests/_internal/mapToEpisodeActivityHistory.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import type {
   ActivityHistoryResponse,
   EpisodeActivityHistoryResponse,

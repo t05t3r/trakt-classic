@@ -1,7 +1,7 @@
-import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts';
-import type { EpisodeEntry } from '$lib/requests/models/EpisodeEntry.ts';
-import { toKnownTime } from '$lib/utils/date/toKnownTime.ts';
-import { sortByValue } from '$lib/utils/sort/sortByValue.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+import { toKnownTime } from '#lib/utils/date/toKnownTime.ts';
+import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
 import { EPISODES_SORT } from './EPISODES_SORT.ts';
 
 export type EpisodesSort = SortParam<

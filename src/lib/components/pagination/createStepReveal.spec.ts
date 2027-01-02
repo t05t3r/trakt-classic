@@ -1,9 +1,9 @@
 import { replaceState } from '$app/navigation';
 import { page } from '$app/state';
-import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
-import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
-import { renderStore } from '$test/beds/store/renderStore.ts';
-import { createStateWriter } from '$test/beds/svelte/createStateWriter.svelte.ts';
+import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
+import { renderStore } from '#test/beds/store/renderStore.ts';
+import { createStateWriter } from '#test/beds/svelte/createStateWriter.svelte.ts';
 import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
 import { createStepReveal } from './createStepReveal.svelte.ts';

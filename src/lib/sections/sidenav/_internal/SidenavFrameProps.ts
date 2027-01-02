@@ -1,5 +1,5 @@
-import type { StepLink } from '$lib/components/pagination/StepLink.ts';
-import type { WatchedFilterMenuProps } from '$lib/features/filters/WatchedFilterMenuProps.ts';
+import type { StepLink } from '#lib/components/pagination/StepLink.ts';
+import type { WatchedFilterMenuProps } from '#lib/features/filters/WatchedFilterMenuProps.ts';
 import type { Snippet } from 'svelte';
 
 export type SidenavFrameProps = {

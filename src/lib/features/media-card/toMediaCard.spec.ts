@@ -1,5 +1,5 @@
-import type { QuickActionsTarget } from '$lib/features/media-actions/components/QuickActionsProps.ts';
-import { itemOfType } from '$test/beds/dashboard/itemOfType.ts';
+import type { QuickActionsTarget } from '#lib/features/media-actions/components/QuickActionsProps.ts';
+import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { type MediaCard, toMediaCard } from './toMediaCard.ts';
 

@@ -1,4 +1,4 @@
-import { MovieHereticResponseMock } from '$mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
+import { MovieHereticResponseMock } from '#mocks/data/summary/movies/heretic/response/MovieHereticResponseMock.ts';
 import { describe, expect, it } from 'vitest';
 import { mapToRecommendationSource } from './mapToRecommendationSource.ts';
 

@@ -1,17 +1,17 @@
-import * as m from '$lib/features/i18n/messages.ts';
+import * as m from '#lib/features/i18n/messages.ts';
 import {
   AllCalendarTabSchema,
   type CalendarTab,
   CalendarTabSchema,
   type CalendarTarget,
   type CalendarView,
-} from '$lib/requests/models/CalendarTab.ts';
+} from '#lib/requests/models/CalendarTab.ts';
 import type {
   SidenavNavItem,
   SidenavNavProps,
-} from '$lib/sections/sidenav/SidenavNavProps.ts';
-import { toHrefKeepingSearch } from '$lib/utils/url/toHrefKeepingSearch.ts';
-import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
+} from '#lib/sections/sidenav/SidenavNavProps.ts';
+import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
 type CalendarNavParams = {
   view: CalendarView;

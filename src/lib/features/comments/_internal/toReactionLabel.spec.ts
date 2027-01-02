@@ -1,4 +1,4 @@
-import type { ReactionType } from '$lib/requests/models/ReactionType.ts';
+import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import { describe, expect, it } from 'vitest';
 import { toReactionLabel } from './toReactionLabel.ts';
 

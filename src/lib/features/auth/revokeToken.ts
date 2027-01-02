@@ -1,4 +1,4 @@
-import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
+import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import type { createOAuthApp } from './createOAuthApp.ts';
 import { postToAuthHost } from './_internal/postToAuthHost.ts';
 

@@ -1,5 +1,5 @@
-import type { UserSettings } from '$lib/features/auth/queries/currentUserSettingsQuery.ts';
-import { Theme } from '$lib/features/theme/models/Theme.ts';
+import type { UserSettings } from '#lib/features/auth/queries/currentUserSettingsQuery.ts';
+import { Theme } from '#lib/features/theme/models/Theme.ts';
 
 export const ExtendedUserSettingsMappedMock: UserSettings = {
   'id': 41152,

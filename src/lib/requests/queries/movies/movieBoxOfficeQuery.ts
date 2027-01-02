@@ -1,9 +1,9 @@
-import { defineQuery } from '$lib/features/query/defineQuery.ts';
-import { mapToMovieEntry } from '$lib/requests/_internal/mapToMovieEntry.ts';
-import { api, type ApiParams } from '$lib/requests/api.ts';
-import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { MovieEntrySchema } from '$lib/requests/models/MovieEntry.ts';
-import { time } from '$lib/utils/timing/time.ts';
+import { defineQuery } from '#lib/features/query/defineQuery.ts';
+import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
+import { api, type ApiParams } from '#lib/requests/api.ts';
+import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
+import { MovieEntrySchema } from '#lib/requests/models/MovieEntry.ts';
+import { time } from '#lib/utils/timing/time.ts';
 import { z } from 'zod';
 
 export const BoxOfficeMovieSchema = MovieEntrySchema.extend({

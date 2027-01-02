@@ -1,7 +1,7 @@
-import { PLACEHOLDERS } from '$lib/features/image/placeholders.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
-import type { PersonCredits } from '$lib/requests/models/PersonCredits.ts';
-import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
+import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
+import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
+import type { PersonCredits } from '#lib/requests/models/PersonCredits.ts';
+import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 
 const THE_ODYSSEY: MovieEntry = {
   id: 1117351,

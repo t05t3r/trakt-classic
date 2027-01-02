@@ -1,5 +1,5 @@
-import type { RatingStoreProps } from '$lib/features/media-actions/stores/useRating.ts';
-import type { PlayGate } from '$lib/features/media-actions/toPlayGate.ts';
+import type { RatingStoreProps } from '#lib/features/media-actions/stores/useRating.ts';
+import type { PlayGate } from '#lib/features/media-actions/toPlayGate.ts';
 import type { Snippet } from 'svelte';
 
 // `preview` is a heart under the pointer or keyboard focus; `unrate` previews the

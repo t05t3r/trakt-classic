@@ -1,4 +1,4 @@
-import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
+import { glyphClasses } from '#test/beds/menus/glyphClasses.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
