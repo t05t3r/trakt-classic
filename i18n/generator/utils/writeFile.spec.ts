@@ -2,21 +2,17 @@
  * Tests for writeFile utility function
  */
 
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { writeFile } from './writeFile.ts';
 
 describe('writeFile', () => {
   let tempDir: string;
 
   beforeEach(async () => {
-    tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'i18n-test-'));
-  });
-
-  afterEach(async () => {
-    await fs.promises.rm(tempDir, { recursive: true, force: true });
+    tempDir = await makeTempDir();
   });
 
   it('should write file to existing directory', async () => {

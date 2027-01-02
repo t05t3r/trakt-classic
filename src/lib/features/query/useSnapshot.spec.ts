@@ -10,7 +10,6 @@ import { LIST_REF } from '$mocks/data/users/LIST_REF.ts';
 import { server } from '$mocks/server.ts';
 import { kindsOf } from '$test/beds/query/kindsOf.ts';
 import { nextOf } from '$test/beds/query/nextOf.ts';
-import { runStaleTimers } from '$test/beds/query/runStaleTimers.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { movieListItem } from '$test/beds/request/movieListItem.ts';
@@ -131,7 +130,6 @@ describe('useSnapshot', () => {
 
   it('should read nothing from a removed Query once its stale timer fires', async () => {
     // A removed Query's observer emits only through its stale timer.
-    runStaleTimers();
     vi.useFakeTimers({
       toFake: ['setTimeout', 'clearTimeout', 'Date'],
       shouldAdvanceTime: true,

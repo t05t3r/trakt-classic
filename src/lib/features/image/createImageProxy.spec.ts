@@ -15,8 +15,8 @@ import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
 import { BlankSvgResponseMock } from '$mocks/data/images/response/BlankSvgResponseMock.ts';
 import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
 import { server } from '$mocks/server.ts';
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
-import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
 import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
 import { writeCachedFile } from '$test/beds/image/writeCachedFile.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -96,7 +96,7 @@ async function readImage(path: string): Promise<Uint8Array> {
 
 beforeEach(async () => {
   warn = vi.spyOn(console, 'warn').mockImplementation(NOOP_FN);
-  dir = await makeCacheDir();
+  dir = await makeTempDir();
   proxy = buildImageProxy({ dir });
 });
 

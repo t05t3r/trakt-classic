@@ -4,14 +4,11 @@ Define messages once, generate the Inlang/Paraglide messages for the web app.
 
 ## Quick Start
 
-Commands run from `projects/client/`.
+Commands run from the repo root.
 
 ```bash
 # Generate the web platform
-deno task i18n:generate
-
-# Generate explicitly
-deno run --allow-read --allow-write i18n/generator/cli.ts -i i18n/meta/ -o i18n/ --platforms web
+pnpm i18n:web
 ```
 
 ## Message Format
@@ -49,6 +46,6 @@ deno run --allow-read --allow-write i18n/generator/cli.ts -i i18n/meta/ -o i18n/
 ## Commands
 
 ```bash
-deno task i18n:generate         # Generate the web platform
-deno task test:unit i18n/       # Run tests
+pnpm i18n:web                   # Generate the web platform
+pnpm test:unit i18n/            # Run tests
 ```

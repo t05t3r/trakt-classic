@@ -177,7 +177,7 @@ function countOf(count: number) {
 type GenreAnswers = {
   // The watchlist's when omitted.
   url?: string;
-  grid: () => Response;
+  grid: () => Response | Promise<Response>;
   // Given the page the count read asks for.
   count: (page: string | null) => Response | Promise<Response>;
 };
@@ -441,8 +441,11 @@ describe('store: useListItems', () => {
   describe('counts', () => {
     it('should read a failed count read under a genre filter as error, and land the page and its counts on Retry', async () => {
       openAt(`${WATCHLIST_PATH}?genres=drama`);
-      serveGenre({ grid: genreGrid, count: notFound });
+      const countRead = holdResponse(notFound);
+      serveGenre({ grid: genreGrid, count: countRead.answer });
       const { reading } = await renderItems({ genre: 'drama' });
+      await readyRows(reading);
+      countRead.release();
 
       const failed = await nextOf(statusOf(reading), 'error');
       const kinds = kindsOf(statusOf(reading));
@@ -453,6 +456,26 @@ describe('store: useListItems', () => {
       expect(rows).toHaveLength(WatchlistPreviewResponseMock.length);
       expect(await readingOf(reading, 'itemCount')).toBe(121);
       expect(kinds).toEqual(['error', 'ready']);
+    });
+
+    it('should read a count read that fails before its page lands as error, and as loading on Retry until the page lands', async () => {
+      openAt(`${WATCHLIST_PATH}?genres=drama`);
+      const grid = holdResponse(genreGrid);
+      serveGenre({ grid: grid.answer, count: notFound });
+      const { reading } = await renderItems({ genre: 'drama' });
+
+      const failed = await nextOf(statusOf(reading), 'error');
+      const kinds = kindsOf(statusOf(reading));
+      serveGenre({ grid: grid.answer, count: countOf(121) });
+      failed.retry();
+      expect(await readingOf(reading, 'itemCount')).toBe(121);
+      expect(kinds).toEqual(['error', 'loading']);
+
+      grid.release();
+      expect(await readyRows(reading)).toHaveLength(
+        WatchlistPreviewResponseMock.length,
+      );
+      expect(kinds).toEqual(['error', 'loading', 'ready']);
     });
 
     it('should read a failed later page of the count read under a genre filter as error, and retry it', async () => {

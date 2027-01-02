@@ -11,7 +11,8 @@ logos, fonts or other licensed assets; icons are
 
 ## Requirements
 
-- [Deno](https://deno.com) 2.x for development, building and tests.
+- [Node](https://nodejs.org) 26 and [pnpm](https://pnpm.io) for development,
+  building and tests.
 - Docker, to run the production build.
 - A Trakt API app from <https://developer.trakt.tv/apps>. Sign-in uses PKCE, so
   the app needs no secret, only its client id. Set its redirect URI to
@@ -19,7 +20,7 @@ logos, fonts or other licensed assets; icons are
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill it in:
+The app reads these variables. `.env.example` lists them:
 
 | Variable                  | Required | Purpose                                             |
 | ------------------------- | -------- | --------------------------------------------------- |
@@ -34,16 +35,18 @@ The server refuses to start when a required variable is missing.
 ## Development
 
 ```bash
-deno task install
-cp .env.example projects/client/.env # then fill it in
-deno task client:dev
+pnpm install
+cp .env.example .env.development.local # then fill it in
+pnpm dev
 ```
+
+In `.env.development.local`, set `ORIGIN` to `http://localhost:5173`.
 
 Checks and tests:
 
 ```bash
-deno task gates     # fmt, node_modules, type check, lint, unit tests
-deno task test:unit # unit and component tests only
+pnpm gates     # formatting, type check, lint, unit tests
+pnpm test:unit # unit and component tests only
 ```
 
 ## Running with Docker

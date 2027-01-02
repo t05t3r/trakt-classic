@@ -2,10 +2,10 @@
  * Integration tests for I18nGenerator
  */
 
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { MetaMessages } from '../model/MetaMessages.ts';
 import { Platform } from '../model/Platform.ts';
 import { firstItem } from '../utils/firstItem.ts';
@@ -17,7 +17,7 @@ describe('I18nGenerator', () => {
   let generator: I18nGenerator;
 
   beforeEach(async () => {
-    tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'i18n-test-'));
+    tempDir = await makeTempDir();
 
     testMetaMessages = {
       meta: {
@@ -58,12 +58,6 @@ describe('I18nGenerator', () => {
     };
 
     generator = new I18nGenerator([testMetaMessages]);
-  });
-
-  afterEach(async () => {
-    if (tempDir) {
-      await fs.promises.rm(tempDir, { recursive: true, force: true });
-    }
   });
 
   describe('generatePlatforms', () => {

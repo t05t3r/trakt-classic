@@ -7,8 +7,8 @@ import { MOVIE_ART_URL } from '$mocks/data/images/MOVIE_ART_URL.ts';
 import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
 import { OnePixelWebpResponseMock } from '$mocks/data/images/response/OnePixelWebpResponseMock.ts';
 import { createImageProxy } from '$lib/features/image/createImageProxy.ts';
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import { buildImageProxy } from '$test/beds/image/buildImageProxy.ts';
-import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
 import { serveMediaRoot } from '$test/beds/image/serveMediaRoot.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { mockRequestEvent } from '$test/beds/request/mockRequestEvent.ts';
@@ -36,7 +36,7 @@ function buildEvent({ path, auth, headers = {} }: BuildEventParams) {
 }
 
 beforeEach(async () => {
-  imageProxy = buildImageProxy({ dir: await makeCacheDir() });
+  imageProxy = buildImageProxy({ dir: await makeTempDir() });
 });
 
 describe('GET /img/[...path]', () => {

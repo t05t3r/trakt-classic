@@ -7,9 +7,12 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: ./.github/actions/setup-deno
-      - run: deno task check
-      - run: deno task lint
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+      - run: pnpm check
+        env:
+          # svelte-check peaks at 3 GB, and this 8 GB runner's Node stops at 2 GB by default.
+          NODE_OPTIONS: --max-old-space-size=4096
+      - run: pnpm lint
       # Paused: unit tests run locally several times per session.
-      # - run: deno task test:unit
+      # - run: pnpm test:unit

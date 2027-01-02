@@ -44,7 +44,7 @@ export const WebGenerator: PlatformGenerator = {
       console.log(`Generated Web resource: ${filePath}`);
 
       results.push({
-        platform: 'web' as Platform,
+        platform: Platform.WEB,
         filePath,
         content: JSON.stringify(content, null, 2),
       });

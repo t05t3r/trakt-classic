@@ -50,10 +50,12 @@ export default ts.config(
   },
   {
     ignores: [
+      '.agents/',
       'build/',
       '.svelte-kit/',
       'dist/',
       'node_modules/',
+      'tmp/',
       'src/lib/paraglide/',
     ],
   },

@@ -4,7 +4,7 @@ import { mkdir, stat, utimes } from 'node:fs/promises';
 import { join } from 'node:path';
 import { time } from '$lib/utils/timing/time.ts';
 import { POSTER_PATH } from '$mocks/data/images/POSTER_PATH.ts';
-import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import { writeCachedFile } from '$test/beds/image/writeCachedFile.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createImageCache } from './createImageCache.ts';
@@ -18,7 +18,7 @@ let dir: string;
 let cache: ReturnType<typeof createImageCache>;
 
 beforeEach(async () => {
-  dir = await makeCacheDir();
+  dir = await makeTempDir();
   await writeCachedFile({ dir, path: POSTER_PATH, bytes });
   cache = createImageCache({ dir, maxBytes: 0, concurrency: 6 });
 });

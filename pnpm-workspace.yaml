@@ -1,0 +1,13 @@
+engineStrict: true
+
+# An undecided install script fails the install.
+allowBuilds:
+  '@parcel/watcher': false
+  dprint: false
+  esbuild: true
+  msw: false
+
+# The skill the Playwright CLI ships prints the Session cookie in its examples.
+permissions:
+  '@playwright/cli':
+    skills: false

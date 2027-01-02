@@ -2,10 +2,12 @@
  * CLI script to generate platform-specific i18n resources from meta files
  */
 
+import process from 'node:process';
 import { generateFromMeta } from './core/generateFromMeta.ts';
 import { Platform } from './model/Platform.ts';
 import { checkCliArgs } from './utils/checkCliArgs.ts';
 import { showUsage } from './utils/showUsage.ts';
+import { watchMetaFiles } from './utils/watchMetaFiles.ts';
 
 async function generateFiles(
   input: string,
@@ -32,31 +34,14 @@ async function watchFiles(
   );
   console.log('Press Ctrl+C to stop watching\n');
 
-  // Initial generation
-  await generateFiles(input, outputDir, platforms);
-
-  const watcher = Deno.watchFs([input]);
-
-  for await (const event of watcher) {
-    if (event.kind === 'modify' || event.kind === 'create') {
-      // Only react to .json files
-      const hasJsonFiles = event.paths.some((path) => path.endsWith('.json'));
-      if (hasJsonFiles) {
-        console.log(`\n🔄 Files changed: ${event.paths.join(', ')}`);
-        console.log('🚀 Regenerating...');
-
-        try {
-          await generateFiles(input, outputDir, platforms);
-        } catch (error) {
-          console.error('❌ Generation failed:', error);
-        }
-      }
-    }
-  }
+  await watchMetaFiles({
+    input,
+    generate: () => generateFiles(input, outputDir, platforms),
+  });
 }
 
 async function main() {
-  const args = await checkCliArgs(Deno.args);
+  const args = await checkCliArgs(process.argv.slice(2));
 
   if (args.help) {
     showUsage();
@@ -98,5 +83,5 @@ async function main() {
 
 main().catch((error: unknown) => {
   console.error(error);
-  Deno.exit(1);
+  process.exit(1);
 });

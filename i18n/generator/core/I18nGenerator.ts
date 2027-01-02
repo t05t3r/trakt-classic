@@ -6,14 +6,18 @@
 import { GeneratorFactory } from '../factory/GeneratorFactory.ts';
 import type { GenerationResult } from '../model/GenerationResult.ts';
 import type { MetaMessages } from '../model/MetaMessages.ts';
-import { Platform } from '../model/Platform.ts';
+import type { Platform } from '../model/Platform.ts';
 import { firstItem } from '../utils/firstItem.ts';
 
 /**
  * Main generator class that orchestrates platform-specific generation
  */
 export class I18nGenerator {
-  constructor(private _metaMessages: MetaMessages[]) {}
+  private readonly _metaMessages: MetaMessages[];
+
+  constructor(metaMessages: MetaMessages[]) {
+    this._metaMessages = metaMessages;
+  }
 
   /**
    * Generate resources for specified platforms

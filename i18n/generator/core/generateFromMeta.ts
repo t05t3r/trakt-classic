@@ -7,7 +7,7 @@ import * as path from 'node:path';
 import { GeneratorFactory } from '../factory/GeneratorFactory.ts';
 import type { GenerationResult } from '../model/GenerationResult.ts';
 import type { MetaMessages } from '../model/MetaMessages.ts';
-import { Platform } from '../model/Platform.ts';
+import type { Platform } from '../model/Platform.ts';
 import { firstItem } from '../utils/firstItem.ts';
 import { resolveMetaDirectory } from '../utils/resolveMetaDirectory.ts';
 import { writeFile } from '../utils/writeFile.ts';

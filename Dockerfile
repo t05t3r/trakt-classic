@@ -1,22 +1,24 @@
 # syntax=docker/dockerfile:1
 
-# ---- build: Deno, exactly as the workstation builds ----
-FROM denoland/deno:2.9.8 AS build
+FROM node:26-alpine AS base
+
+# ---- build: everything here but build/ and package.json is left behind ----
+FROM base AS build
 WORKDIR /src
 
-# Dependency layer: workspace manifests + lockfile only, so source edits do
-# not re-run the install.
-COPY deno.json deno.lock .npmrc ./
-COPY projects/client/deno.json projects/client/package.json projects/client/
-RUN deno install --frozen
+# Dependency layer: the files the install reads only, so source edits do not
+# re-run it.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# Node ships no Corepack, and npm may block pnpm's install script unless it is named.
+RUN npm install --global --allow-scripts=pnpm "$(node -p "require('./package.json').packageManager")"
+RUN pnpm install --frozen-lockfile
 
 COPY . .
-WORKDIR /src/projects/client
-# No separate i18n step: the build task generates and compiles the messages.
-RUN deno task build
+# No separate i18n step: the build script generates and compiles the messages.
+RUN pnpm build
 
-# ---- runtime: Node LTS, no node_modules ----
-FROM node:24-alpine
+# ---- runtime: no node_modules ----
+FROM base
 ENV NODE_ENV=production \
     PORT=3000 \
     HOST=0.0.0.0 \
@@ -29,9 +31,9 @@ WORKDIR /app
 # inherits this ownership on first use.
 RUN mkdir -p "$IMAGE_CACHE_DIR" && chown -R node:node /var/cache/trakt
 
-COPY --from=build /src/projects/client/build ./build
+COPY --from=build /src/build ./build
 # `"type": "module"` is what adapter-node's ESM entry needs from package.json.
-COPY --from=build /src/projects/client/package.json ./package.json
+COPY --from=build /src/package.json ./package.json
 
 USER node
 EXPOSE 3000

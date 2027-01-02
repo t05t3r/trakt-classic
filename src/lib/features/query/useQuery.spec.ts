@@ -10,7 +10,6 @@ import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { ageLoadedData } from '$test/beds/query/ageLoadedData.ts';
 import { probeQuery } from '$test/beds/query/probeQuery.ts';
 import { PAST_INVALIDATION_AGE } from '$test/beds/query/PAST_INVALIDATION_AGE.ts';
-import { runStaleTimers } from '$test/beds/query/runStaleTimers.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
 import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
@@ -26,28 +25,6 @@ import { useQueryClient } from './_internal/queryClientContext.ts';
 import { useInvalidator } from './useInvalidator.ts';
 import { useQuery } from './useQuery.ts';
 import { useSnapshot } from './useSnapshot.ts';
-
-// Every client keeps gcTime infinite, as on a server, so no gc timer outlives
-// a test that runs query-core as in a browser.
-vi.mock(
-  import('$lib/features/query/createQueryClient.ts'),
-  async (importOriginal) => {
-    const { createQueryClient } = await importOriginal();
-
-    return {
-      createQueryClient: (props) => {
-        const client = createQueryClient(props);
-        const defaults = client.getDefaultOptions();
-        client.setDefaultOptions({
-          ...defaults,
-          queries: { ...defaults.queries, gcTime: Infinity },
-        });
-
-        return client;
-      },
-    };
-  },
-);
 
 const ACTION = InvalidateAction.Rated('movie');
 const RESPONSE_DELAY = 20;
@@ -106,12 +83,9 @@ function isRefreshedSince(since: number) {
 type ProbeProps = {
   key: string;
   ttl: number | null;
-  hasStaleTimers?: boolean;
 };
 
-async function renderProbe(
-  { key, ttl, hasStaleTimers = false }: ProbeProps,
-) {
+async function renderProbe({ key, ttl }: ProbeProps) {
   // The hook invalidates each query id once per module, so every test has its own key.
   const options = probeQuery({
     key,
@@ -119,7 +93,6 @@ async function renderProbe(
     ttl,
     invalidations: [ACTION],
   })();
-  if (hasStaleTimers) runStaleTimers();
   const store = await renderStore(() => ({
     ...useInvalidator(),
     client: useQueryClient(),
@@ -250,7 +223,6 @@ describe('store: useQuery', () => {
       const { query, waitForLateRequests } = await renderProbe({
         key,
         ttl: STALE_TIMER_TTL,
-        hasStaleTimers: true,
       });
       timeline.events.splice(0);
       ageLoadedData();
@@ -270,7 +242,6 @@ describe('store: useQuery', () => {
       const { query } = await renderProbe({
         key,
         ttl: STALE_TIMER_TTL,
-        hasStaleTimers: true,
       });
       const held = holdRequest({
         method: 'get',
@@ -289,7 +260,6 @@ describe('store: useQuery', () => {
       const { query, waitForLateRequests } = await renderProbe({
         key,
         ttl: STALE_TIMER_TTL,
-        hasStaleTimers: true,
       });
       timeline.events.splice(0);
       ageLoadedData();

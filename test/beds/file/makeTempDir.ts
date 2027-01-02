@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { onTestFinished } from 'vitest';
 
 // A temp dir of the test's own, removed once the test finishes.
-export async function makeCacheDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'image-cache-'));
+export async function makeTempDir(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'trakt-spec-'));
   onTestFinished(() => rm(dir, { recursive: true, force: true }));
 
   return dir;

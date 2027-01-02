@@ -1,0 +1,39 @@
+{
+  "lineWidth": 80,
+  "indentWidth": 2,
+  "useTabs": false,
+  "typescript": {
+    "deno": true,
+    "quoteStyle": "preferSingle"
+  },
+  "markdown": {
+    "deno": true
+  },
+  "json": {
+    "deno": true
+  },
+  "yaml": {
+    "quotes": "preferSingle",
+    "trimTrailingWhitespaces": true,
+    "formatComments": false
+  },
+  "excludes": [
+    "**/node_modules",
+    "pnpm-lock.yaml",
+    "**/*.svelte"
+  ],
+  "plugins": [
+    "https://plugins.dprint.dev/typescript-0.96.1.wasm",
+    "https://plugins.dprint.dev/markdown-0.20.0.wasm",
+    "https://plugins.dprint.dev/json-0.21.3.wasm",
+    "https://plugins.dprint.dev/bartlomieju/lax-css-0.3.0.wasm",
+    "https://plugins.dprint.dev/bartlomieju/lax-markup-0.3.2.wasm",
+    "https://plugins.dprint.dev/g-plane/pretty_yaml-v0.5.0.wasm"
+  ],
+  "markup": {
+    "associations": [
+      "**/*.html",
+      "**/*.svg"
+    ]
+  }
+}

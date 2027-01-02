@@ -2,10 +2,8 @@
  * Tests for WebGenerator
  */
 
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { MetaMessages } from '../model/MetaMessages.ts';
 import type { PlatformGenerator } from '../model/PlatformGenerator.ts';
 import { firstItem } from '../utils/firstItem.ts';
@@ -16,14 +14,8 @@ describe('WebGenerator', () => {
   let generator: PlatformGenerator;
 
   beforeEach(async () => {
-    tempDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'i18n-test-'));
+    tempDir = await makeTempDir();
     generator = WebGenerator;
-  });
-
-  afterEach(async () => {
-    if (tempDir) {
-      await fs.promises.rm(tempDir, { recursive: true, force: true });
-    }
   });
 
   it('should generate correct Inlang JSON format', async () => {

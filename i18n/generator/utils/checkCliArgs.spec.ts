@@ -1,5 +1,5 @@
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkCliArgs } from './checkCliArgs.ts';
@@ -8,16 +8,13 @@ describe('checkCliArgs', () => {
   let tempDir: string;
 
   beforeEach(async () => {
-    tempDir = await fs.promises.mkdtemp(
-      path.join(os.tmpdir(), 'check-cli-args-test-'),
-    );
+    tempDir = await makeTempDir();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  afterEach(async () => {
+  afterEach(() => {
     vi.restoreAllMocks();
-    await fs.promises.rm(tempDir, { recursive: true, force: true });
   });
 
   describe('stray arguments', () => {
@@ -111,7 +108,7 @@ describe('checkCliArgs', () => {
   });
 
   describe('accepted arguments', () => {
-    it('should parse the i18n:generate arguments', async () => {
+    it('should parse an input and an output', async () => {
       await expect(checkCliArgs(['-i', tempDir, '-o', 'i18n/']))
         .resolves.toEqual({
           help: false,
@@ -122,7 +119,7 @@ describe('checkCliArgs', () => {
         });
     });
 
-    it('should parse the i18n:generate:watch arguments', async () => {
+    it('should parse the watch flag', async () => {
       await expect(
         checkCliArgs(['-i', tempDir, '-o', 'i18n/', '--watch']),
       ).resolves.toEqual({

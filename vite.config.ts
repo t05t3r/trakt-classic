@@ -2,16 +2,11 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { svelteTesting } from '@testing-library/svelte/vite';
 import { Environment } from '@trakt/api';
-import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
-import { defineConfig, searchForWorkspaceRoot } from 'vite';
+import { defineConfig } from 'vite';
 import pkg from './package.json' with { type: 'json' };
 const TRAKT_TARGET_ENVIRONMENT = Environment.production;
-
-function realPathIfExists(path: string) {
-  return existsSync(path) ? realpathSync(path) : undefined;
-}
 
 export default defineConfig(({ mode }) => ({
   define: {
@@ -32,13 +27,11 @@ export default defineConfig(({ mode }) => ({
     host: '0.0.0.0',
     // The dev origin's reverse proxy reaches the default port only.
     strictPort: true,
-    fs: {
-      // Worktrees symlink node_modules outside Vite's default workspace root.
-      allow: [
-        searchForWorkspaceRoot(import.meta.dirname),
-        realPathIfExists(join(import.meta.dirname, 'node_modules')),
-        realPathIfExists(join(import.meta.dirname, '../../node_modules')),
-      ].filter((path) => path !== undefined),
+    // Folders of many thousands of files, none of them source.
+    watch: {
+      ignored: ['tmp', '.cache', '.playwright-cli'].map((folder) =>
+        join(import.meta.dirname, folder, '**')
+      ),
     },
   },
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdir, readdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { makeCacheDir } from '$test/beds/image/makeCacheDir.ts';
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sweepImageCache } from './sweepImageCache.ts';
 
@@ -20,7 +20,7 @@ describe('sweepImageCache', () => {
   let dir: string;
 
   beforeEach(async () => {
-    dir = await makeCacheDir();
+    dir = await makeTempDir();
   });
 
   it('should evict the oldest files first until at 90% of the budget', async () => {

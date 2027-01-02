@@ -2,10 +2,10 @@
  * Tests for generateFromMeta high-level API
  */
 
+import { makeTempDir } from '$test/beds/file/makeTempDir.ts';
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { MetaMessages } from '../model/MetaMessages.ts';
 import { Platform } from '../model/Platform.ts';
 import { firstItem } from '../utils/firstItem.ts';
@@ -16,17 +16,9 @@ describe('generateFromMeta', () => {
   let metaDir: string;
 
   beforeEach(async () => {
-    tempDir = await fs.promises.mkdtemp(
-      path.join(os.tmpdir(), 'generate-meta-test-'),
-    );
+    tempDir = await makeTempDir();
     metaDir = path.join(tempDir, 'meta');
     await fs.promises.mkdir(metaDir, { recursive: true });
-  });
-
-  afterEach(async () => {
-    if (tempDir) {
-      await fs.promises.rm(tempDir, { recursive: true, force: true });
-    }
   });
 
   const createMetaFile = async (

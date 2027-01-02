@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext"],
+    "types": ["node"],
+    // Node runs these files by stripping their types.
+    "erasableSyntaxOnly": true
+  },
+  "include": [".scripts/**/*.ts", "i18n/**/*.ts"]
+}
