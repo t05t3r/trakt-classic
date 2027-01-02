@@ -48,7 +48,7 @@
     <div class="search-row-tags">
       <CaptionTag>{KIND_LABELS[row.kind]()}</CaptionTag>
       {#if row.birthday}
-        <CaptionDateTag date={row.birthday} pattern="MMM d" swap={false} />
+        <CaptionDateTag date={row.birthday} pattern="d MMM" swap={false} />
       {/if}
       {#if row.owner}
         <CaptionTag color="light">{row.owner.name}</CaptionTag>
@@ -96,7 +96,7 @@
       // Chromium drops the space before an inline year from the link's accessible name.
       display: inline-block;
       margin-inline-start: var(--ni-4);
-      color: var(--color-text-tertiary);
+      color: var(--color-text-muted);
       font-size: var(--font-size-text);
       font-weight: var(--font-weight-body);
     }

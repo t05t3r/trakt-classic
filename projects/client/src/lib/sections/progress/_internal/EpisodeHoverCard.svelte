@@ -4,6 +4,7 @@
   import CommunityRating from '$lib/components/badges/CommunityRating.svelte';
   import { isRatingShown } from '$lib/components/badges/isRatingShown.ts';
   import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
+  import EpisodeTitle from '$lib/components/media/EpisodeTitle.svelte';
   import FormattedDate from '$lib/components/stats/FormattedDate.svelte';
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
@@ -15,7 +16,6 @@
   import { toEpisodeScreenshot } from '$lib/features/media-card/toEpisodeScreenshot.ts';
   import { toHumanMinutes } from '$lib/utils/formatting/date/toHumanMinutes.ts';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
-  import { episodeSxeLabel } from '$lib/utils/intl/episodeSxeLabel.ts';
   import { toEpisodeRuntime } from '$lib/utils/media/toEpisodeRuntime.ts';
   import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
   import type { EpisodeHoverCardProps } from './EpisodeHoverCardProps.ts';
@@ -38,17 +38,12 @@
     <div class="hover-card-screenshot">
       <LazyImage {...toEpisodeScreenshot({ show, episode })} kind="fanart" />
       {#if square.state === 'next'}
-        <ArtCornerTag><CaptionTag>{m.tag_text_up_next()}</CaptionTag></ArtCornerTag>
+        <ArtCornerTag><CaptionTag>{m.text_up_next()}</CaptionTag></ArtCornerTag>
       {/if}
     </div>
   {/if}
   <span class="hover-card-title">
-    <span class="hover-card-sxe">
-      {episodeSxeLabel({ season, number: square.number })}
-    </span>
-    {#if episode?.title}
-      <b>{episode.title}</b>
-    {/if}
+    <EpisodeTitle {season} number={square.number} title={episode?.title} />
   </span>
   {#if episode}
     <span class="hover-card-pills">
@@ -118,10 +113,6 @@
       position: relative;
       inline-size: 100%;
       aspect-ratio: var(--aspect-fanart);
-    }
-
-    .hover-card-sxe {
-      color: var(--color-text-muted);
     }
 
     .hover-card-pills {

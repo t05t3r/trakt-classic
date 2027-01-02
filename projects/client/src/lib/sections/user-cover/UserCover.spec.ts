@@ -1,5 +1,6 @@
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
 import { ExtendedUserSettingsMappedMock } from '$mocks/data/users/mapped/ExtendedUserSettingsMappedMock.ts';
+import { captionTag } from '$test/beds/badges/captionTag.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -41,6 +42,7 @@ describe('component: UserCover', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Harry Du Bois Private',
     );
+    expect(captionTag('Private')).toHaveAttribute('data-color', 'generic');
   });
 
   it('should leave the private label off a public profile', () => {

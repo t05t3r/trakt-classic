@@ -1,19 +1,14 @@
 <script lang="ts">
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
-  import * as m from '$lib/features/i18n/messages.ts';
   import IconCircleMinus from '@tabler/icons-svelte/icons/circle-minus';
-  import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import { toDroppedText } from './toDroppedText.ts';
 
-  const { droppedAt }: { droppedAt: Date } = $props();
+  const { droppedAt, size }: { droppedAt: Date; size?: 'sm' } = $props();
 
-  const label = $derived(
-    m.tooltip_text_dropped_on({
-      date: toHumanPatternDate(droppedAt, 'd MMM yyyy HH:mm'),
-    }),
-  );
+  const label = $derived(toDroppedText(droppedAt));
 </script>
 
-<div class="trakt-dropped-badge">
+<div class="trakt-dropped-badge" data-size={size}>
   <span
     class="dropped-badge-glyph"
     role="img"
@@ -28,6 +23,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-dropped-badge {
+    --dropped-badge-size: var(--icon-size-badge-dropped);
+
     @include tinted-link-style(var(--color-text-primary));
 
     position: absolute;
@@ -36,20 +33,23 @@
     place-items: center;
     color: var(--color-text-tertiary);
 
+    &[data-size='sm'] {
+      --dropped-badge-size: var(--icon-size-badge-dropped-sm);
+    }
+
+    @include for-mobile {
+      --dropped-badge-size: var(--icon-size-badge-dropped-sm);
+    }
+
     .dropped-badge-glyph {
       display: grid;
       place-items: center;
     }
 
     :global(.dropped-badge-icon) {
-      width: var(--icon-size-badge-dropped);
-      height: var(--icon-size-badge-dropped);
+      width: var(--dropped-badge-size);
+      height: var(--dropped-badge-size);
       stroke-width: var(--icon-stroke-badge);
-
-      @include for-mobile {
-        width: var(--icon-size-badge-dropped-sm);
-        height: var(--icon-size-badge-dropped-sm);
-      }
     }
   }
 </style>

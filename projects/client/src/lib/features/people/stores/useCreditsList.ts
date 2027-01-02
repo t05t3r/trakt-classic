@@ -4,12 +4,18 @@ import type {
   SectionStatus,
 } from '$lib/components/feedback/SectionStatus.ts';
 import type { UserHistory } from '$lib/features/auth/stores/useCurrentUserHistory.ts';
-import { useUser } from '$lib/features/auth/stores/useUser.ts';
-import { applyEye } from '$lib/features/filters/applyEye.ts';
+import {
+  type UserDropped,
+  useUser,
+} from '$lib/features/auth/stores/useUser.ts';
 import {
   type EyeReading,
   useEyeJudge,
 } from '$lib/features/filters/stores/useEyeJudge.ts';
+import {
+  toWatchedCards,
+  type WatchedCard,
+} from '$lib/features/filters/toWatchedCards.ts';
 import { countWatched } from '$lib/features/media-actions/countWatched.ts';
 import {
   type FavoritedInput,
@@ -23,7 +29,6 @@ import type { SortParam } from '$lib/features/view-params/stores/useSortParam.ts
 import type { WatchedCount } from '$lib/models/WatchedCount.ts';
 import type { MediaType } from '$lib/requests/models/MediaType.ts';
 import type { PersonCredit } from '$lib/requests/models/PersonCredits.ts';
-import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { multicast } from '$lib/utils/store/multicast.ts';
 import { matchesTerm } from '$lib/utils/string/matchesTerm.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
@@ -38,7 +43,7 @@ type CardedCredit =
   & PersonCredit
   & Readonly<{ card: MediaCard<FavoritedInput['type']> }>;
 
-export type CreditRow = CardedCredit & Readonly<{ isFaded: boolean }>;
+export type CreditRow = Readonly<WatchedCard<CardedCredit>>;
 
 export type CreditsReading = Readonly<{
   status: SectionStatus<ReadonlyArray<CreditRow>>;
@@ -91,36 +96,33 @@ function toSortedStatus(
 }
 
 function toReading(
-  [status, { judge }, history]: [
+  [sorted, { judge }, history, dropped]: [
     SortedStatus,
     EyeReading<CardedCredit>,
     NeverEmptyStatus<UserHistory>,
+    UserDropped | undefined,
   ],
 ): CreditsReading {
-  const { status: eyed } = applyEye({ status, judge });
-  if (eyed.kind !== 'ready') return { status: eyed, share: undefined };
-  if (isEmpty(eyed.data)) {
-    return { status: { kind: 'empty' }, share: undefined };
-  }
+  const { status } = toWatchedCards({ status: sorted, judge, dropped });
+  if (status.kind !== 'ready') return { status, share: undefined };
 
-  const rows = eyed.data.map(({ item, isFaded }) => ({ ...item, isFaded }));
   const share = history.kind === 'ready'
     ? {
       watched: countWatched({
-        targets: rows.map(({ media }) => media),
+        targets: status.data.map(({ media }) => media),
         history: history.data,
       }),
-      total: rows.length,
+      total: status.data.length,
     }
     : undefined;
 
-  return { status: { kind: 'ready', data: rows }, share };
+  return { status, share };
 }
 
 export function useCreditsList(
   { credits, params }: UseCreditsListParams,
 ): Observable<CreditsReading> {
-  const { historyStatus } = useUser();
+  const { historyStatus, dropped } = useUser();
   const { department, display, period, sort, terms, eye } = params;
 
   const sorted = combineLatest([
@@ -147,5 +149,6 @@ export function useCreditsList(
     sorted,
     useEyeJudge<CardedCredit>(eye.states, { isSelf: isSelfCredit }),
     historyStatus,
+    dropped,
   ]).pipe(map(toReading), multicast());
 }

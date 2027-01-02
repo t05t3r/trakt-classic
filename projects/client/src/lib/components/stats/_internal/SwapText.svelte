@@ -32,6 +32,7 @@
 
     &[type='button'] {
       @include button-reset;
+      @include inherited-link-style;
       @include hit-area;
     }
   }

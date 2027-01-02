@@ -34,7 +34,7 @@
 
 {#snippet mobilePoster()}
   <MobilePoster>
-    <SummaryPosterImage {...poster} loading="lazy" />
+    <SummaryPosterImage {...poster} loading="lazy" ratingSize="sm" />
   </MobilePoster>
 {/snippet}
 

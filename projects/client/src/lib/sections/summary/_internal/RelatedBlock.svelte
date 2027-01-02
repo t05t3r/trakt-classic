@@ -4,23 +4,19 @@
   import PosterGrid from '$lib/components/media/PosterGrid.svelte';
   import MessageWithBold from '$lib/components/text/MessageWithBold.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
-  import UserRatingCorner from '$lib/features/media-card/components/UserRatingCorner.svelte';
-  import { toListItemCard } from '$lib/features/media-card/toListItemCard.ts';
-  import type { MediaCardInput } from '$lib/features/media-card/toMediaCard.ts';
+  import type { FavoritedInput } from '$lib/features/media-card/toFavoritedInput.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
-
-  type RelatedEntry = Extract<MediaCardInput, { type: 'movie' | 'show' }>;
+  import RelatedCard from './RelatedCard.svelte';
 
   const { title, status }: {
     title: string;
-    status: SectionStatus<ReadonlyArray<RelatedEntry>>;
+    status: SectionStatus<ReadonlyArray<FavoritedInput>>;
   } = $props();
 
   // Classic shows four of the six at tablet width.
   const TABLET_LIMIT = 4;
 
-  const mediaOf = (entry: RelatedEntry) =>
+  const mediaOf = (entry: FavoritedInput) =>
     entry.type === 'movie' ? entry.movie : entry.show;
 </script>
 
@@ -43,18 +39,7 @@
             tabletLimit={TABLET_LIMIT}
           >
             {#snippet item(entry)}
-              {@const card = toListItemCard(entry)}
-              <MediaPosterCard
-                {card}
-                poster={card.poster}
-                posterTitle={card.posterTitle}
-              >
-                {#snippet badges()}
-                  <UserRatingCorner
-                    target={{ type: card.target.type, id: card.target.id }}
-                  />
-                {/snippet}
-              </MediaPosterCard>
+              <RelatedCard {entry} />
             {/snippet}
           </PosterGrid>
         {/snippet}

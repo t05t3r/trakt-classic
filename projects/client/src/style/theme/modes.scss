@@ -74,7 +74,6 @@
   --color-avatar-ring-header-vip: var(--color-vip);
   --color-avatar-ring-vip: var(--color-vip);
   --color-avatar-ring-l: var(--shade-10);
-  --color-private-label-background: var(--shade-350);
   --color-cover-tint: transparent;
   --color-header-background: rgb(0 0 0 / 80%);
   --color-overlay-dark-40: rgb(0 0 0 / 40%);
@@ -323,8 +322,6 @@
   --font-size-sidenav-description: var(--ni-16);
   --font-size-nav: var(--ni-16);
   --font-size-pagination: var(--font-size-nav);
-  --font-size-label-lg: var(--ni-16);
-  --font-size-private-label: var(--font-size-label-lg);
   --font-size-cover-title: var(--ni-34);
   --font-size-cover-subtitle: var(--ni-16);
   --font-size-action-label: var(--ni-15);
@@ -349,6 +346,8 @@
   --toolbar-padding-block: var(--ni-15);
   // Of a text button, a toolbar's icon button and a text field.
   --control-height: var(--ni-34);
+  // Of every tag, badge and mark drawn as a label, filled or outlined.
+  --label-height: var(--ni-18);
   // Squares: in the header, in a row or a dialog, and inside text.
   --icon-button-size-navbar: var(--ni-40);
   --icon-button-size: var(--ni-30);
@@ -441,11 +440,6 @@
   --cover-avatar-gap: var(--ni-15);
   --cover-title-padding-block-start: var(--ni-6);
   --profile-tab-padding-inline: var(--ni-17);
-  --private-label-padding-block: var(--ni-5);
-  --private-label-padding-inline: var(--ni-7);
-  --private-label-margin-block-end: var(--ni-5);
-  --private-label-margin-inline-start: var(--ni-10);
-  --private-label-letter-spacing: var(--ni-1);
 
   --aspect-poster: 2 / 3;
   --aspect-fanart: 16 / 9;
@@ -465,6 +459,7 @@
   --quick-icons-height-sm: var(--ni-34);
   --quick-icon-width: var(--ni-35);
   --quick-icon-width-sm: var(--ni-28);
+  --card-strip-surface: var(--color-surface-recessed);
   --icon-size-action: var(--ni-30);
   --icon-size-action-star: var(--ni-28);
   --icon-size-action-side: var(--ni-16);
@@ -678,11 +673,6 @@
       --modal-width: 90%;
       --modal-padding-inline: var(--ni-15);
       --modal-padding-block-end: var(--ni-15);
-      --font-size-private-label: var(--ni-14);
-      --private-label-padding-block: var(--ni-3);
-      --private-label-padding-inline: var(--ni-5);
-      --private-label-margin-block-end: var(--ni-3);
-      --private-label-margin-inline-start: var(--ni-7);
       --cover-height-slim: calc(var(--ni-120) + var(--header-height));
       --cover-content-offset: var(--ni-60);
       --cover-avatar-inset: calc(var(--ni-20) - var(--gutter-half));

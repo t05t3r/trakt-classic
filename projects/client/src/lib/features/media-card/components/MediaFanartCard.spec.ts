@@ -19,7 +19,7 @@ import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
 import { fanartCardOf } from '$test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '$test/beds/media-card/showLineOf.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import MediaFanartCard from './MediaFanartCard.svelte';
@@ -48,6 +48,7 @@ const SILO_SHOW: MediaFanartCardProps = {
 };
 
 const SILO_LOGO = assertDefined(ShowSiloMappedMock.logo).url.medium;
+const OTHER_LOGO: typeof SILO_LOGO = '/img/other-logo.png';
 
 const caption = createRawSnippet(() => ({
   render: () => '<span class="tag">Ended</span>',
@@ -174,6 +175,33 @@ describe('component: MediaFanartCard', () => {
     expect(show).toHaveTextContent('Silo');
     expect(show).toHaveClass('is-visually-hidden');
     expect(show.querySelector('a')).toBeNull();
+  });
+
+  it("should show a card's show line, linked, once its logo fails to load, and try a new logo", async () => {
+    const props: MediaFanartCardProps = {
+      ...SILO_EPISODE,
+      variant: 'logo',
+      logo: SILO_LOGO,
+    };
+    const { card, rerender } = await renderCard(props);
+    const logo = () => card.querySelector('.media-logo img');
+    const showLink = () => showLineOf(card)?.querySelector('a');
+
+    await fireEvent.error(assertDefined(logo()));
+
+    expect(logo()).toBeNull();
+    expect(showLineOf(card)).not.toHaveClass('is-visually-hidden');
+    expect(showLink()).toHaveAttribute('href', '/shows/silo');
+    expect(card).toHaveAttribute('data-variant', 'logo');
+
+    await rerender({ ...props, logo: OTHER_LOGO });
+
+    expect(logo()).toHaveAttribute('src', OTHER_LOGO);
+    expect(showLineOf(card)).toHaveClass('is-visually-hidden');
+
+    await rerender(props);
+
+    expect(logo()).toBeNull();
   });
 
   it('should leave the community rating out of the strip when asked', async () => {

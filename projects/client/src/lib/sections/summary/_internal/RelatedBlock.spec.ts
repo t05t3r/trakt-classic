@@ -2,9 +2,14 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import { posterGrid } from '$test/beds/media/posterGrid.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
+import type { FavoritedInput } from '$lib/features/media-card/toFavoritedInput.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
 import { MovieMatrixMappedMock } from '$mocks/data/summary/movies/matrix/MovieMatrixMappedMock.ts';
+import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
+import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { findDroppedDevs } from '$test/beds/media-card/findDroppedDevs.ts';
+import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
+import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { render, screen, within } from '@testing-library/svelte';
@@ -12,12 +17,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import RelatedBlock from './RelatedBlock.svelte';
 
-type RelatedMovie = { type: 'movie'; movie: MovieEntry };
-
 const REGION_NAME = 'If you like FROM, check out...';
 
 // Heretic, which the viewer rated 10, then five unrated Matrix copies.
-const RELATED: ReadonlyArray<RelatedMovie> = [
+const RELATED: ReadonlyArray<FavoritedInput> = [
   { type: 'movie', movie: MovieHereticMappedMock },
   ...Array.from({ length: 5 }, (_, index) => ({
     type: 'movie' as const,
@@ -30,8 +33,13 @@ const RELATED: ReadonlyArray<RelatedMovie> = [
   })),
 ];
 
-function renderBlock(status: SectionStatus<ReadonlyArray<RelatedMovie>>) {
-  return renderComponent(RelatedBlock, { props: { title: 'FROM', status } });
+function renderBlock(
+  status: SectionStatus<ReadonlyArray<FavoritedInput>>,
+) {
+  return renderComponent(RelatedBlock, {
+    props: { title: 'FROM', status },
+    factory: () => ({ waitForLateRequests: useWaitForLateRequests() }),
+  });
 }
 
 describe('section: RelatedBlock', () => {
@@ -60,6 +68,33 @@ describe('section: RelatedBlock', () => {
       await within(first).findByRole('img', { name: 'Your rating: 10' }),
     ).toBeVisible();
     expect(region.querySelectorAll('.trakt-corner-rating')).toHaveLength(1);
+  });
+
+  it('should badge a dropped show with its drop date', async () => {
+    renderBlock({
+      kind: 'ready',
+      data: [
+        { type: 'show', show: ShowDevsMappedMock },
+        { type: 'show', show: ShowSiloMappedMock },
+      ],
+    });
+
+    expect(await findDroppedDevs()).toBeVisible();
+    expect(screen.getAllByRole('img', { name: /^Dropped on/ })).toHaveLength(1);
+  });
+
+  it('should read no dropped shows for related movies', async () => {
+    const requests = await captureRequests(async () => {
+      const { userLoaded, hooks } = renderBlock({
+        kind: 'ready',
+        data: RELATED,
+      });
+      await userLoaded;
+      const { waitForLateRequests } = await hooks;
+      await waitForLateRequests();
+    }, { pathIncludes: '/users/hidden/dropped' });
+
+    expect(requests).toEqual([]);
   });
 
   it('should give each card the smaller community rating', async () => {

@@ -229,7 +229,7 @@ describe('component: PosterCard', () => {
         .toEqual(tooltip);
     });
 
-    it("should show its poster tooltip on the poster link's focus, and none on its title link's", async () => {
+    it("should show its poster tooltip on the poster link's focus, its one stop, and none past it", async () => {
       stubClientRects();
       const { posterLink } = renderCard();
 
@@ -241,7 +241,9 @@ describe('component: PosterCard', () => {
       );
       await userEvent.tab();
       const title = screen.getByRole('heading', { level: 3 });
-      expect(title.querySelector('a')).toHaveFocus();
+      expect(document.body).toHaveFocus();
+      expect(within(title).getByRole('link', { name: 'Slow Horses' }))
+        .toHaveAttribute('tabindex', '-1');
       await waitNegativeClaim();
       expect(posterLink).not.toHaveAttribute('aria-describedby');
       expect(title).not.toHaveAttribute('aria-describedby');

@@ -13,6 +13,7 @@
     ratingTarget,
     class: className,
     loading,
+    ratingSize,
   }: SummaryPosterImageProps = $props();
 
   const posterName = $derived(
@@ -37,7 +38,7 @@
   {/if}
   {#if ratingTarget}
     {#key toTargetKey(ratingTarget.type, ratingTarget.id)}
-      <UserRatingCorner target={ratingTarget} />
+      <UserRatingCorner target={ratingTarget} size={ratingSize} />
     {/key}
   {/if}
 </div>

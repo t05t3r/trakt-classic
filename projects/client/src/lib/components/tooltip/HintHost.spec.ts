@@ -18,6 +18,7 @@ const OPENS_WITHIN = { content: 'The box', opensOnFocusWithin: true };
 const poster = () => screen.getByRole('link', { name: 'Poster' });
 const box = () => screen.getByRole('group', { name: 'Box' });
 const inside = () => screen.getByRole('link', { name: 'Inside' });
+const beside = () => screen.getByRole('link', { name: 'Beside' });
 const badge = () => screen.getByRole('img', { name: 'Badge' });
 const rank = () => screen.getByRole('button', { name: 'Rank' });
 const menu = () => screen.queryByRole('menu', { name: 'Sort by' });
@@ -536,6 +537,22 @@ describe('component: HintHost', () => {
       expect(inside()).not.toHaveAttribute('aria-describedby');
     });
 
+    it('should close, and stay shut, as the focus moves to another link inside such an element', async () => {
+      const { user } = setup({ box: OPENS_WITHIN });
+      await user.tab();
+      await user.tab();
+      await pass(0);
+      expect(inside()).toHaveAccessibleDescription('The box');
+
+      await user.tab();
+      await pass(DELAY);
+
+      expect(beside()).toHaveFocus();
+      expect(document.querySelector('.trakt-tooltip')).toBeNull();
+      expect(inside()).not.toHaveAttribute('aria-describedby');
+      expect(beside()).not.toHaveAttribute('aria-describedby');
+    });
+
     it('should describe the link inside such an element when the focus reaches it under a tooltip a hover opened', async () => {
       const { user, hover } = setup({ box: OPENS_WITHIN, isShown: false });
       await hover(box());
@@ -834,6 +851,7 @@ describe('component: HintHost', () => {
 
     it('should leave the keyboard to the menu', async () => {
       const { user } = setup();
+      await user.tab();
       await user.tab();
       await user.tab();
       await user.tab();

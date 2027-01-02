@@ -7,6 +7,7 @@
     readHint,
     showHint,
     shownHinted,
+    toDescribed,
   } from './hint.svelte.ts';
 
   const OPEN_DELAY = 150;
@@ -108,16 +109,11 @@
     if (tapped && readHint(tapped)?.keepOpenOnPress) show(tapped, true);
   };
 
-  // Its own focus or, where its hint asks for it, that of the link inside it.
-  const takesFocus = (element: HTMLElement, target: Element) =>
-    target === element ||
-    (readHint(element)?.opensOnFocusWithin && element.contains(target));
-
   const trackFocus = ({ target }: FocusEvent) => {
     if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
 
     const hinted = closestHinted(target);
-    if (!hinted || !takesFocus(hinted, target)) return;
+    if (!hinted || target !== toDescribed(hinted)) return;
 
     show(hinted);
     focusFrame = requestAnimationFrame(() => (focusFrame = 0));
@@ -125,9 +121,7 @@
 
   const trackBlur = ({ target }: FocusEvent) => {
     const element = shownHinted();
-    if (element && target instanceof Element && takesFocus(element, target)) {
-      hideHint(element);
-    }
+    if (element && target === toDescribed(element)) hideHint(element);
   };
 
   onMount(() => () => {

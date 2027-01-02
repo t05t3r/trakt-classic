@@ -34,6 +34,7 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { expectAllCommentsLinks } from '$test/beds/summary/expectAllCommentsLinks.ts';
+import { expectSmallPhoneCorner } from '$test/beds/summary/expectSmallPhoneCorner.ts';
 import { ratingCornerNames } from '$test/beds/summary/ratingCornerNames.ts';
 import { EMPTY_STATUS } from '$test/beds/status/EMPTY_STATUS.ts';
 import { FAILED_STATUS } from '$test/beds/status/FAILED_STATUS.ts';
@@ -436,6 +437,12 @@ describe('component: SummaryFrame', () => {
           'Your rating: 10',
         ])
       );
+    });
+
+    it('should draw the small rating corner on the phone poster alone', async () => {
+      renderFrame();
+
+      await expectSmallPhoneCorner();
     });
   });
 

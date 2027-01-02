@@ -23,9 +23,9 @@ describe('util: toSquareLabel', () => {
       .toBe('1x01 Freedom Day, Watched');
   });
 
-  it('should add Up next to the episode next to watch', () => {
+  it('should add Up Next to the episode next to watch', () => {
     expect(toSquareLabel({ season: 1, square: squareOf('next') }))
-      .toBe('1x01 Freedom Day, Up next');
+      .toBe('1x01 Freedom Day, Up Next');
   });
 
   it('should add the day an announced episode airs', () => {
@@ -58,6 +58,6 @@ describe('util: toSquareLabel', () => {
           watchedAt: null,
         },
       }),
-    ).toBe('2x02, Up next');
+    ).toBe('2x02, Up Next');
   });
 });

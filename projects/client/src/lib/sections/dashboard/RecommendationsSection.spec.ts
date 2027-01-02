@@ -22,12 +22,15 @@ import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { hideLabel } from '$test/beds/media-actions/hideLabel.ts';
+import { findDroppedDevs } from '$test/beds/media-card/findDroppedDevs.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdHide } from '$test/beds/request/holdHide.ts';
 import { fixNow } from '$test/beds/date/fixNow.ts';
 import QuickActions from '$lib/features/media-actions/components/QuickActions.svelte';
 import { SILO_ACTIONS_TARGET } from '$mocks/data/media-actions/SILO_ACTIONS_TARGET.ts';
 import { SILO_HIDE_TARGET } from '$mocks/data/media-actions/SILO_HIDE_TARGET.ts';
+import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
+import { ShowSiloResponseMock } from '$mocks/data/summary/shows/silo/response/ShowSiloResponseMock.ts';
 import { SILO_HIDE_WRITE } from '$mocks/data/recommendations/SILO_HIDE_WRITE.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
 import { recommendedMovies } from '$test/beds/request/recommendedMovies.ts';
@@ -190,6 +193,25 @@ describe('section: RecommendationsSection', () => {
     ).toBeVisible();
     expect(
       await within(movies).findByRole('heading', { level: 3, name: 'Heretic' }),
+    ).toBeVisible();
+  });
+
+  it("should badge a dropped show with its drop date and show the viewer's rating in the corner", async () => {
+    const [silo, other] = recommendedShows(2);
+    serve({
+      shows: json([
+        { ...assertDefined(silo), show: ShowSiloResponseMock },
+        { ...assertDefined(other), show: ShowDevsResponseMock },
+      ]),
+      movies: json(recommendedMovies(1)),
+    });
+    const { shows } = await renderRegions();
+
+    expect(await findDroppedDevs(shows)).toBeVisible();
+    expect(
+      await within(shows).findByRole('link', {
+        name: /^Silo Your rating: \d+$/,
+      }),
     ).toBeVisible();
   });
 

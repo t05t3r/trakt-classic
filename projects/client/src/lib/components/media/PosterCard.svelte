@@ -111,7 +111,12 @@
       class="card-title"
       {@attach hint(() => personTooltip ? undefined : tooltip)}
     >
-      <a class="title-link ellipsis" href={resolve(href)}>
+      <!-- One stop for this page: the poster, or the name where the headshot is out of the tab order. -->
+      <a
+        class="title-link ellipsis"
+        href={resolve(href)}
+        tabindex={media.type === 'person' ? undefined : -1}
+      >
         {#if media.type === 'episode'}
           <EpisodeTitle
             season={media.season}
@@ -191,7 +196,7 @@
     .poster-strip {
       position: relative;
       min-height: var(--quick-icons-height-sm);
-      background: var(--color-surface-recessed);
+      background: var(--card-strip-surface);
     }
 
     // Its own formatting root keeps the title's top margin inside it.
@@ -202,7 +207,7 @@
       text-align: center;
     }
 
-    // Room for a title link's focus ring, which a grid sets where its cells have no padding.
+    // Room for the show link's focus ring, which a grid sets where its cells have no padding.
     // A person's name shows its ring on the headshot.
     &:not([data-type='person']) .titles {
       padding-inline: var(--poster-card-titles-padding, var(--ni-0));

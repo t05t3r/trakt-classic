@@ -33,7 +33,7 @@
   function dateLine(date: Date): string {
     return [
       toHumanPatternDate(date, 'EEEE'),
-      toHumanPatternDate(date, 'MMMM d'),
+      toHumanPatternDate(date, 'd MMMM'),
     ].join(m.text_stats_date_line_separator());
   }
 

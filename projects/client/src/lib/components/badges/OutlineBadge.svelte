@@ -4,7 +4,7 @@
   const { icon: Glyph, tone, children }: OutlineBadgeProps = $props();
 </script>
 
-<span class="trakt-outline-badge no-wrap" data-tone={tone}>
+<span class="trakt-outline-badge" data-tone={tone}>
   {#if Glyph}
     <Glyph class="outline-badge-glyph" aria-hidden="true" />
   {/if}
@@ -12,17 +12,16 @@
 </span>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-outline-badge {
     --outline-badge-color: var(--color-danger);
 
-    display: inline-flex;
+    @include outlined-label-box;
+
     flex: none;
-    column-gap: var(--ni-4);
-    align-items: center;
-    padding-block: var(--ni-1);
     padding-inline: var(--ni-6);
-    border: var(--ni-1) solid var(--outline-badge-color);
-    border-radius: var(--border-radius-s);
+    border-color: var(--outline-badge-color);
     color: var(--color-text-primary);
 
     &[data-tone='watch'] {

@@ -121,12 +121,12 @@ describe('component: SeasonRegions', () => {
 
     const { tooltip } = await hoverRegion(second);
 
-    expect(within(tooltip).getByText('Up next 2x02')).toBeInTheDocument();
+    expect(within(tooltip).getByText('Up Next 2x02')).toBeInTheDocument();
 
     await userEvent.unhover(assertDefined(second));
     const { tooltip: other } = await hoverRegion(first);
 
-    expect(within(other).queryByText(/Up next/)).toBeNull();
+    expect(within(other).queryByText(/Up Next/)).toBeNull();
   });
 
   it('should read complete, not up next, in a caught-up season whose next episode has not aired', async () => {
@@ -138,7 +138,7 @@ describe('component: SeasonRegions', () => {
     const { tooltip } = await hoverRegion(region);
 
     expect(within(tooltip).getByText('Complete')).toBeInTheDocument();
-    expect(within(tooltip).queryByText(/Up next/)).toBeNull();
+    expect(within(tooltip).queryByText(/Up Next/)).toBeNull();
   });
 
   it('should give a season with nothing watched its count alone, over an empty bar', async () => {

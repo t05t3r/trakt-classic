@@ -153,7 +153,7 @@ describe('section: Last30DaysSection', () => {
       const region = await renderSection(SECTION);
 
       const day = await within(region).findByRole('link', {
-        name: '2h 51m, Friday — January 31, 1 episode, 1 movie',
+        name: '2h 51m, Friday — 31 January, 1 episode, 1 movie',
       });
 
       expect(day).toHaveAttribute(

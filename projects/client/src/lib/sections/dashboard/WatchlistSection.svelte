@@ -3,6 +3,8 @@
   import SectionState from '$lib/components/feedback/SectionState.svelte';
   import SeeMoreLink from '$lib/components/headers/SeeMoreLink.svelte';
   import RowRevealGrid from '$lib/components/pagination/RowRevealGrid.svelte';
+  import { useUser } from '$lib/features/auth/stores/useUser.ts';
+  import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { toListSortLabel } from '$lib/features/lists/toListSortLabel.ts';
   import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
@@ -24,6 +26,7 @@
   const COLUMNS = { desktop: 6, tablet: 4, mobile: 2 };
 
   const query = useQuery(watchlistPreviewQuery());
+  const { dropped } = useUser();
 
   const { rowCount, setRowCount } = useRowCount({
     key: 'list',
@@ -106,6 +109,7 @@
             poster={card.poster}
             posterTitle={card.posterTitle}
             showHref={card.showHref}
+            {...droppedAtOf({ card }, $dropped)}
           >
             {#snippet badges()}
               <EpisodeTypeCornerTag type={card.episodeType} />

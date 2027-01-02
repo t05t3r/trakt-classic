@@ -1,8 +1,10 @@
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
 import type { KnownForTitle } from '$lib/features/people/toKnownForTitles.ts';
+import { ShowDevsMappedMock } from '$mocks/data/summary/shows/devs/ShowDevsMappedMock.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { cardLines } from '$test/beds/media-card/cardLines.ts';
+import { findDroppedDevs } from '$test/beds/media-card/findDroppedDevs.ts';
 import { posterCardNames } from '$test/beds/media/posterCardNames.ts';
 import { creditOf } from '$test/beds/people/creditOf.ts';
 import { screen } from '@testing-library/svelte';
@@ -55,6 +57,23 @@ describe('component: KnownFor', () => {
       ['2010'],
       [],
     ]);
+  });
+
+  it('should badge a dropped show with its drop date', async () => {
+    renderKnownFor({
+      kind: 'ready',
+      data: [
+        {
+          key: ShowDevsMappedMock.key,
+          media: ShowDevsMappedMock,
+          role: undefined,
+        },
+        titleOf({ id: ShowDevsMappedMock.id, title: 'The Martian' }),
+      ],
+    });
+
+    expect(await findDroppedDevs()).toBeVisible();
+    expect(screen.getAllByRole('img', { name: /^Dropped on/ })).toHaveLength(1);
   });
 
   it('should spin beside its heading while it loads', () => {

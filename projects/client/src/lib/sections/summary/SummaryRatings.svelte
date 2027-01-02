@@ -178,6 +178,7 @@
     // Classic's slot is plain text, so the button drops its own chrome.
     .ratings-user {
       @include button-reset;
+      @include rating-trigger;
 
       display: flex;
       align-items: flex-start;

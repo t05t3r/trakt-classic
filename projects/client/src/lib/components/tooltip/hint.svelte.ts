@@ -1,3 +1,4 @@
+import { firstTabbable } from '$lib/utils/focus/firstTabbable.ts';
 import type { Attachment } from 'svelte/attachments';
 import type { Hint } from './Hint.ts';
 
@@ -27,6 +28,14 @@ export function hint(read: ReadHint): Attachment<HTMLElement> {
 
 export function readHint(element: Element): Hint | undefined {
   return hints.get(element)?.();
+}
+
+// What the tooltip describes and whose keyboard focus opens it: the link inside, where the hint asks for it,
+// since the hinted element may have no role.
+export function toDescribed(element: HTMLElement): HTMLElement {
+  if (!readHint(element)?.opensOnFocusWithin) return element;
+
+  return firstTabbable(element) ?? element;
 }
 
 export function closestHinted(target: EventTarget | null): HTMLElement | null {

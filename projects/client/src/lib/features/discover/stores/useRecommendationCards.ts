@@ -10,7 +10,6 @@ import {
 } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
-import type { MediaEntry } from '$lib/requests/models/MediaEntry.ts';
 import type { MediaType } from '$lib/requests/models/MediaType.ts';
 import type { MovieEntry } from '$lib/requests/models/MovieEntry.ts';
 import type { ShowEntry } from '$lib/requests/models/ShowEntry.ts';
@@ -20,7 +19,7 @@ import { isEmpty } from '$lib/utils/array/isEmpty.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
 export type RecommendationCard = Readonly<{
-  entry: MediaEntry;
+  entry: MovieEntry | ShowEntry;
   card: DiscoverCardData;
   hide: HideTarget;
 }>;

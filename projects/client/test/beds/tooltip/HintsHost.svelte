@@ -44,6 +44,7 @@
   {@attach hint(() => box)}
 >
   <a href="#inside">Inside</a>
+  <a href="#beside">Beside</a>
 </div>
 <Menu label="Sort by">
   {#snippet trigger({ props })}

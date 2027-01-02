@@ -103,7 +103,7 @@
   }
 
   .banner-year {
-    color: var(--color-text-help);
+    color: var(--color-text-muted);
     font-size: var(--font-size-small);
   }
 </style>

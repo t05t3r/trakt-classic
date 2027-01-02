@@ -6,6 +6,8 @@ import { DAVID_KEIGHLEY } from '$mocks/data/people/DAVID_KEIGHLEY.ts';
 import { MATT_DAMON } from '$mocks/data/people/MATT_DAMON.ts';
 import { MATT_DAMON_MOVIE_CREDITS_URL } from '$mocks/data/people/MATT_DAMON_MOVIE_CREDITS_URL.ts';
 import { THE_ODYSSEY_RESPONSE } from '$mocks/data/people/THE_ODYSSEY_RESPONSE.ts';
+import { DROPPED_URL } from '$mocks/data/users/DROPPED_URL.ts';
+import { SILO_DROPPED } from '$mocks/data/users/SILO_DROPPED.ts';
 import { RATED_MOVIES_URL } from '$mocks/data/users/RATED_MOVIES_URL.ts';
 import { WATCHED_MOVIES_URL } from '$mocks/data/users/WATCHED_MOVIES_URL.ts';
 import { withEyeStates } from '$test/beds/filters/withEyeStates.ts';
@@ -15,7 +17,9 @@ import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.
 import { captureRequests } from '$test/beds/request/captureRequests.ts';
 import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
+import { servePaged } from '$test/beds/request/servePaged.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
+import { siloUnderId } from '$test/beds/request/siloUnderId.ts';
 import { collectStates } from '$test/beds/store/collectStates.ts';
 import { readyReadingOf } from '$test/beds/store/readyReadingOf.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
@@ -39,6 +43,8 @@ const ALL = [
   'Promised Land',
   '30 Rock',
 ];
+
+const SKIP_INTRO_ID = 318054;
 
 type Search = Parameters<typeof followNavigations>[1];
 
@@ -143,6 +149,23 @@ describe('store: useCreditsList', () => {
     expect(rows.filter(({ isFaded }) => isFaded).map(({ card }) => card.href))
       .toEqual(['/shows/skip-intro-2026']);
     expect(rows).toHaveLength(6);
+  });
+
+  it('should date the dropped show alone', async () => {
+    servePaged({
+      url: DROPPED_URL,
+      body: [{ ...SILO_DROPPED, show: siloUnderId(SKIP_INTRO_ID) }],
+    });
+    const { readings, waitForLateRequests } = await renderList();
+    await waitForLateRequests();
+    const status = readings.at(-1)?.status;
+    const rows = status?.kind === 'ready' ? status.data : [];
+
+    expect(rows).toHaveLength(6);
+    expect(
+      rows.filter(({ droppedAt }) => droppedAt)
+        .map(({ media, droppedAt }) => [media.title, droppedAt]),
+    ).toEqual([['Skip Intro', new Date('2023-06-01T12:00:00.000Z')]]);
   });
 
   it('should share out the rows left after every filter, the eye included', async () => {

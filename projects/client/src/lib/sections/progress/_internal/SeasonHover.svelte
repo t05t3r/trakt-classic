@@ -34,7 +34,7 @@
           </OutlineBadge>
         {:else if upNext}
           <CaptionTag>
-            {m.tag_text_up_next()}
+            {m.text_up_next()}
             {episodeSxeLabel(upNext)}
           </CaptionTag>
         {/if}
@@ -104,6 +104,8 @@
     }
 
     .season-hover-head {
+      --caption-tag-margin-block-end: var(--ni-0);
+
       display: flex;
       column-gap: var(--ni-10);
       justify-content: space-between;

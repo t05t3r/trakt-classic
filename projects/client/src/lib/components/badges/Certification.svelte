@@ -18,21 +18,17 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-certification {
-    display: inline-block;
+    @include outlined-label-box;
+
     margin-inline-start: var(--ni-10);
-    padding: var(--ni-2) var(--ni-4) var(--ni-1);
-    border: var(--border-thickness-xxs) solid var(--color-certification-border);
-    border-radius: var(--border-radius-s);
-    font-size: var(--font-size-tag);
-    font-weight: var(--font-weight-heading);
+    padding-inline: var(--ni-4);
+    border-color: var(--color-certification-border);
     vertical-align: middle;
     transition:
       background-color var(--transition-default),
       color var(--transition-default);
 
     @include for-mouse {
-      cursor: pointer;
-
       &:hover {
         background-color: var(--color-certification-background-hover);
         color: var(--color-certification-text-hover);

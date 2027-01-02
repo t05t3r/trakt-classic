@@ -214,7 +214,7 @@
     },
     "tooltip_text_dropped_on": {
       "default": "Dropped on {date}",
-      "description": "Tooltip and accessible name of the dropped badge on a show's poster or fanart, and the tooltip on the date of a dropped progress row's 'Dropped on' line, giving the date and time the user dropped the show.",
+      "description": "Tooltip and accessible name of the dropped badge on a show's poster or fanart, and the text a screen reader reads after a dropped show's title in a person's credits, giving the date and time the user dropped the show.",
       "variables": {
         "date": {
           "type": "string"
@@ -359,10 +359,6 @@
     "tag_text_tba": {
       "default": "TBA",
       "description": "Text for the tag that indicates that something has no release date yet. This should be as short as possible."
-    },
-    "tag_text_up_next": {
-      "default": "Up next",
-      "description": "Tag over the screenshot in the hover card of the episode a progress row's show has next to watch, and the state read after that episode's square; also, before that episode's season and number, as in 'Up next 3x03', the tag in the tooltip of its season's region on a progress row's bar."
     },
     "header_premiered": {
       "default": "Premiered",
@@ -2702,11 +2698,11 @@
     },
     "text_stats_day_label_separator": {
       "default": ", ",
-      "description": "Separator between the parts of a day bar's accessible name in the dashboard's Last 30 Days chart, as in '2h 51m, Monday — October 5, 1 episode, 1 movie'."
+      "description": "Separator between the parts of a day bar's accessible name in the dashboard's Last 30 Days chart, as in '2h 51m, Monday — 5 October, 1 episode, 1 movie'."
     },
     "text_stats_date_line_separator": {
       "default": " — ",
-      "description": "Separator between the weekday and the date in the date line of the dashboard's Last 30 Days chart, shown in a day's tooltip and its bar's accessible name, as in 'Monday — October 5'."
+      "description": "Separator between the weekday and the date in the date line of the dashboard's Last 30 Days chart, shown in a day's tooltip and its bar's accessible name, as in 'Monday — 5 October'."
     },
     "text_stats_genre_count_label": {
       "default": "{genre}: {count}",
@@ -4375,7 +4371,7 @@
     },
     "text_up_next": {
       "default": "Up Next",
-      "description": "Heading over the show page's card for the next episode the user has to watch, in the Recent Episodes block; the block's one heading, over all its cards, on narrow screens and, when that card is the only one, at every width."
+      "description": "Heading over the show page's card for the next episode the user has to watch, in the Recent Episodes block; the block's one heading, over all its cards, on narrow screens and, when that card is the only one, at every width. Also a tag over the screenshot in the hover card of the episode a progress row's show has next to watch, and the state read after that episode's square; and, before that episode's season and number, as in 'Up Next 3x03', the tag in the tooltip of its season's region on a progress row's bar."
     },
     "text_recently_aired": {
       "default": "Recently Aired",

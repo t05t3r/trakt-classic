@@ -8,7 +8,7 @@ import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { controlViewport } from '$test/beds/viewport/controlViewport.ts';
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { createRawSnippet, tick } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -52,6 +52,10 @@ const logo = createRawSnippet(() => ({
 
 const caption = createRawSnippet(() => ({
   render: () => '<span class="tag">6 Jul 2026 20:04</span>',
+}));
+
+const dateButton = createRawSnippet(() => ({
+  render: () => '<button type="button">6 Jul 2026</button>',
 }));
 
 const badges = createRawSnippet(() => ({
@@ -224,7 +228,7 @@ describe('component: FanartCard', () => {
       expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
         '1x05 What to Expect on Your Trip',
       );
-      expect(await hoverTooltipLines(fanart)).toEqual([
+      expect(await hoverTooltipLines(fanart, artLink())).toEqual([
         "Widow's Bay",
         '1x05 "What to Expect on Your Trip"',
       ]);
@@ -246,7 +250,7 @@ describe('component: FanartCard', () => {
         '/shows/i-will-find-you',
       );
       expect(showLineOf(root)).toBeNull();
-      expect(await hoverTooltipLines(fanart)).toEqual([
+      expect(await hoverTooltipLines(fanart, artLink())).toEqual([
         'I Will Find You (2026)',
       ]);
     });
@@ -325,22 +329,61 @@ describe('component: FanartCard', () => {
         stubClientRects();
         const { fanart } = renderCard({ media });
 
-        expect(await hoverTooltipLines(fanart)).toEqual(tooltip);
+        expect(await hoverTooltipLines(fanart, artLink())).toEqual(tooltip);
         expect(fanart).not.toHaveAttribute('title');
         expect(fanart.querySelector('a.fanart-link'))
           .not.toHaveAttribute('title');
       },
     );
 
-    it('should add no tab stop before the art link, and stay shut on its focus', async () => {
+    it('should add no tab stop before the art link, and open on its focus, describing it', async () => {
       stubClientRects();
       const { fanart } = renderCard();
 
       await userEvent.tab();
 
       expect(artLink()).toHaveFocus();
-      await waitNegativeClaim();
+      await waitFor(() =>
+        expect(artLink()).toHaveAccessibleDescription('The Batman (2022)')
+      );
       expect(fanart).not.toHaveAttribute('aria-describedby');
+    });
+
+    it("should stay shut on the focus of a date and of the show's link, the card's other stops", async () => {
+      stubClientRects();
+      renderCard({
+        media: EPISODE,
+        href: EPISODE_HREF,
+        showHref: '/shows/widow-s-bay',
+        caption: dateButton,
+      });
+      await userEvent.tab();
+      await waitFor(() =>
+        expect(artLink()).toHaveAttribute('aria-describedby')
+      );
+
+      const others = [
+        screen.getByRole('button', { name: '6 Jul 2026' }),
+        screen.getByRole('link', { name: "Widow's Bay" }),
+      ];
+      for (const stop of others) {
+        await userEvent.tab();
+
+        expect(stop).toHaveFocus();
+        await waitNegativeClaim();
+        expect(document.querySelector('.trakt-tooltip')).toBeNull();
+      }
+
+      await userEvent.tab();
+      expect(document.body).toHaveFocus();
+    });
+
+    it('should keep its title a link, out of the tab order', () => {
+      renderCard();
+
+      const title = screen.getByRole('heading', { level: 3 });
+      expect(within(title).getByRole('link', { name: 'The Batman 2022' }))
+        .toHaveAttribute('tabindex', '-1');
     });
 
     it.each([['has a name', image], ['has no name', placeholder]])(

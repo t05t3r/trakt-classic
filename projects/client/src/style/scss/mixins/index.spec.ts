@@ -91,21 +91,51 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should draw a caption tag's box, its colour, and hooks left to the caller for its bottom margin, its width cap, its clip and its alignment", async () => {
+  it("should draw a caption tag's box as one line of a label's height, cut with an ellipsis where it has no more room, with hooks left to the caller for its bottom margin and its alignment", async () => {
     expect(await compileRule('@include caption-tag-box;')).toBe(
       [
         'a{display:inline-block;',
         'box-sizing:border-box;',
-        'max-inline-size:var(--caption-tag-max-inline-size, none);',
+        'max-inline-size:100%;',
         'margin-block:var(--ni-0) var(--caption-tag-margin-block-end, var(--ni-5));',
         'margin-inline:var(--ni-0) var(--ni-5);',
-        'padding-block:var(--ni-3);',
         'padding-inline:var(--ni-5);',
         'border-radius:var(--border-radius-s);',
-        'overflow:var(--caption-tag-overflow, visible);',
+        'overflow-x:clip;',
         'color:var(--color-text-primary);',
+        'line-height:var(--label-height);',
         'text-overflow:ellipsis;',
+        'white-space:nowrap;',
         'vertical-align:var(--caption-tag-vertical-align, baseline);',
+        'font-family:var(--font-family-heading);',
+        'font-size:var(--font-size-label);',
+        'font-weight:var(--font-weight-heading)}',
+      ].join(''),
+    );
+  });
+
+  it('should place a caption at the start of the foot of its art, with the same gutter left at its end', async () => {
+    expect(await compileRule('@include art-caption-place;')).toBe(
+      [
+        'a{position:absolute;',
+        'inset-block-end:var(--art-caption-inset-block);',
+        'inset-inline-start:var(--art-caption-inset-inline);',
+        'max-inline-size:calc(100% - var(--art-caption-inset-inline) - var(--art-caption-inset-inline))}',
+      ].join(''),
+    );
+  });
+
+  it("should draw an outlined label's box as one line, as high as a caption tag, its border included, with the same corner", async () => {
+    expect(await compileRule('@include outlined-label-box;')).toBe(
+      [
+        'a{display:inline-flex;',
+        'column-gap:var(--ni-4);',
+        'align-items:center;',
+        'box-sizing:border-box;',
+        'height:var(--label-height);',
+        'border:var(--border-thickness-xxs) solid;',
+        'border-radius:var(--border-radius-s);',
+        'white-space:nowrap;',
         'font-family:var(--font-family-heading);',
         'font-size:var(--font-size-label);',
         'font-weight:var(--font-weight-heading)}',
@@ -448,6 +478,17 @@ describe('style: mixins', () => {
       [
         'a[aria-expanded=true]{color:red}',
         '@media(hover: hover)and (pointer: fine){a:hover{color:red}}',
+      ].join(''),
+    );
+  });
+
+  it('should fade a rating button to the link colour, open and under a mouse hover, unless it refuses input', async () => {
+    expect(await compileRule('@include rating-trigger;')).toBe(
+      [
+        'a{transition:color var(--transition-default)}',
+        'a:not([aria-disabled=true])[aria-expanded=true]{color:var(--color-link)}',
+        '@media(hover: hover)and (pointer: fine){',
+        'a:not([aria-disabled=true]):hover{color:var(--color-link)}}',
       ].join(''),
     );
   });

@@ -8,13 +8,16 @@
   import type { RowReveal } from '$lib/components/pagination/RowReveal.ts';
   import RowRevealCells from '$lib/components/pagination/RowRevealCells.svelte';
   import { rowRevealSteps } from '$lib/components/pagination/rowRevealSteps.ts';
+  import { useUser } from '$lib/features/auth/stores/useUser.ts';
   import {
     type RecommendationCard,
     useRecommendationCards,
   } from '$lib/features/discover/stores/useRecommendationCards.ts';
+  import { droppedAtOf } from '$lib/features/filters/droppedAtOf.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { useHideRecommendation } from '$lib/features/media-actions/stores/useHideRecommendation.ts';
-  import MediaPosterCard from '$lib/features/media-card/components/MediaPosterCard.svelte';
+  import UserGridCard from '$lib/features/media-card/components/UserGridCard.svelte';
+  import { toFavoriteCard } from '$lib/features/media-card/toFavoriteCard.ts';
   import RenderFor from '$lib/guards/RenderFor.svelte';
   import { useRowCount } from '$lib/stores/useRowCount.ts';
   import { createFocusRetention } from '$lib/utils/focus/createFocusRetention.ts';
@@ -54,6 +57,7 @@
     hidesWatched: false,
   });
   const { hide } = useHideRecommendation();
+  const { dropped } = useUser();
 
   const { rowCount, setRowCount } = useRowCount({
     key: 'recommendations',
@@ -112,13 +116,10 @@
   {m.text_dashboard_help_recommendations()}
 {/snippet}
 
-{#snippet card(recommendation: RecommendationCard)}
+{#snippet recommendationCard(recommendation: RecommendationCard)}
   {@const { entry, hide: hideTarget } = recommendation}
-  <MediaPosterCard
-    card={recommendation.card}
-    poster={entry.poster}
-    posterTitle={entry.title}
-  >
+  {@const card = toFavoriteCard({ item: entry })}
+  <UserGridCard {card} {...droppedAtOf({ card }, $dropped)}>
     {#snippet subtitle()}
       <button
         type="button"
@@ -133,7 +134,7 @@
         {m.button_text_hide()}
       </button>
     {/snippet}
-  </MediaPosterCard>
+  </UserGridCard>
 {/snippet}
 
 {#snippet stepper()}
@@ -182,7 +183,7 @@
           variant="posters"
         >
           {#snippet item(recommendation)}
-            {@render card(recommendation)}
+            {@render recommendationCard(recommendation)}
           {/snippet}
         </RowRevealCells>
       {/snippet}

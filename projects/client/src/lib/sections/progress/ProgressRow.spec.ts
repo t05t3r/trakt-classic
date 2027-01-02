@@ -328,7 +328,7 @@ describe('component: ProgressRow', () => {
         '1 / 7 eps — 1 play (46m)',
         'Last watched 27 Dec 2024',
       ]);
-      expect(tooltipOf(region)).toHaveTextContent(/^Season 2 Up next 2x02 /);
+      expect(tooltipOf(region)).toHaveTextContent(/^Season 2 Up Next 2x02 /);
     });
 
     it("should dim the bar's ticks of every other season while one is hovered", async () => {

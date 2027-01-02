@@ -14,7 +14,6 @@
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  // Line height and letter-spacing come from the line it sits in.
   .trakt-episode-type-tag {
     @include caption-tag-box;
     @include episode-type-color(background-color);

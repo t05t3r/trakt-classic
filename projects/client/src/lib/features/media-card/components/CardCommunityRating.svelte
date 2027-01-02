@@ -110,6 +110,7 @@
 
   .trakt-card-community-rating {
     @include button-reset;
+    @include rating-trigger;
 
     position: relative;
     display: flex;

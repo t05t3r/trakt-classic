@@ -186,25 +186,51 @@ $_episode-type-colors: (
   }
 }
 
-// A caption-line tag's box: its line height comes from the line, its
-// background from the tag.
+// The place of a caption over art, at the start of its foot.
+@mixin art-caption-place {
+  position: absolute;
+  inset-block-end: var(--art-caption-inset-block);
+  inset-inline-start: var(--art-caption-inset-inline);
+  // The same gutter at the end as at the start: a cap, not an inset, so the box stays as narrow as its text.
+  max-inline-size: calc(
+    100% - var(--art-caption-inset-inline) - var(--art-caption-inset-inline)
+  );
+}
+
+// A filled label's box, as high as its one line, which ends in an ellipsis where its room does.
+// The caller sets its background.
 @mixin caption-tag-box {
   display: inline-block;
-  // So a width cap holds the padding; no effect while the cap is none.
+  // So the width cap holds the padding.
   box-sizing: border-box;
-  // Hooks a tag on art sets to clip at its gutter; each default keeps the tag whole.
-  max-inline-size: var(--caption-tag-max-inline-size, none);
+  max-inline-size: 100%;
   // Hook a card sets to seat its tags on the title below them.
   margin-block: var(--ni-0) var(--caption-tag-margin-block-end, var(--ni-5));
   margin-inline: var(--ni-0) var(--ni-5);
-  padding-block: var(--ni-3);
   padding-inline: var(--ni-5);
   border-radius: var(--border-radius-s);
-  overflow: var(--caption-tag-overflow, visible);
+  // The block axis stays visible, for a pressable date's press area, higher than the tag.
+  overflow-x: clip;
   color: var(--color-text-primary);
-  // Drawn only once the overflow hook clips the tag.
+  line-height: var(--label-height);
   text-overflow: ellipsis;
+  white-space: nowrap;
   vertical-align: var(--caption-tag-vertical-align, baseline);
+
+  @include label-font;
+}
+
+// An outlined label's box, one line as high as a filled one, its border included.
+// The caller sets its inline padding and its border's colour.
+@mixin outlined-label-box {
+  display: inline-flex;
+  column-gap: var(--ni-4);
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--label-height);
+  border: var(--border-thickness-xxs) solid;
+  border-radius: var(--border-radius-s);
+  white-space: nowrap;
 
   @include label-font;
 }
@@ -347,6 +373,18 @@ $_episode-type-colors: (
   @include for-mouse {
     &:hover {
       @content;
+    }
+  }
+}
+
+// A rating that opens its picker, its text lit in the link colour.
+// A heart coloured by its rating keeps its colour.
+@mixin rating-trigger {
+  transition: color var(--transition-default);
+
+  &:not([aria-disabled='true']) {
+    @include for-raised {
+      color: var(--color-link);
     }
   }
 }

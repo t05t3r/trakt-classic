@@ -8,6 +8,7 @@ import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSi
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
+import { expectSmallPhoneCorner } from '$test/beds/summary/expectSmallPhoneCorner.ts';
 import { findBreadcrumb } from '$test/beds/summary/findBreadcrumb.ts';
 import TitleSubPageHost from '$test/beds/summary/TitleSubPageHost.svelte';
 import { screen, waitFor } from '@testing-library/svelte';
@@ -72,6 +73,12 @@ describe('section: TitleSubPage', () => {
     expect(container.querySelector('#info-wrapper')).not.toHaveClass(
       'has-band',
     );
+  });
+
+  it('should draw the small rating corner on the phone poster alone', async () => {
+    renderFrame();
+
+    await expectSmallPhoneCorner();
   });
 
   it('should mark no sidebar entry for a page whose entry is not current', async () => {

@@ -73,14 +73,14 @@ describe('component: EpisodeSquares', () => {
   it("should show the up next episode's screenshot, tag, title, air date, runtime and rating on hover", async () => {
     const list = await renderSquares();
     const square = within(list).getByRole('link', {
-      name: "2x02 Holston's Pick, Up next",
+      name: "2x02 Holston's Pick, Up Next",
     });
 
     await userEvent.hover(square);
 
     await waitFor(() =>
       expect(square).toHaveAccessibleDescription(
-        /Up next.*2x02 Holston's Pick.*5 May 2023.*48m.*77%/,
+        /Up Next.*2x02 Holston's Pick.*5 May 2023.*48m.*77%/,
       )
     );
     expect(within(tooltipOf(square)).getByRole('img'))
@@ -88,7 +88,7 @@ describe('component: EpisodeSquares', () => {
     const tag = tooltipOf(square).querySelector(
       '.hover-card-screenshot > .trakt-art-corner-tag > .trakt-caption-tag',
     );
-    expect(tag).toHaveTextContent(/^Up next$/);
+    expect(tag).toHaveTextContent(/^Up Next$/);
     expect(tag).toHaveAttribute('data-color', 'accent');
   });
 
@@ -114,10 +114,26 @@ describe('component: EpisodeSquares', () => {
     ).toBeNull();
   });
 
+  it("should title an episode's card with its number alone in bold, before its title", async () => {
+    const list = await renderSquares();
+    const square = within(list).getByRole('link', {
+      name: "2x02 Holston's Pick, Up Next",
+    });
+
+    await userEvent.hover(square);
+
+    const title = await waitFor(() =>
+      assertDefined(tooltipOf(square).querySelector('.hover-card-title'))
+    );
+    expect(title).toHaveTextContent(/^2x02 Holston's Pick$/);
+    expect([...title.querySelectorAll('b')].map((bold) => bold.textContent))
+      .toEqual(['2x02']);
+  });
+
   it("should draw the rating in its pill's own type, beside the date and runtime pills", async () => {
     const list = await renderSquares();
     const square = within(list).getByRole('link', {
-      name: "2x02 Holston's Pick, Up next",
+      name: "2x02 Holston's Pick, Up Next",
     });
 
     await userEvent.hover(square);

@@ -118,7 +118,7 @@ describe('component: SearchPanelRow', () => {
 
     expect(tags()).toEqual([
       ['Person', 'accent'],
-      ['Sep 9', 'accent'],
+      ['9 Sep', 'accent'],
       ['Age 66', 'generic'],
       ['Acting', 'generic'],
     ]);

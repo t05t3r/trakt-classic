@@ -300,13 +300,13 @@ describe('component: SeasonsBox', () => {
       await episodes.requested;
 
       const square = await within(box).findByRole('link', {
-        name: '2x02, Up next',
+        name: '2x02, Up Next',
       });
 
       episodes.release();
 
       await waitFor(() =>
-        expect(square).toHaveAccessibleName("2x02 Holston's Pick, Up next")
+        expect(square).toHaveAccessibleName("2x02 Holston's Pick, Up Next")
       );
     });
 

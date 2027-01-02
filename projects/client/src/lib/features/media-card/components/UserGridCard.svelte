@@ -8,7 +8,7 @@
 
   const {
     card,
-    isFaded,
+    isFaded = false,
     caption,
     droppedAt,
     rank,

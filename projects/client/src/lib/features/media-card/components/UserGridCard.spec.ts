@@ -32,7 +32,7 @@ async function renderCard(
   props: Partial<UserGridCardProps> = {},
 ) {
   const { container, userLoaded } = renderComponent(UserGridCard, {
-    props: { card: toListItemCard(entry), isFaded: false, ...props },
+    props: { card: toListItemCard(entry), ...props },
   });
   await userLoaded;
 

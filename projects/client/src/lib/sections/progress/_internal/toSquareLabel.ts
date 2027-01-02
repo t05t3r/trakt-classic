@@ -8,7 +8,7 @@ function toStateText({ state, episode }: EpisodeSquare): string | undefined {
     case 'watched':
       return m.tag_text_watched();
     case 'next':
-      return m.tag_text_up_next();
+      return m.text_up_next();
     case 'announced':
       return episode && toAirsText(episode.airDate);
     case 'unwatched':

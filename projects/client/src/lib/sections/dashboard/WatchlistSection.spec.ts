@@ -5,6 +5,7 @@ import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.t
 import { useRowCount } from '$lib/stores/useRowCount.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WatchlistPreviewResponseMock } from '$mocks/data/sync/response/WatchlistPreviewResponseMock.ts';
+import { ShowDevsResponseMock } from '$mocks/data/summary/shows/devs/ShowDevsResponseMock.ts';
 import { WATCHLIST_MOVIE_ROW } from '$mocks/data/sync/WATCHLIST_MOVIE_ROW.ts';
 import { SYNC_WATCHLIST_URL } from '$mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { SYNC_WATCHLIST_REMOVE_URL } from '$mocks/data/sync/SYNC_WATCHLIST_REMOVE_URL.ts';
@@ -15,6 +16,7 @@ import { cards } from '$test/beds/dashboard/cards.ts';
 import { readyCards } from '$test/beds/dashboard/readyCards.ts';
 import { renderSection } from '$test/beds/dashboard/renderSection.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
+import { findDroppedDevs } from '$test/beds/media-card/findDroppedDevs.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '$test/beds/pagination/collapsedCells.ts';
 import { holdResponse } from '$test/beds/request/holdResponse.ts';
@@ -266,6 +268,20 @@ describe('section: WatchlistSection', () => {
   });
 
   describe('cards', () => {
+    it("should badge a dropped show with its drop date, with no rating of the viewer's", async () => {
+      const show = assertDefined(
+        WatchlistPreviewResponseMock.find(({ show }) => show),
+      );
+      serve(() =>
+        pagedResponse({ body: [{ ...show, show: ShowDevsResponseMock }] })
+      );
+
+      const region = await renderSection(SECTION);
+
+      expect(await findDroppedDevs(region)).toBeVisible();
+      expect(region.querySelector('.trakt-corner-rating')).toBeNull();
+    });
+
     it('should render one card per item, in the order they come', async () => {
       const region = await renderSection(SECTION);
 

@@ -12,6 +12,8 @@ import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { MAX_DATE } from '$lib/utils/MAX_DATE.ts';
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
 import { MovieHereticMappedMock } from '$mocks/data/summary/movies/heretic/mapped/MovieHereticMappedMock.ts';
+import { ShowSiloMappedMock } from '$mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { DROPPED_AT } from '$mocks/data/users/DROPPED_AT.ts';
 import { EarlyRatingsUserSettingsResponseMock } from '$mocks/data/users/response/EarlyRatingsUserSettingsResponseMock.ts';
 import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { captionTag } from '$test/beds/badges/captionTag.ts';
@@ -34,15 +36,20 @@ import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CreditsList from './CreditsList.svelte';
 
-type RowFields = Parameters<typeof creditOf>[0] & { isFaded?: boolean };
+type RowFields =
+  & Parameters<typeof creditOf>[0]
+  & Partial<Pick<CreditRow, 'isFaded' | 'droppedAt'>>;
 
-const rowOf = ({ isFaded = false, ...fields }: RowFields): CreditRow => {
+const rowOf = (
+  { isFaded = false, droppedAt, ...fields }: RowFields,
+): CreditRow => {
   const credit = creditOf(fields);
 
   return {
     ...credit,
     card: toMediaCard(toFavoritedInput({ item: credit.media })),
     isFaded,
+    droppedAt,
   };
 };
 
@@ -63,6 +70,12 @@ const LONG = [
   ...rowsOf({ count: 30, year: 2024, firstId: 1000 }),
   ...rowsOf({ count: 25, year: 2023, firstId: 2000 }),
   ...rowsOf({ count: 5, year: 2022, firstId: 3000 }),
+];
+
+// A dropped show the viewer rated 9, then a show not dropped.
+const DROPPED_FIRST = [
+  rowOf({ ...ShowSiloMappedMock, droppedAt: DROPPED_AT }),
+  rowOf({ ...ShowSiloMappedMock, id: 2 }),
 ];
 
 type ListProps = {
@@ -422,6 +435,42 @@ describe('component: CreditsList', () => {
 
       expect(await screen.findByRole('img', { name: 'Your rating: 10' }))
         .toHaveAttribute('data-size', 'sm');
+    });
+
+    it("should grey a dropped show's poster under its small drop badge, beside the viewer's rating", async () => {
+      const { container } = renderRows(DROPPED_FIRST);
+      const [dropped, other] = rowsShown(container);
+      const badge = assertDefined(
+        dropped?.querySelector<HTMLElement>('.trakt-dropped-badge'),
+      );
+
+      expect(dropped).toHaveClass('is-dropped');
+      expect(dropped?.querySelector('a[tabindex="-1"]'))
+        .toContainElement(badge);
+      expect(badge).toHaveAttribute('data-size', 'sm');
+      expect(badge.querySelector('[role="img"]'))
+        .toHaveAttribute('aria-label', 'Dropped on 1 Feb 2024 12:00');
+      expect(await screen.findByRole('img', { name: 'Your rating: 9' }))
+        .toBeVisible();
+      expect(other).not.toHaveClass('is-dropped');
+      expect(other?.querySelector('.trakt-dropped-badge')).toBeNull();
+    });
+
+    it('should say the drop date in the line of the title too, since a screen reader skips the poster', () => {
+      const { container } = renderRows(DROPPED_FIRST);
+      const dropDate = screen.getByText('Dropped on 1 Feb 2024 12:00');
+
+      expect(firstRow(container).querySelector('.credit-line'))
+        .toContainElement(dropDate);
+      expect(dropDate.closest('[aria-hidden="true"]')).toBeNull();
+    });
+
+    it('should leave out a drop date Trakt never gave', () => {
+      const { container } = renderRows([rowOf({ id: 1, droppedAt: MAX_DATE })]);
+
+      expect(firstRow(container)).not.toHaveClass('is-dropped');
+      expect(container.querySelector('.trakt-dropped-badge')).toBeNull();
+      expect(screen.queryByText(/^Dropped on/)).toBeNull();
     });
 
     it('should fade a faded row alone', () => {

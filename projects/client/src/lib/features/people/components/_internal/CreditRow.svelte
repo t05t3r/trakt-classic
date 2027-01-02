@@ -1,7 +1,9 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
+  import DroppedBadge from '$lib/components/badges/DroppedBadge.svelte';
   import OutlineBadge from '$lib/components/badges/OutlineBadge.svelte';
+  import { toDroppedText } from '$lib/components/badges/toDroppedText.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
@@ -16,6 +18,7 @@
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
   import { toTranslatedStatus } from '$lib/utils/formatting/string/toTranslatedStatus.ts';
   import { isKnownDate } from '$lib/utils/date/isKnownDate.ts';
+  import { toKnownDate } from '$lib/utils/date/toKnownDate.ts';
   import { nonNegativeFinite } from '$lib/utils/number/nonNegativeFinite.ts';
 
   const { credit, sortBy }: { credit: CreditRow; sortBy: CreditSortBy } =
@@ -23,6 +26,7 @@
 
   const { card, media, episodeCount } = $derived(credit);
   const role = $derived(toRoleText(credit));
+  const droppedAt = $derived(toKnownDate(credit.droppedAt));
   const runtime = $derived(
     sortBy === 'runtime' ? nonNegativeFinite(media.runtime) : 0,
   );
@@ -50,11 +54,14 @@
   <span class="credit-fact"><OutlineBadge tone="neutral">{text}</OutlineBadge></span>
 {/snippet}
 
-<div class="trakt-credit-row">
+<div class="trakt-credit-row" class:is-dropped={droppedAt != null}>
   <div class="credit-poster">
     <!-- The title links to the same page. -->
     <a href={resolve(card.href)} tabindex="-1" aria-hidden="true">
       <LazyImage src={media.poster.url.thumb} alt="" kind="poster" />
+      {#if droppedAt}
+        <DroppedBadge {droppedAt} size="sm" />
+      {/if}
     </a>
     <UserRatingCorner target={card.target} size="sm" />
   </div>
@@ -63,6 +70,10 @@
       <a class="credit-title ellipsis" href={resolve(card.href)}>{media.title}</a>
       {#if media.year}
         <span class="credit-year">{media.year}</span>
+      {/if}
+      {#if droppedAt}
+        <!-- A screen reader skips the badge with the poster. -->
+        <span class="credit-dropped">{toDroppedText(droppedAt)}</span>
       {/if}
     </p>
     {#if role}
@@ -130,6 +141,10 @@
       }
     }
 
+    &.is-dropped .credit-poster :global(img) {
+      filter: var(--filter-dropped);
+    }
+
     .credit-text {
       flex: 1;
       min-width: var(--ni-0);
@@ -171,6 +186,10 @@
       flex: none;
     }
 
+    .credit-dropped {
+      @include visually-hidden;
+    }
+
     .credit-role {
       display: -webkit-box;
       margin-block-start: var(--ni-2);
@@ -185,13 +204,10 @@
     .credit-tags {
       --caption-tag-margin-block-end: var(--ni-0);
 
-      @include label-font;
-
       display: flex;
       flex-wrap: wrap;
       row-gap: var(--ni-5);
       margin-block-start: var(--ni-6);
-      line-height: var(--line-height-text);
     }
 
     .credit-fact {

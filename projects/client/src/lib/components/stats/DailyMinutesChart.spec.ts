@@ -89,7 +89,7 @@ describe('component: DailyMinutesChart', () => {
 
     const links = screen.getAllByRole('link');
     const monday = screen.getByRole('link', {
-      name: '2h 51m, Monday — October 5, 1 episode, 1 movie',
+      name: '2h 51m, Monday — 5 October, 1 episode, 1 movie',
     });
 
     expect(links).toHaveLength(30);
@@ -105,9 +105,9 @@ describe('component: DailyMinutesChart', () => {
       { day: 21, minutes: 90, movies: { distinct: 1, plays: 1 } },
     ]));
 
-    expect(barHeightIn(linkOf(/September 20/))).toBe('95%');
-    expect(barHeightIn(linkOf(/September 21/))).toBe('50%');
-    expect(barHeightIn(linkOf(/September 22/))).toBe('0%');
+    expect(barHeightIn(linkOf(/— 20 September/))).toBe('95%');
+    expect(barHeightIn(linkOf(/— 21 September/))).toBe('50%');
+    expect(barHeightIn(linkOf(/— 22 September/))).toBe('0%');
   });
 
   it('should keep every bar flat when no day has minutes', () => {
@@ -165,8 +165,8 @@ describe('component: DailyMinutesChart', () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
 
-      await user.hover(linkOf(/October 5/));
-      const tooltip = tooltipOf('Monday — October 5');
+      await user.hover(linkOf(/— 5 October/));
+      const tooltip = tooltipOf('Monday — 5 October');
 
       expect(tooltip).toHaveClass('is-visible');
       if (!(tooltip instanceof HTMLElement)) throw new Error('no tooltip');
@@ -180,8 +180,8 @@ describe('component: DailyMinutesChart', () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
 
-      await user.hover(linkOf(/October 5/));
-      const x = tooltipOf('Monday — October 5')?.parentElement?.style
+      await user.hover(linkOf(/— 5 October/));
+      const x = tooltipOf('Monday — 5 October')?.parentElement?.style
         .getPropertyValue('--tooltip-x') ?? '';
 
       // October 5 is the 28th of 30 columns, so its centre is 27.5 / 30 across.
@@ -192,15 +192,15 @@ describe('component: DailyMinutesChart', () => {
     it('should fade the tooltip out on its day once the mouse leaves the chart', async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
-      const monday = linkOf(/October 5/);
+      const monday = linkOf(/— 5 October/);
 
       await user.hover(monday);
       await user.unhover(monday);
-      const tooltip = tooltipOf('Monday — October 5');
+      const tooltip = tooltipOf('Monday — 5 October');
 
       expect(tooltip).toBeInstanceOf(HTMLElement);
       expect(tooltip).not.toHaveClass('is-visible');
-      expect(barOf(/October 5/)).not.toHaveClass('is-active');
+      expect(barOf(/— 5 October/)).not.toHaveClass('is-active');
     });
 
     it('should show the tooltip while keyboard focus is on its bar, and hide it on blur', async () => {
@@ -208,14 +208,14 @@ describe('component: DailyMinutesChart', () => {
       renderChart(month([{ ...MONDAY, day: 8 }]));
 
       await user.tab();
-      expect(linkOf(/September 8/)).toHaveFocus();
-      expect(tooltipOf('Tuesday — September 8')).toHaveClass('is-visible');
+      expect(linkOf(/— 8 September/)).toHaveFocus();
+      expect(tooltipOf('Tuesday — 8 September')).toHaveClass('is-visible');
 
       await user.tab();
-      expect(tooltipOf('Wednesday — September 9')).toHaveClass('is-visible');
+      expect(tooltipOf('Wednesday — 9 September')).toHaveClass('is-visible');
 
       await user.click(document.body);
-      expect(tooltipOf('Wednesday — September 9')).not.toHaveClass(
+      expect(tooltipOf('Wednesday — 9 September')).not.toHaveClass(
         'is-visible',
       );
     });
@@ -223,62 +223,62 @@ describe('component: DailyMinutesChart', () => {
     it('should show no tooltip for a bar a click focused, once the mouse leaves the chart', async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
-      const monday = linkOf(/October 5/);
+      const monday = linkOf(/— 5 October/);
 
       await user.click(monday);
       expect(monday).toHaveFocus();
       await user.unhover(monday);
 
-      expect(tooltipOf('Monday — October 5')).not.toHaveClass('is-visible');
-      expect(barOf(/October 5/)).not.toHaveClass('is-active');
+      expect(tooltipOf('Monday — 5 October')).not.toHaveClass('is-visible');
+      expect(barOf(/— 5 October/)).not.toHaveClass('is-active');
     });
 
     it("should go back to the focused bar's tooltip once the mouse leaves the chart", async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
-      const monday = linkOf(/October 5/);
+      const monday = linkOf(/— 5 October/);
 
       await user.tab();
       await user.hover(monday);
       await user.unhover(monday);
 
-      expect(tooltipOf('Tuesday — September 8')).toHaveClass('is-visible');
-      expect(barOf(/September 8/)).toHaveClass('is-active');
+      expect(tooltipOf('Tuesday — 8 September')).toHaveClass('is-visible');
+      expect(barOf(/— 8 September/)).toHaveClass('is-active');
     });
 
     it("should go back to the hovered bar's tooltip once keyboard focus leaves another bar", async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
 
-      await user.hover(linkOf(/October 5/));
+      await user.hover(linkOf(/— 5 October/));
       await user.tab();
-      const focused = linkOf(/September 8/);
+      const focused = linkOf(/— 8 September/);
       expect(focused).toHaveFocus();
 
       focused.blur();
       await tick();
 
-      expect(tooltipOf('Monday — October 5')).toHaveClass('is-visible');
-      expect(barOf(/October 5/)).toHaveClass('is-active');
+      expect(tooltipOf('Monday — 5 October')).toHaveClass('is-visible');
+      expect(barOf(/— 5 October/)).toHaveClass('is-active');
     });
 
     it('should keep the tooltip on its day when the days move along', async () => {
       const user = userEvent.setup();
       const { rerender } = renderChart(month([MONDAY]));
 
-      await user.hover(linkOf(/October 5/));
+      await user.hover(linkOf(/— 5 October/));
       await rerender({ days: month([MONDAY], 9) });
 
-      expect(tooltipOf('Monday — October 5')).toHaveClass('is-visible');
-      expect(barOf(/October 5/)).toHaveClass('is-active');
-      expect(barOf(/October 6/)).not.toHaveClass('is-active');
+      expect(tooltipOf('Monday — 5 October')).toHaveClass('is-visible');
+      expect(barOf(/— 5 October/)).toHaveClass('is-active');
+      expect(barOf(/— 6 October/)).not.toHaveClass('is-active');
     });
 
     it('should show no tooltip once its day leaves the chart', async () => {
       const user = userEvent.setup();
       const { rerender } = renderChart(month([{ ...MONDAY, day: 8 }]));
 
-      await user.hover(linkOf(/September 8/));
+      await user.hover(linkOf(/— 8 September/));
       await rerender({ days: month([], 9) });
 
       const highlighted = screen.getAllByRole('link').map(barIn)
@@ -291,35 +291,35 @@ describe('component: DailyMinutesChart', () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
 
-      await user.pointer({ keys: '[TouchA>]', target: linkOf(/October 5/) });
+      await user.pointer({ keys: '[TouchA>]', target: linkOf(/— 5 October/) });
 
-      expect(tooltipOf('Monday — October 5')).toBeUndefined();
+      expect(tooltipOf('Monday — 5 October')).toBeUndefined();
     });
 
     it('should highlight the bar a mouse hovers or keyboard focus is on, and no other', async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
-      const monday = linkOf(/October 5/);
+      const monday = linkOf(/— 5 October/);
 
       await user.hover(monday);
-      expect(barOf(/October 5/)).toHaveClass('is-active');
-      expect(barOf(/October 4/)).not.toHaveClass('is-active');
+      expect(barOf(/— 5 October/)).toHaveClass('is-active');
+      expect(barOf(/— 4 October/)).not.toHaveClass('is-active');
 
       await user.unhover(monday);
-      expect(barOf(/October 5/)).not.toHaveClass('is-active');
+      expect(barOf(/— 5 October/)).not.toHaveClass('is-active');
 
       await user.tab();
-      expect(barOf(/September 8/)).toHaveClass('is-active');
-      expect(barOf(/October 5/)).not.toHaveClass('is-active');
+      expect(barOf(/— 8 September/)).toHaveClass('is-active');
+      expect(barOf(/— 5 October/)).not.toHaveClass('is-active');
     });
 
     it('should highlight no bar for a touch', async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
 
-      await user.pointer({ keys: '[TouchA>]', target: linkOf(/October 5/) });
+      await user.pointer({ keys: '[TouchA>]', target: linkOf(/— 5 October/) });
 
-      expect(barOf(/October 5/)).not.toHaveClass('is-active');
+      expect(barOf(/— 5 October/)).not.toHaveClass('is-active');
     });
 
     it('should move one tooltip from bar to bar, so it can glide between them', async () => {
@@ -328,12 +328,12 @@ describe('component: DailyMinutesChart', () => {
       const tooltipOf = () =>
         screen.getByText(/ — /).closest('[aria-hidden="true"]');
 
-      await user.hover(linkOf(/October 5/));
+      await user.hover(linkOf(/— 5 October/));
       const first = tooltipOf();
-      await user.hover(linkOf(/October 6/));
+      await user.hover(linkOf(/— 6 October/));
 
       expect(tooltipOf()).toBe(first);
-      expect(first).toHaveTextContent('Tuesday — October 6');
+      expect(first).toHaveTextContent('Tuesday — 6 October');
     });
 
     it('should leave out a count with no plays that day', async () => {
@@ -344,12 +344,12 @@ describe('component: DailyMinutesChart', () => {
         movies: { distinct: 1, plays: 1 },
       }]));
 
-      await user.hover(linkOf(/October 5/));
-      const tooltip = tooltipOf('Monday — October 5');
+      await user.hover(linkOf(/— 5 October/));
+      const tooltip = tooltipOf('Monday — 5 October');
 
-      expect(tooltip).toHaveTextContent(/^1h 57m Monday — October 5 1 movie$/);
-      expect(linkOf(/October 5/)).toHaveAccessibleName(
-        '1h 57m, Monday — October 5, 1 movie',
+      expect(tooltip).toHaveTextContent(/^1h 57m Monday — 5 October 1 movie$/);
+      expect(linkOf(/— 5 October/)).toHaveAccessibleName(
+        '1h 57m, Monday — 5 October, 1 movie',
       );
     });
   });

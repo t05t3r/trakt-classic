@@ -71,6 +71,12 @@ describe('style: modes', () => {
     expect(media).not.toContain('focus-ring');
   });
 
+  it('should set the strip under a card on the recessed surface', async () => {
+    expect(rootBlock(await compileModes())).toContain(
+      '--card-strip-surface: var(--color-surface-recessed);',
+    );
+  });
+
   it("should set the list subnav at Classic's description surface", async () => {
     const root = rootBlock(await compileModes());
 
@@ -92,25 +98,32 @@ describe('style: modes', () => {
     expect(media).toContain('--header-padding-inline-end: var(--ni-0);');
   });
 
-  it("should size the navbar's glyphs 22px at every width", async () => {
+  it.each([
+    ["the navbar's glyphs", 22, 'icon-size-navbar'],
+    ["a text trigger's caret", 11, 'icon-size-trigger-caret'],
+    [
+      'the height of a text button, a toolbar icon button and a field',
+      34,
+      'control-height',
+    ],
+    ["a label's height", 18, 'label-height'],
+    [
+      "what a season's row counts for its toggle and for its menu",
+      10,
+      'season-control-room',
+    ],
+    ["the header's mark", 34, 'header-mark-size'],
+    [
+      "the least height of the text of a comment's form",
+      90,
+      'editor-text-min-height',
+    ],
+    ['the least width of a count button', 97, 'stat-min-width'],
+  ])('should size %s %ipx at every width', async (_sized, px, token) => {
     const { root, media } = rootAndMedia(await compileModes());
 
-    expect(root).toContain('--icon-size-navbar: var(--ni-22);');
-    expect(media).not.toContain('--icon-size-navbar');
-  });
-
-  it("should size a text trigger's caret 11px at every width", async () => {
-    const { root, media } = rootAndMedia(await compileModes());
-
-    expect(root).toContain('--icon-size-trigger-caret: var(--ni-11);');
-    expect(media).not.toContain('--icon-size-trigger-caret');
-  });
-
-  it('should make a text button, a toolbar icon button and a field 34px high at every width', async () => {
-    const { root, media } = rootAndMedia(await compileModes());
-
-    expect(root).toContain('--control-height: var(--ni-34);');
-    expect(media).not.toContain('--control-height');
+    expect(root).toContain(`--${token}: var(--ni-${px});`);
+    expect(media).not.toContain(`--${token}`);
   });
 
   it('should size typed text 14px, and 16px on touch screens', async () => {
@@ -142,20 +155,6 @@ describe('style: modes', () => {
     expect(root).toContain('--icon-size-inline: var(--ni-14);');
     expect(media).not.toContain('--icon-size-button');
     expect(media).not.toContain('--icon-size-inline');
-  });
-
-  it("should count a season's toggle and its menu as 10px wide at every width", async () => {
-    const { root, media } = rootAndMedia(await compileModes());
-
-    expect(root).toContain('--season-control-room: var(--ni-10);');
-    expect(media).not.toContain('--season-control-room');
-  });
-
-  it("should size the header's mark 34px at every width", async () => {
-    const { root, media } = rootAndMedia(await compileModes());
-
-    expect(root).toContain('--header-mark-size: var(--ni-34);');
-    expect(media).not.toContain('--header-mark-size');
   });
 
   it("should colour the sidenav's collapse glyph and the disabled prev / next step as Classic's #666 and #444", async () => {
@@ -204,25 +203,11 @@ describe('style: modes', () => {
     expect(media).not.toContain('--comment-reply-avatar-gap');
   });
 
-  it("should make the text of a comment's form 90px high at least, at every width", async () => {
-    const { root, media } = rootAndMedia(await compileModes());
-
-    expect(root).toContain('--editor-text-min-height: var(--ni-90);');
-    expect(media).not.toContain('--editor-text-min-height');
-  });
-
   it("should cut a season row's overview on a phone at 60px, three lines, under a 20px shade", async () => {
     const root = rootBlock(await compileModes());
 
     expect(root).toContain('--season-clamp-height: var(--ni-60);');
     expect(root).toContain('--season-clamp-shade: var(--ni-20);');
-  });
-
-  it('should make a count button 97px wide at every width', async () => {
-    const { root, media } = rootAndMedia(await compileModes());
-
-    expect(root).toContain('--stat-min-width: var(--ni-97);');
-    expect(media).not.toContain('--stat-min-width');
   });
 
   it("should colour a poster's Placeholder as its file does", async () => {

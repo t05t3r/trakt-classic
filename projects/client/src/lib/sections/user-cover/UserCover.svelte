@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
-  import PrivateLabel from '$lib/components/badges/PrivateLabel.svelte';
+  import CaptionTag from '$lib/components/badges/CaptionTag.svelte';
   import HiddenHeading from '$lib/components/headers/HiddenHeading.svelte';
   import HeroBackdrop from '$lib/features/image/components/HeroBackdrop.svelte';
   import LazyImage from '$lib/features/image/components/LazyImage.svelte';
@@ -50,7 +50,7 @@
               {name}
             {/if}
             {#if isPrivate}
-              <PrivateLabel />
+              <CaptionTag color="generic">{m.text_private()}</CaptionTag>
             {/if}
           </h1>
           {#if subtitle}
@@ -119,6 +119,10 @@
     }
 
     .cover-title {
+      // Centre the private tag on the name.
+      --caption-tag-margin-block-end: var(--ni-0);
+      --caption-tag-vertical-align: middle;
+
       // Its own formatting root, so a long name in one box wraps beside the floated avatar, not under it.
       display: flow-root;
       margin: var(--ni-0);

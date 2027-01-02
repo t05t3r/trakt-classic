@@ -2,6 +2,7 @@
   import { Tooltip } from 'bits-ui';
   import { onMount } from 'svelte';
   import TooltipDetail from '../TooltipDetail.svelte';
+  import { toDescribed } from '../hint.svelte.ts';
   import type { HintTooltipProps } from './HintTooltipProps.ts';
   import { toShownAnchor } from './toShownAnchor.ts';
 
@@ -13,18 +14,12 @@
   // iOS Safari sends a tap's click on to the document only from what looks clickable.
   const cursor = $derived(isTapped ? 'pointer' : undefined);
 
-  // A hint around a link describes the link, as its element may have no role.
-  const toDescribed = () => {
-    if (!hint.opensOnFocusWithin) return element;
-    return element.querySelector('a[href]:not([tabindex="-1"])') ?? element;
-  };
-
   // Opened once mounted, since bits-ui tracks only a tooltip it sees opening.
   let isOpen = $state(false);
 
   onMount(() => {
     isOpen = true;
-    const described = toDescribed();
+    const described = toDescribed(element);
     described.setAttribute('aria-describedby', id);
 
     return () => {

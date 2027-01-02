@@ -27,7 +27,11 @@
 
   let isInView = $state(false);
 
-  const tooltip = $derived(toCardTooltip(media));
+  // On the picture's box, which holds stops of its own beside the link.
+  const tooltip = $derived({
+    ...toCardTooltip(media),
+    opensOnFocusWithin: true,
+  });
   const heading = $derived(toCardHeading(media));
 </script>
 
@@ -79,7 +83,8 @@
             {/if}
           </span>
         {/if}
-        <a class="title-link" href={resolve(href)}>
+        <!-- The art link is the card's one stop for this page. -->
+        <a class="title-link" href={resolve(href)} tabindex="-1">
           {#if media.type === 'episode'}
             <span class="title-name">
               <EpisodeTitle
@@ -155,11 +160,7 @@
     }
 
     .titles {
-      position: absolute;
-      inset-block-end: var(--art-caption-inset-block);
-      inset-inline-start: var(--art-caption-inset-inline);
-      // Room for a title link's focus ring: padding, not an inset, so the box stays as narrow as its text.
-      padding-inline-end: var(--focus-ring-room);
+      @include art-caption-place;
     }
 
     &[data-show-line='phone'] .show-title {
@@ -217,7 +218,7 @@
     .year {
       // Chromium drops the space before an inline year from the link's accessible name.
       display: inline-block;
-      color: var(--color-text-tertiary);
+      color: var(--color-text-secondary);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-text);
       font-weight: var(--font-weight-heading-light);
@@ -225,8 +226,7 @@
 
     .fanart-strip {
       min-height: var(--quick-icons-height);
-      // A frame that sets its cards on a surface of its own sets the strip's.
-      background: var(--fanart-strip-surface, var(--color-surface-recessed));
+      background: var(--card-strip-surface);
     }
   }
 </style>
