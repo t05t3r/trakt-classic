@@ -3,7 +3,10 @@
   import type { CommentFacts } from '../stores/useCommentFacts.ts';
   import CommentThread from './CommentThread.svelte';
 
-  const { comments, facts }: {
+  const {
+    comments,
+    facts,
+  }: {
     comments: ReadonlyArray<MediaComment>;
     facts: CommentFacts;
   } = $props();

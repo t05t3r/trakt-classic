@@ -22,7 +22,7 @@ class MediaQueryManager {
       fromEvent<MediaQueryListEvent>(mediaQuery, 'change').pipe(
         map((event) => event.matches),
         startWith(mediaQuery.matches),
-      )
+      ),
     ).pipe(shareReplay(1));
     this.queries.set(query, observer);
     return observer;

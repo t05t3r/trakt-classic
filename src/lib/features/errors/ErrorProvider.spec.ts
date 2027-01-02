@@ -45,8 +45,7 @@ describe('component: ErrorProvider', () => {
     {
       name: 'an extension that touched the page',
       error: {
-        stack:
-          `at run (chrome-extension://abc/content.js:1:1)\nat ${window.location.origin}/_app/app.js:1:1`,
+        stack: `at run (chrome-extension://abc/content.js:1:1)\nat ${window.location.origin}/_app/app.js:1:1`,
       },
     },
     {

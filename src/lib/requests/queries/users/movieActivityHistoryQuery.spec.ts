@@ -9,9 +9,7 @@ import { movieActivityHistoryQuery } from './movieActivityHistoryQuery.ts';
 
 describe('movieActivityHistoryQuery', () => {
   it('should query watched movies', async () => {
-    const result = await readFetchedEntries(
-      movieActivityHistoryQuery(lastMonthHistoryParams()),
-    );
+    const result = await readFetchedEntries(movieActivityHistoryQuery(lastMonthHistoryParams()));
 
     expect(result).to.deep.equal(MovieActivityHistoryMappedMock);
   });

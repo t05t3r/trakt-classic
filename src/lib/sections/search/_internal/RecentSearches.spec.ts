@@ -17,14 +17,17 @@ const SILO_PEOPLE: RecentSearch = { term: 'silo', type: 'people' };
 
 const SEARCHES = [SILO, SILO_PEOPLE, DEVS_SEARCH];
 
-function renderRecent(
-  { searches = SEARCHES, type = 'media', query = '', field }: {
-    searches?: ReadonlyArray<RecentSearch>;
-    type?: SearchType;
-    query?: string;
-    field?: HTMLElement;
-  } = {},
-) {
+function renderRecent({
+  searches = SEARCHES,
+  type = 'media',
+  query = '',
+  field,
+}: {
+  searches?: ReadonlyArray<RecentSearch>;
+  type?: SearchType;
+  query?: string;
+  field?: HTMLElement;
+} = {}) {
   storeRecentSearches(searches);
 
   return renderComponent(RecentSearches, { props: { type, query, field } });
@@ -59,16 +62,17 @@ describe('component: RecentSearches', () => {
       '/search/people?query=silo',
       '/search/shows?query=devs',
     ]);
-    expect(
-      links().map((link) => link.getAttribute('data-sveltekit-replacestate')),
-    ).toEqual([null, '', null]);
+    expect(links().map((link) => link.getAttribute('data-sveltekit-replacestate'))).toEqual([
+      null,
+      '',
+      null,
+    ]);
   });
 
   it('should mark the search on screen alone, whatever its letter case', () => {
     renderRecent({ type: 'people', query: 'Silo' });
 
-    expect(links().map((link) => link.getAttribute('aria-current')))
-      .toEqual([null, 'page', null]);
+    expect(links().map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null]);
   });
 
   it('should show nothing with no search kept', () => {
@@ -80,9 +84,7 @@ describe('component: RecentSearches', () => {
   it('should name each remove by the whole text of its row', () => {
     renderRecent();
 
-    expect(
-      ariaLabelsOf(within(group()).getAllByRole('button', { name: /^Remove/ })),
-    ).toEqual([
+    expect(ariaLabelsOf(within(group()).getAllByRole('button', { name: /^Remove/ }))).toEqual([
       'Remove silo from Recent',
       'Remove silo in People from Recent',
       'Remove devs in Shows from Recent',
@@ -94,8 +96,7 @@ describe('component: RecentSearches', () => {
 
     await userEvent.click(remove('silo in People'));
 
-    expect(links().map((link) => link.textContent?.trim()))
-      .toEqual(['silo', 'devs in Shows']);
+    expect(links().map((link) => link.textContent?.trim())).toEqual(['silo', 'devs in Shows']);
   });
 
   describe('the focus after a removal', () => {

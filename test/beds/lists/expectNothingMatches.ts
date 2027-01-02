@@ -7,14 +7,13 @@ export async function expectNothingMatches(
   container: HTMLElement,
   others: ReadonlyArray<string> = [],
 ): Promise<void> {
-  expect(await screen.findByText('Nothing matches these filters.'))
-    .toBeVisible();
+  expect(await screen.findByText('Nothing matches these filters.')).toBeVisible();
   await waitFor(() =>
     expect(countStatTexts(container)).toEqual([
       '0% Watched 0 / 0 items',
       '0m Runtime',
       '0 Items',
       ...others,
-    ])
+    ]),
   );
 }

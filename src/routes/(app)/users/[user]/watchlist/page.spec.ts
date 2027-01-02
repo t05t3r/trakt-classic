@@ -25,8 +25,7 @@ describe('load: watchlist', () => {
       sortHow: 'desc',
     });
 
-    expect(await load(buildEvent()))
-      .toEqual({ defaultSort: { by: 'added', how: 'desc' } });
+    expect(await load(buildEvent())).toEqual({ defaultSort: { by: 'added', how: 'desc' } });
   });
 
   it('should read no URL, so a page or filter change never runs it again', async () => {

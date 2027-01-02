@@ -16,8 +16,7 @@
   import type { Attachment } from 'svelte/attachments';
   import type { DropMenuProps } from './_internal/DropMenuProps.ts';
 
-  const { show, variant = 'card', status, describedBy }: DropMenuProps =
-    $props();
+  const { show, variant = 'card', status, describedBy }: DropMenuProps = $props();
   // A new show needs a new menu, so this store serves the menu's whole life.
   // svelte-ignore state_referenced_locally
   const { isDropped, isUpdating, drop, restore } = useDrop(show);
@@ -43,8 +42,7 @@
   };
 
   // An action that ends with no swap lets go, so a later swap leaves focus alone.
-  const pressed = (action: () => Promise<unknown>) => () =>
-    pressHold.press(control, action);
+  const pressed = (action: () => Promise<unknown>) => () => pressHold.press(control, action);
 
   // Unknown or saving, a press would act on a state the viewer cannot see yet.
   const isInert = $derived($isDropped === undefined || $isUpdating);
@@ -53,9 +51,7 @@
     if (isFieldOpen && ($isDropped || isInert)) isFieldOpen = false;
   });
 
-  const restoreProps = $derived(
-    isInert ? INERT_TRIGGER_PROPS : { onclick: pressed(restore) },
-  );
+  const restoreProps = $derived(isInert ? INERT_TRIGGER_PROPS : { onclick: pressed(restore) });
   const openField = (): void => {
     isFieldOpen = true;
   };
@@ -113,11 +109,7 @@
 {/snippet}
 
 {#snippet statusDot()}
-  <span
-    class="drop-menu-status-dot"
-    data-status={statusKind}
-    aria-hidden="true"
-  ></span>
+  <span class="drop-menu-status-dot" data-status={statusKind} aria-hidden="true"></span>
 {/snippet}
 
 {#snippet dropGlyph()}<IconCircleMinus />{/snippet}

@@ -9,7 +9,8 @@ type SeasonEntry = ShowProgressDetail['seasons'][number];
 
 // Null, not undefined, so a season the progress does not list reads as empty, not loading.
 const toSeasonEntry =
-  (season: number) => ({ seasons }: ShowProgressDetail): SeasonEntry | null =>
+  (season: number) =>
+  ({ seasons }: ShowProgressDetail): SeasonEntry | null =>
     seasons.find(({ number }) => number === season) ?? null;
 
 // The progress leaves the specials out, so season 0 has no entry to read.

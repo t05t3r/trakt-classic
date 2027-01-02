@@ -25,7 +25,7 @@ async function step(press: () => void | Promise<void>) {
 async function renderReveal(first = ENDS, second = first) {
   const writer = createStateWriter();
   const { reveal, count } = await renderStore(() => {
-    const reveal = createStepReveal(() => writer.writes === 0 ? first : second);
+    const reveal = createStepReveal(() => (writer.writes === 0 ? first : second));
     return { reveal, count: fromRune(() => reveal.count) };
   });
 
@@ -74,10 +74,7 @@ describe('createStepReveal', () => {
   });
 
   it('should keep the open step when the steps end elsewhere', async () => {
-    const { counts, more, change } = await renderReveal(
-      ENDS,
-      [18, 36, 54],
-    );
+    const { counts, more, change } = await renderReveal(ENDS, [18, 36, 54]);
 
     await more();
     change();
@@ -86,10 +83,7 @@ describe('createStepReveal', () => {
   });
 
   it('should take back the last step shown when fewer steps are left than were open', async () => {
-    const { counts, foot, more, less, change } = await renderReveal(
-      ENDS,
-      [20, 35],
-    );
+    const { counts, foot, more, less, change } = await renderReveal(ENDS, [20, 35]);
 
     await more();
     await more();

@@ -8,15 +8,12 @@ const SEASONS = ShowSiloSeasonsMappedMock;
 
 describe('adjacentSeasons', () => {
   it('should take the seasons either side', () => {
-    expect(adjacentSeasons({ seasons: SEASONS, season: 2 }))
-      .toEqual({ previous: 1, next: 3 });
+    expect(adjacentSeasons({ seasons: SEASONS, season: 2 })).toEqual({ previous: 1, next: 3 });
   });
 
   it('should reach past a season with no episodes', () => {
     const seasons = SEASONS.map((season) =>
-      season.number === 2
-        ? { ...season, episodes: { count: 0, aired: 0 } }
-        : season
+      season.number === 2 ? { ...season, episodes: { count: 0, aired: 0 } } : season,
     );
 
     expect(adjacentSeasons({ seasons, season: 1 })).toEqual({ next: 3 });
@@ -29,8 +26,7 @@ describe('adjacentSeasons', () => {
         seasons: ShowSiloSeasonsWithSpecialsMappedMock,
         season: 1,
       }),
-    )
-      .toEqual({ next: 2 });
+    ).toEqual({ next: 2 });
   });
 
   it('should take season 1 after the specials', () => {
@@ -39,7 +35,6 @@ describe('adjacentSeasons', () => {
         seasons: ShowSiloSeasonsWithSpecialsMappedMock,
         season: SPECIALS,
       }),
-    )
-      .toEqual({ next: 1 });
+    ).toEqual({ next: 1 });
   });
 });

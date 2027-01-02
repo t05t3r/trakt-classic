@@ -35,8 +35,7 @@ export function describeListReadQuery<T extends string, E>({
   url,
   response,
 }: DescribeListReadQueryProps<T, E>) {
-  const readList = (params: ListReadParams<T> = {}) =>
-    readFetchedEntries(query(params));
+  const readList = (params: ListReadParams<T> = {}) => readFetchedEntries(query(params));
 
   const prefix = new URL(url).pathname.replace(/\/:type\/.*$/, '');
 
@@ -44,23 +43,15 @@ export function describeListReadQuery<T extends string, E>({
     captureRequests(() => readList(params), { pathIncludes: `${prefix}/` });
 
   describe(name, () => {
-    it.each(segments)(
-      `should ask for the %s of the ${list}`,
-      async (type) => {
-        expect(await requestList({ type })).toEqual([
-          `GET ${prefix}/${type}/rank/asc`,
-        ]);
-      },
-    );
+    it.each(segments)(`should ask for the %s of the ${list}`, async (type) => {
+      expect(await requestList({ type })).toEqual([`GET ${prefix}/${type}/rank/asc`]);
+    });
 
-    it.each(LIST_SORT.sorts)(
-      `should ask for the ${list} by $by $how`,
-      async ({ by, how }) => {
-        expect(await requestList({ sortBy: by, sortHow: how })).toEqual([
-          `GET ${prefix}/all/${by}/${how}`,
-        ]);
-      },
-    );
+    it.each(LIST_SORT.sorts)(`should ask for the ${list} by $by $how`, async ({ by, how }) => {
+      expect(await requestList({ sortBy: by, sortHow: how })).toEqual([
+        `GET ${prefix}/all/${by}/${how}`,
+      ]);
+    });
 
     it('should ask for 120 items with their images', async () => {
       const searches = recordSearches(url, response);
@@ -86,8 +77,7 @@ export function describeListReadQuery<T extends string, E>({
     });
 
     it('should cache a read at another limit apart', () => {
-      expect(query({ limit: MAX_PAGE_LIMIT }).queryKey)
-        .not.toEqual(query({}).queryKey);
+      expect(query({ limit: MAX_PAGE_LIMIT }).queryKey).not.toEqual(query({}).queryKey);
     });
 
     it('should send the genre filter', async () => {
@@ -95,9 +85,7 @@ export function describeListReadQuery<T extends string, E>({
 
       await readList({ genres: 'drama' });
 
-      expect(searches.map((search) => search.get('genres'))).toEqual([
-        'drama',
-      ]);
+      expect(searches.map((search) => search.get('genres'))).toEqual(['drama']);
     });
   });
 }

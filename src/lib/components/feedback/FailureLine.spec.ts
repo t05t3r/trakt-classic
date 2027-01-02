@@ -9,7 +9,6 @@ describe('component: FailureLine', () => {
 
     const line = screen.getByRole('alert');
     expect(line).toHaveTextContent(FAILED_WRITE_TOAST);
-    expect(line.querySelector('.tabler-icon-alert-circle'))
-      .toHaveAttribute('aria-hidden', 'true');
+    expect(line.querySelector('.tabler-icon-alert-circle')).toHaveAttribute('aria-hidden', 'true');
   });
 });

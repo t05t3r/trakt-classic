@@ -66,9 +66,7 @@ const cardsIn = (name: string) => within(row(name)).getAllByRole('listitem');
 const nameLinks = (name: string) => within(row(name)).getAllByRole('link');
 
 const firstCard = (name: string) =>
-  assertDefined(
-    cardsIn(name).at(0)?.querySelector<HTMLElement>('.trakt-poster-card'),
-  );
+  assertDefined(cardsIn(name).at(0)?.querySelector<HTMLElement>('.trakt-poster-card'));
 
 const allPeopleLink = () => screen.getByRole('link', { name: 'All people' });
 
@@ -91,21 +89,18 @@ describe('component: PeopleBlock', () => {
         'href',
         '/people/rebecca-ferguson?show=180770&department=acting',
       );
-      expect(cardLines(firstCard('Actors: Series Regulars')))
-        .toEqual(['Juliette Nichols', '19 episodes']);
+      expect(cardLines(firstCard('Actors: Series Regulars'))).toEqual([
+        'Juliette Nichols',
+        '19 episodes',
+      ]);
     });
 
     it('should show the group the URL asks for', () => {
       openAt(`${SHOW_PATH}?department=guest-stars`);
       renderBlock();
 
-      expect(screen.getByRole('button', { name: 'Actors: Guest Stars 2' }))
-        .toBeVisible();
-      expect(
-        nameLinks('Actors: Guest Stars').map((link) =>
-          link.getAttribute('href')
-        ),
-      ).toEqual([
+      expect(screen.getByRole('button', { name: 'Actors: Guest Stars 2' })).toBeVisible();
+      expect(nameLinks('Actors: Guest Stars').map((link) => link.getAttribute('href'))).toEqual([
         '/people/rashida-jones?show=180770&department=acting',
         '/people/david-oyelowo?show=180770&department=acting',
       ]);
@@ -119,8 +114,7 @@ describe('component: PeopleBlock', () => {
         'href',
         '/people/graham-yost?show=180770&department=created-by',
       );
-      expect(cardLines(firstCard('Crew: Created By')))
-        .toEqual(['Creator, Developer']);
+      expect(cardLines(firstCard('Crew: Created By'))).toEqual(['Creator, Developer']);
     });
 
     it('should link from the movie on a movie', () => {
@@ -141,23 +135,19 @@ describe('component: PeopleBlock', () => {
         status: { kind: 'ready', data: [NUMBERED_CAST] },
       });
 
-      const names = nameLinks('Actors: Cast').map(({ textContent }) =>
-        textContent?.trim()
-      );
+      const names = nameLinks('Actors: Cast').map(({ textContent }) => textContent?.trim());
 
       expect(names).toHaveLength(21);
       expect(names.at(0)).toBe('Person 1');
       expect(names.at(-1)).toBe('Person 21');
-      expect(screen.getByRole('button', { name: 'Actors: Cast 22' }))
-        .toBeVisible();
+      expect(screen.getByRole('button', { name: 'Actors: Cast 22' })).toBeVisible();
     });
 
     it("should show each person's headshot thumbnail", () => {
       openAt(SHOW_PATH);
       renderBlock();
 
-      const headshot = firstCard('Actors: Series Regulars')
-        .querySelector('img:not(.placeholder)');
+      const headshot = firstCard('Actors: Series Regulars').querySelector('img:not(.placeholder)');
 
       expect(headshot).toHaveAttribute(
         'src',
@@ -181,18 +171,15 @@ describe('component: PeopleBlock', () => {
         name: 'Actors: Cast',
         lines: ['Hugh Grant', 'Mr. Reed'],
       },
-    ])(
-      "should say a $type card's lines in its tooltip",
-      async ({ props, path, name, lines }) => {
-        stubClientRects();
-        openAt(path);
-        renderBlock(props);
-        const link = assertDefined(nameLinks(name).at(0));
+    ])("should say a $type card's lines in its tooltip", async ({ props, path, name, lines }) => {
+      stubClientRects();
+      openAt(path);
+      renderBlock(props);
+      const link = assertDefined(nameLinks(name).at(0));
 
-        expect(await hoverTooltipLines(link)).toEqual(lines);
-        expect(link).not.toHaveAttribute('title');
-      },
-    );
+      expect(await hoverTooltipLines(link)).toEqual(lines);
+      expect(link).not.toHaveAttribute('title');
+    });
   });
 
   describe('the Department menu', () => {
@@ -241,9 +228,7 @@ describe('component: PeopleBlock', () => {
         status: { kind: 'ready', data: SILO_SEASON_PEOPLE_GROUPS },
       });
 
-      expect(
-        screen.getByRole('button', { name: 'Actors: Season Regulars 13' }),
-      ).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Actors: Season Regulars 13' })).toBeVisible();
       expect(nameLinks('Actors: Season Regulars')).toHaveLength(13);
     });
 
@@ -251,8 +236,7 @@ describe('component: PeopleBlock', () => {
       openAt(`${MOVIE_PATH}?actors=guest`);
       renderBlock(MOVIE_PROPS);
 
-      expect(screen.getByRole('button', { name: 'Actors: Cast 15' }))
-        .toBeVisible();
+      expect(screen.getByRole('button', { name: 'Actors: Cast 15' })).toBeVisible();
     });
 
     it('should swap the row and light the trigger on a pick, its value in the URL', async () => {
@@ -267,8 +251,7 @@ describe('component: PeopleBlock', () => {
       expect(lastReplace()).toBe(`${SHOW_PATH}?department=directing`);
       expect(nameLinks('Crew: Directing')).toHaveLength(2);
       expect(isTriggerChanged('Crew: Directing 2')).toBe(true);
-      expect(screen.getByRole('button', { name: 'Crew: Directing 2' }))
-        .toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Crew: Directing 2' })).toHaveFocus();
     });
 
     it('should take the param out of the URL when the default is picked', async () => {
@@ -335,13 +318,12 @@ describe('component: PeopleBlock', () => {
         status: {
           kind: 'ready',
           data: SILO_PEOPLE_GROUPS.map((group) =>
-            group.value === 'guest-stars' ? { ...group, members: [] } : group
+            group.value === 'guest-stars' ? { ...group, members: [] } : group,
           ),
         },
       });
 
-      expect(screen.getByRole('button', { name: 'Actors: Guest Stars 0' }))
-        .toBeVisible();
+      expect(screen.getByRole('button', { name: 'Actors: Guest Stars 0' })).toBeVisible();
       expect(allPeopleLink()).toBeVisible();
       expect(screen.getByText('No people listed.')).toBeVisible();
       expect(screen.queryByRole('list')).toBeNull();
@@ -351,8 +333,7 @@ describe('component: PeopleBlock', () => {
       openAt(SHOW_PATH);
       renderBlock({ status: { kind: 'empty' } });
 
-      expect(screen.getByRole('heading', { level: 2, name: 'People' }))
-        .toBeVisible();
+      expect(screen.getByRole('heading', { level: 2, name: 'People' })).toBeVisible();
       expect(screen.getByText('No people listed.')).toBeVisible();
       expectNoControls();
     });

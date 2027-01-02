@@ -47,8 +47,7 @@ describe('component: MediaListRow', () => {
   it('should credit an official list to Trakt', () => {
     renderRow({ list: OFFICIAL_MEDIA_LIST });
 
-    expect(screen.getByRole('heading', { name: 'by Trakt' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'by Trakt' })).toBeInTheDocument();
   });
 
   it('should not tag a personal list Official List', () => {
@@ -63,14 +62,11 @@ describe('component: MediaListRow', () => {
     expect(captionTag('Private')).toHaveAttribute('data-color', 'generic');
   });
 
-  it.each(['public', 'link', 'friends'] as const)(
-    'should not tag a %s list Private',
-    (privacy) => {
-      renderRow({ list: { ...PERSONAL_MEDIA_LIST, privacy } });
+  it.each(['public', 'link', 'friends'] as const)('should not tag a %s list Private', (privacy) => {
+    renderRow({ list: { ...PERSONAL_MEDIA_LIST, privacy } });
 
-      expect(screen.queryByText('Private')).toBeNull();
-    },
-  );
+    expect(screen.queryByText('Private')).toBeNull();
+  });
 
   it("should show the caller's tags after its own", () => {
     const tags = createRawSnippet(() => ({
@@ -80,16 +76,14 @@ describe('component: MediaListRow', () => {
     renderRow({ list: { ...OFFICIAL_MEDIA_LIST, privacy: 'private' }, tags });
 
     expect(
-      [...document.querySelectorAll('.trakt-caption-tag')]
-        .map((tag) => tag.textContent),
+      [...document.querySelectorAll('.trakt-caption-tag')].map((tag) => tag.textContent),
     ).toEqual(['Official List', 'Private', 'Me']);
   });
 
   it('should credit a VIP owner in the heading alone, with no VIP tag', () => {
     renderRow({ list: PERSONAL_MEDIA_LIST });
 
-    expect(screen.getByRole('heading', { name: 'by Harry Du Bois VIP' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'by Harry Du Bois VIP' })).toBeInTheDocument();
     expect(queryCaptionTag('VIP')).toBeNull();
   });
 
@@ -114,8 +108,7 @@ describe('component: MediaListRow', () => {
   it('should show the items stat alone on a Built-in list', () => {
     const { container } = renderRow({ list: BUILT_IN_LIST });
 
-    expect(countStatTexts(container))
-      .toEqual(['69 Items']);
+    expect(countStatTexts(container)).toEqual(['69 Items']);
   });
 
   it('should show the items under the file glyph at the default size, then the likes large', () => {
@@ -124,18 +117,17 @@ describe('component: MediaListRow', () => {
     const stats = countStats(container);
 
     expect(countStatLabels(container)).toEqual(['Item', 'Likes']);
-    expect(glyphClasses(countStat('Item'))).toEqual([
-      expect.stringContaining('tabler-icon-file'),
-    ]);
-    expect(stats.map((stat) => stat.getAttribute('data-size')))
-      .toEqual([null, 'lg']);
+    expect(glyphClasses(countStat('Item'))).toEqual([expect.stringContaining('tabler-icon-file')]);
+    expect(stats.map((stat) => stat.getAttribute('data-size'))).toEqual([null, 'lg']);
   });
 
   it("should show each stat's label on a wide screen alone, as the toolbars do", () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST });
 
-    expect(countStats(container).map((stat) => stat.getAttribute('data-label')))
-      .toEqual(['wide', 'wide']);
+    expect(countStats(container).map((stat) => stat.getAttribute('data-label'))).toEqual([
+      'wide',
+      'wide',
+    ]);
   });
 
   it("should credit a Built-in list to the signed-in user's settings", () => {
@@ -147,15 +139,13 @@ describe('component: MediaListRow', () => {
       },
     });
 
-    expect(screen.getByRole('heading', { name: 'by Harry Du Bois VIP' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'by Harry Du Bois VIP' })).toBeInTheDocument();
   });
 
   it("should show the list's description", () => {
     renderRow({ list: PERSONAL_MEDIA_LIST });
 
-    expect(screen.getByText(PERSONAL_MEDIA_LIST.description))
-      .toBeInTheDocument();
+    expect(screen.getByText(PERSONAL_MEDIA_LIST.description)).toBeInTheDocument();
   });
 
   it("should fan the list's first five posters", () => {
@@ -174,8 +164,7 @@ describe('component: MediaListRow', () => {
       list: { ...PERSONAL_MEDIA_LIST, posters: [...posters, ...posters] },
     });
 
-    expect(posterStackSources(container))
-      .toEqual(posters.map(({ url }) => url.thumb));
+    expect(posterStackSources(container)).toEqual(posters.map(({ url }) => url.thumb));
   });
 
   it("should link the owner's avatar where the caller asks", () => {
@@ -184,8 +173,10 @@ describe('component: MediaListRow', () => {
       avatarHref: UrlBuilder.dashboard(),
     });
 
-    expect(screen.getByRole('link', { name: 'Harry Du Bois' }))
-      .toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: 'Harry Du Bois' })).toHaveAttribute(
+      'href',
+      '/dashboard',
+    );
   });
 
   it('should show the No items yet box for a list of no items', () => {
@@ -208,16 +199,13 @@ describe('component: MediaListRow', () => {
 
     await userEvent.click(await settledButton('892 Likes'));
 
-    await waitFor(() =>
-      expect(writes).toEqual([`POST /lists/${PERSONAL_MEDIA_LIST.id}/like`])
-    );
+    await waitFor(() => expect(writes).toEqual([`POST /lists/${PERSONAL_MEDIA_LIST.id}/like`]));
   });
 
   it('should badge the row with its rank', () => {
     const { container } = renderRow({ list: PERSONAL_MEDIA_LIST, rank: 3 });
 
-    expect(container.querySelector('.trakt-rank-badge'))
-      .toHaveTextContent(/^3$/);
+    expect(container.querySelector('.trakt-rank-badge')).toHaveTextContent(/^3$/);
   });
 
   it('should show no rank badge without a rank', () => {
@@ -236,8 +224,7 @@ describe('component: MediaListRow', () => {
         progress: PERSONAL_MEDIA_LIST_PROGRESS,
       });
 
-      expect(screen.getByRole('button', { name: 'Share "Silos"' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Share "Silos"' })).toBeInTheDocument();
       expect(progressLinkList(container)).toBe('harry_du_bois/5678');
     });
 
@@ -247,8 +234,7 @@ describe('component: MediaListRow', () => {
         progress: PERSONAL_MEDIA_LIST_PROGRESS,
       });
 
-      expect(screen.queryByRole('button', { name: 'Share "Silos"' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: 'Share "Silos"' })).toBeNull();
       expect(progressLinkUrl(container)).toBeNull();
     });
 
@@ -259,8 +245,7 @@ describe('component: MediaListRow', () => {
         progress: PERSONAL_MEDIA_LIST_PROGRESS,
       });
 
-      expect(screen.getByRole('button', { name: 'Share "Silos"' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Share "Silos"' })).toBeInTheDocument();
       expect(progressLinkUrl(container)).toBeNull();
     });
 
@@ -271,8 +256,7 @@ describe('component: MediaListRow', () => {
         progress: 'watchlist',
       });
 
-      expect(screen.getByRole('button', { name: 'Share "Watchlist"' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Share "Watchlist"' })).toBeInTheDocument();
       expect(progressLinkUrl(container)).toBeNull();
     });
   });

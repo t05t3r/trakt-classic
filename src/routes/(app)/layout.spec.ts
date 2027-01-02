@@ -43,7 +43,6 @@ describe('component: app layout', () => {
       },
     });
 
-    expect(await hoverTooltipLines(await screen.findByText('Page')))
-      .toEqual(['The whole page']);
+    expect(await hoverTooltipLines(await screen.findByText('Page'))).toEqual(['The whole page']);
   });
 });

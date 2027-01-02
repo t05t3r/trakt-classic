@@ -53,18 +53,14 @@ describe('component: EpisodePage', () => {
     it('should name the show, the episode number and its title in quotes', async () => {
       renderPage();
 
-      await waitFor(() =>
-        expect(document.title).toBe('Silo 1x01 "Freedom Day" · Trakt Classic')
-      );
+      await waitFor(() => expect(document.title).toBe('Silo 1x01 "Freedom Day" · Trakt Classic'));
     });
 
     it('should drop the quotes for an untitled episode', async () => {
       serveEpisode({ ...EpisodeSiloResponseMock, title: null });
       renderPage();
 
-      await waitFor(() =>
-        expect(document.title).toBe('Silo 1x01 · Trakt Classic')
-      );
+      await waitFor(() => expect(document.title).toBe('Silo 1x01 · Trakt Classic'));
     });
   });
 
@@ -90,10 +86,14 @@ describe('component: EpisodePage', () => {
 
       const crumb = await findBreadcrumb();
 
-      expect(within(crumb).getByRole('link', { name: 'Silo' }))
-        .toHaveAttribute('href', '/shows/silo');
-      expect(within(crumb).getByRole('link', { name: 'Season 1' }))
-        .toHaveAttribute('href', '/shows/silo/seasons/1');
+      expect(within(crumb).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+        'href',
+        '/shows/silo',
+      );
+      expect(within(crumb).getByRole('link', { name: 'Season 1' })).toHaveAttribute(
+        'href',
+        '/shows/silo/seasons/1',
+      );
       expect(crumb).toHaveTextContent(/^Silo\s?\/\s?Season 1$/);
       expect(crumb.querySelector('[aria-current]')).toBeNull();
     });
@@ -118,8 +118,10 @@ describe('component: EpisodePage', () => {
 
       await screen.findByRole('heading', { level: 1 });
 
-      expect(container.querySelector('.trakt-summary-hero img'))
-        .toHaveAttribute('src', EpisodeSiloMappedMock.cover.url.full);
+      expect(container.querySelector('.trakt-summary-hero img')).toHaveAttribute(
+        'src',
+        EpisodeSiloMappedMock.cover.url.full,
+      );
     });
 
     it('should rate this episode in the ratings bar', async () => {
@@ -142,11 +144,7 @@ describe('component: EpisodePage', () => {
       await screen.findByRole('button', { name: /^Rate this episode/ });
       await waitNegativeClaim();
 
-      expect(
-        container.querySelector('.ratings-community')?.matches(
-          ':not(:has(*))',
-        ),
-      ).toBe(true);
+      expect(container.querySelector('.ratings-community')?.matches(':not(:has(*))')).toBe(true);
     });
 
     it('should show the heart once the episode is out', async () => {
@@ -185,18 +183,21 @@ describe('component: EpisodePage', () => {
       const poster = ShowSiloSeasonsMappedMock.at(0)?.poster?.url.thumb;
 
       await waitFor(() =>
-        expect(container.querySelector(`a.sidebar-poster img[src="${poster}"]`))
-          .not.toBeNull()
+        expect(container.querySelector(`a.sidebar-poster img[src="${poster}"]`)).not.toBeNull(),
       );
-      expect(container.querySelector('a.sidebar-poster'))
-        .toHaveAttribute('href', '/shows/silo/seasons/1');
+      expect(container.querySelector('a.sidebar-poster')).toHaveAttribute(
+        'href',
+        '/shows/silo/seasons/1',
+      );
     });
 
     it('should link the episode on IMDb and on TMDB under its show', async () => {
       renderPage();
 
-      expect(await screen.findByRole('link', { name: 'IMDb' }))
-        .toHaveAttribute('href', 'https://www.imdb.com/title/tt14693272');
+      expect(await screen.findByRole('link', { name: 'IMDb' })).toHaveAttribute(
+        'href',
+        'https://www.imdb.com/title/tt14693272',
+      );
       expect(screen.getByRole('link', { name: 'TMDB' })).toHaveAttribute(
         'href',
         'https://www.themoviedb.org/tv/125988/season/1/episode/1',
@@ -206,18 +207,15 @@ describe('component: EpisodePage', () => {
     it('should show the overview beside the stats rows', async () => {
       renderPage();
 
-      expect(await screen.findByText(EpisodeSiloResponseMock.overview ?? ''))
-        .toBeInTheDocument();
+      expect(await screen.findByText(EpisodeSiloResponseMock.overview ?? '')).toBeInTheDocument();
       expect(screen.getByText('Runtime')).toBeInTheDocument();
     });
 
     it('should offer history and watchlist, and no favorite', async () => {
       renderPage();
 
-      expect(await screen.findByRole('button', { name: /^Add to history/ }))
-        .toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /^Add to watchlist/ }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: /^Add to history/ })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Add to watchlist/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /favorite/i })).toBeNull();
     });
 
@@ -225,9 +223,7 @@ describe('component: EpisodePage', () => {
       const { cast, guestStars } = EpisodeSiloPeopleMappedMock;
       renderPage();
 
-      expect(
-        await readActorGroups(`Actors: Season Regulars ${cast.length}`),
-      ).toEqual([
+      expect(await readActorGroups(`Actors: Season Regulars ${cast.length}`)).toEqual([
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);
@@ -236,20 +232,14 @@ describe('component: EpisodePage', () => {
 
   describe('the season poster', () => {
     it("should keep the episode's corners on the show's poster when the seasons fail", async () => {
-      const showPoster =
-        `a.sidebar-poster img[src="${ShowSiloMappedMock.poster.url.thumb}"]`;
+      const showPoster = `a.sidebar-poster img[src="${ShowSiloMappedMock.poster.url.thumb}"]`;
       server.use(http.get(SILO_SEASONS_URL, notFound));
       const { container, userLoaded } = renderPage();
       await userLoaded;
-      await waitFor(() =>
-        expect(container.querySelector(showPoster)).not.toBeNull()
-      );
+      await waitFor(() => expect(container.querySelector(showPoster)).not.toBeNull());
 
       await waitFor(() =>
-        expect(ratingCornerNames()).toEqual([
-          'Your rating: 10',
-          'Your rating: 10',
-        ])
+        expect(ratingCornerNames()).toEqual(['Your rating: 10', 'Your rating: 10']),
       );
     });
   });
@@ -261,15 +251,16 @@ describe('component: EpisodePage', () => {
 
       await waitFor(() =>
         expect(
-          within(switcher).getAllByRole('link').map((link) =>
-            link.textContent?.trim()
-          ),
-        ).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'])
+          within(switcher)
+            .getAllByRole('link')
+            .map((link) => link.textContent?.trim()),
+        ).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']),
       );
-      expect(within(switcher).getByRole('link', { current: 'page' }))
-        .toHaveTextContent('1');
-      expect(within(switcher).getByRole('link', { name: '2' }))
-        .toHaveAttribute('href', '/shows/silo/seasons/1/episodes/2');
+      expect(within(switcher).getByRole('link', { current: 'page' })).toHaveTextContent('1');
+      expect(within(switcher).getByRole('link', { name: '2' })).toHaveAttribute(
+        'href',
+        '/shows/silo/seasons/1/episodes/2',
+      );
     });
 
     it("should show its label while the season's episodes load", async () => {
@@ -295,8 +286,7 @@ describe('component: EpisodePage', () => {
 
       expect(next).toHaveAttribute('href', '/shows/silo/seasons/1/episodes/2');
       expect(next).toHaveAttribute('rel', 'next');
-      expect(screen.queryByRole('link', { name: 'Previous episode' }))
-        .toBeNull();
+      expect(screen.queryByRole('link', { name: 'Previous episode' })).toBeNull();
     });
   });
 });

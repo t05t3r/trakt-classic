@@ -22,14 +22,8 @@ describe('component: StatsStrip', () => {
     const links = await screen.findAllByRole('link');
 
     expect(screen.getAllByText('–')).toHaveLength(7);
-    [
-      'watched',
-      'episodes',
-      'plays',
-      'of shows',
-      'watched movies ( plays)',
-    ].forEach((name, index) =>
-      expect(links.at(index)).toHaveAccessibleName(name)
+    ['watched', 'episodes', 'plays', 'of shows', 'watched movies ( plays)'].forEach((name, index) =>
+      expect(links.at(index)).toHaveAccessibleName(name),
     );
     expect(links).toHaveLength(5);
   });

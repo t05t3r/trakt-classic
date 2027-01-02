@@ -12,8 +12,7 @@ import { peopleThisMonthQuery } from './peopleThisMonthQuery.ts';
 
 describe('peopleThisMonthQuery', () => {
   it('should map every person of the month, those who have died included', async () => {
-    expect(await readFetchedData(peopleThisMonthQuery()))
-      .toEqual(PeopleThisMonthMappedMock);
+    expect(await readFetchedData(peopleThisMonthQuery())).toEqual(PeopleThisMonthMappedMock);
   });
 
   it('should send no search params', async () => {
@@ -49,9 +48,7 @@ describe('peopleThisMonthQuery', () => {
   it('should fail with the status of a failed response', async () => {
     failOnce(PEOPLE_THIS_MONTH_URL);
 
-    const { error } = await readFetchedResult(() =>
-      createTestBedQuery(peopleThisMonthQuery())
-    );
+    const { error } = await readFetchedResult(() => createTestBedQuery(peopleThisMonthQuery()));
 
     expect(error).toMatchObject({ detail: { status: 404 } });
   });

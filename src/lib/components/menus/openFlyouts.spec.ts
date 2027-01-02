@@ -6,11 +6,7 @@ import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { userEvent } from '@testing-library/user-event';
-import {
-  closeOpenFlyouts,
-  openFlyoutIn,
-  watchFlyoutsIn,
-} from './openFlyouts.ts';
+import { closeOpenFlyouts, openFlyoutIn, watchFlyoutsIn } from './openFlyouts.ts';
 
 const trigger = () => screen.getByRole('button', { name: 'Rank' });
 
@@ -65,8 +61,7 @@ describe('openFlyouts', () => {
       openFlyoutIn(container)?.close();
 
       await waitFor(() =>
-        expect(screen.queryByRole('menu', { name: 'Sort by' })).not
-          .toBeInTheDocument()
+        expect(screen.queryByRole('menu', { name: 'Sort by' })).not.toBeInTheDocument(),
       );
       expect(trigger()).toHaveFocus();
       expect(trigger()).toHaveAttribute('aria-expanded', 'false');
@@ -82,8 +77,7 @@ describe('openFlyouts', () => {
       closeOpenFlyouts();
 
       await waitFor(() =>
-        expect(screen.queryByRole('menu', { name: 'Sort by' })).not
-          .toBeInTheDocument()
+        expect(screen.queryByRole('menu', { name: 'Sort by' })).not.toBeInTheDocument(),
       );
       expect(trigger()).toHaveFocus();
       expect(openFlyoutIn(document.body)).toBeUndefined();
@@ -110,7 +104,7 @@ describe('openFlyouts', () => {
         expect(onToggle.mock.calls).toEqual([
           [trigger(), true],
           [trigger(), false],
-        ])
+        ]),
       );
     });
 
@@ -133,7 +127,10 @@ describe('openFlyouts', () => {
       unmount();
 
       expect(openFlyoutIn(document.body)).toBeUndefined();
-      expect(onToggle.mock.calls).toEqual([[opened, true], [opened, false]]);
+      expect(onToggle.mock.calls).toEqual([
+        [opened, true],
+        [opened, false],
+      ]);
     });
   });
 });

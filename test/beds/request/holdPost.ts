@@ -11,9 +11,7 @@ export function holdPost(
   release: () => void;
   bodies: ReadonlyArray<unknown>;
 }> {
-  const { answer, requested, release } = holdResponse(
-    () => new HttpResponse(null, { status }),
-  );
+  const { answer, requested, release } = holdResponse(() => new HttpResponse(null, { status }));
 
   return { requested, release, bodies: recordBodies(url, { answer }) };
 }

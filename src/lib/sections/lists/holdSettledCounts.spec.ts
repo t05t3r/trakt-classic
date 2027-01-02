@@ -41,18 +41,15 @@ const settledOf = (status: Status): Reading => ({
 
 describe('holdSettledCounts', () => {
   it('should show the saved total and meta under the live page while a page change alone loads', () => {
-    expect(holdSettledCounts({ saved: SAVED }, liveReadingOf(LOADING, PAGE_2)))
-      .toEqual({
-        saved: SAVED,
-        live: LOADING,
-        counts: { pages: { current: 2, total: 3 }, meta: pageMetaOf(1234) },
-      });
+    expect(holdSettledCounts({ saved: SAVED }, liveReadingOf(LOADING, PAGE_2))).toEqual({
+      saved: SAVED,
+      live: LOADING,
+      counts: { pages: { current: 2, total: 3 }, meta: pageMetaOf(1234) },
+    });
   });
 
   it('should show the saved total and meta while the reader has none for the live key', () => {
-    expect(
-      holdSettledCounts({ saved: SAVED }, liveReadingOf(undefined, PAGE_2)),
-    ).toEqual({
+    expect(holdSettledCounts({ saved: SAVED }, liveReadingOf(undefined, PAGE_2))).toEqual({
       saved: SAVED,
       live: undefined,
       counts: { pages: { current: 2, total: 3 }, meta: pageMetaOf(1234) },
@@ -81,45 +78,34 @@ describe('holdSettledCounts', () => {
   ])(
     'should leave the total and the meta unknown while the live reading loads when $name',
     ({ before, saved, values }) => {
-      expect(holdSettledCounts(before, liveReadingOf(LOADING, values)))
-        .toEqual({
-          saved,
-          live: LOADING,
-          counts: { pages: { current: 2, total: undefined }, meta: undefined },
-        });
+      expect(holdSettledCounts(before, liveReadingOf(LOADING, values))).toEqual({
+        saved,
+        live: LOADING,
+        counts: { pages: { current: 2, total: undefined }, meta: undefined },
+      });
     },
   );
 
   it.each([
     { name: 'ready', status: READY_STATUS },
     { name: 'empty', status: EMPTY_STATUS },
-  ])(
-    'should show and save the counts of a live reading once it is $name',
-    ({ status }) => {
-      const reading = settledOf(status);
+  ])('should show and save the counts of a live reading once it is $name', ({ status }) => {
+    const reading = settledOf(status);
 
-      expect(
-        holdSettledCounts(
-          { saved: SAVED },
-          liveReadingOf(reading, PAGE_2_HIDDEN),
-        ),
-      )
-        .toEqual({
-          saved: { values: PAGE_2_HIDDEN, counts: reading },
-          live: reading,
-          counts: reading,
-        });
-    },
-  );
+    expect(holdSettledCounts({ saved: SAVED }, liveReadingOf(reading, PAGE_2_HIDDEN))).toEqual({
+      saved: { values: PAGE_2_HIDDEN, counts: reading },
+      live: reading,
+      counts: reading,
+    });
+  });
 
   it('should show the counts of a failed live reading, and save none', () => {
     const failed = settledOf(FAILED_STATUS);
 
-    expect(holdSettledCounts({ saved: SAVED }, liveReadingOf(failed, PAGE_2)))
-      .toEqual({
-        saved: SAVED,
-        live: failed,
-        counts: failed,
-      });
+    expect(holdSettledCounts({ saved: SAVED }, liveReadingOf(failed, PAGE_2))).toEqual({
+      saved: SAVED,
+      live: failed,
+      counts: failed,
+    });
   });
 });

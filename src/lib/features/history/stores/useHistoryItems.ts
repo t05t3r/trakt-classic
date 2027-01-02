@@ -2,10 +2,7 @@ import type { ShowPlays } from '#lib/features/history/_internal/groupPlaysByShow
 import { useShowCards } from '#lib/features/history/_internal/useShowCards.ts';
 import type { HistoryItem } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryTypeFilter } from '#lib/features/history/stores/useHistoryParams.ts';
-import {
-  type ListItemCard,
-  toListItemCard,
-} from '#lib/features/media-card/toListItemCard.ts';
+import { type ListItemCard, toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import {
   type PagedReading,
@@ -42,10 +39,10 @@ type UseHistoryItemsParams = {
   replacePage: (page: number) => void;
 };
 
-export function useHistoryItems(
-  { values: { type, item, genres, range, page }, replacePage }:
-    UseHistoryItemsParams,
-): Observable<HistoryReading> {
+export function useHistoryItems({
+  values: { type, item, genres, range, page },
+  replacePage,
+}: UseHistoryItemsParams): Observable<HistoryReading> {
   const params = {
     slug: 'me',
     limit: HISTORY_PAGE_SIZE,

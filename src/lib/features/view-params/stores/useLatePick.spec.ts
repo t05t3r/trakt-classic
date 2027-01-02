@@ -20,19 +20,17 @@ const renderPick = (fallback?: Key) =>
     useLatePick({
       param: 'lists',
       offer: () => fallback && { keys: KEYS, fallback },
-    })
+    }),
   );
 
 describe('store: useLatePick', () => {
-  it.each(
-    [
-      { search: '', shown: 'official', isDefault: true },
-      { search: '?lists=official', shown: 'official', isDefault: true },
-      { search: '?lists=personal', shown: 'personal', isDefault: false },
-      { search: '?lists=me', shown: 'me', isDefault: false },
-      { search: '?lists=all', shown: 'official', isDefault: true },
-    ] as const,
-  )(
+  it.each([
+    { search: '', shown: 'official', isDefault: true },
+    { search: '?lists=official', shown: 'official', isDefault: true },
+    { search: '?lists=personal', shown: 'personal', isDefault: false },
+    { search: '?lists=me', shown: 'me', isDefault: false },
+    { search: '?lists=all', shown: 'official', isDefault: true },
+  ] as const)(
     'should read $search as $shown when the default is official',
     async ({ search, shown, isDefault }) => {
       openAt(`${MOVIE_PATH}${search}`);
@@ -48,22 +46,15 @@ describe('store: useLatePick', () => {
     const { pick } = await renderStore(() =>
       useLatePick({
         param: 'lists',
-        offer: () =>
-          writer.writes === 1
-            ? { keys: KEYS, fallback: 'official' }
-            : undefined,
-      })
+        offer: () => (writer.writes === 1 ? { keys: KEYS, fallback: 'official' } : undefined),
+      }),
     );
     const picks = collectDistinctStates(pick);
 
     flushSync(writer.write);
     flushSync(writer.write);
 
-    expect(picks).toEqual([
-      undefined,
-      { shown: 'me', isDefault: false },
-      undefined,
-    ]);
+    expect(picks).toEqual([undefined, { shown: 'me', isDefault: false }, undefined]);
   });
 
   it('should move to the new default when the offer changes', async () => {
@@ -76,7 +67,7 @@ describe('store: useLatePick', () => {
           keys: KEYS,
           fallback: writer.writes === 0 ? 'official' : 'personal',
         }),
-      })
+      }),
     );
     const picks = collectDistinctStates(pick);
 
@@ -95,9 +86,7 @@ describe('store: useLatePick', () => {
     await select('personal');
 
     expectOneReplace();
-    expect(lastReplace()).toBe(
-      `${MOVIE_PATH}?actors=guest&lists=personal#lists`,
-    );
+    expect(lastReplace()).toBe(`${MOVIE_PATH}?actors=guest&lists=personal#lists`);
   });
 
   it.each(['official', 'personal'] as const)(

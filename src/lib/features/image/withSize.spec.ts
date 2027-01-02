@@ -7,45 +7,37 @@ const poster = (size: string) =>
 describe('withSize', () => {
   describe('targets', () => {
     it('should rewrite a candidate to thumb', () => {
-      expect(withSize({ url: poster('original'), size: 'thumb' }))
-        .toBe(poster('thumb'));
+      expect(withSize({ url: poster('original'), size: 'thumb' })).toBe(poster('thumb'));
     });
 
     it('should rewrite a candidate to medium', () => {
-      expect(withSize({ url: poster('original'), size: 'medium' }))
-        .toBe(poster('medium'));
+      expect(withSize({ url: poster('original'), size: 'medium' })).toBe(poster('medium'));
     });
 
     it('should rewrite a candidate to full', () => {
-      expect(withSize({ url: poster('original'), size: 'full' }))
-        .toBe(poster('full'));
+      expect(withSize({ url: poster('original'), size: 'full' })).toBe(poster('full'));
     });
   });
 
   describe('sources', () => {
     it('should rewrite from thumb', () => {
-      expect(withSize({ url: poster('thumb'), size: 'full' }))
-        .toBe(poster('full'));
+      expect(withSize({ url: poster('thumb'), size: 'full' })).toBe(poster('full'));
     });
 
     it('should rewrite from medium', () => {
-      expect(withSize({ url: poster('medium'), size: 'full' }))
-        .toBe(poster('full'));
+      expect(withSize({ url: poster('medium'), size: 'full' })).toBe(poster('full'));
     });
 
     it('should rewrite from full to thumb', () => {
-      expect(withSize({ url: poster('full'), size: 'thumb' }))
-        .toBe(poster('thumb'));
+      expect(withSize({ url: poster('full'), size: 'thumb' })).toBe(poster('thumb'));
     });
 
     it('should rewrite from full to medium', () => {
-      expect(withSize({ url: poster('full'), size: 'medium' }))
-        .toBe(poster('medium'));
+      expect(withSize({ url: poster('full'), size: 'medium' })).toBe(poster('medium'));
     });
 
     it('should rewrite from original', () => {
-      expect(withSize({ url: poster('original'), size: 'medium' }))
-        .toBe(poster('medium'));
+      expect(withSize({ url: poster('original'), size: 'medium' })).toBe(poster('medium'));
     });
   });
 
@@ -53,8 +45,7 @@ describe('withSize', () => {
     const thumbs = (size: string) =>
       `https://media.trakt.tv/images/shows/000/001/002/thumbs/${size}/abc.jpg.webp`;
 
-    expect(withSize({ url: thumbs('medium'), size: 'full' }))
-      .toBe(thumbs('full'));
+    expect(withSize({ url: thumbs('medium'), size: 'full' })).toBe(thumbs('full'));
   });
 
   describe('for the movie art form', () => {
@@ -62,13 +53,15 @@ describe('withSize', () => {
       `https://media.trakt.tv/movies/12808/${size}/${art}.webp`;
 
     it('should rewrite its size segment', () => {
-      expect(withSize({ url: movieArt('medium', 'poster'), size: 'thumb' }))
-        .toBe(movieArt('thumb', 'poster'));
+      expect(withSize({ url: movieArt('medium', 'poster'), size: 'thumb' })).toBe(
+        movieArt('thumb', 'poster'),
+      );
     });
 
     it('should not mistake the art name thumb for the size', () => {
-      expect(withSize({ url: movieArt('medium', 'thumb'), size: 'full' }))
-        .toBe(movieArt('full', 'thumb'));
+      expect(withSize({ url: movieArt('medium', 'thumb'), size: 'full' })).toBe(
+        movieArt('full', 'thumb'),
+      );
     });
   });
 
@@ -93,8 +86,7 @@ describe('withSize', () => {
   });
 
   it('should leave an avatar path untouched', () => {
-    const avatar =
-      'https://media.trakt.tv/images/users/015/331/014/avatars/large/83f8741ac7.jpg';
+    const avatar = 'https://media.trakt.tv/images/users/015/331/014/avatars/large/83f8741ac7.jpg';
 
     expect(withSize({ url: avatar, size: 'thumb' })).toBe(avatar);
   });

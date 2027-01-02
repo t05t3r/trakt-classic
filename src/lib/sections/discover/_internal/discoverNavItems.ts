@@ -18,9 +18,7 @@ type DiscoverNavRow = {
   linkFor: (view: DiscoverView) => DiscoverView | undefined;
 };
 
-function periodLink(
-  kind: 'watched' | 'favorited',
-): DiscoverNavRow['linkFor'] {
+function periodLink(kind: 'watched' | 'favorited'): DiscoverNavRow['linkFor'] {
   return (view) => ({
     type: view.type,
     kind,
@@ -49,26 +47,25 @@ const ROWS: ReadonlyArray<DiscoverNavRow> = [
   { label: m.text_discover_nav_watched, linkFor: periodLink('watched') },
   {
     label: m.text_discover_nav_box_office,
-    linkFor: ({ type }) =>
-      type === 'movie' ? { type, kind: 'boxoffice' } : undefined,
+    linkFor: ({ type }) => (type === 'movie' ? { type, kind: 'boxoffice' } : undefined),
   },
 ];
 
-export function discoverNavItems(
-  { view, url }: DiscoverNavParams,
-): ReadonlyArray<SidenavNavItem> {
+export function discoverNavItems({ view, url }: DiscoverNavParams): ReadonlyArray<SidenavNavItem> {
   return ROWS.flatMap(({ label, linkFor }) => {
     const link = linkFor(view);
     if (!link) return [];
 
-    return [{
-      label: label(),
-      href: toHrefKeepingSearch({
-        url,
-        path: UrlBuilder.discoverList(link),
-        params: { page: null },
-      }),
-      selected: link.kind === view.kind,
-    }];
+    return [
+      {
+        label: label(),
+        href: toHrefKeepingSearch({
+          url,
+          path: UrlBuilder.discoverList(link),
+          params: { page: null },
+        }),
+        selected: link.kind === view.kind,
+      },
+    ];
   });
 }

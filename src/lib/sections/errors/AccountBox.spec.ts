@@ -25,22 +25,17 @@ describe('section: AccountBox', () => {
       text: 'Trakt is rate limiting you. Try again in a few minutes.',
       number: '429',
     },
-  ])(
-    'should explain why when the user $failure',
-    async ({ answer, title, text, number }) => {
-      server.use(http.get(USER_SETTINGS_URL, answer));
-      renderComponent(SignedInPage, { props: {} });
+  ])('should explain why when the user $failure', async ({ answer, title, text, number }) => {
+    server.use(http.get(USER_SETTINGS_URL, answer));
+    renderComponent(SignedInPage, { props: {} });
 
-      const alert = await screen.findByRole('alert');
+    const alert = await screen.findByRole('alert');
 
-      expect(within(alert).getByRole('heading', { level: 1 }))
-        .toHaveTextContent(title);
-      expect(alert).toHaveTextContent(text);
-      expect(within(alert).queryByText(/^\d+$/)?.textContent ?? null)
-        .toBe(number);
-      expect(document.title).toBe(`${title} · Trakt Classic`);
-    },
-  );
+    expect(within(alert).getByRole('heading', { level: 1 })).toHaveTextContent(title);
+    expect(alert).toHaveTextContent(text);
+    expect(within(alert).queryByText(/^\d+$/)?.textContent ?? null).toBe(number);
+    expect(document.title).toBe(`${title} · Trakt Classic`);
+  });
 
   it('should offer no way out of the alert but Retry', async () => {
     failOnce(USER_SETTINGS_URL);
@@ -48,8 +43,7 @@ describe('section: AccountBox', () => {
 
     const alert = await screen.findByRole('alert');
 
-    expect(within(alert).getByRole('button', { name: 'Retry' }))
-      .toBeInTheDocument();
+    expect(within(alert).getByRole('button', { name: 'Retry' })).toBeInTheDocument();
     expect(within(alert).queryByRole('link')).toBeNull();
   });
 

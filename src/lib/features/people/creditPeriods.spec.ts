@@ -15,8 +15,7 @@ const creditsIn = (...years: ReadonlyArray<number | null>) =>
   years.map((year, index) => creditOf({ id: index + 1, year }));
 
 const rowsOf = (...years: ReadonlyArray<number | null>) =>
-  toCreditPeriods({ credits: creditsIn(...years) })
-    .map(({ start, count }) => [start, count]);
+  toCreditPeriods({ credits: creditsIn(...years) }).map(({ start, count }) => [start, count]);
 
 describe('toPeriodStart', () => {
   it.each([
@@ -86,26 +85,16 @@ describe('toCreditPeriods', () => {
   });
 
   it('should stop at the first empty period', () => {
-    expect(rowsOf(2025, 2020, 2010, 2005)).toEqual([[2025, 1], [2020, 1]]);
+    expect(rowsOf(2025, 2020, 2010, 2005)).toEqual([
+      [2025, 1],
+      [2020, 1],
+    ]);
   });
 
   it('should show ten periods at most', () => {
-    const starts = [
-      2025,
-      2020,
-      2015,
-      2010,
-      2005,
-      2000,
-      1995,
-      1990,
-      1985,
-      1980,
-    ];
+    const starts = [2025, 2020, 2015, 2010, 2005, 2000, 1995, 1990, 1985, 1980];
 
-    expect(rowsOf(...starts, 1975, 1970)).toEqual(
-      starts.map((start) => [start, 1]),
-    );
+    expect(rowsOf(...starts, 1975, 1970)).toEqual(starts.map((start) => [start, 1]));
   });
 
   it('should leave out the credits with no year', () => {
@@ -132,14 +121,15 @@ describe('toCreditPeriods', () => {
 
     it('should count the watched movies and shows of each period', () => {
       expect(
-        toCreditPeriods({ credits, history: USER_HISTORY })
-          .map(({ watched }) => watched),
+        toCreditPeriods({ credits, history: USER_HISTORY }).map(({ watched }) => watched),
       ).toEqual([2, 0]);
     });
 
     it('should be unknown while the history is not known', () => {
-      expect(toCreditPeriods({ credits }).map(({ watched }) => watched))
-        .toEqual([undefined, undefined]);
+      expect(toCreditPeriods({ credits }).map(({ watched }) => watched)).toEqual([
+        undefined,
+        undefined,
+      ]);
     });
   });
 
@@ -160,9 +150,7 @@ describe('toCreditPeriods', () => {
 
     const hintsOf = (
       credits: ReadonlyArray<ReturnType<typeof creditOf>>,
-      knownFor: ReadonlyArray<string> | null | undefined = credits.map((
-        { key },
-      ) => key),
+      knownFor: ReadonlyArray<string> | null | undefined = credits.map(({ key }) => key),
     ) => toCreditPeriods({ credits, knownFor }).map(({ hint }) => hint);
 
     it("should name the role of the period's most voted credit", () => {
@@ -170,8 +158,9 @@ describe('toCreditPeriods', () => {
     });
 
     it('should name the jobs of a crew credit', () => {
-      expect(hintsOf([creditOf({ jobs: ['Director', 'Producer'] })]))
-        .toEqual(['Director, Producer']);
+      expect(hintsOf([creditOf({ jobs: ['Director', 'Producer'] })])).toEqual([
+        'Director, Producer',
+      ]);
     });
 
     it('should skip a more voted credit that is not in known_for', () => {
@@ -195,15 +184,10 @@ describe('toCreditPeriods', () => {
       expect(hintsOf([HIGH, older], [older.key])).toEqual([undefined, 'Loki']);
     });
 
-    it.each([null, undefined])(
-      'should be missing while known_for is %s',
-      (knownFor) => {
-        expect(
-          toCreditPeriods({ credits: [HIGH], knownFor }).map(({ hint }) =>
-            hint
-          ),
-        ).toEqual([undefined]);
-      },
-    );
+    it.each([null, undefined])('should be missing while known_for is %s', (knownFor) => {
+      expect(toCreditPeriods({ credits: [HIGH], knownFor }).map(({ hint }) => hint)).toEqual([
+        undefined,
+      ]);
+    });
   });
 });

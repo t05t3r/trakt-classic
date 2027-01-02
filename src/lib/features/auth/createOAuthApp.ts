@@ -25,9 +25,7 @@ function returnToWithin(origin: string, value: string | Nil): string {
   }
 }
 
-export function createOAuthApp(
-  { origin, clientId, authHost = AUTH_HOST }: CreateOAuthAppParams,
-) {
+export function createOAuthApp({ origin, clientId, authHost = AUTH_HOST }: CreateOAuthAppParams) {
   const publicOrigin = new URL(origin).origin;
 
   return {

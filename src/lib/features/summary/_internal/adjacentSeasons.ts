@@ -6,9 +6,13 @@ import { seasonsWithEpisodes } from './seasonsWithEpisodes.ts';
 export type AdjacentSeasons = { previous?: number; next?: number };
 
 // Classic steps back into regular seasons only, but on from the specials into season 1.
-export function adjacentSeasons(
-  { seasons, season }: { seasons: ReadonlyArray<Season>; season: number },
-): AdjacentSeasons {
+export function adjacentSeasons({
+  seasons,
+  season,
+}: {
+  seasons: ReadonlyArray<Season>;
+  season: number;
+}): AdjacentSeasons {
   const numbers = seasonsWithEpisodes(seasons).map(({ number }) => number);
 
   return {

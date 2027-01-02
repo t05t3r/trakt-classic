@@ -54,11 +54,7 @@
       aria-label={label}
       {@attach hint(() => ({ content: label }))}
     >
-      <Caret
-        class="sidenav-caret trakt-icon-directional"
-        viewBox={glyphBox}
-        aria-hidden="true"
-      />
+      <Caret class="sidenav-caret trakt-icon-directional" viewBox={glyphBox} aria-hidden="true" />
     </a>{@render after?.()}
   </span>
 {/snippet}

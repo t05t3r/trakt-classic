@@ -12,18 +12,10 @@ export const BoxOfficeMovieSchema = MovieEntrySchema.extend({
 export type BoxOfficeMovie = z.infer<typeof BoxOfficeMovieSchema>;
 
 // The SDK exports no type for a box office row.
-type BoxOfficeAnswer = Awaited<
-  ReturnType<ReturnType<typeof api>['movies']['boxoffice']>
->;
-export type MovieBoxOfficeResponse = Extract<
-  BoxOfficeAnswer,
-  { status: 200 }
->['body'][number];
+type BoxOfficeAnswer = Awaited<ReturnType<ReturnType<typeof api>['movies']['boxoffice']>>;
+export type MovieBoxOfficeResponse = Extract<BoxOfficeAnswer, { status: 200 }>['body'][number];
 
-function mapToBoxOfficeMovie({
-  revenue,
-  movie,
-}: MovieBoxOfficeResponse): BoxOfficeMovie {
+function mapToBoxOfficeMovie({ revenue, movie }: MovieBoxOfficeResponse): BoxOfficeMovie {
   return {
     revenue,
     ...mapToMovieEntry(movie),
@@ -31,9 +23,7 @@ function mapToBoxOfficeMovie({
 }
 
 const movieBoxOfficeRequest = ({ fetch }: ApiParams) =>
-  api({ fetch })
-    .movies
-    .boxoffice({ query: { extended: 'full,images' } });
+  api({ fetch }).movies.boxoffice({ query: { extended: 'full,images' } });
 
 export const movieBoxOfficeQuery = defineQuery({
   key: 'movieBoxOffice',

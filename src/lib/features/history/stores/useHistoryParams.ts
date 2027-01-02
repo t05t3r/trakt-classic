@@ -1,28 +1,17 @@
 import { toDateRangeQuery } from '#lib/features/history/_internal/toDateRangeQuery.ts';
 import { toHistoryFilters } from '#lib/features/history/_internal/toHistoryFilters.ts';
 import { toHistoryItem } from '#lib/features/history/_internal/toHistoryItem.ts';
-import type {
-  HistoryItem,
-  HistoryItemType,
-} from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
+import type { HistoryItem, HistoryItemType } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryType } from '#lib/features/history/HISTORY_TYPES.ts';
 import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
 import { ITEM_ID } from '#lib/features/view-params/ITEM_ID.ts';
 import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
-import {
-  type PageParam,
-  usePageParam,
-} from '#lib/features/view-params/stores/usePageParam.ts';
+import { type PageParam, usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import type { DateRangeDays } from '#lib/models/DateRangeDays.ts';
 import type { DateRangeParams } from '#lib/requests/models/DateRangeParams.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 
 export type HistoryTypeFilter = HistoryType | 'all';
 
@@ -76,15 +65,12 @@ export function useHistoryParams(filters: Observable<string>): HistoryParams {
   });
   const item = itemIds.values.pipe(map(toHistoryItem));
 
-  const setRange = (days: DateRangeDays) =>
-    withPageDropped(range.set(toRangeWrite(days)));
+  const setRange = (days: DateRangeDays) => withPageDropped(range.set(toRangeWrite(days)));
 
   return {
     // The item decides, so the toolbar and the read agree whatever the path says.
     type: combineLatest({ value: filters, item }).pipe(
-      map(({ value, item }) =>
-        item ? TYPE_OF_ITEM[item.type] : toHistoryFilters(value).type
-      ),
+      map(({ value, item }) => (item ? TYPE_OF_ITEM[item.type] : toHistoryFilters(value).type)),
       distinctUntilChanged(),
     ),
     item,
@@ -93,9 +79,7 @@ export function useHistoryParams(filters: Observable<string>): HistoryParams {
     page,
     setType: (type) =>
       pushKeepingSearch(
-        type === 'all'
-          ? UrlBuilder.history.home()
-          : UrlBuilder.history.home(type),
+        type === 'all' ? UrlBuilder.history.home() : UrlBuilder.history.home(type),
         NO_ITEM,
       ),
     setRange,

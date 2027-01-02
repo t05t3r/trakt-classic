@@ -8,19 +8,15 @@ type ShowLastEpisodeParams = {
   slug: string;
 } & ApiParams;
 
-const showLastEpisodeRequest = (
-  { fetch, slug }: ShowLastEpisodeParams,
-) =>
-  api({ fetch })
-    .shows
-    .lastEpisode({
-      params: {
-        id: slug,
-      },
-      query: {
-        extended: 'full,images',
-      },
-    });
+const showLastEpisodeRequest = ({ fetch, slug }: ShowLastEpisodeParams) =>
+  api({ fetch }).shows.lastEpisode({
+    params: {
+      id: slug,
+    },
+    query: {
+      extended: 'full,images',
+    },
+  });
 
 // A 204, nothing aired yet, reads as null without reaching the mapper.
 export const showLastEpisodeQuery = defineQuery({

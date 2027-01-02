@@ -277,9 +277,7 @@ describe('extractPageMeta', () => {
     });
 
     it('should keep a total runtime of zero', () => {
-      const result = extractPageMeta(
-        new Headers({ ...PAGE_HEADERS, 'x-list-total-runtime': '0' }),
-      );
+      const result = extractPageMeta(new Headers({ ...PAGE_HEADERS, 'x-list-total-runtime': '0' }));
 
       expect(result).toHaveProperty('listTotalRuntime', 0);
     });

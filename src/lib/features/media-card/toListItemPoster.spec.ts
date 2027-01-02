@@ -36,9 +36,7 @@ describe('util: toListItemPoster', () => {
       },
     };
 
-    expect(thumbOf(withoutPoster)).toBe(
-      '/img/shows/000/180/770/posters/thumb/279e86a7d7.jpg.webp',
-    );
+    expect(thumbOf(withoutPoster)).toBe('/img/shows/000/180/770/posters/thumb/279e86a7d7.jpg.webp');
   });
 
   it("should give the show's poster for an episode", () => {

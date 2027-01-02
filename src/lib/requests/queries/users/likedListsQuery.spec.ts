@@ -16,10 +16,7 @@ describe('likedListsQuery', () => {
   it('should read the liked lists in the order the API returns', async () => {
     const entries = await readFetchedEntries(likedListsQuery({ limit: 100 }));
 
-    expect(entries).toEqual([
-      ForeignListSummaryMappedMock,
-      OfficialListSummaryMappedMock,
-    ]);
+    expect(entries).toEqual([ForeignListSummaryMappedMock, OfficialListSummaryMappedMock]);
   });
 
   it('should ask for the lists with their images', async () => {
@@ -42,10 +39,7 @@ describe('likedListsQuery', () => {
 
     const entries = await readFetchedEntries(likedListsQuery({ limit: 100 }));
 
-    expect(entries).toEqual([
-      ForeignListSummaryMappedMock,
-      OfficialListSummaryMappedMock,
-    ]);
+    expect(entries).toEqual([ForeignListSummaryMappedMock, OfficialListSummaryMappedMock]);
   });
 
   it('should keep a liked list whose owner has a title the SDK lacks', async () => {
@@ -69,21 +63,14 @@ describe('likedListsQuery', () => {
     ['sort', { sort_by: 'my_rating' }],
     ['conversion', { converted_to: { id: 7 } }],
     ['share link', { share_link: undefined }],
-  ])(
-    'should keep a liked list whose %s the SDK would refuse',
-    async (_field, unknownValue) => {
-      const list = { ...ForeignListSummaryResponseMock, ...unknownValue };
-      recordSearches(LIKED_LISTS_URL, [likedList(list)]);
+  ])('should keep a liked list whose %s the SDK would refuse', async (_field, unknownValue) => {
+    const list = { ...ForeignListSummaryResponseMock, ...unknownValue };
+    recordSearches(LIKED_LISTS_URL, [likedList(list)]);
 
-      const entries = await readFetchedEntries(
-        likedListsQuery({ limit: 100 }),
-      );
+    const entries = await readFetchedEntries(likedListsQuery({ limit: 100 }));
 
-      expect(entries?.map(({ id }) => id)).toEqual([
-        ForeignListSummaryMappedMock.id,
-      ]);
-    },
-  );
+    expect(entries?.map(({ id }) => id)).toEqual([ForeignListSummaryMappedMock.id]);
+  });
 
   it('should keep a liked list whose sort direction the SDK lacks, sorted ascending', async () => {
     recordSearches(LIKED_LISTS_URL, [
@@ -99,7 +86,7 @@ describe('likedListsQuery', () => {
 
   it('should refetch when a list is liked', async () => {
     const invalidate = await observeInvalidation(() =>
-      useInfiniteQuery(likedListsQuery({ limit: 100 }))
+      useInfiniteQuery(likedListsQuery({ limit: 100 })),
     );
 
     const requests = await invalidate(InvalidateAction.List.Like);

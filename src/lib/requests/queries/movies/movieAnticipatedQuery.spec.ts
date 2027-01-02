@@ -26,8 +26,6 @@ describe('movieAnticipatedQuery', () => {
   it('should read the release date as a calendar date', async () => {
     const entries = await readEntries();
 
-    expect(entries).toEqual([
-      expect.objectContaining({ releaseDate: new Date(2024, 10, 8) }),
-    ]);
+    expect(entries).toEqual([expect.objectContaining({ releaseDate: new Date(2024, 10, 8) })]);
   });
 });

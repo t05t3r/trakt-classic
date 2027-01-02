@@ -3,5 +3,5 @@ import { ForeignListSummaryMappedMock } from '#mocks/data/lists/mapped/ForeignLi
 
 export const OwnerlessListSummaryMappedMock: MediaListSummary = {
   ...ForeignListSummaryMappedMock,
-  'user': { ...ForeignListSummaryMappedMock.user, 'slug': undefined },
+  user: { ...ForeignListSummaryMappedMock.user, slug: undefined },
 };

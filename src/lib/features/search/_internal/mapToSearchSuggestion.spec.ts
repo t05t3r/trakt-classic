@@ -9,18 +9,12 @@ import { mapToSearchSuggestion } from './mapToSearchSuggestion.ts';
 
 const TODAY = new Date(2026, 11, 22);
 
-const list = (
-  fields: Partial<MediaListSummary> = {},
-  base = ForeignListSummaryMappedMock,
-) =>
+const list = (fields: Partial<MediaListSummary> = {}, base = ForeignListSummaryMappedMock) =>
   mapToSearchSuggestion({ type: 'list', list: { ...base, ...fields } }, TODAY);
 
 describe('util: mapToSearchSuggestion', () => {
   it('should map a movie to its page, its year and its genres', () => {
-    expect(mapToSearchSuggestion(
-      { type: 'movie', movie: MovieHereticMappedMock },
-      TODAY,
-    )).toEqual({
+    expect(mapToSearchSuggestion({ type: 'movie', movie: MovieHereticMappedMock }, TODAY)).toEqual({
       key: MovieHereticMappedMock.key,
       kind: 'movie',
       href: '/movies/heretic-2024',
@@ -32,10 +26,7 @@ describe('util: mapToSearchSuggestion', () => {
   });
 
   it('should map a show to its page, its year and its genres', () => {
-    expect(mapToSearchSuggestion(
-      { type: 'show', show: ShowSiloMappedMock },
-      TODAY,
-    )).toEqual({
+    expect(mapToSearchSuggestion({ type: 'show', show: ShowSiloMappedMock }, TODAY)).toEqual({
       key: ShowSiloMappedMock.key,
       kind: 'show',
       href: '/shows/silo',
@@ -47,37 +38,42 @@ describe('util: mapToSearchSuggestion', () => {
   });
 
   it('should show the first three genres at most', () => {
-    const suggestion = mapToSearchSuggestion({
-      type: 'movie',
-      movie: {
-        ...MovieHereticMappedMock,
-        genres: ['horror', 'thriller', 'drama', 'mystery'],
+    const suggestion = mapToSearchSuggestion(
+      {
+        type: 'movie',
+        movie: {
+          ...MovieHereticMappedMock,
+          genres: ['horror', 'thriller', 'drama', 'mystery'],
+        },
       },
-    }, TODAY);
+      TODAY,
+    );
 
     expect(suggestion?.chips).toEqual(['Horror', 'Thriller', 'Drama']);
   });
 
   it('should leave out the year and the genres a title lacks', () => {
-    const suggestion = mapToSearchSuggestion({
-      type: 'movie',
-      movie: { ...MovieHereticMappedMock, year: null, genres: [] },
-    }, TODAY);
+    const suggestion = mapToSearchSuggestion(
+      {
+        type: 'movie',
+        movie: { ...MovieHereticMappedMock, year: null, genres: [] },
+      },
+      TODAY,
+    );
 
     expect(suggestion?.year).toBeUndefined();
     expect(suggestion?.chips).toEqual([]);
   });
 
   it('should map a person to their page, their age and their department', () => {
-    expect(mapToSearchSuggestion({ type: 'person', person: HUGH_GRANT }, TODAY))
-      .toEqual({
-        key: 'person-4705',
-        kind: 'person',
-        href: '/people/hugh-grant',
-        title: 'Hugh Grant',
-        image: HUGH_GRANT.headshot.url.thumb,
-        chips: ['Age 66', 'Acting'],
-      });
+    expect(mapToSearchSuggestion({ type: 'person', person: HUGH_GRANT }, TODAY)).toEqual({
+      key: 'person-4705',
+      kind: 'person',
+      href: '/people/hugh-grant',
+      title: 'Hugh Grant',
+      image: HUGH_GRANT.headshot.url.thumb,
+      chips: ['Age 66', 'Acting'],
+    });
   });
 
   it("should map a personal List to its page, its owner's display name and its items", () => {

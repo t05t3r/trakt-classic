@@ -12,9 +12,10 @@ import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import KnownFor from './KnownFor.svelte';
 
-const titleOf = (
-  { role, ...fields }: Parameters<typeof creditOf>[0] & { role?: string },
-): KnownForTitle => {
+const titleOf = ({
+  role,
+  ...fields
+}: Parameters<typeof creditOf>[0] & { role?: string }): KnownForTitle => {
   const { key, media } = creditOf(fields);
 
   return { key, media, role };
@@ -26,9 +27,8 @@ const TITLES = [
   titleOf({ id: 3, title: 'Unreleased', year: undefined }),
 ];
 
-const renderKnownFor = (
-  status: SectionStatus<ReadonlyArray<KnownForTitle>>,
-) => renderComponent(KnownFor, { props: { status } });
+const renderKnownFor = (status: SectionStatus<ReadonlyArray<KnownForTitle>>) =>
+  renderComponent(KnownFor, { props: { status } });
 
 describe('component: KnownFor', () => {
   it('should head its cards, the first word bold', () => {
@@ -39,24 +39,14 @@ describe('component: KnownFor', () => {
     });
 
     expect(heading.querySelector('b')).toHaveTextContent(/^Known$/);
-    expect(posterCardNames(container)).toEqual([
-      'The Martian',
-      'Unplaced',
-      'Unreleased',
-    ]);
+    expect(posterCardNames(container)).toEqual(['The Martian', 'Unplaced', 'Unreleased']);
   });
 
   it('should show the year, then the role, under the title, and no line for one it lacks', () => {
     const { container } = renderKnownFor({ kind: 'ready', data: TITLES });
-    const cards = [
-      ...container.querySelectorAll<HTMLElement>('.trakt-poster-card'),
-    ];
+    const cards = [...container.querySelectorAll<HTMLElement>('.trakt-poster-card')];
 
-    expect(cards.map(cardLines)).toEqual([
-      ['2015', 'Mark Watney'],
-      ['2010'],
-      [],
-    ]);
+    expect(cards.map(cardLines)).toEqual([['2015', 'Mark Watney'], ['2010'], []]);
   });
 
   it('should badge a dropped show with its drop date', async () => {
@@ -79,8 +69,9 @@ describe('component: KnownFor', () => {
   it('should spin beside its heading while it loads', () => {
     renderKnownFor({ kind: 'loading' });
 
-    expect(pendingSpinnerOf(screen.getByRole('heading', { name: 'Known For' })))
-      .toBeInTheDocument();
+    expect(
+      pendingSpinnerOf(screen.getByRole('heading', { name: 'Known For' })),
+    ).toBeInTheDocument();
   });
 
   it('should offer a retry in its section once it failed', async () => {

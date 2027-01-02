@@ -33,10 +33,7 @@ function toMediaTooltip(media: PosterCardMedia): Hint {
 }
 
 // The line is one more dimmer one, under the media's own.
-export function toCardTooltip(
-  media: PosterCardMedia,
-  line?: string,
-): Hint {
+export function toCardTooltip(media: PosterCardMedia, line?: string): Hint {
   const tooltip = toMediaTooltip(media);
   if (!line) return tooltip;
 

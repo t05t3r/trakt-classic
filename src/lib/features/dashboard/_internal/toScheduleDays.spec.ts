@@ -11,9 +11,13 @@ import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { toScheduleDays } from './toScheduleDays.ts';
 
-function scheduleFromYesterday(
-  { entries, today }: { entries: ReadonlyArray<CalendarEntry>; today: Date },
-) {
+function scheduleFromYesterday({
+  entries,
+  today,
+}: {
+  entries: ReadonlyArray<CalendarEntry>;
+  today: Date;
+}) {
   return toScheduleDays({
     entries,
     today,
@@ -48,10 +52,7 @@ describe('toScheduleDays', () => {
 
   it('should keep fewer than five dates when the window holds fewer', () => {
     const days = scheduleFromYesterday({
-      entries: [
-        movieOn(1, '2026-07-08'),
-        episodeAt({ id: 2, airsAt: '2026-07-20T12:00:00.000Z' }),
-      ],
+      entries: [movieOn(1, '2026-07-08'), episodeAt({ id: 2, airsAt: '2026-07-20T12:00:00.000Z' })],
       today: new Date('2026-07-07T15:00:00.000Z'),
     });
 
@@ -74,9 +75,7 @@ describe('toScheduleDays', () => {
       days: 3,
     });
 
-    expect(entriesOf(days)).toEqual([
-      { key: '2026-07-07', entries: ['episode-1'] },
-    ]);
+    expect(entriesOf(days)).toEqual([{ key: '2026-07-07', entries: ['episode-1'] }]);
   });
 
   it('should read no dates when nothing falls from today on', () => {
@@ -103,9 +102,7 @@ describe('toScheduleDays', () => {
         today: new Date(2026, 6, 7, 12),
       });
 
-      expect(entriesOf(days)).toEqual([
-        { key: '2026-07-07', entries: ['episode-3'] },
-      ]);
+      expect(entriesOf(days)).toEqual([{ key: '2026-07-07', entries: ['episode-3'] }]);
     });
 
     it('should keep the entries of the local today east of UTC', () => {
@@ -169,9 +166,7 @@ describe('toScheduleDays', () => {
         today: new Date('2026-07-07T15:00:00.000Z'),
       });
 
-      expect(days).toEqual([
-        { key: '2026-07-08', date: new Date(2026, 6, 8), items: [row] },
-      ]);
+      expect(days).toEqual([{ key: '2026-07-08', date: new Date(2026, 6, 8), items: [row] }]);
     });
 
     it('should keep a row with an empty episode list as one line', () => {
@@ -182,9 +177,7 @@ describe('toScheduleDays', () => {
         today: new Date('2026-07-07T15:00:00.000Z'),
       });
 
-      expect(days).toEqual([
-        { key: '2026-07-08', date: new Date(2026, 6, 8), items: [line] },
-      ]);
+      expect(days).toEqual([{ key: '2026-07-08', date: new Date(2026, 6, 8), items: [line] }]);
     });
   });
 });

@@ -10,9 +10,7 @@ type RovingIndexParams = {
   isRtl: boolean;
 };
 
-export function toRovingIndex(
-  { key, from, count, isRtl }: RovingIndexParams,
-): number | undefined {
+export function toRovingIndex({ key, from, count, isRtl }: RovingIndexParams): number | undefined {
   if (count <= 0) return undefined;
   if (key === 'Home') return 0;
   if (key === 'End') return count - 1;

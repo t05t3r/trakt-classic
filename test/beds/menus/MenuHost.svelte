@@ -9,19 +9,10 @@
     count?: ComponentProps<typeof MenuItem>['count'];
   } & Pick<
     ComponentProps<typeof Menu>,
-    | 'align'
-    | 'focusOnClose'
-    | 'isEndInset'
-    | 'isInert'
-    | 'isLimited'
+    'align' | 'focusOnClose' | 'isEndInset' | 'isInert' | 'isLimited'
   >;
 
-  const {
-    onSelect,
-    checked,
-    count,
-    ...menu
-  }: MenuHostProps = $props();
+  const { onSelect, checked, count, ...menu }: MenuHostProps = $props();
 </script>
 
 <Menu label="Sort by" {...menu}>
@@ -30,15 +21,8 @@
   {/snippet}
 
   <MenuItem onSelect={() => onSelect('added')}>Added Date</MenuItem>
-  <MenuItem onSelect={() => onSelect('title')} closeOnSelect={false}>
-    Title
-  </MenuItem>
-  <MenuItem
-    onSelect={() => onSelect('watchlist')}
-    closeOnSelect={false}
-    {checked}
-    {count}
-  >
+  <MenuItem onSelect={() => onSelect('title')} closeOnSelect={false}>Title</MenuItem>
+  <MenuItem onSelect={() => onSelect('watchlist')} closeOnSelect={false} {checked} {count}>
     Watchlist
   </MenuItem>
 </Menu>

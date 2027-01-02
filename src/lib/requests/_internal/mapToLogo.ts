@@ -7,24 +7,19 @@ type Images = {
   logo?: string[];
 };
 
-export function mapToLogo(
-  images: Images | Nil,
-): MediaEntry['logo'] {
+export function mapToLogo(images: Images | Nil): MediaEntry['logo'] {
   const logoCandidate = findDefined(...(images?.logo ?? []));
 
   if (!logoCandidate) return;
 
-  const medium = resolveImageUrl(
-    withSize({ url: logoCandidate, size: 'medium' }),
-  );
+  const medium = resolveImageUrl(withSize({ url: logoCandidate, size: 'medium' }));
 
   if (!medium) return;
 
   return {
     url: {
       medium,
-      full: resolveImageUrl(withSize({ url: logoCandidate, size: 'full' })) ??
-        medium,
+      full: resolveImageUrl(withSize({ url: logoCandidate, size: 'full' })) ?? medium,
     },
   };
 }

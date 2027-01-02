@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 type RowFlags = { isFaded: boolean; droppedAt?: Date };
 
-export function describeRowFlags(
-  card: string,
-  render: (flags: RowFlags) => Promise<HTMLElement>,
-) {
+export function describeRowFlags(card: string, render: (flags: RowFlags) => Promise<HTMLElement>) {
   describe('row flags', () => {
     describeRowFade(render);
 
@@ -18,8 +15,7 @@ export function describeRowFlags(
       });
 
       expect(container.querySelector(card)).toHaveClass('is-dropped');
-      expect(within(container).getByRole('img', { name: /^Dropped on/ }))
-        .toBeInTheDocument();
+      expect(within(container).getByRole('img', { name: /^Dropped on/ })).toBeInTheDocument();
     });
   });
 }

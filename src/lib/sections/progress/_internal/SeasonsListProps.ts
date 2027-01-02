@@ -16,12 +16,10 @@ export type SeasonsListProps = {
   seasons: ListedSeasons['seasons'];
   hiddenRead: ListedSeasons['hiddenRead'];
   isUpdating: boolean;
-  onhide: (
-    press: {
-      seasons: ReadonlyArray<SeasonRef>;
-      // The pressed menu's, which leaves when its own season is hidden.
-      trigger: HTMLElement | undefined;
-    },
-  ) => void;
+  onhide: (press: {
+    seasons: ReadonlyArray<SeasonRef>;
+    // The pressed menu's, which leaves when its own season is hidden.
+    trigger: HTMLElement | undefined;
+  }) => void;
   onunhide: ReturnType<typeof useHiddenSeasons>['unhide'];
 };

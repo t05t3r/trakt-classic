@@ -11,27 +11,21 @@ describe('mapToMediaListSummary', () => {
     expect(mapToMediaListSummary(SILOS)).toEqual(PERSONAL_MEDIA_LIST);
   });
 
-  it.each([true, false])(
-    'should map whether the list numbers its items (%s)',
-    (displayNumbers) => {
-      const mapped = mapToMediaListSummary({
-        ...SILOS,
-        display_numbers: displayNumbers,
-      });
+  it.each([true, false])('should map whether the list numbers its items (%s)', (displayNumbers) => {
+    const mapped = mapToMediaListSummary({
+      ...SILOS,
+      display_numbers: displayNumbers,
+    });
 
-      expect(mapped.displayNumbers).toBe(displayNumbers);
-    },
-  );
+    expect(mapped.displayNumbers).toBe(displayNumbers);
+  });
 
-  it.each([11768, 0, null])(
-    "should map the List's total runtime (%s)",
-    (totalRuntime) => {
-      const mapped = mapToMediaListSummary({
-        ...SILOS,
-        total_runtime: totalRuntime,
-      });
+  it.each([11768, 0, null])("should map the List's total runtime (%s)", (totalRuntime) => {
+    const mapped = mapToMediaListSummary({
+      ...SILOS,
+      total_runtime: totalRuntime,
+    });
 
-      expect(mapped.totalRuntime).toBe(totalRuntime);
-    },
-  );
+    expect(mapped.totalRuntime).toBe(totalRuntime);
+  });
 });

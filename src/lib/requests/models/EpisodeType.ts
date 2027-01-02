@@ -1,10 +1,6 @@
 import { z } from 'zod';
 
-const EpisodeFinaleTypeSchema = z.enum([
-  'series_finale',
-  'season_finale',
-  'mid_season_finale',
-]);
+const EpisodeFinaleTypeSchema = z.enum(['series_finale', 'season_finale', 'mid_season_finale']);
 const EpisodePremiereTypeSchema = z.enum([
   'series_premiere',
   'season_premiere',

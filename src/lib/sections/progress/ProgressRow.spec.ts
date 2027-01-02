@@ -36,9 +36,7 @@ async function renderRowToUpdate(props: Partial<ProgressRowProps> = {}) {
     props: { row: DEVS_WATCHED_PROGRESS, ...props },
   });
   await userLoaded;
-  const row = assertDefined(
-    container.querySelector<HTMLElement>('.trakt-progress-row'),
-  );
+  const row = assertDefined(container.querySelector<HTMLElement>('.trakt-progress-row'));
 
   return { row, rerender };
 }
@@ -52,9 +50,7 @@ const listSiloHidingSeasonTwo = () =>
 
 // The card sits in the row's own card column.
 function rowCard(row: HTMLElement) {
-  return assertDefined(
-    row.querySelector<HTMLElement>('.row-card .trakt-fanart-card'),
-  );
+  return assertDefined(row.querySelector<HTMLElement>('.row-card .trakt-fanart-card'));
 }
 
 // The mocks drop Devs, and a dropped show's status is never Watching or Caught Up.
@@ -71,8 +67,10 @@ describe('component: ProgressRow', () => {
       DEVS_WATCHED_PROGRESS.show.poster.url.thumb,
     );
     const title = assertDefined(row.querySelector<HTMLElement>('.row-title'));
-    expect(within(title).getByRole('link', { name: 'Devs' }))
-      .toHaveAttribute('href', '/shows/devs');
+    expect(within(title).getByRole('link', { name: 'Devs' })).toHaveAttribute(
+      'href',
+      '/shows/devs',
+    );
   });
 
   it.each([
@@ -94,17 +92,16 @@ describe('component: ProgressRow', () => {
       });
       expect(bar).toHaveAttribute('data-size', 'lg');
       expect(bar).toHaveAttribute('aria-valuenow', percent);
-      expect(row.querySelector('.percentage-bar-value'))
-        .toHaveTextContent(new RegExp(`^${percent}%$`));
+      expect(row.querySelector('.percentage-bar-value')).toHaveTextContent(
+        new RegExp(`^${percent}%$`),
+      );
     },
   );
 
   it('should size the percentage box by 100%, out of its text', async () => {
     const row = await renderRow();
 
-    const percentage = assertDefined(
-      row.querySelector('.percentage-bar-value'),
-    );
+    const percentage = assertDefined(row.querySelector('.percentage-bar-value'));
     expect(percentage).toHaveAttribute('data-widest-percentage', '100%');
     expect(percentage).toHaveTextContent(/^62%$/);
   });
@@ -114,13 +111,9 @@ describe('component: ProgressRow', () => {
       row: { ...DEVS_WATCHED_PROGRESS, total: 0, completed: 0 },
     });
 
-    expect(within(row).getByRole('progressbar'))
-      .toHaveAttribute('aria-valuenow', '0');
-    expect(row.querySelector('.percentage-bar-value')).toHaveTextContent(
-      /^0%$/,
-    );
-    expect(row.querySelector('.row-no-aired'))
-      .toHaveTextContent(/^No episodes have aired yet\.$/);
+    expect(within(row).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+    expect(row.querySelector('.percentage-bar-value')).toHaveTextContent(/^0%$/);
+    expect(row.querySelector('.row-no-aired')).toHaveTextContent(/^No episodes have aired yet\.$/);
     expect(row.querySelector('.trakt-stat-row')).toBeNull();
   });
 
@@ -132,8 +125,7 @@ describe('component: ProgressRow', () => {
     const title = assertDefined(row.querySelector<HTMLElement>('.row-title'));
     await within(title).findByRole('button', { name: 'Watching' });
     const name = assertDefined(title.querySelector<HTMLElement>('.row-name'));
-    expect(within(name).getByRole('heading', { level: 3 }))
-      .toHaveAccessibleName('Devs');
+    expect(within(name).getByRole('heading', { level: 3 })).toHaveAccessibleName('Devs');
     expect(name.querySelector('.row-year')).toHaveTextContent(/^2020$/);
     expect(within(name).queryByRole('button')).toBeNull();
   });
@@ -152,11 +144,11 @@ describe('component: ProgressRow', () => {
         },
       });
 
-      const title = assertDefined(
-        row.querySelector<HTMLElement>('.row-title'),
+      const title = assertDefined(row.querySelector<HTMLElement>('.row-title'));
+      expect(await within(title).findByRole('button', { name: status })).toHaveAttribute(
+        'aria-haspopup',
+        'menu',
       );
-      expect(await within(title).findByRole('button', { name: status }))
-        .toHaveAttribute('aria-haspopup', 'menu');
     },
   );
 
@@ -176,10 +168,10 @@ describe('component: ProgressRow', () => {
     it('should draw the show at 0%, with its own card and no last episode watched', async () => {
       const row = await renderRow({ row: ADDED_ROW });
 
-      expect(within(row).getByRole('progressbar'))
-        .toHaveAttribute('aria-valuenow', '0');
-      expect(row.querySelector('.trakt-stat-row'))
-        .toHaveTextContent(/^0 \/ 17 watched 0 plays 0m watched /);
+      expect(within(row).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+      expect(row.querySelector('.trakt-stat-row')).toHaveTextContent(
+        /^0 \/ 17 watched 0 plays 0m watched /,
+      );
       expect(row.querySelector('.trakt-last-watched-pill')).toBeNull();
       expect(rowCard(row)).toHaveAttribute('data-type', 'show');
     });
@@ -199,29 +191,22 @@ describe('component: ProgressRow', () => {
         statuses: 1,
         seasonMenus: 2,
       },
-    ])(
-      'should give $name $menus',
-      async ({ row: entry, statuses, seasonMenus }) => {
-        const row = await renderRow({ row: entry });
+    ])('should give $name $menus', async ({ row: entry, statuses, seasonMenus }) => {
+      const row = await renderRow({ row: entry });
 
-        await openSeasons(row);
+      await openSeasons(row);
 
-        expect(within(row).queryAllByRole('button', { name: 'Watching' }))
-          .toHaveLength(statuses);
-        expect(
-          within(row).queryAllByRole('button', { name: /^Season \d actions$/ }),
-        )
-          .toHaveLength(seasonMenus);
-      },
-    );
+      expect(within(row).queryAllByRole('button', { name: 'Watching' })).toHaveLength(statuses);
+      expect(within(row).queryAllByRole('button', { name: /^Season \d actions$/ })).toHaveLength(
+        seasonMenus,
+      );
+    });
   });
 
   it("should line up the row's stats under its bar", async () => {
     const row = await renderRow();
 
-    const stats = assertDefined(
-      row.querySelector<HTMLElement>('.row-info .trakt-stat-row'),
-    );
+    const stats = assertDefined(row.querySelector<HTMLElement>('.row-info .trakt-stat-row'));
     expect(stats.previousElementSibling).toHaveClass('row-bar');
     expect(stats).toHaveTextContent(
       /^5 \/ 8 watched 5 plays 4h 20m watched 2h 36m \(3 eps\) left$/,
@@ -233,9 +218,7 @@ describe('component: ProgressRow', () => {
     const row = await renderRow();
 
     const pill = within(row).getByRole('link', { name: /^Last watched/ });
-    expect(pill).toHaveTextContent(
-      /^Last watched 1x05 "Episode 5" 10 hours ago$/,
-    );
+    expect(pill).toHaveTextContent(/^Last watched 1x05 "Episode 5" 10 hours ago$/);
     expect(pill.previousElementSibling).toHaveClass('trakt-stat-row');
     expect(pill.nextElementSibling).toHaveClass('trakt-seasons-controls');
   });
@@ -262,35 +245,35 @@ describe('component: ProgressRow', () => {
   it("should describe its Seasons toggle by the show's title", async () => {
     const row = await renderRow();
 
-    expect(within(row).getByRole('button', { name: 'Seasons' }))
-      .toHaveAccessibleDescription('Devs');
+    expect(within(row).getByRole('button', { name: 'Seasons' })).toHaveAccessibleDescription(
+      'Devs',
+    );
   });
 
   it("should describe its status button by the show's title", async () => {
     serveNoDropped();
     const row = await renderRow();
 
-    expect(within(row).getByRole('button', { name: 'Watching' }))
-      .toHaveAccessibleDescription('Devs');
+    expect(within(row).getByRole('button', { name: 'Watching' })).toHaveAccessibleDescription(
+      'Devs',
+    );
   });
 
   it("should describe its seasons' retry by the show's title", async () => {
     failOnce(SILO_PROGRESS_URL);
     const row = await renderRow({ row: SILO_WATCHED_PROGRESS });
 
-    await userEvent.click(
-      within(row).getByRole('button', { name: 'Seasons' }),
-    );
+    await userEvent.click(within(row).getByRole('button', { name: 'Seasons' }));
 
-    expect(await within(row).findByRole('button', { name: 'Retry' }))
-      .toHaveAccessibleDescription('Silo');
+    expect(await within(row).findByRole('button', { name: 'Retry' })).toHaveAccessibleDescription(
+      'Silo',
+    );
   });
 
   describe("the bar's segments", () => {
     const runsOf = (row: HTMLElement) =>
       barRuns(assertDefined(row.querySelector<HTMLElement>('.row-bar')));
-    const fillsOf = (row: HTMLElement) =>
-      row.querySelectorAll('.row-bar .progress-fill');
+    const fillsOf = (row: HTMLElement) => row.querySelectorAll('.row-bar .progress-fill');
 
     it("should draw the episodes' watched flags once its seasons box has read them", async () => {
       const row = await renderRow({ row: SILO_WATCHED_PROGRESS });
@@ -301,7 +284,7 @@ describe('component: ProgressRow', () => {
         expect(runsOf(row)).toEqual([
           { isFilled: true, length: '11' },
           { isFilled: false, length: '6' },
-        ])
+        ]),
       );
       expect(fillsOf(row)).toHaveLength(0);
       expect(
@@ -341,8 +324,8 @@ describe('component: ProgressRow', () => {
     it("should dim the bar's ticks of every other season while one is hovered", async () => {
       const row = await renderRow({ row: SILO_WATCHED_PROGRESS });
       const dimmedOf = () =>
-        [...row.querySelectorAll<HTMLElement>('.progress-run.is-dimmed')].map(
-          (run) => run.style.getPropertyValue('--run-length'),
+        [...row.querySelectorAll<HTMLElement>('.progress-run.is-dimmed')].map((run) =>
+          run.style.getPropertyValue('--run-length'),
         );
 
       await openSeasons(row);
@@ -367,8 +350,7 @@ describe('component: ProgressRow', () => {
       const { row, rerender } = await renderRowToUpdate({
         row: SILO_WATCHED_PROGRESS,
       });
-      const hasHighlight = () =>
-        row.querySelector('.row-bar .has-highlight') !== null;
+      const hasHighlight = () => row.querySelector('.row-bar .has-highlight') !== null;
       await openSeasons(row);
       await waitFor(() => expect(regionsOf(row)).toHaveLength(2));
       await userEvent.hover(assertDefined(regionsOf(row).at(1)));
@@ -406,13 +388,10 @@ describe('component: ProgressRow', () => {
 
     viewport.enter(row);
 
-    await waitFor(() =>
-      expect(rowCard(row)).toHaveAttribute('data-type', 'show')
-    );
+    await waitFor(() => expect(rowCard(row)).toHaveAttribute('data-type', 'show'));
     expect(row.querySelector('.row-no-aired')).toBeNull();
     expect(row.querySelector('.trakt-stat-row')).not.toBeNull();
-    expect(row.querySelector('.trakt-last-watched-pill'))
-      .toHaveTextContent(/ 6 days ago$/);
+    expect(row.querySelector('.trakt-last-watched-pill')).toHaveTextContent(/ 6 days ago$/);
   });
 
   describe('the card', () => {
@@ -421,8 +400,7 @@ describe('component: ProgressRow', () => {
 
       const card = rowCard(row);
       expect(card).toHaveAttribute('data-type', 'episode');
-      expect(within(card).getByRole('heading', { level: 3 }))
-        .toHaveTextContent('1x06 Episode 6');
+      expect(within(card).getByRole('heading', { level: 3 })).toHaveTextContent('1x06 Episode 6');
     });
 
     it('should draw the show itself when every aired episode is watched, even with an episode next', async () => {
@@ -443,8 +421,7 @@ describe('component: ProgressRow', () => {
 
       const card = rowCard(row);
       expect(card).toHaveAttribute('data-type', 'show');
-      expect(within(card).getByRole('heading', { level: 3 }))
-        .toHaveTextContent('Devs');
+      expect(within(card).getByRole('heading', { level: 3 })).toHaveTextContent('Devs');
     });
   });
 
@@ -452,21 +429,17 @@ describe('component: ProgressRow', () => {
     { isFaded: true, faded: true },
     { isFaded: false, faded: false },
     { isFaded: undefined, faded: false },
-  ])(
-    'should fade the row when isFaded is $isFaded',
-    async ({ isFaded, faded }) => {
-      const row = await renderRow({ isFaded });
+  ])('should fade the row when isFaded is $isFaded', async ({ isFaded, faded }) => {
+    const row = await renderRow({ isFaded });
 
-      expect(row.classList.contains('is-faded')).toBe(faded);
-    },
-  );
+    expect(row.classList.contains('is-faded')).toBe(faded);
+  });
 
   describe('a dropped row', () => {
     it('should show no badge and no greyscale for a row not dropped', async () => {
       const row = await renderRow();
 
-      expect(row.querySelector('.row-poster .trakt-dropped-badge'))
-        .toBeNull();
+      expect(row.querySelector('.row-poster .trakt-dropped-badge')).toBeNull();
       expect(row.classList.contains('is-dropped')).toBe(false);
     });
 
@@ -474,18 +447,14 @@ describe('component: ProgressRow', () => {
       stubClientRects();
       const row = await renderRow({ droppedAt: DROPPED_AT });
 
-      const poster = assertDefined(
-        row.querySelector<HTMLElement>('.row-poster'),
-      );
+      const poster = assertDefined(row.querySelector<HTMLElement>('.row-poster'));
       // The poster link is hidden from assistive tech, the badge with it.
       const badge = within(poster).getByRole('img', {
         name: 'Dropped on 1 Feb 2024 12:00',
         hidden: true,
       });
       await userEvent.hover(badge);
-      await waitFor(() =>
-        expect(badge).toHaveAccessibleDescription('Dropped on 1 Feb 2024 12:00')
-      );
+      await waitFor(() => expect(badge).toHaveAccessibleDescription('Dropped on 1 Feb 2024 12:00'));
     });
 
     it('should grey the poster out', async () => {
@@ -496,9 +465,7 @@ describe('component: ProgressRow', () => {
 
     it('should give the day it was dropped in its status', async () => {
       const row = await renderRow({ droppedAt: DROPPED_AT });
-      const title = assertDefined(
-        row.querySelector<HTMLElement>('.row-title'),
-      );
+      const title = assertDefined(row.querySelector<HTMLElement>('.row-title'));
 
       expect(
         await within(title).findByRole('button', {
@@ -517,16 +484,11 @@ describe('component: ProgressRow', () => {
         droppedAt: DROPPED_AT,
       });
 
-      expect(row.querySelector('.row-poster .trakt-dropped-badge'))
-        .not.toBeNull();
-      expect(within(row).getByRole('progressbar'))
-        .toHaveAttribute('aria-valuenow', '100');
-      expect(row.querySelector('.trakt-stat-row'))
-        .not.toHaveTextContent(/left$/);
+      expect(row.querySelector('.row-poster .trakt-dropped-badge')).not.toBeNull();
+      expect(within(row).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+      expect(row.querySelector('.trakt-stat-row')).not.toHaveTextContent(/left$/);
       expect(rowCard(row)).toHaveAttribute('data-type', 'show');
-      expect(
-        await within(row).findByRole('button', { name: 'Dropped 1 Feb 2024' }),
-      ).toBeVisible();
+      expect(await within(row).findByRole('button', { name: 'Dropped 1 Feb 2024' })).toBeVisible();
     });
   });
 });

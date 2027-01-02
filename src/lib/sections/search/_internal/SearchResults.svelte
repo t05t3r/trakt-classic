@@ -24,22 +24,13 @@
       {/snippet}
     </FrameGrid>
   {:else if results.kind === 'people'}
-    <FrameGrid
-      status={results.status}
-      {emptyText}
-      {steps}
-      key={(person) => person.id}
-    >
+    <FrameGrid status={results.status} {emptyText} {steps} key={(person) => person.id}>
       {#snippet item(person)}
         <SearchPersonCard {person} />
       {/snippet}
     </FrameGrid>
   {:else}
-    <ListRowsFrame
-      status={results.status}
-      empty={emptyText}
-      hasMargin={false}
-    >
+    <ListRowsFrame status={results.status} empty={emptyText} hasMargin={false}>
       {#snippet row(list)}
         <div class="search-list-row"><TitleListRow {list} /></div>
       {/snippet}

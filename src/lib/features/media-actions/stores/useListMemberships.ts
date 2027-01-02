@@ -2,10 +2,7 @@ import type { NeverEmptyStatus } from '#lib/components/feedback/SectionStatus.ts
 import type { PersonalListRef } from '#lib/requests/models/ListRef.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { combineLatest, map, type Observable, of } from 'rxjs';
-import {
-  type ListMembershipStoreProps,
-  useListMembership,
-} from './useListMembership.ts';
+import { type ListMembershipStoreProps, useListMembership } from './useListMembership.ts';
 
 type ListMembershipsProps = Omit<ListMembershipStoreProps, 'list'> & {
   lists: ReadonlyArray<PersonalListRef>;
@@ -20,9 +17,11 @@ export type ListMembership = Readonly<{
   remove: () => Promise<boolean>;
 }>;
 
-export function useListMemberships(
-  { lists, type, id }: ListMembershipsProps,
-): Observable<ReadonlyMap<string, ListMembership>> {
+export function useListMemberships({
+  lists,
+  type,
+  id,
+}: ListMembershipsProps): Observable<ReadonlyMap<string, ListMembership>> {
   // combineLatest over no Lists would complete without a value.
   if (isEmpty(lists)) return of(new Map());
 

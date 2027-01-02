@@ -10,7 +10,5 @@ export function getCommentInvalidations(
 ): ReadonlyArray<InvalidateActionOptions> {
   const own = InvalidateAction.Commented(title);
   // A season's episodes come with their numbers of comments.
-  return title.type === 'episode'
-    ? [own, InvalidateAction.CommentedIn(title)]
-    : [own];
+  return title.type === 'episode' ? [own, InvalidateAction.CommentedIn(title)] : [own];
 }

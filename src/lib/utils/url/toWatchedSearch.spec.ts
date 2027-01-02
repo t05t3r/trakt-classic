@@ -34,8 +34,7 @@ describe('util: toWatchedSearch', () => {
         watched: 'fade',
       },
       search: {
-        fade:
-          'watched,watching,unwatched,dropped,watchlisted,unwatchlisted,rated,unrated,released,unreleased,noreleasedate,self',
+        fade: 'watched,watching,unwatched,dropped,watchlisted,unwatchlisted,rated,unrated,released,unreleased,noreleasedate,self',
         hide: null,
       },
     },

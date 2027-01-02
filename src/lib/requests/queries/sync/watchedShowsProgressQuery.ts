@@ -27,38 +27,27 @@ export type WatchedShowProgress = z.infer<typeof WatchedShowProgressSchema>;
 
 type WatchedShowsProgressParams = Pick<PaginationParams, 'page'> & ApiParams;
 
-function mapToWatchedShowProgress(
-  { show, progress }: UpNextResponse,
-): WatchedShowProgress {
+function mapToWatchedShowProgress({ show, progress }: UpNextResponse): WatchedShowProgress {
   return {
     show: mapToShowEntry(show),
     ...mapToShowProgress(progress),
     plays: progress.stats?.play_count ?? 0,
     minutesWatched: progress.stats?.minutes_watched ?? 0,
-    nextEpisode: progress.next_episode
-      ? mapToEpisodeEntry(progress.next_episode)
-      : null,
-    lastEpisode: progress.last_episode
-      ? mapToEpisodeEntry(progress.last_episode)
-      : null,
+    nextEpisode: progress.next_episode ? mapToEpisodeEntry(progress.next_episode) : null,
+    lastEpisode: progress.last_episode ? mapToEpisodeEntry(progress.last_episode) : null,
   };
 }
 
-const watchedShowsProgressRequest = (
-  { fetch, page = FIRST_PAGE }: WatchedShowsProgressParams,
-) =>
-  api({ fetch })
-    .sync
-    .progress
-    .watched({
-      query: {
-        extended: 'full,images',
-        page,
-        limit: MAX_PAGE_LIMIT,
-        sort_by: 'added',
-        sort_how: 'desc',
-      },
-    });
+const watchedShowsProgressRequest = ({ fetch, page = FIRST_PAGE }: WatchedShowsProgressParams) =>
+  api({ fetch }).sync.progress.watched({
+    query: {
+      extended: 'full,images',
+      page,
+      limit: MAX_PAGE_LIMIT,
+      sort_by: 'added',
+      sort_how: 'desc',
+    },
+  });
 
 export const watchedShowsProgressQuery = defineInfiniteQuery({
   key: 'watchedShowsProgress',

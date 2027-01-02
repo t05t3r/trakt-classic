@@ -17,8 +17,7 @@ function scrollIntoParent(
   const parentRight = parent.scrollLeft + parent.clientWidth;
   const elementLeft = element.offsetLeft;
   const elementRight = elementLeft + element.offsetWidth;
-  const isOutOfView = elementRight > parentRight ||
-    elementLeft < parent.scrollLeft;
+  const isOutOfView = elementRight > parentRight || elementLeft < parent.scrollLeft;
 
   if (!isOutOfView) return;
 
@@ -31,16 +30,13 @@ function scrollIntoParent(
   return () => cancelAnimationFrame(frame);
 }
 
-export function scrollActiveItemIntoView(
-  toActive: () => ActiveItem,
-): Attachment<HTMLElement> {
+export function scrollActiveItemIntoView(toActive: () => ActiveItem): Attachment<HTMLElement> {
   return (element) => {
     let isMounted = false;
     let isReducedMotion = false;
-    const reducedMotion = useMedia(WELL_KNOWN_MEDIA_QUERY.reducedMotion)
-      .subscribe((matches) => {
-        isReducedMotion = matches;
-      });
+    const reducedMotion = useMedia(WELL_KNOWN_MEDIA_QUERY.reducedMotion).subscribe((matches) => {
+      isReducedMotion = matches;
+    });
 
     // Derived, since an update that repeats the value would undo a scroll by hand.
     const active = $derived(toActive());

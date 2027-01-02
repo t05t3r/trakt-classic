@@ -23,8 +23,11 @@ describe('sessionCookie.read', () => {
       {},
     );
 
-    expect(sessionCookie.read(cookies))
-      .toEqual({ access: 'access', refresh: 'refresh', expiresAt: 1_000 });
+    expect(sessionCookie.read(cookies)).toEqual({
+      access: 'access',
+      refresh: 'refresh',
+      expiresAt: 1_000,
+    });
   });
 
   it.each([

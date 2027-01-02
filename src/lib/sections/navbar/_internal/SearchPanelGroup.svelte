@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
 
-  const { heading, children }: { heading: string; children: Snippet } =
-    $props();
+  const { heading, children }: { heading: string; children: Snippet } = $props();
 
   const headingId = $props.id();
 </script>

@@ -6,12 +6,9 @@ describe('util: clampedShare', () => {
     { value: 5, total: 8, expected: 0.625 },
     { value: 0, total: 8, expected: 0 },
     { value: 8, total: 8, expected: 1 },
-  ])(
-    'should read $value of $total as $expected',
-    ({ value, total, expected }) => {
-      expect(clampedShare({ value, total })).toBe(expected);
-    },
-  );
+  ])('should read $value of $total as $expected', ({ value, total, expected }) => {
+    expect(clampedShare({ value, total })).toBe(expected);
+  });
 
   it('should read a zero total as 0', () => {
     expect(clampedShare({ value: 5, total: 0 })).toBe(0);

@@ -4,16 +4,8 @@
   import type { DividedPosterGridProps } from './DividedPosterGridProps.ts';
   import PosterGrid from './PosterGrid.svelte';
 
-  const {
-    items,
-    key,
-    item,
-    art,
-    dayOf,
-    minutesOf,
-    divided,
-    resetKey,
-  }: DividedPosterGridProps<T> = $props();
+  const { items, key, item, art, dayOf, minutesOf, divided, resetKey }: DividedPosterGridProps<T> =
+    $props();
 
   const id = $props.id();
 

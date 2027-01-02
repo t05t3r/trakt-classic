@@ -16,10 +16,7 @@ export function useFirstComments(
   query: CommentsQuery,
   shown$: ReturnType<typeof useShownComments>,
 ): Observable<SectionStatus<ReadonlyArray<MediaComment>>> {
-  return combineLatest([
-    useInfiniteQuery(query),
-    shown$,
-  ]).pipe(
+  return combineLatest([useInfiniteQuery(query), shown$]).pipe(
     map(([result, toShown]) => {
       const first = result.data?.pages.at(0);
       const shown = first ? toShown(first).entries : [];

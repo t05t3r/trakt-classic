@@ -16,9 +16,12 @@ type PaginationWindowParams = Readonly<{
   edges: number;
 }>;
 
-function shownPages(
-  { current, count, reach, edges }: PaginationWindowParams,
-): ReadonlyArray<number> {
+function shownPages({
+  current,
+  count,
+  reach,
+  edges,
+}: PaginationWindowParams): ReadonlyArray<number> {
   const width = reach * 2 + 1;
   const start = clamp({
     value: current - reach,
@@ -26,9 +29,8 @@ function shownPages(
     max: Math.max(1, count - width + 1),
   });
 
-  return Array.from({ length: count }, (_, index) => index + 1).filter((page) =>
-    page <= edges || page > count - edges ||
-    (page >= start && page < start + width)
+  return Array.from({ length: count }, (_, index) => index + 1).filter(
+    (page) => page <= edges || page > count - edges || (page >= start && page < start + width),
   );
 }
 
@@ -36,9 +38,13 @@ function pageSlot(page: number): PaginationSlot {
   return { key: `page-${page}`, kind: 'page', page };
 }
 
-function slotsBetween(
-  { previous, page }: { previous: number | undefined; page: number },
-): ReadonlyArray<PaginationSlot> {
+function slotsBetween({
+  previous,
+  page,
+}: {
+  previous: number | undefined;
+  page: number;
+}): ReadonlyArray<PaginationSlot> {
   if (previous === undefined) return [];
 
   const skipped = page - previous - 1;
@@ -48,9 +54,12 @@ function slotsBetween(
   return [{ key: `gap-${previous}`, kind: 'gap' }];
 }
 
-export function paginationWindow(
-  { current, count, reach, edges }: PaginationWindowParams,
-): PaginationWindow {
+export function paginationWindow({
+  current,
+  count,
+  reach,
+  edges,
+}: PaginationWindowParams): PaginationWindow {
   const clamped = clamp({ value: current, min: 1, max: count });
   const pages = shownPages({ current: clamped, count, reach, edges });
   const slots = pages.flatMap((page, index) => [

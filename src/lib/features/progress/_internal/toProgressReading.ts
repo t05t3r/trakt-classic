@@ -1,7 +1,4 @@
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { applyEye } from '#lib/features/filters/applyEye.ts';
 import type { EyeJudge } from '#lib/features/filters/stores/useEyeJudge.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
@@ -21,9 +18,11 @@ type ToProgressReadingParams = {
   page: number;
 };
 
-export function toProgressReading(
-  { status, judge, page }: ToProgressReadingParams,
-): ProgressReading {
+export function toProgressReading({
+  status,
+  judge,
+  page,
+}: ToProgressReadingParams): ProgressReading {
   const { status: eyed, isEmptiedByHide } = applyEye({ status, judge });
   const reading = toClientPage({
     status: eyed,
@@ -36,16 +35,16 @@ export function toProgressReading(
       // A drop with no date comes back as the far-future sentinel, which no row shows.
       droppedAt: toKnownDate(entry.hiddenAt),
     }),
-    toCover: ({ item: { entry: { show } } }) =>
-      toListItemCover({ type: 'show', show }),
+    toCover: ({
+      item: {
+        entry: { show },
+      },
+    }) => toListItemCover({ type: 'show', show }),
   });
 
   return {
     ...reading,
     isEmptiedByHide,
-    stats: toKnownFigure(
-      eyed,
-      (rows) => sumProgressStats(rows.map(({ item }) => item.entry)),
-    ),
+    stats: toKnownFigure(eyed, (rows) => sumProgressStats(rows.map(({ item }) => item.entry))),
   };
 }

@@ -1,9 +1,6 @@
 import type { MediaType } from '#lib/requests/models/MediaType.ts';
 import type { CalendarView } from '#lib/requests/models/CalendarTab.ts';
-import type {
-  DiscoverPeriod,
-  DiscoverView,
-} from '#lib/requests/models/DiscoverPeriod.ts';
+import type { DiscoverPeriod, DiscoverView } from '#lib/requests/models/DiscoverPeriod.ts';
 import type { LandingError } from '#lib/features/auth/models/LandingError.ts';
 import type { HistoryItem } from '#lib/features/history/HISTORY_ITEM_TYPES.ts';
 import type { HistoryType } from '#lib/features/history/HISTORY_TYPES.ts';
@@ -14,16 +11,10 @@ import type { ProgressSortBy } from '#lib/features/progress/PROGRESS_SORTS.ts';
 import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
 import { isListRef } from '#lib/requests/models/isListRef.ts';
 import type { CreditOrigin } from '#lib/requests/models/CreditOrigin.ts';
-import type {
-  SearchType,
-  SearchTypeSegment,
-} from '#lib/requests/models/SearchType.ts';
+import type { SearchType, SearchTypeSegment } from '#lib/requests/models/SearchType.ts';
 import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
 import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
-import type {
-  TitleListsSegment,
-  TitleListsType,
-} from '#lib/requests/models/TitleListsType.ts';
+import type { TitleListsSegment, TitleListsType } from '#lib/requests/models/TitleListsType.ts';
 import { formatLocalDate } from '#lib/utils/date/formatLocalDate.ts';
 import { SPECIALS } from '#lib/utils/media/SPECIALS.ts';
 import { buildParamString } from './buildParamString.ts';
@@ -96,19 +87,15 @@ function calendarPath(params?: CalendarUrlParams): CalendarPath {
   const { target, tab, start } = params;
   if (!start && target === 'my' && tab === 'shows-movies') return '/calendars';
 
-  const path: `/calendars/${string}` = target === 'all'
-    ? `/calendars/${tab}`
-    : `/calendars/my/${tab}`;
+  const path: `/calendars/${string}` =
+    target === 'all' ? `/calendars/${tab}` : `/calendars/my/${tab}`;
   return start ? `${path}/${start}` : path;
 }
 
 type PeriodView = Extract<DiscoverView, { period: DiscoverPeriod }>;
 
 type DiscoverPath =
-  | `/${MediaType}s/${Exclude<
-    DiscoverView['kind'],
-    PeriodView['kind'] | 'boxoffice'
-  >}`
+  | `/${MediaType}s/${Exclude<DiscoverView['kind'], PeriodView['kind'] | 'boxoffice'>}`
   | `/${MediaType}s/${PeriodView['kind']}/${DiscoverPeriod}`
   | '/movies/boxoffice';
 
@@ -160,19 +147,13 @@ function titlePath(address: TitleAddress): TitlePath {
     case 'season':
       return UrlBuilder.season(address.slug, address.season);
     case 'episode':
-      return UrlBuilder.episode(
-        address.slug,
-        address.season,
-        address.episode,
-      );
+      return UrlBuilder.episode(address.slug, address.season, address.episode);
   }
 }
 
 export const UrlBuilder = {
   history: {
-    home: (
-      type?: HistoryType,
-    ): '/users/me/history' | `/users/me/history/${HistoryType}` =>
+    home: (type?: HistoryType): '/users/me/history' | `/users/me/history/${HistoryType}` =>
       type ? `/users/me/history/${type}` : '/users/me/history',
     genre: ({ type, genre, startAt }: HistoryGenreParams) =>
       withSearch(`/users/me/history/${type}`, {
@@ -186,24 +167,18 @@ export const UrlBuilder = {
       }),
     item: ({ type, id }: HistoryItem) =>
       withSearch(
-        type === 'show' || type === 'season'
-          ? '/users/me/history/episodes'
-          : '/users/me/history',
+        type === 'show' || type === 'season' ? '/users/me/history/episodes' : '/users/me/history',
         { [type]: String(id) },
       ),
   },
   progress: (params: ProgressUrlParams = {}) =>
     withSearch(progressPath(params), {
-      [HIDE_COMPLETED.param]: params.hideCompleted
-        ? HIDE_COMPLETED.value
-        : undefined,
+      [HIDE_COMPLETED.param]: params.hideCompleted ? HIDE_COMPLETED.value : undefined,
       show: params.show?.toString(),
       list: toListParam(params.list),
       ...toPageSearch(params.page),
     }),
-  ratings: (
-    { type = 'all', rating = 'all' }: RatingsUrlParams = {},
-  ):
+  ratings: ({ type = 'all', rating = 'all' }: RatingsUrlParams = {}):
     | '/users/me/ratings'
     | `/users/me/ratings/${RatingsTypeFilter}/${RatingFilter}` =>
     type === 'all' && rating === 'all'
@@ -211,8 +186,7 @@ export const UrlBuilder = {
       : `/users/me/ratings/${type}/${rating}`,
   landing: (params: LandingParams = {}) => withSearch('/', params),
   auth: {
-    login: ({ returnTo }: { returnTo: string }) =>
-      withSearch('/auth/login', { returnTo }),
+    login: ({ returnTo }: { returnTo: string }) => withSearch('/auth/login', { returnTo }),
     callback: (): '/auth/callback' => '/auth/callback',
     logout: (): '/auth/logout' => '/auth/logout',
     refresh: (): '/auth/refresh' => '/auth/refresh',
@@ -220,24 +194,16 @@ export const UrlBuilder = {
   dashboard: (): '/dashboard' => '/dashboard',
   discoverList: discoverPath,
   // Shows & Movies, the default type, is the bare path.
-  search: (
-    { type = 'media' }: { type?: SearchType } = {},
-  ): '/search' | `/search/${SearchTypeSegment}` =>
-    type === 'media' ? '/search' : `/search/${type}`,
+  search: ({ type = 'media' }: { type?: SearchType } = {}):
+    | '/search'
+    | `/search/${SearchTypeSegment}` => (type === 'media' ? '/search' : `/search/${type}`),
   requests: (): '/requests' => '/requests',
   calendar: calendarPath,
-  show: (
-    id: string,
-    params: Record<string, string | number> = {},
-  ): `/shows/${string}` => `/shows/${id}${buildParamString(params)}`,
-  movie: (
-    id: string,
-    params: Record<string, string | number> = {},
-  ): `/movies/${string}` => `/movies/${id}${buildParamString(params)}`,
-  people: (
-    slug: string,
-    from?: CreditOrigin,
-  ): `/people/${string}` =>
+  show: (id: string, params: Record<string, string | number> = {}): `/shows/${string}` =>
+    `/shows/${id}${buildParamString(params)}`,
+  movie: (id: string, params: Record<string, string | number> = {}): `/movies/${string}` =>
+    `/movies/${id}${buildParamString(params)}`,
+  people: (slug: string, from?: CreditOrigin): `/people/${string}` =>
     withSearch(
       `/people/${slug}`,
       from ? { [from.type]: String(from.id), department: from.department } : {},
@@ -251,9 +217,8 @@ export const UrlBuilder = {
   ): `/shows/${string}/seasons/${number}/episodes/${number}` =>
     `/shows/${id}/seasons/${season}/episodes/${episode}`,
   title: titlePath,
-  titleComments: <Title extends TitlePath>(
-    title: Title,
-  ): `${Title}/comments` => `${title}/comments`,
+  titleComments: <Title extends TitlePath>(title: Title): `${Title}/comments` =>
+    `${title}/comments`,
   comment: (id: number): `/comments/${number}` => `/comments/${id}`,
   // Personal, the default type, is the bare path.
   titleLists: <Title extends TitlePath>(
@@ -267,22 +232,16 @@ export const UrlBuilder = {
   ): `${Title}/people` | `${Title}/people?${string}` =>
     withSearch(`${title}/people`, { department }),
   users: (id: string) => ({
-    lists: (slug: string): `/users/${string}/lists/${string}` =>
-      `/users/${id}/lists/${slug}`,
+    lists: (slug: string): `/users/${string}/lists/${string}` => `/users/${id}/lists/${slug}`,
   }),
   lists: {
-    official: (id: number): `/lists/official/${number}` =>
-      `/lists/official/${id}`,
+    official: (id: number): `/lists/official/${number}` => `/lists/official/${id}`,
     home: (): '/users/me/lists' => '/users/me/lists',
-    collaborations: (): '/users/me/collaborations' =>
-      '/users/me/collaborations',
+    collaborations: (): '/users/me/collaborations' => '/users/me/collaborations',
     liked: (): '/users/me/liked-lists' => '/users/me/liked-lists',
-    likedOfficial: (): '/users/me/liked-lists/official' =>
-      '/users/me/liked-lists/official',
-    watchlist: (user: string): `/users/${string}/watchlist` =>
-      `/users/${user}/watchlist`,
-    favorites: (user: string): `/users/${string}/favorites` =>
-      `/users/${user}/favorites`,
+    likedOfficial: (): '/users/me/liked-lists/official' => '/users/me/liked-lists/official',
+    watchlist: (user: string): `/users/${string}/watchlist` => `/users/${user}/watchlist`,
+    favorites: (user: string): `/users/${string}/favorites` => `/users/${user}/favorites`,
   },
   external: {
     imdb: {
@@ -295,15 +254,12 @@ export const UrlBuilder = {
         `https://www.themoviedb.org/${type}/${tmdbId}`,
       person: (tmdbId: string) => `https://www.themoviedb.org/person/${tmdbId}`,
       season: tmdbSeason,
-      episode: (
-        { id, season, episode }: TmdbSeasonParams & { episode: number },
-      ) => `${tmdbSeason({ id, season })}/episode/${episode}`,
+      episode: ({ id, season, episode }: TmdbSeasonParams & { episode: number }) =>
+        `${tmdbSeason({ id, season })}/episode/${episode}`,
     },
     // Encoded but for its slashes, which stay part of a page's name.
     wikipedia: ({ page, language }: WikipediaParams) =>
-      `https://${language ?? 'en'}.wikipedia.org/wiki/${
-        encodeURI(page).replaceAll('?', '%3F')
-      }`,
+      `https://${language ?? 'en'}.wikipedia.org/wiki/${encodeURI(page).replaceAll('?', '%3F')}`,
     instagram: (name: string) => `https://www.instagram.com/${name}`,
     wikidata: (id: string) => `https://www.wikidata.org/wiki/${id}`,
   },

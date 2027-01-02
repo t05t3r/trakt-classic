@@ -23,10 +23,7 @@ function sectionOf(id: string) {
 }
 
 function pageEnd(): HTMLElement {
-  return assertDefined(
-    document.querySelector<HTMLElement>('[data-page-end]'),
-    'no page end',
-  );
+  return assertDefined(document.querySelector<HTMLElement>('[data-page-end]'), 'no page end');
 }
 
 // The page end's top in the viewport once the page has scrolled as far as it
@@ -109,11 +106,7 @@ describe('trackActiveSection', () => {
     viewport.leave(overview);
     viewport.leave(actors);
 
-    expect(onChange.mock.calls).toEqual([
-      ['overview'],
-      ['actors'],
-      ['overview'],
-    ]);
+    expect(onChange.mock.calls).toEqual([['overview'], ['actors'], ['overview']]);
   });
 
   it('should draw the line from the viewport top', () => {

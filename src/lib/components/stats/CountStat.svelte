@@ -83,10 +83,7 @@
   @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-count-stat {
-    --count-stat-glyph-shown-size: var(
-      --count-stat-glyph-size,
-      var(--icon-size-count-stat)
-    );
+    --count-stat-glyph-shown-size: var(--count-stat-glyph-size, var(--icon-size-count-stat));
     --pending-spinner-size: var(--count-stat-glyph-shown-size);
     --pending-spinner-stroke: var(--icon-stroke-chrome);
 
@@ -114,10 +111,7 @@
     }
 
     &[data-size='lg'] {
-      --count-stat-glyph-shown-size: var(
-        --count-stat-glyph-size,
-        var(--icon-size-count-stat-lg)
-      );
+      --count-stat-glyph-shown-size: var(--count-stat-glyph-size, var(--icon-size-count-stat-lg));
     }
 
     &:is(button) {

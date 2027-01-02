@@ -1,7 +1,4 @@
-import {
-  type PageReading,
-  toPageReading,
-} from '#lib/features/paging/toPageReading.ts';
+import { type PageReading, toPageReading } from '#lib/features/paging/toPageReading.ts';
 import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
 import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
 import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
@@ -14,13 +11,13 @@ type UsePageReadingParams<E> = {
   replacePage: (page: number) => void;
 };
 
-export function usePageReading<E>(
-  { query, page, replacePage }: UsePageReadingParams<E>,
-): Observable<PageReading<E>> {
+export function usePageReading<E>({
+  query,
+  page,
+  replacePage,
+}: UsePageReadingParams<E>): Observable<PageReading<E>> {
   const reading = useInfiniteQuery(query).pipe(
-    map((result) =>
-      toPageReading({ result, pageOf: ({ pages }) => pages.at(0), page })
-    ),
+    map((result) => toPageReading({ result, pageOf: ({ pages }) => pages.at(0), page })),
   );
 
   return withPageClamp({ reading, replacePage });

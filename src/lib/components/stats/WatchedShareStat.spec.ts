@@ -6,8 +6,7 @@ import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import WatchedShareStat from './WatchedShareStat.svelte';
 
-const sharePie = () =>
-  countStat('Watched').querySelector('.trakt-share-pie .pie-share');
+const sharePie = () => countStat('Watched').querySelector('.trakt-share-pie .pie-share');
 
 describe('component: WatchedShareStat', () => {
   it.each([
@@ -45,7 +44,6 @@ describe('component: WatchedShareStat', () => {
       props: { completed: 5, total: 8, underCount: '5 / 8 items' },
     });
 
-    expect(await hoverTooltipLines(countStat('Watched')))
-      .toEqual(['Watched', '5 / 8 items']);
+    expect(await hoverTooltipLines(countStat('Watched'))).toEqual(['Watched', '5 / 8 items']);
   });
 });

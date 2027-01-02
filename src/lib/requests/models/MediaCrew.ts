@@ -24,9 +24,13 @@ export type CastMember = z.infer<typeof CastMemberSchema>;
 export const MediaCrewSchema = z.object({
   cast: z.array(CastMemberSchema),
   guestStars: z.array(CastMemberSchema),
-  crew: z.array(z.object({
-    name: z.string(),
-    members: z.array(CrewMemberSchema).readonly(),
-  })).readonly(),
+  crew: z
+    .array(
+      z.object({
+        name: z.string(),
+        members: z.array(CrewMemberSchema).readonly(),
+      }),
+    )
+    .readonly(),
 });
 export type MediaCrew = z.infer<typeof MediaCrewSchema>;

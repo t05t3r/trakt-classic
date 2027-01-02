@@ -6,9 +6,7 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 describe('episodeRatingQuery', () => {
   it('should query for episode summary', async () => {
-    const result = await readFetchedData(
-      episodeRatingQuery(SILO_EPISODE_PARAMS),
-    );
+    const result = await readFetchedData(episodeRatingQuery(SILO_EPISODE_PARAMS));
 
     expect(result).to.deep.equal(EpisodeSiloRatingsMappedMock);
   });

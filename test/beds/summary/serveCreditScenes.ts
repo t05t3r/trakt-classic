@@ -5,9 +5,6 @@ import { http, HttpResponse } from 'msw';
 
 export function serveCreditScenes(): void {
   server.use(
-    http.get(
-      HERETIC_SUMMARY_URL,
-      () => HttpResponse.json(MovieHereticCreditScenesResponseMock),
-    ),
+    http.get(HERETIC_SUMMARY_URL, () => HttpResponse.json(MovieHereticCreditScenesResponseMock)),
   );
 }

@@ -10,8 +10,9 @@ export function toRole(
   credits: ReadonlyArray<Pick<PersonCredit, 'characters' | 'jobs'>>,
 ): string | undefined {
   const toTexts = (field: 'characters' | 'jobs') =>
-    dedupe((text) => text, ...credits.map((credit) => credit[field]))
-      .filter((text) => !NO_ROLES.includes(text));
+    dedupe((text) => text, ...credits.map((credit) => credit[field])).filter(
+      (text) => !NO_ROLES.includes(text),
+    );
 
   const characters = toTexts('characters');
   const jobs = toTexts('jobs');

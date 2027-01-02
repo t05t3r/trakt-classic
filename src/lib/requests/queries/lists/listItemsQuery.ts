@@ -19,10 +19,7 @@ import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
 
 export type ListItemsType = ListTypeSegment<keyof typeof LIST_TYPES>;
 
-type ListItemsParams =
-  & { list: ListRef }
-  & TypedSortedParams<ListItemsType>
-  & ApiParams;
+type ListItemsParams = { list: ListRef } & TypedSortedParams<ListItemsType> & ApiParams;
 
 const listItemsRequest = ({ fetch, list, ...params }: ListItemsParams) =>
   requestListItems({ fetch, list, ...toTypedSortedArgs({}, params) });

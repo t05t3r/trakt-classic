@@ -11,10 +11,7 @@ import { replyCounts } from '../_internal/replyCounts.ts';
 import { writtenComments } from '../_internal/writtenComments.ts';
 
 // Trakt's answer names its author by slug and username alone.
-function withAuthor(
-  comment: MediaComment,
-  viewer: UserSettings | undefined,
-): MediaComment {
+function withAuthor(comment: MediaComment, viewer: UserSettings | undefined): MediaComment {
   if (!viewer) return comment;
 
   const { name, avatar, isVip, isDirector } = viewer;
@@ -24,10 +21,7 @@ function withAuthor(
   };
 }
 
-function showWritten(
-  target: CommentWriteTarget,
-  answer: MediaComment | undefined,
-): void {
+function showWritten(target: CommentWriteTarget, answer: MediaComment | undefined): void {
   if (target.kind === 'reply') {
     const { id, replyCount } = target.comment;
     // Trakt has the reply, also when its answer could not be read.
@@ -61,10 +55,7 @@ export function useWrittenComment(target: () => CommentWriteTarget) {
     const written = target();
     if (written.kind !== 'edit') return write(written, text);
 
-    return writtenComments.whileEditSends(
-      written.comment.id,
-      () => write(written, text),
-    );
+    return writtenComments.whileEditSends(written.comment.id, () => write(written, text));
   };
 
   return { isSending, failure, send };

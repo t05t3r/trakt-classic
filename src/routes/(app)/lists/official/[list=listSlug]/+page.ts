@@ -11,9 +11,7 @@ import type { PageLoad } from './$types';
 // The summary request sends the browser's token, so a server answer would not hydrate.
 export const ssr = false;
 
-export const load: PageLoad = async (
-  { parent, params, url, untrack, fetch },
-) => {
+export const load: PageLoad = async ({ parent, params, url, untrack, fetch }) => {
   const { queryClient } = await parent();
   const summaryQuery = listSummaryQuery({
     list: { kind: 'official', id: params.list },
@@ -32,10 +30,7 @@ export const load: PageLoad = async (
         }),
     });
     if (!href) error(404);
-    redirect(
-      307,
-      toLocationKeepingSearch({ url, untrack, toPath: () => href }),
-    );
+    redirect(307, toLocationKeepingSearch({ url, untrack, toPath: () => href }));
   }
 
   // The param may be a slug, while an official ListRef and its link take the numeric id.

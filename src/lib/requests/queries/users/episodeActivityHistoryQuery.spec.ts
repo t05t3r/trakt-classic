@@ -6,9 +6,7 @@ import { episodeActivityHistoryQuery } from './episodeActivityHistoryQuery.ts';
 
 describe('episodeActivityHistoryQuery', () => {
   it('should query watched episodes', async () => {
-    const result = await readFetchedEntries(
-      episodeActivityHistoryQuery(lastMonthHistoryParams()),
-    );
+    const result = await readFetchedEntries(episodeActivityHistoryQuery(lastMonthHistoryParams()));
 
     expect(result).to.deep.equal(EpisodeActivityHistoryMappedMock);
   });

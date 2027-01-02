@@ -37,8 +37,10 @@ describe('section: SearchPersonCard', () => {
   it('should draw the headshot', () => {
     const { container } = renderCard();
 
-    expect(container.querySelector('.poster img.image'))
-      .toHaveAttribute('src', HUGH_GRANT.headshot.url.thumb);
+    expect(container.querySelector('.poster img.image')).toHaveAttribute(
+      'src',
+      HUGH_GRANT.headshot.url.thumb,
+    );
   });
 
   it('should draw the figure of a person without a headshot', () => {
@@ -53,7 +55,7 @@ describe('section: SearchPersonCard', () => {
 
     expect(titles).toHaveTextContent(/^Hugh Grant\s*Age 66\s*Acting$/);
     ['Age 66', 'Acting'].forEach((chip) =>
-      expect(captionTag(chip)).toHaveAttribute('data-color', 'generic')
+      expect(captionTag(chip)).toHaveAttribute('data-color', 'generic'),
     );
   });
 

@@ -5,10 +5,7 @@ import { useInfiniteQuery, useQuery } from '#lib/features/query/useQuery.ts';
 import type { ListsType } from '#lib/requests/models/ListsType.ts';
 import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import type { PersonSummary } from '#lib/requests/models/PersonSummary.ts';
-import type {
-  MediaSearchType,
-  SearchType,
-} from '#lib/requests/models/SearchType.ts';
+import type { MediaSearchType, SearchType } from '#lib/requests/models/SearchType.ts';
 import { toPaginatedMeta } from '#lib/requests/models/toPaginatedMeta.ts';
 import { popularListsQuery } from '#lib/requests/queries/lists/popularListsQuery.ts';
 import { peopleThisMonthQuery } from '#lib/requests/queries/people/peopleThisMonthQuery.ts';
@@ -27,10 +24,7 @@ import {
   type Observable,
   switchMap,
 } from 'rxjs';
-import {
-  mapToSearchSuggestion,
-  type SuggestionHit,
-} from '../_internal/mapToSearchSuggestion.ts';
+import { mapToSearchSuggestion, type SuggestionHit } from '../_internal/mapToSearchSuggestion.ts';
 import { toUpcomingBirthdays } from '../_internal/toUpcomingBirthdays.ts';
 import type { SearchSuggestion } from '../SearchSuggestion.ts';
 import { toReadTerm } from '../toReadTerm.ts';
@@ -67,19 +61,13 @@ const toListHit = (list: MediaListSummary): SuggestionHit => ({
   list,
 });
 
-function toRows(
-  hits: ReadonlyArray<SuggestionHit>,
-): ReadonlyArray<SearchSuggestion> {
+function toRows(hits: ReadonlyArray<SuggestionHit>): ReadonlyArray<SearchSuggestion> {
   const today = new Date();
 
-  return hits
-    .map((hit) => mapToSearchSuggestion(hit, today))
-    .filter((row) => row !== undefined);
+  return hits.map((hit) => mapToSearchSuggestion(hit, today)).filter((row) => row !== undefined);
 }
 
-function toBirthdayRows(
-  people: ReadonlyArray<PersonSummary>,
-): ReadonlyArray<SearchSuggestion> {
+function toBirthdayRows(people: ReadonlyArray<PersonSummary>): ReadonlyArray<SearchSuggestion> {
   const today = new Date();
 
   return toUpcomingBirthdays({ people, today, limit: FIRST_FIVE.limit })
@@ -143,9 +131,7 @@ const readPopular = (type: ListsType): SectionRead =>
     map(({ status }) => ({ source: type, status })),
   );
 
-function readSections(
-  values: SuggestionsValues,
-): ReadonlyArray<SectionRead> {
+function readSections(values: SuggestionsValues): ReadonlyArray<SectionRead> {
   if (values.term) return [readResults(values)];
 
   switch (values.type) {
@@ -174,7 +160,7 @@ export function useSearchSuggestions(term: Observable<string>): {
           map(toReadTerm),
           distinctUntilChanged(),
           map((term) => ({ type, term })),
-        )
+        ),
       ),
     ),
     read: (values) => combineLatest(readSections(values)),

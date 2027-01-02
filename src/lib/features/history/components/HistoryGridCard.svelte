@@ -4,16 +4,11 @@
   import UserGridCard from '#lib/features/media-card/components/UserGridCard.svelte';
   import type { UserGridCardProps } from '#lib/features/media-card/components/UserGridCardProps.ts';
 
-  const { row, art }: { row: HistoryRow; art?: UserGridCardProps['art'] } =
-    $props();
+  const { row, art }: { row: HistoryRow; art?: UserGridCardProps['art'] } = $props();
 </script>
 
 {#snippet watched()}
-  <FormattedDate
-    date={row.entry.watchedAt}
-    pattern="d MMM yyyy HH:mm"
-    swap={false}
-  />
+  <FormattedDate date={row.entry.watchedAt} pattern="d MMM yyyy HH:mm" swap={false} />
 {/snippet}
 
 <UserGridCard

@@ -12,21 +12,18 @@ describe('util: toWatchProgress', () => {
   });
 
   it('should write one play in the singular', () => {
-    expect(toWatchProgress({ completed: 1, total: 10, plays: 1 })?.counts)
-      .toBe('1 / 10 eps — 1 play');
+    expect(toWatchProgress({ completed: 1, total: 10, plays: 1 })?.counts).toBe(
+      '1 / 10 eps — 1 play',
+    );
   });
 
   it.each([
     { plays: 1, counts: '1 / 1 ep — 1 play' },
     { plays: 3, counts: '1 / 1 ep — 3 plays' },
     { plays: undefined, counts: '1 / 1 ep' },
-  ])(
-    'should read a total of one in the singular, as $counts',
-    ({ plays, counts }) => {
-      expect(toWatchProgress({ completed: 1, total: 1, plays })?.counts)
-        .toBe(counts);
-    },
-  );
+  ])('should read a total of one in the singular, as $counts', ({ plays, counts }) => {
+    expect(toWatchProgress({ completed: 1, total: 1, plays })?.counts).toBe(counts);
+  });
 
   it.each([
     { completed: 33, total: 40, percent: 82 },
@@ -34,17 +31,12 @@ describe('util: toWatchProgress', () => {
     { completed: 29, total: 100, percent: 29 },
     { completed: 1, total: 200, percent: 0 },
     { completed: 30, total: 30, percent: 100 },
-  ])(
-    'should floor $completed of $total to $percent',
-    ({ completed, total, percent }) => {
-      expect(toWatchProgress({ completed, total, plays: completed })?.percent)
-        .toBe(percent);
-    },
-  );
+  ])('should floor $completed of $total to $percent', ({ completed, total, percent }) => {
+    expect(toWatchProgress({ completed, total, plays: completed })?.percent).toBe(percent);
+  });
 
   it('should cap the percent at 100 when more were watched than aired', () => {
-    expect(toWatchProgress({ completed: 18, total: 17, plays: 18 })?.percent)
-      .toBe(100);
+    expect(toWatchProgress({ completed: 18, total: 17, plays: 18 })?.percent).toBe(100);
   });
 
   it.each([
@@ -52,8 +44,7 @@ describe('util: toWatchProgress', () => {
     { name: 'null', plays: null },
     { name: 'zero', plays: 0 },
   ])('should leave the plays out while they are $name', ({ plays }) => {
-    expect(toWatchProgress({ completed: 25, total: 30, plays })?.counts)
-      .toBe('25 / 30 eps');
+    expect(toWatchProgress({ completed: 25, total: 30, plays })?.counts).toBe('25 / 30 eps');
   });
 
   it.each([

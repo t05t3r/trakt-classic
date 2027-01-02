@@ -17,16 +17,11 @@ describe('userStatsQuery', () => {
     ['a movie', InvalidateAction.MarkAsWatched('movie')],
     ['a show', InvalidateAction.MarkAsWatched('show')],
     ['an episode', InvalidateAction.MarkAsWatched('episode')],
-  ])(
-    'should refetch when %s is marked watched',
-    async (_, action) => {
-      const invalidate = await observeInvalidation(() =>
-        useQuery(userStatsQuery({ slug: 'me' }))
-      );
+  ])('should refetch when %s is marked watched', async (_, action) => {
+    const invalidate = await observeInvalidation(() => useQuery(userStatsQuery({ slug: 'me' })));
 
-      const requests = await invalidate(action);
+    const requests = await invalidate(action);
 
-      expect(requests).toEqual(['GET /users/me/stats']);
-    },
-  );
+    expect(requests).toEqual(['GET /users/me/stats']);
+  });
 });

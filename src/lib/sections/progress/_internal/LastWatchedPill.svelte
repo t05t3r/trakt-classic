@@ -14,12 +14,11 @@
 
   // Joined in code, so a part the episode lacks leaves no space behind.
   function episodeName(episode: EpisodeEntry) {
-    const absolute = episode.numberAbs != null
-      ? `${m.text_bracketed_value_open()}${episode.numberAbs}${m.text_bracketed_value_close()}`
-      : '';
-    const title = episode.title
-      ? m.text_progress_last_episode_title({ title: episode.title })
-      : '';
+    const absolute =
+      episode.numberAbs != null
+        ? `${m.text_bracketed_value_open()}${episode.numberAbs}${m.text_bracketed_value_close()}`
+        : '';
+    const title = episode.title ? m.text_progress_last_episode_title({ title: episode.title }) : '';
 
     return [absolute, title].filter((part) => part !== '').join(' ');
   }

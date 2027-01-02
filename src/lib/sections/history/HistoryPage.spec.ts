@@ -61,11 +61,9 @@ const serveItemCount = () =>
     itemCount: 729,
   });
 
-const dayDivider = () =>
-  screen.findByRole('button', { name: /^Friday 31 January 2025/ });
+const dayDivider = () => screen.findByRole('button', { name: /^Friday 31 January 2025/ });
 
-const dividersToggle = () =>
-  screen.getByRole('button', { name: 'Toggle Dividers' });
+const dividersToggle = () => screen.getByRole('button', { name: 'Toggle Dividers' });
 
 const SILO_PROGRESS = [
   watchedProgressRow({
@@ -103,11 +101,9 @@ describe('section: HistoryPage', () => {
       const { container } = await renderPage();
 
       await waitFor(() =>
-        expect(container.querySelector('img[data-position="cover"]'))
-          .not.toBeNull()
+        expect(container.querySelector('img[data-position="cover"]')).not.toBeNull(),
       );
-      expect(screen.getByRole('link', { name: 'History' }))
-        .toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
     });
 
     it('should draw Pagination over a later page', async () => {
@@ -119,24 +115,19 @@ describe('section: HistoryPage', () => {
       });
       await renderPage({ search: '?page=2' });
 
-      expect(await screen.findAllByRole('navigation', { name: /^Pagination/ }))
-        .toHaveLength(2);
+      expect(await screen.findAllByRole('navigation', { name: /^Pagination/ })).toHaveLength(2);
     });
 
-    it.each(
-      [
-        { filters: 'shows', search: '?genres=drama', count: 1 },
-        { filters: 'episodes', search: '', count: 2 },
-      ],
-    )(
+    it.each([
+      { filters: 'shows', search: '?genres=drama', count: 1 },
+      { filters: 'episodes', search: '', count: 2 },
+    ])(
       'should show $count cards for two plays of one show under $filters$search',
       async ({ filters, search, count }) => {
         serveTwoSiloPlays();
         const { container } = await renderPage({ filters, search });
 
-        await waitFor(() =>
-          expect(posterGridCells(container)).toHaveLength(count)
-        );
+        await waitFor(() => expect(posterGridCells(container)).toHaveLength(count));
       },
     );
   });
@@ -159,8 +150,7 @@ describe('section: HistoryPage', () => {
       servePaged({ url: WATCHED_PROGRESS_URL, body: SILO_PROGRESS });
       await renderPage({ filters: 'shows' });
 
-      expect(await dayDivider())
-        .toHaveTextContent(/^Friday 31 January 2025$/);
+      expect(await dayDivider()).toHaveTextContent(/^Friday 31 January 2025$/);
     });
 
     it("should hide and show a day's cards from its divider", async () => {
@@ -184,9 +174,7 @@ describe('section: HistoryPage', () => {
 
       await userEvent.click(dividersToggle());
 
-      await waitFor(() =>
-        expect(screen.queryByRole('button', { name: /^Friday/ })).toBeNull()
-      );
+      await waitFor(() => expect(screen.queryByRole('button', { name: /^Friday/ })).toBeNull());
       expect(posterGridCells(container)).toHaveLength(2);
 
       await userEvent.click(dividersToggle());
@@ -231,7 +219,7 @@ describe('section: HistoryPage', () => {
       await replacePage(2);
 
       await waitFor(async () =>
-        expect(await dayDivider()).toHaveAttribute('aria-expanded', 'true')
+        expect(await dayDivider()).toHaveAttribute('aria-expanded', 'true'),
       );
     });
   });
@@ -244,12 +232,13 @@ describe('section: HistoryPage', () => {
 
     const waitForPage = (page: string) =>
       waitFor(() =>
-        expect(screen.getAllByRole('link', { name: page }).at(0))
-          .toHaveAttribute('aria-current', 'page')
+        expect(screen.getAllByRole('link', { name: page }).at(0)).toHaveAttribute(
+          'aria-current',
+          'page',
+        ),
       );
 
-    const busy = (container: HTMLElement) =>
-      container.querySelector('[aria-busy="true"]');
+    const busy = (container: HTMLElement) => container.querySelector('[aria-busy="true"]');
 
     // The second page reads anew and holds the same plays, so its card stays.
     it('should keep the card and its focus, busy, while an unread page loads, and once it lands', async () => {
@@ -309,8 +298,7 @@ describe('section: HistoryPage', () => {
         dialog: 'Add to lists',
         focused: 'Filter lists',
       });
-      expect(within(menu).getByRole('checkbox', { name: 'Watchlist' }))
-        .toBeInTheDocument();
+      expect(within(menu).getByRole('checkbox', { name: 'Watchlist' })).toBeInTheDocument();
 
       fireNavigation(beforeNavigate, {
         type: 'popstate',
@@ -346,15 +334,12 @@ describe('section: HistoryPage', () => {
         serve: () => server.use(http.get(HISTORY_URL, notFound)),
         shown: () => screen.findByRole('button', { name: 'Retry' }),
       },
-    ])('should name its section History while the read $status', async (
-      { serve, shown },
-    ) => {
+    ])('should name its section History while the read $status', async ({ serve, shown }) => {
       serve();
       await renderPage();
       await shown();
 
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName('History');
+      expect(screen.getByRole('heading', { level: 2 })).toHaveAccessibleName('History');
     });
 
     it('should say nothing was watched when the history is empty', async () => {
@@ -366,14 +351,12 @@ describe('section: HistoryPage', () => {
       expect(screen.queryByText(EMPTY_RANGE)).toBeNull();
     });
 
-    it.each(
-      [
-        { name: 'Movies', filters: 'movies', url: HISTORY_MOVIES_URL },
-        { name: 'Shows', filters: 'shows', url: WATCHED_PROGRESS_URL },
-        { name: 'Episodes', filters: 'episodes', url: HISTORY_SHOWS_URL },
-        { name: 'a genre', search: '?genres=drama', url: HISTORY_URL },
-      ],
-    )(
+    it.each([
+      { name: 'Movies', filters: 'movies', url: HISTORY_MOVIES_URL },
+      { name: 'Shows', filters: 'shows', url: WATCHED_PROGRESS_URL },
+      { name: 'Episodes', filters: 'episodes', url: HISTORY_SHOWS_URL },
+      { name: 'a genre', search: '?genres=drama', url: HISTORY_URL },
+    ])(
       'should give the filtered copy under $name with no plays',
       async ({ filters, search, url }) => {
         servePaged({ url, body: [] });
@@ -385,32 +368,27 @@ describe('section: HistoryPage', () => {
       },
     );
 
-    it.each(
-      [
-        { name: 'a start', search: '?start_at=2025-01-01', url: HISTORY_URL },
-        { name: 'an end', search: '?end_at=2025-01-31', url: HISTORY_URL },
-        {
-          name: 'a range and a genre',
-          search: '?genres=drama&start_at=2025-01-01',
-          url: HISTORY_URL,
-        },
-        {
-          name: 'a range and a type',
-          filters: 'movies',
-          search: '?start_at=2025-01-01',
-          url: HISTORY_MOVIES_URL,
-        },
-      ],
-    )(
-      'should give the range copy under $name with no plays',
-      async ({ filters, search, url }) => {
-        servePaged({ url, body: [] });
-        await renderPage({ filters, search });
-
-        expect(await screen.findByText(EMPTY_RANGE)).toBeInTheDocument();
-        expect(screen.queryByText(EMPTY_FILTERED)).toBeNull();
+    it.each([
+      { name: 'a start', search: '?start_at=2025-01-01', url: HISTORY_URL },
+      { name: 'an end', search: '?end_at=2025-01-31', url: HISTORY_URL },
+      {
+        name: 'a range and a genre',
+        search: '?genres=drama&start_at=2025-01-01',
+        url: HISTORY_URL,
       },
-    );
+      {
+        name: 'a range and a type',
+        filters: 'movies',
+        search: '?start_at=2025-01-01',
+        url: HISTORY_MOVIES_URL,
+      },
+    ])('should give the range copy under $name with no plays', async ({ filters, search, url }) => {
+      servePaged({ url, body: [] });
+      await renderPage({ filters, search });
+
+      expect(await screen.findByText(EMPTY_RANGE)).toBeInTheDocument();
+      expect(screen.queryByText(EMPTY_FILTERED)).toBeNull();
+    });
   });
 
   describe('stats', () => {
@@ -418,23 +396,17 @@ describe('section: HistoryPage', () => {
       serveItemCount();
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/));
     });
 
-    it.each(
-      [
-        { name: 'a genre', search: '?genres=drama' },
-        { name: 'a date range', search: '?start_at=2025-01-01' },
-      ],
-    )("should show the read's count under $name", async ({ search }) => {
+    it.each([
+      { name: 'a genre', search: '?genres=drama' },
+      { name: 'a date range', search: '?start_at=2025-01-01' },
+    ])("should show the read's count under $name", async ({ search }) => {
       serveItemCount();
       const { waitForLateRequests } = await renderPage({ search });
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^729 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^729 Items$/));
       await waitForLateRequests();
 
       expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
@@ -445,9 +417,7 @@ describe('section: HistoryPage', () => {
       serveItemCount();
       const { waitForLateRequests } = await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^729 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^729 Items$/));
       await waitForLateRequests();
 
       expect(countStat('Items')).toHaveTextContent(/^729 Items$/);
@@ -465,9 +435,7 @@ describe('section: HistoryPage', () => {
 
       read.release();
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/));
       expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/);
     });
 
@@ -475,9 +443,7 @@ describe('section: HistoryPage', () => {
       server.use(http.get(HISTORY_URL, notFound));
       const { waitForLateRequests } = await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
-      );
+      await waitFor(() => expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/));
       await waitForLateRequests();
 
       expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
@@ -493,9 +459,7 @@ describe('section: HistoryPage', () => {
       const { container } = await renderPage({ follows: true });
       const { replacePage } = await renderStore(() => usePageParam());
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
-      await waitFor(() =>
-        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
-      );
+      await waitFor(() => expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/));
       const read = holdRequest({ method: 'get', url: HISTORY_URL });
 
       await replacePage(2);
@@ -508,9 +472,7 @@ describe('section: HistoryPage', () => {
 
       read.release();
 
-      await waitFor(() =>
-        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
-      );
+      await waitFor(() => expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/));
       expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
     });
 
@@ -524,9 +486,7 @@ describe('section: HistoryPage', () => {
       });
       await renderPage({ search: '?page=2' });
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/));
       expect(screen.getAllByRole('link', { name: '3' })).toHaveLength(2);
       expect(screen.queryByRole('link', { name: '4' })).toBeNull();
     });
@@ -543,9 +503,7 @@ describe('section: HistoryPage', () => {
 
       stats.release();
 
-      await waitFor(() =>
-        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
-      );
+      await waitFor(() => expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/));
       expect(countStat('Items')).toHaveTextContent(/^5,496 Items$/);
     });
 
@@ -573,40 +531,38 @@ describe('section: HistoryPage', () => {
     const SILO = { body: [SILO_PLAY_RESPONSE] };
     const HERETIC = { body: MovieActivityHistoryResponseMock };
 
-    it.each(
-      [
-        {
-          view: 'Episodes',
-          filters: 'episodes',
-          search: '',
-          url: HISTORY_SHOWS_URL,
-        },
-        {
-          view: '?episode=',
-          filters: '',
-          search: '?episode=7',
-          url: HISTORY_EPISODES_URL,
-        },
-        {
-          view: '?show=',
-          filters: 'episodes',
-          search: '?show=12',
-          url: HISTORY_SHOWS_URL,
-        },
-        {
-          view: '?season=',
-          filters: 'episodes',
-          search: '?season=3',
-          url: `${HISTORY_SEASONS_URL}/3`,
-        },
-        {
-          view: '?show= on the All path',
-          filters: '',
-          search: '?show=12',
-          url: HISTORY_SHOWS_URL,
-        },
-      ],
-    )(
+    it.each([
+      {
+        view: 'Episodes',
+        filters: 'episodes',
+        search: '',
+        url: HISTORY_SHOWS_URL,
+      },
+      {
+        view: '?episode=',
+        filters: '',
+        search: '?episode=7',
+        url: HISTORY_EPISODES_URL,
+      },
+      {
+        view: '?show=',
+        filters: 'episodes',
+        search: '?show=12',
+        url: HISTORY_SHOWS_URL,
+      },
+      {
+        view: '?season=',
+        filters: 'episodes',
+        search: '?season=3',
+        url: `${HISTORY_SEASONS_URL}/3`,
+      },
+      {
+        view: '?show= on the All path',
+        filters: '',
+        search: '?show=12',
+        url: HISTORY_SHOWS_URL,
+      },
+    ])(
       'should draw wide cards in 4, 3, 2 and 1 columns on $view, with no phone divider',
       async ({ filters, search, url }) => {
         servePaged({ url, ...SILO });
@@ -616,60 +572,55 @@ describe('section: HistoryPage', () => {
 
         const grid = posterGrid(container);
         expect(cardArtOf(container)).toEqual(['fanart']);
-        expect(screen.getByRole('link', { name: 'Silo' }))
-          .toHaveAttribute('href', '/shows/silo');
+        expect(screen.getByRole('link', { name: 'Silo' })).toHaveAttribute('href', '/shows/silo');
         expect(grid).toHaveAttribute('data-phone-divider', 'none');
         expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
       },
     );
 
-    it.each(
-      [
-        {
-          view: 'All Types',
-          filters: '',
-          search: '',
-          url: HISTORY_URL,
-          body: ActivityHistoryResponseMock,
-        },
-        {
-          view: 'Movies',
-          filters: 'movies',
-          search: '',
-          url: HISTORY_MOVIES_URL,
-          ...HERETIC,
-        },
-        {
-          view: 'Shows',
-          filters: 'shows',
-          search: '',
-          url: WATCHED_PROGRESS_URL,
-          body: SILO_PROGRESS,
-        },
-        {
-          view: '?movie=',
-          filters: '',
-          search: '?movie=7',
-          url: HISTORY_MOVIES_URL,
-          ...HERETIC,
-        },
-        {
-          view: '?movie= on the Episodes path',
-          filters: 'episodes',
-          search: '?movie=7',
-          url: HISTORY_MOVIES_URL,
-          ...HERETIC,
-        },
-      ],
-    )(
+    it.each([
+      {
+        view: 'All Types',
+        filters: '',
+        search: '',
+        url: HISTORY_URL,
+        body: ActivityHistoryResponseMock,
+      },
+      {
+        view: 'Movies',
+        filters: 'movies',
+        search: '',
+        url: HISTORY_MOVIES_URL,
+        ...HERETIC,
+      },
+      {
+        view: 'Shows',
+        filters: 'shows',
+        search: '',
+        url: WATCHED_PROGRESS_URL,
+        body: SILO_PROGRESS,
+      },
+      {
+        view: '?movie=',
+        filters: '',
+        search: '?movie=7',
+        url: HISTORY_MOVIES_URL,
+        ...HERETIC,
+      },
+      {
+        view: '?movie= on the Episodes path',
+        filters: 'episodes',
+        search: '?movie=7',
+        url: HISTORY_MOVIES_URL,
+        ...HERETIC,
+      },
+    ])(
       'should keep posters on $view, in the default columns with the phone divider',
       async ({ filters, search, url, body }) => {
         servePaged({ url, body });
         const { container } = await renderPage({ filters, search });
 
-        await waitFor(() =>
-          expect(cardArtOf(container).length).toBeGreaterThan(0)
-        );
+        await waitFor(() => expect(cardArtOf(container).length).toBeGreaterThan(0));
 
         const grid = posterGrid(container);
         expect(new Set(cardArtOf(container))).toEqual(new Set(['poster']));
@@ -689,10 +640,8 @@ describe('section: HistoryPage', () => {
       servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE], itemCount: 25 });
       await renderPage({ filters: 'episodes', search: `?show=${SHOW_ID}` });
 
-      expect(await screen.findByText('Silo', { selector: '.banner-name' }))
-        .toBeVisible();
-      expect(screen.getByText('Displaying episodes from this show'))
-        .toBeVisible();
+      expect(await screen.findByText('Silo', { selector: '.banner-name' })).toBeVisible();
+      expect(screen.getByText('Displaying episodes from this show')).toBeVisible();
       expect(typeMenu()).toHaveTextContent('Episodes');
     });
 
@@ -709,8 +658,7 @@ describe('section: HistoryPage', () => {
       });
 
       expect(posterGridCells(container)).toHaveLength(1);
-      expect(follows(screen.getByRole('heading', { name: 'History' }), name))
-        .toBe(true);
+      expect(follows(screen.getByRole('heading', { name: 'History' }), name)).toBe(true);
       expect(follows(name, day)).toBe(true);
       expect(skippedHeadings()).toEqual([]);
     });
@@ -739,10 +687,8 @@ describe('section: HistoryPage', () => {
       server.use(http.get(SHOW_URL, notFound));
       await renderPage({ filters: 'episodes', search: `?show=${SHOW_ID}` });
 
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toBeVisible();
-      expect(screen.getByText('Displaying episodes from this show'))
-        .toBeVisible();
+      expect(await screen.findByRole('button', { name: 'Retry' })).toBeVisible();
+      expect(screen.getByText('Displaying episodes from this show')).toBeVisible();
     });
 
     it('should clear the filter from the X and keep the date range', async () => {
@@ -752,35 +698,29 @@ describe('section: HistoryPage', () => {
         search: `?show=${SHOW_ID}&start_at=2026-06-07`,
       });
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Back to full history' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Back to full history' }));
 
       await waitFor(() =>
-        expect(lastReplace()).toBe(
-          `${HISTORY_PATH}/episodes?start_at=2026-06-07`,
-        )
+        expect(lastReplace()).toBe(`${HISTORY_PATH}/episodes?start_at=2026-06-07`),
       );
     });
 
-    it.each(
-      [
-        {
-          title: 'a show',
-          filters: 'episodes',
-          search: '?show=12',
-          type: 'Episodes',
-          url: `${HISTORY_PATH}/episodes`,
-        },
-        {
-          title: 'a movie',
-          filters: '',
-          search: '?movie=7',
-          type: 'Movies',
-          url: `${HISTORY_PATH}/movies`,
-        },
-      ],
-    )(
+    it.each([
+      {
+        title: 'a show',
+        filters: 'episodes',
+        search: '?show=12',
+        type: 'Episodes',
+        url: `${HISTORY_PATH}/episodes`,
+      },
+      {
+        title: 'a movie',
+        filters: '',
+        search: '?movie=7',
+        type: 'Movies',
+        url: `${HISTORY_PATH}/movies`,
+      },
+    ])(
       'should clear the filter of $title when its checked type is picked again',
       async ({ filters, search, type, url }) => {
         stubClientRects();
@@ -805,8 +745,7 @@ describe('section: HistoryPage', () => {
     });
 
     describe('the banner across reads', () => {
-      const bannerName = () =>
-        screen.queryByText('Silo', { selector: '.banner-name' });
+      const bannerName = () => screen.queryByText('Silo', { selector: '.banner-name' });
 
       const renderFollowed = () =>
         renderPage({ filters: 'episodes', follows: true, show: SHOW_ID });
@@ -819,8 +758,7 @@ describe('section: HistoryPage', () => {
           second: second.answer,
         });
         await renderFollowed();
-        expect(await screen.findByText('Silo', { selector: '.banner-name' }))
-          .toBeVisible();
+        expect(await screen.findByText('Silo', { selector: '.banner-name' })).toBeVisible();
         const image = await waitFor(() => {
           const shown = document.querySelector('.banner-image img');
           expect(shown).not.toBeNull();
@@ -842,8 +780,7 @@ describe('section: HistoryPage', () => {
         servePaged({ url: SHOW_URL, body: [SILO_PLAY_RESPONSE] });
         const other = holdRequest({ method: 'get', url: otherUrl });
         const { setShow } = await renderFollowed();
-        expect(await screen.findByText('Silo', { selector: '.banner-name' }))
-          .toBeVisible();
+        expect(await screen.findByText('Silo', { selector: '.banner-name' })).toBeVisible();
 
         await setShow(13);
         await other.requested;
@@ -856,17 +793,13 @@ describe('section: HistoryPage', () => {
         server.use(
           http.get(SHOW_URL, ({ request }) =>
             pagedResponse({
-              body: new URL(request.url).searchParams.has('start_at')
-                ? []
-                : [SILO_PLAY_RESPONSE],
-            })),
+              body: new URL(request.url).searchParams.has('start_at') ? [] : [SILO_PLAY_RESPONSE],
+            }),
+          ),
         );
         await renderFollowed();
-        expect(await screen.findByText('Silo', { selector: '.banner-name' }))
-          .toBeVisible();
-        const range = await renderStore(() =>
-          useViewParam({ start_at: ANY_VALUE })
-        );
+        expect(await screen.findByText('Silo', { selector: '.banner-name' })).toBeVisible();
+        const range = await renderStore(() => useViewParam({ start_at: ANY_VALUE }));
 
         await range.set({ start_at: '2026-06-07' });
 
@@ -874,8 +807,7 @@ describe('section: HistoryPage', () => {
         expect(bannerName()).toBeNull();
       });
 
-      const clearButton = () =>
-        screen.queryByRole('button', { name: 'Back to full history' });
+      const clearButton = () => screen.queryByRole('button', { name: 'Back to full history' });
       const gear = () => screen.getByRole('button', { name: 'Options' });
 
       it.each(REMOVALS)(
@@ -907,15 +839,12 @@ describe('section: HistoryPage', () => {
     it('should read a new type when the route changes it', async () => {
       const { container, rerender } = await renderPage();
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
-      await waitFor(() =>
-        expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/)
-      );
+      await waitFor(() => expect(countStat('Plays')).toHaveTextContent(/^6,100 Plays$/));
 
       await rerender({ filters: 'movies' });
 
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
-      expect(screen.getByRole('button', { name: 'Type: Movies' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Type: Movies' })).toBeInTheDocument();
       expect(countStat('Plays')).toHaveTextContent(/^900 Plays$/);
     });
 
@@ -928,32 +857,19 @@ describe('section: HistoryPage', () => {
 
       await replacePage(2);
 
-      await waitFor(() =>
-        expect(searches.map((search) => search.get('page')))
-          .toEqual(['1', '2'])
-      );
+      await waitFor(() => expect(searches.map((search) => search.get('page'))).toEqual(['1', '2']));
     });
 
-    it.each(
-      [
-        { search: '?genres=drama', param: 'genres', value: 'drama' },
-        { search: '?start_at=2025-01-01', param: 'start_at' },
-      ],
-    )(
-      'should carry $param into the read',
-      async ({ search, param, value }) => {
-        const searches = recordSearches(
-          HISTORY_URL,
-          ActivityHistoryResponseMock,
-        );
-        await renderPage({ search });
+    it.each([
+      { search: '?genres=drama', param: 'genres', value: 'drama' },
+      { search: '?start_at=2025-01-01', param: 'start_at' },
+    ])('should carry $param into the read', async ({ search, param, value }) => {
+      const searches = recordSearches(HISTORY_URL, ActivityHistoryResponseMock);
+      await renderPage({ search });
 
-        await waitFor(() => expect(searches).toHaveLength(1));
-        expect(searches.at(0)?.get(param)).toEqual(
-          value ?? expect.any(String),
-        );
-      },
-    );
+      await waitFor(() => expect(searches).toHaveLength(1));
+      expect(searches.at(0)?.get(param)).toEqual(value ?? expect.any(String));
+    });
 
     it('should replace a page past the last with the last page', async () => {
       servePaged({

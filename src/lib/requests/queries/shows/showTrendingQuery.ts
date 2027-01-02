@@ -11,10 +11,7 @@ export const TrendingShowSchema = ShowEntrySchema.extend({
 });
 export type TrendingShow = z.infer<typeof TrendingShowSchema>;
 
-function mapToTrendingShow({
-  watchers,
-  show,
-}: ShowTrendingResponse): TrendingShow {
+function mapToTrendingShow({ watchers, show }: ShowTrendingResponse): TrendingShow {
   return {
     watchers,
     ...mapToShowEntry(show),

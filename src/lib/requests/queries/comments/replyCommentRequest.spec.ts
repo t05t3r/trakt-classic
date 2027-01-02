@@ -6,8 +6,7 @@ const BODY = { comment: 'I could not agree more.', spoiler: false };
 
 describeCommentWriteRequest({
   name: 'replyCommentRequest',
-  request: (options) =>
-    replyCommentRequest({ id: 1001, body: BODY, ...options }),
+  request: (options) => replyCommentRequest({ id: 1001, body: BODY, ...options }),
   method: 'post',
   url: COMMENT_REPLIES_URL,
   status: 201,

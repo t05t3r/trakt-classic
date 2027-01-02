@@ -3,9 +3,10 @@ type EarliestReleaseDateParams = {
   released: Date;
 };
 
-export function toEarliestReleaseDate(
-  { earliestRelease, released }: EarliestReleaseDateParams,
-): Date {
+export function toEarliestReleaseDate({
+  earliestRelease,
+  released,
+}: EarliestReleaseDateParams): Date {
   if (earliestRelease == null) return released;
 
   return earliestRelease < released ? earliestRelease : released;

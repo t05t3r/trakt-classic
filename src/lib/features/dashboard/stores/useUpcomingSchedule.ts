@@ -12,9 +12,7 @@ import { toScheduleDays } from '../_internal/toScheduleDays.ts';
 const WINDOW_DAYS = 21;
 
 // The clock is read once, so the window and its days hold still until the page remounts.
-export function useUpcomingSchedule(): Observable<
-  SectionStatus<ReadonlyArray<ScheduleDay>>
-> {
+export function useUpcomingSchedule(): Observable<SectionStatus<ReadonlyArray<ScheduleDay>>> {
   const today = new Date();
   // East of UTC, today's early entries fall on yesterday's UTC date.
   const start = subtractDays(today, 1);
@@ -30,10 +28,9 @@ export function useUpcomingSchedule(): Observable<
     map((result) =>
       toSectionStatus({
         result,
-        select: (entries) =>
-          toScheduleDays({ entries, today, start, days: WINDOW_DAYS }),
+        select: (entries) => toScheduleDays({ entries, today, start, days: WINDOW_DAYS }),
         isEmpty,
-      })
+      }),
     ),
   );
 }

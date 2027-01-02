@@ -19,13 +19,15 @@ const PERIODS: ReadonlyArray<CreditPeriod> = [
 ];
 const UNKNOWN = PERIODS.map((period) => ({ ...period, watched: undefined }));
 
-function renderPeriods(
-  { periods = PERIODS, selected = '', hasHints = true }: {
-    periods?: ReadonlyArray<CreditPeriod>;
-    selected?: string;
-    hasHints?: boolean;
-  } = {},
-) {
+function renderPeriods({
+  periods = PERIODS,
+  selected = '',
+  hasHints = true,
+}: {
+  periods?: ReadonlyArray<CreditPeriod>;
+  selected?: string;
+  hasHints?: boolean;
+} = {}) {
   const onPress = vi.fn();
   const { container } = renderComponent(CreditPeriods, {
     props: { periods, selected, hasHints, onPress },
@@ -37,8 +39,7 @@ function renderPeriods(
 const row = (name: RegExp) => screen.getByRole('button', { name });
 
 const shareOf = (element: HTMLElement, name: string) =>
-  assertDefined(element.querySelector<HTMLElement>('.period-track')).style
-    .getPropertyValue(name);
+  assertDefined(element.querySelector<HTMLElement>('.period-track')).style.getPropertyValue(name);
 
 describe('component: CreditPeriods', () => {
   beforeEach(() => {
@@ -70,8 +71,9 @@ describe('component: CreditPeriods', () => {
     expect(shareOf(first, '--period-share')).toBe('0.25');
     expect(shareOf(first, '--period-watched-share')).toBe(String(1 / 44));
     expect(shareOf(row(/^2020/), '--period-share')).toBe('1');
-    expect(first.style.getPropertyValue('--period-color'))
-      .toBe('var(--person-color-period-light-blue)');
+    expect(first.style.getPropertyValue('--period-color')).toBe(
+      'var(--person-color-period-light-blue)',
+    );
   });
 
   it('should leave the watched part out while the watch history is not known', () => {
@@ -89,8 +91,7 @@ describe('component: CreditPeriods', () => {
   it('should press the selected period alone', () => {
     renderPeriods({ selected: '2020' });
 
-    expect(screen.getAllByRole('button', { pressed: true }))
-      .toEqual([row(/^2020/)]);
+    expect(screen.getAllByRole('button', { pressed: true })).toEqual([row(/^2020/)]);
     expect(screen.getAllByRole('button', { pressed: false })).toHaveLength(2);
   });
 
@@ -119,8 +120,7 @@ describe('component: CreditPeriods', () => {
   it('should say the role the person is best known for on a hover', async () => {
     renderPeriods();
 
-    expect(await hoverTooltipLines(row(/^2025/)))
-      .toEqual(['Best known for Odysseus']);
+    expect(await hoverTooltipLines(row(/^2025/))).toEqual(['Best known for Odysseus']);
   });
 
   it("should open the tooltip on the keyboard's focus too", async () => {
@@ -130,8 +130,7 @@ describe('component: CreditPeriods', () => {
     await userEvent.tab();
 
     await waitFor(() =>
-      expect(tooltipOf(row(/^2025/)))
-        .toHaveTextContent('Best known for Odysseus')
+      expect(tooltipOf(row(/^2025/))).toHaveTextContent('Best known for Odysseus'),
     );
   });
 

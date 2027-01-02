@@ -10,9 +10,8 @@ const seasonKey = (index: number) => {
 };
 
 const episodeId = (number: number) =>
-  assertDefined(
-    ShowSiloSeasonEpisodesResponseMock.find((entry) => entry.number === number),
-  ).ids.trakt;
+  assertDefined(ShowSiloSeasonEpisodesResponseMock.find((entry) => entry.number === number)).ids
+    .trakt;
 
 // The activity history's play of Silo 1x01.
 const episodePlay = assertDefined(

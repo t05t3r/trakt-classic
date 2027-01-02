@@ -8,9 +8,7 @@ type CreateAuthContextParams = {
   logout: () => void;
 };
 
-export function createAuthContext(
-  { isAuthorized, logout }: CreateAuthContextParams,
-): AuthContext {
+export function createAuthContext({ isAuthorized, logout }: CreateAuthContextParams): AuthContext {
   const context = { isAuthorized: new BehaviorSubject(isAuthorized), logout };
   return setContext(AUTH_CONTEXT_KEY, context);
 }

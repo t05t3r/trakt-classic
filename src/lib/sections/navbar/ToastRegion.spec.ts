@@ -13,8 +13,7 @@ const notifyAll = async (...messages: ReadonlyArray<string>) => {
   await tick();
 };
 
-const dismissButtons = () =>
-  screen.queryAllByRole('button', { name: 'Dismiss' });
+const dismissButtons = () => screen.queryAllByRole('button', { name: 'Dismiss' });
 
 const focusStrip = (index: number) => {
   const button = dismissButtons().at(index);
@@ -46,9 +45,7 @@ describe('section: ToastRegion', () => {
   it('should announce only the added strip, not the whole region', () => {
     render(ToastRegion);
 
-    expect(screen.getByRole('status').getAttribute('aria-atomic')).toBe(
-      'false',
-    );
+    expect(screen.getByRole('status').getAttribute('aria-atomic')).toBe('false');
   });
 
   it('should render one strip per toast, newest first', async () => {
@@ -68,10 +65,7 @@ describe('section: ToastRegion', () => {
     notify('Copied.', 'success');
     await tick();
 
-    expect(toastTexts(toastTone)).toEqual([
-      'success',
-      'error',
-    ]);
+    expect(toastTexts(toastTone)).toEqual(['success', 'error']);
   });
 
   it('should add no strip and announce nothing for a message already showing', async () => {

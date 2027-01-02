@@ -11,10 +11,9 @@ import type { RowsResponse } from '#lib/requests/models/RowsResponse.ts';
 import { DISCOVER_PAGE_SIZE } from '#lib/utils/DISCOVER_PAGE_SIZE.ts';
 import type { ZodType } from 'zod';
 
-export type DiscoverListParams =
-  & Pick<PaginationParams, 'page'>
-  & ApiParams
-  & Pick<FilterParams, 'filter'>;
+export type DiscoverListParams = Pick<PaginationParams, 'page'> &
+  ApiParams &
+  Pick<FilterParams, 'filter'>;
 
 function toDiscoverListQuery({ page, filter }: DiscoverListParams) {
   return {
@@ -36,9 +35,7 @@ type DefineDiscoverListQueryProps<TRow, TEntry, TParams> = {
   invalidations: ReadonlyArray<InvalidateActionOptions>;
   ttl: number;
   dependencies?: (params: TParams) => Dependency[];
-  route: (
-    props: DiscoverListRouteProps<TParams>,
-  ) => Promise<RowsResponse<TRow>>;
+  route: (props: DiscoverListRouteProps<TParams>) => Promise<RowsResponse<TRow>>;
   mapEntry: (row: TRow) => TEntry;
   entrySchema: ZodType<TEntry>;
 };
@@ -47,17 +44,15 @@ export function defineDiscoverListQuery<
   TRow,
   TEntry,
   TParams extends DiscoverListParams = DiscoverListParams,
->(
-  {
-    key,
-    invalidations,
-    ttl,
-    dependencies = () => [],
-    route,
-    mapEntry,
-    entrySchema,
-  }: DefineDiscoverListQueryProps<TRow, TEntry, TParams>,
-) {
+>({
+  key,
+  invalidations,
+  ttl,
+  dependencies = () => [],
+  route,
+  mapEntry,
+  entrySchema,
+}: DefineDiscoverListQueryProps<TRow, TEntry, TParams>) {
   return defineInfiniteQuery({
     key,
     invalidations,

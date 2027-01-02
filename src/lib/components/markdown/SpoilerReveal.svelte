@@ -5,8 +5,7 @@
   import { tick, untrack } from 'svelte';
   import type { SpoilerRevealProps } from './SpoilerRevealProps.ts';
 
-  const { children, display, revealed = false, onreveal }: SpoilerRevealProps =
-    $props();
+  const { children, display, revealed = false, onreveal }: SpoilerRevealProps = $props();
 
   const tag = $derived(display === 'inline' ? 'span' : 'div');
 

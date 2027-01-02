@@ -14,8 +14,7 @@ const failed = (retry: () => void): SectionStatus<never> => ({
 
 describe('toFailedStatus', () => {
   it('should read no failure when no read failed', () => {
-    expect(toFailedStatus([LOADING_STATUS, EMPTY_STATUS, READY]))
-      .toBeUndefined();
+    expect(toFailedStatus([LOADING_STATUS, EMPTY_STATUS, READY])).toBeUndefined();
   });
 
   it('should read no failure for no reads', () => {
@@ -43,10 +42,7 @@ describe('toFailedStatus', () => {
   });
 
   it('should name the rate limit when any failed read was rate-limited', () => {
-    const status = toFailedStatus([
-      failed(vi.fn()),
-      RATE_LIMITED_STATUS,
-    ]);
+    const status = toFailedStatus([failed(vi.fn()), RATE_LIMITED_STATUS]);
 
     expect(status).toStrictEqual({
       kind: 'error',

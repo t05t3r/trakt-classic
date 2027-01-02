@@ -5,13 +5,14 @@ type AddToWatchlistParams = {
   body: WatchlistRequest;
 } & ApiParams;
 
-export function addToWatchlistRequest(
-  { body, fetch, onResponse, signal }: AddToWatchlistParams,
-): Promise<void> {
+export function addToWatchlistRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: AddToWatchlistParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .watchlist
-    .add({
+    .sync.watchlist.add({
       body,
     })
     .then(() => undefined);

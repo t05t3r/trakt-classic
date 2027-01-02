@@ -8,10 +8,7 @@ import { toPlayMinutes } from '#lib/features/history/toPlayMinutes.ts';
 import type { ActivityHistory } from '#lib/requests/queries/users/activityHistoryQuery.ts';
 import type { EpisodeActivityHistory } from '#lib/requests/queries/users/episodeActivityHistoryQuery.ts';
 import type { MovieActivityHistory } from '#lib/requests/queries/users/movieActivityHistoryQuery.ts';
-import {
-  bucketByWindowDay,
-  type WindowDay,
-} from '#lib/utils/date/bucketByWindowDay.ts';
+import { bucketByWindowDay, type WindowDay } from '#lib/utils/date/bucketByWindowDay.ts';
 import { sum } from '#lib/utils/number/sum.ts';
 
 type AggregateLast30DaysParams = {
@@ -29,13 +26,9 @@ function sumMinutes(plays: ReadonlyArray<ActivityHistory>): number {
 const isEpisodePlay = (play: ActivityHistory): play is EpisodeActivityHistory =>
   play.type === 'episode';
 
-const isMoviePlay = (play: ActivityHistory): play is MovieActivityHistory =>
-  play.type === 'movie';
+const isMoviePlay = (play: ActivityHistory): play is MovieActivityHistory => play.type === 'movie';
 
-function countPlays<P>(
-  plays: ReadonlyArray<P>,
-  idOf: (play: P) => number,
-): PlayCount {
+function countPlays<P>(plays: ReadonlyArray<P>, idOf: (play: P) => number): PlayCount {
   return { distinct: new Set(plays.map(idOf)).size, plays: plays.length };
 }
 
@@ -48,9 +41,7 @@ const countShows = (plays: ReadonlyArray<ActivityHistory>) =>
 const countMovies = (plays: ReadonlyArray<ActivityHistory>) =>
   countPlays(plays.filter(isMoviePlay), ({ movie }) => movie.id);
 
-function toDay(
-  { key, date, items: plays }: WindowDay<ActivityHistory>,
-): Last30Day {
+function toDay({ key, date, items: plays }: WindowDay<ActivityHistory>): Last30Day {
   return {
     key,
     date,
@@ -74,12 +65,8 @@ function byTagsThenSlug(a: GenreTags, b: GenreTags): number {
   return b.plays.length - a.plays.length || a.slug.localeCompare(b.slug);
 }
 
-function toGenres(
-  plays: ReadonlyArray<ActivityHistory>,
-): ReadonlyArray<GenreShare> {
-  const tags = plays.flatMap((play) =>
-    genresOf(play).map((slug) => ({ slug, play }))
-  );
+function toGenres(plays: ReadonlyArray<ActivityHistory>): ReadonlyArray<GenreShare> {
+  const tags = plays.flatMap((play) => genresOf(play).map((slug) => ({ slug, play })));
   const bySlug = Map.groupBy(tags, ({ slug }) => slug);
 
   return [...bySlug]
@@ -95,9 +82,11 @@ function toGenres(
     }));
 }
 
-export function aggregateLast30Days(
-  { entries, start, days }: AggregateLast30DaysParams,
-): Omit<Last30Days, 'now'> {
+export function aggregateLast30Days({
+  entries,
+  start,
+  days,
+}: AggregateLast30DaysParams): Omit<Last30Days, 'now'> {
   const windowDays = bucketByWindowDay({
     items: entries,
     dayOf: (play) => play.watchedAt,

@@ -1,11 +1,7 @@
-export function buildParamString(
-  params: Record<string, string | number | boolean | Nil>,
-): string {
-  const values = Object
-    .entries(params)
-    .filter(
-      ([_, value]) => value !== undefined && value !== null,
-    );
+export function buildParamString(params: Record<string, string | number | boolean | Nil>): string {
+  const values = Object.entries(params).filter(
+    ([_, value]) => value !== undefined && value !== null,
+  );
 
   if (!values.length) {
     return '';

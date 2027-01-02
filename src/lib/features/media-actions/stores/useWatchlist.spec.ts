@@ -93,15 +93,8 @@ describe('store: useWatchlist', () => {
 
     const requests = await captureRequests(() => add());
 
-    expect(inFlight).toEqual([
-      showIdsBody(DEVS.id),
-      true,
-      true,
-    ]);
-    expect(requests).toEqual([
-      'POST /sync/watchlist',
-      'GET /sync/watchlist/all/rank/asc',
-    ]);
+    expect(inFlight).toEqual([showIdsBody(DEVS.id), true, true]);
+    expect(requests).toEqual(['POST /sync/watchlist', 'GET /sync/watchlist/all/rank/asc']);
     expect(await firstValueFrom(isUpdating)).toBe(false);
   });
 
@@ -110,15 +103,17 @@ describe('store: useWatchlist', () => {
     const states = collectDistinctStates(isWatchlisted);
     const secondPage = holdResponse(() =>
       pagedResponse({
-        body: [{
-          type: 'show',
-          show: ShowDevsResponseMock,
-          rank: 5,
-          listed_at: '2024-01-05T12:00:00.000Z',
-        }],
+        body: [
+          {
+            type: 'show',
+            show: ShowDevsResponseMock,
+            rank: 5,
+            listed_at: '2024-01-05T12:00:00.000Z',
+          },
+        ],
         page: 2,
         pageCount: 2,
-      })
+      }),
     );
     serveTwoPages({
       url: WATCHLIST_URL,
@@ -144,10 +139,7 @@ describe('store: useWatchlist', () => {
 
     await remove();
 
-    expect(inFlight).toEqual([
-      { movies: [{ ids: { trakt: MATRIX.id } }] },
-      false,
-    ]);
+    expect(inFlight).toEqual([{ movies: [{ ids: { trakt: MATRIX.id } }] }, false]);
   });
 
   it('should add an episode with an episode body', async () => {
@@ -157,10 +149,7 @@ describe('store: useWatchlist', () => {
     const requests = await captureRequests(() => add());
 
     expect(bodies).toEqual([{ episodes: [{ ids: { trakt: 999_999 } }] }]);
-    expect(requests).toEqual([
-      'POST /sync/watchlist',
-      'GET /sync/watchlist/all/rank/asc',
-    ]);
+    expect(requests).toEqual(['POST /sync/watchlist', 'GET /sync/watchlist/all/rank/asc']);
   });
 
   it('should add a season with a season body', async () => {
@@ -170,19 +159,11 @@ describe('store: useWatchlist', () => {
     const requests = await captureRequests(() => add());
 
     expect(bodies).toEqual([{ seasons: [{ ids: { trakt: 999_998 } }] }]);
-    expect(requests).toEqual([
-      'POST /sync/watchlist',
-      'GET /sync/watchlist/all/rank/asc',
-    ]);
+    expect(requests).toEqual(['POST /sync/watchlist', 'GET /sync/watchlist/all/rank/asc']);
   });
 
   it('should roll back and show the error toast when the request fails', async () => {
-    server.use(
-      http.post(
-        SYNC_WATCHLIST_REMOVE_URL,
-        () => new HttpResponse(null, { status: 500 }),
-      ),
-    );
+    server.use(http.post(SYNC_WATCHLIST_REMOVE_URL, () => new HttpResponse(null, { status: 500 })));
     const { remove, isWatchlisted, isUpdating } = await renderBound(MATRIX);
 
     await remove();
@@ -232,9 +213,7 @@ describe('store: useWatchlist', () => {
       onTestFinished(() => bound.unsubscribe());
       await firstValueFrom(watchlist.pipe(filter(Boolean)));
       const states = collectDistinctStates(matrix.isWatchlisted);
-      const secondPage = holdResponse(() =>
-        pagedResponse({ body: [], page: 2, pageCount: 2 })
-      );
+      const secondPage = holdResponse(() => pagedResponse({ body: [], page: 2, pageCount: 2 }));
       serveTwoPages({
         url: WATCHLIST_URL,
         first: WatchlistAllResponseMock,

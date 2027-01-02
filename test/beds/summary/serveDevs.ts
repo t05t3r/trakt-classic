@@ -9,9 +9,8 @@ import { http, HttpResponse } from 'msw';
 export function serveDevs(seasons: SeasonsResponse): void {
   server.use(
     http.get(`${DEVS_SUMMARY_URL}/seasons`, () => HttpResponse.json(seasons)),
-    http.get(
-      `${DEVS_SUMMARY_URL}/seasons/1`,
-      () => HttpResponse.json(ShowDevsSeasonEpisodesResponseMock),
+    http.get(`${DEVS_SUMMARY_URL}/seasons/1`, () =>
+      HttpResponse.json(ShowDevsSeasonEpisodesResponseMock),
     ),
     http.get(`${DEVS_SUMMARY_URL}*`, notFound),
   );

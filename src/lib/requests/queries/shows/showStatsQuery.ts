@@ -9,22 +9,16 @@ type ShowStatsParams = {
   slug: string;
 } & ApiParams;
 
-const showStatsRequest = (
-  { fetch, slug }: ShowStatsParams,
-) =>
-  api({ fetch })
-    .shows
-    .stats({
-      params: {
-        id: slug,
-      },
-    });
+const showStatsRequest = ({ fetch, slug }: ShowStatsParams) =>
+  api({ fetch }).shows.stats({
+    params: {
+      id: slug,
+    },
+  });
 
 export const showStatsQuery = defineQuery({
   key: 'showStats',
-  invalidations: (
-    { slug },
-  ) => [InvalidateAction.Commented({ type: 'show', slug })],
+  invalidations: ({ slug }) => [InvalidateAction.Commented({ type: 'show', slug })],
   dependencies: (params) => [params.slug],
   request: showStatsRequest,
   mapper: (response) => mapToMediaStats(response.body),

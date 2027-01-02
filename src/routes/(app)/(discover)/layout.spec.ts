@@ -30,66 +30,92 @@ describe('load: discover layout', () => {
     expect(ssr).toBe(false);
   });
 
-  it.each(
+  it.each([
+    ['/(app)/(discover)/shows/trending', { type: 'show', kind: 'trending' }],
+    ['/(app)/(discover)/shows/popular', { type: 'show', kind: 'popular' }],
     [
-      ['/(app)/(discover)/shows/trending', { type: 'show', kind: 'trending' }],
-      ['/(app)/(discover)/shows/popular', { type: 'show', kind: 'popular' }],
-      ['/(app)/(discover)/shows/anticipated', {
+      '/(app)/(discover)/shows/anticipated',
+      {
         type: 'show',
         kind: 'anticipated',
-      }],
-      ['/(app)/(discover)/movies/trending', {
+      },
+    ],
+    [
+      '/(app)/(discover)/movies/trending',
+      {
         type: 'movie',
         kind: 'trending',
-      }],
-      ['/(app)/(discover)/movies/popular', { type: 'movie', kind: 'popular' }],
-      ['/(app)/(discover)/movies/anticipated', {
+      },
+    ],
+    ['/(app)/(discover)/movies/popular', { type: 'movie', kind: 'popular' }],
+    [
+      '/(app)/(discover)/movies/anticipated',
+      {
         type: 'movie',
         kind: 'anticipated',
-      }],
-      ['/(app)/(discover)/shows/recommendations', {
+      },
+    ],
+    [
+      '/(app)/(discover)/shows/recommendations',
+      {
         type: 'show',
         kind: 'recommendations',
-      }],
-      ['/(app)/(discover)/movies/recommendations', {
+      },
+    ],
+    [
+      '/(app)/(discover)/movies/recommendations',
+      {
         type: 'movie',
         kind: 'recommendations',
-      }],
-      ['/(app)/(discover)/movies/boxoffice', {
+      },
+    ],
+    [
+      '/(app)/(discover)/movies/boxoffice',
+      {
         type: 'movie',
         kind: 'boxoffice',
-      }],
-    ] as const,
-  )('should read %s as the view %j', async (routeId, view) => {
+      },
+    ],
+  ] as const)('should read %s as the view %j', async (routeId, view) => {
     const { event } = mockLoadEvent({ load, params: {}, routeId });
 
     expect(await load(event)).toEqual({ view });
   });
 
-  it.each(
+  it.each([
     [
-      ['/(app)/(discover)/shows/watched/[period=discoverPeriod]', {
+      '/(app)/(discover)/shows/watched/[period=discoverPeriod]',
+      {
         type: 'show',
         kind: 'watched',
         period: 'daily',
-      }],
-      ['/(app)/(discover)/shows/favorited/[period=discoverPeriod]', {
+      },
+    ],
+    [
+      '/(app)/(discover)/shows/favorited/[period=discoverPeriod]',
+      {
         type: 'show',
         kind: 'favorited',
         period: 'weekly',
-      }],
-      ['/(app)/(discover)/movies/watched/[period=discoverPeriod]', {
+      },
+    ],
+    [
+      '/(app)/(discover)/movies/watched/[period=discoverPeriod]',
+      {
         type: 'movie',
         kind: 'watched',
         period: 'monthly',
-      }],
-      ['/(app)/(discover)/movies/favorited/[period=discoverPeriod]', {
+      },
+    ],
+    [
+      '/(app)/(discover)/movies/favorited/[period=discoverPeriod]',
+      {
         type: 'movie',
         kind: 'favorited',
         period: 'all',
-      }],
-    ] as const,
-  )('should read %s as the view %j', async (routeId, view) => {
+      },
+    ],
+  ] as const)('should read %s as the view %j', async (routeId, view) => {
     const { event } = mockLoadEvent({
       load,
       params: { period: view.period },
@@ -116,9 +142,7 @@ describe('component: discover layout', () => {
       props: propsFor({ type: 'movie', kind: 'trending' }),
     });
     const page = assertDefined(container.querySelector('.trakt-sidenav-frame'));
-    const glyph = assertDefined(
-      container.querySelector<SVGElement>('svg.glyph'),
-    );
+    const glyph = assertDefined(container.querySelector<SVGElement>('svg.glyph'));
 
     expect(follows(page, glyph)).toBe(true);
     expect(page).not.toContainElement(glyph);
@@ -142,9 +166,7 @@ describe('component: discover layout', () => {
     });
     const heading = screen.getByRole('heading', { level: 1 });
 
-    await rerender(
-      propsFor({ type: 'show', kind: 'favorited', period: 'monthly' }),
-    );
+    await rerender(propsFor({ type: 'show', kind: 'favorited', period: 'monthly' }));
 
     expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
@@ -152,36 +174,32 @@ describe('component: discover layout', () => {
     );
   });
 
-  it.each(
-    [
-      {
-        view: { type: 'show', kind: 'recommendations' },
-        page: 'recommendations',
-        line: RECOMMENDATIONS_LINE,
-        title: 'Recommended shows',
-      },
-      {
-        view: { type: 'movie', kind: 'recommendations' },
-        page: 'recommendations',
-        line: RECOMMENDATIONS_LINE,
-        title: 'Recommended movies',
-      },
-      {
-        view: { type: 'movie', kind: 'boxoffice' },
-        page: 'box office',
-        line: BOX_OFFICE_LINE,
-        title: 'Weekend Box Office',
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      view: { type: 'show', kind: 'recommendations' },
+      page: 'recommendations',
+      line: RECOMMENDATIONS_LINE,
+      title: 'Recommended shows',
+    },
+    {
+      view: { type: 'movie', kind: 'recommendations' },
+      page: 'recommendations',
+      line: RECOMMENDATIONS_LINE,
+      title: 'Recommended movies',
+    },
+    {
+      view: { type: 'movie', kind: 'boxoffice' },
+      page: 'box office',
+      line: BOX_OFFICE_LINE,
+      title: 'Weekend Box Office',
+    },
+  ] as const)(
     'should mount the $page page once for the $view.type $view.kind',
     ({ view, line, title }) => {
       renderComponent(DiscoverLayout, { props: propsFor(view) });
 
       expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-        line,
-      );
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(line);
       expect(document.title).toBe(`${title} · Trakt Classic`);
     },
   );
@@ -206,8 +224,6 @@ describe('component: discover layout', () => {
     await rerender(propsFor({ type: 'movie', kind: 'recommendations' }));
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      RECOMMENDATIONS_LINE,
-    );
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(RECOMMENDATIONS_LINE);
   });
 });

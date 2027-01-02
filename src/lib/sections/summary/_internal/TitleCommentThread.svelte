@@ -19,8 +19,16 @@
   import { onDestroy } from 'svelte';
   import type { TitleCommentThreadProps } from './TitleCommentThreadProps.ts';
 
-  const { address, total, progress, comment, currentId, info, media, href }:
-    TitleCommentThreadProps = $props();
+  const {
+    address,
+    total,
+    progress,
+    comment,
+    currentId,
+    info,
+    media,
+    href,
+  }: TitleCommentThreadProps = $props();
 
   createCommentForms();
   const facts = useCommentFacts({
@@ -63,8 +71,7 @@
 
   let releaseReply = NOOP_FN;
 
-  const findLinkedReply = () =>
-    thread?.querySelector('article[aria-current="true"]');
+  const findLinkedReply = () => thread?.querySelector('article[aria-current="true"]');
 
   // A frame later: a reload restores its scroll right after its navigation, which would end the hold.
   const holdReply = () => {
@@ -86,9 +93,9 @@
 {#snippet content()}
   <div class="trakt-title-comment-thread" bind:this={thread} {@attach track}>
     <StatusFrame
-      status={isTopDeleted
-      ? LOADING_STATUS
-      : withCommentFacts({ kind: 'ready', data: comment }, $facts)}
+      status={
+        isTopDeleted ? LOADING_STATUS : withCommentFacts({ kind: 'ready', data: comment }, $facts)
+      }
     >
       {#snippet empty()}{/snippet}
       {#snippet children({ shown, facts })}

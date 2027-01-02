@@ -42,9 +42,7 @@ describe('buildParamString', () => {
       ignore_watchlisted: true,
     };
 
-    expect(buildParamString(params)).toBe(
-      '?ignore_watched=false&ignore_watchlisted=true',
-    );
+    expect(buildParamString(params)).toBe('?ignore_watched=false&ignore_watchlisted=true');
   });
 
   it('should return empty string if all values are undefined or null', () => {

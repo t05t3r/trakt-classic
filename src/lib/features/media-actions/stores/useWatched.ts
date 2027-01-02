@@ -34,10 +34,7 @@ import {
 } from 'rxjs';
 import { overlapsTarget } from '../_internal/overlapsTarget.ts';
 import { pendingOverrides } from '../_internal/pendingOverrides.ts';
-import {
-  type OptimisticWrite,
-  useOptimisticWrite,
-} from '../_internal/useOptimisticWrite.ts';
+import { type OptimisticWrite, useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { useWatchedState } from './useWatchedState.ts';
 
 type ArrayOrSingle<T> = T | T[];
@@ -50,22 +47,23 @@ type WatchedSeasons = Extract<ExtendedMediaStoreProps, { type: 'season' }> & {
 export type WatchedStoreProps =
   | { type: 'movie'; media: ArrayOrSingle<WatchedMedia> }
   | {
-    type: 'episode';
-    media: ArrayOrSingle<WatchedMedia & { season: number; number: number }>;
-    show: { id: number; title: string };
-  }
+      type: 'episode';
+      media: ArrayOrSingle<WatchedMedia & { season: number; number: number }>;
+      show: { id: number; title: string };
+    }
   | { type: 'show'; media: ArrayOrSingle<WatchedShow> }
   | WatchedSeasons;
 
 type ShowProgress = { id: number; progress: ShowProgressDetail };
 
 // Episode numbers only, so each takes the add's watched_at.
-function toRemainingSeasons(
-  { seasons, numbers }: {
-    seasons: ReadonlyArray<SeasonProgress>;
-    numbers: ReadonlyArray<number> | undefined;
-  },
-) {
+function toRemainingSeasons({
+  seasons,
+  numbers,
+}: {
+  seasons: ReadonlyArray<SeasonProgress>;
+  numbers: ReadonlyArray<number> | undefined;
+}) {
   return seasons
     .filter(({ number }) => numbers?.includes(number) ?? true)
     .map(({ number, episodes }) => ({
@@ -77,10 +75,7 @@ function toRemainingSeasons(
     .filter(({ episodes }) => episodes.length > 0);
 }
 
-async function whileFlagged<T>(
-  flag: BehaviorSubject<boolean>,
-  task: () => Promise<T>,
-): Promise<T> {
+async function whileFlagged<T>(flag: BehaviorSubject<boolean>, task: () => Promise<T>): Promise<T> {
   flag.next(true);
   try {
     return await task();
@@ -92,10 +87,7 @@ async function whileFlagged<T>(
 // No query lists the season token; the episode token refetches the shows history and progress.
 function toInvalidation({ type }: WatchedStoreProps) {
   return type === 'season'
-    ? [
-      InvalidateAction.MarkAsWatched('season'),
-      InvalidateAction.MarkAsWatched('episode'),
-    ]
+    ? [InvalidateAction.MarkAsWatched('season'), InvalidateAction.MarkAsWatched('episode')]
     : InvalidateAction.MarkAsWatched(type);
 }
 
@@ -106,13 +98,14 @@ export function useWatched(props: WatchedStoreProps) {
   // The reader's media carry ids only; the title and the progress read need their names and slugs.
   const media = props.type === 'season' ? [] : [props.media].flat();
   // A season's progress is its show's.
-  const progressShows = props.type === 'season'
-    ? [props.show]
-    : media.flatMap((item) => 'slug' in item ? [item] : []);
-  const title = props.type === 'season'
-    ? seasons.map(({ number }) => seasonLabel(number, props.show.title))
-      .join(', ')
-    : media.map((item) => item.title).join(', ');
+  const progressShows =
+    props.type === 'season'
+      ? [props.show]
+      : media.flatMap((item) => ('slug' in item ? [item] : []));
+  const title =
+    props.type === 'season'
+      ? seasons.map(({ number }) => seasonLabel(number, props.show.title)).join(', ')
+      : media.map((item) => item.title).join(', ');
   const invalidation = toInvalidation(props);
 
   const { history } = useUser();
@@ -123,18 +116,12 @@ export function useWatched(props: WatchedStoreProps) {
   const isReadingProgress = new BehaviorSubject(false);
   // Apart from the Target's overrides: a Play's write flips no Target, and only this card goes pending.
   const isRemovingPlay = new BehaviorSubject(false);
-  const isUpdating = combineLatest([
-    reads.isUpdating,
-    isReadingProgress,
-    isRemovingPlay,
-  ]).pipe(
+  const isUpdating = combineLatest([reads.isUpdating, isReadingProgress, isRemovingPlay]).pipe(
     map(($updating) => $updating.some(Boolean)),
     distinctUntilChanged(),
   );
 
-  const fetchProgress = async (): Promise<
-    ReadonlyArray<ShowProgress> | null
-  > => {
+  const fetchProgress = async (): Promise<ReadonlyArray<ShowProgress> | null> => {
     try {
       const entries = await Promise.all(
         progressShows.map(async ({ id, slug }) => ({
@@ -143,9 +130,7 @@ export function useWatched(props: WatchedStoreProps) {
           progress: await fetch(showProgressQuery({ slug, hidden: true })),
         })),
       );
-      const known = entries.flatMap(({ id, progress }) =>
-        progress ? [{ id, progress }] : []
-      );
+      const known = entries.flatMap(({ id, progress }) => (progress ? [{ id, progress }] : []));
 
       return known.length === entries.length ? known : null;
     } catch {
@@ -163,14 +148,13 @@ export function useWatched(props: WatchedStoreProps) {
 
   const notifyFailed = () => notify(m.error_text_write_failed());
 
-  const notifyHistoryChanged = () =>
-    notify(m.error_text_write_history_changed());
+  const notifyHistoryChanged = () => notify(m.error_text_write_history_changed());
 
   // The override clears once the history reads every refetched page settled, or not known after a failure.
   const isPending = () => firstValueFrom(reads.isUpdating);
 
   // Without a known history a Target may read unwatched while watched; an add posts another play.
-  const isHistoryKnown = async () => await firstValueFrom(history) !== null;
+  const isHistoryKnown = async () => (await firstValueFrom(history)) !== null;
 
   const markAsWatched = (body: MarkAsWatchedParams['body']) =>
     run({
@@ -183,14 +167,14 @@ export function useWatched(props: WatchedStoreProps) {
 
   const addMedia = async (watchedAt: MarkAsWatchedAt) => {
     if (await isPending()) return;
-    if (!await isHistoryKnown()) return;
+    if (!(await isHistoryKnown())) return;
 
     await markAsWatched(toMarkAsWatchedPayload(props, watchedAt));
   };
 
   const readShowCount = async (): Promise<number | null> => {
     if (await isPending()) return null;
-    if (!await isHistoryKnown()) return null;
+    if (!(await isHistoryKnown())) return null;
 
     const count = await countEpisodesToMark();
     if (count === null) notifyFailed();
@@ -205,9 +189,13 @@ export function useWatched(props: WatchedStoreProps) {
     return await whileFlagged(isReadingProgress, readShowCount);
   };
 
-  const confirmMarkAsWatched = async (
-    { count, watchedAt }: { count: number; watchedAt: MarkAsWatchedAt },
-  ) => {
+  const confirmMarkAsWatched = async ({
+    count,
+    watchedAt,
+  }: {
+    count: number;
+    watchedAt: MarkAsWatchedAt;
+  }) => {
     const isConfirmed = await confirmAsync({
       type: ConfirmationType.MarkShowWatched,
       title,
@@ -229,7 +217,7 @@ export function useWatched(props: WatchedStoreProps) {
     const count = sum(seasons.map(({ episodes }) => episodes.aired));
     if (count === 0) return;
     if (await isPending()) return;
-    if (!await isHistoryKnown()) return;
+    if (!(await isHistoryKnown())) return;
 
     await confirmMarkAsWatched({ count, watchedAt });
   };
@@ -247,12 +235,13 @@ export function useWatched(props: WatchedStoreProps) {
     }
   };
 
-  const postRemoval = (
-    { overrideKeys, body }: {
-      overrideKeys: OptimisticWrite['keys'];
-      body: RemoveWatchedParams['body'];
-    },
-  ) =>
+  const postRemoval = ({
+    overrideKeys,
+    body,
+  }: {
+    overrideKeys: OptimisticWrite['keys'];
+    body: RemoveWatchedParams['body'];
+  }) =>
     run({
       keys: overrideKeys,
       value: false,
@@ -263,17 +252,15 @@ export function useWatched(props: WatchedStoreProps) {
 
   // A pending write may add plays the count does not show yet, an episode's to its show.
   const isOverlappingWritePending = () =>
-    pendingOverrides.inFlightOf('watched').some(({ targetKey }) =>
-      overlapsTarget({ targetKeys, pendingKey: targetKey })
-    );
+    pendingOverrides
+      .inFlightOf('watched')
+      .some(({ targetKey }) => overlapsTarget({ targetKeys, pendingKey: targetKey }));
 
   // Another Target's re-read reads not known until it lands; a failed one leaves it so once its write clears.
   const readSettledHistory = () =>
     firstValueFrom(
       combineLatest([history, pendingOverrides.inFlightOf$('watched')]).pipe(
-        filter(([$history, $inFlight]) =>
-          $history !== null || $inFlight.length === 0
-        ),
+        filter(([$history, $inFlight]) => $history !== null || $inFlight.length === 0),
         map(([$history]) => $history),
       ),
     );
@@ -313,14 +300,13 @@ export function useWatched(props: WatchedStoreProps) {
   };
 
   // Removes every Play on the alternate answer, so the caller acts on the main one alone.
-  const confirmOrRemoveAll = async (
-    { type, count }: {
-      type:
-        | typeof ConfirmationType.WatchRemaining
-        | typeof ConfirmationType.RemovePlay;
-      count: number;
-    },
-  ) => {
+  const confirmOrRemoveAll = async ({
+    type,
+    count,
+  }: {
+    type: typeof ConfirmationType.WatchRemaining | typeof ConfirmationType.RemovePlay;
+    count: number;
+  }) => {
     const answer = await confirmAsync({ type, title });
     if (answer !== 'alternate') return answer;
 
@@ -338,9 +324,7 @@ export function useWatched(props: WatchedStoreProps) {
   };
 
   const toRemainingShows = (entries: ReadonlyArray<ShowProgress>) => {
-    const numbers = props.type === 'season'
-      ? seasons.map(({ number }) => number)
-      : undefined;
+    const numbers = props.type === 'season' ? seasons.map(({ number }) => number) : undefined;
 
     return entries
       .map(({ id, progress }) => ({
@@ -350,8 +334,7 @@ export function useWatched(props: WatchedStoreProps) {
       .filter((show) => show.seasons.length > 0);
   };
 
-  const isAnyWritePending = () =>
-    pendingOverrides.inFlightOf('watched').length > 0;
+  const isAnyWritePending = () => pendingOverrides.inFlightOf('watched').length > 0;
 
   const watchRemaining = async () => {
     if (isAnyWritePending()) return notifyHistoryChanged();
@@ -365,9 +348,7 @@ export function useWatched(props: WatchedStoreProps) {
     // An add may have started during the read; checked with no await before run.
     if (isAnyWritePending()) return notifyHistoryChanged();
 
-    await markAsWatched(
-      toMarkAsWatchedPayload({ type: 'show', media: shows }, 'now'),
-    );
+    await markAsWatched(toMarkAsWatchedPayload({ type: 'show', media: shows }, 'now'));
   };
 
   const removeOrWatchRemaining = async () => {
@@ -409,7 +390,8 @@ export function useWatched(props: WatchedStoreProps) {
       postRemoval({
         overrideKeys: [{ action: 'watched', targetKey: `play:${historyId}` }],
         body: { ids: [historyId] },
-      }));
+      }),
+    );
   };
 
   return {

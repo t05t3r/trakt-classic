@@ -26,13 +26,7 @@ describe('writeFile', () => {
   });
 
   it('should create directories recursively', async () => {
-    const filePath = path.join(
-      tempDir,
-      'nested',
-      'deep',
-      'directory',
-      'test.txt',
-    );
+    const filePath = path.join(tempDir, 'nested', 'deep', 'directory', 'test.txt');
     const content = 'Test content';
 
     await writeFile(filePath, content);

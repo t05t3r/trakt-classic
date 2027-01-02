@@ -28,9 +28,8 @@ export function useRating({ type, id }: RatingStoreProps) {
   const { value: rating, isUpdating } = withPendingOverride({
     key,
     snapshot: ratings,
-    fromSnapshot: ($ratings) =>
-      $ratings?.[`${type}s` as const].get(id)?.rating ?? null,
-    fromOverride: (value) => typeof value === 'number' ? value : null,
+    fromSnapshot: ($ratings) => $ratings?.[`${type}s` as const].get(id)?.rating ?? null,
+    fromOverride: (value) => (typeof value === 'number' ? value : null),
   });
 
   const rate = (value: number) =>

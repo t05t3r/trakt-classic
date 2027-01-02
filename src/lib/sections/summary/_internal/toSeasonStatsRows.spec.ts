@@ -15,16 +15,15 @@ function rowOf(key: string, input = SILO_SEASON_ONE) {
 
 describe('toSeasonStatsRows', () => {
   it("should list the rows in Classic's order", () => {
-    expect(toSeasonStatsRows(SILO_SEASON_ONE).map((row) => row.label))
-      .toEqual([
-        'Premiered',
-        'Runtime',
-        'Total Runtime',
-        'Country',
-        'Languages',
-        'Studios',
-        'Genres',
-      ]);
+    expect(toSeasonStatsRows(SILO_SEASON_ONE).map((row) => row.label)).toEqual([
+      'Premiered',
+      'Runtime',
+      'Total Runtime',
+      'Country',
+      'Languages',
+      'Studios',
+      'Genres',
+    ]);
   });
 
   it("should read the premiere as a full day on the show's network", () => {
@@ -56,8 +55,9 @@ describe('toSeasonStatsRows', () => {
       episodes: { count: 10, aired: 8 },
     };
 
-    expect(rowOf('total-runtime', { ...SILO_SEASON_ONE, season })?.values)
-      .toEqual([{ key: 'total-runtime', minutes: 519, alt: '(10 episodes)' }]);
+    expect(rowOf('total-runtime', { ...SILO_SEASON_ONE, season })?.values).toEqual([
+      { key: 'total-runtime', minutes: 519, alt: '(10 episodes)' },
+    ]);
   });
 
   it('should give each row no values when its input is empty', () => {
@@ -74,7 +74,6 @@ describe('toSeasonStatsRows', () => {
       genres: [],
     };
 
-    expect(toSeasonStatsRows({ season, show }).flatMap((row) => row.values))
-      .toEqual([]);
+    expect(toSeasonStatsRows({ season, show }).flatMap((row) => row.values)).toEqual([]);
   });
 });

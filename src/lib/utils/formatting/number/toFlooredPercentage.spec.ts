@@ -8,12 +8,9 @@ describe('util: toFlooredPercentage', () => {
     { value: 3, total: 4, expected: '75%' },
     { value: 1, total: 1, expected: '100%' },
     { value: 29, total: 100, expected: '29%' },
-  ])(
-    'should read $value of $total as $expected',
-    ({ value, total, expected }) => {
-      expect(toFlooredPercentage({ value, total })).toBe(expected);
-    },
-  );
+  ])('should read $value of $total as $expected', ({ value, total, expected }) => {
+    expect(toFlooredPercentage({ value, total })).toBe(expected);
+  });
 
   it('should read a zero total as 0%', () => {
     expect(toFlooredPercentage({ value: 5, total: 0 })).toBe('0%');

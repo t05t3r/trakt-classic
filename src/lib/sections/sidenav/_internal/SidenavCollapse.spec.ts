@@ -41,9 +41,7 @@ describe('component: SidenavCollapse', () => {
 
     await userEvent.hover(tab);
 
-    await waitFor(() =>
-      expect(tab).toHaveAccessibleDescription('Toggle sidebar')
-    );
+    await waitFor(() => expect(tab).toHaveAccessibleDescription('Toggle sidebar'));
   });
 
   it('should toggle the sidenav when pressed', async () => {

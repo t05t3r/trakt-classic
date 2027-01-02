@@ -9,18 +9,14 @@ describe('util: toTermSearch', () => {
     });
   });
 
-  it.each(['   ', ''])(
-    'should clear the term for %j',
-    (term) => {
-      expect(toTermSearch(term)).toEqual({ query: null, type: null });
-    },
-  );
+  it.each(['   ', ''])('should clear the term for %j', (term) => {
+    expect(toTermSearch(term)).toEqual({ query: null, type: null });
+  });
 
   it.each(['personal', 'official'] as const)(
     'should write the %s lists type with no term',
     (listsType) => {
-      expect(toTermSearch('  ', listsType))
-        .toEqual({ query: null, type: listsType });
+      expect(toTermSearch('  ', listsType)).toEqual({ query: null, type: listsType });
     },
   );
 
@@ -29,7 +25,6 @@ describe('util: toTermSearch', () => {
   });
 
   it('should clear the lists type beside a term', () => {
-    expect(toTermSearch('silo', 'official'))
-      .toEqual({ query: 'silo', type: null });
+    expect(toTermSearch('silo', 'official')).toEqual({ query: 'silo', type: null });
   });
 });

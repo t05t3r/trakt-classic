@@ -9,9 +9,7 @@ import type { ComponentProps } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import CommentsEmpty from './CommentsEmpty.svelte';
 
-function renderEmpty(
-  language: ComponentProps<typeof CommentsEmpty>['language'],
-) {
+function renderEmpty(language: ComponentProps<typeof CommentsEmpty>['language']) {
   const fallback = mountElement('section');
   return {
     fallback,
@@ -27,19 +25,16 @@ const link = () => screen.getByRole('link', { name: 'Show all languages' });
 describe('component: CommentsEmpty', () => {
   beforeEach(() => openAt(SHOW_PATH));
 
-  it.each(
-    [
-      { language: 'en', name: 'English' },
-      { language: 'fr', name: 'French' },
-      { language: 'zh', name: 'Chinese' },
-    ] as const,
-  )(
+  it.each([
+    { language: 'en', name: 'English' },
+    { language: 'fr', name: 'French' },
+    { language: 'zh', name: 'Chinese' },
+  ] as const)(
     'should say there are none in $name and offer every language',
     ({ language, name }) => {
       const { container } = renderEmpty(language);
 
-      expect(box(container))
-        .toBe(`No comments in ${name} yet. Show all languages`);
+      expect(box(container)).toBe(`No comments in ${name} yet. Show all languages`);
       expect(link()).toBeVisible();
     },
   );

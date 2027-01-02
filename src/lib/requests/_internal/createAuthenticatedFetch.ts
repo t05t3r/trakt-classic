@@ -4,10 +4,7 @@ import { getToken, setToken } from '#lib/features/auth/token.ts';
 import { recordRequest } from '#lib/features/request-stats/requestLog.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
-async function renewSession(
-  baseFetch: typeof fetch,
-  rejected: string,
-): Promise<string | null> {
+async function renewSession(baseFetch: typeof fetch, rejected: string): Promise<string | null> {
   const response = await baseFetch(UrlBuilder.auth.refresh(), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -22,17 +19,13 @@ async function renewSession(
 
   if (!response.ok) return null;
 
-  const responseToken = RefreshResponseSchema.safeParse(
-    await response.json().catch(() => null),
-  );
+  const responseToken = RefreshResponseSchema.safeParse(await response.json().catch(() => null));
   if (!responseToken.success) return null;
   setToken({ value: responseToken.data.token });
   return responseToken.data.token;
 }
 
-export function createAuthenticatedFetch(
-  baseFetch: typeof fetch,
-): typeof fetch {
+export function createAuthenticatedFetch(baseFetch: typeof fetch): typeof fetch {
   return function authenticatedFetch(
     input: RequestInfo | URL,
     init?: RequestInit,
@@ -68,7 +61,7 @@ export function createAuthenticatedFetch(
       if (response.status !== 401 || !token) return response;
 
       return renewSession(baseFetch, token).then((renewed) =>
-        renewed == null || renewed === token ? response : send(renewed)
+        renewed == null || renewed === token ? response : send(renewed),
       );
     });
   };

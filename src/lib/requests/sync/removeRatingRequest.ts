@@ -5,13 +5,14 @@ type RemoveRatingParams = {
   body: RemoveRatingsParams;
 } & ApiParams;
 
-export function removeRatingRequest(
-  { body, fetch, onResponse, signal }: RemoveRatingParams,
-): Promise<void> {
+export function removeRatingRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: RemoveRatingParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .ratings
-    .remove({
+    .sync.ratings.remove({
       body,
     })
     .then(() => undefined);

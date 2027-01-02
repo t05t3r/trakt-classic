@@ -2,14 +2,8 @@ import { ShowDevsResponseMock } from '#mocks/data/summary/shows/devs/ShowDevsRes
 import { ShowDevsProgressResponseMock } from '#mocks/data/summary/shows/devs/response/ShowDevsProgressResponseMock.ts';
 import type { UpNextResponse } from '@trakt/api';
 
-const {
-  aired,
-  completed,
-  last_watched_at,
-  reset_at,
-  next_episode,
-  last_episode,
-} = ShowDevsProgressResponseMock;
+const { aired, completed, last_watched_at, reset_at, next_episode, last_episode } =
+  ShowDevsProgressResponseMock;
 
 // Devs, five of its eight episodes in, and dropped.
 export const WatchedProgressResponseMock: UpNextResponse[] = [

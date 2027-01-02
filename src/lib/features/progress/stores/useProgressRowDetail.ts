@@ -14,15 +14,13 @@ import { isSameMinute } from '#lib/utils/date/isSameMinute.ts';
 import { combineLatest, type Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 
-type ProgressRowDetail =
-  & Pick<WatchedShowProgress, 'nextEpisode' | 'lastWatchedAt'>
-  & {
-    // The episodes' watched flags, undefined unless the cached progress matches the row.
-    segments: ReadonlyArray<boolean> | undefined;
-    // Only flags that match the row line its seasons up with the bar.
-    regionSeasons: ReadonlyArray<SeasonProgress> | undefined;
-    isNoneAired: boolean;
-  };
+type ProgressRowDetail = Pick<WatchedShowProgress, 'nextEpisode' | 'lastWatchedAt'> & {
+  // The episodes' watched flags, undefined unless the cached progress matches the row.
+  segments: ReadonlyArray<boolean> | undefined;
+  // Only flags that match the row line its seasons up with the bar.
+  regionSeasons: ReadonlyArray<SeasonProgress> | undefined;
+  isNoneAired: boolean;
+};
 
 type ProgressRowDetailParams = {
   row$: Observable<WatchedShowProgress>;
@@ -58,29 +56,28 @@ type SegmentsParams = {
 };
 
 // The cached flags miss a mark made while the box was closed, so they must match the row, to the minute.
-function toSegments(
-  { row, detail, isHiding }: SegmentsParams,
-): ReadonlyArray<boolean> | undefined {
+function toSegments({ row, detail, isHiding }: SegmentsParams): ReadonlyArray<boolean> | undefined {
   const flags = detail.seasons.flatMap(({ episodes }) =>
-    episodes.map(({ completed }) => completed)
+    episodes.map(({ completed }) => completed),
   );
-  const isCurrent = flags.length === row.total &&
+  const isCurrent =
+    flags.length === row.total &&
     flags.filter(Boolean).length === row.completed &&
     (isHiding || isSameMinute(latestWatchAt(detail), row.lastWatchedAt));
 
   return isCurrent ? flags : undefined;
 }
 
-function toRowDetail(
-  { row, detail }: {
-    row: WatchedShowProgress;
-    detail: ShowProgressDetail | undefined;
-  },
-): ProgressRowDetail {
+function toRowDetail({
+  row,
+  detail,
+}: {
+  row: WatchedShowProgress;
+  detail: ShowProgressDetail | undefined;
+}): ProgressRowDetail {
   // The watched progress still counts a hidden season's watch and next episode, which the show's own read leaves out.
   const hiding = detail && !isEmpty(detail.hiddenSeasons) ? detail : undefined;
-  const segments = detail &&
-    toSegments({ row, detail, isHiding: hiding !== undefined });
+  const segments = detail && toSegments({ row, detail, isHiding: hiding !== undefined });
 
   return {
     nextEpisode: hiding ? hiding.nextEpisode : row.nextEpisode,
@@ -92,18 +89,17 @@ function toRowDetail(
 }
 
 // Reads the progress only in view and while the show may hide a season; otherwise only what another read cached.
-export function useProgressRowDetail(
-  { row$, isInView$ }: ProgressRowDetailParams,
-): Observable<ProgressRowDetail> {
+export function useProgressRowDetail({
+  row$,
+  isInView$,
+}: ProgressRowDetailParams): Observable<ProgressRowDetail> {
   const show$ = row$.pipe(map(({ show }) => show));
   const isRead = combineLatest([isInView$, useHidesSeasons(show$)]).pipe(
     map(([isInView, mayHideSeason]) => isInView && mayHideSeason),
   );
   const progress = useQuery(
     combineLatest([show$, isRead]).pipe(
-      map(([{ slug }, isEnabled]) =>
-        showProgressQuery({ slug, enabled: isEnabled })
-      ),
+      map(([{ slug }, isEnabled]) => showProgressQuery({ slug, enabled: isEnabled })),
     ),
   );
 

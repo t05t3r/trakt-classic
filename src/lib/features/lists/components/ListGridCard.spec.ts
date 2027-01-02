@@ -39,12 +39,10 @@ async function renderCard({ entry, sortBy = 'rank', ...flags }: CardParams) {
 
 describe('component: ListGridCard', () => {
   describe('lines', () => {
-    it.each(
-      [
-        { type: 'movie', title: 'The Batman', line: '49,710' },
-        { type: 'show', title: 'Slow Horses', line: '10,028' },
-      ] as const,
-    )(
+    it.each([
+      { type: 'movie', title: 'The Batman', line: '49,710' },
+      { type: 'show', title: 'Slow Horses', line: '10,028' },
+    ] as const)(
       'should set the sort value on the first line of a $type card',
       async ({ type, title, line }) => {
         const { container } = await renderCard({
@@ -52,24 +50,20 @@ describe('component: ListGridCard', () => {
           sortBy: 'votes',
         });
 
-        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-          title,
-        );
+        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(title);
         expect(cardLines(container)).toEqual([line]);
       },
     );
 
-    it.each(
-      [
-        { type: 'season', title: 'Season 3', show: 'Silo', line: '343' },
-        {
-          type: 'episode',
-          title: '1x01 The Heirs of the Dragon',
-          show: 'House of the Dragon',
-          line: '7,477',
-        },
-      ] as const,
-    )(
+    it.each([
+      { type: 'season', title: 'Season 3', show: 'Silo', line: '343' },
+      {
+        type: 'episode',
+        title: '1x01 The Heirs of the Dragon',
+        show: 'House of the Dragon',
+        line: '7,477',
+      },
+    ] as const)(
       'should set the sort value under the show line of a $type card',
       async ({ type, title, show, line }) => {
         const { container } = await renderCard({
@@ -77,9 +71,7 @@ describe('component: ListGridCard', () => {
           sortBy: 'votes',
         });
 
-        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-          title,
-        );
+        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(title);
         expect(cardLines(container)).toEqual([show, line]);
       },
     );
@@ -106,12 +98,10 @@ describe('component: ListGridCard', () => {
       await waitFor(() => expect(cardLines(container)).toEqual(['10']));
     });
 
-    it.each(
-      [
-        { type: 'movie', lines: [] },
-        { type: 'season', lines: ['Silo'] },
-      ] as const,
-    )(
+    it.each([
+      { type: 'movie', lines: [] },
+      { type: 'season', lines: ['Silo'] },
+    ] as const)(
       'should give an unrated $type card no sort line under my_rating',
       async ({ type, lines }) => {
         const { container, waitForLateRequests } = await renderCard({
@@ -132,8 +122,7 @@ describe('component: ListGridCard', () => {
         hasRank: true,
       });
 
-      expect(container.querySelector('.trakt-rank-badge'))
-        .toHaveTextContent(/^7$/);
+      expect(container.querySelector('.trakt-rank-badge')).toHaveTextContent(/^7$/);
     });
 
     it('should badge no rank by default', async () => {
@@ -147,8 +136,7 @@ describe('component: ListGridCard', () => {
 
   describeRowFlags(
     '.trakt-poster-card',
-    async (flags) =>
-      (await renderCard({ entry: itemOfType('show'), ...flags })).container,
+    async (flags) => (await renderCard({ entry: itemOfType('show'), ...flags })).container,
   );
 
   describe('fanart', () => {

@@ -4,11 +4,7 @@
   import IconDeviceTv from '@tabler/icons-svelte/icons/device-tv';
 </script>
 
-<a
-  class="trakt-navbar-mark"
-  href={UrlBuilder.dashboard()}
-  aria-label={m.text_app_name()}
->
+<a class="trakt-navbar-mark" href={UrlBuilder.dashboard()} aria-label={m.text_app_name()}>
   <IconDeviceTv aria-hidden="true" />
 </a>
 

@@ -9,7 +9,6 @@ describe('util: toTitlePath', () => {
   });
 
   it('should give a title of a show its path under the show', () => {
-    expect(toTitlePath(SILO_EPISODE_ADDRESS))
-      .toBe('/shows/silo/seasons/1/episodes/1');
+    expect(toTitlePath(SILO_EPISODE_ADDRESS)).toBe('/shows/silo/seasons/1/episodes/1');
   });
 });

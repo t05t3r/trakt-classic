@@ -25,9 +25,7 @@ export const SeasonFieldsSchema = z.object({
 export type SeasonFields = z.infer<typeof SeasonFieldsSchema>;
 
 export const mapToSeason = (item: SeasonFields): Season => {
-  const poster = findDefined(
-    ...(item.images?.poster ?? []),
-  );
+  const poster = findDefined(...(item.images?.poster ?? []));
 
   const episodeCount = item.episode_count ?? 0;
 

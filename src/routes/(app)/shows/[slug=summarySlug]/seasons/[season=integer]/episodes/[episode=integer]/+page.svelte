@@ -5,8 +5,4 @@
   const { params }: PageProps = $props();
 </script>
 
-<EpisodePage
-  slug={params.slug}
-  season={Number(params.season)}
-  episode={Number(params.episode)}
-/>
+<EpisodePage slug={params.slug} season={Number(params.season)} episode={Number(params.episode)} />

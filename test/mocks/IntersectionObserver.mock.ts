@@ -1,21 +1,14 @@
 import { untrack } from 'svelte';
 
-type Callback = (
-  entries: IntersectionObserverEntry[],
-  observer: IntersectionObserver,
-) => void;
+type Callback = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => void;
 
-globalThis.IntersectionObserver = class MockIntersectionObserver
-  implements IntersectionObserver {
+globalThis.IntersectionObserver = class MockIntersectionObserver implements IntersectionObserver {
   readonly root = null;
   readonly rootMargin = '0px';
   readonly scrollMargin = '0px';
   readonly thresholds = [0];
   #callback: Callback;
-  constructor(
-    callback: Callback,
-    _options?: IntersectionObserverInit,
-  ) {
+  constructor(callback: Callback, _options?: IntersectionObserverInit) {
     this.#callback = callback;
   }
   observe(target: Element) {

@@ -18,9 +18,7 @@ export function useCommentsFilter(): {
   const { values, set } = useViewParam(SPEC);
 
   return {
-    filter: values.pipe(
-      map(({ comments }) => comments === RECENT ? 'newest' : 'likes'),
-    ),
+    filter: values.pipe(map(({ comments }) => (comments === RECENT ? 'newest' : 'likes'))),
     select: (filter) => set({ comments: filter === 'newest' ? RECENT : null }),
   };
 }

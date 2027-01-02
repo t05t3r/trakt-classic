@@ -5,7 +5,8 @@ type EndpointTable<TContract> = {
   readonly [K in keyof TContract]?: TContract[K] extends {
     method: infer TMethod extends string;
     path: infer TPath extends string;
-  } ? `${TMethod} ${TPath}`
+  }
+    ? `${TMethod} ${TPath}`
     : EndpointTable<TContract[K]>;
 };
 
@@ -64,8 +65,7 @@ export const TRAKT_ENDPOINTS = {
         summary: 'GET /users/:id/lists/:list_id/',
         items: {
           all: 'GET /users/:id/lists/:list_id/items/movie,show,season,episode',
-          typedSorted:
-            'GET /users/:id/lists/:list_id/items/:type/:sort_by/:sort_how',
+          typedSorted: 'GET /users/:id/lists/:list_id/items/:type/:sort_by/:sort_how',
         },
         add: 'POST /users/:id/lists/:list_id/items',
         remove: 'POST /users/:id/lists/:list_id/items/remove',
@@ -151,8 +151,7 @@ export const TRAKT_ENDPOINTS = {
       summary: 'GET /shows/:id/seasons/:season/episodes/:episode',
       stats: 'GET /shows/:id/seasons/:season/episodes/:episode/stats',
       ratings: 'GET /shows/:id/seasons/:season/episodes/:episode/ratings',
-      lists:
-        'GET /shows/:id/seasons/:season/episodes/:episode/lists/:type/:sort',
+      lists: 'GET /shows/:id/seasons/:season/episodes/:episode/lists/:type/:sort',
     },
     trending: 'GET /shows/trending',
     watched: 'GET /shows/watched/:period',

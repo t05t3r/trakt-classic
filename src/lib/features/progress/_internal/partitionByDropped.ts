@@ -13,11 +13,12 @@ type DroppedPartition<T> = Readonly<{
   dropped: ReadonlyArray<T & { hiddenAt: Date }>;
 }>;
 
-export function partitionByDropped<T extends { show: { id: number } }>(
-  { rows, dropped, isPending }: PartitionByDroppedParams<T>,
-): DroppedPartition<T> {
-  const isDropped = ({ show }: T) =>
-    isShowDropped({ showId: show.id, dropped, isPending });
+export function partitionByDropped<T extends { show: { id: number } }>({
+  rows,
+  dropped,
+  isPending,
+}: PartitionByDroppedParams<T>): DroppedPartition<T> {
+  const isDropped = ({ show }: T) => isShowDropped({ showId: show.id, dropped, isPending });
 
   // A pending or kept Drop has no date until the Snapshot holds it, so it waits outside both lists.
   const withHiddenAt = (row: T) => {

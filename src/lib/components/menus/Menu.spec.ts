@@ -1,12 +1,6 @@
 import { mountElement } from '#test/beds/dom/mountElement.ts';
 import { expectClosedOn } from '#test/beds/menus/expectClosedOn.ts';
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -84,8 +78,7 @@ describe('component: Menu', () => {
       await waitFor(() => expect(menu()).not.toBeInTheDocument());
     }
 
-    const pick = () =>
-      userEvent.click(screen.getByRole('menuitem', { name: 'Added Date' }));
+    const pick = () => userEvent.click(screen.getByRole('menuitem', { name: 'Added Date' }));
 
     it.each([
       { name: 'a pick', close: pick },
@@ -101,14 +94,11 @@ describe('component: Menu', () => {
     it.each([
       { name: 'a pick', close: pick },
       { name: 'an outside press', close: () => closeFromOutside(menu) },
-    ])(
-      'should focus the trigger after $name while there is none',
-      async ({ close }) => {
-        await closedWith(() => undefined, close);
+    ])('should focus the trigger after $name while there is none', async ({ close }) => {
+      await closedWith(() => undefined, close);
 
-        await waitFor(() => expect(trigger()).toHaveFocus());
-      },
-    );
+      await waitFor(() => expect(trigger()).toHaveFocus());
+    });
   });
 
   it('should stay open after an item that keeps it open', async () => {
@@ -129,8 +119,10 @@ describe('component: Menu', () => {
       render(MenuHost, { props: { onSelect: vi.fn(), checked } });
       await openMenu();
 
-      expect(screen.getByRole('menuitemcheckbox', { name: 'Watchlist' }))
-        .toHaveAttribute('aria-checked', String(checked));
+      expect(screen.getByRole('menuitemcheckbox', { name: 'Watchlist' })).toHaveAttribute(
+        'aria-checked',
+        String(checked),
+      );
     },
   );
 
@@ -148,13 +140,14 @@ describe('component: Menu', () => {
     });
     await openMenu();
 
-    expect(screen.getByRole('menuitem', { name: 'Watchlist' })).not
-      .toHaveAttribute('aria-checked');
+    expect(screen.getByRole('menuitem', { name: 'Watchlist' })).not.toHaveAttribute('aria-checked');
 
     await rerender({ onSelect, checked: true });
 
-    expect(screen.getByRole('menuitemcheckbox', { name: 'Watchlist' }))
-      .toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Watchlist' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   it('should leave the checked state to the caller on select', async () => {
@@ -220,15 +213,12 @@ describe('component: Menu', () => {
     expect(glyphClasses(item)).toEqual([]);
   });
 
-  it.each(['ltr', 'rtl'])(
-    'should lay its menu out in a %s document',
-    async (dir) => {
-      setDocumentDirection(dir);
-      render(MenuHost, { props: { onSelect: vi.fn() } });
+  it.each(['ltr', 'rtl'])('should lay its menu out in a %s document', async (dir) => {
+    setDocumentDirection(dir);
+    render(MenuHost, { props: { onSelect: vi.fn() } });
 
-      expect((await openMenu()).matches(`:dir(${dir})`)).toBe(true);
-    },
-  );
+    expect((await openMenu()).matches(`:dir(${dir})`)).toBe(true);
+  });
 
   it.each([
     { isLimited: true, limited: true },
@@ -304,23 +294,22 @@ describe('component: Menu', () => {
   );
 
   describe('from the keyboard', () => {
-    it.each([['Enter', '{Enter}'], ['Space', ' ']])(
-      'should select a checkbox item with %s and stay open',
-      async (_name, key) => {
-        const onSelect = vi.fn();
-        render(MenuHost, { props: { onSelect, checked: false } });
-        await openMenuFromKeyboard(trigger(), 'Added Date');
+    it.each([
+      ['Enter', '{Enter}'],
+      ['Space', ' '],
+    ])('should select a checkbox item with %s and stay open', async (_name, key) => {
+      const onSelect = vi.fn();
+      render(MenuHost, { props: { onSelect, checked: false } });
+      await openMenuFromKeyboard(trigger(), 'Added Date');
 
-        await userEvent.keyboard('{End}');
-        expect(screen.getByRole('menuitemcheckbox', { name: 'Watchlist' }))
-          .toHaveFocus();
-        await userEvent.keyboard(key);
-        await tick();
+      await userEvent.keyboard('{End}');
+      expect(screen.getByRole('menuitemcheckbox', { name: 'Watchlist' })).toHaveFocus();
+      await userEvent.keyboard(key);
+      await tick();
 
-        expect(onSelect).toHaveBeenCalledExactlyOnceWith('watchlist');
-        expect(menu()).toBeVisible();
-      },
-    );
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith('watchlist');
+      expect(menu()).toBeVisible();
+    });
 
     it('should select an item with Enter, close and focus the trigger', async () => {
       const onSelect = vi.fn();
@@ -361,8 +350,7 @@ describe('component: Menu', () => {
       { way: 'Arrow Down', press: () => userEvent.keyboard('{ArrowDown}') },
       {
         way: 'a touch',
-        press: (target: HTMLElement) =>
-          userEvent.pointer({ keys: '[TouchA]', target }),
+        press: (target: HTMLElement) => userEvent.pointer({ keys: '[TouchA]', target }),
       },
     ])('should stay closed on $way and keep the focus', async ({ press }) => {
       render(MenuHost, { props: { onSelect: vi.fn(), isInert: true } });

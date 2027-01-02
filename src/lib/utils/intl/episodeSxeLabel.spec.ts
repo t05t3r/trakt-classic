@@ -13,8 +13,6 @@ describe('util: episodeSxeLabel', () => {
 
   it('should label a special by its unpadded number', () => {
     expect(episodeSxeLabel({ season: SPECIALS, number: 7 })).toBe('Special 7');
-    expect(episodeSxeLabel({ season: SPECIALS, number: 10 })).toBe(
-      'Special 10',
-    );
+    expect(episodeSxeLabel({ season: SPECIALS, number: 10 })).toBe('Special 10');
   });
 });

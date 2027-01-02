@@ -14,19 +14,13 @@ function withJoinedText(nodes: Nodes): Nodes {
       return joined;
     }
 
-    joined.push(
-      'children' in node
-        ? { ...node, children: withJoinedText(node.children) }
-        : node,
-    );
+    joined.push('children' in node ? { ...node, children: withJoinedText(node.children) } : node);
     return joined;
   }, []);
 }
 
 function viewOf(markdown: string): string {
-  return JSON.stringify(
-    withJoinedText(toMarkdownNodes(trimBlankLines(markdown))),
-  );
+  return JSON.stringify(withJoinedText(toMarkdownNodes(trimBlankLines(markdown))));
 }
 
 /** Whether two texts look the same as Markdown, but for the space around them. */

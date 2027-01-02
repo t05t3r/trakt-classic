@@ -7,8 +7,7 @@
   import type { RatingRow } from '#lib/features/ratings/stores/useRatingsItems.ts';
   import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
 
-  const { row, art }: { row: RatingRow; art?: UserGridCardProps['art'] } =
-    $props();
+  const { row, art }: { row: RatingRow; art?: UserGridCardProps['art'] } = $props();
 
   const RATED_PATTERN = 'd MMM yyyy HH:mm';
 </script>
@@ -18,10 +17,7 @@
 {/snippet}
 
 {#snippet line()}
-  <RatingLine
-    rating={row.entry.rating}
-    label={toRatingLabel(row.entry.rating)}
-  />
+  <RatingLine rating={row.entry.rating} label={toRatingLabel(row.entry.rating)} />
 {/snippet}
 
 {#if art === 'fanart'}

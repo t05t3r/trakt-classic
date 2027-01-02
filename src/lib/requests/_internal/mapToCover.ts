@@ -7,9 +7,7 @@ type Images = {
   fanart?: string[];
 };
 
-export function mapToCover(
-  images: Images | Nil,
-): MediaEntry['cover'] {
+export function mapToCover(images: Images | Nil): MediaEntry['cover'] {
   const coverCandidate = findDefined(...(images?.fanart ?? []));
 
   return {

@@ -23,9 +23,7 @@ export function closeOpenFlyouts(): void {
 }
 
 export function openFlyoutIn(region: HTMLElement): OpenFlyout | undefined {
-  return [...openFlyouts.value].find((flyout) =>
-    region.contains(flyout.control)
-  );
+  return [...openFlyouts.value].find((flyout) => region.contains(flyout.control));
 }
 
 export function watchFlyoutsIn(
@@ -36,20 +34,18 @@ export function watchFlyoutsIn(
   // A destroyed flyout's control has left the region by the time it closes.
   const reported = new Set<OpenFlyout>();
 
-  const subscription = openFlyouts.pipe(pairwise()).subscribe(
-    ([previous, current]) => {
-      previous.forEach((flyout) => {
-        if (current.has(flyout) || !reported.has(flyout)) return;
-        reported.delete(flyout);
-        onToggle(flyout.control, false);
-      });
-      current.forEach((flyout) => {
-        if (previous.has(flyout) || !isInRegion(flyout)) return;
-        reported.add(flyout);
-        onToggle(flyout.control, true);
-      });
-    },
-  );
+  const subscription = openFlyouts.pipe(pairwise()).subscribe(([previous, current]) => {
+    previous.forEach((flyout) => {
+      if (current.has(flyout) || !reported.has(flyout)) return;
+      reported.delete(flyout);
+      onToggle(flyout.control, false);
+    });
+    current.forEach((flyout) => {
+      if (previous.has(flyout) || !isInRegion(flyout)) return;
+      reported.add(flyout);
+      onToggle(flyout.control, true);
+    });
+  });
 
   return () => subscription.unsubscribe();
 }

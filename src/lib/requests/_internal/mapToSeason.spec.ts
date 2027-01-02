@@ -18,15 +18,13 @@ describe('mapToSeason', () => {
   });
 
   it('should read a season with no air date as airing at the end of time', () => {
-    expect(mapToSeason({ ...SILO_SEASON_ONE, first_aired: undefined }).airDate)
-      .toEqual(MAX_DATE);
+    expect(mapToSeason({ ...SILO_SEASON_ONE, first_aired: undefined }).airDate).toEqual(MAX_DATE);
   });
 
   it('should read no poster for a season with none', () => {
     const images = { poster: [], thumb: [] };
 
-    expect(mapToSeason({ ...SILO_SEASON_ONE, images }).poster)
-      .toBeUndefined();
+    expect(mapToSeason({ ...SILO_SEASON_ONE, images }).poster).toBeUndefined();
   });
 
   it('should map a poster at the media host into every display size', () => {

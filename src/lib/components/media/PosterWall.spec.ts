@@ -4,10 +4,7 @@ import { describe, expect, it } from 'vitest';
 import PosterWall from './PosterWall.svelte';
 
 function posters(count: number) {
-  return Array.from(
-    { length: count },
-    (_, index) => `/img/poster-${index}.jpg`,
-  );
+  return Array.from({ length: count }, (_, index) => `/img/poster-${index}.jpg`);
 }
 
 function renderWall(list: ReadonlyArray<string>) {
@@ -68,24 +65,18 @@ describe('PosterWall', () => {
     const second = renderWall(posters(3));
 
     const ids = [first, second].map((container) =>
-      container.querySelector('pattern')?.getAttribute('id')
+      container.querySelector('pattern')?.getAttribute('id'),
     );
     expect(new Set(ids).size).toBe(2);
     [first, second].forEach((container, index) =>
-      expect(container.querySelector('rect')).toHaveAttribute(
-        'fill',
-        `url(#${ids.at(index)})`,
-      )
+      expect(container.querySelector('rect')).toHaveAttribute('fill', `url(#${ids.at(index)})`),
     );
   });
 
   it('should hide the wall from assistive technology', () => {
     const container = renderWall(posters(2));
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('should render nothing without posters', () => {

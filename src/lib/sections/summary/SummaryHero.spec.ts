@@ -8,9 +8,7 @@ import SummaryHero from './SummaryHero.svelte';
 
 const BACKDROP = MovieMatrixMappedMock.cover.url.full;
 
-const CRUMBS = [
-  { href: '/lists/official/1234', label: 'Top Gun Collection' },
-] as const;
+const CRUMBS = [{ href: '/lists/official/1234', label: 'Top Gun Collection' }] as const;
 
 const SILO_CRUMBS = [
   { href: '/shows/silo', label: 'Silo' },
@@ -51,9 +49,7 @@ describe('component: SummaryHero', () => {
       props: { backdrop: BACKDROP, title: 'Top Gun: Maverick', year: 2022 },
     });
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Top Gun: Maverick 2022',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Top Gun: Maverick 2022');
   });
 
   it('should leave the year out when there is none', () => {
@@ -61,9 +57,7 @@ describe('component: SummaryHero', () => {
       props: { backdrop: BACKDROP, title: 'Top Gun: Maverick', year: null },
     });
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /^Top Gun: Maverick$/,
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Top Gun: Maverick$/);
   });
 
   it('should put the certification in the title after the year', () => {
@@ -91,13 +85,9 @@ describe('component: SummaryHero', () => {
       },
     });
 
-    const nodes = Array.from(
-      screen.getByRole('heading', { level: 1 }).childNodes,
-    );
+    const nodes = Array.from(screen.getByRole('heading', { level: 1 }).childNodes);
     const indexOf = (className: string) =>
-      nodes.findIndex((node) =>
-        node instanceof Element && node.classList.contains(className)
-      );
+      nodes.findIndex((node) => node instanceof Element && node.classList.contains(className));
     const year = indexOf('hero-year');
     const chip = indexOf('trakt-certification');
 
@@ -110,16 +100,13 @@ describe('component: SummaryHero', () => {
     expect(textBetween).toEqual([]);
   });
 
-  it.each([null, undefined])(
-    'should show no certification chip for %s',
-    (certification) => {
-      const { container } = render(SummaryHero, {
-        props: { backdrop: BACKDROP, title: 'FROM', year: 2022, certification },
-      });
+  it.each([null, undefined])('should show no certification chip for %s', (certification) => {
+    const { container } = render(SummaryHero, {
+      props: { backdrop: BACKDROP, title: 'FROM', year: 2022, certification },
+    });
 
-      expect(container.querySelector('.trakt-certification')).toBeNull();
-    },
-  );
+    expect(container.querySelector('.trakt-certification')).toBeNull();
+  });
 
   it('should put the breadcrumb in a navigation above the title, outside any heading', () => {
     render(SummaryHero, {
@@ -153,9 +140,9 @@ describe('component: SummaryHero', () => {
 
     expect(breadcrumb()).toHaveTextContent(/^Silo\s?\/\s?Season 1$/);
     expect(
-      within(breadcrumb()).getAllByRole('link').map((link) =>
-        link.getAttribute('href')
-      ),
+      within(breadcrumb())
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
     ).toEqual(['/shows/silo', '/shows/silo/seasons/1']);
     expect(breadcrumb().querySelector('[aria-current]')).toBeNull();
   });
@@ -170,8 +157,7 @@ describe('component: SummaryHero', () => {
       },
     });
 
-    expect(within(breadcrumb()).getByText('Lists'))
-      .toHaveAttribute('aria-current', 'page');
+    expect(within(breadcrumb()).getByText('Lists')).toHaveAttribute('aria-current', 'page');
     expect(within(breadcrumb()).queryByRole('link')).toBeNull();
   });
 
@@ -186,37 +172,31 @@ describe('component: SummaryHero', () => {
       },
     });
 
-    expect(within(breadcrumb()).getByText('Acting'))
-      .toHaveAttribute('aria-current', 'true');
+    expect(within(breadcrumb()).getByText('Acting')).toHaveAttribute('aria-current', 'true');
   });
 
   it.each([
     [undefined, undefined],
     [[], undefined],
     [[], ''],
-  ])(
-    'should render no bar with crumbs %j, the current page %j and no tag',
-    (crumbs, current) => {
-      const { container } = render(SummaryHero, {
-        props: {
-          backdrop: BACKDROP,
-          title: 'FROM',
-          year: 2022,
-          crumbs,
-          current,
-        },
-      });
+  ])('should render no bar with crumbs %j, the current page %j and no tag', (crumbs, current) => {
+    const { container } = render(SummaryHero, {
+      props: {
+        backdrop: BACKDROP,
+        title: 'FROM',
+        year: 2022,
+        crumbs,
+        current,
+      },
+    });
 
-      expect(screen.queryByRole('navigation')).toBeNull();
-      expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
-      expect(columnOf(container)).toHaveLength(1);
-    },
-  );
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    expect(columnOf(container)).toHaveLength(1);
+  });
 
   describe('the tag', () => {
-    const renderTagged = (
-      props: Partial<ComponentProps<typeof SummaryHero>> = {},
-    ) =>
+    const renderTagged = (props: Partial<ComponentProps<typeof SummaryHero>> = {}) =>
       render(SummaryHero, {
         props: {
           backdrop: BACKDROP,
@@ -279,9 +259,7 @@ describe('component: SummaryHero', () => {
       props: { backdrop: BACKDROP, title: 'FROM', year: 2022 },
     });
 
-    expect(screen.getByRole('heading', { level: 1 })).not.toHaveAttribute(
-      'data-variant',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveAttribute('data-variant');
   });
 
   it('should link the title, and not its year, to the page given', () => {
@@ -294,8 +272,7 @@ describe('component: SummaryHero', () => {
       },
     });
 
-    const link = within(screen.getByRole('heading', { level: 1 }))
-      .getByRole('link');
+    const link = within(screen.getByRole('heading', { level: 1 })).getByRole('link');
     expect(link).toHaveTextContent(/^Top Gun: Maverick$/);
     expect(link).toHaveAttribute('href', '/movies/top-gun-maverick-2022');
   });
@@ -305,9 +282,7 @@ describe('component: SummaryHero', () => {
       props: { backdrop: BACKDROP, title: 'FROM', year: 2022, crumbs: CRUMBS },
     });
 
-    expect(
-      within(screen.getByRole('heading', { level: 1 })).queryByRole('link'),
-    ).toBeNull();
+    expect(within(screen.getByRole('heading', { level: 1 })).queryByRole('link')).toBeNull();
   });
 
   describe('an episode', () => {
@@ -406,8 +381,7 @@ describe('component: SummaryHero', () => {
       props: { backdrop: BACKDROP, title: 'FROM', year: 2022 },
     });
 
-    expect(container.querySelector('.trakt-summary-hero'))
-      .not.toHaveClass('has-ratings');
+    expect(container.querySelector('.trakt-summary-hero')).not.toHaveClass('has-ratings');
   });
 
   it('should mark the hero as holding a ratings bar', () => {
@@ -415,8 +389,7 @@ describe('component: SummaryHero', () => {
       props: { backdrop: BACKDROP, title: 'FROM', year: 2022, ratings },
     });
 
-    expect(container.querySelector('.trakt-summary-hero'))
-      .toHaveClass('has-ratings');
+    expect(container.querySelector('.trakt-summary-hero')).toHaveClass('has-ratings');
   });
 
   it('should render the neighbour links over the hero, outside the title block', () => {

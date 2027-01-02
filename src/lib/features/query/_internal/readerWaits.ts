@@ -17,13 +17,16 @@ export function trackReaderWait(cache: QueryCache, query: Query): () => void {
 }
 
 export function rereadWaitingReaders(client: QueryClient): Promise<void> {
-  const waits = [...WAITS.get(client.getQueryCache()) ?? []];
+  const waits = [...(WAITS.get(client.getQueryCache()) ?? [])];
   if (waits.length === 0) return Promise.resolve();
 
   // false joins a read under way instead of cancelling and resending it.
-  return client.refetchQueries({
-    type: 'all',
-    stale: true,
-    predicate: (query) => waits.some((wait) => wait.query === query),
-  }, { cancelRefetch: false });
+  return client.refetchQueries(
+    {
+      type: 'all',
+      stale: true,
+      predicate: (query) => waits.some((wait) => wait.query === query),
+    },
+    { cancelRefetch: false },
+  );
 }

@@ -23,9 +23,7 @@ async function renderSquares(show = ShowSiloMappedMock) {
   await userLoaded;
   await requestsLanded();
 
-  const list = assertDefined(
-    container.querySelector<HTMLElement>('.trakt-episode-squares'),
-  );
+  const list = assertDefined(container.querySelector<HTMLElement>('.trakt-episode-squares'));
   await within(list).findByRole('link', {
     name: '2x10 Outside, Airs 30 Jun 2023',
   });
@@ -45,19 +43,16 @@ describe('component: EpisodeSquares', () => {
     expect(squares).toHaveLength(10);
     expect(squares.at(0)).toHaveAccessibleName('2x01 Freedom Day, Watched');
     expect(squares.at(0)).toHaveTextContent(/^1$/);
-    expect(squares.at(0)).toHaveAttribute(
-      'href',
-      '/shows/silo/seasons/2/episodes/1',
-    );
+    expect(squares.at(0)).toHaveAttribute('href', '/shows/silo/seasons/2/episodes/1');
   });
 
   it('should mark each square watched, up next, unwatched or announced', async () => {
     const list = await renderSquares();
 
     expect(
-      within(list).getAllByRole('link').map((square) =>
-        square.getAttribute('data-state')
-      ),
+      within(list)
+        .getAllByRole('link')
+        .map((square) => square.getAttribute('data-state')),
     ).toEqual([
       'watched',
       'next',
@@ -83,10 +78,9 @@ describe('component: EpisodeSquares', () => {
     await waitFor(() =>
       expect(square).toHaveAccessibleDescription(
         /Up Next.*2x02 Holston's Pick.*5 May 2023.*48m.*77%/,
-      )
+      ),
     );
-    expect(within(tooltipOf(square)).getByRole('img'))
-      .toHaveAccessibleName('Silo 2x02 screenshot');
+    expect(within(tooltipOf(square)).getByRole('img')).toHaveAccessibleName('Silo 2x02 screenshot');
     const tag = tooltipOf(square).querySelector(
       '.hover-card-screenshot > .trakt-art-corner-tag > .trakt-caption-tag',
     );
@@ -99,21 +93,13 @@ describe('component: EpisodeSquares', () => {
     const [watched, , unwatched] = within(list).getAllByRole('link');
 
     await userEvent.hover(assertDefined(watched));
-    await waitFor(() =>
-      expect(watched).toHaveAccessibleDescription(/2x01 Freedom Day/)
-    );
-    expect(
-      tooltipOf(assertDefined(watched)).querySelector('.trakt-caption-tag'),
-    ).toBeNull();
+    await waitFor(() => expect(watched).toHaveAccessibleDescription(/2x01 Freedom Day/));
+    expect(tooltipOf(assertDefined(watched)).querySelector('.trakt-caption-tag')).toBeNull();
 
     await userEvent.unhover(assertDefined(watched));
     await userEvent.hover(assertDefined(unwatched));
-    await waitFor(() =>
-      expect(unwatched).toHaveAccessibleDescription(/2x03 Machines/)
-    );
-    expect(
-      tooltipOf(assertDefined(unwatched)).querySelector('.trakt-caption-tag'),
-    ).toBeNull();
+    await waitFor(() => expect(unwatched).toHaveAccessibleDescription(/2x03 Machines/));
+    expect(tooltipOf(assertDefined(unwatched)).querySelector('.trakt-caption-tag')).toBeNull();
   });
 
   it("should title an episode's card with its number alone in bold, before its title", async () => {
@@ -125,11 +111,10 @@ describe('component: EpisodeSquares', () => {
     await userEvent.hover(square);
 
     const title = await waitFor(() =>
-      assertDefined(tooltipOf(square).querySelector('.hover-card-title'))
+      assertDefined(tooltipOf(square).querySelector('.hover-card-title')),
     );
     expect(title).toHaveTextContent(/^2x02 Holston's Pick$/);
-    expect([...title.querySelectorAll('b')].map((bold) => bold.textContent))
-      .toEqual(['2x02']);
+    expect([...title.querySelectorAll('b')].map((bold) => bold.textContent)).toEqual(['2x02']);
   });
 
   it("should draw the rating in its pill's own type, beside the date and runtime pills", async () => {
@@ -141,9 +126,7 @@ describe('component: EpisodeSquares', () => {
     await userEvent.hover(square);
 
     const rating = await waitFor(() =>
-      assertDefined(
-        tooltipOf(square).querySelector('.trakt-community-rating'),
-      )
+      assertDefined(tooltipOf(square).querySelector('.trakt-community-rating')),
     );
     expect(rating).toHaveAttribute('data-variant', 'inline');
     expect(rating.parentElement).toHaveClass('trakt-outline-badge');
@@ -156,19 +139,17 @@ describe('component: EpisodeSquares', () => {
     await userEvent.hover(assertDefined(watched));
 
     await waitFor(() =>
-      expect(watched).toHaveAccessibleDescription(
-        /2x01 Freedom Day .* Watched on 27 Dec 2024 1h$/,
-      )
+      expect(watched).toHaveAccessibleDescription(/2x01 Freedom Day .* Watched on 27 Dec 2024 1h$/),
     );
-    expect(within(tooltipOf(assertDefined(watched))).getByText('27 Dec 2024'))
-      .toHaveProperty('tagName', 'B');
+    expect(within(tooltipOf(assertDefined(watched))).getByText('27 Dec 2024')).toHaveProperty(
+      'tagName',
+      'B',
+    );
 
     await userEvent.unhover(assertDefined(watched));
     await userEvent.hover(assertDefined(next));
 
-    await waitFor(() =>
-      expect(next).toHaveAccessibleDescription(/2x02 Holston's Pick.*77%$/)
-    );
+    await waitFor(() => expect(next).toHaveAccessibleDescription(/2x02 Holston's Pick.*77%$/));
   });
 
   it('should show no runtime for an episode Trakt gives none', async () => {
@@ -179,16 +160,15 @@ describe('component: EpisodeSquares', () => {
             ...entry,
             runtime: null,
           })),
-        )),
+        ),
+      ),
     );
     const list = await renderSquares({ ...ShowSiloMappedMock, runtime: NaN });
     const [watched] = within(list).getAllByRole('link');
 
     await userEvent.hover(assertDefined(watched));
 
-    await waitFor(() =>
-      expect(watched).toHaveAccessibleDescription(/Watched on 27 Dec 2024$/)
-    );
+    await waitFor(() => expect(watched).toHaveAccessibleDescription(/Watched on 27 Dec 2024$/));
     expect(tooltipOf(assertDefined(watched))).not.toHaveTextContent('0m');
   });
 
@@ -199,13 +179,14 @@ describe('component: EpisodeSquares', () => {
           ShowSiloSeasonTwoEpisodesResponseMock.map((entry) =>
             entry.number === 10
               ? {
-                ...entry,
-                title: 'TBA',
-                first_aired: '2027-07-09T01:00:00.000Z',
-              }
-              : entry
+                  ...entry,
+                  title: 'TBA',
+                  first_aired: '2027-07-09T01:00:00.000Z',
+                }
+              : entry,
           ),
-        )),
+        ),
+      ),
     );
     const { container, userLoaded } = renderComponent(EpisodeSquares, {
       props: { show: ShowSiloMappedMock, season: SEASON_TWO },
@@ -217,9 +198,7 @@ describe('component: EpisodeSquares', () => {
 
     await userEvent.hover(square);
 
-    await waitFor(() =>
-      expect(square).toHaveAccessibleDescription('2x10 TBA Airs 9 Jul 2027')
-    );
+    await waitFor(() => expect(square).toHaveAccessibleDescription('2x10 TBA Airs 9 Jul 2027'));
     expect(within(tooltipOf(square)).queryByRole('img')).toBeNull();
   });
 
@@ -228,15 +207,11 @@ describe('component: EpisodeSquares', () => {
     const list = await renderSquares();
     const [first, second] = within(list).getAllByRole('link');
     await user.hover(assertDefined(first));
-    await waitFor(() =>
-      expect(first).toHaveAccessibleDescription(/2x01 Freedom Day/)
-    );
+    await waitFor(() => expect(first).toHaveAccessibleDescription(/2x01 Freedom Day/));
 
     await user.hover(assertDefined(second));
 
-    await waitFor(() =>
-      expect(second).toHaveAccessibleDescription(/2x02 Holston's Pick/)
-    );
+    await waitFor(() => expect(second).toHaveAccessibleDescription(/2x02 Holston's Pick/));
     expect(first).not.toHaveAccessibleDescription();
     expect(document.querySelectorAll('[data-tooltip-content]')).toHaveLength(1);
   });

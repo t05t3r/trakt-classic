@@ -5,11 +5,10 @@ import { mapToPersonSummary } from './mapToPersonSummary.ts';
 
 describe('mapToPersonSummary', () => {
   it('should map a birthday and a death date to those local days', () => {
-    expect(mapToPersonSummary({ ...HUGH_GRANT_RESPONSE, death: '2050-01-22' }))
-      .toEqual({
-        ...HUGH_GRANT,
-        deathDate: new Date(2050, 0, 22),
-      });
+    expect(mapToPersonSummary({ ...HUGH_GRANT_RESPONSE, death: '2050-01-22' })).toEqual({
+      ...HUGH_GRANT,
+      deathDate: new Date(2050, 0, 22),
+    });
   });
 
   it.each(['1960-00-00', '1960', 'unknown'])(

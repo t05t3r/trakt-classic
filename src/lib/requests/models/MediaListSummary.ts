@@ -14,9 +14,11 @@ export const MediaListSummarySchema = z.object({
   user: UserProfileSchema,
   count: z.number(),
   likeCount: z.number(),
-  posters: z.array(z.object({
-    url: ImageUrlsSchema,
-  })),
+  posters: z.array(
+    z.object({
+      url: ImageUrlsSchema,
+    }),
+  ),
   createdAt: z.date(),
   updatedAt: z.date(),
   sortHow: SortDirectionSchema,

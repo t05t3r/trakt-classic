@@ -6,8 +6,7 @@
   import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import type { ListMenuRowProps } from './ListMenuRowProps.ts';
 
-  const { name, icon: Glyph, href, isOn, add, remove }: ListMenuRowProps =
-    $props();
+  const { name, icon: Glyph, href, isOn, add, remove }: ListMenuRowProps = $props();
 
   const arrowLabel = $derived(m.link_label_list_new_tab({ name }));
 

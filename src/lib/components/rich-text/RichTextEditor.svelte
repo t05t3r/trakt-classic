@@ -37,8 +37,7 @@
   };
 
   const MARKDOWN_KEY = 'trakt-rich-text-markdown';
-  const { isOn: isStoredOn, toggle: toggleStored } =
-    useStoredToggle(MARKDOWN_KEY);
+  const { isOn: isStoredOn, toggle: toggleStored } = useStoredToggle(MARKDOWN_KEY);
 
   let editor = $state.raw<Editor | null>(null);
   let source = $state.raw<HTMLTextAreaElement | null>(null);

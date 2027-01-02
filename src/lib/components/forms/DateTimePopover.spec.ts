@@ -111,9 +111,7 @@ describe('component: DateTimePopover', () => {
       await applyDateField();
 
       await expectClosedOn(dialog, anchor);
-      expect(onApply.mock.calls).toEqual([[
-        new Date('2026-03-15T09:41:00.000Z'),
-      ]]);
+      expect(onApply.mock.calls).toEqual([[new Date('2026-03-15T09:41:00.000Z')]]);
     });
 
     it('should send a past date, close and focus the anchor', async () => {
@@ -125,9 +123,7 @@ describe('component: DateTimePopover', () => {
       await applyDateField();
 
       await expectClosedOn(dialog, anchor);
-      expect(onApply.mock.calls).toEqual([[
-        new Date('2026-01-15T12:00:00.000Z'),
-      ]]);
+      expect(onApply.mock.calls).toEqual([[new Date('2026-01-15T12:00:00.000Z')]]);
     });
 
     it('should read the field in the local time zone', async () => {
@@ -142,9 +138,7 @@ describe('component: DateTimePopover', () => {
       await applyDateField();
 
       await expectClosedOn(dialog, anchor);
-      expect(onApply.mock.calls).toEqual([[
-        new Date('2026-01-15T03:00:00.000Z'),
-      ]]);
+      expect(onApply.mock.calls).toEqual([[new Date('2026-01-15T03:00:00.000Z')]]);
     });
 
     it('should apply on Enter in the field', async () => {
@@ -158,31 +152,29 @@ describe('component: DateTimePopover', () => {
       expect(onApply).toHaveBeenCalledOnce();
     });
 
-    it.each(
-      [
-        {
-          name: 'a later minute',
-          value: '2026-03-15T09:42',
-          flaw: 'rangeOverflow',
-        },
-        {
-          name: 'a later year',
-          value: '2027-01-01T00:00',
-          flaw: 'rangeOverflow',
-        },
-        {
-          name: 'a part-typed year',
-          value: '0202-03-15T09:41',
-          flaw: 'rangeUnderflow',
-        },
-        {
-          name: 'the minute before 1900',
-          value: '1899-12-31T23:59',
-          flaw: 'rangeUnderflow',
-        },
-        { name: 'an empty field', value: '', flaw: 'valueMissing' },
-      ] as const,
-    )('should report $name and stay open', async ({ value, flaw }) => {
+    it.each([
+      {
+        name: 'a later minute',
+        value: '2026-03-15T09:42',
+        flaw: 'rangeOverflow',
+      },
+      {
+        name: 'a later year',
+        value: '2027-01-01T00:00',
+        flaw: 'rangeOverflow',
+      },
+      {
+        name: 'a part-typed year',
+        value: '0202-03-15T09:41',
+        flaw: 'rangeUnderflow',
+      },
+      {
+        name: 'the minute before 1900',
+        value: '1899-12-31T23:59',
+        flaw: 'rangeUnderflow',
+      },
+      { name: 'an empty field', value: '', flaw: 'valueMissing' },
+    ] as const)('should report $name and stay open', async ({ value, flaw }) => {
       fixNow(NOW);
       const { onApply } = renderPopover();
       await openPopover();
@@ -207,9 +199,7 @@ describe('component: DateTimePopover', () => {
       await applyDateField();
 
       await expectClosedOn(dialog, anchor);
-      expect(onApply.mock.calls).toEqual([[
-        new Date('1900-01-01T00:00:00.000Z'),
-      ]]);
+      expect(onApply.mock.calls).toEqual([[new Date('1900-01-01T00:00:00.000Z')]]);
     });
 
     describe('in a field left open past its cap', () => {
@@ -229,9 +219,7 @@ describe('component: DateTimePopover', () => {
         await applyDateField();
 
         await expectClosedOn(dialog, anchor);
-        expect(onApply.mock.calls).toEqual([[
-          new Date('2026-03-15T10:03:00.000Z'),
-        ]]);
+        expect(onApply.mock.calls).toEqual([[new Date('2026-03-15T10:03:00.000Z')]]);
       });
 
       it('should report a time still to come and stay open', async () => {

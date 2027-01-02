@@ -41,9 +41,10 @@ function toClamped<R extends PagedReadingLike>(reading: R): Clamped<R> {
   };
 }
 
-export function withPageClamp<R extends PagedReadingLike>(
-  { reading, replacePage }: WithPageClampParams<R>,
-): Observable<R> {
+export function withPageClamp<R extends PagedReadingLike>({
+  reading,
+  replacePage,
+}: WithPageClampParams<R>): Observable<R> {
   const clamped = reading.pipe(map(toClamped), multicast());
   const clampPage = clamped.pipe(
     map(({ replacement }) => replacement),

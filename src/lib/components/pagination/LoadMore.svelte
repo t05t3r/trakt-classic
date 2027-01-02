@@ -6,14 +6,7 @@
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
   import type { LoadMoreProps } from './_internal/LoadMoreProps.ts';
 
-  const {
-    showLess,
-    showMore,
-    onless,
-    onmore,
-    variant,
-    placement,
-  }: LoadMoreProps = $props();
+  const { showLess, showMore, onless, onmore, variant, placement }: LoadMoreProps = $props();
 
   let navigator = $state<HTMLElement>();
   const retention = createFocusRetention();
@@ -29,9 +22,7 @@
   $effect(() => {
     void showLess;
     void showMore;
-    retention.settle(
-      navigator?.querySelector<HTMLElement>('.load-more-control'),
-    );
+    retention.settle(navigator?.querySelector<HTMLElement>('.load-more-control'));
   });
 </script>
 
@@ -70,9 +61,7 @@
     z-index: var(--layer-base);
     display: inline-flex;
     // A hook a caller sets: how far past its edge the buttons end, whatever their height.
-    margin-block-start: calc(
-      var(--load-more-overhang, var(--ni-24)) - var(--control-height)
-    );
+    margin-block-start: calc(var(--load-more-overhang, var(--ni-24)) - var(--control-height));
     // Scrolled back into view after "less", it stops below the fixed navbar.
     scroll-margin-block-start: var(--header-height);
     padding-block: var(--ni-0);

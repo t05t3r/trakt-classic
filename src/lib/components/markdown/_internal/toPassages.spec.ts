@@ -42,8 +42,7 @@ describe('toPassages', () => {
   });
 
   it('should hide the items of a list and the paragraphs of a quote', () => {
-    const markdown =
-      '[spoiler]one\n\n- first\n- second\n\n> quoted\n\nend[/spoiler]';
+    const markdown = '[spoiler]one\n\n- first\n- second\n\n> quoted\n\nend[/spoiler]';
 
     expect(toMarkdownNodes(markdown)).toEqual([
       paragraph(spoiler(0, text('one'))),
@@ -79,10 +78,7 @@ describe('toPassages', () => {
 
   it('should hide only the part of a bold text that stands after the tag', () => {
     expect(toMarkdownNodes('**a [spoiler]b** c\n\nd[/spoiler]')).toEqual([
-      paragraph(
-        strong(text('a '), spoiler(0, text('b'))),
-        spoiler(0, text(' c')),
-      ),
+      paragraph(strong(text('a '), spoiler(0, text('b'))), spoiler(0, text(' c'))),
       paragraph(spoiler(0, text('d'))),
     ]);
   });
@@ -90,12 +86,8 @@ describe('toPassages', () => {
   it.each([
     { markdown: '[spoiler]\n\na\n\n[/spoiler]', place: 'paragraphs' },
     { markdown: '**[spoiler]**\n\na\n\n[/spoiler]', place: 'bold text' },
-  ])('should leave no empty line for tags in $place of their own', ({
-    markdown,
-  }) => {
-    expect(toMarkdownNodes(markdown)).toEqual([
-      paragraph(spoiler(0, text('a'))),
-    ]);
+  ])('should leave no empty line for tags in $place of their own', ({ markdown }) => {
+    expect(toMarkdownNodes(markdown)).toEqual([paragraph(spoiler(0, text('a')))]);
   });
 
   it('should drop the line breaks beside the tags', () => {
@@ -125,11 +117,7 @@ describe('toPassages', () => {
       first: '[spoiler] a',
       last: '[spoiler]b',
     },
-  ])('should keep a tag with no partner as text in $markdown', ({
-    markdown,
-    first,
-    last,
-  }) => {
+  ])('should keep a tag with no partner as text in $markdown', ({ markdown, first, last }) => {
     const nodes = toMarkdownNodes(markdown);
 
     expect(nodes.map(printedText)).toEqual([first, last]);
@@ -137,19 +125,17 @@ describe('toPassages', () => {
   });
 
   it('should put the reveal around a link between the tags', () => {
-    expect(toMarkdownNodes('[spoiler]a [b](https://a.b)\n\nc[/spoiler]'))
-      .toEqual([
-        paragraph(spoiler(0, text('a '), link(text('b')))),
-        paragraph(spoiler(0, text('c'))),
-      ]);
+    expect(toMarkdownNodes('[spoiler]a [b](https://a.b)\n\nc[/spoiler]')).toEqual([
+      paragraph(spoiler(0, text('a '), link(text('b')))),
+      paragraph(spoiler(0, text('c'))),
+    ]);
   });
 
   it('should hide a link whole when a tag stands in its text', () => {
-    expect(toMarkdownNodes('[a [spoiler]b](https://a.b)\n\nc[/spoiler]'))
-      .toEqual([
-        paragraph(spoiler(0, link(text('a '), text('b')))),
-        paragraph(spoiler(0, text('c'))),
-      ]);
+    expect(toMarkdownNodes('[a [spoiler]b](https://a.b)\n\nc[/spoiler]')).toEqual([
+      paragraph(spoiler(0, link(text('a '), text('b')))),
+      paragraph(spoiler(0, text('c'))),
+    ]);
   });
 
   it('should take a spoiler between the tags into their passage', () => {
@@ -197,11 +183,7 @@ describe('toPassages', () => {
 
   it('should keep a second closing tag as text', () => {
     expect(toMarkdownNodes('[spoiler]a[/spoiler] b[/spoiler]')).toEqual([
-      paragraph(
-        spoiler(0, text('a')),
-        text(' b'),
-        { kind: 'spoilerTag', text: '[/spoiler]' },
-      ),
+      paragraph(spoiler(0, text('a')), text(' b'), { kind: 'spoilerTag', text: '[/spoiler]' }),
     ]);
   });
 
@@ -240,10 +222,7 @@ describe('toPassages', () => {
       markdown: '`[spoiler]a[/spoiler] [spoiler]b`\n\nd[/spoiler] c',
       hidden: '`[spoiler]a[/spoiler] [spoiler]b`d',
     },
-  ])('should pair $name, hiding all of what is printed as written', ({
-    markdown,
-    hidden,
-  }) => {
+  ])('should pair $name, hiding all of what is printed as written', ({ markdown, hidden }) => {
     const nodes = toMarkdownNodes(markdown);
 
     expect(hiddenText(nodes)).toBe(hidden);
@@ -254,9 +233,7 @@ describe('toPassages', () => {
     {
       markdown: '[spoiler](https://a.b)\n\nc[/spoiler]',
       nodes: [
-        paragraph(
-          spoiler(0, text('('), link(text('https://a.b')), text(')')),
-        ),
+        paragraph(spoiler(0, text('('), link(text('https://a.b')), text(')'))),
         paragraph(spoiler(0, text('c'))),
       ],
     },
@@ -264,24 +241,15 @@ describe('toPassages', () => {
       markdown: '[spoiler]c\n\nd[/spoiler](https://a.b)',
       nodes: [
         paragraph(spoiler(0, text('c'))),
-        paragraph(
-          spoiler(0, text('d')),
-          text('('),
-          link(text('https://a.b')),
-          text(')'),
-        ),
+        paragraph(spoiler(0, text('d')), text('('), link(text('https://a.b')), text(')')),
       ],
     },
-  ])('should keep the tag when an address follows it in $markdown', ({
-    markdown,
-    nodes,
-  }) => {
+  ])('should keep the tag when an address follows it in $markdown', ({ markdown, nodes }) => {
     expect(toMarkdownNodes(markdown)).toEqual(nodes);
   });
 
   it('should number each spoiler, one over several paragraphs once', () => {
-    const markdown =
-      '[spoiler]a[/spoiler] [spoiler]b\n\nc[/spoiler] [spoiler]d[/spoiler]';
+    const markdown = '[spoiler]a[/spoiler] [spoiler]b\n\nc[/spoiler] [spoiler]d[/spoiler]';
 
     expect(toMarkdownNodes(markdown)).toEqual([
       paragraph(spoiler(0, text('a')), text(' '), spoiler(1, text('b'))),
@@ -296,15 +264,15 @@ function printedText(node: MarkdownNode): string {
 }
 
 function textInClear(nodes: Nodes): string {
-  return nodes.map((node) => {
-    if (node.kind === 'spoiler') return '';
-    return 'children' in node ? textInClear(node.children) : printedText(node);
-  }).join('');
+  return nodes
+    .map((node) => {
+      if (node.kind === 'spoiler') return '';
+      return 'children' in node ? textInClear(node.children) : printedText(node);
+    })
+    .join('');
 }
 
-function spoilersOf(
-  nodes: Nodes,
-): Extract<MarkdownNode, { kind: 'spoiler' }>[] {
+function spoilersOf(nodes: Nodes): Extract<MarkdownNode, { kind: 'spoiler' }>[] {
   return nodes.flatMap((node) => {
     if (node.kind === 'spoiler') return [node];
     return 'children' in node ? spoilersOf(node.children) : [];

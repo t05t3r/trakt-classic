@@ -167,12 +167,9 @@ describe('util: toWatchHover', () => {
         plays: undefined,
         watchedEpisodes: 25,
       },
-    ])(
-      'should read nothing while the plays are $name',
-      ({ plays, watchedEpisodes }) => {
-        expect(played(target, { plays, watchedEpisodes })).toBeUndefined();
-      },
-    );
+    ])('should read nothing while the plays are $name', ({ plays, watchedEpisodes }) => {
+      expect(played(target, { plays, watchedEpisodes })).toBeUndefined();
+    });
   });
 
   it.each([
@@ -182,20 +179,19 @@ describe('util: toWatchHover', () => {
       name: 'a season',
       target: { ...SEASON, episodes: { count: 30, aired: 0 } },
     },
-  ])(
-    'should fall back to the plays on $name with no aired count',
-    ({ target }) => {
-      expect(played(target, { plays: 25, watchedEpisodes: 25 })).toEqual({
-        kind: 'plays',
-        count: 25,
-        minutes: undefined,
-      });
-    },
-  );
+  ])('should fall back to the plays on $name with no aired count', ({ target }) => {
+    expect(played(target, { plays: 25, watchedEpisodes: 25 })).toEqual({
+      kind: 'plays',
+      count: 25,
+      minutes: undefined,
+    });
+  });
 
   it('should fall back to the plays on the specials season', () => {
-    expect(
-      played(SEASON, { plays: 25, watchedEpisodes: undefined }),
-    ).toEqual({ kind: 'plays', count: 25, minutes: undefined });
+    expect(played(SEASON, { plays: 25, watchedEpisodes: undefined })).toEqual({
+      kind: 'plays',
+      count: 25,
+      minutes: undefined,
+    });
   });
 });

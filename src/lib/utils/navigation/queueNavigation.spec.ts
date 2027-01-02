@@ -18,8 +18,7 @@ describe('util: queueNavigation', () => {
 
     const queued = queueNavigation(step);
 
-    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW))
-      .toBe('resolved');
+    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW)).toBe('resolved');
     expect(step).toHaveBeenCalledOnce();
   });
 
@@ -77,8 +76,7 @@ describe('util: queueNavigation', () => {
     const queued = queueNavigation(step);
     cancelled.cancel();
 
-    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW))
-      .toBe('resolved');
+    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW)).toBe('resolved');
     expect(step).toHaveBeenCalledOnce();
   });
 
@@ -94,10 +92,9 @@ describe('util: queueNavigation', () => {
     const after = queueNavigation(later);
 
     expect(beforeRestore).toBe(0);
-    expect(
-      await settleWithin(Promise.all([queued, after]), NEGATIVE_CLAIM_WINDOW),
-    )
-      .toBe('resolved');
+    expect(await settleWithin(Promise.all([queued, after]), NEGATIVE_CLAIM_WINDOW)).toBe(
+      'resolved',
+    );
     expect(step).toHaveBeenCalledOnce();
     expect(later).toHaveBeenCalledOnce();
   });
@@ -110,25 +107,21 @@ describe('util: queueNavigation', () => {
     const third = vi.fn();
 
     queueNavigation(gotoHeretic);
-    const behind = Promise.all([
-      queueNavigation(first),
-      queueNavigation(second),
-    ]);
+    const behind = Promise.all([queueNavigation(first), queueNavigation(second)]);
     await unloading;
     dispatchPageShow({ persisted: true });
     const after = queueNavigation(third);
     await waitNegativeClaim();
-    const beforeRelease = [first, second, third].map((step) =>
-      step.mock.calls.length
-    );
+    const beforeRelease = [first, second, third].map((step) => step.mock.calls.length);
     held.resolve();
     await Promise.all([behind, after]);
 
     expect(beforeRelease).toEqual([1, 0, 0]);
     expect(second).toHaveBeenCalledOnce();
     expect(third).toHaveBeenCalledOnce();
-    expect(second.mock.invocationCallOrder.at(0))
-      .toBeLessThan(third.mock.invocationCallOrder.at(0) ?? 0);
+    expect(second.mock.invocationCallOrder.at(0)).toBeLessThan(
+      third.mock.invocationCallOrder.at(0) ?? 0,
+    );
   });
 
   it('should run the step behind a step whose goto never settles once, when SvelteKit clears its navigation after the restore', async () => {
@@ -140,8 +133,7 @@ describe('util: queueNavigation', () => {
     await unloading;
     dispatchPageShow({ persisted: true, isNavigatingClearedLater: true });
 
-    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW))
-      .toBe('resolved');
+    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW)).toBe('resolved');
     expect(behind).toHaveBeenCalledOnce();
   });
 
@@ -169,8 +161,7 @@ describe('util: queueNavigation', () => {
       return Promise.resolve();
     });
 
-    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW))
-      .toBe('resolved');
+    expect(await settleWithin(queued, NEGATIVE_CLAIM_WINDOW)).toBe('resolved');
   });
 
   it('should run a step only once the step before it has settled', async () => {
@@ -191,9 +182,7 @@ describe('util: queueNavigation', () => {
   it('should settle a failed step quietly and still run the next', async () => {
     const next = vi.fn();
 
-    const failed = queueNavigation(() =>
-      Promise.reject(new Error('navigation failed'))
-    );
+    const failed = queueNavigation(() => Promise.reject(new Error('navigation failed')));
     await queueNavigation(next);
 
     await expect(failed).resolves.toBeUndefined();

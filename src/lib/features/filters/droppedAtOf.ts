@@ -6,9 +6,7 @@ export function droppedAtOf(
   { card: { target } }: TargetCard,
   dropped: UserDropped | undefined,
 ): { droppedAt?: Date } {
-  const droppedAt = target.type === 'show'
-    ? dropped?.shows.get(target.id)
-    : undefined;
+  const droppedAt = target.type === 'show' ? dropped?.shows.get(target.id) : undefined;
 
   return droppedAt ? { droppedAt } : {};
 }

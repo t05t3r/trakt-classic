@@ -5,7 +5,7 @@ import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped
 
 export const ShowSiloSpecialsMappedMock: Season = {
   ...assertDefined(ShowSiloSeasonsMappedMock.at(0)),
-  'id': 257489,
-  'key': 'season-257489',
-  'number': SPECIALS,
+  id: 257489,
+  key: 'season-257489',
+  number: SPECIALS,
 };

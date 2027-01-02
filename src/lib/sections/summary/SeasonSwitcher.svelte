@@ -15,10 +15,7 @@
         <span id={labelId} class="switcher-label">{label}</span>
         <ul class="switcher-entries" role="list">
           {#each entries as entry (entry.href)}
-            <li
-              class="switcher-entry"
-              {@attach scrollActiveItemIntoView(() => entry.isCurrent)}
-            >
+            <li class="switcher-entry" {@attach scrollActiveItemIntoView(() => entry.isCurrent)}>
               <a
                 class="switcher-link"
                 href={entry.href}

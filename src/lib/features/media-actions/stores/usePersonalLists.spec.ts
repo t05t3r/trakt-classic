@@ -43,9 +43,7 @@ describe('store: usePersonalLists', () => {
   it('should read the lists as ready', async () => {
     const { status } = await renderStore(() => usePersonalLists());
 
-    expect((await nextOf(status, 'ready')).data).toEqual(
-      PersonalListsMappedMock,
-    );
+    expect((await nextOf(status, 'ready')).data).toEqual(PersonalListsMappedMock);
   });
 
   it('should read no lists as empty', async () => {
@@ -69,19 +67,20 @@ describe('store: usePersonalLists', () => {
   });
 
   it('should ask for the lists in rank order, 100 to a page', async () => {
-    const searches = recordSearches(
-      LISTS_URL,
-      () => pagedResponse({ body: PersonalListsResponseMock }),
+    const searches = recordSearches(LISTS_URL, () =>
+      pagedResponse({ body: PersonalListsResponseMock }),
     );
     const { status } = await renderStore(() => usePersonalLists());
 
     await nextOf(status, 'ready');
 
-    expect(searches.map((search) => [
-      search.get('sort_by'),
-      search.get('sort_how'),
-      search.get('limit'),
-    ])).toEqual([['rank', 'asc', '100']]);
+    expect(
+      searches.map((search) => [
+        search.get('sort_by'),
+        search.get('sort_how'),
+        search.get('limit'),
+      ]),
+    ).toEqual([['rank', 'asc', '100']]);
   });
 
   it('should read every page in the order the API returns', async () => {
@@ -110,7 +109,7 @@ describe('store: usePersonalLists', () => {
         body: [SECOND_LIST_RESPONSE],
         page: 2,
         pageCount: 2,
-      })
+      }),
     );
     serveTwoPages({
       url: LISTS_URL,
@@ -124,7 +123,10 @@ describe('store: usePersonalLists', () => {
     secondPage.release();
     await invalidation;
     const refetched = await firstValueFrom(
-      status.pipe(map(listsOf), filter((lists) => lists?.length === 2)),
+      status.pipe(
+        map(listsOf),
+        filter((lists) => lists?.length === 2),
+      ),
     );
 
     expect(toNames(listsOf(whileFetching))).toEqual(['My personal list']);

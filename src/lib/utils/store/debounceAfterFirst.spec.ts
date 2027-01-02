@@ -15,9 +15,7 @@ describe('util: debounceAfterFirst', () => {
   });
 
   it('should emit the first value at once, one held before the subscription included', () => {
-    const seen = collectStates(
-      new BehaviorSubject('silo').pipe(debounceAfterFirst(DELAY)),
-    );
+    const seen = collectStates(new BehaviorSubject('silo').pipe(debounceAfterFirst(DELAY)));
 
     expect(seen).toEqual(['silo']);
   });

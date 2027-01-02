@@ -55,14 +55,11 @@ describe('store: useSearchParams', () => {
     { search: '?type=official', listsType: 'official' },
     { search: '?type=me', listsType: 'all' },
     { search: '?type=episodes', listsType: 'all' },
-  ])(
-    'should read $search as the lists type $listsType',
-    async ({ search, listsType }) => {
-      const params = await renderAt(`/search/lists${search}`);
+  ])('should read $search as the lists type $listsType', async ({ search, listsType }) => {
+    const params = await renderAt(`/search/lists${search}`);
 
-      expect(await readKnown(params.listsType)).toBe(listsType);
-    },
-  );
+    expect(await readKnown(params.listsType)).toBe(listsType);
+  });
 
   describe('setQuery', () => {
     it.each([
@@ -94,49 +91,41 @@ describe('store: useSearchParams', () => {
         term: '',
         to: '/search/lists?type=official',
       },
-    ])(
-      'should replace $from with $to on the term $term',
-      async ({ from, term, to }) => {
-        const { setQuery } = await renderAt(from);
+    ])('should replace $from with $to on the term $term', async ({ from, term, to }) => {
+      const { setQuery } = await renderAt(from);
 
-        await setQuery(term);
+      await setQuery(term);
 
-        expectOneReplace();
-        expect(lastReplace()).toBe(to);
-      },
-    );
+      expectOneReplace();
+      expect(lastReplace()).toBe(to);
+    });
   });
 
   describe('setListsType', () => {
-    it.each(
-      [
-        {
-          from: '/search/lists?page=3',
-          listsType: 'official',
-          to: '/search/lists?type=official',
-        },
-        {
-          from: '/search/lists?type=official&page=2',
-          listsType: 'personal',
-          to: '/search/lists?type=personal',
-        },
-        {
-          from: '/search/lists?type=official&page=2',
-          listsType: 'all',
-          to: '/search/lists',
-        },
-      ] as const,
-    )(
-      'should replace $from with $to at $listsType',
-      async ({ from, listsType, to }) => {
-        const { setListsType } = await renderAt(from);
-
-        await setListsType(listsType);
-
-        expectOneReplace();
-        expect(lastReplace()).toBe(to);
+    it.each([
+      {
+        from: '/search/lists?page=3',
+        listsType: 'official',
+        to: '/search/lists?type=official',
       },
-    );
+      {
+        from: '/search/lists?type=official&page=2',
+        listsType: 'personal',
+        to: '/search/lists?type=personal',
+      },
+      {
+        from: '/search/lists?type=official&page=2',
+        listsType: 'all',
+        to: '/search/lists',
+      },
+    ] as const)('should replace $from with $to at $listsType', async ({ from, listsType, to }) => {
+      const { setListsType } = await renderAt(from);
+
+      await setListsType(listsType);
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(to);
+    });
 
     it('should keep a pick that an empty field follows before it lands', async () => {
       const { setListsType, setQuery } = await renderAt('/search/lists');
@@ -151,21 +140,19 @@ describe('store: useSearchParams', () => {
   describe('setType', () => {
     const SEARCH = 'query=silo&type=official&fade=watched&hide=watched&page=3';
 
-    it.each(
-      [
-        { type: 'media', to: '/search?query=silo&fade=watched&hide=watched' },
-        {
-          type: 'shows',
-          to: '/search/shows?query=silo&fade=watched&hide=watched',
-        },
-        {
-          type: 'movies',
-          to: '/search/movies?query=silo&fade=watched&hide=watched',
-        },
-        { type: 'people', to: '/search/people?query=silo' },
-        { type: 'lists', to: '/search/lists?query=silo' },
-      ] as const,
-    )('should push $to on the type $type', async ({ type, to }) => {
+    it.each([
+      { type: 'media', to: '/search?query=silo&fade=watched&hide=watched' },
+      {
+        type: 'shows',
+        to: '/search/shows?query=silo&fade=watched&hide=watched',
+      },
+      {
+        type: 'movies',
+        to: '/search/movies?query=silo&fade=watched&hide=watched',
+      },
+      { type: 'people', to: '/search/people?query=silo' },
+      { type: 'lists', to: '/search/lists?query=silo' },
+    ] as const)('should push $to on the type $type', async ({ type, to }) => {
       const { setType } = await renderAt(`/search/shows?${SEARCH}`);
 
       await setType(type);

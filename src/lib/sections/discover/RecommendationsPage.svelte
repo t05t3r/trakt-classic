@@ -13,9 +13,7 @@
 
   const { view }: RecommendationsPageProps = $props();
 
-  const { states, hidesWatched, setStates } = useDiscoverParams(
-    fromRune(() => view),
-  );
+  const { states, hidesWatched, setStates } = useDiscoverParams(fromRune(() => view));
 
   type Values = Readonly<{
     view: RecommendationsPageProps['view'];

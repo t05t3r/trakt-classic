@@ -14,7 +14,6 @@ export function reportCommentRequest({
   signal,
 }: ReportCommentParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .comments
-    .report({ params: { id: `${id}` }, body })
+    .comments.report({ params: { id: `${id}` }, body })
     .then(() => undefined);
 }

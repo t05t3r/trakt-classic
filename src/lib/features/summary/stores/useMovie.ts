@@ -24,38 +24,24 @@ const toRelatedCards = (
   movies.map((movie) => ({ type: 'movie', movie }));
 
 export function useMovie(slug$: Observable<string>) {
-  const address$ = slug$.pipe(
-    map((slug): TitleAddress => ({ type: 'movie', slug })),
-  );
-  const movie = useQuery(
-    slug$.pipe(map((slug) => movieSummaryQuery({ slug }))),
-  );
+  const address$ = slug$.pipe(map((slug): TitleAddress => ({ type: 'movie', slug })));
+  const movie = useQuery(slug$.pipe(map((slug) => movieSummaryQuery({ slug }))));
 
-  const studios = useQuery(
-    slug$.pipe(map((slug) => movieStudiosQuery({ slug }))),
-  );
+  const studios = useQuery(slug$.pipe(map((slug) => movieStudiosQuery({ slug }))));
   const stats = useQuery(slug$.pipe(map((slug) => movieStatsQuery({ slug }))));
   const officialLists = useQuery(
     slug$.pipe(map((slug) => movieListsQuery({ slug, type: 'official' }))),
   );
-  const ratings = useQuery(
-    slug$.pipe(map((slug) => movieRatingQuery({ slug }))),
-  );
-  const releases = useQuery(
-    slug$.pipe(map((slug) => movieReleasesQuery({ slug }))),
-  );
-  const related = useQuery(
-    slug$.pipe(map((slug) => movieRelatedQuery({ slug }))),
-  );
+  const ratings = useQuery(slug$.pipe(map((slug) => movieRatingQuery({ slug }))));
+  const releases = useQuery(slug$.pipe(map((slug) => movieReleasesQuery({ slug }))));
+  const related = useQuery(slug$.pipe(map((slug) => movieRelatedQuery({ slug }))));
 
   return {
     movie: movie.pipe(map(($movie) => $movie.data)),
     studios: studios.pipe(map(($studios) => $studios.data ?? [])),
     stats: stats.pipe(map(($stats) => $stats.data)),
     commentsStatus: stats.pipe(map(toCommentsStatus)),
-    collection: officialLists.pipe(
-      map(($lists) => toCollection($lists.data?.entries)),
-    ),
+    collection: officialLists.pipe(map(($lists) => toCollection($lists.data?.entries))),
     ratings: ratings.pipe(map(($ratings) => $ratings.data)),
     earliestReleaseDate: combineLatest([movie, releases]).pipe(
       map(([$movie, $releases]) => {
@@ -69,9 +55,7 @@ export function useMovie(slug$: Observable<string>) {
       }),
     ),
     relatedStatus: related.pipe(
-      map((result) =>
-        toSectionStatus({ result, select: toRelatedCards, isEmpty })
-      ),
+      map((result) => toSectionStatus({ result, select: toRelatedCards, isEmpty })),
     ),
     ...useTitlePeople(address$),
     ...useTitleLists(address$),

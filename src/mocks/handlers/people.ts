@@ -35,18 +35,12 @@ const servePerson = ({
     http.get(url, () => HttpResponse.json(person)),
     http.get(`${url}/movies`, () => HttpResponse.json(movies)),
     http.get(`${url}/shows`, () => HttpResponse.json(shows)),
-    http.get(
-      `${url}/known_for`,
-      () => knownFor ? HttpResponse.json(knownFor) : noContent(),
-    ),
+    http.get(`${url}/known_for`, () => (knownFor ? HttpResponse.json(knownFor) : noContent())),
   ];
 };
 
 export const people = [
-  http.get(
-    PEOPLE_THIS_MONTH_URL,
-    () => HttpResponse.json(PeopleThisMonthResponseMock),
-  ),
+  http.get(PEOPLE_THIS_MONTH_URL, () => HttpResponse.json(PeopleThisMonthResponseMock)),
   ...servePerson({
     person: MattDamonResponseMock,
     movies: MattDamonMovieCreditsResponseMock,

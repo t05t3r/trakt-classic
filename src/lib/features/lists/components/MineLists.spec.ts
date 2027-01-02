@@ -29,11 +29,9 @@ function serveThreeLists() {
 const mineKind = () => screen.getByRole('status', { name: 'Mine' });
 
 const settledKind = async (kind: string) =>
-  expect(await screen.findByText(kind, { selector: 'output' }))
-    .toBeInTheDocument();
+  expect(await screen.findByText(kind, { selector: 'output' })).toBeInTheDocument();
 
-const listNames = () =>
-  screen.queryAllByRole('listitem').map(({ textContent }) => textContent);
+const listNames = () => screen.queryAllByRole('listitem').map(({ textContent }) => textContent);
 
 describe('component: MineLists', () => {
   it("should hand its children the viewer's Lists that hold the target, in the viewer's order", async () => {
@@ -42,10 +40,7 @@ describe('component: MineLists', () => {
 
     await settledKind('ready');
 
-    expect(listNames()).toEqual([
-      LIST_RESPONSE.name,
-      SECOND_LIST_RESPONSE.name,
-    ]);
+    expect(listNames()).toEqual([LIST_RESPONSE.name, SECOND_LIST_RESPONSE.name]);
   });
 
   it('should read as empty when none of the Lists holds the target', async () => {
@@ -89,10 +84,7 @@ describe('component: MineLists', () => {
     retry.click();
 
     await settledKind('ready');
-    expect(listNames()).toEqual([
-      LIST_RESPONSE.name,
-      SECOND_LIST_RESPONSE.name,
-    ]);
+    expect(listNames()).toEqual([LIST_RESPONSE.name, SECOND_LIST_RESPONSE.name]);
   });
 
   it("should show a refetch's Lists without reading their items again", async () => {
@@ -101,17 +93,16 @@ describe('component: MineLists', () => {
     await settledKind('ready');
     servePaged({
       url: LISTS_EXACT_URL,
-      body: [
-        { ...LIST_RESPONSE, name: 'Renamed' },
-        WATCH_NEXT_LIST_RESPONSE,
-        SECOND_LIST_RESPONSE,
-      ],
+      body: [{ ...LIST_RESPONSE, name: 'Renamed' }, WATCH_NEXT_LIST_RESPONSE, SECOND_LIST_RESPONSE],
     });
 
-    const requests = await captureRequests(async () => {
-      screen.getByRole('button', { name: 'Refetch the Lists' }).click();
-      expect(await screen.findByText('Renamed')).toBeInTheDocument();
-    }, { pathIncludes: '/items' });
+    const requests = await captureRequests(
+      async () => {
+        screen.getByRole('button', { name: 'Refetch the Lists' }).click();
+        expect(await screen.findByText('Renamed')).toBeInTheDocument();
+      },
+      { pathIncludes: '/items' },
+    );
 
     expect(listNames()).toEqual(['Renamed', SECOND_LIST_RESPONSE.name]);
     expect(requests).toEqual([]);
@@ -127,10 +118,13 @@ describe('component: MineLists', () => {
     });
     await settledKind('error');
 
-    const requests = await captureRequests(async () => {
-      await rerender({ target: retitled });
-      await waitNegativeClaim();
-    }, { pathIncludes: '/items' });
+    const requests = await captureRequests(
+      async () => {
+        await rerender({ target: retitled });
+        await waitNegativeClaim();
+      },
+      { pathIncludes: '/items' },
+    );
 
     expect(requests).toEqual([]);
     expect(mineKind()).toHaveTextContent('error');

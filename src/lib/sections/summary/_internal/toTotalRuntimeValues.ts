@@ -13,9 +13,10 @@ type TotalRuntimeInput = {
   count: number;
 };
 
-export function toTotalRuntimeValues(
-  { minutes, count }: TotalRuntimeInput,
-): ReadonlyArray<StatsValue> {
+export function toTotalRuntimeValues({
+  minutes,
+  count,
+}: TotalRuntimeInput): ReadonlyArray<StatsValue> {
   if (!(minutes > 0)) return [];
   if (!(count > 0)) return [{ key: 'total-runtime', minutes }];
 

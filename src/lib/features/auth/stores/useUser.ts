@@ -2,10 +2,7 @@ import type { DroppedProgressEntry } from '#lib/requests/models/ProgressEntry.ts
 import { map } from 'rxjs';
 import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
 import { useQuery } from '#lib/features/query/useQuery.ts';
-import {
-  useSnapshot,
-  useSnapshotStatus,
-} from '#lib/features/query/useSnapshot.ts';
+import { useSnapshot, useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
 import { getOrCreateContext } from '#lib/utils/store/getOrCreateContext.ts';
 import { currentUserDroppedQuery } from '../queries/currentUserDroppedQuery.ts';
 import { currentUserFavoritesQuery } from '../queries/currentUserFavoritesQuery.ts';
@@ -30,22 +27,16 @@ type UserWatchlist = {
 };
 export type UserDropped = Readonly<{ shows: ListedDates }>;
 
-function toDroppedSnapshot(
-  entries: ReadonlyArray<DroppedProgressEntry>,
-): UserDropped {
+function toDroppedSnapshot(entries: ReadonlyArray<DroppedProgressEntry>): UserDropped {
   return {
     shows: new Map(entries.map((entry) => [entry.show.id, entry.hiddenAt])),
   };
 }
 
-function toWatchlistSnapshot(
-  entries: ReadonlyArray<WatchlistedTarget>,
-): UserWatchlist {
+function toWatchlistSnapshot(entries: ReadonlyArray<WatchlistedTarget>): UserWatchlist {
   const datesOf = (type: WatchlistedTarget['type']) =>
     new Map(
-      entries
-        .filter((entry) => entry.type === type)
-        .map(({ id, listedAt }) => [id, listedAt]),
+      entries.filter((entry) => entry.type === type).map(({ id, listedAt }) => [id, listedAt]),
     );
 
   return {
@@ -72,13 +63,9 @@ function createUseUserInstance() {
     history,
     historyStatus,
     ratings: ratingsQuerySignal.pipe(map((query) => query.data)),
-    ratingsStatus: ratingsQuerySignal.pipe(
-      map((result) => toSectionStatus({ result })),
-    ),
+    ratingsStatus: ratingsQuerySignal.pipe(map((result) => toSectionStatus({ result }))),
     favorites: favoritesQuerySignal.pipe(map((query) => query.data)),
-    favoritesStatus: favoritesQuerySignal.pipe(
-      map((result) => toSectionStatus({ result })),
-    ),
+    favoritesStatus: favoritesQuerySignal.pipe(map((result) => toSectionStatus({ result }))),
     watchlist: useSnapshot(watchlistQuery, {
       select: toWatchlistSnapshot,
       whileUnsettled: 'hold',

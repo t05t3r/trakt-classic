@@ -1,7 +1,4 @@
-import {
-  commentResponse,
-  type CommentResponseParams,
-} from '#test/beds/request/commentResponse.ts';
+import { commentResponse, type CommentResponseParams } from '#test/beds/request/commentResponse.ts';
 import { HttpResponse } from 'msw';
 
 // Trakt's answer to a post or a reply it has accepted: the new comment, its

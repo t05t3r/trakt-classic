@@ -33,9 +33,7 @@ const RELATED: ReadonlyArray<FavoritedInput> = [
   })),
 ];
 
-function renderBlock(
-  status: SectionStatus<ReadonlyArray<FavoritedInput>>,
-) {
+function renderBlock(status: SectionStatus<ReadonlyArray<FavoritedInput>>) {
   return renderComponent(RelatedBlock, {
     props: { title: 'FROM', status },
     factory: () => ({ waitForLateRequests: useWaitForLateRequests() }),
@@ -58,15 +56,11 @@ describe('section: RelatedBlock', () => {
     renderBlock({ kind: 'ready', data: RELATED });
 
     const region = await screen.findByRole('region', { name: REGION_NAME });
-    const cards = [
-      ...region.querySelectorAll<HTMLElement>('.trakt-poster-card'),
-    ];
+    const cards = [...region.querySelectorAll<HTMLElement>('.trakt-poster-card')];
     const first = assertDefined(cards.at(0), 'no card');
 
     expect(cards).toHaveLength(6);
-    expect(
-      await within(first).findByRole('img', { name: 'Your rating: 10' }),
-    ).toBeVisible();
+    expect(await within(first).findByRole('img', { name: 'Your rating: 10' })).toBeVisible();
     expect(region.querySelectorAll('.trakt-corner-rating')).toHaveLength(1);
   });
 
@@ -84,15 +78,18 @@ describe('section: RelatedBlock', () => {
   });
 
   it('should read no dropped shows for related movies', async () => {
-    const requests = await captureRequests(async () => {
-      const { userLoaded, hooks } = renderBlock({
-        kind: 'ready',
-        data: RELATED,
-      });
-      await userLoaded;
-      const { waitForLateRequests } = await hooks;
-      await waitForLateRequests();
-    }, { pathIncludes: '/users/hidden/dropped' });
+    const requests = await captureRequests(
+      async () => {
+        const { userLoaded, hooks } = renderBlock({
+          kind: 'ready',
+          data: RELATED,
+        });
+        await userLoaded;
+        const { waitForLateRequests } = await hooks;
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/users/hidden/dropped' },
+    );
 
     expect(requests).toEqual([]);
   });
@@ -104,8 +101,9 @@ describe('section: RelatedBlock', () => {
     const ratings = [...region.querySelectorAll('.trakt-community-rating')];
 
     expect(ratings).toHaveLength(6);
-    expect(ratings.map((rating) => rating.getAttribute('data-variant')))
-      .toEqual(Array(6).fill('smaller'));
+    expect(ratings.map((rating) => rating.getAttribute('data-variant'))).toEqual(
+      Array(6).fill('smaller'),
+    );
   });
 
   // Hiding the last two on tablets, the row gaps and the phone divider are CSS keyed on these marks.
@@ -118,9 +116,14 @@ describe('section: RelatedBlock', () => {
 
     expect(grid).toHaveAttribute('data-phone-divider', 'default');
     expect(grid).toHaveAttribute('data-gaps', 'rows');
-    expect(
-      cells.map((cell) => cell.classList.contains('is-past-tablet-limit')),
-    ).toEqual([false, false, false, false, true, true]);
+    expect(cells.map((cell) => cell.classList.contains('is-past-tablet-limit'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
   });
 
   it('should show the heading with its spinner, and no cards, while loading', async () => {
@@ -149,9 +152,7 @@ describe('section: RelatedBlock', () => {
     const region = await screen.findByRole('region', { name: REGION_NAME });
     expect(region).toHaveTextContent("Couldn't load this section.");
 
-    await userEvent.click(
-      within(region).getByRole('button', { name: 'Retry' }),
-    );
+    await userEvent.click(within(region).getByRole('button', { name: 'Retry' }));
 
     expect(retry).toHaveBeenCalledOnce();
   });

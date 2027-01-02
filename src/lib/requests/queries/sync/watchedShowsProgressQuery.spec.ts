@@ -32,10 +32,7 @@ const DEVS_ROW = watchedProgressRow({
 });
 
 async function readWithSearches() {
-  const searches = recordSearches(
-    WATCHED_PROGRESS_URL,
-    WatchedProgressResponseMock,
-  );
+  const searches = recordSearches(WATCHED_PROGRESS_URL, WatchedProgressResponseMock);
 
   const entries = await readFetchedEntries(watchedShowsProgressQuery());
 
@@ -112,10 +109,8 @@ describe('watchedShowsProgressQuery', () => {
       second: [DEVS_ROW],
     });
 
-    const { snapshot } = await renderSnapshot(
-      watchedShowsProgressQuery(),
-      (entries) =>
-        entries.map(({ show, lastWatchedAt }) => ({ show, lastWatchedAt })),
+    const { snapshot } = await renderSnapshot(watchedShowsProgressQuery(), (entries) =>
+      entries.map(({ show, lastWatchedAt }) => ({ show, lastWatchedAt })),
     );
 
     expect(await readKnown(snapshot)).toEqual([
@@ -135,7 +130,7 @@ describe('watchedShowsProgressQuery', () => {
     InvalidateAction.HideProgress,
   ])('should refetch on %s', async (action) => {
     const invalidate = await observeInvalidation(() =>
-      createTestBedInfiniteQuery(watchedShowsProgressQuery())
+      createTestBedInfiniteQuery(watchedShowsProgressQuery()),
     );
 
     expect(await invalidate(action)).toEqual(['GET /sync/progress/watched']);
@@ -143,10 +138,9 @@ describe('watchedShowsProgressQuery', () => {
 
   it('should not refetch on a movie Play', async () => {
     const invalidate = await observeInvalidation(() =>
-      createTestBedInfiniteQuery(watchedShowsProgressQuery())
+      createTestBedInfiniteQuery(watchedShowsProgressQuery()),
     );
 
-    expect(await invalidate(InvalidateAction.MarkAsWatched('movie')))
-      .toEqual([]);
+    expect(await invalidate(InvalidateAction.MarkAsWatched('movie'))).toEqual([]);
   });
 });

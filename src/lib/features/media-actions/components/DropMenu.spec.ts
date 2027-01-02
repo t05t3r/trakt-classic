@@ -41,14 +41,10 @@ const DROP_NAME = 'Flag show "Silo" as dropped';
 const RESTORE_NAME = 'Restore show "Devs"';
 
 const trigger = () => screen.findByRole('button', { name: DROP_NAME });
-const restoreDialog = () =>
-  screen.queryByRole('dialog', { name: 'Restore this show?' });
+const restoreDialog = () => screen.queryByRole('dialog', { name: 'Restore this show?' });
 
 // The control ignores a press until the dropped shows are known.
-async function settledControl(
-  name: string,
-  container: HTMLElement = document.body,
-) {
+async function settledControl(name: string, container: HTMLElement = document.body) {
   return waitForEnabled(await within(container).findByRole('button', { name }));
 }
 
@@ -102,10 +98,7 @@ async function confirmRestore(container?: HTMLElement) {
   await answerDialog('Restore this show?', 'Yes, restore it!');
 }
 
-async function expectShutAndDimmed(
-  icon: HTMLElement,
-  dialog: () => HTMLElement | null,
-) {
+async function expectShutAndDimmed(icon: HTMLElement, dialog: () => HTMLElement | null) {
   await userEvent.click(icon);
   await waitNegativeClaim();
 
@@ -173,14 +166,11 @@ describe('component: DropMenu', () => {
         // The drop's bodies, then every other write as `METHOD /path`, so a stray one fails the case.
         return () => [
           ...drop.bodies,
-          ...writes.filter((write) =>
-            write !== toRequestLabel('POST', DROP_URL)
-          ),
+          ...writes.filter((write) => write !== toRequestLabel('POST', DROP_URL)),
         ];
       },
       appliedAt: (date) => dropBody(SILO_DROP_SHOW.id, date.toISOString()),
-      focusAfterApply: () =>
-        screen.findByRole('button', { name: 'Restore show "Silo"' }),
+      focusAfterApply: () => screen.findByRole('button', { name: 'Restore show "Silo"' }),
     });
 
     // bits-ui drops a press made before its outside-press listener is on.
@@ -245,8 +235,7 @@ describe('component: DropMenu', () => {
     it("should let the pointer through the icon's tooltip", async () => {
       renderComponent(DropMenu, { props: { show: SILO_DROP_SHOW } });
 
-      expect(readHint(await settledControl(DROP_NAME))?.isPassThrough)
-        .toBe(true);
+      expect(readHint(await settledControl(DROP_NAME))?.isPassThrough).toBe(true);
     });
 
     it('should close, write nothing and focus Restore when the show turns dropped', async () => {
@@ -281,9 +270,7 @@ describe('component: DropMenu', () => {
       const icon = await settledControl(DROP_NAME);
 
       holdDropOverride(false);
-      await waitFor(() =>
-        expect(icon).toHaveAttribute('aria-disabled', 'true')
-      );
+      await waitFor(() => expect(icon).toHaveAttribute('aria-disabled', 'true'));
       await userEvent.click(icon);
       await waitNegativeClaim();
 
@@ -330,22 +317,20 @@ describe('component: DropMenu', () => {
     const statusDot = (button: HTMLElement) =>
       button.querySelector('.trakt-menu-glyph .drop-menu-status-dot');
 
-    it.each(
-      [
-        {
-          given: 'a show with episodes left',
-          isComplete: false,
-          status: 'Watching',
-          dot: 'watching',
-        },
-        {
-          given: 'a complete show',
-          isComplete: true,
-          status: 'Caught Up',
-          dot: 'caught-up',
-        },
-      ] as const,
-    )(
+    it.each([
+      {
+        given: 'a show with episodes left',
+        isComplete: false,
+        status: 'Watching',
+        dot: 'watching',
+      },
+      {
+        given: 'a complete show',
+        isComplete: true,
+        status: 'Caught Up',
+        dot: 'caught-up',
+      },
+    ] as const)(
       'should name its button $status, with the $dot dot, for $given',
       async ({ isComplete, status, dot }) => {
         renderStatus(SILO_DROP_SHOW, { isComplete });
@@ -367,8 +352,10 @@ describe('component: DropMenu', () => {
       expect(current).toBeChecked();
       expect(isMenuRowChecked(current)).toBe(true);
       expect(glyphClasses(current)).toEqual([]);
-      expect(current.querySelector('.trakt-menu-glyph .drop-menu-status-dot'))
-        .toHaveAttribute('data-status', 'watching');
+      expect(current.querySelector('.trakt-menu-glyph .drop-menu-status-dot')).toHaveAttribute(
+        'data-status',
+        'watching',
+      );
       expect(readMenuRows()).toEqual(['Drop']);
     });
 
@@ -389,9 +376,7 @@ describe('component: DropMenu', () => {
       await applyDateField();
 
       await waitFor(() =>
-        expect(bodies).toEqual([
-          dropBody(SILO_DROP_SHOW.id, '2026-01-15T12:00:00.000Z'),
-        ])
+        expect(bodies).toEqual([dropBody(SILO_DROP_SHOW.id, '2026-01-15T12:00:00.000Z')]),
       );
     });
 
@@ -446,16 +431,13 @@ describe('component: DropMenu', () => {
       renderStatus(DEVS_DROP_SHOW, { isComplete: false });
       await openStatus('Dropped');
 
-      expect(screen.getByRole('menuitemcheckbox', { name: 'Dropped' }))
-        .toBeChecked();
+      expect(screen.getByRole('menuitemcheckbox', { name: 'Dropped' })).toBeChecked();
       expect(readMenuRows()).toEqual(['Undrop']);
 
       await userEvent.click(screen.getByRole('menuitem', { name: 'Undrop' }));
       await answerDialog('Restore this show?', 'Yes, restore it!');
 
-      await waitFor(() =>
-        expect(bodies).toEqual([showIdsBody(DEVS_DROP_SHOW.id)])
-      );
+      await waitFor(() => expect(bodies).toEqual([showIdsBody(DEVS_DROP_SHOW.id)]));
     });
   });
 
@@ -465,9 +447,7 @@ describe('component: DropMenu', () => {
       const icon = await settledControl(RESTORE_NAME);
 
       await userEvent.hover(icon);
-      await waitFor(() =>
-        expect(icon).toHaveAccessibleDescription(RESTORE_NAME)
-      );
+      await waitFor(() => expect(icon).toHaveAccessibleDescription(RESTORE_NAME));
       expect(icon).not.toHaveAttribute('title');
       expect(icon).not.toHaveAttribute('aria-haspopup');
       expect(icon.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
@@ -482,9 +462,7 @@ describe('component: DropMenu', () => {
 
       await confirmRestore();
 
-      await waitFor(() =>
-        expect(bodies).toEqual([showIdsBody(DEVS_DROP_SHOW.id)])
-      );
+      await waitFor(() => expect(bodies).toEqual([showIdsBody(DEVS_DROP_SHOW.id)]));
     });
 
     it('should write nothing when the restore is declined', async () => {
@@ -513,11 +491,7 @@ describe('component: DropMenu', () => {
   });
 
   describe('across the swap of Drop and Restore', () => {
-    it.each(
-      REMOVALS.flatMap((removal) =>
-        DROP_PATHS.map((path) => ({ ...removal, ...path }))
-      ),
-    )(
+    it.each(REMOVALS.flatMap((removal) => DROP_PATHS.map((path) => ({ ...removal, ...path }))))(
       'should hand the focus from Drop to Restore on a drop from $path, where removal $removal',
       async ({ emulate, applyDrop }) => {
         emulate();
@@ -560,9 +534,7 @@ describe('component: DropMenu', () => {
           emulate,
         })),
         { outcome: 'is ignored', status: 201, emulate: NOOP_FN },
-      ].flatMap((outcome) =>
-        DROP_PATHS.map((path) => ({ ...outcome, ...path }))
-      ),
+      ].flatMap((outcome) => DROP_PATHS.map((path) => ({ ...outcome, ...path }))),
     )(
       'should hand the focus back to Drop when a drop from $path $outcome',
       async ({ status, emulate, applyDrop }) => {
@@ -608,9 +580,7 @@ describe('component: DropMenu', () => {
       const accepted = renderComponent(DropMenu, {
         props: { show: DEVS_DROP_SHOW },
       });
-      await userEvent.click(
-        await settledControl(RESTORE_NAME, declined.container),
-      );
+      await userEvent.click(await settledControl(RESTORE_NAME, declined.container));
       await answerDialog('Restore this show?', 'No');
 
       const focused: Element[] = [];
@@ -622,10 +592,9 @@ describe('component: DropMenu', () => {
         document.removeEventListener('focusin', recordFocus);
       });
       await confirmRestore(accepted.container);
-      const declinedDrop = await within(declined.container).findByRole(
-        'button',
-        { name: 'Flag show "Devs" as dropped' },
-      );
+      const declinedDrop = await within(declined.container).findByRole('button', {
+        name: 'Flag show "Devs" as dropped',
+      });
       await waitNegativeClaim();
 
       expect(focused).not.toContain(declinedDrop);
@@ -640,9 +609,7 @@ describe('component: DropMenu', () => {
         props: { show: SILO_DROP_SHOW },
       });
 
-      await dropFromKeyboard(
-        await settledControl(DROP_NAME, pressed.container),
-      );
+      await dropFromKeyboard(await settledControl(DROP_NAME, pressed.container));
 
       const restore = await within(pressed.container).findByRole('button', {
         name: 'Restore show "Silo"',

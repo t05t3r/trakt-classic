@@ -11,21 +11,11 @@ import { showSeasonSummaryQuery } from '#lib/requests/queries/shows/showSeasonSu
 import { showSummaryQuery } from '#lib/requests/queries/shows/showSummaryQuery.ts';
 import type { ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 import { multicast } from '#lib/utils/store/multicast.ts';
-import {
-  combineLatest,
-  filter,
-  map,
-  type Observable,
-  of,
-  switchMap,
-} from 'rxjs';
+import { combineLatest, filter, map, type Observable, of, switchMap } from 'rxjs';
 import { type AddressOf, ofAddressType } from './_internal/ofAddressType.ts';
 import { toCollection } from './_internal/toCollection.ts';
 import { toCommentsStatus } from './_internal/toCommentsStatus.ts';
-import {
-  type SeasonPoster,
-  toSeasonPoster,
-} from './_internal/toSeasonPoster.ts';
+import { type SeasonPoster, toSeasonPoster } from './_internal/toSeasonPoster.ts';
 import { toSeasonProgressStatus } from './_internal/toSeasonProgressStatus.ts';
 import { toShowProgressStatus } from './_internal/toShowProgressStatus.ts';
 import { useReadFor } from './_internal/useReadFor.ts';
@@ -33,9 +23,9 @@ import { useTitleStats } from './_internal/useTitleStats.ts';
 
 type TitleType = TitleAddress['type'];
 
-type AddressedOf<T extends TitleType> =
-  & Extract<TitleEntry, { type: T }>
-  & { address: AddressOf<T> };
+type AddressedOf<T extends TitleType> = Extract<TitleEntry, { type: T }> & {
+  address: AddressOf<T>;
+};
 
 type Addressed = { [T in TitleType]: AddressedOf<T> }[TitleType];
 
@@ -47,9 +37,7 @@ export type Title =
   | (AddressedOf<'episode'> & { seasonPoster: SeasonPoster });
 
 // Either stream replays its latest title and completes only as its component goes, as `fromRune`'s does.
-type UseTitleParams =
-  | { address$: Observable<TitleAddress> }
-  | { entry$: Observable<TitleEntry> };
+type UseTitleParams = { address$: Observable<TitleAddress> } | { entry$: Observable<TitleEntry> };
 
 function toAddressed(title: TitleEntry): Addressed {
   switch (title.type) {
@@ -65,7 +53,10 @@ function toAddressed(title: TitleEntry): Addressed {
       };
     }
     case 'episode': {
-      const { show, episode: { season, number } } = title.entry;
+      const {
+        show,
+        episode: { season, number },
+      } = title.entry;
       return {
         ...title,
         address: { type: 'episode', slug: show.slug, season, episode: number },
@@ -80,31 +71,21 @@ const toShowParams = ({ slug }: TitleAddress): ShowParams => ({ slug });
 
 // The show a show's, a season's or an episode's address names.
 const showsOf = (address$: Observable<TitleAddress>): Observable<ShowParams> =>
-  address$.pipe(filter(({ type }) => type !== 'movie'), map(toShowParams));
+  address$.pipe(
+    filter(({ type }) => type !== 'movie'),
+    map(toShowParams),
+  );
 
-function useAddressed(
-  address$: Observable<TitleAddress>,
-): Observable<Addressed | Nil> {
-  const movieFor = useReadFor(
-    ofAddressType(address$, 'movie'),
-    movieSummaryQuery,
-  );
+function useAddressed(address$: Observable<TitleAddress>): Observable<Addressed | Nil> {
+  const movieFor = useReadFor(ofAddressType(address$, 'movie'), movieSummaryQuery);
   const showFor = useReadFor(showsOf(address$), showSummaryQuery);
-  const seasonFor = useReadFor(
-    ofAddressType(address$, 'season'),
-    showSeasonSummaryQuery,
-  );
-  const episodeFor = useReadFor(
-    ofAddressType(address$, 'episode'),
-    episodeSummaryQuery,
-  );
+  const seasonFor = useReadFor(ofAddressType(address$, 'season'), showSeasonSummaryQuery);
+  const episodeFor = useReadFor(ofAddressType(address$, 'episode'), episodeSummaryQuery);
 
   return address$.pipe(
     switchMap((address): Observable<Addressed | Nil> => {
       const { type } = address;
-      const show$ = showFor(toShowParams(address)).pipe(
-        map((read) => read?.data),
-      );
+      const show$ = showFor(toShowParams(address)).pipe(map((read) => read?.data));
 
       switch (type) {
         case 'movie':
@@ -112,21 +93,19 @@ function useAddressed(
             map((read) => read?.data && { type, address, entry: read.data }),
           );
         case 'show':
-          return show$.pipe(
-            map((show) => show && { type, address, entry: show }),
-          );
+          return show$.pipe(map((show) => show && { type, address, entry: show }));
         case 'season':
           return combineLatest([seasonFor(address), show$]).pipe(
-            map(([read, show]) =>
-              read?.data && show &&
-              { type, address, entry: { season: read.data, show } }
+            map(
+              ([read, show]) =>
+                read?.data && show && { type, address, entry: { season: read.data, show } },
             ),
           );
         case 'episode':
           return combineLatest([episodeFor(address), show$]).pipe(
-            map(([read, show]) =>
-              read?.data && show &&
-              { type, address, entry: { episode: read.data, show } }
+            map(
+              ([read, show]) =>
+                read?.data && show && { type, address, entry: { episode: read.data, show } },
             ),
           );
       }
@@ -162,9 +141,8 @@ export function useTitle(params: UseTitleParams): {
 } {
   const { address$, addressed$ } = useTitleStreams(params);
 
-  const officialListsFor = useReadFor(
-    ofAddressType(address$, 'movie'),
-    ({ slug }) => movieListsQuery({ slug, type: 'official' }),
+  const officialListsFor = useReadFor(ofAddressType(address$, 'movie'), ({ slug }) =>
+    movieListsQuery({ slug, type: 'official' }),
   );
   const seasonsFor = useReadFor(showsOf(address$), showSeasonsQuery);
   const stats = useTitleStats(address$);
@@ -199,22 +177,18 @@ export function useTitle(params: UseTitleParams): {
     ),
     commentsStatus: stats.pipe(map(toCommentsStatus)),
     progressStatus: address$.pipe(
-      switchMap(
-        (address): Observable<SectionStatus<ProgressCount> | undefined> => {
-          switch (address.type) {
-            case 'show':
-              return progressFor(toShowParams(address)).pipe(
-                map(toShowProgressStatus),
-              );
-            case 'season':
-              return progressFor(toShowParams(address)).pipe(
-                map((read) => toSeasonProgressStatus(address.season, read)),
-              );
-            default:
-              return of(undefined);
-          }
-        },
-      ),
+      switchMap((address): Observable<SectionStatus<ProgressCount> | undefined> => {
+        switch (address.type) {
+          case 'show':
+            return progressFor(toShowParams(address)).pipe(map(toShowProgressStatus));
+          case 'season':
+            return progressFor(toShowParams(address)).pipe(
+              map((read) => toSeasonProgressStatus(address.season, read)),
+            );
+          default:
+            return of(undefined);
+        }
+      }),
     ),
   };
 }

@@ -18,13 +18,10 @@ describe('store: useWatched, invalidation hook', () => {
       url: WATCHED_SHOWS_URL,
       body: WatchedShowsMinimalResponseMock,
     });
-    const { episode, history, waitForLateRequests } =
-      await renderSettledHistory(
-        () => ({
-          episode: useWatched(SILO_EPISODE),
-          waitForLateRequests: useWaitForLateRequests(),
-        }),
-      );
+    const { episode, history, waitForLateRequests } = await renderSettledHistory(() => ({
+      episode: useWatched(SILO_EPISODE),
+      waitForLateRequests: useWaitForLateRequests(),
+    }));
     ageLoadedData();
 
     const requests = await captureRequests(async () => {
@@ -50,9 +47,6 @@ describe('store: useWatched, invalidation hook', () => {
       expect(await addWhileHeld()).toBeNull();
     });
 
-    expect(requests).toEqual([
-      'POST /sync/history',
-      'GET /users/me/watched/movies',
-    ]);
+    expect(requests).toEqual(['POST /sync/history', 'GET /users/me/watched/movies']);
   });
 });

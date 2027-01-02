@@ -24,10 +24,7 @@ import { renderReads } from '#test/beds/store/renderReads.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { map, type Observable, tap } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  type ListMembership,
-  useListMemberships,
-} from './useListMemberships.ts';
+import { type ListMembership, useListMemberships } from './useListMemberships.ts';
 
 type Memberships = ReadonlyMap<string, ListMembership>;
 
@@ -35,18 +32,14 @@ const WATCH_NEXT = toPersonalListRef(SIGNED_IN_ALIAS, WATCH_NEXT_LIST_ID);
 const LISTS = [OWN_LIST_BY_ID, WATCH_NEXT, SHARED_LIST_BY_ID];
 
 const toRows = (memberships: Memberships | undefined) =>
-  Array.from(memberships ?? []).map(([id, { isListed, status }]) => [
-    id,
-    isListed,
-    status.kind,
-  ]);
+  Array.from(memberships ?? []).map(([id, { isListed, status }]) => [id, isListed, status.kind]);
 
 describe('store: useListMemberships', () => {
   beforeEach(serveEmptyWatchNext);
 
   it("should read the title's state in each List, by the List's id", async () => {
     const { reads, waitForLateRequests } = await renderReads(() =>
-      useListMemberships({ lists: LISTS, ...MATRIX })
+      useListMemberships({ lists: LISTS, ...MATRIX }),
     );
     await waitForLateRequests();
 
@@ -58,14 +51,17 @@ describe('store: useListMemberships', () => {
   });
 
   it('should read no memberships, and send no request, for no Lists', async () => {
-    const requests = await captureRequests(async () => {
-      const { reads, waitForLateRequests } = await renderReads(() =>
-        useListMemberships({ lists: [], ...MATRIX })
-      );
-      await waitForLateRequests();
+    const requests = await captureRequests(
+      async () => {
+        const { reads, waitForLateRequests } = await renderReads(() =>
+          useListMemberships({ lists: [], ...MATRIX }),
+        );
+        await waitForLateRequests();
 
-      expect(reads).toEqual([new Map()]);
-    }, { pathIncludes: '/lists/' });
+        expect(reads).toEqual([new Map()]);
+      },
+      { pathIncludes: '/lists/' },
+    );
 
     expect(requests).toEqual([]);
   });
@@ -73,7 +69,7 @@ describe('store: useListMemberships', () => {
   it('should give the Lists already known while another still loads', async () => {
     const held = holdRequest({ method: 'get', url: WATCH_NEXT_ITEMS_URL });
     const { reads, waitForLateRequests } = await renderReads(() =>
-      useListMemberships({ lists: [OWN_LIST_BY_ID, WATCH_NEXT], ...MATRIX })
+      useListMemberships({ lists: [OWN_LIST_BY_ID, WATCH_NEXT], ...MATRIX }),
     );
     await held.requested;
 
@@ -81,22 +77,18 @@ describe('store: useListMemberships', () => {
       expect(toRows(reads.at(-1))).toEqual([
         ['5678', true, 'ready'],
         [String(WATCH_NEXT_LIST_ID), undefined, 'loading'],
-      ])
+      ]),
     );
     held.release();
     await waitForLateRequests();
 
-    expect(toRows(reads.at(-1)).at(1)).toEqual([
-      String(WATCH_NEXT_LIST_ID),
-      false,
-      'ready',
-    ]);
+    expect(toRows(reads.at(-1)).at(1)).toEqual([String(WATCH_NEXT_LIST_ID), false, 'ready']);
   });
 
   it('should keep a failed read to its own List, whose retry reads it alone', async () => {
     failOnce(WATCH_NEXT_ITEMS_URL);
     const { reads, waitForLateRequests } = await renderReads(() =>
-      useListMemberships({ lists: [OWN_LIST_BY_ID, WATCH_NEXT], ...MATRIX })
+      useListMemberships({ lists: [OWN_LIST_BY_ID, WATCH_NEXT], ...MATRIX }),
     );
     await waitForLateRequests();
     const failed = reads.at(-1);
@@ -118,12 +110,9 @@ describe('store: useListMemberships', () => {
   });
 
   it("should show a write in its own List alone, sent to the List's owner", async () => {
-    const { reads } = await renderReads(() =>
-      useListMemberships({ lists: LISTS, ...SILO })
-    );
+    const { reads } = await renderReads(() => useListMemberships({ lists: LISTS, ...SILO }));
     await waitFor(() =>
-      expect(toRows(reads.at(-1)).map(([, , kind]) => kind))
-        .toEqual(['ready', 'ready', 'ready'])
+      expect(toRows(reads.at(-1)).map(([, , kind]) => kind)).toEqual(['ready', 'ready', 'ready']),
     );
     const post = holdPost(SHARED_ITEMS_URL);
 
@@ -153,7 +142,9 @@ describe('store: useListMemberships', () => {
             latest.memberships = memberships;
           }),
           map((memberships) =>
-            toRows(memberships).map((row) => row.join(' ')).join(', ')
+            toRows(memberships)
+              .map((row) => row.join(' '))
+              .join(', '),
           ),
         );
       const { rerender, hooks } = renderComponent(ListReaderHost, {
@@ -161,16 +152,14 @@ describe('store: useListMemberships', () => {
         factory: useWaitForLateRequests,
       });
       const reading = screen.getByRole('status', { name: 'Reading' });
-      await waitFor(() =>
-        expect(reading).toHaveTextContent('5678 false ready')
-      );
+      await waitFor(() => expect(reading).toHaveTextContent('5678 false ready'));
       const replaced: Array<string | null> = [];
       observeMutations((records) =>
         replaced.push(
           ...records
             .filter(({ target }) => reading.contains(target))
             .map(({ oldValue }) => oldValue),
-        )
+        ),
       );
 
       return {

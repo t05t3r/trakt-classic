@@ -7,9 +7,7 @@ import { sweepImageCache } from './sweepImageCache.ts';
 
 type WriteFileWithAgeParams = { path: string; bytes: number; ageMs: number };
 
-async function writeFileWithAge(
-  { path, bytes, ageMs }: WriteFileWithAgeParams,
-): Promise<void> {
+async function writeFileWithAge({ path, bytes, ageMs }: WriteFileWithAgeParams): Promise<void> {
   await mkdir(join(path, '..'), { recursive: true });
   await writeFile(path, new Uint8Array(bytes));
   const mtime = new Date(Date.now() - ageMs);

@@ -6,10 +6,10 @@ export type MarkdownNode =
   | { kind: 'strikethrough'; children: ReadonlyArray<MarkdownNode> }
   // The parts of a spoiler over several paragraphs share its passage.
   | {
-    kind: 'spoiler';
-    passage: number;
-    children: ReadonlyArray<MarkdownNode>;
-  }
+      kind: 'spoiler';
+      passage: number;
+      children: ReadonlyArray<MarkdownNode>;
+    }
   | { kind: 'list'; ordered: boolean; children: ReadonlyArray<MarkdownNode> }
   | { kind: 'listItem'; children: ReadonlyArray<MarkdownNode> }
   | { kind: 'link'; href: string; children: ReadonlyArray<MarkdownNode> }

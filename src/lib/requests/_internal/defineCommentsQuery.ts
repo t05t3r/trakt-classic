@@ -27,9 +27,10 @@ type DefineCommentsQueryProps<TParams extends CommentsParams> = {
 
 const CommentRowsSchema = WholeRowsSchemaFactory(CommentFieldsSchema);
 
-export function defineCommentsQuery<TParams extends CommentsParams>(
-  { key, toAddress }: DefineCommentsQueryProps<TParams>,
-) {
+export function defineCommentsQuery<TParams extends CommentsParams>({
+  key,
+  toAddress,
+}: DefineCommentsQueryProps<TParams>) {
   return defineInfiniteQuery({
     key,
     invalidations: [],

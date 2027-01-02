@@ -11,9 +11,7 @@ import { personalListsQuery } from './personalListsQuery.ts';
 
 describe('personalListsQuery', () => {
   it('should query user lists', async () => {
-    const result = await readFetchedEntries(
-      personalListsQuery({ slug: 'me', limit: 10 }),
-    );
+    const result = await readFetchedEntries(personalListsQuery({ slug: 'me', limit: 10 }));
 
     expect(result).to.deep.equal(PersonalListsMappedMock);
   });
@@ -37,7 +35,7 @@ describe('personalListsQuery', () => {
 
   it('should refetch when an item is listed', async () => {
     const invalidate = await observeInvalidation(() =>
-      useInfiniteQuery(personalListsQuery({ slug: 'me', limit: 10 }))
+      useInfiniteQuery(personalListsQuery({ slug: 'me', limit: 10 })),
     );
 
     const requests = await invalidate(InvalidateAction.Listed);

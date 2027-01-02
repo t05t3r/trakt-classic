@@ -31,9 +31,7 @@ describe('personKnownForQuery', () => {
   it('should fail with the status of a failed response', async () => {
     failOnce(MATT_DAMON_KNOWN_FOR_URL);
 
-    const { error } = await readFetchedResult(() =>
-      createTestBedQuery(query())
-    );
+    const { error } = await readFetchedResult(() => createTestBedQuery(query()));
 
     expect(error).toMatchObject({ detail: { status: 404 } });
   });

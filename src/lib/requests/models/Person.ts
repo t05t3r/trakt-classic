@@ -16,10 +16,12 @@ export const PersonSchema = PersonSummarySchema.omit({
     url: ImageUrlsSchema,
   }),
   social: z.object({
-    wikipedia: z.object({
-      page: z.string(),
-      language: z.string().nullish(),
-    }).nullable(),
+    wikipedia: z
+      .object({
+        page: z.string(),
+        language: z.string().nullish(),
+      })
+      .nullable(),
     instagram: z.string().nullish(),
     wikidata: z.string().nullish(),
   }),

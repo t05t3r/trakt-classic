@@ -73,16 +73,11 @@ function expectOnlySeeAll(box: HTMLElement) {
   expect(link).toHaveAttribute('href', movieListsPath('all'));
 }
 
-type ListsOfType = Partial<
-  Record<ListsType, ReadonlyArray<MediaListSummary>>
->;
+type ListsOfType = Partial<Record<ListsType, ReadonlyArray<MediaListSummary>>>;
 
 type CountsOfType = Partial<Record<ListsType, number>>;
 
-function renderLists(
-  { official = [], personal = [] }: ListsOfType,
-  counts: CountsOfType = {},
-) {
+function renderLists({ official = [], personal = [] }: ListsOfType, counts: CountsOfType = {}) {
   return renderBlock({
     kind: 'ready',
     data: {
@@ -106,15 +101,16 @@ describe('component: ListsBlock', () => {
   it('should head the block Popular Lists', () => {
     renderLists(BOTH_TYPES);
 
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveTextContent(/^Popular Lists$/);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Popular Lists$/);
   });
 
   it('should mark the block busy while the lists load', () => {
     renderBlock(LOADING_STATUS);
 
-    expect(screen.getByRole('region', { name: 'Popular Lists' }))
-      .toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('region', { name: 'Popular Lists' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
   });
 
   it('should say the title is on no lists when there are none', () => {
@@ -150,11 +146,7 @@ describe('component: ListsBlock', () => {
 
       await openMenuByClick('Type: Official', 'Type');
 
-      expect(readMenuRows('menuitemradio')).toEqual([
-        'Official',
-        'Personal',
-        'Mine',
-      ]);
+      expect(readMenuRows('menuitemradio')).toEqual(['Official', 'Personal', 'Mine']);
       expect(readCheckedMenuRow()).toBe('Official');
     });
 
@@ -162,8 +154,7 @@ describe('component: ListsBlock', () => {
       renderLists(BOTH_TYPES);
 
       expect(
-        screen.getByRole('button', { name: 'Type: Official' })
-          .closest('.lists-type-menu'),
+        screen.getByRole('button', { name: 'Type: Official' }).closest('.lists-type-menu'),
       ).not.toBeNull();
     });
 
@@ -238,11 +229,9 @@ describe('component: ListsBlock', () => {
       openAt(`${MOVIE_PATH}?lists=official`);
       renderLists({ personal: [PERSONAL_MEDIA_LIST] });
 
-      expect(
-        screen.getByText('Not on any lists yet.').closest(
-          '.trakt-status-frame',
-        ),
-      ).toHaveClass('has-margin');
+      expect(screen.getByText('Not on any lists yet.').closest('.trakt-status-frame')).toHaveClass(
+        'has-margin',
+      );
     });
   });
 
@@ -252,9 +241,7 @@ describe('component: ListsBlock', () => {
       openAt(`${MOVIE_PATH}?lists=me`);
       renderLists(BOTH_TYPES);
 
-      expect(
-        await screen.findByRole('heading', { name: LIST_RESPONSE.name }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: LIST_RESPONSE.name })).toBeInTheDocument();
       expect(listRowNames()).toEqual([LIST_RESPONSE.name]);
       expect(isTriggerChanged('Type: Mine')).toBe(true);
     });
@@ -268,12 +255,10 @@ describe('component: ListsBlock', () => {
       expect(lastReplace()).toBe(`${MOVIE_PATH}?lists=me`);
     });
 
-    it.each(
-      [
-        { search: '', from: 'Official', to: 'Mine' },
-        { search: '?lists=me', from: 'Mine', to: 'Official' },
-      ] as const,
-    )(
+    it.each([
+      { search: '', from: 'Official', to: 'Mine' },
+      { search: '?lists=me', from: 'Mine', to: 'Official' },
+    ] as const)(
       'should keep the focus on the Type menu once $to is picked from $from',
       async ({ search, from, to }) => {
         followNavigations(MOVIE_PATH, search);
@@ -295,9 +280,7 @@ describe('component: ListsBlock', () => {
       const { container } = renderLists(BOTH_TYPES);
 
       const menu = screen.getByRole('button', { name: 'Type: Mine' });
-      const busy = container.querySelector(
-        '.list-rows-status [aria-busy="true"]',
-      );
+      const busy = container.querySelector('.list-rows-status [aria-busy="true"]');
       expect(busy).not.toBeNull();
       expect(busy && follows(menu, busy)).toBe(true);
       expect(screen.queryByRole('link')).toBeNull();
@@ -324,8 +307,7 @@ describe('component: ListsBlock', () => {
       await screen.findByRole('button', { name: 'Type: Mine' });
 
       const block = screen.getByRole('region', { name: 'Popular Lists' });
-      expect(pendingSpinnerOf(screen.getByRole('heading', { level: 2 })))
-        .not.toBeNull();
+      expect(pendingSpinnerOf(screen.getByRole('heading', { level: 2 }))).not.toBeNull();
       expect(pendingSpinnersOf(block)).toHaveLength(1);
 
       mine.release();
@@ -340,8 +322,7 @@ describe('component: ListsBlock', () => {
       renderLists(BOTH_TYPES);
 
       const retry = await screen.findByRole('button', { name: 'Retry' });
-      expect(follows(screen.getByRole('button', { name: 'Type: Mine' }), retry))
-        .toBe(true);
+      expect(follows(screen.getByRole('button', { name: 'Type: Mine' }), retry)).toBe(true);
     });
 
     it("should describe the retry of Mine's failed read by the block's heading", async () => {
@@ -349,8 +330,9 @@ describe('component: ListsBlock', () => {
       openAt(`${MOVIE_PATH}?lists=me`);
       renderLists(BOTH_TYPES);
 
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toHaveAccessibleDescription('Popular Lists');
+      expect(await screen.findByRole('button', { name: 'Retry' })).toHaveAccessibleDescription(
+        'Popular Lists',
+      );
     });
 
     it("should switch back to a type once Mine's read fails", async () => {
@@ -373,16 +355,18 @@ describe('component: ListsBlock', () => {
       servePaged({ url: LISTS_EXACT_URL, body: [] });
       renderLists(BOTH_TYPES);
 
-      expect(await screen.findByText('Not on any lists yet.'))
-        .toBeInTheDocument();
+      expect(await screen.findByText('Not on any lists yet.')).toBeInTheDocument();
       expect(listRowNames()).toEqual([]);
     });
 
     it('should read nothing of Mine until it is shown', async () => {
-      const requests = await captureRequests(async () => {
-        renderLists(BOTH_TYPES);
-        await waitNegativeClaim();
-      }, { pathIncludes: '/users/me/lists' });
+      const requests = await captureRequests(
+        async () => {
+          renderLists(BOTH_TYPES);
+          await waitNegativeClaim();
+        },
+        { pathIncludes: '/users/me/lists' },
+      );
 
       expect(requests).toEqual([]);
     });
@@ -392,38 +376,45 @@ describe('component: ListsBlock', () => {
     it("should count the shown type's lists and open its page", () => {
       renderLists(BOTH_TYPES, { official: 12, personal: 59822 });
 
-      expect(screen.getByRole('link', { name: 'All 12 Lists' }))
-        .toHaveAttribute('href', movieListsPath('official'));
+      expect(screen.getByRole('link', { name: 'All 12 Lists' })).toHaveAttribute(
+        'href',
+        movieListsPath('official'),
+      );
     });
 
     it('should count the personal lists, grouped, when they are shown', () => {
       openAt(`${MOVIE_PATH}?lists=personal`);
       renderLists(BOTH_TYPES, { official: 12, personal: 59822 });
 
-      expect(screen.getByRole('link', { name: 'All 59,822 Lists' }))
-        .toHaveAttribute('href', movieListsPath('personal'));
+      expect(screen.getByRole('link', { name: 'All 59,822 Lists' })).toHaveAttribute(
+        'href',
+        movieListsPath('personal'),
+      );
     });
 
     it('should count one list in the singular', () => {
       renderLists(BOTH_TYPES, { official: 1 });
 
-      expect(screen.getByRole('link', { name: 'All 1 List' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'All 1 List' })).toBeInTheDocument();
     });
 
     it("should count Mine's Lists and open Mine's page", async () => {
       openAt(`${MOVIE_PATH}?lists=me`);
       renderLists(BOTH_TYPES);
 
-      expect(await screen.findByRole('link', { name: 'All 1 List' }))
-        .toHaveAttribute('href', movieListsPath('me'));
+      expect(await screen.findByRole('link', { name: 'All 1 List' })).toHaveAttribute(
+        'href',
+        movieListsPath('me'),
+      );
     });
 
     it('should read See all lists when the count is unknown', () => {
       renderLists(BOTH_TYPES);
 
-      expect(screen.getByRole('link', { name: 'See all lists' }))
-        .toHaveAttribute('href', movieListsPath('official'));
+      expect(screen.getByRole('link', { name: 'See all lists' })).toHaveAttribute(
+        'href',
+        movieListsPath('official'),
+      );
     });
 
     it('should link only every type, from the empty box, when the shown type has no lists', () => {
@@ -468,28 +459,29 @@ describe('component: ListsBlock', () => {
   it('should link an official list to its official page', () => {
     renderLists({ official: [OFFICIAL_MEDIA_LIST] });
 
-    expect(screen.getByRole('link', { name: OFFICIAL_MEDIA_LIST.name }))
-      .toHaveAttribute('href', `/lists/official/${OFFICIAL_MEDIA_LIST.id}`);
+    expect(screen.getByRole('link', { name: OFFICIAL_MEDIA_LIST.name })).toHaveAttribute(
+      'href',
+      `/lists/official/${OFFICIAL_MEDIA_LIST.id}`,
+    );
   });
 
   it("should link a personal list to its owner's list page", () => {
     renderLists({ personal: [PERSONAL_MEDIA_LIST] });
 
-    expect(screen.getByRole('link', { name: PERSONAL_MEDIA_LIST.name }))
-      .toHaveAttribute(
-        'href',
-        `/users/${PERSONAL_MEDIA_LIST.user.slug}/lists/${PERSONAL_MEDIA_LIST.slug}`,
-      );
+    expect(screen.getByRole('link', { name: PERSONAL_MEDIA_LIST.name })).toHaveAttribute(
+      'href',
+      `/users/${PERSONAL_MEDIA_LIST.user.slug}/lists/${PERSONAL_MEDIA_LIST.slug}`,
+    );
   });
 
   it('should render a personal list plain when its owner has no slug', () => {
     renderLists({ personal: [OWNERLESS_LIST] });
 
-    expect(screen.getByRole('heading', { name: PERSONAL_MEDIA_LIST.name }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: PERSONAL_MEDIA_LIST.name })).toBeInTheDocument();
     // The block's own link to the title lists page is the only one.
-    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href')))
-      .toEqual([movieListsPath('personal')]);
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      movieListsPath('personal'),
+    ]);
   });
 
   it.each([
@@ -503,20 +495,16 @@ describe('component: ListsBlock', () => {
       lists: { personal: [PERSONAL_MEDIA_LIST] },
       param: 'harry_du_bois/5678',
     },
-  ])(
-    "should link $kind list to the viewer's progress narrowed to it",
-    ({ lists, param }) => {
-      const { container } = renderLists(lists);
+  ])("should link $kind list to the viewer's progress narrowed to it", ({ lists, param }) => {
+    const { container } = renderLists(lists);
 
-      expect(progressLinkList(container)).toBe(param);
-    },
-  );
+    expect(progressLinkList(container)).toBe(param);
+  });
 
   it('should offer Share on a linked list', () => {
     renderLists({ personal: [PERSONAL_MEDIA_LIST] });
 
-    expect(screen.getByRole('button', { name: 'Share "Silos"' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Share "Silos"' })).toBeInTheDocument();
   });
 
   it('should offer no actions on a personal list whose owner has no slug', () => {
@@ -535,8 +523,7 @@ describe('component: ListsBlock', () => {
     const { userLoaded } = renderLists({ personal: [OWN_MEDIA_LIST] });
     await userLoaded;
 
-    expect(captionTag('Me'))
-      .toHaveAttribute('data-color', 'me');
+    expect(captionTag('Me')).toHaveAttribute('data-color', 'me');
   });
 
   it.each([

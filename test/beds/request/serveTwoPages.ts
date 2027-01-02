@@ -14,19 +14,19 @@ type ServeTwoPagesParams = {
   listTotalRuntime?: number;
 };
 
-function answerPage(
-  answer: PageAnswer,
-  meta: PageHeadersParams,
-) {
+function answerPage(answer: PageAnswer, meta: PageHeadersParams) {
   return typeof answer === 'function'
     ? answer()
     : pagedResponse({ body: answer, pageCount: 2, ...meta });
 }
 
 // Returns the search params of each request it answered, in order.
-export function serveTwoPages(
-  { url, first, second, listTotalRuntime }: ServeTwoPagesParams,
-): ReadonlyArray<URLSearchParams> {
+export function serveTwoPages({
+  url,
+  first,
+  second,
+  listTotalRuntime,
+}: ServeTwoPagesParams): ReadonlyArray<URLSearchParams> {
   const searches: URLSearchParams[] = [];
   server.use(
     http.get(url, ({ request }) => {

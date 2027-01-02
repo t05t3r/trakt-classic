@@ -1,7 +1,4 @@
-import type {
-  NoContentResponse,
-  RequestResponse,
-} from '../models/ResponseDefinitions.ts';
+import type { NoContentResponse, RequestResponse } from '../models/ResponseDefinitions.ts';
 import { isStatusResponse } from './isStatusResponse.ts';
 
 export function isNoContentResponse<TInput>(

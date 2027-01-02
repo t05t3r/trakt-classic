@@ -75,25 +75,30 @@ const PUSH_NEVADA: ShowResponse = {
 };
 
 export const MattDamonShowCreditsResponseMock: PeopleShowCreditsResponse = {
-  cast: [{
-    character: 'Self - Guest',
-    characters: ['Self - Guest'],
-    episode_count: 1,
-    series_regular: false,
-    show: SKIP_INTRO,
-  }, {
-    character: 'Carol Burnett',
-    characters: ['Carol Burnett'],
-    episode_count: 4,
-    series_regular: false,
-    show: THIRTY_ROCK,
-  }],
+  cast: [
+    {
+      character: 'Self - Guest',
+      characters: ['Self - Guest'],
+      episode_count: 1,
+      series_regular: false,
+      show: SKIP_INTRO,
+    },
+    {
+      character: 'Carol Burnett',
+      characters: ['Carol Burnett'],
+      episode_count: 4,
+      series_regular: false,
+      show: THIRTY_ROCK,
+    },
+  ],
   crew: {
-    production: [{
-      job: 'Executive Producer',
-      jobs: ['Executive Producer'],
-      show: PUSH_NEVADA,
-    }],
+    production: [
+      {
+        job: 'Executive Producer',
+        jobs: ['Executive Producer'],
+        show: PUSH_NEVADA,
+      },
+    ],
     'created by': [{ job: 'Creator', jobs: ['Creator'], show: PUSH_NEVADA }],
   },
 };

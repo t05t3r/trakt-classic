@@ -27,14 +27,7 @@ export type MetascoreBand = 'high' | 'medium' | 'low';
 type RatingLogo = Readonly<{ url: ImageUrl; width: number; height: number }>;
 
 export type ExternalRatingItem = {
-  key:
-    | 'imdb'
-    | 'tmdb'
-    | 'rt-critic'
-    | 'rt-audience'
-    | 'metacritic'
-    | 'letterboxd'
-    | 'mal';
+  key: 'imdb' | 'tmdb' | 'rt-critic' | 'rt-audience' | 'metacritic' | 'letterboxd' | 'mal';
   label: string;
   value: string;
   caption?: string;
@@ -95,84 +88,102 @@ const toMetascoreBand = (rating: number): MetascoreBand => {
 
 const imdbOf = ({ imdb }: ExternalRatings): Items =>
   imdb
-    ? [{
-      key: 'imdb',
-      label: m.text_rating_source_imdb(),
-      value: toIMDBRating(imdb.rating, languageTag()),
-      caption: votesOf(imdb.votes),
-      url: imdb.url,
-      logo: IMDB_LOGO,
-    }]
+    ? [
+        {
+          key: 'imdb',
+          label: m.text_rating_source_imdb(),
+          value: toIMDBRating(imdb.rating, languageTag()),
+          caption: votesOf(imdb.votes),
+          url: imdb.url,
+          logo: IMDB_LOGO,
+        },
+      ]
     : [];
 
 const tmdbOf = ({ tmdb }: ExternalRatings): Items =>
   tmdb?.votes
-    ? [{
-      key: 'tmdb',
-      label: m.text_rating_source_tmdb(),
-      value: toPercentage(tmdb.rating / TMDB_MAX_RATING, languageTag()),
-      caption: votesOf(tmdb.votes),
-      url: tmdb.url,
-      logo: TMDB_LOGO,
-    }]
+    ? [
+        {
+          key: 'tmdb',
+          label: m.text_rating_source_tmdb(),
+          value: toPercentage(tmdb.rating / TMDB_MAX_RATING, languageTag()),
+          caption: votesOf(tmdb.votes),
+          url: tmdb.url,
+          logo: TMDB_LOGO,
+        },
+      ]
     : [];
 
 const rottenCriticOf = ({ rotten }: ExternalRatings): Items =>
-  rotten?.critic == null ? [] : [{
-    key: 'rt-critic',
-    label: m.text_rating_source_rt(),
-    value: toPercentage(rotten.critic, languageTag()),
-    caption: m.text_rating_source_rt_critics(),
-    url: rotten.url,
-    logo: RT_CRITIC_LOGOS[freshnessOf(rotten.critic)],
-  }];
+  rotten?.critic == null
+    ? []
+    : [
+        {
+          key: 'rt-critic',
+          label: m.text_rating_source_rt(),
+          value: toPercentage(rotten.critic, languageTag()),
+          caption: m.text_rating_source_rt_critics(),
+          url: rotten.url,
+          logo: RT_CRITIC_LOGOS[freshnessOf(rotten.critic)],
+        },
+      ];
 
 const rottenAudienceOf = ({ rotten }: ExternalRatings): Items =>
-  rotten?.audience == null ? [] : [{
-    key: 'rt-audience',
-    label: m.text_rating_source_rt(),
-    value: toPercentage(rotten.audience, languageTag()),
-    caption: m.text_rating_source_rt_audience(),
-    url: rotten.url,
-    logo: RT_AUDIENCE_LOGOS[freshnessOf(rotten.audience)],
-  }];
+  rotten?.audience == null
+    ? []
+    : [
+        {
+          key: 'rt-audience',
+          label: m.text_rating_source_rt(),
+          value: toPercentage(rotten.audience, languageTag()),
+          caption: m.text_rating_source_rt_audience(),
+          url: rotten.url,
+          logo: RT_AUDIENCE_LOGOS[freshnessOf(rotten.audience)],
+        },
+      ];
 
 const metascoreOf = ({ metascore }: ExternalRatings): Items => {
   if (!metascore) return [];
 
   const band = toMetascoreBand(metascore.rating);
 
-  return [{
-    key: 'metacritic',
-    label: m.text_rating_source_metacritic(),
-    value: toGroupedNumber(metascore.rating, languageTag()),
-    band,
-    url: metascore.url,
-    logo: METACRITIC_LOGOS[band],
-  }];
+  return [
+    {
+      key: 'metacritic',
+      label: m.text_rating_source_metacritic(),
+      value: toGroupedNumber(metascore.rating, languageTag()),
+      band,
+      url: metascore.url,
+      logo: METACRITIC_LOGOS[band],
+    },
+  ];
 };
 
 const letterboxdOf = ({ letterboxd }: ExternalRatings): Items =>
   letterboxd
-    ? [{
-      key: 'letterboxd',
-      label: m.text_rating_source_letterboxd(),
-      value: toLetterboxdRating(letterboxd.rating, languageTag()),
-      caption: votesOf(letterboxd.votes),
-      url: letterboxd.url,
-      logo: LETTERBOXD_LOGO,
-    }]
+    ? [
+        {
+          key: 'letterboxd',
+          label: m.text_rating_source_letterboxd(),
+          value: toLetterboxdRating(letterboxd.rating, languageTag()),
+          caption: votesOf(letterboxd.votes),
+          url: letterboxd.url,
+          logo: LETTERBOXD_LOGO,
+        },
+      ]
     : [];
 
 const malOf = ({ mal }: ExternalRatings): Items =>
   mal
-    ? [{
-      key: 'mal',
-      label: m.text_rating_source_mal(),
-      value: toIMDBRating(mal.rating, languageTag()),
-      caption: votesOf(mal.votes),
-      url: mal.url,
-    }]
+    ? [
+        {
+          key: 'mal',
+          label: m.text_rating_source_mal(),
+          value: toIMDBRating(mal.rating, languageTag()),
+          caption: votesOf(mal.votes),
+          url: mal.url,
+        },
+      ]
     : [];
 
 const SOURCES = [
@@ -185,8 +196,6 @@ const SOURCES = [
   malOf,
 ];
 
-export function toExternalRatings(
-  rating: ExternalRatings,
-): ReadonlyArray<ExternalRatingItem> {
+export function toExternalRatings(rating: ExternalRatings): ReadonlyArray<ExternalRatingItem> {
   return SOURCES.flatMap((source) => source(rating));
 }

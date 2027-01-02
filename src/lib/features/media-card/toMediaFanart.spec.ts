@@ -21,10 +21,7 @@ describe('toMediaFanart', () => {
         alt: '"Silo" fanart',
       },
     },
-  ])(
-    "should give $kind's fanart thumb, named after its title",
-    ({ media, fanart }) => {
-      expect(toMediaFanart(media)).toEqual(fanart);
-    },
-  );
+  ])("should give $kind's fanart thumb, named after its title", ({ media, fanart }) => {
+    expect(toMediaFanart(media)).toEqual(fanart);
+  });
 });

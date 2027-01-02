@@ -9,8 +9,9 @@ type DropPageOnChangeParams<W> = {
 };
 
 // For a `useViewParam` updater, so `page` leaves in the replace the write makes.
-export function dropPageOnChange<W extends SearchParamWrite>(
-  { write, isChanged }: DropPageOnChangeParams<W>,
-): W | W & ReturnType<typeof toPageSearch> {
+export function dropPageOnChange<W extends SearchParamWrite>({
+  write,
+  isChanged,
+}: DropPageOnChangeParams<W>): W | (W & ReturnType<typeof toPageSearch>) {
   return isChanged ? { ...write, ...toPageSearch(FIRST_PAGE) } : write;
 }

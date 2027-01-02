@@ -9,8 +9,7 @@ type CreateQueryClientProps = {
 };
 
 function isServerError(error: Error): boolean {
-  return error instanceof FetchError &&
-    error.detail.status >= 500 && error.detail.status < 600;
+  return error instanceof FetchError && error.detail.status >= 500 && error.detail.status < 600;
 }
 
 function shouldRetry(failureCount: number, error: Error): boolean {
@@ -19,9 +18,7 @@ function shouldRetry(failureCount: number, error: Error): boolean {
   return isServerError(error) || error instanceof NetworkError;
 }
 
-export function createQueryClient(
-  { retryDelay }: CreateQueryClientProps = {},
-): QueryClient {
+export function createQueryClient({ retryDelay }: CreateQueryClientProps = {}): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {

@@ -46,12 +46,14 @@ export const SpoilerMark = Mark.create({
   parseMarkdown: (token, helpers) =>
     helpers.applyMark('spoiler', helpers.parseInline(token.tokens ?? [])),
 
-  renderMarkdown: (node, helpers) =>
-    `[spoiler]${helpers.renderChildren(node)}[/spoiler]`,
+  renderMarkdown: (node, helpers) => `[spoiler]${helpers.renderChildren(node)}[/spoiler]`,
 
   addCommands() {
     return {
-      toggleSpoiler: () => ({ commands }) => commands.toggleMark(this.name),
+      toggleSpoiler:
+        () =>
+        ({ commands }) =>
+          commands.toggleMark(this.name),
     };
   },
 });

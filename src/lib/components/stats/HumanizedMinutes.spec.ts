@@ -25,10 +25,7 @@ describe('component: HumanizedMinutes', () => {
   it('should carry the raw minute total', () => {
     render(HumanizedMinutes, { props: { minutes: 33283 } });
 
-    expect(screen.getByRole('button')).toHaveAttribute(
-      'data-full-minutes',
-      '33283',
-    );
+    expect(screen.getByRole('button')).toHaveAttribute('data-full-minutes', '33283');
   });
 
   it('should show 0m and carry 0 for minutes that are not a count', async () => {

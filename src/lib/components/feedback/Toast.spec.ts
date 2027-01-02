@@ -14,17 +14,13 @@ describe('component: Toast', () => {
     expect(screen.getByText('Could not save.')).toBeVisible();
   });
 
-  it.each(['error', 'success'] as const)(
-    'should take the %s tone',
-    (tone) => {
-      const { container } = render(Toast, {
-        props: { message: 'Link copied.', tone, onDismiss: vi.fn() },
-      });
+  it.each(['error', 'success'] as const)('should take the %s tone', (tone) => {
+    const { container } = render(Toast, {
+      props: { message: 'Link copied.', tone, onDismiss: vi.fn() },
+    });
 
-      expect(container.querySelector('.trakt-toast'))
-        .toHaveAttribute('data-tone', tone);
-    },
-  );
+    expect(container.querySelector('.trakt-toast')).toHaveAttribute('data-tone', tone);
+  });
 
   it('should name its dismiss button in a tooltip on a hover', async () => {
     stubClientRects();

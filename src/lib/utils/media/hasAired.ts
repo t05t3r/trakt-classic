@@ -12,11 +12,8 @@ type HasAiredProps = {
 const AIR_BUFFER = time.hours(24);
 
 export function hasAired(props: HasAiredProps): boolean {
-  const buffer = props.type === 'episode' || props.type === 'season'
-    ? AIR_BUFFER
-    : 0;
-  const isAvailable =
-    props.effectiveReleaseDate.getTime() - buffer <= Date.now();
+  const buffer = props.type === 'episode' || props.type === 'season' ? AIR_BUFFER : 0;
+  const isAvailable = props.effectiveReleaseDate.getTime() - buffer <= Date.now();
 
   if (props.type === 'movie' && Boolean(props.status)) {
     return props.status === 'released' || isAvailable;

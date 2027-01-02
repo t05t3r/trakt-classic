@@ -5,24 +5,19 @@ import { mapToConfirmation } from './mapToConfirmation.ts';
 
 describe('mapToConfirmation', () => {
   it('should take a count for every type but the restore, the one Play, Watch remaining and the whole-show hide', () => {
-    expectTypeOf<{ type: 'restore-show'; title: string }>()
-      .toExtend<ConfirmationParams>();
-    expectTypeOf<{ type: 'remove-play'; title: string }>()
-      .toExtend<ConfirmationParams>();
-    expectTypeOf<{ type: 'watch-remaining'; title: string }>()
-      .toExtend<ConfirmationParams>();
-    expectTypeOf<{ type: 'hide-whole-show'; title: string }>()
-      .toExtend<ConfirmationParams>();
-    expectTypeOf<{ type: 'remove-from-history'; title: string }>().not
-      .toExtend<ConfirmationParams>();
-    expectTypeOf<{ type: 'mark-show-watched'; title: string }>().not
-      .toExtend<ConfirmationParams>();
+    expectTypeOf<{ type: 'restore-show'; title: string }>().toExtend<ConfirmationParams>();
+    expectTypeOf<{ type: 'remove-play'; title: string }>().toExtend<ConfirmationParams>();
+    expectTypeOf<{ type: 'watch-remaining'; title: string }>().toExtend<ConfirmationParams>();
+    expectTypeOf<{ type: 'hide-whole-show'; title: string }>().toExtend<ConfirmationParams>();
+    expectTypeOf<{
+      type: 'remove-from-history';
+      title: string;
+    }>().not.toExtend<ConfirmationParams>();
+    expectTypeOf<{ type: 'mark-show-watched'; title: string }>().not.toExtend<ConfirmationParams>();
   });
 
   it('should ask to restore a show, its title as the body', () => {
-    expect(
-      mapToConfirmation({ type: ConfirmationType.RestoreShow, title: 'Devs' }),
-    ).toEqual({
+    expect(mapToConfirmation({ type: ConfirmationType.RestoreShow, title: 'Devs' })).toEqual({
       title: 'Restore this show?',
       message: 'Devs',
       buttonText: 'Yes, restore it!',
@@ -31,9 +26,7 @@ describe('mapToConfirmation', () => {
   });
 
   it("should ask how much of the history to remove for one Play, the item's title as the body", () => {
-    expect(
-      mapToConfirmation({ type: ConfirmationType.RemovePlay, title: 'Devs' }),
-    ).toEqual({
+    expect(mapToConfirmation({ type: ConfirmationType.RemovePlay, title: 'Devs' })).toEqual({
       title: 'Remove from history?',
       message: 'Devs',
       buttonText: 'Only this play',
@@ -73,22 +66,20 @@ describe('mapToConfirmation', () => {
   });
 
   it('should ask to delete a comment, naming no title', () => {
-    expect(mapToConfirmation({ type: ConfirmationType.DeleteComment }))
-      .toEqual({
-        title: 'Delete your comment?',
-        message: "This can't be undone.",
-        buttonText: 'Delete',
-        cancelText: 'Cancel',
-      });
+    expect(mapToConfirmation({ type: ConfirmationType.DeleteComment })).toEqual({
+      title: 'Delete your comment?',
+      message: "This can't be undone.",
+      buttonText: 'Delete',
+      cancelText: 'Cancel',
+    });
   });
 
   it('should ask before written text is lost, naming no title', () => {
-    expect(mapToConfirmation({ type: ConfirmationType.DiscardChanges }))
-      .toEqual({
-        title: 'Discard your changes?',
-        message: 'Your unsaved changes will be lost.',
-        buttonText: 'Discard',
-        cancelText: 'Keep writing',
-      });
+    expect(mapToConfirmation({ type: ConfirmationType.DiscardChanges })).toEqual({
+      title: 'Discard your changes?',
+      message: 'Your unsaved changes will be lost.',
+      buttonText: 'Discard',
+      cancelText: 'Keep writing',
+    });
   });
 });

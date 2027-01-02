@@ -1,6 +1,9 @@
 <script
   lang="ts"
-  generics="V extends Readonly<{ page: number }>, R extends ListItemsSectionReading<RowOf<R>> & { cover: ImageUrl | undefined }"
+  generics="
+    V extends Readonly<{ page: number }>,
+    R extends ListItemsSectionReading<RowOf<R>> & { cover: ImageUrl | undefined }
+  "
 >
   import type { ImageUrl } from '#lib/requests/models/ImageUrlSchema.ts';
   import UserCoverPage from '#lib/sections/layout/UserCoverPage.svelte';
@@ -29,11 +32,7 @@
     {#snippet children(live, key)}
       <ReadingHold {live} {values} {key} hold={holdShownReading}>
         {#snippet children(held: HeldReading<V, R>)}
-          <UserCoverPage
-            cover={held.shown.reading?.cover}
-            {coverChoice}
-            {hiddenHeading}
-          >
+          <UserCoverPage cover={held.shown.reading?.cover} {coverChoice} {hiddenHeading}>
             <ListItemsSection
               reading={held.section}
               pending={held.pending}

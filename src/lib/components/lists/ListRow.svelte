@@ -4,17 +4,8 @@
   import ClampedText from '#lib/components/text/ClampedText.svelte';
   import type { ListRowProps } from './ListRowProps.ts';
 
-  const {
-    name,
-    href,
-    tags,
-    owner,
-    description,
-    posters,
-    rank,
-    stats,
-    actions,
-  }: ListRowProps = $props();
+  const { name, href, tags, owner, description, posters, rank, stats, actions }: ListRowProps =
+    $props();
 </script>
 
 <div class="trakt-list-row">
@@ -24,12 +15,7 @@
     {/if}
     {#if href}
       <!-- The list name links to the same page. -->
-      <a
-        class="list-row-fan-link"
-        {href}
-        tabindex="-1"
-        aria-hidden="true"
-      >
+      <a class="list-row-fan-link" {href} tabindex="-1" aria-hidden="true">
         {@render posters()}
       </a>
     {:else}
@@ -73,8 +59,7 @@
     display: flex;
     gap: var(--gap-l);
     padding-block: var(--gap-l);
-    border-block-end: var(--border-thickness-xxs) solid
-      var(--color-border-subtle);
+    border-block-end: var(--border-thickness-xxs) solid var(--color-border-subtle);
 
     // Places the rank, which sits outside the collage's clip.
     .list-row-posters {

@@ -54,8 +54,7 @@ export function useDrop({ id, title }: DropStoreProps) {
     return run({
       keys: [key],
       value: false,
-      task: (params) =>
-        hideRequest({ section: 'dropped', mode: 'remove', body, ...params }),
+      task: (params) => hideRequest({ section: 'dropped', mode: 'remove', body, ...params }),
       invalidation: InvalidateAction.Restore,
       keepUntil: [READER_KEY],
     });

@@ -23,8 +23,7 @@ declare global {
     [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : Partial<T[P]>;
   };
 
-  type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K>
-    : never;
+  type DistributiveOmit<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
 
   type DistributivePartial<T, K extends keyof T> = T extends unknown
     ? Omit<T, K> & { [P in K]?: T[P] }
@@ -143,23 +142,19 @@ declare global {
     audience: 'authenticated' | 'all' | 'director' | 'vip' | 'free';
   };
 
-  export type ButtonProps =
-    & {
-      label: string;
-      'aria-pressed'?: 'true' | 'false' | 'mixed';
-      type?: 'button' | 'submit' | 'reset';
-      value?: string;
-    }
-    & HTMLElementProps
-    & ChildrenProps;
+  export type ButtonProps = {
+    label: string;
+    'aria-pressed'?: 'true' | 'false' | 'mixed';
+    type?: 'button' | 'submit' | 'reset';
+    value?: string;
+  } & HTMLElementProps &
+    ChildrenProps;
 
-  export type CheckboxProps =
-    & {
-      label: string;
-      checked?: boolean;
-    }
-    & HTMLInputElementProps
-    & HTMLElementProps;
+  export type CheckboxProps = {
+    label: string;
+    checked?: boolean;
+  } & HTMLInputElementProps &
+    HTMLElementProps;
 
   namespace App {
     // interface Error {}
@@ -184,16 +179,14 @@ declare global {
       /**
        * Works only in conjunction with the `clickOutside` attachment.
        */
-      'onclickoutside'?: (ev: CustomEvent<ClickOutsideEventDetail>) => void;
-      'onfiles'?: (ev: CustomEvent<{ files: FileList }>) => void;
+      onclickoutside?: (ev: CustomEvent<ClickOutsideEventDetail>) => void;
+      onfiles?: (ev: CustomEvent<{ files: FileList }>) => void;
     }
 
     interface IntrinsicElements {
-      'svelte:window':
-        & Omit<import('svelte/elements').SvelteWindowAttributes, 'onerror'>
-        & {
-          onerror?: (event: ErrorEvent) => void;
-        };
+      'svelte:window': Omit<import('svelte/elements').SvelteWindowAttributes, 'onerror'> & {
+        onerror?: (event: ErrorEvent) => void;
+      };
     }
   }
 }

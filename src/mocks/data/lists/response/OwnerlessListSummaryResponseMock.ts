@@ -3,8 +3,8 @@ import type { ListResponse } from '@trakt/api';
 
 export const OwnerlessListSummaryResponseMock: ListResponse = {
   ...ForeignListSummaryResponseMock,
-  'user': {
+  user: {
     ...ForeignListSummaryResponseMock.user,
-    'ids': { ...ForeignListSummaryResponseMock.user.ids, 'slug': undefined },
+    ids: { ...ForeignListSummaryResponseMock.user.ids, slug: undefined },
   },
 };

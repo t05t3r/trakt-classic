@@ -32,22 +32,15 @@
   // svelte-ignore state_referenced_locally
   const watchlist = useWatchlist({ type: target.type, id: target.id });
   // svelte-ignore state_referenced_locally
-  const show = target.type === 'show'
-    ? { id: target.id, title: target.title }
-    : undefined;
+  const show = target.type === 'show' ? { id: target.id, title: target.title } : undefined;
   const dropStore = show ? useDrop(show) : undefined;
   // svelte-ignore state_referenced_locally
-  const favoriteStore = target.type === 'movie' || target.type === 'show'
-    ? useFavorite({ type: target.type, id: target.id })
-    : undefined;
+  const favoriteStore =
+    target.type === 'movie' || target.type === 'show'
+      ? useFavorite({ type: target.type, id: target.id })
+      : undefined;
 
-  const {
-    isWatchedKnown,
-    pendingWatched,
-    plays,
-    lastWatchedAt,
-    hasPlayHeld,
-  } = watched;
+  const { isWatchedKnown, pendingWatched, plays, lastWatchedAt, hasPlayHeld } = watched;
   const isWatchUpdating = watched.isUpdating;
   const isDropped = dropStore?.isDropped;
   const isDropUpdating = dropStore?.isUpdating;
@@ -66,9 +59,7 @@
     }),
   );
 
-  const shownProgress = $derived(
-    progress?.kind === 'ready' ? progress.data : undefined,
-  );
+  const shownProgress = $derived(progress?.kind === 'ready' ? progress.data : undefined);
   const watchProgress = $derived(
     shownProgress && toWatchProgress({ ...shownProgress, plays: $plays }),
   );
@@ -83,29 +74,23 @@
 
   // Only a known absence of Plays blocks it: an unknown history may hold one.
   const historyBlockedReason = $derived(
-    isHistorySelected === false && !isAired
-      ? m.tooltip_text_not_released_yet()
-      : undefined,
+    isHistorySelected === false && !isAired ? m.tooltip_text_not_released_yet() : undefined,
   );
 
   // A pending add's counts lag its fill, so it reads Watched with no under line until they arrive.
-  const areCountsShown = $derived(
-    isHistorySelected && $pendingWatched === undefined,
-  );
-  const shownWatchProgress = $derived(
-    areCountsShown ? watchProgress : undefined,
-  );
+  const areCountsShown = $derived(isHistorySelected && $pendingWatched === undefined);
+  const shownWatchProgress = $derived(areCountsShown ? watchProgress : undefined);
 
   // Only a show has a Drop, and Trakt takes one on a show with no plays but never lists it as dropped.
   const canDrop = $derived(
-    show !== undefined && shownProgress !== undefined &&
-      shownProgress.completed > 0 && isHistorySelected === true,
+    show !== undefined &&
+      shownProgress !== undefined &&
+      shownProgress.completed > 0 &&
+      isHistorySelected === true,
   );
 
   // Unknown or saving, either row would act on a state the viewer cannot see yet.
-  const canDropRow = $derived(
-    canDrop && $isDropped === false && !$isDropUpdating,
-  );
+  const canDropRow = $derived(canDrop && $isDropped === false && !$isDropUpdating);
   const canRestoreRow = $derived($isDropped === true && !$isDropUpdating);
 
   const historyLabel = $derived.by(() => {
@@ -131,18 +116,15 @@
       });
     }
 
-    return shownWatchProgress?.counts ??
-      toActionUnderInfo({ kind: 'played', at: $lastWatchedAt });
+    return shownWatchProgress?.counts ?? toActionUnderInfo({ kind: 'played', at: $lastWatchedAt });
   });
 
   let watchlistButton: HTMLElement | undefined = $state();
 
   const toggleWatched = () =>
     isHistorySelected ? watched.removeOrWatchRemaining() : watched.add('now');
-  const toggleWatchlist = () =>
-    $isWatchlisted ? watchlist.remove() : watchlist.add();
-  const toggleFavorite = () =>
-    $isFavorite ? favoriteStore?.remove() : favoriteStore?.add();
+  const toggleWatchlist = () => ($isWatchlisted ? watchlist.remove() : watchlist.add());
+  const toggleFavorite = () => ($isFavorite ? favoriteStore?.remove() : favoriteStore?.add());
 </script>
 
 {#snippet historySide()}
@@ -168,11 +150,7 @@
 {#snippet watchlistSide()}
   <ListMenu type={target.type} id={target.id} anchor={watchlistButton}>
     {#snippet trigger({ props })}
-      <ActionSideIcon
-        {...props}
-        icon={IconCirclePlus}
-        label={m.button_label_add_to_list()}
-      />
+      <ActionSideIcon {...props} icon={IconCirclePlus} label={m.button_label_add_to_list()} />
     {/snippet}
   </ListMenu>
 {/snippet}
@@ -195,12 +173,8 @@
   <ActionButton
     color="list"
     icon={IconAlignLeft}
-    label={$isWatchlisted
-    ? m.button_text_in_watchlist()
-    : m.button_text_add_to_watchlist()}
-    underInfo={$isWatchlisted
-    ? toActionUnderInfo({ kind: 'added', at: $listedAt })
-    : undefined}
+    label={$isWatchlisted ? m.button_text_in_watchlist() : m.button_text_add_to_watchlist()}
+    underInfo={$isWatchlisted ? toActionUnderInfo({ kind: 'added', at: $listedAt }) : undefined}
     selected={$isWatchlisted}
     isUpdating={$isListUpdating}
     onclick={toggleWatchlist}
@@ -211,12 +185,8 @@
     <ActionButton
       color="favorite"
       icon={$isFavorite ? IconStarFilled : IconStar}
-      label={$isFavorite
-      ? m.button_text_favorited()
-      : m.button_text_add_to_favorites()}
-      underInfo={$isFavorite
-      ? toActionUnderInfo({ kind: 'added', at: $favoritedAt })
-      : undefined}
+      label={$isFavorite ? m.button_text_favorited() : m.button_text_add_to_favorites()}
+      underInfo={$isFavorite ? toActionUnderInfo({ kind: 'added', at: $favoritedAt }) : undefined}
       selected={$isFavorite}
       isUpdating={$isFavoriteUpdating}
       isUnknown={favoriteGate.isInert}

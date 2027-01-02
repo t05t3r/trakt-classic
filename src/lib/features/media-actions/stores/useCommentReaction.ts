@@ -4,13 +4,7 @@ import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
 import { addCommentReactionRequest } from '#lib/requests/queries/comments/addCommentReactionRequest.ts';
 import { removeCommentReactionRequest } from '#lib/requests/queries/comments/removeCommentReactionRequest.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  firstValueFrom,
-  map,
-  type Observable,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, firstValueFrom, map, type Observable } from 'rxjs';
 import { reactionCounts } from '../_internal/reactionCounts.ts';
 import { useOwnMark } from '../_internal/useOwnMark.ts';
 
@@ -24,16 +18,18 @@ export type CommentReactionStoreProps = {
 const isSameCounts = (previous: Reactions, next: Reactions) =>
   JSON.stringify(previous) === JSON.stringify(next);
 
-export function useCommentReaction(
-  { id, counts }: CommentReactionStoreProps,
-) {
-  const { value: reaction, isUpdating, isReadFailed, press } = useOwnMark({
+export function useCommentReaction({ id, counts }: CommentReactionStoreProps) {
+  const {
+    value: reaction,
+    isUpdating,
+    isReadFailed,
+    press,
+  } = useOwnMark({
     key: { action: 'reaction', targetKey: `${id}` },
     query: currentUserCommentReactionsQuery(),
     invalidation: InvalidateAction.Reacted,
-    select: (own): ReactionType | null =>
-      own.find((entry) => entry.id === id)?.type ?? null,
-    fromOverride: (value) => typeof value === 'string' ? value : null,
+    select: (own): ReactionType | null => own.find((entry) => entry.id === id)?.type ?? null,
+    fromOverride: (value) => (typeof value === 'string' ? value : null),
   });
 
   const reactions = combineLatest([counts, reactionCounts.shownOf$]).pipe(
@@ -41,7 +37,7 @@ export function useCommentReaction(
       read.map(({ type, count }) => ({
         type,
         count: shownOf(`${id}:${type}`, count),
-      }))
+      })),
     ),
     distinctUntilChanged(isSameCounts),
   );
@@ -60,16 +56,14 @@ export function useCommentReaction(
       if (kind === current) {
         return {
           value: null,
-          task: (params) =>
-            removeCommentReactionRequest({ id, type: kind, ...params }),
+          task: (params) => removeCommentReactionRequest({ id, type: kind, ...params }),
           step: () => reactionCounts.step(leaving),
         };
       }
 
       return {
         value: kind,
-        task: (params) =>
-          addCommentReactionRequest({ id, type: kind, ...params }),
+        task: (params) => addCommentReactionRequest({ id, type: kind, ...params }),
         step: () => reactionCounts.step([stepOf(kind, 1), ...leaving]),
       };
     });

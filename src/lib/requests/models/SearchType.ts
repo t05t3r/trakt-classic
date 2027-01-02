@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
-export const SearchTypeSchema = z.enum([
-  'media',
-  'shows',
-  'movies',
-  'people',
-  'lists',
-]);
+export const SearchTypeSchema = z.enum(['media', 'shows', 'movies', 'people', 'lists']);
 
 export type SearchType = z.infer<typeof SearchTypeSchema>;
 

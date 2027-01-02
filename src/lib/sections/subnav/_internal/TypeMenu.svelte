@@ -4,8 +4,7 @@
   import { TYPE_LABELS } from './TYPE_LABELS.ts';
   import type { TypeMenuProps } from './TypeMenuProps.ts';
 
-  const { value, allValue, choices, onChange, onRepick }: TypeMenuProps<K, A> =
-    $props();
+  const { value, allValue, choices, onChange, onRepick }: TypeMenuProps<K, A> = $props();
 </script>
 
 <PanelChoiceMenu

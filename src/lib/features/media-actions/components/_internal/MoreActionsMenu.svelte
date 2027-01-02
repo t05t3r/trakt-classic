@@ -14,8 +14,7 @@
   import type { Attachment } from 'svelte/attachments';
   import type { MoreActionsMenuProps } from './MoreActionsMenuProps.ts';
 
-  const { target, hasHistory, onDrop, onRestore }: MoreActionsMenuProps =
-    $props();
+  const { target, hasHistory, onDrop, onRestore }: MoreActionsMenuProps = $props();
 
   const hasRows = $derived(hasHistory || !!onDrop || !!onRestore);
 
@@ -40,8 +39,7 @@
   });
 
   // A restore that ends lets go, so a later emptying leaves focus alone.
-  const pressRestore = (restore: () => Promise<unknown>) => () =>
-    pressHold.press(control, restore);
+  const pressRestore = (restore: () => Promise<unknown>) => () => pressHold.press(control, restore);
 
   // Restoring a show with no Play empties the menu, so the strip's first control takes its focus.
   $effect(() => {
@@ -54,16 +52,11 @@
   });
 
   // The row fires and forgets, so a failed push settles quietly.
-  const openHistory = () =>
-    goto(UrlBuilder.history.item(target)).catch(NOOP_FN);
+  const openHistory = () => goto(UrlBuilder.history.item(target)).catch(NOOP_FN);
 </script>
 
 {#if hasRows}
-  <Menu
-    label={m.button_label_more_actions()}
-    align="end"
-    isInert={isFieldOpen}
-  >
+  <Menu label={m.button_label_more_actions()} align="end" isInert={isFieldOpen}>
     {#snippet trigger({ props })}
       <ActionSideIcon
         icon={IconDots}

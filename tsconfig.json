@@ -4,11 +4,7 @@
     "sourceMap": true,
     // Named here, since a test run points the inherited one at its own copy.
     "rootDirs": [".", "./.svelte-kit/types"],
-    "types": [
-      "$app/types",
-      "vitest/globals",
-      "@testing-library/jest-dom/vitest"
-    ],
+    "types": ["$app/types", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "disableSizeLimit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

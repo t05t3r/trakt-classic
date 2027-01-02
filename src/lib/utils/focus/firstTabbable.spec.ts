@@ -45,10 +45,7 @@ describe('util: firstTabbable', () => {
 
   it.each([
     ['a control not displayed', '<button hidden>Options</button>'],
-    [
-      'a control inside one not displayed',
-      '<div hidden><button>Options</button></div>',
-    ],
+    ['a control inside one not displayed', '<div hidden><button>Options</button></div>'],
   ])('should skip %s', (_kind, html) => {
     const container = mountWith(`${html}<button>Rank</button>`);
 

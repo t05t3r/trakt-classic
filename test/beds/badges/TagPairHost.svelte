@@ -8,10 +8,7 @@
   const { rating }: { rating?: number } = $props();
 </script>
 
-<TagPair
-  data-testid="pair"
-  {@attach hint(() => ({ content: '30 / 36 episodes' }))}
->
+<TagPair data-testid="pair" {@attach hint(() => ({ content: '30 / 36 episodes' }))}>
   <Tag color="watched" icon={IconCheck}>88% Watched</Tag>
   {#if rating}
     <Tag color="rating" icon={IconHeartFilled}>{rating}</Tag>

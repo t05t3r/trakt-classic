@@ -62,8 +62,7 @@ describe('util: createCooldown', () => {
     fixNow();
     const { tryAccept } = createCooldown({ windowMs: WINDOW_MS });
 
-    expect([tryAccept('a'), tryAccept('b'), tryAccept('a')])
-      .toEqual([true, true, false]);
+    expect([tryAccept('a'), tryAccept('b'), tryAccept('a')]).toEqual([true, true, false]);
   });
 
   it('should keep each instance its own window', () => {

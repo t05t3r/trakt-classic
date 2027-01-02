@@ -10,9 +10,12 @@ type RequestCommentsParams<T> = Pick<ApiParams, 'fetch'> & {
 };
 
 // The SDK's comment routes don't take `extended=reactions`, though the API answers it.
-export async function requestComments<T>(
-  { fetch, path, search, schema }: RequestCommentsParams<T>,
-) {
+export async function requestComments<T>({
+  fetch,
+  path,
+  search,
+  schema,
+}: RequestCommentsParams<T>) {
   const params = buildParamString({ extended: 'images,reactions', ...search });
   const response = await rawApiFetch({ fetch, path: `${path}${params}` });
 

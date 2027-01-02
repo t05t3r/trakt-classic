@@ -4,8 +4,7 @@ import { sessionPersistence } from './sessionPersistence.ts';
 
 const REFRESH_THRESHOLD = time.days(1);
 
-const isHtmlNavigation = (accept: string | null) =>
-  accept?.includes('text/html') ?? false;
+const isHtmlNavigation = (accept: string | null) => accept?.includes('text/html') ?? false;
 
 export const handle: Handle = async ({ event, resolve }) => {
   const session = sessionPersistence.read(event);

@@ -65,8 +65,7 @@ describe('util: toHeroPosters', () => {
   });
 
   it('should skip a Watchlist poster Up Next already gives', () => {
-    const showPoster =
-      '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp';
+    const showPoster = '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp';
 
     const posters = toHeroPosters({
       upNext: [upNext(showPoster)],

@@ -1,11 +1,6 @@
 import type { SortParamSpec } from '#lib/features/view-params/stores/useSortParam.ts';
 
-export type CommentSortBy =
-  | 'popular'
-  | 'replies'
-  | 'plays'
-  | 'rating'
-  | 'added';
+export type CommentSortBy = 'popular' | 'replies' | 'plays' | 'rating' | 'added';
 
 export const COMMENT_SORT = {
   param: 'sort',

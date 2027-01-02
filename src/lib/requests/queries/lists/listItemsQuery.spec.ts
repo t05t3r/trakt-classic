@@ -23,8 +23,9 @@ function items(list: ListRef) {
 }
 
 function readFirstPage(list: ListRef) {
-  return readFetchedResult(() => createTestBedInfiniteQuery(items(list)()))
-    .then((result) => result.data?.pages);
+  return readFetchedResult(() => createTestBedInfiniteQuery(items(list)())).then(
+    (result) => result.data?.pages,
+  );
 }
 
 function observeItems(list: ListRef) {
@@ -44,7 +45,7 @@ KINDS.forEach(({ name, list, itemsRead: { url, response } }) =>
     query: items(list),
     url,
     response,
-  })
+  }),
 );
 
 describe('listItemsQuery', () => {

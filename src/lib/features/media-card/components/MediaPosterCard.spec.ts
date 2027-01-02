@@ -104,18 +104,14 @@ describe('component: MediaPosterCard', () => {
       '/img/movies/000/916/302/posters/thumb/db9d66deb8.jpg.webp',
     );
     expect(root.querySelector('a.poster')).toContainElement(image);
-    expect(root.querySelector('a.poster')).toHaveAttribute(
-      'href',
-      '/movies/heretic-2024',
-    );
+    expect(root.querySelector('a.poster')).toHaveAttribute('href', '/movies/heretic-2024');
   });
 
   it('should set the smaller community rating in the smaller quick-icons strip', async () => {
     const root = await renderCard(HERETIC);
 
     const strip = await findPart(root, '.trakt-quick-actions');
-    const rating = (await within(strip).findByText('72%'))
-      .closest('.trakt-community-rating');
+    const rating = (await within(strip).findByText('72%')).closest('.trakt-community-rating');
 
     expect(strip).toHaveAttribute('data-size', 'smaller');
     expect(rating).toHaveAttribute('data-variant', 'smaller');
@@ -125,8 +121,7 @@ describe('component: MediaPosterCard', () => {
     const root = await renderCard(SILO_SEASON);
 
     const strip = await findPart(root, '.trakt-quick-actions');
-    const rating = (await within(strip).findByText('82%'))
-      .closest('.trakt-community-rating');
+    const rating = (await within(strip).findByText('82%')).closest('.trakt-community-rating');
 
     expect(strip).toHaveAttribute('data-size', 'smaller');
     expect(rating).toHaveAttribute('data-variant', 'smaller');
@@ -140,9 +135,7 @@ describe('component: MediaPosterCard', () => {
   it('should set the badges inside the poster link', async () => {
     const root = await renderCard({ ...HERETIC, badges });
 
-    expect(root.querySelector('a.poster .ribbon')).toHaveTextContent(
-      'Series Premiere',
-    );
+    expect(root.querySelector('a.poster .ribbon')).toHaveTextContent('Series Premiere');
   });
 
   it('should set the rank as a badge outside the poster link', async () => {
@@ -182,14 +175,10 @@ describe('component: MediaPosterCard', () => {
     const root = await renderCard({ ...HERETIC, historyId: HISTORY_ID });
 
     const strip = await findPart(root, '.trakt-quick-actions');
-    const watch = await settledButton(
-      REMOVE_HERETIC,
-      strip,
-    );
+    const watch = await settledButton(REMOVE_HERETIC, strip);
     await userEvent.click(watch);
 
-    expect(await screen.findByRole('button', { name: 'Only this play' }))
-      .toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Only this play' })).toBeVisible();
   });
 
   it('should hand hasPlay to the strip, whose watch reads selected', async () => {
@@ -197,9 +186,9 @@ describe('component: MediaPosterCard', () => {
 
     const strip = await findPart(root, '.trakt-quick-actions');
 
-    expect(
-      await settledButton('Remove "Slow Horses" from your History', strip),
-    ).toHaveClass('is-selected');
+    expect(await settledButton('Remove "Slow Horses" from your History', strip)).toHaveClass(
+      'is-selected',
+    );
   });
 
   describe('fanart', () => {
@@ -228,14 +217,10 @@ describe('component: MediaPosterCard', () => {
       stubClientRects();
       const root = await renderCard({ ...HERETIC, fanart: FANART });
 
-      expect(await settledButton(REMOVE_HERETIC))
-        .toBeInTheDocument();
-      await userEvent.click(
-        await within(root).findByRole('button', { name: /^\d+%/ }),
-      );
+      expect(await settledButton(REMOVE_HERETIC)).toBeInTheDocument();
+      await userEvent.click(await within(root).findByRole('button', { name: /^\d+%/ }));
 
-      expect(await screen.findByRole('dialog', { name: 'Rate this movie' }))
-        .toBeVisible();
+      expect(await screen.findByRole('dialog', { name: 'Rate this movie' })).toBeVisible();
     });
   });
 
@@ -248,8 +233,7 @@ describe('component: MediaPosterCard', () => {
       },
     };
 
-    const control = (root: HTMLElement) =>
-      within(root).findByRole('button', { name: /^\d+%/ });
+    const control = (root: HTMLElement) => within(root).findByRole('button', { name: /^\d+%/ });
 
     it("should rate the card's own Target, opening below the card", async () => {
       stubClientRects();
@@ -257,21 +241,19 @@ describe('component: MediaPosterCard', () => {
       await requestsLanded();
 
       await userEvent.hover(button);
-      await waitFor(() =>
-        expect(button).toHaveAccessibleDescription('Change your rating')
-      );
+      await waitFor(() => expect(button).toHaveAccessibleDescription('Change your rating'));
       await userEvent.click(button);
 
-      expect(await screen.findByRole('dialog', { name: 'Rate this movie' }))
-        .toHaveAttribute('data-side', 'bottom');
+      expect(await screen.findByRole('dialog', { name: 'Rate this movie' })).toHaveAttribute(
+        'data-side',
+        'bottom',
+      );
     });
 
-    it.each(
-      [
-        ['historyId', { historyId: HISTORY_ID }],
-        ['hasPlay', { hasPlay: true }],
-      ] as const,
-    )(
+    it.each([
+      ['historyId', { historyId: HISTORY_ID }],
+      ['hasPlay', { hasPlay: true }],
+    ] as const)(
       'should hand the rating control its %s, so a slow history cannot block the card',
       async (_, play) => {
         stubClientRects();
@@ -288,17 +270,13 @@ describe('component: MediaPosterCard', () => {
   it('should set the progress in the titles', async () => {
     const root = await renderCard({ ...HERETIC, progress });
 
-    expect(root.querySelector('.titles .card-progress')).toHaveTextContent(
-      '3 of 8 watched',
-    );
+    expect(root.querySelector('.titles .card-progress')).toHaveTextContent('3 of 8 watched');
   });
 
   it('should set the subtitle under the title', async () => {
     await renderCard({ ...HERETIC, subtitle });
 
-    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent(
-      'Hide',
-    );
+    expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Hide');
   });
 
   it('should set the lines under the title', async () => {
@@ -316,18 +294,17 @@ describe('component: MediaPosterCard', () => {
     });
 
     const showLine = screen.getByRole('heading', { level: 4 });
-    expect(within(showLine).getByRole('link', { name: 'House of the Dragon' }))
-      .toHaveAttribute('href', '/shows/house-of-the-dragon');
-    expect(within(showLine).getByRole('button', { name: 'Drop' }))
-      .toBeVisible();
+    expect(within(showLine).getByRole('link', { name: 'House of the Dragon' })).toHaveAttribute(
+      'href',
+      '/shows/house-of-the-dragon',
+    );
+    expect(within(showLine).getByRole('button', { name: 'Drop' })).toBeVisible();
   });
 
   it("should draw no show line unless the caller passes the card's show link", async () => {
     const root = await renderCard(DRAGON_EPISODE);
 
-    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-      'The Heirs of the Dragon',
-    );
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('The Heirs of the Dragon');
     expect(cardLines(root)).toEqual([]);
   });
 
@@ -336,8 +313,7 @@ describe('component: MediaPosterCard', () => {
       const root = await renderCard({ ...SHOW, droppedAt: DROPPED_AT });
 
       expect(root).toHaveClass('is-dropped');
-      expect(screen.getByRole('img', { name: /4 Mar 2026 21:05/ }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('img', { name: /4 Mar 2026 21:05/ })).toBeInTheDocument();
     });
 
     it('should badge no card of another type', async () => {

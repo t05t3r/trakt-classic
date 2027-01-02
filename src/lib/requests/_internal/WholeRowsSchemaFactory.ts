@@ -8,5 +8,5 @@ export const WholeRowsSchemaFactory = <T>(rowSchema: RowSchema<T>) =>
     rows.flatMap((row) => {
       const parsed = rowSchema.safeParse(row);
       return parsed.success ? [parsed.data] : [];
-    })
+    }),
   );

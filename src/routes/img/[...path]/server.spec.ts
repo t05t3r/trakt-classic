@@ -51,10 +51,13 @@ describe('GET /img/[...path]', () => {
   it('should serve the path through the Image Proxy it was handed', async () => {
     const event = buildEvent({ path: POSTER_PATH, auth: SessionMappedMock });
 
-    const requests = await captureRequests(async () => {
-      const response = await GET(event);
-      expect(response.status).toBe(200);
-    }, { pathIncludes: POSTER_PATH });
+    const requests = await captureRequests(
+      async () => {
+        const response = await GET(event);
+        expect(response.status).toBe(200);
+      },
+      { pathIncludes: POSTER_PATH },
+    );
 
     expect(requests).toHaveLength(1);
   });
@@ -72,9 +75,7 @@ describe('GET /img/[...path]', () => {
   });
 
   it('should forward the query to the Image Proxy for an avatar', async () => {
-    const urls = serveMediaRoot(
-      new Map([[AVATAR_PATH, OnePixelWebpResponseMock]]),
-    );
+    const urls = serveMediaRoot(new Map([[AVATAR_PATH, OnePixelWebpResponseMock]]));
 
     const event = buildEvent({ path: AVATAR_PATH, auth: SessionMappedMock });
     const response = await GET(event);
@@ -84,13 +85,9 @@ describe('GET /img/[...path]', () => {
   });
 
   it('should pass a movie art path through to the Image Proxy unchanged', async () => {
-    const urls = serveMediaRoot(
-      new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]),
-    );
+    const urls = serveMediaRoot(new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]));
 
-    const response = await GET(
-      buildEvent({ path: MOVIE_ART_PATH, auth: SessionMappedMock }),
-    );
+    const response = await GET(buildEvent({ path: MOVIE_ART_PATH, auth: SessionMappedMock }));
 
     expect(response.status).toBe(200);
     expect(urls).toEqual([MOVIE_ART_URL]);

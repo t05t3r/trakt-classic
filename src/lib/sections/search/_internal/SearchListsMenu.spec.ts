@@ -21,24 +21,18 @@ beforeEach(() => {
 });
 
 describe('section: SearchListsMenu', () => {
-  it.each(
-    [
-      ['all', 'All lists'],
-      ['personal', 'Personal'],
-      ['official', 'Official'],
-    ] as const,
-  )(
+  it.each([
+    ['all', 'All lists'],
+    ['personal', 'Personal'],
+    ['official', 'Official'],
+  ] as const)(
     'should list the three kinds of lists with %s checked, the trigger naming it',
     async (value, label) => {
       renderMenu(value);
 
       await openMenuByClick(`Lists: ${label}`, 'Lists');
 
-      expect(readMenuRows('menuitemradio')).toEqual([
-        'All lists',
-        'Personal',
-        'Official',
-      ]);
+      expect(readMenuRows('menuitemradio')).toEqual(['All lists', 'Personal', 'Official']);
       expect(readCheckedMenuRow()).toBe(label);
     },
   );
@@ -49,13 +43,11 @@ describe('section: SearchListsMenu', () => {
     expect(screen.getByRole('button')).toHaveTextContent('Lists: All lists');
   });
 
-  it.each(
-    [
-      { value: 'all', trigger: 'Lists: All lists', isChanged: false },
-      { value: 'personal', trigger: 'Lists: Personal', isChanged: true },
-      { value: 'official', trigger: 'Lists: Official', isChanged: true },
-    ] as const,
-  )(
+  it.each([
+    { value: 'all', trigger: 'Lists: All lists', isChanged: false },
+    { value: 'personal', trigger: 'Lists: Personal', isChanged: true },
+    { value: 'official', trigger: 'Lists: Official', isChanged: true },
+  ] as const)(
     'should light the trigger off All lists alone, on $value',
     ({ value, trigger, isChanged }) => {
       renderMenu(value);

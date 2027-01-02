@@ -10,15 +10,13 @@ type EpisodeAtParams = {
   number?: number;
 };
 
-export function episodeAt(
-  {
-    id,
-    airsAt,
-    showId = ShowSiloMappedMock.id,
-    season = EpisodeSiloMappedMock.season,
-    number = EpisodeSiloMappedMock.number,
-  }: EpisodeAtParams,
-): Extract<CalendarEntry, { kind: 'episode' }> {
+export function episodeAt({
+  id,
+  airsAt,
+  showId = ShowSiloMappedMock.id,
+  season = EpisodeSiloMappedMock.season,
+  number = EpisodeSiloMappedMock.number,
+}: EpisodeAtParams): Extract<CalendarEntry, { kind: 'episode' }> {
   return {
     kind: 'episode',
     show: { ...ShowSiloMappedMock, id: showId },

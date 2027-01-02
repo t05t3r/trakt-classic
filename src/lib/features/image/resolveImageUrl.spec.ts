@@ -8,30 +8,21 @@ import { resolveImageUrl } from './resolveImageUrl.ts';
 describe('resolveImageUrl', () => {
   it('should proxy a scheme-less Trakt image URL', () => {
     expect(
-      resolveImageUrl(
-        'media.trakt.tv/images/shows/000/180/770/logos/medium/b0c9a10541.png.webp',
-      ),
+      resolveImageUrl('media.trakt.tv/images/shows/000/180/770/logos/medium/b0c9a10541.png.webp'),
     ).toBe('/img/shows/000/180/770/logos/medium/b0c9a10541.png.webp');
   });
 
   describe('for the versioned avatar form', () => {
     it('should proxy it with its scheme', () => {
-      expect(resolveImageUrl(`https://media.trakt.tv/${AVATAR_PATH}`)).toBe(
-        `/img/${AVATAR_PATH}`,
-      );
+      expect(resolveImageUrl(`https://media.trakt.tv/${AVATAR_PATH}`)).toBe(`/img/${AVATAR_PATH}`);
     });
 
     it('should proxy it without a scheme', () => {
-      expect(resolveImageUrl(`media.trakt.tv/${AVATAR_PATH}`)).toBe(
-        `/img/${AVATAR_PATH}`,
-      );
+      expect(resolveImageUrl(`media.trakt.tv/${AVATAR_PATH}`)).toBe(`/img/${AVATAR_PATH}`);
     });
 
     it.each([
-      [
-        'under images/',
-        'media.trakt.tv/images/users/1/avatar.webp?v=1754435517',
-      ],
+      ['under images/', 'media.trakt.tv/images/users/1/avatar.webp?v=1754435517'],
       [
         'an art path at the root',
         'media.trakt.tv/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
@@ -55,31 +46,20 @@ describe('resolveImageUrl', () => {
     });
 
     it('should proxy it without a scheme', () => {
-      expect(resolveImageUrl(`media.trakt.tv/${MOVIE_ART_PATH}`)).toBe(
-        `/img/${MOVIE_ART_PATH}`,
-      );
+      expect(resolveImageUrl(`media.trakt.tv/${MOVIE_ART_PATH}`)).toBe(`/img/${MOVIE_ART_PATH}`);
     });
 
     it.each([
       ['under images/', `media.trakt.tv/images/${MOVIE_ART_PATH}`],
       ['another Trakt host', `walter-r2.trakt.tv/${MOVIE_ART_PATH}`],
-      [
-        'another Trakt host under images/',
-        `walter.trakt.tv/images/${MOVIE_ART_PATH}`,
-      ],
+      ['another Trakt host under images/', `walter.trakt.tv/images/${MOVIE_ART_PATH}`],
       ['a host outside Trakt', `example.com/${MOVIE_ART_PATH}`],
       ['a look-alike host', `media.trakt.tv.example.com/${MOVIE_ART_PATH}`],
       ['a host ending in the media host', `xmedia.trakt.tv/${MOVIE_ART_PATH}`],
-      [
-        'the media host as a path',
-        `example.com/media.trakt.tv/${MOVIE_ART_PATH}`,
-      ],
+      ['the media host as a path', `example.com/media.trakt.tv/${MOVIE_ART_PATH}`],
       ['a query string', `media.trakt.tv/${MOVIE_ART_PATH}?v=1754435517`],
       ['a leading-zero id', 'media.trakt.tv/movies/012808/medium/poster.webp'],
-      [
-        'an unknown art name',
-        'media.trakt.tv/movies/12808/medium/character.webp',
-      ],
+      ['an unknown art name', 'media.trakt.tv/movies/12808/medium/character.webp'],
     ])('should yield nothing for %s', (_, url) => {
       expect(resolveImageUrl(url)).toBeUndefined();
     });
@@ -92,23 +72,15 @@ describe('resolveImageUrl', () => {
       'episodes/5165667/medium/screenshot.webp',
       'people/415018/medium/headshot.webp',
     ])('should proxy %s', (path) => {
-      expect(resolveImageUrl(`https://media.trakt.tv/${path}`)).toBe(
-        `/img/${path}`,
-      );
+      expect(resolveImageUrl(`https://media.trakt.tv/${path}`)).toBe(`/img/${path}`);
       expect(resolveImageUrl(`media.trakt.tv/${path}`)).toBe(`/img/${path}`);
     });
 
     it.each([
-      [
-        'under images/',
-        'media.trakt.tv/images/shows/180770/medium/poster.webp',
-      ],
+      ['under images/', 'media.trakt.tv/images/shows/180770/medium/poster.webp'],
       ['another host', 'walter.trakt.tv/shows/180770/medium/poster.webp'],
       ['an unknown kind', 'media.trakt.tv/lists/1/medium/poster.webp'],
-      [
-        'a nested path',
-        'media.trakt.tv/shows/180770/seasons/1/medium/poster.webp',
-      ],
+      ['a nested path', 'media.trakt.tv/shows/180770/seasons/1/medium/poster.webp'],
       ['a leading zero', 'media.trakt.tv/shows/0180770/medium/poster.webp'],
       ['the large size', 'media.trakt.tv/shows/180770/large/poster.webp'],
       ['the banner art', 'media.trakt.tv/shows/180770/medium/banner.webp'],
@@ -126,10 +98,7 @@ describe('resolveImageUrl', () => {
       ['no scheme', `app.trakt.tv/email/${BRAND_MARK_PATH}`],
       ['the http scheme', `http://app.trakt.tv/email/${BRAND_MARK_PATH}`],
       ['another Trakt host', `https://media.trakt.tv/email/${BRAND_MARK_PATH}`],
-      [
-        'a look-alike host',
-        `https://app.trakt.tv.example.com/email/${BRAND_MARK_PATH}`,
-      ],
+      ['a look-alike host', `https://app.trakt.tv.example.com/email/${BRAND_MARK_PATH}`],
       ['another folder', 'https://app.trakt.tv/email/logos/mark.svg'],
       ['no folder', 'https://app.trakt.tv/email/mark.svg'],
       ['a nested path', 'https://app.trakt.tv/email/brand/old/mark.svg'],
@@ -138,10 +107,7 @@ describe('resolveImageUrl', () => {
       ['no file name', 'https://app.trakt.tv/email/brand/.svg'],
       ['a query string', `${BRAND_MARK_URL}?v=1`],
       ['a fragment', `${BRAND_MARK_URL}#x`],
-      [
-        'an encoded character',
-        'https://app.trakt.tv/email/brand/mark%20disc.svg',
-      ],
+      ['an encoded character', 'https://app.trakt.tv/email/brand/mark%20disc.svg'],
     ])('should yield nothing for %s', (_, url) => {
       expect(resolveImageUrl(url)).toBeUndefined();
     });
@@ -163,9 +129,9 @@ describe('resolveImageUrl', () => {
     });
 
     it('should keep every other parameter', () => {
-      expect(
-        resolveImageUrl('https://secure.gravatar.com/avatar/abc?r=pg&s=256'),
-      ).toBe('https://secure.gravatar.com/avatar/abc?r=pg&s=256&d=blank');
+      expect(resolveImageUrl('https://secure.gravatar.com/avatar/abc?r=pg&s=256')).toBe(
+        'https://secure.gravatar.com/avatar/abc?r=pg&s=256&d=blank',
+      );
     });
   });
 
@@ -176,17 +142,13 @@ describe('resolveImageUrl', () => {
 
   it('should yield nothing for a host outside Trakt', () => {
     expect(
-      resolveImageUrl(
-        'assets.fanart.tv/fanart/tv/403245/hdtvlogo/wool-640b57ff556b2.png',
-      ),
+      resolveImageUrl('assets.fanart.tv/fanart/tv/403245/hdtvlogo/wool-640b57ff556b2.png'),
     ).toBeUndefined();
   });
 
   it('should yield nothing for a Trakt URL that is not an image path', () => {
     expect(
-      resolveImageUrl(
-        'media.trakt.tv/images/movies/000/759/944/posters/thumb/../a12a59d031.jpg',
-      ),
+      resolveImageUrl('media.trakt.tv/images/movies/000/759/944/posters/thumb/../a12a59d031.jpg'),
     ).toBeUndefined();
   });
 });

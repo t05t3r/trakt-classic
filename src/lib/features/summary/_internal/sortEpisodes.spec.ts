@@ -4,14 +4,17 @@ import { SILO_FIRST_EPISODE } from '#mocks/data/summary/shows/silo/SILO_FIRST_EP
 import { describe, expect, it } from 'vitest';
 import { type EpisodesSort, sortEpisodes } from './sortEpisodes.ts';
 
-function episode(
-  { number, airDate = MAX_DATE, rating = null, votes = null }: {
-    number: number;
-    airDate?: Date;
-    rating?: number | null;
-    votes?: number | null;
-  },
-): EpisodeEntry {
+function episode({
+  number,
+  airDate = MAX_DATE,
+  rating = null,
+  votes = null,
+}: {
+  number: number;
+  airDate?: Date;
+  rating?: number | null;
+  votes?: number | null;
+}): EpisodeEntry {
   return {
     ...SILO_FIRST_EPISODE,
     id: number,
@@ -23,25 +26,21 @@ function episode(
   };
 }
 
-function numbersOf(
-  { episodes, sort }: {
-    episodes: ReadonlyArray<EpisodeEntry>;
-    sort: EpisodesSort;
-  },
-) {
+function numbersOf({
+  episodes,
+  sort,
+}: {
+  episodes: ReadonlyArray<EpisodeEntry>;
+  sort: EpisodesSort;
+}) {
   return sortEpisodes({ items: episodes, sort }).map(({ number }) => number);
 }
 
 describe('sortEpisodes', () => {
   it('should sort by number, lowest first', () => {
-    const episodes = [
-      episode({ number: 2 }),
-      episode({ number: 3 }),
-      episode({ number: 1 }),
-    ];
+    const episodes = [episode({ number: 2 }), episode({ number: 3 }), episode({ number: 1 })];
 
-    expect(numbersOf({ episodes, sort: { by: 'number', how: 'asc' } }))
-      .toEqual([1, 2, 3]);
+    expect(numbersOf({ episodes, sort: { by: 'number', how: 'asc' } })).toEqual([1, 2, 3]);
   });
 
   it('should sort by air date, latest first, with an unknown or Invalid Date last', () => {
@@ -53,8 +52,7 @@ describe('sortEpisodes', () => {
       episode({ number: 2, airDate: new Date('2023-05-12T01:00:00.000Z') }),
     ];
 
-    expect(numbersOf({ episodes, sort: { by: 'aired', how: 'desc' } }))
-      .toEqual([3, 2, 1, 5, 4]);
+    expect(numbersOf({ episodes, sort: { by: 'aired', how: 'desc' } })).toEqual([3, 2, 1, 5, 4]);
   });
 
   it('should sort by rating, lowest first, with a rating of 0 before an unrated episode last', () => {
@@ -65,8 +63,7 @@ describe('sortEpisodes', () => {
       episode({ number: 4, rating: 0 }),
     ];
 
-    expect(numbersOf({ episodes, sort: { by: 'rating', how: 'asc' } }))
-      .toEqual([4, 1, 3, 2]);
+    expect(numbersOf({ episodes, sort: { by: 'rating', how: 'asc' } })).toEqual([4, 1, 3, 2]);
   });
 
   it('should sort by votes, most first, with no votes last', () => {
@@ -76,7 +73,6 @@ describe('sortEpisodes', () => {
       episode({ number: 3, votes: 3735 }),
     ];
 
-    expect(numbersOf({ episodes, sort: { by: 'votes', how: 'desc' } }))
-      .toEqual([1, 3, 2]);
+    expect(numbersOf({ episodes, sort: { by: 'votes', how: 'desc' } })).toEqual([1, 3, 2]);
   });
 });

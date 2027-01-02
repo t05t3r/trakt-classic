@@ -13,9 +13,7 @@ const DEFAULT_REGION_EN = 'us';
 const FALLBACK_LOCALE = `en-${DEFAULT_REGION_EN}`;
 
 type ExtractLanguage<T> = T extends `${infer Lang}-${string}` ? Lang : T;
-type ExtractRegion<T> = T extends 'en' ? 'us'
-  : T extends `${string}-${infer Region}` ? Region
-  : T;
+type ExtractRegion<T> = T extends 'en' ? 'us' : T extends `${string}-${infer Region}` ? Region : T;
 
 // Wider than the one shipped locale because the formatters' tables are keyed by
 // it; setLocale and getPreferredLocale sanitise every input to `en`.
@@ -63,10 +61,7 @@ function splitLanguageTag(languageTag: AvailableLocale): {
 } {
   const parts = languageTag.split('-');
 
-  const language = assertDefined(
-    parts.at(0),
-    'Language code is required.',
-  ) as AvailableLanguage;
+  const language = assertDefined(parts.at(0), 'Language code is required.') as AvailableLanguage;
   const region = assertDefined(
     language === 'en' ? DEFAULT_REGION_EN : parts.at(1),
     'Region code is required.',

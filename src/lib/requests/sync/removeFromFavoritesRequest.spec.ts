@@ -4,7 +4,6 @@ import { removeFromFavoritesRequest } from './removeFromFavoritesRequest.ts';
 
 describeWriteRequest({
   name: 'removeFromFavoritesRequest',
-  request: (options) =>
-    removeFromFavoritesRequest({ body: MOVIE_IDS_BODY, ...options }),
+  request: (options) => removeFromFavoritesRequest({ body: MOVIE_IDS_BODY, ...options }),
   status: 200,
 });

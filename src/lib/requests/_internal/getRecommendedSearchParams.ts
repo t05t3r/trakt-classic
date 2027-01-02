@@ -6,9 +6,7 @@ type RecommendedProps = LimitParams & {
   filterParams: DeepPartial<FilterParam> | undefined;
 };
 
-export function getRecommendedSearchParams(
-  { limit, filterParams }: RecommendedProps,
-) {
+export function getRecommendedSearchParams({ limit, filterParams }: RecommendedProps) {
   return buildParamString({
     extended: 'full,images',
     limit,

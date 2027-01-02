@@ -5,13 +5,14 @@ export type MarkAsWatchedParams = {
   body: HistoryAddRequest;
 } & ApiParams;
 
-export function markAsWatchedRequest(
-  { body, fetch, onResponse, signal }: MarkAsWatchedParams,
-): Promise<void> {
+export function markAsWatchedRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: MarkAsWatchedParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .history
-    .add({
+    .sync.history.add({
       body,
     })
     .then(() => undefined);

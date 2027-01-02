@@ -48,9 +48,7 @@ describe('store: useRatingsItems', () => {
     const ready = await nextOf(statusOf(reading), 'ready');
 
     expect(ready.data.map((row) => row.entry)).toEqual(UserRatingsMappedMock);
-    expect(ready.data.map((row) => row.card)).toEqual(
-      UserRatingsMappedMock.map(toListItemCard),
-    );
+    expect(ready.data.map((row) => row.card)).toEqual(UserRatingsMappedMock.map(toListItemCard));
   });
 
   it("should take the cover from the first rating's list item cover", async () => {
@@ -64,24 +62,19 @@ describe('store: useRatingsItems', () => {
   it.each<{ eye: string; states: EyeStates }>([
     { eye: 'no eye state', states: {} },
     { eye: 'a Fade alone', states: { watched: 'fade' } },
-  ])(
-    'should read the page at the history page size under $eye',
-    async ({ states }) => {
-      const searches = recordSearches(USER_RATINGS_URL, []);
-      const { reading } = await renderStore(
-        ratingsItems({ page: 3 }, valueObservable(states)).store,
-      );
+  ])('should read the page at the history page size under $eye', async ({ states }) => {
+    const searches = recordSearches(USER_RATINGS_URL, []);
+    const { reading } = await renderStore(ratingsItems({ page: 3 }, valueObservable(states)).store);
 
-      await readingOf(reading, 'entries');
+    await readingOf(reading, 'entries');
 
-      expect(searches.map((search) => Object.fromEntries(search))).toEqual([
-        expect.objectContaining({
-          page: '3',
-          limit: String(HISTORY_PAGE_SIZE),
-        }),
-      ]);
-    },
-  );
+    expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+      expect.objectContaining({
+        page: '3',
+        limit: String(HISTORY_PAGE_SIZE),
+      }),
+    ]);
+  });
 
   it('should carry the type and the rating to the request', async () => {
     const { store } = ratingsItems({ type: 'seasons', rating: '8' });
@@ -131,9 +124,7 @@ describe('store: useRatingsItems', () => {
           ],
           second: [unwatched(HISTORY_PAGE_SIZE + 1)],
         });
-        const { reading } = await renderStore(
-          ratingsItems({ ...HIDES_WATCHED, page }).store,
-        );
+        const { reading } = await renderStore(ratingsItems({ ...HIDES_WATCHED, page }).store);
 
         const ready = await nextOf(statusOf(reading), 'ready');
 
@@ -142,16 +133,13 @@ describe('store: useRatingsItems', () => {
           current: page,
           total: 2,
         });
-        expect(await readingOf(reading, 'itemCount')).toBe(
-          HISTORY_PAGE_SIZE + 1,
-        );
+        expect(await readingOf(reading, 'itemCount')).toBe(HISTORY_PAGE_SIZE + 1);
       },
     );
 
     it('should read every rating of the type and value at the most a page holds, whichever page it is given', async () => {
-      const searches = recordSearches(
-        USER_RATINGS_URL,
-        () => pagedResponse({ body: [ratedMovie(HERETIC.id)] }),
+      const searches = recordSearches(USER_RATINGS_URL, () =>
+        pagedResponse({ body: [ratedMovie(HERETIC.id)] }),
       );
       const { store } = ratingsItems({
         ...HIDES_WATCHED,
@@ -179,17 +167,14 @@ describe('store: useRatingsItems', () => {
       { term: 'silo', types: ['show', 'season', 'episode'] },
       { term: 'season 1', types: ['season'] },
       { term: 'heretic', types: ['movie'] },
-    ])(
-      'should show and count the ratings of titles that hold "$term"',
-      async ({ term, types }) => {
-        const { reading } = await renderStore(ratingsItems({ term }).store);
+    ])('should show and count the ratings of titles that hold "$term"', async ({ term, types }) => {
+      const { reading } = await renderStore(ratingsItems({ term }).store);
 
-        const ready = await nextOf(statusOf(reading), 'ready');
+      const ready = await nextOf(statusOf(reading), 'ready');
 
-        expect(ready.data.map((row) => row.entry.type)).toEqual(types);
-        expect(await readingOf(reading, 'itemCount')).toBe(types.length);
-      },
-    );
+      expect(ready.data.map((row) => row.entry.type)).toEqual(types);
+      expect(await readingOf(reading, 'itemCount')).toBe(types.length);
+    });
 
     it('should hide among the matches', async () => {
       serveTwoPages({

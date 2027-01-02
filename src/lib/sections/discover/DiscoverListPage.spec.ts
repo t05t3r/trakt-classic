@@ -60,16 +60,13 @@ const bodyOf = (container: HTMLElement) =>
   assertDefined(container.querySelector<HTMLElement>('.trakt-frame-grid'));
 
 describe('section: DiscoverListPage', () => {
-  it.each(
-    [
-      { type: 'show', heading: 'Shows' },
-      { type: 'movie', heading: 'Movies' },
-    ] as const,
-  )('should head a $type list with "$heading"', ({ type, heading }) => {
+  it.each([
+    { type: 'show', heading: 'Shows' },
+    { type: 'movie', heading: 'Movies' },
+  ] as const)('should head a $type list with "$heading"', ({ type, heading }) => {
     renderPage({ view: { type, kind: 'popular' } });
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveAccessibleName(heading);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(heading);
   });
 
   it('should title the document with its title', () => {
@@ -84,23 +81,17 @@ describe('section: DiscoverListPage', () => {
     const description = screen.getByRole('heading', { level: 2 });
     expect(description).toHaveTextContent('1,234 watchers of 190 movies!');
     expect(
-      within(description).getAllByText(/^[\d,]+$/).map(({ tagName }) =>
-        tagName
-      ),
+      within(description)
+        .getAllByText(/^[\d,]+$/)
+        .map(({ tagName }) => tagName),
     ).toEqual(['B', 'B']);
   });
 
   it('should link the carets and the trailing cell to the pages either side on page 2', () => {
     renderPage({ steps: PAGE_TWO });
 
-    expect(hrefsOf('Previous page')).toEqual([
-      '/movies/trending',
-      '/movies/trending',
-    ]);
-    expect(hrefsOf('Next page')).toEqual([
-      '/movies/trending?page=3',
-      '/movies/trending?page=3',
-    ]);
+    expect(hrefsOf('Previous page')).toEqual(['/movies/trending', '/movies/trending']);
+    expect(hrefsOf('Next page')).toEqual(['/movies/trending?page=3', '/movies/trending?page=3']);
   });
 
   it('should link no next page on the last page', () => {
@@ -119,10 +110,9 @@ describe('section: DiscoverListPage', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Trakt' });
     expect(
-      within(nav).getAllByRole('link').map((link) => [
-        link.textContent?.trim(),
-        link.getAttribute('href'),
-      ]),
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => [link.textContent?.trim(), link.getAttribute('href')]),
     ).toEqual([
       ['Trending', '/shows/trending?hide=watched&ref=feed'],
       ['Recommendations', '/shows/recommendations?hide=watched&ref=feed'],
@@ -131,8 +121,7 @@ describe('section: DiscoverListPage', () => {
       ['Favorited', '/shows/favorited/weekly?hide=watched&ref=feed'],
       ['Watched', '/shows/watched/weekly?hide=watched&ref=feed'],
     ]);
-    expect(within(nav).getByRole('link', { current: 'page' }))
-      .toHaveTextContent('Popular');
+    expect(within(nav).getByRole('link', { current: 'page' })).toHaveTextContent('Popular');
   });
 
   it('should hand a pressed eye state to its setter', async () => {
@@ -153,12 +142,8 @@ describe('section: DiscoverListPage', () => {
     const trigger = screen.getByRole('button', { name: 'Period: Last 7 Days' });
     expect(heading).not.toContainElement(trigger);
     expect(follows(heading, trigger)).toBe(true);
-    expect(
-      follows(trigger, screen.getByRole('button', { name: 'Fade or hide' })),
-    )
-      .toBe(true);
-    expect(follows(trigger, screen.getByRole('heading', { level: 2 })))
-      .toBe(true);
+    expect(follows(trigger, screen.getByRole('button', { name: 'Fade or hide' }))).toBe(true);
+    expect(follows(trigger, screen.getByRole('heading', { level: 2 }))).toBe(true);
   });
 
   it('should hand a picked period to its setter', async () => {
@@ -172,9 +157,7 @@ describe('section: DiscoverListPage', () => {
     expect(onPeriodChange).toHaveBeenCalledExactlyOnceWith('all');
   });
 
-  it.each<
-    { list: string } & Pick<DiscoverListPageProps, 'view' | 'onPeriodChange'>
-  >([
+  it.each<{ list: string } & Pick<DiscoverListPageProps, 'view' | 'onPeriodChange'>>([
     {
       list: 'a list with no period',
       view: PROPS.view,
@@ -196,10 +179,13 @@ describe('section: DiscoverListPage', () => {
     const { container } = renderPage({
       status: {
         kind: 'ready',
-        data: [assertDefined(heretic), {
-          ...assertDefined(matrix),
-          isFaded: true,
-        }],
+        data: [
+          assertDefined(heretic),
+          {
+            ...assertDefined(matrix),
+            isFaded: true,
+          },
+        ],
       },
     });
 
@@ -229,16 +215,11 @@ describe('section: DiscoverListPage', () => {
     renderPage({
       status: {
         kind: 'ready',
-        data: [
-          { ...assertDefined(heretic), hide: HERETIC_HIDE_TARGET },
-          assertDefined(matrix),
-        ],
+        data: [{ ...assertDefined(heretic), hide: HERETIC_HIDE_TARGET }, assertDefined(matrix)],
       },
     });
 
-    expect(
-      await screen.findAllByRole('button', { name: /from recommendations$/ }),
-    ).toEqual([
+    expect(await screen.findAllByRole('button', { name: /from recommendations$/ })).toEqual([
       screen.getByRole('button', { name: hideLabel('Heretic') }),
     ]);
   });
@@ -247,8 +228,7 @@ describe('section: DiscoverListPage', () => {
     const { container } = renderPage({ steps: undefined });
 
     expect(posterGridCells(container)).toHaveLength(2);
-    expect(screen.queryByRole('navigation', { name: 'Pagination' }))
-      .toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
     expect(screen.queryAllByRole('link', { name: 'Next page' })).toEqual([]);
   });
 
@@ -289,7 +269,6 @@ describe('section: DiscoverListPage', () => {
     container.style.setProperty('--ni-10', '7px');
     const body = bodyOf(container);
     expect(body).toHaveClass('is-state');
-    expect(getComputedStyle(body).getPropertyValue('--frame-grid-state-margin'))
-      .toBe('7px');
+    expect(getComputedStyle(body).getPropertyValue('--frame-grid-state-margin')).toBe('7px');
   });
 });

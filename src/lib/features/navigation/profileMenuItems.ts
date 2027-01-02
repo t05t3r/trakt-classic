@@ -7,9 +7,7 @@ import { userNavItems, type UserNavKey } from './userNavItems.ts';
 // Its route is also the path family that selects it.
 const WATCHLIST = UrlBuilder.lists.watchlist(SIGNED_IN_ALIAS);
 
-export const profileMenuItems: ReadonlyArray<
-  NavItem<UserNavKey | 'watchlist'>
-> = [
+export const profileMenuItems: ReadonlyArray<NavItem<UserNavKey | 'watchlist'>> = [
   ...userNavItems,
   {
     key: 'watchlist',

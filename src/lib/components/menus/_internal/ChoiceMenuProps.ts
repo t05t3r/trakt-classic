@@ -11,16 +11,14 @@ type ChoiceMenuFrame<K extends string> = {
   variant?: 'default' | 'title';
   // A value is never `''`, the All row's. A run sharing a `group` is listed under that heading.
   // A `count` is shown in its row and, while it is picked, on a text trigger.
-  choices: ReadonlyArray<
-    {
-      value: K;
-      label: string;
-      group?: string;
-      // A divider before this row, with no heading, among rows that have no `group`.
-      startsRun?: true;
-      count?: number;
-    }
-  >;
+  choices: ReadonlyArray<{
+    value: K;
+    label: string;
+    group?: string;
+    // A divider before this row, with no heading, among rows that have no `group`.
+    startsRun?: true;
+    count?: number;
+  }>;
   // Picking the checked row reports through `onRepick`, if given, not `onChange`.
   onRepick?: () => void;
   isLimited?: MenuProps['isLimited'];
@@ -34,16 +32,14 @@ type ChoiceMenuFrame<K extends string> = {
 // Only an All row, labelled by `all`, picks `null`, so without one a change is always a choice.
 type ChoiceMenuRows<K extends string> =
   | {
-    all?: undefined;
-    value: K;
-    onChange: (value: K) => void;
-  }
+      all?: undefined;
+      value: K;
+      onChange: (value: K) => void;
+    }
   | {
-    all: string;
-    value: K | null;
-    onChange: (value: K | null) => void;
-  };
+      all: string;
+      value: K | null;
+      onChange: (value: K | null) => void;
+    };
 
-export type ChoiceMenuProps<K extends string> =
-  & ChoiceMenuFrame<K>
-  & ChoiceMenuRows<K>;
+export type ChoiceMenuProps<K extends string> = ChoiceMenuFrame<K> & ChoiceMenuRows<K>;

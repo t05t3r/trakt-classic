@@ -7,13 +7,7 @@
   import IconClock from '@tabler/icons-svelte/icons/clock';
   import type { DateDividerProps } from './DateDividerProps.ts';
 
-  const {
-    date,
-    minutes,
-    expanded,
-    controls,
-    onToggle,
-  }: DateDividerProps = $props();
+  const { date, minutes, expanded, controls, onToggle }: DateDividerProps = $props();
 
   // In full, a long date would push the time spent to a second line.
   const isPhone = useMedia(WELL_KNOWN_MEDIA_QUERY.mobile);
@@ -31,9 +25,9 @@
       onToggle();
     }}
   >
-    <IconClock class="date-divider-glyph" aria-hidden="true" /><b
-      class="date-divider-weekday"
-    >{toHumanPatternDate(date, $isPhone ? 'EEE' : 'EEEE')}</b>
+    <IconClock class="date-divider-glyph" aria-hidden="true" /><b class="date-divider-weekday">
+      {toHumanPatternDate(date, $isPhone ? 'EEE' : 'EEEE')}
+    </b>
     <!-- Flush to the date, so its margin alone is the gap. -->
     {toHumanPatternDate(date, 'd MMMM yyyy')}<IconChevronDown
       class="date-divider-chevron trakt-icon-expander"

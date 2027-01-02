@@ -10,18 +10,21 @@ import { MediaListSummarySchema } from '#lib/requests/models/MediaListSummary.ts
 import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
 import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts';
 
-type PersonalListsParams =
-  & {
-    slug: string;
-    sortBy?: UserListsSortBy | Nil;
-    sortHow?: SortDirection | Nil;
-  }
-  & ApiParams
-  & PaginationParams;
+type PersonalListsParams = {
+  slug: string;
+  sortBy?: UserListsSortBy | Nil;
+  sortHow?: SortDirection | Nil;
+} & ApiParams &
+  PaginationParams;
 
-const personalListsRequest = (
-  { fetch, slug, page, limit, sortBy, sortHow }: PersonalListsParams,
-) => {
+const personalListsRequest = ({
+  fetch,
+  slug,
+  page,
+  limit,
+  sortBy,
+  sortHow,
+}: PersonalListsParams) => {
   const query = {
     extended: 'images' as const,
     page,
@@ -30,15 +33,12 @@ const personalListsRequest = (
     sort_how: sortHow,
   };
 
-  return api({ fetch })
-    .users
-    .lists
-    .personal({
-      params: {
-        id: slug,
-      },
-      query,
-    });
+  return api({ fetch }).users.lists.personal({
+    params: {
+      id: slug,
+    },
+    query,
+  });
 };
 
 export const personalListsQuery = defineInfiniteQuery({
@@ -50,13 +50,7 @@ export const personalListsQuery = defineInfiniteQuery({
     InvalidateAction.List.Like,
     InvalidateAction.Listed,
   ],
-  dependencies: (params) => [
-    params.slug,
-    params.page,
-    params.limit,
-    params.sortBy,
-    params.sortHow,
-  ],
+  dependencies: (params) => [params.slug, params.page, params.limit, params.sortBy, params.sortHow],
   request: personalListsRequest,
   mapper: (response) => ({
     entries: response.body.map(mapToMediaListSummary),

@@ -9,10 +9,7 @@ import { waitFor } from '@testing-library/svelte';
 import { HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import {
-  defineSearchQuery,
-  type SearchQueryParams,
-} from './defineSearchQuery.ts';
+import { defineSearchQuery, type SearchQueryParams } from './defineSearchQuery.ts';
 
 const PANEL = { query: 'hugh', page: 1, limit: 5 };
 const RESULTS = { ...PANEL, limit: 36 };
@@ -55,15 +52,12 @@ describe('defineSearchQuery', () => {
       other: 'the panel',
       older: PANEL,
     },
-  ])(
-    'should leave a read of $other in flight when $name reads the same type',
-    async (reads) => {
-      const { older, newer } = await readBoth(reads.older, reads.newer);
+  ])('should leave a read of $other in flight when $name reads the same type', async (reads) => {
+    const { older, newer } = await readBoth(reads.older, reads.newer);
 
-      expect(mapToEntries(older)).toEqual(['Hugh Grant']);
-      expect(mapToEntries(newer)).toEqual(['Hugh Grant']);
-    },
-  );
+    expect(mapToEntries(older)).toEqual(['Hugh Grant']);
+    expect(mapToEntries(newer)).toEqual(['Hugh Grant']);
+  });
 
   it('should abort the read of an older term at the same type and limit', async () => {
     const { older, newer } = await readBoth(PANEL, {
@@ -76,10 +70,7 @@ describe('defineSearchQuery', () => {
   });
 
   it('should not retry a failed read', async () => {
-    const searches = recordSearches(
-      SEARCH_URL,
-      () => new HttpResponse(null, { status: 503 }),
-    );
+    const searches = recordSearches(SEARCH_URL, () => new HttpResponse(null, { status: 503 }));
 
     const { isError } = await readNames(PANEL);
 
@@ -92,8 +83,6 @@ describe('defineSearchQuery', () => {
     { name: 'page', params: { ...PANEL, page: 2 } },
     { name: 'limit', params: RESULTS },
   ])('should cache each $name apart', ({ params }) => {
-    expect(nameSearchQuery(params).queryKey).not.toEqual(
-      nameSearchQuery(PANEL).queryKey,
-    );
+    expect(nameSearchQuery(params).queryKey).not.toEqual(nameSearchQuery(PANEL).queryKey);
   });
 });

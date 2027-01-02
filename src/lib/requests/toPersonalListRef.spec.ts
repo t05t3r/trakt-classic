@@ -8,17 +8,13 @@ import { toPersonalListRef } from './toPersonalListRef.ts';
 
 describe('toPersonalListRef', () => {
   it("should name another user's List by its owner's slug and its id as text", () => {
-    expect(toPersonalListRef('harry_du_bois', SHARED_MEDIA_LIST.id))
-      .toEqual(SHARED_LIST_BY_ID);
+    expect(toPersonalListRef('harry_du_bois', SHARED_MEDIA_LIST.id)).toEqual(SHARED_LIST_BY_ID);
   });
 
   it("should share the cache entry of the signed-in user's personal List of that id", () => {
     const { trakt: id } = LIST_RESPONSE.ids;
 
-    expect(
-      listItemIdsQuery({ list: toPersonalListRef(SIGNED_IN_ALIAS, id) })
-        .queryKey,
-    ).toEqual(
+    expect(listItemIdsQuery({ list: toPersonalListRef(SIGNED_IN_ALIAS, id) }).queryKey).toEqual(
       listItemIdsQuery({
         list: { kind: 'personal', user: 'me', slug: String(id) },
       }).queryKey,

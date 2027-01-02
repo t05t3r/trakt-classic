@@ -39,10 +39,7 @@ describe('holdShownReading', () => {
   });
 
   it('should hold a ready reading, with its values and key, while the live one loads', () => {
-    const held = holdShownReading(
-      { shown: HELD },
-      liveReadingOf(LIVE_LOADING, PAGE_2),
-    );
+    const held = holdShownReading({ shown: HELD }, liveReadingOf(LIVE_LOADING, PAGE_2));
 
     expect(held.shown).toBe(HELD);
     expect(held.live).toBe(LIVE_LOADING);
@@ -55,10 +52,7 @@ describe('holdShownReading', () => {
       current: 1,
       total: 3,
     });
-    const held = holdShownReading(
-      { shown: HELD },
-      liveReadingOf(reloading, PAGE_1),
-    );
+    const held = holdShownReading({ shown: HELD }, liveReadingOf(reloading, PAGE_1));
 
     expect(held.shown).toBe(HELD);
     expect(held.pending).toBe(true);
@@ -71,13 +65,12 @@ describe('holdShownReading', () => {
   ])('should show the live reading once it is $name', ({ status }) => {
     const reading = pagedReadingOf({ status, current: 2, total: 3 });
 
-    expect(holdShownReading({ shown: HELD }, liveReadingOf(reading, PAGE_2)))
-      .toEqual({
-        shown: shownReadingOf(reading, PAGE_2),
-        live: reading,
-        section: reading,
-        pending: false,
-      });
+    expect(holdShownReading({ shown: HELD }, liveReadingOf(reading, PAGE_2))).toEqual({
+      shown: shownReadingOf(reading, PAGE_2),
+      live: reading,
+      section: reading,
+      pending: false,
+    });
   });
 
   it.each([
@@ -94,18 +87,15 @@ describe('holdShownReading', () => {
       name: 'failed',
       reading: pagedReadingOf({ status: FAILED_STATUS, current: 1, total: 3 }),
     },
-  ])(
-    'should show a loading live reading over a shown one that is $name',
-    ({ reading }) => {
-      const held = holdShownReading(
-        { shown: shownReadingOf(reading, PAGE_1) },
-        liveReadingOf(LIVE_LOADING, PAGE_2),
-      );
+  ])('should show a loading live reading over a shown one that is $name', ({ reading }) => {
+    const held = holdShownReading(
+      { shown: shownReadingOf(reading, PAGE_1) },
+      liveReadingOf(LIVE_LOADING, PAGE_2),
+    );
 
-      expect(held.shown).toEqual(shownReadingOf(LIVE_LOADING, PAGE_2));
-      expect(held.pending).toBe(false);
-    },
-  );
+    expect(held.shown).toEqual(shownReadingOf(LIVE_LOADING, PAGE_2));
+    expect(held.pending).toBe(false);
+  });
 
   describe('no reading under the live key', () => {
     const unread = liveReadingOf(undefined, PAGE_2);

@@ -7,8 +7,11 @@ export function toWatchedItemCount(
   { watched, total }: WatchedCount,
   locale: Locale = 'en',
 ): string {
-  return m.text_lists_watched_count({
-    watched: toGroupedNumber(watched, locale),
-    count: toGroupedNumber(total, locale),
-  }, { locale });
+  return m.text_lists_watched_count(
+    {
+      watched: toGroupedNumber(watched, locale),
+      count: toGroupedNumber(total, locale),
+    },
+    { locale },
+  );
 }

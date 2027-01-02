@@ -13,9 +13,5 @@ export function useReadFor<P extends object, T>(
   const tagged = useTaggedQuery(params$, toQuery);
 
   return (params) =>
-    tagged.pipe(
-      map(({ read, result }) =>
-        isShallowEqual(read, params) ? result : undefined
-      ),
-    );
+    tagged.pipe(map(({ read, result }) => (isShallowEqual(read, params) ? result : undefined)));
 }

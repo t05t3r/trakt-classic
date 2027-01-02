@@ -11,9 +11,7 @@ describe('createOAuthApp', () => {
   it('should build the callback URL from the public origin', () => {
     const oauthApp = createOAuthApp(params);
 
-    expect(oauthApp.callbackUrl).toBe(
-      'https://classic.example.test/auth/callback',
-    );
+    expect(oauthApp.callbackUrl).toBe('https://classic.example.test/auth/callback');
   });
 
   it('should reduce a configured origin with a path or trailing slash to its origin', () => {
@@ -23,9 +21,7 @@ describe('createOAuthApp', () => {
     });
 
     expect(oauthApp.origin).toBe('https://classic.example.test');
-    expect(oauthApp.callbackUrl).toBe(
-      'https://classic.example.test/auth/callback',
-    );
+    expect(oauthApp.callbackUrl).toBe('https://classic.example.test/auth/callback');
   });
 
   it('should carry the client id as given', () => {
@@ -40,9 +36,7 @@ describe('createOAuthApp', () => {
       origin: 'https://classic.example.test/some/path/',
     });
 
-    expect(oauthApp.userAgent).toBe(
-      toUserAgent('https://classic.example.test'),
-    );
+    expect(oauthApp.userAgent).toBe(toUserAgent('https://classic.example.test'));
   });
 
   it('should talk to the Trakt auth host by default', () => {
@@ -75,12 +69,7 @@ describe('createOAuthApp', () => {
       expect(oauthApp.returnTo('https://elsewhere.test')).toBe('/dashboard');
     });
 
-    it.each([
-      '/.//evil.com',
-      '/..//evil.com',
-      '/%2e//evil.com',
-      '/a/..//evil.com',
-    ])(
+    it.each(['/.//evil.com', '/..//evil.com', '/%2e//evil.com', '/a/..//evil.com'])(
       'should fall back when %s normalises to a protocol-relative path',
       (value) => {
         const oauthApp = createOAuthApp(params);

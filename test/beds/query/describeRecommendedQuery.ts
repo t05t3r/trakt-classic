@@ -61,8 +61,7 @@ export function describeRecommendedQuery<T>({
 
       await read({ ignore_watchlisted: false });
 
-      expect(searches.at(-1)?.getAll('ignore_watchlisted'))
-        .toEqual(['true']);
+      expect(searches.at(-1)?.getAll('ignore_watchlisted')).toEqual(['true']);
     });
 
     it.each([
@@ -90,19 +89,24 @@ export function describeRecommendedQuery<T>({
     it(`should drop a genre the API schema lacks from the ${media.key} and its sources, keeping the known ones`, async () => {
       server.use(
         http.get(url, () =>
-          HttpResponse.json([{
-            [media.key]: { ...media.summary, genres: ['horror', 'tv-movie'] },
-            score: 8.5,
-            sources: [{
-              id: 1,
-              type: 'favorite',
-              stars: null,
-              [media.key]: {
-                ...media.summary,
-                genres: ['tv-movie', 'thriller'],
-              },
-            }],
-          }])),
+          HttpResponse.json([
+            {
+              [media.key]: { ...media.summary, genres: ['horror', 'tv-movie'] },
+              score: 8.5,
+              sources: [
+                {
+                  id: 1,
+                  type: 'favorite',
+                  stars: null,
+                  [media.key]: {
+                    ...media.summary,
+                    genres: ['tv-movie', 'thriller'],
+                  },
+                },
+              ],
+            },
+          ]),
+        ),
       );
 
       const result = await read();

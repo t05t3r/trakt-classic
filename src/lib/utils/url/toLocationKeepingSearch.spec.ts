@@ -8,8 +8,7 @@ describe('util: toLocationKeepingSearch', () => {
   it("should lead to the path, keeping the URL's search", () => {
     const { url, untrack } = eventFor('http://localhost/a?sort=rank,asc');
 
-    expect(toLocationKeepingSearch({ url, untrack, toPath: () => '/b' }))
-      .toBe('/b?sort=rank,asc');
+    expect(toLocationKeepingSearch({ url, untrack, toPath: () => '/b' })).toBe('/b?sort=rank,asc');
   });
 
   it("should build the path from the URL's own path", () => {

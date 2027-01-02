@@ -6,9 +6,7 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 describe('showStatsQuery', () => {
   it('should query stats for Silo (2023)', async () => {
-    const result = await readFetchedData(
-      showStatsQuery({ slug: ShowSiloResponseMock.ids.slug }),
-    );
+    const result = await readFetchedData(showStatsQuery({ slug: ShowSiloResponseMock.ids.slug }));
 
     expect(result).to.deep.equal(ShowSiloStatsMappedMock);
   });

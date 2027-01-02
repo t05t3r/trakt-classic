@@ -1,8 +1,5 @@
 import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
-import {
-  type DiscoverCardData,
-  toDiscoverCard,
-} from '#lib/features/discover/toDiscoverCard.ts';
+import { type DiscoverCardData, toDiscoverCard } from '#lib/features/discover/toDiscoverCard.ts';
 import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
 import { useQuery } from '#lib/features/query/useQuery.ts';
 import {
@@ -24,7 +21,7 @@ export function useBoxOfficeCards(): Observable<
             card: toDiscoverCard({ kind: 'boxoffice', entry }),
           })),
         isEmpty,
-      })
+      }),
     ),
   );
 }

@@ -1,17 +1,11 @@
-import {
-  RATING_VALUES,
-  type RatingFilter,
-} from '#lib/features/media-actions/RATING_VALUES.ts';
+import { RATING_VALUES, type RatingFilter } from '#lib/features/media-actions/RATING_VALUES.ts';
 import { defineInfiniteQuery } from '#lib/features/query/defineQuery.ts';
 import type { RatingsTypeFilter } from '#lib/features/ratings/RATINGS_TYPES.ts';
 import { extractPageMeta } from '#lib/requests/_internal/extractPageMeta.ts';
 import { hasDateTime } from '#lib/requests/_internal/hasDateTime.ts';
 import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts';
 import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
-import {
-  mapToSeason,
-  SeasonFieldsSchema,
-} from '#lib/requests/_internal/mapToSeason.ts';
+import { mapToSeason, SeasonFieldsSchema } from '#lib/requests/_internal/mapToSeason.ts';
 import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
 import { api, type ApiParams } from '#lib/requests/api.ts';
 import { EpisodeEntrySchema } from '#lib/requests/models/EpisodeEntry.ts';
@@ -74,18 +68,12 @@ export const UserRatingEntrySchema = z.discriminatedUnion('type', [
 export type UserRatingEntry = z.infer<typeof UserRatingEntrySchema>;
 
 const SUPPORTED_RATING_TYPES = ['movie', 'show', 'episode', 'season'] as const;
-type SupportedRatingType = typeof SUPPORTED_RATING_TYPES[number];
-const SUPPORTED_RATING_TYPE_SET: ReadonlySet<string> = new Set(
-  SUPPORTED_RATING_TYPES,
-);
-type SupportedRatingResponse = Extract<
-  RatedItemResponse,
-  { type: SupportedRatingType }
->;
+type SupportedRatingType = (typeof SUPPORTED_RATING_TYPES)[number];
+const SUPPORTED_RATING_TYPE_SET: ReadonlySet<string> = new Set(SUPPORTED_RATING_TYPES);
+type SupportedRatingResponse = Extract<RatedItemResponse, { type: SupportedRatingType }>;
 
-const isSupportedRating = (
-  item: RatedItemResponse,
-): item is SupportedRatingResponse => SUPPORTED_RATING_TYPE_SET.has(item.type);
+const isSupportedRating = (item: RatedItemResponse): item is SupportedRatingResponse =>
+  SUPPORTED_RATING_TYPE_SET.has(item.type);
 
 // The SDK types a rated season by its number and ids alone.
 const RatedSeasonRowSchema = z.object({ season: SeasonFieldsSchema });
@@ -99,9 +87,7 @@ const mapToRatingEntry = (item: SupportedRatingResponse): UserRatingEntry => {
 
   switch (item.type) {
     case 'movie': {
-      const movie = mapToMovieEntry(
-        assertDefined(item.movie, 'Expected movie in movie rating'),
-      );
+      const movie = mapToMovieEntry(assertDefined(item.movie, 'Expected movie in movie rating'));
       return {
         ...common,
         key: `rating-movie-${movie.id}`,
@@ -110,9 +96,7 @@ const mapToRatingEntry = (item: SupportedRatingResponse): UserRatingEntry => {
       };
     }
     case 'show': {
-      const show = mapToShowEntry(
-        assertDefined(item.show, 'Expected show in show rating'),
-      );
+      const show = mapToShowEntry(assertDefined(item.show, 'Expected show in show rating'));
       return {
         ...common,
         key: `rating-show-${show.id}`,
@@ -121,14 +105,9 @@ const mapToRatingEntry = (item: SupportedRatingResponse): UserRatingEntry => {
       };
     }
     case 'episode': {
-      const show = mapToShowEntry(
-        assertDefined(item.show, 'Expected show in episode rating'),
-      );
+      const show = mapToShowEntry(assertDefined(item.show, 'Expected show in episode rating'));
       const episode = mapToEpisodeEntry(
-        assertDefined(
-          item.episode,
-          'Expected episode in episode rating',
-        ),
+        assertDefined(item.episode, 'Expected episode in episode rating'),
       );
       return {
         ...common,
@@ -139,9 +118,7 @@ const mapToRatingEntry = (item: SupportedRatingResponse): UserRatingEntry => {
       };
     }
     case 'season': {
-      const show = mapToShowEntry(
-        assertDefined(item.show, 'Expected show in season rating'),
-      );
+      const show = mapToShowEntry(assertDefined(item.show, 'Expected show in season rating'));
       const season = mapToSeason(RatedSeasonRowSchema.parse(item).season);
       return {
         ...common,
@@ -154,20 +131,16 @@ const mapToRatingEntry = (item: SupportedRatingResponse): UserRatingEntry => {
   }
 };
 
-type UserRatingsParams =
-  & {
-    slug: string;
-    type: RatingsTypeFilter;
-    rating: RatingFilter;
-  }
-  & ApiParams
-  & PaginationParams;
+type UserRatingsParams = {
+  slug: string;
+  type: RatingsTypeFilter;
+  rating: RatingFilter;
+} & ApiParams &
+  PaginationParams;
 
 const ALL_RATINGS = RATING_VALUES.join(',');
 
-const userRatingsRequest = (
-  { fetch, slug, type, rating, page, limit }: UserRatingsParams,
-) =>
+const userRatingsRequest = ({ fetch, slug, type, rating, page, limit }: UserRatingsParams) =>
   api({ fetch }).users.ratings.typedRating({
     params: {
       id: slug,
@@ -189,9 +162,7 @@ export const userRatingsQuery = defineInfiniteQuery({
     InvalidateAction.Rated('show'),
     InvalidateAction.Rated('movie'),
   ],
-  dependencies: (
-    params: UserRatingsParams,
-  ) => [
+  dependencies: (params: UserRatingsParams) => [
     params.slug,
     params.type,
     params.rating,

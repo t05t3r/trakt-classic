@@ -5,9 +5,7 @@ import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped
 import { describe, expect, it } from 'vitest';
 import { firstSeasonNumber } from './firstSeasonNumber.ts';
 
-function season(
-  { number, count = 10 }: { number: number; count?: number },
-): Season {
+function season({ number, count = 10 }: { number: number; count?: number }): Season {
   return {
     id: number,
     key: `season-${number}`,
@@ -40,28 +38,19 @@ describe('firstSeasonNumber', () => {
   });
 
   it('should pass over a season without episodes', () => {
-    const seasons = [
-      season({ number: 1, count: 0 }),
-      season({ number: 2 }),
-    ];
+    const seasons = [season({ number: 1, count: 0 }), season({ number: 2 })];
 
     expect(firstSeasonNumber(seasons)).toBe(2);
   });
 
   it('should take the specials when no other season has episodes', () => {
-    const seasons = [
-      season({ number: SPECIALS }),
-      season({ number: 1, count: 0 }),
-    ];
+    const seasons = [season({ number: SPECIALS }), season({ number: 1, count: 0 })];
 
     expect(firstSeasonNumber(seasons)).toBe(0);
   });
 
   it('should find none when no season has episodes', () => {
-    const seasons = [
-      season({ number: SPECIALS, count: 0 }),
-      season({ number: 1, count: 0 }),
-    ];
+    const seasons = [season({ number: SPECIALS, count: 0 }), season({ number: 1, count: 0 })];
 
     expect(firstSeasonNumber(seasons)).toBeUndefined();
   });

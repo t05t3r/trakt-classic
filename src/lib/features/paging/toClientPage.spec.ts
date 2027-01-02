@@ -25,13 +25,15 @@ function toCover(id: number) {
   return `/covers/${id}.jpg`;
 }
 
-function readPage(
-  { status, page, pageSize = 2 }: {
-    status: SectionStatus<ReadonlyArray<number>>;
-    page: number;
-    pageSize?: number;
-  },
-) {
+function readPage({
+  status,
+  page,
+  pageSize = 2,
+}: {
+  status: SectionStatus<ReadonlyArray<number>>;
+  page: number;
+  pageSize?: number;
+}) {
   return toClientPage({ status, page, pageSize, toRow, toCover });
 }
 
@@ -86,8 +88,7 @@ describe('toClientPage', () => {
   });
 
   it('should read the cover of a falsy first entry', () => {
-    expect(readPage({ status: { kind: 'ready', data: [0] }, page: 1 }).cover)
-      .toBe('/covers/0.jpg');
+    expect(readPage({ status: { kind: 'ready', data: [0] }, page: 1 }).cover).toBe('/covers/0.jpg');
   });
 
   it('should read no entries as one empty page', () => {
@@ -112,16 +113,17 @@ describe('toClientPage', () => {
     });
   });
 
-  it.each(
-    [LOADING_STATUS, FAILED_STATUS],
-  )('should pass a $kind status through, with no counts', (status) => {
-    expect(readPage({ status, page: 2 })).toEqual({
-      status,
-      isEmptiedByHide: false,
-      pages: { current: 2, total: undefined },
-      itemCount: undefined,
-      cover: undefined,
-      entries: undefined,
-    });
-  });
+  it.each([LOADING_STATUS, FAILED_STATUS])(
+    'should pass a $kind status through, with no counts',
+    (status) => {
+      expect(readPage({ status, page: 2 })).toEqual({
+        status,
+        isEmptiedByHide: false,
+        pages: { current: 2, total: undefined },
+        itemCount: undefined,
+        cover: undefined,
+        entries: undefined,
+      });
+    },
+  );
 });

@@ -12,16 +12,12 @@ import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts'
 import { time } from '#lib/utils/timing/time.ts';
 import type { ZodType } from 'zod';
 
-export type HistoryParams =
-  & { slug: string }
-  & ApiParams
-  & DateRangeParams
-  & PaginationParams
-  & FilterParams;
+export type HistoryParams = { slug: string } & ApiParams &
+  DateRangeParams &
+  PaginationParams &
+  FilterParams;
 
-function toHistoryQuery(
-  { startDate, endDate, limit, page, filter }: HistoryParams,
-) {
+function toHistoryQuery({ startDate, endDate, limit, page, filter }: HistoryParams) {
   return {
     extended: 'full,images' as const,
     start_at: startDate?.toISOString(),
@@ -56,10 +52,14 @@ export function defineHistoryQuery<
   TParams extends HistoryParams,
   TRow extends { watched_at: string | Nil },
   TEntry,
->(
-  { key, invalidations, itemId, route, mapEntries, entrySchema }:
-    DefineHistoryQueryProps<TParams, TRow, TEntry>,
-) {
+>({
+  key,
+  invalidations,
+  itemId,
+  route,
+  mapEntries,
+  entrySchema,
+}: DefineHistoryQueryProps<TParams, TRow, TEntry>) {
   return defineInfiniteQuery({
     key,
     invalidations,

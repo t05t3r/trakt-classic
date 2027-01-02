@@ -6,13 +6,8 @@ import { http, HttpResponse } from 'msw';
 
 type CalendarAnswer = ReadonlyArray<HotReleaseResponse> | (() => Response);
 
-export function serveCalendarRows(
-  answer: CalendarAnswer,
-  tab: CalendarTab = 'shows-movies',
-): void {
-  const resolver = typeof answer === 'function'
-    ? answer
-    : () => HttpResponse.json(answer);
+export function serveCalendarRows(answer: CalendarAnswer, tab: CalendarTab = 'shows-movies'): void {
+  const resolver = typeof answer === 'function' ? answer : () => HttpResponse.json(answer);
 
   server.use(http.get(CALENDAR_URLS[tab], resolver));
 }

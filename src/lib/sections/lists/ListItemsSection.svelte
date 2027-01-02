@@ -27,9 +27,7 @@
   let body: HTMLElement | undefined = $state();
 
   const status = $derived(reading?.status ?? LOADING_STATUS);
-  const pages = $derived(
-    reading?.pages ?? { current: FIRST_PAGE, total: undefined },
-  );
+  const pages = $derived(reading?.pages ?? { current: FIRST_PAGE, total: undefined });
   const isLoading = $derived(pending || status.kind === 'loading');
 
   // The grid and the pagination sit outside the toolbar, so an Escape from them closes its panel.
@@ -48,11 +46,7 @@
 <div class="trakt-list-items-section" bind:this={root}>
   {@render toolbar(host)}
   {#if heading}
-    <ListTitleBar
-      title={heading.title}
-      href={heading.href}
-      {titleId}
-    />
+    <ListTitleBar title={heading.title} href={heading.href} {titleId} />
     {#if heading.description}
       <ListDescription text={heading.description} />
     {/if}
@@ -68,11 +62,7 @@
         <ListPagination {pages} position="bottom" />
       {:else if status.kind === 'error'}
         <div class="list-items-state">
-          <SectionError
-            {status}
-            fallback={body}
-            describedBy={heading ? titleId : undefined}
-          />
+          <SectionError {status} fallback={body} describedBy={heading ? titleId : undefined} />
         </div>
       {:else if status.kind === 'ready'}
         <ListPagination {pages} position="top" />

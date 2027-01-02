@@ -29,7 +29,7 @@ describe('collaborationListsQuery', () => {
 
   it('should refetch when an item is listed', async () => {
     const invalidate = await observeInvalidation(() =>
-      createTestBedQuery(collaborationListsQuery())
+      createTestBedQuery(collaborationListsQuery()),
     );
 
     expect(await invalidate(InvalidateAction.Listed)).toEqual([

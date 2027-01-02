@@ -15,9 +15,6 @@ describe('component: PendingSpinner', () => {
   it('should hide itself from assistive technology', () => {
     const { container } = render(PendingSpinner);
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });

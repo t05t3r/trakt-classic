@@ -1,17 +1,8 @@
 export function prependHttps(url: string): HttpsUrl;
-export function prependHttps(
-  url: string | Nil,
-  placeholder: HttpsUrl,
-): HttpsUrl;
-export function prependHttps(
-  url: string | Nil,
-  placeholder?: HttpsUrl,
-): HttpsUrl | Nil;
+export function prependHttps(url: string | Nil, placeholder: HttpsUrl): HttpsUrl;
+export function prependHttps(url: string | Nil, placeholder?: HttpsUrl): HttpsUrl | Nil;
 
-export function prependHttps(
-  url: string | Nil,
-  placeholder?: HttpsUrl,
-): HttpsUrl | Nil {
+export function prependHttps(url: string | Nil, placeholder?: HttpsUrl): HttpsUrl | Nil {
   const trimmed = url?.trim();
   if (!trimmed) return placeholder;
 

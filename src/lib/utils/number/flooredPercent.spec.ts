@@ -8,12 +8,9 @@ describe('util: flooredPercent', () => {
     { value: 29, total: 100, expected: 29 },
     { value: 1, total: 200, expected: 0 },
     { value: 3, total: 3, expected: 100 },
-  ])(
-    'should floor $value of $total to $expected',
-    ({ value, total, expected }) => {
-      expect(flooredPercent({ value, total })).toBe(expected);
-    },
-  );
+  ])('should floor $value of $total to $expected', ({ value, total, expected }) => {
+    expect(flooredPercent({ value, total })).toBe(expected);
+  });
 
   it('should read a zero total as 0', () => {
     expect(flooredPercent({ value: 5, total: 0 })).toBe(0);

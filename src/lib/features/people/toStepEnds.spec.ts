@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { toStepEnds } from './toStepEnds.ts';
 
-const flat = (count: number) =>
-  Array.from({ length: count }, (_, index) => index + 1);
+const flat = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
 
 describe('toStepEnds', () => {
   it.each([

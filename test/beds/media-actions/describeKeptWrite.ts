@@ -30,10 +30,15 @@ type DescribeKeptWriteProps = {
   values: { before: unknown; written: unknown; rewritten: unknown };
 };
 
-export function describeKeptWrite(
-  { name, store, reader, refetchUrl, invalidation, rewriteUrl, values }:
-    DescribeKeptWriteProps,
-) {
+export function describeKeptWrite({
+  name,
+  store,
+  reader,
+  refetchUrl,
+  invalidation,
+  rewriteUrl,
+  values,
+}: DescribeKeptWriteProps) {
   // The reader's value is read through a mount of its own, so a remount refetches its query.
   const renderKept = async () => {
     const bed = await renderStore(() => ({

@@ -11,10 +11,7 @@ export const TrendingMovieSchema = MovieEntrySchema.extend({
 });
 export type TrendingMovie = z.infer<typeof TrendingMovieSchema>;
 
-function mapToTrendingMovie({
-  watchers,
-  movie,
-}: MovieTrendingResponse): TrendingMovie {
+function mapToTrendingMovie({ watchers, movie }: MovieTrendingResponse): TrendingMovie {
   return {
     watchers,
     ...mapToMovieEntry(movie),

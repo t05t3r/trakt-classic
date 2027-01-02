@@ -19,10 +19,7 @@
   {@attach hint(() => ({ content: label }))}
 >
   {#if expanded}
-    <IconArrowsDiagonalMinimize2
-      class="sidenav-collapse-icon"
-      aria-hidden="true"
-    />
+    <IconArrowsDiagonalMinimize2 class="sidenav-collapse-icon" aria-hidden="true" />
   {:else}
     <IconArrowsDiagonal class="sidenav-collapse-icon" aria-hidden="true" />
   {/if}

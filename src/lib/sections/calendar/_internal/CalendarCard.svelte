@@ -16,8 +16,7 @@
       date={card.tags.airsAt}
       pattern="HH:mm"
       swap={false}
-    />{#if card.tags.network}<CaptionTag color="generic"
-      >{card.tags.network}</CaptionTag>{/if}
+    />{#if card.tags.network}<CaptionTag color="generic">{card.tags.network}</CaptionTag>{/if}
   {/if}
 {/snippet}
 

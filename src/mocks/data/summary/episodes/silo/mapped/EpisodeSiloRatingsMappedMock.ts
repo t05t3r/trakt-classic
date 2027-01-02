@@ -6,13 +6,13 @@ const SHOW = ShowSiloRatingsMappedMock;
 
 export const EpisodeSiloRatingsMappedMock: MediaRating = {
   ...SHOW,
-  'rotten': { ...assertDefined(SHOW.rotten), 'url': undefined },
-  'imdb': {
+  rotten: { ...assertDefined(SHOW.rotten), url: undefined },
+  imdb: {
     ...assertDefined(SHOW.imdb),
-    'url': 'https://www.imdb.com/title/tt14693272',
+    url: 'https://www.imdb.com/title/tt14693272',
   },
-  'tmdb': {
+  tmdb: {
     ...assertDefined(SHOW.tmdb),
-    'url': 'https://www.themoviedb.org/tv/125988/season/1/episode/1',
+    url: 'https://www.themoviedb.org/tv/125988/season/1/episode/1',
   },
 };

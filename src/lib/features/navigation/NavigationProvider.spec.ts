@@ -1,9 +1,4 @@
-import {
-  afterNavigate,
-  beforeNavigate,
-  goto,
-  onNavigate,
-} from '$app/navigation';
+import { afterNavigate, beforeNavigate, goto, onNavigate } from '$app/navigation';
 import { page } from '$app/state';
 import type { ResolvedPathname } from '$app/types';
 import AnchoredPopoverHost from '#test/beds/menus/AnchoredPopoverHost.svelte';
@@ -31,10 +26,7 @@ const IN_PLACE_WRITE = {
 
 // page.url narrows its pathname to the app's paths, which a plain URL does not.
 function stubPageUrl(pathname: ResolvedPathname, search: string) {
-  const url = Object.assign(
-    new URL(`${window.location.origin}${pathname}${search}`),
-    { pathname },
-  );
+  const url = Object.assign(new URL(`${window.location.origin}${pathname}${search}`), { pathname });
   const spy = vi.spyOn(page, 'url', 'get').mockReturnValue(url);
   onTestFinished(() => void spy.mockRestore());
 }
@@ -57,10 +49,11 @@ function navigateOverScroll(type: 'goto' | 'popstate') {
 }
 
 function expectAddressBar(path: string, entryState: App.PageState) {
-  expect(goto).toHaveBeenCalledExactlyOnceWith(
-    `${window.location.origin}${path}`,
-    { shallow: true, replace: true, state: entryState },
-  );
+  expect(goto).toHaveBeenCalledExactlyOnceWith(`${window.location.origin}${path}`, {
+    shallow: true,
+    replace: true,
+    state: entryState,
+  });
 }
 
 async function openRankMenu() {
@@ -87,9 +80,7 @@ async function navigateFromPopover(Host: Component, opener: string) {
 
   fireNavigation(beforeNavigate);
 
-  await waitFor(() =>
-    expect(screen.queryByRole('dialog', { name: 'Your rating' })).toBeNull()
-  );
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Your rating' })).toBeNull());
 }
 
 describe('component: NavigationProvider', () => {
@@ -102,25 +93,20 @@ describe('component: NavigationProvider', () => {
     expectAddressBar('/?returnTo=%2Fdashboard', state);
   });
 
-  it.each(
-    [
-      ['brackets', '/foo[x]', ''],
-      ['parentheses', '/shows/(x)', ''],
-      ['an empty segment', '/a//b', ''],
-      ['a URL in the query', '/', '?u=http://x.y/z'],
-      ['a leading double slash', '//foo', '?x=1'],
-    ] as const,
-  )(
-    'should put a target with %s in the address bar unchanged',
-    (_, pathname, search) => {
-      openAt('/dashboard');
-      stubPageUrl(pathname, search);
+  it.each([
+    ['brackets', '/foo[x]', ''],
+    ['parentheses', '/shows/(x)', ''],
+    ['an empty segment', '/a//b', ''],
+    ['a URL in the query', '/', '?u=http://x.y/z'],
+    ['a leading double slash', '//foo', '?x=1'],
+  ] as const)('should put a target with %s in the address bar unchanged', (_, pathname, search) => {
+    openAt('/dashboard');
+    stubPageUrl(pathname, search);
 
-      const state = navigate('popstate');
+    const state = navigate('popstate');
 
-      expectAddressBar(`${pathname}${search}`, state);
-    },
-  );
+    expectAddressBar(`${pathname}${search}`, state);
+  });
 
   it('should leave the address bar alone when a history step lands where it points', () => {
     openAt('/?returnTo=%2Fdashboard');
@@ -152,37 +138,33 @@ describe('component: NavigationProvider', () => {
   });
 
   describe('before a navigation', () => {
-    it.each(
-      [
-        { name: 'a goto with no target' },
-        {
-          name: 'a goto to another pathname',
-          from: '/users/me/progress',
-          to: '/users/me/history',
-        },
-        {
-          name: 'a history step on one pathname',
-          type: 'popstate',
-          from: '/users/me/progress?hide=dropped',
-          to: '/users/me/progress',
-        },
-        {
-          name: 'a link on one pathname',
-          type: 'link',
-          from: '/users/me/progress',
-          to: '/users/me/progress?page=2',
-        },
-      ] as const,
-    )(
+    it.each([
+      { name: 'a goto with no target' },
+      {
+        name: 'a goto to another pathname',
+        from: '/users/me/progress',
+        to: '/users/me/history',
+      },
+      {
+        name: 'a history step on one pathname',
+        type: 'popstate',
+        from: '/users/me/progress?hide=dropped',
+        to: '/users/me/progress',
+      },
+      {
+        name: 'a link on one pathname',
+        type: 'link',
+        from: '/users/me/progress',
+        to: '/users/me/progress?page=2',
+      },
+    ] as const)(
       'should close an open menu and focus its trigger on $name',
       async ({ name: _, ...navigation }) => {
         const trigger = await openRankMenu();
 
         fireNavigation(beforeNavigate, navigation);
 
-        await waitFor(() =>
-          expect(screen.queryByRole('menu', { name: 'Sort by' })).toBeNull()
-        );
+        await waitFor(() => expect(screen.queryByRole('menu', { name: 'Sort by' })).toBeNull());
         expect(trigger).toHaveFocus();
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
       },
@@ -210,8 +192,7 @@ describe('component: NavigationProvider', () => {
         fireNavigation(beforeNavigate, IN_PLACE_WRITE);
         await waitNegativeClaim();
 
-        expect(screen.getByRole('dialog', { name: 'Your rating' }))
-          .toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: 'Your rating' })).toBeInTheDocument();
         expect(rating).toHaveFocus();
       },
     );
@@ -227,8 +208,7 @@ describe('component: NavigationProvider', () => {
     it('should close an open anchored popover and focus its anchor', async () => {
       await navigateFromPopover(AnchoredPopoverHost, 'Open');
 
-      expect(screen.getByRole('button', { name: 'First anchor' }))
-        .toHaveFocus();
+      expect(screen.getByRole('button', { name: 'First anchor' })).toHaveFocus();
     });
   });
 });

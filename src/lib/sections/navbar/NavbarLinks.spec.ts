@@ -18,18 +18,16 @@ describe('component: NavbarLinks', () => {
     renderAt('/dashboard');
 
     expect(
-      screen.getAllByRole('link').map((link) => [
-        link.textContent?.trim(),
-        link.getAttribute('href'),
-      ]),
+      screen
+        .getAllByRole('link')
+        .map((link) => [link.textContent?.trim(), link.getAttribute('href')]),
     ).toEqual(TOP_NAV_LINKS);
   });
 
   it('should mark the link of the current family as the current page', () => {
     renderAt('/shows/silo/seasons/1');
 
-    expect(currentLinks().map((link) => link.textContent?.trim()))
-      .toEqual(['Shows']);
+    expect(currentLinks().map((link) => link.textContent?.trim())).toEqual(['Shows']);
   });
 
   it('should mark no link on a path that only shares a prefix', () => {

@@ -20,9 +20,7 @@ describe('component: CommentCells', () => {
     const cells = renderCells();
 
     expect(
-      cells.map((cell) =>
-        within(cell).getByRole('heading', { level: 3 }).textContent
-      ),
+      cells.map((cell) => within(cell).getByRole('heading', { level: 3 }).textContent),
     ).toEqual([4, 2, 3, 1].map((id) => expect.stringContaining(`User ${id}`)));
   });
 
@@ -31,22 +29,16 @@ describe('component: CommentCells', () => {
 
     expect(
       cells.map((cell) =>
-        within(cell).getByRole('button', { name: /repl/, expanded: false })
-          .textContent?.trim()
+        within(cell).getByRole('button', { name: /repl/, expanded: false }).textContent?.trim(),
       ),
-    ).toEqual(
-      [4, 2, 3, 1].map((count) =>
-        expect.stringMatching(new RegExp(`^${count}\\s*repl`))
-      ),
-    );
+    ).toEqual([4, 2, 3, 1].map((count) => expect.stringMatching(new RegExp(`^${count}\\s*repl`))));
   });
 
   it("should hide every comment by the viewer's setting", () => {
     const cells = renderCells({ ...COMMENT_FACTS, hidesSpoilers: true });
 
     cells.forEach((cell) =>
-      expect(within(cell).getByRole('button', { name: 'Reveal Spoilers' }))
-        .toBeInTheDocument()
+      expect(within(cell).getByRole('button', { name: 'Reveal Spoilers' })).toBeInTheDocument(),
     );
   });
 });

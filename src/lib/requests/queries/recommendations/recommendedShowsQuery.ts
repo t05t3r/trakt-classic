@@ -20,14 +20,14 @@ const RecommendedShowSchema = ShowEntrySchema.extend({
 });
 export type RecommendedShow = z.infer<typeof RecommendedShowSchema>;
 
-type RecommendedShowsParams =
-  & LimitParams
-  & ApiParams
-  & FilterParams;
+type RecommendedShowsParams = LimitParams & ApiParams & FilterParams;
 
-const recommendedShowsRequest = async (
-  { fetch, limit, filter, filterOverride }: RecommendedShowsParams,
-) => {
+const recommendedShowsRequest = async ({
+  fetch,
+  limit,
+  filter,
+  filterOverride,
+}: RecommendedShowsParams) => {
   const filterParams = filterOverride?.show ?? filter;
   const searchParams = getRecommendedSearchParams({ limit, filterParams });
 
@@ -44,18 +44,11 @@ const recommendedShowsRequest = async (
 
 export const recommendedShowsQuery = defineQuery({
   key: 'recommendedShows',
-  invalidations: [
-    ...SHOW_DISCOVER_INVALIDATIONS,
-    InvalidateAction.HideRecommended('show'),
-  ],
-  dependencies: (
-    params,
-  ) => [
+  invalidations: [...SHOW_DISCOVER_INVALIDATIONS, InvalidateAction.HideRecommended('show')],
+  dependencies: (params) => [
     params.limit,
     params.filter?.watch_window,
-    ...getGlobalFilterDependencies(
-      params.filterOverride?.show ?? params.filter,
-    ),
+    ...getGlobalFilterDependencies(params.filterOverride?.show ?? params.filter),
   ],
   request: recommendedShowsRequest,
   mapper: (response) =>

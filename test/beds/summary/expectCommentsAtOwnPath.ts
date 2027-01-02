@@ -16,24 +16,24 @@ type ExpectCommentsAtOwnPathProps = {
   renderPage: (id: string) => unknown;
 };
 
-export async function expectCommentsAtOwnPath(
-  { slug, commentsUrl, renderPage }: ExpectCommentsAtOwnPathProps,
-): Promise<void> {
+export async function expectCommentsAtOwnPath({
+  slug,
+  commentsUrl,
+  renderPage,
+}: ExpectCommentsAtOwnPathProps): Promise<void> {
   // The id answers what the slug does.
   server.use(
-    http.get(
-      new RegExp(`/${ID}(/|$|\\?)`),
-      ({ request }) => fetch(request.url.replace(ID, slug)),
-    ),
+    http.get(new RegExp(`/${ID}(/|$|\\?)`), ({ request }) => fetch(request.url.replace(ID, slug))),
   );
 
-  const requests = await captureRequests(async () => {
-    renderPage(ID);
-    const comments = await screen.findByRole('region', { name: 'Comments' });
-    await within(comments).findAllByRole('article');
-  }, { pathIncludes: `/${ID}/` });
-
-  expect(requests).toContain(
-    toRequestLabel('GET', `${commentsUrl.replace(slug, ID)}/likes`),
+  const requests = await captureRequests(
+    async () => {
+      renderPage(ID);
+      const comments = await screen.findByRole('region', { name: 'Comments' });
+      await within(comments).findAllByRole('article');
+    },
+    { pathIncludes: `/${ID}/` },
   );
+
+  expect(requests).toContain(toRequestLabel('GET', `${commentsUrl.replace(slug, ID)}/likes`));
 }

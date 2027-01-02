@@ -7,13 +7,7 @@ import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
 import { mediaCommentsQuery } from '#lib/requests/queries/comments/mediaCommentsQuery.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
-import {
-  distinctUntilChanged,
-  map,
-  type Observable,
-  scan,
-  switchMap,
-} from 'rxjs';
+import { distinctUntilChanged, map, type Observable, scan, switchMap } from 'rxjs';
 import { COMMENTS_PAGE_SIZE } from '../_internal/COMMENTS_PAGE_SIZE.ts';
 import { writtenComments } from '../_internal/writtenComments.ts';
 import { useFirstComments } from './_internal/useFirstComments.ts';
@@ -45,28 +39,21 @@ const NO_COMMENTS: CommentsPage = {
  * A title's first comments. Those just written show without a read at none, and
  * stay over the first read once the title has some.
  */
-export function useComments(
-  { hasNone, max, ...params }: UseCommentsParams,
-): Observable<SectionStatus<Comments>> {
-  const shown$ = useShownComments(
-    writtenComments.overTitle$(params.target),
-    max,
-  );
+export function useComments({
+  hasNone,
+  max,
+  ...params
+}: UseCommentsParams): Observable<SectionStatus<Comments>> {
+  const shown$ = useShownComments(writtenComments.overTitle$(params.target), max);
   const read$ = useFirstComments(
     mediaCommentsQuery({ ...params, limit: COMMENTS_PAGE_SIZE }),
     shown$,
-  ).pipe(
-    map((status) => status.kind === 'ready' ? toStatus(status.data) : status),
-  );
-  const writtenOnly$ = shown$.pipe(
-    map((toShown) => toStatus(toShown(NO_COMMENTS).entries)),
-  );
+  ).pipe(map((status) => (status.kind === 'ready' ? toStatus(status.data) : status)));
+  const writtenOnly$ = shown$.pipe(map((toShown) => toStatus(toShown(NO_COMMENTS).entries)));
 
   return fromRune(hasNone).pipe(
     distinctUntilChanged(),
-    switchMap((isNone) => isNone ? writtenOnly$ : read$),
-    scan((shown, next) =>
-      next.kind === 'loading' && shown.kind === 'ready' ? shown : next
-    ),
+    switchMap((isNone) => (isNone ? writtenOnly$ : read$)),
+    scan((shown, next) => (next.kind === 'loading' && shown.kind === 'ready' ? shown : next)),
   );
 }

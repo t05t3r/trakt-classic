@@ -16,25 +16,20 @@ import type {
   ShowResponse,
 } from '@trakt/api';
 
-type PersonCreditsResponse =
-  | PeopleMovieCreditsResponse
-  | PeopleShowCreditsResponse;
+type PersonCreditsResponse = PeopleMovieCreditsResponse | PeopleShowCreditsResponse;
 
 // What a credit of either answer, cast or crew, can hold.
-type CreditResponse =
-  & ({ movie: MovieResponse } | { show: ShowResponse })
-  & {
-    characters?: string[];
-    jobs?: string[];
-    episode_count?: number | Nil;
-  };
+type CreditResponse = ({ movie: MovieResponse } | { show: ShowResponse }) & {
+  characters?: string[];
+  jobs?: string[];
+  episode_count?: number | Nil;
+};
 
 type PersonMovieCreditsParams = { slug: string } & ApiParams;
 
 function mapToPersonCredit(response: CreditResponse): PersonCredit {
-  const media = 'movie' in response
-    ? mapToMovieEntry(response.movie)
-    : mapToShowEntry(response.show);
+  const media =
+    'movie' in response ? mapToMovieEntry(response.movie) : mapToShowEntry(response.show);
 
   return {
     key: media.key,
@@ -46,27 +41,23 @@ function mapToPersonCredit(response: CreditResponse): PersonCredit {
   };
 }
 
-export function mapToPersonCredits(
-  { cast, crew }: PersonCreditsResponse,
-): PersonCredits {
+export function mapToPersonCredits({ cast, crew }: PersonCreditsResponse): PersonCredits {
   return {
     cast: mergeMembers('characters', (cast ?? []).map(mapToPersonCredit)),
     crew: Object.fromEntries(
-      Object.entries(crew ?? {})
-        .map(([department, rows]) => [department, rows.map(mapToPersonCredit)]),
+      Object.entries(crew ?? {}).map(([department, rows]) => [
+        department,
+        rows.map(mapToPersonCredit),
+      ]),
     ),
   };
 }
 
-const personMovieCreditsRequest = (
-  { fetch, slug }: PersonMovieCreditsParams,
-) =>
-  api({ fetch })
-    .people
-    .movies({
-      params: { id: slug },
-      query: { extended: 'full' },
-    });
+const personMovieCreditsRequest = ({ fetch, slug }: PersonMovieCreditsParams) =>
+  api({ fetch }).people.movies({
+    params: { id: slug },
+    query: { extended: 'full' },
+  });
 
 export const personMovieCreditsQuery = defineQuery({
   key: 'personMovieCredits',

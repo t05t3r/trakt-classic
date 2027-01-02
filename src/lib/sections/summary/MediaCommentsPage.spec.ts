@@ -86,8 +86,7 @@ const setLayout = fakeLayouts({
 const languageAndPage = (search: URLSearchParams) =>
   `${search.get('language')} ${search.get('page')}`;
 
-const message = () =>
-  document.querySelector('.trakt-empty-state')?.textContent?.trim();
+const message = () => document.querySelector('.trakt-empty-state')?.textContent?.trim();
 
 const queryEntry = (name: string) => screen.queryByRole('link', { name });
 
@@ -123,13 +122,8 @@ async function renderPage(address: TitleAddress = HERETIC_ADDRESS) {
 
 type Rendered = Awaited<ReturnType<typeof renderPage>>;
 
-async function pick(
-  { menu, from, to }: { menu: 'Sort' | 'Language'; from: string; to: string },
-) {
-  await openMenuByClick(
-    `${menu}: ${from}`,
-    menu === 'Sort' ? 'Sort by' : menu,
-  );
+async function pick({ menu, from, to }: { menu: 'Sort' | 'Language'; from: string; to: string }) {
+  await openMenuByClick(`${menu}: ${from}`, menu === 'Sort' ? 'Sort by' : menu);
   await pickMenuRadio(to);
 }
 
@@ -196,14 +190,12 @@ describe('section: MediaCommentsPage', () => {
   ])(
     "should show the $address.type's most liked English comments, ten a page, and number them in the sidebar",
     async ({ address, url, path }) => {
-      const searches = recordSearches(
-        `${url}/likes`,
-        () =>
-          pagedResponse({
-            body: commentPage({ page: 1 }),
-            pageCount: 8,
-            itemCount: 79,
-          }),
+      const searches = recordSearches(`${url}/likes`, () =>
+        pagedResponse({
+          body: commentPage({ page: 1 }),
+          pageCount: 8,
+          itemCount: 79,
+        }),
       );
       const { waitForLateRequests } = await renderPage(address);
 
@@ -224,11 +216,8 @@ describe('section: MediaCommentsPage', () => {
     serveFirst();
     await renderPage();
 
-    expect(screen.getByText('Comments', { selector: '[aria-current="page"]' }))
-      .toBeInTheDocument();
-    await waitFor(() =>
-      expect(document.title).toBe('Comments: Heretic (2024) · Trakt Classic')
-    );
+    expect(screen.getByText('Comments', { selector: '[aria-current="page"]' })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe('Comments: Heretic (2024) · Trakt Classic'));
   });
 
   it('should read the title and its comments once each, and no stats while there are comments', async () => {
@@ -240,7 +229,7 @@ describe('section: MediaCommentsPage', () => {
     });
 
     const titleReads = requests.filter((request) =>
-      /heretic-2024(\/stats|\/comments\/likes)?$/.test(request)
+      /heretic-2024(\/stats|\/comments\/likes)?$/.test(request),
     );
     expect(titleReads.toSorted()).toEqual([
       'GET /movies/heretic-2024',
@@ -255,77 +244,73 @@ describe('section: MediaCommentsPage', () => {
     });
     await renderPage();
 
-    await expectEscapeClosesPanel(
-      await screen.findByRole('button', { name: '2 replies' }),
-    );
+    await expectEscapeClosesPanel(await screen.findByRole('button', { name: '2 replies' }));
   });
 
   describe('the sort', () => {
-    it.each(
-      [
-        { search: '', order: 'likes', shown: 'Popular', changed: false },
-        {
-          search: '?sort=replies,desc',
-          order: 'replies',
-          shown: 'Replies',
-          changed: true,
-        },
-        {
-          search: '?sort=plays,desc',
-          order: 'plays',
-          shown: 'Plays',
-          changed: true,
-        },
-        {
-          search: '?sort=rating,desc',
-          order: 'highest',
-          shown: 'Rating',
-          changed: true,
-        },
-        {
-          search: '?sort=rating,asc',
-          order: 'lowest',
-          shown: 'Rating',
-          changed: true,
-        },
-        {
-          search: '?sort=added,desc',
-          order: 'newest',
-          shown: 'Added Date',
-          changed: true,
-        },
-        {
-          search: '?sort=added,asc',
-          order: 'oldest',
-          shown: 'Added Date',
-          changed: true,
-        },
-        {
-          search: '?sort=popular,asc',
-          order: 'likes',
-          shown: 'Popular',
-          changed: false,
-        },
-        {
-          search: '?sort=replies,asc',
-          order: 'likes',
-          shown: 'Popular',
-          changed: false,
-        },
-        {
-          search: '?sort=plays,asc',
-          order: 'likes',
-          shown: 'Popular',
-          changed: false,
-        },
-        {
-          search: '?sort=votes,desc',
-          order: 'likes',
-          shown: 'Popular',
-          changed: false,
-        },
-      ] as const,
-    )(
+    it.each([
+      { search: '', order: 'likes', shown: 'Popular', changed: false },
+      {
+        search: '?sort=replies,desc',
+        order: 'replies',
+        shown: 'Replies',
+        changed: true,
+      },
+      {
+        search: '?sort=plays,desc',
+        order: 'plays',
+        shown: 'Plays',
+        changed: true,
+      },
+      {
+        search: '?sort=rating,desc',
+        order: 'highest',
+        shown: 'Rating',
+        changed: true,
+      },
+      {
+        search: '?sort=rating,asc',
+        order: 'lowest',
+        shown: 'Rating',
+        changed: true,
+      },
+      {
+        search: '?sort=added,desc',
+        order: 'newest',
+        shown: 'Added Date',
+        changed: true,
+      },
+      {
+        search: '?sort=added,asc',
+        order: 'oldest',
+        shown: 'Added Date',
+        changed: true,
+      },
+      {
+        search: '?sort=popular,asc',
+        order: 'likes',
+        shown: 'Popular',
+        changed: false,
+      },
+      {
+        search: '?sort=replies,asc',
+        order: 'likes',
+        shown: 'Popular',
+        changed: false,
+      },
+      {
+        search: '?sort=plays,asc',
+        order: 'likes',
+        shown: 'Popular',
+        changed: false,
+      },
+      {
+        search: '?sort=votes,desc',
+        order: 'likes',
+        shown: 'Popular',
+        changed: false,
+      },
+    ] as const)(
       'should read $order at "$search" and show $shown',
       async ({ search, order, shown, changed }) => {
         followNavigations(PATH, search);
@@ -387,9 +372,7 @@ describe('section: MediaCommentsPage', () => {
       serveFirst(`${HERETIC_COMMENTS_URL}/lowest`);
       await renderPage();
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Sort direction' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Sort direction' }));
 
       expect(lastReplace()).toBe(`${PATH}?sort=rating,asc`);
     });
@@ -398,9 +381,7 @@ describe('section: MediaCommentsPage', () => {
       serveFirst();
       await renderPage();
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: /^Sort direction.+/ }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: /^Sort direction.+/ }));
       await waitNegativeClaim();
 
       expect(goto).not.toHaveBeenCalled();
@@ -410,14 +391,12 @@ describe('section: MediaCommentsPage', () => {
   describe('the Language', () => {
     it('should pick a language in one replace, dropping the page, store it and read it once, the trigger lit and still focused', async () => {
       followNavigations(PATH, '?sort=replies,desc&page=2');
-      const searches = recordSearches(
-        `${HERETIC_COMMENTS_URL}/replies`,
-        () =>
-          pagedResponse({
-            body: commentPage({ page: 1 }),
-            page: 2,
-            pageCount: 3,
-          }),
+      const searches = recordSearches(`${HERETIC_COMMENTS_URL}/replies`, () =>
+        pagedResponse({
+          body: commentPage({ page: 1 }),
+          page: 2,
+          pageCount: 3,
+        }),
       );
       const { waitForLateRequests } = await renderPage();
       await waitForLateRequests();
@@ -433,19 +412,16 @@ describe('section: MediaCommentsPage', () => {
       expect(trigger('Language: German')).toHaveFocus();
     });
 
-    it.each(
-      [
-        { search: '?language=fr&page=2', stored: 'de' },
-        { search: '?page=2', stored: 'fr' },
-      ] as const,
-    )(
+    it.each([
+      { search: '?language=fr&page=2', stored: 'de' },
+      { search: '?page=2', stored: 'fr' },
+    ] as const)(
       'should read the English comments alone from $search with $stored stored',
       async ({ search, stored }) => {
         safeLocalStorage.setItem(COMMENT_LANGUAGE_STORAGE_KEY, stored);
         followNavigations(PATH, search);
-        const searches = recordSearches(
-          HERETIC_COMMENTS_LIKES_URL,
-          () => pagedResponse({ body: [], page: 1, pageCount: 3 }),
+        const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, () =>
+          pagedResponse({ body: [], page: 1, pageCount: 3 }),
         );
         const { waitForLateRequests } = await renderPage();
         await waitForLateRequests();
@@ -588,8 +564,7 @@ describe('section: MediaCommentsPage', () => {
       await userEvent.click(retry);
       await screen.findByRole('link', { name: '79 Comments' });
 
-      expect(page.container.querySelector('.trakt-comment-cards'))
-        .toHaveFocus();
+      expect(page.container.querySelector('.trakt-comment-cards')).toHaveFocus();
     });
 
     it('should say that Trakt limits the reads', async () => {
@@ -598,8 +573,7 @@ describe('section: MediaCommentsPage', () => {
 
       expect(
         await screen.findByText(/^Trakt is rate limiting you\. Couldn't load/),
-      )
-        .toBeInTheDocument();
+      ).toBeInTheDocument();
       expect(queryEntry('Comments')).toHaveAttribute('aria-current', 'true');
     });
 
@@ -657,9 +631,7 @@ describe('section: MediaCommentsPage', () => {
         const language = search === '' ? 'English' : 'All';
 
         await screen.findByRole('link', { name: '0 Comments' });
-        await waitFor(() =>
-          expect(frameOf(page, language)).toEqual({ ...BARE, ...frame })
-        );
+        await waitFor(() => expect(frameOf(page, language)).toEqual({ ...BARE, ...frame }));
       },
     );
 
@@ -825,8 +797,7 @@ describe('section: MediaCommentsPage', () => {
       await removeComment(focused);
 
       await waitFor(() =>
-        expect(document.activeElement)
-          .toHaveAttribute('href', `/comments/${next}`)
+        expect(document.activeElement).toHaveAttribute('href', `/comments/${next}`),
       );
     });
 
@@ -861,12 +832,10 @@ describe('section: MediaCommentsPage', () => {
       ...commentPage({ page: 1, count: 2 }),
     ];
 
-    it.each(
-      [
-        { layout: 'desktop', before: 'Language: English', after: undefined },
-        { layout: 'mobile', before: undefined, after: 'Options' },
-      ] as const,
-    )(
+    it.each([
+      { layout: 'desktop', before: 'Language: English', after: undefined },
+      { layout: 'mobile', before: undefined, after: 'Options' },
+    ] as const)(
       'should open its form above the page links, from its place in the $layout toolbar',
       async ({ layout, before, after }) => {
         setLayout(layout);
@@ -875,12 +844,10 @@ describe('section: MediaCommentsPage', () => {
         await waitFor(() => expect(commentBodies()).toHaveLength(2));
         const add = await waitForEnabled(addButton());
         if (before) {
-          expect(follows(screen.getByRole('button', { name: before }), add))
-            .toBe(true);
+          expect(follows(screen.getByRole('button', { name: before }), add)).toBe(true);
         }
         if (after) {
-          expect(follows(add, screen.getByRole('button', { name: after })))
-            .toBe(true);
+          expect(follows(add, screen.getByRole('button', { name: after }))).toBe(true);
         }
 
         await userEvent.click(add);
@@ -959,19 +926,15 @@ describe('section: MediaCommentsPage', () => {
 
       await postNewComment(9);
 
-      await waitFor(() =>
-        expect(commentBodies()).toEqual(['Comment 9', 'Comment 1', 'Comment 2'])
-      );
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 9', 'Comment 1', 'Comment 2']));
       await waitForLateRequests();
       expect(addButton()).toHaveFocus();
     });
 
-    it.each(
-      [
-        { from: 'desktop', to: 'mobile' },
-        { from: 'mobile', to: 'desktop' },
-      ] as const,
-    )(
+    it.each([
+      { from: 'desktop', to: 'mobile' },
+      { from: 'mobile', to: 'desktop' },
+    ] as const)(
       'should give the focus back to the Add comment of the $to toolbar once a form of the $from one is cancelled',
       async ({ from, to }) => {
         setLayout(from);
@@ -1003,10 +966,7 @@ describe('section: MediaCommentsPage', () => {
       },
       {
         name: "the order's direction",
-        choose: () =>
-          userEvent.click(
-            screen.getByRole('button', { name: 'Sort direction' }),
-          ),
+        choose: () => userEvent.click(screen.getByRole('button', { name: 'Sort direction' })),
         url: `${PATH}?sort=rating,asc`,
       },
     ];
@@ -1019,7 +979,7 @@ describe('section: MediaCommentsPage', () => {
           body: commentPage({ page: 1, count: 1 }),
           pageCount: 1,
           itemCount: 1,
-        })
+        }),
       );
     });
 
@@ -1030,7 +990,7 @@ describe('section: MediaCommentsPage', () => {
         ['Keep writing', 'Discard', 'Escape'].map((answer) => ({
           ...picked,
           answer,
-        }))
+        })),
       ),
     )(
       "should end on a phone's gear after $name in its panel and $answer",
@@ -1039,9 +999,7 @@ describe('section: MediaCommentsPage', () => {
         hideByStyle('.toolbar-panel:not(.is-open)');
         await renderPage();
         await draftComment(
-          await waitForEnabled(
-            await screen.findByRole('button', { name: 'Reply' }),
-          ),
+          await waitForEnabled(await screen.findByRole('button', { name: 'Reply' })),
         );
         const gear = screen.getByRole('button', { name: 'Options' });
         await userEvent.click(gear);
@@ -1071,9 +1029,7 @@ describe('section: MediaCommentsPage', () => {
       async ({ isRead }) => {
         serveMatrix();
         serveFirst();
-        const { rerender } = await renderPage(
-          isRead ? MATRIX_ADDRESS : HERETIC_ADDRESS,
-        );
+        const { rerender } = await renderPage(isRead ? MATRIX_ADDRESS : HERETIC_ADDRESS);
         if (isRead) await rerender({ address: HERETIC_ADDRESS });
         await screen.findByRole('link', { name: '79 Comments' });
         // Another order, which no visit has read.
@@ -1087,14 +1043,10 @@ describe('section: MediaCommentsPage', () => {
         await rerender({ address: MATRIX_ADDRESS });
         await requested;
 
-        expect(screen.getByRole('heading', { level: 1 }))
-          .toHaveTextContent('The Matrix');
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('The Matrix');
         expect(commentBodies()).toEqual([]);
         expect(pagers()).toEqual([]);
-        expect(queryEntry('Comments')).toHaveAttribute(
-          'href',
-          '/movies/the-matrix-1999/comments',
-        );
+        expect(queryEntry('Comments')).toHaveAttribute('href', '/movies/the-matrix-1999/comments');
       },
     );
   });
@@ -1115,9 +1067,7 @@ describe('section: MediaCommentsPage', () => {
         const progress = holdCompleteSiloProgress();
         await renderPage(address);
 
-        expect(
-          await screen.findByRole('button', { name: 'Reveal Spoilers' }),
-        ).toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Reveal Spoilers' })).toBeInTheDocument();
 
         progress.release();
 

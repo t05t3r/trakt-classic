@@ -33,30 +33,36 @@
 
   // In from mount, so a #recent-episodes hash finds its block; out once nothing has aired.
   const recentEpisodesSection: ReadonlyArray<AnchoredSection> = $derived(
-    $recentEpisodesStatus.kind === 'empty' ? [] : [{
-      id: 'recent-episodes',
-      label: m.text_sidebar_recent_episodes(),
-      content: recentEpisodesContent,
-      after: 'overview',
-    }],
+    $recentEpisodesStatus.kind === 'empty'
+      ? []
+      : [
+          {
+            id: 'recent-episodes',
+            label: m.text_sidebar_recent_episodes(),
+            content: recentEpisodesContent,
+            after: 'overview',
+          },
+        ],
   );
 
   // In from mount, so a #seasons hash finds its block; out once the show has no seasons.
   const seasonsSection: ReadonlyArray<AnchoredSection> = $derived(
-    $seasonsStatus.kind === 'empty' ? [] : [{
-      id: 'seasons',
-      label: countText.word({ count: $seasonCount, unit: 'seasons' }),
-      count: $seasonCount,
-      content: seasonsContent,
-      after: 'people',
-    }],
+    $seasonsStatus.kind === 'empty'
+      ? []
+      : [
+          {
+            id: 'seasons',
+            label: countText.word({ count: $seasonCount, unit: 'seasons' }),
+            count: $seasonCount,
+            content: seasonsContent,
+            after: 'people',
+          },
+        ],
   );
 
   const address = $derived({ type: 'show', slug } as const);
 
-  const title = $derived(
-    $show ? toTitleHead({ type: 'show', address, entry: $show }) : undefined,
-  );
+  const title = $derived($show ? toTitleHead({ type: 'show', address, entry: $show }) : undefined);
 </script>
 
 {#snippet recentEpisodesContent()}

@@ -25,9 +25,9 @@ import { showWatchedQuery } from '#lib/requests/queries/shows/showWatchedQuery.t
 import { DISCOVER_PAGE_SIZE } from '#lib/utils/DISCOVER_PAGE_SIZE.ts';
 import { map, type Observable } from 'rxjs';
 
-export type DiscoverPagedView =
-  & DiscoverView
-  & { kind: 'trending' | 'popular' | 'anticipated' | 'watched' | 'favorited' };
+export type DiscoverPagedView = DiscoverView & {
+  kind: 'trending' | 'popular' | 'anticipated' | 'watched' | 'favorited';
+};
 
 export type DiscoverListValues = Readonly<{
   view: DiscoverPagedView;
@@ -51,20 +51,13 @@ type UseDiscoverListParams = {
   replacePage: (page: number) => void;
 };
 
-type Paging =
-  & Omit<UseDiscoverListParams, 'values'>
-  & Pick<DiscoverListValues, 'page' | 'hidesWatched'>;
+type Paging = Omit<UseDiscoverListParams, 'values'> &
+  Pick<DiscoverListValues, 'page' | 'hidesWatched'>;
 
-type ArmParams<E extends DiscoverEntry, P> =
-  & Pick<
-    UsePagedItemsParams<
-      E,
-      P & Pick<FilterParams, 'filter'>,
-      DiscoverCardData
-    >,
-    'query' | 'toCard'
-  >
-  & { params: P };
+type ArmParams<E extends DiscoverEntry, P> = Pick<
+  UsePagedItemsParams<E, P & Pick<FilterParams, 'filter'>, DiscoverCardData>,
+  'query' | 'toCard'
+> & { params: P };
 
 function useArm<E extends DiscoverEntry, P>(
   { query, params, toCard }: ArmParams<E, P>,
@@ -88,30 +81,28 @@ function useArm<E extends DiscoverEntry, P>(
   return reading.pipe(
     map((current) => ({
       ...current,
-      isEmptiedByHide: current.isEmptiedByHide ||
-        (hidesWatched && current.status.kind === 'empty'),
+      isEmptiedByHide: current.isEmptiedByHide || (hidesWatched && current.status.kind === 'empty'),
     })),
   );
 }
 
-export function useDiscoverList(
-  { values: { view, page, hidesWatched }, states, replacePage }:
-    UseDiscoverListParams,
-): Observable<DiscoverListReading> {
+export function useDiscoverList({
+  values: { view, page, hidesWatched },
+  states,
+  replacePage,
+}: UseDiscoverListParams): Observable<DiscoverListReading> {
   const paging = { page, hidesWatched, states, replacePage };
   const isMovie = view.type === 'movie';
 
   switch (view.kind) {
     case 'trending': {
-      const toCard = (entry: EntryOf<'trending'>) =>
-        toDiscoverCard({ kind: 'trending', entry });
+      const toCard = (entry: EntryOf<'trending'>) => toDiscoverCard({ kind: 'trending', entry });
       return isMovie
         ? useArm({ query: movieTrendingQuery, params: {}, toCard }, paging)
         : useArm({ query: showTrendingQuery, params: {}, toCard }, paging);
     }
     case 'popular': {
-      const toCard = (entry: EntryOf<'popular'>) =>
-        toDiscoverCard({ kind: 'popular', entry });
+      const toCard = (entry: EntryOf<'popular'>) => toDiscoverCard({ kind: 'popular', entry });
       return isMovie
         ? useArm({ query: moviePopularQuery, params: {}, toCard }, paging)
         : useArm({ query: showPopularQuery, params: {}, toCard }, paging);
@@ -125,16 +116,14 @@ export function useDiscoverList(
     }
     case 'watched': {
       const params = { period: view.period };
-      const toCard = (entry: EntryOf<'watched'>) =>
-        toDiscoverCard({ kind: 'watched', entry });
+      const toCard = (entry: EntryOf<'watched'>) => toDiscoverCard({ kind: 'watched', entry });
       return isMovie
         ? useArm({ query: movieWatchedQuery, params, toCard }, paging)
         : useArm({ query: showWatchedQuery, params, toCard }, paging);
     }
     case 'favorited': {
       const params = { period: view.period };
-      const toCard = (entry: EntryOf<'favorited'>) =>
-        toDiscoverCard({ kind: 'favorited', entry });
+      const toCard = (entry: EntryOf<'favorited'>) => toDiscoverCard({ kind: 'favorited', entry });
       return isMovie
         ? useArm({ query: movieFavoritedQuery, params, toCard }, paging)
         : useArm({ query: showFavoritedQuery, params, toCard }, paging);

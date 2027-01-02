@@ -7,7 +7,10 @@
   import { countText } from '#lib/utils/formatting/number/countText.ts';
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
-  const { person, from }: {
+  const {
+    person,
+    from,
+  }: {
     person: TitlePerson;
     from: CreditOrigin;
   } = $props();

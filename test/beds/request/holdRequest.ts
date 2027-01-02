@@ -9,15 +9,11 @@ type HoldRequestParams = {
 };
 
 // An omitted answer returns nothing, which hands the request to the default handler.
-export function holdRequest(
-  { method, url, answer }: HoldRequestParams,
-): Readonly<{
+export function holdRequest({ method, url, answer }: HoldRequestParams): Readonly<{
   requested: Promise<void>;
   release: () => void;
 }> {
-  const { answer: held, requested, release } = holdResponse(
-    answer ?? (() => undefined),
-  );
+  const { answer: held, requested, release } = holdResponse(answer ?? (() => undefined));
   server.use(http[method](url, held));
 
   return { requested, release };

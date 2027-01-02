@@ -26,9 +26,7 @@ type SwitcherInput = SeasonEntries | EpisodeEntries;
 const seasonEntryLabel = (season: number) =>
   season === SPECIALS ? m.text_season_specials() : String(season);
 
-function seasonEntries(
-  { slug, seasons, current }: SeasonEntries,
-): ReadonlyArray<SwitcherEntry> {
+function seasonEntries({ slug, seasons, current }: SeasonEntries): ReadonlyArray<SwitcherEntry> {
   return seasons.map(({ number }) => ({
     label: seasonEntryLabel(number),
     href: UrlBuilder.season(slug, number),
@@ -36,9 +34,12 @@ function seasonEntries(
   }));
 }
 
-function episodeEntries(
-  { slug, season, episodes, current }: EpisodeEntries,
-): ReadonlyArray<SwitcherEntry> {
+function episodeEntries({
+  slug,
+  season,
+  episodes,
+  current,
+}: EpisodeEntries): ReadonlyArray<SwitcherEntry> {
   return episodes.map(({ number }) => ({
     label: String(number),
     href: UrlBuilder.episode(slug, season, number),
@@ -46,9 +47,7 @@ function episodeEntries(
   }));
 }
 
-export function toSwitcherEntries(
-  input: SwitcherInput,
-): ReadonlyArray<SwitcherEntry> {
+export function toSwitcherEntries(input: SwitcherInput): ReadonlyArray<SwitcherEntry> {
   switch (input.type) {
     case 'season':
       return seasonEntries(input);

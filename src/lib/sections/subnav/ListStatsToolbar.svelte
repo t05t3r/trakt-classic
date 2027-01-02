@@ -34,8 +34,14 @@
 
   const SORT_KEYS = LIST_SORT.sorts.map(({ by }) => by);
 
-  const { params, hasWatchedShare, watched, reading, socialCounts, host }:
-    ListStatsToolbarProps<T> = $props();
+  const {
+    params,
+    hasWatchedShare,
+    watched,
+    reading,
+    socialCounts,
+    host,
+  }: ListStatsToolbarProps<T> = $props();
 
   const sort = $derived(params.sort);
   const sortFacts = $derived(params.sortFacts);
@@ -59,9 +65,7 @@
   );
 
   // Undefined while it may still land; null for no runtime.
-  const toRuntime = (
-    { status, pages, minutes, listMinutes }: ListStatsReading,
-  ) => {
+  const toRuntime = ({ status, pages, minutes, listMinutes }: ListStatsReading) => {
     if (typeof listMinutes === 'number') return listMinutes;
     if (status.kind === 'error') return null;
     if (listMinutes === undefined || pages.total === undefined) {
@@ -90,12 +94,7 @@
 
 <SubnavToolbar foldAt="tabletSmallAndBelow" {host} {figures}>
   {#snippet start()}
-    <TypeMenu
-      value={$type}
-      allValue={null}
-      choices={typeChoices}
-      onChange={params.setType}
-    />
+    <TypeMenu value={$type} allValue={null} choices={typeChoices} onChange={params.setType} />
     <PanelChoiceMenu
       label={m.label_list_genre()}
       prefix={m.button_label_list_genre()}

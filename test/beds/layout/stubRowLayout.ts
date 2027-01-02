@@ -16,15 +16,15 @@ export function stubRowLayout({ itemWidth, viewWidth }: RowLayout) {
     configurable: true,
     writable: true,
   });
-  const offsetLeft = vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
+  const offsetLeft = vi
+    .spyOn(HTMLElement.prototype, 'offsetLeft', 'get')
     .mockImplementation(function (this: HTMLElement) {
-      return [...(this.parentElement?.children ?? [])].indexOf(this) *
-        itemWidth;
+      return [...(this.parentElement?.children ?? [])].indexOf(this) * itemWidth;
     });
-  const offsetWidth = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+  const offsetWidth = vi
+    .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
     .mockReturnValue(itemWidth);
-  const clientWidth = vi.spyOn(Element.prototype, 'clientWidth', 'get')
-    .mockReturnValue(viewWidth);
+  const clientWidth = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(viewWidth);
   onTestFinished(() => {
     offsetLeft.mockRestore();
     offsetWidth.mockRestore();

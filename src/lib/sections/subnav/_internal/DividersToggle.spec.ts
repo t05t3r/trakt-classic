@@ -46,17 +46,13 @@ describe('section: DividersToggle', () => {
 
     await userEvent.click(toggle());
 
-    await waitFor(() =>
-      expect(toggle()).toHaveAttribute('aria-pressed', 'false')
-    );
+    await waitFor(() => expect(toggle()).toHaveAttribute('aria-pressed', 'false'));
     expect(strike()).toHaveClass('is-struck');
     expect(await readKnown(useDividers().shown)).toBe(false);
 
     await userEvent.click(toggle());
 
-    await waitFor(() =>
-      expect(toggle()).toHaveAttribute('aria-pressed', 'true')
-    );
+    await waitFor(() => expect(toggle()).toHaveAttribute('aria-pressed', 'true'));
     expect(strike()).not.toHaveClass('is-struck');
     expect(await readKnown(useDividers().shown)).toBe(true);
   });

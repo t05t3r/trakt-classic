@@ -38,7 +38,7 @@ const renderBoxOffice = (
 // Each card's caption tags; none for a card with no caption line.
 const captionsOf = (container: HTMLElement) =>
   posterGridCells(container).map((cell) =>
-    cell.querySelector('.caption') ? captionTags(cell) : []
+    cell.querySelector('.caption') ? captionTags(cell) : [],
   );
 
 describe('section: BoxOfficePage', () => {
@@ -58,29 +58,25 @@ describe('section: BoxOfficePage', () => {
     const { container, searches, hooks } = renderBoxOffice();
 
     await waitFor(() => expect(posterGridCells(container)).toHaveLength(10));
-    await (await hooks)();
+    await (
+      await hooks
+    )();
 
     expect(searches).toHaveLength(1);
     expect(posterGrid(container)).toHaveAttribute('data-hero', 'true');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Movies',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Movies');
     expect(document.title).toBe('Weekend Box Office · Trakt Classic');
   });
 
   it('should caption the first card with its revenue, in dollars', async () => {
     const { container } = renderBoxOffice();
 
-    await waitFor(() =>
-      expect(captionsOf(container).at(0)).toEqual(['$29,000,000'])
-    );
+    await waitFor(() => expect(captionsOf(container).at(0)).toEqual(['$29,000,000']));
   });
 
   it('should caption an exact revenue whole, and leave the caption out of a card with no revenue', async () => {
     const { container } = renderBoxOffice(HERETIC_AND_MATRIX);
 
-    await waitFor(() =>
-      expect(captionsOf(container)).toEqual([['$119,318,775'], []])
-    );
+    await waitFor(() => expect(captionsOf(container)).toEqual([['$119,318,775'], []]));
   });
 });

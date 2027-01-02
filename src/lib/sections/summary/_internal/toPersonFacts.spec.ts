@@ -22,13 +22,9 @@ const toText = (value: StatsValue) =>
   'text' in value ? [value.text, value.alt].filter(Boolean).join(' ') : '';
 
 const readFacts = (person: Person, today?: Date) =>
-  factsOf(person, today).map(({ label, values }) => [
-    label,
-    values.map(toText).join(', '),
-  ]);
+  factsOf(person, today).map(({ label, values }) => [label, values.map(toText).join(', ')]);
 
-const factOf = (changes: Partial<Person>) =>
-  readFacts({ ...NO_FACTS, ...changes });
+const factOf = (changes: Partial<Person>) => readFacts({ ...NO_FACTS, ...changes });
 
 describe('toPersonFacts', () => {
   it('should list every fact of a living person, in order', () => {
@@ -55,8 +51,7 @@ describe('toPersonFacts', () => {
   });
 
   it('should give the date of death alone with no birthday', () => {
-    expect(factOf({ deathDate: new Date(2008, 0, 22) }))
-      .toEqual([['Died', '22 January 2008']]);
+    expect(factOf({ deathDate: new Date(2008, 0, 22) })).toEqual([['Died', '22 January 2008']]);
   });
 
   it('should set the additions apart from the values', () => {
@@ -117,8 +112,7 @@ describe('toPersonFacts', () => {
   );
 
   it('should title-case a Department that has no label of its own', () => {
-    expect(factOf({ department: 'stunt work' }))
-      .toEqual([['Known For', 'Stunt Work']]);
+    expect(factOf({ department: 'stunt work' })).toEqual([['Known For', 'Stunt Work']]);
   });
 
   it.each([

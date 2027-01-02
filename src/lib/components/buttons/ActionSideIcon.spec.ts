@@ -33,9 +33,7 @@ describe(NAME, () => {
     const button = screen.getByRole('button', { name: 'Add another play' });
     await userEvent.hover(button);
 
-    await waitFor(() =>
-      expect(button).toHaveAccessibleDescription('Add another play')
-    );
+    await waitFor(() => expect(button).toHaveAccessibleDescription('Add another play'));
     expect(button).not.toHaveAttribute('title');
     expect(button).toHaveAttribute('type', 'button');
     expect(button.querySelector('.tabler-icon-circle-plus')).not.toBeNull();
@@ -91,10 +89,7 @@ describe(NAME, () => {
       props: { icon: IconCirclePlus, label: 'Drop' },
     });
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('should open a menu as its trigger', async () => {

@@ -19,7 +19,7 @@ const readRating = () =>
     key: RATING_KEY,
     snapshot: valueObservable(6),
     fromSnapshot: (rating): number | null => rating,
-    fromOverride: (value) => typeof value === 'number' ? value : null,
+    fromOverride: (value) => (typeof value === 'number' ? value : null),
   });
 
 describe('withPendingOverride', () => {

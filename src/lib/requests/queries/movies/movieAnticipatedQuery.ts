@@ -11,10 +11,7 @@ export const AnticipatedMovieSchema = MovieEntrySchema.extend({
 });
 export type AnticipatedMovie = z.infer<typeof AnticipatedMovieSchema>;
 
-function mapToAnticipatedMovie({
-  list_count,
-  movie,
-}: MovieAnticipatedResponse): AnticipatedMovie {
+function mapToAnticipatedMovie({ list_count, movie }: MovieAnticipatedResponse): AnticipatedMovie {
   return {
     score: list_count,
     ...mapToMovieEntry(movie),

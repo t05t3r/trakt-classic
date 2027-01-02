@@ -38,7 +38,7 @@ describe('store: useRecommendationCards', () => {
     'should give each recommended $type its entry, an uncaptioned card and its hide target',
     async ({ type, entry, media, href, hide }) => {
       const status = await renderStore(() =>
-        useRecommendationCards({ type, limit: 12, hidesWatched: false })
+        useRecommendationCards({ type, limit: 12, hidesWatched: false }),
       );
 
       const { data } = await nextOf(status, 'ready');
@@ -58,32 +58,21 @@ describe('store: useRecommendationCards', () => {
   ])(
     'should ask for the limit given, with ignore_watched $ignoreWatched while hidesWatched is $hidesWatched',
     async ({ hidesWatched, ignoreWatched }) => {
-      const searches = recordSearches(
-        RECOMMENDED_SHOWS_URL,
-        RecommendedShowsResponseMock,
-      );
+      const searches = recordSearches(RECOMMENDED_SHOWS_URL, RecommendedShowsResponseMock);
       const status = await renderStore(() =>
-        useRecommendationCards({ type: 'show', limit: 38, hidesWatched })
+        useRecommendationCards({ type: 'show', limit: 38, hidesWatched }),
       );
 
       await nextOf(status, 'ready');
 
-      expect(
-        searches.map((search) => [
-          search.get('limit'),
-          search.get('ignore_watched'),
-        ]),
-      ).toEqual([['38', ignoreWatched]]);
+      expect(searches.map((search) => [search.get('limit'), search.get('ignore_watched')])).toEqual(
+        [['38', ignoreWatched]],
+      );
     },
   );
 
   it('should leave out a title at once while its hide is in flight', async () => {
-    server.use(
-      http.get(
-        RECOMMENDED_MOVIES_URL,
-        () => HttpResponse.json(recommendedMovies(2)),
-      ),
-    );
+    server.use(http.get(RECOMMENDED_MOVIES_URL, () => HttpResponse.json(recommendedMovies(2))));
     const request = holdHide(MOVIE_ONE_HIDE_URL);
     const { status, hide } = await renderStore(() => ({
       status: useRecommendationCards({
@@ -99,17 +88,14 @@ describe('store: useRecommendationCards', () => {
     await request.requested;
     const { data } = await nextOf(status, 'ready');
 
-    expect(loaded.data.map(({ entry }) => entry.title)).toEqual([
-      'Movie 1',
-      'Movie 2',
-    ]);
+    expect(loaded.data.map(({ entry }) => entry.title)).toEqual(['Movie 1', 'Movie 2']);
     expect(data.map(({ entry }) => entry.title)).toEqual(['Movie 2']);
   });
 
   it('should read empty when there is no recommendation', async () => {
     server.use(http.get(RECOMMENDED_MOVIES_URL, () => HttpResponse.json([])));
     const status = await renderStore(() =>
-      useRecommendationCards({ type: 'movie', limit: 12, hidesWatched: false })
+      useRecommendationCards({ type: 'movie', limit: 12, hidesWatched: false }),
     );
 
     expect(await nextOf(status, 'empty')).toEqual({ kind: 'empty' });

@@ -11,8 +11,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { episodeSummaryQuery } from './episodeSummaryQuery.ts';
 
-const EPISODE_ZERO_PATH =
-  `/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/0`;
+const EPISODE_ZERO_PATH = `/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/0`;
 
 const siloEpisodeQuery = (episode = SILO_EPISODE_PARAMS.episode) =>
   episodeSummaryQuery({ ...SILO_EPISODE_PARAMS, episode });
@@ -29,16 +28,14 @@ describeSummaryQuery({
 describe('episodeSummaryQuery', () => {
   it('should keep an episode 0 in the request path', async () => {
     server.use(
-      http.get(
-        `http://localhost${EPISODE_ZERO_PATH}`,
-        () => HttpResponse.json({ ...EpisodeSiloResponseMock, number: 0 }),
+      http.get(`http://localhost${EPISODE_ZERO_PATH}`, () =>
+        HttpResponse.json({ ...EpisodeSiloResponseMock, number: 0 }),
       ),
     );
 
-    const requests = await captureRequests(
-      () => readFetchedData(siloEpisodeQuery(0)),
-      { pathIncludes: '/shows/' },
-    );
+    const requests = await captureRequests(() => readFetchedData(siloEpisodeQuery(0)), {
+      pathIncludes: '/shows/',
+    });
 
     expect(requests).toEqual([`GET ${EPISODE_ZERO_PATH}`]);
   });

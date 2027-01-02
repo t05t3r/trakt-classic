@@ -73,11 +73,9 @@ const MATRIX_ENTRY: TitleEntry = {
   entry: MovieMatrixMappedMock,
 };
 
-const byAddress = (address: TitleAddress) =>
-  useTitle({ address$: valueObservable(address) });
+const byAddress = (address: TitleAddress) => useTitle({ address$: valueObservable(address) });
 
-const byEntry = (entry: TitleEntry) =>
-  useTitle({ entry$: valueObservable(entry) });
+const byEntry = (entry: TitleEntry) => useTitle({ entry$: valueObservable(entry) });
 
 async function readLast<T>(factory: () => Observable<T>) {
   const { reads, waitForLateRequests } = await renderReads(factory);
@@ -95,9 +93,8 @@ function serveCommentedMatrix() {
 
 const serveSiloEpisodeTwo = () =>
   server.use(
-    http.get(
-      `${SILO_SEASON_ONE_EPISODES_URL}/episodes/2`,
-      () => HttpResponse.json(ShowSiloSeasonEpisodesResponseMock.at(1)),
+    http.get(`${SILO_SEASON_ONE_EPISODES_URL}/episodes/2`, () =>
+      HttpResponse.json(ShowSiloSeasonEpisodesResponseMock.at(1)),
     ),
   );
 
@@ -105,7 +102,8 @@ const isMovie = (movie: MovieEntry) => (title: Title | undefined) =>
   title?.type === 'movie' && title.entry.id === movie.id;
 
 const isEpisode =
-  ({ id }: Pick<EpisodeEntry, 'id'>) => (title: Title | undefined) =>
+  ({ id }: Pick<EpisodeEntry, 'id'>) =>
+  (title: Title | undefined) =>
     title?.type === 'episode' && title.entry.episode.id === id;
 
 const nextTitle = (
@@ -135,8 +133,7 @@ describe('store: useTitle', () => {
         seasonPoster: SEASON_ONE_POSTER,
       },
     ])('should read the $type', async (title) => {
-      expect(await readLast(() => byAddress(title.address).title))
-        .toEqual(title);
+      expect(await readLast(() => byAddress(title.address).title)).toEqual(title);
     });
 
     it.each([
@@ -148,24 +145,21 @@ describe('store: useTitle', () => {
         address: SILO_EPISODE_ADDRESS,
         own: episodeSummaryQuery(SILO_EPISODE_PARAMS),
       },
-    ])(
-      'should know no $address.type until its show lands too',
-      async ({ address, own }) => {
-        const show = holdRequest({ method: 'get', url: SILO_SUMMARY_URL });
-        const { title, waitForQueriesIdle } = await renderStore(() => ({
-          title: byAddress(address).title,
-          waitForQueriesIdle: useWaitForQueriesIdle(),
-        }));
-        const reads = collectStates(title);
+    ])('should know no $address.type until its show lands too', async ({ address, own }) => {
+      const show = holdRequest({ method: 'get', url: SILO_SUMMARY_URL });
+      const { title, waitForQueriesIdle } = await renderStore(() => ({
+        title: byAddress(address).title,
+        waitForQueriesIdle: useWaitForQueriesIdle(),
+      }));
+      const reads = collectStates(title);
 
-        await waitForQueriesIdle({ queryKey: own.queryKey });
-        const whileShowLoads = [...reads];
-        show.release();
-        await readKnown(title);
+      await waitForQueriesIdle({ queryKey: own.queryKey });
+      const whileShowLoads = [...reads];
+      show.release();
+      await readKnown(title);
 
-        expect(new Set(whileShowLoads)).toEqual(new Set([undefined]));
-      },
-    );
+      expect(new Set(whileShowLoads)).toEqual(new Set([undefined]));
+    });
 
     it.each([
       {
@@ -179,19 +173,14 @@ describe('store: useTitle', () => {
       },
       {
         address: SILO_EPISODE_ADDRESS,
-        requests: [
-          SILO_EPISODE_SUMMARY_URL,
-          SILO_SUMMARY_URL,
-          SILO_SEASONS_URL,
-        ],
+        requests: [SILO_EPISODE_SUMMARY_URL, SILO_SUMMARY_URL, SILO_SEASONS_URL],
       },
     ])(
       "should ask for no stats and no progress with the $address.type's title",
       async ({ address, requests }) => {
-        const sent = await captureRequests(
-          () => readLast(() => byAddress(address).title),
-          { pathIncludes: `/${address.slug}` },
-        );
+        const sent = await captureRequests(() => readLast(() => byAddress(address).title), {
+          pathIncludes: `/${address.slug}`,
+        });
 
         expect(sent).toEqual(requests.map((url) => toRequestLabel('GET', url)));
       },
@@ -202,35 +191,29 @@ describe('store: useTitle', () => {
     it.each([
       { form: 'address', store: () => byAddress(HERETIC_ADDRESS) },
       { form: 'entry', store: () => byEntry(HERETIC_ENTRY) },
-    ])(
-      "should add a movie's collection once its lists land, by $form",
-      async ({ store }) => {
-        serveHereticCollection();
-        const lists = holdRequest({
-          method: 'get',
-          url: HERETIC_OFFICIAL_LISTS_URL,
-        });
-        const { title } = await renderStore(store);
-        const reads = collectStates(title);
+    ])("should add a movie's collection once its lists land, by $form", async ({ store }) => {
+      serveHereticCollection();
+      const lists = holdRequest({
+        method: 'get',
+        url: HERETIC_OFFICIAL_LISTS_URL,
+      });
+      const { title } = await renderStore(store);
+      const reads = collectStates(title);
 
-        expect(await readKnown(title)).toMatchObject({
-          entry: MovieHereticMappedMock,
-          collection: undefined,
-        });
-        await lists.requested;
-        lists.release();
-        await nextTitle(
-          title,
-          (read) => read?.type === 'movie' && !!read.collection,
-        );
+      expect(await readKnown(title)).toMatchObject({
+        entry: MovieHereticMappedMock,
+        collection: undefined,
+      });
+      await lists.requested;
+      lists.release();
+      await nextTitle(title, (read) => read?.type === 'movie' && !!read.collection);
 
-        expect(reads.at(-1)).toEqual({
-          ...HERETIC_ENTRY,
-          address: HERETIC_ADDRESS,
-          collection: OfficialListSummaryMappedMock,
-        });
-      },
-    );
+      expect(reads.at(-1)).toEqual({
+        ...HERETIC_ENTRY,
+        address: HERETIC_ADDRESS,
+        collection: OfficialListSummaryMappedMock,
+      });
+    });
 
     describe.each([
       { form: 'address', store: () => byAddress(SILO_EPISODE_ADDRESS) },
@@ -249,15 +232,15 @@ describe('store: useTitle', () => {
       });
 
       it("should be the season's once the seasons land", async () => {
-        expect(await readLast(() => store().title))
-          .toMatchObject({ seasonPoster: SEASON_ONE_POSTER });
+        expect(await readLast(() => store().title)).toMatchObject({
+          seasonPoster: SEASON_ONE_POSTER,
+        });
       });
 
       it("should be the show's when the seasons fail", async () => {
         server.use(http.get(SILO_SEASONS_URL, notFound));
 
-        expect(await readLast(() => store().title))
-          .toMatchObject({ seasonPoster: SHOW_POSTER });
+        expect(await readLast(() => store().title)).toMatchObject({ seasonPoster: SHOW_POSTER });
       });
     });
   });
@@ -291,13 +274,14 @@ describe('store: useTitle', () => {
     ])(
       'should give the $title.type at once, with its address and no read of it',
       async ({ title: entry, address, slug, requests }) => {
-        const sent = await captureRequests(async () => {
-          const { reads, waitForLateRequests } = await renderReads(() =>
-            byEntry(entry).title
-          );
-          expect(reads.at(0)).toMatchObject({ ...entry, address });
-          await waitForLateRequests();
-        }, { pathIncludes: `/${slug}` });
+        const sent = await captureRequests(
+          async () => {
+            const { reads, waitForLateRequests } = await renderReads(() => byEntry(entry).title);
+            expect(reads.at(0)).toMatchObject({ ...entry, address });
+            await waitForLateRequests();
+          },
+          { pathIncludes: `/${slug}` },
+        );
 
         expect(sent).toEqual(requests.map((url) => toRequestLabel('GET', url)));
       },
@@ -332,9 +316,7 @@ describe('store: useTitle', () => {
     it('should never pair an address with the movie or the collection it left', async () => {
       serveHereticCollection();
       serveCommentedMatrix();
-      const { title, address$, waitForLateRequests } = await renderChanging(
-        HERETIC_ADDRESS,
-      );
+      const { title, address$, waitForLateRequests } = await renderChanging(HERETIC_ADDRESS);
       const titles = collectStates(title);
       await waitForLateRequests();
 
@@ -345,9 +327,9 @@ describe('store: useTitle', () => {
       await nextTitle(title, isMovie(MovieHereticMappedMock));
       await waitForLateRequests();
 
-      const pairs = known(titles).map((read) =>
-        read.type === 'movie' &&
-        [read.address.slug, read.entry.slug, read.collection?.slug]
+      const pairs = known(titles).map(
+        (read) =>
+          read.type === 'movie' && [read.address.slug, read.entry.slug, read.collection?.slug],
       );
       const heretic = MovieHereticMappedMock.slug;
       const matrix = MovieMatrixMappedMock.slug;
@@ -367,38 +349,31 @@ describe('store: useTitle', () => {
       await nextTitle(title, isEpisode(EpisodeSiloMappedMock));
 
       address$.next({ ...SILO_EPISODE_ADDRESS, episode: 2 });
-      await nextTitle(
-        title,
-        (read) => read?.type === 'episode' && read.address.episode === 2,
-      );
+      await nextTitle(title, (read) => read?.type === 'episode' && read.address.episode === 2);
 
       known(titles).forEach((read) => {
-        expect(read.type === 'episode' && read.entry.episode.number)
-          .toBe(read.type === 'episode' && read.address.episode);
+        expect(read.type === 'episode' && read.entry.episode.number).toBe(
+          read.type === 'episode' && read.address.episode,
+        );
       });
       expect(titles.at(-1)).toMatchObject({ address: { episode: 2 } });
     });
 
     it("should build no title from the left show once a season's address names another", async () => {
       server.use(http.get(`${DEVS_SUMMARY_URL}*`, notFound));
-      const { title, address$, waitForLateRequests } = await renderChanging(
-        SILO_SEASON_ADDRESS,
-      );
+      const { title, address$, waitForLateRequests } = await renderChanging(SILO_SEASON_ADDRESS);
       const titles = collectStates(title);
       await readKnown(title);
 
       address$.next({ ...SILO_SEASON_ADDRESS, slug: 'devs' });
       await waitForLateRequests();
 
-      expect(new Set(known(titles).map(({ address }) => address.slug)))
-        .toEqual(new Set(['silo']));
+      expect(new Set(known(titles).map(({ address }) => address.slug))).toEqual(new Set(['silo']));
       expect(titles.at(-1)).toBeUndefined();
     });
 
     it("should read a movie's title, then an episode's, by address", async () => {
-      const { title, address$, waitForLateRequests } = await renderChanging(
-        HERETIC_ADDRESS,
-      );
+      const { title, address$, waitForLateRequests } = await renderChanging(HERETIC_ADDRESS);
       const titles = collectStates(title);
       await waitForLateRequests();
 
@@ -406,9 +381,7 @@ describe('store: useTitle', () => {
       await nextTitle(title, isEpisode(EpisodeSiloMappedMock));
       await waitForLateRequests();
 
-      known(titles).forEach((read) =>
-        expect(read.address.type).toBe(read.type)
-      );
+      known(titles).forEach((read) => expect(read.address.type).toBe(read.type));
       expect(titles.at(-1)).toEqual({
         ...SILO_EPISODE_ENTRY,
         address: SILO_EPISODE_ADDRESS,
@@ -418,20 +391,22 @@ describe('store: useTitle', () => {
 
     it("should give a movie's entry, then an episode's, each with its own address", async () => {
       serveHereticCollection();
-      const { title, entry$, waitForLateRequests } = await renderChangingEntry(
-        HERETIC_ENTRY,
-      );
+      const { title, entry$, waitForLateRequests } = await renderChangingEntry(HERETIC_ENTRY);
       const titles = collectStates(title);
       await waitForLateRequests();
 
-      const sent = await captureRequests(async () => {
-        entry$.next(SILO_EPISODE_ENTRY);
-        await waitForLateRequests();
-      }, { pathIncludes: '/lists' });
+      const sent = await captureRequests(
+        async () => {
+          entry$.next(SILO_EPISODE_ENTRY);
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/lists' },
+      );
 
       expect(sent).toEqual([]);
-      expect(known(titles).map(({ type, address }) => [type, address.type]))
-        .toEqual(known(titles).map(({ type }) => [type, type]));
+      expect(known(titles).map(({ type, address }) => [type, address.type])).toEqual(
+        known(titles).map(({ type }) => [type, type]),
+      );
       expect(titles.at(0)).toMatchObject(HERETIC_ENTRY);
       expect(titles.at(-1)).toEqual({
         ...SILO_EPISODE_ENTRY,
@@ -443,9 +418,7 @@ describe('store: useTitle', () => {
     it("should give the next movie's entry without the left one's collection", async () => {
       serveHereticCollection();
       serveCommentedMatrix();
-      const { title, entry$, waitForLateRequests } = await renderChangingEntry(
-        HERETIC_ENTRY,
-      );
+      const { title, entry$, waitForLateRequests } = await renderChangingEntry(HERETIC_ENTRY);
       const titles = collectStates(title);
       await waitForLateRequests();
       const atHeretic = titles.length;
@@ -462,21 +435,22 @@ describe('store: useTitle', () => {
           ...MATRIX_ENTRY,
           address: MATRIX_ADDRESS,
           collection: undefined,
-        })
+        }),
       );
     });
 
     it("should read no show at a movie's slug once the type changes", async () => {
-      const { title, address$, waitForLateRequests } = await renderChanging(
-        SILO_EPISODE_ADDRESS,
-      );
+      const { title, address$, waitForLateRequests } = await renderChanging(SILO_EPISODE_ADDRESS);
       collectStates(title);
       await waitForLateRequests();
 
-      const sent = await captureRequests(async () => {
-        address$.next(HERETIC_ADDRESS);
-        await waitForLateRequests();
-      }, { pathIncludes: '/shows/' });
+      const sent = await captureRequests(
+        async () => {
+          address$.next(HERETIC_ADDRESS);
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/shows/' },
+      );
 
       expect(sent).toEqual([]);
     });
@@ -518,17 +492,14 @@ describe('store: useTitle', () => {
         entry$.next(HERETIC_ENTRY);
         await waitForLateRequests();
 
-        expect(new Set(whileLoading.map(({ kind }) => kind)))
-          .toEqual(new Set(['loading']));
-        expect(comments.slice(atNext))
-          .not.toContainEqual({ kind: 'ready', data: count });
+        expect(new Set(whileLoading.map(({ kind }) => kind))).toEqual(new Set(['loading']));
+        expect(comments.slice(atNext)).not.toContainEqual({ kind: 'ready', data: count });
         expect(comments.at(-1)).toEqual(atHeretic);
       },
     );
 
     it('should show no progress of the left show, nor any for a movie', async () => {
-      const { progressStatus, address$, waitForLateRequests } =
-        await renderChanging(SILO_ADDRESS);
+      const { progressStatus, address$, waitForLateRequests } = await renderChanging(SILO_ADDRESS);
       const progress = collectStates(progressStatus);
       await waitForLateRequests();
       const atSilo = progress.length;
@@ -546,10 +517,11 @@ describe('store: useTitle', () => {
       address$.next(HERETIC_ADDRESS);
       await waitForLateRequests();
 
-      expect(progress.slice(0, atSilo).at(-1))
-        .toEqual({ kind: 'ready', data: ShowSiloProgressMappedMock });
-      expect(new Set(whileLoading.map((status) => status?.kind)))
-        .toEqual(new Set(['loading']));
+      expect(progress.slice(0, atSilo).at(-1)).toEqual({
+        kind: 'ready',
+        data: ShowSiloProgressMappedMock,
+      });
+      expect(new Set(whileLoading.map((status) => status?.kind))).toEqual(new Set(['loading']));
       expect(progress.slice(atMovie)).toEqual([undefined]);
     });
   });
@@ -560,21 +532,18 @@ describe('store: useTitle', () => {
       { address: SILO_ADDRESS, stats: ShowSiloStatsMappedMock },
       { address: SILO_SEASON_ADDRESS, stats: SeasonSiloStatsMappedMock },
       { address: SILO_EPISODE_ADDRESS, stats: EpisodeSiloStatsMappedMock },
-    ])(
-      "should count the $address.type's from its stats",
-      async ({ address, stats }) => {
-        const { commentsStatus } = await renderStore(() => byAddress(address));
+    ])("should count the $address.type's from its stats", async ({ address, stats }) => {
+      const { commentsStatus } = await renderStore(() => byAddress(address));
 
-        expect(await nextOf(commentsStatus, 'ready'))
-          .toEqual({ kind: 'ready', data: stats.comments });
-      },
-    );
+      expect(await nextOf(commentsStatus, 'ready')).toEqual({
+        kind: 'ready',
+        data: stats.comments,
+      });
+    });
 
     it('should read as empty for a title with none', async () => {
       serveCommentTotal(0);
-      const { commentsStatus } = await renderStore(() =>
-        byAddress(HERETIC_ADDRESS)
-      );
+      const { commentsStatus } = await renderStore(() => byAddress(HERETIC_ADDRESS));
 
       expect(await nextOf(commentsStatus, 'empty')).toEqual({ kind: 'empty' });
     });
@@ -593,8 +562,7 @@ describe('store: useTitle', () => {
         data: ShowSiloProgressMappedMock.seasons.at(0),
       },
     ])("should be the $type's own", async ({ store, data }) => {
-      expect(await readLast(() => store().progressStatus))
-        .toEqual({ kind: 'ready', data });
+      expect(await readLast(() => store().progressStatus)).toEqual({ kind: 'ready', data });
     });
 
     it.each([
@@ -605,8 +573,8 @@ describe('store: useTitle', () => {
         address: { ...SILO_SEASON_ADDRESS, season: SPECIALS },
       },
     ])('should be none for $title', async ({ address }) => {
-      const { reads, waitForLateRequests } = await renderReads(() =>
-        byAddress(address).progressStatus
+      const { reads, waitForLateRequests } = await renderReads(
+        () => byAddress(address).progressStatus,
       );
       await waitForLateRequests();
 

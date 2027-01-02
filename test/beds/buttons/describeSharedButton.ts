@@ -13,9 +13,7 @@ type DescribeSharedButtonParams = {
 const LABEL = 'Reply';
 const REASON = 'Commenting is paused.';
 
-export function describeSharedButton(
-  { name, renderButton }: DescribeSharedButtonParams,
-) {
+export function describeSharedButton({ name, renderButton }: DescribeSharedButtonParams) {
   const renderPressed = async (blocked?: boolean | string) => {
     stubClientRects();
     const press = vi.fn();
@@ -42,8 +40,10 @@ export function describeSharedButton(
       (expanded) => {
         renderButton({ label: LABEL, 'aria-expanded': expanded });
 
-        expect(screen.getByRole('button', { name: LABEL }))
-          .toHaveAttribute('aria-expanded', `${expanded}`);
+        expect(screen.getByRole('button', { name: LABEL })).toHaveAttribute(
+          'aria-expanded',
+          `${expanded}`,
+        );
       },
     );
 

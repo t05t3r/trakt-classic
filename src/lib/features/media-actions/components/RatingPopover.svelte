@@ -9,20 +9,11 @@
   import { hasShortcutModifier } from '#lib/utils/events/hasShortcutModifier.ts';
   import { toRovingIndex } from '#lib/utils/events/toRovingIndex.ts';
   import IconHeartFilled from '@tabler/icons-svelte/icons/heart-filled';
-  import type {
-    RatingPopoverProps,
-    ShownRating,
-  } from './_internal/RatingPopoverProps.ts';
+  import type { RatingPopoverProps, ShownRating } from './_internal/RatingPopoverProps.ts';
 
   const HEARTS = RATING_VALUES.map(Number);
 
-  const {
-    target,
-    label,
-    side = 'top',
-    hasPlay,
-    trigger: face,
-  }: RatingPopoverProps = $props();
+  const { target, label, side = 'top', hasPlay, trigger: face }: RatingPopoverProps = $props();
 
   // The caller keys this popover by its target, so the store made here serves its whole life.
   // svelte-ignore state_referenced_locally
@@ -40,10 +31,7 @@
     focused = null;
   };
 
-  const toShown = (
-    value: number,
-    kind: ShownRating['kind'],
-  ): ShownRating => ({
+  const toShown = (value: number, kind: ShownRating['kind']): ShownRating => ({
     value,
     label: toRatingLabel(value),
     kind,
@@ -109,16 +97,10 @@
   };
 </script>
 
-<Popover
-  {label}
-  {side}
-  bind:open={() => open, setOpen}
->
+<Popover {label} {side} bind:open={() => open, setOpen}>
   {#snippet trigger({ props })}
     {@render face({
-      props: gate.isInert || gate.isBlocked
-        ? { ...props, ...INERT_TRIGGER_PROPS }
-        : props,
+      props: gate.isInert || gate.isBlocked ? { ...props, ...INERT_TRIGGER_PROPS } : props,
       shown,
       isOpen: open,
       gate,

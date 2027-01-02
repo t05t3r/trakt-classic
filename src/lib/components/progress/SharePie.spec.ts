@@ -10,14 +10,11 @@ describe('component: SharePie', () => {
     { completed: 6, total: 24, dash: '25 100' },
     { completed: 0, total: 36, dash: '0 100' },
     { completed: 12, total: 12, dash: '100 100' },
-  ])(
-    'should fill $dash of the pie for $completed of $total',
-    ({ completed, total, dash }) => {
-      const { container } = render(SharePie, { props: { completed, total } });
+  ])('should fill $dash of the pie for $completed of $total', ({ completed, total, dash }) => {
+    const { container } = render(SharePie, { props: { completed, total } });
 
-      expect(sectorOf(container)).toBe(dash);
-    },
-  );
+    expect(sectorOf(container)).toBe(dash);
+  });
 
   it('should draw an empty pie for a zero total', () => {
     const { container } = render(SharePie, {
@@ -32,9 +29,6 @@ describe('component: SharePie', () => {
       props: { completed: 1, total: 2 },
     });
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 });

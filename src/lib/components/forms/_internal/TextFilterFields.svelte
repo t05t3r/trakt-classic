@@ -71,8 +71,7 @@
     .text-filter-foot {
       display: flex;
       justify-content: space-between;
-      border-block-start: var(--border-thickness-xxs) solid
-        var(--divider-rule);
+      border-block-start: var(--border-thickness-xxs) solid var(--divider-rule);
     }
   }
 </style>

@@ -98,10 +98,7 @@ describe('section: DateRangeButton', () => {
         await renderButton(search);
 
         expect(trigger()).toHaveClass('is-selected');
-        expect(trigger()).toHaveAttribute(
-          'aria-label',
-          `Date Range: ${title}`,
-        );
+        expect(trigger()).toHaveAttribute('aria-label', `Date Range: ${title}`);
         await expectTooltip(title);
       },
     );
@@ -176,8 +173,7 @@ describe('section: DateRangeButton', () => {
 
       await waitFor(() => expect(dialog()).not.toBeInTheDocument());
       expectOneReplace();
-      expect(lastReplace())
-        .toBe(`${HISTORY_PATH}?start_at=2026-06-09&end_at=2026-06-15`);
+      expect(lastReplace()).toBe(`${HISTORY_PATH}?start_at=2026-06-09&end_at=2026-06-15`);
     });
 
     it('should read today on each open', async () => {
@@ -191,8 +187,7 @@ describe('section: DateRangeButton', () => {
       await userEvent.click(button('Last month'));
 
       await waitFor(() =>
-        expect(lastReplace())
-          .toBe(`${HISTORY_PATH}?start_at=2026-06-01&end_at=2026-06-30`)
+        expect(lastReplace()).toBe(`${HISTORY_PATH}?start_at=2026-06-01&end_at=2026-06-30`),
       );
     });
 
@@ -220,14 +215,11 @@ describe('section: DateRangeButton', () => {
 
       await waitFor(() => expect(dialog()).not.toBeInTheDocument());
       expectOneReplace();
-      expect(lastReplace())
-        .toBe(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-09`);
+      expect(lastReplace()).toBe(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-09`);
     });
 
     it('should drop the range on Clear', async () => {
-      await renderButton(
-        '?genres=drama&start_at=2026-06-07&end_at=2026-06-30&page=4',
-      );
+      await renderButton('?genres=drama&start_at=2026-06-07&end_at=2026-06-30&page=4');
       await openPopover();
 
       await userEvent.click(button('Clear'));

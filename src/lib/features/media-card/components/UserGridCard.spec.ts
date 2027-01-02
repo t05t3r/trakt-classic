@@ -27,10 +27,7 @@ const SECOND_LINE = createRawSnippet(() => ({
 
 const CAPTION = createRawSnippet(() => ({ render: () => '<b>1h 51m</b>' }));
 
-async function renderCard(
-  entry: ListItem,
-  props: Partial<UserGridCardProps> = {},
-) {
+async function renderCard(entry: ListItem, props: Partial<UserGridCardProps> = {}) {
   const { container, userLoaded } = renderComponent(UserGridCard, {
     props: { card: toListItemCard(entry), ...props },
   });
@@ -72,14 +69,13 @@ describe('component: UserGridCard', () => {
         screen.getByRole('img', {
           name: 'House of the Dragon 1x01 screenshot',
         }),
-      ).toHaveAttribute(
-        'src',
-        '/img/episodes/004/735/526/screenshots/thumb/d16aaf0607.jpg.webp',
-      );
+      ).toHaveAttribute('src', '/img/episodes/004/735/526/screenshots/thumb/d16aaf0607.jpg.webp');
       expect(cardArtOf(container)).toEqual(['fanart']);
       expect(cardLines(container)).toEqual(['House of the Dragon', 'Played']);
-      expect(screen.getByRole('link', { name: 'House of the Dragon' }))
-        .toHaveAttribute('href', '/shows/house-of-the-dragon');
+      expect(screen.getByRole('link', { name: 'House of the Dragon' })).toHaveAttribute(
+        'href',
+        '/shows/house-of-the-dragon',
+      );
     });
 
     it.each(['movie', 'show', 'season'] as const)(
@@ -111,11 +107,7 @@ describe('component: UserGridCard', () => {
       const watch = await settledButton(REMOVE_HERETIC);
       await userEvent.click(watch);
 
-      expect(
-        await screen.findByText(
-          REMOVE_HERETIC_PLAY_PROMPT,
-        ),
-      ).toBeVisible();
+      expect(await screen.findByText(REMOVE_HERETIC_PLAY_PROMPT)).toBeVisible();
     });
   });
 
@@ -151,17 +143,14 @@ describe('component: UserGridCard', () => {
       const container = await renderCard(itemOfType('episode'));
 
       expect(
-        container.querySelector(
-          'a.poster .trakt-art-corner-tag .trakt-episode-type-tag',
-        ),
+        container.querySelector('a.poster .trakt-art-corner-tag .trakt-episode-type-tag'),
       ).toHaveTextContent(/^Series Premiere$/);
     });
 
     it('should draw no episode type tag on a movie card', async () => {
       const container = await renderCard(itemOfType('movie'));
 
-      expect(container.querySelector('.trakt-episode-type-tag'))
-        .not.toBeInTheDocument();
+      expect(container.querySelector('.trakt-episode-type-tag')).not.toBeInTheDocument();
     });
 
     it("should set the viewer's rating in the corner", async () => {
@@ -170,16 +159,13 @@ describe('component: UserGridCard', () => {
         entry: MovieHereticMappedMock,
       });
 
-      expect(
-        await screen.findByRole('img', { name: 'Your rating: 10' }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole('img', { name: 'Your rating: 10' })).toBeInTheDocument();
     });
 
     it('should badge the rank it is given', async () => {
       const container = await renderCard(itemOfType('movie'), { rank: 7 });
 
-      expect(container.querySelector('.trakt-rank-badge'))
-        .toHaveTextContent(/^7$/);
+      expect(container.querySelector('.trakt-rank-badge')).toHaveTextContent(/^7$/);
     });
 
     it('should add the favourite quick-icon when asked', async () => {
@@ -196,8 +182,5 @@ describe('component: UserGridCard', () => {
     });
   });
 
-  describeRowFlags(
-    '.trakt-poster-card',
-    (flags) => renderCard(itemOfType('show'), flags),
-  );
+  describeRowFlags('.trakt-poster-card', (flags) => renderCard(itemOfType('show'), flags));
 });

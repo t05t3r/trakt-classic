@@ -40,10 +40,7 @@ export type CountWithPlays = {
 };
 
 type MessageOptions = { locale: Locale };
-type UnitWord = (
-  inputs: Record<string, never>,
-  options: MessageOptions,
-) => string;
+type UnitWord = (inputs: Record<string, never>, options: MessageOptions) => string;
 type UnitWords = { one: UnitWord; other: UnitWord };
 
 type WordParams = { count: number | undefined; unit: CountUnit };
@@ -153,10 +150,7 @@ function word({ count, unit }: WordParams, locale: Locale = 'en'): string {
   return count === 1 ? words.one({}, { locale }) : words.other({}, { locale });
 }
 
-function parts(
-  { count, unit }: OfParams,
-  locale: Locale = 'en',
-): CountParts {
+function parts({ count, unit }: OfParams, locale: Locale = 'en'): CountParts {
   const figure = toGroupedNumber(count, locale);
   const unitWord = word({ count, unit }, locale);
 
@@ -171,18 +165,18 @@ function of({ count, unit }: OfParams, locale: Locale = 'en'): string {
   return parts({ count, unit }, locale).count;
 }
 
-function playsText(
-  { count, form }: { count: number; form: PlaysForm },
-  locale: Locale,
-): string {
+function playsText({ count, form }: { count: number; form: PlaysForm }, locale: Locale): string {
   const figure = toGroupedNumber(count, locale);
 
   return form === 'bare'
     ? m.text_stats_genre_count_plays({ count: figure }, { locale })
-    : m.text_stats_count_plays({
-      count: figure,
-      unit: word({ count, unit: 'plays' }, locale),
-    }, { locale });
+    : m.text_stats_count_plays(
+        {
+          count: figure,
+          unit: word({ count, unit: 'plays' }, locale),
+        },
+        { locale },
+      );
 }
 
 // The plays show only when they are higher than the count.
@@ -200,10 +194,7 @@ function withPlays(
   return {
     ...distinctParts,
     plays: { count: plays, text },
-    text: m.text_stats_count_with_plays(
-      { count: distinctParts.count, plays: text },
-      { locale },
-    ),
+    text: m.text_stats_count_with_plays({ count: distinctParts.count, plays: text }, { locale }),
   };
 }
 

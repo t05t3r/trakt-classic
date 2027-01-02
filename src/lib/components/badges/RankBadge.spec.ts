@@ -7,8 +7,7 @@ describe('component: RankBadge', () => {
     const { container } = render(RankBadge, { props: { rank: 4 } });
 
     expect(screen.getByText('4')).toBeVisible();
-    expect(container.querySelector('.trakt-rank-badge'))
-      .toHaveTextContent(/^4$/);
+    expect(container.querySelector('.trakt-rank-badge')).toHaveTextContent(/^4$/);
   });
 
   it('should show a rank of three digits whole', () => {

@@ -17,10 +17,7 @@ const resumableQuery = probeQuery({
   invalidations: [],
 });
 
-function serveStatuses(
-  statuses: number[],
-  onServe?: (status: number) => void,
-) {
+function serveStatuses(statuses: number[], onServe?: (status: number) => void) {
   server.use(
     http.get(`http://localhost${PATH}`, () => {
       const status = statuses.shift() ?? 500;
@@ -65,21 +62,18 @@ describe('QueryClientProvider', () => {
         }),
       () => setNetwork('online'),
     ],
-  ])(
-    'should resume a retry paused %s',
-    async (_, serve, resume) => {
-      const statuses = [500, 200];
-      serve(statuses);
+  ])('should resume a retry paused %s', async (_, serve, resume) => {
+    const statuses = [500, 200];
+    serve(statuses);
 
-      const { paused, latest } = observeUntilPaused();
-      await paused;
-      expect(statuses).toEqual([200]);
+    const { paused, latest } = observeUntilPaused();
+    await paused;
+    expect(statuses).toEqual([200]);
 
-      resume();
+    resume();
 
-      await vi.waitFor(() => expect(latest()?.data).toBe('resumed'));
-      expect(latest()?.fetchStatus).toBe('idle');
-      expect(statuses).toEqual([]);
-    },
-  );
+    await vi.waitFor(() => expect(latest()?.data).toBe('resumed'));
+    expect(latest()?.fetchStatus).toBe('idle');
+    expect(statuses).toEqual([]);
+  });
 });

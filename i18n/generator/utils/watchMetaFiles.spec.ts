@@ -2,15 +2,7 @@ import { makeTempDir } from '#test/beds/file/makeTempDir.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  onTestFinished,
-  vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { watchMetaFiles } from './watchMetaFiles.ts';
 
 describe('watchMetaFiles', () => {
@@ -36,9 +28,7 @@ describe('watchMetaFiles', () => {
   };
 
   const changes = () =>
-    vi.mocked(console.log).mock.calls.filter(([line]) =>
-      line === '\n🔄 Files changed: en.json'
-    );
+    vi.mocked(console.log).mock.calls.filter(([line]) => line === '\n🔄 Files changed: en.json');
 
   const watchOutputs = async () => {
     const outputs: string[] = [];
@@ -78,10 +68,7 @@ describe('watchMetaFiles', () => {
 
     await writeFile(metaFile, '{ "broken": ');
     await vi.waitFor(() =>
-      expect(console.error).toHaveBeenCalledWith(
-        '❌ Generation failed:',
-        expect.any(SyntaxError),
-      )
+      expect(console.error).toHaveBeenCalledWith('❌ Generation failed:', expect.any(SyntaxError)),
     );
     await writeFile(metaFile, '"fixed"');
 
@@ -116,9 +103,7 @@ describe('watchMetaFiles', () => {
     expect(outputs).toEqual(['start']);
 
     held.resolve();
-    await vi.waitFor(() =>
-      expect(outputs).toEqual(['start', 'first', 'second'])
-    );
+    await vi.waitFor(() => expect(outputs).toEqual(['start', 'first', 'second']));
   });
 
   it('should generate again for a save made during the first generation', async () => {
@@ -135,9 +120,9 @@ describe('watchMetaFiles', () => {
   it('should reject when the first generation fails', async () => {
     const failure = new Error('no meta files');
 
-    await expect(
-      watchMetaFiles({ input, generate: () => Promise.reject(failure) }),
-    ).rejects.toBe(failure);
+    await expect(watchMetaFiles({ input, generate: () => Promise.reject(failure) })).rejects.toBe(
+      failure,
+    );
   });
 
   it('should run no save made during a first generation that fails', async () => {

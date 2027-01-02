@@ -3,10 +3,7 @@ import type { createOAuthApp } from './createOAuthApp.ts';
 import { postToAuthHost } from './_internal/postToAuthHost.ts';
 
 type RevokeTokenParams = {
-  app: Pick<
-    ReturnType<typeof createOAuthApp>,
-    'clientId' | 'authHost' | 'userAgent'
-  >;
+  app: Pick<ReturnType<typeof createOAuthApp>, 'clientId' | 'authHost' | 'userAgent'>;
   accessToken: string;
   fetch?: typeof globalThis.fetch;
 };

@@ -18,10 +18,14 @@ type DescribeDateFieldMenuProps<T> = {
   focusAfterApply: () => HTMLElement | Promise<HTMLElement>;
 };
 
-export function describeDateFieldMenu<T>(
-  { name, label, trigger, open, appliedAt, focusAfterApply }:
-    DescribeDateFieldMenuProps<T>,
-) {
+export function describeDateFieldMenu<T>({
+  name,
+  label,
+  trigger,
+  open,
+  appliedAt,
+  focusAfterApply,
+}: DescribeDateFieldMenuProps<T>) {
   const fieldDialog = () => dateFieldDialog(label);
   const field = () => dateField(label);
 
@@ -29,9 +33,7 @@ export function describeDateFieldMenu<T>(
     it('should close the menu, open the field and apply nothing', async () => {
       const applied = await open();
 
-      await waitFor(() =>
-        expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-      );
+      await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
       expect(fieldDialog()).toBeVisible();
       await waitNegativeClaim();
       expect(applied()).toEqual([]);
@@ -44,9 +46,7 @@ export function describeDateFieldMenu<T>(
       await applyDateField();
 
       await waitFor(() =>
-        expect(applied()).toEqual([
-          appliedAt(new Date('2026-03-15T09:41:00.000Z')),
-        ])
+        expect(applied()).toEqual([appliedAt(new Date('2026-03-15T09:41:00.000Z'))]),
       );
       await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
     });
@@ -58,9 +58,7 @@ export function describeDateFieldMenu<T>(
       await applyDateField();
 
       await waitFor(() =>
-        expect(applied()).toEqual([
-          appliedAt(new Date('2026-01-15T12:00:00.000Z')),
-        ])
+        expect(applied()).toEqual([appliedAt(new Date('2026-01-15T12:00:00.000Z'))]),
       );
       await expectClosedOn(fieldDialog, focusAfterApply);
     });

@@ -12,10 +12,7 @@ export const FavoritedShowSchema = ShowEntrySchema.extend({
 });
 export type FavoritedShow = z.infer<typeof FavoritedShowSchema>;
 
-function mapToFavoritedShow({
-  user_count,
-  show,
-}: ShowFavoritedResponse): FavoritedShow {
+function mapToFavoritedShow({ user_count, show }: ShowFavoritedResponse): FavoritedShow {
   return {
     userCount: user_count,
     ...mapToShowEntry(show),

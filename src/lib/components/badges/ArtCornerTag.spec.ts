@@ -9,7 +9,6 @@ describe('component: ArtCornerTag', () => {
       props: { children: glyphSnippet },
     });
 
-    expect(container.querySelector('.trakt-art-corner-tag > svg.glyph'))
-      .toBeInTheDocument();
+    expect(container.querySelector('.trakt-art-corner-tag > svg.glyph')).toBeInTheDocument();
   });
 });

@@ -19,7 +19,6 @@ describe('section: ListPagination', () => {
       props: { pages: { current: 1, total: 2 }, position: 'bottom' },
     });
 
-    expect(screen.getByRole('navigation', { name: 'Pagination, bottom' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Pagination, bottom' })).toBeInTheDocument();
   });
 });

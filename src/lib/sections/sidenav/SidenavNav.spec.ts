@@ -28,10 +28,7 @@ function toggle() {
 }
 
 const rowOf = (control: HTMLElement) =>
-  assertDefined(
-    control.closest<HTMLElement>('.sidenav-nav-row'),
-    'No row holds the control',
-  );
+  assertDefined(control.closest<HTMLElement>('.sidenav-nav-row'), 'No row holds the control');
 
 const action = createRawSnippet((item: () => SidenavNavItem) => ({
   render: () => `<button>Remove ${item().label}</button>`,
@@ -48,8 +45,7 @@ describe('component: SidenavNav', () => {
   it('should name the group by its heading', () => {
     render(SidenavNav, { props: { label: 'Trakt', items: ITEMS } });
 
-    expect(within(group()).getByRole('heading', { level: 3 }))
-      .toHaveTextContent('Trakt');
+    expect(within(group()).getByRole('heading', { level: 3 })).toHaveTextContent('Trakt');
   });
 
   it('should link each item under its label, in order, an in-page anchor included', () => {
@@ -72,11 +68,7 @@ describe('component: SidenavNav', () => {
     render(SidenavNav, { props: { label: 'Trakt', items: ITEMS } });
 
     const links = within(group()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
-      null,
-      'page',
-      null,
-    ]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null]);
   });
 
   it("should read an item's detail after its label, apart from it", () => {
@@ -92,8 +84,7 @@ describe('component: SidenavNav', () => {
 
     const [detailed, bare] = within(group()).getAllByRole('link');
     expect(detailed).toHaveAccessibleName('silo in People');
-    expect(detailed?.querySelector('.sidenav-nav-detail'))
-      .toHaveTextContent(/^in People$/);
+    expect(detailed?.querySelector('.sidenav-nav-detail')).toHaveTextContent(/^in People$/);
     expect(bare).toHaveAccessibleName('devs');
     expect(bare?.querySelector('.sidenav-nav-detail')).toBeNull();
   });
@@ -116,7 +107,8 @@ describe('component: SidenavNav', () => {
     });
 
     expect(
-      within(group()).getAllByRole('link')
+      within(group())
+        .getAllByRole('link')
         .map((link) => link.getAttribute('data-sveltekit-replacestate')),
     ).toEqual(['', null, null]);
   });
@@ -125,11 +117,7 @@ describe('component: SidenavNav', () => {
     render(SidenavNav, { props: { label: 'Trakt', items: ITEMS, action } });
 
     const rows = within(group()).getAllByRole('link').map(rowOf);
-    expect(
-      rows.map((row) =>
-        [...row.children].map((child) => child.textContent?.trim())
-      ),
-    ).toEqual([
+    expect(rows.map((row) => [...row.children].map((child) => child.textContent?.trim()))).toEqual([
       ['Trending', 'Remove Trending'],
       ['Popular', 'Remove Popular'],
       ['Seasons', 'Remove Seasons'],
@@ -140,8 +128,7 @@ describe('component: SidenavNav', () => {
     render(SidenavNav, { props: { label: 'Trakt', items: ITEMS } });
 
     const links = within(group()).getAllByRole('link');
-    expect(links.map((link) => [...rowOf(link).children]))
-      .toEqual(links.map((link) => [link]));
+    expect(links.map((link) => [...rowOf(link).children])).toEqual(links.map((link) => [link]));
   });
 
   it('should show the links under an expanded toggle', () => {
@@ -189,9 +176,7 @@ describe('component: SidenavNav', () => {
 
     const strip = screen.getByRole('navigation', { name: 'Calendar' });
     const selected = within(strip).getByRole('link', { current: 'page' });
-    expect(
-      lastScroll({ scrollTo, item: rowOf(selected), ...STRIP_LAYOUT }),
-    ).toEqual({
+    expect(lastScroll({ scrollTo, item: rowOf(selected), ...STRIP_LAYOUT })).toEqual({
       scrolledParent: true,
       inView: true,
     });
@@ -207,16 +192,15 @@ describe('component: SidenavNav', () => {
     await nextFrame();
 
     await rerender({
-      items: days(8).toSorted((a, b) =>
-        Number(b.selected) - Number(a.selected)
-      ),
+      items: days(8).toSorted((a, b) => Number(b.selected) - Number(a.selected)),
     });
     await nextFrame();
 
     const selected = screen.getByRole('link', { current: 'page' });
-    expect(
-      lastScroll({ scrollTo, item: rowOf(selected), ...STRIP_LAYOUT }),
-    ).toEqual({ scrolledParent: true, inView: true });
+    expect(lastScroll({ scrollTo, item: rowOf(selected), ...STRIP_LAYOUT })).toEqual({
+      scrolledParent: true,
+      inView: true,
+    });
   });
 
   it('should leave a strip scrolled by hand while the selected link keeps its place', async () => {

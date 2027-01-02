@@ -17,9 +17,13 @@ function toStateText({ state, episode }: EpisodeSquare): string | undefined {
 }
 
 // The square's colour says its state, so its name says it too.
-export function toSquareLabel(
-  { season, square }: { season: number; square: EpisodeSquare },
-): string {
+export function toSquareLabel({
+  season,
+  square,
+}: {
+  season: number;
+  square: EpisodeSquare;
+}): string {
   const label = episodeLabel({
     season,
     number: square.number,

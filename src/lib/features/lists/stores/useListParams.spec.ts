@@ -26,7 +26,7 @@ function renderParamsAtOffMenuDefault() {
     useListParams({
       types: LIST_TYPES.watchlist,
       defaultSort: OFF_MENU_LIST_SORT,
-    })
+    }),
   );
 }
 
@@ -35,47 +35,42 @@ function renderParamsAtListDefault() {
     useListParams({
       types: LIST_TYPES.watchlist,
       defaultSort: LIST_DEFAULT_SORT,
-    })
+    }),
   );
 }
 
 describe('store: useListParams', () => {
   describe('typing', () => {
     it("should type the favorites' type as a movie or a show", () => {
-      const favorites =
-        expectTypeOf(() => useListParams({ types: LIST_TYPES.favorites }))
-          .returns;
+      const favorites = expectTypeOf(() => useListParams({ types: LIST_TYPES.favorites })).returns;
 
-      favorites.toHaveProperty('type')
-        .toEqualTypeOf<Observable<'movie' | 'show' | null>>();
-      favorites.toHaveProperty('setType').parameter(0)
-        .toEqualTypeOf<'movie' | 'show' | null>();
+      favorites.toHaveProperty('type').toEqualTypeOf<Observable<'movie' | 'show' | null>>();
+      favorites.toHaveProperty('setType').parameter(0).toEqualTypeOf<'movie' | 'show' | null>();
     });
 
     it("should type the watchlist's type as any list type", () => {
-      const watchlist =
-        expectTypeOf(() => useListParams({ types: LIST_TYPES.watchlist }))
-          .returns;
+      const watchlist = expectTypeOf(() => useListParams({ types: LIST_TYPES.watchlist })).returns;
 
-      watchlist.toHaveProperty('type').toEqualTypeOf<
-        Observable<'movie' | 'show' | 'season' | 'episode' | null>
-      >();
-      watchlist.toHaveProperty('setType').parameter(0)
+      watchlist
+        .toHaveProperty('type')
+        .toEqualTypeOf<Observable<'movie' | 'show' | 'season' | 'episode' | null>>();
+      watchlist
+        .toHaveProperty('setType')
+        .parameter(0)
         .toEqualTypeOf<'movie' | 'show' | 'season' | 'episode' | null>();
     });
 
     it("should name the favorites' params as ListParams over its types", () => {
-      expectTypeOf(() => useListParams({ types: LIST_TYPES.favorites }))
-        .returns.toEqualTypeOf<ListParams<'movie' | 'show'>>();
+      expectTypeOf(() => useListParams({ types: LIST_TYPES.favorites })).returns.toEqualTypeOf<
+        ListParams<'movie' | 'show'>
+      >();
     });
   });
 
   describe('types', () => {
     it('should return the types it was given', async () => {
       openAt(FAVORITES_PATH);
-      const params = await renderStore(() =>
-        useListParams({ types: LIST_TYPES.favorites })
-      );
+      const params = await renderStore(() => useListParams({ types: LIST_TYPES.favorites }));
 
       expect(params.types).toEqual(['movie', 'show']);
     });
@@ -91,15 +86,12 @@ describe('store: useListParams', () => {
         sort: { by: 'popularity', how: 'desc' },
       },
       { search: '?sort=name,asc', sort: { by: 'rank', how: 'asc' } },
-    ])(
-      'should read $search as the sort $sort.by $sort.how',
-      async ({ search, sort }) => {
-        openAt(`${WATCHLIST_PATH}${search}`);
-        const params = await renderWatchlistParams();
+    ])('should read $search as the sort $sort.by $sort.how', async ({ search, sort }) => {
+      openAt(`${WATCHLIST_PATH}${search}`);
+      const params = await renderWatchlistParams();
 
-        expect(await readKnown(params.sort)).toEqual(sort);
-      },
-    );
+      expect(await readKnown(params.sort)).toEqual(sort);
+    });
 
     it.each([
       { search: '', type: null },
@@ -108,15 +100,12 @@ describe('store: useListParams', () => {
       { search: '?display=movies', type: null },
       { search: '?display=person', type: null },
       { search: '?display=movie,show', type: null },
-    ])(
-      'should read $search as the type $type on the watchlist',
-      async ({ search, type }) => {
-        openAt(`${WATCHLIST_PATH}${search}`);
-        const params = await renderWatchlistParams();
+    ])('should read $search as the type $type on the watchlist', async ({ search, type }) => {
+      openAt(`${WATCHLIST_PATH}${search}`);
+      const params = await renderWatchlistParams();
 
-        expect(await readKnown(params.type)).toBe(type);
-      },
-    );
+      expect(await readKnown(params.type)).toBe(type);
+    });
 
     it.each([
       { search: '?display=show', type: 'show' },
@@ -126,9 +115,7 @@ describe('store: useListParams', () => {
       "should read $search as the type $type in the screen's own subset",
       async ({ search, type }) => {
         openAt(`${FAVORITES_PATH}${search}`);
-        const params = await renderStore(() =>
-          useListParams({ types: LIST_TYPES.favorites })
-        );
+        const params = await renderStore(() => useListParams({ types: LIST_TYPES.favorites }));
 
         expect(await readKnown(params.type)).toBe(type);
       },
@@ -197,9 +184,7 @@ describe('store: useListParams', () => {
       await selectSort('added');
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${WATCHLIST_PATH}?hide=watched&sort=added,desc`,
-      );
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched&sort=added,desc`);
     });
 
     it('should reverse the sort and drop the page in one replace', async () => {
@@ -219,9 +204,7 @@ describe('store: useListParams', () => {
       await setType('season');
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${WATCHLIST_PATH}?genres=drama&display=season`,
-      );
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?genres=drama&display=season`);
     });
 
     it('should clear the type and drop the page in one replace', async () => {
@@ -241,9 +224,7 @@ describe('store: useListParams', () => {
       await setGenre('horror');
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${WATCHLIST_PATH}?sort=title,asc&genres=horror`,
-      );
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc&genres=horror`);
     });
 
     it('should clear the genre and drop the page in one replace', async () => {
@@ -263,9 +244,7 @@ describe('store: useListParams', () => {
       await terms.set('silo');
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${WATCHLIST_PATH}?genres=drama&hide=watched&terms=silo`,
-      );
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?genres=drama&hide=watched&terms=silo`);
     });
 
     it.each<{
@@ -293,17 +272,14 @@ describe('store: useListParams', () => {
         write: ({ setStates }) => setStates(withEyeStates({ watched: 'hide' })),
         next: 'hide=watched',
       },
-    ])(
-      'should keep the term through a change of the $change',
-      async ({ write, next }) => {
-        openAt(`${WATCHLIST_PATH}?terms=silo&page=3`);
+    ])('should keep the term through a change of the $change', async ({ write, next }) => {
+      openAt(`${WATCHLIST_PATH}?terms=silo&page=3`);
 
-        await write(await renderWatchlistParams());
+      await write(await renderWatchlistParams());
 
-        expectOneReplace();
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?terms=silo&${next}`);
-      },
-    );
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${WATCHLIST_PATH}?terms=silo&${next}`);
+    });
 
     it('should replace the page and keep the other params', async () => {
       openAt(`${WATCHLIST_PATH}?genres=drama&page=5`);
@@ -357,8 +333,7 @@ describe('store: useListParams', () => {
         openAt(`${WATCHLIST_PATH}${search}`);
         const params = await renderParamsAtListDefault();
 
-        expect(await readKnown(params.sortFacts))
-          .toMatchObject({ isReversed, isDefault });
+        expect(await readKnown(params.sortFacts)).toMatchObject({ isReversed, isDefault });
       },
     );
 
@@ -398,8 +373,7 @@ describe('store: useListParams', () => {
       openAt(WATCHLIST_PATH);
       const params = await renderParamsAtOffMenuDefault();
 
-      expect(await readKnown(params.sort))
-        .toEqual({ by: 'imdb_rating', how: 'desc' });
+      expect(await readKnown(params.sort)).toEqual({ by: 'imdb_rating', how: 'desc' });
     });
 
     it('should read a sort the URL holds over the default', async () => {

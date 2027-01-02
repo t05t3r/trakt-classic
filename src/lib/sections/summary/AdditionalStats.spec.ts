@@ -81,19 +81,21 @@ describe('AdditionalStats', () => {
   it('should link a person to their page', () => {
     render(AdditionalStats, { props: { rows: [WRITERS] } });
 
-    expect(screen.getByRole('link', { name: 'Ehren Kruger' }))
-      .toHaveAttribute('href', '/people/ehren-kruger');
-    expect(screen.getByRole('link', { name: 'Eric Singer' }))
-      .toHaveAttribute('href', '/people/eric-singer');
+    expect(screen.getByRole('link', { name: 'Ehren Kruger' })).toHaveAttribute(
+      'href',
+      '/people/ehren-kruger',
+    );
+    expect(screen.getByRole('link', { name: 'Eric Singer' })).toHaveAttribute(
+      'href',
+      '/people/eric-singer',
+    );
   });
 
   it("should set a writer's job apart after the name", () => {
     render(AdditionalStats, { props: { rows: [WRITERS] } });
 
     expect(screen.getByText('(screenplay)')).toHaveClass('stats-alt');
-    expect(rowText('Writers')).toBe(
-      'WritersEhren Kruger (screenplay), Eric Singer',
-    );
+    expect(rowText('Writers')).toBe('WritersEhren Kruger (screenplay), Eric Singer');
   });
 
   it('should humanize a duration', () => {
@@ -106,9 +108,7 @@ describe('AdditionalStats', () => {
     render(AdditionalStats, { props: { rows: [TOTAL_RUNTIME] } });
 
     expect(screen.getByText('(40 episodes)')).toHaveClass('stats-alt');
-    expect(rowText('Total Runtime')).toBe(
-      'Total Runtime1d 10h 7m (40 episodes)',
-    );
+    expect(rowText('Total Runtime')).toBe('Total Runtime1d 10h 7m (40 episodes)');
   });
 
   it('should leave out a row with no values', () => {

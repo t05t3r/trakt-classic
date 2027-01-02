@@ -5,8 +5,4 @@
   const { data }: PageProps = $props();
 </script>
 
-<CommentPage
-  entry={data.entry}
-  comment={data.comment}
-  currentId={data.currentId}
-/>
+<CommentPage entry={data.entry} comment={data.comment} currentId={data.currentId} />

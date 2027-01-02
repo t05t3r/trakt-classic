@@ -8,9 +8,11 @@ type ToPageStatusParams<T> = {
   pageSize: number;
 };
 
-export function toPageStatus<T>(
-  { status, page, pageSize }: ToPageStatusParams<T>,
-): SectionStatus<ReadonlyArray<T>> {
+export function toPageStatus<T>({
+  status,
+  page,
+  pageSize,
+}: ToPageStatusParams<T>): SectionStatus<ReadonlyArray<T>> {
   if (status.kind !== 'ready') return status;
 
   const data = status.data.slice((page - 1) * pageSize, page * pageSize);

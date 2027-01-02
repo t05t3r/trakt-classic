@@ -32,9 +32,7 @@ function matchesIn(
   matches: (element: Element) => boolean,
 ): ReadonlyArray<Element> {
   if (record.type === 'attributes') {
-    return record.target instanceof Element && matches(record.target)
-      ? [record.target]
-      : [];
+    return record.target instanceof Element && matches(record.target) ? [record.target] : [];
   }
 
   return [...record.addedNodes]
@@ -44,9 +42,7 @@ function matchesIn(
 }
 
 // Each element that matches from now on: one already there, one an attribute change makes match, and one that leaves again.
-function recordMatching(
-  matches: (element: Element) => boolean,
-): ReadonlyArray<Element> {
+function recordMatching(matches: (element: Element) => boolean): ReadonlyArray<Element> {
   const seen = [...document.body.querySelectorAll('*')].filter(matches);
   observeMutations((records) => {
     seen.push(...records.flatMap((record) => matchesIn(record, matches)));
@@ -116,9 +112,7 @@ describe('component: AuthProvider', () => {
     failOnce(USER_SETTINGS_URL);
     renderComponent(SignedInPage, { props: {} });
 
-    await fireEvent.click(
-      await screen.findByRole('button', { name: 'Retry' }),
-    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
     expect(await screen.findByText('Calendar')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -140,26 +134,22 @@ describe('component: AuthProvider', () => {
         await settings.requested;
       },
     },
-  ])(
-    'should keep the alert as it was while $refetch with no user loaded',
-    async ({ start }) => {
-      const box = await renderRateLimited();
-      const { retry, settings } = box;
+  ])('should keep the alert as it was while $refetch with no user loaded', async ({ start }) => {
+    const box = await renderRateLimited();
+    const { retry, settings } = box;
 
-      await start(box);
-      await waitNegativeClaim();
+    await start(box);
+    await waitNegativeClaim();
 
-      expect(screen.getByRole('heading', { level: 1 }))
-        .toHaveTextContent('Too many requests');
-      expect(screen.getByRole('alert')).toContainElement(retry);
-      expect(screen.queryByText('Calendar')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Too many requests');
+    expect(screen.getByRole('alert')).toContainElement(retry);
+    expect(screen.queryByText('Calendar')).toBeNull();
 
-      settings.release();
+    settings.release();
 
-      expect(await screen.findByText('Calendar')).toBeInTheDocument();
-      expect(screen.queryByRole('alert')).toBeNull();
-    },
-  );
+    expect(await screen.findByText('Calendar')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 
   it('should show the new error once a retry fails otherwise with no user loaded', async () => {
     const { retry, settings } = await renderRateLimited(notFound);
@@ -168,15 +158,13 @@ describe('component: AuthProvider', () => {
     await settings.requested;
     await waitNegativeClaim();
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveTextContent('Too many requests');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Too many requests');
     expect(screen.queryByText('Calendar')).toBeNull();
 
     settings.release();
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1 }))
-        .toHaveTextContent('Something went wrong')
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Something went wrong'),
     );
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Your Trakt account could not be loaded. Try again in a moment.',
@@ -210,7 +198,9 @@ describe('component: AuthProvider', () => {
       setVisibility('visible');
       await settings.requested;
       settings.release();
-      await (await hooks)();
+      await (
+        await hooks
+      )();
       await waitNegativeClaim();
 
       expect(screen.queryByRole('alert')).toBeNull();
@@ -280,8 +270,7 @@ describe('component: AuthProvider', () => {
       settings.release();
 
       await waitFor(() =>
-        expect(screen.getByRole('heading', { level: 1 }))
-          .toHaveTextContent('Too many requests')
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Too many requests'),
       );
       expect(screen.getByRole('alert')).toContainElement(retry);
       expect(screen.queryByText('Calendar')).toBeNull();
@@ -293,11 +282,14 @@ describe('component: AuthProvider', () => {
       await fireEvent.click(retry);
       await settings.requested;
 
-      const requests = await captureRequests(async () => {
-        await fireEvent.click(retry);
-        settings.release();
-        await waitForLateRequests();
-      }, { pathIncludes: '/users/settings' });
+      const requests = await captureRequests(
+        async () => {
+          await fireEvent.click(retry);
+          settings.release();
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/users/settings' },
+      );
 
       expect(requests).toEqual([]);
     });
@@ -325,7 +317,9 @@ describe('component: AuthProvider', () => {
 
       setVisibility('visible');
       await waitFor(() => expect(location.assign).toHaveBeenCalledOnce());
-      await (await hooks)();
+      await (
+        await hooks
+      )();
 
       expect(alerts).toEqual([]);
       expect(screen.queryByRole('alert')).toBeNull();
@@ -341,7 +335,9 @@ describe('component: AuthProvider', () => {
         factory: useWaitForLateRequests,
       });
       await waitFor(() => expect(location.assign).toHaveBeenCalledOnce());
-      await (await hooks)();
+      await (
+        await hooks
+      )();
 
       expect(alerts).toEqual([]);
       expect(screen.queryByRole('alert')).toBeNull();
@@ -356,8 +352,8 @@ describe('component: AuthProvider', () => {
       });
       const alert = await screen.findByRole('alert');
       const waitForLateRequests = await hooks;
-      const children = recordMatching((element) =>
-        element.matches('span') && element.textContent === 'Calendar'
+      const children = recordMatching(
+        (element) => element.matches('span') && element.textContent === 'Calendar',
       );
 
       const requests = await captureRequests(async () => {
@@ -381,40 +377,31 @@ describe('component: AuthProvider', () => {
     expect(goto).not.toHaveBeenCalled();
   });
 
-  it.each(
-    [
-      {
-        navigation: 'link',
-        opening: 'its target',
-        to: '/movies/heretic-2024?tab=comments#comments',
-        returnTo: '%2Fmovies%2Fheretic-2024%3Ftab%3Dcomments',
-      },
-      {
-        navigation: 'popstate',
-        opening: 'the history entry it opens',
-        to: '/shows/silo?fade=watched',
-        returnTo: '%2Fshows%2Fsilo%3Ffade%3Dwatched',
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      navigation: 'link',
+      opening: 'its target',
+      to: '/movies/heretic-2024?tab=comments#comments',
+      returnTo: '%2Fmovies%2Fheretic-2024%3Ftab%3Dcomments',
+    },
+    {
+      navigation: 'popstate',
+      opening: 'the history entry it opens',
+      to: '/shows/silo?fade=watched',
+      returnTo: '%2Fshows%2Fsilo%3Ffade%3Dwatched',
+    },
+  ] as const)(
     'should return to $opening when the Session expires during a $navigation navigation',
     ({ navigation, to, returnTo }) => {
-      const location = expireSessionAfter(() =>
-        startNavigation(navigation, to)
-      );
+      const location = expireSessionAfter(() => startNavigation(navigation, to));
 
-      expect(location.assign).toHaveBeenCalledWith(
-        `/?returnTo=${returnTo}&error=expired`,
-      );
+      expect(location.assign).toHaveBeenCalledWith(`/?returnTo=${returnTo}&error=expired`);
     },
   );
 
   it('should return to the current page once a navigation has landed', () => {
     const location = expireSessionAfter(() => {
-      const navigation = startNavigation(
-        'link',
-        '/movies/heretic-2024?tab=comments',
-      );
+      const navigation = startNavigation('link', '/movies/heretic-2024?tab=comments');
       // Lets an effect see the target, as one would while SvelteKit awaits the `load`.
       flushSync();
       navigation.land();

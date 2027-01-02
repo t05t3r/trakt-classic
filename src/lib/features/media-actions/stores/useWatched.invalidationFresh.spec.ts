@@ -22,9 +22,6 @@ describe('store: useWatched, invalidation hook on a fresh module', () => {
       'GET /users/me/watched/shows',
       'GET /users/settings',
     ]);
-    expect(requests.slice(post)).toEqual([
-      'POST /sync/history',
-      'GET /users/me/watched/movies',
-    ]);
+    expect(requests.slice(post)).toEqual(['POST /sync/history', 'GET /users/me/watched/movies']);
   });
 });

@@ -64,12 +64,11 @@ describe('section: TitleInfo', () => {
 
     const lists = screen.getAllByRole('list');
 
-    expect(lists.map((list) => list.getAttribute('role')))
-      .toEqual(['list', 'list']);
+    expect(lists.map((list) => list.getAttribute('role'))).toEqual(['list', 'list']);
     expect(
-      within(assertDefined(lists.at(1))).getAllByRole('link').map((
-        { textContent },
-      ) => textContent?.trim()),
+      within(assertDefined(lists.at(1)))
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent?.trim()),
     ).toEqual(['IMDb', 'TMDB']);
   });
 
@@ -91,10 +90,7 @@ describe('section: TitleInfo', () => {
 
   it('should list an official site that shares its address with another chip', async () => {
     const imdb = LINKS.at(0)?.href ?? '';
-    renderInfo([
-      { key: 'official', label: 'Official Site', href: imdb },
-      ...LINKS,
-    ]);
+    renderInfo([{ key: 'official', label: 'Official Site', href: imdb }, ...LINKS]);
 
     expect(await link('Official Site')).toHaveAttribute('href', imdb);
     expect(await link('IMDb')).toHaveAttribute('href', imdb);
@@ -103,8 +99,7 @@ describe('section: TitleInfo', () => {
   it("should show the viewer's rating in the sidebar poster's corner", async () => {
     renderComponent(TitleInfo, { props: infoProps(HERETIC) });
 
-    expect(await screen.findByRole('img', { name: 'Your rating: 10' }))
-      .toBeVisible();
+    expect(await screen.findByRole('img', { name: 'Your rating: 10' })).toBeVisible();
   });
 
   it("should show the new target's own rating once the target changes", async () => {
@@ -115,8 +110,6 @@ describe('section: TitleInfo', () => {
 
     await rerender(infoProps(MATRIX));
 
-    await waitFor(() =>
-      expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull()
-    );
+    await waitFor(() => expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull());
   });
 });

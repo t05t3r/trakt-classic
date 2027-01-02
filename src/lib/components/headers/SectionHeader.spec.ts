@@ -23,8 +23,7 @@ describe('component: SectionHeader', () => {
   it('should title the section with a level-two heading', () => {
     render(SectionHeader, { props: { title: 'Up Next' } });
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Up Next' }))
-      .toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Up Next' })).toBeVisible();
   });
 
   it('should lead the title with its icon, hidden from assistive technology', () => {
@@ -35,8 +34,7 @@ describe('component: SectionHeader', () => {
     const heading = screen.getByRole('heading', { level: 2, name: 'Up Next' });
     const icon = heading.querySelector('svg');
     const title = Array.from(heading.childNodes).find(
-      (node) =>
-        node.nodeType === Node.TEXT_NODE && node.textContent === 'Up Next',
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent === 'Up Next',
     );
 
     expect(icon).toHaveClass('tabler-icon-player-track-next');
@@ -48,9 +46,7 @@ describe('component: SectionHeader', () => {
     render(SectionHeader, { props: { title: 'Up Next', loading: true } });
 
     const heading = screen.getByRole('heading', { level: 2 });
-    const title = Array.from(heading.childNodes).find(
-      (node) => node.nodeType === Node.TEXT_NODE,
-    );
+    const title = Array.from(heading.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);
     const spinner = pendingSpinnerOf(heading);
 
     expect(title?.textContent).toBe('Up Next');
@@ -67,22 +63,17 @@ describe('component: SectionHeader', () => {
   it.each([
     [true, true],
     [false, false],
-  ])(
-    'should hold the title text alone, with icon %s and loading %s',
-    (withIcon, loading) => {
-      render(SectionHeader, {
-        props: {
-          title: 'Up Next',
-          icon: withIcon ? IconPlayerTrackNext : undefined,
-          loading,
-        },
-      });
+  ])('should hold the title text alone, with icon %s and loading %s', (withIcon, loading) => {
+    render(SectionHeader, {
+      props: {
+        title: 'Up Next',
+        icon: withIcon ? IconPlayerTrackNext : undefined,
+        loading,
+      },
+    });
 
-      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
-        'Up Next',
-      );
-    },
-  );
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Up Next');
+  });
 
   it('should render a snippet title inside the heading', () => {
     render(SectionHeader, { props: { title: boldTitle } });
@@ -97,8 +88,7 @@ describe('component: SectionHeader', () => {
   it('should set its tools beside the heading, outside its name', () => {
     render(SectionHeader, { props: { title: 'Up Next', tools } });
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Up Next' }))
-      .toBeVisible();
+    expect(screen.getByRole('heading', { level: 2, name: 'Up Next' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Progress' })).toBeVisible();
   });
 
@@ -107,71 +97,59 @@ describe('component: SectionHeader', () => {
       props: { title: 'Up Next', titleId: 'up-next-title' },
     });
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Up Next' }))
-      .toHaveAttribute('id', 'up-next-title');
+    expect(screen.getByRole('heading', { level: 2, name: 'Up Next' })).toHaveAttribute(
+      'id',
+      'up-next-title',
+    );
   });
 
-  it.each(
-    [
-      [undefined, 'default'],
-      ['default', 'default'],
-      ['wide', 'wide'],
-      ['compact', 'compact'],
-    ] as const,
-  )(
-    'should mark spacing %s on its root as %s',
-    (spacing, marked) => {
-      const { container } = render(SectionHeader, {
-        props: { title: 'Recently Watched', spacing },
-      });
+  it.each([
+    [undefined, 'default'],
+    ['default', 'default'],
+    ['wide', 'wide'],
+    ['compact', 'compact'],
+  ] as const)('should mark spacing %s on its root as %s', (spacing, marked) => {
+    const { container } = render(SectionHeader, {
+      props: { title: 'Recently Watched', spacing },
+    });
 
-      expect(container.querySelector('.trakt-section-header'))
-        .toHaveAttribute('data-spacing', marked);
-    },
-  );
+    expect(container.querySelector('.trakt-section-header')).toHaveAttribute(
+      'data-spacing',
+      marked,
+    );
+  });
 
-  it.each(
-    [
-      [undefined, 'default'],
-      ['default', 'default'],
-      ['compact', 'compact'],
-    ] as const,
-  )(
-    'should mark size %s on its root as %s',
-    (size, marked) => {
-      const { container } = render(SectionHeader, {
-        props: { title: 'Watchlist', size },
-      });
+  it.each([
+    [undefined, 'default'],
+    ['default', 'default'],
+    ['compact', 'compact'],
+  ] as const)('should mark size %s on its root as %s', (size, marked) => {
+    const { container } = render(SectionHeader, {
+      props: { title: 'Watchlist', size },
+    });
 
-      expect(container.querySelector('.trakt-section-header'))
-        .toHaveAttribute('data-size', marked);
-    },
-  );
+    expect(container.querySelector('.trakt-section-header')).toHaveAttribute('data-size', marked);
+  });
 
-  it.each(
-    [
-      [undefined, 'default'],
-      ['default', 'default'],
-      ['none', 'none'],
-    ] as const,
-  )(
-    'should mark help text gap %s on its root as %s',
-    (helpTextGap, marked) => {
-      const { container } = render(SectionHeader, {
-        props: { title: 'Up Next', helpText, helpTextGap },
-      });
+  it.each([
+    [undefined, 'default'],
+    ['default', 'default'],
+    ['none', 'none'],
+  ] as const)('should mark help text gap %s on its root as %s', (helpTextGap, marked) => {
+    const { container } = render(SectionHeader, {
+      props: { title: 'Up Next', helpText, helpTextGap },
+    });
 
-      expect(container.querySelector('.trakt-section-header'))
-        .toHaveAttribute('data-help-text-gap', marked);
-    },
-  );
+    expect(container.querySelector('.trakt-section-header')).toHaveAttribute(
+      'data-help-text-gap',
+      marked,
+    );
+  });
 
   it('should set its help text under the heading as a paragraph', () => {
     render(SectionHeader, { props: { title: 'Up Next', helpText } });
 
-    expect(screen.getByRole('paragraph')).toHaveTextContent(
-      'Sorted by activity date.',
-    );
+    expect(screen.getByRole('paragraph')).toHaveTextContent('Sorted by activity date.');
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull();
   });
 });

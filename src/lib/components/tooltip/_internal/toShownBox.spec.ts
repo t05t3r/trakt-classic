@@ -3,8 +3,7 @@ import { toShownBox } from './toShownBox.ts';
 
 const BOX = new DOMRect(100, 20, 50, 80);
 
-const across = (left: number, right: number) =>
-  new DOMRect(left, 0, right - left, 10);
+const across = (left: number, right: number) => new DOMRect(left, 0, right - left, 10);
 
 describe('util: toShownBox', () => {
   it.each([
@@ -39,11 +38,9 @@ describe('util: toShownBox', () => {
       left: 100,
       width: 50,
     },
-  ])(
-    'should run from $left, $width wide, when $name',
-    ({ clips, left, width }) => {
-      expect(toShownBox({ box: BOX, clips }).toJSON())
-        .toEqual(new DOMRect(left, 20, width, 80).toJSON());
-    },
-  );
+  ])('should run from $left, $width wide, when $name', ({ clips, left, width }) => {
+    expect(toShownBox({ box: BOX, clips }).toJSON()).toEqual(
+      new DOMRect(left, 20, width, 80).toJSON(),
+    );
+  });
 });

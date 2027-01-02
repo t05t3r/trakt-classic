@@ -18,11 +18,13 @@ export type RatingPopoverProps = {
   // Spread `props`, which already apply `gate`, on the slot's own button; `shown` is null while unrated
   // and nothing is previewed. `isOpen` lets a caller drop what only a closed trigger shows.
   trigger: Snippet<
-    [{
-      props: Record<string, unknown>;
-      shown: ShownRating | null;
-      isOpen: boolean;
-      gate: PlayGate;
-    }]
+    [
+      {
+        props: Record<string, unknown>;
+        shown: ShownRating | null;
+        isOpen: boolean;
+        gate: PlayGate;
+      },
+    ]
   >;
 };

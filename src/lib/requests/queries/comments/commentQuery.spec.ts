@@ -12,15 +12,14 @@ import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { commentQuery } from './commentQuery.ts';
 
-const readComment = () =>
-  readFetchedData(commentQuery({ id: REPLIED_COMMENT_ID }));
+const readComment = () => readFetchedData(commentQuery({ id: REPLIED_COMMENT_ID }));
 
 const pageStatus = () =>
   httpErrorStatus(() =>
     fetchPageQuery({
       queryClient: createQueryClient({ retryDelay: 0 }),
       query: commentQuery({ id: REPLIED_COMMENT_ID }),
-    })
+    }),
   );
 
 describe('commentQuery', () => {
@@ -44,8 +43,7 @@ describe('commentQuery', () => {
   });
 
   it('should cache two comments apart', () => {
-    expect(commentQuery({ id: 1 }).queryKey)
-      .not.toEqual(commentQuery({ id: 2 }).queryKey);
+    expect(commentQuery({ id: 1 }).queryKey).not.toEqual(commentQuery({ id: 2 }).queryKey);
   });
 
   it('should give the not-found page for a comment that is gone', async () => {

@@ -18,21 +18,18 @@ export function stubSettledImage({ src, state }: StubSettledImageProps): void {
     complete.mockRestore();
     naturalWidth.mockRestore();
   });
-  const ownNaturalWidth = Object.getOwnPropertyDescriptor(
-    prototype,
-    'naturalWidth',
-  );
-  const isAtSrc = (image: HTMLImageElement) =>
-    image.getAttribute('src') === src;
+  const ownNaturalWidth = Object.getOwnPropertyDescriptor(prototype, 'naturalWidth');
+  const isAtSrc = (image: HTMLImageElement) => image.getAttribute('src') === src;
 
-  const complete = vi.spyOn(prototype, 'complete', 'get').mockImplementation(
-    function (this: HTMLImageElement) {
-      return isAtSrc(this) || Boolean(ownComplete?.get?.call(this));
-    },
-  );
-  const naturalWidth = vi.spyOn(prototype, 'naturalWidth', 'get')
-    .mockImplementation(function (this: HTMLImageElement) {
-      if (!isAtSrc(this)) return Number(ownNaturalWidth?.get?.call(this));
-      return state === 'loaded' ? 1 : 0;
-    });
+  const complete = vi.spyOn(prototype, 'complete', 'get').mockImplementation(function (
+    this: HTMLImageElement,
+  ) {
+    return isAtSrc(this) || Boolean(ownComplete?.get?.call(this));
+  });
+  const naturalWidth = vi.spyOn(prototype, 'naturalWidth', 'get').mockImplementation(function (
+    this: HTMLImageElement,
+  ) {
+    if (!isAtSrc(this)) return Number(ownNaturalWidth?.get?.call(this));
+    return state === 'loaded' ? 1 : 0;
+  });
 }

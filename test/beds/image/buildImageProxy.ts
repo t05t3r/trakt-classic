@@ -5,9 +5,10 @@ import { IMAGE_ORIGIN } from '#mocks/data/images/IMAGE_ORIGIN.ts';
 
 type BuildImageProxyParams = { dir: string; imageOrigin?: string };
 
-export function buildImageProxy(
-  { dir, imageOrigin = IMAGE_ORIGIN }: BuildImageProxyParams,
-): ReturnType<typeof createImageProxy> {
+export function buildImageProxy({
+  dir,
+  imageOrigin = IMAGE_ORIGIN,
+}: BuildImageProxyParams): ReturnType<typeof createImageProxy> {
   return createImageProxy({
     userAgent: OAuthAppMappedMock.userAgent,
     imageOrigin,

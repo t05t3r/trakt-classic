@@ -1,9 +1,6 @@
 import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import type { ListEntry } from '#lib/features/lists/ListEntry.ts';
-import {
-  LIST_TYPES,
-  type ListDisplayType,
-} from '#lib/features/lists/LIST_TYPES.ts';
+import { LIST_TYPES, type ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
 import { useListEntries } from '#lib/features/lists/stores/_internal/useListEntries.ts';
 import type { ListParams } from '#lib/features/lists/stores/useListParams.ts';
 import { useWatchedCount } from '#lib/features/lists/stores/useWatchedCount.ts';
@@ -13,10 +10,7 @@ import { toListTypeSegment } from '#lib/features/lists/toListTypeSegment.ts';
 import { matchesItemTerm } from '#lib/features/media-card/matchesItemTerm.ts';
 import { toFavoriteCard } from '#lib/features/media-card/toFavoriteCard.ts';
 import { toFavoritedInput } from '#lib/features/media-card/toFavoritedInput.ts';
-import {
-  type ListItemCard,
-  toListItemCard,
-} from '#lib/features/media-card/toListItemCard.ts';
+import { type ListItemCard, toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import { isNarrowed } from '#lib/features/paging/isNarrowed.ts';
 import {
@@ -45,14 +39,7 @@ import { watchlistQuery } from '#lib/requests/queries/users/watchlistQuery.ts';
 import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
 import { LIST_PAGE_SIZE } from '#lib/utils/LIST_PAGE_SIZE.ts';
 import { sum } from '#lib/utils/number/sum.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-  of,
-  shareReplay,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable, of, shareReplay } from 'rxjs';
 
 export type ListItemsValues<T extends ListDisplayType> = Readonly<{
   sort: SortParam<string>;
@@ -65,9 +52,8 @@ export type ListItemsValues<T extends ListDisplayType> = Readonly<{
 
 export type ListItemsRow = PagedRow<ListEntry, ListItemCard>;
 
-type ListItemsReading =
-  & Omit<PagedReading<ListEntry, ListItemCard>, 'entries' | 'meta'>
-  & Readonly<{
+type ListItemsReading = Omit<PagedReading<ListEntry, ListItemCard>, 'entries' | 'meta'> &
+  Readonly<{
     // The runtime of a page's items, the hidden ones included, or of all a whole read's view shows.
     minutes: number | undefined;
     // The whole list's runtime: the API's total with no filter, or what a term or a Hide leaves.
@@ -99,20 +85,25 @@ type Arm = {
   watched: ListItems['watched'];
 };
 
-type ArmParams<E extends ListEntry, P> =
-  & Pick<UsePagedItemsParams<E, P, ListItemCard>, 'query' | 'params' | 'toCard'>
-  & { items: FilteredItems<E, ListItemCard> };
+type ArmParams<E extends ListEntry, P> = Pick<
+  UsePagedItemsParams<E, P, ListItemCard>,
+  'query' | 'params' | 'toCard'
+> & { items: FilteredItems<E, ListItemCard> };
 
-function useArm<E extends ListEntry, P>(
-  { query, params, toCard, items: { reading, whole } }: ArmParams<E, P>,
-): Arm {
+function useArm<E extends ListEntry, P>({
+  query,
+  params,
+  toCard,
+  items: { reading, whole },
+}: ArmParams<E, P>): Arm {
   return {
     reading,
     // Nothing subscribes to it while a filter is on, so it sends no request then.
     totalRuntime: useInfiniteQuery(query({ ...params, page: FIRST_PAGE })).pipe(
-      map(({ data, isPending }) =>
-        toPaginatedMeta(data?.pages.at(0)?.page)?.listTotalRuntime ??
-          (isPending ? undefined : null)
+      map(
+        ({ data, isPending }) =>
+          toPaginatedMeta(data?.pages.at(0)?.page)?.listTotalRuntime ??
+          (isPending ? undefined : null),
       ),
     ),
     watched: (count) =>
@@ -170,10 +161,13 @@ function useItemsArm({ values, paging, list }: ItemsArmParams): Arm {
   const read = {
     ...toView(values, paging),
     // A count read nothing subscribes to sends no request.
-    countRead: filter === undefined ? undefined : useSnapshotStatus(
-      listGenreCountQuery({ list, type, filter }),
-      { select: (entries) => entries.length, isEmpty: (count) => count === 0 },
-    ),
+    countRead:
+      filter === undefined
+        ? undefined
+        : useSnapshotStatus(listGenreCountQuery({ list, type, filter }), {
+            select: (entries) => entries.length,
+            isEmpty: (count) => count === 0,
+          }),
     matches: matchesItemTerm,
     toCard: toListItemCard,
     toCover: toListItemCover,
@@ -192,19 +186,14 @@ function useItemsArm({ values, paging, list }: ItemsArmParams): Arm {
 }
 
 // Shared with the Built-in row's fan, so its read keys the page's cache entry.
-export function toFavoritesReadParams(
-  values: ListItemsValues<ListDisplayType>,
-) {
+export function toFavoritesReadParams(values: ListItemsValues<ListDisplayType>) {
   const { favorites } = LIST_TYPES;
   const type = favorites.find((each) => each === values.type) ?? null;
 
   return { slug: 'me', ...toReadParams({ ...values, type }) };
 }
 
-function useFavoritesArm(
-  values: ListItemsValues<ListDisplayType>,
-  paging: Paging,
-): Arm {
+function useFavoritesArm(values: ListItemsValues<ListDisplayType>, paging: Paging): Arm {
   const read = {
     query: mediaFavoritesQuery,
     params: toFavoritesReadParams(values),
@@ -212,14 +201,12 @@ function useFavoritesArm(
   };
   // Page 1 holds every favourite. A Snapshot of its entry, which other views read too, would
   // hold a write's wait after this page is left.
-  const favorites = useInfiniteQuery(
-    read.query({ ...read.params, page: FIRST_PAGE }),
-  ).pipe(
+  const favorites = useInfiniteQuery(read.query({ ...read.params, page: FIRST_PAGE })).pipe(
     map((result) =>
       toSectionStatus({
         result,
         select: ({ pages }) => pages.at(0)?.entries ?? [],
-      })
+      }),
     ),
   );
 
@@ -255,9 +242,7 @@ type ReadingParams = Readonly<{
   total: number | null | undefined;
 }>;
 
-function toReading(
-  { paged, isFiltered, isSummed, total }: ReadingParams,
-): ListItemsReading {
+function toReading({ paged, isFiltered, isSummed, total }: ReadingParams): ListItemsReading {
   const { entries, meta: _, ...reading } = paged;
   const minutes = entries && sum(entries.map(toItemRuntime));
 
@@ -269,18 +254,21 @@ function toReading(
   };
 }
 
-export function useListItems(
-  { list, params, values, totalRuntime }: UseListItemsParams,
-): ListItems {
+export function useListItems({
+  list,
+  params,
+  values,
+  totalRuntime,
+}: UseListItemsParams): ListItems {
   const arm = useListArm({ list, params, values });
-  const isFiltered = values.type !== null || values.genre !== null ||
-    values.term !== '';
+  const isFiltered = values.type !== null || values.genre !== null || values.term !== '';
   const isSummed = isNarrowed(values);
   // The API's total is of the whole list, so any filter rules it out.
-  const total: Arm['totalRuntime'] = isFiltered || isSummed
-    ? of(null)
-    // Not known yet reads as none, so a List's summary never holds its stats back.
-    : totalRuntime?.pipe(map((minutes) => minutes ?? null)) ?? arm.totalRuntime;
+  const total: Arm['totalRuntime'] =
+    isFiltered || isSummed
+      ? of(null)
+      : // Not known yet reads as none, so a List's summary never holds its stats back.
+        (totalRuntime?.pipe(map((minutes) => minutes ?? null)) ?? arm.totalRuntime);
 
   return {
     reading: combineLatest([
@@ -288,9 +276,7 @@ export function useListItems(
       // An unchanged total would read the List again for nothing.
       total.pipe(distinctUntilChanged()),
     ]).pipe(
-      map(([paged, $total]) =>
-        toReading({ paged, isFiltered, isSummed, total: $total })
-      ),
+      map(([paged, $total]) => toReading({ paged, isFiltered, isSummed, total: $total })),
       shareReplay({ bufferSize: 1, refCount: true }),
     ),
     watched: arm.watched,

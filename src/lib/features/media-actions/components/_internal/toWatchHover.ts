@@ -25,9 +25,7 @@ export type WatchHoverContent =
 type WatchMinutesParams = { runtime: number | undefined; plays: number };
 
 // Trakt may give no runtime, and a line reading 0m would claim one.
-function toWatchMinutes(
-  { runtime, plays }: WatchMinutesParams,
-): number | undefined {
+function toWatchMinutes({ runtime, plays }: WatchMinutesParams): number | undefined {
   const minutes = nonNegativeFinite(runtime ?? NaN) * plays;
 
   return minutes > 0 ? minutes : undefined;
@@ -35,10 +33,7 @@ function toWatchMinutes(
 
 function toCollectionHover(
   target: Extract<QuickActionsTarget, { type: 'show' | 'season' }>,
-  { plays, watchedEpisodes }: Pick<
-    WatchHoverParams,
-    'plays' | 'watchedEpisodes'
-  >,
+  { plays, watchedEpisodes }: Pick<WatchHoverParams, 'plays' | 'watchedEpisodes'>,
 ): WatchHoverContent | undefined {
   if (!plays) return undefined;
 
@@ -54,9 +49,13 @@ function toCollectionHover(
 }
 
 // The history lags a write, so a played title with no counts yet has nothing to say.
-export function toWatchHover(
-  { target, isPlayed, playedAt, plays, watchedEpisodes }: WatchHoverParams,
-): WatchHoverContent | undefined {
+export function toWatchHover({
+  target,
+  isPlayed,
+  playedAt,
+  plays,
+  watchedEpisodes,
+}: WatchHoverParams): WatchHoverContent | undefined {
   // An unknown history may hold a Play, so the add is not on offer yet.
   if (isPlayed === undefined) return undefined;
   if (!isPlayed) {

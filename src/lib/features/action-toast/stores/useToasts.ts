@@ -30,7 +30,10 @@ const dismiss = (id: string) => {
 
 const startTimer = (id: string) => {
   clearTimer(id);
-  timers.set(id, setTimeout(() => dismiss(id), ACTION_TOAST_DURATION));
+  timers.set(
+    id,
+    setTimeout(() => dismiss(id), ACTION_TOAST_DURATION),
+  );
 };
 
 const notify = (message: string, tone: ToastTone = 'error') => {

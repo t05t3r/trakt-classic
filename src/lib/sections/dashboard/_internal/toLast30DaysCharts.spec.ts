@@ -34,13 +34,15 @@ function day(
   return { key, date, minutes: 0, episodes: NONE, movies: NONE, ...overrides };
 }
 
-function last30Days(
-  { days = [], genres = [], now = NOW }: {
-    days?: ReadonlyArray<Last30Day>;
-    genres?: ReadonlyArray<GenreShare>;
-    now?: Date;
-  },
-): Last30Days {
+function last30Days({
+  days = [],
+  genres = [],
+  now = NOW,
+}: {
+  days?: ReadonlyArray<Last30Day>;
+  genres?: ReadonlyArray<GenreShare>;
+  now?: Date;
+}): Last30Days {
   return {
     days,
     totals: { minutes: 0, episodes: NONE, movies: NONE },
@@ -54,23 +56,30 @@ describe('toLast30DaysCharts', () => {
     it("should keep each day's minutes and counts and link it to its history", () => {
       const date = new Date('2025-01-31T00:00:00.000Z');
       const data = last30Days({
-        days: [day({ key: '2025-01-31', date }, {
-          minutes: 171,
-          episodes: { distinct: 1, plays: 2 },
-          movies: { distinct: 1, plays: 1 },
-        })],
+        days: [
+          day(
+            { key: '2025-01-31', date },
+            {
+              minutes: 171,
+              episodes: { distinct: 1, plays: 2 },
+              movies: { distinct: 1, plays: 1 },
+            },
+          ),
+        ],
       });
 
       const { days } = toLast30DaysCharts({ data });
 
-      expect(days).toEqual([{
-        key: '2025-01-31',
-        date,
-        minutes: 171,
-        episodes: { distinct: 1, plays: 2 },
-        movies: { distinct: 1, plays: 1 },
-        href: '/users/me/history?start_at=2025-01-31&days=1',
-      }]);
+      expect(days).toEqual([
+        {
+          key: '2025-01-31',
+          date,
+          minutes: 171,
+          episodes: { distinct: 1, plays: 2 },
+          movies: { distinct: 1, plays: 1 },
+          href: '/users/me/history?start_at=2025-01-31&days=1',
+        },
+      ]);
     });
 
     it("should link a day to its local date's history east of UTC", () => {
@@ -122,19 +131,16 @@ describe('toLast30DaysCharts', () => {
           episodes: {
             distinct: 3,
             plays: 3,
-            href:
-              '/users/me/history/episodes?genres=science-fiction&start_at=2025-01-02',
+            href: '/users/me/history/episodes?genres=science-fiction&start_at=2025-01-02',
           },
           shows: {
             distinct: 1,
-            href:
-              '/users/me/history/shows?genres=science-fiction&start_at=2025-01-02',
+            href: '/users/me/history/shows?genres=science-fiction&start_at=2025-01-02',
           },
           movies: {
             distinct: 0,
             plays: 0,
-            href:
-              '/users/me/history/movies?genres=science-fiction&start_at=2025-01-02',
+            href: '/users/me/history/movies?genres=science-fiction&start_at=2025-01-02',
           },
         },
       ]);

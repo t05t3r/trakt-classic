@@ -11,19 +11,15 @@ type ShowSeasonsParams = {
   enabled?: boolean;
 } & ApiParams;
 
-const showSeasonsRequest = (
-  { fetch, slug }: ShowSeasonsParams,
-) =>
-  api({ fetch })
-    .shows
-    .seasons({
-      params: {
-        id: slug,
-      },
-      query: {
-        extended: 'full,images',
-      },
-    });
+const showSeasonsRequest = ({ fetch, slug }: ShowSeasonsParams) =>
+  api({ fetch }).shows.seasons({
+    params: {
+      id: slug,
+    },
+    query: {
+      extended: 'full,images',
+    },
+  });
 
 export const showSeasonsQuery = defineQuery({
   key: 'showSeasons',

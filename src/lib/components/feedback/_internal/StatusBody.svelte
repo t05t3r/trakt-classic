@@ -2,8 +2,7 @@
   import SectionError from '../SectionError.svelte';
   import type { StatusBodyProps } from './StatusBodyProps.ts';
 
-  const { status, empty, children, describedBy, fallback, pending }:
-    StatusBodyProps<T> = $props();
+  const { status, empty, children, describedBy, fallback, pending }: StatusBodyProps<T> = $props();
 </script>
 
 {#if status.kind === 'loading'}

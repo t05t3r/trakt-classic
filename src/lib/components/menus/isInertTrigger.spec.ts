@@ -7,15 +7,13 @@ describe('util: isInertTrigger', () => {
     expect(isInertTrigger(INERT_TRIGGER_PROPS)).toBe(true);
   });
 
-  it.each(
-    [
-      { ariaDisabled: 'true', inert: true },
-      { ariaDisabled: true, inert: true },
-      { ariaDisabled: 'false', inert: false },
-      { ariaDisabled: false, inert: false },
-      { ariaDisabled: undefined, inert: false },
-    ] as const,
-  )(
+  it.each([
+    { ariaDisabled: 'true', inert: true },
+    { ariaDisabled: true, inert: true },
+    { ariaDisabled: 'false', inert: false },
+    { ariaDisabled: false, inert: false },
+    { ariaDisabled: undefined, inert: false },
+  ] as const)(
     'should read aria-disabled $ariaDisabled as inert: $inert',
     ({ ariaDisabled, inert }) => {
       expect(isInertTrigger({ 'aria-disabled': ariaDisabled })).toBe(inert);

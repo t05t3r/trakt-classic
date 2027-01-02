@@ -44,9 +44,7 @@ async function renderCard(props: CardProps) {
 describe('component: CalendarCard', () => {
   beforeEach(() => setLayout('desktop'));
 
-  describeRowFade(({ isFaded }) =>
-    renderContainer({ entry: SILO_CALENDAR_EPISODE, isFaded })
-  );
+  describeRowFade(({ isFaded }) => renderContainer({ entry: SILO_CALENDAR_EPISODE, isFaded }));
 
   it("should tag an episode with its type, its air time and its show's network, in that order", async () => {
     const card = await renderCard({
@@ -54,11 +52,7 @@ describe('component: CalendarCard', () => {
       isFaded: false,
     });
 
-    expect(captionTags(card)).toEqual([
-      'Series Premiere',
-      '12:00',
-      'Apple TV+',
-    ]);
+    expect(captionTags(card)).toEqual(['Series Premiere', '12:00', 'Apple TV+']);
     expect(captionTagColors(card)).toEqual([null, 'accent', 'generic']);
   });
 
@@ -133,9 +127,7 @@ describe('component: CalendarCard', () => {
       isFaded: false,
     });
 
-    expect(card.querySelector('.trakt-fanart-card'))
-      .toHaveAttribute('data-variant', 'logo');
-    expect(card.querySelector('a.fanart-link .media-logo img'))
-      .toHaveAttribute('src', SILO_LOGO);
+    expect(card.querySelector('.trakt-fanart-card')).toHaveAttribute('data-variant', 'logo');
+    expect(card.querySelector('a.fanart-link .media-logo img')).toHaveAttribute('src', SILO_LOGO);
   });
 });

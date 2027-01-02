@@ -16,16 +16,11 @@ describe('store: useStoredToggle', () => {
     expect(await readKnown(useStoredToggle(KEY).isOn)).toBe(true);
   });
 
-  it.each(['1', '"true"', '{}'])(
-    'should start off when %s is stored',
-    async (stored) => {
-      safeLocalStorage.setItem(KEY, stored);
+  it.each(['1', '"true"', '{}'])('should start off when %s is stored', async (stored) => {
+    safeLocalStorage.setItem(KEY, stored);
 
-      expect(await readKnown(useStoredToggle(KEY).isOn)).toBe(
-        false,
-      );
-    },
-  );
+    expect(await readKnown(useStoredToggle(KEY).isOn)).toBe(false);
+  });
 
   it('should emit the toggled state', async () => {
     const store = useStoredToggle(KEY);
@@ -51,7 +46,6 @@ describe('store: useStoredToggle', () => {
   it('should keep each key apart', async () => {
     useStoredToggle(KEY).toggle();
 
-    expect(await readKnown(useStoredToggle('trakt-other').isOn))
-      .toBe(false);
+    expect(await readKnown(useStoredToggle('trakt-other').isOn)).toBe(false);
   });
 });

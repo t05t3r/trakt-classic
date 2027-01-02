@@ -21,11 +21,7 @@
 </script>
 
 <div class="trakt-profile-menu">
-  <NavMenu
-    {label}
-    items={profileMenuItems}
-    slug={$profile?.slug}
-  >
+  <NavMenu {label} items={profileMenuItems} slug={$profile?.slug}>
     {#snippet trigger()}
       <span class="profile-trigger">
         {#if $profile}
@@ -33,16 +29,10 @@
             {$profile.username}
           </span>
         {/if}
-        <span
-          class="profile-avatar"
-          data-tier={$profile?.isVip ? 'vip' : 'regular'}
-        >
+        <span class="profile-avatar" data-tier={$profile?.isVip ? 'vip' : 'regular'}>
           <LazyImage src={$profile?.avatar.url} alt="" kind="avatar" />
         </span>
-        <IconChevronDown
-          class="profile-chevron trakt-icon-expander"
-          aria-hidden="true"
-        />
+        <IconChevronDown class="profile-chevron trakt-icon-expander" aria-hidden="true" />
       </span>
     {/snippet}
 

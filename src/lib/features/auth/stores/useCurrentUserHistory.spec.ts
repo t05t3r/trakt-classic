@@ -30,12 +30,8 @@ describe('store: useCurrentUserHistory', () => {
       const ready = await nextOf(historyStatus, 'ready');
 
       expect(kinds).toEqual(['loading', 'ready']);
-      expect([...ready.data.movies.keys()]).toEqual(
-        WatchedMoviesMappedMock.map(({ id }) => id),
-      );
-      expect([...ready.data.shows.keys()]).toEqual(
-        WatchedShowsMappedMock.map(({ id }) => id),
-      );
+      expect([...ready.data.movies.keys()]).toEqual(WatchedMoviesMappedMock.map(({ id }) => id));
+      expect([...ready.data.shows.keys()]).toEqual(WatchedShowsMappedMock.map(({ id }) => id));
     });
 
     it('should hold the known history while a watch refetches it', async () => {

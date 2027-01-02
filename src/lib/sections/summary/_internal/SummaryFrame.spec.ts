@@ -86,14 +86,11 @@ describe('component: SummaryFrame', () => {
     it('should follow the overview with the people, the comments, then the lists', async () => {
       const { container } = renderFrame();
 
-      expect(await screen.findByRole('link', { name: 'People' }))
-        .toHaveAttribute('href', '#people');
-      expect(sectionIds(container)).toEqual([
-        'overview',
-        'people',
-        'comments',
-        'lists',
-      ]);
+      expect(await screen.findByRole('link', { name: 'People' })).toHaveAttribute(
+        'href',
+        '#people',
+      );
+      expect(sectionIds(container)).toEqual(['overview', 'people', 'comments', 'lists']);
     });
 
     // Given in reverse, so only the anchors can put them in page order.
@@ -115,8 +112,10 @@ describe('component: SummaryFrame', () => {
         ],
       });
 
-      expect(await screen.findByRole('link', { name: 'Seasons' }))
-        .toHaveAttribute('href', '#seasons');
+      expect(await screen.findByRole('link', { name: 'Seasons' })).toHaveAttribute(
+        'href',
+        '#seasons',
+      );
       expect(sectionIds(container)).toEqual([
         'overview',
         'recent-episodes',
@@ -130,34 +129,37 @@ describe('component: SummaryFrame', () => {
     it('should count the comments and the lists of every type in the sidebar, the lists linked to the page of every type too', async () => {
       renderFrame({ lists: { ...FRAME.lists, count: 875 } });
 
-      expect(await screen.findByRole('link', { name: '68 Comments' }))
-        .toHaveAttribute('href', '#comments');
-      expect(screen.getByRole('link', { name: '875 Lists' }))
-        .toHaveAttribute('href', '#lists');
-      expect(screen.getByRole('link', { name: 'See all lists' }))
-        .toHaveAttribute('href', '/movies/heretic-2024/lists/all');
+      expect(await screen.findByRole('link', { name: '68 Comments' })).toHaveAttribute(
+        'href',
+        '#comments',
+      );
+      expect(screen.getByRole('link', { name: '875 Lists' })).toHaveAttribute('href', '#lists');
+      expect(screen.getByRole('link', { name: 'See all lists' })).toHaveAttribute(
+        'href',
+        '/movies/heretic-2024/lists/all',
+      );
     });
 
     it("should name the lists entry Lists, with no count, until the lists' count is known", async () => {
       renderFrame();
 
-      expect(await screen.findByRole('link', { name: 'Lists' }))
-        .toHaveAttribute('href', '#lists');
+      expect(await screen.findByRole('link', { name: 'Lists' })).toHaveAttribute('href', '#lists');
       expect(screen.queryByRole('link', { name: '14,650 Lists' })).toBeNull();
     });
 
     it('should count a single list in the singular', async () => {
       renderFrame({ lists: { ...FRAME.lists, count: 1 } });
 
-      expect(await screen.findByRole('link', { name: '1 List' }))
-        .toHaveAttribute('href', '#lists');
+      expect(await screen.findByRole('link', { name: '1 List' })).toHaveAttribute('href', '#lists');
     });
 
     it('should count a single comment in the singular', async () => {
       renderFrame({ stats: { ...MovieHereticStatsMappedMock, comments: 1 } });
 
-      expect(await screen.findByRole('link', { name: '1 Comment' }))
-        .toHaveAttribute('href', '#comments');
+      expect(await screen.findByRole('link', { name: '1 Comment' })).toHaveAttribute(
+        'href',
+        '#comments',
+      );
     });
 
     it('should show the lists of the default type under #lists', async () => {
@@ -174,9 +176,7 @@ describe('component: SummaryFrame', () => {
       const names = await within(block).findAllByRole('heading', { level: 3 });
 
       expect(block.closest('section#lists')).not.toBeNull();
-      expect(names.map(({ textContent }) => textContent?.trim())).toEqual([
-        'Official list',
-      ]);
+      expect(names.map(({ textContent }) => textContent?.trim())).toEqual(['Official list']);
     });
 
     it('should drop the lists block and its sidebar entry when no list holds the title', async () => {
@@ -187,13 +187,14 @@ describe('component: SummaryFrame', () => {
         },
       });
 
-      expect(await screen.findByRole('link', { name: 'People' }))
-        .toHaveAttribute('href', '#people');
+      expect(await screen.findByRole('link', { name: 'People' })).toHaveAttribute(
+        'href',
+        '#people',
+      );
       expect(sectionIds(container)).toEqual(['overview', 'people', 'comments']);
       expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull();
       expect(screen.queryByRole('link', { name: 'See all lists' })).toBeNull();
-      expect(screen.queryByRole('region', { name: 'Popular Lists' }))
-        .toBeNull();
+      expect(screen.queryByRole('region', { name: 'Popular Lists' })).toBeNull();
     });
   });
 
@@ -209,8 +210,7 @@ describe('component: SummaryFrame', () => {
       await screen.findByRole('link', { name: 'Overview' });
 
       expect(container.querySelector('#overview')).not.toBeNull();
-      expect(container.querySelector('#overview .trakt-clamped-text'))
-        .toBeNull();
+      expect(container.querySelector('#overview .trakt-clamped-text')).toBeNull();
     });
   });
 
@@ -240,8 +240,10 @@ describe('component: SummaryFrame', () => {
     ])('should link neither while $name', async ({ people }) => {
       renderFrame({ people });
 
-      expect(await screen.findByRole('link', { name: 'People' }))
-        .toHaveAttribute('href', '#people');
+      expect(await screen.findByRole('link', { name: 'People' })).toHaveAttribute(
+        'href',
+        '#people',
+      );
       expect(screen.queryByRole('link', { name: 'All people' })).toBeNull();
     });
 
@@ -253,11 +255,10 @@ describe('component: SummaryFrame', () => {
         comments: { status: EMPTY_STATUS, target: SILO_SEASON_ADDRESS },
       });
 
-      expect(await screen.findByRole('link', { name: 'Rebecca Ferguson' }))
-        .toHaveAttribute(
-          'href',
-          '/people/rebecca-ferguson?show=180770&department=acting',
-        );
+      expect(await screen.findByRole('link', { name: 'Rebecca Ferguson' })).toHaveAttribute(
+        'href',
+        '/people/rebecca-ferguson?show=180770&department=acting',
+      );
       expect(hrefsOf('All people')).toEqual([
         '/shows/silo/seasons/1/people',
         '/shows/silo/seasons/1/people',
@@ -276,8 +277,7 @@ describe('component: SummaryFrame', () => {
         people: READY,
       });
 
-      expect(screen.getByRole('list', { name: 'Actors: Cast' }).scrollLeft)
-        .toBe(0);
+      expect(screen.getByRole('list', { name: 'Actors: Cast' }).scrollLeft).toBe(0);
     });
   });
 
@@ -303,12 +303,11 @@ describe('component: SummaryFrame', () => {
       renderComments(status);
       await block();
 
-      expect(
-        screen.queryByRole('link', { name: /^(All|See all) .*comments?$/ }),
-      )
-        .toBeNull();
-      expect(screen.getByRole('link', { name: '68 Comments' }))
-        .toHaveAttribute('href', '#comments');
+      expect(screen.queryByRole('link', { name: /^(All|See all) .*comments?$/ })).toBeNull();
+      expect(screen.getByRole('link', { name: '68 Comments' })).toHaveAttribute(
+        'href',
+        '#comments',
+      );
     });
 
     it.each([
@@ -322,18 +321,15 @@ describe('component: SummaryFrame', () => {
         search: '?language=all',
         text: 'No comments yet.',
       },
-    ])(
-      'should show both, with no language, while $name',
-      async ({ search, text }) => {
-        openAt(`${MOVIE_PATH}${search}`);
-        recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
-        renderComments(READY);
+    ])('should show both, with no language, while $name', async ({ search, text }) => {
+      openAt(`${MOVIE_PATH}${search}`);
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
+      renderComments(READY);
 
-        await within(await block()).findByText(text);
+      await within(await block()).findByText(text);
 
-        await expectBothLinks();
-      },
-    );
+      await expectBothLinks();
+    });
 
     it('should show both after the comments have failed', async () => {
       openAt(MOVIE_PATH);
@@ -383,10 +379,11 @@ describe('component: SummaryFrame', () => {
 
       await screen.findByRole('link', { name: 'People' });
 
-      expect(container.querySelector('.hero-mobile-poster a'))
-        .toHaveAttribute('href', '/shows/silo');
-      expect(container.querySelector('a.sidebar-poster'))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(container.querySelector('.hero-mobile-poster a')).toHaveAttribute(
+        'href',
+        '/shows/silo',
+      );
+      expect(container.querySelector('a.sidebar-poster')).toHaveAttribute('href', '/shows/silo');
     });
 
     it('should name both poster links while the placeholder shows', async () => {
@@ -400,10 +397,10 @@ describe('component: SummaryFrame', () => {
 
       await screen.findByRole('link', { name: 'People' });
 
-      expect(container.querySelector('.hero-mobile-poster a'))
-        .toHaveAccessibleName('"Heretic" poster');
-      expect(container.querySelector('a.sidebar-poster'))
-        .toHaveAccessibleName('"Heretic" poster');
+      expect(container.querySelector('.hero-mobile-poster a')).toHaveAccessibleName(
+        '"Heretic" poster',
+      );
+      expect(container.querySelector('a.sidebar-poster')).toHaveAccessibleName('"Heretic" poster');
     });
 
     it('should name both posters and their links plain Poster when the title is empty', async () => {
@@ -422,20 +419,21 @@ describe('component: SummaryFrame', () => {
 
       await screen.findByRole('link', { name: 'People' });
 
-      expect(container.querySelector('.sidebar-poster img.image'))
-        .toHaveAttribute('loading', 'eager');
-      expect(container.querySelector('.hero-mobile-poster img.image'))
-        .toHaveAttribute('loading', 'lazy');
+      expect(container.querySelector('.sidebar-poster img.image')).toHaveAttribute(
+        'loading',
+        'eager',
+      );
+      expect(container.querySelector('.hero-mobile-poster img.image')).toHaveAttribute(
+        'loading',
+        'lazy',
+      );
     });
 
     it("should rate the page's Target in both poster corners", async () => {
       renderFrame();
 
       await waitFor(() =>
-        expect(ratingCornerNames()).toEqual([
-          'Your rating: 10',
-          'Your rating: 10',
-        ])
+        expect(ratingCornerNames()).toEqual(['Your rating: 10', 'Your rating: 10']),
       );
     });
 
@@ -452,19 +450,14 @@ describe('component: SummaryFrame', () => {
 
     await screen.findByRole('link', { name: 'People' });
 
-    expect(container.querySelector('.trakt-summary-hero'))
-      .toHaveClass('has-ratings');
-    expect(container.querySelector('#info-wrapper'))
-      .not.toHaveClass('has-band');
-    expect(screen.getByRole('link', { name: 'Lists' }))
-      .toHaveAttribute('href', '#lists');
+    expect(container.querySelector('.trakt-summary-hero')).toHaveClass('has-ratings');
+    expect(container.querySelector('#info-wrapper')).not.toHaveClass('has-band');
+    expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute('href', '#lists');
   });
 
   it('should follow one progress in the history button and the comments', async () => {
     openAt('/shows/silo');
-    recordSearches(`${SILO_COMMENTS_URL}/likes`, [
-      commentResponse({ id: 1, variant: 'spoiler' }),
-    ]);
+    recordSearches(`${SILO_COMMENTS_URL}/likes`, [commentResponse({ id: 1, variant: 'spoiler' })]);
     renderFrame({
       media: SILO_ACTIONS_TARGET,
       progress: COMPLETE_PROGRESS,
@@ -476,8 +469,7 @@ describe('component: SummaryFrame', () => {
 
     const card = await screen.findByRole('article');
 
-    expect(await screen.findByRole('button', { name: /^100% watched/ }))
-      .toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^100% watched/ })).toBeInTheDocument();
     expect(card.querySelector('.spoiler-content')).not.toHaveAttribute('inert');
   });
 
@@ -502,8 +494,7 @@ describe('component: SummaryFrame', () => {
       await screen.findByRole('link', { name: 'People' });
       await waitNegativeClaim();
 
-      expect(screen.queryByRole('region', { name: /^If you like/ }))
-        .toBeNull();
+      expect(screen.queryByRole('region', { name: /^If you like/ })).toBeNull();
     });
   });
 });

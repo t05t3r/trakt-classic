@@ -7,8 +7,7 @@ type DateFieldClose = { name: string; close: () => Promise<unknown> };
 export const DATE_FIELD_CLOSES: ReadonlyArray<DateFieldClose> = [
   {
     name: 'Cancel',
-    close: () =>
-      userEvent.click(screen.getByRole('button', { name: 'Cancel' })),
+    close: () => userEvent.click(screen.getByRole('button', { name: 'Cancel' })),
   },
   { name: 'Escape', close: () => userEvent.keyboard('{Escape}') },
   {

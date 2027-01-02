@@ -29,8 +29,10 @@ describe('store: useRecentSearches', () => {
 
   it('should keep the last five searches', async () => {
     const { recent, add } = await renderRecent();
-    const searches = ['1', '2', '3', '4', '5', '6']
-      .map((term): RecentSearch => ({ term, type: 'media' }));
+    const searches = ['1', '2', '3', '4', '5', '6'].map((term): RecentSearch => ({
+      term,
+      type: 'media',
+    }));
 
     searches.forEach(add);
 
@@ -44,10 +46,7 @@ describe('store: useRecentSearches', () => {
     add(HERETIC);
     add({ term: ' SILO ', type: 'shows' });
 
-    expect(await readKnown(recent)).toEqual([
-      { term: 'SILO', type: 'shows' },
-      HERETIC,
-    ]);
+    expect(await readKnown(recent)).toEqual([{ term: 'SILO', type: 'shows' }, HERETIC]);
   });
 
   it('should keep one term under two types as two searches', async () => {
@@ -76,8 +75,7 @@ describe('store: useRecentSearches', () => {
 
     remove({ term: ' Silo ', type: 'shows' });
 
-    expect(await readKnown(recent))
-      .toEqual([HERETIC, { ...SILO, type: 'media' }]);
+    expect(await readKnown(recent)).toEqual([HERETIC, { ...SILO, type: 'media' }]);
   });
 
   it('should restore the searches in a new store, as after a reload', async () => {
@@ -101,8 +99,7 @@ describe('store: useRecentSearches', () => {
 
     otherTab.add(DEVS_SEARCH);
     tab.remove(SILO);
-    expect(await readKnown(tab.recent))
-      .toEqual([DEVS_SEARCH, HERETIC]);
+    expect(await readKnown(tab.recent)).toEqual([DEVS_SEARCH, HERETIC]);
   });
 
   it.each([
@@ -110,24 +107,18 @@ describe('store: useRecentSearches', () => {
     ['no list', '{}'],
     ['a list with one bad search', JSON.stringify([SILO, { term: 'silo' }])],
     ['an unknown type', JSON.stringify([{ ...SILO, type: 'episodes' }])],
-  ])(
-    'should read %s as empty and replace it on the next add',
-    async (_, stored) => {
-      safeLocalStorage.setItem('trakt-recent-searches', stored);
-      const { recent, add } = await renderRecent();
-      const seen = collectStates(recent);
+  ])('should read %s as empty and replace it on the next add', async (_, stored) => {
+    safeLocalStorage.setItem('trakt-recent-searches', stored);
+    const { recent, add } = await renderRecent();
+    const seen = collectStates(recent);
 
-      add(HERETIC);
+    add(HERETIC);
 
-      expect(seen).toEqual([[], [HERETIC]]);
-    },
-  );
+    expect(seen).toEqual([[], [HERETIC]]);
+  });
 
   it('should share one instance between two callers under one provider scope', async () => {
-    const [first, second] = await renderStore(() => [
-      useRecentSearches(),
-      useRecentSearches(),
-    ]);
+    const [first, second] = await renderStore(() => [useRecentSearches(), useRecentSearches()]);
     const seen = collectStates(second.recent);
 
     first.add(SILO);

@@ -11,18 +11,30 @@
 
 <!-- Whitespace between these nodes would render as text, so each value stays on one line. -->
 {#snippet primary(entry: StatsValue)}
-  {#if 'minutes' in entry}<HumanizedMinutes minutes={entry.minutes} />{:else if entry.href}<a class="stats-link" href={entry.href}>{entry.text}</a>{:else}{entry.text}{/if}
+  {#if 'minutes' in entry}
+    <HumanizedMinutes minutes={entry.minutes} />
+  {:else if entry.href}
+    <a class="stats-link" href={entry.href}>{entry.text}</a>
+  {:else}
+    {entry.text}
+  {/if}
 {/snippet}
 
 {#snippet value(entry: StatsValue)}
-  {#if entry.alt}{@render primary(entry)} <span class="stats-alt">{entry.alt}</span>{:else}{@render primary(entry)}{/if}
+  {#if entry.alt}
+    {@render primary(entry)} <span class="stats-alt">{entry.alt}</span>
+  {:else}
+    {@render primary(entry)}
+  {/if}
 {/snippet}
 
 {#if shown.length > 0}
   <ul class="trakt-additional-stats" role="list">
     {#each shown as row (row.key)}
       <li class="stats-row">
-        <span class="stats-label">{row.label}</span>{#each row.values as entry, index (entry.key)}{index > 0 ? m.text_stats_value_separator() : ''}{@render value(entry)}{/each}
+        <span class="stats-label">{row.label}</span>{#each row.values as entry, index (entry.key)}
+          {index > 0 ? m.text_stats_value_separator() : ''}{@render value(entry)}
+        {/each}
       </li>
     {/each}
   </ul>

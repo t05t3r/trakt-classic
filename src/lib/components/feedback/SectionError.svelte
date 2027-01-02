@@ -9,9 +9,7 @@
 
 <EmptyState>
   <span role="alert">
-    {status.isRateLimited
-      ? m.error_text_section_rate_limited()
-      : m.error_text_section_load()}
+    {status.isRateLimited ? m.error_text_section_rate_limited() : m.error_text_section_load()}
   </span>
   <button
     type="button"

@@ -42,20 +42,12 @@ async function renderCounts() {
       createTestBedQuery(showSeasonStatsQuery(SILO_SEASON_ADDRESS)),
       createTestBedQuery(episodeStatsQuery(SILO_EPISODE_ADDRESS)),
       createTestBedQuery(showSeasonEpisodesQuery(SILO_SEASON_PARAMS)),
-      createTestBedQuery(
-        showSeasonEpisodesQuery({ ...SILO_SEASON_PARAMS, season: 2 }),
-      ),
-      createTestBedQuery(
-        showSeasonEpisodesQuery({ slug: 'devs', season: 1 }),
-      ),
+      createTestBedQuery(showSeasonEpisodesQuery({ ...SILO_SEASON_PARAMS, season: 2 })),
+      createTestBedQuery(showSeasonEpisodesQuery({ slug: 'devs', season: 1 })),
     ],
   }));
   counts.forEach((query) => collectStates<unknown>(query));
-  await Promise.all(
-    counts.map((query) =>
-      waitForSuccess<{ readonly isSuccess: boolean }>(query)
-    ),
-  );
+  await Promise.all(counts.map((query) => waitForSuccess<{ readonly isSuccess: boolean }>(query)));
 
   return (args: Parameters<typeof remove>[0]) =>
     captureRequests(async () => {
@@ -84,10 +76,7 @@ describe('store: useCommentDelete', () => {
     {
       title: SILO_EPISODE_ADDRESS,
       name: 'an episode',
-      reads: [
-        'GET /shows/silo/seasons/1/episodes/1/stats',
-        'GET /shows/silo/seasons/1',
-      ],
+      reads: ['GET /shows/silo/seasons/1/episodes/1/stats', 'GET /shows/silo/seasons/1'],
     },
   ])(
     "should read again only what counts the comments of $name, after a top comment's delete",
@@ -104,22 +93,17 @@ describe('store: useCommentDelete', () => {
   it.each<{ title: TitleAddress; name: string }>([
     { title: HERETIC_ADDRESS, name: 'a movie' },
     { title: SILO_EPISODE_ADDRESS, name: 'an episode' },
-  ])(
-    "should read no count again after a reply's delete on $name",
-    async ({ title }) => {
-      const requestsOf = await renderCounts();
+  ])("should read no count again after a reply's delete on $name", async ({ title }) => {
+    const requestsOf = await renderCounts();
 
-      expect(await requestsOf({ comment: REPLY, title }))
-        .toEqual(['DELETE /comments/2/']);
-    },
-  );
+    expect(await requestsOf({ comment: REPLY, title })).toEqual(['DELETE /comments/2/']);
+  });
 
   it("should read the title's comments again only when they are next shown, after a top comment's delete", async () => {
     const { remove, waitForLateRequests, reads, readsWhenShownAgain } =
       await renderShownComments(useCommentDelete);
 
-    expect(await remove({ comment: TOP_COMMENT, title: HERETIC_ADDRESS }))
-      .toBe(true);
+    expect(await remove({ comment: TOP_COMMENT, title: HERETIC_ADDRESS })).toBe(true);
     await waitForLateRequests();
     expect(reads).toHaveLength(1);
 
@@ -127,12 +111,10 @@ describe('store: useCommentDelete', () => {
   });
 
   it('should have the comments read again already while the stats are still read', async () => {
-    const { remove, stats, reads, showAgain } = await renderShownComments(
-      () => ({
-        ...useCommentDelete(),
-        stats: createTestBedQuery(movieStatsQuery(HERETIC_ADDRESS)),
-      }),
-    );
+    const { remove, stats, reads, showAgain } = await renderShownComments(() => ({
+      ...useCommentDelete(),
+      stats: createTestBedQuery(movieStatsQuery(HERETIC_ADDRESS)),
+    }));
     collectStates(stats);
     await waitForSuccess(stats);
     const { requested, release } = holdRequest({
@@ -152,19 +134,14 @@ describe('store: useCommentDelete', () => {
   it.each([
     { name: "a reply's delete", comment: REPLY, status: 204 },
     { name: 'a delete that failed', comment: TOP_COMMENT, status: 409 },
-  ])(
-    "should keep the title's comments as read after $name",
-    async ({ comment, status }) => {
-      holdCommentDelete(status).release();
-      const { remove, readsWhenShownAgain } = await renderShownComments(
-        useCommentDelete,
-      );
+  ])("should keep the title's comments as read after $name", async ({ comment, status }) => {
+    holdCommentDelete(status).release();
+    const { remove, readsWhenShownAgain } = await renderShownComments(useCommentDelete);
 
-      await remove({ comment, title: HERETIC_ADDRESS });
+    await remove({ comment, title: HERETIC_ADDRESS });
 
-      expect(await readsWhenShownAgain()).toBe(1);
-    },
-  );
+    expect(await readsWhenShownAgain()).toBe(1);
+  });
 
   it.each([
     {
@@ -172,18 +149,14 @@ describe('store: useCommentDelete', () => {
       words: "Comments older than two weeks with replies can't be deleted.",
     },
     { status: 500, words: FAILED_WRITE_TOAST },
-  ])(
-    'should say why a delete answered with a $status failed',
-    async ({ status, words }) => {
-      holdCommentDelete(status).release();
-      const { remove } = await renderStore(useCommentDelete);
+  ])('should say why a delete answered with a $status failed', async ({ status, words }) => {
+    holdCommentDelete(status).release();
+    const { remove } = await renderStore(useCommentDelete);
 
-      expect(await remove({ comment: TOP_COMMENT, title: HERETIC_ADDRESS }))
-        .toBe(false);
+    expect(await remove({ comment: TOP_COMMENT, title: HERETIC_ADDRESS })).toBe(false);
 
-      expect(await toastMessages()).toEqual([words]);
-    },
-  );
+    expect(await toastMessages()).toEqual([words]);
+  });
 
   it('should send one delete for two presses', async () => {
     const { requested, release } = holdCommentDelete();

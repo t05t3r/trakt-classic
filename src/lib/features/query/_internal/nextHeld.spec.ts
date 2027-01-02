@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  type Held,
-  nextHeld,
-  type PagedQuery,
-  type WhileUnsettled,
-} from './nextHeld.ts';
+import { type Held, nextHeld, type PagedQuery, type WhileUnsettled } from './nextHeld.ts';
 
 const page = (entries: number[], current: number) => ({
   entries,
@@ -70,25 +65,23 @@ function readAll(
   );
 }
 
-const pagesOf = (helds: ReadonlyArray<Held<number>>) =>
-  helds.map((held) => held.pages);
+const pagesOf = (helds: ReadonlyArray<Held<number>>) => helds.map((held) => held.pages);
 
-const isFailedOf = (helds: ReadonlyArray<Held<number>>) =>
-  helds.map((held) => held.isFailed);
+const isFailedOf = (helds: ReadonlyArray<Held<number>>) => helds.map((held) => held.isFailed);
 
 describe('nextHeld', () => {
   it('should read a query with no data as not known', () => {
-    expect(pagesOf(readAll([{ query: LOADING, count: 0 }]))).toEqual([
-      undefined,
-    ]);
+    expect(pagesOf(readAll([{ query: LOADING, count: 0 }]))).toEqual([undefined]);
   });
 
   it('should read a settled query as its entries over every page', () => {
     expect(
-      pagesOf(readAll([
-        { query: LOADING, count: 0 },
-        { query: ALL_PAGES, count: 2 },
-      ])),
+      pagesOf(
+        readAll([
+          { query: LOADING, count: 0 },
+          { query: ALL_PAGES, count: 2 },
+        ]),
+      ),
     ).toEqual([undefined, [1, 2, 3]]);
   });
 
@@ -102,16 +95,23 @@ describe('nextHeld', () => {
 
     expect(helds.at(1)).toBe(helds.at(0));
     expect(helds.at(2)).toBe(helds.at(0));
-    expect(pagesOf(helds)).toEqual([[1, 2], [1, 2], [1, 2], [1, 2, 3]]);
+    expect(pagesOf(helds)).toEqual([
+      [1, 2],
+      [1, 2],
+      [1, 2],
+      [1, 2, 3],
+    ]);
   });
 
   it('should stay not known while the first pages arrive', () => {
     expect(
-      pagesOf(readAll([
-        { query: LOADING, count: 0 },
-        { query: NEXT_PAGE_DUE, count: 1 },
-        { query: FETCHING_NEXT_PAGE, count: 1 },
-      ])),
+      pagesOf(
+        readAll([
+          { query: LOADING, count: 0 },
+          { query: NEXT_PAGE_DUE, count: 1 },
+          { query: FETCHING_NEXT_PAGE, count: 1 },
+        ]),
+      ),
     ).toEqual([undefined, undefined, undefined]);
   });
 
@@ -128,47 +128,63 @@ describe('nextHeld', () => {
 
   it('should drop the settled entries when the data goes away', () => {
     expect(
-      pagesOf(readAll([
-        { query: SETTLED, count: 1 },
-        { query: LOADING, count: 1 },
-      ])),
+      pagesOf(
+        readAll([
+          { query: SETTLED, count: 1 },
+          { query: LOADING, count: 1 },
+        ]),
+      ),
     ).toEqual([[1, 2], undefined]);
   });
 
   describe('when a further page fails', () => {
     it('should settle on the pages it has', () => {
       expect(
-        pagesOf(readAll([
-          { query: LOADING, count: 0 },
-          { query: NEXT_PAGE_FAILED, count: 1 },
-        ])),
+        pagesOf(
+          readAll([
+            { query: LOADING, count: 0 },
+            { query: NEXT_PAGE_FAILED, count: 1 },
+          ]),
+        ),
       ).toEqual([undefined, [1, 2]]);
     });
 
     it('should read as not known when asked for unknown while unsettled', () => {
       expect(
-        pagesOf(readAll([
-          { query: SETTLED, count: 1 },
-          { query: NEXT_PAGE_FAILED, count: 1 },
-        ], 'unknown')),
+        pagesOf(
+          readAll(
+            [
+              { query: SETTLED, count: 1 },
+              { query: NEXT_PAGE_FAILED, count: 1 },
+            ],
+            'unknown',
+          ),
+        ),
       ).toEqual([[1, 2], undefined]);
     });
 
     it('should not mark the read as failed when asked for unknown while unsettled', () => {
       expect(
-        isFailedOf(readAll([
-          { query: LOADING, count: 0 },
-          { query: NEXT_PAGE_FAILED, count: 1 },
-        ], 'unknown')),
+        isFailedOf(
+          readAll(
+            [
+              { query: LOADING, count: 0 },
+              { query: NEXT_PAGE_FAILED, count: 1 },
+            ],
+            'unknown',
+          ),
+        ),
       ).toEqual([false, false]);
     });
 
     it('should mark the pages it has as failed', () => {
       expect(
-        isFailedOf(readAll([
-          { query: LOADING, count: 0 },
-          { query: NEXT_PAGE_FAILED, count: 1 },
-        ])),
+        isFailedOf(
+          readAll([
+            { query: LOADING, count: 0 },
+            { query: NEXT_PAGE_FAILED, count: 1 },
+          ]),
+        ),
       ).toEqual([false, true]);
     });
 
@@ -184,11 +200,13 @@ describe('nextHeld', () => {
 
     it('should clear the mark once a read settles', () => {
       expect(
-        isFailedOf(readAll([
-          { query: NEXT_PAGE_FAILED, count: 1 },
-          { query: RETRYING, count: 1 },
-          { query: ALL_PAGES, count: 2 },
-        ])),
+        isFailedOf(
+          readAll([
+            { query: NEXT_PAGE_FAILED, count: 1 },
+            { query: RETRYING, count: 1 },
+            { query: ALL_PAGES, count: 2 },
+          ]),
+        ),
       ).toEqual([true, true, false]);
     });
   });
@@ -205,10 +223,15 @@ describe('nextHeld', () => {
 
     it('should read as not known when asked for unknown while unsettled', () => {
       expect(
-        pagesOf(readAll([
-          { query: SETTLED, count: 1 },
-          { query: REFETCH_FAILED, count: 1 },
-        ], 'unknown')),
+        pagesOf(
+          readAll(
+            [
+              { query: SETTLED, count: 1 },
+              { query: REFETCH_FAILED, count: 1 },
+            ],
+            'unknown',
+          ),
+        ),
       ).toEqual([[1, 2], undefined]);
     });
   });
@@ -216,22 +239,32 @@ describe('nextHeld', () => {
   describe('when asked for unknown while unsettled', () => {
     it('should read as not known while a loaded page refetches', () => {
       expect(
-        pagesOf(readAll([
-          { query: SETTLED, count: 1 },
-          { query: REFETCHING, count: 1 },
-          { query: SETTLED, count: 1 },
-        ], 'unknown')),
+        pagesOf(
+          readAll(
+            [
+              { query: SETTLED, count: 1 },
+              { query: REFETCHING, count: 1 },
+              { query: SETTLED, count: 1 },
+            ],
+            'unknown',
+          ),
+        ),
       ).toEqual([[1, 2], undefined, [1, 2]]);
     });
 
     it('should read as not known while a further page is due or fetching', () => {
       expect(
-        pagesOf(readAll([
-          { query: SETTLED, count: 1 },
-          { query: NEXT_PAGE_DUE, count: 2 },
-          { query: FETCHING_NEXT_PAGE, count: 2 },
-          { query: ALL_PAGES, count: 3 },
-        ], 'unknown')),
+        pagesOf(
+          readAll(
+            [
+              { query: SETTLED, count: 1 },
+              { query: NEXT_PAGE_DUE, count: 2 },
+              { query: FETCHING_NEXT_PAGE, count: 2 },
+              { query: ALL_PAGES, count: 3 },
+            ],
+            'unknown',
+          ),
+        ),
       ).toEqual([[1, 2], undefined, undefined, [1, 2, 3]]);
     });
 

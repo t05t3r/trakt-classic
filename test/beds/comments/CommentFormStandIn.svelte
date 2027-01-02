@@ -1,8 +1,5 @@
 <script lang="ts">
-  import {
-    type CommentFormTarget,
-    useCommentForms,
-  } from '#lib/features/comments/commentForms.ts';
+  import { type CommentFormTarget, useCommentForms } from '#lib/features/comments/commentForms.ts';
   import { onMount } from 'svelte';
 
   const { target }: { target: CommentFormTarget } = $props();

@@ -10,11 +10,11 @@ type UseRowCountProps = {
   defaultCount: number;
 };
 
-function readStoredCount(
-  { storageKey, rowMax, defaultCount }:
-    & Omit<UseRowCountProps, 'key'>
-    & { storageKey: string },
-): number {
+function readStoredCount({
+  storageKey,
+  rowMax,
+  defaultCount,
+}: Omit<UseRowCountProps, 'key'> & { storageKey: string }): number {
   const stored = Number(safeLocalStorage.getItem(storageKey));
   if (!Number.isInteger(stored)) return defaultCount;
   if (stored < 1 || stored > rowMax) return defaultCount;
@@ -25,9 +25,7 @@ function readStoredCount(
 // Read once, as the store is made, so a section renders its stored count first.
 export function useRowCount({ key, rowMax, defaultCount }: UseRowCountProps) {
   const storageKey = `${ROW_COUNT_STORAGE_KEY}:${key}`;
-  const rowCount = new BehaviorSubject(
-    readStoredCount({ storageKey, rowMax, defaultCount }),
-  );
+  const rowCount = new BehaviorSubject(readStoredCount({ storageKey, rowMax, defaultCount }));
 
   return {
     rowCount: rowCount.asObservable(),

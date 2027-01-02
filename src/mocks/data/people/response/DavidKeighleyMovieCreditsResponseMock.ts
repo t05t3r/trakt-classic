@@ -46,24 +46,28 @@ const TITANICA: MovieResponse = {
   },
 };
 
-export const DavidKeighleyMovieCreditsResponseMock: PeopleMovieCreditsResponse =
-  {
-    cast: [],
-    crew: {
-      camera: [{ job: 'Other', jobs: ['Other'], movie: THE_ODYSSEY_RESPONSE }],
-      crew: [{
+export const DavidKeighleyMovieCreditsResponseMock: PeopleMovieCreditsResponse = {
+  cast: [],
+  crew: {
+    camera: [{ job: 'Other', jobs: ['Other'], movie: THE_ODYSSEY_RESPONSE }],
+    crew: [
+      {
         job: 'In Memory Of',
         jobs: ['In Memory Of'],
         movie: THE_ODYSSEY_RESPONSE,
-      }],
-      production: [{
+      },
+    ],
+    production: [
+      {
         job: 'Producer',
         jobs: ['Producer'],
         movie: THE_LIVING_SEA,
-      }, {
+      },
+      {
         job: 'Executive Producer',
         jobs: ['Executive Producer'],
         movie: TITANICA,
-      }],
-    },
-  };
+      },
+    ],
+  },
+};

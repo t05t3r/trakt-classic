@@ -13,8 +13,7 @@
     isPopover?: boolean;
   };
 
-  const { ids, rowCount, isPopover = false }: RowRevealMenuGridHostProps =
-    $props();
+  const { ids, rowCount, isPopover = false }: RowRevealMenuGridHostProps = $props();
 
   const items = $derived(ids.map((id) => ({ id })));
 </script>

@@ -23,10 +23,7 @@ describe('currentUserCommentReactionsQuery', () => {
   });
 
   it('should ask for the ids alone, 250 to a page, with the marker of its invalidation', async () => {
-    const searches = recordSearches(
-      OWN_COMMENT_REACTIONS_URL,
-      OwnCommentReactionsResponseMock,
-    );
+    const searches = recordSearches(OWN_COMMENT_REACTIONS_URL, OwnCommentReactionsResponseMock);
 
     await readFetchedEntries(currentUserCommentReactionsQuery());
 
@@ -66,27 +63,26 @@ describe('currentUserCommentReactionsQuery', () => {
       ...OwnCommentReactionsResponseMock,
     ]);
 
-    expect(await readFetchedEntries(currentUserCommentReactionsQuery()))
-      .toEqual(OwnCommentReactionsMappedMock);
+    expect(await readFetchedEntries(currentUserCommentReactionsQuery())).toEqual(
+      OwnCommentReactionsMappedMock,
+    );
   });
 
   it('should cache each start page apart', () => {
-    expect(currentUserCommentReactionsQuery({ page: 2 }).queryKey)
-      .not.toEqual(currentUserCommentReactionsQuery({ page: 1 }).queryKey);
+    expect(currentUserCommentReactionsQuery({ page: 2 }).queryKey).not.toEqual(
+      currentUserCommentReactionsQuery({ page: 1 }).queryKey,
+    );
   });
 
   it('should refetch when the viewer reacts to a comment', async () => {
     const invalidate = await observeInvalidation(() =>
-      useInfiniteQuery(currentUserCommentReactionsQuery())
+      useInfiniteQuery(currentUserCommentReactionsQuery()),
     );
 
-    expect(await invalidate(InvalidateAction.Reacted)).toEqual([
-      'GET /users/reactions/comments',
-    ]);
+    expect(await invalidate(InvalidateAction.Reacted)).toEqual(['GET /users/reactions/comments']);
   });
 
   it('should stay fresh for twelve hours', () => {
-    expect(currentUserCommentReactionsQuery().staleTime)
-      .toBe(time.hours(12));
+    expect(currentUserCommentReactionsQuery().staleTime).toBe(time.hours(12));
   });
 });

@@ -20,7 +20,6 @@ describe('section: TypeMenu', () => {
 
     const menu = await openMenuByClick('Type: Movies', 'Type');
 
-    expect(within(menu).getByRole('menuitemradio', { name: 'All Types' }))
-      .toBeInTheDocument();
+    expect(within(menu).getByRole('menuitemradio', { name: 'All Types' })).toBeInTheDocument();
   });
 });

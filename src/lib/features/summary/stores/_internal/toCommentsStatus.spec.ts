@@ -12,9 +12,7 @@ import { toCommentsStatus } from './toCommentsStatus.ts';
 
 const renderEpisodeComments = () =>
   renderStore(() =>
-    createTestBedQuery(
-      episodeStatsQuery(SILO_EPISODE_PARAMS),
-    ).pipe(map(toCommentsStatus))
+    createTestBedQuery(episodeStatsQuery(SILO_EPISODE_PARAMS)).pipe(map(toCommentsStatus)),
   );
 
 describe('toCommentsStatus', () => {

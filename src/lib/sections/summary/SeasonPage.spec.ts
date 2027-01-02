@@ -31,15 +31,11 @@ const setLayout = fakeLayouts({
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-const historyButton = () =>
-  screen.findByRole('button', { name: /^100% watched/ });
+const historyButton = () => screen.findByRole('button', { name: /^100% watched/ });
 
 function serveSeasonsWithSpecials() {
   server.use(
-    http.get(
-      SILO_SEASONS_URL,
-      () => HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock),
-    ),
+    http.get(SILO_SEASONS_URL, () => HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock)),
   );
 }
 
@@ -56,9 +52,7 @@ describe('component: SeasonPage', () => {
   it('should title the document with the show, then the season', async () => {
     renderPage();
 
-    await waitFor(() =>
-      expect(document.title).toBe('Silo Season 1 · Trakt Classic')
-    );
+    await waitFor(() => expect(document.title).toBe('Silo Season 1 · Trakt Classic'));
   });
 
   it('should name its Overview, with no heading level skipped', async () => {
@@ -82,8 +76,10 @@ describe('component: SeasonPage', () => {
 
       const crumb = await findBreadcrumb();
 
-      expect(within(crumb).getByRole('link', { name: 'Silo' }))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(within(crumb).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+        'href',
+        '/shows/silo',
+      );
       expect(crumb).toHaveTextContent(/^Silo$/);
       expect(crumb.querySelector('[aria-current]')).toBeNull();
     });
@@ -93,8 +89,10 @@ describe('component: SeasonPage', () => {
 
       await screen.findByRole('heading', { level: 1 });
 
-      expect(container.querySelector('.trakt-summary-hero img'))
-        .toHaveAttribute('src', ShowSiloMappedMock.cover.url.full);
+      expect(container.querySelector('.trakt-summary-hero img')).toHaveAttribute(
+        'src',
+        ShowSiloMappedMock.cover.url.full,
+      );
     });
 
     it('should rate this season in the ratings bar', async () => {
@@ -111,13 +109,9 @@ describe('component: SeasonPage', () => {
       const { container } = renderPage();
 
       expect(await screen.findByText('2.4K votes')).toBeVisible();
-      const bar = assertDefined(
-        container.querySelector<HTMLElement>('.trakt-summary-ratings'),
-      );
+      const bar = assertDefined(container.querySelector<HTMLElement>('.trakt-summary-ratings'));
       expect(
-        within(bar).getByText(
-          toTraktRating(assertDefined(SeasonSiloMappedMock.rating)),
-        ),
+        within(bar).getByText(toTraktRating(assertDefined(SeasonSiloMappedMock.rating))),
       ).toBeVisible();
     });
   });
@@ -128,16 +122,22 @@ describe('component: SeasonPage', () => {
 
       await screen.findByRole('link', { name: 'People' });
 
-      expect(
-        [...container.querySelectorAll('section[id]')].map(({ id }) => id),
-      ).toEqual(['overview', 'people', 'episodes', 'comments', 'lists']);
+      expect([...container.querySelectorAll('section[id]')].map(({ id }) => id)).toEqual([
+        'overview',
+        'people',
+        'episodes',
+        'comments',
+        'lists',
+      ]);
     });
 
     it("should count the season's episodes in the sidebar", async () => {
       renderPage();
 
-      expect(await screen.findByRole('link', { name: '10 Episodes' }))
-        .toHaveAttribute('href', '#episodes');
+      expect(await screen.findByRole('link', { name: '10 Episodes' })).toHaveAttribute(
+        'href',
+        '#episodes',
+      );
     });
 
     it("should list the season's episodes, by number, under their count", async () => {
@@ -149,10 +149,8 @@ describe('component: SeasonPage', () => {
         return assertDefined(section);
       });
 
-      expect(within(block).getByRole('heading', { level: 2 }))
-        .toHaveTextContent('10 Episodes');
-      expect(block.querySelector('h3'))
-        .toHaveTextContent('1x01 Freedom Day');
+      expect(within(block).getByRole('heading', { level: 2 })).toHaveTextContent('10 Episodes');
+      expect(block.querySelector('h3')).toHaveTextContent('1x01 Freedom Day');
     });
 
     it("should count every list holding the season in the sidebar, its icon on the page of every type, and link the block to the shown type's page", () =>
@@ -183,11 +181,9 @@ describe('component: SeasonPage', () => {
       const poster = SeasonSiloMappedMock.poster?.url.thumb;
 
       await waitFor(() =>
-        expect(container.querySelector(`a.sidebar-poster img[src="${poster}"]`))
-          .not.toBeNull()
+        expect(container.querySelector(`a.sidebar-poster img[src="${poster}"]`)).not.toBeNull(),
       );
-      expect(container.querySelector('a.sidebar-poster'))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(container.querySelector('a.sidebar-poster')).toHaveAttribute('href', '/shows/silo');
     });
 
     it("should link the season on IMDb and TMDB under its show's ids", async () => {
@@ -206,8 +202,7 @@ describe('component: SeasonPage', () => {
     it('should show the overview beside the stats rows', async () => {
       renderPage();
 
-      expect(await screen.findByText(SeasonSiloResponseMock.overview ?? ''))
-        .toBeInTheDocument();
+      expect(await screen.findByText(SeasonSiloResponseMock.overview ?? '')).toBeInTheDocument();
       expect(screen.getByText('Total Runtime')).toBeInTheDocument();
     });
 
@@ -215,16 +210,13 @@ describe('component: SeasonPage', () => {
       renderPage();
       await requestsLanded();
 
-      expect(await historyButton()).toHaveTextContent(
-        '10 / 10 eps — 1 play',
-      );
+      expect(await historyButton()).toHaveTextContent('10 / 10 eps — 1 play');
     });
 
     it('should offer the watchlist, and no favorite', async () => {
       renderPage();
 
-      expect(await screen.findByRole('button', { name: /^In watchlist/ }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: /^In watchlist/ })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /favorite/i })).toBeNull();
     });
 
@@ -232,9 +224,7 @@ describe('component: SeasonPage', () => {
       const { cast, guestStars } = ShowSiloPeopleMappedMock;
       renderPage();
 
-      expect(
-        await readActorGroups(`Actors: Season Regulars ${cast.length}`),
-      ).toEqual([
+      expect(await readActorGroups(`Actors: Season Regulars ${cast.length}`)).toEqual([
         `Season Regulars ${cast.length}`,
         `Guest Stars ${guestStars.length}`,
       ]);
@@ -249,19 +239,20 @@ describe('component: SeasonPage', () => {
 
       await waitFor(() =>
         expect(
-          within(switcher).getAllByRole('link').map((link) => [
-            link.textContent?.trim(),
-            link.getAttribute('aria-current'),
-          ]),
+          within(switcher)
+            .getAllByRole('link')
+            .map((link) => [link.textContent?.trim(), link.getAttribute('aria-current')]),
         ).toEqual([
           ['3', null],
           ['2', null],
           ['1', 'page'],
           ['Specials', null],
-        ])
+        ]),
       );
-      expect(within(switcher).getByRole('link', { name: '2' }))
-        .toHaveAttribute('href', '/shows/silo/seasons/2');
+      expect(within(switcher).getByRole('link', { name: '2' })).toHaveAttribute(
+        'href',
+        '/shows/silo/seasons/2',
+      );
     });
 
     it('should show its label while the seasons load', async () => {

@@ -19,8 +19,7 @@ import { openAt } from '#test/beds/url/openAt.ts';
 const setLayout = fakeLayouts({ mouse: WELL_KNOWN_MEDIA_QUERY.mouse });
 setLayout('mouse');
 
-const profileTrigger = () =>
-  screen.getByRole('button', { name: 'Profile menu' });
+const profileTrigger = () => screen.getByRole('button', { name: 'Profile menu' });
 
 // Role queries skip hidden elements, so a closed panel reads as null.
 const profilePanel = () => screen.queryByRole('menu', { name: 'Profile menu' });
@@ -46,8 +45,9 @@ describe('component: NavMenu', () => {
   it('should keep the panel in the DOM, hidden, while closed', () => {
     render(NavMenuHost);
 
-    expect(screen.getByLabelText('Profile menu', { selector: '[role="menu"]' }))
-      .toHaveAttribute('hidden');
+    expect(screen.getByLabelText('Profile menu', { selector: '[role="menu"]' })).toHaveAttribute(
+      'hidden',
+    );
   });
 
   it('should ignore a mouse-pointer click', async () => {
@@ -97,10 +97,9 @@ describe('component: NavMenu', () => {
     await fireEvent.click(profileTrigger());
 
     expect(
-      screen.getAllByRole('menuitem').map((row) => [
-        row.textContent?.trim(),
-        row.getAttribute('href'),
-      ]),
+      screen
+        .getAllByRole('menuitem')
+        .map((row) => [row.textContent?.trim(), row.getAttribute('href')]),
     ).toEqual([
       ['History', '/users/me/history'],
       ['Lists', '/users/me/lists'],
@@ -115,8 +114,7 @@ describe('component: NavMenu', () => {
     await fireEvent.click(profileTrigger());
 
     expect(
-      screen.getAllByRole('menuitem', { current: 'page' })
-        .map((row) => row.textContent?.trim()),
+      screen.getAllByRole('menuitem', { current: 'page' }).map((row) => row.textContent?.trim()),
     ).toEqual(['Lists']);
   });
 
@@ -132,7 +130,10 @@ describe('component: NavMenu', () => {
       isMenuRowChecked(row),
       glyphClasses(row),
     ]);
-    expect(rows).toEqual([['History', false, []], ['Lists', true, []]]);
+    expect(rows).toEqual([
+      ['History', false, []],
+      ['Lists', true, []],
+    ]);
   });
 
   it('should mark no row on an error page', async () => {
@@ -142,8 +143,7 @@ describe('component: NavMenu', () => {
 
     await fireEvent.click(profileTrigger());
 
-    expect(screen.queryAllByRole('menuitem', { current: 'page' }))
-      .toHaveLength(0);
+    expect(screen.queryAllByRole('menuitem', { current: 'page' })).toHaveLength(0);
   });
 
   it('should set the action row apart with a separator', async () => {
@@ -173,9 +173,7 @@ describe('component: NavMenu', () => {
       expect(profilePanel()).toBeInTheDocument();
     });
 
-    it.each(['scroll', 'resize'])('should stay open on a window %s', async (
-      type,
-    ) => {
+    it.each(['scroll', 'resize'])('should stay open on a window %s', async (type) => {
       render(NavMenuHost);
       await fireEvent.click(profileTrigger());
 
@@ -224,10 +222,7 @@ describe('component: NavMenu', () => {
     it.each([
       ['Enter', '{Enter}'],
       ['Space', ' '],
-    ])('should open on %s on the trigger and close on the next', async (
-      _,
-      keys,
-    ) => {
+    ])('should open on %s on the trigger and close on the next', async (_, keys) => {
       render(NavMenuHost);
       const user = userEvent.setup();
       profileTrigger().focus();
@@ -319,8 +314,12 @@ describe('component: NavMenu', () => {
       const third = focusedRow();
       await press('ArrowDown');
 
-      expect([first, second, third, focusedRow()])
-        .toEqual(['History', 'Lists', 'Sign Out', 'History']);
+      expect([first, second, third, focusedRow()]).toEqual([
+        'History',
+        'Lists',
+        'Sign Out',
+        'History',
+      ]);
     });
 
     it('should move up the rows and wrap', async () => {
@@ -381,15 +380,8 @@ describe('component: NavMenu', () => {
 
     it.each([
       ['trigger', () => profileTrigger()],
-      [
-        'panel',
-        () =>
-          screen.getByLabelText('Profile menu', { selector: '[role="menu"]' }),
-      ],
-    ])('should restore the hover rule when the pointer leaves the %s', async (
-      _,
-      element,
-    ) => {
+      ['panel', () => screen.getByLabelText('Profile menu', { selector: '[role="menu"]' })],
+    ])('should restore the hover rule when the pointer leaves the %s', async (_, element) => {
       render(NavMenuHost);
       await fireEvent.click(screen.getByText('Lists'));
       await navigate();
@@ -417,8 +409,7 @@ describe('component: NavMenu', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Site menu' }));
 
     expect(profilePanel()).not.toBeInTheDocument();
-    expect(screen.getByRole('menu', { name: 'Site menu' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Site menu' })).toBeInTheDocument();
   });
 
   it('should still open another menu after an open one is destroyed', async () => {
@@ -430,7 +421,6 @@ describe('component: NavMenu', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'Site menu' }));
 
-    expect(screen.getByRole('menu', { name: 'Site menu' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Site menu' })).toBeInTheDocument();
   });
 });

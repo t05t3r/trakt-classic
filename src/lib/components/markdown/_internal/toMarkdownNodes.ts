@@ -33,7 +33,7 @@ function toTextNodes(token: Token): ReadonlyArray<MarkdownNode> {
     .replaceAll('&nbsp;', '\u00A0')
     .split(KEPT_MENTION)
     .flatMap((text, index): ReadonlyArray<MarkdownNode> =>
-      text ? [{ kind: index % 2 === 1 ? 'mention' : 'text', text }] : []
+      text ? [{ kind: index % 2 === 1 ? 'mention' : 'text', text }] : [],
     );
 }
 
@@ -97,10 +97,12 @@ function toBlockNode(token: Token): ReadonlyArray<MarkdownNode> {
     case 'paragraph':
       return [{ kind: 'paragraph', children: inlineChildrenOf(token) }];
     case 'heading':
-      return [{
-        kind: 'paragraph',
-        children: [{ kind: 'strong', children: inlineChildrenOf(token) }],
-      }];
+      return [
+        {
+          kind: 'paragraph',
+          children: [{ kind: 'strong', children: inlineChildrenOf(token) }],
+        },
+      ];
     case 'blockquote':
       return [{ kind: 'quote', children: toBlockNodes(childTokensOf(token)) }];
     case 'text':
@@ -109,21 +111,27 @@ function toBlockNode(token: Token): ReadonlyArray<MarkdownNode> {
     case 'checkbox':
       return [{ kind: 'text', text: token.raw }];
     case 'list':
-      return [{
-        kind: 'list',
-        ordered: 'ordered' in token && token.ordered === true,
-        children: listItemsOf(token).flatMap(toBlockNode),
-      }];
+      return [
+        {
+          kind: 'list',
+          ordered: 'ordered' in token && token.ordered === true,
+          children: listItemsOf(token).flatMap(toBlockNode),
+        },
+      ];
     case 'list_item':
-      return [{
-        kind: 'listItem',
-        children: toBlockNodes(childTokensOf(token)),
-      }];
+      return [
+        {
+          kind: 'listItem',
+          children: toBlockNodes(childTokensOf(token)),
+        },
+      ];
     default:
-      return [{
-        kind: 'paragraph',
-        children: [{ kind: 'text', text: token.raw.trim() }],
-      }];
+      return [
+        {
+          kind: 'paragraph',
+          children: [{ kind: 'text', text: token.raw.trim() }],
+        },
+      ];
   }
 }
 
@@ -131,10 +139,7 @@ function toBlockNodes(tokens: Token[]): ReadonlyArray<MarkdownNode> {
   return tokens.flatMap(toBlockNode);
 }
 
-function nestsWithin(
-  nodes: ReadonlyArray<MarkdownNode>,
-  levels: number,
-): boolean {
+function nestsWithin(nodes: ReadonlyArray<MarkdownNode>, levels: number): boolean {
   return nodes.every((node) => {
     if (!('children' in node)) return true;
     if (levels === 0) return false;
@@ -158,10 +163,7 @@ function parseNodes(markdown: string): ReadonlyArray<MarkdownNode> {
   }
 }
 
-function keepsEveryTag(
-  nodes: ReadonlyArray<MarkdownNode>,
-  markdown: string,
-): boolean {
+function keepsEveryTag(nodes: ReadonlyArray<MarkdownNode>, markdown: string): boolean {
   const kept = leafTagsIn(leavesOf(nodes)).map(({ tag }) => tag);
   return kept.join() === spoilerTagsIn(markdown).join();
 }
@@ -171,7 +173,5 @@ export function toMarkdownNodes(markdown: string): ReadonlyArray<MarkdownNode> {
   if (!hasSpoilerTag(markdown)) return nodes;
 
   // A tag the parse lost would leave its spoiler in clear.
-  return toPassages(
-    keepsEveryTag(nodes, markdown) ? nodes : toRawTextNodes(markdown),
-  );
+  return toPassages(keepsEveryTag(nodes, markdown) ? nodes : toRawTextNodes(markdown));
 }

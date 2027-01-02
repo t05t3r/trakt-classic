@@ -36,8 +36,7 @@ import RatingsPage from './RatingsPage.svelte';
 
 const renderPage = renderFiltersPage(RatingsPage, RATINGS_PATH);
 
-const dayDivider = () =>
-  screen.findByRole('button', { name: /^Thursday 16 January 2025/ });
+const dayDivider = () => screen.findByRole('button', { name: /^Thursday 16 January 2025/ });
 
 const EMPTY = "You haven't rated anything yet.";
 const EMPTY_FILTERED = 'Nothing matches these filters.';
@@ -65,11 +64,9 @@ describe('section: RatingsPage', () => {
       const { container } = await renderPage();
 
       await waitFor(() =>
-        expect(container.querySelector('img[data-position="cover"]'))
-          .not.toBeNull()
+        expect(container.querySelector('img[data-position="cover"]')).not.toBeNull(),
       );
-      expect(screen.getByRole('link', { name: 'Ratings' }))
-        .toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('link', { name: 'Ratings' })).toHaveAttribute('aria-current', 'page');
     });
 
     it('should draw Pagination over a later page', async () => {
@@ -81,8 +78,7 @@ describe('section: RatingsPage', () => {
       });
       await renderPage({ search: '?page=2' });
 
-      expect(await screen.findAllByRole('navigation', { name: /^Pagination/ }))
-        .toHaveLength(2);
+      expect(await screen.findAllByRole('navigation', { name: /^Pagination/ })).toHaveLength(2);
     });
   });
 
@@ -113,9 +109,7 @@ describe('section: RatingsPage', () => {
     it('should divide the ratings by the day they were rated, with no time spent', async () => {
       const { container } = await renderPage();
 
-      expect(await dayDivider()).toHaveTextContent(
-        /^Thursday 16 January 2025$/,
-      );
+      expect(await dayDivider()).toHaveTextContent(/^Thursday 16 January 2025$/);
       expect(posterGridCells(container)).toHaveLength(4);
     });
 
@@ -123,13 +117,9 @@ describe('section: RatingsPage', () => {
       const { container } = await renderPage();
       await dayDivider();
 
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Toggle Dividers' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: 'Toggle Dividers' }));
 
-      await waitFor(() =>
-        expect(screen.queryByRole('button', { name: /^Thursday/ })).toBeNull()
-      );
+      await waitFor(() => expect(screen.queryByRole('button', { name: /^Thursday/ })).toBeNull());
       expect(posterGridCells(container)).toHaveLength(4);
     });
 
@@ -169,7 +159,7 @@ describe('section: RatingsPage', () => {
       await replacePage(2);
 
       await waitFor(async () =>
-        expect(await dayDivider()).toHaveAttribute('aria-expanded', 'true')
+        expect(await dayDivider()).toHaveAttribute('aria-expanded', 'true'),
       );
     });
   });
@@ -194,16 +184,13 @@ describe('section: RatingsPage', () => {
     it.each([
       { name: 'a type', filters: 'movies/all' },
       { name: 'a rating', filters: 'all/8' },
-    ])(
-      'should give the filtered copy under $name with no ratings',
-      async ({ filters }) => {
-        servePaged({ url: USER_RATINGS_URL, body: [] });
-        await renderPage({ filters });
+    ])('should give the filtered copy under $name with no ratings', async ({ filters }) => {
+      servePaged({ url: USER_RATINGS_URL, body: [] });
+      await renderPage({ filters });
 
-        expect(await screen.findByText(EMPTY_FILTERED)).toBeInTheDocument();
-        expect(screen.queryByText(EMPTY)).toBeNull();
-      },
-    );
+      expect(await screen.findByText(EMPTY_FILTERED)).toBeInTheDocument();
+      expect(screen.queryByText(EMPTY)).toBeNull();
+    });
 
     it.each([
       {
@@ -263,9 +250,7 @@ describe('section: RatingsPage', () => {
       });
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^641 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^641 Items$/));
     });
 
     it("should show no count once a new type's read fails, the last count known", async () => {
@@ -275,15 +260,12 @@ describe('section: RatingsPage', () => {
         itemCount: 641,
       });
       const { rerender } = await renderPage();
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^641 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^641 Items$/));
       failOnce(USER_RATINGS_URL);
 
       await rerender({ filters: 'movies/all' });
 
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
       expect(queryCountStat('Items')).toBeNull();
     });
   });
@@ -296,33 +278,31 @@ describe('section: RatingsPage', () => {
       await rerender({ filters: 'movies/all' });
 
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
-      expect(screen.getByRole('button', { name: 'Type: Movies' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Type: Movies' })).toBeInTheDocument();
 
       await rerender({ filters: 'all/8' });
 
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Rating: 8 - Great' }))
-          .toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Rating: 8 - Great' })).toBeInTheDocument(),
       );
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
     });
 
     it('should carry the path to the request', async () => {
-      const requests = await captureRequests(async () => {
-        const { container } = await renderPage({ filters: 'seasons/8' });
+      const requests = await captureRequests(
+        async () => {
+          const { container } = await renderPage({ filters: 'seasons/8' });
 
-        await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
-      }, { pathIncludes: RATINGS_PATH });
+          await waitFor(() => expect(posterGridCells(container)).toHaveLength(1));
+        },
+        { pathIncludes: RATINGS_PATH },
+      );
 
       expect(requests).toContain(`GET ${RATINGS_PATH}/seasons/8`);
     });
 
     it('should read a new page when the URL changes it', async () => {
-      const searches = recordSearches(
-        USER_RATINGS_URL,
-        UserRatingsResponseMock,
-      );
+      const searches = recordSearches(USER_RATINGS_URL, UserRatingsResponseMock);
       await renderPage({ follows: true });
       // page.url is shared, so a second instance's write moves the page's read.
       const { replacePage } = await renderStore(() => usePageParam());
@@ -330,10 +310,7 @@ describe('section: RatingsPage', () => {
 
       await replacePage(2);
 
-      await waitFor(() =>
-        expect(searches.map((search) => search.get('page')))
-          .toEqual(['1', '2'])
-      );
+      await waitFor(() => expect(searches.map((search) => search.get('page'))).toEqual(['1', '2']));
     });
 
     it('should replace a page past the last with the last page', async () => {
@@ -380,8 +357,7 @@ describe('section: RatingsPage', () => {
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(4));
       await passReadGrace();
 
-      await expect(invalidate(InvalidateAction.Rated('movie'))).resolves
-        .toBeUndefined();
+      await expect(invalidate(InvalidateAction.Rated('movie'))).resolves.toBeUndefined();
     });
   });
 
@@ -425,8 +401,7 @@ describe('section: RatingsPage', () => {
       await expectEyeKeepsPanelOpen();
 
       expect(lastReplace()).toBe(`${RATINGS_PATH}?fade=watched`);
-      expect(controlledBy(screen.getByRole('button', { name: 'Options' })))
-        .toHaveClass('is-open');
+      expect(controlledBy(screen.getByRole('button', { name: 'Options' }))).toHaveClass('is-open');
     });
   });
 });

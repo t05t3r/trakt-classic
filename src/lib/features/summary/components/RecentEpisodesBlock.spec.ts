@@ -67,12 +67,8 @@ describe('component: RecentEpisodesBlock', () => {
       expect(lead?.querySelector('h2')).toHaveTextContent(/^Up Next$/);
       expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
       const main = mainTitle();
-      expect(main.querySelector('.wide-title')).toHaveTextContent(
-        /^Recently Aired$/,
-      );
-      expect(main.querySelector('.narrow-title')).toHaveTextContent(
-        /^Up Next$/,
-      );
+      expect(main.querySelector('.wide-title')).toHaveTextContent(/^Recently Aired$/);
+      expect(main.querySelector('.narrow-title')).toHaveTextContent(/^Up Next$/);
     });
 
     it('should title the whole row Recently Aired at every width without an Up Next card', async () => {
@@ -98,27 +94,18 @@ describe('component: RecentEpisodesBlock', () => {
     it('should keep the Up Next form, spinning after the main title, while loading', async () => {
       const container = await renderBlock(LOADING_STATUS);
 
-      expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(
-        /^Up Next$/,
-      );
-      expect(pendingSpinnerOf(mainTitle()))
-        .not.toBeNull();
+      expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(/^Up Next$/);
+      expect(pendingSpinnerOf(mainTitle())).not.toBeNull();
       expect(container.querySelector('.trakt-fanart-card')).toBeNull();
     });
 
     it('should keep the Up Next form when the cards fail to load', async () => {
       const container = await renderBlock(FAILED_STATUS);
 
-      expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(
-        /^Up Next$/,
-      );
+      expect(container.querySelector('.up-next-lead h2')).toHaveTextContent(/^Up Next$/);
       const main = mainTitle();
-      expect(main.querySelector('.wide-title')).toHaveTextContent(
-        /^Recently Aired$/,
-      );
-      expect(main.querySelector('.narrow-title')).toHaveTextContent(
-        /^Up Next$/,
-      );
+      expect(main.querySelector('.wide-title')).toHaveTextContent(/^Recently Aired$/);
+      expect(main.querySelector('.narrow-title')).toHaveTextContent(/^Up Next$/);
     });
   });
 
@@ -132,8 +119,7 @@ describe('component: RecentEpisodesBlock', () => {
     ])('should be named Recent Episodes $form', async ({ status }) => {
       await renderBlock(status);
 
-      expect(screen.getByRole('region', { name: 'Recent Episodes' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Recent Episodes' })).toBeInTheDocument();
     });
   });
 
@@ -143,9 +129,7 @@ describe('component: RecentEpisodesBlock', () => {
     async function readyCards() {
       const container = await renderBlock(READY);
       return await waitFor(() => {
-        const cards = [
-          ...container.querySelectorAll<HTMLElement>('.trakt-fanart-card'),
-        ];
+        const cards = [...container.querySelectorAll<HTMLElement>('.trakt-fanart-card')];
         expect(cards).toHaveLength(3);
         return cards;
       });
@@ -154,17 +138,16 @@ describe('component: RecentEpisodesBlock', () => {
     it('should set the Up Next card first, then the last aired episodes, each linked to its episode', async () => {
       const cards = await readyCards();
 
-      expect(
-        cards.map((card) => card.querySelector('h3')?.textContent?.trim()),
-      ).toEqual(['2x02 Order', '1x10 Outside', '1x09 The Getaway']);
-      expect(
-        cards.map((card) => card.querySelector('h3 a')?.getAttribute('href')),
-      )
-        .toEqual([
-          '/shows/silo/seasons/2/episodes/2',
-          '/shows/silo/seasons/1/episodes/10',
-          '/shows/silo/seasons/1/episodes/9',
-        ]);
+      expect(cards.map((card) => card.querySelector('h3')?.textContent?.trim())).toEqual([
+        '2x02 Order',
+        '1x10 Outside',
+        '1x09 The Getaway',
+      ]);
+      expect(cards.map((card) => card.querySelector('h3 a')?.getAttribute('href'))).toEqual([
+        '/shows/silo/seasons/2/episodes/2',
+        '/shows/silo/seasons/1/episodes/10',
+        '/shows/silo/seasons/1/episodes/9',
+      ]);
     });
 
     it("should leave out each card's show line", async () => {
@@ -177,9 +160,7 @@ describe('component: RecentEpisodesBlock', () => {
       const cards = await readyCards();
 
       expect(
-        cards.map((card) =>
-          card.closest('li')?.classList.contains('is-past-tablet-limit')
-        ),
+        cards.map((card) => card.closest('li')?.classList.contains('is-past-tablet-limit')),
       ).toEqual([false, false, true]);
     });
 
@@ -187,17 +168,13 @@ describe('component: RecentEpisodesBlock', () => {
     it('should stack the cards flush on phones', async () => {
       const [first] = await readyCards();
 
-      expect(first?.closest('.trakt-poster-grid'))
-        .toHaveAttribute('data-phone-gaps', 'none');
+      expect(first?.closest('.trakt-poster-grid')).toHaveAttribute('data-phone-gaps', 'none');
     });
 
     it("should caption a card with its episode's type, then its air time", async () => {
       const [, last] = await readyCards();
 
-      expect(captionTags(assertDefined(last))).toEqual([
-        'Season Finale',
-        '30 Jun 2023 01:00',
-      ]);
+      expect(captionTags(assertDefined(last))).toEqual(['Season Finale', '30 Jun 2023 01:00']);
     });
   });
 

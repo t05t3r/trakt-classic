@@ -15,9 +15,11 @@ type CreateJsonCookieParams<Schema extends z.ZodType> = {
   options: JsonCookieOptions;
 };
 
-export function createJsonCookie<Schema extends z.ZodType>(
-  { name, schema, options }: CreateJsonCookieParams<Schema>,
-) {
+export function createJsonCookie<Schema extends z.ZodType>({
+  name,
+  schema,
+  options,
+}: CreateJsonCookieParams<Schema>) {
   const clear = (cookies: Cookies) => {
     cookies.delete(name, { path: options.path });
   };

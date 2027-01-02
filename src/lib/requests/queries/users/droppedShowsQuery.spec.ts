@@ -26,9 +26,7 @@ describe('droppedShowsQuery', () => {
         }
 
         return HttpResponse.json(
-          Number(page) <= LAST_PAGE_WITH_ENTRIES
-            ? DroppedShowsResponseMock
-            : [],
+          Number(page) <= LAST_PAGE_WITH_ENTRIES ? DroppedShowsResponseMock : [],
         );
       }),
     );

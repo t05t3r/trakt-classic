@@ -1,7 +1,4 @@
-import type {
-  RequestCounts,
-  RequestStats,
-} from '#lib/features/request-stats/requestLog.ts';
+import type { RequestCounts, RequestStats } from '#lib/features/request-stats/requestLog.ts';
 import { MINUTE } from './MINUTE.ts';
 import { REQUEST_WINDOW_MINUTES } from '#lib/features/request-stats/REQUEST_WINDOW_MINUTES.ts';
 import { sum } from '#lib/utils/number/sum.ts';
@@ -34,14 +31,10 @@ function minuteStarts(now: number): ReadonlyArray<number> {
   );
 }
 
-export function toRequestStats(
-  { entries, now }: ToRequestStatsParams,
-): RequestStats {
+export function toRequestStats({ entries, now }: ToRequestStatsParams): RequestStats {
   const minutes = minuteStarts(now).map((start) => ({
     start,
-    ...countOf(
-      entries.filter(({ at }) => at >= start && at < start + MINUTE),
-    ),
+    ...countOf(entries.filter(({ at }) => at >= start && at < start + MINUTE)),
   }));
 
   return {

@@ -27,10 +27,7 @@ describe('currentUserRatingsQuery', () => {
   });
 
   it('should retry the seasons request after a server error', async () => {
-    failOnce(
-      RATED_SEASONS_URL,
-      () => new HttpResponse(null, { status: 503 }),
-    );
+    failOnce(RATED_SEASONS_URL, () => new HttpResponse(null, { status: 503 }));
 
     const result = await readSettled();
 
@@ -40,9 +37,7 @@ describe('currentUserRatingsQuery', () => {
   it('should fail with the 429 of a rate-limited seasons request', async () => {
     failOnce(RATED_SEASONS_URL, rateLimited());
 
-    const result = await readFetchedResult(() =>
-      createTestBedQuery(currentUserRatingsQuery())
-    );
+    const result = await readFetchedResult(() => createTestBedQuery(currentUserRatingsQuery()));
 
     expect(result.error).toMatchObject({
       detail: { status: 429 },

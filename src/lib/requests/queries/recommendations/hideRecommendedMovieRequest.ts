@@ -4,13 +4,14 @@ type HideRecommendedMovieParams = {
   slug: string;
 } & ApiParams;
 
-export function hideRecommendedMovieRequest(
-  { slug, fetch, onResponse, signal }: HideRecommendedMovieParams,
-): Promise<void> {
+export function hideRecommendedMovieRequest({
+  slug,
+  fetch,
+  onResponse,
+  signal,
+}: HideRecommendedMovieParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .recommendations
-    .movies
-    .hide({
+    .recommendations.movies.hide({
       params: { id: slug },
     })
     .then(() => undefined);

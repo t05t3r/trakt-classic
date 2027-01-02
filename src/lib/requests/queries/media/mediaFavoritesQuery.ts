@@ -9,10 +9,7 @@ import {
   type TypedSortedParams,
 } from '#lib/requests/_internal/toTypedSortedArgs.ts';
 import { api, type ApiParams } from '#lib/requests/api.ts';
-import {
-  type FavoritedEntry,
-  FavoritedEntrySchema,
-} from '#lib/requests/models/FavoritedEntry.ts';
+import { type FavoritedEntry, FavoritedEntrySchema } from '#lib/requests/models/FavoritedEntry.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import { PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
 import { toTitleKey } from '#lib/requests/toTitleKey.ts';
@@ -21,22 +18,12 @@ import { getGlobalFilterDependencies } from '#lib/requests/_internal/getGlobalFi
 
 export type FavoritesType = ListTypeSegment<'favorites'>;
 
-type FavoriteMediaParams =
-  & { slug: string }
-  & TypedSortedParams<FavoritesType>
-  & ApiParams;
+type FavoriteMediaParams = { slug: string } & TypedSortedParams<FavoritesType> & ApiParams;
 
-const favoritedMediaRequest = (
-  { fetch, slug, ...params }: FavoriteMediaParams,
-) =>
-  api({ fetch })
-    .users
-    .favorites
-    .typedSorted(toTypedSortedArgs({ id: slug }, params));
+const favoritedMediaRequest = ({ fetch, slug, ...params }: FavoriteMediaParams) =>
+  api({ fetch }).users.favorites.typedSorted(toTypedSortedArgs({ id: slug }, params));
 
-function mapToFavoriteMovie(
-  entry: FavoriteMovieResponse,
-): FavoritedEntry {
+function mapToFavoriteMovie(entry: FavoriteMovieResponse): FavoritedEntry {
   return {
     key: toTitleKey({ type: 'movie', id: entry.movie.ids.trakt }),
     favoritedAt: new Date(entry.listed_at),
@@ -45,9 +32,7 @@ function mapToFavoriteMovie(
   };
 }
 
-function mapToFavoriteShow(
-  entry: FavoriteShowResponse,
-): FavoritedEntry {
+function mapToFavoriteShow(entry: FavoriteShowResponse): FavoritedEntry {
   return {
     key: toTitleKey({ type: 'show', id: entry.show.ids.trakt }),
     favoritedAt: new Date(entry.listed_at),
@@ -56,20 +41,13 @@ function mapToFavoriteShow(
   };
 }
 
-function mapToFavoriteEntry(
-  entry: FavoriteMovieResponse | FavoriteShowResponse,
-): FavoritedEntry {
-  return 'movie' in entry
-    ? mapToFavoriteMovie(entry)
-    : mapToFavoriteShow(entry);
+function mapToFavoriteEntry(entry: FavoriteMovieResponse | FavoriteShowResponse): FavoritedEntry {
+  return 'movie' in entry ? mapToFavoriteMovie(entry) : mapToFavoriteShow(entry);
 }
 
 export const mediaFavoritesQuery = defineInfiniteQuery({
   key: 'mediaFavorites',
-  invalidations: [
-    InvalidateAction.Favorited('movie'),
-    InvalidateAction.Favorited('show'),
-  ],
+  invalidations: [InvalidateAction.Favorited('movie'), InvalidateAction.Favorited('show')],
   dependencies: (params) => [
     params.slug,
     params.type,

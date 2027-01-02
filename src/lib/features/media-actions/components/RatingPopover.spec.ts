@@ -38,8 +38,7 @@ const HEART_NAMES = [
 const shown = () => JSON.parse(screen.getByTestId('shown').textContent ?? '');
 const trigger = () => screen.findByRole('button', { name: 'Rating' });
 const heartName = (rating: number) => assertDefined(HEART_NAMES.at(rating - 1));
-const heart = (rating: number) =>
-  screen.getByRole('button', { name: heartName(rating) });
+const heart = (rating: number) => screen.getByRole('button', { name: heartName(rating) });
 
 const openPicker = async (focused: number) => {
   await userEvent.click(await trigger());
@@ -66,21 +65,16 @@ beforeEach(() => {
 });
 
 describe('component: RatingPopover', () => {
-  it.each(
-    [
-      [undefined, 'top'],
-      ['top', 'top'],
-      ['bottom', 'bottom'],
-    ] as const,
-  )('should open on side %s as %s', async (side, placed) => {
+  it.each([
+    [undefined, 'top'],
+    ['top', 'top'],
+    ['bottom', 'bottom'],
+  ] as const)('should open on side %s as %s', async (side, placed) => {
     renderComponent(RatingPopoverHost, { props: { target: MATRIX, side } });
 
     await userEvent.click(await trigger());
 
-    expect(await screen.findByRole('dialog')).toHaveAttribute(
-      'data-side',
-      placed,
-    );
+    expect(await screen.findByRole('dialog')).toHaveAttribute('data-side', placed);
   });
 
   describe('shown', () => {
@@ -98,7 +92,7 @@ describe('component: RatingPopover', () => {
           value: 10,
           label: 'Totally Ninja!',
           kind: 'stored',
-        })
+        }),
       );
     });
   });
@@ -117,8 +111,7 @@ describe('component: RatingPopover', () => {
 
       const dialog = await openPicker(1);
 
-      expect(ariaLabelsOf(within(dialog).getAllByRole('button')))
-        .toEqual(HEART_NAMES);
+      expect(ariaLabelsOf(within(dialog).getAllByRole('button'))).toEqual(HEART_NAMES);
     });
 
     it('should press only the current heart and focus it on open', async () => {
@@ -128,9 +121,9 @@ describe('component: RatingPopover', () => {
       const dialog = await openPicker(10);
 
       expect(
-        within(dialog).getAllByRole('button').map((button) =>
-          button.getAttribute('aria-pressed')
-        ),
+        within(dialog)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-pressed')),
       ).toEqual([...Array(9).fill('false'), 'true']);
       expect(heart(10)).toHaveAttribute('tabindex', '0');
       expect(heart(1)).toHaveAttribute('tabindex', '-1');
@@ -207,18 +200,15 @@ describe('component: RatingPopover', () => {
       await waitFor(() => expect(shown()).not.toBeNull());
       const dialog = await openPicker(10);
       const ratings = () =>
-        within(dialog).getAllByRole('button').map((button) =>
-          button.dataset.rating ?? null
-        );
+        within(dialog)
+          .getAllByRole('button')
+          .map((button) => button.dataset.rating ?? null);
       const stored = ratings();
 
       await userEvent.hover(heart(4));
 
       expect(stored).toEqual(Array(10).fill('10'));
-      expect(ratings()).toEqual([
-        ...Array(4).fill('4'),
-        ...Array(6).fill(null),
-      ]);
+      expect(ratings()).toEqual([...Array(4).fill('4'), ...Array(6).fill(null)]);
     });
 
     it('should hand back the stored rating once the popover closes', async () => {
@@ -240,13 +230,11 @@ describe('component: RatingPopover', () => {
   });
 
   describe('keyboard', () => {
-    it.each(
-      [
-        ['ArrowRight', 1, 2],
-        ['ArrowLeft', 1, 10],
-        ['End', 1, 10],
-      ] as const,
-    )('should move %s from heart %i to heart %i', async (key, from, to) => {
+    it.each([
+      ['ArrowRight', 1, 2],
+      ['ArrowLeft', 1, 10],
+      ['End', 1, 10],
+    ] as const)('should move %s from heart %i to heart %i', async (key, from, to) => {
       renderComponent(RatingPopoverHost, { props: { target: MATRIX } });
       await openFromKeyboard(from);
 
@@ -259,12 +247,10 @@ describe('component: RatingPopover', () => {
       });
     });
 
-    it.each(
-      [
-        ['ArrowLeft', 2],
-        ['ArrowRight', 10],
-      ] as const,
-    )(
+    it.each([
+      ['ArrowLeft', 2],
+      ['ArrowRight', 10],
+    ] as const)(
       'should move %s from heart 1 to heart %i in a right-to-left document',
       async (key, to) => {
         setDocumentDirection('rtl');
@@ -277,13 +263,11 @@ describe('component: RatingPopover', () => {
       },
     );
 
-    it.each(
-      [
-        ['ArrowRight', 1],
-        ['Home', 1],
-        ['ArrowLeft', 9],
-      ] as const,
-    )('should move %s from the current heart to heart %i', async (key, to) => {
+    it.each([
+      ['ArrowRight', 1],
+      ['Home', 1],
+      ['ArrowLeft', 9],
+    ] as const)('should move %s from the current heart to heart %i', async (key, to) => {
       renderComponent(RatingPopoverHost, { props: { target: HERETIC } });
       await waitFor(() => expect(shown()).not.toBeNull());
       await openPicker(10);
@@ -332,9 +316,7 @@ describe('component: RatingPopover', () => {
       await closed();
       await write.requested;
       expect(writes).toEqual(['POST /sync/ratings']);
-      expect(write.bodies).toEqual([
-        { movies: [{ ids: { trakt: MATRIX.id }, rating: 8 }] },
-      ]);
+      expect(write.bodies).toEqual([{ movies: [{ ids: { trakt: MATRIX.id }, rating: 8 }] }]);
       expect(shown()).toEqual({
         value: 8,
         label: 'Great',
@@ -342,25 +324,23 @@ describe('component: RatingPopover', () => {
       });
     });
 
-    it.each([['Enter', '{Enter}'], ['Space', ' ']])(
-      'should rate the focused heart on %s',
-      async (_name, key) => {
-        const write = holdPost(SYNC_RATINGS_URL);
-        renderComponent(RatingPopoverHost, {
-          props: { target: MATRIX },
-        });
-        await openPicker(1);
-        await userEvent.keyboard('{ArrowLeft}');
+    it.each([
+      ['Enter', '{Enter}'],
+      ['Space', ' '],
+    ])('should rate the focused heart on %s', async (_name, key) => {
+      const write = holdPost(SYNC_RATINGS_URL);
+      renderComponent(RatingPopoverHost, {
+        props: { target: MATRIX },
+      });
+      await openPicker(1);
+      await userEvent.keyboard('{ArrowLeft}');
 
-        await userEvent.keyboard(key);
+      await userEvent.keyboard(key);
 
-        await closed();
-        await write.requested;
-        expect(write.bodies).toEqual([
-          { movies: [{ ids: { trakt: MATRIX.id }, rating: 10 }] },
-        ]);
-      },
-    );
+      await closed();
+      await write.requested;
+      expect(write.bodies).toEqual([{ movies: [{ ids: { trakt: MATRIX.id }, rating: 10 }] }]);
+    });
 
     it('should close, then remove the rating on the current heart', async () => {
       const writes = recordWrites();
@@ -374,9 +354,7 @@ describe('component: RatingPopover', () => {
       await closed();
       await write.requested;
       expect(writes).toEqual(['POST /sync/ratings/remove']);
-      expect(write.bodies).toEqual([
-        { movies: [{ ids: { trakt: HERETIC.id } }] },
-      ]);
+      expect(write.bodies).toEqual([{ movies: [{ ids: { trakt: HERETIC.id } }] }]);
       expect(shown()).toBeNull();
     });
 
@@ -444,7 +422,7 @@ describe('component: RatingPopover', () => {
           isInert: true,
           isBlocked: false,
           blockedReason: undefined,
-        })
+        }),
       );
 
       await userEvent.click(button);

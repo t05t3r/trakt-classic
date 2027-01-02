@@ -8,12 +8,9 @@ describe('util: hasDateTime', () => {
     expect(hasWatchedAt({ watched_at: '2025-01-31T23:12:41.000Z' })).toBe(true);
   });
 
-  it.each(['soon', null, undefined])(
-    'should drop a row whose field is %j',
-    (value) => {
-      expect(hasWatchedAt({ watched_at: value })).toBe(false);
-    },
-  );
+  it.each(['soon', null, undefined])('should drop a row whose field is %j', (value) => {
+    expect(hasWatchedAt({ watched_at: value })).toBe(false);
+  });
 
   it('should read the field it is given', () => {
     const row = {

@@ -18,8 +18,9 @@ function textOf(node: MarkdownNode): string {
 export function countWords(markdown: string): number {
   const nodes = toMarkdownNodes(markdown);
   const mentions = leavesOf(nodes).filter(({ kind }) => kind === 'mention');
-  const words = [...SEGMENTER.segment(nodes.map(textOf).join(''))]
-    .filter(({ isWordLike }) => isWordLike);
+  const words = [...SEGMENTER.segment(nodes.map(textOf).join(''))].filter(
+    ({ isWordLike }) => isWordLike,
+  );
 
   return mentions.length + words.length;
 }

@@ -6,11 +6,11 @@ import type { ListedAllResponse } from '@trakt/api';
 export const OfficialListItemsResponseMock: ListedAllResponse[] = [
   ...ForeignListItemsResponseMock,
   {
-    'rank': 3,
-    'id': 1146014562,
-    'listed_at': '2024-12-27T21:34:14.000Z',
-    'notes': null,
-    'type': 'movie',
-    'movie': MovieMatrixResponseMock,
+    rank: 3,
+    id: 1146014562,
+    listed_at: '2024-12-27T21:34:14.000Z',
+    notes: null,
+    type: 'movie',
+    movie: MovieMatrixResponseMock,
   },
 ];

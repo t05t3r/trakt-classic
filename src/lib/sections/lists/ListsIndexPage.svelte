@@ -148,21 +148,12 @@
     </SubnavToolbar>
     <ContainerPage>
       {#if view === 'personal'}
-        <ListsIndexRows
-          builtIns={{ watchlist, favorites }}
-          {status}
-          {empty}
-          {slug}
-        />
+        <ListsIndexRows builtIns={{ watchlist, favorites }} {status} {empty} {slug} />
       {:else}
         <ListRowsFrame status={$status} {empty}>
           {#snippet row(list)}
             {const links = $derived(toListLinks(list))}
-            <MediaListRow
-              {list}
-              href={links?.href}
-              progress={links?.progress}
-            />
+            <MediaListRow {list} href={links?.href} progress={links?.progress} />
           {/snippet}
         </ListRowsFrame>
       {/if}

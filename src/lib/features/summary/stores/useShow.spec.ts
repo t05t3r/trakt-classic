@@ -75,15 +75,15 @@ const ORDER_WATCHED: ShowProgressResponse = {
   seasons: ShowSiloProgressResponseMock.seasons.map((season) =>
     season.number === 2
       ? {
-        ...season,
-        completed: 2,
-        episodes: season.episodes.map((episode) =>
-          episode.number === 2
-            ? { ...episode, completed: true, last_watched_at: ORDER_PLAYED_AT }
-            : episode
-        ),
-      }
-      : season
+          ...season,
+          completed: 2,
+          episodes: season.episodes.map((episode) =>
+            episode.number === 2
+              ? { ...episode, completed: true, last_watched_at: ORDER_PLAYED_AT }
+              : episode,
+          ),
+        }
+      : season,
   ),
 };
 
@@ -110,19 +110,12 @@ describe('store: useShow', () => {
     });
 
     it("should hold the progress as ready while a watch refetches it, then count the play in its season's entry", async () => {
-      server.use(
-        http.post(
-          SYNC_HISTORY_URL,
-          () => new HttpResponse(null, { status: 201 }),
-        ),
-      );
-      const { progressStatus, episode, waitForQueriesIdle } =
-        await renderSettledHistory(() => ({
-          progressStatus: useShow(valueObservable(ShowSiloMappedMock.slug))
-            .progressStatus,
-          episode: useWatched(SILO_ORDER),
-          waitForQueriesIdle: useWaitForQueriesIdle(),
-        }));
+      server.use(http.post(SYNC_HISTORY_URL, () => new HttpResponse(null, { status: 201 })));
+      const { progressStatus, episode, waitForQueriesIdle } = await renderSettledHistory(() => ({
+        progressStatus: useShow(valueObservable(ShowSiloMappedMock.slug)).progressStatus,
+        episode: useWatched(SILO_ORDER),
+        waitForQueriesIdle: useWaitForQueriesIdle(),
+      }));
       const before = await nextOf(progressStatus, 'ready');
       const kinds = kindsOf(progressStatus);
       const refetch = holdRequest({
@@ -195,10 +188,7 @@ describe('store: useShow', () => {
     });
 
     it('should leave out a season with no episodes yet', async () => {
-      serveSeasons([
-        ...ShowSiloSeasonsResponseMock,
-        ShowSiloSeasonFourResponseMock,
-      ]);
+      serveSeasons([...ShowSiloSeasonsResponseMock, ShowSiloSeasonFourResponseMock]);
       const { seasonsStatus } = await renderShow();
 
       const ready = await nextOf(seasonsStatus, 'ready');
@@ -236,10 +226,7 @@ describe('store: useShow', () => {
     });
 
     it('should leave a season with no episodes yet out of the count', async () => {
-      serveSeasons([
-        ...ShowSiloSeasonsResponseMock,
-        ShowSiloSeasonFourResponseMock,
-      ]);
+      serveSeasons([...ShowSiloSeasonsResponseMock, ShowSiloSeasonFourResponseMock]);
       const { seasonCount } = await renderShow();
 
       expect(await readKnown(seasonCount)).toBe(3);
@@ -261,8 +248,7 @@ describe('store: useShow', () => {
 
     it('should return studios', async () => {
       const result = await runQuery({
-        factory: () =>
-          useShow(valueObservable(ShowSiloMappedMock.slug)).studios,
+        factory: () => useShow(valueObservable(ShowSiloMappedMock.slug)).studios,
         waitFor: (result) => result.length !== 0,
       });
 
@@ -279,8 +265,7 @@ describe('store: useShow', () => {
 
     it('should return its ratings', async () => {
       const result = await runQuery({
-        factory: () =>
-          useShow(valueObservable(ShowSiloMappedMock.slug)).ratings,
+        factory: () => useShow(valueObservable(ShowSiloMappedMock.slug)).ratings,
       });
 
       expect(result).to.deep.equal(ShowSiloRatingsMappedMock);
@@ -288,18 +273,16 @@ describe('store: useShow', () => {
 
     it('should read its earliest release date as its first air date', async () => {
       const { earliestReleaseDate } = await renderStore(() =>
-        useShow(valueObservable(ShowSiloMappedMock.slug))
+        useShow(valueObservable(ShowSiloMappedMock.slug)),
       );
 
-      expect(await readKnown(earliestReleaseDate))
-        .toEqual(ShowSiloMappedMock.effectiveReleaseDate);
+      expect(await readKnown(earliestReleaseDate)).toEqual(ShowSiloMappedMock.effectiveReleaseDate);
     });
 
     it('should read the comments as error when the stats fail, then ready once a retry lands', async () => {
       serveStats(notFound);
       const { status } = await renderStore(() => ({
-        status: useShow(valueObservable(ShowSiloMappedMock.slug))
-          .commentsStatus,
+        status: useShow(valueObservable(ShowSiloMappedMock.slug)).commentsStatus,
       }));
       const kinds = kindsOf(status);
       const failed = await nextOf(status, 'error');
@@ -323,9 +306,7 @@ describe('store: useShow', () => {
   });
 
   describe('related', () => {
-    function renderRelatedStatus(
-      slug$ = valueObservable(ShowSiloMappedMock.slug),
-    ) {
+    function renderRelatedStatus(slug$ = valueObservable(ShowSiloMappedMock.slug)) {
       return renderStore(() => ({ status: useShow(slug$).relatedStatus }));
     }
 
@@ -334,9 +315,7 @@ describe('store: useShow', () => {
 
       const ready = await nextOf(status, 'ready');
 
-      expect(ready.data).toEqual(
-        ShowSiloRelatedMappedMock.map((show) => ({ type: 'show', show })),
-      );
+      expect(ready.data).toEqual(ShowSiloRelatedMappedMock.map((show) => ({ type: 'show', show })));
     });
 
     it('should read the related shows as empty when there are none', async () => {
@@ -348,10 +327,7 @@ describe('store: useShow', () => {
 
     it("should read the new title's related shows once the slug changes", async () => {
       server.use(
-        http.get(
-          `${DEVS_SUMMARY_URL}/related`,
-          () => HttpResponse.json([ShowSiloResponseMock]),
-        ),
+        http.get(`${DEVS_SUMMARY_URL}/related`, () => HttpResponse.json([ShowSiloResponseMock])),
       );
       const slug$ = new BehaviorSubject(ShowSiloMappedMock.slug);
       const { status } = await renderRelatedStatus(slug$);
@@ -369,8 +345,7 @@ describe('store: useShow', () => {
   describe('lists', () => {
     function renderListsStatus() {
       return renderStore(() => ({
-        status: useShow(valueObservable(ShowSiloMappedMock.slug))
-          .listsStatus,
+        status: useShow(valueObservable(ShowSiloMappedMock.slug)).listsStatus,
       }));
     }
 
@@ -387,8 +362,7 @@ describe('store: useShow', () => {
         url: SILO_ALL_LISTS_URL,
         body: SiloListsResponseMock,
         itemCount: 424,
-        useCount: () =>
-          useShow(valueObservable(ShowSiloMappedMock.slug)).listsCount,
+        useCount: () => useShow(valueObservable(ShowSiloMappedMock.slug)).listsCount,
       });
     });
   });

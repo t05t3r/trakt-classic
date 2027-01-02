@@ -1,9 +1,6 @@
 import { lookupPendingOverride } from '#test/beds/media-actions/lookupPendingOverride.ts';
 import { describe, expect, it } from 'vitest';
-import {
-  type PendingOverrideKey,
-  pendingOverrides,
-} from './_internal/pendingOverrides.ts';
+import { type PendingOverrideKey, pendingOverrides } from './_internal/pendingOverrides.ts';
 import { resetPendingOverrides } from './resetPendingOverrides.ts';
 
 const LEAKED_KEY: PendingOverrideKey = {
@@ -27,7 +24,6 @@ describe('resetPendingOverrides', () => {
       await lookupPendingOverride(watched),
       await lookupPendingOverride(LEAKED_KEY),
       await lookupPendingOverride(hide),
-    ])
-      .toEqual([undefined, undefined, undefined]);
+    ]).toEqual([undefined, undefined, undefined]);
   });
 });

@@ -9,21 +9,16 @@ type ShowSeasonSummaryParams = {
   season: number;
 } & ApiParams;
 
-const showSeasonSummaryRequest = (
-  { fetch, slug, season }: ShowSeasonSummaryParams,
-) =>
-  api({ fetch })
-    .shows
-    .season
-    .info({
-      params: {
-        id: slug,
-        season,
-      },
-      query: {
-        extended: 'full,images',
-      },
-    });
+const showSeasonSummaryRequest = ({ fetch, slug, season }: ShowSeasonSummaryParams) =>
+  api({ fetch }).shows.season.info({
+    params: {
+      id: slug,
+      season,
+    },
+    query: {
+      extended: 'full,images',
+    },
+  });
 
 // A 204, a season the show does not have, reads as null without reaching the mapper.
 export const showSeasonSummaryQuery = defineQuery({

@@ -1,7 +1,4 @@
-import type {
-  MediaSearchType,
-  SearchType,
-} from '#lib/requests/models/SearchType.ts';
+import type { MediaSearchType, SearchType } from '#lib/requests/models/SearchType.ts';
 import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
 import { isMediaSearchType } from './isMediaSearchType.ts';
 import { toReadTerm } from './toReadTerm.ts';
@@ -11,11 +8,10 @@ type TermValues = { term: string; popular?: undefined };
 type PopularValues = { popular: ApiListsType; term?: undefined };
 
 export type SearchResultsValues = Readonly<
-  & { page: number }
-  & (
-    | { kind: 'media'; type: MediaSearchType } & TermValues
-    | { kind: 'people' } & TermValues
-    | { kind: 'lists' } & (TermValues | PopularValues)
+  { page: number } & (
+    | ({ kind: 'media'; type: MediaSearchType } & TermValues)
+    | ({ kind: 'people' } & TermValues)
+    | ({ kind: 'lists' } & (TermValues | PopularValues))
   )
 >;
 
@@ -27,9 +23,12 @@ type ToResultsValuesParams = {
 };
 
 // What the page reads, or undefined where it shows its prompt.
-export function toResultsValues(
-  { type, query, listsType, page }: ToResultsValuesParams,
-): SearchResultsValues | undefined {
+export function toResultsValues({
+  type,
+  query,
+  listsType,
+  page,
+}: ToResultsValuesParams): SearchResultsValues | undefined {
   const term = toReadTerm(query);
 
   if (type === 'lists' && query === '') {

@@ -12,13 +12,12 @@ import { HERETIC_COMMENTS_QUERY } from './HERETIC_COMMENTS_QUERY.ts';
 // A store beside Heretic's comments on screen, read once before it writes.
 export async function renderShownComments<T extends object>(useStore: () => T) {
   const reads = recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
-  const { store, comments, waitForLateRequests, waitForUnobserved } =
-    await renderStore(() => ({
-      store: useStore(),
-      comments: createTestBedInfiniteQuery(HERETIC_COMMENTS_QUERY),
-      waitForLateRequests: useWaitForLateRequests(),
-      waitForUnobserved: useWaitForUnobserved(),
-    }));
+  const { store, comments, waitForLateRequests, waitForUnobserved } = await renderStore(() => ({
+    store: useStore(),
+    comments: createTestBedInfiniteQuery(HERETIC_COMMENTS_QUERY),
+    waitForLateRequests: useWaitForLateRequests(),
+    waitForUnobserved: useWaitForUnobserved(),
+  }));
   const mount = comments.subscribe();
   onTestFinished(() => mount.unsubscribe());
   await waitForSuccess(comments);

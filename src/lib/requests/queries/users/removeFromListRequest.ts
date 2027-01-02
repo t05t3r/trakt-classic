@@ -8,14 +8,16 @@ type RemoveFromListParams = {
   userId: string;
 } & ApiParams;
 
-export function removeFromListRequest(
-  { body, fetch, listId, onResponse, signal, userId }: RemoveFromListParams,
-): Promise<void> {
+export function removeFromListRequest({
+  body,
+  fetch,
+  listId,
+  onResponse,
+  signal,
+  userId,
+}: RemoveFromListParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .users
-    .lists
-    .list
-    .remove({
+    .users.lists.list.remove({
       params: {
         id: userId,
         list_id: `${listId}`,

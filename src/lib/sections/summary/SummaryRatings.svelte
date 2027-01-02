@@ -16,8 +16,7 @@
   import { toExternalRatings } from './_internal/toExternalRatings.ts';
   import type { SummaryRatingsProps } from './SummaryRatingsProps.ts';
 
-  const { target, rating, stats, earliestReleaseDate }: SummaryRatingsProps =
-    $props();
+  const { target, rating, stats, earliestReleaseDate }: SummaryRatingsProps = $props();
 
   const rateThis = $derived(toRateThisLabel(target.type));
 
@@ -51,9 +50,7 @@
                 {#snippet children(hasPlay)}
                   <RatingPopover {target} label={rateThis} {hasPlay}>
                     {#snippet trigger({ props, shown, gate })}
-                      {const rated = $derived(
-                        shown?.kind === 'unrate' ? null : shown,
-                      )}
+                      {const rated = $derived(shown?.kind === 'unrate' ? null : shown)}
                       {const isStored = $derived(shown?.kind === 'stored')}
                       {const blockedState = $derived(
                         toBlockedState({

@@ -9,7 +9,6 @@ export function deleteCommentRequest({
   signal,
 }: DeleteCommentParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .comments
-    .delete({ params: { id: `${id}` } })
+    .comments.delete({ params: { id: `${id}` } })
     .then(() => undefined);
 }

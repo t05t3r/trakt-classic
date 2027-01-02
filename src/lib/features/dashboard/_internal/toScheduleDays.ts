@@ -22,9 +22,12 @@ function toLines(entry: CalendarEntry): ReadonlyArray<CalendarEntry> {
   return run.map((line) => ({ kind: 'episode', show, episode: line, airsAt }));
 }
 
-export function toScheduleDays(
-  { entries, today, start, days }: ToScheduleDaysParams,
-): ReadonlyArray<ScheduleDay> {
+export function toScheduleDays({
+  entries,
+  today,
+  start,
+  days,
+}: ToScheduleDaysParams): ReadonlyArray<ScheduleDay> {
   const todayKey = formatLocalDate(today);
   const windowDays = bucketByLocalDate({
     entries: entries.flatMap(toLines),

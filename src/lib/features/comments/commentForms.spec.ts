@@ -17,12 +17,10 @@ const NEXT_PAGE_PATH = `${MOVIE_COMMENTS_PATH}?page=3`;
 const DRAFT = 'Not done yet';
 const DISCARD = 'Discard your changes?';
 
-const pressing = (name: string) =>
-  userEvent.click(screen.getByRole('button', { name }));
+const pressing = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 
 const field = () => screen.queryByRole('textbox', { name: 'Your comment' });
-const cardOf = (id: number) =>
-  within(screen.getByRole('article', { name: `Comment ${id}` }));
+const cardOf = (id: number) => within(screen.getByRole('article', { name: `Comment ${id}` }));
 const question = () => screen.findByRole('dialog', { name: DISCARD });
 
 function routeOf({ pathname }: URL): RouteId {
@@ -30,9 +28,7 @@ function routeOf({ pathname }: URL): RouteId {
   if (pathname.endsWith('/comments')) {
     return '/(app)/movies/[slug=summarySlug]/comments';
   }
-  return pathname.startsWith('/movies/')
-    ? '/(app)/movies/[slug=summarySlug]'
-    : '/(app)/dashboard';
+  return pathname.startsWith('/movies/') ? '/(app)/movies/[slug=summarySlug]' : '/(app)/dashboard';
 }
 
 function renderForms({ entries = [PAGE_PATH], cards = [1, 2] } = {}) {
@@ -95,9 +91,7 @@ describe('context: commentForms', () => {
       await openForm('Edit 2');
       await waitNegativeClaim();
 
-      expect(screen.getAllByRole('textbox')).toEqual([
-        cardOf(2).getByRole('textbox'),
-      ]);
+      expect(screen.getAllByRole('textbox')).toEqual([cardOf(2).getByRole('textbox')]);
     });
 
     it('should open the other form of the same card', async () => {
@@ -254,9 +248,7 @@ describe('context: commentForms', () => {
       const whileAsking = onpick.mock.calls.length;
       await answerDialog(DISCARD, 'Discard');
 
-      await waitFor(() =>
-        expect(screen.queryAllByRole('textbox')).toHaveLength(fields)
-      );
+      await waitFor(() => expect(screen.queryAllByRole('textbox')).toHaveLength(fields));
       expect(screen.queryByDisplayValue(DRAFT)).not.toBeInTheDocument();
       expect(whileAsking).toBe(0);
       expect(onpick).toHaveBeenCalledTimes(picks);
@@ -277,21 +269,18 @@ describe('context: commentForms', () => {
       expect(shownPath()).toBe(PAGE_PATH);
     });
 
-    it.each(NOTHING_TO_LOSE)(
-      'should ask nothing and apply $state',
-      async ({ prepare }) => {
-        const { onpick } = renderForms();
-        await openForm(opener);
-        await prepare();
+    it.each(NOTHING_TO_LOSE)('should ask nothing and apply $state', async ({ prepare }) => {
+      const { onpick } = renderForms();
+      await openForm(opener);
+      await prepare();
 
-        await pressing(press);
+      await pressing(press);
 
-        expect(onpick).toHaveBeenCalledTimes(picks);
-        expect(screen.queryAllByRole('textbox')).toHaveLength(fields);
-        expect(screen.queryByDisplayValue(DRAFT)).not.toBeInTheDocument();
-        await expectNoQuestion();
-      },
-    );
+      expect(onpick).toHaveBeenCalledTimes(picks);
+      expect(screen.queryAllByRole('textbox')).toHaveLength(fields);
+      expect(screen.queryByDisplayValue(DRAFT)).not.toBeInTheDocument();
+      await expectNoQuestion();
+    });
   });
 
   it.each([
@@ -305,9 +294,7 @@ describe('context: commentForms', () => {
       opener: 'Reply to 1',
       press: 'Fold over 2',
     },
-  ])('should keep the form and its draft through $name', async (
-    { opener, press },
-  ) => {
+  ])('should keep the form and its draft through $name', async ({ opener, press }) => {
     const { onpick } = renderForms();
     await openForm(opener, DRAFT);
 
@@ -362,53 +349,47 @@ describe('context: commentForms', () => {
     },
   ];
 
-  describe.each(WAYS)(
-    '$name',
-    ({ opener, leave, lands, entries = [MOVIE_PATH, PAGE_PATH] }) => {
-      it('should ask once over a draft, and go there once it is discarded', async () => {
-        const tab = renderForms({ entries });
-        await openForm(opener, DRAFT);
+  describe.each(WAYS)('$name', ({ opener, leave, lands, entries = [MOVIE_PATH, PAGE_PATH] }) => {
+    it('should ask once over a draft, and go there once it is discarded', async () => {
+      const tab = renderForms({ entries });
+      await openForm(opener, DRAFT);
 
-        leave(tab);
-        await question();
-        const whileAsking = tab.shownPath();
-        await answerDialog(DISCARD, 'Discard');
+      leave(tab);
+      await question();
+      const whileAsking = tab.shownPath();
+      await answerDialog(DISCARD, 'Discard');
 
-        await waitFor(() => expect(tab.shownPath()).toBe(lands));
-        expect(whileAsking).toBe(entries.at(-1));
-        expect(field()).not.toBeInTheDocument();
-        await expectNoQuestion();
-      });
+      await waitFor(() => expect(tab.shownPath()).toBe(lands));
+      expect(whileAsking).toBe(entries.at(-1));
+      expect(field()).not.toBeInTheDocument();
+      await expectNoQuestion();
+    });
 
-      it('should leave the address, the draft and the focus once the viewer keeps writing', async () => {
-        const tab = renderForms({ entries });
-        await openForm(opener, DRAFT);
+    it('should leave the address, the draft and the focus once the viewer keeps writing', async () => {
+      const tab = renderForms({ entries });
+      await openForm(opener, DRAFT);
 
-        leave(tab);
-        await answerDialog(DISCARD, 'Keep writing');
-        await waitNegativeClaim();
+      leave(tab);
+      await answerDialog(DISCARD, 'Keep writing');
+      await waitNegativeClaim();
 
-        expect(tab.shownPath()).toBe(entries.at(-1));
-        expect(field()).toHaveValue(DRAFT);
-        expect(field()).toHaveFocus();
-      });
+      expect(tab.shownPath()).toBe(entries.at(-1));
+      expect(field()).toHaveValue(DRAFT);
+      expect(field()).toHaveFocus();
+    });
 
-      it.each(NOTHING_TO_LOSE)(
-        'should ask nothing $state',
-        async ({ prepare }) => {
-          const tab = renderForms({ entries });
-          await openForm(opener);
-          await prepare();
+    it.each(NOTHING_TO_LOSE)('should ask nothing $state', async ({ prepare }) => {
+      const tab = renderForms({ entries });
+      await openForm(opener);
+      await prepare();
 
-          leave(tab);
+      leave(tab);
 
-          expect(tab.shownPath()).toBe(lands);
-          await expectNoQuestion();
-          expect(field()).not.toBeInTheDocument();
-        },
-      );
-    },
-  );
+      expect(tab.shownPath()).toBe(lands);
+      await expectNoQuestion();
+      expect(field()).not.toBeInTheDocument();
+    });
+  });
 
   it('should go back in the history once a draft is discarded, not on to a new entry', async () => {
     const tab = renderForms({ entries: [MOVIE_PATH, PAGE_PATH] });
@@ -431,9 +412,7 @@ describe('context: commentForms', () => {
     await question();
     tab.goBack();
 
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await expectNoQuestion();
     expect(tab.shownPath()).toBe(PAGE_PATH);
     expect(field()).toHaveValue(DRAFT);
@@ -468,9 +447,7 @@ describe('context: commentForms', () => {
       move: () => void goto('/comments/1', { replace: true }),
       lands: '/comments/1',
     },
-  ])('should keep the form and its draft through $name', async (
-    { opener, from, move, lands },
-  ) => {
+  ])('should keep the form and its draft through $name', async ({ opener, from, move, lands }) => {
     const tab = renderForms({ entries: [from] });
     await openForm(opener, DRAFT);
 

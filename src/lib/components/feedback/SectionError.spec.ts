@@ -37,8 +37,7 @@ describe('component: SectionError', () => {
     ({ status, message }) => {
       const { container } = renderError(status);
 
-      expect(container.querySelector('.trakt-empty-state')?.textContent)
-        .toBe(`${message} Retry`);
+      expect(container.querySelector('.trakt-empty-state')?.textContent).toBe(`${message} Retry`);
       const alert = screen.getByRole('alert');
       expect(alert.textContent).toBe(message);
       const retry = screen.getByRole('button', { name: 'Retry' });
@@ -50,8 +49,7 @@ describe('component: SectionError', () => {
   it('should describe the retry by the element it is given', () => {
     renderError();
 
-    expect(screen.getByRole('button', { name: 'Retry' }))
-      .toHaveAccessibleDescription('Recent');
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveAccessibleDescription('Recent');
   });
 
   it.each([

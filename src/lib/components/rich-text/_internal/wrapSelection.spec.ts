@@ -15,22 +15,21 @@ function wrap(tool: keyof ToolbarState, marked: string): string {
   });
   const wrapped = text.slice(0, from) + insert + text.slice(to);
 
-  return `${wrapped.slice(0, selected.start)}‹${
-    wrapped.slice(selected.start, selected.end)
-  }›${wrapped.slice(selected.end)}`;
+  return `${wrapped.slice(0, selected.start)}‹${wrapped.slice(
+    selected.start,
+    selected.end,
+  )}›${wrapped.slice(selected.end)}`;
 }
 
 describe('util: wrapSelection', () => {
-  it.each(
-    [
-      ['bold', 'so **‹good›** now'],
-      ['italic', 'so *‹good›* now'],
-      ['strike', 'so ~~‹good›~~ now'],
-      ['spoiler', 'so [spoiler]‹good›[/spoiler] now'],
-      ['bulletList', '- so ‹good› now'],
-      ['blockquote', '> so ‹good› now'],
-    ] as const,
-  )('should write %s around the selected words', (tool, wrapped) => {
+  it.each([
+    ['bold', 'so **‹good›** now'],
+    ['italic', 'so *‹good›* now'],
+    ['strike', 'so ~~‹good›~~ now'],
+    ['spoiler', 'so [spoiler]‹good›[/spoiler] now'],
+    ['bulletList', '- so ‹good› now'],
+    ['blockquote', '> so ‹good› now'],
+  ] as const)('should write %s around the selected words', (tool, wrapped) => {
     expect(wrap(tool, 'so ‹good› now')).toBe(wrapped);
   });
 
@@ -48,29 +47,21 @@ describe('util: wrapSelection', () => {
     expect(wrap('spoiler', 'a ‹b\n\nc› d')).toBe(
       'a ‹[spoiler]b[/spoiler]\n\n[spoiler]c[/spoiler]› d',
     );
-    expect(wrap('bulletList', 'x\no‹ne\n\ntw›o\ny')).toBe(
-      'x\n- o‹ne\n\n- tw›o\ny',
-    );
+    expect(wrap('bulletList', 'x\no‹ne\n\ntw›o\ny')).toBe('x\n- o‹ne\n\n- tw›o\ny');
   });
 
   it.each([
     ['‹- one\n- two›', '- ‹**one**\n- **two**›'],
-    [
-      '- o‹ne\n\n* two\n  12. th›ree',
-      '- o‹**ne**\n\n* **two**\n  12. **th**›ree',
-    ],
+    ['- o‹ne\n\n* two\n  12. th›ree', '- o‹**ne**\n\n* **two**\n  12. **th**›ree'],
     ['‹> so\n>good\n> - x›', '> ‹**so**\n>**good**\n> - **x**›'],
     ['x\n‹- one›', 'x\n- **‹one›**'],
     ['‹\n- one›', '\n- **‹one›**'],
     ['‹- one\n- \n›- two', '- ‹**one**\n-› \n- two'],
     ['‹›- one', '- **‹›**one'],
     ['- ‹›', '- **‹›**'],
-  ])(
-    'should leave the markers of a list or a quote in %j outside the marks',
-    (marked, wrapped) => {
-      expect(wrap('bold', marked)).toBe(wrapped);
-    },
-  );
+  ])('should leave the markers of a list or a quote in %j outside the marks', (marked, wrapped) => {
+    expect(wrap('bold', marked)).toBe(wrapped);
+  });
 
   it.each([
     ['a ‹- b›', 'a **‹- b›**'],

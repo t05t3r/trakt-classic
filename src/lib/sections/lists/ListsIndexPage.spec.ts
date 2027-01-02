@@ -54,13 +54,7 @@ import { landNavigations } from '#test/beds/url/landNavigations.ts';
 import { openAt } from '#test/beds/url/openAt.ts';
 import { startNavigation } from '#test/beds/url/startNavigation.ts';
 import { userEvent } from '@testing-library/user-event';
-import {
-  cleanup,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import ListsIndexPage from './ListsIndexPage.svelte';
 import type { ListsIndexView } from './ListsIndexPageProps.ts';
@@ -86,15 +80,14 @@ describe('section: ListsIndexPage', () => {
   it('should draw the first watchlist item as the cover, under the Lists tab, with no fade', async () => {
     const container = await renderPage();
 
-    const cover = toListItemCover(
-      assertDefined(WatchlistPreviewMappedMock.at(0)),
-    );
+    const cover = toListItemCover(assertDefined(WatchlistPreviewMappedMock.at(0)));
     await waitFor(() =>
-      expect(container.querySelector(`img[src="${cover}"]`))
-        .toHaveAttribute('data-position', 'cover')
+      expect(container.querySelector(`img[src="${cover}"]`)).toHaveAttribute(
+        'data-position',
+        'cover',
+      ),
     );
-    expect(screen.getByRole('link', { current: 'page' }))
-      .toHaveTextContent('Lists');
+    expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Lists');
     expect(container.querySelector('.cover-shade')).toBeNull();
   });
 
@@ -107,19 +100,10 @@ describe('section: ListsIndexPage', () => {
         name: 'My personal list',
       }),
     ).toBeInTheDocument();
-    expect(listRowNames()).toEqual([
-      'Watchlist',
-      'Favorites',
-      'My personal list',
-    ]);
+    expect(listRowNames()).toEqual(['Watchlist', 'Favorites', 'My personal list']);
   });
 
-  it.each<ListsIndexView>([
-    'personal',
-    'collaborations',
-    'liked-personal',
-    'liked-official',
-  ])(
+  it.each<ListsIndexView>(['personal', 'collaborations', 'liked-personal', 'liked-official'])(
     'should name its section Lists on the %s view, with no heading level skipped down to the rows',
     async (view) => {
       await renderPage(view);
@@ -132,45 +116,26 @@ describe('section: ListsIndexPage', () => {
   it('should close the phone panel on an Escape from a row', async () => {
     await renderPage();
 
-    await expectEscapeClosesPanel(
-      await screen.findByRole('link', { name: 'Watchlist' }),
-    );
+    await expectEscapeClosesPanel(await screen.findByRole('link', { name: 'Watchlist' }));
   });
 
   it.each<[ListsIndexView, string, string]>([
-    [
-      'personal',
-      LISTS_URL,
-      'You have no personal lists yet. Create one on trakt.tv.',
-    ],
+    ['personal', LISTS_URL, 'You have no personal lists yet. Create one on trakt.tv.'],
     ['collaborations', COLLABORATIONS_URL, 'You have no collaborations yet.'],
-    [
-      'liked-personal',
-      LIKED_LISTS_URL,
-      'You have no liked personal lists yet.',
-    ],
-    [
-      'liked-official',
-      LIKED_LISTS_URL,
-      'You have no liked official lists yet.',
-    ],
-  ])(
-    'should say so when the %s view has no lists',
-    async (view, url, empty) => {
-      servePaged({ url, body: [] });
-      await renderPage(view);
+    ['liked-personal', LIKED_LISTS_URL, 'You have no liked personal lists yet.'],
+    ['liked-official', LIKED_LISTS_URL, 'You have no liked official lists yet.'],
+  ])('should say so when the %s view has no lists', async (view, url, empty) => {
+    servePaged({ url, body: [] });
+    await renderPage(view);
 
-      expect(await screen.findByText(empty)).toBeInTheDocument();
-    },
-  );
+    expect(await screen.findByText(empty)).toBeInTheDocument();
+  });
 
   describe('count', () => {
     it('should count the personal lists alone, by the align-left glyph', async () => {
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('List')).toHaveTextContent(/^1 List$/)
-      );
+      await waitFor(() => expect(countStat('List')).toHaveTextContent(/^1 List$/));
       expect(glyphClasses(countStat('List'))).toEqual([
         expect.stringContaining('tabler-icon-align-left'),
       ]);
@@ -179,9 +144,7 @@ describe('section: ListsIndexPage', () => {
     it('should show the larger glyph and the word beside the count', async () => {
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('List')).toHaveTextContent(/^1 List$/)
-      );
+      await waitFor(() => expect(countStat('List')).toHaveTextContent(/^1 List$/));
       expect(countStat('List')).toHaveAttribute('data-size', 'lg');
       expect(countStat('List')).toHaveAttribute('data-label', 'wide');
     });
@@ -190,9 +153,7 @@ describe('section: ListsIndexPage', () => {
       servePaged({ url: LISTS_URL, body: [] });
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Lists')).toHaveTextContent(/^0 Lists$/)
-      );
+      await waitFor(() => expect(countStat('Lists')).toHaveTextContent(/^0 Lists$/));
     });
 
     it('should show no count while the lists load', async () => {
@@ -202,8 +163,7 @@ describe('section: ListsIndexPage', () => {
       });
       const container = await renderPage();
 
-      expect(container.querySelector('.trakt-status-frame'))
-        .toHaveAttribute('aria-busy', 'true');
+      expect(container.querySelector('.trakt-status-frame')).toHaveAttribute('aria-busy', 'true');
       expect(queryCountStat('Lists')).toBeNull();
     });
 
@@ -211,33 +171,28 @@ describe('section: ListsIndexPage', () => {
       failOnce(LISTS_URL);
       await renderPage();
 
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
       expect(queryCountStat('Lists')).toBeNull();
     });
 
     it('should show no count once a refetch fails on a later page, the last count known', async () => {
-      const { userLoaded, hooks: invalidate } = renderComponent(
-        ListsIndexPage,
-        {
-          props: { slug: SLUG, view: 'personal' },
-          factory: () => useInvalidator().invalidate,
-        },
-      );
+      const { userLoaded, hooks: invalidate } = renderComponent(ListsIndexPage, {
+        props: { slug: SLUG, view: 'personal' },
+        factory: () => useInvalidator().invalidate,
+      });
       await userLoaded;
-      await waitFor(() =>
-        expect(countStat('List')).toHaveTextContent(/^1 List$/)
-      );
+      await waitFor(() => expect(countStat('List')).toHaveTextContent(/^1 List$/));
       serveTwoPages({
         url: LISTS_URL,
         first: PersonalListsResponseMock,
         second: notFound,
       });
 
-      await (await invalidate)(InvalidateAction.Listed);
+      await (
+        await invalidate
+      )(InvalidateAction.Listed);
 
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
       expect(queryCountStat('List')).toBeNull();
     });
 
@@ -248,13 +203,10 @@ describe('section: ListsIndexPage', () => {
       });
       const container = await renderPage();
 
-      expect(container.querySelector('.trakt-status-frame'))
-        .toHaveAttribute('aria-busy', 'true');
+      expect(container.querySelector('.trakt-status-frame')).toHaveAttribute('aria-busy', 'true');
       expect(toolbarSpinnerOf(container)).not.toBeNull();
       expect(
-        pendingSpinnerOf(
-          assertDefined(container.querySelector('.trakt-status-frame')),
-        ),
+        pendingSpinnerOf(assertDefined(container.querySelector('.trakt-status-frame'))),
       ).toBeNull();
     });
   });
@@ -274,10 +226,10 @@ describe('section: ListsIndexPage', () => {
       async (view, trigger, changed) => {
         await renderPage(view);
 
-        expect(screen.getByRole('button', { name: trigger }))
-          .toHaveTextContent(new RegExp(`^${trigger}$`));
-        expect([isTriggerChanged(trigger), isGearDotted()])
-          .toEqual([changed, changed]);
+        expect(screen.getByRole('button', { name: trigger })).toHaveTextContent(
+          new RegExp(`^${trigger}$`),
+        );
+        expect([isTriggerChanged(trigger), isGearDotted()]).toEqual([changed, changed]);
       },
     );
 
@@ -293,60 +245,30 @@ describe('section: ListsIndexPage', () => {
 
         await openMenuByClick(trigger, 'View');
 
-        expect(readMenuRows(
-          'menuitemradio',
-          screen.getByRole('group', { name: 'Lists' }),
-        )).toEqual(['Personal', 'Collaborations']);
-        expect(readMenuRows(
-          'menuitemradio',
-          screen.getByRole('group', { name: 'Liked' }),
-        )).toEqual(['Personal', 'Official']);
+        expect(readMenuRows('menuitemradio', screen.getByRole('group', { name: 'Lists' }))).toEqual(
+          ['Personal', 'Collaborations'],
+        );
+        expect(readMenuRows('menuitemradio', screen.getByRole('group', { name: 'Liked' }))).toEqual(
+          ['Personal', 'Official'],
+        );
         expect(readCheckedMenuRow()).toBe(row);
-        expect(readCheckedMenuRow(screen.getByRole('group', { name: group })))
-          .toBe(row);
+        expect(readCheckedMenuRow(screen.getByRole('group', { name: group }))).toBe(row);
       },
     );
 
     it.each<[string, string, string, ListsIndexView, string]>([
-      [
-        'Liked',
-        'Official',
-        '/users/me/liked-lists/official',
-        'personal',
-        'Lists: Personal',
-      ],
-      [
-        'Liked',
-        'Personal',
-        '/users/me/liked-lists',
-        'liked-official',
-        'Liked: Official',
-      ],
-      [
-        'Lists',
-        'Collaborations',
-        '/users/me/collaborations',
-        'personal',
-        'Lists: Personal',
-      ],
-      [
-        'Lists',
-        'Personal',
-        '/users/me/lists',
-        'liked-personal',
-        'Liked: Personal',
-      ],
-    ])(
-      'should push %s %s to %s on a pick',
-      async (group, row, path, view, trigger) => {
-        await renderPage(view);
-        await openMenuByClick(trigger, 'View');
+      ['Liked', 'Official', '/users/me/liked-lists/official', 'personal', 'Lists: Personal'],
+      ['Liked', 'Personal', '/users/me/liked-lists', 'liked-official', 'Liked: Official'],
+      ['Lists', 'Collaborations', '/users/me/collaborations', 'personal', 'Lists: Personal'],
+      ['Lists', 'Personal', '/users/me/lists', 'liked-personal', 'Liked: Personal'],
+    ])('should push %s %s to %s on a pick', async (group, row, path, view, trigger) => {
+      await renderPage(view);
+      await openMenuByClick(trigger, 'View');
 
-        await pickMenuRadio(row, screen.getByRole('group', { name: group }));
+      await pickMenuRadio(row, screen.getByRole('group', { name: group }));
 
-        await waitFor(() => expect(lastPush()).toBe(path));
-      },
-    );
+      await waitFor(() => expect(lastPush()).toBe(path));
+    });
 
     it('should keep the current search on a pick, the page dropped', async () => {
       openAt('/users/me/lists?genres=drama&page=2');
@@ -355,9 +277,7 @@ describe('section: ListsIndexPage', () => {
 
       await pickMenuRadio('Official');
 
-      await waitFor(() =>
-        expect(lastPush()).toBe('/users/me/liked-lists/official?genres=drama')
-      );
+      await waitFor(() => expect(lastPush()).toBe('/users/me/liked-lists/official?genres=drama'));
     });
 
     describe('focus after a pick', () => {
@@ -376,10 +296,7 @@ describe('section: ListsIndexPage', () => {
           id: '/(app)/users/[user]/liked-lists/official',
           segment: 'liked-lists/official',
         },
-      } as const satisfies Record<
-        ListsIndexView,
-        { id: RouteId; segment: string }
-      >;
+      } as const satisfies Record<ListsIndexView, { id: RouteId; segment: string }>;
 
       beforeEach(() => {
         page.route.id = ROUTES.personal.id;
@@ -414,9 +331,7 @@ describe('section: ListsIndexPage', () => {
 
       const pickOfficialAndSettle = async () => {
         await pickLiked('Official');
-        await waitFor(() =>
-          expect(lastPush()).toBe('/users/me/liked-lists/official')
-        );
+        await waitFor(() => expect(lastPush()).toBe('/users/me/liked-lists/official'));
         await waitNegativeClaim();
       };
 
@@ -433,8 +348,7 @@ describe('section: ListsIndexPage', () => {
           await pickFrom(group, row);
 
           await waitFor(() =>
-            expect(screen.getByRole('button', { name: `${group}: ${row}` }))
-              .toHaveFocus()
+            expect(screen.getByRole('button', { name: `${group}: ${row}` })).toHaveFocus(),
           );
         },
       );
@@ -475,8 +389,7 @@ describe('section: ListsIndexPage', () => {
         await pickOfficialAndSettle();
 
         expect(trigger).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Lists: Personal' }))
-          .toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Lists: Personal' })).toBeInTheDocument();
         expect(document.activeElement).toBe(document.body);
       });
 
@@ -492,8 +405,7 @@ describe('section: ListsIndexPage', () => {
 
         await pickOfficialAndSettle();
 
-        expect(screen.getByRole('button', { name: 'Options' }))
-          .toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Options' })).toBeInTheDocument();
         expect(document.activeElement).toBe(document.body);
       });
 
@@ -519,9 +431,7 @@ describe('section: ListsIndexPage', () => {
         await waitFor(() => expect(trigger).toHaveFocus());
         trigger.blur();
         held.resolve();
-        await waitFor(() =>
-          expect(lastPush()).toBe('/users/me/liked-lists/official')
-        );
+        await waitFor(() => expect(lastPush()).toBe('/users/me/liked-lists/official'));
         await waitNegativeClaim();
 
         expect(document.activeElement).toBe(document.body);
@@ -538,9 +448,7 @@ describe('section: ListsIndexPage', () => {
       await screen.findByRole('heading', { level: 3, name: NAME });
 
       expect(listRowNamed(NAME)).toHaveTextContent('by Harry Du Bois');
-      expect(hrefsOf(NAME)).toEqual([
-        '/users/harry_du_bois/lists/precinct-41-movie-nights',
-      ]);
+      expect(hrefsOf(NAME)).toEqual(['/users/harry_du_bois/lists/precinct-41-movie-nights']);
       expect(progressLinkList(listRowNamed(NAME))).toBe('harry_du_bois/97531');
     });
 
@@ -553,11 +461,7 @@ describe('section: ListsIndexPage', () => {
 
       await screen.findByRole('heading', { level: 3, name: 'Watch next' });
 
-      expect(listRowNames()).toEqual([
-        'Watch next',
-        'My personal list',
-        'Rewatch',
-      ]);
+      expect(listRowNames()).toEqual(['Watch next', 'My personal list', 'Rewatch']);
     });
 
     it('should list a List whose owner has no slug, unlinked', async () => {
@@ -607,16 +511,13 @@ describe('section: ListsIndexPage', () => {
     it.each<[ListsIndexView, string]>([
       ['collaborations', 'Precinct 41 Movie Nights'],
       ['liked-personal', 'Digitally Released Series'],
-    ])(
-      'should link no avatar on a row of the %s view',
-      async (view, name) => {
-        const container = await renderPage(view);
+    ])('should link no avatar on a row of the %s view', async (view, name) => {
+      const container = await renderPage(view);
 
-        await screen.findByRole('heading', { level: 3, name });
+      await screen.findByRole('heading', { level: 3, name });
 
-        expect(container.querySelector('.owner-avatar-link')).toBeNull();
-      },
-    );
+      expect(container.querySelector('.owner-avatar-link')).toBeNull();
+    });
 
     it.each<[ListsIndexView, string, RegExp]>([
       ['collaborations', 'List', /^1 List$/],
@@ -636,13 +537,10 @@ describe('section: ListsIndexPage', () => {
       const serveLiked = (names: ReadonlyArray<string>) =>
         servePaged({
           url: LIKED_LISTS_URL,
-          body: names.map((name) =>
-            likedNamedList(NAMES.indexOf(name) + 1, name)
-          ),
+          body: names.map((name) => likedNamedList(NAMES.indexOf(name) + 1, name)),
         });
 
-      const nameLink = (name: string) =>
-        within(listRowNamed(name)).getByRole('link', { name });
+      const nameLink = (name: string) => within(listRowNamed(name)).getByRole('link', { name });
 
       const renderLiked = async (names: ReadonlyArray<string>) => {
         serveLiked(names);
@@ -652,17 +550,13 @@ describe('section: ListsIndexPage', () => {
 
       // The refetch the unlike starts reads the List gone.
       const unlike = async (name: string, names: ReadonlyArray<string>) => {
-        const likes = within(listRowNamed(name))
-          .getByRole('button', { name: /Likes$/ });
-        await waitFor(() =>
-          expect(likes).toHaveAttribute('aria-pressed', 'true')
-        );
+        const likes = within(listRowNamed(name)).getByRole('button', { name: /Likes$/ });
+        await waitFor(() => expect(likes).toHaveAttribute('aria-pressed', 'true'));
         serveLiked(names.filter((kept) => kept !== name));
 
         await userEvent.click(likes);
         await waitFor(() =>
-          expect(screen.queryByRole('heading', { level: 3, name }))
-            .not.toBeInTheDocument()
+          expect(screen.queryByRole('heading', { level: 3, name })).not.toBeInTheDocument(),
         );
       };
 

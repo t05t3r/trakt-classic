@@ -7,18 +7,12 @@ import { RECOMMENDED_SHOWS_URL } from '#mocks/data/recommendations/RECOMMENDED_S
 import { noContent } from '#mocks/noContent.ts';
 
 export const recommendations = [
-  http.get(
-    RECOMMENDED_SHOWS_URL,
-    () => {
-      return HttpResponse.json(RecommendedShowsResponseMock);
-    },
-  ),
-  http.get(
-    RECOMMENDED_MOVIES_URL,
-    () => {
-      return HttpResponse.json(RecommendedMoviesResponseMock);
-    },
-  ),
+  http.get(RECOMMENDED_SHOWS_URL, () => {
+    return HttpResponse.json(RecommendedShowsResponseMock);
+  }),
+  http.get(RECOMMENDED_MOVIES_URL, () => {
+    return HttpResponse.json(RecommendedMoviesResponseMock);
+  }),
   http.delete('http://localhost/recommendations/shows/:id', noContent),
   http.delete('http://localhost/recommendations/movies/:id', noContent),
 ];

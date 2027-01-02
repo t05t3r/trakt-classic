@@ -13,9 +13,7 @@
 
   // A hide that empties one page leaves the others to reach.
   const emptySteps = $derived(
-    status.kind === 'empty' && (steps?.prev.href || steps?.next.href)
-      ? steps
-      : undefined,
+    status.kind === 'empty' && (steps?.prev.href || steps?.next.href) ? steps : undefined,
   );
 
   // The cards are drawn from the status, so each new status is an update.
@@ -40,12 +38,7 @@
         <EmptyState>{emptyText}</EmptyState>
       {/snippet}
       {#snippet children(items)}
-        <PosterGrid
-          {...grid}
-          {items}
-          variant="frame"
-          trailing={steps ? trailing : undefined}
-        />
+        <PosterGrid {...grid} {items} variant="frame" trailing={steps ? trailing : undefined} />
       {/snippet}
     </StatusFrame>
   </div>

@@ -21,9 +21,7 @@
     root = $bindable(),
   }: ActionButtonProps = $props();
 
-  const blockedState = $derived(
-    toBlockedState({ label, blocked: blockedReason }),
-  );
+  const blockedState = $derived(toBlockedState({ label, blocked: blockedReason }));
   const isBlocked = $derived(blockedState.isBlocked);
   const isNotKnown = $derived(selected === undefined || isUnknown);
   const isIgnoringClicks = $derived(isNotKnown || isInert || isBlocked);
@@ -130,9 +128,7 @@
 
     @include for-mouse {
       &:not(.is-blocked):not(.is-inert):hover {
-        --action-side-background: var(
-          --color-action-side-background-active
-        );
+        --action-side-background: var(--color-action-side-background-active);
         --action-side-color: var(--color-text-primary);
 
         background: var(--action-button-color);

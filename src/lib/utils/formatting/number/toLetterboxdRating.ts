@@ -1,7 +1,4 @@
-import type {
-  AvailableLanguage,
-  AvailableLocale,
-} from '#lib/features/i18n/index.ts';
+import type { AvailableLanguage, AvailableLocale } from '#lib/features/i18n/index.ts';
 import { toGroupedNumber } from './toGroupedNumber.ts';
 import { toIMDBRating } from './toIMDBRating.ts';
 

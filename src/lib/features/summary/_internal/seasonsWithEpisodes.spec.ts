@@ -12,10 +12,7 @@ describe('seasonsWithEpisodes', () => {
   });
 
   it('should leave out a season with no episodes yet', () => {
-    const seasons = [
-      ...ShowSiloSeasonsMappedMock,
-      ShowSiloSeasonFourMappedMock,
-    ];
+    const seasons = [...ShowSiloSeasonsMappedMock, ShowSiloSeasonFourMappedMock];
 
     expect(seasonsWithEpisodes(seasons)).toEqual(ShowSiloSeasonsMappedMock);
   });

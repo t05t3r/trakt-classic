@@ -8,9 +8,7 @@ type EpisodeScreenshotParams = {
   episode: EpisodeEntry;
 };
 
-export function toEpisodeScreenshot(
-  { show, episode }: EpisodeScreenshotParams,
-) {
+export function toEpisodeScreenshot({ show, episode }: EpisodeScreenshotParams) {
   return {
     src: episode.cover.url.thumb,
     alt: m.image_alt_episode_screenshot({

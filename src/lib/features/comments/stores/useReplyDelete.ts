@@ -5,9 +5,9 @@ import { replyCounts } from '../_internal/replyCounts.ts';
 type RemoveReply = ReturnType<typeof useCommentDelete>['remove'];
 
 /** Deletes a reply of `parent`, whose replies figure steps down once Trakt has accepted. */
-export function useReplyDelete(
-  parent: () => Pick<MediaComment, 'id' | 'replyCount'>,
-): { remove: RemoveReply } {
+export function useReplyDelete(parent: () => Pick<MediaComment, 'id' | 'replyCount'>): {
+  remove: RemoveReply;
+} {
   const { remove } = useCommentDelete();
 
   return {

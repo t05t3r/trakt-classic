@@ -5,10 +5,7 @@ import { frameGridColumns } from '#test/beds/media/frameGridColumns.ts';
 import { posterGrid } from '#test/beds/media/posterGrid.ts';
 import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
 import PosterGridRetentionHost from '#test/beds/media/PosterGridRetentionHost.svelte';
-import {
-  type NumberedPoster,
-  numberedPosters,
-} from '#test/beds/pagination/numberedPosters.ts';
+import { type NumberedPoster, numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { posterGridColumns } from '#test/beds/media/posterGridColumns.ts';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -18,11 +15,9 @@ import type { PosterGridArt, PosterGridProps } from './PosterGridProps.ts';
 
 const key = (poster: NumberedPoster) => poster.id;
 
-const artItem = createRawSnippet(
-  (_: () => NumberedPoster, art: () => PosterGridArt) => ({
-    render: () => `<span>${art() ?? 'No art'}</span>`,
-  }),
-);
+const artItem = createRawSnippet((_: () => NumberedPoster, art: () => PosterGridArt) => ({
+  render: () => `<span>${art() ?? 'No art'}</span>`,
+}));
 
 const trailing = createRawSnippet(() => ({
   render: () => '<a href="/shows/trending?page=2">Next page</a>',
@@ -31,9 +26,8 @@ const trailing = createRawSnippet(() => ({
 type GridProps = PosterGridProps<NumberedPoster>;
 
 function renderGrid(
-  props:
-    & Partial<Pick<GridProps, 'items' | 'item'>>
-    & DistributiveOmit<GridProps, 'items' | 'key' | 'item'> = {},
+  props: Partial<Pick<GridProps, 'items' | 'item'>> &
+    DistributiveOmit<GridProps, 'items' | 'key' | 'item'> = {},
 ) {
   const { items = numberedPosters(6), ...rest } = props;
   const { container, rerender } = render(PosterGrid<NumberedPoster>, {
@@ -53,19 +47,16 @@ describe('component: PosterGrid', () => {
 
     const list = screen.getByRole('list');
     expect(
-      within(list).getAllByRole('listitem').map((cell) => cell.textContent),
-    )
-      .toEqual(['Poster 1', 'Poster 2', 'Poster 3']);
+      within(list)
+        .getAllByRole('listitem')
+        .map((cell) => cell.textContent),
+    ).toEqual(['Poster 1', 'Poster 2', 'Poster 3']);
   });
 
   it('should render a cell for each item, in order', () => {
     const { cells } = renderGrid({ items: numberedPosters(3) });
 
-    expect(cells().map((cell) => cell.textContent)).toEqual([
-      'Poster 1',
-      'Poster 2',
-      'Poster 3',
-    ]);
+    expect(cells().map((cell) => cell.textContent)).toEqual(['Poster 1', 'Poster 2', 'Poster 3']);
   });
 
   // Safari drops the list role of a list with no markers unless it is explicit.
@@ -118,17 +109,20 @@ describe('component: PosterGrid', () => {
   it('should mark the cells past the tablet limit', () => {
     const { cells } = renderGrid({ tabletLimit: 4 });
 
-    expect(
-      cells().map((cell) => cell.classList.contains('is-past-tablet-limit')),
-    ).toEqual([false, false, false, false, true, true]);
+    expect(cells().map((cell) => cell.classList.contains('is-past-tablet-limit'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
   });
 
   it('should mark no cell without a tablet limit', () => {
     const { cells } = renderGrid();
 
-    expect(
-      cells().some((cell) => cell.classList.contains('is-past-tablet-limit')),
-    ).toBe(false);
+    expect(cells().some((cell) => cell.classList.contains('is-past-tablet-limit'))).toBe(false);
   });
 
   // The column counts are CSS keyed on these properties.
@@ -212,8 +206,7 @@ describe('component: PosterGrid', () => {
   });
 
   describe('hero pair', () => {
-    const heroes = (cells: Element[]) =>
-      cells.map((cell) => cell.classList.contains('is-hero'));
+    const heroes = (cells: Element[]) => cells.map((cell) => cell.classList.contains('is-hero'));
 
     // The hero tracks and spans are CSS keyed on these marks.
     it('should mark the grid and its first two cells only', () => {
@@ -257,12 +250,9 @@ describe('component: PosterGrid', () => {
         trailing,
       });
 
-      const last = assertDefined(
-        grid.querySelector<HTMLElement>(':scope > li:last-child'),
-      );
+      const last = assertDefined(grid.querySelector<HTMLElement>(':scope > li:last-child'));
       expect(last).toHaveClass('poster-grid-trailing');
-      expect(within(last).getByRole('link', { name: 'Next page' }))
-        .toBeInTheDocument();
+      expect(within(last).getByRole('link', { name: 'Next page' })).toBeInTheDocument();
     });
 
     // Its full width and its rules are CSS keyed on this class, outside the cells' rules.
@@ -289,16 +279,13 @@ describe('component: PosterGrid', () => {
       { leaving: 2, scenario: 'the third card when the second leaves' },
       {
         leaving: 4,
-        scenario:
-          'the card before the last, not the trailing cell, when the last leaves',
+        scenario: 'the card before the last, not the trailing cell, when the last leaves',
       },
     ];
 
     it.each(
       LEAVINGS.flatMap(({ leaving, scenario }) =>
-        REMOVALS.map(({ removal, emulate }) =>
-          [scenario, removal, leaving, emulate] as const
-        )
+        REMOVALS.map(({ removal, emulate }) => [scenario, removal, leaving, emulate] as const),
       ),
     )(
       'should hand the focus to %s, where removal %s',
@@ -313,10 +300,7 @@ describe('component: PosterGrid', () => {
         card.focus();
         await rerender({ items: items.filter(({ id }) => id !== leaving) });
 
-        await waitFor(() =>
-          expect(screen.getByRole('button', { name: 'Poster 3' }))
-            .toHaveFocus()
-        );
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Poster 3' })).toHaveFocus());
       },
     );
   });
@@ -347,10 +331,7 @@ describe('component: PosterGrid', () => {
         item: artItem,
       });
 
-      expect(cells().map((cell) => cell.textContent)).toEqual([
-        'fanart',
-        'fanart',
-      ]);
+      expect(cells().map((cell) => cell.textContent)).toEqual(['fanart', 'fanart']);
     });
 
     it('should hand each item no art without it', () => {
@@ -359,10 +340,7 @@ describe('component: PosterGrid', () => {
         item: artItem,
       });
 
-      expect(cells().map((cell) => cell.textContent)).toEqual([
-        'No art',
-        'No art',
-      ]);
+      expect(cells().map((cell) => cell.textContent)).toEqual(['No art', 'No art']);
     });
   });
 });

@@ -58,10 +58,7 @@ describe('watchlistPreviewQuery', () => {
   });
 
   it("should ask for the first 18 items in the viewer's own order, with their images", async () => {
-    const searches = recordSearches(
-      SYNC_WATCHLIST_URL,
-      WatchlistPreviewResponseMock,
-    );
+    const searches = recordSearches(SYNC_WATCHLIST_URL, WatchlistPreviewResponseMock);
 
     await readPreview();
 
@@ -80,16 +77,13 @@ describe('watchlistPreviewQuery', () => {
       { sortBy: 'added', sortHow: 'desc' },
       { sortBy: 'title', sortHow: 'asc' },
       { sortBy: 'imdb_rating', sortHow: 'desc' },
-    ])(
-      'should read the order its headers name, $sortBy $sortHow',
-      async ({ sortBy, sortHow }) => {
-        serve({ sortBy, sortHow });
+    ])('should read the order its headers name, $sortBy $sortHow', async ({ sortBy, sortHow }) => {
+      serve({ sortBy, sortHow });
 
-        const preview = await readPreview();
+      const preview = await readPreview();
 
-        expect(preview?.order).toEqual({ by: sortBy, how: sortHow });
-      },
-    );
+      expect(preview?.order).toEqual({ by: sortBy, how: sortHow });
+    });
 
     it.each([
       { name: 'an absent key', headers: { sortHow: 'desc' } },
@@ -125,28 +119,19 @@ describe('watchlistPreviewQuery', () => {
   });
 
   describe('invalidation', () => {
-    it.each(WATCHLIST_REFETCH_ACTIONS)(
-      'should refetch on %s',
-      async (action) => {
-        const invalidate = await observeInvalidation(() =>
-          useQuery(watchlistPreviewQuery())
-        );
+    it.each(WATCHLIST_REFETCH_ACTIONS)('should refetch on %s', async (action) => {
+      const invalidate = await observeInvalidation(() => useQuery(watchlistPreviewQuery()));
 
-        expect(await invalidate(action)).toEqual([
-          'GET /sync/watchlist',
-        ]);
+      expect(await invalidate(action)).toEqual(['GET /sync/watchlist']);
+    });
+
+    it.each([InvalidateAction.Drop('show'), InvalidateAction.Restore])(
+      'should not refetch on %s',
+      async (action) => {
+        const invalidate = await observeInvalidation(() => useQuery(watchlistPreviewQuery()));
+
+        expect(await invalidate(action)).toEqual([]);
       },
     );
-
-    it.each([
-      InvalidateAction.Drop('show'),
-      InvalidateAction.Restore,
-    ])('should not refetch on %s', async (action) => {
-      const invalidate = await observeInvalidation(() =>
-        useQuery(watchlistPreviewQuery())
-      );
-
-      expect(await invalidate(action)).toEqual([]);
-    });
   });
 });

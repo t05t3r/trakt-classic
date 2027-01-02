@@ -9,10 +9,8 @@ import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import HistoryChoice from './HistoryChoice.svelte';
 
 const trigger = () => screen.getByRole('button', { name: 'Add another play' });
-const menu = () =>
-  screen.queryByRole('menu', { name: 'When did you watch this?' });
-const openChoice = () =>
-  openMenuByClick('Add another play', 'When did you watch this?');
+const menu = () => screen.queryByRole('menu', { name: 'When did you watch this?' });
+const openChoice = () => openMenuByClick('Add another play', 'When did you watch this?');
 const field = () => dateField('When did you watch this?');
 
 const openField = async () => {

@@ -69,9 +69,7 @@ async function renderSecondPage() {
   openList('?page=2');
   serveDiscoverPage(SECOND_PAGE);
   const rendered = renderPage();
-  await waitFor(() =>
-    expect(posterGridCells(rendered.container)).toHaveLength(38)
-  );
+  await waitFor(() => expect(posterGridCells(rendered.container)).toHaveLength(38));
 
   return rendered;
 }
@@ -91,9 +89,7 @@ describe('section: DiscoverPagedPage', () => {
       const { container } = renderPage(view);
 
       await waitFor(() =>
-        expect(posterCardNames(container)).toEqual(
-          inputs.map(({ entry }) => entry.title),
-        )
+        expect(posterCardNames(container)).toEqual(inputs.map(({ entry }) => entry.title)),
       );
     },
   );
@@ -101,9 +97,7 @@ describe('section: DiscoverPagedPage', () => {
   it("should title the document from its view, the period's included", () => {
     renderPage({ type: 'show', kind: 'watched', period: 'monthly' });
 
-    expect(document.title).toBe(
-      'Most watched shows for the last 30 days · Trakt Classic',
-    );
+    expect(document.title).toBe('Most watched shows for the last 30 days · Trakt Classic');
   });
 
   it('should draw a full trending page of 38 cards under its count line, linking the pages either side', async () => {
@@ -111,21 +105,12 @@ describe('section: DiscoverPagedPage', () => {
 
     expect(posterGrid(container)).toHaveAttribute('data-hero', 'true');
     expect(countLine()).toHaveTextContent(COUNT_LINE);
-    expect(hrefsOf('Previous page')).toEqual([
-      '/movies/trending',
-      '/movies/trending',
-    ]);
-    expect(hrefsOf('Next page')).toEqual([
-      '/movies/trending?page=3',
-      '/movies/trending?page=3',
-    ]);
+    expect(hrefsOf('Previous page')).toEqual(['/movies/trending', '/movies/trending']);
+    expect(hrefsOf('Next page')).toEqual(['/movies/trending?page=3', '/movies/trending?page=3']);
   });
 
   it('should keep the eye, the period and a param the page does not know in the links to the pages either side, page 1 without a page', async () => {
-    followNavigations(
-      '/movies/watched/weekly',
-      '?page=2&fade=watched&ref=feed',
-    );
+    followNavigations('/movies/watched/weekly', '?page=2&fade=watched&ref=feed');
     servePaged({ url: MOVIE_WATCHED_URL, body: [], page: 2, pageCount: 3 });
     renderPage(WATCHED_WEEKLY);
     await screen.findByText('Nothing here right now.');
@@ -173,9 +158,7 @@ describe('section: DiscoverPagedPage', () => {
     serveDiscoverPage(SECOND_PAGE);
     renderPage();
 
-    expect(
-      await screen.findByText('Nothing on this page matches these filters.'),
-    ).toBeVisible();
+    expect(await screen.findByText('Nothing on this page matches these filters.')).toBeVisible();
     expect(hrefsOf('Previous page')).toEqual([
       '/movies/trending?hide=released',
       '/movies/trending?hide=released',
@@ -186,29 +169,26 @@ describe('section: DiscoverPagedPage', () => {
     ]);
   });
 
-  it.each(
-    [
-      {
-        name: 'the filters match nothing when a hide emptied the only page',
-        search: '?hide=released',
-        body: MoviesTrendingResponseMock,
-        text: 'Nothing matches these filters.',
-      },
-      {
-        name:
-          'the filters match nothing when the server hides every watched title',
-        search: '?hide=watched',
-        body: [],
-        text: 'Nothing matches these filters.',
-      },
-      {
-        name: 'nothing is here when a hide meets no titles',
-        search: '?hide=released',
-        body: [],
-        text: 'Nothing here right now.',
-      },
-    ] as const,
-  )('should say that $name', async ({ search, body, text }) => {
+  it.each([
+    {
+      name: 'the filters match nothing when a hide emptied the only page',
+      search: '?hide=released',
+      body: MoviesTrendingResponseMock,
+      text: 'Nothing matches these filters.',
+    },
+    {
+      name: 'the filters match nothing when the server hides every watched title',
+      search: '?hide=watched',
+      body: [],
+      text: 'Nothing matches these filters.',
+    },
+    {
+      name: 'nothing is here when a hide meets no titles',
+      search: '?hide=released',
+      body: [],
+      text: 'Nothing here right now.',
+    },
+  ] as const)('should say that $name', async ({ search, body, text }) => {
     openList(search);
     servePaged({ url: MOVIE_TRENDING_URL, body });
     renderPage();
@@ -229,52 +209,49 @@ describe('section: DiscoverPagedPage', () => {
     expect(countLine()).toHaveTextContent(STATIC_LINE);
   });
 
-  it.each(
-    [
-      {
-        from: 'page 1',
-        search: '',
-        press: 'Hide Watched',
-        turning: 'on',
-        sent: ['page=1', 'page=1&ignore_watched=true'],
-      },
-      {
-        from: 'page 3',
-        search: '?page=3',
-        press: 'Hide Watched',
-        turning: 'on',
-        sent: ['page=3', 'page=1&ignore_watched=true'],
-      },
-      {
-        from: 'page 3 under hide',
-        search: '?page=3&hide=watched',
-        press: 'Hide Watched',
-        turning: 'off',
-        sent: ['page=3&ignore_watched=true', 'page=1'],
-      },
-      {
-        from: 'page 3',
-        search: '?page=3',
-        press: 'Fade Watched',
-        turning: 'on',
-        sent: ['page=3'],
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      from: 'page 1',
+      search: '',
+      press: 'Hide Watched',
+      turning: 'on',
+      sent: ['page=1', 'page=1&ignore_watched=true'],
+    },
+    {
+      from: 'page 3',
+      search: '?page=3',
+      press: 'Hide Watched',
+      turning: 'on',
+      sent: ['page=3', 'page=1&ignore_watched=true'],
+    },
+    {
+      from: 'page 3 under hide',
+      search: '?page=3&hide=watched',
+      press: 'Hide Watched',
+      turning: 'off',
+      sent: ['page=3&ignore_watched=true', 'page=1'],
+    },
+    {
+      from: 'page 3',
+      search: '?page=3',
+      press: 'Fade Watched',
+      turning: 'on',
+      sent: ['page=3'],
+    },
+  ] as const)(
     'should send $sent when $press is pressed from $from, turning it $turning',
     async ({ search, press, sent }) => {
       stubClientRects();
       openList(search);
-      const searches = recordSearches(
-        MOVIE_TRENDING_URL,
-        MoviesTrendingResponseMock,
-      );
+      const searches = recordSearches(MOVIE_TRENDING_URL, MoviesTrendingResponseMock);
       const { container, hooks } = renderPage();
       await waitFor(() => expect(posterGridCells(container)).not.toEqual([]));
       await openEyeMenu();
 
       await pressMenuCheckbox(press);
-      await (await hooks)();
+      await (
+        await hooks
+      )();
 
       expect(searches.map(sentOf)).toEqual(sent);
     },

@@ -19,9 +19,11 @@ type HoldHistoryRefetchParams = {
 };
 
 // Resolves while the refetch is held, once a render it could cause has had its time.
-export async function holdHistoryRefetch(
-  { invalidate, type, answer }: HoldHistoryRefetchParams,
-): Promise<() => Promise<void>> {
+export async function holdHistoryRefetch({
+  invalidate,
+  type,
+  answer,
+}: HoldHistoryRefetchParams): Promise<() => Promise<void>> {
   const refetch = holdRequest({
     method: 'get',
     url: WATCHED_URLS[type],

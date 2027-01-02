@@ -10,16 +10,8 @@
   import { tick } from 'svelte';
   import type { ReactionPanelProps } from './ReactionPanelProps.ts';
 
-  const {
-    title,
-    heading,
-    hint,
-    trigger,
-    anchor,
-    row,
-    onpick,
-    children,
-  }: ReactionPanelProps = $props();
+  const { title, heading, hint, trigger, anchor, row, onpick, children }: ReactionPanelProps =
+    $props();
 
   let open = $state(false);
 
@@ -52,11 +44,7 @@
       </p>
       <p class="reaction-panel-heading">{heading}</p>
       <div class="reaction-panel-close">
-        <IconButton
-          label={m.button_label_close()}
-          icon={IconX}
-          onclick={() => (open = false)}
-        />
+        <IconButton label={m.button_label_close()} icon={IconX} onclick={() => (open = false)} />
       </div>
     </header>
     {@render children(pick)}

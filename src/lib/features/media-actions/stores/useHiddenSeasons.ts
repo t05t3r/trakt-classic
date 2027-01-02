@@ -8,13 +8,7 @@ import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery
 import { showSeasonsQuery } from '#lib/requests/queries/shows/showSeasonsQuery.ts';
 import { hideRequest } from '#lib/requests/queries/users/hideRequest.ts';
 import { multicast } from '#lib/utils/store/multicast.ts';
-import {
-  combineLatest,
-  firstValueFrom,
-  map,
-  type Observable,
-  switchMap,
-} from 'rxjs';
+import { combineLatest, firstValueFrom, map, type Observable, switchMap } from 'rxjs';
 import { pendingOverrides } from '../_internal/pendingOverrides.ts';
 import { useOptimisticWrite } from '../_internal/useOptimisticWrite.ts';
 import { toTargetKey } from '../toTargetKey.ts';
@@ -32,16 +26,14 @@ const overrideOf = (valueOf: SeasonLookup, { id }: { id: number }) =>
   valueOf(toTargetKey('season', id));
 
 // The seasons the progress last read hidden, split by whether an unhide holds them until it reads again.
-function splitByUnhide(
-  { hidden, valueOf }: {
-    hidden: ReadonlyArray<SeasonRef>;
-    valueOf: SeasonLookup;
-  },
-) {
-  const byUnhide = Map.groupBy(
-    hidden,
-    (season) => overrideOf(valueOf, season) === false,
-  );
+function splitByUnhide({
+  hidden,
+  valueOf,
+}: {
+  hidden: ReadonlyArray<SeasonRef>;
+  valueOf: SeasonLookup;
+}) {
+  const byUnhide = Map.groupBy(hidden, (season) => overrideOf(valueOf, season) === false);
 
   return {
     stillHidden: byUnhide.get(false) ?? [],
@@ -49,18 +41,18 @@ function splitByUnhide(
   };
 }
 
-function toHiddenSeasons(
-  { stillHidden, seasons, valueOf }: {
-    stillHidden: ReadonlyArray<SeasonRef>;
-    seasons: ReadonlyArray<Season>;
-    valueOf: SeasonLookup;
-  },
-): ReadonlyArray<SeasonRef> {
+function toHiddenSeasons({
+  stillHidden,
+  seasons,
+  valueOf,
+}: {
+  stillHidden: ReadonlyArray<SeasonRef>;
+  seasons: ReadonlyArray<Season>;
+  valueOf: SeasonLookup;
+}): ReadonlyArray<SeasonRef> {
   const hiddenIds = new Set(stillHidden.map(({ id }) => id));
   const hiding = seasons
-    .filter((season) =>
-      overrideOf(valueOf, season) === true && !hiddenIds.has(season.id)
-    )
+    .filter((season) => overrideOf(valueOf, season) === true && !hiddenIds.has(season.id))
     .map(toSeasonRef);
 
   return [...stillHidden, ...hiding].toSorted((a, b) => a.number - b.number);
@@ -71,53 +63,45 @@ export function useHiddenSeasons(show$: Observable<HiddenSeasonsShow>) {
   const { run } = useOptimisticWrite();
   const { confirmAsync } = useConfirm();
   const detail = useQuery(
-    show$.pipe(
-      map(({ slug }) => showProgressQuery({ slug, enabled: false })),
-    ),
-  )
-    .pipe(map(({ data }) => data));
+    show$.pipe(map(({ slug }) => showProgressQuery({ slug, enabled: false }))),
+  ).pipe(map(({ data }) => data));
   const seasons = useQuery(
     show$.pipe(map(({ slug }) => showSeasonsQuery({ slug, enabled: false }))),
-  )
-    .pipe(map(({ data }) => data ?? []));
+  ).pipe(map(({ data }) => data ?? []));
 
-  const byUnhide = combineLatest([
-    detail,
-    pendingOverrides.valuesOf$('hideProgress'),
-  ]).pipe(
-    map(([$detail, valueOf]) =>
-      $detail && {
-        valueOf,
-        ...splitByUnhide({ hidden: $detail.hiddenSeasons, valueOf }),
-      }
+  const byUnhide = combineLatest([detail, pendingOverrides.valuesOf$('hideProgress')]).pipe(
+    map(
+      ([$detail, valueOf]) =>
+        $detail && {
+          valueOf,
+          ...splitByUnhide({ hidden: $detail.hiddenSeasons, valueOf }),
+        },
     ),
     // Shared, so hiddenSeasons and unhiding read the one split built per change.
     multicast(),
   );
 
   const hiddenSeasons = combineLatest([byUnhide, seasons]).pipe(
-    map(([split, $seasons]) =>
-      split && toHiddenSeasons({ ...split, seasons: $seasons })
-    ),
+    map(([split, $seasons]) => split && toHiddenSeasons({ ...split, seasons: $seasons })),
   );
 
   const unhiding = byUnhide.pipe(map((split) => split?.unhiding ?? []));
 
   const isUpdating = combineLatest([detail, seasons]).pipe(
     switchMap(([$detail, $seasons]) =>
-      pendingOverrides.isInFlight$(
-        [...($detail?.hiddenSeasons ?? []), ...$seasons].map(toKey),
-      )
+      pendingOverrides.isInFlight$([...($detail?.hiddenSeasons ?? []), ...$seasons].map(toKey)),
     ),
   );
 
-  const write = (
-    { show, seasonRefs, isHidden }: {
-      show: HiddenSeasonsShow;
-      seasonRefs: ReadonlyArray<SeasonRef>;
-      isHidden: boolean;
-    },
-  ) =>
+  const write = ({
+    show,
+    seasonRefs,
+    isHidden,
+  }: {
+    show: HiddenSeasonsShow;
+    seasonRefs: ReadonlyArray<SeasonRef>;
+    isHidden: boolean;
+  }) =>
     run({
       keys: seasonRefs.map(toKey),
       value: isHidden,
@@ -126,10 +110,12 @@ export function useHiddenSeasons(show$: Observable<HiddenSeasonsShow>) {
           section: 'progress_watched',
           mode: isHidden ? 'add' : 'remove',
           body: {
-            shows: [{
-              ids: { trakt: show.id },
-              seasons: seasonRefs.map(({ number }) => ({ number })),
-            }],
+            shows: [
+              {
+                ids: { trakt: show.id },
+                seasons: seasonRefs.map(({ number }) => ({ number })),
+              },
+            ],
           },
           ...params,
         }),
@@ -142,18 +128,17 @@ export function useHiddenSeasons(show$: Observable<HiddenSeasonsShow>) {
     const [show, $detail, hidden = []] = await firstValueFrom(
       combineLatest([show$, detail, hiddenSeasons]),
     );
-    const gone = new Set(
-      [...hidden, ...seasonRefs].map(({ number }) => number),
-    );
+    const gone = new Set([...hidden, ...seasonRefs].map(({ number }) => number));
     // A show with no aired season left to see leaves the progress list, and its unhide with it.
-    const staysListed = $detail?.seasons.some(({ number, total }) =>
-      total > 0 && !gone.has(number)
+    const staysListed = $detail?.seasons.some(
+      ({ number, total }) => total > 0 && !gone.has(number),
     );
-    const isConfirmed = staysListed ||
-      await confirmAsync({
+    const isConfirmed =
+      staysListed ||
+      (await confirmAsync({
         type: ConfirmationType.HideWholeShow,
         title: show.title,
-      });
+      }));
     if (!isConfirmed) return false;
 
     return write({ show, seasonRefs, isHidden: true });

@@ -23,10 +23,7 @@ import {
 import { z } from 'zod';
 import { MINUTE } from './_internal/MINUTE.ts';
 import { REQUEST_WINDOW_MINUTES } from './REQUEST_WINDOW_MINUTES.ts';
-import {
-  type RequestEntry,
-  toRequestStats,
-} from './_internal/toRequestStats.ts';
+import { type RequestEntry, toRequestStats } from './_internal/toRequestStats.ts';
 
 export type RequestCounts = {
   reads: number;
@@ -63,24 +60,19 @@ const unsaved = new BehaviorSubject<ReadonlyArray<RequestEntry>>([]);
 let pendingFlush: Subscription | undefined;
 
 const storedKeys = () =>
-  Array.from(
-    { length: safeLocalStorage.length },
-    (_, index) => safeLocalStorage.key(index),
-  ).filter((key): key is string => key?.startsWith(KEY_PREFIX) === true);
+  Array.from({ length: safeLocalStorage.length }, (_, index) => safeLocalStorage.key(index)).filter(
+    (key): key is string => key?.startsWith(KEY_PREFIX) === true,
+  );
 
 const readKey = (key: string): ReadonlyArray<RequestEntry> =>
   parseJsonWith(safeLocalStorage.getItem(key), EntriesSchema) ?? [];
 
-const readEntries = () => [
-  ...storedKeys().flatMap(readKey),
-  ...unsaved.value,
-];
+const readEntries = () => [...storedKeys().flatMap(readKey), ...unsaved.value];
 
 const isInWindow = (at: number, now: number) => at > now - WINDOW;
 
 function saveOwnKey(now: number) {
-  const kept = [...readKey(OWN_KEY), ...unsaved.value]
-    .filter(({ at }) => isInWindow(at, now));
+  const kept = [...readKey(OWN_KEY), ...unsaved.value].filter(({ at }) => isInWindow(at, now));
 
   if (kept.length === 0) return safeLocalStorage.removeItem(OWN_KEY);
   safeLocalStorage.setItem(OWN_KEY, JSON.stringify(kept));
@@ -89,9 +81,7 @@ function saveOwnKey(now: number) {
 // Entries are saved oldest first, so the last one is the newest.
 const newestAt = (key: string) => {
   const stored = safeJsonParse<unknown>(safeLocalStorage.getItem(key), null);
-  const newest = EntrySchema.safeParse(
-    Array.isArray(stored) ? stored.at(-1) : null,
-  );
+  const newest = EntrySchema.safeParse(Array.isArray(stored) ? stored.at(-1) : null);
 
   return newest.success ? newest.data.at : Number.NEGATIVE_INFINITY;
 };
@@ -115,20 +105,22 @@ function flush() {
 function scheduleFlush() {
   if (pendingFlush) return;
 
-  pendingFlush = race(
-    timer(FLUSH_DELAY),
-    fromEvent(globalThis, 'pagehide'),
-  ).pipe(take(1)).subscribe(flush);
+  pendingFlush = race(timer(FLUSH_DELAY), fromEvent(globalThis, 'pagehide'))
+    .pipe(take(1))
+    .subscribe(flush);
 }
 
 export function recordRequest({ method = 'GET', status }: RecordedRequest) {
   if (!browser) return;
 
-  unsaved.next([...unsaved.value, {
-    at: Date.now(),
-    write: method.toUpperCase() !== 'GET',
-    limited: status === RATE_LIMITED,
-  }]);
+  unsaved.next([
+    ...unsaved.value,
+    {
+      at: Date.now(),
+      write: method.toUpperCase() !== 'GET',
+      limited: status === RATE_LIMITED,
+    },
+  ]);
   scheduleFlush();
 }
 
@@ -141,15 +133,13 @@ export function clearRequestLog() {
 
 export const requestStats: Observable<RequestStats> = browser
   ? defer(() =>
-    merge(
-      unsaved,
-      fromEvent<StorageEvent>(globalThis, 'storage').pipe(
-        filter(({ key }) => key === null || key.startsWith(KEY_PREFIX)),
-      ),
-      // Re-armed from the clock each time, so a late tick never shifts the next one.
-      defer(() => timer(MINUTE - Date.now() % MINUTE)).pipe(repeat()),
-    ).pipe(
-      map(() => toRequestStats({ entries: readEntries(), now: Date.now() })),
-    )
-  ).pipe(shareReplay({ bufferSize: 1, refCount: true }))
+      merge(
+        unsaved,
+        fromEvent<StorageEvent>(globalThis, 'storage').pipe(
+          filter(({ key }) => key === null || key.startsWith(KEY_PREFIX)),
+        ),
+        // Re-armed from the clock each time, so a late tick never shifts the next one.
+        defer(() => timer(MINUTE - (Date.now() % MINUTE))).pipe(repeat()),
+      ).pipe(map(() => toRequestStats({ entries: readEntries(), now: Date.now() }))),
+    ).pipe(shareReplay({ bufferSize: 1, refCount: true }))
   : of(toRequestStats({ entries: [], now: Date.now() }));

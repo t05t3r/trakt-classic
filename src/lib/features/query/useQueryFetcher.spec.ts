@@ -17,8 +17,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { useInvalidator } from './useInvalidator.ts';
 import { useQueryFetcher } from './useQueryFetcher.ts';
 
-const SILO_PROGRESS = () =>
-  showProgressQuery({ slug: ShowSiloMappedMock.slug });
+const SILO_PROGRESS = () => showProgressQuery({ slug: ShowSiloMappedMock.slug });
 const PROGRESS_KEY = SILO_PROGRESS().queryKey;
 const AFTER_WRITE_RESPONSE = {
   ...ShowSiloProgressResponseMock,
@@ -41,9 +40,7 @@ describe('useQueryFetcher', () => {
     const results: unknown[] = [];
 
     const requests = await captureRequests(async () => {
-      results.push(
-        await fetch(showProgressQuery({ slug: ShowSiloMappedMock.slug })),
-      );
+      results.push(await fetch(showProgressQuery({ slug: ShowSiloMappedMock.slug })));
     });
 
     expect(requests).toEqual(['GET /shows/silo/progress/watched']);
@@ -51,26 +48,19 @@ describe('useQueryFetcher', () => {
   });
 
   it('should reject after its retries while the browser is offline', async () => {
-    server.use(
-      http.get(SILO_PROGRESS_URL, () => HttpResponse.error()),
-    );
+    server.use(http.get(SILO_PROGRESS_URL, () => HttpResponse.error()));
     const { fetch } = await renderStore(useQueryFetcher);
     setNetwork('offline');
     const outcomes: unknown[] = [];
 
     const requests = await captureRequests(async () => {
       outcomes.push(
-        await settleWithin(
-          fetch(showProgressQuery({ slug: ShowSiloMappedMock.slug })),
-          1000,
-        ),
+        await settleWithin(fetch(showProgressQuery({ slug: ShowSiloMappedMock.slug })), 1000),
       );
     });
 
     expect(outcomes).toEqual(['rejected']);
-    expect(requests).toEqual(
-      Array(4).fill('GET /shows/silo/progress/watched'),
-    );
+    expect(requests).toEqual(Array(4).fill('GET /shows/silo/progress/watched'));
   });
 
   it('should resolve with its own answer when a write lands while its read is on its way', async () => {
@@ -119,19 +109,12 @@ describe('useQueryFetcher', () => {
       observe();
       await waitForQueryPaused({ queryKey: PROGRESS_KEY });
 
-      expect(await settleWithin(fetch(SILO_PROGRESS()), 1000)).toBe(
-        'rejected',
-      );
+      expect(await settleWithin(fetch(SILO_PROGRESS()), 1000)).toBe('rejected');
     });
 
     it("should leave the observer's read to wait for reconnect", async () => {
-      const {
-        fetch,
-        observe,
-        invalidate,
-        waitForQueriesIdle,
-        waitForQueryPaused,
-      } = await renderObserved();
+      const { fetch, observe, invalidate, waitForQueriesIdle, waitForQueryPaused } =
+        await renderObserved();
       observe();
       await waitForQueriesIdle({ queryKey: PROGRESS_KEY });
       await fetch(SILO_PROGRESS());
@@ -139,12 +122,9 @@ describe('useQueryFetcher', () => {
 
       void invalidate(InvalidateAction.Rewatching('show'));
 
-      expect(
-        await settleWithin(
-          waitForQueryPaused({ queryKey: PROGRESS_KEY }),
-          1000,
-        ),
-      ).toBe('resolved');
+      expect(await settleWithin(waitForQueryPaused({ queryKey: PROGRESS_KEY }), 1000)).toBe(
+        'resolved',
+      );
     });
   });
 });

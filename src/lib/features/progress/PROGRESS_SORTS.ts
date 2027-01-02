@@ -1,13 +1,8 @@
 import * as m from '#lib/features/i18n/messages.ts';
-import type {
-  SortEntry,
-  SortList,
-} from '#lib/features/view-params/stores/useSortParam.ts';
+import type { SortEntry, SortList } from '#lib/features/view-params/stores/useSortParam.ts';
 import type { UpNextSortOption } from '@trakt/api';
 
-type ProgressSort<K extends string> =
-  & SortEntry<K>
-  & Readonly<{ label: () => string }>;
+type ProgressSort<K extends string> = SortEntry<K> & Readonly<{ label: () => string }>;
 
 export const PROGRESS_SORTS = {
   watched: [
@@ -39,12 +34,9 @@ export const PROGRESS_SORTS = {
   ],
 } as const satisfies {
   watched: SortList<ProgressSort<UpNextSortOption>>;
-  dropped: SortList<
-    ProgressSort<Extract<UpNextSortOption, 'added' | 'title'> | 'hidden'>
-  >;
+  dropped: SortList<ProgressSort<Extract<UpNextSortOption, 'added' | 'title'> | 'hidden'>>;
 };
 
 export type ProgressView = keyof typeof PROGRESS_SORTS;
 
-export type ProgressSortBy<V extends ProgressView> =
-  (typeof PROGRESS_SORTS)[V][number]['by'];
+export type ProgressSortBy<V extends ProgressView> = (typeof PROGRESS_SORTS)[V][number]['by'];

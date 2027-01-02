@@ -1,12 +1,6 @@
 import type { SortParamSpec } from '#lib/features/view-params/stores/useSortParam.ts';
 
-export type CreditSortBy =
-  | 'released'
-  | 'title'
-  | 'runtime'
-  | 'episodes'
-  | 'percentage'
-  | 'votes';
+export type CreditSortBy = 'released' | 'title' | 'runtime' | 'episodes' | 'percentage' | 'votes';
 
 export const CREDIT_SORT = {
   param: 'sort',

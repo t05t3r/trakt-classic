@@ -10,8 +10,7 @@ describe('toListLinks', () => {
         ...OFFICIAL_MEDIA_LIST,
         user: { ...OFFICIAL_MEDIA_LIST.user, slug: 'trakt' },
       })?.href,
-    )
-      .toBe('/lists/official/2345');
+    ).toBe('/lists/official/2345');
   });
 
   it('should link an official list though its owner has no slug', () => {
@@ -20,19 +19,15 @@ describe('toListLinks', () => {
         ...OFFICIAL_MEDIA_LIST,
         user: { ...OFFICIAL_MEDIA_LIST.user, slug: null },
       })?.href,
-    )
-      .toBe('/lists/official/2345');
+    ).toBe('/lists/official/2345');
   });
 
   it("should link a personal list to its owner's list page", () => {
-    expect(toListLinks(PERSONAL_MEDIA_LIST)?.href).toBe(
-      '/users/harry_du_bois/lists/silos',
-    );
+    expect(toListLinks(PERSONAL_MEDIA_LIST)?.href).toBe('/users/harry_du_bois/lists/silos');
   });
 
   it('should name an official list by its id', () => {
-    expect(toListLinks(OFFICIAL_MEDIA_LIST)?.progress)
-      .toEqual({ kind: 'official', id: 2345 });
+    expect(toListLinks(OFFICIAL_MEDIA_LIST)?.progress).toEqual({ kind: 'official', id: 2345 });
   });
 
   it("should name a personal list by its owner's slug and its numeric id", () => {
@@ -49,7 +44,6 @@ describe('toListLinks', () => {
         ...PERSONAL_MEDIA_LIST,
         user: { ...PERSONAL_MEDIA_LIST.user, slug: null },
       }),
-    )
-      .toBeUndefined();
+    ).toBeUndefined();
   });
 });

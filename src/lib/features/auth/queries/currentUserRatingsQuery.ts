@@ -19,11 +19,13 @@ const RatedSeasonResponseSchema = z.looseObject({
   rated_at: z.iso.datetime(),
   rating: z.number().int().min(1).max(10),
   type: z.literal('season'),
-  season: z.looseObject({
-    ids: z.looseObject({
-      trakt: z.number().int(),
-    }),
-  }).nullish(),
+  season: z
+    .looseObject({
+      ids: z.looseObject({
+        trakt: z.number().int(),
+      }),
+    })
+    .nullish(),
 });
 const RatedSeasonsResponseSchema = z.array(RatedSeasonResponseSchema);
 type RatedSeasonResponse = z.infer<typeof RatedSeasonResponseSchema>;
@@ -38,31 +40,22 @@ function mapRatedItemResponse(response: RatedItemResponse): RatedEntry {
     case 'movie':
       return {
         ...common,
-        id: assertDefined(response.movie, 'Expected movie in RatedItemResponse')
-          .ids.trakt,
+        id: assertDefined(response.movie, 'Expected movie in RatedItemResponse').ids.trakt,
       };
     case 'show':
       return {
         ...common,
-        id:
-          assertDefined(response.show, 'Expected show in RatedItemResponse').ids
-            .trakt,
+        id: assertDefined(response.show, 'Expected show in RatedItemResponse').ids.trakt,
       };
     case 'episode':
       return {
         ...common,
-        id: assertDefined(
-          response.episode,
-          'Expected episode in RatedItemResponse',
-        ).ids.trakt,
+        id: assertDefined(response.episode, 'Expected episode in RatedItemResponse').ids.trakt,
       };
     case 'season':
       return {
         ...common,
-        id: assertDefined(
-          response.season,
-          'Expected season in RatedItemResponse',
-        ).ids.trakt,
+        id: assertDefined(response.season, 'Expected season in RatedItemResponse').ids.trakt,
       };
   }
 }
@@ -71,36 +64,24 @@ function mapRatedSeasonResponse(response: RatedSeasonResponse): RatedEntry {
   return {
     rating: response.rating,
     ratedAt: new Date(response.rated_at),
-    id: assertDefined(
-      response.season,
-      'Expected season in RatedSeasonResponse',
-    ).ids.trakt,
+    id: assertDefined(response.season, 'Expected season in RatedSeasonResponse').ids.trakt,
   };
 }
 
 const currentUserRatedMoviesRequest = ({ fetch }: ApiParams) =>
-  api({ fetch })
-    .users
-    .ratings
-    .movies({
-      params: { id: 'me' },
-    });
+  api({ fetch }).users.ratings.movies({
+    params: { id: 'me' },
+  });
 
 const currentUserRatedShowsRequest = ({ fetch }: ApiParams) =>
-  api({ fetch })
-    .users
-    .ratings
-    .shows({
-      params: { id: 'me' },
-    });
+  api({ fetch }).users.ratings.shows({
+    params: { id: 'me' },
+  });
 
 const currentUserRatedEpisodesRequest = ({ fetch }: ApiParams) =>
-  api({ fetch })
-    .users
-    .ratings
-    .episodes({
-      params: { id: 'me' },
-    });
+  api({ fetch }).users.ratings.episodes({
+    params: { id: 'me' },
+  });
 
 const currentUserRatedSeasonsRequest = async ({ fetch }: ApiParams) => {
   const response = await rawApiFetch({
@@ -135,25 +116,11 @@ export const currentUserRatingsQuery = defineQuery({
     InvalidateAction.Rated('movie'),
   ],
   dependencies: [],
-  mapper: (
-    [moviesResponse, showsResponse, seasonsResponse, episodesResponse],
-  ) => ({
-    movies: toMap(
-      moviesResponse.body,
-      mapRatedItemResponse,
-      (entry) => entry.id,
-    ),
+  mapper: ([moviesResponse, showsResponse, seasonsResponse, episodesResponse]) => ({
+    movies: toMap(moviesResponse.body, mapRatedItemResponse, (entry) => entry.id),
     shows: toMap(showsResponse.body, mapRatedItemResponse, (entry) => entry.id),
-    seasons: toMap(
-      seasonsResponse.body ?? [],
-      mapRatedSeasonResponse,
-      (entry) => entry.id,
-    ),
-    episodes: toMap(
-      episodesResponse.body,
-      mapRatedItemResponse,
-      (entry) => entry.id,
-    ),
+    seasons: toMap(seasonsResponse.body ?? [], mapRatedSeasonResponse, (entry) => entry.id),
+    episodes: toMap(episodesResponse.body, mapRatedItemResponse, (entry) => entry.id),
   }),
   schema: UserRatingsSchema,
   ttl: time.hours(3),

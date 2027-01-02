@@ -70,15 +70,11 @@
 
   const toDay = (date: Date) => toHumanPatternDate(date, 'd MMM yyyy');
   const editedDay = $derived(toDay(comment.updatedAt));
-  const isEdited = $derived(
-    editedDay !== '' && editedDay !== toDay(comment.createdAt),
-  );
+  const isEdited = $derived(editedDay !== '' && editedDay !== toDay(comment.createdAt));
 
   // A GIF can be the whole comment.
   const hasText = $derived(comment.comment.trim().length > 0);
-  const isMarked = $derived(
-    comment.isSpoiler || isWhollySpoiler(comment.comment),
-  );
+  const isMarked = $derived(comment.isSpoiler || isWhollySpoiler(comment.comment));
   const isConcealed = $derived(isMarked || facts.hidesSpoilers);
   // Kept here, since the reveal leaves once the viewer no longer hides spoilers.
   // A later version hides again.
@@ -98,18 +94,11 @@
   {@attach $sentId === comment.id && receive}
 >
   <div class="comment-avatar">
-    <RingedAvatar
-      src={author.isDeleted ? undefined : author.avatar.url}
-      {isVip}
-    />
+    <RingedAvatar src={author.isDeleted ? undefined : author.avatar.url} {isVip} />
   </div>
 
   {#snippet date()}
-    <FormattedDate
-      date={comment.createdAt}
-      pattern="d MMM yyyy HH:mm"
-      swap={false}
-    />
+    <FormattedDate date={comment.createdAt} pattern="d MMM yyyy HH:mm" swap={false} />
   {/snippet}
 
   <header class="comment-head">
@@ -120,8 +109,9 @@
         id={headingId}
         class="comment-name"
       >
-        <span class="heading-hidden-words"
-        >{toCommentHeading(comment)}{#if isVip}, {m.text_comment_author_vip()}{/if}</span>
+        <span class="heading-hidden-words">
+          {toCommentHeading(comment)}{#if isVip}, {m.text_comment_author_vip()}{/if}
+        </span>
         <span aria-hidden="true">{name}</span>
       </svelte:element>
       <p class="comment-dates">
@@ -131,17 +121,11 @@
           <a class="comment-date-link" {href}>{@render date()}</a>
         {/if}
         {#if isEdited}
-          <span class="comment-edited"
-          >{m.text_comment_edited({ date: editedDay })}</span>
+          <span class="comment-edited">{m.text_comment_edited({ date: editedDay })}</span>
         {/if}
       </p>
     </div>
-    <CommentTags
-      {comment}
-      airedEpisodes={facts.airedEpisodes}
-      {isOp}
-      {isMarked}
-    />
+    <CommentTags {comment} airedEpisodes={facts.airedEpisodes} {isOp} {isMarked} />
   </header>
 
   {#snippet body()}
@@ -172,11 +156,7 @@
       <!-- A shown passage or GIF stays shown for its element's life. -->
       {#key version}
         {#if isConcealed}
-          <SpoilerReveal
-            display="block"
-            revealed={isShown}
-            onreveal={() => (wasShown = true)}
-          >
+          <SpoilerReveal display="block" revealed={isShown} onreveal={() => (wasShown = true)}>
             {@render body()}
           </SpoilerReveal>
         {:else}
@@ -232,10 +212,7 @@
     --comment-actions-gap: var(--ni-15);
 
     display: grid;
-    grid-template-columns: auto minmax(
-        var(--grid-column-track-min),
-        var(--grid-column-track-max)
-      );
+    grid-template-columns: auto minmax(var(--grid-column-track-min), var(--grid-column-track-max));
     column-gap: var(--comment-avatar-gap);
     align-items: start;
 
@@ -341,9 +318,7 @@
     }
 
     // Shown while its dialog is open too.
-    @include row-control-on-hover(
-      ".comment-report:not(:has(:global([aria-expanded='true'])))"
-    );
+    @include row-control-on-hover(".comment-report:not(:has(:global([aria-expanded='true'])))");
 
     // Its actions fade by themselves, but for the one with the focus.
     &.is-leaving {

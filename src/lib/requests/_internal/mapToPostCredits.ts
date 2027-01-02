@@ -1,9 +1,7 @@
 import type { PostCredits } from '../models/PostCreditsSchema.ts';
 
 export function mapToPostCredits(
-  response:
-    | { during_credits?: boolean | null; after_credits?: boolean | null }
-    | Nil,
+  response: { during_credits?: boolean | null; after_credits?: boolean | null } | Nil,
 ): PostCredits[] {
   const postCredits: PostCredits[] = [];
 

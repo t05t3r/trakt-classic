@@ -40,18 +40,15 @@ describe('weekRange', () => {
   });
 
   describe("on today's week", () => {
-    it.each([undefined, '2026-07-07'])(
-      'should give the bare form for the start %j',
-      (start) => {
-        const range = weekRange({ start, today: TODAY });
+    it.each([undefined, '2026-07-07'])('should give the bare form for the start %j', (start) => {
+      const range = weekRange({ start, today: TODAY });
 
-        expect(range).toMatchObject({
-          segment: undefined,
-          prev: '2026-06-30',
-          next: '2026-07-14',
-        });
-      },
-    );
+      expect(range).toMatchObject({
+        segment: undefined,
+        prev: '2026-06-30',
+        next: '2026-07-14',
+      });
+    });
 
     it('should give the bare form for the next week of the week before', () => {
       const range = weekRange({ start: '2026-06-30', today: TODAY });

@@ -7,9 +7,7 @@ import { withHeldHide } from './withHeldHide.ts';
 
 function readHeld(states: EyeStates) {
   const live = new BehaviorSubject<EyeStates>(states);
-  const read = collectStates(
-    withHeldHide({ states: live, ...HIDES_WATCHED }),
-  );
+  const read = collectStates(withHeldHide({ states: live, ...HIDES_WATCHED }));
 
   return { live, read };
 }

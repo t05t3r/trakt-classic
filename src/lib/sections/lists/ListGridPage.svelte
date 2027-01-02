@@ -4,10 +4,7 @@
   import * as m from '#lib/features/i18n/messages.ts';
   import ListGridCard from '#lib/features/lists/components/ListGridCard.svelte';
   import type { ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
-  import type {
-    ListItems,
-    ListItemsValues,
-  } from '#lib/features/lists/stores/useListItems.ts';
+  import type { ListItems, ListItemsValues } from '#lib/features/lists/stores/useListItems.ts';
   import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import ListStatsToolbar from '#lib/sections/subnav/ListStatsToolbar.svelte';
   import { combineLatest, EMPTY, map } from 'rxjs';
@@ -38,9 +35,7 @@
   const readItems = (current: Values) => {
     const items = read(current);
 
-    return items.reading.pipe(
-      map((reading) => ({ ...reading, watched: items.watched })),
-    );
+    return items.reading.pipe(map((reading) => ({ ...reading, watched: items.watched })));
   };
 
   // The toolbar outlives a values change, so the share is keyed on the values with the count.
@@ -60,10 +55,9 @@
   emptyText={(_, reading) =>
     toEmptyViewText({
       reading,
-      own: reading?.isFiltered
-        ? m.text_lists_empty_filtered()
-        : list.emptyText,
-    })}
+      own: reading?.isFiltered ? m.text_lists_empty_filtered() : list.emptyText,
+    })
+  }
 >
   {#snippet toolbar({ values: current, reading, host })}
     <!-- The share's values come only with a reading, so EMPTY only answers the type. -->

@@ -12,11 +12,7 @@ export const WatchedShowSchema = TrendingShowSchema.extend({
 });
 export type WatchedShow = z.infer<typeof WatchedShowSchema>;
 
-function mapToWatchedShow({
-  watcher_count,
-  play_count,
-  show,
-}: ShowWatchedResponse): WatchedShow {
+function mapToWatchedShow({ watcher_count, play_count, show }: ShowWatchedResponse): WatchedShow {
   return {
     watchers: watcher_count,
     plays: play_count,

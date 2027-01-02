@@ -29,12 +29,9 @@ describe('load: Login Page', () => {
     expect(loadWith('')).toMatchObject({ error: null });
   });
 
-  it.each(LandingErrorSchema.options)(
-    'should pass the %s error through',
-    (code) => {
-      expect(loadWith(`?error=${code}`)).toMatchObject({ error: code });
-    },
-  );
+  it.each(LandingErrorSchema.options)('should pass the %s error through', (code) => {
+    expect(loadWith(`?error=${code}`)).toMatchObject({ error: code });
+  });
 
   it('should read an unknown error as exchange', () => {
     expect(loadWith('?error=nope')).toMatchObject({ error: 'exchange' });
@@ -48,19 +45,16 @@ describe('load: Login Page', () => {
     const auth = { access: 'access', refresh: 'refresh', expiresAt: 1 };
 
     it('should redirect to the return path', () => {
-      expect(() => loadWith('?returnTo=%2Fcalendar%3Fweek%3D1', { auth }))
-        .toThrow(
-          expect.objectContaining({
-            status: 307,
-            location: '/calendar?week=1',
-          }),
-        );
+      expect(() => loadWith('?returnTo=%2Fcalendar%3Fweek%3D1', { auth })).toThrow(
+        expect.objectContaining({
+          status: 307,
+          location: '/calendar?week=1',
+        }),
+      );
     });
 
     it('should redirect a data request to the return path', () => {
-      expect(() =>
-        loadWith('?returnTo=%2Fcalendar', { auth, isDataRequest: true })
-      ).toThrow(
+      expect(() => loadWith('?returnTo=%2Fcalendar', { auth, isDataRequest: true })).toThrow(
         expect.objectContaining({ status: 307, location: '/calendar' }),
       );
     });
@@ -71,10 +65,7 @@ describe('load: Login Page', () => {
       ['a path that normalises to Login Page', '?returnTo=%2F.'],
       ['an auth route', '?returnTo=%2Fauth%2Flogin'],
       ['another origin', '?returnTo=%2F%2Fevil.com'],
-      [
-        'a path that normalises to another origin',
-        '?returnTo=%2F.%2F%2Fevil.com',
-      ],
+      ['a path that normalises to another origin', '?returnTo=%2F.%2F%2Fevil.com'],
     ])('should redirect to the dashboard for %s', (_label, search) => {
       expect(() => loadWith(search, { auth })).toThrow(
         expect.objectContaining({ status: 307, location: '/dashboard' }),

@@ -15,10 +15,7 @@
   import ListMenu from './ListMenu.svelte';
   import QuickIcon from './_internal/QuickIcon.svelte';
   import WatchIcon from './_internal/WatchIcon.svelte';
-  import type {
-    QuickActionsProps,
-    QuickActionsTarget,
-  } from './QuickActionsProps.ts';
+  import type { QuickActionsProps, QuickActionsTarget } from './QuickActionsProps.ts';
 
   const {
     target,
@@ -51,7 +48,7 @@
   // Classic favourites an episode or season card's show, not the card's own media.
   function toFavoriteTarget(media: QuickActionsTarget) {
     return media.type === 'episode' || media.type === 'season'
-      ? { type: 'show', id: media.show.id, title: media.show.title } as const
+      ? ({ type: 'show', id: media.show.id, title: media.show.title } as const)
       : { type: media.type, id: media.id, title: media.title };
   }
 
@@ -72,9 +69,7 @@
 
   // A Play exists whatever the watched history reads, so its card never adds another;
   // a partly watched show or season adds its unwatched episodes through Watch remaining.
-  const hasPlayRead = $derived(
-    hasPlay || historyId !== undefined ? true : $hasPlayHeld,
-  );
+  const hasPlayRead = $derived(hasPlay || historyId !== undefined ? true : $hasPlayHeld);
   // The favourite's Target is the card's show for an episode or a season, as `hasShowPlay` reads.
   const favoriteGate = $derived(
     toPlayGate({
@@ -83,16 +78,13 @@
       reason: m.tooltip_text_watch_first_to_favorite(),
     }),
   );
-  const toAddedDate = (at: Date | Nil) =>
-    at ? toHumanPatternDate(at, 'd MMM yyyy') : undefined;
+  const toAddedDate = (at: Date | Nil) => (at ? toHumanPatternDate(at, 'd MMM yyyy') : undefined);
   const listHover = $derived.by(() => {
     if ($isWatchlisted !== true) return m.button_label_add_to_list();
 
     const date = toAddedDate($listedAt);
 
-    return date
-      ? m.tooltip_text_added_to_watchlist_on({ date })
-      : m.button_text_in_watchlist();
+    return date ? m.tooltip_text_added_to_watchlist_on({ date }) : m.button_text_in_watchlist();
   });
   const favoriteHover = $derived.by(() => {
     if (favoriteGate.blockedReason) return favoriteGate.blockedReason;
@@ -100,9 +92,7 @@
 
     const date = toAddedDate($favoritedAt);
 
-    return date
-      ? m.tooltip_text_added_to_favorites_on({ date })
-      : m.button_text_favorited();
+    return date ? m.tooltip_text_added_to_favorites_on({ date }) : m.button_text_favorited();
   });
   const favoriteLabel = $derived.by(() => {
     if ($isFavorite) return m.button_label_remove_from_favorites({ title: favoriteTarget.title });
@@ -115,11 +105,8 @@
   });
 
   const removeWatched = () =>
-    historyId !== undefined
-      ? watched.removePlay(historyId)
-      : watched.removeOrWatchRemaining();
-  const toggleFavorite = () =>
-    $isFavorite ? favoriteStore?.remove() : favoriteStore?.add();
+    historyId !== undefined ? watched.removePlay(historyId) : watched.removeOrWatchRemaining();
+  const toggleFavorite = () => ($isFavorite ? favoriteStore?.remove() : favoriteStore?.add());
 </script>
 
 {#snippet listContent()}
@@ -172,12 +159,14 @@
           isBlocked={favoriteGate.isBlocked}
           onclick={toggleFavorite}
           {@attach hint(() =>
-            favoriteGate.isInert ? undefined : {
-              content: favoriteContent,
-              side: 'bottom',
-              isPassThrough: true,
-              keepOpenOnPress: favoriteGate.isBlocked,
-            }
+            favoriteGate.isInert
+              ? undefined
+              : {
+                  content: favoriteContent,
+                  side: 'bottom',
+                  isPassThrough: true,
+                  keepOpenOnPress: favoriteGate.isBlocked,
+                },
           )}
         />
       {/if}

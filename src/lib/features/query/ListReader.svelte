@@ -1,13 +1,5 @@
 <script lang="ts" generics="V, R">
-  import {
-    BehaviorSubject,
-    EMPTY,
-    identity,
-    map,
-    type Observable,
-    of,
-    switchMap,
-  } from 'rxjs';
+  import { BehaviorSubject, EMPTY, identity, map, type Observable, of, switchMap } from 'rxjs';
   import ReadOnce from './_internal/ReadOnce.svelte';
   import type { ListReaderProps } from './ListReaderProps.ts';
   import { valuesKey } from './valuesKey.ts';
@@ -32,10 +24,7 @@
 </script>
 
 {#key key}
-  <ReadOnce
-    read={() => readKeyed(values, key)}
-    onread={(next) => latest.next(next)}
-  />
+  <ReadOnce read={() => readKeyed(values, key)} onread={(next) => latest.next(next)} />
 {/key}
 
 {@render children(live, key)}

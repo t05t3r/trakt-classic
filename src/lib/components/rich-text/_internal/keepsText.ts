@@ -9,10 +9,7 @@ export function keepsText(editor: Editor, markdown: string): boolean {
 
   try {
     const document = editor.schema.nodeFromJSON(manager.parse(markdown));
-    return showsSame(
-      markdown,
-      toSentMarkdown(manager.serialize(document.toJSON())),
-    );
+    return showsSame(markdown, toSentMarkdown(manager.serialize(document.toJSON())));
   } catch {
     // What the editor has no node for, a heading, or a nesting too deep to read,
     // whose error each engine names in its own way.

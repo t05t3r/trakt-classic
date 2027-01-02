@@ -3,10 +3,7 @@ import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import { useUser } from '#lib/features/auth/stores/useUser.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
-import {
-  type MediaCard,
-  toMediaCard,
-} from '#lib/features/media-card/toMediaCard.ts';
+import { type MediaCard, toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import {
   type ActivityHistory,
   activityHistoryQuery,
@@ -47,14 +44,10 @@ type HistoryItemsOptions = {
   toCard?: (entry: ActivityHistory) => MediaCard;
 };
 
-const HERETIC_ROW = assertDefined(
-  ActivityHistoryResponseMock.find((row) => row.type === 'movie'),
-);
+const HERETIC_ROW = assertDefined(ActivityHistoryResponseMock.find((row) => row.type === 'movie'));
 
 // A store over the user's history, the paging read by a caller other than the lists.
-function historyItems(
-  { page = FIRST_PAGE, ...options }: HistoryItemsOptions = {},
-) {
+function historyItems({ page = FIRST_PAGE, ...options }: HistoryItemsOptions = {}) {
   const replacePage = vi.fn();
   const store = () => ({
     dropped: useUser().dropped,
@@ -166,12 +159,8 @@ describe('store: usePagedItems', () => {
       const ready = await nextOf(statusOf(reading), 'ready');
 
       expect(kinds).toEqual(['loading', 'ready']);
-      expect(ready.data.map((row) => row.entry)).toEqual(
-        ActivityHistoryMappedMock,
-      );
-      expect(ready.data.map((row) => row.card)).toEqual(
-        ActivityHistoryMappedMock.map(toMediaCard),
-      );
+      expect(ready.data.map((row) => row.entry)).toEqual(ActivityHistoryMappedMock);
+      expect(ready.data.map((row) => row.card)).toEqual(ActivityHistoryMappedMock.map(toMediaCard));
     });
   });
 
@@ -311,57 +300,50 @@ describe('store: usePagedItems', () => {
         current: 1,
         total: 3,
       });
-      expect(await readingOf(reading, 'entries')).toEqual(
-        ActivityHistoryMappedMock,
-      );
+      expect(await readingOf(reading, 'entries')).toEqual(ActivityHistoryMappedMock);
     });
 
     it.each<{ states: EyeStates; types: ReadonlyArray<[string, boolean]> }>([
       {
         states: { watchlisted: 'fade' },
-        types: [['episode', true], ['movie', false]],
+        types: [
+          ['episode', true],
+          ['movie', false],
+        ],
       },
       { states: { watchlisted: 'hide' }, types: [['movie', false]] },
-    ])(
-      'should fade or hide a row on the watchlist under $states',
-      async ({ states, types }) => {
-        const { store } = historyItems({ states: valueObservable(states) });
-        const { reading } = await renderStore(store);
+    ])('should fade or hide a row on the watchlist under $states', async ({ states, types }) => {
+      const { store } = historyItems({ states: valueObservable(states) });
+      const { reading } = await renderStore(store);
 
-        const ready = await nextOf(statusOf(reading), 'ready');
+      const ready = await nextOf(statusOf(reading), 'ready');
 
-        expect(ready.data.map((row) => [row.entry.type, row.isFaded]))
-          .toEqual(types);
+      expect(ready.data.map((row) => [row.entry.type, row.isFaded])).toEqual(types);
+    });
+
+    it.each([
+      {
+        name: 'some rows of',
+        body: ActivityHistoryResponseMock,
+        kind: 'ready',
+        isEmptiedByHide: false,
+        entries: ActivityHistoryMappedMock,
       },
-    );
-
-    it.each(
-      [
-        {
-          name: 'some rows of',
-          body: ActivityHistoryResponseMock,
-          kind: 'ready',
-          isEmptiedByHide: false,
-          entries: ActivityHistoryMappedMock,
-        },
-        {
-          name: 'nothing on',
-          body: [],
-          kind: 'empty',
-          isEmptiedByHide: false,
-          entries: [],
-        },
-        {
-          name: 'every row of',
-          body: [HERETIC_ROW],
-          kind: 'empty',
-          isEmptiedByHide: true,
-          entries: ActivityHistoryMappedMock.filter((entry) =>
-            entry.type === 'movie'
-          ),
-        },
-      ] as const,
-    )(
+      {
+        name: 'nothing on',
+        body: [],
+        kind: 'empty',
+        isEmptiedByHide: false,
+        entries: [],
+      },
+      {
+        name: 'every row of',
+        body: [HERETIC_ROW],
+        kind: 'empty',
+        isEmptiedByHide: true,
+        entries: ActivityHistoryMappedMock.filter((entry) => entry.type === 'movie'),
+      },
+    ] as const)(
       'should read a page where hide drops $name the page as $kind, emptied by hide: $isEmptiedByHide, its entries keeping any hidden row',
       async ({ body, kind, isEmptiedByHide, entries }) => {
         serveHistory({ body });

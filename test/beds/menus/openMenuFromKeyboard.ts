@@ -3,10 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
 import { nextFrame } from '#test/beds/promise/nextFrame.ts';
 
-export async function openMenuFromKeyboard(
-  trigger: HTMLElement,
-  firstItem: string,
-): Promise<void> {
+export async function openMenuFromKeyboard(trigger: HTMLElement, firstItem: string): Promise<void> {
   trigger.focus();
   await userEvent.keyboard('{Enter}');
   // Any menu item role, so a radio or checkbox row can come first.

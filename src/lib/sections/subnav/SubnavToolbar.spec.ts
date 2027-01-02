@@ -27,8 +27,7 @@ const setLayout = fakeLayouts({
   mobile: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-const slot = (text: string) =>
-  createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
+const slot = (text: string) => createRawSnippet(() => ({ render: () => `<span>${text}</span>` }));
 
 const statsOf = createRawSnippet((figures: () => string) => ({
   render: () => `<span>${figures()}</span>`,
@@ -52,17 +51,14 @@ function renderHost(props: ComponentProps<typeof SubnavToolbarHost> = {}) {
   return render(SubnavToolbarHost, { props });
 }
 
-const root = (container: HTMLElement) =>
-  container.querySelector('.trakt-subnav-toolbar');
-const row = (container: HTMLElement) =>
-  container.querySelector('.trakt-options-row');
+const root = (container: HTMLElement) => container.querySelector('.trakt-subnav-toolbar');
+const row = (container: HTMLElement) => container.querySelector('.trakt-options-row');
 const button = (name: string) => screen.getByRole('button', { name });
 const gear = () => button('Options');
 const panel = () => assertDefined(controlledBy(gear()));
 const genreMenu = () => button('Genre: All Genres');
 const isOpen = () => gear().getAttribute('aria-expanded') === 'true';
-const isMenuOpen = (name: string) =>
-  screen.queryByRole('menu', { name }) !== null;
+const isMenuOpen = (name: string) => screen.queryByRole('menu', { name }) !== null;
 const blurFocused = () => {
   if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
@@ -101,18 +97,14 @@ describe('section: SubnavToolbar', () => {
   describe('the fold', () => {
     const FOLDED = ['.trakt-options-row', '.toolbar-stats'];
     const foldedParts = (container: HTMLElement) =>
-      FOLDED.filter((part) =>
-        container.querySelector(part)?.classList.contains('is-folded')
-      );
+      FOLDED.filter((part) => container.querySelector(part)?.classList.contains('is-folded'));
 
-    it.each(
-      [
-        { layout: 'mobile', foldAt: undefined, isFolded: true },
-        { layout: 'tablet', foldAt: undefined, isFolded: false },
-        { layout: 'tablet', foldAt: 'tabletSmallAndBelow', isFolded: true },
-        { layout: 'desktop', foldAt: 'tabletSmallAndBelow', isFolded: false },
-      ] as const,
-    )(
+    it.each([
+      { layout: 'mobile', foldAt: undefined, isFolded: true },
+      { layout: 'tablet', foldAt: undefined, isFolded: false },
+      { layout: 'tablet', foldAt: 'tabletSmallAndBelow', isFolded: true },
+      { layout: 'desktop', foldAt: 'tabletSmallAndBelow', isFolded: false },
+    ] as const)(
       'should read folded $isFolded, row and stats alike, at $layout with foldAt $foldAt',
       ({ layout, foldAt, isFolded }) => {
         setLayout(layout);
@@ -143,8 +135,7 @@ describe('section: SubnavToolbar', () => {
     it('should keep the stats box while their figures are unknown', () => {
       const { container } = renderToolbar({ figures: undefined });
 
-      expect(container.querySelector('.toolbar-stats')?.childElementCount)
-        .toBe(0);
+      expect(container.querySelector('.toolbar-stats')?.childElementCount).toBe(0);
     });
 
     it('should render the stats with their figures once known', async () => {
@@ -152,8 +143,7 @@ describe('section: SubnavToolbar', () => {
 
       await rerender({ figures: '12 Items' });
 
-      expect(container.querySelector('.toolbar-stats'))
-        .toHaveTextContent(/^12 Items$/);
+      expect(container.querySelector('.toolbar-stats')).toHaveTextContent(/^12 Items$/);
     });
 
     it('should keep the last figures, beside the spinner, while new ones are unknown', async () => {
@@ -161,8 +151,7 @@ describe('section: SubnavToolbar', () => {
 
       await rerender({ figures: null, host: { loading: true } });
 
-      expect(container.querySelector('.toolbar-stats'))
-        .toHaveTextContent(/^12 Items$/);
+      expect(container.querySelector('.toolbar-stats')).toHaveTextContent(/^12 Items$/);
       expect(pendingSpinnerOf(container)).not.toBeNull();
     });
 
@@ -172,8 +161,7 @@ describe('section: SubnavToolbar', () => {
 
       await rerender({ figures: '30 Items' });
 
-      expect(container.querySelector('.toolbar-stats'))
-        .toHaveTextContent(/^30 Items$/);
+      expect(container.querySelector('.toolbar-stats')).toHaveTextContent(/^30 Items$/);
     });
   });
 
@@ -192,25 +180,19 @@ describe('section: SubnavToolbar', () => {
       expect(row(container)).not.toHaveClass('has-start');
     });
 
-    it.each(
-      [
-        { name: 'nothing follows them', props: { end: undefined }, last: true },
-        { name: 'the end follows them', props: {}, last: false },
-        {
-          name: 'nothing but the spinner shows beside them',
-          props: { end: undefined, host: { loading: true } },
-          last: true,
-        },
-      ] as const,
-    )('should close the row with the stats only when $name', ({
-      props,
-      last,
-    }) => {
+    it.each([
+      { name: 'nothing follows them', props: { end: undefined }, last: true },
+      { name: 'the end follows them', props: {}, last: false },
+      {
+        name: 'nothing but the spinner shows beside them',
+        props: { end: undefined, host: { loading: true } },
+        last: true,
+      },
+    ] as const)('should close the row with the stats only when $name', ({ props, last }) => {
       const { container } = renderToolbar({ start: undefined, ...props });
 
       const closing = row(container)?.lastElementChild;
-      expect(closing?.firstElementChild?.classList.contains('toolbar-stats'))
-        .toBe(last);
+      expect(closing?.firstElementChild?.classList.contains('toolbar-stats')).toBe(last);
     });
   });
 
@@ -221,18 +203,15 @@ describe('section: SubnavToolbar', () => {
       end: buttonSnippet('Add'),
     };
 
-    it.each(['Language', 'Sort', 'Options'])(
-      'should take the focus that %s held',
-      async (name) => {
-        const { container, rerender } = renderToolbar(CONTROLS);
-        button(name).focus();
+    it.each(['Language', 'Sort', 'Options'])('should take the focus that %s held', async (name) => {
+      const { container, rerender } = renderToolbar(CONTROLS);
+      button(name).focus();
 
-        await rerender({ start: undefined });
+      await rerender({ start: undefined });
 
-        expect(screen.queryByRole('button', { name })).toBeNull();
-        expect(row(container)).toHaveFocus();
-      },
-    );
+      expect(screen.queryByRole('button', { name })).toBeNull();
+      expect(row(container)).toHaveFocus();
+    });
 
     it('should take the focus that an open menu of its start held', async () => {
       const { container, rerender } = renderHost();
@@ -272,10 +251,8 @@ describe('section: SubnavToolbar', () => {
       (side) => {
         const { container } = renderToolbar(pinnedAt(side));
 
-        expect(container.querySelector('.toolbar-start'))
-          .toHaveTextContent(/^Start Pinned$/);
-        expect(root(container))
-          .toHaveTextContent(/^Stats Start Pinned Options End$/);
+        expect(container.querySelector('.toolbar-start')).toHaveTextContent(/^Start Pinned$/);
+        expect(root(container)).toHaveTextContent(/^Stats Start Pinned Options End$/);
       },
     );
 
@@ -284,10 +261,8 @@ describe('section: SubnavToolbar', () => {
       const { container } = renderToolbar(pinnedAt('start'));
 
       expect(panel()).toHaveTextContent(/^Start Options$/);
-      expect(root(container))
-        .toHaveTextContent(/^Pinned Stats Start Options End$/);
-      expect(button('Pinned').closest('.toolbar-pinned'))
-        .toHaveAttribute('data-side', 'start');
+      expect(root(container)).toHaveTextContent(/^Pinned Stats Start Options End$/);
+      expect(button('Pinned').closest('.toolbar-pinned')).toHaveAttribute('data-side', 'start');
     });
 
     it('should lead the end block on phones, out of the panel, for the end side', () => {
@@ -295,10 +270,8 @@ describe('section: SubnavToolbar', () => {
       const { container } = renderToolbar(pinnedAt('end'));
 
       expect(panel()).toHaveTextContent(/^Start Options$/);
-      expect(container.querySelector('.toolbar-end'))
-        .toHaveTextContent(/^Pinned End$/);
-      expect(button('Pinned').closest('.toolbar-pinned'))
-        .toHaveAttribute('data-side', 'end');
+      expect(container.querySelector('.toolbar-end')).toHaveTextContent(/^Pinned End$/);
+      expect(button('Pinned').closest('.toolbar-pinned')).toHaveAttribute('data-side', 'end');
     });
 
     it('should make the end block of its own on phones when no end is given', () => {
@@ -308,8 +281,7 @@ describe('section: SubnavToolbar', () => {
         end: undefined,
       });
 
-      expect(container.querySelector('.toolbar-end'))
-        .toHaveTextContent(/^Pinned$/);
+      expect(container.querySelector('.toolbar-end')).toHaveTextContent(/^Pinned$/);
     });
 
     it.each(SIDES)(
@@ -318,14 +290,11 @@ describe('section: SubnavToolbar', () => {
         const { container } = renderToolbar(pinnedAt(side));
 
         setLayout('mobile');
-        await waitFor(() =>
-          expect(panel()).not.toContainElement(button('Pinned'))
-        );
+        await waitFor(() => expect(panel()).not.toContainElement(button('Pinned')));
         setLayout('desktop');
 
         await waitFor(() =>
-          expect(container.querySelector('.toolbar-start'))
-            .toContainElement(button('Pinned'))
+          expect(container.querySelector('.toolbar-start')).toContainElement(button('Pinned')),
         );
       },
     );
@@ -338,8 +307,7 @@ describe('section: SubnavToolbar', () => {
         });
 
         expect(screen.queryByRole('button', { name: 'Options' })).toBeNull();
-        expect(container.querySelector('.toolbar-start'))
-          .toHaveTextContent(/^Pinned$/);
+        expect(container.querySelector('.toolbar-start')).toHaveTextContent(/^Pinned$/);
         expect(root(container)).toHaveTextContent(/^Stats Pinned End$/);
       });
 
@@ -365,13 +333,11 @@ describe('section: SubnavToolbar', () => {
       });
     });
 
-    it.each(
-      [
-        { layout: 'desktop', side: 'start' },
-        { layout: 'mobile', side: 'start' },
-        { layout: 'mobile', side: 'end' },
-      ] as const,
-    )(
+    it.each([
+      { layout: 'desktop', side: 'start' },
+      { layout: 'mobile', side: 'start' },
+      { layout: 'mobile', side: 'end' },
+    ] as const)(
       'should keep the focus as the start leaves and comes back, at $layout on the $side side',
       async ({ layout, side }) => {
         setLayout(layout);
@@ -391,8 +357,7 @@ describe('section: SubnavToolbar', () => {
     it('should hold the start, then the options, under the panel id', () => {
       const { container } = renderToolbar();
 
-      expect(container.querySelector('.toolbar-panel'))
-        .toHaveTextContent(/^Start Options$/);
+      expect(container.querySelector('.toolbar-panel')).toHaveTextContent(/^Start Options$/);
     });
 
     it('should hold neither the stats nor the end', () => {
@@ -452,18 +417,16 @@ describe('section: SubnavToolbar', () => {
       await userEvent.click(gear());
       blurFocused();
 
-      for (
-        const name of [
-          'Outside',
-          'Stats',
-          'Options',
-          'Genre: All Genres',
-          'View: Watched',
-          'Sort: Rank',
-          'Sort direction',
-          'End',
-        ]
-      ) {
+      for (const name of [
+        'Outside',
+        'Stats',
+        'Options',
+        'Genre: All Genres',
+        'View: Watched',
+        'Sort: Rank',
+        'Sort direction',
+        'End',
+      ]) {
         await userEvent.tab();
         expect(button(name)).toHaveFocus();
       }
@@ -571,12 +534,10 @@ describe('section: SubnavToolbar', () => {
       expect(gear()).toHaveFocus();
     });
 
-    it.each(
-      [
-        { genre: 'action', row: 'All Genres', written: 'all' },
-        { genre: 'all', row: 'Drama', written: 'drama' },
-      ] as const,
-    )(
+    it.each([
+      { genre: 'action', row: 'All Genres', written: 'all' },
+      { genre: 'all', row: 'Drama', written: 'drama' },
+    ] as const)(
       "should write the params' value of the $row row",
       async ({ genre, row, written }) => {
         const onGenre = vi.fn();
@@ -610,14 +571,14 @@ describe('section: SubnavToolbar', () => {
         name: 'a sort',
         press: () =>
           openMenuFromKeyboard(button('Sort: Rank'), 'Rank').then(() =>
-            userEvent.keyboard('{ArrowDown}{Enter}')
+            userEvent.keyboard('{ArrowDown}{Enter}'),
           ),
       },
       {
         name: 'the current sort again',
         press: () =>
           openMenuFromKeyboard(button('Sort: Rank'), 'Rank').then(() =>
-            userEvent.keyboard('{Enter}')
+            userEvent.keyboard('{Enter}'),
           ),
       },
       {
@@ -666,8 +627,7 @@ describe('section: SubnavToolbar', () => {
       const { container } = renderToolbar({ host: { loading: true } });
 
       const spinner = assertDefined(pendingSpinnerOf(container));
-      expect(spinner.closest('.toolbar-spinner')?.parentElement)
-        .toHaveClass('toolbar-stats');
+      expect(spinner.closest('.toolbar-spinner')?.parentElement).toHaveClass('toolbar-stats');
     });
 
     it('should hold the spinner while the figures are unknown too', () => {
@@ -676,8 +636,7 @@ describe('section: SubnavToolbar', () => {
         host: { loading: true },
       });
 
-      expect(pendingSpinnerOf(container)?.closest('.toolbar-stats'))
-        .toBeTruthy();
+      expect(pendingSpinnerOf(container)?.closest('.toolbar-stats')).toBeTruthy();
     });
 
     it('should hold no spinner while the host is not loading', () => {
@@ -702,8 +661,7 @@ describe('section: SubnavToolbar', () => {
         host: { loading: true },
       });
 
-      expect(pendingSpinnerOf(container)?.closest('.toolbar-stats'))
-        .toBeTruthy();
+      expect(pendingSpinnerOf(container)?.closest('.toolbar-stats')).toBeTruthy();
     });
   });
 
@@ -714,13 +672,11 @@ describe('section: SubnavToolbar', () => {
       expect(isGearDotted()).toBe(false);
     });
 
-    it.each(
-      [
-        { name: 'a choice off the All row', props: { genre: 'drama' } },
-        { name: 'a changed menu', props: { isViewChanged: true } },
-        { name: 'changed sort controls', props: { isSortChanged: true } },
-      ] as const,
-    )('should dot the gear for $name', ({ props }) => {
+    it.each([
+      { name: 'a choice off the All row', props: { genre: 'drama' } },
+      { name: 'a changed menu', props: { isViewChanged: true } },
+      { name: 'changed sort controls', props: { isSortChanged: true } },
+    ] as const)('should dot the gear for $name', ({ props }) => {
       renderHost(props);
 
       expect(isGearDotted()).toBe(true);
@@ -734,12 +690,10 @@ describe('section: SubnavToolbar', () => {
       expect(isGearDotted()).toBe(false);
     });
 
-    it.each(
-      [
-        { genre: 'all', name: 'Genre: All Genres', isLit: false },
-        { genre: 'drama', name: 'Genre: Drama', isLit: true },
-      ] as const,
-    )(
+    it.each([
+      { genre: 'all', name: 'Genre: All Genres', isLit: false },
+      { genre: 'drama', name: 'Genre: Drama', isLit: true },
+    ] as const)(
       'should light the trigger, with an All row, only on another choice: $name',
       ({ genre, name, isLit }) => {
         renderHost({ genre });

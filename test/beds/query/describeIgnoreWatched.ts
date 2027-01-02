@@ -15,18 +15,14 @@ type DescribeIgnoreWatchedProps = {
 
 const UNWATCHED: Filter = { ignore_watched: true };
 
-export function describeIgnoreWatched(
-  { url, response, read, keyOf }: DescribeIgnoreWatchedProps,
-) {
+export function describeIgnoreWatched({ url, response, read, keyOf }: DescribeIgnoreWatchedProps) {
   describe('ignore_watched', () => {
     it('should send ignore_watched under the filter', async () => {
       const searches = recordSearches(url, response);
 
       await read(UNWATCHED);
 
-      expect(searches.map((search) => search.get('ignore_watched'))).toEqual([
-        'true',
-      ]);
+      expect(searches.map((search) => search.get('ignore_watched'))).toEqual(['true']);
     });
 
     it('should cache the unwatched list apart', () => {

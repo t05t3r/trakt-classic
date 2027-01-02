@@ -13,20 +13,16 @@ type FiltersToolbarParams<Params, Props> = {
   defaults: (params: Params) => NoInfer<Props>;
 };
 
-type FiltersToolbarScreen<Props> =
-  & Partial<Omit<Props, 'params'>>
-  & { filters?: string; search?: string };
+type FiltersToolbarScreen<Props> = Partial<Omit<Props, 'params'>> & {
+  filters?: string;
+  search?: string;
+};
 
 export function renderFiltersToolbar<
   Params,
   Props extends Record<string, unknown> & { params: Params },
->(
-  toolbar: Component<Props>,
-  { path, useParams, defaults }: FiltersToolbarParams<Params, Props>,
-) {
-  return async (
-    { filters = '', search = '', ...props }: FiltersToolbarScreen<Props> = {},
-  ) => {
+>(toolbar: Component<Props>, { path, useParams, defaults }: FiltersToolbarParams<Params, Props>) {
+  return async ({ filters = '', search = '', ...props }: FiltersToolbarScreen<Props> = {}) => {
     openAt(`${filtersPath(path, filters)}${search}`);
     const params = await renderStore(() => useParams(valueObservable(filters)));
     const toolbarProps: Props = { ...defaults(params), ...props };

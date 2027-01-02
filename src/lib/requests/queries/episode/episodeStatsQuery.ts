@@ -13,19 +13,14 @@ type EpisodeStatsParams = {
   enabled?: boolean;
 } & ApiParams;
 
-const episodeStatsRequest = (
-  { fetch, slug, season, episode }: EpisodeStatsParams,
-) =>
-  api({ fetch })
-    .shows
-    .episode
-    .stats({
-      params: {
-        id: slug,
-        season,
-        episode,
-      },
-    });
+const episodeStatsRequest = ({ fetch, slug, season, episode }: EpisodeStatsParams) =>
+  api({ fetch }).shows.episode.stats({
+    params: {
+      id: slug,
+      season,
+      episode,
+    },
+  });
 
 export const episodeStatsQuery = defineQuery({
   key: 'episodeStats',

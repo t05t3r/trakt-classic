@@ -10,9 +10,7 @@
 
   const { overlay, ...props }: PercentageBarProps = $props();
 
-  const percentage = $derived(
-    toFlooredPercentage({ value: props.completed, total: props.total }),
-  );
+  const percentage = $derived(toFlooredPercentage({ value: props.completed, total: props.total }));
 </script>
 
 <!-- The track takes what the percentage box leaves, so every bar of a size ends alike. -->
@@ -23,10 +21,7 @@
       <div class="percentage-bar-overlay">{@render overlay()}</div>
     {/if}
   </div>
-  <span
-    class="percentage-bar-value no-wrap"
-    data-widest-percentage={WIDEST_PERCENTAGE}
-  >
+  <span class="percentage-bar-value no-wrap" data-widest-percentage={WIDEST_PERCENTAGE}>
     <span class="percentage-bar-text">{percentage}</span>
   </span>
 </div>

@@ -32,11 +32,7 @@ export const userNavItems: ReadonlyArray<NavItem<UserNavKey>> = [
   {
     key: 'lists',
     route: LISTS,
-    match: [
-      LISTS,
-      UrlBuilder.lists.collaborations(),
-      UrlBuilder.lists.liked(),
-    ],
+    match: [LISTS, UrlBuilder.lists.collaborations(), UrlBuilder.lists.liked()],
     label: m.text_nav_lists,
   },
 ];

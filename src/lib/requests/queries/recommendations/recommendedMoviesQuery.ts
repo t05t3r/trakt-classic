@@ -20,14 +20,14 @@ const RecommendedMovieSchema = MovieEntrySchema.extend({
 });
 export type RecommendedMovie = z.infer<typeof RecommendedMovieSchema>;
 
-type RecommendedMoviesParams =
-  & LimitParams
-  & ApiParams
-  & FilterParams;
+type RecommendedMoviesParams = LimitParams & ApiParams & FilterParams;
 
-const recommendedMoviesRequest = async (
-  { fetch, limit, filter, filterOverride }: RecommendedMoviesParams,
-) => {
+const recommendedMoviesRequest = async ({
+  fetch,
+  limit,
+  filter,
+  filterOverride,
+}: RecommendedMoviesParams) => {
   const filterParams = filterOverride?.movie ?? filter;
   const searchParams = getRecommendedSearchParams({ limit, filterParams });
 
@@ -44,18 +44,11 @@ const recommendedMoviesRequest = async (
 
 export const recommendedMoviesQuery = defineQuery({
   key: 'recommendedMovies',
-  invalidations: [
-    ...MOVIE_DISCOVER_INVALIDATIONS,
-    InvalidateAction.HideRecommended('movie'),
-  ],
-  dependencies: (
-    params,
-  ) => [
+  invalidations: [...MOVIE_DISCOVER_INVALIDATIONS, InvalidateAction.HideRecommended('movie')],
+  dependencies: (params) => [
     params.limit,
     params.filter?.watch_window,
-    ...getGlobalFilterDependencies(
-      params.filterOverride?.movie ?? params.filter,
-    ),
+    ...getGlobalFilterDependencies(params.filterOverride?.movie ?? params.filter),
   ],
   request: recommendedMoviesRequest,
   mapper: (response) =>

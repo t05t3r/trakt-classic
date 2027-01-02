@@ -6,18 +6,18 @@ import { toWriterValues } from './toWriterValues.ts';
 
 const writersOf = (...writers: ReadonlyArray<Omit<CrewMember, 'headshot'>>) =>
   toWriterValues({
-    crew: [{
-      name: 'writing',
-      members: writers.map((writer) => ({ ...writer, headshot: NO_HEADSHOT })),
-    }],
+    crew: [
+      {
+        name: 'writing',
+        members: writers.map((writer) => ({ ...writer, headshot: NO_HEADSHOT })),
+      },
+    ],
     origin: HERETIC,
   });
 
 describe('toWriterValues', () => {
   it('should link each writer to their page', () => {
-    expect(
-      writersOf({ key: 'graham-yost', name: 'Graham Yost', jobs: ['Writer'] }),
-    ).toEqual([
+    expect(writersOf({ key: 'graham-yost', name: 'Graham Yost', jobs: ['Writer'] })).toEqual([
       {
         key: 'graham-yost',
         text: 'Graham Yost',
@@ -33,12 +33,14 @@ describe('toWriterValues', () => {
         name: 'Ehren Kruger',
         jobs: ['Screenplay', 'Writer', 'Story'],
       }),
-    ).toEqual([{
-      key: 'ehren-kruger',
-      text: 'Ehren Kruger',
-      href: '/people/ehren-kruger?movie=916302&department=writing',
-      alt: '(screenplay, story)',
-    }]);
+    ).toEqual([
+      {
+        key: 'ehren-kruger',
+        text: 'Ehren Kruger',
+        href: '/people/ehren-kruger?movie=916302&department=writing',
+        alt: '(screenplay, story)',
+      },
+    ]);
   });
 
   it('should add a lone job other than Writer', () => {
@@ -48,12 +50,14 @@ describe('toWriterValues', () => {
         name: 'Ehren Kruger',
         jobs: ['Screenplay'],
       }),
-    ).toEqual([{
-      key: 'ehren-kruger',
-      text: 'Ehren Kruger',
-      href: '/people/ehren-kruger?movie=916302&department=writing',
-      alt: '(screenplay)',
-    }]);
+    ).toEqual([
+      {
+        key: 'ehren-kruger',
+        text: 'Ehren Kruger',
+        href: '/people/ehren-kruger?movie=916302&department=writing',
+        alt: '(screenplay)',
+      },
+    ]);
   });
 
   it('should read nothing without writers', () => {

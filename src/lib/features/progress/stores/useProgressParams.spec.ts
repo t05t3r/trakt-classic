@@ -57,18 +57,14 @@ type FollowSetWatchedParams = {
 };
 
 // Every value the stream emits while Watched moves to `to`.
-async function followSetWatched(
-  { at, search, to, stream }: FollowSetWatchedParams,
-) {
+async function followSetWatched({ at, search, to, stream }: FollowSetWatchedParams) {
   const path = UrlBuilder.progress(at);
   followNavigations(path, search);
   const params = await renderParams(segmentsOf(path));
   const seen = collectStates<unknown>(params[stream]);
 
   await params.setStates(withEyeStates({ watched: to }));
-  await vi.waitFor(async () =>
-    expect(await readKnown(params.states)).toEqual({ watched: to })
-  );
+  await vi.waitFor(async () => expect(await readKnown(params.states)).toEqual({ watched: to }));
   await waitNegativeClaim();
 
   return seen;
@@ -77,7 +73,8 @@ async function followSetWatched(
 describe('store: useProgressParams', () => {
   describe('filters', () => {
     it('should type the filters per view', () => {
-      expectTypeOf(useProgressParams).returns.toHaveProperty('filters')
+      expectTypeOf(useProgressParams)
+        .returns.toHaveProperty('filters')
         .toEqualTypeOf<Observable<ProgressFilters>>();
     });
 
@@ -119,17 +116,12 @@ describe('store: useProgressParams', () => {
       await setView('dropped');
 
       expect(lastPush()).toBe(
-        `${
-          UrlBuilder.progress({ view: 'dropped' })
-        }?hide_completed=true&fade=watched`,
+        `${UrlBuilder.progress({ view: 'dropped' })}?hide_completed=true&fade=watched`,
       );
     });
 
     it('should push the bare watched view', async () => {
-      const { setView } = await renderAt(
-        DROPPED_HIDDEN,
-        '?fade=watched&page=2',
-      );
+      const { setView } = await renderAt(DROPPED_HIDDEN, '?fade=watched&page=2');
 
       await setView('watched');
 
@@ -149,9 +141,10 @@ describe('store: useProgressParams', () => {
         await selectSort(by);
 
         expect(lastPush()).toBe(
-          `${
-            UrlBuilder.progress({ view: 'watched', sort: { by, how } })
-          }?hide_completed=true&show=12&fade=watched&ref=feed`,
+          `${UrlBuilder.progress({
+            view: 'watched',
+            sort: { by, how },
+          })}?hide_completed=true&show=12&fade=watched&ref=feed`,
         );
       },
     );
@@ -159,17 +152,12 @@ describe('store: useProgressParams', () => {
     it.each(PROGRESS_SORTS.dropped)(
       'should push the dropped view at $by $how and keep the query minus page',
       async ({ by, how }) => {
-        const { selectSort } = await renderAt(
-          DROPPED_HIDDEN,
-          '?page=3&fade=watched',
-        );
+        const { selectSort } = await renderAt(DROPPED_HIDDEN, '?page=3&fade=watched');
 
         await selectSort(by);
 
         expect(lastPush()).toBe(
-          `${
-            UrlBuilder.progress({ view: 'dropped', sort: { by, how } })
-          }?fade=watched`,
+          `${UrlBuilder.progress({ view: 'dropped', sort: { by, how } })}?fade=watched`,
         );
       },
     );
@@ -181,9 +169,7 @@ describe('store: useProgressParams', () => {
 
       await selectSort(by);
 
-      expect(lastPush()).toBe(
-        UrlBuilder.progress({ view: 'watched', sort: { by, how } }),
-      );
+      expect(lastPush()).toBe(UrlBuilder.progress({ view: 'watched', sort: { by, how } }));
     });
 
     it.each([
@@ -218,19 +204,13 @@ describe('store: useProgressParams', () => {
           sort: { by: 'hidden', how: 'desc' },
         }),
       },
-    ])(
-      'should push $reversed and keep the query minus page',
-      async ({ filters, reversed }) => {
-        const { reverseSort } = await renderAt(
-          filters,
-          '?fade=watched&page=3',
-        );
+    ])('should push $reversed and keep the query minus page', async ({ filters, reversed }) => {
+      const { reverseSort } = await renderAt(filters, '?fade=watched&page=3');
 
-        await reverseSort();
+      await reverseSort();
 
-        expect(lastPush()).toBe(`${reversed}?fade=watched`);
-      },
-    );
+      expect(lastPush()).toBe(`${reversed}?fade=watched`);
+    });
 
     it('should reverse the default sort of the bare path', async () => {
       openAt(PROGRESS_PATH);
@@ -238,9 +218,7 @@ describe('store: useProgressParams', () => {
 
       await reverseSort();
 
-      expect(lastPush()).toBe(
-        UrlBuilder.progress({ sort: { by: 'added', how: 'desc' } }),
-      );
+      expect(lastPush()).toBe(UrlBuilder.progress({ sort: { by: 'added', how: 'desc' } }));
     });
   });
 
@@ -255,24 +233,17 @@ describe('store: useProgressParams', () => {
       await Promise.all([reverseSort(), reverseSort()]);
 
       expect(pushes()).toEqual([
-        `${
-          UrlBuilder.progress({
-            view: 'watched',
-            sort: { by: 'title', how: 'asc' },
-          })
-        }?fade=watched`,
+        `${UrlBuilder.progress({
+          view: 'watched',
+          sort: { by: 'title', how: 'asc' },
+        })}?fade=watched`,
         `${UrlBuilder.progress(WATCHED_TITLE)}?fade=watched`,
       ]);
     });
 
     it('should end on a sort picked just before a reverse, reversed', async () => {
-      const { route, pushes } = followPushes(
-        PROGRESS_PATH,
-        UrlBuilder.progress(WATCHED_TITLE),
-      );
-      const { selectSort, reverseSort } = await renderStore(() =>
-        useProgressParams(route)
-      );
+      const { route, pushes } = followPushes(PROGRESS_PATH, UrlBuilder.progress(WATCHED_TITLE));
+      const { selectSort, reverseSort } = await renderStore(() => useProgressParams(route));
 
       await Promise.all([selectSort('plays'), reverseSort()]);
 
@@ -289,13 +260,8 @@ describe('store: useProgressParams', () => {
     });
 
     it('should sort the view set just before the sort pick', async () => {
-      const { route, pushes } = followPushes(
-        PROGRESS_PATH,
-        UrlBuilder.progress(WATCHED_TITLE),
-      );
-      const { setView, selectSort } = await renderStore(() =>
-        useProgressParams(route)
-      );
+      const { route, pushes } = followPushes(PROGRESS_PATH, UrlBuilder.progress(WATCHED_TITLE));
+      const { setView, selectSort } = await renderStore(() => useProgressParams(route));
 
       await Promise.all([setView('dropped'), selectSort('hidden')]);
 
@@ -385,47 +351,40 @@ describe('store: useProgressParams', () => {
       expect(await readKnown(params.states)).toEqual(states);
     });
 
-    it.each<{ search: string; to: EyeStates; next: string }>(
-      [
-        {
-          search: '?show=12&page=3',
-          to: { watched: 'hide' },
-          next: '?show=12&hide_completed=true',
-        },
-        {
-          search: '?show=12&fade=watched&page=3',
-          to: { watched: 'hide' },
-          next: '?show=12&hide_completed=true',
-        },
-        {
-          search: '?show=12&hide_completed=true&page=3',
-          to: { watched: 'fade' },
-          next: '?show=12&fade=watched',
-        },
-        {
-          search: '?show=12&hide_completed=true&page=3',
-          to: { watched: undefined },
-          next: '?show=12',
-        },
-        {
-          search: '?hide_completed=true&page=3',
-          to: { rated: 'hide' },
-          next: '?hide_completed=true&hide=rated',
-        },
-      ],
-    )(
-      'should replace $search with $next on setting $to',
-      async ({ search, to, next }) => {
-        const { setStates } = await renderAt(WATCHED_TITLE, search);
-
-        await setStates(withEyeStates(to));
-
-        expectOneReplace();
-        expect(lastReplace()).toBe(
-          `${UrlBuilder.progress(WATCHED_TITLE)}${next}`,
-        );
+    it.each<{ search: string; to: EyeStates; next: string }>([
+      {
+        search: '?show=12&page=3',
+        to: { watched: 'hide' },
+        next: '?show=12&hide_completed=true',
       },
-    );
+      {
+        search: '?show=12&fade=watched&page=3',
+        to: { watched: 'hide' },
+        next: '?show=12&hide_completed=true',
+      },
+      {
+        search: '?show=12&hide_completed=true&page=3',
+        to: { watched: 'fade' },
+        next: '?show=12&fade=watched',
+      },
+      {
+        search: '?show=12&hide_completed=true&page=3',
+        to: { watched: undefined },
+        next: '?show=12',
+      },
+      {
+        search: '?hide_completed=true&page=3',
+        to: { rated: 'hide' },
+        next: '?hide_completed=true&hide=rated',
+      },
+    ])('should replace $search with $next on setting $to', async ({ search, to, next }) => {
+      const { setStates } = await renderAt(WATCHED_TITLE, search);
+
+      await setStates(withEyeStates(to));
+
+      expectOneReplace();
+      expect(lastReplace()).toBe(`${UrlBuilder.progress(WATCHED_TITLE)}${next}`);
+    });
   });
 
   describe('hidden', () => {
@@ -450,14 +409,11 @@ describe('store: useProgressParams', () => {
         search: '?hide_completed=true',
         hides: { watched: 'hide' },
       },
-    ])(
-      'should read $search on the $at.view view as $hides',
-      async ({ at, search, hides }) => {
-        const params = await renderAt(at, search);
+    ])('should read $search on the $at.view view as $hides', async ({ at, search, hides }) => {
+      const params = await renderAt(at, search);
 
-        expect(await readKnown(params.hidden)).toEqual(hides);
-      },
-    );
+      expect(await readKnown(params.hidden)).toEqual(hides);
+    });
 
     it.each([WATCHED_TITLE, DROPPED_HIDDEN])(
       'should emit no change on fade on the $view view',
@@ -525,9 +481,7 @@ describe('store: useProgressParams', () => {
 
       expectOneReplace();
       expect(lastReplace()).toBe(
-        `${
-          UrlBuilder.progress(WATCHED_TITLE)
-        }?hide_completed=true&fade=watched`,
+        `${UrlBuilder.progress(WATCHED_TITLE)}?hide_completed=true&fade=watched`,
       );
     });
   });
@@ -611,7 +565,7 @@ describe('store: useProgressParams', () => {
 
       await goto(`${PROGRESS_PATH}?list=0&fade=watched`);
       await vi.waitFor(async () =>
-        expect(await readKnown(params.states)).toEqual({ watched: 'fade' })
+        expect(await readKnown(params.states)).toEqual({ watched: 'fade' }),
       );
       await waitNegativeClaim();
 
@@ -626,9 +580,7 @@ describe('store: useProgressParams', () => {
         stream: 'list',
       });
 
-      expect(seen).toEqual([
-        { kind: 'personal', user: 'harry_du_bois', slug: '5678' },
-      ]);
+      expect(seen).toEqual([{ kind: 'personal', user: 'harry_du_bois', slug: '5678' }]);
     });
 
     it('should clear the list and the page in one replace and keep the rest', async () => {
@@ -670,77 +622,51 @@ describe('store: useProgressParams', () => {
 
       expectOneReplace();
       expect(lastReplace()).toBe(
-        `${
-          UrlBuilder.progress(WATCHED_TITLE)
-        }?hide_completed=true&show=12&fade=watched&terms=silo`,
+        `${UrlBuilder.progress(WATCHED_TITLE)}?hide_completed=true&show=12&fade=watched&terms=silo`,
       );
     });
 
-    it.each(
-      [
-        { from: WATCHED_TITLE, to: 'dropped' },
-        { from: DROPPED_HIDDEN, to: 'watched' },
-      ] as const,
-    )(
-      'should keep the term through a change to the $to view',
-      async ({ from, to }) => {
-        const { setView } = await renderAt(from, '?terms=silo&page=3');
+    it.each([
+      { from: WATCHED_TITLE, to: 'dropped' },
+      { from: DROPPED_HIDDEN, to: 'watched' },
+    ] as const)('should keep the term through a change to the $to view', async ({ from, to }) => {
+      const { setView } = await renderAt(from, '?terms=silo&page=3');
 
-        await setView(to);
+      await setView(to);
 
-        expect(lastPush()).toBe(
-          `${UrlBuilder.progress({ view: to })}?terms=silo`,
-        );
-      },
-    );
+      expect(lastPush()).toBe(`${UrlBuilder.progress({ view: to })}?terms=silo`);
+    });
 
     it('should keep the term through a change of the sort and its reverse', async () => {
-      const { selectSort, reverseSort } = await renderAt(
-        WATCHED_TITLE,
-        '?terms=silo&page=3',
-      );
+      const { selectSort, reverseSort } = await renderAt(WATCHED_TITLE, '?terms=silo&page=3');
 
       await selectSort('added');
       expect(lastPush()).toBe(
-        `${
-          UrlBuilder.progress({
-            view: 'watched',
-            sort: { by: 'added', how: 'asc' },
-          })
-        }?terms=silo`,
+        `${UrlBuilder.progress({
+          view: 'watched',
+          sort: { by: 'added', how: 'asc' },
+        })}?terms=silo`,
       );
 
       await reverseSort();
       expect(lastPush()).toBe(
-        `${
-          UrlBuilder.progress({
-            view: 'watched',
-            sort: { by: 'title', how: 'asc' },
-          })
-        }?terms=silo`,
+        `${UrlBuilder.progress({
+          view: 'watched',
+          sort: { by: 'title', how: 'asc' },
+        })}?terms=silo`,
       );
     });
 
-    it.each(
-      [
-        { clear: 'clearShow', param: 'show=12' },
-        { clear: 'clearList', param: 'list=2345' },
-      ] as const,
-    )(
-      'should keep the term through $clear',
-      async ({ clear, param }) => {
-        const params = await renderAt(
-          WATCHED_TITLE,
-          `?${param}&terms=silo&page=3`,
-        );
+    it.each([
+      { clear: 'clearShow', param: 'show=12' },
+      { clear: 'clearList', param: 'list=2345' },
+    ] as const)('should keep the term through $clear', async ({ clear, param }) => {
+      const params = await renderAt(WATCHED_TITLE, `?${param}&terms=silo&page=3`);
 
-        await params[clear]();
+      await params[clear]();
 
-        expect(lastReplace()).toBe(
-          `${UrlBuilder.progress(WATCHED_TITLE)}?terms=silo`,
-        );
-      },
-    );
+      expect(lastReplace()).toBe(`${UrlBuilder.progress(WATCHED_TITLE)}?terms=silo`);
+    });
   });
 
   describe('page', () => {
@@ -751,17 +677,12 @@ describe('store: useProgressParams', () => {
     });
 
     it('should replace the page and keep the rest', async () => {
-      const { replacePage } = await renderAt(
-        DROPPED_HIDDEN,
-        '?fade=watched&page=4',
-      );
+      const { replacePage } = await renderAt(DROPPED_HIDDEN, '?fade=watched&page=4');
 
       await replacePage(2);
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${UrlBuilder.progress(DROPPED_HIDDEN)}?fade=watched&page=2`,
-      );
+      expect(lastReplace()).toBe(`${UrlBuilder.progress(DROPPED_HIDDEN)}?fade=watched&page=2`);
     });
   });
 });

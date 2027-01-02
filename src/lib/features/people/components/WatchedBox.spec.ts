@@ -21,8 +21,7 @@ describe('component: WatchedBox', () => {
     expect(box).toHaveClass('has-watched');
     expect(box).toHaveAttribute('aria-busy', 'false');
     expect(box.textContent).toMatch(/^\s*3%\s+Watched\s+7 \/ 192 items\s*$/);
-    expect(fill?.style.getPropertyValue('--watched-share'))
-      .toBe(String(7 / 192));
+    expect(fill?.style.getPropertyValue('--watched-share')).toBe(String(7 / 192));
   });
 
   it('should group the digits of a large count', () => {

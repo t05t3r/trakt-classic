@@ -1,11 +1,7 @@
 <script lang="ts">
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
 
-  const {
-    rating,
-    label,
-    size,
-  }: { rating: number | Nil; label: string; size?: 'sm' } = $props();
+  const { rating, label, size }: { rating: number | Nil; label: string; size?: 'sm' } = $props();
 </script>
 
 {#if rating != null}

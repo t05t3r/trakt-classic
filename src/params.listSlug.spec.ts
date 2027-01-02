@@ -10,10 +10,7 @@ describe('param: listSlug', () => {
     },
   );
 
-  it.each(['a%2Fb', 'a%3Fb', 'Top-Gun', ''])(
-    "should reject '%s'",
-    (param) => {
-      expect(matchParam(params.listSlug, param)).toBe(false);
-    },
-  );
+  it.each(['a%2Fb', 'a%3Fb', 'Top-Gun', ''])("should reject '%s'", (param) => {
+    expect(matchParam(params.listSlug, param)).toBe(false);
+  });
 });

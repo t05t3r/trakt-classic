@@ -16,70 +16,46 @@ import { SYNC_WATCHLIST_URL } from '#mocks/data/sync/SYNC_WATCHLIST_URL.ts';
 import { WATCHLIST_URL } from '#mocks/data/sync/WATCHLIST_URL.ts';
 
 export const sync = [
-  http.post(
-    SYNC_HISTORY_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 201,
-      });
-    },
-  ),
-  http.post(
-    SYNC_WATCHLIST_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 201,
-      });
-    },
-  ),
-  http.post(
-    SYNC_RATINGS_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 201,
-      });
-    },
-  ),
-  http.post(
-    SYNC_FAVORITES_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 201,
-      });
-    },
-  ),
-  http.post(
-    SYNC_HISTORY_REMOVE_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 200,
-      });
-    },
-  ),
-  http.post(
-    SYNC_WATCHLIST_REMOVE_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 200,
-      });
-    },
-  ),
-  http.post(
-    SYNC_RATINGS_REMOVE_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 200,
-      });
-    },
-  ),
-  http.post(
-    SYNC_FAVORITES_REMOVE_URL,
-    () => {
-      return new HttpResponse(null, {
-        status: 200,
-      });
-    },
-  ),
+  http.post(SYNC_HISTORY_URL, () => {
+    return new HttpResponse(null, {
+      status: 201,
+    });
+  }),
+  http.post(SYNC_WATCHLIST_URL, () => {
+    return new HttpResponse(null, {
+      status: 201,
+    });
+  }),
+  http.post(SYNC_RATINGS_URL, () => {
+    return new HttpResponse(null, {
+      status: 201,
+    });
+  }),
+  http.post(SYNC_FAVORITES_URL, () => {
+    return new HttpResponse(null, {
+      status: 201,
+    });
+  }),
+  http.post(SYNC_HISTORY_REMOVE_URL, () => {
+    return new HttpResponse(null, {
+      status: 200,
+    });
+  }),
+  http.post(SYNC_WATCHLIST_REMOVE_URL, () => {
+    return new HttpResponse(null, {
+      status: 200,
+    });
+  }),
+  http.post(SYNC_RATINGS_REMOVE_URL, () => {
+    return new HttpResponse(null, {
+      status: 200,
+    });
+  }),
+  http.post(SYNC_FAVORITES_REMOVE_URL, () => {
+    return new HttpResponse(null, {
+      status: 200,
+    });
+  }),
   http.get(SYNC_WATCHLIST_URL, () => {
     return HttpResponse.json(WatchlistPreviewResponseMock, {
       headers: pageHeaders({
@@ -94,12 +70,9 @@ export const sync = [
       headers: pageHeaders(),
     });
   }),
-  http.get(
-    'http://localhost/sync/progress/up_next*',
-    () => {
-      return HttpResponse.json(UpNextResponseMock);
-    },
-  ),
+  http.get('http://localhost/sync/progress/up_next*', () => {
+    return HttpResponse.json(UpNextResponseMock);
+  }),
   http.get(WATCHED_PROGRESS_URL, () => {
     return HttpResponse.json(UpNextResponseMock, { headers: pageHeaders() });
   }),

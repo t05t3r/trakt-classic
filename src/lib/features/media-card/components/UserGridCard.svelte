@@ -24,10 +24,10 @@
   const shown = $derived(
     artAndSubtitles.art === 'fanart' && card.screenshot
       ? {
-        fanart: card.screenshot,
-        showHref: card.showHref,
-        lines: artAndSubtitles.lines,
-      }
+          fanart: card.screenshot,
+          showHref: card.showHref,
+          lines: artAndSubtitles.lines,
+        }
       : artAndSubtitles,
   );
 

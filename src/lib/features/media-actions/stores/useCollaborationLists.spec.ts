@@ -29,10 +29,7 @@ describe('store: useCollaborationLists', () => {
 
     const ready = await nextOf(status, 'ready');
 
-    expect(ready.data).toEqual([
-      OwnerlessListSummaryMappedMock,
-      ...PersonalListsMappedMock,
-    ]);
+    expect(ready.data).toEqual([OwnerlessListSummaryMappedMock, ...PersonalListsMappedMock]);
   });
 
   it('should read empty when the viewer collaborates on no list', async () => {
@@ -49,7 +46,6 @@ describe('store: useCollaborationLists', () => {
 
     failed.retry();
 
-    expect((await nextOf(status, 'ready')).data)
-      .toEqual(CollaborationListsMappedMock);
+    expect((await nextOf(status, 'ready')).data).toEqual(CollaborationListsMappedMock);
   });
 });

@@ -12,8 +12,7 @@ import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { personSummaryQuery } from './personSummaryQuery.ts';
 
-const readPerson = (slug: string) =>
-  readFetchedData(personSummaryQuery({ slug }));
+const readPerson = (slug: string) => readFetchedData(personSummaryQuery({ slug }));
 
 const readMattDamon = () => readPerson(MattDamonMappedMock.slug);
 
@@ -39,10 +38,9 @@ describe('personSummaryQuery', () => {
   });
 
   it('should read no link for a person with no social ids', async () => {
-    expect(await readPerson(MickeyShilowichResponseMock.ids.slug))
-      .toMatchObject({
-        social: { wikipedia: null, instagram: null, wikidata: null },
-      });
+    expect(await readPerson(MickeyShilowichResponseMock.ids.slug)).toMatchObject({
+      social: { wikipedia: null, instagram: null, wikidata: null },
+    });
   });
 
   it('should keep a department the API schema lacks', async () => {
@@ -66,7 +64,6 @@ describe('personSummaryQuery', () => {
   });
 
   it('should keep its data fresh for 12 hours', () => {
-    expect(personSummaryQuery({ slug: 'matt-damon' }).staleTime)
-      .toBe(time.hours(12));
+    expect(personSummaryQuery({ slug: 'matt-damon' }).staleTime).toBe(time.hours(12));
   });
 });

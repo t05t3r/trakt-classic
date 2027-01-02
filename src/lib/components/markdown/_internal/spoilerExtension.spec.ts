@@ -18,13 +18,7 @@ describe('spoilerExtension', () => {
   it('should match the start of a spoiler tag', () => {
     const tokens = inlineTokens('before [spoiler]hidden[/spoiler] after');
 
-    expect(types(tokens)).toEqual([
-      'text',
-      'spoilerTag',
-      'text',
-      'spoilerTag',
-      'text',
-    ]);
+    expect(types(tokens)).toEqual(['text', 'spoilerTag', 'text', 'spoilerTag', 'text']);
   });
 
   it('should match a spoiler tag', () => {
@@ -40,13 +34,7 @@ describe('spoilerExtension', () => {
   it('should take the spaces inside a tag with it, and leave the others', () => {
     const tokens = inlineTokens('a [spoiler]  b  [/spoiler] c');
 
-    expect(tokens.map(({ raw }) => raw)).toEqual([
-      'a ',
-      '[spoiler]  ',
-      'b',
-      '  [/spoiler]',
-      ' c',
-    ]);
+    expect(tokens.map(({ raw }) => raw)).toEqual(['a ', '[spoiler]  ', 'b', '  [/spoiler]', ' c']);
   });
 
   it('should not match another tag', () => {
@@ -79,9 +67,7 @@ describe('spoilerExtension', () => {
     (tag) => {
       const tokens = inlineTokens(`a${tag}(https://a.b) c`);
 
-      expect(tokens.map(({ raw }) => raw).join('')).toBe(
-        `a${tag}(https://a.b) c`,
-      );
+      expect(tokens.map(({ raw }) => raw).join('')).toBe(`a${tag}(https://a.b) c`);
       expect(types(tokens)).toContain('spoilerTag');
       expect(tokens.filter(({ type }) => type === 'link')).toEqual([
         expect.objectContaining({ text: 'https://a.b' }),

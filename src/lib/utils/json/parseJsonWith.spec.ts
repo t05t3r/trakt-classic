@@ -6,8 +6,7 @@ const TermsSchema = z.object({ term: z.string() }).array();
 
 describe('util: parseJsonWith', () => {
   it('should return the value a string that fits the schema holds', () => {
-    expect(parseJsonWith('[{"term":"silo"}]', TermsSchema))
-      .toEqual([{ term: 'silo' }]);
+    expect(parseJsonWith('[{"term":"silo"}]', TermsSchema)).toEqual([{ term: 'silo' }]);
   });
 
   it.each([

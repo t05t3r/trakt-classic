@@ -30,9 +30,7 @@ describe('store: useRating', () => {
   it('should read the rating from the ratings snapshot', async () => {
     const { rating } = await renderBound(HERETIC);
 
-    expect(
-      await firstValueFrom(rating.pipe(filter((value) => value !== null))),
-    ).toBe(10);
+    expect(await firstValueFrom(rating.pipe(filter((value) => value !== null)))).toBe(10);
   });
 
   it('should show the new rating while the request is in flight, then settle', async () => {
@@ -44,11 +42,7 @@ describe('store: useRating', () => {
 
     const requests = await captureRequests(() => rate(8));
 
-    expect(inFlight).toEqual([
-      { movies: [{ ids: { trakt: MATRIX.id }, rating: 8 }] },
-      8,
-      true,
-    ]);
+    expect(inFlight).toEqual([{ movies: [{ ids: { trakt: MATRIX.id }, rating: 8 }] }, 8, true]);
     expect(requests).toContain('GET /users/me/ratings/movies');
     expect(await firstValueFrom(isUpdating)).toBe(false);
   });
@@ -61,10 +55,7 @@ describe('store: useRating', () => {
 
     await remove();
 
-    expect(inFlight).toEqual([
-      { movies: [{ ids: { trakt: HERETIC.id } }] },
-      null,
-    ]);
+    expect(inFlight).toEqual([{ movies: [{ ids: { trakt: HERETIC.id } }] }, null]);
   });
 
   it('should ignore a second equal rating while the first is in flight', async () => {
@@ -76,9 +67,7 @@ describe('store: useRating', () => {
     held.release();
 
     expect([await first, second]).toEqual([true, false]);
-    expect(bodies).toEqual([
-      { movies: [{ ids: { trakt: MATRIX.id }, rating: 8 }] },
-    ]);
+    expect(bodies).toEqual([{ movies: [{ ids: { trakt: MATRIX.id }, rating: 8 }] }]);
   });
 
   it('should post only the last of two different ratings made at once, and show it', async () => {
@@ -92,25 +81,16 @@ describe('store: useRating', () => {
 
     expect([await first, await second]).toEqual([false, true]);
     expect(whilePosting).toBe(4);
-    expect(bodies).toEqual([
-      { movies: [{ ids: { trakt: MATRIX.id }, rating: 4 }] },
-    ]);
+    expect(bodies).toEqual([{ movies: [{ ids: { trakt: MATRIX.id }, rating: 4 }] }]);
   });
 
   it('should roll back and show the error toast when the request fails', async () => {
-    server.use(
-      http.post(
-        SYNC_RATINGS_URL,
-        () => new HttpResponse(null, { status: 500 }),
-      ),
-    );
+    server.use(http.post(SYNC_RATINGS_URL, () => new HttpResponse(null, { status: 500 })));
     const { rate, rating, isUpdating } = await renderBound(HERETIC);
 
     await rate(3);
 
-    expect(
-      await firstValueFrom(rating.pipe(filter((value) => value !== null))),
-    ).toBe(10);
+    expect(await firstValueFrom(rating.pipe(filter((value) => value !== null)))).toBe(10);
     expect(await firstValueFrom(isUpdating)).toBe(false);
     expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]);
   });
@@ -119,9 +99,7 @@ describe('store: useRating', () => {
     it('should read its rating from the ratings snapshot', async () => {
       const { rating } = await renderBound(SILO_SEASON);
 
-      expect(
-        await firstValueFrom(rating.pipe(filter((value) => value !== null))),
-      ).toBe(8);
+      expect(await firstValueFrom(rating.pipe(filter((value) => value !== null)))).toBe(8);
     });
 
     it('should post a top-level season rating and refetch the season ratings', async () => {
@@ -130,9 +108,7 @@ describe('store: useRating', () => {
 
       const requests = await captureRequests(() => rate(7));
 
-      expect(bodies).toEqual([
-        { seasons: [{ ids: { trakt: SILO_SEASON.id }, rating: 7 }] },
-      ]);
+      expect(bodies).toEqual([{ seasons: [{ ids: { trakt: SILO_SEASON.id }, rating: 7 }] }]);
       expect(requests).toContain('GET /users/me/ratings/seasons');
     });
 
@@ -142,9 +118,11 @@ describe('store: useRating', () => {
 
       await remove();
 
-      expect(bodies).toEqual([{
-        seasons: [{ ids: { trakt: SILO_SEASON.id } }],
-      }]);
+      expect(bodies).toEqual([
+        {
+          seasons: [{ ids: { trakt: SILO_SEASON.id } }],
+        },
+      ]);
     });
   });
 

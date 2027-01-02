@@ -41,9 +41,7 @@
   {/if}
 {/snippet}
 
-<section
-  class={['trakt-summary-hero', { 'has-ratings': ratings !== undefined }]}
->
+<section class={['trakt-summary-hero', { 'has-ratings': ratings !== undefined }]}>
   <HeroBackdrop src={backdrop} position="hero" />
   <div class="hero-shade"></div>
   {#if neighbours}
@@ -59,11 +57,7 @@
           <!-- A second copy, shown on phones alone, in place of the bar's. -->
           {#if hasPages && tag}
             <div class="hero-mobile-tags">
-              <SegmentBar
-                label={m.label_breadcrumb_navigation()}
-                links={[]}
-                end={heroTag}
-              />
+              <SegmentBar label={m.label_breadcrumb_navigation()} links={[]} end={heroTag} />
             </div>
           {/if}
           {#if hasPages || tag}

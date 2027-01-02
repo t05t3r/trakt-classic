@@ -1,7 +1,4 @@
-import {
-  type DiscoverCardInput,
-  toDiscoverCard,
-} from '#lib/features/discover/toDiscoverCard.ts';
+import { type DiscoverCardInput, toDiscoverCard } from '#lib/features/discover/toDiscoverCard.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
@@ -45,14 +42,17 @@ const RECOMMENDED_HERETIC: DiscoverCardInput = {
 
 const ANTICIPATED_HERETIC = assertDefined(MoviesAnticipatedMappedMock.at(0));
 
-async function renderCard(
-  { input, isFaded = false, droppedAt, hide }: {
-    input: DiscoverCardInput;
-    isFaded?: boolean;
-    droppedAt?: Date;
-    hide?: HideTarget;
-  },
-) {
+async function renderCard({
+  input,
+  isFaded = false,
+  droppedAt,
+  hide,
+}: {
+  input: DiscoverCardInput;
+  isFaded?: boolean;
+  droppedAt?: Date;
+  hide?: HideTarget;
+}) {
   const { container, userLoaded } = renderComponent(DiscoverCard, {
     props: { card: toDiscoverCard(input), isFaded, droppedAt, hide },
   });
@@ -220,8 +220,8 @@ describe('component: DiscoverCard', () => {
 
     await settledButton(REMOVE_HERETIC_FAVORITE, card);
     expect(
-      [...card.querySelectorAll<HTMLElement>('.trakt-quick-icon')].map((icon) =>
-        icon.dataset.action
+      [...card.querySelectorAll<HTMLElement>('.trakt-quick-icon')].map(
+        (icon) => icon.dataset.action,
       ),
     ).toEqual(['watch', 'list', 'favorite', 'hide']);
   });
@@ -233,5 +233,6 @@ describe('component: DiscoverCard', () => {
         entry: assertDefined(ShowsTrendingMappedMock.at(0)),
       },
       ...flags,
-    }));
+    }),
+  );
 });

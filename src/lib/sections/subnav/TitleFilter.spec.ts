@@ -25,17 +25,15 @@ describe('section: TitleFilter', () => {
 
     await openDialogByClick('Filter by title', 'Filter by title');
 
-    expect(screen.getByRole('textbox', { name: 'Search terms' }))
-      .toHaveAccessibleDescription(
-        'Only display items with a title matching your search term.',
-      );
+    expect(screen.getByRole('textbox', { name: 'Search terms' })).toHaveAccessibleDescription(
+      'Only display items with a title matching your search term.',
+    );
   });
 
   it('should name its button with the term that is on', () => {
     renderFilter('silo');
 
-    expect(screen.getByRole('button', { name: 'Filter by title: silo' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filter by title: silo' })).toBeInTheDocument();
   });
 
   it('should set the applied term', async () => {

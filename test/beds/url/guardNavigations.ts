@@ -25,9 +25,7 @@ const toPath = (url: string | URL): string => {
  * Every goto, link and step through the history asks the beforeNavigate
  * callbacks first, as in SvelteKit, and lands at once unless one cancels it.
  */
-export function guardNavigations(
-  { entries, routeOf }: GuardNavigationsParams,
-) {
+export function guardNavigations({ entries, routeOf }: GuardNavigationsParams) {
   const tab = { entries: [...entries], index: entries.length - 1 };
   const show = () => openAt(tab.entries.at(tab.index) ?? '/');
   show();

@@ -11,17 +11,15 @@ type WatchedProgressRowParams<T> = Readonly<{
 }>;
 
 // A row of `sync/progress/watched`, by default with no episode aired, watched or next, so only its show and date say anything.
-export function watchedProgressRow<T>(
-  {
-    show,
-    lastWatchedAt,
-    aired = 0,
-    completed = 0,
-    minutesLeft = 0,
-    plays = 0,
-    nextEpisode,
-  }: WatchedProgressRowParams<T>,
-) {
+export function watchedProgressRow<T>({
+  show,
+  lastWatchedAt,
+  aired = 0,
+  completed = 0,
+  minutesLeft = 0,
+  plays = 0,
+  nextEpisode,
+}: WatchedProgressRowParams<T>) {
   return {
     show,
     progress: {

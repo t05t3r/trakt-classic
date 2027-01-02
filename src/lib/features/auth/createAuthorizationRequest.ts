@@ -3,10 +3,7 @@ import type { createOAuthApp } from './createOAuthApp.ts';
 import { toCodeChallenge } from './toCodeChallenge.ts';
 
 type CreateAuthorizationRequestParams = {
-  app: Pick<
-    ReturnType<typeof createOAuthApp>,
-    'authHost' | 'clientId' | 'callbackUrl'
-  >;
+  app: Pick<ReturnType<typeof createOAuthApp>, 'authHost' | 'clientId' | 'callbackUrl'>;
 };
 
 type AuthorizationRequest = {
@@ -17,9 +14,7 @@ type AuthorizationRequest = {
 
 // 32 random bytes encode to 43 base64url characters, the shortest verifier PKCE allows.
 function createRandomBase64url(): string {
-  return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString(
-    'base64url',
-  );
+  return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
 }
 
 export async function createAuthorizationRequest({

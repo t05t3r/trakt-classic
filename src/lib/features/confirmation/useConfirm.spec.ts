@@ -40,15 +40,10 @@ describe('useConfirm', () => {
       name: 'Remove from history?',
     });
     expect(
-      within(dialog).getByText(
-        'Remove all 3 plays of "Heretic" from your history?',
-      ),
+      within(dialog).getByText('Remove all 3 plays of "Heretic" from your history?'),
     ).toBeVisible();
-    expect(
-      within(dialog).getByRole('button', { name: 'Remove from History' }),
-    ).toBeVisible();
-    expect(within(dialog).getByRole('button', { name: 'Cancel' }))
-      .toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Remove from History' })).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeVisible();
   });
 
   it.each([
@@ -91,8 +86,7 @@ describe('useConfirm', () => {
 
       const dialog = await screen.findByRole('dialog', { name: heading });
       expect(within(dialog).getByText(message)).toBeVisible();
-      expect(within(dialog).getByRole('button', { name: button }))
-        .toBeVisible();
+      expect(within(dialog).getByRole('button', { name: button })).toBeVisible();
     },
   );
 
@@ -133,20 +127,15 @@ describe('useConfirm', () => {
       { button: 'Only this play', answer: true },
       { button: 'All plays', answer: 'alternate' },
       { button: 'No', answer: false },
-    ])(
-      'should resolve $answer when $button is clicked',
-      async ({ button, answer }) => {
-        const { confirmAsync } = await renderStore(useConfirm);
+    ])('should resolve $answer when $button is clicked', async ({ button, answer }) => {
+      const { confirmAsync } = await renderStore(useConfirm);
 
-        const result = confirmAsync(REMOVE_PLAY_PARAMS);
-        await userEvent.click(
-          await screen.findByRole('button', { name: button }),
-        );
+      const result = confirmAsync(REMOVE_PLAY_PARAMS);
+      await userEvent.click(await screen.findByRole('button', { name: button }));
 
-        await expect(result).resolves.toBe(answer);
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      },
-    );
+      await expect(result).resolves.toBe(answer);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
 
     it('should resolve false for a second dialog with two actions, and leave the first one to answer', async () => {
       const { confirmAsync } = await renderStore(useConfirm);
@@ -163,9 +152,7 @@ describe('useConfirm', () => {
       const { confirmAsync } = await renderStore(useConfirm);
 
       const result = confirmAsync(REMOVE_PARAMS);
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Remove from History' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Remove from History' }));
 
       await expect(result).resolves.toBe(true);
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -175,9 +162,7 @@ describe('useConfirm', () => {
       const { confirmAsync } = await renderStore(useConfirm);
 
       const result = confirmAsync(REMOVE_PARAMS);
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Cancel' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 
       await expect(result).resolves.toBe(false);
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -198,9 +183,7 @@ describe('useConfirm', () => {
       const { confirmAsync } = await renderStore(useConfirm);
 
       const result = confirmAsync(REMOVE_PARAMS);
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Close' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
 
       await expect(result).resolves.toBe(false);
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -260,13 +243,9 @@ describe('useConfirm', () => {
       const dialog = screen.getByRole('dialog');
       expect(dialog).toHaveAccessibleName('Remove from history?');
       expect(
-        within(dialog).getByText(
-          'Remove all 3 plays of "Heretic" from your history?',
-        ),
+        within(dialog).getByText('Remove all 3 plays of "Heretic" from your history?'),
       ).toBeVisible();
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Remove from History' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: 'Remove from History' }));
       await expect(first).resolves.toBe(true);
     });
   });

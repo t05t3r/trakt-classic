@@ -21,9 +21,7 @@ describe('component: ShareButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
 
     await waitFor(() =>
-      expect(written).toEqual([
-        `${window.location.origin}${OFFICIAL_LIST_PAGE_PATH}`,
-      ])
+      expect(written).toEqual([`${window.location.origin}${OFFICIAL_LIST_PAGE_PATH}`]),
     );
   });
 
@@ -39,7 +37,6 @@ describe('component: ShareButton', () => {
   it('should draw its glyph in the count colour', () => {
     renderShare();
 
-    expect(screen.getByRole('button').querySelector('svg'))
-      .toHaveAttribute('data-color', 'count');
+    expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('data-color', 'count');
   });
 });

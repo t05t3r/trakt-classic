@@ -1,9 +1,4 @@
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 import { useAuth } from './useAuth.ts';
 import { useUser } from './useUser.ts';
 

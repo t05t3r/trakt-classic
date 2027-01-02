@@ -20,13 +20,19 @@ describe('component: PrevNextNav', () => {
       },
     });
 
-    expect(within(bar()).getByRole('link', { name: 'Previous week' }))
-      .toHaveAttribute('href', PREVIOUS_WEEK);
-    expect(within(bar()).getByRole('link', { name: 'Next week' }))
-      .toHaveAttribute('href', NEXT_WEEK);
-    within(bar()).getAllByRole('link').forEach((link) => {
-      expect(link).not.toHaveAttribute('aria-disabled');
-    });
+    expect(within(bar()).getByRole('link', { name: 'Previous week' })).toHaveAttribute(
+      'href',
+      PREVIOUS_WEEK,
+    );
+    expect(within(bar()).getByRole('link', { name: 'Next week' })).toHaveAttribute(
+      'href',
+      NEXT_WEEK,
+    );
+    within(bar())
+      .getAllByRole('link')
+      .forEach((link) => {
+        expect(link).not.toHaveAttribute('aria-disabled');
+      });
   });
 
   it('should give its steps no tooltip, since each shows its label', () => {
@@ -37,9 +43,11 @@ describe('component: PrevNextNav', () => {
       },
     });
 
-    within(bar()).getAllByRole('link').forEach((link) => {
-      expect(readHint(link)).toBeUndefined();
-    });
+    within(bar())
+      .getAllByRole('link')
+      .forEach((link) => {
+        expect(readHint(link)).toBeUndefined();
+      });
   });
 
   it('should show a side with no href as a disabled link that keeps its label', () => {
@@ -72,8 +80,6 @@ describe('component: PrevNextNav', () => {
     const next = within(bar()).getByRole('link', { name: 'Next week' });
     expect(previous.firstElementChild).toHaveClass('tabler-icon-arrow-left');
     expect(next.lastElementChild).toHaveClass('tabler-icon-arrow-right');
-    [previous.firstElementChild, next.lastElementChild].forEach(
-      expectDirectionalIcon,
-    );
+    [previous.firstElementChild, next.lastElementChild].forEach(expectDirectionalIcon);
   });
 });

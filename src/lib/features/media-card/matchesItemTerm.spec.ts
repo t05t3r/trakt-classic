@@ -24,10 +24,7 @@ const EPISODE: MediaCardInput = {
   show: ShowSiloMappedMock,
   episode: { ...EpisodeSiloMappedMock, title: 'Freedom Day' },
 };
-const seasonOfSilo = (
-  number: number,
-  title: string | null = null,
-): MediaCardInput => ({
+const seasonOfSilo = (number: number, title: string | null = null): MediaCardInput => ({
   type: 'season',
   show: ShowSiloMappedMock,
   season: { ...SeasonSiloMappedMock, number, title },
@@ -43,12 +40,9 @@ describe('util: matchesItemTerm', () => {
     { item: EPISODE, term: 'freedom', matches: true },
     { item: EPISODE, term: 'season 1', matches: false },
     { item: MOVIE, term: '', matches: true },
-  ])(
-    'should read "$term" in the $item.type as $matches',
-    ({ item, term, matches }) => {
-      expect(matchesItemTerm(item, term)).toBe(matches);
-    },
-  );
+  ])('should read "$term" in the $item.type as $matches', ({ item, term, matches }) => {
+    expect(matchesItemTerm(item, term)).toBe(matches);
+  });
 
   it.each([
     { number: 2, title: null, term: 'silo', matches: true },

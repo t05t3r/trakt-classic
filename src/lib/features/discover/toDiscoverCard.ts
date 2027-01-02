@@ -1,9 +1,6 @@
 import type { MediaFanartCardProps } from '#lib/features/media-card/components/MediaFanartCardProps.ts';
 import { toFavoritedInput } from '#lib/features/media-card/toFavoritedInput.ts';
-import {
-  type MediaCard,
-  toMediaCard,
-} from '#lib/features/media-card/toMediaCard.ts';
+import { type MediaCard, toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import { toMediaFanart } from '#lib/features/media-card/toMediaFanart.ts';
 import type { MovieEntry } from '#lib/requests/models/MovieEntry.ts';
 import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';

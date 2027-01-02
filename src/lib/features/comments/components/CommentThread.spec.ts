@@ -56,10 +56,7 @@ function commentWithReplies(replyCount: number): MediaComment {
   return mediaComment({ id: REPLIED_COMMENT_ID, replies: replyCount });
 }
 
-function renderThread(
-  replyCount = 4,
-  props: Partial<CommentThreadProps> = {},
-) {
+function renderThread(replyCount = 4, props: Partial<CommentThreadProps> = {}) {
   const comment = commentWithReplies(replyCount);
   const thread = renderBelowCommentForms(CommentThread, {
     props: { comment, facts: COMMENT_FACTS, ...props },
@@ -75,8 +72,7 @@ function renderThread(
     comment,
     waitForLateRequests: async () => (await thread.hooks).waitForLateRequests(),
     removeReply: async (id: number) => (await thread.hooks).removeReply(id),
-    markRepliesStale: async () =>
-      (await thread.hooks).markStale(COMMENT_REPLIES_KEY),
+    markRepliesStale: async () => (await thread.hooks).markStale(COMMENT_REPLIES_KEY),
   };
 }
 
@@ -84,8 +80,7 @@ function toggle() {
   return screen.getByRole('button', { name: '4 replies' });
 }
 
-const repliesToggle = () =>
-  screen.getByRole('button', { name: /repl(y|ies)$/ });
+const repliesToggle = () => screen.getByRole('button', { name: /repl(y|ies)$/ });
 
 // A thread read with `replyCount`, open over its two replies.
 async function openThread(replyCount: number) {
@@ -101,9 +96,7 @@ describe('component: CommentThread', () => {
     renderThread();
 
     expect(toggle()).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle().querySelector('svg')).toHaveClass(
-      'tabler-icon-messages',
-    );
+    expect(toggle().querySelector('svg')).toHaveClass('tabler-icon-messages');
   });
 
   it('should turn its caret up while the replies are open, and keep the figure on a phone', () => {
@@ -114,10 +107,8 @@ describe('component: CommentThread', () => {
       isOpen: false,
     });
     expect(toggle()).toHaveClass('is-label-hidden-on-phone');
-    expect(toggle().querySelector('.bordered-button-figure'))
-      .toHaveTextContent('4');
-    expect(toggle().querySelector('.bordered-button-label'))
-      .toHaveTextContent('replies');
+    expect(toggle().querySelector('.bordered-button-figure')).toHaveTextContent('4');
+    expect(toggle().querySelector('.bordered-button-label')).toHaveTextContent('replies');
   });
 
   it('should ask for no replies until the toggle is pressed', async () => {
@@ -134,9 +125,7 @@ describe('component: CommentThread', () => {
     renderThread();
 
     await userEvent.click(toggle());
-    await waitFor(() =>
-      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3'])
-    );
+    await waitFor(() => expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']));
     const expanded = toggle().getAttribute('aria-expanded');
     await userEvent.click(toggle());
 
@@ -166,7 +155,7 @@ describe('component: CommentThread', () => {
 
     expect(
       [...document.querySelectorAll('.trakt-comment-card')].map((card) =>
-        card.getAttribute('data-placement')
+        card.getAttribute('data-placement'),
       ),
     ).toEqual(['block', 'reply', 'reply']);
   });
@@ -179,9 +168,7 @@ describe('component: CommentThread', () => {
     await userEvent.click(toggle());
     await screen.findByText('Comment 2');
 
-    expect(screen.getAllByRole('button', { name: 'Read more' })).toHaveLength(
-      3,
-    );
+    expect(screen.getAllByRole('button', { name: 'Read more' })).toHaveLength(3);
   });
 
   it.each([
@@ -224,8 +211,10 @@ describe('component: CommentThread', () => {
       expect(commentCard(3)).toBe(card);
       expect(reply.getByText('he dies').closest('[inert]')).toBeNull();
       expect(reply.queryByRole('button', { name: 'Show spoiler' })).toBeNull();
-      expect(reply.getByRole('button', { name: 'Read less' }))
-        .toHaveAttribute('aria-expanded', 'true');
+      expect(reply.getByRole('button', { name: 'Read less' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
     };
 
     await rerender({ comment, facts: COMMENT_FACTS, currentId: 3 });
@@ -251,21 +240,16 @@ describe('component: CommentThread', () => {
       currentId: 999,
       marks: [null, null, null],
     },
-  ])(
-    'should mark $name the address points at',
-    async ({ currentId, marks }) => {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
-      renderThread(4, { currentId });
+  ])('should mark $name the address points at', async ({ currentId, marks }) => {
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
+    renderThread(4, { currentId });
 
-      await screen.findByText('Comment 2');
+    await screen.findByText('Comment 2');
 
-      expect(
-        screen.getAllByRole('article').map((card) =>
-          card.getAttribute('aria-current')
-        ),
-      ).toEqual(marks);
-    },
-  );
+    expect(screen.getAllByRole('article').map((card) => card.getAttribute('aria-current'))).toEqual(
+      marks,
+    );
+  });
 
   it.each([
     {
@@ -291,9 +275,9 @@ describe('component: CommentThread', () => {
     await screen.findByText('Comment 2');
 
     expect(
-      screen.getAllByRole('article').map((card) =>
-        within(card).queryByRole('link')?.getAttribute('href')
-      ),
+      screen
+        .getAllByRole('article')
+        .map((card) => within(card).queryByRole('link')?.getAttribute('href')),
     ).toEqual(dates);
   });
 
@@ -301,9 +285,7 @@ describe('component: CommentThread', () => {
     const searches = recordSearches(REPLIED_COMMENT_REPLIES_URL, REPLIES);
     renderThread(4, { currentId: REPLIED_COMMENT_ID });
 
-    await waitFor(() =>
-      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3'])
-    );
+    await waitFor(() => expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']));
     expect(toggle()).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(toggle());
 
@@ -319,8 +301,10 @@ describe('component: CommentThread', () => {
     await screen.findByText('Comment 3');
 
     expect(commentCard(3)).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('button', { name: '2 replies' }))
-      .toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: '2 replies' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 
   it("should open and ask for nothing on a comment's own page when it has no replies", async () => {
@@ -333,10 +317,8 @@ describe('component: CommentThread', () => {
 
     expect(searches).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /repl(y|ies)$/ })).toBeNull();
-    expect(container.querySelector('.thread-replies'))
-      .toBeEmptyDOMElement();
-    expect(container.querySelector('.thread-replies'))
-      .not.toHaveClass('is-open');
+    expect(container.querySelector('.thread-replies')).toBeEmptyDOMElement();
+    expect(container.querySelector('.thread-replies')).not.toHaveClass('is-open');
   });
 
   it("should copy each comment's own address from its Share", async () => {
@@ -354,21 +336,18 @@ describe('component: CommentThread', () => {
       expect(written).toEqual([
         `${window.location.origin}/comments/1`,
         `${window.location.origin}/comments/2`,
-      ])
+      ]),
     );
   });
 
   it('should give a reply no toggle of its own', async () => {
-    recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-      commentResponse({ id: 2, replies: 3 }),
-    ]);
+    recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2, replies: 3 })]);
     renderThread();
 
     await userEvent.click(toggle());
     await screen.findByText('Comment 2');
 
-    expect(screen.getAllByRole('button', { name: /repl(y|ies)$/ }))
-      .toEqual([toggle()]);
+    expect(screen.getAllByRole('button', { name: /repl(y|ies)$/ })).toEqual([toggle()]);
   });
 
   it("should tag a reply by the comment's author as OP, and colour its line", async () => {
@@ -387,15 +366,13 @@ describe('component: CommentThread', () => {
 
     await userEvent.click(toggle());
     await screen.findByText('Comment 2');
-    const replies = [
-      ...container.querySelectorAll<HTMLElement>('.comment-reply'),
-    ];
+    const replies = [...container.querySelectorAll<HTMLElement>('.comment-reply')];
 
-    expect(replies.map((reply) => reply.classList.contains('is-op')))
-      .toEqual([true, false]);
-    expect(
-      replies.map((reply) => within(reply).queryByText('OP')),
-    ).toEqual([expect.any(HTMLElement), null]);
+    expect(replies.map((reply) => reply.classList.contains('is-op'))).toEqual([true, false]);
+    expect(replies.map((reply) => within(reply).queryByText('OP'))).toEqual([
+      expect.any(HTMLElement),
+      null,
+    ]);
     expect(screen.getAllByText('OP')).toHaveLength(1);
   });
 
@@ -410,8 +387,7 @@ describe('component: CommentThread', () => {
     await userEvent.click(toggle());
     await screen.findByText('Comment 2');
 
-    expect(screen.getAllByRole('button', { name: 'Reveal Spoilers' }))
-      .toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Reveal Spoilers' })).toHaveLength(2);
   });
 
   it('should spin while the replies load', async () => {
@@ -454,9 +430,7 @@ describe('component: CommentThread', () => {
 
     const retry = await screen.findByRole('button', { name: 'Retry' });
 
-    expect(retry).toHaveAccessibleDescription(
-      `Shout by User ${REPLIED_COMMENT_ID}`,
-    );
+    expect(retry).toHaveAccessibleDescription(`Shout by User ${REPLIED_COMMENT_ID}`);
   });
 
   it('should say so under the comment when its replies come back empty', async () => {
@@ -474,12 +448,7 @@ describe('component: CommentThread', () => {
   it('should offer no toggle under a comment with no replies', () => {
     renderThread(0);
 
-    expect(buttonNames()).toEqual([
-      'React',
-      'Reply',
-      'Report',
-      'Share',
-    ]);
+    expect(buttonNames()).toEqual(['React', 'Reply', 'Report', 'Share']);
     expect(screen.queryByText(/replies/)).toBeNull();
     expect(screen.queryByRole('button', { name: /replies/ })).toBeNull();
   });
@@ -526,9 +495,7 @@ describe('component: CommentThread', () => {
 
       await removeReply(2);
 
-      await waitFor(() =>
-        expect(repliesToggle()).toHaveAccessibleName('1 reply')
-      );
+      await waitFor(() => expect(repliesToggle()).toHaveAccessibleName('1 reply'));
       expect(repliesToggle()).toHaveAttribute('aria-expanded', 'true');
       expect(commentBodies()).toEqual(['Comment 1', 'Comment 3']);
     });
@@ -543,9 +510,7 @@ describe('component: CommentThread', () => {
       release();
       await removed;
 
-      await waitFor(() =>
-        expect(repliesToggle()).toHaveAccessibleName('1 reply')
-      );
+      await waitFor(() => expect(repliesToggle()).toHaveAccessibleName('1 reply'));
       expect(repliesToggle()).toHaveAttribute('aria-expanded', 'false');
     });
 
@@ -557,8 +522,7 @@ describe('component: CommentThread', () => {
       await userEvent.click(repliesToggle());
       await userEvent.click(repliesToggle());
 
-      expect(await screen.findByText('No replies to show.'))
-        .toBeInTheDocument();
+      expect(await screen.findByText('No replies to show.')).toBeInTheDocument();
       expect(repliesToggle()).toHaveAccessibleName('1 reply');
     });
 
@@ -588,8 +552,10 @@ describe('component: CommentThread', () => {
 
       await removeReply(2);
 
-      expect(await screen.findByRole('button', { name: '1 reply' }))
-        .toHaveAttribute('aria-expanded', 'true');
+      expect(await screen.findByRole('button', { name: '1 reply' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
       expect(commentBodies()).toEqual(['Comment 1', 'Comment 3']);
     });
 
@@ -606,16 +572,11 @@ describe('component: CommentThread', () => {
         await removeReply(2);
         await removeReply(3);
 
-        await waitFor(() =>
-          expect(screen.queryByRole('button', { name: /repl/ })).toBeNull()
-        );
+        await waitFor(() => expect(screen.queryByRole('button', { name: /repl/ })).toBeNull());
         expect(commentBodies()).toEqual(['Comment 1']);
-        expect(container.querySelector('.thread-replies'))
-          .toBeEmptyDOMElement();
+        expect(container.querySelector('.thread-replies')).toBeEmptyDOMElement();
         expect(container.querySelector('.is-open')).toBeNull();
-        expect(texts).not.toContainEqual(
-          expect.stringContaining('No replies to show.'),
-        );
+        expect(texts).not.toContainEqual(expect.stringContaining('No replies to show.'));
       },
     );
 
@@ -626,8 +587,7 @@ describe('component: CommentThread', () => {
       expect(await removeReply(2)).toBe(false);
 
       expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']);
-      expect(screen.getByRole('button', { name: '2 replies' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '2 replies' })).toBeInTheDocument();
     });
   });
 
@@ -637,13 +597,12 @@ describe('component: CommentThread', () => {
     const ownComment = (replies: number) =>
       mediaComment({ id: REPLIED_COMMENT_ID, variant: 'own', replies });
     const statesOf = (row: ParentNode) =>
-      [...row.querySelectorAll('.comment-actions button')]
-        .map((button) => button.getAttribute('aria-disabled'));
+      [...row.querySelectorAll('.comment-actions button')].map((button) =>
+        button.getAttribute('aria-disabled'),
+      );
 
     async function openOwnReply() {
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-        commentResponse({ id: 2, variant: 'own' }),
-      ]);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2, variant: 'own' })]);
       const thread = renderThread(1);
       await userEvent.click(screen.getByRole('button', { name: '1 reply' }));
       await screen.findByText('Comment 2');
@@ -691,7 +650,7 @@ describe('component: CommentThread', () => {
       await waitFor(async () =>
         expect(await toastMessages()).toEqual([
           "Comments older than two weeks with replies can't be deleted.",
-        ])
+        ]),
       );
     });
 
@@ -725,11 +684,9 @@ describe('component: CommentThread', () => {
     const NEW_ID = 9;
 
     const form = () => screen.queryByRole('form');
-    const replyTo = (id: number) =>
-      within(commentCard(id)).getByRole('button', { name: 'Reply' });
+    const replyTo = (id: number) => within(commentCard(id)).getByRole('button', { name: 'Reply' });
     const standsBetween = (first: Node, second: Node) =>
-      follows(first, assertDefined(form())) &&
-      follows(assertDefined(form()), second);
+      follows(first, assertDefined(form())) && follows(assertDefined(form()), second);
 
     const serveReply = () =>
       recordBodies(REPLIED_COMMENT_REPLIES_URL, {
@@ -759,12 +716,12 @@ describe('component: CommentThread', () => {
 
       await sendComment();
 
-      await waitFor(() =>
-        expect(commentBodies()).toEqual(['Comment 1', `Comment ${NEW_ID}`])
-      );
+      await waitFor(() => expect(commentBodies()).toEqual(['Comment 1', `Comment ${NEW_ID}`]));
       expect(form()).toBeNull();
-      expect(screen.getByRole('button', { name: '1 reply' }))
-        .toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('button', { name: '1 reply' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
       await waitForCardFocus(NEW_ID);
     });
 
@@ -782,7 +739,7 @@ describe('component: CommentThread', () => {
           'Comment 2',
           'Comment 3',
           `Comment ${NEW_ID}`,
-        ])
+        ]),
       );
       expect(repliesToggle()).toHaveAccessibleName('3 replies');
       await waitForCardFocus(NEW_ID);
@@ -826,7 +783,7 @@ describe('component: CommentThread', () => {
           'Comment 2',
           'Comment 3',
           `Comment ${NEW_ID}`,
-        ])
+        ]),
       );
       await waitForLateRequests();
       expect(replyTo(1)).toHaveFocus();
@@ -853,9 +810,7 @@ describe('component: CommentThread', () => {
       expect(form()).toHaveAccessibleName('Reply to User 2');
       expect(standsBetween(commentCard(2), commentCard(3))).toBe(true);
       expect(
-        screen.getAllByRole('listitem').map((row) =>
-          row.contains(form()) ? 'form' : 'reply'
-        ),
+        screen.getAllByRole('listitem').map((row) => (row.contains(form()) ? 'form' : 'reply')),
       ).toEqual(['reply', 'form', 'reply']);
 
       await sendComment();
@@ -866,11 +821,9 @@ describe('component: CommentThread', () => {
           'Comment 2',
           'Comment 3',
           `Comment ${NEW_ID}`,
-        ])
+        ]),
       );
-      expect(bodies).toEqual([
-        { comment: `@user-2 ${COMMENT_DRAFT}`, spoiler: false },
-      ]);
+      expect(bodies).toEqual([{ comment: `@user-2 ${COMMENT_DRAFT}`, spoiler: false }]);
       expect(repliesToggle()).toHaveAccessibleName('3 replies');
       await waitForCardFocus(NEW_ID);
     });
@@ -881,9 +834,7 @@ describe('component: CommentThread', () => {
 
       await userEvent.click(replyTo(2));
       await answerDialog(DISCARD, 'Discard');
-      await waitFor(() =>
-        expect(form()).toHaveAccessibleName('Reply to User 2')
-      );
+      await waitFor(() => expect(form()).toHaveAccessibleName('Reply to User 2'));
       await loadedRichTextEditor();
 
       expect(screen.getByRole('textbox')).toHaveFocus();
@@ -897,8 +848,7 @@ describe('component: CommentThread', () => {
       await userEvent.click(repliesToggle());
       await answerDialog(DISCARD, 'Keep writing');
 
-      expect(screen.getByRole('textbox'))
-        .toHaveTextContent(COMMENT_DRAFT);
+      expect(screen.getByRole('textbox')).toHaveTextContent(COMMENT_DRAFT);
       expect(repliesToggle()).toHaveAttribute('aria-expanded', 'true');
 
       await userEvent.click(repliesToggle());
@@ -917,8 +867,7 @@ describe('component: CommentThread', () => {
 
       await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(screen.getByRole('textbox'))
-        .toHaveTextContent(COMMENT_DRAFT);
+      expect(screen.getByRole('textbox')).toHaveTextContent(COMMENT_DRAFT);
     });
 
     it.each(['Reply', 'Edit'])(

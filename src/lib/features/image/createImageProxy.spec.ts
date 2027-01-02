@@ -47,16 +47,16 @@ const FETCH_TIMEOUT_MS = 10_000;
 
 // An answer whose body stops after one of the ten bytes it declares. Reading a body that breaks
 // yields 504, so a 502 proves the check ran before any read.
-function cutShort(
-  end: 'breaks' | 'stalls',
-  headers: Record<string, string>,
-): Response {
-  const body = new ReadableStream<Uint8Array>({
-    start: (controller) => controller.enqueue(new Uint8Array(1)),
-    pull() {
-      if (end === 'breaks') throw new Error('stream read failed');
+function cutShort(end: 'breaks' | 'stalls', headers: Record<string, string>): Response {
+  const body = new ReadableStream<Uint8Array>(
+    {
+      start: (controller) => controller.enqueue(new Uint8Array(1)),
+      pull() {
+        if (end === 'breaks') throw new Error('stream read failed');
+      },
     },
-  }, { highWaterMark: 0 });
+    { highWaterMark: 0 },
+  );
 
   return new HttpResponse(body, {
     headers: { 'content-length': '10', ...headers },
@@ -154,33 +154,28 @@ describe('createImageProxy', () => {
     expect(response.headers.get('content-length')).toBe(
       String(OnePixelWebpResponseMock.byteLength),
     );
-    expect(response.headers.get('cache-control')).toBe(
-      'private, max-age=31536000, immutable',
-    );
+    expect(response.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
     expect(response.headers.get('etag')).toBe(`"${POSTER_PATH}"`);
-    expect(response.headers.get('cross-origin-resource-policy')).toBe(
-      'same-origin',
-    );
+    expect(response.headers.get('cross-origin-resource-policy')).toBe('same-origin');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
-    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
-      OnePixelWebpResponseMock,
-    );
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(OnePixelWebpResponseMock);
   });
 
   it('should fetch a miss from the origin, cache it, and serve the next request from disk', async () => {
-    const requests = await captureRequests(async () => {
-      const first = await requestImage(POSTER_PATH);
-      expect(first.status).toBe(200);
-      expect(new Uint8Array(await first.arrayBuffer())).toEqual(
-        OnePixelWebpResponseMock,
-      );
+    const requests = await captureRequests(
+      async () => {
+        const first = await requestImage(POSTER_PATH);
+        expect(first.status).toBe(200);
+        expect(new Uint8Array(await first.arrayBuffer())).toEqual(OnePixelWebpResponseMock);
 
-      const written = await readFile(join(dir, POSTER_PATH));
-      expect(new Uint8Array(written)).toEqual(OnePixelWebpResponseMock);
+        const written = await readFile(join(dir, POSTER_PATH));
+        expect(new Uint8Array(written)).toEqual(OnePixelWebpResponseMock);
 
-      const second = await requestImage(POSTER_PATH);
-      expect(second.status).toBe(200);
-    }, { pathIncludes: POSTER_PATH });
+        const second = await requestImage(POSTER_PATH);
+        expect(second.status).toBe(200);
+      },
+      { pathIncludes: POSTER_PATH },
+    );
 
     expect(requests).toHaveLength(1);
   });
@@ -200,19 +195,14 @@ describe('createImageProxy', () => {
 
     const second = await requestImage(POSTER_PATH);
     expect(second.status).toBe(404);
-    expect(second.headers.get('cache-control')).toBe(
-      first.headers.get('cache-control'),
-    );
+    expect(second.headers.get('cache-control')).toBe(first.headers.get('cache-control'));
 
     expect(requests).toHaveLength(1);
   });
 
   it('should return 502 when the origin refuses the request', async () => {
     server.use(
-      http.get(
-        `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () => new HttpResponse(null, { status: 403 }),
-      ),
+      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () => new HttpResponse(null, { status: 403 })),
     );
 
     const response = await requestImage(POSTER_PATH);
@@ -220,20 +210,16 @@ describe('createImageProxy', () => {
     expect(response.status).toBe(502);
     expect(response.headers.get('cache-control')).toBe('no-store');
     // The warning throttle outlives a test; no other case warns for a 4xx.
-    expect(warn).toHaveBeenCalledWith(
-      `image proxy: origin 403 for ${POSTER_PATH}`,
-    );
+    expect(warn).toHaveBeenCalledWith(`image proxy: origin 403 for ${POSTER_PATH}`);
   });
 
   it('should return 502 for a 206 partial image instead of caching it', async () => {
     server.use(
-      http.get(
-        `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () =>
-          HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
-            status: 206,
-            headers: { 'content-type': 'image/webp' },
-          }),
+      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () =>
+        HttpResponse.arrayBuffer(OnePixelWebpResponseMock.buffer, {
+          status: 206,
+          headers: { 'content-type': 'image/webp' },
+        }),
       ),
     );
 
@@ -245,9 +231,7 @@ describe('createImageProxy', () => {
   });
 
   it('should return 504 when the origin fetch fails outright', async () => {
-    server.use(
-      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () => HttpResponse.error()),
-    );
+    server.use(http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () => HttpResponse.error()));
 
     const response = await requestImage(POSTER_PATH);
 
@@ -260,9 +244,7 @@ describe('createImageProxy', () => {
 
     expect(response.status).toBe(304);
     expect(response.headers.get('etag')).toBe(`"${POSTER_PATH}"`);
-    expect(response.headers.get('cache-control')).toBe(
-      'private, max-age=31536000, immutable',
-    );
+    expect(response.headers.get('cache-control')).toBe('private, max-age=31536000, immutable');
     expect(await response.text()).toBe('');
   });
 
@@ -294,9 +276,7 @@ describe('createImageProxy', () => {
       );
 
       expect(await readImage(AVATAR_PATH)).toEqual(jpegBytes);
-      expect(await readImage(CHANGED_VERSION_PATH)).toEqual(
-        OnePixelWebpResponseMock,
-      );
+      expect(await readImage(CHANGED_VERSION_PATH)).toEqual(OnePixelWebpResponseMock);
       expect(await readImage(AVATAR_PATH)).toEqual(jpegBytes);
       expect(urls).toHaveLength(2);
     });
@@ -328,18 +308,13 @@ describe('createImageProxy', () => {
       );
 
       expect(await readImage(AVATAR_PATH)).toEqual(jpegBytes);
-      expect(await readImage(OTHER_USER_PATH)).toEqual(
-        OnePixelWebpResponseMock,
-      );
+      expect(await readImage(OTHER_USER_PATH)).toEqual(OnePixelWebpResponseMock);
     });
 
     it("should answer another avatar's If-None-Match with 200 and its own with 304", async () => {
       serveMediaRoot(new Map([[AVATAR_PATH, jpegBytes]]));
 
-      const other = await requestImage(
-        AVATAR_PATH,
-        `"${CHANGED_VERSION_PATH}"`,
-      );
+      const other = await requestImage(AVATAR_PATH, `"${CHANGED_VERSION_PATH}"`);
       const own = await requestImage(AVATAR_PATH, `"${AVATAR_PATH}"`);
 
       expect(other.status).toBe(200);
@@ -375,9 +350,7 @@ describe('createImageProxy', () => {
 
   describe('for the root art form', () => {
     it("should fetch it from the image origin's root", async () => {
-      const urls = serveMediaRoot(
-        new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]),
-      );
+      const urls = serveMediaRoot(new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]));
 
       const response = await requestImage(MOVIE_ART_PATH);
 
@@ -402,17 +375,12 @@ describe('createImageProxy', () => {
     it.each([
       ['movie', POSTER_PATH],
       ['show', 'shows/000/180/770/posters/medium/5312f1d1cf.jpg.webp'],
-    ])(
-      'should fetch the sharded %s from the image origin itself',
-      async (_, path) => {
-        expect(await readImage(path)).toEqual(OnePixelWebpResponseMock);
-      },
-    );
+    ])('should fetch the sharded %s from the image origin itself', async (_, path) => {
+      expect(await readImage(path)).toEqual(OnePixelWebpResponseMock);
+    });
 
     it('should serve a second request from the file named after the path', async () => {
-      const urls = serveMediaRoot(
-        new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]),
-      );
+      const urls = serveMediaRoot(new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]));
 
       await readImage(MOVIE_ART_PATH);
       const second = await readImage(MOVIE_ART_PATH);
@@ -425,9 +393,7 @@ describe('createImageProxy', () => {
     });
 
     it('should fetch it again once a sweep has evicted its file', async () => {
-      const urls = serveMediaRoot(
-        new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]),
-      );
+      const urls = serveMediaRoot(new Map([[MOVIE_ART_PATH, OnePixelWebpResponseMock]]));
 
       await readImage(MOVIE_ART_PATH);
       await sweepImageCache({ dir, maxBytes: 1 });
@@ -505,10 +471,8 @@ describe('createImageProxy', () => {
 
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toBe('image/svg+xml');
-      expect(response.headers.get('content-security-policy'))
-        .toBe(SVG_POLICY);
-      expect(new Uint8Array(await response.arrayBuffer()))
-        .toEqual(BlankSvgResponseMock);
+      expect(response.headers.get('content-security-policy')).toBe(SVG_POLICY);
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(BlankSvgResponseMock);
       expect(urls).toEqual([BRAND_MARK_URL]);
     });
 
@@ -519,11 +483,11 @@ describe('createImageProxy', () => {
       const second = await requestImage(BRAND_MARK_PATH);
 
       expect(second.headers.get('content-security-policy')).toBe(SVG_POLICY);
-      expect(new Uint8Array(await second.arrayBuffer()))
-        .toEqual(BlankSvgResponseMock);
+      expect(new Uint8Array(await second.arrayBuffer())).toEqual(BlankSvgResponseMock);
       expect(urls).toHaveLength(1);
-      expect(new Uint8Array(await readFile(join(dir, BRAND_MARK_PATH))))
-        .toEqual(BlankSvgResponseMock);
+      expect(new Uint8Array(await readFile(join(dir, BRAND_MARK_PATH)))).toEqual(
+        BlankSvgResponseMock,
+      );
     });
 
     it.each(['brand/mark.png', 'brand/../mark.svg', 'email/brand/mark.svg'])(
@@ -549,16 +513,19 @@ describe('createImageProxy', () => {
   });
 
   it('should coalesce concurrent misses for the same path into a single origin fetch', async () => {
-    const requests = await captureRequests(async () => {
-      const responses = await Promise.all([
-        requestImage(POSTER_PATH),
-        requestImage(POSTER_PATH),
-        requestImage(POSTER_PATH),
-      ]);
+    const requests = await captureRequests(
+      async () => {
+        const responses = await Promise.all([
+          requestImage(POSTER_PATH),
+          requestImage(POSTER_PATH),
+          requestImage(POSTER_PATH),
+        ]);
 
-      responses.forEach((response) => expect(response.status).toBe(200));
-      await Promise.all(responses.map((response) => response.arrayBuffer()));
-    }, { pathIncludes: POSTER_PATH });
+        responses.forEach((response) => expect(response.status).toBe(200));
+        await Promise.all(responses.map((response) => response.arrayBuffer()));
+      },
+      { pathIncludes: POSTER_PATH },
+    );
 
     expect(requests).toHaveLength(1);
   });
@@ -616,19 +583,14 @@ describe('createImageProxy', () => {
 
       await vi.advanceTimersByTimeAsync(FETCH_TIMEOUT_MS - 1);
       // Both already settled: race picks the first in order, so true wins if the response is out.
-      const settledEarly = await Promise.race([
-        settled,
-        Promise.resolve(false),
-      ]);
+      const settledEarly = await Promise.race([settled, Promise.resolve(false)]);
       await vi.advanceTimersByTimeAsync(1);
 
       return { settledEarly, response: await pending };
     }
 
     it('should return 504 once the timeout elapses when the origin never answers', async () => {
-      const { settledEarly, response } = await serveAfterTimeout(
-        () => new Promise(() => {}),
-      );
+      const { settledEarly, response } = await serveAfterTimeout(() => new Promise(() => {}));
 
       expect(settledEarly).toBe(false);
       expect(response.status).toBe(504);
@@ -637,7 +599,7 @@ describe('createImageProxy', () => {
 
     it('should return 504 once the timeout elapses when the origin body stalls', async () => {
       const { settledEarly, response } = await serveAfterTimeout(() =>
-        cutShort('stalls', { 'content-type': 'image/webp' })
+        cutShort('stalls', { 'content-type': 'image/webp' }),
       );
 
       expect(settledEarly).toBe(false);
@@ -662,10 +624,13 @@ describe('createImageProxy', () => {
 
       // Drops the held answer, so the default one serves the next request.
       server.resetHandlers();
-      const requests = await captureRequests(async () => {
-        const next = await requestImage(POSTER_PATH);
-        expect(next.status).toBe(200);
-      }, { pathIncludes: POSTER_PATH });
+      const requests = await captureRequests(
+        async () => {
+          const next = await requestImage(POSTER_PATH);
+          expect(next.status).toBe(200);
+        },
+        { pathIncludes: POSTER_PATH },
+      );
 
       expect(requests).toHaveLength(1);
     });
@@ -673,9 +638,8 @@ describe('createImageProxy', () => {
 
   it('should return 504 when reading the origin body fails', async () => {
     server.use(
-      http.get(
-        `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () => cutShort('breaks', { 'content-type': 'image/webp' }),
+      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () =>
+        cutShort('breaks', { 'content-type': 'image/webp' }),
       ),
     );
 
@@ -697,9 +661,8 @@ describe('createImageProxy', () => {
 
   it('should reject a non-image content-type without reading the body', async () => {
     server.use(
-      http.get(
-        `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () => cutShort('breaks', { 'content-type': 'text/html' }),
+      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () =>
+        cutShort('breaks', { 'content-type': 'text/html' }),
       ),
     );
 
@@ -711,13 +674,11 @@ describe('createImageProxy', () => {
 
   it('should reject a content-length over the cap without reading the body', async () => {
     server.use(
-      http.get(
-        `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () =>
-          cutShort('breaks', {
-            'content-type': 'image/webp',
-            'content-length': String(MAX_BODY_BYTES + 1),
-          }),
+      http.get(`${IMAGE_ORIGIN}/${POSTER_PATH}`, () =>
+        cutShort('breaks', {
+          'content-type': 'image/webp',
+          'content-length': String(MAX_BODY_BYTES + 1),
+        }),
       ),
     );
 

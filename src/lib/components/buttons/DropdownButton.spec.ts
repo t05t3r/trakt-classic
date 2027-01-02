@@ -24,15 +24,12 @@ describe('component: DropdownButton', () => {
     { prefix: undefined, count: 62, name: 'Watchlist 62' },
     { prefix: 'List:', count: 62, name: 'List: Watchlist 62' },
     { prefix: 'List:', count: 0, name: 'List: Watchlist 0' },
-  ])(
-    'should be named by its text alone, here "$name"',
-    ({ prefix, count, name }) => {
-      render(DropdownButton, { props: { prefix, count, children: menuLabel } });
+  ])('should be named by its text alone, here "$name"', ({ prefix, count, name }) => {
+    render(DropdownButton, { props: { prefix, count, children: menuLabel } });
 
-      expect(button(name)).toHaveTextContent(new RegExp(`^${name}$`));
-      expect(button(name)).not.toHaveAttribute('aria-label');
-    },
-  );
+    expect(button(name)).toHaveTextContent(new RegExp(`^${name}$`));
+    expect(button(name)).not.toHaveAttribute('aria-label');
+  });
 
   it.each(['icon', 'title', 'field'] as const)(
     'should be named by its label and show its children in the %s look',
@@ -94,11 +91,7 @@ describe('component: DropdownButton', () => {
     },
   );
 
-  it.each(
-    VARIANTS.flatMap((variant) =>
-      [true, false].map((expanded) => ({ variant, expanded }))
-    ),
-  )(
+  it.each(VARIANTS.flatMap((variant) => [true, false].map((expanded) => ({ variant, expanded }))))(
     'should turn its caret up only on its own aria-expanded, here $expanded in the $variant look',
     ({ variant, expanded }) => {
       render(DropdownButton, {
@@ -118,21 +111,18 @@ describe('component: DropdownButton', () => {
     },
   );
 
-  it.each([true, false])(
-    'should fade by a state of its own while inert, here %s',
-    (isInert) => {
-      render(DropdownButton, {
-        props: {
-          variant: 'field',
-          label: 'Watchlist',
-          isInert,
-          children: menuLabel,
-        },
-      });
+  it.each([true, false])('should fade by a state of its own while inert, here %s', (isInert) => {
+    render(DropdownButton, {
+      props: {
+        variant: 'field',
+        label: 'Watchlist',
+        isInert,
+        children: menuLabel,
+      },
+    });
 
-      expect(button('Watchlist').classList.contains('is-inert')).toBe(isInert);
-    },
-  );
+    expect(button('Watchlist').classList.contains('is-inert')).toBe(isInert);
+  });
 
   it("should draw its glyph in a menu row's glyph column, before its text", () => {
     render(DropdownButton, {
@@ -151,16 +141,11 @@ describe('component: DropdownButton', () => {
     { selected: true, isSelected: true },
     { selected: false, isSelected: false },
     { selected: undefined, isSelected: false },
-  ])(
-    'should read as selected only when selected is $selected',
-    ({ selected, isSelected }) => {
-      render(DropdownButton, { props: { selected, children: menuLabel } });
+  ])('should read as selected only when selected is $selected', ({ selected, isSelected }) => {
+    render(DropdownButton, { props: { selected, children: menuLabel } });
 
-      expect(button('Watchlist').classList.contains('is-selected')).toBe(
-        isSelected,
-      );
-    },
-  );
+    expect(button('Watchlist').classList.contains('is-selected')).toBe(isSelected);
+  });
 
   it.each(VARIANTS)('should take the %s look', (variant) => {
     render(DropdownButton, {
@@ -174,14 +159,11 @@ describe('component: DropdownButton', () => {
     { variant: 'default' as const, wraps: false },
     { variant: 'icon' as const, wraps: false },
     { variant: 'title' as const, wraps: true },
-  ])(
-    'should let its text wrap only in the title look, here $variant',
-    ({ variant, wraps }) => {
-      render(DropdownButton, {
-        props: { ...LOOKS[variant], children: menuLabel },
-      });
+  ])('should let its text wrap only in the title look, here $variant', ({ variant, wraps }) => {
+    render(DropdownButton, {
+      props: { ...LOOKS[variant], children: menuLabel },
+    });
 
-      expect(button('Watchlist').classList.contains('no-wrap')).toBe(!wraps);
-    },
-  );
+    expect(button('Watchlist').classList.contains('no-wrap')).toBe(!wraps);
+  });
 });

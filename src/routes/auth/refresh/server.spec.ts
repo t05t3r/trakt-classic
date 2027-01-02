@@ -93,19 +93,20 @@ describe('POST /auth/refresh', () => {
       token: OAuthTokenResponseMock.access_token,
     });
     expect(event.locals.auth?.access).toBe(OAuthTokenResponseMock.access_token);
-    expect(tokenBodies).toEqual([{
-      grant_type: 'refresh_token',
-      refresh_token: session.refresh,
-      client_id: 'client-id',
-    }]);
+    expect(tokenBodies).toEqual([
+      {
+        grant_type: 'refresh_token',
+        refresh_token: session.refresh,
+        client_id: 'client-id',
+      },
+    ]);
   });
 
   it('should answer 401 expired and end the Session when Trakt rejects the rotation', async () => {
     silenceWarnings();
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
+      http.post(OAUTH_TOKEN_URL, () =>
+        HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
       ),
     );
     const { event } = refreshEvent({
@@ -122,12 +123,7 @@ describe('POST /auth/refresh', () => {
 
   it('should answer 503 unavailable and keep the Session when auth is unreachable', async () => {
     silenceWarnings();
-    server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.error(),
-      ),
-    );
+    server.use(http.post(OAUTH_TOKEN_URL, () => HttpResponse.error()));
     const { event, session } = refreshEvent({
       body: { rejected: SessionMappedMock.access },
       refresh: 'unreachable-refresh',

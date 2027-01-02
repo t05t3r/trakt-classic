@@ -14,6 +14,5 @@ export function isSearchShortcut(event: KeyboardEvent): boolean {
   if (event.key !== '/' || event.defaultPrevented) return false;
   if (hasShortcutModifier(event)) return false;
 
-  return !(event.target instanceof Element &&
-    event.target.closest(KEEPS_ITS_KEYS));
+  return !(event.target instanceof Element && event.target.closest(KEEPS_ITS_KEYS));
 }

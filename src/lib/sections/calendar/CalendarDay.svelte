@@ -24,13 +24,7 @@
   {#if isPending}
     <!-- The date alone, so a loading week shows its days with no empty box. -->
   {:else if day.items.length > 0}
-    <PosterGrid
-      items={day.items}
-      key={entryKey}
-      item={dayCard}
-      variant="frame"
-      art="fanart"
-    />
+    <PosterGrid items={day.items} key={entryKey} item={dayCard} variant="frame" art="fanart" />
   {:else}
     <EmptyState>{m.text_calendar_empty_day()}</EmptyState>
   {/if}

@@ -12,12 +12,7 @@
 
 <div class="trakt-list-title-bar">
   <ContainerPage>
-    <SectionHeader
-      title={titleLink}
-      {titleId}
-      size="compact"
-      spacing="compact"
-    />
+    <SectionHeader title={titleLink} {titleId} size="compact" spacing="compact" />
   </ContainerPage>
 </div>
 

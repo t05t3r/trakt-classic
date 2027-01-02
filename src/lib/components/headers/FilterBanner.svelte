@@ -3,16 +3,8 @@
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { FilterBannerProps } from './FilterBannerProps.ts';
 
-  const {
-    line,
-    name,
-    clearLabel,
-    onClear,
-    image,
-    above,
-    after,
-    below,
-  }: FilterBannerProps = $props();
+  const { line, name, clearLabel, onClear, image, above, after, below }: FilterBannerProps =
+    $props();
 </script>
 
 <div class="trakt-filter-banner">

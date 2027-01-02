@@ -5,9 +5,7 @@ import { userNavItems } from './userNavItems.ts';
 
 describe('userNavItems', () => {
   it("should list the signed-in user's pages in menu order", () => {
-    expect(userNavItems.map((item) => [item.label(), item.route])).toEqual(
-      USER_NAV_LINKS,
-    );
+    expect(userNavItems.map((item) => [item.label(), item.route])).toEqual(USER_NAV_LINKS);
   });
 
   it.each([
@@ -19,9 +17,7 @@ describe('userNavItems', () => {
     ['/users/me/liked-lists', 'lists'],
     ['/users/me/liked-lists/official', 'lists'],
   ])('should select the item of %s', (pathname, key) => {
-    expect(
-      selectedNavItem({ pathname, hasError: false, items: userNavItems }),
-    ).toBe(key);
+    expect(selectedNavItem({ pathname, hasError: false, items: userNavItems })).toBe(key);
   });
 
   it('should select no item outside the signed-in user pages', () => {

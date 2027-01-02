@@ -23,10 +23,7 @@
   import { toPaginatedMeta } from '#lib/requests/models/toPaginatedMeta.ts';
   import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import type { PagedValues } from '#lib/sections/lists/holdPagedCounts.ts';
-  import {
-    type HeldCounts,
-    holdSettledCounts,
-  } from '#lib/sections/lists/holdSettledCounts.ts';
+  import { type HeldCounts, holdSettledCounts } from '#lib/sections/lists/holdSettledCounts.ts';
   import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
   import { FIRST_PAGE } from '#lib/utils/FIRST_PAGE.ts';
   import SearchFrame from './_internal/SearchFrame.svelte';
@@ -36,15 +33,8 @@
 
   const { type }: SearchResultsPageProps = $props();
 
-  const {
-    query,
-    listsType,
-    page,
-    setQuery,
-    setListsType,
-    setType,
-    replacePage,
-  } = useSearchParams();
+  const { query, listsType, page, setQuery, setListsType, setType, replacePage } =
+    useSearchParams();
   const { states, set: setStates } = useWatchedFilter();
   const { add } = useRecentSearches();
 
@@ -102,11 +92,7 @@
   };
 </script>
 
-<PageTitle
-  title={term
-    ? m.page_title_search_results({ query: term })
-    : m.page_title_search()}
-/>
+<PageTitle title={term ? m.page_title_search_results({ query: term }) : m.page_title_search()} />
 
 {#snippet listsMenu()}
   <SearchListsMenu value={$listsType} onChange={pickListsType} />
@@ -120,10 +106,7 @@
       {key}
       hold={holdSettledCounts}
     >
-      {#snippet children({
-        live,
-        counts,
-      }: HeldCounts<PagedValues, SearchResultsReading>)}
+      {#snippet children({ live, counts }: HeldCounts<PagedValues, SearchResultsReading>)}
         {const results = $derived(
           live ?? (values && { kind: values.kind, status: LOADING_STATUS }),
         )}
@@ -138,9 +121,7 @@
           prev={popular ? undefined : steps.prev}
           next={popular ? undefined : steps.next}
           loading={results?.status.kind === 'loading'}
-          eye={isMedia
-          ? { states: $states, onChange: setStates }
-          : undefined}
+          eye={isMedia ? { states: $states, onChange: setStates } : undefined}
           controls={popular ? listsMenu : undefined}
         >
           {#if results}

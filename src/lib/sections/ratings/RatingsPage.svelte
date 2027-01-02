@@ -45,19 +45,14 @@
       values: current,
       states: params.states,
       replacePage: params.replacePage,
-    })}
+    })
+  }
   coverChoice={{ selected: 'ratings' }}
   hiddenHeading={m.page_title_ratings()}
-  emptyText={(current, reading) =>
-    toEmptyViewText({ reading, own: toOwnEmptyText(current) })}
+  emptyText={(current, reading) => toEmptyViewText({ reading, own: toOwnEmptyText(current) })}
 >
   {#snippet toolbar({ reading, host })}
-    <RatingsToolbar
-      {params}
-      {dividers}
-      itemCount={toKnownItemCount(reading)}
-      {host}
-    />
+    <RatingsToolbar {params} {dividers} itemCount={toKnownItemCount(reading)} {host} />
   {/snippet}
   {#snippet grid(rows, current, resetKey)}
     <DividedPosterGrid

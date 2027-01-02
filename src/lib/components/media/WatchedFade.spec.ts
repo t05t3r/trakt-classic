@@ -17,9 +17,7 @@ describe('component: WatchedFade', () => {
   it('should wrap its content', () => {
     const fade = renderFade(false);
 
-    expect(fade).toContainElement(
-      screen.getByRole('link', { name: 'Heretic' }),
-    );
+    expect(fade).toContainElement(screen.getByRole('link', { name: 'Heretic' }));
   });
 
   // The fade, and its lift under the focus or a hover, are CSS keyed on this class.

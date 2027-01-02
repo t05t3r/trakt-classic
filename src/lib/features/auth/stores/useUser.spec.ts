@@ -38,9 +38,7 @@ describe('store: useUser', () => {
     it("should hold the current user's settings", async () => {
       const { settings } = await renderStore(useUser);
 
-      expect(await readKnown(settings)).toEqual(
-        ExtendedUserSettingsMappedMock,
-      );
+      expect(await readKnown(settings)).toEqual(ExtendedUserSettingsMappedMock);
     });
   });
 
@@ -52,34 +50,24 @@ describe('store: useUser', () => {
 
       expect([...$watchlist.movies]).toEqual([[MATRIX.id, listedAtOf(MATRIX)]]);
       expect([...$watchlist.shows]).toEqual([[SILO.id, listedAtOf(SILO)]]);
-      expect([...$watchlist.seasons]).toEqual([
-        [SILO_SEASON.id, listedAtOf(SILO_SEASON)],
-      ]);
+      expect([...$watchlist.seasons]).toEqual([[SILO_SEASON.id, listedAtOf(SILO_SEASON)]]);
       expect([...$watchlist.episodes]).toEqual([
-        [
-          SILO_EPISODE_1_ID,
-          listedAtOf({ type: 'episode', id: SILO_EPISODE_1_ID }),
-        ],
+        [SILO_EPISODE_1_ID, listedAtOf({ type: 'episode', id: SILO_EPISODE_1_ID })],
       ]);
     });
 
     it('should fetch every page', async () => {
       server.use(
-        http.get(
-          WATCHLIST_URL,
-          ({ request }) => {
-            const page = Number(
-              new URL(request.url).searchParams.get('page') ?? 1,
-            );
-            const id = page === 2 ? 2 : 1;
+        http.get(WATCHLIST_URL, ({ request }) => {
+          const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
+          const id = page === 2 ? 2 : 1;
 
-            return pagedResponse({
-              body: [{ ...movieListItem(id), listed_at: LISTED_AT }],
-              page,
-              pageCount: 2,
-            });
-          },
-        ),
+          return pagedResponse({
+            body: [{ ...movieListItem(id), listed_at: LISTED_AT }],
+            page,
+            pageCount: 2,
+          });
+        }),
       );
       const { watchlist } = await renderStore(useUser);
 
@@ -95,9 +83,7 @@ describe('store: useUser', () => {
 
       const $dropped = await readKnown(dropped);
 
-      expect([...$dropped.shows]).toEqual([
-        [DEVS.id, DROPPED_AT],
-      ]);
+      expect([...$dropped.shows]).toEqual([[DEVS.id, DROPPED_AT]]);
     });
 
     it('should request 250 dropped shows per page', async () => {
@@ -106,9 +92,7 @@ describe('store: useUser', () => {
 
       await readKnown(dropped);
 
-      expect(searches.map((search) => search.get('limit'))).toEqual([
-        String(MAX_PAGE_LIMIT),
-      ]);
+      expect(searches.map((search) => search.get('limit'))).toEqual([String(MAX_PAGE_LIMIT)]);
     });
   });
 
@@ -159,17 +143,14 @@ describe('store: useUser', () => {
       },
     ] as const;
 
-    it.each(ROWS)(
-      'should read $status as ready with its show ids',
-      async ({ status, shows }) => {
-        const store = await renderStore(useUser);
-        const read: Observable<SectionStatus<ShowsData>> = store[status];
+    it.each(ROWS)('should read $status as ready with its show ids', async ({ status, shows }) => {
+      const store = await renderStore(useUser);
+      const read: Observable<SectionStatus<ShowsData>> = store[status];
 
-        const ready = await nextOf(read, 'ready');
+      const ready = await nextOf(read, 'ready');
 
-        expect([...ready.data.shows]).toEqual(shows);
-      },
-    );
+      expect([...ready.data.shows]).toEqual(shows);
+    });
 
     it.each(ROWS)(
       'should read a failed read of $status as error, and read again on retry',

@@ -12,9 +12,7 @@ type SeasonStatsInput = {
   show: ShowEntry;
 };
 
-export function toSeasonStatsRows(
-  { season, show }: SeasonStatsInput,
-): ReadonlyArray<StatsRow> {
+export function toSeasonStatsRows({ season, show }: SeasonStatsInput): ReadonlyArray<StatsRow> {
   return [
     {
       key: 'premiered',

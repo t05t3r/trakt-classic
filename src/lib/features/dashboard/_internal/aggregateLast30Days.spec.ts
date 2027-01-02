@@ -19,17 +19,15 @@ type EpisodePlayParams = {
   genres?: ReadonlyArray<string>;
 };
 
-function episodePlay(
-  {
-    playId,
-    watchedAt,
-    episodeId = 1,
-    showId = 10,
-    runtime = 60,
-    showRuntime = 45,
-    genres = ['drama'],
-  }: EpisodePlayParams,
-): ActivityHistory {
+function episodePlay({
+  playId,
+  watchedAt,
+  episodeId = 1,
+  showId = 10,
+  runtime = 60,
+  showRuntime = 45,
+  genres = ['drama'],
+}: EpisodePlayParams): ActivityHistory {
   return {
     id: playId,
     key: `episode-${playId}`,
@@ -53,10 +51,13 @@ type MoviePlayParams = {
   genres?: ReadonlyArray<string>;
 };
 
-function moviePlay(
-  { playId, watchedAt, movieId = 100, runtime = 120, genres = ['horror'] }:
-    MoviePlayParams,
-): ActivityHistory {
+function moviePlay({
+  playId,
+  watchedAt,
+  movieId = 100,
+  runtime = 120,
+  genres = ['horror'],
+}: MoviePlayParams): ActivityHistory {
   return {
     id: playId,
     key: `movie-${playId}`,
@@ -82,24 +83,23 @@ describe('aggregateLast30Days', () => {
       moviePlay({ playId: 2, watchedAt: '2025-01-02T08:00:00.000Z' }),
     ]);
 
-    expect(days.map(({ key, date, minutes }) => ({ key, date, minutes })))
-      .toEqual([
-        {
-          key: '2025-01-01',
-          date: new Date('2025-01-01T00:00:00.000Z'),
-          minutes: 0,
-        },
-        {
-          key: '2025-01-02',
-          date: new Date('2025-01-02T00:00:00.000Z'),
-          minutes: 180,
-        },
-        {
-          key: '2025-01-03',
-          date: new Date('2025-01-03T00:00:00.000Z'),
-          minutes: 0,
-        },
-      ]);
+    expect(days.map(({ key, date, minutes }) => ({ key, date, minutes }))).toEqual([
+      {
+        key: '2025-01-01',
+        date: new Date('2025-01-01T00:00:00.000Z'),
+        minutes: 0,
+      },
+      {
+        key: '2025-01-02',
+        date: new Date('2025-01-02T00:00:00.000Z'),
+        minutes: 180,
+      },
+      {
+        key: '2025-01-03',
+        date: new Date('2025-01-03T00:00:00.000Z'),
+        minutes: 0,
+      },
+    ]);
   });
 
   it('should put a play on its local day east of UTC', () => {
@@ -107,9 +107,7 @@ describe('aggregateLast30Days', () => {
 
     // Half past midnight on 2 January in Tokyo, still 1 January in UTC.
     const { days } = aggregateLast30Days({
-      entries: [
-        episodePlay({ playId: 1, watchedAt: '2025-01-01T15:30:00.000Z' }),
-      ],
+      entries: [episodePlay({ playId: 1, watchedAt: '2025-01-01T15:30:00.000Z' })],
       start: new Date(2025, 0, 1),
       days: 2,
     });
@@ -137,21 +135,20 @@ describe('aggregateLast30Days', () => {
       }),
     ]);
 
-    expect(days.map(({ episodes, movies }) => ({ episodes, movies })))
-      .toEqual([
-        {
-          episodes: { distinct: 0, plays: 0 },
-          movies: { distinct: 1, plays: 1 },
-        },
-        {
-          episodes: { distinct: 0, plays: 0 },
-          movies: { distinct: 0, plays: 0 },
-        },
-        {
-          episodes: { distinct: 2, plays: 3 },
-          movies: { distinct: 1, plays: 1 },
-        },
-      ]);
+    expect(days.map(({ episodes, movies }) => ({ episodes, movies }))).toEqual([
+      {
+        episodes: { distinct: 0, plays: 0 },
+        movies: { distinct: 1, plays: 1 },
+      },
+      {
+        episodes: { distinct: 0, plays: 0 },
+        movies: { distinct: 0, plays: 0 },
+      },
+      {
+        episodes: { distinct: 2, plays: 3 },
+        movies: { distinct: 1, plays: 1 },
+      },
+    ]);
   });
 
   it("should total the window's minutes, and its distinct episodes and movies beside their plays", () => {
@@ -236,16 +233,7 @@ describe('aggregateLast30Days', () => {
       moviePlay({
         playId: 2,
         watchedAt: '2025-01-01T02:00:00.000Z',
-        genres: [
-          'war',
-          'western',
-          'comedy',
-          'crime',
-          'fantasy',
-          'history',
-          'mystery',
-          'romance',
-        ],
+        genres: ['war', 'western', 'comedy', 'crime', 'fantasy', 'history', 'mystery', 'romance'],
       }),
     ]);
 

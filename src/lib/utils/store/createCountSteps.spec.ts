@@ -46,9 +46,7 @@ describe('util: createCountSteps', () => {
   it('should step every count of a list, and undo them, in one emission each', () => {
     const { step, shownOf$ } = createCountSteps<string>();
     const shown = collectStates(
-      shownOf$.pipe(
-        map((shownOf) => [shownOf('like', 5), shownOf('love', 2)]),
-      ),
+      shownOf$.pipe(map((shownOf) => [shownOf('like', 5), shownOf('love', 2)])),
     );
 
     const undo = step([
@@ -57,7 +55,11 @@ describe('util: createCountSteps', () => {
     ]);
     undo();
 
-    expect(shown).toEqual([[5, 2], [4, 3], [5, 2]]);
+    expect(shown).toEqual([
+      [5, 2],
+      [4, 3],
+      [5, 2],
+    ]);
   });
 
   it('should put back the step it replaced on an undo', async () => {

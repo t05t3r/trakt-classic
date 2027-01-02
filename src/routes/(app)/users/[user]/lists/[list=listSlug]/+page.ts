@@ -6,9 +6,7 @@ import { toLocationKeepingSearch } from '#lib/utils/url/toLocationKeepingSearch.
 import { redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async (
-  { parent, params, url, untrack, fetch },
-) => {
+export const load: PageLoad = async ({ parent, params, url, untrack, fetch }) => {
   const { queryClient } = await parent();
   const list: ListRef = {
     kind: 'personal',
@@ -22,14 +20,9 @@ export const load: PageLoad = async (
   });
 
   // A List reached by its id moves to its slug's page, so the address names it as its links do.
-  const href = params.list === summary.slug
-    ? undefined
-    : toListLinks(summary)?.href;
+  const href = params.list === summary.slug ? undefined : toListLinks(summary)?.href;
   if (href) {
-    redirect(
-      307,
-      toLocationKeepingSearch({ url, untrack, toPath: () => href }),
-    );
+    redirect(307, toLocationKeepingSearch({ url, untrack, toPath: () => href }));
   }
 
   return { list, summary };

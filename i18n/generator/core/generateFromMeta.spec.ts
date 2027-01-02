@@ -21,10 +21,7 @@ describe('generateFromMeta', () => {
     await fs.promises.mkdir(metaDir, { recursive: true });
   });
 
-  const createMetaFile = async (
-    locale: string,
-    messages: MetaMessages['messages'],
-  ) => {
+  const createMetaFile = async (locale: string, messages: MetaMessages['messages']) => {
     const metaMessages: MetaMessages = {
       meta: {
         locale,
@@ -39,10 +36,7 @@ describe('generateFromMeta', () => {
     };
 
     const filePath = path.join(metaDir, `${locale}.json`);
-    await fs.promises.writeFile(
-      filePath,
-      JSON.stringify(metaMessages, null, 2),
-    );
+    await fs.promises.writeFile(filePath, JSON.stringify(metaMessages, null, 2));
     return filePath;
   };
 
@@ -50,35 +44,30 @@ describe('generateFromMeta', () => {
     it('should throw error for non-existent directory', async () => {
       const nonExistentDir = path.join(tempDir, 'does-not-exist');
 
-      await expect(
-        generateFromMeta(nonExistentDir, tempDir),
-      ).rejects.toThrow();
+      await expect(generateFromMeta(nonExistentDir, tempDir)).rejects.toThrow();
     });
 
     it('should throw error for file input instead of directory', async () => {
       const filePath = path.join(tempDir, 'not-a-directory.txt');
       await fs.promises.writeFile(filePath, 'content');
 
-      await expect(
-        generateFromMeta(filePath, tempDir),
-      ).rejects.toThrow('Input must be a directory containing meta files');
+      await expect(generateFromMeta(filePath, tempDir)).rejects.toThrow(
+        'Input must be a directory containing meta files',
+      );
     });
 
     it('should throw error for directory with no JSON files', async () => {
       const emptyDir = path.join(tempDir, 'empty');
       await fs.promises.mkdir(emptyDir);
 
-      await expect(
-        generateFromMeta(emptyDir, tempDir),
-      ).rejects.toThrow('No JSON files found in directory');
+      await expect(generateFromMeta(emptyDir, tempDir)).rejects.toThrow(
+        'No JSON files found in directory',
+      );
     });
 
     it('should ignore non-JSON files in directory', async () => {
       await createMetaFile('en', { hello: { default: 'Hello World' } });
-      await fs.promises.writeFile(
-        path.join(metaDir, 'not-json.txt'),
-        'ignored',
-      );
+      await fs.promises.writeFile(path.join(metaDir, 'not-json.txt'), 'ignored');
 
       const results = await generateFromMeta(metaDir, tempDir);
       expect(results.length).toBeGreaterThan(0);
@@ -181,9 +170,7 @@ describe('generateFromMeta', () => {
       const results = await generateFromMeta(metaDir, tempDir);
 
       expect(results).toHaveLength(1);
-      const webResult = firstItem(
-        results.filter((r) => r.platform === Platform.WEB),
-      );
+      const webResult = firstItem(results.filter((r) => r.platform === Platform.WEB));
       const webContent = JSON.parse(webResult.content);
       expect(webContent.complex).toBe('Complex {type} with {count} items');
     });
@@ -198,19 +185,16 @@ describe('generateFromMeta', () => {
       await fs.promises.writeFile(
         path.join(messagesDir, 'fr-fr.json'),
         JSON.stringify({
-          '$schema': 'https://inlang.com/schema/inlang-message-format',
-          'hello': 'Bonjour le monde',
-          'stale_key': 'Ce texte est périmé',
+          $schema: 'https://inlang.com/schema/inlang-message-format',
+          hello: 'Bonjour le monde',
+          stale_key: 'Ce texte est périmé',
         }),
       );
 
       await generateFromMeta(metaDir, tempDir);
 
       const content = JSON.parse(
-        await fs.promises.readFile(
-          path.join(messagesDir, 'fr-fr.json'),
-          'utf-8',
-        ),
+        await fs.promises.readFile(path.join(messagesDir, 'fr-fr.json'), 'utf-8'),
       );
       expect(content.hello).toBe('Bonjour le monde');
       expect(content.stale_key).toBeUndefined();
@@ -224,10 +208,7 @@ describe('generateFromMeta', () => {
 
       const messagesDir = path.join(tempDir, 'messages');
       const enContent = JSON.parse(
-        await fs.promises.readFile(
-          path.join(messagesDir, 'en.json'),
-          'utf-8',
-        ),
+        await fs.promises.readFile(path.join(messagesDir, 'en.json'), 'utf-8'),
       );
       expect(enContent.hello).toBe('Hello World');
     });
@@ -236,9 +217,7 @@ describe('generateFromMeta', () => {
       await createMetaFile('en', { hello: { default: 'Hello World' } });
 
       const outputDir = path.join(tempDir, 'fresh-output');
-      await expect(
-        generateFromMeta(metaDir, outputDir),
-      ).resolves.not.toThrow();
+      await expect(generateFromMeta(metaDir, outputDir)).resolves.not.toThrow();
     });
   });
 });

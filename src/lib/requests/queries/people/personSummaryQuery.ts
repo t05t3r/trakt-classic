@@ -10,18 +10,14 @@ import type { PersonResponse } from '@trakt/api';
 type PersonSummaryParams = { slug: string } & ApiParams;
 
 const personSummaryRequest = ({ fetch, slug }: PersonSummaryParams) =>
-  api({ fetch })
-    .people
-    .summary({
-      params: { id: slug },
-      query: { extended: 'full,markdown' },
-    });
+  api({ fetch }).people.summary({
+    params: { id: slug },
+    query: { extended: 'full,markdown' },
+  });
 
 function mapToSocial({ social_ids: ids }: PersonResponse): Person['social'] {
   return {
-    wikipedia: ids?.wikipedia
-      ? { page: ids.wikipedia, language: ids.wikipedia_language }
-      : null,
+    wikipedia: ids?.wikipedia ? { page: ids.wikipedia, language: ids.wikipedia_language } : null,
     instagram: ids?.instagram,
     wikidata: ids?.wikidata,
   };

@@ -2,10 +2,7 @@ import { waitFor, within } from '@testing-library/svelte';
 import { expect } from 'vitest';
 
 // A known state reads `aria-disabled` false.
-export async function settledButton(
-  name: string,
-  scope: HTMLElement = document.body,
-) {
+export async function settledButton(name: string, scope: HTMLElement = document.body) {
   await within(scope).findByRole('button', { name });
 
   return await waitFor(() => {

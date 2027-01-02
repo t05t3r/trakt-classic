@@ -8,8 +8,7 @@
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { onMount } from 'svelte';
 
-  const { returnTo, error }: { returnTo: string; error: LandingError | null } =
-    $props();
+  const { returnTo, error }: { returnTo: string; error: LandingError | null } = $props();
 
   const errorMessages = {
     denied: m.error_text_auth_denied,
@@ -32,7 +31,12 @@
     {#if error !== null}
       <FailureLine message={errorMessages[error]()} />
     {/if}
-    <a class="sign-in" data-variant="primary" href={UrlBuilder.auth.login({ returnTo })} data-sveltekit-reload>
+    <a
+      class="sign-in"
+      data-variant="primary"
+      href={UrlBuilder.auth.login({ returnTo })}
+      data-sveltekit-reload
+    >
       <span class="bold">{m.button_text_sign_in_with_trakt()}</span>
     </a>
     <p class="attribution"><TraktDisclaimer /></p>
@@ -40,7 +44,7 @@
 </main>
 
 <style lang="scss">
-  @use "#style/scss/mixins/index.scss" as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-login-page {
     display: grid;

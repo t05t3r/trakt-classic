@@ -22,8 +22,7 @@ const PARAMS = { sortBy: 'rank', sortHow: 'asc' } as const;
 
 const SECOND_PAGE = WatchedWatchlistResponseMock;
 const TWO_PAGE_COUNT = LIST_PAGE_SIZE + SECOND_PAGE.length;
-const TWO_PAGE_IDS = [...WatchlistPreviewResponseMock, ...SECOND_PAGE]
-  .map(({ id }) => id);
+const TWO_PAGE_IDS = [...WatchlistPreviewResponseMock, ...SECOND_PAGE].map(({ id }) => id);
 
 // The ids of the entries read, in order.
 function watchlistIds(count: number) {
@@ -54,18 +53,19 @@ describe('store: useListEntries', () => {
   });
 
   it('should send no request for a list of no items', async () => {
-    const requests = await captureRequests(async () => {
-      const { waitForLateRequests } = await renderReads(() => watchlistIds(0));
-      await waitForLateRequests();
-    }, { pathIncludes: '/watchlist/' });
+    const requests = await captureRequests(
+      async () => {
+        const { waitForLateRequests } = await renderReads(() => watchlistIds(0));
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/watchlist/' },
+    );
 
     expect(requests).toEqual([]);
   });
 
   it('should read nothing until every page has landed', async () => {
-    const second = holdResponse(() =>
-      pagedResponse({ body: SECOND_PAGE, page: 2, pageCount: 2 })
-    );
+    const second = holdResponse(() => pagedResponse({ body: SECOND_PAGE, page: 2, pageCount: 2 }));
     serveTwoPages({
       url: USER_WATCHLIST_URL,
       first: WatchlistPreviewResponseMock,

@@ -5,8 +5,7 @@ const press = (init: KeyboardEventInit) => new KeyboardEvent('keydown', init);
 
 describe('util: isComposingKey', () => {
   it('should be true for a key of a composition in progress', () => {
-    expect(isComposingKey(press({ key: 'Enter', isComposing: true })))
-      .toBe(true);
+    expect(isComposingKey(press({ key: 'Enter', isComposing: true }))).toBe(true);
   });
 
   it('should be true for a key marked by the key code 229 alone', () => {

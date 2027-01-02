@@ -18,10 +18,7 @@ describe('isListSortKey', () => {
     expect(isListSortKey(by)).toBe(true);
   });
 
-  it.each(['imdb_rating', 'random', ''])(
-    'should not take %o as a sort menu key',
-    (by) => {
-      expect(isListSortKey(by)).toBe(false);
-    },
-  );
+  it.each(['imdb_rating', 'random', ''])('should not take %o as a sort menu key', (by) => {
+    expect(isListSortKey(by)).toBe(false);
+  });
 });

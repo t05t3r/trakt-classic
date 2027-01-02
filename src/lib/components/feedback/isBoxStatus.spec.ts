@@ -6,17 +6,12 @@ import { isBoxStatus } from './isBoxStatus.ts';
 import { LOADING_STATUS } from './LOADING_STATUS.ts';
 
 describe('util: isBoxStatus', () => {
-  it.each(
-    [
-      { status: EMPTY_STATUS, isBox: true },
-      { status: FAILED_STATUS, isBox: true },
-      { status: LOADING_STATUS, isBox: false },
-      { status: READY_STATUS, isBox: false },
-    ] as const,
-  )(
-    'should read a status of $status.kind as $isBox',
-    ({ status, isBox }) => {
-      expect(isBoxStatus(status)).toBe(isBox);
-    },
-  );
+  it.each([
+    { status: EMPTY_STATUS, isBox: true },
+    { status: FAILED_STATUS, isBox: true },
+    { status: LOADING_STATUS, isBox: false },
+    { status: READY_STATUS, isBox: false },
+  ] as const)('should read a status of $status.kind as $isBox', ({ status, isBox }) => {
+    expect(isBoxStatus(status)).toBe(isBox);
+  });
 });

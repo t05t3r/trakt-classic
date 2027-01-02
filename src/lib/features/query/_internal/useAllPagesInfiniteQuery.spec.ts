@@ -34,9 +34,7 @@ describe('useAllPagesInfiniteQuery', () => {
       }),
     );
     const { query, waitForLateRequests } = await renderStore(() => ({
-      query: useAllPagesInfiniteQuery(
-        listItemIdsQuery({ list: LIST_REF }),
-      ),
+      query: useAllPagesInfiniteQuery(listItemIdsQuery({ list: LIST_REF })),
       waitForLateRequests: useWaitForLateRequests(),
     }));
     const subscription = query.subscribe();

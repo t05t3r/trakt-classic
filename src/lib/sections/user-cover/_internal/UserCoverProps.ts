@@ -4,11 +4,13 @@ import type { Snippet } from 'svelte';
 
 export type UserCoverProps = {
   cover: ImageUrl | Nil;
-  user: {
-    username: string;
-    name: UserName;
-    avatar: { url: ImageUrl };
-  } | Nil;
+  user:
+    | {
+        username: string;
+        name: UserName;
+        avatar: { url: ImageUrl };
+      }
+    | Nil;
   isPrivate?: boolean;
   // Without tabs, the cover is the tab-less one, whose name and avatar link nowhere.
   tabs?: Snippet;

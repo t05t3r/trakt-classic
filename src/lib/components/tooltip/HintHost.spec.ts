@@ -22,8 +22,7 @@ const beside = () => screen.getByRole('link', { name: 'Beside' });
 const badge = () => screen.getByRole('img', { name: 'Badge' });
 const rank = () => screen.getByRole('button', { name: 'Rank' });
 const menu = () => screen.queryByRole('menu', { name: 'Sort by' });
-const tooltip = () =>
-  assertDefined(document.querySelector('.trakt-tooltip'), 'No tooltip open');
+const tooltip = () => assertDefined(document.querySelector('.trakt-tooltip'), 'No tooltip open');
 
 const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
@@ -57,10 +56,7 @@ function setup(props: ComponentProps<typeof HintsHost> = {}) {
   };
 
   // As iOS Safari taps by default, whose click says a mouse made it.
-  const tap = async (
-    element: Element,
-    click = () => clickWith(element, 'mouse'),
-  ) => {
+  const tap = async (element: Element, click = () => clickWith(element, 'mouse')) => {
     await touch(element);
     await fireEvent.pointerUp(element, { pointerType: 'touch' });
     await fireEvent.pointerOut(element, { pointerType: 'touch' });
@@ -96,7 +92,10 @@ describe('component: HintHost', () => {
           line.textContent,
           line.classList.contains('trakt-tooltip-detail'),
         ]),
-      ).toEqual([['The poster', false], ['Season 1\nWatched', true]]);
+      ).toEqual([
+        ['The poster', false],
+        ['Season 1\nWatched', true],
+      ]);
     });
 
     it('should point an arrow from its top side at the element', async () => {
@@ -104,10 +103,7 @@ describe('component: HintHost', () => {
 
       await hover(poster());
 
-      expect(tooltip().querySelector('.tooltip-arrow')).toHaveAttribute(
-        'data-side',
-        'top',
-      );
+      expect(tooltip().querySelector('.tooltip-arrow')).toHaveAttribute('data-side', 'top');
     });
 
     it('should open below the element when asked to', async () => {
@@ -117,10 +113,7 @@ describe('component: HintHost', () => {
 
       await hover(poster());
 
-      expect(tooltip().querySelector('.tooltip-arrow')).toHaveAttribute(
-        'data-side',
-        'bottom',
-      );
+      expect(tooltip().querySelector('.tooltip-arrow')).toHaveAttribute('data-side', 'bottom');
     });
 
     it('should render a snippet', async () => {
@@ -314,16 +307,13 @@ describe('component: HintHost', () => {
       { name: 'a mouse', click: () => clickWith(poster(), 'mouse') },
       { name: 'a touch', click: () => clickWith(poster(), 'touch') },
       { name: 'no pointer', click: () => fireEvent.click(poster()) },
-    ])(
-      'should open at once on a blocked element, its click naming $name',
-      async ({ click }) => {
-        const { tap } = setup({ poster: BLOCKED });
+    ])('should open at once on a blocked element, its click naming $name', async ({ click }) => {
+      const { tap } = setup({ poster: BLOCKED });
 
-        await tap(poster(), click);
+      await tap(poster(), click);
 
-        expect(poster()).toHaveAccessibleDescription('Watch it first');
-      },
-    );
+      expect(poster()).toHaveAccessibleDescription('Watch it first');
+    });
 
     it('should stay open through a second tap on the element', async () => {
       const { tap } = setup({ poster: BLOCKED });
@@ -335,9 +325,7 @@ describe('component: HintHost', () => {
       expect(poster()).toHaveAccessibleDescription('Watch it first');
     });
 
-    it.each<
-      { name: string; close: (page: ReturnType<typeof setup>) => unknown }
-    >([
+    it.each<{ name: string; close: (page: ReturnType<typeof setup>) => unknown }>([
       { name: 'a tap elsewhere', close: ({ tap }) => tap(document.body) },
       { name: 'a tap on another control', close: ({ tap }) => tap(inside()) },
       { name: 'a scroll of the page', close: () => fireEvent.scroll(document) },
@@ -430,9 +418,7 @@ describe('component: HintHost', () => {
       expect(poster()).not.toHaveAttribute('aria-describedby');
     });
 
-    it.each<
-      { name: string; press: (page: ReturnType<typeof setup>) => unknown }
-    >([
+    it.each<{ name: string; press: (page: ReturnType<typeof setup>) => unknown }>([
       { name: 'a tap', press: ({ tap }) => tap(poster()) },
       {
         name: 'a drag',
@@ -441,20 +427,17 @@ describe('component: HintHost', () => {
           await fireEvent.pointerCancel(poster(), { pointerType: 'touch' });
         },
       },
-    ])(
-      'should stay shut on a click with no press of its own after $name',
-      async ({ press }) => {
-        const page = setup({ poster: BLOCKED });
-        await press(page);
-        await fireEvent.scroll(document);
-        await pass(DELAY);
+    ])('should stay shut on a click with no press of its own after $name', async ({ press }) => {
+      const page = setup({ poster: BLOCKED });
+      await press(page);
+      await fireEvent.scroll(document);
+      await pass(DELAY);
 
-        await fireEvent.click(poster());
-        await pass(DELAY);
+      await fireEvent.click(poster());
+      await pass(DELAY);
 
-        expect(poster()).not.toHaveAttribute('aria-describedby');
-      },
-    );
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
 
     it('should stay shut on a click from the keyboard after a touch that ended in no click', async () => {
       const { user, touch } = setup({ poster: BLOCKED });

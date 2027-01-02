@@ -51,20 +51,16 @@ function passagesIn(leaves: Nodes): ReadonlyArray<Nodes> {
 
 // A passage's tags, and the empty lines at its two ends.
 function edgesOf(passage: Nodes): Nodes {
-  const isFilled = (leaf: MarkdownNode) =>
-    leaf.kind !== 'spoilerTag' && !isBlankLeaf(leaf);
+  const isFilled = (leaf: MarkdownNode) => leaf.kind !== 'spoilerTag' && !isBlankLeaf(leaf);
   const first = passage.findIndex(isFilled);
   const last = passage.findLastIndex(isFilled);
 
-  return passage.filter((leaf, index) =>
-    leaf.kind === 'spoilerTag' || index < first || index > last
+  return passage.filter(
+    (leaf, index) => leaf.kind === 'spoilerTag' || index < first || index > last,
   );
 }
 
-function withoutLeaves(
-  nodes: Nodes,
-  dropped: ReadonlySet<MarkdownNode>,
-): Nodes {
+function withoutLeaves(nodes: Nodes, dropped: ReadonlySet<MarkdownNode>): Nodes {
   return nodes.flatMap((node): Nodes => {
     if (dropped.has(node)) return [];
     if (!isBranch(node) || node.children.length === 0) return [node];
@@ -77,10 +73,7 @@ function withoutLeaves(
 type PassageOfLeaf = ReadonlyMap<MarkdownNode, number>;
 
 // The passage that hides all of a node, if one does.
-function passageOf(
-  node: MarkdownNode,
-  passageOfLeaf: PassageOfLeaf,
-): number | undefined {
+function passageOf(node: MarkdownNode, passageOfLeaf: PassageOfLeaf): number | undefined {
   if (isBlock(node)) return undefined;
 
   const passages = leavesOf([node]).map((leaf) => passageOfLeaf.get(leaf));
@@ -112,9 +105,7 @@ function withReveals(nodes: Nodes, passageOfLeaf: PassageOfLeaf): Nodes {
   return toRuns(nodes, passageOfLeaf).flatMap(({ passage, nodes }): Nodes => {
     if (passage === undefined) {
       return nodes.map((node) =>
-        isBranch(node)
-          ? { ...node, children: withReveals(node.children, passageOfLeaf) }
-          : node
+        isBranch(node) ? { ...node, children: withReveals(node.children, passageOfLeaf) } : node,
       );
     }
 
@@ -131,13 +122,8 @@ function withReveals(nodes: Nodes, passageOfLeaf: PassageOfLeaf): Nodes {
 export function toPassages(nodes: Nodes): Nodes {
   const passages = passagesIn(leavesOf(nodes));
   const passageOfLeaf = new Map(
-    passages.flatMap((leaves, passage) =>
-      leaves.map((leaf) => [leaf, passage] as const)
-    ),
+    passages.flatMap((leaves, passage) => leaves.map((leaf) => [leaf, passage] as const)),
   );
 
-  return withReveals(
-    withoutLeaves(nodes, new Set(passages.flatMap(edgesOf))),
-    passageOfLeaf,
-  );
+  return withReveals(withoutLeaves(nodes, new Set(passages.flatMap(edgesOf))), passageOfLeaf);
 }

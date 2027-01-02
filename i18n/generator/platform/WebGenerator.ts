@@ -22,10 +22,7 @@ function generateContent(metaMessages: MetaMessages): Record<string, string> {
 }
 
 export const WebGenerator: PlatformGenerator = {
-  async generate(
-    metaMessages: MetaMessages[],
-    outputDir: string,
-  ): Promise<GenerationResult[]> {
+  async generate(metaMessages: MetaMessages[], outputDir: string): Promise<GenerationResult[]> {
     const results: GenerationResult[] = [];
 
     for (const meta of metaMessages) {

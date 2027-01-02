@@ -26,13 +26,18 @@ type DescribeDiscoverListQueryProps<E> = {
   periodPath?: (period: DiscoverPeriod) => string;
 };
 
-export function describeDiscoverListQuery<E>(
-  { name, query, url, response, mapped, trendingUserCount, periodPath }:
-    DescribeDiscoverListQueryProps<E>,
-) {
+export function describeDiscoverListQuery<E>({
+  name,
+  query,
+  url,
+  response,
+  mapped,
+  trendingUserCount,
+  periodPath,
+}: DescribeDiscoverListQueryProps<E>) {
   const readPage = (params: Partial<DiscoverQueryParams>) =>
     readFetchedResult(() =>
-      createTestBedInfiniteQuery(query({ period: 'weekly', ...params }))
+      createTestBedInfiniteQuery(query({ period: 'weekly', ...params })),
     ).then((result) => result.data?.pages.at(0));
 
   describe(name, () => {
@@ -69,10 +74,7 @@ export function describeDiscoverListQuery<E>(
       it('should read the trending user count from its header', async () => {
         const page = await readPage({});
 
-        expect(page?.page).toHaveProperty(
-          'trendingUserCount',
-          trendingUserCount,
-        );
+        expect(page?.page).toHaveProperty('trendingUserCount', trendingUserCount);
       });
     }
 
@@ -94,7 +96,7 @@ export function describeDiscoverListQuery<E>(
       const keys = PERIODS.map((period) => query({ period }).queryKey);
 
       keys.forEach((key, index) =>
-        keys.slice(index + 1).forEach((other) => expect(other).not.toEqual(key))
+        keys.slice(index + 1).forEach((other) => expect(other).not.toEqual(key)),
       );
     });
   });

@@ -40,15 +40,17 @@ describe('component: root layout', () => {
 
     throwUncaught();
 
-    const alert = await within(await screen.findByRole('main'))
-      .findByRole('alert');
-    expect(within(alert).getByRole('heading', { level: 1 }))
-      .toHaveTextContent('Something went wrong');
+    const alert = await within(await screen.findByRole('main')).findByRole('alert');
+    expect(within(alert).getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Something went wrong',
+    );
     expect(within(alert).getByText('500')).toBeVisible();
     expect(within(alert).getByText('Try again in a moment.')).toBeVisible();
     expect(within(alert).getByRole('button', { name: 'Reload' })).toBeVisible();
-    expect(within(alert).getByRole('link', { name: 'Go to dashboard' }))
-      .toHaveAttribute('href', '/');
+    expect(within(alert).getByRole('link', { name: 'Go to dashboard' })).toHaveAttribute(
+      'href',
+      '/',
+    );
     expect(screen.queryByText('Page')).toBeNull();
   });
 
@@ -85,9 +87,7 @@ describe('component: root layout', () => {
 
     await rerender({ late: true });
 
-    expect(lazyImageOf(screen.getByAltText('Anticipated'))).toHaveClass(
-      'is-pending',
-    );
+    expect(lazyImageOf(screen.getByAltText('Anticipated'))).toHaveClass('is-pending');
   });
 });
 

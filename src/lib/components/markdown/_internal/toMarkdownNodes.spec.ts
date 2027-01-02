@@ -68,11 +68,7 @@ describe('toMarkdownNodes', () => {
     expect(toMarkdownNodes('one\ntwo')).toEqual([
       {
         kind: 'paragraph',
-        children: [
-          { kind: 'text', text: 'one' },
-          { kind: 'break' },
-          { kind: 'text', text: 'two' },
-        ],
+        children: [{ kind: 'text', text: 'one' }, { kind: 'break' }, { kind: 'text', text: 'two' }],
       },
     ]);
   });
@@ -113,17 +109,17 @@ describe('toMarkdownNodes', () => {
     ]);
   });
 
-  it.each([
-    '[Spoiler]x[/SPOILER]',
-    '[SPOILER] x [/Spoiler]',
-  ])('should read the tags in any case in %j', (markdown) => {
-    expect(toMarkdownNodes(markdown)).toEqual([
-      {
-        kind: 'paragraph',
-        children: [{ kind: 'spoiler', passage: 0, children: [text('x')] }],
-      },
-    ]);
-  });
+  it.each(['[Spoiler]x[/SPOILER]', '[SPOILER] x [/Spoiler]'])(
+    'should read the tags in any case in %j',
+    (markdown) => {
+      expect(toMarkdownNodes(markdown)).toEqual([
+        {
+          kind: 'paragraph',
+          children: [{ kind: 'spoiler', passage: 0, children: [text('x')] }],
+        },
+      ]);
+    },
+  );
 
   it('should keep an escaped character as text', () => {
     expect(toMarkdownNodes('\\*not emphasis\\*')).toEqual([
@@ -163,33 +159,26 @@ describe('toMarkdownNodes', () => {
       ]);
     });
 
-    it.each([
-      'javascript:alert(1)',
-      'data:text/html,hi',
-      'mailto:a@b.c',
-      '/movies/heretic',
-    ])('should give a link to %s as its raw text', (href) => {
-      expect(toMarkdownNodes(`[*x*](${href})`)).toEqual([
-        {
-          kind: 'paragraph',
-          children: [{ kind: 'text', text: `[*x*](${href})` }],
-        },
-      ]);
-    });
-
-    it.each(['http://trakt.tv', 'https://trakt.tv'])(
-      'should keep a link to %s',
+    it.each(['javascript:alert(1)', 'data:text/html,hi', 'mailto:a@b.c', '/movies/heretic'])(
+      'should give a link to %s as its raw text',
       (href) => {
-        expect(toMarkdownNodes(`[x](${href})`)).toEqual([
+        expect(toMarkdownNodes(`[*x*](${href})`)).toEqual([
           {
             kind: 'paragraph',
-            children: [
-              { kind: 'link', href, children: [{ kind: 'text', text: 'x' }] },
-            ],
+            children: [{ kind: 'text', text: `[*x*](${href})` }],
           },
         ]);
       },
     );
+
+    it.each(['http://trakt.tv', 'https://trakt.tv'])('should keep a link to %s', (href) => {
+      expect(toMarkdownNodes(`[x](${href})`)).toEqual([
+        {
+          kind: 'paragraph',
+          children: [{ kind: 'link', href, children: [{ kind: 'text', text: 'x' }] }],
+        },
+      ]);
+    });
 
     it('should give any other block as its text', () => {
       expect(toMarkdownNodes('```\ncode\n```')).toEqual([
@@ -219,16 +208,22 @@ describe('toMarkdownNodes', () => {
       expect(toMarkdownNodes('>>>x')).toEqual([
         {
           kind: 'quote',
-          children: [{
-            kind: 'quote',
-            children: [{
+          children: [
+            {
               kind: 'quote',
-              children: [{
-                kind: 'paragraph',
-                children: [{ kind: 'text', text: 'x' }],
-              }],
-            }],
-          }],
+              children: [
+                {
+                  kind: 'quote',
+                  children: [
+                    {
+                      kind: 'paragraph',
+                      children: [{ kind: 'text', text: 'x' }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
       ]);
     });
@@ -257,9 +252,7 @@ describe('toMarkdownNodes', () => {
     expect(toMarkdownNodes(markdown)).toEqual([
       {
         kind: 'paragraph',
-        children: [
-          { kind: 'spoiler', passage: 0, children: [text(markdown)] },
-        ],
+        children: [{ kind: 'spoiler', passage: 0, children: [text(markdown)] }],
       },
     ]);
   });
@@ -315,9 +308,7 @@ describe('toMarkdownNodes', () => {
         { kind: 'paragraph', children: [{ kind: 'text', text: 'hey' }] },
         ...[': Bob', 'he dies'].map((text) => ({
           kind: 'paragraph',
-          children: [
-            { kind: 'spoiler', passage: 0, children: [{ kind: 'text', text }] },
-          ],
+          children: [{ kind: 'spoiler', passage: 0, children: [{ kind: 'text', text }] }],
         })),
       ],
     },
@@ -326,9 +317,7 @@ describe('toMarkdownNodes', () => {
       nodes: [
         ...['a', 'b'].map((text) => ({
           kind: 'paragraph',
-          children: [
-            { kind: 'spoiler', passage: 0, children: [{ kind: 'text', text }] },
-          ],
+          children: [{ kind: 'spoiler', passage: 0, children: [{ kind: 'text', text }] }],
         })),
         { kind: 'paragraph', children: [{ kind: 'text', text: ': foo' }] },
       ],
@@ -361,37 +350,28 @@ describe('toMarkdownNodes', () => {
     },
     {
       markdown: '[Spoiler]: https://a.b\n\n[he][spoiler]dies[/spoiler]',
-      nodes: [[text(': '), ADDRESS_LINK], [text('[he]'), text('dies')]].map(
-        (children) => ({
-          kind: 'paragraph',
-          children: [{ kind: 'spoiler', passage: 0, children }],
-        }),
-      ),
+      nodes: [
+        [text(': '), ADDRESS_LINK],
+        [text('[he]'), text('dies')],
+      ].map((children) => ({
+        kind: 'paragraph',
+        children: [{ kind: 'spoiler', passage: 0, children }],
+      })),
     },
     {
       markdown: '[spoiler]a [b][/spoiler] c\n\n[/SPOILER]: https://a.b',
       nodes: [
         {
           kind: 'paragraph',
-          children: [
-            { kind: 'spoiler', passage: 0, children: [text('a [b]')] },
-            text(' c'),
-          ],
+          children: [{ kind: 'spoiler', passage: 0, children: [text('a [b]')] }, text(' c')],
         },
         {
           kind: 'paragraph',
-          children: [
-            { kind: 'spoilerTag', text: '[/SPOILER]' },
-            text(': '),
-            ADDRESS_LINK,
-          ],
+          children: [{ kind: 'spoilerTag', text: '[/SPOILER]' }, text(': '), ADDRESS_LINK],
         },
       ],
     },
-  ])('should read no link definition that holds a tag in $markdown', ({
-    markdown,
-    nodes,
-  }) => {
+  ])('should read no link definition that holds a tag in $markdown', ({ markdown, nodes }) => {
     expect(toMarkdownNodes(markdown)).toEqual(nodes);
   });
 
@@ -406,9 +386,7 @@ describe('toMarkdownNodes', () => {
   ])('should end an address at the tag after it in %j', (markdown) => {
     const nodes = JSON.stringify(toMarkdownNodes(markdown));
 
-    expect(nodes).toMatch(
-      /"href":"(https:\/\/x\.com\/y|http:\/\/www\.x\.com)"/,
-    );
+    expect(nodes).toMatch(/"href":"(https:\/\/x\.com\/y|http:\/\/www\.x\.com)"/);
     expect(nodes).not.toContain('spoiler]');
   });
 
@@ -432,13 +410,8 @@ describe('toMarkdownNodes', () => {
         markdown: 'a \\\\[spoiler]x[/spoiler]',
         children: [text('a '), text('\\'), spoiler('x')],
       },
-    ])('should hide the words and print one backslash in $markdown', ({
-      markdown,
-      children,
-    }) => {
-      expect(toMarkdownNodes(markdown)).toEqual([
-        { kind: 'paragraph', children },
-      ]);
+    ])('should hide the words and print one backslash in $markdown', ({ markdown, children }) => {
+      expect(toMarkdownNodes(markdown)).toEqual([{ kind: 'paragraph', children }]);
     });
   });
 
@@ -477,11 +450,13 @@ describe('toMarkdownNodes', () => {
       expect(toMarkdownNodes('~~[spoiler]x[/spoiler]~~')).toEqual([
         {
           kind: 'paragraph',
-          children: [{
-            kind: 'spoiler',
-            passage: 0,
-            children: [{ kind: 'strikethrough', children: [textNode] }],
-          }],
+          children: [
+            {
+              kind: 'spoiler',
+              passage: 0,
+              children: [{ kind: 'strikethrough', children: [textNode] }],
+            },
+          ],
         },
       ]);
     });
@@ -509,10 +484,7 @@ describe('toMarkdownNodes', () => {
         markdown: '[**[spoiler]x[/spoiler]**](https://a.b)',
         text: { kind: 'strong', children: [textNode] },
       },
-    ])('should move the spoiler in $markdown outside the link', ({
-      markdown,
-      text,
-    }) => {
+    ])('should move the spoiler in $markdown outside the link', ({ markdown, text }) => {
       expect(toMarkdownNodes(markdown)).toEqual([
         {
           kind: 'paragraph',
@@ -520,11 +492,13 @@ describe('toMarkdownNodes', () => {
             {
               kind: 'spoiler',
               passage: 0,
-              children: [{
-                kind: 'link',
-                href: 'https://a.b',
-                children: [text],
-              }],
+              children: [
+                {
+                  kind: 'link',
+                  href: 'https://a.b',
+                  children: [text],
+                },
+              ],
             },
           ],
         },

@@ -91,18 +91,13 @@ function renderPage(props: Partial<CommentPageProps> = {}) {
   };
 }
 
-const marks = () =>
-  screen.getAllByRole('article').map((card) =>
-    card.getAttribute('aria-current')
-  );
+const marks = () => screen.getAllByRole('article').map((card) => card.getAttribute('aria-current'));
 
-const onwardLinks = () =>
-  screen.queryAllByRole('link', { name: /^(All \S+|See all) comments?$/ });
+const onwardLinks = () => screen.queryAllByRole('link', { name: /^(All \S+|See all) comments?$/ });
 
 const toggle = () => screen.findByRole('button', { name: '2 replies' });
 
-const currentPage = () =>
-  document.querySelector('[aria-current="page"]')?.textContent?.trim();
+const currentPage = () => document.querySelector('[aria-current="page"]')?.textContent?.trim();
 
 beforeEach(() => {
   setLayout('desktop');
@@ -120,12 +115,9 @@ describe('section: CommentPage', () => {
       await findBreadcrumb();
 
       expect(currentPage()).toBe(current);
-      expect(screen.getByRole('heading', { level: 1 }))
-        .toHaveTextContent('Heretic');
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Heretic');
       await waitFor(() =>
-        expect(document.title).toBe(
-          `${current}: Heretic (2024) · Trakt Classic`,
-        )
+        expect(document.title).toBe(`${current}: Heretic (2024) · Trakt Classic`),
       );
     },
   );
@@ -148,9 +140,7 @@ describe('section: CommentPage', () => {
 
     await waitFor(() => expect(currentPage()).toBe('Review by User 1'));
     await waitFor(() =>
-      expect(document.title).toBe(
-        'Review by User 1: Heretic (2024) · Trakt Classic',
-      )
+      expect(document.title).toBe('Review by User 1: Heretic (2024) · Trakt Classic'),
     );
   });
 
@@ -167,16 +157,13 @@ describe('section: CommentPage', () => {
     const { container } = renderPage();
     await toggle();
 
-    expect(container.querySelector('#info-wrapper'))
-      .not.toHaveClass('has-band');
+    expect(container.querySelector('#info-wrapper')).not.toHaveClass('has-band');
   });
 
   it('should show the comment on top whole over its replies, open on arrival, marking none', async () => {
     renderPage();
 
-    await waitFor(() =>
-      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3'])
-    );
+    await waitFor(() => expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']));
 
     expect(await toggle()).toHaveAttribute('aria-expanded', 'true');
     expect(marks()).toEqual([null, null, null]);
@@ -191,9 +178,7 @@ describe('section: CommentPage', () => {
         reactions: { like: 4 },
       }),
     });
-    await waitForEnabled(
-      await screen.findByRole('button', { name: 'Like, 4' }),
-    );
+    await waitForEnabled(await screen.findByRole('button', { name: 'Like, 4' }));
     serveOwnReactions([{ id: REPLIED_COMMENT_ID, type: 'like' }]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Like, 4' }));
@@ -202,16 +187,13 @@ describe('section: CommentPage', () => {
       name: 'Your reaction: Like',
     });
     await waitFor(() => expect(own).not.toHaveAttribute('aria-busy'));
-    expect(screen.getByRole('button', { name: 'Like, 5' }))
-      .toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Like, 5' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it("should open the whole thread at a reply's address, named by the comment on top, with that reply marked", async () => {
     renderPage({ currentId: 3 });
 
-    await waitFor(() =>
-      expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3'])
-    );
+    await waitFor(() => expect(commentBodies()).toEqual(['Comment 1', 'Comment 2', 'Comment 3']));
 
     expect(currentPage()).toBe('Shout by User 1');
     expect(marks()).toEqual([null, null, 'true']);
@@ -243,11 +225,14 @@ describe('section: CommentPage', () => {
   });
 
   it("should send no read of the title's own, only of what its head and its link lack", async () => {
-    const requests = await captureRequests(async () => {
-      const { waitForLateRequests } = renderPage();
-      await waitFor(() => expect(commentBodies()).toHaveLength(3));
-      await waitForLateRequests();
-    }, { pathIncludes: '/heretic-2024' });
+    const requests = await captureRequests(
+      async () => {
+        const { waitForLateRequests } = renderPage();
+        await waitFor(() => expect(commentBodies()).toHaveLength(3));
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/heretic-2024' },
+    );
 
     expect(requests.toSorted()).toEqual([
       'GET /movies/heretic-2024/lists/official/popular',
@@ -268,8 +253,7 @@ describe('section: CommentPage', () => {
         renderPage();
         await requested;
 
-        expect(onwardLinks().map((link) => link.textContent?.trim()))
-          .toEqual(['See all comments']);
+        expect(onwardLinks().map((link) => link.textContent?.trim())).toEqual(['See all comments']);
 
         release();
 
@@ -300,10 +284,10 @@ describe('section: CommentPage', () => {
 
       expect(currentPage()).toBe('Review by User 7');
       expect(await findBreadcrumb()).toHaveTextContent('Silo');
-      expect(onwardLinks().map((link) => link.getAttribute('href')))
-        .toEqual(['/shows/silo/seasons/1/episodes/1/comments']);
-      expect(screen.queryByRole('link', { name: 'All 81 comments' }))
-        .toBeNull();
+      expect(onwardLinks().map((link) => link.getAttribute('href'))).toEqual([
+        '/shows/silo/seasons/1/episodes/1/comments',
+      ]);
+      expect(screen.queryByRole('link', { name: 'All 81 comments' })).toBeNull();
       expect(container.innerHTML).not.toMatch(/heretic/i);
       await waitFor(() => expect(commentBodies()).toEqual(['Comment 7']));
     });
@@ -460,19 +444,16 @@ describe('section: CommentPage', () => {
     it.each([
       { name: 'the comment on top', currentId: TOP.id },
       { name: 'a reply past the first hundred', currentId: 101 },
-    ])(
-      'should scroll nowhere at the address of $name',
-      async ({ currentId }) => {
-        const { scroll, grow } = controlPage();
-        renderPage({ currentId });
-        await navigated('link');
+    ])('should scroll nowhere at the address of $name', async ({ currentId }) => {
+      const { scroll, grow } = controlPage();
+      renderPage({ currentId });
+      await navigated('link');
 
-        await repliesLanded();
-        grow();
+      await repliesLanded();
+      grow();
 
-        expect(scroll).not.toHaveBeenCalled();
-      },
-    );
+      expect(scroll).not.toHaveBeenCalled();
+    });
 
     it('should scroll to another reply once its address opens, and hold the first no more', async () => {
       const { scroll, grow } = controlPage();
@@ -556,11 +537,8 @@ describe('section: CommentPage', () => {
 
       await waitFor(() =>
         expect(vi.mocked(goto).mock.calls).toEqual([
-          [
-            MOVIE_COMMENTS_PATH,
-            { replace: true, reset: true },
-          ],
-        ])
+          [MOVIE_COMMENTS_PATH, { replace: true, reset: true }],
+        ]),
       );
       expect(commentBodies()).toEqual([]);
     });
@@ -619,11 +597,8 @@ describe('section: CommentPage', () => {
 
       await waitFor(() =>
         expect(vi.mocked(goto).mock.calls).toEqual([
-          [
-            '/comments/1',
-            { replace: true, reset: false },
-          ],
-        ])
+          ['/comments/1', { replace: true, reset: false }],
+        ]),
       );
       expect(document.activeElement).toHaveAttribute('href', '/comments/3');
       await rerender(PROPS);
@@ -643,14 +618,10 @@ describe('section: CommentPage', () => {
       commentShareButton(2).focus();
 
       await removeReply(2);
-      await waitFor(() =>
-        expect(document.activeElement).toHaveAttribute('href', '/comments/1')
-      );
+      await waitFor(() => expect(document.activeElement).toHaveAttribute('href', '/comments/1'));
       await rerender({ ...PROPS, ...props, currentId: 1 });
 
-      expect(commentCard(1)).toContainElement(
-        document.activeElement as HTMLElement,
-      );
+      expect(commentCard(1)).toContainElement(document.activeElement as HTMLElement);
       expect(screen.queryByRole('button', { name: /repl/ })).toBeNull();
     });
 
@@ -666,9 +637,7 @@ describe('section: CommentPage', () => {
       await removeReply(2);
 
       await waitFor(() => expect(toggle).not.toBeInTheDocument());
-      expect(commentCard(1)).toContainElement(
-        document.activeElement as HTMLElement,
-      );
+      expect(commentCard(1)).toContainElement(document.activeElement as HTMLElement);
     });
 
     it("should still go to the title's comments when the comment on top goes before the reply's address has", async () => {
@@ -678,8 +647,10 @@ describe('section: CommentPage', () => {
       await removeTop();
 
       await waitFor(() =>
-        expect(vi.mocked(goto).mock.calls.map(([href]) => href))
-          .toEqual(['/comments/1', MOVIE_COMMENTS_PATH])
+        expect(vi.mocked(goto).mock.calls.map(([href]) => href)).toEqual([
+          '/comments/1',
+          MOVIE_COMMENTS_PATH,
+        ]),
       );
     });
 
@@ -702,9 +673,7 @@ describe('section: CommentPage', () => {
         holdCommentDelete(500).release();
         const page = await renderThread({ currentId });
 
-        const isRemoved = currentId === 1
-          ? await page.removeTop()
-          : await page.removeReply(2);
+        const isRemoved = currentId === 1 ? await page.removeTop() : await page.removeReply(2);
         await waitNegativeClaim();
 
         expect(isRemoved).toBe(false);
@@ -735,9 +704,7 @@ describe('section: CommentPage', () => {
         },
       });
       await waitFor(() => expect(commentBodies()).toHaveLength(3));
-      await draftComment(
-        within(commentCard(id)).getByRole('button', { name: 'Reply' }),
-      );
+      await draftComment(within(commentCard(id)).getByRole('button', { name: 'Reply' }));
 
       return tab;
     }
@@ -777,8 +744,7 @@ describe('section: CommentPage', () => {
       variant: 'spoiler',
     });
 
-    const reveal = () =>
-      screen.queryByRole('button', { name: 'Reveal Spoilers' });
+    const reveal = () => screen.queryByRole('button', { name: 'Reveal Spoilers' });
 
     it("should spin with no card until the viewer's settings land", async () => {
       const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });

@@ -12,11 +12,7 @@ module.exports = {
     'body-leading-blank': [RuleConfigSeverity.Warning, 'always'],
     'body-max-line-length': [RuleConfigSeverity.Error, 'always', 500],
     'footer-leading-blank': [RuleConfigSeverity.Warning, 'always'],
-    'footer-max-line-length': [
-      RuleConfigSeverity.Error,
-      'always',
-      100,
-    ],
+    'footer-max-line-length': [RuleConfigSeverity.Error, 'always', 100],
     'header-max-length': [RuleConfigSeverity.Error, 'always', 100],
     'subject-case': [
       RuleConfigSeverity.Error,
@@ -159,8 +155,7 @@ module.exports = {
             emoji: '💎',
           },
           refactor: {
-            description:
-              'A code change that neither fixes a bug nor adds a feature',
+            description: 'A code change that neither fixes a bug nor adds a feature',
             title: 'Code Refactoring',
             emoji: '📦',
           },
@@ -205,12 +200,10 @@ module.exports = {
         },
       },
       scope: {
-        description:
-          'What is the scope of this change (e.g. component or file name)',
+        description: 'What is the scope of this change (e.g. component or file name)',
       },
       subject: {
-        description:
-          'Write a short, imperative tense description of the change',
+        description: 'Write a short, imperative tense description of the change',
       },
       body: {
         description: 'Provide a longer description of the change',

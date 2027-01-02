@@ -2,9 +2,7 @@ import { mapToAuthData } from '#lib/features/auth/mapToAuthData.ts';
 import { redirectForAudience } from '#lib/features/auth/redirectForAudience.ts';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = (
-  { locals, url, setHeaders, untrack },
-) => {
+export const load: LayoutServerLoad = ({ locals, url, setHeaders, untrack }) => {
   redirectForAudience({
     audience: 'authenticated',
     session: locals.auth,

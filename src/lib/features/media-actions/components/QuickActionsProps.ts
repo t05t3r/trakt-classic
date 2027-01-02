@@ -3,41 +3,41 @@ import type { Snippet } from 'svelte';
 
 export type QuickActionsTarget =
   | {
-    type: 'movie';
-    id: number;
-    title: string;
-    airDate: Date | Nil;
-    // In minutes, NaN when Trakt gave none.
-    runtime?: number;
-  }
+      type: 'movie';
+      id: number;
+      title: string;
+      airDate: Date | Nil;
+      // In minutes, NaN when Trakt gave none.
+      runtime?: number;
+    }
   | {
-    type: 'show';
-    id: number;
-    title: string;
-    slug: string;
-    airDate: Date | Nil;
-    episode: { count: number };
-  }
+      type: 'show';
+      id: number;
+      title: string;
+      slug: string;
+      airDate: Date | Nil;
+      episode: { count: number };
+    }
   | {
-    type: 'episode';
-    id: number;
-    title: string;
-    season: number;
-    number: number;
-    show: { id: number; title: string };
-    airDate: Date | Nil;
-    // In minutes, its show's when it has none, NaN when Trakt gave neither.
-    runtime?: number;
-  }
+      type: 'episode';
+      id: number;
+      title: string;
+      season: number;
+      number: number;
+      show: { id: number; title: string };
+      airDate: Date | Nil;
+      // In minutes, its show's when it has none, NaN when Trakt gave neither.
+      runtime?: number;
+    }
   | {
-    type: 'season';
-    id: number;
-    title: string;
-    number: number;
-    episodes: { count: number; aired: number };
-    airDate: Date | Nil;
-    show: { id: number; title: string; slug: string };
-  };
+      type: 'season';
+      id: number;
+      title: string;
+      number: number;
+      episodes: { count: number; aired: number };
+      airDate: Date | Nil;
+      show: { id: number; title: string; slug: string };
+    };
 
 export type QuickActionsProps = {
   // The stores read it once, when the strip is made: a new Target needs a new strip.

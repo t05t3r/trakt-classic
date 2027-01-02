@@ -8,9 +8,7 @@
   const { items, key, poster, count }: PosterStackProps<T> = $props();
 
   const shown = $derived(items.slice(0, MAX_POSTERS));
-  const slotCount = $derived(
-    count === undefined ? 0 : MAX_POSTERS - shown.length,
-  );
+  const slotCount = $derived(count === undefined ? 0 : MAX_POSTERS - shown.length);
 </script>
 
 <div class="trakt-poster-stack">

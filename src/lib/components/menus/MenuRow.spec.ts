@@ -19,17 +19,14 @@ describe('component: MenuRow', () => {
   it('should cut a label that is too long with an ellipsis', () => {
     render(MenuRow, { props: { children: menuLabel } });
 
-    expect(screen.getByText('Watchlist').parentElement)
-      .toHaveClass('ellipsis');
+    expect(screen.getByText('Watchlist').parentElement).toHaveClass('ellipsis');
   });
 
-  it.each(
-    [
-      { checked: true, isMarked: true },
-      { checked: false, isMarked: false },
-      { checked: undefined, isMarked: false },
-    ] as const,
-  )(
+  it.each([
+    { checked: true, isMarked: true },
+    { checked: false, isMarked: false },
+    { checked: undefined, isMarked: false },
+  ] as const)(
     'should mark the row checked, for its colour, only when checked is true: $checked',
     ({ checked, isMarked }) => {
       const { container } = render(MenuRow, {
@@ -56,9 +53,7 @@ describe('component: MenuRow', () => {
       props: { glyph: glyphSnippet, children: menuLabel },
     });
 
-    const column = assertDefined(
-      container.querySelector<HTMLElement>('.trakt-menu-glyph'),
-    );
+    const column = assertDefined(container.querySelector<HTMLElement>('.trakt-menu-glyph'));
     expect(glyphClasses(column)).toEqual(['glyph']);
     expect(column).toHaveAttribute('aria-hidden', 'true');
     expect(follows(column, screen.getByText('Watchlist'))).toBe(true);
@@ -78,24 +73,20 @@ describe('component: MenuRow', () => {
       props: { children: menuLabel, end: paragraphSnippet('62') },
     });
 
-    expect(follows(screen.getByText('Watchlist'), screen.getByText('62')))
-      .toBe(true);
+    expect(follows(screen.getByText('Watchlist'), screen.getByText('62'))).toBe(true);
     expect(container).toHaveTextContent('Watchlist 62');
   });
 
-  it.each(
-    [
-      [undefined, 'dropdown'],
-      ['dropdown', 'dropdown'],
-      ['nav', 'nav'],
-    ] as const,
-  )('should take variant %s as %s', (variant, shown) => {
+  it.each([
+    [undefined, 'dropdown'],
+    ['dropdown', 'dropdown'],
+    ['nav', 'nav'],
+  ] as const)('should take variant %s as %s', (variant, shown) => {
     const { container } = render(MenuRow, {
       props: { variant, children: menuLabel },
     });
 
-    expect(container.querySelector('.trakt-menu-row'))
-      .toHaveAttribute('data-variant', shown);
+    expect(container.querySelector('.trakt-menu-row')).toHaveAttribute('data-variant', shown);
   });
 
   it('should mark a checked nav row for its accent, with no check', () => {

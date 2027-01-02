@@ -5,13 +5,14 @@ type RemoveFromWatchlistParams = {
   body: WatchlistRequest;
 } & ApiParams;
 
-export function removeFromWatchlistRequest(
-  { body, fetch, onResponse, signal }: RemoveFromWatchlistParams,
-): Promise<void> {
+export function removeFromWatchlistRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: RemoveFromWatchlistParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .watchlist
-    .remove({
+    .sync.watchlist.remove({
       body,
     })
     .then(() => undefined);

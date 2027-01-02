@@ -102,8 +102,7 @@ const DEVS_SPECIALS_TARGET: QuickActionsTarget = {
   show: { id: DEVS.id, title: 'Devs', slug: 'devs' },
 };
 
-const serveNoShowPlays = () =>
-  serveHeaderlessPages({ url: WATCHED_SHOWS_URL, pages: [{}] });
+const serveNoShowPlays = () => serveHeaderlessPages({ url: WATCHED_SHOWS_URL, pages: [{}] });
 
 const mainOf = (container: HTMLElement, index: number) => {
   const main = container.querySelectorAll('.action-button-main').item(index);
@@ -119,16 +118,11 @@ const isDimmed = (container: HTMLElement, index: number) =>
 
 // A known state reads `aria-disabled` false.
 const settledMain = async (container: HTMLElement, index: number) => {
-  await waitFor(() =>
-    expect(mainOf(container, index)).toHaveAttribute('aria-disabled', 'false')
-  );
+  await waitFor(() => expect(mainOf(container, index)).toHaveAttribute('aria-disabled', 'false'));
   return mainOf(container, index);
 };
 
-const expectClickIgnored = async (
-  container: HTMLElement,
-  writes: ReadonlyArray<string>,
-) => {
+const expectClickIgnored = async (container: HTMLElement, writes: ReadonlyArray<string>) => {
   await userEvent.click(mainOf(container, 0));
   await waitNegativeClaim();
 
@@ -140,9 +134,7 @@ const expectClickIgnored = async (
 // The side controls ignore a press until their state is known.
 async function settledSide(name: string) {
   const control = await screen.findByRole('button', { name });
-  await waitFor(() =>
-    expect(control).not.toHaveAttribute('aria-disabled', 'true')
-  );
+  await waitFor(() => expect(control).not.toHaveAttribute('aria-disabled', 'true'));
   return control;
 }
 
@@ -186,11 +178,9 @@ const historyButton = (container: HTMLElement) => readButtons(container).at(0);
 const readButtons = (container: HTMLElement) =>
   [...container.querySelectorAll('.trakt-action-button')].map((button) => ({
     label: button.querySelector('.action-button-label')?.textContent?.trim(),
-    underInfo: button.querySelector('.action-button-under-info')?.textContent
-      ?.trim(),
+    underInfo: button.querySelector('.action-button-under-info')?.textContent?.trim(),
     selected: button.classList.contains('is-selected'),
-    bar: button.querySelector('[role="progressbar"]')
-      ?.getAttribute('aria-valuenow') ?? undefined,
+    bar: button.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow') ?? undefined,
   }));
 
 describe('component: ActionColumn', () => {
@@ -333,30 +323,27 @@ describe('component: ActionColumn', () => {
         name: 'a season with no aired episode',
         label: '1 play',
       },
-    ])(
-      'should keep the history button on $name that has a Play',
-      async ({ target, label }) => {
-        const { container } = renderComponent(ActionColumn, {
-          props: { target },
-        });
+    ])('should keep the history button on $name that has a Play', async ({ target, label }) => {
+      const { container } = renderComponent(ActionColumn, {
+        props: { target },
+      });
 
-        await waitFor(() =>
-          expect(historyButton(container)).toMatchObject({
-            label,
-            selected: true,
-          })
-        );
-      },
-    );
+      await waitFor(() =>
+        expect(historyButton(container)).toMatchObject({
+          label,
+          selected: true,
+        }),
+      );
+    });
   });
 
   describe('the side strip', () => {
     const sideIcons = (container: HTMLElement) =>
-      [...container.querySelectorAll('.trakt-action-button')].at(0)
+      [...container.querySelectorAll('.trakt-action-button')]
+        .at(0)
         ?.querySelectorAll('.trakt-action-side-icon');
 
-    const iconLabels = (container: HTMLElement) =>
-      ariaLabelsOf(sideIcons(container) ?? []);
+    const iconLabels = (container: HTMLElement) => ariaLabelsOf(sideIcons(container) ?? []);
 
     const PLAYED_MOVIE = { target: HERETIC_ACTIONS_TARGET };
     const PLAYED_SHOW = {
@@ -427,21 +414,18 @@ describe('component: ActionColumn', () => {
     it.each([
       { name: 'a movie', target: MATRIX_ACTIONS_TARGET },
       { name: 'a show', target: SILO_ACTIONS_TARGET },
-    ])(
-      'should offer only the add icon on $name with no Play',
-      async ({ target }) => {
-        serveMoviePlays([]);
-        serveNoShowPlays();
-        const { container, waitForLateRequests } = await renderSettling({
-          target,
-        });
+    ])('should offer only the add icon on $name with no Play', async ({ target }) => {
+      serveMoviePlays([]);
+      serveNoShowPlays();
+      const { container, waitForLateRequests } = await renderSettling({
+        target,
+      });
 
-        await settledMain(container, 0);
-        await waitForLateRequests();
+      await settledMain(container, 0);
+      await waitForLateRequests();
 
-        expect(iconLabels(container)).toEqual(['Add another play']);
-      },
-    );
+      expect(iconLabels(container)).toEqual(['Add another play']);
+    });
 
     it('should offer no more icon while the progress loads', async () => {
       const { container, waitForLateRequests } = await renderSettling({
@@ -508,8 +492,7 @@ describe('component: ActionColumn', () => {
         await settledMain(container, 1);
         await waitNegativeClaim();
 
-        expect([0, 1, 2].map((index) => isDimmed(container, index)))
-          .toEqual([true, false, true]);
+        expect([0, 1, 2].map((index) => isDimmed(container, index))).toEqual([true, false, true]);
         expect(mainOf(container, 2)).toHaveAttribute('aria-disabled', 'true');
         expect(mainOf(container, 2)).toHaveAccessibleName('Add to Favorites');
       },
@@ -557,9 +540,7 @@ describe('component: ActionColumn', () => {
 
         await userEvent.click(main);
         if (confirm) {
-          expect(
-            await screen.findByRole('dialog', { name: 'Mark as watched?' }),
-          ).toBeVisible();
+          expect(await screen.findByRole('dialog', { name: 'Mark as watched?' })).toBeVisible();
           await answerDialog('Mark as watched?', 'Mark as Watched');
         }
         await write.requested;
@@ -595,7 +576,7 @@ describe('component: ActionColumn', () => {
           label: '1 play',
           underInfo: '27 Dec 2024 16:15',
           selected: true,
-        })
+        }),
       );
     });
   });
@@ -700,9 +681,7 @@ describe('component: ActionColumn', () => {
           underInfo: played,
           selected: true,
         });
-        expect(
-          await screen.findByRole('dialog', { name: 'Remove from history?' }),
-        ).toBeVisible();
+        expect(await screen.findByRole('dialog', { name: 'Remove from history?' })).toBeVisible();
       },
     );
 
@@ -722,13 +701,15 @@ describe('component: ActionColumn', () => {
         serve: () =>
           serveHeaderlessPages({
             url: WATCHED_SHOWS_URL,
-            pages: [{
-              [SILO.id]: {
-                [`102|${SILO_EPISODE_ACTIONS_TARGET.season}`]: {
-                  [SILO_EPISODE_ACTIONS_TARGET.id]: THREE_PLAYS,
+            pages: [
+              {
+                [SILO.id]: {
+                  [`102|${SILO_EPISODE_ACTIONS_TARGET.season}`]: {
+                    [SILO_EPISODE_ACTIONS_TARGET.id]: THREE_PLAYS,
+                  },
                 },
               },
-            }],
+            ],
           }),
       },
     ])(
@@ -744,13 +725,12 @@ describe('component: ActionColumn', () => {
             label: '3 plays',
             underInfo: '9 May 2025 21:14',
             selected: true,
-          })
+          }),
         );
 
         await userEvent.click(await settledMain(container, 0));
 
-        expect(await screen.findByRole('dialog', { name: REMOVE_PROMPT }))
-          .toBeVisible();
+        expect(await screen.findByRole('dialog', { name: REMOVE_PROMPT })).toBeVisible();
       },
     );
   });
@@ -761,19 +741,16 @@ describe('component: ActionColumn', () => {
       { progress: EMPTY_STATUS, when: 'reads empty' },
       { progress: FAILED_STATUS, when: 'failed to load' },
       { progress: undefined, when: 'is not given' },
-    ])(
-      'should read Add to history with no Play when its progress $when',
-      async ({ progress }) => {
-        serveNoShowPlays();
-        const { container } = renderComponent(ActionColumn, {
-          props: { target: SILO_ACTIONS_TARGET, progress },
-        });
+    ])('should read Add to history with no Play when its progress $when', async ({ progress }) => {
+      serveNoShowPlays();
+      const { container } = renderComponent(ActionColumn, {
+        props: { target: SILO_ACTIONS_TARGET, progress },
+      });
 
-        await settledMain(container, 0);
+      await settledMain(container, 0);
 
-        expect(historyButton(container)).toEqual(NOT_WATCHED);
-      },
-    );
+      expect(historyButton(container)).toEqual(NOT_WATCHED);
+    });
 
     it.each([
       {
@@ -897,9 +874,7 @@ describe('component: ActionColumn', () => {
           name: 'Remove from history?',
         });
         expect(
-          within(dialog).getByText(
-            'Remove all 11 plays of "Devs" from your history?',
-          ),
+          within(dialog).getByText('Remove all 11 plays of "Devs" from your history?'),
         ).toBeVisible();
       },
     );
@@ -1066,9 +1041,7 @@ describe('component: ActionColumn', () => {
     const moreTrigger = () => screen.getByRole('button', { name: MORE });
     const openRestoreDialog = async () => {
       await openMore();
-      await userEvent.click(
-        screen.getByRole('menuitem', { name: 'Restore show' }),
-      );
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Restore show' }));
     };
 
     it('should read View history, then Drop show, on a partly watched show', async () => {
@@ -1081,8 +1054,7 @@ describe('component: ActionColumn', () => {
       const { container } = await renderKnown(DROPPED_WITH_PLAYS);
 
       expect(await readMoreRows()).toEqual(['View history', 'Restore show']);
-      expect(historyButton(container)?.underInfo)
-        .toBe('3 / 8 eps — 11 plays · Dropped');
+      expect(historyButton(container)?.underInfo).toBe('3 / 8 eps — 11 plays · Dropped');
     });
 
     it('should read View history, then Restore show, on a dropped show with no episode watched', async () => {
@@ -1115,16 +1087,12 @@ describe('component: ActionColumn', () => {
           progress: progressOf(8, 8),
         },
       },
-    ])(
-      'should hold only View history, and offer Add another play, on $name',
-      async ({ props }) => {
-        renderComponent(ActionColumn, { props });
+    ])('should hold only View history, and offer Add another play, on $name', async ({ props }) => {
+      renderComponent(ActionColumn, { props });
 
-        expect(await readMoreRows()).toEqual(['View history']);
-        expect(screen.getByRole('button', { name: 'Add another play' }))
-          .toBeVisible();
-      },
-    );
+      expect(await readMoreRows()).toEqual(['View history']);
+      expect(screen.getByRole('button', { name: 'Add another play' })).toBeVisible();
+    });
 
     it('should keep the menu, with no add icon, on a show with a Play and no aired episode', async () => {
       await renderKnown({
@@ -1133,8 +1101,7 @@ describe('component: ActionColumn', () => {
       });
 
       expect(await readMoreRows()).toEqual(['View history', 'Drop show']);
-      expect(screen.queryByRole('button', { name: 'Add another play' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: 'Add another play' })).toBeNull();
     });
 
     it('should drop the show at the date its field applies, and at no other time', async () => {
@@ -1143,9 +1110,7 @@ describe('component: ActionColumn', () => {
       await renderKnown(PARTLY_WATCHED);
       await openMore();
 
-      await userEvent.click(
-        screen.getByRole('menuitem', { name: 'Drop show' }),
-      );
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Drop show' }));
       await waitNegativeClaim();
 
       expect(writes).toEqual([]);
@@ -1153,9 +1118,7 @@ describe('component: ActionColumn', () => {
       await applyField(DROP_PROMPT, '2026-01-15T12:00');
 
       await waitFor(() => expect(writes).toEqual([DROP_WRITE]));
-      await waitFor(() =>
-        expect(bodies).toEqual([dropBody(SILO.id, '2026-01-15T12:00:00.000Z')])
-      );
+      await waitFor(() => expect(bodies).toEqual([dropBody(SILO.id, '2026-01-15T12:00:00.000Z')]));
     });
 
     it('should write only once Restore show is confirmed', async () => {
@@ -1201,9 +1164,7 @@ describe('component: ActionColumn', () => {
       const saving = holdPost(DROP_URL);
       await renderKnown(PARTLY_WATCHED);
       await openMore();
-      await userEvent.click(
-        screen.getByRole('menuitem', { name: 'Drop show' }),
-      );
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Drop show' }));
       await applyField(DROP_PROMPT);
       await saving.requested;
       await bodyUnlocked();
@@ -1232,18 +1193,14 @@ describe('component: ActionColumn', () => {
       await answerDialog('Remove from history?', 'Remove from History');
       await saving.requested;
 
-      await waitFor(() =>
-        expect(screen.queryByRole('button', { name: MORE })).toBeNull()
-      );
+      await waitFor(() => expect(screen.queryByRole('button', { name: MORE })).toBeNull());
     });
 
     it('should open from its trigger once the drop has saved', async () => {
       const bodies = recordBodies(DROP_URL, { status: 201 });
       await renderKnown(PARTLY_WATCHED);
       await openMore();
-      await userEvent.click(
-        screen.getByRole('menuitem', { name: 'Drop show' }),
-      );
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Drop show' }));
       await applyField(DROP_PROMPT);
       await waitFor(() => expect(bodies).toHaveLength(1));
       await bodyUnlocked();
@@ -1286,12 +1243,9 @@ describe('component: ActionColumn', () => {
           await userEvent.keyboard('{Enter}');
           await answerDialog('Restore this show?', 'Yes, restore it!');
 
+          await waitFor(() => expect(screen.queryByRole('button', { name: MORE })).toBeNull());
           await waitFor(() =>
-            expect(screen.queryByRole('button', { name: MORE })).toBeNull()
-          );
-          await waitFor(() =>
-            expect(screen.getByRole('button', { name: 'Add another play' }))
-              .toHaveFocus()
+            expect(screen.getByRole('button', { name: 'Add another play' })).toHaveFocus(),
           );
         },
       );
@@ -1307,14 +1261,10 @@ describe('component: ActionColumn', () => {
         await settledMain(accepted.container, 0);
 
         await userEvent.click(await moreOf(declined.container));
-        await userEvent.click(
-          await screen.findByRole('menuitem', { name: 'Restore show' }),
-        );
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Restore show' }));
         await answerDialog('Restore this show?', 'No');
         await userEvent.click(await moreOf(accepted.container));
-        await userEvent.click(
-          await screen.findByRole('menuitem', { name: 'Restore show' }),
-        );
+        await userEvent.click(await screen.findByRole('menuitem', { name: 'Restore show' }));
         await answerDialog('Restore this show?', 'Yes, restore it!');
 
         const addOf = (container: HTMLElement) =>
@@ -1378,9 +1328,7 @@ describe('component: ActionColumn', () => {
 
         await userEvent.click(main);
 
-        expect(
-          await screen.findByRole('dialog', { name: WATCH_REMAINING_PROMPT }),
-        ).toBeVisible();
+        expect(await screen.findByRole('dialog', { name: WATCH_REMAINING_PROMPT })).toBeVisible();
       },
     );
 
@@ -1438,8 +1386,7 @@ describe('component: ActionColumn', () => {
 
       await userEvent.click(main);
 
-      expect(await screen.findByRole('dialog', { name: REMOVE_PROMPT }))
-        .toBeVisible();
+      expect(await screen.findByRole('dialog', { name: REMOVE_PROMPT })).toBeVisible();
     });
 
     it('should offer no favourite on a season', async () => {
@@ -1450,10 +1397,7 @@ describe('component: ActionColumn', () => {
       await settledMain(container, 0);
       await waitForLateRequests();
 
-      expect(readButtons(container).map(({ label }) => label)).toEqual([
-        '1 play',
-        'In watchlist',
-      ]);
+      expect(readButtons(container).map(({ label }) => label)).toEqual(['1 play', 'In watchlist']);
     });
   });
 
@@ -1492,9 +1436,7 @@ describe('component: ActionColumn', () => {
       const menu = await screen.findByRole('menu', {
         name: 'When did you watch this?',
       });
-      await userEvent.click(
-        within(menu).getByRole('menuitem', { name: 'Just now' }),
-      );
+      await userEvent.click(within(menu).getByRole('menuitem', { name: 'Just now' }));
       await bodyUnlocked();
       await waitFor(() => {
         expect(mainOf(container, 0)).toHaveAttribute('aria-busy', 'false');
@@ -1515,9 +1457,7 @@ describe('component: ActionColumn', () => {
   describe('Other date on the add icon', () => {
     const openOtherDate = async () => {
       await userEvent.click(await settledSide('Add another play'));
-      await userEvent.click(
-        await screen.findByRole('menuitem', { name: 'Other date' }),
-      );
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Other date' }));
     };
 
     it("should post a movie's Play at the date applied, and return to the icon", async () => {
@@ -1531,16 +1471,19 @@ describe('component: ActionColumn', () => {
       await applyField(WATCH_PROMPT, '2026-01-15T12:00');
 
       await waitFor(() =>
-        expect(bodies).toEqual([{
-          movies: [{
-            ids: { trakt: HERETIC_ACTIONS_TARGET.id },
-            watched_at: '2026-01-15T12:00:00.000Z',
-          }],
-        }])
+        expect(bodies).toEqual([
+          {
+            movies: [
+              {
+                ids: { trakt: HERETIC_ACTIONS_TARGET.id },
+                watched_at: '2026-01-15T12:00:00.000Z',
+              },
+            ],
+          },
+        ]),
       );
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Add another play' }))
-          .toHaveFocus()
+        expect(screen.getByRole('button', { name: 'Add another play' })).toHaveFocus(),
       );
     });
 
@@ -1556,12 +1499,16 @@ describe('component: ActionColumn', () => {
       await answerDialog('Mark as watched?', 'Mark as Watched');
 
       await waitFor(() =>
-        expect(bodies).toEqual([{
-          shows: [{
-            ids: { trakt: SILO.id },
-            watched_at: '2026-01-15T12:00:00.000Z',
-          }],
-        }])
+        expect(bodies).toEqual([
+          {
+            shows: [
+              {
+                ids: { trakt: SILO.id },
+                watched_at: '2026-01-15T12:00:00.000Z',
+              },
+            ],
+          },
+        ]),
       );
     });
 
@@ -1578,8 +1525,7 @@ describe('component: ActionColumn', () => {
       await waitNegativeClaim();
 
       expect(writes).toEqual([]);
-      expect(screen.getByRole('button', { name: 'Add another play' }))
-        .toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Add another play' })).toHaveFocus();
     });
   });
 
@@ -1597,27 +1543,21 @@ describe('component: ActionColumn', () => {
         label: '37% watched',
         underInfo: '3 / 8 eps — 10 plays',
       },
-    ])(
-      'should keep the fill, main line and bar of $name',
-      async ({ target, label, underInfo }) => {
-        const { container, hooks: invalidate } = renderComponent(
-          ActionColumn,
-          {
-            props: { target, progress: progressOf(3, 8) },
-            factory: () => useInvalidator().invalidate,
-          },
-        );
-        await settledMain(container, 0);
-        await requestsLanded();
-        const shown = { label, underInfo, selected: true, bar: '37' };
-        expect(historyButton(container)).toEqual(shown);
+    ])('should keep the fill, main line and bar of $name', async ({ target, label, underInfo }) => {
+      const { container, hooks: invalidate } = renderComponent(ActionColumn, {
+        props: { target, progress: progressOf(3, 8) },
+        factory: () => useInvalidator().invalidate,
+      });
+      await settledMain(container, 0);
+      await requestsLanded();
+      const shown = { label, underInfo, selected: true, bar: '37' };
+      expect(historyButton(container)).toEqual(shown);
 
-        const settle = await holdHistoryRefetch({ invalidate, type: 'show' });
+      const settle = await holdHistoryRefetch({ invalidate, type: 'show' });
 
-        expect(historyButton(container)).toEqual(shown);
-        await settle();
-      },
-    );
+      expect(historyButton(container)).toEqual(shown);
+      await settle();
+    });
   });
 
   describe('the list menu', () => {
@@ -1627,8 +1567,7 @@ describe('component: ActionColumn', () => {
       const icon = await settledSide('Add to list');
       await userEvent.click(icon);
       await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Filter lists' }))
-          .toHaveFocus()
+        expect(screen.getByRole('button', { name: 'Filter lists' })).toHaveFocus(),
       );
       return icon;
     };
@@ -1639,18 +1578,16 @@ describe('component: ActionColumn', () => {
       });
       const icon = await settledSide('Add to list');
       placeMenuTrigger(icon, { left: 220, width: 30 });
-      placeElement(
-        assertDefined(watchlistMain(container).parentElement),
-        { left: 20, width: 230 },
-      );
+      placeElement(assertDefined(watchlistMain(container).parentElement), { left: 20, width: 230 });
 
       await openListMenu();
 
       const opened = assertDefined(menu());
       expect(opened).toBeVisible();
       await expectPanelLeft(opened, 20);
-      expect(opened.style.getPropertyValue('--popover-width'))
-        .toBe('var(--bits-popover-anchor-width)');
+      expect(opened.style.getPropertyValue('--popover-width')).toBe(
+        'var(--bits-popover-anchor-width)',
+      );
     });
 
     it('should close on Escape and focus the side icon', async () => {
@@ -1677,9 +1614,7 @@ describe('component: ActionColumn', () => {
       expect(main).toHaveFocus();
       expect(writes).toEqual([]);
       await userEvent.click(main);
-      await waitFor(() =>
-        expect(writes).toEqual(['POST /sync/watchlist/remove'])
-      );
+      await waitFor(() => expect(writes).toEqual(['POST /sync/watchlist/remove']));
     });
   });
 
@@ -1705,8 +1640,9 @@ describe('component: ActionColumn', () => {
         props: { target: MATRIX_ACTIONS_TARGET },
       });
       await waitFor(() =>
-        expect(mainOf(container, 2))
-          .toHaveAccessibleName(`Add to Favorites, ${WATCH_FIRST_TO_FAVORITE}`)
+        expect(mainOf(container, 2)).toHaveAccessibleName(
+          `Add to Favorites, ${WATCH_FIRST_TO_FAVORITE}`,
+        ),
       );
 
       await userEvent.click(mainOf(container, 2));
@@ -1717,9 +1653,7 @@ describe('component: ActionColumn', () => {
       expect(mainOf(container, 2)).toHaveAttribute('aria-disabled', 'true');
       expect(mainOf(container, 2).parentElement).toHaveClass('is-blocked');
       await waitFor(() =>
-        expect(mainOf(container, 2)).toHaveAccessibleDescription(
-          WATCH_FIRST_TO_FAVORITE,
-        )
+        expect(mainOf(container, 2)).toHaveAccessibleDescription(WATCH_FIRST_TO_FAVORITE),
       );
     });
 
@@ -1779,9 +1713,7 @@ describe('component: ActionColumn', () => {
           factory: () => useInvalidator().invalidate,
         });
         const blockedName = `Add to Favorites, ${WATCH_FIRST_TO_FAVORITE}`;
-        await waitFor(() =>
-          expect(mainOf(container, 2)).toHaveAccessibleName(blockedName)
-        );
+        await waitFor(() => expect(mainOf(container, 2)).toHaveAccessibleName(blockedName));
 
         await refetch({ invalidate, type: 'movie' });
 

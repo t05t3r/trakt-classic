@@ -4,8 +4,7 @@
   import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import type { NeighbourLinksProps } from './NeighbourLinksProps.ts';
 
-  const { previous, next, previousLabel, nextLabel }: NeighbourLinksProps =
-    $props();
+  const { previous, next, previousLabel, nextLabel }: NeighbourLinksProps = $props();
 
   // The chevrons' ink at the 1.25 chrome stroke, so each svg's box is its glyph's box.
   const GLYPH_BOX = '8.375 5.375 7.25 13.25';

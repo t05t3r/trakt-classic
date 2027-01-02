@@ -40,9 +40,7 @@ describe('createFlyoutRetention', () => {
 
     hide();
 
-    expect(claim).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ region: container }),
-    );
+    expect(claim).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ region: container }));
   });
 
   it('should keep the control whose open menu took the focus into its portal', async () => {
@@ -51,23 +49,17 @@ describe('createFlyoutRetention', () => {
 
     hide();
 
-    expect(claim).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ region: container }),
-    );
+    expect(claim).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ region: container }));
   });
 
   it('should keep the control whose open popover took the focus into its portal', async () => {
     const { container, claim, hide } = renderRegion({ isPopover: true });
     await openDialogByClick('Rate', 'Your rating');
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus());
 
     hide();
 
-    expect(claim).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ region: container }),
-    );
+    expect(claim).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ region: container }));
   });
 
   it('should claim nothing for a menu opened once the region is untracked', async () => {

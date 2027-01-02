@@ -45,17 +45,13 @@ type WholeItemsProps = {
 const MOVIE = itemOfType('movie');
 
 // A list's row `id`, a movie of an id of its own unless given one.
-const movie = (
-  id: number,
-  { movieId = 9000 + id, title = MOVIE.entry.title } = {},
-): ListItem => ({
+const movie = (id: number, { movieId = 9000 + id, title = MOVIE.entry.title } = {}): ListItem => ({
   ...MOVIE,
   id,
   key: `movie-${id}`,
   entry: { ...MOVIE.entry, id: movieId, title },
 });
-const watched = (id: number, title?: string) =>
-  movie(id, { movieId: HERETIC.id, title });
+const watched = (id: number, title?: string) => movie(id, { movieId: HERETIC.id, title });
 
 const ready = (data: ReadonlyArray<ListItem>): Items => ({
   kind: 'ready',
@@ -63,10 +59,7 @@ const ready = (data: ReadonlyArray<ListItem>): Items => ({
 });
 
 const wholeItems = pagedItemsOf(
-  (
-    { values: { items, term, page, hidden }, states, replacePage }:
-      WholeItemsProps,
-  ) =>
+  ({ values: { items, term, page, hidden }, states, replacePage }: WholeItemsProps) =>
     useWholeItems({
       items: valueObservable(items),
       matches: matchesItemTerm,
@@ -89,13 +82,7 @@ describe('store: useWholeItems', () => {
   ])(
     'should count what the Hide leaves over every page, on page $page of the view',
     async ({ page, shown }) => {
-      const items = ready([
-        watched(1),
-        movie(2),
-        watched(3),
-        movie(4),
-        movie(5),
-      ]);
+      const items = ready([watched(1), movie(2), watched(3), movie(4), movie(5)]);
       const { reading } = await renderStore(wholeItems({ items, page }).store);
 
       expect(await readyIdsOf(reading)).toEqual(shown);
@@ -104,11 +91,7 @@ describe('store: useWholeItems', () => {
         total: 2,
       });
       expect(await readingOf(reading, 'itemCount')).toBe(3);
-      expect(await readingOf(reading, 'entries')).toMatchObject([
-        { id: 2 },
-        { id: 4 },
-        { id: 5 },
-      ]);
+      expect(await readingOf(reading, 'entries')).toMatchObject([{ id: 2 }, { id: 4 }, { id: 5 }]);
     },
   );
 
@@ -192,34 +175,28 @@ describe('store: useWholeItems', () => {
     it.each([
       { page: 1, shown: [2, 3] },
       { page: 2, shown: [5, 6] },
-    ])(
-      'should page, count and cover the matches alone, on page $page',
-      async ({ page, shown }) => {
-        const { reading } = await renderStore(
-          wholeItems({ items: ready(LAMB), term: 'lamb', hidden: {}, page })
-            .store,
-        );
+    ])('should page, count and cover the matches alone, on page $page', async ({ page, shown }) => {
+      const { reading } = await renderStore(
+        wholeItems({ items: ready(LAMB), term: 'lamb', hidden: {}, page }).store,
+      );
 
-        expect(await readyIdsOf(reading)).toEqual(shown);
-        expect(await readingOf(reading, 'pages')).toEqual({
-          current: page,
-          total: 2,
-        });
-        expect(await readingOf(reading, 'itemCount')).toBe(4);
-        expect(await readingOf(reading, 'entries')).toMatchObject([
-          { id: 2 },
-          { id: 3 },
-          { id: 5 },
-          { id: 6 },
-        ]);
-        expect(await readingOf(reading, 'cover')).toBe('/covers/2.jpg');
-      },
-    );
+      expect(await readyIdsOf(reading)).toEqual(shown);
+      expect(await readingOf(reading, 'pages')).toEqual({
+        current: page,
+        total: 2,
+      });
+      expect(await readingOf(reading, 'itemCount')).toBe(4);
+      expect(await readingOf(reading, 'entries')).toMatchObject([
+        { id: 2 },
+        { id: 3 },
+        { id: 5 },
+        { id: 6 },
+      ]);
+      expect(await readingOf(reading, 'cover')).toBe('/covers/2.jpg');
+    });
 
     it('should hide among the matches, the cover still the first match', async () => {
-      const { reading } = await renderStore(
-        wholeItems({ items: ready(LAMB), term: 'lamb' }).store,
-      );
+      const { reading } = await renderStore(wholeItems({ items: ready(LAMB), term: 'lamb' }).store);
 
       expect(await readyIdsOf(reading)).toEqual([3, 5]);
       expect(await readingOf(reading, 'itemCount')).toBe(3);
@@ -227,9 +204,7 @@ describe('store: useWholeItems', () => {
     });
 
     it('should read no match as empty, not as emptied by the Hide', async () => {
-      const { reading } = await renderStore(
-        wholeItems({ items: ready(LAMB), term: 'silo' }).store,
-      );
+      const { reading } = await renderStore(wholeItems({ items: ready(LAMB), term: 'silo' }).store);
       const readings = collectStates(reading);
 
       await nextOf(statusOf(reading), 'empty');
@@ -365,10 +340,7 @@ describe('store: useWholeItems', () => {
 
     it('should replace a page past the last once, while the store is held', async () => {
       const history = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      const { store, replacePage } = wholeItems(
-        { items, hidden: {}, page: 9 },
-        FADES_WATCHED,
-      );
+      const { store, replacePage } = wholeItems({ items, hidden: {}, page: 9 }, FADES_WATCHED);
       const { reading } = await renderStore(store);
       collectStates(reading);
 
@@ -382,19 +354,23 @@ describe('store: useWholeItems', () => {
   it('should fade by the live states, but hide only by the Hide it was built with', async () => {
     const items = ready([movie(1), movie(2), movie(3)]);
     const { states, statuses, waitForLateRequests } = await renderWatchedChange(
-      (values: Parameters<typeof wholeItems>[0], live) =>
-        wholeItems({ items, ...values }, live),
+      (values: Parameters<typeof wholeItems>[0], live) => wholeItems({ items, ...values }, live),
     );
     const fadesOf = (status: (typeof statuses)[number] | undefined) =>
-      status?.kind === 'ready' &&
-      status.data.map(({ entry, isFaded }) => [entry.id, isFaded]);
+      status?.kind === 'ready' && status.data.map(({ entry, isFaded }) => [entry.id, isFaded]);
 
     states.next({ watched: 'hide', released: 'hide' });
     await waitForLateRequests();
-    expect(fadesOf(statuses.at(-1))).toEqual([[1, false], [2, false]]);
+    expect(fadesOf(statuses.at(-1))).toEqual([
+      [1, false],
+      [2, false],
+    ]);
 
     states.next({ watched: 'hide', released: 'fade' });
     await waitForLateRequests();
-    expect(fadesOf(statuses.at(-1))).toEqual([[1, true], [2, true]]);
+    expect(fadesOf(statuses.at(-1))).toEqual([
+      [1, true],
+      [2, true],
+    ]);
   });
 });

@@ -1,8 +1,5 @@
 import { createQueryClient } from '#lib/features/query/createQueryClient.ts';
-import {
-  type MockRequestEvent,
-  mockRequestEvent,
-} from '#test/beds/request/mockRequestEvent.ts';
+import { type MockRequestEvent, mockRequestEvent } from '#test/beds/request/mockRequestEvent.ts';
 
 type MockLoadEventProps<E> = {
   load: (event: E) => unknown;
@@ -12,9 +9,12 @@ type MockLoadEventProps<E> = {
   routeId?: string;
 };
 
-export function mockLoadEvent<E>(
-  { load, params, url = 'http://localhost', routeId }: MockLoadEventProps<E>,
-) {
+export function mockLoadEvent<E>({
+  load,
+  params,
+  url = 'http://localhost',
+  routeId,
+}: MockLoadEventProps<E>) {
   const queryClient = createQueryClient({ retryDelay: 0 });
   const event = {
     ...mockRequestEvent({ url }),

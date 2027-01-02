@@ -10,8 +10,7 @@
   import { setOptionsPanel } from './_internal/optionsPanelContext.ts';
   import type { OptionsRowProps } from './OptionsRowProps.ts';
 
-  const { foldAt, escapeScope, start, pinned, stats, options, end }:
-    OptionsRowProps = $props();
+  const { foldAt, escapeScope, start, pinned, stats, options, end }: OptionsRowProps = $props();
 
   // Every caller passes a constant, so one query serves the row's whole life.
   // svelte-ignore state_referenced_locally
@@ -57,8 +56,7 @@
   // Untracked, so a control's effect that reports does not rerun on the list it joins.
   const report = (read: () => boolean) => {
     untrack(() => (reports = [...reports, read]));
-    return () =>
-      untrack(() => (reports = reports.filter((entry) => entry !== read)));
+    return () => untrack(() => (reports = reports.filter((entry) => entry !== read)));
   };
 
   const retention = createFlyoutRetention();
@@ -98,10 +96,7 @@
 {/snippet}
 
 <div
-  class={[
-    'trakt-options-row',
-    { 'has-start': hasStartBlock, 'is-folded': $isFolded },
-  ]}
+  class={['trakt-options-row', { 'has-start': hasStartBlock, 'is-folded': $isFolded }]}
   bind:this={row}
   {@attach retention.track}
   {@attach open && closeOnEscape}
@@ -182,9 +177,7 @@
       display: flex;
       align-items: center;
       // With the row's gap, as far from what follows as the stats are apart.
-      margin-inline-end: calc(
-        var(--toolbar-stat-gap) - var(--options-row-gap)
-      );
+      margin-inline-end: calc(var(--toolbar-stat-gap) - var(--options-row-gap));
     }
 
     // Without a start, the stats and whatever follows them sit at the row's end.

@@ -15,9 +15,7 @@
 
   const { status, origin, urlOf }: PeopleBlockProps = $props();
 
-  const { pick, select } = usePeoplePick(() =>
-    status.kind === 'ready' ? status.data : undefined
-  );
+  const { pick, select } = usePeoplePick(() => (status.kind === 'ready' ? status.data : undefined));
 </script>
 
 <div class="trakt-people-block">
@@ -50,11 +48,7 @@
         {:else}
           <!-- Keyed, so a pick starts at its first card. -->
           {#key shown.value}
-            <ul
-              class="people-row"
-              role="list"
-              aria-label="{menu.prefix} {shown.label}"
-            >
+            <ul class="people-row" role="list" aria-label="{menu.prefix} {shown.label}">
               {#each shown.members.slice(0, ROW_PEOPLE) as person (person.key)}
                 <li class="people-cell"><PersonCard {person} {from} /></li>
               {/each}
@@ -107,13 +101,8 @@
     .people-cell {
       flex: 0 0
         calc(
-          (
-              100% + var(--people-bleed) - round(
-                  down,
-                  var(--people-across),
-                  1
-                ) * var(--people-gap)
-            ) / var(--people-across)
+          (100% + var(--people-bleed) - round(down, var(--people-across), 1) * var(--people-gap)) /
+            var(--people-across)
         );
       min-width: var(--ni-0);
     }

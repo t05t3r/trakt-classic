@@ -9,10 +9,7 @@ const DAYS_INDEX: Record<string, number> = {
 };
 import { getIntlLocale } from '#lib/features/i18n/getIntlLocale.ts';
 import { time } from '#lib/utils/timing/time.ts';
-import type {
-  AvailableLanguage,
-  AvailableLocale,
-} from '#lib/features/i18n/index.ts';
+import type { AvailableLanguage, AvailableLocale } from '#lib/features/i18n/index.ts';
 
 type ToHumanDayTimeProps = {
   day: string;
@@ -27,9 +24,7 @@ type ToHumanDayTimeProps = {
  * This ensures timezone offset calculations reflect the current DST state.
  */
 function recentSunday(now: Date): number {
-  const date = new Date(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
-  );
+  const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
   date.setUTCDate(date.getUTCDate() - date.getUTCDay());
   return date.getTime();
 }
@@ -55,10 +50,7 @@ function toZoneFormatter(timeZone: string): Intl.DateTimeFormat | undefined {
  * Returns the zone's offset from UTC at the moment; its wall clock is read as a
  * full date, since it can fall in another month or year than the moment's.
  */
-function toZoneOffsetMs(
-  momentMs: number,
-  timeZone: string,
-): number | undefined {
+function toZoneOffsetMs(momentMs: number, timeZone: string): number | undefined {
   const parts = toZoneFormatter(timeZone)?.formatToParts(new Date(momentMs));
   if (!parts) return;
 
@@ -115,19 +107,14 @@ export function toHumanDayTime({
 
   const utcDate = new Date(refUtcMs - offsetMs);
 
-  const dayStr = new Intl.DateTimeFormat(
-    getIntlLocale(locale),
-    { weekday: 'long' },
-  )
-    .format(utcDate);
-  const timeStr = new Intl.DateTimeFormat(
-    getIntlLocale(locale),
-    {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    },
-  ).format(utcDate);
+  const dayStr = new Intl.DateTimeFormat(getIntlLocale(locale), { weekday: 'long' }).format(
+    utcDate,
+  );
+  const timeStr = new Intl.DateTimeFormat(getIntlLocale(locale), {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(utcDate);
 
   return { day: dayStr, time: timeStr };
 }

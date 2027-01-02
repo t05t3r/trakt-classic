@@ -9,11 +9,9 @@ import {
 
 export const WELL_KNOWN_MEDIA_QUERY = {
   mobile: `(max-width: ${breakpointMobile})`,
-  tabletSmall:
-    `(min-width: ${breakpointTabletSmMin}) and (max-width: ${breakpointTabletSmMax})`,
+  tabletSmall: `(min-width: ${breakpointTabletSmMin}) and (max-width: ${breakpointTabletSmMax})`,
   tabletSmallAndBelow: `(max-width: ${breakpointTabletSmMax})`,
-  tabletLarge:
-    `(min-width: ${breakpointTabletLgMin}) and (max-width: ${breakpointTabletLgMax})`,
+  tabletLarge: `(min-width: ${breakpointTabletLgMin}) and (max-width: ${breakpointTabletLgMax})`,
   desktop: `(min-width: ${breakpointDesktop})`,
   mouse: '(hover: hover) and (pointer: fine)',
   touch: '(hover: none) and (pointer: coarse)',

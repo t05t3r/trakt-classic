@@ -30,13 +30,11 @@ const EPISODE: FanartCardMedia = {
 const EPISODE_HREF = '/shows/widow-s-bay/seasons/1/episodes/5';
 
 const image = createRawSnippet(() => ({
-  render: () =>
-    '<img src="/img/fanart.jpg" alt="&quot;The Batman&quot; fanart">',
+  render: () => '<img src="/img/fanart.jpg" alt="&quot;The Batman&quot; fanart">',
 }));
 
 const episodeImage = createRawSnippet(() => ({
-  render: () =>
-    '<img src="/img/screenshot.jpg" alt="Widow&#39;s Bay 1x05 screenshot">',
+  render: () => '<img src="/img/screenshot.jpg" alt="Widow&#39;s Bay 1x05 screenshot">',
 }));
 
 // A placeholder hidden from assistive technology, as a missing image renders.
@@ -88,9 +86,7 @@ describe('component: FanartCard', () => {
       });
 
       expect(root).toHaveClass('is-dropped');
-      expect(artLink()).toContainElement(
-        screen.getByRole('img', { name: /^Dropped on/ }),
-      );
+      expect(artLink()).toContainElement(screen.getByRole('img', { name: /^Dropped on/ }));
     });
 
     it('should leave a card without a drop date unmarked and unbadged', () => {
@@ -107,9 +103,7 @@ describe('component: FanartCard', () => {
         droppedAt: DROPPED_AT,
       });
 
-      expect(artLink()).toHaveAccessibleName(
-        'Slow Horses Dropped on 1 Feb 2024 12:00',
-      );
+      expect(artLink()).toHaveAccessibleName('Slow Horses Dropped on 1 Feb 2024 12:00');
     });
 
     it('should name the art link of a card that is not dropped by its title alone', () => {
@@ -129,14 +123,9 @@ describe('component: FanartCard', () => {
       const title = screen.getByRole('heading', { level: 3 });
       expect(title).toHaveTextContent('The Batman 2022');
       // The part a hover underlines.
-      expect(title.querySelector('.title-name')).toHaveTextContent(
-        /^The Batman$/,
-      );
+      expect(title.querySelector('.title-name')).toHaveTextContent(/^The Batman$/);
       expect(title.querySelector('.year')).toHaveTextContent('2022');
-      expect(title.querySelector('a')).toHaveAttribute(
-        'href',
-        '/movies/the-batman-2022',
-      );
+      expect(title.querySelector('a')).toHaveAttribute('href', '/movies/the-batman-2022');
       expect(showLineOf(root)).toBeNull();
     });
 
@@ -160,26 +149,21 @@ describe('component: FanartCard', () => {
       expect(showLineOf(root)).toHaveTextContent("Widow's Bay");
     });
 
-    it.each(
-      [
-        ['without a logo', {}],
-        ['under a logo, which hides the show line', { variant: 'logo', logo }],
-      ] as const,
-    )(
-      "should name an episode's heading by its show and the episode, %s",
-      (_, props) => {
-        renderCard({
-          media: EPISODE,
-          href: EPISODE_HREF,
-          showHref: '/shows/widow-s-bay',
-          ...props,
-        });
+    it.each([
+      ['without a logo', {}],
+      ['under a logo, which hides the show line', { variant: 'logo', logo }],
+    ] as const)("should name an episode's heading by its show and the episode, %s", (_, props) => {
+      renderCard({
+        media: EPISODE,
+        href: EPISODE_HREF,
+        showHref: '/shows/widow-s-bay',
+        ...props,
+      });
 
-        expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
-          "Widow's Bay 1x05 What to Expect on Your Trip",
-        );
-      },
-    );
+      expect(screen.getByRole('heading', { level: 3 })).toHaveAccessibleName(
+        "Widow's Bay 1x05 What to Expect on Your Trip",
+      );
+    });
 
     it("should link an episode's show name to the show", () => {
       const { root } = renderCard({
@@ -188,10 +172,7 @@ describe('component: FanartCard', () => {
         showHref: '/shows/widow-s-bay',
       });
 
-      expect(showLineOf(root)?.querySelector('a')).toHaveAttribute(
-        'href',
-        '/shows/widow-s-bay',
-      );
+      expect(showLineOf(root)?.querySelector('a')).toHaveAttribute('href', '/shows/widow-s-bay');
     });
 
     it("should keep an episode's show line out of the outline, the title its one heading", () => {
@@ -202,9 +183,7 @@ describe('component: FanartCard', () => {
       });
 
       expect(showLineOf(root)).toHaveTextContent("Widow's Bay");
-      expect(screen.getAllByRole('heading')).toEqual([
-        screen.getByRole('heading', { level: 3 }),
-      ]);
+      expect(screen.getAllByRole('heading')).toEqual([screen.getByRole('heading', { level: 3 })]);
     });
 
     it("should leave an episode's show name unlinked without a show link", () => {
@@ -245,14 +224,9 @@ describe('component: FanartCard', () => {
       const title = screen.getByRole('heading', { level: 3 });
       expect(title).toHaveTextContent('I Will Find You 2026');
       expect(title.querySelector('.year')).toHaveTextContent('2026');
-      expect(title.querySelector('a')).toHaveAttribute(
-        'href',
-        '/shows/i-will-find-you',
-      );
+      expect(title.querySelector('a')).toHaveAttribute('href', '/shows/i-will-find-you');
       expect(showLineOf(root)).toBeNull();
-      expect(await hoverTooltipLines(fanart, artLink())).toEqual([
-        'I Will Find You (2026)',
-      ]);
+      expect(await hoverTooltipLines(fanart, artLink())).toEqual(['I Will Find You (2026)']);
     });
 
     it('should title a show without a year by its name alone', () => {
@@ -285,34 +259,17 @@ describe('component: FanartCard', () => {
 
       const show = showLineOf(root);
       expect(show).toHaveTextContent("Widow's Bay");
-      expect(screen.getByRole('heading', { level: 3 }).firstElementChild)
-        .toBe(show);
+      expect(screen.getByRole('heading', { level: 3 }).firstElementChild).toBe(show);
       expect(root).toHaveAttribute('data-show-line', 'phone');
     });
   });
 
   describe('tooltip', () => {
     it.each<[string, FanartCardMedia, ReadonlyArray<string>]>([
-      [
-        'movie',
-        { type: 'movie', title: 'The Batman', year: 2022 },
-        ['The Batman (2022)'],
-      ],
-      [
-        'movie without a year',
-        { type: 'movie', title: 'The Batman' },
-        ['The Batman'],
-      ],
-      [
-        'show',
-        { type: 'show', title: 'Slow Horses', year: 2022 },
-        ['Slow Horses (2022)'],
-      ],
-      [
-        'show without a year',
-        { type: 'show', title: 'Slow Horses' },
-        ['Slow Horses'],
-      ],
+      ['movie', { type: 'movie', title: 'The Batman', year: 2022 }, ['The Batman (2022)']],
+      ['movie without a year', { type: 'movie', title: 'The Batman' }, ['The Batman']],
+      ['show', { type: 'show', title: 'Slow Horses', year: 2022 }, ['Slow Horses (2022)']],
+      ['show without a year', { type: 'show', title: 'Slow Horses' }, ['Slow Horses']],
       [
         'episode',
         { ...EPISODE, showYear: 2026 },
@@ -331,8 +288,7 @@ describe('component: FanartCard', () => {
 
         expect(await hoverTooltipLines(fanart, artLink())).toEqual(tooltip);
         expect(fanart).not.toHaveAttribute('title');
-        expect(fanart.querySelector('a.fanart-link'))
-          .not.toHaveAttribute('title');
+        expect(fanart.querySelector('a.fanart-link')).not.toHaveAttribute('title');
       },
     );
 
@@ -343,9 +299,7 @@ describe('component: FanartCard', () => {
       await userEvent.tab();
 
       expect(artLink()).toHaveFocus();
-      await waitFor(() =>
-        expect(artLink()).toHaveAccessibleDescription('The Batman (2022)')
-      );
+      await waitFor(() => expect(artLink()).toHaveAccessibleDescription('The Batman (2022)'));
       expect(fanart).not.toHaveAttribute('aria-describedby');
     });
 
@@ -358,9 +312,7 @@ describe('component: FanartCard', () => {
         caption: dateButton,
       });
       await userEvent.tab();
-      await waitFor(() =>
-        expect(artLink()).toHaveAttribute('aria-describedby')
-      );
+      await waitFor(() => expect(artLink()).toHaveAttribute('aria-describedby'));
 
       const others = [
         screen.getByRole('button', { name: '6 Jul 2026' }),
@@ -382,25 +334,25 @@ describe('component: FanartCard', () => {
       renderCard();
 
       const title = screen.getByRole('heading', { level: 3 });
-      expect(within(title).getByRole('link', { name: 'The Batman 2022' }))
-        .toHaveAttribute('tabindex', '-1');
+      expect(within(title).getByRole('link', { name: 'The Batman 2022' })).toHaveAttribute(
+        'tabindex',
+        '-1',
+      );
     });
 
-    it.each([['has a name', image], ['has no name', placeholder]])(
-      "should name the art link by the card's title when its image %s",
-      (_, artImage) => {
-        renderCard({ image: artImage });
+    it.each([
+      ['has a name', image],
+      ['has no name', placeholder],
+    ])("should name the art link by the card's title when its image %s", (_, artImage) => {
+      renderCard({ image: artImage });
 
-        expect(artLink()).toHaveAccessibleName('The Batman');
-      },
-    );
+      expect(artLink()).toHaveAccessibleName('The Batman');
+    });
 
     it("should name an episode's art link by the episode's title", () => {
       renderCard({ media: EPISODE, href: EPISODE_HREF });
 
-      expect(artLink()).toHaveAccessibleName(
-        '1x05 What to Expect on Your Trip',
-      );
+      expect(artLink()).toHaveAccessibleName('1x05 What to Expect on Your Trip');
     });
   });
 
@@ -460,8 +412,7 @@ describe('component: FanartCard', () => {
       });
 
       expect(root).toHaveAttribute('data-variant', 'logo');
-      expect(artLink().querySelector('.media-logo img'))
-        .toHaveAttribute('src', LOGO_SRC);
+      expect(artLink().querySelector('.media-logo img')).toHaveAttribute('src', LOGO_SRC);
       const show = assertDefined(showLineOf(root));
       expect(show).toHaveTextContent("Widow's Bay");
       expect(show).toHaveClass('is-visually-hidden');
@@ -491,14 +442,12 @@ describe('component: FanartCard', () => {
       const { root } = renderCard({ actions: cardActions });
 
       expect(root.querySelector('.fanart-strip')).not.toBeNull();
-      expect(screen.queryByRole('button', { name: 'Mark as watched' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: 'Mark as watched' })).toBeNull();
 
       viewport.enter(root);
       await tick();
 
-      expect(screen.getByRole('button', { name: 'Mark as watched' }))
-        .toBeVisible();
+      expect(screen.getByRole('button', { name: 'Mark as watched' })).toBeVisible();
     });
   });
 });

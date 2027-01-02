@@ -44,36 +44,33 @@ describe('load: users layout', () => {
   });
 
   it("should pass the signed-in user's own slug", async () => {
-    await expect(load(eventFor(`/users/${SLUG}/lists`))).resolves
-      .toBeUndefined();
+    await expect(load(eventFor(`/users/${SLUG}/lists`))).resolves.toBeUndefined();
   });
 
   it("should pass another user's List", async () => {
-    await expect(load(eventFor(FOREIGN_LIST_PAGE_PATH))).resolves
-      .toBeUndefined();
+    await expect(load(eventFor(FOREIGN_LIST_PAGE_PATH))).resolves.toBeUndefined();
   });
 
   it("should raise a 404 for a List of a user outside the slug's charset", async () => {
     expect(
-      await httpErrorStatus(async () =>
-        load(eventFor(`/users/a%2Fb/lists/${FOREIGN_LIST.slug}`))
-      ),
+      await httpErrorStatus(async () => load(eventFor(`/users/a%2Fb/lists/${FOREIGN_LIST.slug}`))),
     ).toBe(404);
   });
 
   it.each(['collaborations', 'liked-lists', 'liked-lists/official'])(
     "should redirect me's %s to the signed-in user's slug",
     async (tab) => {
-      await expect(load(eventFor(`/users/me/${tab}`))).rejects
-        .toMatchObject({ status: 307, location: `/users/${SLUG}/${tab}` });
+      await expect(load(eventFor(`/users/me/${tab}`))).rejects.toMatchObject({
+        status: 307,
+        location: `/users/${SLUG}/${tab}`,
+      });
     },
   );
 
   it.each(['collaborations', 'liked-lists', 'liked-lists/official'])(
     "should pass the signed-in user's own %s",
     async (tab) => {
-      await expect(load(eventFor(`/users/${SLUG}/${tab}`))).resolves
-        .toBeUndefined();
+      await expect(load(eventFor(`/users/${SLUG}/${tab}`))).resolves.toBeUndefined();
     },
   );
 
@@ -89,9 +86,7 @@ describe('load: users layout', () => {
     'lists',
   ])("should raise a 404 for another user's %s", async (tab) => {
     expect(
-      await httpErrorStatus(async () =>
-        load(eventFor(`/users/${FOREIGN_LIST.user}/${tab}`))
-      ),
+      await httpErrorStatus(async () => load(eventFor(`/users/${FOREIGN_LIST.user}/${tab}`))),
     ).toBe(404);
   });
 });

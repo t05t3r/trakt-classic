@@ -54,7 +54,8 @@ describe('movieReleasesQuery', () => {
   });
 
   it('should keep its data fresh for 12 hours', () => {
-    expect(movieReleasesQuery({ slug: MovieHereticMappedMock.slug }).staleTime)
-      .toBe(time.hours(12));
+    expect(movieReleasesQuery({ slug: MovieHereticMappedMock.slug }).staleTime).toBe(
+      time.hours(12),
+    );
   });
 });

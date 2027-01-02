@@ -11,10 +11,7 @@ type Direction = 'past' | 'future';
 type Unit = 'minutes' | 'hours' | 'days' | 'months' | 'years';
 
 type MessageOptions = { locale: Locale };
-type Message = (
-  inputs: Record<string, never>,
-  options: MessageOptions,
-) => string;
+type Message = (inputs: Record<string, never>, options: MessageOptions) => string;
 
 type PluralMessages = {
   one: Message;
@@ -40,9 +37,7 @@ const SECONDS_MESSAGES: Readonly<Record<Direction, Message>> = {
   future: m.text_relative_time_future_seconds,
 };
 
-const UNIT_MESSAGES: Readonly<
-  Record<Direction, Readonly<Record<Unit, PluralMessages>>>
-> = {
+const UNIT_MESSAGES: Readonly<Record<Direction, Readonly<Record<Unit, PluralMessages>>>> = {
   past: {
     minutes: {
       one: m.text_relative_time_past_minutes_one,
@@ -116,13 +111,9 @@ export function toRelativeHumanTime(
   }
 
   const counts = toRoundedUnits(distance);
-  const [unit] =
-    UNIT_LIMITS.find(([candidate, limit]) => counts[candidate] < limit) ??
-      ['years'];
+  const [unit] = UNIT_LIMITS.find(([candidate, limit]) => counts[candidate] < limit) ?? ['years'];
   const count = counts[unit];
   const messages = UNIT_MESSAGES[direction][unit];
 
-  return count <= 1
-    ? messages.one({}, { locale })
-    : messages.other({ count }, { locale });
+  return count <= 1 ? messages.one({}, { locale }) : messages.other({ count }, { locale });
 }

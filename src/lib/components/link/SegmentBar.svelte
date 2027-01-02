@@ -1,13 +1,7 @@
 <script lang="ts">
   import type { SegmentBarProps } from './SegmentBarProps.ts';
 
-  const {
-    label,
-    current,
-    currentAs = 'page',
-    links,
-    end,
-  }: SegmentBarProps = $props();
+  const { label, current, currentAs = 'page', links, end }: SegmentBarProps = $props();
 </script>
 
 <div class="trakt-segment-bar no-wrap">
@@ -22,10 +16,9 @@
           <span class="segment-slash" aria-hidden="true">/</span>
         {/if}
         {#if link.href}
-          <a
-            class={['segment-part segment-link', { ellipsis: index === 0 }]}
-            href={link.href}
-          >{link.label}</a>
+          <a class={['segment-part segment-link', { ellipsis: index === 0 }]} href={link.href}>
+            {link.label}
+          </a>
         {:else}
           <span class={['segment-part', { ellipsis: index === 0 }]}>{link.label}</span>
         {/if}
@@ -68,8 +61,7 @@
       font-weight: var(--font-weight-heading-heavy);
 
       & + .segment-part {
-        border-inline-start: var(--border-thickness-xxs) solid
-          var(--color-segment-bar-divider);
+        border-inline-start: var(--border-thickness-xxs) solid var(--color-segment-bar-divider);
       }
     }
 

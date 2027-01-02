@@ -24,8 +24,7 @@ const setLayout = fakeLayouts({
   phone: WELL_KNOWN_MEDIA_QUERY.mobile,
 });
 
-const renderSearch = () =>
-  renderComponent(NavbarSearch, { props: {}, factory: useSearchType });
+const renderSearch = () => renderComponent(NavbarSearch, { props: {}, factory: useSearchType });
 
 const trigger = () => screen.getByRole('button', { name: 'Search' });
 const panel = () => screen.queryByRole('dialog', { name: 'Search' });
@@ -97,9 +96,7 @@ describe('component: NavbarSearch', () => {
     const poster = screen.getByRole('link', { name: 'Poster' });
     await userEvent.keyboard('{Shift}');
     poster.focus();
-    await waitFor(() =>
-      expect(poster).toHaveAccessibleDescription('The poster')
-    );
+    await waitFor(() => expect(poster).toHaveAccessibleDescription('The poster'));
 
     await userEvent.keyboard('/');
 
@@ -118,9 +115,7 @@ describe('component: NavbarSearch', () => {
     vi.advanceTimersByTime(150);
     vi.useRealTimers();
 
-    await waitFor(() =>
-      expect(poster).toHaveAccessibleDescription('The poster')
-    );
+    await waitFor(() => expect(poster).toHaveAccessibleDescription('The poster'));
     await waitFor(() => expect(field()).toHaveFocus());
   });
 
@@ -133,8 +128,7 @@ describe('component: NavbarSearch', () => {
   it('should leave a slash it ignores to the page', async () => {
     renderSearch();
 
-    expect(await fireEvent.keyDown(mountElement('input'), { key: '/' }))
-      .toBe(true);
+    expect(await fireEvent.keyDown(mountElement('input'), { key: '/' })).toBe(true);
     expect(panel()).not.toBeInTheDocument();
   });
 
@@ -151,16 +145,14 @@ describe('component: NavbarSearch', () => {
     renderSearch();
     await openPanel();
 
-    expect(await fireEvent.keyDown(field(), { key: '/', repeat: true }))
-      .toBe(false);
+    expect(await fireEvent.keyDown(field(), { key: '/', repeat: true })).toBe(false);
   });
 
   it('should let any other held key repeat in its field', async () => {
     renderSearch();
     await openPanel();
 
-    expect(await fireEvent.keyDown(field(), { key: '9', repeat: true }))
-      .toBe(true);
+    expect(await fireEvent.keyDown(field(), { key: '9', repeat: true })).toBe(true);
   });
 
   it('should let a held slash repeat in a field of the page', async () => {
@@ -217,13 +209,7 @@ describe('component: NavbarSearch', () => {
     await openPanel();
 
     expect(screen.getByRole('tablist', { name: 'Type' })).toBeInTheDocument();
-    expect(tabTexts()).toEqual([
-      'Shows & Movies',
-      'Shows',
-      'Movies',
-      'People',
-      'Lists',
-    ]);
+    expect(tabTexts()).toEqual(['Shows & Movies', 'Shows', 'Movies', 'People', 'Lists']);
   });
 
   it('should open on the type the app holds', async () => {

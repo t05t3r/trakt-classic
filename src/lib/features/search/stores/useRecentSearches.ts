@@ -18,9 +18,7 @@ const RecentSearchSchema = z.object({
 
 export type RecentSearch = z.infer<typeof RecentSearchSchema>;
 
-type UseRecentSearchesInstance = ReturnType<
-  typeof createUseRecentSearchesInstance
->;
+type UseRecentSearchesInstance = ReturnType<typeof createUseRecentSearchesInstance>;
 
 const readStoredSearches = (): ReadonlyArray<RecentSearch> =>
   parseJsonWith(
@@ -32,10 +30,7 @@ function createUseRecentSearchesInstance() {
   const recent = new BehaviorSubject(readStoredSearches());
 
   const store = (searches: ReadonlyArray<RecentSearch>) => {
-    safeLocalStorage.setItem(
-      RECENT_SEARCHES_STORAGE_KEY,
-      JSON.stringify(searches),
-    );
+    safeLocalStorage.setItem(RECENT_SEARCHES_STORAGE_KEY, JSON.stringify(searches));
     recent.next(searches);
   };
 
@@ -47,27 +42,22 @@ function createUseRecentSearchesInstance() {
       if (!term) return;
 
       store(
-        dedupe(
-          toRecentSearchKey,
-          [{ term, type: search.type }],
-          readStoredSearches(),
-        ).slice(0, RECENT_SEARCHES_LIMIT),
+        dedupe(toRecentSearchKey, [{ term, type: search.type }], readStoredSearches()).slice(
+          0,
+          RECENT_SEARCHES_LIMIT,
+        ),
       );
     },
     remove: (search: RecentSearch) =>
       store(
-        readStoredSearches()
-          .filter((other) =>
-            toRecentSearchKey(other) !== toRecentSearchKey(search)
-          ),
+        readStoredSearches().filter(
+          (other) => toRecentSearchKey(other) !== toRecentSearchKey(search),
+        ),
       ),
   };
 }
 
 // One instance per provider scope, so every caller below it sees each write.
 export function useRecentSearches(): UseRecentSearchesInstance {
-  return getOrCreateContext(
-    USE_RECENT_SEARCHES_CONTEXT_KEY,
-    createUseRecentSearchesInstance,
-  );
+  return getOrCreateContext(USE_RECENT_SEARCHES_CONTEXT_KEY, createUseRecentSearchesInstance);
 }

@@ -8,10 +8,12 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 describe('showSeasonEpisodesQuery', () => {
   it('should query season episodes for Silo (2023)', async () => {
-    const result = await readFetchedData(showSeasonEpisodesQuery({
-      slug: ShowSiloMappedMock.slug,
-      season: assertDefined(ShowSiloSeasonEpisodesResponseMock.at(0)).season,
-    }));
+    const result = await readFetchedData(
+      showSeasonEpisodesQuery({
+        slug: ShowSiloMappedMock.slug,
+        season: assertDefined(ShowSiloSeasonEpisodesResponseMock.at(0)).season,
+      }),
+    );
 
     expect(result).to.deep.equal(ShowSiloSeasonEpisodesMappedMock);
   });

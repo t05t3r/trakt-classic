@@ -4,8 +4,7 @@ import { ShowEntrySchema } from '#lib/requests/models/ShowEntry.ts';
 
 export const showRelatedQuery = defineRelatedQuery({
   key: 'showRelated',
-  route: ({ client, path, query }) =>
-    client.shows.related({ params: path, query }),
+  route: ({ client, path, query }) => client.shows.related({ params: path, query }),
   mapEntry: mapToShowEntry,
   entrySchema: ShowEntrySchema,
 });

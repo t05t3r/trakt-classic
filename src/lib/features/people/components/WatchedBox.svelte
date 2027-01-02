@@ -11,9 +11,7 @@
   const { figure }: { figure: WatchedFigure } = $props();
 
   const known = $derived(
-    figure.kind === 'ready'
-      ? { value: figure.watched, total: figure.total }
-      : undefined,
+    figure.kind === 'ready' ? { value: figure.watched, total: figure.total } : undefined,
   );
   const items = $derived.by(() => {
     if (known) {
@@ -28,10 +26,7 @@
 
 <div class="trakt-watched-box">
   <div
-    class={[
-      'watched-box',
-      { 'has-watched': known !== undefined && known.value > 0 },
-    ]}
+    class={['watched-box', { 'has-watched': known !== undefined && known.value > 0 }]}
     aria-busy={!known}
   >
     <span class="watched-box-glyph" aria-hidden="true">
@@ -58,11 +53,7 @@
   <!-- The box says the figure the bar draws. -->
   <div class="watched-box-bar" aria-hidden="true">
     {#if known}
-      <div
-        class="watched-box-fill"
-        style="--watched-share: {clampedShare(known)}"
-      >
-      </div>
+      <div class="watched-box-fill" style="--watched-share: {clampedShare(known)}"></div>
     {/if}
   </div>
 </div>

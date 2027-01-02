@@ -8,9 +8,7 @@ type RowRevealStepsProps = {
 };
 
 // Steps from the rows the grid opened, which can be fewer than the count set.
-export function rowRevealSteps(
-  { reveal, setRowCount }: RowRevealStepsProps,
-): LoadMoreSteps {
+export function rowRevealSteps({ reveal, setRowCount }: RowRevealStepsProps): LoadMoreSteps {
   return {
     showLess: reveal.showLess,
     showMore: reveal.showMore,

@@ -8,7 +8,10 @@
   import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import RelatedCard from './RelatedCard.svelte';
 
-  const { title, status }: {
+  const {
+    title,
+    status,
+  }: {
     title: string;
     status: SectionStatus<ReadonlyArray<FavoritedInput>>;
   } = $props();
@@ -16,8 +19,7 @@
   // Classic shows four of the six at tablet width.
   const TABLET_LIMIT = 4;
 
-  const mediaOf = (entry: FavoritedInput) =>
-    entry.type === 'movie' ? entry.movie : entry.show;
+  const mediaOf = (entry: FavoritedInput) => (entry.type === 'movie' ? entry.movie : entry.show);
 </script>
 
 {#snippet heading()}
@@ -27,10 +29,7 @@
 {#if status.kind !== 'empty'}
   <div class="trakt-related-block">
     <ContainerPage>
-      <SectionState
-        header={{ title: heading, spacing: 'wide' }}
-        {status}
-      >
+      <SectionState header={{ title: heading, spacing: 'wide' }} {status}>
         {#snippet children(entries)}
           <PosterGrid
             items={entries}

@@ -12,8 +12,10 @@ describe('toAllCommentsLink', () => {
     { count: 1_234, label: 'All 1,234 comments' },
     { count: 1, label: 'All 1 comment' },
   ])('should read $label for a total of $count', ({ count, label }) => {
-    expect(toAllCommentsLink(MOVIE_PATH, { kind: 'ready', data: count }))
-      .toEqual({ href: MOVIE_COMMENTS_PATH, label });
+    expect(toAllCommentsLink(MOVIE_PATH, { kind: 'ready', data: count })).toEqual({
+      href: MOVIE_COMMENTS_PATH,
+      label,
+    });
   });
 
   it.each([

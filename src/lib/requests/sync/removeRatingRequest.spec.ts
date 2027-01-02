@@ -4,7 +4,6 @@ import { removeRatingRequest } from './removeRatingRequest.ts';
 
 describeWriteRequest({
   name: 'removeRatingRequest',
-  request: (options) =>
-    removeRatingRequest({ body: MOVIE_IDS_BODY, ...options }),
+  request: (options) => removeRatingRequest({ body: MOVIE_IDS_BODY, ...options }),
   status: 200,
 });

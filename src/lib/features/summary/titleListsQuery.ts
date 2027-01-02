@@ -7,13 +7,15 @@ import { movieListsQuery } from '#lib/requests/queries/movies/movieListsQuery.ts
 import { showListsQuery } from '#lib/requests/queries/shows/showListsQuery.ts';
 import { showSeasonListsQuery } from '#lib/requests/queries/shows/showSeasonListsQuery.ts';
 
-type TitleListsQueryParams =
-  & { address: TitleAddress }
-  & Omit<NonNullable<Parameters<typeof movieListsQuery>[0]>, 'slug'>;
+type TitleListsQueryParams = { address: TitleAddress } & Omit<
+  NonNullable<Parameters<typeof movieListsQuery>[0]>,
+  'slug'
+>;
 
-export function titleListsQuery(
-  { address, ...read }: TitleListsQueryParams,
-): CreateQueryOptions<Paginatable<MediaListSummary>, Error> {
+export function titleListsQuery({
+  address,
+  ...read
+}: TitleListsQueryParams): CreateQueryOptions<Paginatable<MediaListSummary>, Error> {
   switch (address.type) {
     case 'movie':
       return movieListsQuery({ ...address, ...read });

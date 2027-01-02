@@ -16,9 +16,7 @@ describe('component: FilterField', () => {
     expect(field()).toHaveAttribute('type', 'text');
     expect(field()).toHaveAttribute('placeholder', 'Filter lists');
     expect(field()).toHaveValue('');
-    expect(glyphClasses(container)).toEqual([
-      expect.stringContaining('tabler-icon-search'),
-    ]);
+    expect(glyphClasses(container)).toEqual([expect.stringContaining('tabler-icon-search')]);
   });
 
   it('should bind its text and its input', async () => {

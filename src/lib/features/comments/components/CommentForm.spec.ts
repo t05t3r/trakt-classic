@@ -25,8 +25,7 @@ import type { Editor } from '@tiptap/core';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommentFormProps } from './_internal/CommentFormProps.ts';
 
-const HINT =
-  'Write at least 5 words, keep it respectful, and mark anything that spoils the story.';
+const HINT = 'Write at least 5 words, keep it respectful, and mark anything that spoils the story.';
 const NEW_ID = 9;
 
 const POST: CommentFormProps['target'] = {
@@ -47,9 +46,7 @@ const REPLY = {
   top: { id: REPLIED_COMMENT_ID, replyCount: 2 },
 } satisfies CommentFormProps['target'];
 
-const toEdit = (
-  comment: Partial<MediaComment> = {},
-): CommentFormProps['target'] => ({
+const toEdit = (comment: Partial<MediaComment> = {}): CommentFormProps['target'] => ({
   kind: 'edit',
   comment: {
     ...mediaComment({ id: REPLIED_COMMENT_ID, variant: 'own' }),
@@ -61,8 +58,7 @@ const toEdit = (
 const button = (name: string) => screen.getByRole('button', { name });
 const form = () => screen.queryByRole('form');
 // As a script or an extension may, past a blocked button.
-const requestSubmit = () =>
-  assertDefined(form()?.closest('form')).requestSubmit();
+const requestSubmit = () => assertDefined(form()?.closest('form')).requestSubmit();
 const press = (name: string) => userEvent.click(button(name));
 
 const waitForAnswering = (name: string) => waitForEnabled(button(name));
@@ -97,8 +93,7 @@ describe('component: CommentForm', () => {
       const { container } = await openForm();
 
       expect(form()).toHaveAccessibleName('Add your comment');
-      expect(screen.getByRole('heading', { level: 3 }))
-        .toHaveTextContent('Add your comment');
+      expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Add your comment');
       const field = screen.getByRole('textbox', { name: 'Your comment' });
       expect(field).toHaveAccessibleDescription(HINT);
       expect(field).toHaveTextContent('');
@@ -106,7 +101,7 @@ describe('component: CommentForm', () => {
         expect(avatarImage(container)).toHaveAttribute(
           'src',
           expect.stringContaining('users/41152/'),
-        )
+        ),
       );
     });
 
@@ -135,8 +130,7 @@ describe('component: CommentForm', () => {
       const { container, editor } = await openForm(REPLY);
 
       expect(form()).toHaveAccessibleName('Reply to User 3');
-      expect(screen.getByRole('heading', { level: 4 }))
-        .toHaveTextContent('Reply to User 3');
+      expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Reply to User 3');
       const field = screen.getByRole('textbox', { name: 'Your reply' });
       expect(field).toHaveAccessibleDescription(HINT);
       expect(editor.getText()).toBe('@user-3 ');
@@ -156,9 +150,7 @@ describe('component: CommentForm', () => {
       await sendComment();
 
       await waitFor(() => expect(form()).toBeNull());
-      expect(bodies).toEqual([
-        { comment: '@user-3 you are so right', spoiler: false },
-      ]);
+      expect(bodies).toEqual([{ comment: '@user-3 you are so right', spoiler: false }]);
       expect(screen.getByText(`Card ${NEW_ID} is new`)).toBeInTheDocument();
     });
 
@@ -169,9 +161,7 @@ describe('component: CommentForm', () => {
         comment: { ...replied, user },
       });
 
-      expect(form()).toHaveAccessibleName(
-        'Reply to Deleted user',
-      );
+      expect(form()).toHaveAccessibleName('Reply to Deleted user');
       expect(editor.getText()).toBe('');
     });
   });
@@ -181,10 +171,10 @@ describe('component: CommentForm', () => {
       const { container, editor } = await openForm(toEdit({ isSpoiler: true }));
 
       expect(form()).toHaveAccessibleName('Edit your comment');
-      expect(screen.getByRole('heading', { level: 4 }))
-        .toHaveTextContent('Edit your comment');
-      expect(screen.getByRole('textbox', { name: 'Your comment' }))
-        .toHaveAccessibleDescription(HINT);
+      expect(screen.getByRole('heading', { level: 4 })).toHaveTextContent('Edit your comment');
+      expect(screen.getByRole('textbox', { name: 'Your comment' })).toHaveAccessibleDescription(
+        HINT,
+      );
       expect(editor.getText()).toBe('A slow and clever little film');
       expect(button('Spoilers')).toHaveAttribute('aria-pressed', 'true');
       expect(avatarImage(container)).toBeNull();
@@ -237,12 +227,9 @@ describe('component: CommentForm', () => {
 
     it('should keep the GIF and ask for no words beside it', async () => {
       const bodies = recordEdits();
-      const { container, editor } = await openForm(
-        toEdit({ gif: GIF_URL, comment: 'Ha!' }),
-      );
+      const { container, editor } = await openForm(toEdit({ gif: GIF_URL, comment: 'Ha!' }));
       expect(screen.getByRole('textbox')).toHaveAccessibleDescription(GIF_HINT);
-      expect(container.querySelector(`img[src="${GIF_URL}"]`))
-        .toBeInTheDocument();
+      expect(container.querySelector(`img[src="${GIF_URL}"]`)).toBeInTheDocument();
       expect(container).not.toHaveTextContent(/\d words/);
       expect(button('Save')).toHaveAttribute('aria-disabled', 'true');
 
@@ -250,9 +237,7 @@ describe('component: CommentForm', () => {
       await sendComment('Save');
 
       await waitFor(() =>
-        expect(bodies).toEqual([
-          { comment: '', spoiler: false, gif: { url: GIF_URL } },
-        ])
+        expect(bodies).toEqual([{ comment: '', spoiler: false, gif: { url: GIF_URL } }]),
       );
     });
   });
@@ -269,9 +254,7 @@ describe('component: CommentForm', () => {
       await userEvent.keyboard('{Control>}{Enter}{/Control}');
       await post.requested;
 
-      await waitFor(() =>
-        expect(field).toHaveAttribute('aria-readonly', 'true')
-      );
+      await waitFor(() => expect(field).toHaveAttribute('aria-readonly', 'true'));
       expect(field).toHaveFocus();
       expect(field).toHaveTextContent(COMMENT_DRAFT);
       expect(button('Post')).toHaveAttribute('aria-busy', 'true');
@@ -434,8 +417,7 @@ describe('component: CommentForm', () => {
       {
         name: 'an edit that emptied the text',
         target: toEdit(),
-        change: (editor: Editor) =>
-          Promise.resolve(editor.commands.clearContent(true)),
+        change: (editor: Editor) => Promise.resolve(editor.commands.clearContent(true)),
       },
     ])('should not be made by $name', async ({ target, change }) => {
       const { editor } = await openForm(target);

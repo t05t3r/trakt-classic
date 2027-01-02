@@ -2,15 +2,10 @@ import { isSummarySlug } from '#lib/utils/url/isSummarySlug.ts';
 import { toUrl } from '#lib/utils/url/toUrl.ts';
 import { type TitlePath, UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 
-const TRAKT_HOSTS: ReadonlySet<string> = new Set([
-  'trakt.tv',
-  'www.trakt.tv',
-  'app.trakt.tv',
-]);
+const TRAKT_HOSTS: ReadonlySet<string> = new Set(['trakt.tv', 'www.trakt.tv', 'app.trakt.tv']);
 
 const MOVIE_PATH = /^\/movies\/([^/]+)\/?$/;
-const SHOW_PATH =
-  /^\/shows\/([^/]+)(?:\/seasons\/(\d+)(?:\/episodes\/(\d+))?)?\/?$/;
+const SHOW_PATH = /^\/shows\/([^/]+)(?:\/seasons\/(\d+)(?:\/episodes\/(\d+))?)?\/?$/;
 
 function toMoviePath(path: string): TitlePath | undefined {
   const slug = MOVIE_PATH.exec(path)?.at(1);

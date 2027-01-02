@@ -6,9 +6,7 @@ import { isFavorited } from './_internal/isFavorited.ts';
 function toRawRuntime(item: ListEntry): number {
   if (isFavorited(item)) {
     const input = toFavoritedInput(item);
-    return input.type === 'show'
-      ? input.show.totalRuntime
-      : input.movie.runtime;
+    return input.type === 'show' ? input.show.totalRuntime : input.movie.runtime;
   }
 
   switch (item.type) {

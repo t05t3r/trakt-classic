@@ -9,8 +9,7 @@ import { movieListsQuery } from './movieListsQuery.ts';
 describeListsQuery({
   name: 'movieListsQuery',
   subject: 'Heretic (2024)',
-  query: (params) =>
-    movieListsQuery({ slug: MovieHereticMappedMock.slug, ...params }),
+  query: (params) => movieListsQuery({ slug: MovieHereticMappedMock.slug, ...params }),
   personal: {
     url: HERETIC_PERSONAL_LISTS_URL,
     response: HereticListsResponseMock,

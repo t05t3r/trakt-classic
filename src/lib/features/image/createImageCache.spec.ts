@@ -9,10 +9,7 @@ import { writeCachedFile } from '#test/beds/image/writeCachedFile.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createImageCache } from './createImageCache.ts';
 
-const bytes = Uint8Array.from(
-  { length: 200_000 },
-  (_, i) => [0xff, 0xd8, 0xff].at(i) ?? i % 251,
-);
+const bytes = Uint8Array.from({ length: 200_000 }, (_, i) => [0xff, 0xd8, 0xff].at(i) ?? i % 251);
 
 let dir: string;
 let cache: ReturnType<typeof createImageCache>;
@@ -25,9 +22,7 @@ beforeEach(async () => {
 
 describe('createImageCache: hit', () => {
   it('should report a miss when the file is not cached', async () => {
-    const entry = await cache.hit(
-      'movies/000/012/601/posters/thumb/0000000000.jpg.webp',
-    );
+    const entry = await cache.hit('movies/000/012/601/posters/thumb/0000000000.jpg.webp');
 
     expect(entry).toBeUndefined();
   });

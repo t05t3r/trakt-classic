@@ -15,13 +15,15 @@ describe('util: toDateRangeQuery', () => {
 
   describe('dates', () => {
     it('should read start_at alone as the start only', () => {
-      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07' }))
-        .toStrictEqual({ startDate: START_OF_JUNE_7 });
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07' })).toStrictEqual({
+        startDate: START_OF_JUNE_7,
+      });
     });
 
     it('should read end_at alone as the end only', () => {
-      expect(toDateRangeQuery({ ...NOTHING, end_at: '2026-06-30' }))
-        .toStrictEqual({ endDate: END_OF_JUNE_30 });
+      expect(toDateRangeQuery({ ...NOTHING, end_at: '2026-06-30' })).toStrictEqual({
+        endDate: END_OF_JUNE_30,
+      });
     });
 
     it('should read both dates as both bounds', () => {
@@ -63,8 +65,9 @@ describe('util: toDateRangeQuery', () => {
       { form: 'no offset', value: '2026-06-07T23:59:59' },
       { form: 'UTC', value: '2026-06-07T02:41:51Z' },
     ])('should land $form on its date as the start', ({ value }) => {
-      expect(toDateRangeQuery({ ...NOTHING, start_at: value }))
-        .toStrictEqual({ startDate: START_OF_JUNE_7 });
+      expect(toDateRangeQuery({ ...NOTHING, start_at: value })).toStrictEqual({
+        startDate: START_OF_JUNE_7,
+      });
     });
 
     it.each([
@@ -74,13 +77,15 @@ describe('util: toDateRangeQuery', () => {
       { form: 'no offset', value: '2026-06-07T23:59:59' },
       { form: 'UTC', value: '2026-06-07T02:41:51Z' },
     ])('should land $form on the end of its date as the end', ({ value }) => {
-      expect(toDateRangeQuery({ ...NOTHING, end_at: value }))
-        .toStrictEqual({ endDate: END_OF_JUNE_7 });
+      expect(toDateRangeQuery({ ...NOTHING, end_at: value })).toStrictEqual({
+        endDate: END_OF_JUNE_7,
+      });
     });
 
     it('should land a time no clock shows on its date, since only its shape counts', () => {
-      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07T99:99:99' }))
-        .toStrictEqual({ startDate: START_OF_JUNE_7 });
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07T99:99:99' })).toStrictEqual({
+        startDate: START_OF_JUNE_7,
+      });
     });
 
     it.each([
@@ -97,24 +102,18 @@ describe('util: toDateRangeQuery', () => {
       { reason: 'a time with no seconds', value: '2026-06-07T00:00' },
       { reason: 'a time with fractions', value: '2026-06-07T00:00:00.000Z' },
     ])('should read $reason as absent', ({ value }) => {
-      expect(toDateRangeQuery({ ...NOTHING, start_at: value }))
-        .toStrictEqual({});
-      expect(toDateRangeQuery({ ...NOTHING, end_at: value }))
-        .toStrictEqual({});
+      expect(toDateRangeQuery({ ...NOTHING, start_at: value })).toStrictEqual({});
+      expect(toDateRangeQuery({ ...NOTHING, end_at: value })).toStrictEqual({});
     });
   });
 
   describe('days', () => {
     it('should end at 00:00 on the Nth day after the start', () => {
-      expect(
-        toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days: '1' }),
-      ).toStrictEqual({
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days: '1' })).toStrictEqual({
         startDate: START_OF_JUNE_7,
         endDate: new Date('2026-06-08T00:00:00.000Z'),
       });
-      expect(
-        toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days: '30' }),
-      ).toStrictEqual({
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days: '30' })).toStrictEqual({
         startDate: START_OF_JUNE_7,
         endDate: new Date('2026-07-07T00:00:00.000Z'),
       });
@@ -133,14 +132,14 @@ describe('util: toDateRangeQuery', () => {
       { reason: 'a fraction', days: '1.5' },
       { reason: 'one past the pattern', days: '100000' },
     ])('should read $reason as absent', ({ days }) => {
-      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days }))
-        .toStrictEqual({ startDate: START_OF_JUNE_7 });
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days })).toStrictEqual({
+        startDate: START_OF_JUNE_7,
+      });
     });
 
     it('should take the last value of the pattern', () => {
       expect(
-        toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days: '99999' })
-          .endDate,
+        toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', days: '99999' }).endDate,
       ).toEqual(new Date('2300-03-22T00:00:00.000Z'));
     });
 
@@ -190,9 +189,9 @@ describe('util: toDateRangeQuery', () => {
     });
 
     it('should read a valid start with an invalid end as the start alone', () => {
-      expect(
-        toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', end_at: 'x' }),
-      ).toStrictEqual({ startDate: START_OF_JUNE_7 });
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07', end_at: 'x' })).toStrictEqual({
+        startDate: START_OF_JUNE_7,
+      });
     });
   });
 
@@ -229,9 +228,9 @@ describe('util: toDateRangeQuery', () => {
     it("should land a Classic datetime on the date it names, whatever the viewer's zone", () => {
       setTimeZone('Asia/Tokyo');
 
-      expect(
-        toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07T23:59:59-03:00' }),
-      ).toStrictEqual({ startDate: new Date('2026-06-06T15:00:00.000Z') });
+      expect(toDateRangeQuery({ ...NOTHING, start_at: '2026-06-07T23:59:59-03:00' })).toStrictEqual(
+        { startDate: new Date('2026-06-06T15:00:00.000Z') },
+      );
     });
 
     it('should end days at 00:00 when the start day has no midnight', () => {

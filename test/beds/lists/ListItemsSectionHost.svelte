@@ -102,9 +102,7 @@
         <button type="button" class="host-card" {...props}>{entry.title}</button>
       {/snippet}
 
-      <MenuItem onSelect={NOOP_FN} closeOnSelect={false}>
-        Untick {entry.title}
-      </MenuItem>
+      <MenuItem onSelect={NOOP_FN} closeOnSelect={false}>Untick {entry.title}</MenuItem>
     </Menu>
   {/key}
 {/snippet}

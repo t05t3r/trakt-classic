@@ -30,9 +30,7 @@ const viewport = controlViewport();
 
 const COMMENTS_HREF = '/shows/silo/seasons/1/episodes/1/comments';
 
-function countsProps(
-  props: Partial<EpisodeCountsProps> = {},
-): EpisodeCountsProps {
+function countsProps(props: Partial<EpisodeCountsProps> = {}): EpisodeCountsProps {
   return { show: ShowSiloMappedMock, episode: SILO_FIRST_EPISODE, ...props };
 }
 
@@ -40,23 +38,21 @@ function renderCounts(props: Partial<EpisodeCountsProps> = {}) {
   const { container } = renderComponent(EpisodeCounts, {
     props: countsProps(props),
   });
-  const root = assertDefined(
-    container.querySelector<HTMLElement>('.trakt-episode-counts'),
-  );
+  const root = assertDefined(container.querySelector<HTMLElement>('.trakt-episode-counts'));
 
   return { root, enter: () => viewport.enter(root) };
 }
 
 // What each count shows of its number, in order: '' while blank.
 const figuresOf = (root: HTMLElement) =>
-  [...root.querySelectorAll('.trakt-count-button')].map((button) =>
-    button.querySelector('.count-button-figure')?.textContent?.trim() ?? ''
+  [...root.querySelectorAll('.trakt-count-button')].map(
+    (button) => button.querySelector('.count-button-figure')?.textContent?.trim() ?? '',
   );
 
 // The three plain counts as a screen reader reads them.
 const plainNamesOf = (root: HTMLElement) =>
   [...root.querySelectorAll('span.trakt-count-button')].map((button) =>
-    spokenParts(button).join(' ')
+    spokenParts(button).join(' '),
   );
 
 const commentsLink = () => screen.getByRole('link');
@@ -66,14 +62,8 @@ describe('component: EpisodeCounts', () => {
     const { root, enter } = renderCounts();
     enter();
 
-    await waitFor(() =>
-      expect(figuresOf(root)).toEqual(['127.4K', '1.5M', '41.7K', '31'])
-    );
-    expect(plainNamesOf(root)).toEqual([
-      '127.4K watchers',
-      '1.5M plays',
-      '41.7K lists',
-    ]);
+    await waitFor(() => expect(figuresOf(root)).toEqual(['127.4K', '1.5M', '41.7K', '31']));
+    expect(plainNamesOf(root)).toEqual(['127.4K watchers', '1.5M plays', '41.7K lists']);
   });
 
   it('should mark each count with an outline glyph of its own', () => {
@@ -81,7 +71,7 @@ describe('component: EpisodeCounts', () => {
 
     expect(glyphClasses(root)).toEqual(
       ['users', 'player-play', 'list-details', 'message-circle'].map((glyph) =>
-        expect.stringMatching(new RegExp(`tabler-icon-${glyph}(?!-)`))
+        expect.stringMatching(new RegExp(`tabler-icon-${glyph}(?!-)`)),
       ),
     );
   });
@@ -102,10 +92,13 @@ describe('component: EpisodeCounts', () => {
     const before = await captureRequests(waitNegativeClaim, {
       pathIncludes: '/stats',
     });
-    const after = await captureRequests(async () => {
-      enter();
-      await waitFor(() => expect(figuresOf(root).at(0)).toBe('127.4K'));
-    }, { pathIncludes: '/stats' });
+    const after = await captureRequests(
+      async () => {
+        enter();
+        await waitFor(() => expect(figuresOf(root).at(0)).toBe('127.4K'));
+      },
+      { pathIncludes: '/stats' },
+    );
 
     expect(before).toEqual([]);
     expect(after).toEqual(['GET /shows/silo/seasons/1/episodes/1/stats']);
@@ -119,10 +112,13 @@ describe('component: EpisodeCounts', () => {
     await waitForSuccess(await hooks);
     ageLoadedData(time.hours(1));
 
-    const requests = await captureRequests(async () => {
-      await rerender(countsProps());
-      await waitNegativeClaim();
-    }, { pathIncludes: '/stats' });
+    const requests = await captureRequests(
+      async () => {
+        await rerender(countsProps());
+        await waitNegativeClaim();
+      },
+      { pathIncludes: '/stats' },
+    );
 
     expect(figuresOf(container)).toEqual(['127.4K', '1.5M', '41.7K', '31']);
     expect(requests).toEqual([]);
@@ -133,12 +129,13 @@ describe('component: EpisodeCounts', () => {
       episode: { ...SILO_FIRST_EPISODE, airDate: UNAIRED },
     });
 
-    const requests = await captureRequests(async () => {
-      enter();
-      await waitFor(() =>
-        expect(figuresOf(root)).toEqual(['127.4K', '1.5M', '41.7K', '31'])
-      );
-    }, { pathIncludes: '/stats' });
+    const requests = await captureRequests(
+      async () => {
+        enter();
+        await waitFor(() => expect(figuresOf(root)).toEqual(['127.4K', '1.5M', '41.7K', '31']));
+      },
+      { pathIncludes: '/stats' },
+    );
 
     expect(requests).toEqual(['GET /shows/silo/seasons/1/episodes/1/stats']);
   });
@@ -166,8 +163,7 @@ describe('component: EpisodeCounts', () => {
     },
     {
       answer: 'come with no content',
-      serve: () =>
-        server.use(http.get(SILO_SEASON_EPISODE_STATS_URL, noContent)),
+      serve: () => server.use(http.get(SILO_SEASON_EPISODE_STATS_URL, noContent)),
     },
   ])(
     'should dash the counts of the stats, and not the comments, with no retry and no message, when they $answer',
@@ -176,9 +172,7 @@ describe('component: EpisodeCounts', () => {
       const { root, enter } = renderCounts();
       enter();
 
-      await waitFor(() =>
-        expect(figuresOf(root)).toEqual(['–', '–', '–', '31'])
-      );
+      await waitFor(() => expect(figuresOf(root)).toEqual(['–', '–', '–', '31']));
       expect(plainNamesOf(root)).toEqual(['Watchers', 'Plays', 'Lists']);
       expect(screen.queryByRole('button')).toBeNull();
       expect(screen.queryByRole('alert')).toBeNull();

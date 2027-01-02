@@ -26,15 +26,12 @@ describe('component: WordChip', () => {
   it.each([
     { count: 5, figure: '5' },
     { count: 1234, figure: '1,234' },
-  ])(
-    'should have a check in its place at $count words',
-    ({ count, figure }) => {
-      const { chip, arc, check } = renderChip(count);
+  ])('should have a check in its place at $count words', ({ count, figure }) => {
+    const { chip, arc, check } = renderChip(count);
 
-      expect(chip).toHaveTextContent(`${figure} words`);
-      expect(chip).toHaveClass('is-enough');
-      expect(check).toHaveAttribute('aria-hidden', 'true');
-      expect(arc).toBeNull();
-    },
-  );
+    expect(chip).toHaveTextContent(`${figure} words`);
+    expect(chip).toHaveClass('is-enough');
+    expect(check).toHaveAttribute('aria-hidden', 'true');
+    expect(arc).toBeNull();
+  });
 });

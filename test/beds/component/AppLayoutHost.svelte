@@ -15,8 +15,7 @@
   };
 
   // The layouts come in as props, since no alias reaches `src/routes`.
-  const { root: Root, app: App, queryClient, page: Page }: AppLayoutHostProps =
-    $props();
+  const { root: Root, app: App, queryClient, page: Page }: AppLayoutHostProps = $props();
 </script>
 
 <Root data={{ queryClient }}>

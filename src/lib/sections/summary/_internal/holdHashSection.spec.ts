@@ -31,22 +31,18 @@ describe('holdHashSection', () => {
     expect(before).toBeGreaterThan(0);
     expect(scroll).toHaveBeenCalledTimes(before + 1);
     expect(scroll).toHaveBeenCalledWith({ block: 'start' });
-    expect(new Set(scroll.mock.contexts))
-      .toEqual(new Set([document.getElementById(id)]));
+    expect(new Set(scroll.mock.contexts)).toEqual(new Set([document.getElementById(id)]));
   });
 
-  it.each(['', '#', '#lists'])(
-    'should scroll nothing for the hash "%s"',
-    (hash) => {
-      const { resize } = controlResize();
-      const scroll = stubScrollIntoView();
+  it.each(['', '#', '#lists'])('should scroll nothing for the hash "%s"', (hash) => {
+    const { resize } = controlResize();
+    const scroll = stubScrollIntoView();
 
-      hold(hash);
-      resize(document.body);
+    hold(hash);
+    resize(document.body);
 
-      expect(scroll).not.toHaveBeenCalled();
-    },
-  );
+    expect(scroll).not.toHaveBeenCalled();
+  });
 
   it('should scroll nothing for a malformed escape', () => {
     const { resize } = controlResize();

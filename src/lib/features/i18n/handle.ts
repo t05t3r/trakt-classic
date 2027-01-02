@@ -1,9 +1,6 @@
 import { getPreferredLocale, setLocale } from '#lib/features/i18n/index.ts';
 import { getTextDirection } from '#lib/features/i18n/getTextDirection.ts';
-import {
-  type Locale,
-  overwriteServerAsyncLocalStorage,
-} from '#lib/paraglide/runtime.js';
+import { type Locale, overwriteServerAsyncLocalStorage } from '#lib/paraglide/runtime.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Handle } from '@sveltejs/kit/hooks';
 
@@ -24,9 +21,8 @@ export const handle: Handle = ({ event, resolve }) => {
     resolve(event, {
       transformPageChunk({ html, done }) {
         if (!done) return html;
-        return html
-          .replace(LANG_PLACEHOLDER, locale)
-          .replace(DIRECTION_PLACEHOLDER, direction);
+        return html.replace(LANG_PLACEHOLDER, locale).replace(DIRECTION_PLACEHOLDER, direction);
       },
-    }));
+    }),
+  );
 };

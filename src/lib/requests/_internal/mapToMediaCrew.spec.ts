@@ -50,9 +50,7 @@ describe('mapToMediaCrew', () => {
             name: 'Guest One',
             ids: { trakt: 1, slug: 'guest-one', imdb: null, tmdb: null },
             images: {
-              headshot: [
-                'media.trakt.tv/images/people/000/000/001/headshots/thumb/a1.jpg.webp',
-              ],
+              headshot: ['media.trakt.tv/images/people/000/000/001/headshots/thumb/a1.jpg.webp'],
               fanart: [],
             },
           },
@@ -77,17 +75,12 @@ describe('mapToMediaCrew', () => {
     ]);
   });
 
-  it.each([undefined, null, {}])(
-    'should read a crew of %j as nobody',
-    (crew) => {
-      expect(mapToMediaCrew({ crew }).crew).toEqual([]);
-    },
-  );
+  it.each([undefined, null, {}])('should read a crew of %j as nobody', (crew) => {
+    expect(mapToMediaCrew({ crew }).crew).toEqual([]);
+  });
 
   it('should throw on a missing response body', () => {
-    expect(() => mapToMediaCrew(undefined)).toThrow(
-      'People response body is missing',
-    );
+    expect(() => mapToMediaCrew(undefined)).toThrow('People response body is missing');
   });
 
   it('should read a response without guest stars as none', () => {

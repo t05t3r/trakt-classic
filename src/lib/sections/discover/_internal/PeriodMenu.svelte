@@ -10,10 +10,7 @@
   import IconCalendar from '@tabler/icons-svelte/icons/calendar';
   import { PERIOD_LABELS } from './PERIOD_LABELS.ts';
 
-  const {
-    value,
-    onChange,
-  }: { value: DiscoverPeriod; onChange: (period: DiscoverPeriod) => void } =
+  const { value, onChange }: { value: DiscoverPeriod; onChange: (period: DiscoverPeriod) => void } =
     $props();
 
   const CHOICES = toChoices(DiscoverPeriodSchema.options, PERIOD_LABELS);

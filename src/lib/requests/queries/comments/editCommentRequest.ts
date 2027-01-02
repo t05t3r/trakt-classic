@@ -16,7 +16,6 @@ export function editCommentRequest({
   signal,
 }: EditCommentParams): Promise<MediaComment> {
   return api({ fetch, onResponse, signal })
-    .comments
-    .edit({ params: { id: `${id}` }, body })
+    .comments.edit({ params: { id: `${id}` }, body })
     .then(mapToWrittenComment);
 }

@@ -11,16 +11,12 @@ export type ProgressStats = Readonly<{
   shows: number;
 }>;
 
-export function sumProgressStats(
-  rows: ReadonlyArray<ProgressCounts>,
-): ProgressStats {
+export function sumProgressStats(rows: ReadonlyArray<ProgressCounts>): ProgressStats {
   return {
     completed: sum(rows.map(({ completed }) => completed)),
     aired: sum(rows.map(({ total }) => total)),
     // A complete show can report negative minutes left; it has none.
-    minutesLeft: sum(
-      rows.map(({ minutesLeft }) => nonNegativeFinite(minutesLeft)),
-    ),
+    minutesLeft: sum(rows.map(({ minutesLeft }) => nonNegativeFinite(minutesLeft))),
     shows: rows.length,
   };
 }

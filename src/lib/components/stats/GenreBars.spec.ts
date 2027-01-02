@@ -18,10 +18,14 @@ type GenreBarParams = {
 const historyOf = (type: string, key: string) =>
   `/users/me/history/${type}?genres=${key}&start_at=${START_AT}` as const;
 
-function genreBar(
-  { key, name, share, episodes = [0, 0], shows = 0, movies = [0, 0] }:
-    GenreBarParams,
-): GenreBar {
+function genreBar({
+  key,
+  name,
+  share,
+  episodes = [0, 0],
+  shows = 0,
+  movies = [0, 0],
+}: GenreBarParams): GenreBar {
   return {
     key,
     name,
@@ -74,11 +78,7 @@ describe('component: GenreBars', () => {
 
     const links = screen.getAllByRole('link');
 
-    expect(links.map((link) => link.textContent)).toEqual([
-      '66 episodes',
-      '6 shows',
-      '2 movies',
-    ]);
+    expect(links.map((link) => link.textContent)).toEqual(['66 episodes', '6 shows', '2 movies']);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       historyOf('episodes', 'drama'),
       historyOf('shows', 'drama'),
@@ -89,46 +89,54 @@ describe('component: GenreBars', () => {
   it('should leave out a type with no count', () => {
     renderBars([THRILLER]);
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent))
-      .toEqual(['30 episodes', '2 shows']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      '30 episodes',
+      '2 shows',
+    ]);
   });
 
   it('should follow an episode or movie count with its plays when they are higher', () => {
-    renderBars([genreBar({
-      key: 'comedy',
-      name: 'Comedy',
-      share: 0.1,
-      episodes: [1234, 1500],
-      shows: 1,
-      movies: [1, 2],
-    })]);
+    renderBars([
+      genreBar({
+        key: 'comedy',
+        name: 'Comedy',
+        share: 0.1,
+        episodes: [1234, 1500],
+        shows: 1,
+        movies: [1, 2],
+      }),
+    ]);
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent))
-      .toEqual(['1,234 episodes (1,500)', '1 show', '1 movie (2)']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      '1,234 episodes (1,500)',
+      '1 show',
+      '1 movie (2)',
+    ]);
   });
 
   it('should name each count link by its genre and its count', () => {
     renderBars([DRAMA, THRILLER]);
 
-    expect(ariaLabelsOf(screen.getAllByRole('link')))
-      .toEqual([
-        'Drama: 66 episodes',
-        'Drama: 6 shows',
-        'Drama: 2 movies',
-        'Thriller: 30 episodes',
-        'Thriller: 2 shows',
-      ]);
+    expect(ariaLabelsOf(screen.getAllByRole('link'))).toEqual([
+      'Drama: 66 episodes',
+      'Drama: 6 shows',
+      'Drama: 2 movies',
+      'Thriller: 30 episodes',
+      'Thriller: 2 shows',
+    ]);
   });
 
   it("should spell a count's plays out in its link's name when they are higher", () => {
-    renderBars([genreBar({
-      key: 'drama',
-      name: 'Drama',
-      share: 0.5,
-      episodes: [66, 70],
-      shows: 6,
-      movies: [1, 2],
-    })]);
+    renderBars([
+      genreBar({
+        key: 'drama',
+        name: 'Drama',
+        share: 0.5,
+        episodes: [66, 70],
+        shows: 6,
+        movies: [1, 2],
+      }),
+    ]);
 
     const links = screen.getAllByRole('link');
 
@@ -153,15 +161,13 @@ describe('component: GenreBars', () => {
 
   it('should keep the separators between the counts outside the links', () => {
     renderBars([DRAMA]);
-    const counts = screen.getByRole('link', { name: 'Drama: 66 episodes' })
-      .parentElement;
+    const counts = screen.getByRole('link', { name: 'Drama: 66 episodes' }).parentElement;
 
     expect(counts).toHaveTextContent(/^66 episodes, 6 shows, 2 movies$/);
   });
 
   describe('bars', () => {
-    const barOf = (name: string) =>
-      screen.getByText(name).closest('.genre-bar');
+    const barOf = (name: string) => screen.getByText(name).closest('.genre-bar');
 
     it('should size each bar by its share', () => {
       renderBars([FANTASY]);
@@ -173,9 +179,7 @@ describe('component: GenreBars', () => {
       renderBars([DRAMA, THRILLER, FANTASY]);
 
       expect(
-        ['Drama', 'Thriller', 'Fantasy'].map((name) =>
-          barOf(name)?.getAttribute('data-rank')
-        ),
+        ['Drama', 'Thriller', 'Fantasy'].map((name) => barOf(name)?.getAttribute('data-rank')),
       ).toEqual(['1', '2', '3']);
     });
 

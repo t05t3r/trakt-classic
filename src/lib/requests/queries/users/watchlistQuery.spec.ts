@@ -38,10 +38,7 @@ describeListReadQuery({
 
 describe('watchlistQuery', () => {
   it('should ask for nothing hidden', async () => {
-    const searches = recordSearches(
-      USER_WATCHLIST_URL,
-      WatchlistPreviewResponseMock,
-    );
+    const searches = recordSearches(USER_WATCHLIST_URL, WatchlistPreviewResponseMock);
 
     await readWatchlist();
 
@@ -52,43 +49,30 @@ describe('watchlistQuery', () => {
     expect(await readWatchlist()).toEqual(WatchlistPreviewMappedMock);
   });
 
-  it.each(
-    [
-      ['seasons', 'season'],
-      ['episodes', 'episode'],
-    ] as const,
-  )('should map the %s rows', async (type, itemType) => {
+  it.each([
+    ['seasons', 'season'],
+    ['episodes', 'episode'],
+  ] as const)('should map the %s rows', async (type, itemType) => {
     const entries = await readWatchlist({ type });
 
     expect(entries).toHaveLength(1);
-    expect(entries).toEqual(
-      WatchlistPreviewMappedMock.filter((item) => item.type === itemType),
-    );
+    expect(entries).toEqual(WatchlistPreviewMappedMock.filter((item) => item.type === itemType));
   });
 
   describe('invalidation', () => {
-    it.each(WATCHLIST_REFETCH_ACTIONS)(
-      'should refetch on %s',
-      async (action) => {
-        const invalidate = await observeInvalidation(() =>
-          createTestBedInfiniteQuery(watchlist())
-        );
+    it.each(WATCHLIST_REFETCH_ACTIONS)('should refetch on %s', async (action) => {
+      const invalidate = await observeInvalidation(() => createTestBedInfiniteQuery(watchlist()));
 
-        expect(await invalidate(action)).toEqual([
-          `GET ${WATCHLIST_PATH}/all/rank/asc`,
-        ]);
+      expect(await invalidate(action)).toEqual([`GET ${WATCHLIST_PATH}/all/rank/asc`]);
+    });
+
+    it.each([InvalidateAction.Favorited('movie'), InvalidateAction.Drop('show')])(
+      'should not refetch on %s',
+      async (action) => {
+        const invalidate = await observeInvalidation(() => createTestBedInfiniteQuery(watchlist()));
+
+        expect(await invalidate(action)).toEqual([]);
       },
     );
-
-    it.each([
-      InvalidateAction.Favorited('movie'),
-      InvalidateAction.Drop('show'),
-    ])('should not refetch on %s', async (action) => {
-      const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(watchlist())
-      );
-
-      expect(await invalidate(action)).toEqual([]);
-    });
   });
 });

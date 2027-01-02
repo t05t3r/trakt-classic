@@ -8,25 +8,19 @@ type MovieReleasesParams = { slug: string } & ApiParams;
 
 type MovieRelease = { release_date: string };
 
-const movieReleasesRequest = (
-  { fetch, slug }: MovieReleasesParams,
-) =>
-  api({ fetch })
-    .movies
-    .releases({
-      params: {
-        id: slug,
-      },
-    });
+const movieReleasesRequest = ({ fetch, slug }: MovieReleasesParams) =>
+  api({ fetch }).movies.releases({
+    params: {
+      id: slug,
+    },
+  });
 
-function mapToEarliestRelease(
-  releases: ReadonlyArray<MovieRelease>,
-): Date | null {
+function mapToEarliestRelease(releases: ReadonlyArray<MovieRelease>): Date | null {
   return releases
     .map((release) => parseDateOnly(release.release_date))
     .filter((date): date is Date => date != null)
     .reduce<Date | null>(
-      (earliest, date) => earliest == null || date < earliest ? date : earliest,
+      (earliest, date) => (earliest == null || date < earliest ? date : earliest),
       null,
     );
 }

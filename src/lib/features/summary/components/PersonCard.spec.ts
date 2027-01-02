@@ -43,10 +43,7 @@ describe('component: PersonCard', () => {
     renderCard();
 
     expect(screen.getAllByRole('link')).toEqual([nameLink()]);
-    expect(nameLink()).toHaveAttribute(
-      'href',
-      '/people/hugh-grant?show=180770&department=acting',
-    );
+    expect(nameLink()).toHaveAttribute('href', '/people/hugh-grant?show=180770&department=acting');
   });
 
   it.each([
@@ -67,31 +64,29 @@ describe('component: PersonCard', () => {
       lines: ['36 episodes'],
     },
     { name: 'no line', fields: { role: '' }, lines: [] },
-  ])(
-    'should show $name under the name and in the tooltip',
-    async ({ fields, lines }) => {
-      stubClientRects();
-      const { card } = renderCard(fields);
+  ])('should show $name under the name and in the tooltip', async ({ fields, lines }) => {
+    stubClientRects();
+    const { card } = renderCard(fields);
 
-      expect(cardLines(card)).toEqual(lines);
-      expect(await hoverTooltipLines(nameLink()))
-        .toEqual(['Hugh Grant', ...lines]);
-    },
-  );
+    expect(cardLines(card)).toEqual(lines);
+    expect(await hoverTooltipLines(nameLink())).toEqual(['Hugh Grant', ...lines]);
+  });
 
   it('should cut a long line with an ellipsis', () => {
     renderCard({ episodeCount: 36 });
 
     ['Mr. Reed', '36 episodes'].forEach((line) =>
-      expect(screen.getByText(line)).toHaveClass('ellipsis')
+      expect(screen.getByText(line)).toHaveClass('ellipsis'),
     );
   });
 
   it("should draw the headshot at Trakt's thumb", () => {
     const { container } = renderCard();
 
-    expect(container.querySelector('.poster img.image'))
-      .toHaveAttribute('src', HUGH_GRANT.headshot.url.thumb);
+    expect(container.querySelector('.poster img.image')).toHaveAttribute(
+      'src',
+      HUGH_GRANT.headshot.url.thumb,
+    );
   });
 
   it('should draw the figure of a person without a headshot', () => {

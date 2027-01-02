@@ -8,6 +8,8 @@ type PagedReadingParams<T> = {
 };
 
 // A page's reading in this status, its total unknown unless given.
-export const pagedReadingOf = <T>(
-  { status, current, total }: PagedReadingParams<T>,
-): ListItemsSectionReading<T> => ({ status, pages: { current, total } });
+export const pagedReadingOf = <T>({
+  status,
+  current,
+  total,
+}: PagedReadingParams<T>): ListItemsSectionReading<T> => ({ status, pages: { current, total } });

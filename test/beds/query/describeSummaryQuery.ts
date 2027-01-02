@@ -8,9 +8,7 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, onTestFinished } from 'vitest';
 
-export function describeSummaryQuery<T>(
-  props: Omit<DescribeExtendedQueryProps<T>, 'extended'>,
-) {
+export function describeSummaryQuery<T>(props: Omit<DescribeExtendedQueryProps<T>, 'extended'>) {
   const { name, subject, query, url, response } = props;
 
   describeExtendedQuery({

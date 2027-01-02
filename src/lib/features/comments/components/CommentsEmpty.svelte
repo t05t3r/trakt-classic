@@ -7,7 +7,10 @@
   import { toHrefKeepingSearch } from '#lib/utils/url/toHrefKeepingSearch.ts';
   import { toCommentLanguageLabel } from '../toCommentLanguageLabel.ts';
 
-  const { language, fallback }: {
+  const {
+    language,
+    fallback,
+  }: {
     language: CommentLanguage;
     // Takes the focus the pressed link drops when it leaves.
     fallback: HTMLElement | Nil;
@@ -35,7 +38,9 @@
       data-sveltekit-replacestate
       data-sveltekit-reset={false}
       {@attach holdPressedFocus(() => fallback)}
-    >{m.link_text_comments_all_languages()}</a>
+    >
+      {m.link_text_comments_all_languages()}
+    </a>
   {/if}
 </EmptyState>
 

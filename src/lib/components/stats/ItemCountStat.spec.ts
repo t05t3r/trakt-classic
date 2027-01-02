@@ -57,17 +57,13 @@ describe('component: ItemCountStat', () => {
   it('should draw the file glyph by default', () => {
     render(ItemCountStat, { props: { itemCount: 2 } });
 
-    expect(glyphClasses(stat())).toEqual([
-      expect.stringContaining('tabler-icon-file'),
-    ]);
+    expect(glyphClasses(stat())).toEqual([expect.stringContaining('tabler-icon-file')]);
   });
 
   it('should draw the glyph it is given', () => {
     render(ItemCountStat, { props: { itemCount: 2, icon: IconAlignLeft } });
 
-    expect(glyphClasses(stat())).toEqual([
-      expect.stringContaining('tabler-icon-align-left'),
-    ]);
+    expect(glyphClasses(stat())).toEqual([expect.stringContaining('tabler-icon-align-left')]);
   });
 
   it('should draw the larger glyph when asked', () => {
@@ -133,11 +129,9 @@ describe('component: ItemCountStat', () => {
         },
       });
 
-      expect(
-        await hoverTooltipLines(
-          screen.getByRole('button', { name: '801 Likes' }),
-        ),
-      ).toEqual(['Like list']);
+      expect(await hoverTooltipLines(screen.getByRole('button', { name: '801 Likes' }))).toEqual([
+        'Like list',
+      ]);
     });
   });
 });

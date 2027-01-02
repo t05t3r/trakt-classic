@@ -53,15 +53,12 @@ async function renderThreeMovies() {
   const rendered = renderUnpagedDiscoverPage(MOVIES, {
     body: recommendedMovies(3),
   });
-  await waitFor(() =>
-    expect(posterGridCells(rendered.container)).toHaveLength(3)
-  );
+  await waitFor(() => expect(posterGridCells(rendered.container)).toHaveLength(3));
 
   return rendered;
 }
 
-const hideButton = (title: string) =>
-  screen.findByRole('button', { name: hideLabel(title) });
+const hideButton = (title: string) => screen.findByRole('button', { name: hideLabel(title) });
 
 describe('section: RecommendationsPage', () => {
   describeUnpagedDiscoverPage({
@@ -91,7 +88,9 @@ describe('section: RecommendationsPage', () => {
       });
 
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(38));
-      await (await hooks)();
+      await (
+        await hooks
+      )();
 
       expect(searches.map((search) => search.get('limit'))).toEqual(['38']);
       expect(document.title).toBe(`${title} · Trakt Classic`);
@@ -120,11 +119,7 @@ describe('section: RecommendationsPage', () => {
 
     await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
     await waitFor(() =>
-      expect(posterCardNames(container)).toEqual([
-        'Movie 1',
-        'Movie 2',
-        'Movie 3',
-      ])
+      expect(posterCardNames(container)).toEqual(['Movie 1', 'Movie 2', 'Movie 3']),
     );
   });
 

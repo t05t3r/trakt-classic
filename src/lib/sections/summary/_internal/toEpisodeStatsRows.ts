@@ -16,9 +16,11 @@ type EpisodeStatsInput = {
   crew: MediaCrew['crew'];
 };
 
-export function toEpisodeStatsRows(
-  { episode, show, crew }: EpisodeStatsInput,
-): ReadonlyArray<StatsRow> {
+export function toEpisodeStatsRows({
+  episode,
+  show,
+  crew,
+}: EpisodeStatsInput): ReadonlyArray<StatsRow> {
   const origin: PersonOrigin = { type: 'show', id: show.id };
 
   return [

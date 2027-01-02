@@ -63,9 +63,7 @@
   let term = $state('');
   let keptHeight = $state(0);
 
-  const toggleSearch = async (
-    { currentTarget }: { currentTarget: HTMLElement },
-  ) => {
+  const toggleSearch = async ({ currentTarget }: { currentTarget: HTMLElement }) => {
     isSearching = !isSearching;
     term = '';
 
@@ -104,9 +102,7 @@
 
   // Null leaves the row without its button: after a failed read, only a listed title is sure.
   const toIsOn = (membership: ListMembership | undefined) =>
-    membership?.status.kind === 'error' && !membership.isListed
-      ? null
-      : membership?.isListed;
+    membership?.status.kind === 'error' && !membership.isListed ? null : membership?.isListed;
 </script>
 
 <ListReader values={{ lists, type, id }} read={useListMemberships}>
@@ -143,11 +139,7 @@
           aria-expanded={isSearching}
           onclick={toggleSearch}
         />
-        <IconButton
-          label={m.button_label_close()}
-          icon={IconX}
-          onclick={onClose}
-        />
+        <IconButton label={m.button_label_close()} icon={IconX} onclick={onClose} />
       </header>
       {#if isSearching}
         <div class="list-menu-search">
@@ -164,11 +156,7 @@
           <h3 class="list-menu-heading" id="{uid}-{group.key}">
             {group.heading}
           </h3>
-          <ul
-            class="list-menu-rows"
-            role="list"
-            aria-labelledby="{uid}-{group.key}"
-          >
+          <ul class="list-menu-rows" role="list" aria-labelledby="{uid}-{group.key}">
             {#each group.rows as row (row.key)}
               {const membership = $derived(membershipOf(row))}
               <ListMenuRow
@@ -232,8 +220,7 @@
       padding-block: var(--ni-12);
       // Its × stands over the rows' arrows, its title over their glyphs.
       padding-inline: var(--dropdown-padding-inline) var(--ni-8);
-      border-block-end: var(--border-thickness-xxs) solid
-        var(--color-menu-border);
+      border-block-end: var(--border-thickness-xxs) solid var(--color-menu-border);
       border-start-start-radius: inherit;
       border-start-end-radius: inherit;
       background: var(--color-list-menu-head);

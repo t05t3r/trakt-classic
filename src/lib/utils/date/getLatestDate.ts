@@ -1,6 +1,4 @@
-export function getLatestDate(
-  dates: ReadonlyArray<Date | Nil>,
-): Date | undefined {
+export function getLatestDate(dates: ReadonlyArray<Date | Nil>): Date | undefined {
   return dates.reduce<Date | undefined>((latest, date) => {
     if (!date) return latest;
 

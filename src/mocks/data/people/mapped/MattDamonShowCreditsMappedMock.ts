@@ -122,31 +122,38 @@ const PUSH_NEVADA: ShowEntry = {
 };
 
 export const MattDamonShowCreditsMappedMock: PersonCredits = {
-  cast: [{
-    key: SKIP_INTRO.key,
-    media: SKIP_INTRO,
-    characters: ['Self - Guest'],
-    jobs: [],
-    episodeCount: 1,
-  }, {
-    key: THIRTY_ROCK.key,
-    media: THIRTY_ROCK,
-    characters: ['Carol Burnett'],
-    jobs: [],
-    episodeCount: 4,
-  }],
+  cast: [
+    {
+      key: SKIP_INTRO.key,
+      media: SKIP_INTRO,
+      characters: ['Self - Guest'],
+      jobs: [],
+      episodeCount: 1,
+    },
+    {
+      key: THIRTY_ROCK.key,
+      media: THIRTY_ROCK,
+      characters: ['Carol Burnett'],
+      jobs: [],
+      episodeCount: 4,
+    },
+  ],
   crew: {
-    production: [{
-      key: PUSH_NEVADA.key,
-      media: PUSH_NEVADA,
-      characters: [],
-      jobs: ['Executive Producer'],
-    }],
-    'created by': [{
-      key: PUSH_NEVADA.key,
-      media: PUSH_NEVADA,
-      characters: [],
-      jobs: ['Creator'],
-    }],
+    production: [
+      {
+        key: PUSH_NEVADA.key,
+        media: PUSH_NEVADA,
+        characters: [],
+        jobs: ['Executive Producer'],
+      },
+    ],
+    'created by': [
+      {
+        key: PUSH_NEVADA.key,
+        media: PUSH_NEVADA,
+        characters: [],
+        jobs: ['Creator'],
+      },
+    ],
   },
 };

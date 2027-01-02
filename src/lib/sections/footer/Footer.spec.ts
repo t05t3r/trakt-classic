@@ -6,8 +6,7 @@ describe('component: Footer', () => {
   it('should link the word Trakt to trakt.tv', () => {
     render(Footer);
 
-    expect(screen.getByRole('link', { name: 'Trakt' }))
-      .toHaveAttribute('href', 'https://trakt.tv');
+    expect(screen.getByRole('link', { name: 'Trakt' })).toHaveAttribute('href', 'https://trakt.tv');
   });
 
   it("should show Trakt's not-endorsed disclaimer", () => {
@@ -30,10 +29,7 @@ describe('component: Footer', () => {
 
     const source = screen.getByRole('link', { name: 'Source' });
 
-    expect(source).toHaveAttribute(
-      'href',
-      'https://github.com/t05t3r/trakt-classic',
-    );
+    expect(source).toHaveAttribute('href', 'https://github.com/t05t3r/trakt-classic');
     expect(source).toHaveAttribute('target', '_blank');
     expect(source.getAttribute('rel')?.split(' ')).toContain('noopener');
   });

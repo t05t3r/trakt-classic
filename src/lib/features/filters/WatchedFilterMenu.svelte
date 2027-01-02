@@ -1,9 +1,5 @@
 <script lang="ts" module>
-  import {
-    EYE_STATES,
-    type EyeMode,
-    type EyeState,
-  } from '#lib/features/filters/EYE_STATES.ts';
+  import { EYE_STATES, type EyeMode, type EyeState } from '#lib/features/filters/EYE_STATES.ts';
   import * as m from '#lib/features/i18n/messages.ts';
 
   const LABELS: Readonly<Record<EyeState, () => string>> = {
@@ -43,22 +39,15 @@
   import IconEyeOff from '@tabler/icons-svelte/icons/eye-off';
   import type { WatchedFilterMenuProps } from './WatchedFilterMenuProps.ts';
 
-  const {
-    states,
-    onChange,
-    hasSelf = false,
-    glyph = 'outline',
-  }: WatchedFilterMenuProps = $props();
+  const { states, onChange, hasSelf = false, glyph = 'outline' }: WatchedFilterMenuProps = $props();
 
   const isActive = $derived(Object.keys(states).length > 0);
   const Eye = $derived(glyph === 'filled' ? IconEyeFilled : IconEye);
-  const rows = $derived(
-    EYE_STATES.filter((state) => state !== 'self' || hasSelf),
-  );
+  const rows = $derived(EYE_STATES.filter((state) => state !== 'self' || hasSelf));
 
   const press = (state: EyeState, mode: EyeMode) =>
     onChange(({ [state]: current, ...others }) =>
-      current === mode ? others : { ...others, [state]: mode }
+      current === mode ? others : { ...others, [state]: mode },
     );
 </script>
 
@@ -70,10 +59,7 @@
   >
     <span class="eye-toggle">
       {#if mode === 'fade'}
-        <IconContrastFilled
-          class="eye-toggle-glyph trakt-icon-mirrored"
-          aria-hidden="true"
-        />
+        <IconContrastFilled class="eye-toggle-glyph trakt-icon-mirrored" aria-hidden="true" />
       {:else}
         <IconEyeOff class="eye-toggle-glyph" aria-hidden="true" />
       {/if}

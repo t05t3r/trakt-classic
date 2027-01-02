@@ -87,7 +87,7 @@ describe('sortCredits', () => {
   it('should put the oldest first of equal titles under Title, A to Z', () => {
     const years = sortCredits({
       credits: [2024, 1994, 2010].map((year) =>
-        creditOf({ title: 'The Same', year, airDate: new Date(year, 5, 1) })
+        creditOf({ title: 'The Same', year, airDate: new Date(year, 5, 1) }),
       ),
       sort: { by: 'title', how: 'asc' },
     }).map(({ media }) => media.year);
@@ -96,81 +96,40 @@ describe('sortCredits', () => {
   });
 
   // Equal values and missing ones follow the release order of the direction.
-  it.each(
-    [
-      {
-        by: 'runtime',
-        how: 'desc',
-        expected: [
-          'Early One',
-          'The Late One',
-          'Old One',
-          'Undated',
-          'an Older One',
-        ],
-      },
-      {
-        by: 'runtime',
-        how: 'asc',
-        expected: [
-          'Old One',
-          'The Late One',
-          'Early One',
-          'an Older One',
-          'Undated',
-        ],
-      },
-      {
-        by: 'percentage',
-        how: 'desc',
-        expected: [
-          'Early One',
-          'The Late One',
-          'Old One',
-          'Undated',
-          'an Older One',
-        ],
-      },
-      {
-        by: 'percentage',
-        how: 'asc',
-        expected: [
-          'Old One',
-          'The Late One',
-          'Early One',
-          'an Older One',
-          'Undated',
-        ],
-      },
-      {
-        by: 'episodes',
-        how: 'desc',
-        expected: [
-          'Early One',
-          'The Late One',
-          'Undated',
-          'Old One',
-          'an Older One',
-        ],
-      },
-      {
-        by: 'episodes',
-        how: 'asc',
-        expected: [
-          'The Late One',
-          'Early One',
-          'an Older One',
-          'Old One',
-          'Undated',
-        ],
-      },
-    ] as const,
-  )(
-    'should put the credits with no value last by $by, $how',
-    ({ by, how, expected }) => {
-      expect(titlesOf(by, how)).toEqual(expected);
+  it.each([
+    {
+      by: 'runtime',
+      how: 'desc',
+      expected: ['Early One', 'The Late One', 'Old One', 'Undated', 'an Older One'],
     },
-  );
+    {
+      by: 'runtime',
+      how: 'asc',
+      expected: ['Old One', 'The Late One', 'Early One', 'an Older One', 'Undated'],
+    },
+    {
+      by: 'percentage',
+      how: 'desc',
+      expected: ['Early One', 'The Late One', 'Old One', 'Undated', 'an Older One'],
+    },
+    {
+      by: 'percentage',
+      how: 'asc',
+      expected: ['Old One', 'The Late One', 'Early One', 'an Older One', 'Undated'],
+    },
+    {
+      by: 'episodes',
+      how: 'desc',
+      expected: ['Early One', 'The Late One', 'Undated', 'Old One', 'an Older One'],
+    },
+    {
+      by: 'episodes',
+      how: 'asc',
+      expected: ['The Late One', 'Early One', 'an Older One', 'Old One', 'Undated'],
+    },
+  ] as const)('should put the credits with no value last by $by, $how', ({ by, how, expected }) => {
+    expect(titlesOf(by, how)).toEqual(expected);
+  });
 
   it('should sort 0 votes as 0, first once reversed', () => {
     expect(titlesOf('votes', 'desc')).toEqual([

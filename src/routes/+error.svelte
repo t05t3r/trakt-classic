@@ -5,9 +5,5 @@
 </script>
 
 <main>
-  <ErrorPage
-    status={page.status}
-    frame="bare"
-    homeHref={UrlBuilder.landing()}
-  />
+  <ErrorPage status={page.status} frame="bare" homeHref={UrlBuilder.landing()} />
 </main>

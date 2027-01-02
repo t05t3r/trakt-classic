@@ -11,9 +11,7 @@ type CrewGroupMock = {
   roles: ReadonlyArray<string>;
 };
 
-export function crewGroup(
-  { crew, department, roles }: CrewGroupMock,
-): PeopleGroup {
+export function crewGroup({ crew, department, roles }: CrewGroupMock): PeopleGroup {
   const { members } = assertDefined(
     crew.find(({ name }) => name === department),
     `No ${department} in the crew`,

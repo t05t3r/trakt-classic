@@ -15,18 +15,19 @@
 
   const TYPE_CHOICES = toChoices(HISTORY_TYPES, TYPE_LABELS);
 
-  const { params, dividers, itemCount, totals, host }: HistoryToolbarProps =
-    $props();
+  const { params, dividers, itemCount, totals, host }: HistoryToolbarProps = $props();
 
   const type = $derived(params.type);
   const item = $derived(params.item);
 
   // Null for a stat left out; the totals' item count, where they hold one, over the read's.
   const figures = $derived(
-    itemCount === undefined || totals === undefined ? undefined : {
-      items: totals?.items ?? itemCount,
-      plays: totals?.plays ?? null,
-    },
+    itemCount === undefined || totals === undefined
+      ? undefined
+      : {
+          items: totals?.items ?? itemCount,
+          plays: totals?.plays ?? null,
+        },
   );
 </script>
 
@@ -34,11 +35,7 @@
   <DateRangeButton {params} />
 {/snippet}
 
-<SubnavToolbar
-  {host}
-  {figures}
-  pinned={{ control: dateRange, foldedSide: 'end' }}
->
+<SubnavToolbar {host} {figures} pinned={{ control: dateRange, foldedSide: 'end' }}>
   {#snippet start()}
     <TypeMenu
       value={$type}

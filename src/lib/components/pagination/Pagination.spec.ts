@@ -22,9 +22,9 @@ function pagination() {
 }
 
 function linkNames() {
-  return within(pagination()).getAllByRole('link').map((link) =>
-    link.getAttribute('aria-label') ?? link.textContent?.trim()
-  );
+  return within(pagination())
+    .getAllByRole('link')
+    .map((link) => link.getAttribute('aria-label') ?? link.textContent?.trim());
 }
 
 describe('component: Pagination', () => {
@@ -58,14 +58,9 @@ describe('component: Pagination', () => {
     });
 
     const nav = pagination();
-    expect(within(nav).getByRole('link', { name: '2' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    expect(within(nav).getByRole('link', { name: '1' })).not
-      .toHaveAttribute('aria-current');
-    expect(within(nav).getByRole('link', { name: '3' })).not
-      .toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: '1' })).not.toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: '3' })).not.toHaveAttribute('aria-current');
   });
 
   it('should link the arrows to the pages either side of the current one', () => {
@@ -74,13 +69,19 @@ describe('component: Pagination', () => {
     });
 
     const nav = pagination();
-    expect(within(nav).getByRole('link', { name: 'Previous page' }))
-      .toHaveAttribute('href', WATCHLIST_PATH);
-    expect(within(nav).getByRole('link', { name: 'Next page' }))
-      .toHaveAttribute('href', `${WATCHLIST_PATH}?page=3`);
-    within(nav).getAllByRole('link').forEach((link) => {
-      expect(link).not.toHaveAttribute('aria-disabled');
-    });
+    expect(within(nav).getByRole('link', { name: 'Previous page' })).toHaveAttribute(
+      'href',
+      WATCHLIST_PATH,
+    );
+    expect(within(nav).getByRole('link', { name: 'Next page' })).toHaveAttribute(
+      'href',
+      `${WATCHLIST_PATH}?page=3`,
+    );
+    within(nav)
+      .getAllByRole('link')
+      .forEach((link) => {
+        expect(link).not.toHaveAttribute('aria-disabled');
+      });
   });
 
   it.each(['Previous page', 'Next page'])(
@@ -91,8 +92,7 @@ describe('component: Pagination', () => {
         props: { current: 2, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=2`) },
       });
 
-      expect(await hoverTooltipLines(screen.getByRole('link', { name })))
-        .toEqual([name]);
+      expect(await hoverTooltipLines(screen.getByRole('link', { name }))).toEqual([name]);
     },
   );
 
@@ -125,20 +125,17 @@ describe('component: Pagination', () => {
   });
 
   // The router preloads every anchor on the page, and an anchor with no href throws there.
-  it.each([1, 2])(
-    'should render no anchor without an href on page %i of 2',
-    (current) => {
-      const { container } = render(Pagination, {
-        props: {
-          current,
-          total: 2,
-          url: urlAt(`${WATCHLIST_PATH}?page=${current}`),
-        },
-      });
+  it.each([1, 2])('should render no anchor without an href on page %i of 2', (current) => {
+    const { container } = render(Pagination, {
+      props: {
+        current,
+        total: 2,
+        url: urlAt(`${WATCHLIST_PATH}?page=${current}`),
+      },
+    });
 
-      expect(container.querySelectorAll('a:not([href])')).toHaveLength(0);
-    },
-  );
+    expect(container.querySelectorAll('a:not([href])')).toHaveLength(0);
+  });
 
   it('should fold a long run of pages into a gap with no link', () => {
     const { container } = render(Pagination, {
@@ -191,8 +188,7 @@ describe('component: Pagination', () => {
       const { container } = renderMiddlePage();
 
       expect(linkNames()).toEqual(NARROW_LINKS);
-      expect(container.querySelectorAll('svg.tabler-icon-dots'))
-        .toHaveLength(2);
+      expect(container.querySelectorAll('svg.tabler-icon-dots')).toHaveLength(2);
     });
 
     it('should draw the same wide window before and after a switch to a narrow screen', async () => {
@@ -229,14 +225,15 @@ describe('component: Pagination', () => {
     });
 
     const nav = pagination();
-    expect(within(nav).getByRole('link', { name: '13' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    expect(within(nav).getByRole('link', { name: '13' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: 'Next page' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
     );
-    expect(within(nav).getByRole('link', { name: 'Next page' }))
-      .toHaveAttribute('aria-disabled', 'true');
-    expect(within(nav).getByRole('link', { name: 'Previous page' }))
-      .toHaveAttribute('href', `${WATCHLIST_PATH}?page=12`);
+    expect(within(nav).getByRole('link', { name: 'Previous page' })).toHaveAttribute(
+      'href',
+      `${WATCHLIST_PATH}?page=12`,
+    );
   });
 
   it('should name the navigation by the label it is handed', () => {
@@ -249,8 +246,7 @@ describe('component: Pagination', () => {
       },
     });
 
-    expect(screen.getByRole('navigation', { name: 'Pagination, top' }))
-      .toBeVisible();
+    expect(screen.getByRole('navigation', { name: 'Pagination, top' })).toBeVisible();
   });
 
   it.each([1, 0])('should render nothing for a total of %i', (total) => {

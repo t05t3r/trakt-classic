@@ -2,11 +2,7 @@ import { print, PrintTarget } from '#lib/utils/console/print.ts';
 import { IS_PROD } from '#lib/utils/IS_PROD.ts';
 import { safeLocalStorage } from '../storage/safeLocalStorage.ts';
 
-export function monitor<
-  TThis = unknown,
-  TArgs extends unknown[] = unknown[],
-  TReturn = unknown,
->(
+export function monitor<TThis = unknown, TArgs extends unknown[] = unknown[], TReturn = unknown>(
   fn: (this: TThis, ...args: TArgs) => TReturn,
   name: string,
 ): (this: TThis, ...args: TArgs) => TReturn {

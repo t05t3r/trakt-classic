@@ -29,14 +29,16 @@ export function withPendingOverride<S, T>(
 export function withPendingOverride<S>(
   params: PendingOverrideParams<S, boolean | undefined>,
 ): PendingOverrideRead<boolean | undefined>;
-export function withPendingOverride<S, T>(
-  { key, snapshot, fromSnapshot, fromOverride = isTrue }:
-    & PendingOverrideParams<S, T | boolean | undefined>
-    & Partial<OverrideReading<T | boolean>>,
-): PendingOverrideRead<T | boolean | undefined> {
+export function withPendingOverride<S, T>({
+  key,
+  snapshot,
+  fromSnapshot,
+  fromOverride = isTrue,
+}: PendingOverrideParams<S, T | boolean | undefined> &
+  Partial<OverrideReading<T | boolean>>): PendingOverrideRead<T | boolean | undefined> {
   const value = combineLatest([snapshot, pendingOverrides.lookup$(key)]).pipe(
     map(([$snapshot, override]) =>
-      override ? fromOverride(override.value) : fromSnapshot($snapshot)
+      override ? fromOverride(override.value) : fromSnapshot($snapshot),
     ),
   );
 

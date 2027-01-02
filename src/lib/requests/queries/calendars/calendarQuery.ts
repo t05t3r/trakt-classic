@@ -3,41 +3,33 @@ import { mapToEpisodeEntry } from '#lib/requests/_internal/mapToEpisodeEntry.ts'
 import { mapToMovieEntry } from '#lib/requests/_internal/mapToMovieEntry.ts';
 import { mapToShowEntry } from '#lib/requests/_internal/mapToShowEntry.ts';
 import { api, type ApiParams } from '#lib/requests/api.ts';
-import {
-  type CalendarEntry,
-  CalendarEntrySchema,
-} from '#lib/requests/models/CalendarEntry.ts';
-import type {
-  CalendarTab,
-  CalendarView,
-} from '#lib/requests/models/CalendarTab.ts';
+import { type CalendarEntry, CalendarEntrySchema } from '#lib/requests/models/CalendarEntry.ts';
+import type { CalendarTab, CalendarView } from '#lib/requests/models/CalendarTab.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import { parseDateOnly } from '#lib/utils/date/parseDateOnly.ts';
 import { parseDateTime } from '#lib/utils/date/parseDateTime.ts';
 import { time } from '#lib/utils/timing/time.ts';
 import type { HotReleaseResponse } from '@trakt/api';
 
-type CalendarParams =
-  & CalendarView
-  & { startDate: string; days: number; group: boolean }
-  & ApiParams;
+type CalendarParams = CalendarView & {
+  startDate: string;
+  days: number;
+  group: boolean;
+} & ApiParams;
 
 type Calendars = ReturnType<typeof api>['calendars'];
 
 // Only the media and shows routes take a group.
 const CALENDAR_ROUTES = {
   'shows-movies': { method: 'media', groups: true },
-  'shows': { method: 'shows', groups: true },
-  'premieres': { method: 'seasonPremieres', groups: false },
+  shows: { method: 'shows', groups: true },
+  premieres: { method: 'seasonPremieres', groups: false },
   'new-shows': { method: 'newShows', groups: false },
-  'finales': { method: 'finales', groups: false },
-  'movies': { method: 'movies', groups: false },
-  'streaming': { method: 'streaming', groups: false },
-  'dvd': { method: 'dvdReleases', groups: false },
-} as const satisfies Record<
-  CalendarTab,
-  { method: keyof Calendars; groups: boolean }
->;
+  finales: { method: 'finales', groups: false },
+  movies: { method: 'movies', groups: false },
+  streaming: { method: 'streaming', groups: false },
+  dvd: { method: 'dvdReleases', groups: false },
+} as const satisfies Record<CalendarTab, { method: keyof Calendars; groups: boolean }>;
 
 function sendsGroup({ tab, group }: Pick<CalendarParams, 'tab' | 'group'>) {
   return group && CALENDAR_ROUTES[tab].groups;
@@ -67,39 +59,39 @@ function mapToCalendarEpisode(row: HotReleaseResponse): CalendarEntry | null {
     kind: 'episode',
     show: mapToShowEntry(show),
     episode: mapToEpisodeEntry(episode),
-    ...(episode.episodes
-      ? { episodes: episode.episodes.map(mapToEpisodeEntry) }
-      : {}),
+    ...(episode.episodes ? { episodes: episode.episodes.map(mapToEpisodeEntry) } : {}),
     airsAt,
   };
 }
 
 function mapToCalendarEntries(row: HotReleaseResponse): CalendarEntry[] {
-  const entry = row.movie != null
-    ? mapToCalendarMovie(row)
-    : mapToCalendarEpisode(row);
+  const entry = row.movie != null ? mapToCalendarMovie(row) : mapToCalendarEpisode(row);
 
   return entry ? [entry] : [];
 }
 
 // Annotated, since defineQuery otherwise infers the response of one route only.
-const calendarRequest = (
-  { fetch, target, tab, startDate, days, group }: CalendarParams,
-): ReturnType<Calendars['media']> => {
+const calendarRequest = ({
+  fetch,
+  target,
+  tab,
+  startDate,
+  days,
+  group,
+}: CalendarParams): ReturnType<Calendars['media']> => {
   const { method } = CALENDAR_ROUTES[tab];
 
-  return api({ fetch })
-    .calendars[method]({
-      query: {
-        extended: 'full,images',
-        ...(sendsGroup({ tab, group }) ? { group: 'day' } : {}),
-      },
-      params: {
-        target,
-        start_date: startDate,
-        days,
-      },
-    });
+  return api({ fetch }).calendars[method]({
+    query: {
+      extended: 'full,images',
+      ...(sendsGroup({ tab, group }) ? { group: 'day' } : {}),
+    },
+    params: {
+      target,
+      start_date: startDate,
+      days,
+    },
+  });
 };
 
 export const calendarQuery = defineQuery({

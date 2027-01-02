@@ -16,13 +16,12 @@ describe('holdPagedCounts', () => {
   it.each([
     { name: 'only the page changed', values: PAGE_2, current: 2 },
     { name: 'nothing changed', values: PAGE_1, current: 1 },
-  ])(
-    'should hold the total and the meta under the live page when $name',
-    ({ values, current }) => {
-      expect(holdPagedCounts({ held: HELD, live: undefined, values }))
-        .toEqual({ pages: { current, total: 3 }, meta: pageMetaOf(1234) });
-    },
-  );
+  ])('should hold the total and the meta under the live page when $name', ({ values, current }) => {
+    expect(holdPagedCounts({ held: HELD, live: undefined, values })).toEqual({
+      pages: { current, total: 3 },
+      meta: pageMetaOf(1234),
+    });
+  });
 
   it.each([
     {
@@ -43,19 +42,20 @@ describe('holdPagedCounts', () => {
       values: PAGE_2_BY_TITLE,
       current: 2,
     },
-  ])(
-    'should leave the total and the meta unknown when $name',
-    ({ held, values, current }) => {
-      expect(holdPagedCounts({ held, live: undefined, values }))
-        .toEqual({ pages: { current, total: undefined }, meta: undefined });
-    },
-  );
+  ])('should leave the total and the meta unknown when $name', ({ held, values, current }) => {
+    expect(holdPagedCounts({ held, live: undefined, values })).toEqual({
+      pages: { current, total: undefined },
+      meta: undefined,
+    });
+  });
 
   it('should take the live page over the held counts', () => {
     const live = { pages: { current: 1, total: undefined } };
 
-    expect(holdPagedCounts({ held: HELD, live, values: PAGE_2 }))
-      .toEqual({ pages: { current: 1, total: 3 }, meta: pageMetaOf(1234) });
+    expect(holdPagedCounts({ held: HELD, live, values: PAGE_2 })).toEqual({
+      pages: { current: 1, total: 3 },
+      meta: pageMetaOf(1234),
+    });
   });
 
   it('should take the live total and meta once the live counts know them', () => {

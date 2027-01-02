@@ -22,9 +22,7 @@
 {#snippet lead()}
   {#if $user}
     {#each KEYS as key (key)}
-      {const { title, description, href, tagColor } = $derived(
-        BUILT_IN_LISTS[key],
-      )}
+      {const { title, description, href, tagColor } = $derived(BUILT_IN_LISTS[key])}
       {#snippet tags()}
         <CaptionTag color={tagColor}>{title()}</CaptionTag>
       {/snippet}
@@ -55,12 +53,7 @@
   />
 {/snippet}
 
-<ListRowsFrame
-  status={$status}
-  {empty}
-  {lead}
-  {row}
-/>
+<ListRowsFrame status={$status} {empty} {lead} {row} />
 
 <style lang="scss">
   .lists-index-rule {

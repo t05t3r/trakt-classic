@@ -5,8 +5,7 @@
   import UserCover from '#lib/sections/user-cover/UserCover.svelte';
   import type { UserCoverPageProps } from './_internal/UserCoverPageProps.ts';
 
-  const { cover, coverChoice, hiddenHeading, children }: UserCoverPageProps =
-    $props();
+  const { cover, coverChoice, hiddenHeading, children }: UserCoverPageProps = $props();
 
   const user = useUser().settings;
 </script>

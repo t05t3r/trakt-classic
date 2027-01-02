@@ -12,21 +12,24 @@ type DescribePageMappingProps<E> = {
   pageTwo: InfiniteQuery<E>;
 };
 
-export function describePageMapping<E>(
-  { url, response, mapped, pageTwo }: DescribePageMappingProps<E>,
-) {
+export function describePageMapping<E>({
+  url,
+  response,
+  mapped,
+  pageTwo,
+}: DescribePageMappingProps<E>) {
   describe('page mapping', () => {
     it('should map a page', async () => {
       servePaged({ url, body: response, page: 2, pageCount: 3, itemCount: 99 });
 
-      const { data } = await readFetchedResult(() =>
-        createTestBedInfiniteQuery(pageTwo)
-      );
+      const { data } = await readFetchedResult(() => createTestBedInfiniteQuery(pageTwo));
 
-      expect(data?.pages).toEqual([{
-        entries: mapped,
-        page: { type: 'paginated', current: 2, total: 3, itemCount: 99 },
-      }]);
+      expect(data?.pages).toEqual([
+        {
+          entries: mapped,
+          page: { type: 'paginated', current: 2, total: 3, itemCount: 99 },
+        },
+      ]);
     });
   });
 }

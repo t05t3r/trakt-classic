@@ -4,19 +4,15 @@ import { compileStringAsync } from 'sass-embedded';
 import { describe, expect, it } from 'vitest';
 
 const compileRule = async (body: string) => {
-  const { css } = await compileStringAsync(
-    `@use 'index' as *; a { ${body} }`,
-    {
-      url: pathToFileURL(join(import.meta.dirname, 'spec.scss')),
-      style: 'compressed',
-    },
-  );
+  const { css } = await compileStringAsync(`@use 'index' as *; a { ${body} }`, {
+    url: pathToFileURL(join(import.meta.dirname, 'spec.scss')),
+    style: 'compressed',
+  });
 
   return css;
 };
 
-const includeMixin = (mixin: string) =>
-  compileRule(`@include ${mixin} { color: red; }`);
+const includeMixin = (mixin: string) => compileRule(`@include ${mixin} { color: red; }`);
 
 const CONTROL_FONT = [
   'a{font-family:var(--font-family-body);',
@@ -77,9 +73,7 @@ describe('style: mixins', () => {
   });
 
   it('should set the property to the colour of each episode type', async () => {
-    expect(
-      await compileRule('@include episode-type-color(background-color);'),
-    ).toBe(
+    expect(await compileRule('@include episode-type-color(background-color);')).toBe(
       [
         'a[data-type=series_premiere]{background-color:var(--color-episode-series-premiere)}',
         'a[data-type=season_premiere]{background-color:var(--color-episode-season-premiere)}',
@@ -209,9 +203,7 @@ describe('style: mixins', () => {
     expect(css).toContain(
       'a{border:var(--ni-1) solid var(--color-control-border);border-radius:1px;background:red;box-shadow:none}',
     );
-    expect(css).toContain(
-      'box-shadow:var(--shadow-inset-input),var(--shadow-accent-glow)}',
-    );
+    expect(css).toContain('box-shadow:var(--shadow-inset-input),var(--shadow-accent-glow)}');
   });
 
   it('should hang a rank half its height over the top edge, above the art', async () => {
@@ -270,9 +262,7 @@ describe('style: mixins', () => {
   it('should underline a content link at rest when asked', async () => {
     const titleLink = await compileRule('@include inherited-link-style;');
 
-    expect(
-      await compileRule('@include content-link-style($underlined: true);'),
-    ).toBe(
+    expect(await compileRule('@include content-link-style($underlined: true);')).toBe(
       `${titleLink}a{color:var(--color-link);text-decoration:underline}`,
     );
   });
@@ -330,9 +320,7 @@ describe('style: mixins', () => {
   });
 
   it('should draw the focus ring as a layer inside the box it covers, rounded as the box, letting presses through', async () => {
-    expect(await compileRule('@include focus-ring-layer;')).toBe(
-      `a{${FOCUS_RING_LAYER}}`,
-    );
+    expect(await compileRule('@include focus-ring-layer;')).toBe(`a{${FOCUS_RING_LAYER}}`);
   });
 
   it('should draw the focus ring inside the box alone, with neither the outside ring nor its lift', async () => {
@@ -345,17 +333,12 @@ describe('style: mixins', () => {
   });
 
   it('should draw no part of the focus ring', async () => {
-    expect(await compileRule('@include no-focus-ring;')).toBe(
-      'a{outline:none;box-shadow:none}',
-    );
+    expect(await compileRule('@include no-focus-ring;')).toBe('a{outline:none;box-shadow:none}');
   });
 
   it("should hold the focus ring's room inside a box that clips, moving nothing around it", async () => {
     expect(await compileRule('@include focus-ring-room;')).toBe(
-      [
-        'a{margin:var(--focus-ring-room-negative);',
-        'padding:var(--focus-ring-room)}',
-      ].join(''),
+      ['a{margin:var(--focus-ring-room-negative);', 'padding:var(--focus-ring-room)}'].join(''),
     );
   });
 
@@ -385,19 +368,19 @@ describe('style: mixins', () => {
   });
 
   it("should hide a row's control with a mouse, fading it in under the pointer and showing it at once for a keyboard focus", async () => {
-    expect(await compileRule("@include row-control-on-hover('.control');"))
-      .toBe(
-        [
-          '@media(hover: hover)and (pointer: fine){',
-          'a:not(:has(:focus-visible)) .control{transition:opacity var(--transition-default)}',
-          'a:not(:hover,:has(:focus-visible)) .control{opacity:0}}',
-        ].join(''),
-      );
+    expect(await compileRule("@include row-control-on-hover('.control');")).toBe(
+      [
+        '@media(hover: hover)and (pointer: fine){',
+        'a:not(:has(:focus-visible)) .control{transition:opacity var(--transition-default)}',
+        'a:not(:hover,:has(:focus-visible)) .control{opacity:0}}',
+      ].join(''),
+    );
   });
 
   it('should set phone cells gutterless', async () => {
-    expect(await compileRule("@include phone-gutterless-cells('.cell');"))
-      .toBe('@media(max-width: 767px){a .cell{padding-inline:var(--ni-0)}}');
+    expect(await compileRule("@include phone-gutterless-cells('.cell');")).toBe(
+      '@media(max-width: 767px){a .cell{padding-inline:var(--ni-0)}}',
+    );
   });
 
   it('should take no block of other phone rules', async () => {
@@ -419,11 +402,7 @@ describe('style: mixins', () => {
   });
 
   it("should set phone poster cells gutterless, with room for a title's focus ring and no divider", async () => {
-    expect(
-      await compileRule(
-        "@include phone-poster-cells('.cell', $divider: false);",
-      ),
-    ).toBe(
+    expect(await compileRule("@include phone-poster-cells('.cell', $divider: false);")).toBe(
       [
         '@media(max-width: 767px){a .cell{padding-inline:var(--ni-0)}}',
         '@media(max-width: 767px){a .cell{--poster-card-titles-padding: var(--focus-ring-room)}}',
@@ -539,14 +518,9 @@ describe('style: mixins', () => {
       args: 'var(--room), var(--box)',
       offset: 'calc((var(--room) - var(--box))/2)',
     },
-  ])(
-    'should offset $scenario by half their difference',
-    async ({ args, offset }) => {
-      expect(await compileRule(`margin: centred-offset(${args});`)).toBe(
-        `a{margin:${offset}}`,
-      );
-    },
-  );
+  ])('should offset $scenario by half their difference', async ({ args, offset }) => {
+    expect(await compileRule(`margin: centred-offset(${args});`)).toBe(`a{margin:${offset}}`);
+  });
 
   it.each([
     {
@@ -586,19 +560,18 @@ describe('style: mixins', () => {
       '@include hanging-icon-control(var(--room), var(--icon-button-size-inline));',
     );
 
-    expect(await compileRule('@include inline-icon-control(var(--room));'))
-      .toBe(
-        [
-          `${reset.slice(0, -1)};${box.slice('a{'.length)}`,
-          'a :global(svg){width:var(--icon-size-inline);',
-          'height:var(--icon-size-inline);',
-          'stroke-width:var(--icon-stroke-chrome)}',
-          'a:global(.is-inert){opacity:var(--action-blocked-opacity);cursor:not-allowed}',
-          'a:global(.is-inert):focus-visible{opacity:1}',
-          '@media(hover: hover)and (pointer: fine){',
-          'a:not(:global(.is-inert)):hover{color:var(--color-text-primary)}}',
-        ].join(''),
-      );
+    expect(await compileRule('@include inline-icon-control(var(--room));')).toBe(
+      [
+        `${reset.slice(0, -1)};${box.slice('a{'.length)}`,
+        'a :global(svg){width:var(--icon-size-inline);',
+        'height:var(--icon-size-inline);',
+        'stroke-width:var(--icon-stroke-chrome)}',
+        'a:global(.is-inert){opacity:var(--action-blocked-opacity);cursor:not-allowed}',
+        'a:global(.is-inert):focus-visible{opacity:1}',
+        '@media(hover: hover)and (pointer: fine){',
+        'a:not(:global(.is-inert)):hover{color:var(--color-text-primary)}}',
+      ].join(''),
+    );
   });
 
   it('should fill the box of a raised control that is its icon alone, as its surface asks or as any control', async () => {
@@ -741,15 +714,11 @@ describe('style: mixins', () => {
   );
 
   it('should draw the action of an empty or error box as a content link underlined at rest, one box with a press area 24px high', async () => {
-    const link = await compileRule(
-      '@include content-link-style($underlined: true);',
-    );
+    const link = await compileRule('@include content-link-style($underlined: true);');
     const pressArea = await compileRule('@include hit-area(var(--ni-24));');
 
     expect(await compileRule('@include box-action;')).toBe(
-      `${link.slice(0, -1)};${
-        pressArea.slice('a{'.length)
-      }a{display:inline-block}`,
+      `${link.slice(0, -1)};${pressArea.slice('a{'.length)}a{display:inline-block}`,
     );
   });
 
@@ -782,9 +751,7 @@ describe('style: mixins', () => {
   });
 
   it("should fade the fill a mouse hover gives a reaction panel's row or emoji", async () => {
-    expect(await compileRule('@include reaction-choice;')).toContain(
-      CONTROL_FADE.join(''),
-    );
+    expect(await compileRule('@include reaction-choice;')).toContain(CONTROL_FADE.join(''));
   });
 
   it("should size a control's pending spinner at the control icon size, with the chrome stroke", async () => {
@@ -827,17 +794,13 @@ describe('style: mixins', () => {
 
   it('should ring an avatar at the width it is given', async () => {
     expect(
-      await compileRule(
-        '@include ringed-avatar(var(--ring), var(--avatar-ring-l));',
-      ),
+      await compileRule('@include ringed-avatar(var(--ring), var(--avatar-ring-l));'),
     ).toContain('border:var(--avatar-ring-l) solid var(--ring);');
   });
 
   it('should fill an avatar in the colour it is given', async () => {
     expect(
-      await compileRule(
-        '@include ringed-avatar(var(--ring), var(--avatar-ring-l), var(--fill));',
-      ),
+      await compileRule('@include ringed-avatar(var(--ring), var(--avatar-ring-l), var(--fill));'),
     ).toContain('background:var(--fill)}');
   });
 
@@ -862,14 +825,9 @@ describe('style: mixins', () => {
 
   it('should dim a box whose part takes the focus and the cursor', async () => {
     expect(
-      await compileRule(
-        "@include blocked-control(':has(:focus-visible)', $cursor: null);",
-      ),
+      await compileRule("@include blocked-control(':has(:focus-visible)', $cursor: null);"),
     ).toBe(
-      [
-        'a{opacity:var(--action-blocked-opacity)}',
-        'a:has(:focus-visible){opacity:1}',
-      ].join(''),
+      ['a{opacity:var(--action-blocked-opacity)}', 'a:has(:focus-visible){opacity:1}'].join(''),
     );
   });
 

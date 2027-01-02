@@ -5,9 +5,7 @@ type ToParsedResponseParams<T> = {
   schema: ZodType<T>;
 };
 
-export async function toParsedResponse<T>(
-  { response, schema }: ToParsedResponseParams<T>,
-) {
+export async function toParsedResponse<T>({ response, schema }: ToParsedResponseParams<T>) {
   const { ok, status, headers } = response;
   if (!ok || status === 204) return { body: undefined, status, headers };
 

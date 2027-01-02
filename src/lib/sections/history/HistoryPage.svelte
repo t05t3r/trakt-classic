@@ -49,8 +49,7 @@
 
 <ListItemsPage
   values={$values}
-  read={(current) =>
-    useHistoryItems({ values: current, replacePage: params.replacePage })}
+  read={(current) => useHistoryItems({ values: current, replacePage: params.replacePage })}
   coverChoice={{ selected: 'history' }}
   hiddenHeading={m.page_title_history()}
   emptyText={toEmptyText}
@@ -84,9 +83,7 @@
       divided={$shown}
       {resetKey}
       dayOf={(row) => row.entry.watchedAt}
-      minutesOf={current.type === 'shows'
-        ? undefined
-        : (row) => toPlayMinutes(row.entry)}
+      minutesOf={current.type === 'shows' ? undefined : (row) => toPlayMinutes(row.entry)}
       key={(row) => row.entry.key}
       art={current.type === 'episodes' ? 'fanart' : undefined}
     >

@@ -8,10 +8,7 @@ export function isValidResponse<TInput>(
   key?: string,
 ): response is InputWithStatus<TInput, 200> {
   if (!isExpectedResponse(response)) {
-    throw new FetchError(
-      response,
-      `Failed to fetch data: ${key}`,
-    );
+    throw new FetchError(response, `Failed to fetch data: ${key}`);
   }
 
   return isSuccessResponse(response);

@@ -43,22 +43,15 @@
   );
 
   // The help line comes with its cards.
-  const order = $derived(
-    status.kind === 'ready' ? $query.data?.order : undefined,
-  );
+  const order = $derived(status.kind === 'ready' ? $query.data?.order : undefined);
   const helpLine = $derived(
-    order &&
-      m.text_dashboard_help_watchlist({ sort: toListSortLabel(order.by) }),
+    order && m.text_dashboard_help_watchlist({ sort: toListSortLabel(order.by) }),
   );
   const helpDirection = $derived(order && toSortDirectionLabel(order.how));
-  const HelpArrow = $derived(
-    order?.how === 'asc' ? IconArrowUp : IconArrowDown,
-  );
+  const HelpArrow = $derived(order?.how === 'asc' ? IconArrowUp : IconArrowDown);
 
   const itemCount = $derived($query.data?.itemCount);
-  const count = $derived(
-    itemCount == null ? undefined : toGroupedNumber(itemCount),
-  );
+  const count = $derived(itemCount == null ? undefined : toGroupedNumber(itemCount));
   const seeMoreLabel = $derived(
     count == null
       ? m.text_dashboard_watchlist_see_more_uncounted()

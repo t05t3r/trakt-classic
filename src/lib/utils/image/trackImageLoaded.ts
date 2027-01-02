@@ -10,9 +10,10 @@ type TrackImageLoadedProps = {
 
 // Pending means hidden until it loads: an image the page arrived with stays
 // shown, so only one mounted or given a new src after hydration fades in.
-export function trackImageLoaded(
-  { onPending, onFailed }: TrackImageLoadedProps,
-): Attachment<HTMLImageElement> {
+export function trackImageLoaded({
+  onPending,
+  onFailed,
+}: TrackImageLoadedProps): Attachment<HTMLImageElement> {
   return (node) => {
     const handleLoad = () => {
       onPending?.(false);

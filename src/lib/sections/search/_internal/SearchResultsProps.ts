@@ -4,10 +4,12 @@ import type { SearchResultsReading } from '#lib/features/search/stores/useSearch
 
 export type SearchResultsProps = {
   // A page's reading, or its kind alone until it lands.
-  results: SearchResultsReading | {
-    kind: SearchResultsReading['kind'];
-    status: typeof LOADING_STATUS;
-  };
+  results:
+    | SearchResultsReading
+    | {
+        kind: SearchResultsReading['kind'];
+        status: typeof LOADING_STATUS;
+      };
   steps: PrevNextNavProps;
   // The empty box's text.
   emptyText: string;

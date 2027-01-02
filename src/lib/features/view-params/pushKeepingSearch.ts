@@ -14,10 +14,7 @@ type PushPath = Path | (() => Promise<Path | undefined>);
 const toAddress = ({ pathname, search }: ReadonlyURL) =>
   `${pathname.replace(USER_SEGMENT, '/users')}${search}`;
 
-export function pushKeepingSearch(
-  path: PushPath,
-  write: SearchParamWrite = {},
-): Promise<void> {
+export function pushKeepingSearch(path: PushPath, write: SearchParamWrite = {}): Promise<void> {
   const { id } = page.route;
 
   return queueNavigation(async () => {

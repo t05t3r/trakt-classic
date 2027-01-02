@@ -7,22 +7,12 @@
     value,
     onApply,
     onClear,
-  }: Pick<
-    DateRangePopoverProps,
-    'presets' | 'value' | 'onApply' | 'onClear'
-  > = $props();
+  }: Pick<DateRangePopoverProps, 'presets' | 'value' | 'onApply' | 'onClear'> = $props();
 
   let open = $state(false);
 </script>
 
-<DateRangePopover
-  label="Date Range"
-  {presets}
-  {value}
-  {onApply}
-  {onClear}
-  bind:open
->
+<DateRangePopover label="Date Range" {presets} {value} {onApply} {onClear} bind:open>
   {#snippet trigger({ props })}
     <button type="button" {...props}>Dates</button>
   {/snippet}

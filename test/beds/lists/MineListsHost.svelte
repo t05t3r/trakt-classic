@@ -10,10 +10,7 @@
 </script>
 
 <!-- A like refetches the viewer's Lists, not their items. -->
-<button
-  type="button"
-  onclick={() => invalidate(InvalidateAction.List.Like)}
->
+<button type="button" onclick={() => invalidate(InvalidateAction.List.Like)}>
   Refetch the Lists
 </button>
 

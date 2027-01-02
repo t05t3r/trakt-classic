@@ -20,9 +20,6 @@ function toTitles(input: MediaCardInput): ReadonlyArray<string> {
   }
 }
 
-export function matchesItemTerm(
-  item: ListItem | MediaCardInput,
-  term: string,
-): boolean {
+export function matchesItemTerm(item: ListItem | MediaCardInput, term: string): boolean {
   return toTitles(toCardInput(item)).some((title) => matchesTerm(title, term));
 }

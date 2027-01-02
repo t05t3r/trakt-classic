@@ -4,14 +4,12 @@ import { hideRecommendedShowRequest } from './hideRecommendedShowRequest.ts';
 
 describeWriteRequest({
   name: 'hideRecommendedShowRequest',
-  request: (options) =>
-    hideRecommendedShowRequest({ slug: 'silo', ...options }),
+  request: (options) => hideRecommendedShowRequest({ slug: 'silo', ...options }),
   status: 204,
 });
 
 describe('hideRecommendedShowRequest', () => {
   it('should resolve void once the hide lands', async () => {
-    await expect(hideRecommendedShowRequest({ slug: 'silo' })).resolves
-      .toBeUndefined();
+    await expect(hideRecommendedShowRequest({ slug: 'silo' })).resolves.toBeUndefined();
   });
 });

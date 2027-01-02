@@ -56,10 +56,7 @@ import UpNextSection from './UpNextSection.svelte';
 // The list icon renders only once a layout matches.
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
-const SILO = assertDefined(
-  UpNextResponseMock.at(0),
-  'UpNextResponseMock has no Silo row',
-);
+const SILO = assertDefined(UpNextResponseMock.at(0), 'UpNextResponseMock has no Silo row');
 
 // Devs with the episodes before `number` watched; the mocks hold no play of it.
 function devsAt(number: number): UpNextResponse {
@@ -90,11 +87,13 @@ async function readyCard(rows: ReadonlyArray<UpNextResponse>) {
   serveUpNext(() => HttpResponse.json(rows));
   const region = await renderSection(SECTION);
   const card = assertDefined(
-    (await readyCards({
-      region,
-      selector: CARD_SELECTOR,
-      count: 1,
-    })).at(0),
+    (
+      await readyCards({
+        region,
+        selector: CARD_SELECTOR,
+        count: 1,
+      })
+    ).at(0),
     'no card',
   );
 
@@ -102,14 +101,9 @@ async function readyCard(rows: ReadonlyArray<UpNextResponse>) {
 }
 
 // Devs at its second episode, with these air and release dates.
-function devsNextEpisode(
-  dates: Partial<Record<'first_aired' | 'effective_release_date', string>>,
-) {
+function devsNextEpisode(dates: Partial<Record<'first_aired' | 'effective_release_date', string>>) {
   const row = devsAt(2);
-  const next_episode = assertDefined(
-    row.progress.next_episode,
-    'no next episode',
-  );
+  const next_episode = assertDefined(row.progress.next_episode, 'no next episode');
 
   return {
     ...row,
@@ -136,11 +130,13 @@ async function openSiloDropField(entries = [devsAt(2), SILO]) {
     factory: useWaitForLateRequests,
   });
   const silo = assertDefined(
-    (await readyCards({
-      region,
-      selector: CARD_SELECTOR,
-      count: entries.length,
-    })).find((card) => within(card).queryByRole('link', { name: 'Silo' })),
+    (
+      await readyCards({
+        region,
+        selector: CARD_SELECTOR,
+        count: entries.length,
+      })
+    ).find((card) => within(card).queryByRole('link', { name: 'Silo' })),
     'no Silo card',
   );
   const trigger = within(silo).getByRole('button', {
@@ -174,8 +170,7 @@ describe('section: UpNextSection', () => {
     const region = await renderSection(SECTION);
 
     expectLoadingHeader(region, 'Up Next');
-    expect(region.querySelector('.help-text'))
-      .toHaveTextContent('Sorted by activity date.');
+    expect(region.querySelector('.help-text')).toHaveTextContent('Sorted by activity date.');
     expect(cards(region, CARD_SELECTOR)).toEqual([]);
   });
 
@@ -183,18 +178,19 @@ describe('section: UpNextSection', () => {
     const region = await renderSection(SECTION);
     await readyCards({ region, selector: CARD_SELECTOR, count: 1 });
 
-    expect(region.querySelector('.trakt-section-header'))
-      .toHaveAttribute('data-help-text-gap', 'none');
+    expect(region.querySelector('.trakt-section-header')).toHaveAttribute(
+      'data-help-text-gap',
+      'none',
+    );
   });
 
   it('should link the header to the progress page by Watched Date, watched shows hidden', async () => {
     const region = await renderSection(SECTION);
 
-    expect(within(region).getByRole('link', { name: 'Progress' }))
-      .toHaveAttribute(
-        'href',
-        '/users/me/progress/watched/added/asc?hide_completed=true',
-      );
+    expect(within(region).getByRole('link', { name: 'Progress' })).toHaveAttribute(
+      'href',
+      '/users/me/progress/watched/added/asc?hide_completed=true',
+    );
   });
 
   it.each([
@@ -240,17 +236,13 @@ describe('section: UpNextSection', () => {
       serveUpNext(() => HttpResponse.json(THREE_ROWS));
       const first = await renderSection(SECTION);
       await readyCards({ region: first, selector: CARD_SELECTOR, count: 13 });
-      await userEvent.click(
-        within(first).getByRole('button', { name: 'less' }),
-      );
+      await userEvent.click(within(first).getByRole('button', { name: 'less' }));
       cleanup();
 
       const second = await renderSection(SECTION);
       await readyCards({ region: second, selector: CARD_SELECTOR, count: 13 });
       expect(collapsedCells(second)).toHaveLength(1);
-      await userEvent.click(
-        within(second).getByRole('button', { name: 'more' }),
-      );
+      await userEvent.click(within(second).getByRole('button', { name: 'more' }));
       cleanup();
 
       const region = await renderSection(SECTION);
@@ -270,9 +262,7 @@ describe('section: UpNextSection', () => {
       cleanup();
       const seen = new Set<number>();
       observeMutations(() => {
-        const region = document.querySelector<HTMLElement>(
-          '.trakt-up-next-section',
-        );
+        const region = document.querySelector<HTMLElement>('.trakt-up-next-section');
         if (region && cards(region, CARD_SELECTOR).length === 13) {
           seen.add(collapsedCells(region).length);
         }
@@ -293,9 +283,9 @@ describe('section: UpNextSection', () => {
       const region = await renderSection(SECTION);
 
       expect(
-        (await readyCards({ region, selector: CARD_SELECTOR, count: 2 })).map((
-          card,
-        ) => card.querySelector('h3')?.textContent?.trim()),
+        (await readyCards({ region, selector: CARD_SELECTOR, count: 2 })).map((card) =>
+          card.querySelector('h3')?.textContent?.trim(),
+        ),
       ).toEqual(['1x02 Episode 2', '1x01 Freedom Day']);
       expect(region).toHaveAttribute('aria-busy', 'false');
     });
@@ -305,8 +295,10 @@ describe('section: UpNextSection', () => {
       const region = await renderSection(SECTION);
       await readyCards({ region, selector: CARD_SELECTOR, count: 1 });
 
-      expect(region.querySelector('.trakt-row-reveal-grid'))
-        .toHaveAttribute('data-variant', 'posters');
+      expect(region.querySelector('.trakt-row-reveal-grid')).toHaveAttribute(
+        'data-variant',
+        'posters',
+      );
     });
 
     it('should link the poster and title to the episode and the subtitle to its show', async () => {
@@ -318,10 +310,7 @@ describe('section: UpNextSection', () => {
       );
       const show = within(card).getByRole('link', { name: 'Silo' });
 
-      expect(poster).toHaveAttribute(
-        'href',
-        '/shows/silo/seasons/1/episodes/1',
-      );
+      expect(poster).toHaveAttribute('href', '/shows/silo/seasons/1/episodes/1');
       expect(title).toHaveAttribute('href', '/shows/silo/seasons/1/episodes/1');
       expect(show).toHaveAttribute('href', '/shows/silo');
       expect(card.querySelector('h4')).toContainElement(show);
@@ -355,20 +344,15 @@ describe('section: UpNextSection', () => {
         name: '0 of 20 episodes watched',
       });
 
-      expect(within(card).getByRole('img', { name: '"Silo" poster' }))
-        .toHaveAttribute(
-          'src',
-          '/img/shows/000/180/770/posters/thumb/5312f1d1cf.jpg.webp',
-        );
-      expect(
-        card.querySelector('.trakt-art-corner-tag .trakt-episode-type-tag'),
-      ).toHaveTextContent('Series Premiere');
-      expect(progress).toHaveAttribute(
-        'href',
-        '/users/me/progress?show=180770',
+      expect(within(card).getByRole('img', { name: '"Silo" poster' })).toHaveAttribute(
+        'src',
+        '/img/shows/000/180/770/posters/thumb/5312f1d1cf.jpg.webp',
       );
-      expect(within(progress).getByRole('progressbar'))
-        .toHaveAttribute('aria-valuenow', '0');
+      expect(card.querySelector('.trakt-art-corner-tag .trakt-episode-type-tag')).toHaveTextContent(
+        'Series Premiere',
+      );
+      expect(progress).toHaveAttribute('href', '/users/me/progress?show=180770');
+      expect(within(progress).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
     });
 
     it('should show the community rating of an unreleased episode to a user who displays early ratings', async () => {
@@ -384,8 +368,7 @@ describe('section: UpNextSection', () => {
         name: 'Add or remove "Episode 2" from lists',
       });
 
-      expect(card.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('78%');
+      expect(card.querySelector('.trakt-community-rating')).toHaveTextContent('78%');
     });
 
     it('should give the card the smaller watch and list icons and the community rating, with no favourite', async () => {
@@ -401,12 +384,12 @@ describe('section: UpNextSection', () => {
         'Mark "Episode 2" as watched',
         'Add or remove "Episode 2" from lists',
       ]);
-      expect(card.querySelector('.trakt-quick-actions'))
-        .toHaveAttribute('data-size', 'smaller');
-      expect(card.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('78%');
-      expect(card.querySelector('.trakt-community-rating'))
-        .toHaveAttribute('data-variant', 'smaller');
+      expect(card.querySelector('.trakt-quick-actions')).toHaveAttribute('data-size', 'smaller');
+      expect(card.querySelector('.trakt-community-rating')).toHaveTextContent('78%');
+      expect(card.querySelector('.trakt-community-rating')).toHaveAttribute(
+        'data-variant',
+        'smaller',
+      );
     });
 
     it('should hide the community rating of an aired episode whose effective release date is still to come', async () => {
@@ -416,9 +399,7 @@ describe('section: UpNextSection', () => {
         }),
       ]);
 
-      await waitFor(() =>
-        expect(card.querySelectorAll('.trakt-quick-icon')).toHaveLength(2)
-      );
+      await waitFor(() => expect(card.querySelectorAll('.trakt-quick-icon')).toHaveLength(2));
 
       expect(card.querySelector('.trakt-community-rating')).toBeNull();
     });
@@ -435,8 +416,7 @@ describe('section: UpNextSection', () => {
         name: 'Add or remove "Episode 2" from lists',
       });
 
-      expect(card.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('78%');
+      expect(card.querySelector('.trakt-community-rating')).toHaveTextContent('78%');
     });
 
     it('should replace a card whose show moves on to its next episode', async () => {
@@ -445,9 +425,7 @@ describe('section: UpNextSection', () => {
       serveUpNext(() => HttpResponse.json([devsAt(3)]));
       await userEvent.click(watch);
 
-      await waitFor(() =>
-        expect(region.querySelector('h3')).toHaveTextContent('1x03 Episode 3')
-      );
+      await waitFor(() => expect(region.querySelector('h3')).toHaveTextContent('1x03 Episode 3'));
       expect(card.isConnected).toBe(false);
     });
 
@@ -530,9 +508,7 @@ describe('section: UpNextSection', () => {
       const drop = holdPost(DROP_URL);
       const { region, silo, waitForLateRequests } = await openSiloDropField();
       const titles = () =>
-        cards(region, CARD_SELECTOR).map((card) =>
-          card.querySelector('h3')?.textContent
-        );
+        cards(region, CARD_SELECTOR).map((card) => card.querySelector('h3')?.textContent);
 
       await applyDateField();
 
@@ -555,9 +531,7 @@ describe('section: UpNextSection', () => {
     it('should keep the card out after a failed Up Next refetch, though the dropped list reads', async () => {
       const { region, silo, waitForLateRequests } = await openSiloDropField();
       const titles = () =>
-        cards(region, CARD_SELECTOR).map((card) =>
-          card.querySelector('h3')?.textContent
-        );
+        cards(region, CARD_SELECTOR).map((card) => card.querySelector('h3')?.textContent);
       const dropped = holdRequest({ method: 'get', url: DROPPED_URL });
       const upNext = holdRequest({
         method: 'get',
@@ -583,9 +557,7 @@ describe('section: UpNextSection', () => {
       await applyDateField();
 
       await waitFor(() =>
-        expect(bodies).toEqual([
-          dropBody(SILO.show.ids.trakt, '2026-03-15T09:41:00.000Z'),
-        ])
+        expect(bodies).toEqual([dropBody(SILO.show.ids.trakt, '2026-03-15T09:41:00.000Z')]),
       );
     });
 
@@ -598,10 +570,7 @@ describe('section: UpNextSection', () => {
       drop.release();
 
       await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
-      await waitFor(() =>
-        expect(within(region).getByRole('link', { name: 'Silo' }))
-          .toBeVisible()
-      );
+      await waitFor(() => expect(within(region).getByRole('link', { name: 'Silo' })).toBeVisible());
       expect(cards(region, CARD_SELECTOR)).toHaveLength(2);
     });
 
@@ -707,14 +676,11 @@ describe('section: UpNextSection', () => {
 
       expect(showLink(region, 'Devs')).not.toBeNull();
       expect(showLink(region, 'Silo')).not.toBeNull();
-      expect(within(region).queryByRole('button', { name: 'Retry' }))
-        .toBeNull();
+      expect(within(region).queryByRole('button', { name: 'Retry' })).toBeNull();
     });
 
     it('should show no card until the hidden seasons are known', async () => {
-      const hidden = holdResponse(() =>
-        pagedResponse({ body: HiddenSeasonsAllSiloResponseMock })
-      );
+      const hidden = holdResponse(() => pagedResponse({ body: HiddenSeasonsAllSiloResponseMock }));
       server.use(http.get(HIDE_PROGRESS_URL, hidden.answer));
       const upNext = holdResponse(() => HttpResponse.json([devsAt(2), SILO]));
       serveUpNext(upNext.answer);

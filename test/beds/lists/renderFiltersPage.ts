@@ -17,13 +17,8 @@ type RenderFiltersPageParams =
 
 const useShowParam = () => useViewParam({ show: ITEM_ID });
 
-export function renderFiltersPage(
-  page: Component<{ filters: string }>,
-  path: `/${string}`,
-) {
-  return async (
-    { filters = '', search, follows, show }: RenderFiltersPageParams = {},
-  ) => {
+export function renderFiltersPage(page: Component<{ filters: string }>, path: `/${string}`) {
+  return async ({ filters = '', search, follows, show }: RenderFiltersPageParams = {}) => {
     const at = filtersPath(path, filters);
     if (follows) {
       followNavigations(at, search);
@@ -33,10 +28,7 @@ export function renderFiltersPage(
     // One store for every set of the render; only a page that follows its replaces reads them.
     const showParam = follows ? await renderStore(useShowParam) : undefined;
     const setShow = async (id: number | null) => {
-      const param = assertDefined(
-        showParam,
-        'setShow needs a page rendered with follows',
-      );
+      const param = assertDefined(showParam, 'setShow needs a page rendered with follows');
       await param.set({ show: id === null ? null : String(id) });
     };
     if (show !== undefined) await setShow(show);

@@ -9,9 +9,7 @@ import { trackImageLoaded } from './trackImageLoaded.ts';
 function attachTo(image: HTMLImageElement) {
   const onPending = vi.fn();
   const onFailed = vi.fn();
-  const detach = trackImageLoaded({ src: POSTER_SRC, onPending, onFailed })(
-    image,
-  );
+  const detach = trackImageLoaded({ src: POSTER_SRC, onPending, onFailed })(image);
 
   return { onPending, onFailed, detach };
 }

@@ -6,27 +6,19 @@ import { isImagePath } from './isImagePath.ts';
 
 describe('isImagePath', () => {
   it('should accept a Trakt image filename with a bare trailing dot', () => {
-    expect(
-      isImagePath('users/015/331/014/avatars/large/83f8741ac7.'),
-    ).toBe(true);
+    expect(isImagePath('users/015/331/014/avatars/large/83f8741ac7.')).toBe(true);
   });
 
   it('should accept supported image extensions', () => {
-    expect(
-      isImagePath('movies/000/759/944/posters/thumb/a12a59d031.jpg.webp'),
-    ).toBe(true);
+    expect(isImagePath('movies/000/759/944/posters/thumb/a12a59d031.jpg.webp')).toBe(true);
   });
 
   it('should accept uppercase image extensions', () => {
-    expect(
-      isImagePath('users/015/331/014/avatars/large/83f8741ac7.JPG'),
-    ).toBe(true);
+    expect(isImagePath('users/015/331/014/avatars/large/83f8741ac7.JPG')).toBe(true);
   });
 
   it('should reject a path with traversal segments', () => {
-    expect(
-      isImagePath('movies/000/759/944/posters/thumb/../a12a59d031.jpg'),
-    ).toBe(false);
+    expect(isImagePath('movies/000/759/944/posters/thumb/../a12a59d031.jpg')).toBe(false);
   });
 
   describe('for the versioned avatar form', () => {
@@ -36,9 +28,7 @@ describe('isImagePath', () => {
 
     it('should accept a one-digit and a ten-digit user id', () => {
       expect(isImagePath('users/1/avatar.webp?v=1754435517')).toBe(true);
-      expect(isImagePath('users/1234567890/avatar.webp?v=1754435517')).toBe(
-        true,
-      );
+      expect(isImagePath('users/1234567890/avatar.webp?v=1754435517')).toBe(true);
     });
 
     it.each([
@@ -64,11 +54,9 @@ describe('isImagePath', () => {
     });
 
     it('should refuse the seven-segment form carrying a query', () => {
-      expect(
-        isImagePath(
-          'users/015/331/014/avatars/large/83f8741ac7.jpg?v=1754435517',
-        ),
-      ).toBe(false);
+      expect(isImagePath('users/015/331/014/avatars/large/83f8741ac7.jpg?v=1754435517')).toBe(
+        false,
+      );
     });
   });
 
@@ -77,19 +65,13 @@ describe('isImagePath', () => {
       expect(isImagePath(MOVIE_ART_PATH)).toBe(true);
     });
 
-    it.each(['poster', 'fanart', 'logo'])(
-      'should accept the art %s',
-      (art) => {
-        expect(isImagePath(`movies/1039/medium/${art}.webp`)).toBe(true);
-      },
-    );
+    it.each(['poster', 'fanart', 'logo'])('should accept the art %s', (art) => {
+      expect(isImagePath(`movies/1039/medium/${art}.webp`)).toBe(true);
+    });
 
-    it.each(MEDIA_ART_SIZES)(
-      'should accept the size %s',
-      (size) => {
-        expect(isImagePath(`movies/12808/${size}/poster.webp`)).toBe(true);
-      },
-    );
+    it.each(MEDIA_ART_SIZES)('should accept the size %s', (size) => {
+      expect(isImagePath(`movies/12808/${size}/poster.webp`)).toBe(true);
+    });
 
     it('should accept a one-digit and a ten-digit id', () => {
       expect(isImagePath('movies/1/medium/poster.webp')).toBe(true);

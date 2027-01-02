@@ -43,9 +43,7 @@ const readyFigure = ({ watched }: PersonStore) =>
 async function figuresOf({ periods }: PersonStore) {
   const known = await readKnown(periods);
 
-  return known.map((
-    { start, count, watched, hint },
-  ) => [start, count, watched, hint]);
+  return known.map(({ start, count, watched, hint }) => [start, count, watched, hint]);
 }
 
 describe('store: usePersonCredits', () => {
@@ -57,10 +55,7 @@ describe('store: usePersonCredits', () => {
     const { data } = await nextOf(credits, 'ready');
 
     expect(data.own?.value).toBe('production');
-    expect(data.departments.map(({ value, credits: { length } }) => [
-      value,
-      length,
-    ])).toEqual([
+    expect(data.departments.map(({ value, credits: { length } }) => [value, length])).toEqual([
       ['production', 2],
       ['acting', 6],
       ['created-by', 1],
@@ -104,10 +99,7 @@ describe('store: usePersonCredits', () => {
     await nextOf(store.knownFor, 'empty');
 
     expect(
-      data.departments.map(({ value, credits }) => [
-        value,
-        credits.map(({ key }) => key),
-      ]),
+      data.departments.map(({ value, credits }) => [value, credits.map(({ key }) => key)]),
     ).toEqual([['acting', [`movie-${ODYSSEY_ID}`]]]);
     expect(await figuresOf(store)).toEqual([[2025, 1, 0, undefined]]);
     expect(figure).toEqual({ kind: 'ready', total: 1, watched: 0 });
@@ -208,24 +200,22 @@ describe('usePersonCredits: the watch history', () => {
     await held.requested;
 
     expect(figures.at(-1)).toEqual({ kind: 'loading', total: 6 });
-    expect((await figuresOf(store)).map(([start, , watched]) => [
-      start,
-      watched,
-    ])).toEqual([[2025, undefined], [2020, undefined]]);
+    expect((await figuresOf(store)).map(([start, , watched]) => [start, watched])).toEqual([
+      [2025, undefined],
+      [2020, undefined],
+    ]);
   });
 
   it('should take the figure away, and leave the periods, once it fails', async () => {
     server.use(http.get(WATCHED_MOVIES_URL, () => notFound()));
     const store = await renderCredits();
     await nextOf(store.credits, 'ready');
-    await firstValueFrom(
-      store.watched.pipe(filter((figure) => figure === undefined)),
-    );
+    await firstValueFrom(store.watched.pipe(filter((figure) => figure === undefined)));
 
-    expect((await figuresOf(store)).map(([start, , watched]) => [
-      start,
-      watched,
-    ])).toEqual([[2025, undefined], [2020, undefined]]);
+    expect((await figuresOf(store)).map(([start, , watched]) => [start, watched])).toEqual([
+      [2025, undefined],
+      [2020, undefined],
+    ]);
   });
 });
 
@@ -247,9 +237,9 @@ describe('usePersonCredits: from one person to another', () => {
   };
   // Drops a repeat of the read before it alone, so a flicker back stays.
   const changesOf = (values: ReadonlyArray<unknown>) =>
-    values.map((value) => JSON.stringify(value)).filter((value, index, all) =>
-      index === 0 || value !== all.at(index - 1)
-    );
+    values
+      .map((value) => JSON.stringify(value))
+      .filter((value, index, all) => index === 0 || value !== all.at(index - 1));
 
   it("should read the credits as loading, then as the new person's", async () => {
     const reads = await readsOf(({ credits }) => credits);
@@ -257,9 +247,7 @@ describe('usePersonCredits: from one person to another', () => {
     expect(
       changesOf(
         reads.map((status) =>
-          status.kind === 'ready'
-            ? status.data.departments.map(({ value }) => value)
-            : status.kind
+          status.kind === 'ready' ? status.data.departments.map(({ value }) => value) : status.kind,
         ),
       ),
     ).toEqual(changesOf(['loading', ['production', 'camera', 'crew']]));
@@ -270,14 +258,10 @@ describe('usePersonCredits: from one person to another', () => {
     expect(
       changesOf(
         titles.map((status) =>
-          status.kind === 'ready'
-            ? status.data.map(({ media }) => media.title)
-            : status.kind
+          status.kind === 'ready' ? status.data.map(({ media }) => media.title) : status.kind,
         ),
       ),
-    ).toEqual(
-      changesOf(['loading', ['The Odyssey', 'The Living Sea', 'Titanica']]),
-    );
+    ).toEqual(changesOf(['loading', ['The Odyssey', 'The Living Sea', 'Titanica']]));
   });
 
   it("should give no period until the new person's", async () => {
@@ -285,17 +269,24 @@ describe('usePersonCredits: from one person to another', () => {
 
     expect(
       changesOf(
-        reads.map((periods) =>
-          periods?.map(({ start, count }) => [start, count]) ?? 'none'
-        ),
+        reads.map((periods) => periods?.map(({ start, count }) => [start, count]) ?? 'none'),
       ),
-    ).toEqual(changesOf(['none', [[1995, 1], [1990, 1]]]));
+    ).toEqual(
+      changesOf([
+        'none',
+        [
+          [1995, 1],
+          [1990, 1],
+        ],
+      ]),
+    );
   });
 
   it("should give no total until the new person's", async () => {
     const reads = await readsOf(({ watched }) => watched);
 
-    expect(changesOf(reads.map((figure) => figure?.total ?? 'none')))
-      .toEqual(changesOf(['none', 2]));
+    expect(changesOf(reads.map((figure) => figure?.total ?? 'none'))).toEqual(
+      changesOf(['none', 2]),
+    );
   });
 });

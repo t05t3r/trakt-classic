@@ -14,10 +14,7 @@ import CalendarDay from './CalendarDay.svelte';
 
 const MOVIE = movieOn(3, '2026-07-06');
 
-function weekDay(
-  items: CalendarWeekDay['items'],
-  isToday = false,
-): CalendarWeekDay {
+function weekDay(items: CalendarWeekDay['items'], isToday = false): CalendarWeekDay {
   return { key: '2026-07-06', date: MONDAY, isToday, items };
 }
 
@@ -31,10 +28,7 @@ function renderDay(day: CalendarWeekDay, isPending?: boolean) {
 
 describe('section: CalendarDay', () => {
   describe('with entries', () => {
-    const ITEMS = [
-      calendarDayItem(SILO_CALENDAR_EPISODE),
-      calendarDayItem(MOVIE, true),
-    ];
+    const ITEMS = [calendarDayItem(SILO_CALENDAR_EPISODE), calendarDayItem(MOVIE, true)];
 
     it("should head the day with its date, then lay out the day's cards", () => {
       const { container } = renderDay(weekDay(ITEMS));
@@ -53,8 +47,7 @@ describe('section: CalendarDay', () => {
     it('should lay the cards out in the frame grid', () => {
       renderDay(weekDay(ITEMS));
 
-      expect(screen.getByRole('list'))
-        .toHaveAttribute('data-variant', 'frame');
+      expect(screen.getByRole('list')).toHaveAttribute('data-variant', 'frame');
     });
 
     // The column counts and the phone divider are CSS keyed on these marks.
@@ -85,8 +78,7 @@ describe('section: CalendarDay', () => {
   it("should mark today's date as the current one", () => {
     renderDay(weekDay([], true));
 
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveAttribute('aria-current', 'date');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('aria-current', 'date');
   });
 
   describe('with no entries', () => {
@@ -110,8 +102,7 @@ describe('section: CalendarDay', () => {
   it('should head the day with its date and show no empty box while pending', () => {
     renderDay(weekDay([calendarDayItem(SILO_CALENDAR_EPISODE)]), true);
 
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveTextContent(/^6 July Monday$/);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^6 July Monday$/);
     expect(screen.queryByText('Nothing on this day.')).toBeNull();
     expect(screen.queryByRole('list')).toBeNull();
   });

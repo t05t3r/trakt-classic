@@ -12,10 +12,7 @@ export const FavoritedMovieSchema = MovieEntrySchema.extend({
 });
 export type FavoritedMovie = z.infer<typeof FavoritedMovieSchema>;
 
-function mapToFavoritedMovie({
-  user_count,
-  movie,
-}: MovieFavoritedResponse): FavoritedMovie {
+function mapToFavoritedMovie({ user_count, movie }: MovieFavoritedResponse): FavoritedMovie {
   return {
     userCount: user_count,
     ...mapToMovieEntry(movie),
@@ -24,10 +21,7 @@ function mapToFavoritedMovie({
 
 export const movieFavoritedQuery = defineDiscoverListQuery({
   key: 'movieFavorited',
-  invalidations: [
-    InvalidateAction.Favorited('movie'),
-    InvalidateAction.MarkAsWatched('movie'),
-  ],
+  invalidations: [InvalidateAction.Favorited('movie'), InvalidateAction.MarkAsWatched('movie')],
   ttl: time.hours(3),
   dependencies: getDiscoverPeriodDependencies,
   route: ({ client, params: { period }, query }) =>

@@ -31,11 +31,7 @@
   onauxclick={onAuxClick}
 >
   <div class="search-row-image">
-    <LazyImage
-      src={row.image}
-      alt=""
-      kind={row.kind === 'person' ? 'person' : 'poster'}
-    />
+    <LazyImage src={row.image} alt="" kind={row.kind === 'person' ? 'person' : 'poster'} />
   </div>
   <div class="search-row-text">
     <div class="search-row-title">

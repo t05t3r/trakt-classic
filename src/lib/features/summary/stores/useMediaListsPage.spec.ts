@@ -16,10 +16,7 @@ import { expectOneReplace } from '#test/beds/url/expectOneReplace.ts';
 import { lastReplace } from '#test/beds/url/lastReplace.ts';
 import { openAt } from '#test/beds/url/openAt.ts';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  type MediaListsReadValues,
-  useMediaListsPage,
-} from './useMediaListsPage.ts';
+import { type MediaListsReadValues, useMediaListsPage } from './useMediaListsPage.ts';
 
 const LISTS_PATH = movieListsPath();
 
@@ -77,10 +74,7 @@ describe('store: useMediaListsPage', () => {
 
   describe('read', () => {
     it("should ask for the type's lists in the sort, 30 to the page", async () => {
-      const searches = recordSearches(
-        HERETIC_LIKES_LISTS_URL,
-        HereticListsResponseMock,
-      );
+      const searches = recordSearches(HERETIC_LIKES_LISTS_URL, HereticListsResponseMock);
       const { reading } = await renderRead({
         type: 'personal',
         sort: 'likes',
@@ -95,15 +89,13 @@ describe('store: useMediaListsPage', () => {
     });
 
     it("should read the page's lists, its pages and the type's count", async () => {
-      recordSearches(
-        HERETIC_LIKES_LISTS_URL,
-        () =>
-          pagedResponse({
-            body: HereticListsResponseMock,
-            page: 2,
-            pageCount: 31,
-            itemCount: 912,
-          }),
+      recordSearches(HERETIC_LIKES_LISTS_URL, () =>
+        pagedResponse({
+          body: HereticListsResponseMock,
+          page: 2,
+          pageCount: 31,
+          itemCount: 912,
+        }),
       );
       const { reading } = await renderRead({
         type: 'personal',
@@ -150,9 +142,8 @@ describe('store: useMediaListsPage', () => {
 
     it('should replace a page past the last, a page count of 0, with page 1, loading until it lands', async () => {
       openAt(`${LISTS_PATH}?sort=likes&page=5`);
-      recordSearches(
-        HERETIC_LIKES_LISTS_URL,
-        () => pagedResponse({ body: [], page: 5, pageCount: 0, itemCount: 0 }),
+      recordSearches(HERETIC_LIKES_LISTS_URL, () =>
+        pagedResponse({ body: [], page: 5, pageCount: 0, itemCount: 0 }),
       );
       const { reading } = await renderRead({
         type: 'personal',
@@ -161,9 +152,7 @@ describe('store: useMediaListsPage', () => {
       });
       const kinds = kindsOf(statusOf(reading));
 
-      await vi.waitFor(() =>
-        expect(lastReplace()).toBe(`${LISTS_PATH}?sort=likes`)
-      );
+      await vi.waitFor(() => expect(lastReplace()).toBe(`${LISTS_PATH}?sort=likes`));
       expect(kinds).toEqual(['loading']);
     });
   });

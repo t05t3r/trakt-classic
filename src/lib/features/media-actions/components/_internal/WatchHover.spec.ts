@@ -34,20 +34,18 @@ describe('component: WatchHover', () => {
   });
 
   it('should read the plays and their time', () => {
-    expect(lines({ kind: 'plays', count: 3, minutes: 159 }))
-      .toEqual(['3 plays', '2h 39m']);
+    expect(lines({ kind: 'plays', count: 3, minutes: 159 })).toEqual(['3 plays', '2h 39m']);
   });
 
   it('should write one play in the singular', () => {
-    expect(lines({ kind: 'plays', count: 1, minutes: 53 }))
-      .toEqual(['1 play', '53m']);
+    expect(lines({ kind: 'plays', count: 1, minutes: 53 })).toEqual(['1 play', '53m']);
   });
 
   it('should leave the time out when no runtime is known', () => {
-    expect(lines({ kind: 'plays', count: 25, minutes: undefined }))
-      .toEqual(['25 plays']);
-    expect(lines({ kind: 'play', playedAt: PLAYED_AT, minutes: undefined }))
-      .toEqual(['Watched on 4 Nov 2026']);
+    expect(lines({ kind: 'plays', count: 25, minutes: undefined })).toEqual(['25 plays']);
+    expect(lines({ kind: 'play', playedAt: PLAYED_AT, minutes: undefined })).toEqual([
+      'Watched on 4 Nov 2026',
+    ]);
   });
 
   it('should read the progress, its percent in bold, above a bar', () => {
@@ -63,10 +61,10 @@ describe('component: WatchHover', () => {
 
     expect(shown).toEqual(['83% watched', '25 / 30 eps — 25 plays']);
     expect(screen.getByText('83%').tagName).toBe('B');
-    expect(
-      screen.getByRole('progressbar', { name: '83% watched', hidden: true }),
-    )
-      .toHaveAttribute('aria-valuenow', '83');
+    expect(screen.getByRole('progressbar', { name: '83% watched', hidden: true })).toHaveAttribute(
+      'aria-valuenow',
+      '83',
+    );
   });
 
   it('should draw no bar without progress', () => {

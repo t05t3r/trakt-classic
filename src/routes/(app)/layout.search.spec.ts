@@ -35,13 +35,10 @@ describe('component: app layout', () => {
 
     expect(reader).toHaveTextContent('Type people, recent silo');
     expect(typeTab('People')).toHaveAttribute('aria-selected', 'true');
-    expect(panel.getByRole('link', { name: 'silo in People' }))
-      .toBeInTheDocument();
+    expect(panel.getByRole('link', { name: 'silo in People' })).toBeInTheDocument();
 
     await userEvent.click(typeTab('Shows'));
-    await userEvent.click(
-      panel.getByRole('button', { name: 'Remove silo in People from Recent' }),
-    );
+    await userEvent.click(panel.getByRole('button', { name: 'Remove silo in People from Recent' }));
 
     expect(reader).toHaveTextContent('Type shows, recent none');
   });

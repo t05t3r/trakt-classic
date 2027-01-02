@@ -11,20 +11,18 @@ function countBusRuns() {
   const bus = GlobalEventBus.getInstance();
   const register = bus.register.bind(bus);
   const runs = vi.fn();
-  const spy = vi.spyOn(bus, 'register').mockImplementation(
-    (type, handler) =>
-      register(type, (event) => {
-        runs();
-        handler(event);
-      }),
+  const spy = vi.spyOn(bus, 'register').mockImplementation((type, handler) =>
+    register(type, (event) => {
+      runs();
+      handler(event);
+    }),
   );
   onTestFinished(() => spy.mockRestore());
 
   return runs;
 }
 
-const anchor = () =>
-  document.documentElement.style.getPropertyValue('overflow-anchor');
+const anchor = () => document.documentElement.style.getPropertyValue('overflow-anchor');
 
 function hold(find: () => Element | undefined) {
   const stop = holdAtTop(find);
@@ -137,14 +135,10 @@ describe('util: holdAtTop', () => {
     expect(scroll).toHaveBeenCalledTimes(before);
   });
 
-  it.each<
-    {
-      name: string;
-      letGo: (
-        page: { stop: () => void; scrollTo: (y: number) => void },
-      ) => void;
-    }
-  >([
+  it.each<{
+    name: string;
+    letGo: (page: { stop: () => void; scrollTo: (y: number) => void }) => void;
+  }>([
     { name: 'the cleanup', letGo: ({ stop }) => stop() },
     {
       name: 'a scroll of the reader',

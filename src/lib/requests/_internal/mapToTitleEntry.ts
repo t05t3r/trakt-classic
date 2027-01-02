@@ -14,19 +14,14 @@ type TitleResponse = {
   episode?: EpisodeFields | Nil;
 };
 
-export function mapToTitleEntry(
-  { type, movie, show, season, episode }: TitleResponse,
-): TitleEntry {
-  const toShow = () =>
-    mapToShowEntry(assertDefined(show, `Expected show in ${type} response`));
+export function mapToTitleEntry({ type, movie, show, season, episode }: TitleResponse): TitleEntry {
+  const toShow = () => mapToShowEntry(assertDefined(show, `Expected show in ${type} response`));
 
   switch (type) {
     case 'movie':
       return {
         type,
-        entry: mapToMovieEntry(
-          assertDefined(movie, 'Expected movie in movie response'),
-        ),
+        entry: mapToMovieEntry(assertDefined(movie, 'Expected movie in movie response')),
       };
     case 'show':
       return { type, entry: toShow() };
@@ -34,9 +29,7 @@ export function mapToTitleEntry(
       return {
         type,
         entry: {
-          season: mapToSeason(
-            assertDefined(season, 'Expected season in season response'),
-          ),
+          season: mapToSeason(assertDefined(season, 'Expected season in season response')),
           show: toShow(),
         },
       };

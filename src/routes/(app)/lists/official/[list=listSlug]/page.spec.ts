@@ -50,15 +50,12 @@ describe('load: official List', () => {
   it.each([
     { name: 'slug', param: SLUG },
     { name: 'id', param: ID },
-  ])(
-    'should return the List by its id and its summary for a $name',
-    async ({ param }) => {
-      expect(await runLoad(param)).toEqual({
-        list: OFFICIAL_LIST,
-        summary: OfficialListSummaryMappedMock,
-      });
-    },
-  );
+  ])('should return the List by its id and its summary for a $name', async ({ param }) => {
+    expect(await runLoad(param)).toEqual({
+      list: OFFICIAL_LIST,
+      summary: OfficialListSummaryMappedMock,
+    });
+  });
 
   it.each([
     { name: 'slug', param: SLUG, url: OFFICIAL_LIST_SLUG_URL },
@@ -71,11 +68,9 @@ describe('load: official List', () => {
       const requests = await captureRequests(run, { pathIncludes: '/lists/' });
 
       expect(requests).toEqual([toRequestLabel('GET', url)]);
-      expect(
-        queryClient.getQueryData(
-          listSummaryQuery({ list: OFFICIAL_LIST }).queryKey,
-        ),
-      ).toEqual(OfficialListSummaryMappedMock);
+      expect(queryClient.getQueryData(listSummaryQuery({ list: OFFICIAL_LIST }).queryKey)).toEqual(
+        OfficialListSummaryMappedMock,
+      );
     },
   );
 
@@ -92,9 +87,7 @@ describe('load: official List', () => {
     await run();
 
     expect(
-      queryClient.getQueryState(
-        listSummaryQuery({ list: OFFICIAL_LIST }).queryKey,
-      )?.dataUpdatedAt,
+      queryClient.getQueryState(listSummaryQuery({ list: OFFICIAL_LIST }).queryKey)?.dataUpdatedAt,
     ).toBe(fetchedAt);
   });
 
@@ -123,9 +116,7 @@ describe('load: official List', () => {
 
   it('should raise the status a failed search answers', async () => {
     serveForeignSummary();
-    server.use(
-      http.get(LIST_SEARCH_URL, () => new HttpResponse(null, { status: 503 })),
-    );
+    server.use(http.get(LIST_SEARCH_URL, () => new HttpResponse(null, { status: 503 })));
 
     expect(await httpErrorStatus(runSlugLoad)).toBe(503);
   });

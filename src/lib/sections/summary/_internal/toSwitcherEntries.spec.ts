@@ -9,20 +9,12 @@ describe('toSwitcherEntries', () => {
     const entries = toSwitcherEntries({
       type: 'season',
       slug: 'silo',
-      seasons: [
-        ...ShowSiloSeasonsMappedMock.toReversed(),
-        ShowSiloSpecialsMappedMock,
-      ],
+      seasons: [...ShowSiloSeasonsMappedMock.toReversed(), ShowSiloSpecialsMappedMock],
       current: 2,
     });
 
     it('should list the seasons in the order given, each under its bare number, the specials as Specials', () => {
-      expect(entries.map(({ label }) => label)).toEqual([
-        '3',
-        '2',
-        '1',
-        'Specials',
-      ]);
+      expect(entries.map(({ label }) => label)).toEqual(['3', '2', '1', 'Specials']);
     });
 
     it('should link each season to its page', () => {
@@ -35,12 +27,7 @@ describe('toSwitcherEntries', () => {
     });
 
     it('should mark the current season alone', () => {
-      expect(entries.map(({ isCurrent }) => isCurrent)).toEqual([
-        false,
-        true,
-        false,
-        false,
-      ]);
+      expect(entries.map(({ isCurrent }) => isCurrent)).toEqual([false, true, false, false]);
     });
   });
 
@@ -62,11 +49,7 @@ describe('toSwitcherEntries', () => {
     });
 
     it('should mark the current episode alone', () => {
-      expect(entries.map(({ isCurrent }) => isCurrent)).toEqual([
-        true,
-        false,
-        false,
-      ]);
+      expect(entries.map(({ isCurrent }) => isCurrent)).toEqual([true, false, false]);
     });
   });
 });

@@ -55,8 +55,7 @@ describe('component: CardCommunityRating', () => {
     await userLoaded;
 
     expect(screen.getByText('74%')).toBeVisible();
-    expect(container.querySelectorAll('.trakt-community-rating'))
-      .toHaveLength(1);
+    expect(container.querySelectorAll('.trakt-community-rating')).toHaveLength(1);
     expect(screen.queryByText('81%')).not.toBeInTheDocument();
   });
 
@@ -82,16 +81,16 @@ describe('component: CardCommunityRating', () => {
   });
 
   describe('the rating control', () => {
-    const renderCard = (
-      props: Partial<Card> = {},
-    ) =>
+    const renderCard = (props: Partial<Card> = {}) =>
       renderComponent(CardCommunityRatingHost, {
         props: {
-          cards: [{
-            rating: RELEASED,
-            target: MATRIX_ACTIONS_TARGET,
-            ...props,
-          }],
+          cards: [
+            {
+              rating: RELEASED,
+              target: MATRIX_ACTIONS_TARGET,
+              ...props,
+            },
+          ],
         },
       });
 
@@ -109,14 +108,12 @@ describe('component: CardCommunityRating', () => {
       stubClientRects();
     });
 
-    it.each(
-      [
-        ['movie', MATRIX_ACTIONS_TARGET, 'Rate this movie'],
-        ['show', DEVS_ACTIONS_TARGET, 'Rate this show'],
-        ['season', DEVS_SEASON_ACTIONS_TARGET, 'Rate this season'],
-        ['episode', SILO_EPISODE_ACTIONS_TARGET, 'Rate this episode'],
-      ] as const,
-    )(
+    it.each([
+      ['movie', MATRIX_ACTIONS_TARGET, 'Rate this movie'],
+      ['show', DEVS_ACTIONS_TARGET, 'Rate this show'],
+      ['season', DEVS_SEASON_ACTIONS_TARGET, 'Rate this season'],
+      ['episode', SILO_EPISODE_ACTIONS_TARGET, 'Rate this episode'],
+    ] as const)(
       'should invite rating an unrated %s with a Play, naming the picker the same',
       async (_, target, text) => {
         const { userLoaded } = renderCard({ target, hasPlay: true });
@@ -147,10 +144,7 @@ describe('component: CardCommunityRating', () => {
 
       await userEvent.click(await settledControl());
 
-      expect(await screen.findByRole('dialog')).toHaveAttribute(
-        'data-side',
-        'bottom',
-      );
+      expect(await screen.findByRole('dialog')).toHaveAttribute('data-side', 'bottom');
     });
 
     it('should let the pointer through its tooltip to the title under it', async () => {
@@ -183,9 +177,7 @@ describe('component: CardCommunityRating', () => {
       // One pointer throughout, since a fresh one first leaves the window.
       const user = userEvent.setup();
       await user.hover(button);
-      await waitFor(() =>
-        expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE)
-      );
+      await waitFor(() => expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE));
 
       await user.click(button);
       await user.keyboard('{Enter}');
@@ -212,9 +204,7 @@ describe('component: CardCommunityRating', () => {
       await userEvent.tab();
 
       expect(button).toHaveFocus();
-      await waitFor(() =>
-        expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE)
-      );
+      await waitFor(() => expect(button).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE));
     });
 
     it.each(UNREAD_HISTORIES)(
@@ -236,12 +226,10 @@ describe('component: CardCommunityRating', () => {
       },
     );
 
-    it.each(
-      [
-        ['historyId', { historyId: HISTORY_ID }],
-        ['hasPlay', { hasPlay: true }],
-      ] as const,
-    )(
+    it.each([
+      ['historyId', { historyId: HISTORY_ID }],
+      ['hasPlay', { hasPlay: true }],
+    ] as const)(
       "should open a Play's card by its %s while the history is not known",
       async (_, play) => {
         holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
@@ -260,9 +248,7 @@ describe('component: CardCommunityRating', () => {
       await userEvent.click(button);
       await screen.findByRole('dialog');
 
-      await userEvent.click(
-        screen.getByRole('button', { name: '7 hearts, Good' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: '7 hearts, Good' }));
 
       await waitFor(() => expect(writes).toEqual(['POST /sync/ratings']));
       expect(await control()).toHaveTextContent('74%');
@@ -272,8 +258,7 @@ describe('component: CardCommunityRating', () => {
       it('should invite rating, after the visible percentage', async () => {
         renderCard({ hasPlay: true });
 
-        expect(await settledControl())
-          .toHaveAccessibleName('74%, Rate this movie');
+        expect(await settledControl()).toHaveAccessibleName('74%, Rate this movie');
       });
 
       it('should offer a change on a stored rating', async () => {
@@ -281,8 +266,7 @@ describe('component: CardCommunityRating', () => {
         renderCard({ target: HERETIC_ACTIONS_TARGET });
 
         await waitFor(async () =>
-          expect(await control())
-            .toHaveAccessibleName('74%, Change your rating')
+          expect(await control()).toHaveAccessibleName('74%, Change your rating'),
         );
       });
 
@@ -291,10 +275,7 @@ describe('component: CardCommunityRating', () => {
         renderCard();
         const button = await control();
 
-        await waitFor(() =>
-          expect(button)
-            .toHaveAccessibleName(`74%, ${WATCH_FIRST_TO_RATE}`)
-        );
+        await waitFor(() => expect(button).toHaveAccessibleName(`74%, ${WATCH_FIRST_TO_RATE}`));
       });
 
       it('should read only the percentage while the history is not known', async () => {
@@ -354,39 +335,43 @@ describe('component: CardCommunityRating', () => {
       const UNRELEASED_MOVIE = { ...UNRELEASED, movieSlug: 'heretic-2024' };
 
       it('should show a rating its own date hides once an earlier release is in', async () => {
-        const requests = await captureRequests(async () => {
-          renderComponent(CardCommunityRating, {
-            props: {
-              rating: UNRELEASED_MOVIE,
-              target: HERETIC_ACTIONS_TARGET,
-              hasPlay: true,
-            },
-          });
-          expect(await screen.findByRole('button', { name: /^81%,/ }))
-            .toBeVisible();
-        }, { pathIncludes: RELEASES });
+        const requests = await captureRequests(
+          async () => {
+            renderComponent(CardCommunityRating, {
+              props: {
+                rating: UNRELEASED_MOVIE,
+                target: HERETIC_ACTIONS_TARGET,
+                hasPlay: true,
+              },
+            });
+            expect(await screen.findByRole('button', { name: /^81%,/ })).toBeVisible();
+          },
+          { pathIncludes: RELEASES },
+        );
 
         expect(requests).toEqual(['GET /movies/heretic-2024/releases']);
       });
 
       it('should keep the rating hidden while every release is still ahead', async () => {
         server.use(
-          http.get(
-            HERETIC_RELEASES_URL,
-            () => HttpResponse.json([{ release_date: '2999-01-01' }]),
-          ),
+          http.get(HERETIC_RELEASES_URL, () => HttpResponse.json([{ release_date: '2999-01-01' }])),
         );
-        const requests = await captureRequests(async () => {
-          const { hooks } = renderComponent(CardCommunityRating, {
-            props: {
-              rating: UNRELEASED_MOVIE,
-              target: HERETIC_ACTIONS_TARGET,
-              hasPlay: true,
-            },
-            factory: useWaitForLateRequests,
-          });
-          await (await hooks)();
-        }, { pathIncludes: RELEASES });
+        const requests = await captureRequests(
+          async () => {
+            const { hooks } = renderComponent(CardCommunityRating, {
+              props: {
+                rating: UNRELEASED_MOVIE,
+                target: HERETIC_ACTIONS_TARGET,
+                hasPlay: true,
+              },
+              factory: useWaitForLateRequests,
+            });
+            await (
+              await hooks
+            )();
+          },
+          { pathIncludes: RELEASES },
+        );
 
         expect(requests).toHaveLength(1);
         expect(screen.queryByRole('button', { name: /^81%,/ })).toBeNull();
@@ -403,59 +388,62 @@ describe('component: CardCommunityRating', () => {
         },
         { when: 'it is not a movie', rating: UNRELEASED },
       ])('should read no releases when $when', async ({ rating }) => {
-        const requests = await captureRequests(async () => {
-          const { hooks } = renderComponent(CardCommunityRating, {
-            props: { rating, target: HERETIC_ACTIONS_TARGET, hasPlay: true },
-            factory: useWaitForLateRequests,
-          });
-          await (await hooks)();
-        }, { pathIncludes: RELEASES });
+        const requests = await captureRequests(
+          async () => {
+            const { hooks } = renderComponent(CardCommunityRating, {
+              props: { rating, target: HERETIC_ACTIONS_TARGET, hasPlay: true },
+              factory: useWaitForLateRequests,
+            });
+            await (
+              await hooks
+            )();
+          },
+          { pathIncludes: RELEASES },
+        );
 
         expect(requests).toEqual([]);
       });
     });
 
     it('should read each request once for three cards', async () => {
-      const requests = await captureRequests(async () => {
-        renderComponent(CardCommunityRatingHost, {
-          props: {
-            cards: [
-              { rating: RELEASED, target: MATRIX_ACTIONS_TARGET },
-              { rating: RELEASED, target: HERETIC_ACTIONS_TARGET },
-              { rating: RELEASED, target: SILO_EPISODE_ACTIONS_TARGET },
-            ],
-          },
-        });
-        await waitFor(() =>
-          expect(screen.getAllByRole('button', { name: /^74%,/ }))
-            .toHaveLength(3)
-        );
-      }, { pathIncludes: '/' });
+      const requests = await captureRequests(
+        async () => {
+          renderComponent(CardCommunityRatingHost, {
+            props: {
+              cards: [
+                { rating: RELEASED, target: MATRIX_ACTIONS_TARGET },
+                { rating: RELEASED, target: HERETIC_ACTIONS_TARGET },
+                { rating: RELEASED, target: SILO_EPISODE_ACTIONS_TARGET },
+              ],
+            },
+          });
+          await waitFor(() =>
+            expect(screen.getAllByRole('button', { name: /^74%,/ })).toHaveLength(3),
+          );
+        },
+        { pathIncludes: '/' },
+      );
 
       // Only the watched reads repeat: each ends at an empty page.
       const sorted = requests.toSorted();
-      expect(sorted.filter((request, index) => sorted[index - 1] === request))
-        .toEqual([
-          'GET /users/me/watched/movies',
-          'GET /users/me/watched/shows',
-        ]);
+      expect(sorted.filter((request, index) => sorted[index - 1] === request)).toEqual([
+        'GET /users/me/watched/movies',
+        'GET /users/me/watched/shows',
+      ]);
     });
 
     it('should render no control when no percentage shows', async () => {
-      const { container, userLoaded } = renderComponent(
-        CardCommunityRatingHost,
-        {
-          props: {
-            cards: [
-              {
-                rating: { ...RELEASED, value: null },
-                target: MATRIX_ACTIONS_TARGET,
-              },
-              { rating: UNRELEASED, target: HERETIC_ACTIONS_TARGET },
-            ],
-          },
+      const { container, userLoaded } = renderComponent(CardCommunityRatingHost, {
+        props: {
+          cards: [
+            {
+              rating: { ...RELEASED, value: null },
+              target: MATRIX_ACTIONS_TARGET,
+            },
+            { rating: UNRELEASED, target: HERETIC_ACTIONS_TARGET },
+          ],
         },
-      );
+      });
 
       await userLoaded;
 

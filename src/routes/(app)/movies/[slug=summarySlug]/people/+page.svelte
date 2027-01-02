@@ -5,6 +5,4 @@
   const { params }: PageProps = $props();
 </script>
 
-<PeoplePage
-  address={{ type: 'movie', slug: params.slug }}
-/>
+<PeoplePage address={{ type: 'movie', slug: params.slug }} />

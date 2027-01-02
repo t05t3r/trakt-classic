@@ -46,10 +46,7 @@ function heading() {
 }
 
 function underInfo(row: HTMLElement): HTMLElement {
-  return assertDefined(
-    row.querySelector<HTMLElement>('.under-info'),
-    'no text column in the row',
-  );
+  return assertDefined(row.querySelector<HTMLElement>('.under-info'), 'no text column in the row');
 }
 
 // Trimmed, since the card's heading holds a space, never seen, before its link.
@@ -70,8 +67,7 @@ function serveSiloHistory() {
 const FILTERED = [
   {
     filter: 'hide',
-    shown: (container: HTMLElement) =>
-      expect(rowTitles(container).at(0)).toBe(THIRD_TITLE),
+    shown: (container: HTMLElement) => expect(rowTitles(container).at(0)).toBe(THIRD_TITLE),
   },
   {
     filter: 'fade',
@@ -123,11 +119,7 @@ describe('component: EpisodesBlock', () => {
     openAt(SEASON_PATH);
     const { container } = await renderBlock();
 
-    expect(rowTitles(container).slice(0, 3)).toEqual([
-      FIRST_TITLE,
-      SECOND_TITLE,
-      THIRD_TITLE,
-    ]);
+    expect(rowTitles(container).slice(0, 3)).toEqual([FIRST_TITLE, SECOND_TITLE, THIRD_TITLE]);
   });
 
   it('should sort the episodes as the URL asks', async () => {
@@ -155,8 +147,7 @@ describe('component: EpisodesBlock', () => {
 
     await openMenuByClick('Sort: Number', 'Sort by');
 
-    expect(readMenuRows('menuitemradio'))
-      .toEqual(['Number', 'Air date', 'Rating', 'Votes']);
+    expect(readMenuRows('menuitemradio')).toEqual(['Number', 'Air date', 'Rating', 'Votes']);
   });
 
   it.each(['number,asc', 'aired,asc', 'rating,desc', 'votes,desc'])(
@@ -165,8 +156,10 @@ describe('component: EpisodesBlock', () => {
       openAt(`${SEASON_PATH}?episodes=${sort}`);
       await renderBlock();
 
-      expect(screen.getByRole('button', { name: 'Sort direction' }))
-        .toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByRole('button', { name: 'Sort direction' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
     },
   );
 
@@ -193,9 +186,7 @@ describe('component: EpisodesBlock', () => {
     openAt(`${SEASON_PATH}?fade=watched`);
     const { container } = await renderBlock();
 
-    await waitFor(() =>
-      expect(fadeCellOf(container, FIRST_TITLE)).toHaveClass('is-faded')
-    );
+    await waitFor(() => expect(fadeCellOf(container, FIRST_TITLE)).toHaveClass('is-faded'));
     expect(fadeCellOf(container, SECOND_TITLE)).toHaveClass('is-faded');
     expect(fadeCellOf(container, THIRD_TITLE)).not.toHaveClass('is-faded');
   });
@@ -239,9 +230,7 @@ describe('component: EpisodesBlock', () => {
         url: WATCHED_SHOWS_URL,
       });
 
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Mark "Machines" as watched' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: 'Mark "Machines" as watched' }));
       await refetch.requested;
       await waitNegativeClaim();
 
@@ -259,8 +248,10 @@ describe('component: EpisodesBlock', () => {
     const title = within(row).getByRole('heading');
 
     expect(fanartCardOf(row)).toContainElement(title);
-    expect(within(title).getByRole('link', { name: SECOND_TITLE }))
-      .toHaveAttribute('href', '/shows/silo/seasons/1/episodes/2');
+    expect(within(title).getByRole('link', { name: SECOND_TITLE })).toHaveAttribute(
+      'href',
+      '/shows/silo/seasons/1/episodes/2',
+    );
   });
 
   it("should caption the row's card, not its text column, with the episode's type, air time and runtime", async () => {
@@ -268,8 +259,7 @@ describe('component: EpisodesBlock', () => {
     const { container } = await renderBlock();
     const row = fadeCellOf(container, FIRST_TITLE);
 
-    expect(captionTags(fanartCardOf(row)))
-      .toEqual(['Series Premiere', '5 May 2023 01:00', '1h']);
+    expect(captionTags(fanartCardOf(row))).toEqual(['Series Premiere', '5 May 2023 01:00', '1h']);
     expect(underInfo(row)).not.toHaveTextContent('Series Premiere');
   });
 
@@ -286,24 +276,17 @@ describe('component: EpisodesBlock', () => {
     const { container } = await renderBlock();
     const info = underInfo(fadeCellOf(container, SECOND_TITLE));
 
-    const overview = assertDefined(
-      info.querySelector<HTMLElement>('.trakt-clamped-text'),
-    );
+    const overview = assertDefined(info.querySelector<HTMLElement>('.trakt-clamped-text'));
     expect(overview).toHaveTextContent(SECOND.overview);
     expect(overview).toHaveAttribute('data-fit', 'container');
-    expect(
-      follows(
-        overview,
-        assertDefined(info.querySelector('.trakt-episode-counts')),
-      ),
-    ).toBe(true);
+    expect(follows(overview, assertDefined(info.querySelector('.trakt-episode-counts')))).toBe(
+      true,
+    );
   });
 
   it('should show the counts alone when the episode has no overview', async () => {
     openAt(SEASON_PATH);
-    const { container } = await renderBlock(
-      readyWith({ ...SECOND, overview: '' }),
-    );
+    const { container } = await renderBlock(readyWith({ ...SECOND, overview: '' }));
     const info = underInfo(fadeCellOf(container, SECOND_TITLE));
 
     expect(info.querySelector('.trakt-clamped-text')).toBeNull();
@@ -314,11 +297,9 @@ describe('component: EpisodesBlock', () => {
     openAt(SEASON_PATH);
     await renderBlock();
 
-    const namedHrefs = screen.getAllByRole('link', { name: /comments?$/ })
-      .map((link) => [
-        link.getAttribute('aria-label'),
-        link.getAttribute('href'),
-      ]);
+    const namedHrefs = screen
+      .getAllByRole('link', { name: /comments?$/ })
+      .map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')]);
 
     expect(namedHrefs).toHaveLength(10);
     expect(namedHrefs.slice(0, 2)).toEqual([

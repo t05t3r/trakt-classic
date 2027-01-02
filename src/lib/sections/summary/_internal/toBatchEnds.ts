@@ -6,13 +6,10 @@ type BatchEndsParams = {
   columns: number;
 };
 
-export function toBatchEnds(
-  { count, columns }: BatchEndsParams,
-): ReadonlyArray<number> {
+export function toBatchEnds({ count, columns }: BatchEndsParams): ReadonlyArray<number> {
   const batch = Math.ceil(BATCH_PEOPLE / columns) * columns;
 
-  return Array.from(
-    { length: Math.ceil(count / batch) },
-    (_, index) => Math.min((index + 1) * batch, count),
+  return Array.from({ length: Math.ceil(count / batch) }, (_, index) =>
+    Math.min((index + 1) * batch, count),
   );
 }

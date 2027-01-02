@@ -10,14 +10,7 @@
   import ProgressStats from './ProgressStats.svelte';
   import type { SeasonRowProps } from './SeasonRowProps.ts';
 
-  const {
-    row,
-    show,
-    isExpanded,
-    controls,
-    ontoggle,
-    menu,
-  }: SeasonRowProps = $props();
+  const { row, show, isExpanded, controls, ontoggle, menu }: SeasonRowProps = $props();
 
   const { progress, isHidden } = $derived(row);
   // A season with no aired episode offers no episodes toggle.
@@ -25,13 +18,9 @@
   // From the show, since the Target is undefined while the seasons load.
   const href = $derived(UrlBuilder.season(show.slug, progress.number));
   const announced = $derived(
-    row.target
-      ? Math.max(row.target.episodes.count - row.target.episodes.aired, 0)
-      : 0,
+    row.target ? Math.max(row.target.episodes.count - row.target.episodes.aired, 0) : 0,
   );
-  const toggleLabel = $derived(
-    m.button_label_toggle_season_episodes({ season: progress.number }),
-  );
+  const toggleLabel = $derived(m.button_label_toggle_season_episodes({ season: progress.number }));
 </script>
 
 <div class={['trakt-season-row', { 'is-hidden': isHidden }]}>
@@ -72,11 +61,7 @@
     </div>
   </div>
   <div class="season-bar">
-    <PercentageBar
-      completed={progress.completed}
-      total={progress.total}
-      size="sm"
-    />
+    <PercentageBar completed={progress.completed} total={progress.total} size="sm" />
   </div>
 </div>
 

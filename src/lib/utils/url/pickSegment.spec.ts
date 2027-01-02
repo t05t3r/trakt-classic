@@ -10,8 +10,7 @@ describe('util: pickSegment', () => {
   });
 
   it('should read a known segment at its position', () => {
-    expect(pickSegment({ value: 'movies', position: 0, values: TYPES }))
-      .toBe('movies');
+    expect(pickSegment({ value: 'movies', position: 0, values: TYPES })).toBe('movies');
   });
 
   it('should read each segment of a longer value at its own position', () => {
@@ -22,12 +21,10 @@ describe('util: pickSegment', () => {
   });
 
   it('should read an unknown segment as all', () => {
-    expect(pickSegment({ value: 'books/plays', position: 0, values: TYPES }))
-      .toBe('all');
+    expect(pickSegment({ value: 'books/plays', position: 0, values: TYPES })).toBe('all');
   });
 
   it('should read a position past the last segment as all', () => {
-    expect(pickSegment({ value: 'movies', position: 1, values: RATINGS }))
-      .toBe('all');
+    expect(pickSegment({ value: 'movies', position: 1, values: RATINGS })).toBe('all');
   });
 });

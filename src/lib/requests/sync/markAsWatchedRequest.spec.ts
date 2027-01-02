@@ -4,7 +4,6 @@ import { markAsWatchedRequest } from './markAsWatchedRequest.ts';
 
 describeWriteRequest({
   name: 'markAsWatchedRequest',
-  request: (options) =>
-    markAsWatchedRequest({ body: MOVIE_IDS_BODY, ...options }),
+  request: (options) => markAsWatchedRequest({ body: MOVIE_IDS_BODY, ...options }),
   status: 201,
 });

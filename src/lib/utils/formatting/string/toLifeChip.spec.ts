@@ -17,15 +17,10 @@ describe('util: toLifeChip', () => {
   ])('should read the day of death %s a birthday', (_, birthday) => {
     const deathDate = new Date(2021, 11, 3);
 
-    expect(toLifeChip({ birthday, deathDate, today: TODAY }))
-      .toBe('Died 3 Dec 2021');
+    expect(toLifeChip({ birthday, deathDate, today: TODAY })).toBe('Died 3 Dec 2021');
   });
 
-  it.each([null, undefined])(
-    'should read nothing when both dates are %s',
-    (date) => {
-      expect(toLifeChip({ birthday: date, deathDate: date, today: TODAY }))
-        .toBeUndefined();
-    },
-  );
+  it.each([null, undefined])('should read nothing when both dates are %s', (date) => {
+    expect(toLifeChip({ birthday: date, deathDate: date, today: TODAY })).toBeUndefined();
+  });
 });

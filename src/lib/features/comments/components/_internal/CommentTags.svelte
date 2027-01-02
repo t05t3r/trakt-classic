@@ -20,18 +20,14 @@
 
   const stats = $derived(comment.user.stats);
   const watched = $derived(toWatchedStat({ stats, airedEpisodes }));
-  const watchedText = $derived(
-    watched && `${watched.figure} ${watched.word}`,
-  );
+  const watchedText = $derived(watched && `${watched.figure} ${watched.word}`);
   const isAllWatched = $derived(
     watched?.episodes !== undefined && isProgressComplete(watched.episodes),
   );
   const isPaired = $derived(watched !== undefined || stats.rating != null);
   const hasTags = $derived(isPaired || isOp || comment.isReview || isMarked);
 
-  const plays = $derived(
-    countText.of({ count: stats.playCount, unit: 'plays' }),
-  );
+  const plays = $derived(countText.of({ count: stats.playCount, unit: 'plays' }));
   const episodes = $derived(
     watched?.episodes && {
       completed: toGroupedNumber(watched.episodes.completed),
@@ -57,16 +53,17 @@
       <Tag color="neutral" icon={IconPencil}>{m.text_comment_tag_review()}</Tag>
     {/if}
     {#if isPaired}
-      <TagPair
-        {@attach hint(() => (episodes ? { content: watchedLines } : undefined))}
-      >
+      <TagPair {@attach hint(() => (episodes ? { content: watchedLines } : undefined))}>
         {#if watched}
           <Tag
             color={isAllWatched ? 'completed' : 'watched'}
             icon={isAllWatched ? IconCircleCheckFilled : IconCheck}
           >
-            {watchedText}{#if episodes}<span class="tag-hidden-words"
-              >, {m.text_comment_episodes_of(episodes)}, {plays}</span>{/if}
+            {watchedText}{#if episodes}
+              <span class="tag-hidden-words">
+                , {m.text_comment_episodes_of(episodes)}, {plays}
+              </span>
+            {/if}
           </Tag>
         {/if}
         {#if stats.rating != null}

@@ -14,30 +14,19 @@
     posters.length === 0
       ? []
       : Array.from({ length: CELL_COUNT }, (_, index) => ({
-        href: posters.at(index % posters.length),
-        x: (index % COLUMNS) * CELL_WIDTH,
-        y: Math.floor(index / COLUMNS) * CELL_HEIGHT,
-      })),
+          href: posters.at(index % posters.length),
+          x: (index % COLUMNS) * CELL_WIDTH,
+          y: Math.floor(index / COLUMNS) * CELL_HEIGHT,
+        })),
   );
 </script>
 
 {#if cells.length > 0}
   <svg class="trakt-poster-wall" aria-hidden="true">
     <defs>
-      <pattern
-        id={patternId}
-        width={TILE_SIZE}
-        height={TILE_SIZE}
-        patternUnits="userSpaceOnUse"
-      >
+      <pattern id={patternId} width={TILE_SIZE} height={TILE_SIZE} patternUnits="userSpaceOnUse">
         {#each cells as cell, index (index)}
-          <image
-            href={cell.href}
-            x={cell.x}
-            y={cell.y}
-            width={CELL_WIDTH}
-            height={CELL_HEIGHT}
-          />
+          <image href={cell.href} x={cell.x} y={cell.y} width={CELL_WIDTH} height={CELL_HEIGHT} />
         {/each}
       </pattern>
     </defs>

@@ -11,9 +11,11 @@ describe('util: isDeleteBlocked', () => {
   ])('should tell of a comment $name: $blocked', ({ at, replies, blocked }) => {
     fixNow(new Date('2026-03-29T12:00:00Z'));
 
-    expect(isDeleteBlocked({
-      createdAt: new Date(`2026-03-${at}T12:00:00Z`),
-      replyCount: replies,
-    })).toBe(blocked);
+    expect(
+      isDeleteBlocked({
+        createdAt: new Date(`2026-03-${at}T12:00:00Z`),
+        replyCount: replies,
+      }),
+    ).toBe(blocked);
   });
 });

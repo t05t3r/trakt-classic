@@ -9,8 +9,7 @@
   import CommentForm from '../CommentForm.svelte';
   import type { CommentRepliesProps } from './CommentRepliesProps.ts';
 
-  const { comment, facts, describedBy, currentId, onread }: CommentRepliesProps =
-    $props();
+  const { comment, facts, describedBy, currentId, onread }: CommentRepliesProps = $props();
 
   // Its thread is keyed by the comment, so the id never changes under it.
   // svelte-ignore state_referenced_locally
@@ -44,9 +43,7 @@
         </li>
         {#if $isOpen({ kind: 'reply', id: reply.id })}
           <li class="comment-reply is-form">
-            <CommentForm
-              target={{ kind: 'reply', comment: reply, top: comment }}
-            />
+            <CommentForm target={{ kind: 'reply', comment: reply, top: comment }} />
           </li>
         {/if}
       {/each}

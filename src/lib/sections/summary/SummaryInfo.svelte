@@ -71,20 +71,11 @@
   <ContainerPage>
     <div class="info-grid" data-layout="grid">
       <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
-        <div
-          class="info-sidebar"
-          data-grid-column
-          {@attach givenId === undefined && spySections}
-        >
+        <div class="info-sidebar" data-grid-column {@attach givenId === undefined && spySections}>
           <SummarySidebar {art} {aside} {sections} {activeId} />
         </div>
       </RenderFor>
-      <div
-        class="info-column"
-        data-grid-column
-        bind:this={infoColumn}
-        {@attach holdHash}
-      >
+      <div class="info-column" data-grid-column bind:this={infoColumn} {@attach holdHash}>
         {@render intro?.()}
         {#each sections as section (section.id)}
           <section id={section.id} class="info-section">
@@ -164,8 +155,7 @@
     .info-band {
       // Unset on a phone, as the span is, so the row starts at the band's own start.
       --subnav-row-start: calc(
-        (100% + var(--gutter)) *
-          (var(--grid-column-count) - var(--info-band-column-span)) /
+        (100% + var(--gutter)) * (var(--grid-column-count) - var(--info-band-column-span)) /
           var(--grid-column-count)
       );
 

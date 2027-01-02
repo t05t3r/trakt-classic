@@ -7,8 +7,7 @@ export function withWritten(
   { entries, page }: Paginatable<MediaComment>,
   { first, last }: WrittenOver,
 ): Paginatable<MediaComment> {
-  const isMissing = ({ id }: MediaComment) =>
-    !entries.some((entry) => entry.id === id);
+  const isMissing = ({ id }: MediaComment) => !entries.some((entry) => entry.id === id);
   const added = [...first, ...last].filter(isMissing).length;
 
   return {
@@ -17,8 +16,9 @@ export function withWritten(
       ...entries.filter(({ id }) => !first.some((own) => own.id === id)),
       ...last.filter(isMissing),
     ],
-    page: page.type === 'paginated' && page.itemCount !== undefined
-      ? { ...page, itemCount: page.itemCount + added }
-      : page,
+    page:
+      page.type === 'paginated' && page.itemCount !== undefined
+        ? { ...page, itemCount: page.itemCount + added }
+        : page,
   };
 }

@@ -42,9 +42,7 @@ export async function exchangeAuthorizationCode({
     });
     if (!response.ok) {
       response.body?.cancel().catch(NOOP_FN);
-      return response.status === RATE_LIMITED
-        ? { kind: 'rate-limited' }
-        : { kind: 'failed' };
+      return response.status === RATE_LIMITED ? { kind: 'rate-limited' } : { kind: 'failed' };
     }
 
     const token = OAuthTokenResponseSchema.parse(await response.json());

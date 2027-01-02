@@ -22,9 +22,7 @@ type CallbackEventParams = {
   returnTo?: string;
 };
 
-function callbackEvent(
-  { query, returnTo = '/dashboard' }: CallbackEventParams,
-) {
+function callbackEvent({ query, returnTo = '/dashboard' }: CallbackEventParams) {
   const event = mockRequestEvent({
     url: `http://vite-upstream/auth/callback?${query}`,
     locals: { oauthApp: OAuthAppMappedMock },
@@ -43,14 +41,11 @@ describe('GET /auth/callback', () => {
     const exchangeBodies: unknown[] = [];
     const userAgents: Array<string | null> = [];
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        async ({ request }) => {
-          userAgents.push(request.headers.get('user-agent'));
-          exchangeBodies.push(await request.json());
-          return answerOAuthToken();
-        },
-      ),
+      http.post(OAUTH_TOKEN_URL, async ({ request }) => {
+        userAgents.push(request.headers.get('user-agent'));
+        exchangeBodies.push(await request.json());
+        return answerOAuthToken();
+      }),
     );
     const event = callbackEvent({ query: 'code=code&state=nonce' });
 
@@ -58,18 +53,18 @@ describe('GET /auth/callback', () => {
       status: 303,
       location: '/dashboard',
     });
-    expect(exchangeBodies).toEqual([{
-      grant_type: 'authorization_code',
-      code: 'code',
-      client_id: 'client-id',
-      redirect_uri: OAuthAppMappedMock.callbackUrl,
-      code_verifier: 'code-verifier',
-    }]);
+    expect(exchangeBodies).toEqual([
+      {
+        grant_type: 'authorization_code',
+        code: 'code',
+        client_id: 'client-id',
+        redirect_uri: OAuthAppMappedMock.callbackUrl,
+        code_verifier: 'code-verifier',
+      },
+    ]);
     expect(userAgents).toEqual([OAuthAppMappedMock.userAgent]);
     expect(event.locals.auth?.access).toBe(OAuthTokenResponseMock.access_token);
-    expect(sessionPersistence.read(event)?.access).toBe(
-      OAuthTokenResponseMock.access_token,
-    );
+    expect(sessionPersistence.read(event)?.access).toBe(OAuthTokenResponseMock.access_token);
     expectStateCookieCleared(event);
   });
 
@@ -101,8 +96,7 @@ describe('GET /auth/callback', () => {
 
   it('should clear the state cookie and return an exchange error when OAuth returns an error with a code', async () => {
     const event = mockRequestEvent({
-      url:
-        'http://localhost/auth/callback?error=temporarily_unavailable&code=code',
+      url: 'http://localhost/auth/callback?error=temporarily_unavailable&code=code',
       locals: { oauthApp: OAuthAppMappedMock },
     });
 
@@ -160,10 +154,7 @@ describe('GET /auth/callback', () => {
   it('should return a rate-limit error when the auth host answers the exchange with 429', async () => {
     silenceWarnings();
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'refused' }, { status: 429 }),
-      ),
+      http.post(OAUTH_TOKEN_URL, () => HttpResponse.json({ error: 'refused' }, { status: 429 })),
     );
     const event = callbackEvent({ query: 'code=code&state=nonce' });
 
@@ -176,10 +167,7 @@ describe('GET /auth/callback', () => {
   it('should return an exchange error when the auth host refuses the code', async () => {
     silenceWarnings();
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'refused' }, { status: 403 }),
-      ),
+      http.post(OAUTH_TOKEN_URL, () => HttpResponse.json({ error: 'refused' }, { status: 403 })),
     );
     const event = callbackEvent({ query: 'code=code&state=nonce' });
 

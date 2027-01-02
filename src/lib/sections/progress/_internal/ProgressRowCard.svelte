@@ -14,9 +14,7 @@
 
   // A show that has neither ended nor been canceled has more to come.
   const statusText = $derived(
-    hasEnded(show.status)
-      ? toTranslatedStatus(show.status)
-      : m.tag_text_returning(),
+    hasEnded(show.status) ? toTranslatedStatus(show.status) : m.tag_text_returning(),
   );
 </script>
 
@@ -34,11 +32,7 @@
 <div class="trakt-progress-row-card">
   <!-- A caught-up show's next episode has not aired yet. -->
   {#if nextEpisode && !isComplete}
-    <EpisodeFanartCard
-      {show}
-      episode={nextEpisode}
-      showLine="phone"
-    />
+    <EpisodeFanartCard {show} episode={nextEpisode} showLine="phone" />
   {:else}
     <MediaFanartCard
       card={toMediaCard({ type: 'show', show })}

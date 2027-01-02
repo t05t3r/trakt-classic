@@ -2,9 +2,7 @@ import type { WatchedInHistoryTarget } from '#lib/features/media-actions/isWatch
 
 type SeasonOfParams = { show: number; number: number; aired: number };
 
-export const seasonOf = (
-  { show, number, aired }: SeasonOfParams,
-): WatchedInHistoryTarget => ({
+export const seasonOf = ({ show, number, aired }: SeasonOfParams): WatchedInHistoryTarget => ({
   type: 'season',
   number,
   episodes: { aired },

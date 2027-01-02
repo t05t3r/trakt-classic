@@ -31,14 +31,13 @@
   let { held, term = $bindable() }: SearchPanelContentProps = $props();
 
   const TYPES = toChoices(SearchTypeSchema.options, SEARCH_TYPE_LABELS);
-  const HEADINGS: Readonly<Record<SuggestionsSection['source'], () => string>> =
-    {
-      results: m.text_search_panel_results,
-      trending: m.text_search_panel_trending,
-      birthdays: m.text_search_panel_birthdays,
-      personal: m.text_search_panel_popular_lists,
-      official: m.text_search_panel_popular_official_lists,
-    };
+  const HEADINGS: Readonly<Record<SuggestionsSection['source'], () => string>> = {
+    results: m.text_search_panel_results,
+    trending: m.text_search_panel_trending,
+    birthdays: m.text_search_panel_birthdays,
+    personal: m.text_search_panel_popular_lists,
+    official: m.text_search_panel_popular_official_lists,
+  };
 
   const id = $props.id();
   const { type, setType } = useSearchType();
@@ -57,15 +56,12 @@
       })),
   );
   const hasNoMatch = $derived(
-    held.reading?.some(({ source, status }) =>
-      source === 'results' && status.kind === 'empty'
-    ),
+    held.reading?.some(({ source, status }) => source === 'results' && status.kind === 'empty'),
   );
   const hasColumns = $derived(!$isPhone && sections.length > 1);
 
   // A stored term may hold half an emoji, which encodeURIComponent throws on.
-  const toTargetId = (key: string) =>
-    `${id}-${encodeURIComponent(key.toWellFormed())}`;
+  const toTargetId = (key: string) => `${id}-${encodeURIComponent(key.toWellFormed())}`;
 
   const recentTargets = $derived(
     $recent.map((search) => ({
@@ -78,13 +74,10 @@
     sections.map(({ status, viewAll }) =>
       [...(status.kind === 'ready' ? status.data : []), viewAll]
         .filter((target) => target !== undefined)
-        .map(({ key }) => toTargetId(key))
+        .map(({ key }) => toTargetId(key)),
     ),
   );
-  const targetIds = $derived([
-    ...sectionTargetIds.flat(),
-    ...recentTargets.map(({ id }) => id),
-  ]);
+  const targetIds = $derived([...sectionTargetIds.flat(), ...recentTargets.map(({ id }) => id)]);
 
   // Compared by value, since a reading that has not landed comes in a new object too.
   const landedKey = $derived(held.landedKey);
@@ -102,9 +95,12 @@
 
     return {
       id: targetId,
-      class: ['search-panel-target', {
-        'is-highlighted': targetId === highlighted,
-      }],
+      class: [
+        'search-panel-target',
+        {
+          'is-highlighted': targetId === highlighted,
+        },
+      ],
     };
   };
 
@@ -150,8 +146,7 @@
     if (!row) return;
 
     const index = recentTargets.indexOf(row);
-    const neighbour = recentTargets.at(index + 1) ??
-      recentTargets.slice(0, index).at(-1);
+    const neighbour = recentTargets.at(index + 1) ?? recentTargets.slice(0, index).at(-1);
 
     event.preventDefault();
     removingKey = event.key;
@@ -207,29 +202,20 @@
 
   <!-- What Enter opens with no row highlighted. -->
   {#if isSearchTerm(term)}
-    {const link = $derived(
-      toSearchLink({ type: $type, query: term, url: page.url }),
-    )}
+    {const link = $derived(toSearchLink({ type: $type, query: term, url: page.url }))}
     <a
       bind:this={fieldLink}
       hidden
       href={link.href}
       data-sveltekit-replacestate={link.replaceState ? '' : undefined}
-    >{m.input_label_search()}</a>
+    >
+      {m.input_label_search()}
+    </a>
   {/if}
 
   <div class="search-panel-types">
-    <ButtonTabs
-      label={m.label_list_type()}
-      tabs={TYPES}
-      value={$type}
-      onValueChange={setType}
-    >
-      <div
-        id="{id}-body"
-        class="search-panel-body"
-        aria-busy={held.pending}
-      >
+    <ButtonTabs label={m.label_list_type()} tabs={TYPES} value={$type} onValueChange={setType}>
+      <div id="{id}-body" class="search-panel-body" aria-busy={held.pending}>
         {#if sections.length > 0}
           <div class={['search-panel-sections', { 'has-columns': hasColumns }]}>
             {#each sections as section (section.source)}
@@ -275,8 +261,7 @@
     .search-panel-body {
       margin-block-start: var(--gap-m);
       padding-block-start: var(--gap-m);
-      border-block-start: var(--border-thickness-xxs) solid
-        var(--color-border-subtle);
+      border-block-start: var(--border-thickness-xxs) solid var(--color-border-subtle);
     }
 
     .search-panel-sections {

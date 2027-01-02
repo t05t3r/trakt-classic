@@ -73,8 +73,7 @@ describe('selectedNavItem', () => {
       },
     ];
 
-    expect(selectedNavItem({ pathname: '/shows', hasError: false, items }))
-      .toBe('dashboard');
+    expect(selectedNavItem({ pathname: '/shows', hasError: false, items })).toBe('dashboard');
   });
 
   it('should select an item under any of its families', () => {
@@ -88,10 +87,9 @@ describe('selectedNavItem', () => {
     ];
 
     expect(
-      ['/users/me/lists', '/users/me/liked-lists/official', '/users/me/liked']
-        .map((pathname) =>
-          selectedNavItem({ pathname, hasError: false, items })
-        ),
+      ['/users/me/lists', '/users/me/liked-lists/official', '/users/me/liked'].map((pathname) =>
+        selectedNavItem({ pathname, hasError: false, items }),
+      ),
     ).toEqual(['lists', 'lists', undefined]);
   });
 
@@ -109,23 +107,23 @@ describe('selectedNavItem', () => {
     const select = (pathname: string, slug?: string) =>
       selectedNavItem({ pathname, hasError: false, items: USER_ITEMS, slug });
 
-    it.each([
-      '/users/tequila_sunset/lists/watched',
-      '/users/me/lists/watched',
-    ])("should select the signed-in user's item on %s", (pathname) => {
-      expect(select(pathname, 'tequila_sunset')).toBe('lists');
-    });
+    it.each(['/users/tequila_sunset/lists/watched', '/users/me/lists/watched'])(
+      "should select the signed-in user's item on %s",
+      (pathname) => {
+        expect(select(pathname, 'tequila_sunset')).toBe('lists');
+      },
+    );
 
     it("should select the signed-in user's item under a slug the path encodes", () => {
       expect(select('/users/zo%C3%AB/history', 'zoë')).toBe('history');
     });
 
-    it.each([
-      '/users/sorry_cop/lists/watched',
-      '/users/tequila_sunset_2/lists/watched',
-    ])("should select nothing on another user's %s", (pathname) => {
-      expect(select(pathname, 'tequila_sunset')).toBeUndefined();
-    });
+    it.each(['/users/sorry_cop/lists/watched', '/users/tequila_sunset_2/lists/watched'])(
+      "should select nothing on another user's %s",
+      (pathname) => {
+        expect(select(pathname, 'tequila_sunset')).toBeUndefined();
+      },
+    );
 
     it("should select nothing on a user's slug before the signed-in slug is known", () => {
       expect(select('/users/tequila_sunset/lists/watched')).toBeUndefined();

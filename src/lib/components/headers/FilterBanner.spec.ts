@@ -66,17 +66,14 @@ describe('component: FilterBanner', () => {
     expect(follows(part(container, 'above'), name)).toBe(true);
     expect(name.parentElement).toContainElement(part(container, 'after'));
     expect(follows(name, part(container, 'after'))).toBe(true);
-    expect(follows(part(container, 'after'), part(container, 'below')))
-      .toBe(true);
+    expect(follows(part(container, 'after'), part(container, 'below'))).toBe(true);
   });
 
   it('should clear the filter from the X its label names', async () => {
     const onClear = vi.fn();
     renderBanner({ onClear });
 
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Back to full history' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Back to full history' }));
 
     expect(onClear).toHaveBeenCalledOnce();
   });

@@ -7,13 +7,10 @@
   import IconSortDescending from '@tabler/icons-svelte/icons/sort-descending';
   import type { SortDirectionButtonProps } from './SortDirectionButtonProps.ts';
 
-  const { direction, isReversed, isOneWay, onReverse }:
-    SortDirectionButtonProps = $props();
+  const { direction, isReversed, isOneWay, onReverse }: SortDirectionButtonProps = $props();
 
   const label = m.button_label_sort_direction();
-  const Glyph = $derived(
-    direction === 'asc' ? IconSortAscending : IconSortDescending,
-  );
+  const Glyph = $derived(direction === 'asc' ? IconSortAscending : IconSortDescending);
   const blockedState = $derived(
     toBlockedState({
       label,
@@ -24,10 +21,7 @@
 
 <button
   type="button"
-  class={[
-    'trakt-sort-direction-button',
-    { 'is-blocked': blockedState.isBlocked },
-  ]}
+  class={['trakt-sort-direction-button', { 'is-blocked': blockedState.isBlocked }]}
   aria-label={blockedState.name ?? label}
   aria-pressed={isReversed}
   onclick={onReverse}

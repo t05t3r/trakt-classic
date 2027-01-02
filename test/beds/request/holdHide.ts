@@ -12,8 +12,7 @@ export function holdHide(
   return holdRequest({
     method: 'delete',
     url,
-    answer: failureStatus == null
-      ? undefined
-      : () => new HttpResponse(null, { status: failureStatus }),
+    answer:
+      failureStatus == null ? undefined : () => new HttpResponse(null, { status: failureStatus }),
   });
 }

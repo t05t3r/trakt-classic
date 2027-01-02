@@ -53,8 +53,7 @@ describe('component: CountStat', () => {
       },
     });
 
-    expect(await hoverTooltipLines(countStat('Watched')))
-      .toEqual(['Watched', '545 / 783 items']);
+    expect(await hoverTooltipLines(countStat('Watched'))).toEqual(['Watched', '545 / 783 items']);
   });
 
   it('should add no tab stop', async () => {
@@ -84,8 +83,7 @@ describe('component: CountStat', () => {
       props: { icon: IconFile, value: '250', label: 'Items' },
     });
 
-    expect(container.querySelector('.trakt-count-stat'))
-      .not.toHaveAttribute('data-size');
+    expect(container.querySelector('.trakt-count-stat')).not.toHaveAttribute('data-size');
   });
 
   it('should draw the large glyph at size lg', () => {
@@ -93,8 +91,7 @@ describe('component: CountStat', () => {
       props: { icon: IconFile, value: '69%', label: 'Watched', size: 'lg' },
     });
 
-    expect(container.querySelector('.trakt-count-stat'))
-      .toHaveAttribute('data-size', 'lg');
+    expect(container.querySelector('.trakt-count-stat')).toHaveAttribute('data-size', 'lg');
   });
 
   it('should read the under-count after the label', () => {
@@ -125,8 +122,10 @@ describe('component: CountStat', () => {
         props: { icon: IconFile, value: '250', label: 'Items', labelShown },
       });
 
-      expect(container.querySelector('.trakt-count-stat'))
-        .toHaveAttribute('data-label', labelShown);
+      expect(container.querySelector('.trakt-count-stat')).toHaveAttribute(
+        'data-label',
+        labelShown,
+      );
     },
   );
 
@@ -135,8 +134,7 @@ describe('component: CountStat', () => {
       props: { icon: IconFile, value: '250', label: 'Items' },
     });
 
-    expect(container.querySelector('.trakt-count-stat'))
-      .not.toHaveAttribute('data-label');
+    expect(container.querySelector('.trakt-count-stat')).not.toHaveAttribute('data-label');
   });
 
   it('should hide the glyph from assistive technology', () => {
@@ -144,10 +142,7 @@ describe('component: CountStat', () => {
       props: { icon: IconFile, value: '250', label: 'Items' },
     });
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('should draw a glyph snippet, given the glyph class, in place of an icon', () => {
@@ -197,8 +192,10 @@ describe('component: CountStat', () => {
         props: { ...TOGGLE, pressed: true, onToggle: vi.fn() },
       });
 
-      expect(screen.getByRole('button', { name: '801 Likes' }))
-        .toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: '801 Likes' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
     });
 
     it('should call its toggle on a press', async () => {
@@ -233,11 +230,9 @@ describe('component: CountStat', () => {
       stubClientRects();
       renderComponent(CountStat, { props: { ...TOGGLE, onToggle: vi.fn() } });
 
-      expect(
-        await hoverTooltipLines(
-          screen.getByRole('button', { name: '801 Likes' }),
-        ),
-      ).toEqual(['Like list']);
+      expect(await hoverTooltipLines(screen.getByRole('button', { name: '801 Likes' }))).toEqual([
+        'Like list',
+      ]);
     });
 
     it('should read as busy, a spinner in place of its glyph, while busy', () => {
@@ -256,9 +251,7 @@ describe('component: CountStat', () => {
 
       const toggle = screen.getByRole('button', { name: '801 Likes' });
       expect(pendingSpinnerOf(toggle)).toBeNull();
-      expect(glyphClasses(toggle)).toEqual([
-        expect.stringContaining('tabler-icon-file'),
-      ]);
+      expect(glyphClasses(toggle)).toEqual([expect.stringContaining('tabler-icon-file')]);
     });
   });
 
@@ -290,8 +283,7 @@ describe('component: CountStat', () => {
         },
       });
 
-      expect(container.querySelector('.trakt-count-stat'))
-        .toHaveAttribute('data-label', 'wide');
+      expect(container.querySelector('.trakt-count-stat')).toHaveAttribute('data-label', 'wide');
     });
 
     it('should show its hint in the tooltip, in place of the label', async () => {
@@ -306,8 +298,7 @@ describe('component: CountStat', () => {
         },
       });
 
-      expect(await hoverTooltipLines(countStat('watched')))
-        .toEqual(['Episodes watched']);
+      expect(await hoverTooltipLines(countStat('watched'))).toEqual(['Episodes watched']);
     });
 
     it('should render a snippet hint as the tooltip', async () => {
@@ -325,8 +316,7 @@ describe('component: CountStat', () => {
         },
       });
 
-      expect(await hoverTooltipLines(countStat('left')))
-        .toEqual(['Time left', '3 episodes']);
+      expect(await hoverTooltipLines(countStat('left'))).toEqual(['Time left', '3 episodes']);
     });
 
     it('should show no tooltip without a hint', () => {

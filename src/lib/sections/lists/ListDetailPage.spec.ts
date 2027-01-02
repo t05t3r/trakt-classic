@@ -47,8 +47,7 @@ const OWN_LIST = {
 
 const OWN_LIST_PATH = `/users/${SLUG}/lists/${OWN_LIST.slug}`;
 
-const OWN_LIST_ITEMS_URL =
-  `http://localhost${OWN_LIST_PATH}/items/:type/:sort_by/:sort_how`;
+const OWN_LIST_ITEMS_URL = `http://localhost${OWN_LIST_PATH}/items/:type/:sort_by/:sort_how`;
 
 // Another user owns it, so its cover tells the owner from the signed-in user.
 const FOREIGN_SUMMARY: MediaListSummary = {
@@ -120,34 +119,28 @@ describe('section: ListDetailPage', () => {
 
     it('should keep its title bar its one section heading, with no level skipped', async () => {
       const container = await renderPage(each);
-      await waitFor(() =>
-        expect(posterGridCells(container)).not.toHaveLength(0)
-      );
+      await waitFor(() => expect(posterGridCells(container)).not.toHaveLength(0));
 
       expectOneSection(each.summary.name);
     });
 
     it('should read the List at its own sort, which dots no control', async () => {
-      const requests = await captureRequests(async () => {
-        const container = await renderPage(each);
-        await waitFor(() =>
-          expect(posterGridCells(container).length).toBeGreaterThan(0)
-        );
-      }, { pathIncludes: '/items/' });
-
-      expect(requests).toContain(
-        `GET ${each.itemsRead.path}/all/${each.sort.segment}`,
+      const requests = await captureRequests(
+        async () => {
+          const container = await renderPage(each);
+          await waitFor(() => expect(posterGridCells(container).length).toBeGreaterThan(0));
+        },
+        { pathIncludes: '/items/' },
       );
-      expect([isTriggerChanged(each.sort.trigger), isGearDotted()])
-        .toEqual([false, false]);
+
+      expect(requests).toContain(`GET ${each.itemsRead.path}/all/${each.sort.segment}`);
+      expect([isTriggerChanged(each.sort.trigger), isGearDotted()]).toEqual([false, false]);
     });
 
     it('should badge the cards with their ranks only as the List says, with no favourite quick-icon', async () => {
       const container = await renderPage(each);
 
-      await waitFor(() =>
-        expect(posterGridCells(container).length).toBeGreaterThan(0)
-      );
+      await waitFor(() => expect(posterGridCells(container).length).toBeGreaterThan(0));
       expect(rankBadges(container)).toEqual(each.ranks);
       expect(container.querySelector('[data-action="favorite"]')).toBeNull();
     });
@@ -162,9 +155,7 @@ describe('section: ListDetailPage', () => {
     await renderPage(FOREIGN);
 
     await waitFor(() =>
-      expect(countStat('Watched')).toHaveTextContent(
-        /^66% Watched 2 \/ 3 items$/,
-      )
+      expect(countStat('Watched')).toHaveTextContent(/^66% Watched 2 \/ 3 items$/),
     );
   });
 
@@ -179,17 +170,13 @@ describe('section: ListDetailPage', () => {
         ...FOREIGN,
         pagePath: `${FOREIGN.pagePath}?display=movie&hide=watched`,
       });
-      await waitFor(() =>
-        expect(posterCardNames(container)).toEqual(['Se7en'])
-      );
+      await waitFor(() => expect(posterCardNames(container)).toEqual(['Se7en']));
     };
 
     it('should tell of what the Hide leaves of the List in the toolbar, and page it', async () => {
       await renderHide();
 
-      await waitFor(() =>
-        expect(countStat('Item')).toHaveTextContent(/^1 Item$/)
-      );
+      await waitFor(() => expect(countStat('Item')).toHaveTextContent(/^1 Item$/));
       // 127 for Se7en.
       expect(countStat('Runtime')).toHaveTextContent(/^2h 7m Runtime$/);
       expect(pagers()).toEqual([]);
@@ -199,9 +186,7 @@ describe('section: ListDetailPage', () => {
       await renderHide();
 
       await waitFor(() =>
-        expect(countStat('Watched')).toHaveTextContent(
-          /^0% Watched 0 \/ 1 items$/,
-        )
+        expect(countStat('Watched')).toHaveTextContent(/^0% Watched 0 \/ 1 items$/),
       );
     });
   });
@@ -239,9 +224,7 @@ describe('section: ListDetailPage', () => {
       summary: { ...FOREIGN.summary, totalRuntime: 90 },
     });
 
-    await waitFor(() =>
-      expect(countStat('Runtime')).toHaveTextContent(/^2h 5m Runtime$/)
-    );
+    await waitFor(() => expect(countStat('Runtime')).toHaveTextContent(/^2h 5m Runtime$/));
   });
 
   it("should hand the toolbar the List's likes", async () => {
@@ -252,9 +235,7 @@ describe('section: ListDetailPage', () => {
     });
     await renderPage(FOREIGN);
 
-    await waitFor(() =>
-      expect(countStat('Likes')).toHaveTextContent(/^892 Likes$/)
-    );
+    await waitFor(() => expect(countStat('Likes')).toHaveTextContent(/^892 Likes$/));
   });
 
   it('should show the empty text for an empty List', async () => {
@@ -265,45 +246,39 @@ describe('section: ListDetailPage', () => {
   });
 
   it("should read another List at that List's own sort", async () => {
-    const requests = await captureRequests(async () => {
-      openAt(FOREIGN.pagePath);
-      const { container, userLoaded, rerender } = renderComponent(
-        ListDetailPage,
-        { props: { list: FOREIGN.list, summary: FOREIGN.summary } },
-      );
-      await userLoaded;
-      await waitFor(() =>
-        expect(posterGridCells(container).length).toBeGreaterThan(0)
-      );
+    const requests = await captureRequests(
+      async () => {
+        openAt(FOREIGN.pagePath);
+        const { container, userLoaded, rerender } = renderComponent(ListDetailPage, {
+          props: { list: FOREIGN.list, summary: FOREIGN.summary },
+        });
+        await userLoaded;
+        await waitFor(() => expect(posterGridCells(container).length).toBeGreaterThan(0));
 
-      openAt(OFFICIAL.pagePath);
-      await rerender({ list: OFFICIAL.list, summary: OFFICIAL.summary });
-      await waitFor(() =>
-        expect(isTriggerChanged(OFFICIAL.sort.trigger)).toBe(false)
-      );
-    }, { pathIncludes: '/items/' });
-
-    expect(requests).toContain(
-      `GET ${OFFICIAL.itemsRead.path}/all/${OFFICIAL.sort.segment}`,
+        openAt(OFFICIAL.pagePath);
+        await rerender({ list: OFFICIAL.list, summary: OFFICIAL.summary });
+        await waitFor(() => expect(isTriggerChanged(OFFICIAL.sort.trigger)).toBe(false));
+      },
+      { pathIncludes: '/items/' },
     );
+
+    expect(requests).toContain(`GET ${OFFICIAL.itemsRead.path}/all/${OFFICIAL.sort.segment}`);
   });
 
   it('should read a List at its own key the menu lacks, under List order, which dots no control', async () => {
     const { by, how } = OFF_MENU_LIST_SORT;
     const summary = { ...FOREIGN.summary, sortBy: by, sortHow: how };
 
-    const requests = await captureRequests(async () => {
-      const container = await renderPage({ ...FOREIGN, summary });
-      await waitFor(() =>
-        expect(posterGridCells(container).length).toBeGreaterThan(0)
-      );
-    }, { pathIncludes: '/items/' });
-
-    expect(requests).toContain(
-      `GET ${FOREIGN.itemsRead.path}/all/imdb_rating/desc`,
+    const requests = await captureRequests(
+      async () => {
+        const container = await renderPage({ ...FOREIGN, summary });
+        await waitFor(() => expect(posterGridCells(container).length).toBeGreaterThan(0));
+      },
+      { pathIncludes: '/items/' },
     );
-    expect([isTriggerChanged('Sort: List order'), isGearDotted()])
-      .toEqual([false, false]);
+
+    expect(requests).toContain(`GET ${FOREIGN.itemsRead.path}/all/imdb_rating/desc`);
+    expect([isTriggerChanged('Sort: List order'), isGearDotted()]).toEqual([false, false]);
   });
 
   describe('eye', () => {
@@ -363,7 +338,7 @@ describe('section: ListDetailPage', () => {
           { name: 'Silo Season 4', isFaded: false },
           { name: 'Silo 1x01 Freedom Day', isFaded: true },
           { name: 'Silo 1x01 Undated', isFaded: false },
-        ])
+        ]),
       );
     });
 
@@ -375,21 +350,19 @@ describe('section: ListDetailPage', () => {
           { name: 'Undated show', isFaded: false },
           { name: 'Silo Season 4', isFaded: false },
           { name: 'Silo 1x01 Undated', isFaded: false },
-        ])
+        ]),
       );
     });
 
     it('should hide a card that a faded state matches too, and ignore an unknown one', async () => {
-      const container = await renderRows(
-        '?fade=watched,noreleasedate&hide=rated,other',
-      );
+      const container = await renderRows('?fade=watched,noreleasedate&hide=rated,other');
 
       await waitFor(() =>
         expect(posterCards(container)).toEqual([
           { name: 'Undated show', isFaded: true },
           { name: 'Silo Season 4', isFaded: true },
           { name: 'Silo 1x01 Undated', isFaded: true },
-        ])
+        ]),
       );
     });
   });
@@ -400,8 +373,7 @@ describe('section: ListDetailPage', () => {
 
       const cover = coverOf(container);
       expect(cover).toHaveClass('has-tabs');
-      expect(within(cover).getByRole('link', { current: 'page' }))
-        .toHaveTextContent('Lists');
+      expect(within(cover).getByRole('link', { current: 'page' })).toHaveTextContent('Lists');
     });
 
     it("should draw the owner's tab-less cover for a foreign List", async () => {
@@ -409,10 +381,8 @@ describe('section: ListDetailPage', () => {
 
       const cover = coverOf(container);
       expect(cover).not.toHaveClass('has-tabs');
-      expect(within(cover).getByRole('heading', { level: 1 }))
-        .toHaveTextContent(/^Kim Kitsuragi$/);
-      expect(cover.querySelector(`img[src="${OTHER_USER_PROFILE.avatar.url}"]`))
-        .not.toBeNull();
+      expect(within(cover).getByRole('heading', { level: 1 })).toHaveTextContent(/^Kim Kitsuragi$/);
+      expect(cover.querySelector(`img[src="${OTHER_USER_PROFILE.avatar.url}"]`)).not.toBeNull();
     });
 
     it("should draw Trakt over Official List, with Trakt's mark through the image proxy, for an official List", async () => {
@@ -422,10 +392,8 @@ describe('section: ListDetailPage', () => {
       const heading = within(cover).getByRole('heading', { level: 1 });
       expect(cover).not.toHaveClass('has-tabs');
       expect(heading).toHaveTextContent(/^Trakt$/);
-      expect(follows(heading, within(cover).getByText('Official List')))
-        .toBe(true);
-      expect(cover.querySelector(`img[src="/img/${BRAND_MARK_PATH}"]`))
-        .not.toBeNull();
+      expect(follows(heading, within(cover).getByText('Official List'))).toBe(true);
+      expect(cover.querySelector(`img[src="/img/${BRAND_MARK_PATH}"]`)).not.toBeNull();
     });
   });
 });

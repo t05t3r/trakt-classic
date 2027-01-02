@@ -3,7 +3,5 @@ import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/resp
 
 export const ShowSiloSeasonsEmptySeasonTwoResponseMock: SeasonsResponse =
   ShowSiloSeasonsResponseMock.map((season) =>
-    season.number === 2
-      ? { ...season, aired_episodes: 0, episode_count: 0 }
-      : season
+    season.number === 2 ? { ...season, aired_episodes: 0, episode_count: 0 } : season,
   );

@@ -46,8 +46,7 @@ function textOf(element: Element | null) {
   return element?.textContent?.replace(/\s+/g, ' ').trim();
 }
 
-const taglineOf = (root: HTMLElement) =>
-  root.querySelector<HTMLElement>('p.schedule-meta');
+const taglineOf = (root: HTMLElement) => root.querySelector<HTMLElement>('p.schedule-meta');
 
 describe('component: ScheduleEpisode', () => {
   describe('episode', () => {
@@ -55,8 +54,10 @@ describe('component: ScheduleEpisode', () => {
       const root = renderEntry(SILO);
 
       const title = within(root).getByRole('heading', { level: 4 });
-      expect(within(title).getByRole('link', { name: 'Silo' }))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(within(title).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+        'href',
+        '/shows/silo',
+      );
     });
 
     it('should link the sxe and episode title to the episode', () => {
@@ -73,19 +74,17 @@ describe('component: ScheduleEpisode', () => {
       const root = renderEntry({ ...SILO, tag });
 
       const meta = within(root).getByRole('heading', { level: 6 });
-      expect([...meta.children].map(textOf))
-        .toEqual(['Season Finale', '04:00 on Apple TV+']);
+      expect([...meta.children].map(textOf)).toEqual(['Season Finale', '04:00 on Apple TV+']);
     });
 
-    it.each([['with', tag], ['without', undefined]])(
-      'should keep the meta line a heading %s a tag',
-      (_, entryTag) => {
-        const root = renderEntry({ ...SILO, tag: entryTag });
+    it.each([
+      ['with', tag],
+      ['without', undefined],
+    ])('should keep the meta line a heading %s a tag', (_, entryTag) => {
+      const root = renderEntry({ ...SILO, tag: entryTag });
 
-        expect(within(root).getByRole('heading', { level: 6 }))
-          .toBeInTheDocument();
-      },
-    );
+      expect(within(root).getByRole('heading', { level: 6 })).toBeInTheDocument();
+    });
 
     it('should show the air line alone without a tag', () => {
       const root = renderEntry(SILO);
@@ -103,8 +102,7 @@ describe('component: ScheduleEpisode', () => {
     it('should show the time alone when the show has no network', () => {
       const root = renderEntry({ ...SILO, network: null });
 
-      expect(textOf(within(root).getByRole('heading', { level: 6 })))
-        .toBe('04:00');
+      expect(textOf(within(root).getByRole('heading', { level: 6 }))).toBe('04:00');
     });
 
     describe('time zone', () => {
@@ -113,8 +111,7 @@ describe('component: ScheduleEpisode', () => {
 
         const root = renderEntry(SILO);
 
-        expect(textOf(within(root).getByRole('heading', { level: 6 })))
-          .toBe('13:00 on Apple TV+');
+        expect(textOf(within(root).getByRole('heading', { level: 6 }))).toBe('13:00 on Apple TV+');
       });
     });
   });
@@ -129,8 +126,7 @@ describe('component: ScheduleEpisode', () => {
         },
       });
 
-      const link = within(within(root).getByRole('heading', { level: 5 }))
-        .getByRole('link');
+      const link = within(within(root).getByRole('heading', { level: 5 })).getByRole('link');
       expect(textOf(link)).toBe('Season 2');
       expect(link.querySelector('.episode-sxe')).toBeNull();
       expect(link).toHaveAttribute('href', '/shows/silo/seasons/2');
@@ -143,10 +139,8 @@ describe('component: ScheduleEpisode', () => {
 
       expect(root).toHaveClass('is-same-show');
       expect(within(root).queryByRole('heading', { level: 4 })).toBeNull();
-      expect(textOf(within(root).getByRole('heading', { level: 5 })))
-        .toBe('2x10 Into the Fire');
-      expect(textOf(within(root).getByRole('heading', { level: 6 })))
-        .toBe('Season Finale');
+      expect(textOf(within(root).getByRole('heading', { level: 5 }))).toBe('2x10 Into the Fire');
+      expect(textOf(within(root).getByRole('heading', { level: 6 }))).toBe('Season Finale');
       expect(screen.queryByText(/04:00/)).toBeNull();
     });
 
@@ -154,8 +148,7 @@ describe('component: ScheduleEpisode', () => {
       const root = renderEntry({ ...SILO, sameShow: true, tag });
 
       const meta = root.querySelector('h6');
-      expect([...(meta?.children ?? [])].map(textOf))
-        .toEqual(['Season Finale']);
+      expect([...(meta?.children ?? [])].map(textOf)).toEqual(['Season Finale']);
       expect(meta?.textContent).toBe('Season Finale');
       expect(meta).not.toHaveAttribute('role');
     });
@@ -179,11 +172,11 @@ describe('component: ScheduleEpisode', () => {
       const root = renderEntry(MOANA);
 
       expect(
-        within(within(root).getByRole('heading', { level: 4 }))
-          .getByRole('link', { name: 'Moana' }),
+        within(within(root).getByRole('heading', { level: 4 })).getByRole('link', {
+          name: 'Moana',
+        }),
       ).toHaveAttribute('href', '/movies/moana-2026');
-      expect(textOf(taglineOf(root)))
-        .toBe('The ocean chose her for a reason.');
+      expect(textOf(taglineOf(root))).toBe('The ocean chose her for a reason.');
       expect(within(root).getAllByRole('heading')).toHaveLength(1);
     });
 
@@ -192,8 +185,7 @@ describe('component: ScheduleEpisode', () => {
 
       const meta = assertDefined(taglineOf(root));
       expect(within(meta).getByText('Season Finale')).toHaveClass('tag');
-      expect(textOf(meta))
-        .toBe('Season FinaleThe ocean chose her for a reason.');
+      expect(textOf(meta)).toBe('Season FinaleThe ocean chose her for a reason.');
     });
 
     it('should show a tag it is handed with an empty tagline', () => {

@@ -60,10 +60,7 @@ describe('util: bucketByLocalDay', () => {
   });
 
   describe('a day straddling midnight', () => {
-    const ROWS = [
-      play(1, '2026-07-10T15:30:00.000Z'),
-      play(2, '2026-07-10T14:30:00.000Z'),
-    ];
+    const ROWS = [play(1, '2026-07-10T15:30:00.000Z'), play(2, '2026-07-10T14:30:00.000Z')];
 
     it('should split the rows east of UTC, where midnight falls between them', () => {
       setTimeZone('Asia/Tokyo');

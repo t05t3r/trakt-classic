@@ -1,13 +1,12 @@
 <script lang="ts">
   import { afterNavigate } from '$app/navigation';
-  import { iffy } from "#lib/utils/function/iffy.ts";
-  import type { QueryClient } from "@tanstack/query-core";
+  import { iffy } from '#lib/utils/function/iffy.ts';
+  import type { QueryClient } from '@tanstack/query-core';
   import { onMount, type Snippet } from 'svelte';
-  import { setQueryClient } from "./_internal/queryClientContext";
+  import { setQueryClient } from './_internal/queryClientContext';
   import { rereadWaitingReaders } from './_internal/readerWaits.ts';
 
-  const { children, client }: { children: Snippet; client: QueryClient } =
-    $props();
+  const { children, client }: { children: Snippet; client: QueryClient } = $props();
 
   setQueryClient(iffy(() => client));
 

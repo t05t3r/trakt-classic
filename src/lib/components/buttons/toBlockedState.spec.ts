@@ -4,18 +4,17 @@ import { toBlockedState } from './toBlockedState.ts';
 
 describe('util: toBlockedState', () => {
   it('should end the name with the reason, show the reason below the control and make it inert while blocked with one', () => {
-    expect(toBlockedState({ label: 'Reply', blocked: 'Commenting is paused.' }))
-      .toEqual({
-        isBlocked: true,
-        name: 'Reply, Commenting is paused.',
-        hint: {
-          content: 'Commenting is paused.',
-          side: 'bottom',
-          isPassThrough: true,
-          keepOpenOnPress: true,
-        },
-        props: INERT_TRIGGER_PROPS,
-      });
+    expect(toBlockedState({ label: 'Reply', blocked: 'Commenting is paused.' })).toEqual({
+      isBlocked: true,
+      name: 'Reply, Commenting is paused.',
+      hint: {
+        content: 'Commenting is paused.',
+        side: 'bottom',
+        isPassThrough: true,
+        keepOpenOnPress: true,
+      },
+      props: INERT_TRIGGER_PROPS,
+    });
   });
 
   it.each([

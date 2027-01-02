@@ -1,7 +1,4 @@
-import {
-  type SortFacts,
-  toSortFacts,
-} from '#lib/features/view-params/toSortFacts.ts';
+import { type SortFacts, toSortFacts } from '#lib/features/view-params/toSortFacts.ts';
 import type { SortDirection } from '#lib/requests/models/SortDirection.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { DIRECTIONS } from '#lib/utils/sort/DIRECTIONS.ts';
@@ -16,15 +13,11 @@ export type SortParam<K extends string> = Readonly<{
 
 // `how` is the URL's direction; an inverted sort orders the rows by the other one,
 // and a one-way sort takes no other.
-export type SortEntry<K extends string> =
-  & SortParam<K>
-  & Readonly<{ inverted?: true; oneWay?: true }>;
+export type SortEntry<K extends string> = SortParam<K> &
+  Readonly<{ inverted?: true; oneWay?: true }>;
 
 // Each key at its own default direction; the first is the default sort.
-export type SortList<S extends SortEntry<string>> = readonly [
-  S,
-  ...ReadonlyArray<S>,
-];
+export type SortList<S extends SortEntry<string>> = readonly [S, ...ReadonlyArray<S>];
 
 export type SortParamSpec<K extends string> = Readonly<{
   param: string;
@@ -33,21 +26,21 @@ export type SortParamSpec<K extends string> = Readonly<{
 
 const toValue = <K extends string>({ by, how }: SortParam<K>) => `${by},${how}`;
 
-export function useSortParam<K extends string>(
-  { param, sorts }: SortParamSpec<K>,
-): {
+export function useSortParam<K extends string>({
+  param,
+  sorts,
+}: SortParamSpec<K>): {
   sort: Observable<SortParam<K>>;
   facts: Observable<SortFacts>;
   select(by: K): Promise<void>;
   reverse(): Promise<void>;
 } {
   const [fallback] = sorts;
-  const defaultOf = (by: K) =>
-    sorts.find((each) => each.by === by)?.how ?? fallback.how;
+  const defaultOf = (by: K) => sorts.find((each) => each.by === by)?.how ?? fallback.how;
 
-  const all: ReadonlyArray<SortParam<K>> = sorts.flatMap((
-    { by, how: own, oneWay },
-  ) => (oneWay ? [own] : DIRECTIONS).map((how) => ({ by, how })));
+  const all: ReadonlyArray<SortParam<K>> = sorts.flatMap(({ by, how: own, oneWay }) =>
+    (oneWay ? [own] : DIRECTIONS).map((how) => ({ by, how })),
+  );
 
   const accepted = all.map(toValue);
 

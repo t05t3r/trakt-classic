@@ -18,20 +18,19 @@ describe('store: useSearchType', () => {
     expect(await readKnown(type)).toBe('media');
   });
 
-  it.each(
-    [
-      { path: '/search?query=silo', shown: 'media' },
-      { path: '/search/shows?query=silo', shown: 'shows' },
-      { path: '/search/lists?query=silo&type=official', shown: 'lists' },
-    ] as const,
-  )("should start as $path's type, with no other one before it", async (
-    { path, shown },
-  ) => {
-    openAt(path);
-    const { type } = await renderStore(useSearchType);
+  it.each([
+    { path: '/search?query=silo', shown: 'media' },
+    { path: '/search/shows?query=silo', shown: 'shows' },
+    { path: '/search/lists?query=silo&type=official', shown: 'lists' },
+  ] as const)(
+    "should start as $path's type, with no other one before it",
+    async ({ path, shown }) => {
+      openAt(path);
+      const { type } = await renderStore(useSearchType);
 
-    expect(collectStates(type)).toEqual([shown]);
-  });
+      expect(collectStates(type)).toEqual([shown]);
+    },
+  );
 
   describe('after a pick', () => {
     async function renderPicked(picked: SearchType) {
@@ -53,30 +52,28 @@ describe('store: useSearchType', () => {
       expect(await readKnown(type)).toBe('people');
     });
 
-    it.each(
-      [
-        {
-          change: "another type's page",
-          path: '/search/movies?query=silo',
-          shown: 'movies',
-        },
-        {
-          change: 'the default page',
-          path: '/search?query=silo',
-          shown: 'media',
-        },
-        {
-          change: 'a new term',
-          path: '/search/shows?query=dune',
-          shown: 'shows',
-        },
-        {
-          change: 'page 2',
-          path: '/search/shows?query=silo&page=2',
-          shown: 'shows',
-        },
-      ] as const,
-    )(
+    it.each([
+      {
+        change: "another type's page",
+        path: '/search/movies?query=silo',
+        shown: 'movies',
+      },
+      {
+        change: 'the default page',
+        path: '/search?query=silo',
+        shown: 'media',
+      },
+      {
+        change: 'a new term',
+        path: '/search/shows?query=dune',
+        shown: 'shows',
+      },
+      {
+        change: 'page 2',
+        path: '/search/shows?query=silo&page=2',
+        shown: 'shows',
+      },
+    ] as const)(
       "should take the page's type again once a navigation lands on $change",
       async ({ path, shown }) => {
         const type = await renderPicked('people');

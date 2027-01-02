@@ -1,9 +1,6 @@
 import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
 import { useQuery } from '#lib/features/query/useQuery.ts';
-import {
-  type Tagged,
-  useTaggedQuery,
-} from '#lib/features/query/useTaggedQuery.ts';
+import { type Tagged, useTaggedQuery } from '#lib/features/query/useTaggedQuery.ts';
 import type { TraktRatingSummary } from '#lib/requests/models/MediaRating.ts';
 import type { Season } from '#lib/requests/models/Season.ts';
 import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
@@ -49,28 +46,13 @@ const toSeasonNeighbours = (
 };
 
 export function useSeason(params$: Observable<SeasonParams>) {
-  const address$ = params$.pipe(
-    map((params): TitleAddress => ({ type: 'season', ...params })),
-  );
-  const season = useQuery(
-    params$.pipe(map((params) => showSeasonSummaryQuery(params))),
-  );
-  const show = useQuery(
-    params$.pipe(map(({ slug }) => showSummaryQuery({ slug }))),
-  );
-  const stats = useQuery(
-    params$.pipe(map((params) => showSeasonStatsQuery(params))),
-  );
-  const progress = useQuery(
-    params$.pipe(map(({ slug }) => showProgressQuery({ slug }))),
-  );
-  const episodes = useQuery(
-    params$.pipe(map((params) => showSeasonEpisodesQuery(params))),
-  );
-  const seasons = useTaggedQuery(
-    params$,
-    ({ slug }) => showSeasonsQuery({ slug }),
-  );
+  const address$ = params$.pipe(map((params): TitleAddress => ({ type: 'season', ...params })));
+  const season = useQuery(params$.pipe(map((params) => showSeasonSummaryQuery(params))));
+  const show = useQuery(params$.pipe(map(({ slug }) => showSummaryQuery({ slug }))));
+  const stats = useQuery(params$.pipe(map((params) => showSeasonStatsQuery(params))));
+  const progress = useQuery(params$.pipe(map(({ slug }) => showProgressQuery({ slug }))));
+  const episodes = useQuery(params$.pipe(map((params) => showSeasonEpisodesQuery(params))));
+  const seasons = useTaggedQuery(params$, ({ slug }) => showSeasonsQuery({ slug }));
 
   return {
     season: season.pipe(map(($season) => $season.data)),
@@ -78,9 +60,7 @@ export function useSeason(params$: Observable<SeasonParams>) {
     ratings: season.pipe(map(($season) => toRatings($season.data))),
     stats: stats.pipe(map(($stats) => $stats.data)),
     commentsStatus: stats.pipe(map(toCommentsStatus)),
-    episodesStatus: episodes.pipe(
-      map((result) => toSectionStatus({ result, isEmpty })),
-    ),
+    episodesStatus: episodes.pipe(map((result) => toSectionStatus({ result, isEmpty }))),
     episodeCount: episodes.pipe(map(($episodes) => $episodes.data?.length)),
     progressStatus: combineLatest([params$, progress]).pipe(
       map(([{ season }, result]) => toSeasonProgressStatus(season, result)),
@@ -90,7 +70,7 @@ export function useSeason(params$: Observable<SeasonParams>) {
         sortSeasons({
           items: result.data ?? [],
           sort: DEFAULT_SEASONS_SORT,
-        })
+        }),
       ),
     ),
     neighbours: combineLatest([params$, seasons]).pipe(

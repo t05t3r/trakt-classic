@@ -55,45 +55,40 @@ describe('component: SortControls', () => {
     expect(menu).toHaveAttribute('data-align', 'start');
   });
 
-  it.each(
-    [
-      {
-        name: "the default sort's own direction",
-        facts: { direction: 'asc', isReversed: false, isDefault: true },
-        glyph: 'sort-ascending',
-      },
-      {
-        name: "another sort's own direction",
-        facts: { direction: 'desc', isReversed: false, isDefault: false },
-        glyph: 'sort-descending',
-      },
-      {
-        name: 'a sort whose own direction is descending, reversed',
-        facts: { direction: 'asc', isReversed: true, isDefault: false },
-        glyph: 'sort-ascending',
-      },
-      {
-        name: 'a default that is newest first',
-        facts: { direction: 'desc', isReversed: false, isDefault: true },
-        glyph: 'sort-descending',
-      },
-      {
-        name: 'a sort whose own direction is ascending, reversed',
-        facts: { direction: 'desc', isReversed: true, isDefault: false },
-        glyph: 'sort-descending',
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      name: "the default sort's own direction",
+      facts: { direction: 'asc', isReversed: false, isDefault: true },
+      glyph: 'sort-ascending',
+    },
+    {
+      name: "another sort's own direction",
+      facts: { direction: 'desc', isReversed: false, isDefault: false },
+      glyph: 'sort-descending',
+    },
+    {
+      name: 'a sort whose own direction is descending, reversed',
+      facts: { direction: 'asc', isReversed: true, isDefault: false },
+      glyph: 'sort-ascending',
+    },
+    {
+      name: 'a default that is newest first',
+      facts: { direction: 'desc', isReversed: false, isDefault: true },
+      glyph: 'sort-descending',
+    },
+    {
+      name: 'a sort whose own direction is ascending, reversed',
+      facts: { direction: 'desc', isReversed: true, isDefault: false },
+      glyph: 'sort-descending',
+    },
+  ] as const)(
     'should draw the direction, press it off its own and light the menu off the default, at $name',
     ({ facts, glyph }) => {
       renderControls({ facts: { ...PROPS.facts, ...facts } });
 
       const direction = button('Sort direction');
-      expect(glyphClasses(direction)).toEqual([
-        expect.stringContaining(`tabler-icon-${glyph}`),
-      ]);
-      expect(direction)
-        .toHaveAttribute('aria-pressed', String(facts.isReversed));
+      expect(glyphClasses(direction)).toEqual([expect.stringContaining(`tabler-icon-${glyph}`)]);
+      expect(direction).toHaveAttribute('aria-pressed', String(facts.isReversed));
       expect(isTriggerChanged('Sort: Title')).toBe(!facts.isDefault);
     },
   );
@@ -101,16 +96,13 @@ describe('component: SortControls', () => {
   it("should hide the direction's glyph from assistive technology", () => {
     renderControls();
 
-    expect(button('Sort direction').querySelector('svg'))
-      .toHaveAttribute('aria-hidden', 'true');
+    expect(button('Sort direction').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it.each(
-    [
-      { direction: 'asc', word: 'Ascending' },
-      { direction: 'desc', word: 'Descending' },
-    ] as const,
-  )(
+  it.each([
+    { direction: 'asc', word: 'Ascending' },
+    { direction: 'desc', word: 'Descending' },
+  ] as const)(
     'should say "$word" in a tooltip on a hover, under the same name, at $direction',
     async ({ direction, word }) => {
       stubClientRects();
@@ -118,9 +110,7 @@ describe('component: SortControls', () => {
 
       await userEvent.hover(button('Sort direction'));
 
-      await waitFor(() =>
-        expect(button('Sort direction')).toHaveAccessibleDescription(word)
-      );
+      await waitFor(() => expect(button('Sort direction')).toHaveAccessibleDescription(word));
     },
   );
 
@@ -162,8 +152,7 @@ describe('component: SortControls', () => {
       expect(onReverse).not.toHaveBeenCalled();
       expect(button(NAME)).toHaveFocus();
       await waitFor(() =>
-        expect(button(NAME))
-          .toHaveAccessibleDescription('This order has one direction.')
+        expect(button(NAME)).toHaveAccessibleDescription('This order has one direction.'),
       );
     });
 

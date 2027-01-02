@@ -28,7 +28,5 @@ export function resolveImageUrl(url: string | Nil): ImageUrl | undefined {
   const path = candidate.match(/^[a-z0-9.-]+\.trakt\.tv\/images\/(.+)$/)?.at(1);
 
   // The origin answers 404 for a root path under images/, so it gets the placeholder.
-  return path && isImagePath(path) && !isMediaRootPath(path)
-    ? `/img/${path}`
-    : undefined;
+  return path && isImagePath(path) && !isMediaRootPath(path) ? `/img/${path}` : undefined;
 }

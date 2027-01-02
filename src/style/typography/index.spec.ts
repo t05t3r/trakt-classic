@@ -7,13 +7,9 @@ const propertiesDeclaredOn = async (selector: string) => {
   const css = await compileStyle('typography/index.scss', 'compressed');
 
   return [...css.matchAll(RULE)]
-    .filter(([, selectors = '']) =>
-      selectors.split(',').some((each) => each.trim() === selector)
-    )
+    .filter(([, selectors = '']) => selectors.split(',').some((each) => each.trim() === selector))
     .flatMap(([, , body = '']) =>
-      body.split(';').map((declaration) =>
-        declaration.split(':').at(0)?.trim() ?? ''
-      )
+      body.split(';').map((declaration) => declaration.split(':').at(0)?.trim() ?? ''),
     );
 };
 
@@ -22,7 +18,6 @@ describe('style: typography', () => {
     const properties = await propertiesDeclaredOn('span');
 
     expect(properties).toContain('margin');
-    expect(properties.filter((property) => /^font\b/.test(property)))
-      .toEqual([]);
+    expect(properties.filter((property) => /^font\b/.test(property))).toEqual([]);
   });
 });

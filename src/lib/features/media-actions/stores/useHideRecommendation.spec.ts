@@ -56,28 +56,21 @@ describe('store: useHideRecommendation', () => {
     request.release();
     await hiding;
 
-    expect([
-      isHiddenAtOnce(SILO_HIDE_TARGET),
-      isHiddenInFlight(SILO_HIDE_TARGET),
-    ])
-      .toEqual([true, true]);
+    expect([isHiddenAtOnce(SILO_HIDE_TARGET), isHiddenInFlight(SILO_HIDE_TARGET)]).toEqual([
+      true,
+      true,
+    ]);
     expect(isHiddenInFlight(HERETIC_HIDE_TARGET)).toBe(false);
   });
 
   it.each([
     {
       target: SILO_HIDE_TARGET,
-      requests: [
-        SILO_HIDE_WRITE,
-        'GET /shows/recommendations',
-      ],
+      requests: [SILO_HIDE_WRITE, 'GET /shows/recommendations'],
     },
     {
       target: HERETIC_HIDE_TARGET,
-      requests: [
-        HERETIC_HIDE_WRITE,
-        'GET /movies/recommendations',
-      ],
+      requests: [HERETIC_HIDE_WRITE, 'GET /movies/recommendations'],
     },
   ])(
     'should keep the $target.type hidden and refetch only its recommendations once the hide lands',
@@ -98,9 +91,7 @@ describe('store: useHideRecommendation', () => {
   });
 
   it('should show the title again and the error toast when the hide fails', async () => {
-    server.use(
-      http.delete(SILO_HIDE_URL, () => new HttpResponse(null, { status: 500 })),
-    );
+    server.use(http.delete(SILO_HIDE_URL, () => new HttpResponse(null, { status: 500 })));
     const { hide, isHidden } = await renderStore(useHideRecommendation);
 
     expect(await hide(SILO_HIDE_TARGET)).toBe(false);
@@ -125,9 +116,7 @@ describe('store: useHideRecommendation', () => {
 
     const hiding = hide(SILO_HIDE_TARGET);
     await request.requested;
-    const refetch = await captureRequests(() =>
-      invalidate(InvalidateAction.Watchlisted('show'))
-    );
+    const refetch = await captureRequests(() => invalidate(InvalidateAction.Watchlisted('show')));
     const isHiddenAfterRefetch = await firstValueFrom(isHidden);
     request.release();
     await hiding;

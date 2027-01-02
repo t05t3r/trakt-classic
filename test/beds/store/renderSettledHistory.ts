@@ -6,9 +6,9 @@ import { onTestFinished } from 'vitest';
 type History = ReturnType<typeof useUser>['history'];
 
 // Registers the unsubscribe first, so a call outside a test throws before it subscribes.
-export async function renderSettledHistory<
-  T extends object & { history?: never },
->(factory: () => T): Promise<T & { history: History }> {
+export async function renderSettledHistory<T extends object & { history?: never }>(
+  factory: () => T,
+): Promise<T & { history: History }> {
   const subscriptions = new Subscription();
   onTestFinished(() => subscriptions.unsubscribe());
 

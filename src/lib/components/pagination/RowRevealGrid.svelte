@@ -32,7 +32,9 @@
         <LoadMore
           {...rowRevealSteps({
             reveal,
-            setRowCount: (count) => { rowCount = count; },
+            setRowCount: (count) => {
+              rowCount = count;
+            },
           })}
         />
       </div>

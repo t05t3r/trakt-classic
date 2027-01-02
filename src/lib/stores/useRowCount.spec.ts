@@ -31,8 +31,7 @@ describe('store: useRowCount', () => {
   it("should keep each section's count apart", async () => {
     useRowCount(UP_NEXT).setRowCount(1);
 
-    expect(await readRowCount(useRowCount({ ...UP_NEXT, key: 'list' })))
-      .toBe(3);
+    expect(await readRowCount(useRowCount({ ...UP_NEXT, key: 'list' }))).toBe(3);
   });
 
   it.each([
@@ -41,12 +40,9 @@ describe('store: useRowCount', () => {
     ['not a whole number', '1.5'],
     ['not a number', 'two'],
     ['empty', ''],
-  ])(
-    'should start at the default count when the stored one is %s',
-    async (_, stored) => {
-      safeLocalStorage.setItem('trakt-row-count:on_deck', stored);
+  ])('should start at the default count when the stored one is %s', async (_, stored) => {
+    safeLocalStorage.setItem('trakt-row-count:on_deck', stored);
 
-      expect(await readRowCount(useRowCount(UP_NEXT))).toBe(3);
-    },
-  );
+    expect(await readRowCount(useRowCount(UP_NEXT))).toBe(3);
+  });
 });

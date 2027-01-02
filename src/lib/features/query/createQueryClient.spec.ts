@@ -18,9 +18,7 @@ type TestQueryProps = {
   refetchOnWindowFocus?: boolean;
 };
 
-function testQuery(
-  { path, mapper = () => 'value', refetchOnWindowFocus }: TestQueryProps,
-) {
+function testQuery({ path, mapper = () => 'value', refetchOnWindowFocus }: TestQueryProps) {
   return defineQuery({
     key: `queryErrors${path}`,
     invalidations: [],
@@ -45,9 +43,12 @@ function runUntilError(query: ReturnType<typeof testQuery>) {
 }
 
 function requestsFor(query: TestQueryProps) {
-  return captureRequests(async () => {
-    await runUntilError(testQuery(query));
-  }, { pathIncludes: query.path });
+  return captureRequests(
+    async () => {
+      await runUntilError(testQuery(query));
+    },
+    { pathIncludes: query.path },
+  );
 }
 
 function answerWith(path: string, answer: number | (() => Response)) {
@@ -55,9 +56,7 @@ function answerWith(path: string, answer: number | (() => Response)) {
   server.use(
     http.get(`http://localhost${path}`, () => {
       calls.count += 1;
-      return typeof answer === 'number'
-        ? new HttpResponse(null, { status: answer })
-        : answer();
+      return typeof answer === 'number' ? new HttpResponse(null, { status: answer }) : answer();
     }),
   );
 
@@ -133,12 +132,7 @@ describe('createQueryClient', () => {
     });
 
     it('should request a network failure four times', async () => {
-      server.use(
-        http.get(
-          'http://localhost/query-errors/network',
-          () => HttpResponse.error(),
-        ),
-      );
+      server.use(http.get('http://localhost/query-errors/network', () => HttpResponse.error()));
 
       const requests = await requestsFor({ path: '/query-errors/network' });
 
@@ -147,10 +141,7 @@ describe('createQueryClient', () => {
 
     it('should request once when the mapper throws a TypeError', async () => {
       server.use(
-        http.get(
-          'http://localhost/query-errors/mapper',
-          () => HttpResponse.json('value'),
-        ),
+        http.get('http://localhost/query-errors/mapper', () => HttpResponse.json('value')),
       );
 
       const requests = await requestsFor({

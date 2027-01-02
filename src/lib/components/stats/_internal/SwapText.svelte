@@ -9,12 +9,7 @@
 </script>
 
 {#if swap}
-  <button
-    type="button"
-    class="trakt-swap-text"
-    onclick={() => (isSwapped = !isSwapped)}
-    {...data}
-  >
+  <button type="button" class="trakt-swap-text" onclick={() => (isSwapped = !isSwapped)} {...data}>
     {shown}
   </button>
 {:else}

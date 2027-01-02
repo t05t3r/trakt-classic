@@ -40,49 +40,42 @@ describe('listItemIdsQuery', () => {
     expect(requestedUrls.map((url) => url.pathname)).toEqual([
       `/users/me/lists/${LIST_ID}/items/movie,show,season,episode`,
     ]);
-    expect(requestedUrls.map((url) => url.searchParams.get('page')))
-      .toEqual(['1']);
-    expect(requestedUrls.map((url) => url.searchParams.get('limit')))
-      .toEqual([String(MAX_PAGE_LIMIT)]);
-    expect(requestedUrls.map((url) => url.searchParams.has('extended')))
-      .toEqual([false]);
+    expect(requestedUrls.map((url) => url.searchParams.get('page'))).toEqual(['1']);
+    expect(requestedUrls.map((url) => url.searchParams.get('limit'))).toEqual([
+      String(MAX_PAGE_LIMIT),
+    ]);
+    expect(requestedUrls.map((url) => url.searchParams.has('extended'))).toEqual([false]);
   });
 
   it('should map each item to its own type and trakt id', async () => {
-    const result = await readFetchedEntries(
-      listItemIdsQuery({ list: LIST_REF }),
-    );
+    const result = await readFetchedEntries(listItemIdsQuery({ list: LIST_REF }));
 
     expect(result).toEqual(ListItemIdsMappedMock);
   });
 
   it('should refetch when an item is listed in this list', async () => {
     const invalidate = await observeInvalidation(() =>
-      createTestBedInfiniteQuery(listItemIdsQuery({ list: LIST_REF }))
+      createTestBedInfiniteQuery(listItemIdsQuery({ list: LIST_REF })),
     );
 
     const requests = await invalidate(InvalidateAction.ListedIn(LIST_ID));
 
-    expect(requests).toEqual([
-      `GET /users/me/lists/${LIST_ID}/items/movie,show,season,episode`,
-    ]);
+    expect(requests).toEqual([`GET /users/me/lists/${LIST_ID}/items/movie,show,season,episode`]);
   });
 
   it('should not refetch when an item is listed in another list', async () => {
     const invalidate = await observeInvalidation(() =>
-      createTestBedInfiniteQuery(listItemIdsQuery({ list: LIST_REF }))
+      createTestBedInfiniteQuery(listItemIdsQuery({ list: LIST_REF })),
     );
 
-    const requests = await invalidate(
-      InvalidateAction.ListedIn(6789),
-      InvalidateAction.Listed,
-    );
+    const requests = await invalidate(InvalidateAction.ListedIn(6789), InvalidateAction.Listed);
 
     expect(requests).toEqual([]);
   });
 
   it('should cache each start page apart', () => {
-    expect(listItemIdsQuery({ list: LIST_REF, page: 2 }).queryKey)
-      .not.toEqual(listItemIdsQuery({ list: LIST_REF, page: 1 }).queryKey);
+    expect(listItemIdsQuery({ list: LIST_REF, page: 2 }).queryKey).not.toEqual(
+      listItemIdsQuery({ list: LIST_REF, page: 1 }).queryKey,
+    );
   });
 });

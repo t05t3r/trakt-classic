@@ -26,13 +26,10 @@ const COMMENTS = {
 const renderButton = (props: CountButtonProps) => {
   const { container } = renderComponent(CountButton, { props });
 
-  return assertDefined(
-    container.querySelector<HTMLElement>('.trakt-count-button'),
-  );
+  return assertDefined(container.querySelector<HTMLElement>('.trakt-count-button'));
 };
 
-const figureOf = (button: HTMLElement) =>
-  button.querySelector('.count-button-figure');
+const figureOf = (button: HTMLElement) => button.querySelector('.count-button-figure');
 
 const UNKNOWN_COUNTS = [
   { state: 'while it loads', count: undefined },
@@ -87,8 +84,7 @@ describe('component: CountButton', () => {
       async ({ count, tooltip }) => {
         stubClientRects();
 
-        expect(await hoverTooltipLines(renderButton({ ...props, count })))
-          .toEqual([tooltip]);
+        expect(await hoverTooltipLines(renderButton({ ...props, count }))).toEqual([tooltip]);
       },
     );
   });
@@ -104,14 +100,11 @@ describe('component: CountButton', () => {
       expect(button).not.toHaveAttribute('aria-label');
     });
 
-    it.each(UNKNOWN_COUNTS)(
-      'should read its label alone $state',
-      ({ count }) => {
-        const button = renderButton({ ...WATCHERS, count });
+    it.each(UNKNOWN_COUNTS)('should read its label alone $state', ({ count }) => {
+      const button = renderButton({ ...WATCHERS, count });
 
-        expect(spokenParts(button)).toEqual(['Watchers']);
-      },
-    );
+      expect(spokenParts(button)).toEqual(['Watchers']);
+    });
 
     it('should be no link and no button, and add no tab stop', async () => {
       const button = renderButton({ ...WATCHERS, count: 228 });
@@ -132,16 +125,13 @@ describe('component: CountButton', () => {
       { count: 0, name: '0 comments' },
       { count: undefined, name: 'Comments' },
       { count: null, name: 'Comments' },
-    ])(
-      'should lead there under the name $name for $count',
-      ({ count, name }) => {
-        render(CountButton, { props: { ...COMMENTS, count } });
+    ])('should lead there under the name $name for $count', ({ count, name }) => {
+      render(CountButton, { props: { ...COMMENTS, count } });
 
-        const link = screen.getByRole('link');
+      const link = screen.getByRole('link');
 
-        expect(link).toHaveAccessibleName(name);
-        expect(link).toHaveAttribute('href', COMMENTS.href);
-      },
-    );
+      expect(link).toHaveAccessibleName(name);
+      expect(link).toHaveAttribute('href', COMMENTS.href);
+    });
   });
 });

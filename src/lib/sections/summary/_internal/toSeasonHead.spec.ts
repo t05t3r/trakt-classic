@@ -40,8 +40,7 @@ describe('toSeasonHead', () => {
   });
 
   it("should be the show's poster when the season has none", () => {
-    expect(headOf({ poster: undefined }).poster.src)
-      .toBe(ShowSiloMappedMock.poster.url.thumb);
+    expect(headOf({ poster: undefined }).poster.src).toBe(ShowSiloMappedMock.poster.url.thumb);
   });
 
   it('should read the year it first aired', () => {

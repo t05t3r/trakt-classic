@@ -8,8 +8,7 @@ import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { personMovieCreditsQuery } from './personMovieCreditsQuery.ts';
 
-const readCredits = (slug = 'matt-damon') =>
-  readFetchedData(personMovieCreditsQuery({ slug }));
+const readCredits = (slug = 'matt-damon') => readFetchedData(personMovieCreditsQuery({ slug }));
 
 describePersonCreditsQuery({
   name: 'personMovieCreditsQuery',
@@ -42,13 +41,12 @@ describe('personMovieCreditsQuery', () => {
 
     const credits = await readCredits();
 
-    expect(credits?.cast.map(({ key, characters }) => ({ key, characters })))
-      .toEqual([
-        { key: 'movie-1117351', characters: ['Odysseus', 'Beggar'] },
-        { key: 'movie-1410079', characters: [] },
-        { key: 'movie-90544', characters: ['Steve Butler'] },
-        { key: 'movie-1163232', characters: ['Linus Caldwell'] },
-      ]);
+    expect(credits?.cast.map(({ key, characters }) => ({ key, characters }))).toEqual([
+      { key: 'movie-1117351', characters: ['Odysseus', 'Beggar'] },
+      { key: 'movie-1410079', characters: [] },
+      { key: 'movie-90544', characters: ['Steve Butler'] },
+      { key: 'movie-1163232', characters: ['Linus Caldwell'] },
+    ]);
   });
 
   it('should keep a department the API schema lacks', async () => {

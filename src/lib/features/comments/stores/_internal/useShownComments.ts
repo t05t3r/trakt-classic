@@ -24,10 +24,13 @@ export function useShownComments(
 
       const read = withoutDeleted(page, isDeleted);
 
-      return withWritten({ ...read, entries: read.entries.slice(0, max) }, {
-        first: first.filter(isKept),
-        last: last.filter(isKept),
-      });
+      return withWritten(
+        { ...read, entries: read.entries.slice(0, max) },
+        {
+          first: first.filter(isKept),
+          last: last.filter(isKept),
+        },
+      );
     }),
   );
 }

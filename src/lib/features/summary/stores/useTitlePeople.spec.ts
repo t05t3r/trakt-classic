@@ -61,16 +61,11 @@ async function readGroups(address: TitleAddress) {
   return (await nextOf(peopleStatus, 'ready')).data;
 }
 
-const countsOf = (
-  groups: ReadonlyArray<PeopleGroup>,
-  kind: PeopleGroup['kind'],
-) =>
+const countsOf = (groups: ReadonlyArray<PeopleGroup>, kind: PeopleGroup['kind']) =>
   groups
     .filter((group) => group.kind === kind)
     .map(({ members }) =>
-      members
-        .filter((member) => 'episodeCount' in member)
-        .map(({ episodeCount }) => episodeCount)
+      members.filter((member) => 'episodeCount' in member).map(({ episodeCount }) => episodeCount),
     );
 
 describe.each([
@@ -135,10 +130,7 @@ describe.each([
       .filter(({ kind }) => kind === 'cast')
       .map((group) => ({ ...group, members: [] }));
 
-    expect(await readGroups(address)).toEqual([
-      ...castGroups,
-      ...SILO_CREW_GROUPS,
-    ]);
+    expect(await readGroups(address)).toEqual([...castGroups, ...SILO_CREW_GROUPS]);
   });
 
   it('should read a failed read as error, its crew empty, then ready once a retry lands', async () => {
@@ -209,10 +201,7 @@ describe('useTitlePeople: groups', () => {
   );
 
   it('should take the episode counts of an episode out', async () => {
-    expect(countsOf(await readGroups(SILO_EPISODE_ADDRESS), 'cast')).toEqual([
-      [],
-      [],
-    ]);
+    expect(countsOf(await readGroups(SILO_EPISODE_ADDRESS), 'cast')).toEqual([[], []]);
   });
 
   it("should take a crew member's episode count out", async () => {

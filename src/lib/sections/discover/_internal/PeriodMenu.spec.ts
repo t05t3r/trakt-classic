@@ -19,8 +19,7 @@ function renderMenu(value: DiscoverPeriod) {
   return { onChange };
 }
 
-const trigger = () =>
-  screen.getByRole('button', { name: 'Period: Last 7 Days' });
+const trigger = () => screen.getByRole('button', { name: 'Period: Last 7 Days' });
 
 beforeEach(() => {
   stubClientRects();

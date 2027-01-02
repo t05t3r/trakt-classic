@@ -10,14 +10,12 @@ import { useFormWrite } from './useFormWrite.ts';
 
 const OWN_WORDS = "You've already reported this.";
 
-const renderForm = () =>
-  renderRemovableStore(() => useFormWrite({ 409: () => OWN_WORDS }));
+const renderForm = () => renderRemovableStore(() => useFormWrite({ 409: () => OWN_WORDS }));
 
 // The answer of a write, held until released.
 const holdAnswer = (status: number) =>
-  holdResponse(
-    ({ onResponse }: { onResponse: (response: Response) => void }) =>
-      onResponse(new Response(null, { status })),
+  holdResponse(({ onResponse }: { onResponse: (response: Response) => void }) =>
+    onResponse(new Response(null, { status })),
   );
 
 describe('store: useFormWrite', () => {
@@ -66,22 +64,19 @@ describe('store: useFormWrite', () => {
       status: 500,
       words: FAILED_WRITE_TOAST,
     },
-  ])(
-    'should give a mounted caller $name, with no toast',
-    async ({ status, words }) => {
-      const { store } = await renderForm();
-      const { answer, release } = holdAnswer(status);
-      release();
+  ])('should give a mounted caller $name, with no toast', async ({ status, words }) => {
+    const { store } = await renderForm();
+    const { answer, release } = holdAnswer(status);
+    release();
 
-      expect(await store.send(answer)).toEqual({
-        landed: false,
-        isMounted: true,
-      });
-      expect(await firstValueFrom(store.failure)).toBe(words);
-      expect(await firstValueFrom(store.isSending)).toBe(false);
-      expect(await toastMessages()).toEqual([]);
-    },
-  );
+    expect(await store.send(answer)).toEqual({
+      landed: false,
+      isMounted: true,
+    });
+    expect(await firstValueFrom(store.failure)).toBe(words);
+    expect(await firstValueFrom(store.isSending)).toBe(false);
+    expect(await toastMessages()).toEqual([]);
+  });
 
   it('should drop the failure on the next try', async () => {
     const { store } = await renderForm();
@@ -123,21 +118,21 @@ describe('store: useFormWrite', () => {
     expect(await toastMessages()).toEqual([]);
   });
 
-  it.each([{ name: 'mounted', leaves: false }, { name: 'gone', leaves: true }])(
-    'should say nothing after an expired Session, its caller $name',
-    async ({ leaves }) => {
-      const { store, remove } = await renderForm();
-      const { answer, requested, release } = holdAnswer(401);
-      const sent = store.send(answer);
-      await requested;
-      if (leaves) await remove();
+  it.each([
+    { name: 'mounted', leaves: false },
+    { name: 'gone', leaves: true },
+  ])('should say nothing after an expired Session, its caller $name', async ({ leaves }) => {
+    const { store, remove } = await renderForm();
+    const { answer, requested, release } = holdAnswer(401);
+    const sent = store.send(answer);
+    await requested;
+    if (leaves) await remove();
 
-      expireSession();
-      release();
+    expireSession();
+    release();
 
-      expect(await sent).toEqual({ landed: false, isMounted: !leaves });
-      expect(await firstValueFrom(store.failure)).toBeUndefined();
-      expect(await toastMessages()).toEqual([]);
-    },
-  );
+    expect(await sent).toEqual({ landed: false, isMounted: !leaves });
+    expect(await firstValueFrom(store.failure)).toBeUndefined();
+    expect(await toastMessages()).toEqual([]);
+  });
 });

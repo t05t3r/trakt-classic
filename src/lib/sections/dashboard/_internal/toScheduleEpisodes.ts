@@ -2,10 +2,7 @@ import { hasEpisodeTypeTag } from '#lib/components/badges/hasEpisodeTypeTag.ts';
 import type { ScheduleEpisodeProps } from '#lib/components/media/ScheduleEpisodeProps.ts';
 import { toLineKey } from '#lib/features/calendar/toLineKey.ts';
 import type { CalendarEntry } from '#lib/requests/models/CalendarEntry.ts';
-import {
-  EpisodeComputedType,
-  type EpisodeType,
-} from '#lib/requests/models/EpisodeType.ts';
+import { EpisodeComputedType, type EpisodeType } from '#lib/requests/models/EpisodeType.ts';
 import { episodeSxeLabel } from '#lib/utils/intl/episodeSxeLabel.ts';
 import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
@@ -48,10 +45,7 @@ function toTagType(line: CalendarEntry): EpisodeType | undefined {
   return line.episode.type;
 }
 
-function toProps(
-  line: CalendarEntry,
-  previous: CalendarEntry | undefined,
-): ScheduleEpisodeProps {
+function toProps(line: CalendarEntry, previous: CalendarEntry | undefined): ScheduleEpisodeProps {
   if (line.kind === 'movie') {
     return {
       kind: 'movie',
@@ -78,9 +72,11 @@ function toMedia(line: CalendarEntry) {
   return { key: media.key, poster: media.poster.url.thumb };
 }
 
-export function toScheduleEpisodes(
-  { lines }: { lines: ReadonlyArray<CalendarEntry> },
-): ReadonlyArray<ScheduleEpisodeEntry> {
+export function toScheduleEpisodes({
+  lines,
+}: {
+  lines: ReadonlyArray<CalendarEntry>;
+}): ReadonlyArray<ScheduleEpisodeEntry> {
   return lines.map((line, index) => ({
     key: toLineKey(line),
     props: toProps(line, index === 0 ? undefined : lines.at(index - 1)),

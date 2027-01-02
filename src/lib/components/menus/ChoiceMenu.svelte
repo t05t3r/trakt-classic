@@ -31,9 +31,9 @@
   const look = $derived(
     icon || variant === 'title'
       ? {
-        variant: icon ? 'icon' as const : 'title' as const,
-        label: `${prefix} ${shown}`,
-      }
+          variant: icon ? ('icon' as const) : ('title' as const),
+          label: `${prefix} ${shown}`,
+        }
       : { prefix, count: picked?.count },
   );
 
@@ -75,12 +75,7 @@
   </MenuRadioGroup>
 {/snippet}
 
-<Menu
-  {label}
-  {isLimited}
-  align={icon ? 'end' : 'start'}
-  isEndInset={icon !== undefined}
->
+<Menu {label} {isLimited} align={icon ? 'end' : 'start'} isEndInset={icon !== undefined}>
   {#snippet trigger({ props })}
     <DropdownButton
       {...props}

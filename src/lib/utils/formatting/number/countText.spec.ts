@@ -18,8 +18,7 @@ describe('util: countText', () => {
     });
 
     it('should give the plural word when the count is not known', () => {
-      expect(countText.word({ count: undefined, unit: 'episodes' }))
-        .toBe('episodes');
+      expect(countText.word({ count: undefined, unit: 'episodes' })).toBe('episodes');
     });
 
     it.each([
@@ -94,28 +93,26 @@ describe('util: countText', () => {
       expect(countText.word({ count, unit: 'results' })).toBe(word);
     });
 
-    it.each(
-      [
-        { unit: 'reactions', count: 1, word: 'reaction' },
-        { unit: 'reactions', count: 0, word: 'reactions' },
-        { unit: 'reactions', count: 4, word: 'reactions' },
-        { unit: 'reactions', count: undefined, word: 'reactions' },
-        { unit: 'lists', count: 1, word: 'list' },
-        { unit: 'lists', count: 0, word: 'lists' },
-        { unit: 'lists', count: 228, word: 'lists' },
-        { unit: 'lists', count: undefined, word: 'lists' },
-        { unit: 'watchers', count: 1, word: 'watcher' },
-        { unit: 'watchers', count: 0, word: 'watchers' },
-        { unit: 'watchers', count: 148_895, word: 'watchers' },
-        { unit: 'watchers', count: undefined, word: 'watchers' },
-        { unit: 'reads', count: 1, word: 'read' },
-        { unit: 'reads', count: 171, word: 'reads' },
-        { unit: 'writes', count: 1, word: 'write' },
-        { unit: 'writes', count: 0, word: 'writes' },
-        { unit: 'requests', count: 1, word: 'request' },
-        { unit: 'requests', count: 184, word: 'requests' },
-      ] as const,
-    )('should word $count $unit $word', ({ unit, count, word }) => {
+    it.each([
+      { unit: 'reactions', count: 1, word: 'reaction' },
+      { unit: 'reactions', count: 0, word: 'reactions' },
+      { unit: 'reactions', count: 4, word: 'reactions' },
+      { unit: 'reactions', count: undefined, word: 'reactions' },
+      { unit: 'lists', count: 1, word: 'list' },
+      { unit: 'lists', count: 0, word: 'lists' },
+      { unit: 'lists', count: 228, word: 'lists' },
+      { unit: 'lists', count: undefined, word: 'lists' },
+      { unit: 'watchers', count: 1, word: 'watcher' },
+      { unit: 'watchers', count: 0, word: 'watchers' },
+      { unit: 'watchers', count: 148_895, word: 'watchers' },
+      { unit: 'watchers', count: undefined, word: 'watchers' },
+      { unit: 'reads', count: 1, word: 'read' },
+      { unit: 'reads', count: 171, word: 'reads' },
+      { unit: 'writes', count: 1, word: 'write' },
+      { unit: 'writes', count: 0, word: 'writes' },
+      { unit: 'requests', count: 1, word: 'request' },
+      { unit: 'requests', count: 184, word: 'requests' },
+    ] as const)('should word $count $unit $word', ({ unit, count, word }) => {
       expect(countText.word({ count, unit })).toBe(word);
     });
   });

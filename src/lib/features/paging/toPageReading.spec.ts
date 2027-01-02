@@ -18,12 +18,8 @@ import { toPageReading } from './toPageReading.ts';
 // The people a search finds on a page, whose pages an infinite query wraps.
 const renderPage = (page: number) =>
   renderStore(() => ({
-    reading: useInfiniteQuery(
-      searchPeopleQuery({ query: 'grant', page, limit: 36 }),
-    ).pipe(
-      map((result) =>
-        toPageReading({ result, pageOf: ({ pages }) => pages.at(0), page })
-      ),
+    reading: useInfiniteQuery(searchPeopleQuery({ query: 'grant', page, limit: 36 })).pipe(
+      map((result) => toPageReading({ result, pageOf: ({ pages }) => pages.at(0), page })),
     ),
   }));
 

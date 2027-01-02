@@ -3,17 +3,10 @@
   import HumanizedMinutes from './HumanizedMinutes.svelte';
   import { toHumanMinutes } from '#lib/utils/formatting/date/toHumanMinutes.ts';
   import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
-  import {
-    type Count,
-    type CountUnit,
-    countText,
-  } from '#lib/utils/formatting/number/countText.ts';
+  import { type Count, type CountUnit, countText } from '#lib/utils/formatting/number/countText.ts';
   import { ratio } from '#lib/utils/number/ratio.ts';
   import type { Attachment } from 'svelte/attachments';
-  import type {
-    ChartDay,
-    DailyMinutesChartProps,
-  } from './DailyMinutesChartProps.ts';
+  import type { ChartDay, DailyMinutesChartProps } from './DailyMinutesChartProps.ts';
 
   type CountLine = { unit: CountUnit; text: string };
 
@@ -22,18 +15,16 @@
   const SCALE_STEP = 10;
 
   const top = $derived(
-    Math.ceil(Math.max(0, ...days.map(({ minutes }) => minutes)) / SCALE_STEP) *
-      SCALE_STEP,
+    Math.ceil(Math.max(0, ...days.map(({ minutes }) => minutes)) / SCALE_STEP) * SCALE_STEP,
   );
 
   // A phone fits only every other day label, counted back from today.
   const isAlternate = (index: number) => (days.length - 1 - index) % 2 === 1;
 
   function dateLine(date: Date): string {
-    return [
-      toHumanPatternDate(date, 'EEEE'),
-      toHumanPatternDate(date, 'd MMMM'),
-    ].join(m.text_stats_date_line_separator());
+    return [toHumanPatternDate(date, 'EEEE'), toHumanPatternDate(date, 'd MMMM')].join(
+      m.text_stats_date_line_separator(),
+    );
   }
 
   function countLine(count: Count, unit: CountUnit): CountLine | undefined {
@@ -46,10 +37,9 @@
   }
 
   function countLines(day: ChartDay): ReadonlyArray<CountLine> {
-    return [
-      countLine(day.episodes, 'episodes'),
-      countLine(day.movies, 'movies'),
-    ].filter((line) => line !== undefined);
+    return [countLine(day.episodes, 'episodes'), countLine(day.movies, 'movies')].filter(
+      (line) => line !== undefined,
+    );
   }
 
   function dayLabel(day: ChartDay): string {
@@ -60,8 +50,7 @@
     ].join(m.text_stats_day_label_separator());
   }
 
-  const heightOf = (minutes: number) =>
-    ratio({ value: minutes, total: top }) * 100;
+  const heightOf = (minutes: number) => ratio({ value: minutes, total: top }) * 100;
 
   // Days are held by key, so a day keeps its state when the window moves.
   let hoveredKey = $state<string | undefined>(undefined);
@@ -69,8 +58,7 @@
   // The last day shown stays rendered while the tooltip fades out.
   let lastKey = $state<string | undefined>(undefined);
 
-  const indexOf = (key: string | undefined) =>
-    days.findIndex((day) => day.key === key);
+  const indexOf = (key: string | undefined) => days.findIndex((day) => day.key === key);
 
   const shownIndex = $derived(indexOf(hoveredKey ?? focusedKey ?? lastKey));
   const shown = $derived(shownIndex === -1 ? undefined : days.at(shownIndex));
@@ -125,10 +113,7 @@
         onblur={blur}
       >
         <span
-          class={[
-            'chart-bar',
-            { 'is-active': isVisible && shown?.key === day.key },
-          ]}
+          class={['chart-bar', { 'is-active': isVisible && shown?.key === day.key }]}
           style:--bar-height="{heightOf(day.minutes)}%"
         ></span>
       </a>
@@ -142,10 +127,7 @@
         style:--tooltip-y="{-heightOf(shown.minutes)}%"
       >
         <!-- Each bar's link name carries the tooltip's text. -->
-        <div
-          class={['chart-tooltip no-wrap', { 'is-visible': isVisible }]}
-          aria-hidden="true"
-        >
+        <div class={['chart-tooltip no-wrap', { 'is-visible': isVisible }]} aria-hidden="true">
           <div>
             <HumanizedMinutes minutes={shown.minutes} swap={false} />
           </div>
@@ -196,8 +178,7 @@
       min-height: var(--ni-0);
       container-type: inline-size;
       border-block-end: var(--border-thickness-xxs) solid var(--color-border);
-      border-inline-start: var(--border-thickness-xxs) solid
-        var(--color-border);
+      border-inline-start: var(--border-thickness-xxs) solid var(--color-border);
     }
 
     .chart-column {
@@ -250,11 +231,7 @@
       inset-block-end: var(--ni-10);
       // Centred over its bar, but held inside the plot at either end.
       transform: translateX(
-        clamp(
-          calc(var(--tooltip-x) * -1),
-          -50%,
-          calc(100cqw - var(--tooltip-x) - 100%)
-        )
+        clamp(calc(var(--tooltip-x) * -1), -50%, calc(100cqw - var(--tooltip-x) - 100%))
       );
       padding: var(--ni-5) var(--ni-8);
       border: var(--border-thickness-xxs) solid var(--color-border-strong);

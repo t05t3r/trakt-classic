@@ -51,21 +51,17 @@ const setLayout = fakeLayouts({
 });
 
 type WatchlistType = (typeof LIST_TYPES.watchlist)[number];
-type ToolbarValues = Partial<
-  Omit<ListStatsToolbarProps<WatchlistType>, 'params'>
->;
+type ToolbarValues = Partial<Omit<ListStatsToolbarProps<WatchlistType>, 'params'>>;
 
-type ToolbarScreen =
-  & {
-    path?: ResolvedPathname;
-    types?: ReadonlyArray<WatchlistType>;
-    defaultSort?: SortParam<string>;
-  }
-  & (
-    | { search?: string; follows?: never }
-    // page.url then follows each replace, so the toolbar reads its own picks.
-    | { search?: never; follows: true }
-  );
+type ToolbarScreen = {
+  path?: ResolvedPathname;
+  types?: ReadonlyArray<WatchlistType>;
+  defaultSort?: SortParam<string>;
+} & (
+  | { search?: string; follows?: never }
+  // page.url then follows each replace, so the toolbar reads its own picks.
+  | { search?: never; follows: true }
+);
 
 const SORT_ROWS = [
   'Rank',
@@ -79,16 +75,14 @@ const SORT_ROWS = [
   'My Rating',
 ];
 
-async function renderToolbar(
-  {
-    path = WATCHLIST_PATH,
-    search = '',
-    types = LIST_TYPES.watchlist,
-    defaultSort,
-    follows,
-    ...props
-  }: ToolbarValues & ToolbarScreen = {},
-) {
+async function renderToolbar({
+  path = WATCHLIST_PATH,
+  search = '',
+  types = LIST_TYPES.watchlist,
+  defaultSort,
+  follows,
+  ...props
+}: ToolbarValues & ToolbarScreen = {}) {
   if (follows) {
     followNavigations(path);
   } else {
@@ -102,8 +96,7 @@ async function renderToolbar(
 
   return {
     ...rendered,
-    rerender: (next: ToolbarValues) =>
-      rendered.rerender({ ...toolbarProps, ...next }),
+    rerender: (next: ToolbarValues) => rendered.rerender({ ...toolbarProps, ...next }),
   };
 }
 
@@ -121,8 +114,13 @@ describe('section: ListStatsToolbar', () => {
 
       await openMenuByClick('Type: All Types', 'Type');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['All Types', 'Movies', 'Shows', 'Seasons', 'Episodes']);
+      expect(readMenuRows('menuitemradio')).toEqual([
+        'All Types',
+        'Movies',
+        'Shows',
+        'Seasons',
+        'Episodes',
+      ]);
       expect(readCheckedMenuRow()).toBe('All Types');
     });
 
@@ -134,8 +132,7 @@ describe('section: ListStatsToolbar', () => {
 
       await openMenuByClick('Type: All Types', 'Type');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['All Types', 'Movies', 'Shows']);
+      expect(readMenuRows('menuitemradio')).toEqual(['All Types', 'Movies', 'Shows']);
     });
 
     it('should show the type the URL holds', async () => {
@@ -150,9 +147,7 @@ describe('section: ListStatsToolbar', () => {
 
       await pickMenuRadio('Movies');
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?display=movie`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?display=movie`));
     });
   });
 
@@ -175,9 +170,7 @@ describe('section: ListStatsToolbar', () => {
 
       await pickMenuRadio('Drama');
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?genres=drama`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?genres=drama`));
     });
   });
 
@@ -197,9 +190,7 @@ describe('section: ListStatsToolbar', () => {
 
       await pickMenuRadio('Title');
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`));
     });
 
     it.each([
@@ -212,8 +203,7 @@ describe('section: ListStatsToolbar', () => {
       async ({ search, pressed, glyph }) => {
         await renderToolbar({ search });
 
-        expect(button('Sort direction'))
-          .toHaveAttribute('aria-pressed', String(pressed));
+        expect(button('Sort direction')).toHaveAttribute('aria-pressed', String(pressed));
         expect(glyphClasses(button('Sort direction'))).toEqual([
           expect.stringContaining(`tabler-icon-${glyph}`),
         ]);
@@ -225,9 +215,7 @@ describe('section: ListStatsToolbar', () => {
 
       await userEvent.click(button('Sort direction'));
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=added,asc`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=added,asc`));
     });
 
     it('should write a pressed eye state', async () => {
@@ -236,9 +224,7 @@ describe('section: ListStatsToolbar', () => {
 
       await pressMenuCheckbox('Fade Watched');
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?fade=watched`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?fade=watched`));
     });
   });
 
@@ -321,10 +307,8 @@ describe('section: ListStatsToolbar', () => {
         watched: { watched: 1234, total: 4567 },
       });
 
-      expect(countStat('Watched'))
-        .toHaveTextContent(/^27% Watched 1,234 \/ 4,567 items$/);
-      expect(countStat('Watched').querySelector('.trakt-share-pie'))
-        .toBeInTheDocument();
+      expect(countStat('Watched')).toHaveTextContent(/^27% Watched 1,234 \/ 4,567 items$/);
+      expect(countStat('Watched').querySelector('.trakt-share-pie')).toBeInTheDocument();
     });
 
     it('should show no watched share for a list without one', async () => {
@@ -395,8 +379,7 @@ describe('section: ListStatsToolbar', () => {
 
         await rerender({ reading: { ...reading, listMinutes: 150 } });
 
-        expect(countStatLabels(container))
-          .toEqual(['Watched', 'Runtime', 'Items']);
+        expect(countStatLabels(container)).toEqual(['Watched', 'Runtime', 'Items']);
         expect(countStat('Runtime')).toHaveTextContent(/^2h 30m Runtime$/);
       },
     );
@@ -451,8 +434,7 @@ describe('section: ListStatsToolbar', () => {
           socialCounts: LIST_SOCIAL_COUNTS,
         });
 
-        expect(countStatLabels(container).slice(-2))
-          .toEqual(['Items', 'Likes']);
+        expect(countStatLabels(container).slice(-2)).toEqual(['Items', 'Likes']);
         expect(countStat('Likes')).toHaveTextContent(/^4,161 Likes$/);
       });
 
@@ -476,11 +458,7 @@ describe('section: ListStatsToolbar', () => {
 
         await userEvent.click(await settledButton('4,161 Likes'));
 
-        await waitFor(() =>
-          expect(writes).toEqual([
-            `POST /lists/${LIST_SOCIAL_COUNTS.id}/like`,
-          ])
-        );
+        await waitFor(() => expect(writes).toEqual([`POST /lists/${LIST_SOCIAL_COUNTS.id}/like`]));
       });
 
       it('should show none without the counts, as on the Watchlist and Favorites', async () => {
@@ -521,21 +499,18 @@ describe('section: ListStatsToolbar', () => {
       const panel = container.querySelector<HTMLElement>('.toolbar-panel');
 
       expect(panel).not.toBeNull();
-      expect(buttonNames(panel ?? container))
-        .toEqual([
-          'Type: All Types',
-          'Genre: All Genres',
-          'Sort: Rank',
-          'Sort direction',
-        ]);
+      expect(buttonNames(panel ?? container)).toEqual([
+        'Type: All Types',
+        'Genre: All Genres',
+        'Sort: Rank',
+        'Sort direction',
+      ]);
     });
 
     it("should end the row with the eye, after the panel's controls", async () => {
       await renderToolbar();
 
-      expect(buttonNames().at(-1)).toBe(
-        'Fade or hide',
-      );
+      expect(buttonNames().at(-1)).toBe('Fade or hide');
     });
   });
 
@@ -554,21 +529,16 @@ describe('section: ListStatsToolbar', () => {
   });
 
   describe('the fold', () => {
-    it.each(
-      [
-        { layout: 'tablet', isFolded: true },
-        { layout: 'desktop', isFolded: false },
-      ] as const,
-    )(
-      'should read folded $isFolded at $layout',
-      async ({ layout, isFolded }) => {
-        setLayout(layout);
-        const { container } = await renderToolbar();
+    it.each([
+      { layout: 'tablet', isFolded: true },
+      { layout: 'desktop', isFolded: false },
+    ] as const)('should read folded $isFolded at $layout', async ({ layout, isFolded }) => {
+      setLayout(layout);
+      const { container } = await renderToolbar();
 
-        const row = container.querySelector('.trakt-options-row');
-        expect(row?.classList.contains('is-folded')).toBe(isFolded);
-      },
-    );
+      const row = container.querySelector('.trakt-options-row');
+      expect(row?.classList.contains('is-folded')).toBe(isFolded);
+    });
   });
 
   describe('the gear', () => {
@@ -584,8 +554,7 @@ describe('section: ListStatsToolbar', () => {
         'Filter by title',
         'Fade or hide',
       ]);
-      expect(controlledBy(button('Options')))
-        .toContainElement(button('Type: All Types'));
+      expect(controlledBy(button('Options'))).toContainElement(button('Type: All Types'));
     });
   });
 
@@ -645,8 +614,7 @@ describe('section: ListStatsToolbar', () => {
     it('should light no sort and dot no gear at it', async () => {
       await renderToolbar({ defaultSort: LIST_DEFAULT_SORT });
 
-      expect([isTriggerChanged('Sort: Title'), isGearDotted()])
-        .toEqual([false, false]);
+      expect([isTriggerChanged('Sort: Title'), isGearDotted()]).toEqual([false, false]);
     });
 
     it('should keep the menu order with its own sort checked', async () => {
@@ -677,11 +645,9 @@ describe('section: ListStatsToolbar', () => {
     it('should lead the menu with List order, checked, which dots no gear', async () => {
       await renderToolbar({ defaultSort: OFF_MENU_LIST_SORT });
 
-      expect([isTriggerChanged('Sort: List order'), isGearDotted()])
-        .toEqual([false, false]);
+      expect([isTriggerChanged('Sort: List order'), isGearDotted()]).toEqual([false, false]);
       await openMenuByClick('Sort: List order', 'Sort by');
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['List order', ...SORT_ROWS]);
+      expect(readMenuRows('menuitemradio')).toEqual(['List order', ...SORT_ROWS]);
       expect(readCheckedMenuRow()).toBe('List order');
     });
 
@@ -690,17 +656,14 @@ describe('section: ListStatsToolbar', () => {
 
       await openMenuByClick('Sort: List order', 'Sort by');
       await pickMenuRadio('Title');
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?sort=title,asc`));
       expect(button('Sort direction')).toHaveAttribute('aria-pressed', 'false');
 
       await openMenuByClick('Sort: Title', 'Sort by');
       await pickMenuRadio('List order');
 
       await waitFor(() => expect(lastReplace()).toBe(WATCHLIST_PATH));
-      expect([isTriggerChanged('Sort: List order'), isGearDotted()])
-        .toEqual([false, false]);
+      expect([isTriggerChanged('Sort: List order'), isGearDotted()]).toEqual([false, false]);
       expect(button('Sort direction')).toHaveAttribute('aria-pressed', 'false');
     });
   });

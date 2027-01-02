@@ -25,12 +25,8 @@ describe('searchPeopleQuery', () => {
       body: [{ ...hit, person: { ...person, known_for_department: null } }],
     });
 
-    const people = await readFetchedEntries(
-      searchPeopleQuery({ query: 'hugh grant', limit: 36 }),
-    );
+    const people = await readFetchedEntries(searchPeopleQuery({ query: 'hugh grant', limit: 36 }));
 
-    expect(people).toEqual([
-      { ...HUGH_GRANT, knownFor: null },
-    ]);
+    expect(people).toEqual([{ ...HUGH_GRANT, knownFor: null }]);
   });
 });

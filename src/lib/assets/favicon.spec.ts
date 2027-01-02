@@ -3,17 +3,10 @@ import favicon from '#static/favicon.svg?raw';
 import { render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 
-const OUTLINE_ATTRIBUTES = [
-  'fill',
-  'stroke-width',
-  'stroke-linecap',
-  'stroke-linejoin',
-];
+const OUTLINE_ATTRIBUTES = ['fill', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'];
 
 function parseFavicon() {
-  return new DOMParser()
-    .parseFromString(favicon, 'image/svg+xml')
-    .documentElement;
+  return new DOMParser().parseFromString(favicon, 'image/svg+xml').documentElement;
 }
 
 function renderTablerIcon() {
@@ -21,8 +14,7 @@ function renderTablerIcon() {
 }
 
 function readPathData(root: ParentNode) {
-  return Array.from(root.querySelectorAll('path'))
-    .map((path) => path.getAttribute('d'));
+  return Array.from(root.querySelectorAll('path')).map((path) => path.getAttribute('d'));
 }
 
 function readOutlineAttributes(svg: Element | null) {
@@ -38,9 +30,7 @@ describe('asset: favicon.svg', () => {
   });
 
   it('should draw the Tabler Icons player-play outline paths', () => {
-    expect(readPathData(parseFavicon())).toEqual(
-      readPathData(renderTablerIcon()),
-    );
+    expect(readPathData(parseFavicon())).toEqual(readPathData(renderTablerIcon()));
   });
 
   it('should keep the Tabler Icons outline fill and stroke shape', () => {

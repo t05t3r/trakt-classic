@@ -9,23 +9,9 @@ export function createTestBedInfiniteQuery<
   TData = InfiniteData<TQueryFnData>,
   TQueryKey extends QueryKey = QueryKey,
   TPageParam = unknown,
->(
-  options: CreateInfiniteQueryOptions<
-    TQueryFnData,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >,
-) {
+>(options: CreateInfiniteQueryOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam>) {
   const client = useQueryClient();
-  return infiniteQueryBridge<
-    TQueryFnData,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >(
+  return infiniteQueryBridge<TQueryFnData, TError, TData, TQueryKey, TPageParam>(
     () => options,
     client,
   );

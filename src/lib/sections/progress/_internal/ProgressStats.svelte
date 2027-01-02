@@ -13,13 +13,7 @@
   import type { ProgressStatsProps } from './ProgressStatsProps.ts';
   import TimeLeftStat from './TimeLeftStat.svelte';
 
-  const {
-    completed,
-    total,
-    minutesLeft,
-    watched,
-    announced = 0,
-  }: ProgressStatsProps = $props();
+  const { completed, total, minutesLeft, watched, announced = 0 }: ProgressStatsProps = $props();
 
   const remaining = $derived(Math.max(total - completed, 0));
 </script>

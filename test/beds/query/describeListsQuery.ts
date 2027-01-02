@@ -15,17 +15,12 @@ import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import type { JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-type ListsQueryParams = Pick<
-  MediaListsParams,
-  'type' | 'sort' | 'page' | 'limit'
->;
+type ListsQueryParams = Pick<MediaListsParams, 'type' | 'sort' | 'page' | 'limit'>;
 
 type DescribeListsQueryProps = {
   name: string;
   subject: string;
-  query: (
-    params: ListsQueryParams,
-  ) => CreateQueryOptions<Paginatable<MediaListSummary>, Error>;
+  query: (params: ListsQueryParams) => CreateQueryOptions<Paginatable<MediaListSummary>, Error>;
   personal: {
     url: string;
     response: JsonBodyType;
@@ -41,23 +36,19 @@ export function describeListsQuery({
   personal,
   officialUrl,
 }: DescribeListsQueryProps) {
-  const readLists = (params: ListsQueryParams) =>
-    readFetchedData(query(params));
+  const readLists = (params: ListsQueryParams) => readFetchedData(query(params));
   // The personal URL ends in its type and sort, which another read swaps.
-  const listsUrl = (type: string, sort: string) =>
-    new URL(`../${type}/${sort}`, personal.url).href;
+  const listsUrl = (type: string, sort: string) => new URL(`../${type}/${sort}`, personal.url).href;
   const searchesOf = (searches: ReadonlyArray<URLSearchParams>) =>
     searches.map((search) => Object.fromEntries(search));
 
   describe(name, () => {
     it(`should query for the popular personal lists that contain ${subject}`, async () => {
-      expect((await readLists({ type: 'personal' }))?.entries)
-        .toEqual(personal.mapped);
+      expect((await readLists({ type: 'personal' }))?.entries).toEqual(personal.mapped);
     });
 
     it(`should query for the official lists that contain ${subject}`, async () => {
-      expect((await readLists({ type: 'official' }))?.entries)
-        .toEqual(OfficialListsMappedMock);
+      expect((await readLists({ type: 'official' }))?.entries).toEqual(OfficialListsMappedMock);
     });
 
     it('should ask for the first three personal lists with their images', async () => {
@@ -86,10 +77,7 @@ export function describeListsQuery({
     });
 
     it('should ask for every type of list in the given sort', async () => {
-      const searches = recordSearches(
-        listsUrl('all', 'likes'),
-        personal.response,
-      );
+      const searches = recordSearches(listsUrl('all', 'likes'), personal.response);
 
       const lists = await readLists({ type: 'all', sort: 'likes' });
 
@@ -108,9 +96,8 @@ export function describeListsQuery({
     });
 
     it("should read the type's count from the page headers", async () => {
-      recordSearches(
-        personal.url,
-        () => pagedResponse({ body: personal.response, itemCount: 912 }),
+      recordSearches(personal.url, () =>
+        pagedResponse({ body: personal.response, itemCount: 912 }),
       );
 
       const lists = await readLists({ type: 'personal' });
@@ -128,14 +115,12 @@ export function describeListsQuery({
       { type: 'personal', page: 2 },
       { type: 'personal', limit: 30 },
     ])('should cache a read of %o apart from one at the defaults', (params) => {
-      expect(query(params).queryKey)
-        .not.toEqual(query({ type: 'personal' }).queryKey);
+      expect(query(params).queryKey).not.toEqual(query({ type: 'personal' }).queryKey);
     });
 
     it('should share one cache entry with a read at the defaults', () => {
       expect(query({ type: 'personal' }).queryKey).toEqual(
-        query({ type: 'personal', sort: 'popular', page: 1, limit: 3 })
-          .queryKey,
+        query({ type: 'personal', sort: 'popular', page: 1, limit: 3 }).queryKey,
       );
     });
 
@@ -144,9 +129,7 @@ export function describeListsQuery({
     });
 
     it('should refetch when an item is listed', async () => {
-      const invalidate = await observeInvalidation(() =>
-        useQuery(query({ type: 'personal' }))
-      );
+      const invalidate = await observeInvalidation(() => useQuery(query({ type: 'personal' })));
 
       const requests = await invalidate(InvalidateAction.Listed);
 
@@ -154,9 +137,7 @@ export function describeListsQuery({
     });
 
     it('should not refetch when a list is liked', async () => {
-      const invalidate = await observeInvalidation(() =>
-        useQuery(query({ type: 'personal' }))
-      );
+      const invalidate = await observeInvalidation(() => useQuery(query({ type: 'personal' })));
 
       const requests = await invalidate(InvalidateAction.List.Like);
 

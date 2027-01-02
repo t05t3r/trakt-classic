@@ -26,17 +26,16 @@ describe('load: season summary', () => {
     const queryClient = await runLoad();
 
     expect(
-      queryClient.getQueryData(
-        showSeasonSummaryQuery({ slug: SLUG, season: SEASON }).queryKey,
-      ),
+      queryClient.getQueryData(showSeasonSummaryQuery({ slug: SLUG, season: SEASON }).queryKey),
     ).toEqual(SeasonSiloMappedMock);
   });
 
   it("should leave the show's summary in the query cache for the page", async () => {
     const queryClient = await runLoad();
 
-    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey))
-      .toEqual(ShowSiloMappedMock);
+    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey)).toEqual(
+      ShowSiloMappedMock,
+    );
   });
 
   it('should raise a 404 for a season the show does not have', async () => {

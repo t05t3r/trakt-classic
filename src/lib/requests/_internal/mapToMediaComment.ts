@@ -20,16 +20,16 @@ export const CommentFieldsSchema = z.object({
     completed_count: z.number(),
   }),
   user: ProfileFieldsSchema,
-  reactions: z.object({
-    distribution: z.record(z.string(), z.number()),
-  }).nullish(),
+  reactions: z
+    .object({
+      distribution: z.record(z.string(), z.number()),
+    })
+    .nullish(),
 });
 
 export type CommentFields = z.infer<typeof CommentFieldsSchema>;
 
-export function mapToMediaComment(
-  commentResponse: CommentFields,
-): MediaComment {
+export function mapToMediaComment(commentResponse: CommentFields): MediaComment {
   return {
     id: commentResponse.id,
     key: `comment-${commentResponse.id}`,

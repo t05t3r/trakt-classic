@@ -5,9 +5,13 @@ import { numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
-async function removeFocusedLast(
-  { emulate, fallback }: { emulate: () => void; fallback: HTMLElement },
-) {
+async function removeFocusedLast({
+  emulate,
+  fallback,
+}: {
+  emulate: () => void;
+  fallback: HTMLElement;
+}) {
   const { rerender } = render(PosterGridRetentionHost, {
     props: { items: numberedPosters(1), fallback },
   });
@@ -45,8 +49,7 @@ describe('createCellRetention', () => {
       screen.getByRole('button', { name: `Poster ${removed}` }).focus();
       await rerender({ items: items.filter(({ id }) => id !== removed) });
 
-      expect(screen.getByRole('button', { name: `Poster ${neighbour}` }))
-        .toHaveFocus();
+      expect(screen.getByRole('button', { name: `Poster ${neighbour}` })).toHaveFocus();
       expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
     },
   );

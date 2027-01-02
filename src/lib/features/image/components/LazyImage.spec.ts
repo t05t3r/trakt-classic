@@ -22,13 +22,8 @@ const drawingOf = (svg: Element | null) => {
 
   return {
     viewBox: svg?.getAttribute('viewBox'),
-    glyph: ['x', 'y', 'width', 'height', 'viewBox'].map((name) =>
-      glyph?.getAttribute(name)
-    ),
-    paths: Array.from(
-      glyph?.querySelectorAll('path') ?? [],
-      (path) => path.getAttribute('d'),
-    ),
+    glyph: ['x', 'y', 'width', 'height', 'viewBox'].map((name) => glyph?.getAttribute(name)),
+    paths: Array.from(glyph?.querySelectorAll('path') ?? [], (path) => path.getAttribute('d')),
   };
 };
 
@@ -38,9 +33,7 @@ describe('component: LazyImage', () => {
       props: POSTER_PROPS,
     });
 
-    expect(container.querySelector('.trakt-lazy-image')).not.toHaveClass(
-      'is-pending',
-    );
+    expect(container.querySelector('.trakt-lazy-image')).not.toHaveClass('is-pending');
     expect(container.querySelector('.loading-indicator')).toBeNull();
   });
 
@@ -52,9 +45,7 @@ describe('component: LazyImage', () => {
 
     await rerender(POSTER_PROPS);
 
-    expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
-      'is-pending',
-    );
+    expect(container.querySelector('.trakt-lazy-image')).toHaveClass('is-pending');
   });
 
   it('should mark the root as failed and keep the placeholder visible on error', async () => {
@@ -62,9 +53,7 @@ describe('component: LazyImage', () => {
       props: POSTER_PROPS,
     });
 
-    await fireEvent.error(
-      assertDefined(container.querySelector('img.image')),
-    );
+    await fireEvent.error(assertDefined(container.querySelector('img.image')));
 
     const root = container.querySelector('.trakt-lazy-image');
     expect(root).toHaveClass('is-failed');
@@ -76,9 +65,7 @@ describe('component: LazyImage', () => {
 
     const { container } = render(LazyImage, { props: POSTER_PROPS });
 
-    expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
-      'is-failed',
-    );
+    expect(container.querySelector('.trakt-lazy-image')).toHaveClass('is-failed');
   });
 
   it('should render only the placeholder when src is Nil', () => {
@@ -113,10 +100,7 @@ describe('component: LazyImage', () => {
       props: POSTER_PROPS,
     });
 
-    expect(container.querySelector('img.image')).toHaveAttribute(
-      'loading',
-      'lazy',
-    );
+    expect(container.querySelector('img.image')).toHaveAttribute('loading', 'lazy');
   });
 
   it('should pass an eager loading prop through to the image', () => {
@@ -124,10 +108,7 @@ describe('component: LazyImage', () => {
       props: { ...POSTER_PROPS, loading: 'eager' },
     });
 
-    expect(container.querySelector('img.image')).toHaveAttribute(
-      'loading',
-      'eager',
-    );
+    expect(container.querySelector('img.image')).toHaveAttribute('loading', 'eager');
   });
 
   it('should set alt on the image and hide the placeholder from assistive tech', () => {
@@ -135,13 +116,9 @@ describe('component: LazyImage', () => {
       props: POSTER_PROPS,
     });
 
-    expect(container.querySelector('img.image')).toHaveAttribute(
-      'alt',
-      'Heretic',
-    );
+    expect(container.querySelector('img.image')).toHaveAttribute('alt', 'Heretic');
 
-    expect(container.querySelector('svg.placeholder'))
-      .toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg.placeholder')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('should hide a placeholder file from assistive tech too', () => {
@@ -160,9 +137,7 @@ describe('component: LazyImage', () => {
 
     expect(glyph()).toHaveLength(4);
 
-    await fireEvent.error(
-      assertDefined(container.querySelector('img.image')),
-    );
+    await fireEvent.error(assertDefined(container.querySelector('img.image')));
 
     expect(glyph()).toHaveLength(4);
   });
@@ -175,27 +150,23 @@ describe('component: LazyImage', () => {
     const drawing = drawingOf(file.documentElement);
 
     expect(drawing.paths).toHaveLength(4);
-    expect(drawingOf(container.querySelector('svg.placeholder')))
-      .toEqual(drawing);
+    expect(drawingOf(container.querySelector('svg.placeholder'))).toEqual(drawing);
   });
 
   it('should size the poster and its placeholder to the intrinsic size', () => {
     const { container } = render(LazyImage, { props: POSTER_PROPS });
 
-    expect(container.querySelector('svg.placeholder'))
-      .toHaveAttribute('viewBox', '0 0 300 450');
+    expect(container.querySelector('svg.placeholder')).toHaveAttribute('viewBox', '0 0 300 450');
     const image = container.querySelector('img');
     expect(image).toHaveAttribute('width', '300');
     expect(image).toHaveAttribute('height', '450');
     expect(container.querySelectorAll('img')).toHaveLength(1);
   });
 
-  it.each(
-    [
-      { kind: 'fanart', width: '853', height: '480' },
-      { kind: 'avatar', width: '256', height: '256' },
-    ] as const,
-  )(
+  it.each([
+    { kind: 'fanart', width: '853', height: '480' },
+    { kind: 'avatar', width: '256', height: '256' },
+  ] as const)(
     'should size both images of the $kind kind to its intrinsic size',
     ({ kind, width, height }) => {
       const { container } = render(LazyImage, {
@@ -207,7 +178,10 @@ describe('component: LazyImage', () => {
         image.getAttribute('height'),
       ]);
 
-      expect(sizes).toEqual([[width, height], [width, height]]);
+      expect(sizes).toEqual([
+        [width, height],
+        [width, height],
+      ]);
     },
   );
 
@@ -218,18 +192,15 @@ describe('component: LazyImage', () => {
       kind: 'person',
     } as const;
 
-    const figure = (container: HTMLElement) =>
-      container.querySelector('svg.placeholder circle');
+    const figure = (container: HTMLElement) => container.querySelector('svg.placeholder circle');
 
     it('should draw no figure and no Placeholder behind a headshot', () => {
       const { container } = render(LazyImage, { props: PERSON_PROPS });
 
-      expect(container.querySelector('img.image'))
-        .toHaveAttribute('src', PERSON_PROPS.src);
+      expect(container.querySelector('img.image')).toHaveAttribute('src', PERSON_PROPS.src);
       expect(container.querySelector('img.placeholder')).toBeNull();
       expect(figure(container)).toBeNull();
-      expect(container.querySelector('.trakt-lazy-image'))
-        .not.toHaveClass('has-figure');
+      expect(container.querySelector('.trakt-lazy-image')).not.toHaveClass('has-figure');
     });
 
     it.each([
@@ -241,10 +212,8 @@ describe('component: LazyImage', () => {
       });
 
       expect(figure(container)).toBeInTheDocument();
-      expect(container.querySelector('.trakt-lazy-image'))
-        .toHaveClass('has-figure');
-      expect(container.querySelector('svg.placeholder'))
-        .toHaveAttribute('aria-hidden', 'true');
+      expect(container.querySelector('.trakt-lazy-image')).toHaveClass('has-figure');
+      expect(container.querySelector('svg.placeholder')).toHaveAttribute('aria-hidden', 'true');
       expect(container.querySelector('img')).toBeNull();
     });
 
@@ -253,12 +222,9 @@ describe('component: LazyImage', () => {
         props: PERSON_PROPS,
       });
 
-      await fireEvent.error(
-        assertDefined(container.querySelector('img.image')),
-      );
+      await fireEvent.error(assertDefined(container.querySelector('img.image')));
 
-      expect(container.querySelector('.trakt-lazy-image'))
-        .toHaveClass('is-failed', 'has-figure');
+      expect(container.querySelector('.trakt-lazy-image')).toHaveClass('is-failed', 'has-figure');
       expect(figure(container)).toBeInTheDocument();
 
       await rerender({ ...PERSON_PROPS, src: POSTER_SRC });
@@ -304,16 +270,13 @@ describe('component: LazyImage', () => {
 
       expect(container.querySelector('.loading-indicator')).not.toBeNull();
 
-      await fireEvent.error(
-        assertDefined(container.querySelector('img.image')),
-      );
+      await fireEvent.error(assertDefined(container.querySelector('img.image')));
 
       expect(container.querySelector('.loading-indicator')).toBeNull();
     });
 
     it('should reset the failed state and hide the new src until it loads when a reused instance gets one', async () => {
-      const secondSrc =
-        '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
+      const secondSrc = '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
 
       // The first src is broken and stays complete; the second is still loading.
       stubSettledImage({ src: POSTER_SRC, state: 'broken' });
@@ -336,19 +299,14 @@ describe('component: LazyImage', () => {
     });
 
     it('should mark a reused instance loaded when a new src is already cached, without a load event', async () => {
-      const secondSrc =
-        '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
+      const secondSrc = '/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp';
 
       const { container, rerender } = render(LazyImage, {
         props: POSTER_PROPS,
       });
 
-      await fireEvent.error(
-        assertDefined(container.querySelector('img.image')),
-      );
-      expect(container.querySelector('.trakt-lazy-image')).toHaveClass(
-        'is-failed',
-      );
+      await fireEvent.error(assertDefined(container.querySelector('img.image')));
+      expect(container.querySelector('.trakt-lazy-image')).toHaveClass('is-failed');
 
       stubSettledImage({ src: secondSrc, state: 'loaded' });
 

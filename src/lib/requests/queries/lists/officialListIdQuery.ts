@@ -20,9 +20,7 @@ function mapToOfficialListId(
   results: ReadonlyArray<SearchResultResponse>,
   slug: string,
 ): number | null {
-  const match = results.find(({ list }) =>
-    list?.type === 'official' && list.ids.slug === slug
-  );
+  const match = results.find(({ list }) => list?.type === 'official' && list.ids.slug === slug);
 
   return match?.list?.ids.trakt ?? null;
 }

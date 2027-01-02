@@ -24,9 +24,7 @@ describe('personShowCreditsQuery', () => {
       crew: {},
     });
 
-    const credits = await readFetchedData(
-      personShowCreditsQuery({ slug: 'matt-damon' }),
-    );
+    const credits = await readFetchedData(personShowCreditsQuery({ slug: 'matt-damon' }));
 
     expect(credits?.cast).toHaveLength(1);
     expect(credits?.cast.at(0)).not.toHaveProperty('episodeCount');

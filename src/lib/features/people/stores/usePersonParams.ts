@@ -4,26 +4,17 @@ import { useLatePick } from '#lib/features/view-params/stores/useLatePick.ts';
 import { useSortParam } from '#lib/features/view-params/stores/useSortParam.ts';
 import { useTermsParam } from '#lib/features/view-params/stores/useTermsParam.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
-import {
-  type MediaType,
-  MediaTypeSchema,
-} from '#lib/requests/models/MediaType.ts';
+import { type MediaType, MediaTypeSchema } from '#lib/requests/models/MediaType.ts';
 import { toTitleKey } from '#lib/requests/toTitleKey.ts';
 import { distinctUntilChanged, map } from 'rxjs';
 import { CREDIT_SORT } from '../CREDIT_SORT.ts';
-import {
-  type CreditPeriod,
-  NO_PERIOD,
-  toPeriodValue,
-} from '../creditPeriods.ts';
+import { type CreditPeriod, NO_PERIOD, toPeriodValue } from '../creditPeriods.ts';
 import type { CreditDepartment } from '../toCreditBook.ts';
 
 // Both undefined until the credits are known.
 type PersonParamsSources = {
   // The person's own first.
-  departments: () =>
-    | ReadonlyArray<Pick<CreditDepartment, 'value'>>
-    | undefined;
+  departments: () => ReadonlyArray<Pick<CreditDepartment, 'value'>> | undefined;
   periods: () => ReadonlyArray<Pick<CreditPeriod, 'start'>> | undefined;
 };
 
@@ -51,10 +42,13 @@ export function usePersonParams({ departments, periods }: PersonParamsSources) {
         const known = departments();
         const own = known?.at(0);
 
-        return known && own && {
-          keys: known.map(({ value }) => value),
-          fallback: own.value,
-        };
+        return (
+          known &&
+          own && {
+            keys: known.map(({ value }) => value),
+            fallback: own.value,
+          }
+        );
       },
     }),
     display: {
@@ -66,10 +60,12 @@ export function usePersonParams({ departments, periods }: PersonParamsSources) {
       offer: () => {
         const known = periods();
 
-        return known && {
-          keys: known.map(({ start }) => toPeriodValue(start)),
-          fallback: NO_PERIOD,
-        };
+        return (
+          known && {
+            keys: known.map(({ start }) => toPeriodValue(start)),
+            fallback: NO_PERIOD,
+          }
+        );
       },
     }),
     sort: useSortParam(CREDIT_SORT),

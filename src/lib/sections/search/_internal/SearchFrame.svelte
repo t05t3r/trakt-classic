@@ -10,14 +10,7 @@
   import RecentSearches from './RecentSearches.svelte';
   import type { SearchFrameProps } from './SearchFrameProps.ts';
 
-  const {
-    type,
-    query,
-    count,
-    onTypeChange,
-    onQueryChange,
-    ...frame
-  }: SearchFrameProps = $props();
+  const { type, query, count, onTypeChange, onQueryChange, ...frame }: SearchFrameProps = $props();
 
   const TYPES = toChoices(SearchTypeSchema.options, SEARCH_TYPE_LABELS);
 
@@ -49,29 +42,17 @@
 {#snippet nav()}
   <div class="trakt-search-frame">
     {#if count}
-      {const { figure, word } = $derived(
-        countText.parts({ count, unit: 'results' }),
-      )}
+      {const { figure, word } = $derived(countText.parts({ count, unit: 'results' }))}
       <p class="search-count"><b>{figure}</b> {word}</p>
     {/if}
     <form class="search-form" role="search" onsubmit={send}>
-      <SearchField
-        autocomplete="off"
-        bind:value={draft}
-        bind:input={field}
-      />
+      <SearchField autocomplete="off" bind:value={draft} bind:input={field} />
     </form>
     <RecentSearches {type} {query} {field} />
   </div>
 {/snippet}
 
-<SidenavFrame
-  {...frame}
-  title={m.text_search_results()}
-  {titleMenu}
-  {description}
-  {nav}
-/>
+<SidenavFrame {...frame} title={m.text_search_results()} {titleMenu} {description} {nav} />
 
 <style lang="scss">
   @use '#style/scss/mixins/index.scss' as *;

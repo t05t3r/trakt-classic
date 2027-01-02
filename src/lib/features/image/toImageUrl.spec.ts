@@ -8,8 +8,7 @@ describe('toImageUrl', () => {
   it('should proxy valid Trakt image URLs', () => {
     expect(
       toImageUrl({
-        url:
-          'https://media.trakt.tv/images/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
+        url: 'https://media.trakt.tv/images/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
         placeholder,
       }),
     ).toBe(POSTER_SRC);
@@ -27,8 +26,7 @@ describe('toImageUrl', () => {
   it('should use the placeholder for invalid hosts and paths', () => {
     expect(
       toImageUrl({
-        url:
-          'https://example.com/images/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
+        url: 'https://example.com/images/movies/000/012/601/posters/thumb/e0d9dd35c5.jpg.webp',
         placeholder,
       }),
     ).toBe(placeholder);

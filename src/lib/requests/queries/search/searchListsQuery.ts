@@ -5,6 +5,6 @@ import { MediaListSummarySchema } from '#lib/requests/models/MediaListSummary.ts
 export const searchListsQuery = defineSearchQuery({
   key: 'searchLists',
   apiType: () => 'list',
-  mapHit: ({ list }) => list ? mapToMediaListSummary(list) : undefined,
+  mapHit: ({ list }) => (list ? mapToMediaListSummary(list) : undefined),
   entrySchema: MediaListSummarySchema,
 });

@@ -3,7 +3,10 @@
   import { REACTION_EMOJI } from '#lib/features/comments/_internal/REACTION_EMOJI.ts';
 
   // Where it stands: in a button, in a row of the panel, or alone to be picked.
-  const { type, size }: {
+  const {
+    type,
+    size,
+  }: {
     type: ReactionType;
     size: 'button' | 'row' | 'pick';
   } = $props();

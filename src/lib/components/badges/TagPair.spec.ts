@@ -12,18 +12,15 @@ describe('component: TagPair', () => {
   it.each([
     { kind: 'two tags', rating: 8, colors: ['watched', 'rating'] },
     { kind: 'a tag alone', rating: undefined, colors: ['watched'] },
-  ])(
-    'should hold $kind as its only children, in order',
-    ({ rating, colors }) => {
-      render(TagPairHost, { props: { rating } });
+  ])('should hold $kind as its only children, in order', ({ rating, colors }) => {
+    render(TagPairHost, { props: { rating } });
 
-      const tags = [...pair().children];
+    const tags = [...pair().children];
 
-      expect(pair()).toHaveClass('trakt-tag-pair');
-      expect(tags.map((tag) => tag.getAttribute('data-color'))).toEqual(colors);
-      tags.forEach((tag) => expect(tag).toHaveClass('trakt-tag'));
-    },
-  );
+    expect(pair()).toHaveClass('trakt-tag-pair');
+    expect(tags.map((tag) => tag.getAttribute('data-color'))).toEqual(colors);
+    tags.forEach((tag) => expect(tag).toHaveClass('trakt-tag'));
+  });
 
   it('should carry the one tooltip of its tags', async () => {
     stubClientRects();

@@ -25,9 +25,7 @@ export type MediaListsParams = {
   limit?: number;
 } & ApiParams;
 
-function toListsPath(
-  { slug, type, sort = DEFAULT_MEDIA_LISTS_SORT }: MediaListsParams,
-) {
+function toListsPath({ slug, type, sort = DEFAULT_MEDIA_LISTS_SORT }: MediaListsParams) {
   return { id: slug, type, sort };
 }
 
@@ -35,10 +33,7 @@ function toListsQuery({ type, page = 1, limit }: MediaListsParams) {
   return {
     extended: 'images',
     page,
-    limit: limit ??
-      (type === 'personal'
-        ? PERSONAL_LISTS_LIMIT
-        : OFFICIAL_OR_ALL_LISTS_LIMIT),
+    limit: limit ?? (type === 'personal' ? PERSONAL_LISTS_LIMIT : OFFICIAL_OR_ALL_LISTS_LIMIT),
   } as const;
 }
 
@@ -52,14 +47,14 @@ type MediaListsRouteProps<TParams> = {
 type DefineMediaListsQueryProps<TParams extends MediaListsParams> = {
   key: string;
   dependencies: (params: TParams) => Dependency[];
-  route: (
-    props: MediaListsRouteProps<TParams>,
-  ) => Promise<RowsResponse<ListResponse>>;
+  route: (props: MediaListsRouteProps<TParams>) => Promise<RowsResponse<ListResponse>>;
 };
 
-export function defineMediaListsQuery<TParams extends MediaListsParams>(
-  { key, dependencies, route }: DefineMediaListsQueryProps<TParams>,
-) {
+export function defineMediaListsQuery<TParams extends MediaListsParams>({
+  key,
+  dependencies,
+  route,
+}: DefineMediaListsQueryProps<TParams>) {
   return defineQuery({
     key,
     invalidations: [InvalidateAction.Listed],
@@ -67,14 +62,7 @@ export function defineMediaListsQuery<TParams extends MediaListsParams>(
       const { sort } = toListsPath(params);
       const { page, limit } = toListsQuery(params);
 
-      return [
-        params.slug,
-        ...dependencies(params),
-        params.type,
-        sort,
-        page,
-        limit,
-      ];
+      return [params.slug, ...dependencies(params), params.type, sort, page, limit];
     },
     request: (params: TParams) =>
       route({

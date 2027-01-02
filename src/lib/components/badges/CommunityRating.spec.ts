@@ -17,10 +17,11 @@ describe('component: CommunityRating', () => {
     });
 
     expect(screen.getByText('74%')).toBeVisible();
-    expect(container.querySelector('svg'))
-      .toHaveAttribute('data-rating', '7');
-    expect(container.querySelector('.trakt-community-rating'))
-      .toHaveAttribute('data-variant', 'default');
+    expect(container.querySelector('svg')).toHaveAttribute('data-rating', '7');
+    expect(container.querySelector('.trakt-community-rating')).toHaveAttribute(
+      'data-variant',
+      'default',
+    );
   });
 
   it('should show a rating of 0 beside a heart in band 0', () => {
@@ -33,8 +34,7 @@ describe('component: CommunityRating', () => {
     });
 
     expect(screen.getByText('0%')).toBeVisible();
-    expect(container.querySelector('svg'))
-      .toHaveAttribute('data-rating', '0');
+    expect(container.querySelector('svg')).toHaveAttribute('data-rating', '0');
   });
 
   it('should carry the smaller variant', () => {
@@ -47,8 +47,10 @@ describe('component: CommunityRating', () => {
       },
     });
 
-    expect(container.querySelector('.trakt-community-rating'))
-      .toHaveAttribute('data-variant', 'smaller');
+    expect(container.querySelector('.trakt-community-rating')).toHaveAttribute(
+      'data-variant',
+      'smaller',
+    );
   });
 
   it('should carry the inline variant', () => {
@@ -61,8 +63,10 @@ describe('component: CommunityRating', () => {
       },
     });
 
-    expect(container.querySelector('.trakt-community-rating'))
-      .toHaveAttribute('data-variant', 'inline');
+    expect(container.querySelector('.trakt-community-rating')).toHaveAttribute(
+      'data-variant',
+      'inline',
+    );
   });
 
   it('should carry the summary variant', () => {
@@ -75,8 +79,10 @@ describe('component: CommunityRating', () => {
       },
     });
 
-    expect(container.querySelector('.trakt-community-rating'))
-      .toHaveAttribute('data-variant', 'summary');
+    expect(container.querySelector('.trakt-community-rating')).toHaveAttribute(
+      'data-variant',
+      'summary',
+    );
   });
 
   it('should show the votes beside the percentage when they are passed', () => {
@@ -92,8 +98,7 @@ describe('component: CommunityRating', () => {
 
     expect(screen.getByText('80%')).toBeVisible();
     expect(screen.getByText('13.6K votes')).toBeVisible();
-    expect(container.querySelector('svg'))
-      .toHaveAttribute('data-rating', '8');
+    expect(container.querySelector('svg')).toHaveAttribute('data-rating', '8');
   });
 
   it('should size the votes as a tag', () => {

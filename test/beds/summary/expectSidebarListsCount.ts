@@ -13,19 +13,17 @@ type ExpectSidebarListsCountProps = {
   renderPage: () => unknown;
 };
 
-export async function expectSidebarListsCount(
-  { allListsUrl, path, renderPage }: ExpectSidebarListsCountProps,
-): Promise<void> {
+export async function expectSidebarListsCount({
+  allListsUrl,
+  path,
+  renderPage,
+}: ExpectSidebarListsCountProps): Promise<void> {
   servePaged({ url: allListsUrl, body: [LIST_RESPONSE], itemCount: 424 });
   renderPage();
 
-  expect(await screen.findByRole('link', { name: '424 Lists' }))
-    .toHaveAttribute('href', '#lists');
+  expect(await screen.findByRole('link', { name: '424 Lists' })).toHaveAttribute('href', '#lists');
   // The sidebar's icon link, to every type, then the block's, to the type it shows.
   await waitFor(() =>
-    expect(hrefsOf('See all lists')).toEqual([
-      `${path}/lists/all`,
-      `${path}/lists/official`,
-    ])
+    expect(hrefsOf('See all lists')).toEqual([`${path}/lists/all`, `${path}/lists/official`]),
   );
 }

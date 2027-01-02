@@ -9,5 +9,4 @@ export const ConfirmationType = {
   DiscardChanges: 'discard-changes',
 } as const;
 
-export type ConfirmationType =
-  typeof ConfirmationType[keyof typeof ConfirmationType];
+export type ConfirmationType = (typeof ConfirmationType)[keyof typeof ConfirmationType];

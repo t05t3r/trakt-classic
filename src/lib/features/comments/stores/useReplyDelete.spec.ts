@@ -18,8 +18,7 @@ describe('store: useReplyDelete', () => {
 
   it('should step the comment the reply was deleted from, not the one shown by the answer', async () => {
     const { requested, release } = holdCommentDelete();
-    const { remove, showParent, figures, figuresOf } =
-      await renderReplyDelete();
+    const { remove, showParent, figures, figuresOf } = await renderReplyDelete();
     const other = { id: 7, replyCount: 5 };
     const otherFigures = figuresOf(other);
     const removed = remove();

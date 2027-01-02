@@ -12,29 +12,34 @@ const ExternalRatingSchema = z.object({
 });
 
 export const MediaRatingSchema = z.object({
-  trakt: z.object({
-    rating: z.number(),
-    votes: z.number(),
-    distribution: z.record(
-      z.enum(RATING_VALUES),
-      z.number(),
-    ),
-  }).optional(),
-  rotten: z.object({
-    critic: z.number().nullish(),
-    audience: z.number().nullish(),
-    url: HttpsUrlSchema.nullish(),
-  }).optional(),
-  imdb: z.object({
-    rating: z.number(),
-    votes: z.number(),
-    url: HttpsUrlSchema.nullish(),
-  }).optional(),
+  trakt: z
+    .object({
+      rating: z.number(),
+      votes: z.number(),
+      distribution: z.record(z.enum(RATING_VALUES), z.number()),
+    })
+    .optional(),
+  rotten: z
+    .object({
+      critic: z.number().nullish(),
+      audience: z.number().nullish(),
+      url: HttpsUrlSchema.nullish(),
+    })
+    .optional(),
+  imdb: z
+    .object({
+      rating: z.number(),
+      votes: z.number(),
+      url: HttpsUrlSchema.nullish(),
+    })
+    .optional(),
   // Metacritic critic score on a 0-100 scale.
-  metascore: z.object({
-    rating: z.number(),
-    url: HttpsUrlSchema.nullish(),
-  }).optional(),
+  metascore: z
+    .object({
+      rating: z.number(),
+      url: HttpsUrlSchema.nullish(),
+    })
+    .optional(),
   // TMDB audience rating on a 0-10 scale.
   tmdb: ExternalRatingSchema.optional(),
   // MyAnimeList audience rating on a 0-10 scale. Anime only.
@@ -45,7 +50,4 @@ export const MediaRatingSchema = z.object({
 
 export type MediaRating = z.infer<typeof MediaRatingSchema>;
 
-export type TraktRatingSummary = Pick<
-  NonNullable<MediaRating['trakt']>,
-  'rating' | 'votes'
->;
+export type TraktRatingSummary = Pick<NonNullable<MediaRating['trakt']>, 'rating' | 'votes'>;

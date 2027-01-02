@@ -28,7 +28,10 @@ function attach(element: HTMLElement, active: boolean) {
   // A new object each time, as a page's update gives its items anew.
   const item = writable({ active });
   const rune = fromStore(item);
-  attachTo(element, scrollActiveItemIntoView(() => rune.current.active));
+  attachTo(
+    element,
+    scrollActiveItemIntoView(() => rune.current.active),
+  );
 
   return {
     update(next: boolean) {
@@ -71,12 +74,10 @@ describe('attachment: scrollActiveItemIntoView', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it.each(
-    [
-      ['smoothly', 'full', 'smooth'],
-      ['instantly', 'reduced', 'instant'],
-    ] as const,
-  )(
+  it.each([
+    ['smoothly', 'full', 'smooth'],
+    ['instantly', 'reduced', 'instant'],
+  ] as const)(
     'should scroll the strip %s to an item that becomes current under %s motion',
     async (_, motion, behavior) => {
       setMotion(motion);
@@ -99,8 +100,6 @@ describe('attachment: scrollActiveItemIntoView', () => {
     item.update(true);
     await nextFrame();
 
-    expect(scrollTo.mock.calls).toEqual([
-      [{ left: 272, behavior: 'instant' }],
-    ]);
+    expect(scrollTo.mock.calls).toEqual([[{ left: 272, behavior: 'instant' }]]);
   });
 });

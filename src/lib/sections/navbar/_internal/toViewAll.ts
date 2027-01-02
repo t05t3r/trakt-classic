@@ -20,18 +20,21 @@ type ToViewAllParams = {
 };
 
 // The link under a section to the page of all it holds, or none where no page lists it.
-export function toViewAll(
-  { section: { source, count }, values: { type, term }, url }: ToViewAllParams,
-): SearchPanelViewAll | undefined {
+export function toViewAll({
+  section: { source, count },
+  values: { type, term },
+  url,
+}: ToViewAllParams): SearchPanelViewAll | undefined {
   const key = `view-all:${source}`;
 
   if (source === 'personal' || source === 'official') {
     return {
       ...toSearchLink({ type: 'lists', listsType: source, query: '', url }),
       key,
-      label: source === 'personal'
-        ? m.text_search_panel_view_all_lists()
-        : m.text_search_panel_view_all_official_lists(),
+      label:
+        source === 'personal'
+          ? m.text_search_panel_view_all_lists()
+          : m.text_search_panel_view_all_official_lists(),
     };
   }
 
@@ -44,9 +47,8 @@ export function toViewAll(
     ...toSearchLink({ type, query: term, url }),
     key,
     label: m.text_search_panel_view_all({
-      count: count > COUNT_CAP
-        ? m.text_search_panel_count_capped({ limit: `${COUNT_CAP}` })
-        : figure,
+      count:
+        count > COUNT_CAP ? m.text_search_panel_count_capped({ limit: `${COUNT_CAP}` }) : figure,
       unit: word,
     }),
     detail: m.text_search_recent_type({ type: SEARCH_TYPE_LABELS[type]() }),

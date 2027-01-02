@@ -17,9 +17,7 @@
     ...rest
   }: DropdownButtonProps = $props();
 
-  const Caret = $derived(
-    variant === 'title' ? IconChevronDown : IconCaretDownFilled,
-  );
+  const Caret = $derived(variant === 'title' ? IconChevronDown : IconCaretDownFilled);
 </script>
 
 <!-- After the spread, so a `Menu`'s untyped trigger props cannot override them. -->
@@ -67,14 +65,8 @@
 
       padding-inline: var(--dropdown-padding-inline);
       // A pair that joins another button to this one's end sets it, to square the joint.
-      border-start-end-radius: var(
-        --dropdown-button-end-radius,
-        var(--border-radius-l)
-      );
-      border-end-end-radius: var(
-        --dropdown-button-end-radius,
-        var(--border-radius-l)
-      );
+      border-start-end-radius: var(--dropdown-button-end-radius, var(--border-radius-l));
+      border-end-end-radius: var(--dropdown-button-end-radius, var(--border-radius-l));
 
       .dropdown-button-prefix {
         @include control-fade;

@@ -7,16 +7,10 @@
   import SearchPanelRow from './SearchPanelRow.svelte';
   import type { SearchPanelSectionProps } from './SearchPanelSectionProps.ts';
 
-  const { heading, status, viewAll, target, onopen, field }:
-    SearchPanelSectionProps = $props();
+  const { heading, status, viewAll, target, onopen, field }: SearchPanelSectionProps = $props();
 </script>
 
-<div
-  class={[
-    'trakt-search-panel-section',
-    { 'is-loading': status.kind === 'loading' },
-  ]}
->
+<div class={['trakt-search-panel-section', { 'is-loading': status.kind === 'loading' }]}>
   <SearchPanelGroup {heading}>
     <div class="search-section-rows">
       <StatusFrame {status} fallback={field}>
@@ -31,11 +25,7 @@
     </div>
     {#if viewAll}
       <div class="search-section-view-all">
-        <SearchPanelLink
-          link={viewAll}
-          target={target(viewAll.key)}
-          detail={viewAll.detail}
-        >
+        <SearchPanelLink link={viewAll} target={target(viewAll.key)} detail={viewAll.detail}>
           {#snippet glyph()}<IconCornerDownLeft aria-hidden="true" />{/snippet}
           <MessageWithBold message={`${viewAll.label} `} />
         </SearchPanelLink>

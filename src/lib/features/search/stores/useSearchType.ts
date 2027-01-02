@@ -26,8 +26,5 @@ function createUseSearchTypeInstance() {
 
 // One instance per provider scope, so the header and the page share one type.
 export function useSearchType(): UseSearchTypeInstance {
-  return getOrCreateContext(
-    USE_SEARCH_TYPE_CONTEXT_KEY,
-    createUseSearchTypeInstance,
-  );
+  return getOrCreateContext(USE_SEARCH_TYPE_CONTEXT_KEY, createUseSearchTypeInstance);
 }

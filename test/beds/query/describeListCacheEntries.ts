@@ -10,17 +10,16 @@ type DescribeListCacheEntriesProps = {
   query: (list: ListRef) => { queryKey: QueryKey };
 };
 
-export function describeListCacheEntries(
-  { name, query }: DescribeListCacheEntriesProps,
-) {
+export function describeListCacheEntries({ name, query }: DescribeListCacheEntriesProps) {
   const keyOf = (list: ListRef) => query(list).queryKey;
 
   describePersonalListCacheEntries({ name, query });
 
   describe(name, () => {
     it('should cache two official lists apart', () => {
-      expect(keyOf({ ...OFFICIAL_LIST, id: OFFICIAL_LIST.id + 1 }))
-        .not.toEqual(keyOf(OFFICIAL_LIST));
+      expect(keyOf({ ...OFFICIAL_LIST, id: OFFICIAL_LIST.id + 1 })).not.toEqual(
+        keyOf(OFFICIAL_LIST),
+      );
     });
 
     it('should cache a personal and an official list apart', () => {

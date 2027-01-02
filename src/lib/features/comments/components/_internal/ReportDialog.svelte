@@ -55,7 +55,7 @@
     const body = { reason: picked.value, message: text || undefined };
 
     const { landed, isMounted } = await send(({ onResponse, signal }) =>
-      reportCommentRequest({ id, body, onResponse, signal })
+      reportCommentRequest({ id, body, onResponse, signal }),
     );
     if (!landed) return;
 
@@ -67,11 +67,7 @@
 
 <Modal title={m.header_report_comment()} {onClose}>
   <div class="trakt-report-dialog">
-    <Menu
-      label={m.label_report_reason()}
-      isInert={$isSending}
-      focusOnClose={focusAfterPick}
-    >
+    <Menu label={m.label_report_reason()} isInert={$isSending} focusOnClose={focusAfterPick}>
       {#snippet trigger({ props })}
         <DropdownButton
           {...props}
@@ -96,9 +92,11 @@
 
     <TextArea
       label={m.label_report_message()}
-      placeholder={isMessageOptional
-      ? m.text_report_message_placeholder_optional()
-      : m.text_report_message_placeholder()}
+      placeholder={
+        isMessageOptional
+          ? m.text_report_message_placeholder_optional()
+          : m.text_report_message_placeholder()
+      }
       readonly={$isSending}
       aria-describedby={isSpoilers ? noteId : undefined}
       bind:value={message}

@@ -68,29 +68,15 @@ export const users = [
   http.get(USER_STATS_URL, () => {
     return HttpResponse.json(UserStatsResponseMock);
   }),
-  http.get(
-    DROPPED_URL,
-    () =>
-      HttpResponse.json(DroppedShowsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(DROPPED_URL, () =>
+    HttpResponse.json(DroppedShowsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.post(
-    DROP_URL,
-    () => new HttpResponse(null, { status: 201 }),
-  ),
-  http.post(
-    RESTORE_URL,
-    () => new HttpResponse(null, { status: 200 }),
-  ),
-  http.post(
-    HIDE_PROGRESS_URL,
-    () => new HttpResponse(null, { status: 201 }),
-  ),
-  http.post(
-    UNHIDE_PROGRESS_URL,
-    () => new HttpResponse(null, { status: 200 }),
-  ),
+  http.post(DROP_URL, () => new HttpResponse(null, { status: 201 })),
+  http.post(RESTORE_URL, () => new HttpResponse(null, { status: 200 })),
+  http.post(HIDE_PROGRESS_URL, () => new HttpResponse(null, { status: 201 })),
+  http.post(UNHIDE_PROGRESS_URL, () => new HttpResponse(null, { status: 200 })),
   // No show hides a season unless a spec serves one.
   http.get(HIDE_PROGRESS_URL, () => HttpResponse.json([])),
   http.get(WATCHED_SHOWS_URL, (response) => {
@@ -103,9 +89,7 @@ export const users = [
     }
 
     return HttpResponse.json(
-      extended === 'min'
-        ? WatchedShowsMinimalResponseMock
-        : WatchedShowsResponseMock,
+      extended === 'min' ? WatchedShowsMinimalResponseMock : WatchedShowsResponseMock,
     );
   }),
   http.get(WATCHED_MOVIES_URL, (response) => {
@@ -125,14 +109,10 @@ export const users = [
       return HttpResponse.json([], { headers: pageHeaders() });
     }
 
-    const listed = LIST_TYPES.watchlist.find((type) =>
-      toListTypeSegment(type) === params.type
-    );
+    const listed = LIST_TYPES.watchlist.find((type) => toListTypeSegment(type) === params.type);
 
     return HttpResponse.json(
-      WatchlistPreviewResponseMock.filter((item) =>
-        params.type === 'all' || item.type === listed
-      ),
+      WatchlistPreviewResponseMock.filter((item) => params.type === 'all' || item.type === listed),
       { headers: pageHeaders() },
     );
   }),
@@ -141,9 +121,10 @@ export const users = [
     const ratings = String(params.rating).split(',');
 
     return HttpResponse.json(
-      UserRatingsResponseMock.filter(({ type, rating }) =>
-        (params.type === 'all' || params.type === toListTypeSegment(type)) &&
-        ratings.includes(String(rating))
+      UserRatingsResponseMock.filter(
+        ({ type, rating }) =>
+          (params.type === 'all' || params.type === toListTypeSegment(type)) &&
+          ratings.includes(String(rating)),
       ),
       { headers: pageHeaders() },
     );
@@ -162,8 +143,8 @@ export const users = [
   }),
   // Before the movies and shows globs below, which would answer it too.
   http.get(USER_FAVORITES_URL, ({ params }) => {
-    const favorites = FavoritedMediaResponseMock.filter(({ type }) =>
-      params.type === 'all' || params.type === toListTypeSegment(type)
+    const favorites = FavoritedMediaResponseMock.filter(
+      ({ type }) => params.type === 'all' || params.type === toListTypeSegment(type),
     );
 
     return HttpResponse.json(favorites, { headers: pageHeaders() });
@@ -174,12 +155,10 @@ export const users = [
   http.get('http://localhost/users/me/favorites/shows*', () => {
     return HttpResponse.json(FavoritedShowsResponseMock);
   }),
-  http.get(
-    HISTORY_URL,
-    () =>
-      HttpResponse.json(ActivityHistoryResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(HISTORY_URL, () =>
+    HttpResponse.json(ActivityHistoryResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
   http.get(HISTORY_SHOWS_URL, () => {
     return HttpResponse.json(ShowActivityHistoryResponseMock, {
@@ -195,53 +174,32 @@ export const users = [
     return HttpResponse.json(EpisodeActivityHistoryResponseMock);
   }),
   // Before the broad lists handler below, which would answer both too.
-  http.get(
-    COLLABORATIONS_URL,
-    () => HttpResponse.json(CollaborationListsResponseMock),
-  ),
+  http.get(COLLABORATIONS_URL, () => HttpResponse.json(CollaborationListsResponseMock)),
   ...[listItemsUrl(':id'), SHARED_ITEMS_URL].flatMap((url) => [
-    http.get(
-      `${url}*`,
-      () =>
-        HttpResponse.json(ListItemIdsResponseMock, {
-          headers: pageHeaders(),
-        }),
+    http.get(`${url}*`, () =>
+      HttpResponse.json(ListItemIdsResponseMock, {
+        headers: pageHeaders(),
+      }),
     ),
     http.post(url, () => new HttpResponse(null, { status: 201 })),
     http.post(`${url}/remove`, () => new HttpResponse(null, { status: 200 })),
   ]),
-  http.get(
-    LISTS_URL,
-    () =>
-      HttpResponse.json(PersonalListsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(LISTS_URL, () =>
+    HttpResponse.json(PersonalListsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    LIKED_LISTS_URL,
-    () =>
-      HttpResponse.json(LikedListsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(LIKED_LISTS_URL, () =>
+    HttpResponse.json(LikedListsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    OWN_COMMENT_REACTIONS_URL,
-    () => HttpResponse.json([], { headers: pageHeaders() }),
-  ),
-  http.get(
-    FOREIGN_LIST_URL,
-    () => HttpResponse.json(ForeignListSummaryResponseMock),
-  ),
+  http.get(OWN_COMMENT_REACTIONS_URL, () => HttpResponse.json([], { headers: pageHeaders() })),
+  http.get(FOREIGN_LIST_URL, () => HttpResponse.json(ForeignListSummaryResponseMock)),
   // A progress link names the List by its numeric id.
-  http.get(
-    FOREIGN_LIST_ID_URL,
-    () => HttpResponse.json(ForeignListSummaryResponseMock),
-  ),
+  http.get(FOREIGN_LIST_ID_URL, () => HttpResponse.json(ForeignListSummaryResponseMock)),
   // Trakt answers a private List's summary so, to its collaborators too.
-  http.get(
-    `http://localhost/users/${SHARED_LIST.user}/lists/:id`,
-    noContent,
-  ),
+  http.get(`http://localhost/users/${SHARED_LIST.user}/lists/:id`, noContent),
   http.get(FOREIGN_LIST_ITEMS_URL, ({ request }) => {
     const page = Number(new URL(request.url).searchParams.get('page') ?? 1);
     const headers = pageHeaders({
@@ -257,10 +215,7 @@ export const users = [
   http.get(
     `http://localhost/users/${UserProfileHarryMappedMock.slug}/lists/${PERSONAL_MEDIA_LIST.slug}/items/movie,show*`,
     () => {
-      return HttpResponse.json([
-        ...ListedShowsResponseMock,
-        ...ListedMoviesResponseMock,
-      ]);
+      return HttpResponse.json([...ListedShowsResponseMock, ...ListedMoviesResponseMock]);
     },
   ),
   http.get(

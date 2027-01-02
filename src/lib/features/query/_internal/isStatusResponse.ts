@@ -1,7 +1,4 @@
-import type {
-  RequestResponse,
-  SuccessResponse,
-} from '../models/ResponseDefinitions.ts';
+import type { RequestResponse, SuccessResponse } from '../models/ResponseDefinitions.ts';
 
 export function isStatusResponse<TInput>(
   response: RequestResponse<TInput>,

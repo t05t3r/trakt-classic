@@ -10,9 +10,7 @@ type DepartmentMenu = {
   label: string;
   prefix: string;
   value: string;
-  choices: ReadonlyArray<
-    { value: string; label: string; group: string; count: number }
-  >;
+  choices: ReadonlyArray<{ value: string; label: string; group: string; count: number }>;
 };
 
 const PREFIXES: Readonly<Record<PeopleGroup['kind'], () => string>> = {
@@ -25,9 +23,7 @@ const HEADINGS: Readonly<Record<PeopleGroup['kind'], () => string>> = {
   crew: m.list_title_crew,
 };
 
-export function toDepartmentMenu(
-  { groups, shown }: DepartmentMenuParams,
-): DepartmentMenu {
+export function toDepartmentMenu({ groups, shown }: DepartmentMenuParams): DepartmentMenu {
   return {
     label: m.label_people_department(),
     prefix: PREFIXES[shown.kind](),

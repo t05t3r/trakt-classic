@@ -3,15 +3,10 @@ import { page, type ReadonlyURL } from '$app/state';
 import { queueNavigation } from '#lib/utils/navigation/queueNavigation.svelte.ts';
 import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
-import {
-  type SearchParamWrite,
-  withSearchParams,
-} from '#lib/utils/url/withSearchParams.ts';
+import { type SearchParamWrite, withSearchParams } from '#lib/utils/url/withSearchParams.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
-type ViewParamValuesSpec =
-  | ReadonlyArray<string>
-  | ((value: string) => boolean);
+type ViewParamValuesSpec = ReadonlyArray<string> | ((value: string) => boolean);
 
 type ViewParamSpec = Readonly<
   Record<string, { values: ViewParamValuesSpec; fallback: string | null }>
@@ -32,18 +27,15 @@ type ViewParamPatch = Readonly<Record<string, string | null | undefined>>;
 type ViewParamUpdate<S extends ViewParamSpec> =
   | Partial<Record<keyof S, string | null>>
   | ((
-    values: ViewParamValues<S>,
-    made: ViewParamValues<S>,
-  ) => Partial<Record<keyof S, string | null>>);
+      values: ViewParamValues<S>,
+      made: ViewParamValues<S>,
+    ) => Partial<Record<keyof S, string | null>>);
 
 function accepts(values: ViewParamValuesSpec, value: string): boolean {
   return typeof values === 'function' ? values(value) : values.includes(value);
 }
 
-function readValues<S extends ViewParamSpec>(
-  spec: S,
-  url: ReadonlyURL,
-): ViewParamValues<S> {
+function readValues<S extends ViewParamSpec>(spec: S, url: ReadonlyURL): ViewParamValues<S> {
   return Object.fromEntries(
     Object.entries(spec).map(([key, { values, fallback }]) => {
       const value = url.searchParams.get(key);
@@ -67,9 +59,13 @@ let pending: PendingWrite | undefined;
 let pendingReplace: Promise<void> = Promise.resolve();
 
 // Only the keys a set gave, each fallback as null, so a merge needs no spec.
-function toParamWrite(
-  { spec, patch }: { spec: FallbackSpec; patch: ViewParamPatch },
-): SearchParamWrite {
+function toParamWrite({
+  spec,
+  patch,
+}: {
+  spec: FallbackSpec;
+  patch: ViewParamPatch;
+}): SearchParamWrite {
   return Object.fromEntries(
     Object.entries(patch).flatMap(([key, value]) => {
       if (value === undefined) return [];
@@ -79,12 +75,8 @@ function toParamWrite(
 }
 
 // A null write removes its key, which searchParams then reads as null.
-function holdsWrite(
-  { url, write }: { url: ReadonlyURL; write: SearchParamWrite },
-): boolean {
-  return Object.entries(write).every(([key, value]) =>
-    url.searchParams.get(key) === value
-  );
+function holdsWrite({ url, write }: { url: ReadonlyURL; write: SearchParamWrite }): boolean {
+  return Object.entries(write).every(([key, value]) => url.searchParams.get(key) === value);
 }
 
 function replacePending(): Promise<void> | undefined {
@@ -136,16 +128,12 @@ export function useViewParam<S extends ViewParamSpec>(
         writeAt: (url) =>
           toParamWrite({
             spec,
-            patch: typeof update === 'function'
-              ? update(readValues(spec, url), made)
-              : update,
+            patch: typeof update === 'function' ? update(readValues(spec, url), made) : update,
           }),
         keepsState,
       };
       const waiting = pending;
-      pending = waiting?.pathname === pathname
-        ? afterWrite(waiting, next)
-        : next;
+      pending = waiting?.pathname === pathname ? afterWrite(waiting, next) : next;
       // Merged into the waiting write, so a burst costs one replace.
       if (waiting) return pendingReplace;
 

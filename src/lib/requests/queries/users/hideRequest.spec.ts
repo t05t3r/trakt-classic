@@ -21,22 +21,16 @@ describeWriteRequest({
 });
 
 describe('hideRequest', () => {
-  it.each(
-    [
-      { section: 'dropped', mode: 'add', url: DROP_URL },
-      { section: 'dropped', mode: 'remove', url: RESTORE_URL },
-      { section: 'progress_watched', mode: 'add', url: HIDE_PROGRESS_URL },
-      {
-        section: 'progress_watched',
-        mode: 'remove',
-        url: UNHIDE_PROGRESS_URL,
-      },
-    ] as const,
-  )('should $mode the items in the $section section', async ({
-    section,
-    mode,
-    url,
-  }) => {
+  it.each([
+    { section: 'dropped', mode: 'add', url: DROP_URL },
+    { section: 'dropped', mode: 'remove', url: RESTORE_URL },
+    { section: 'progress_watched', mode: 'add', url: HIDE_PROGRESS_URL },
+    {
+      section: 'progress_watched',
+      mode: 'remove',
+      url: UNHIDE_PROGRESS_URL,
+    },
+  ] as const)('should $mode the items in the $section section', async ({ section, mode, url }) => {
     const bodies = recordBodies(url);
 
     await hideRequest({ section, mode, body: showIdsBody(1) });

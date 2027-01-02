@@ -36,19 +36,14 @@ describe('store: useDiscoverList', () => {
     async ({ view, path, inputs }) => {
       const { reading } = await renderStore(discoverList({ view }).store);
 
-      const requests = await captureRequests(
-        () => nextOf(statusOf(reading), 'ready'),
-        { pathIncludes: path },
-      );
+      const requests = await captureRequests(() => nextOf(statusOf(reading), 'ready'), {
+        pathIncludes: path,
+      });
       const ready = await nextOf(statusOf(reading), 'ready');
 
       expect(requests).toEqual([`GET ${path}`]);
-      expect(ready.data.map((row) => row.entry)).toEqual(
-        inputs.map(({ entry }) => entry),
-      );
-      expect(ready.data.map((row) => row.card)).toEqual(
-        inputs.map(toDiscoverCard),
-      );
+      expect(ready.data.map((row) => row.entry)).toEqual(inputs.map(({ entry }) => entry));
+      expect(ready.data.map((row) => row.card)).toEqual(inputs.map(toDiscoverCard));
     },
   );
 
@@ -85,29 +80,22 @@ describe('store: useDiscoverList', () => {
     });
   });
 
-  it.each(
-    [
-      { states: {}, hidesWatched: false, sent: [null] },
-      { states: { watched: 'fade' }, hidesWatched: false, sent: [null] },
-      { states: { watched: 'hide' }, hidesWatched: true, sent: ['true'] },
-      { states: { dropped: 'hide' }, hidesWatched: false, sent: [null] },
-    ] as const,
-  )(
+  it.each([
+    { states: {}, hidesWatched: false, sent: [null] },
+    { states: { watched: 'fade' }, hidesWatched: false, sent: [null] },
+    { states: { watched: 'hide' }, hidesWatched: true, sent: ['true'] },
+    { states: { dropped: 'hide' }, hidesWatched: false, sent: [null] },
+  ] as const)(
     'should send ignore_watched as $sent under $states',
     async ({ states, hidesWatched, sent }) => {
-      const searches = recordSearches(
-        MOVIE_TRENDING_URL,
-        MoviesTrendingResponseMock,
-      );
+      const searches = recordSearches(MOVIE_TRENDING_URL, MoviesTrendingResponseMock);
       const { reading } = await renderSettledHistory(
         discoverList({ hidesWatched }, valueObservable(states)).store,
       );
 
       await nextOf(statusOf(reading), 'ready');
 
-      expect(searches.map((search) => search.get('ignore_watched'))).toEqual(
-        sent,
-      );
+      expect(searches.map((search) => search.get('ignore_watched'))).toEqual(sent);
     },
   );
 
@@ -118,9 +106,7 @@ describe('store: useDiscoverList', () => {
     'should put an empty answer down to the Hide only where the read asked for it, under hidesWatched $hidesWatched',
     async ({ hidesWatched, isEmptiedByHide }) => {
       servePaged({ url: MOVIE_TRENDING_URL, body: [] });
-      const { reading } = await renderStore(
-        discoverList({ hidesWatched }).store,
-      );
+      const { reading } = await renderStore(discoverList({ hidesWatched }).store);
 
       await nextOf(statusOf(reading), 'empty');
 
@@ -129,9 +115,7 @@ describe('store: useDiscoverList', () => {
   );
 
   it('should put a page with rows down to no Hide', async () => {
-    const { reading } = await renderStore(
-      discoverList({ hidesWatched: true }).store,
-    );
+    const { reading } = await renderStore(discoverList({ hidesWatched: true }).store);
 
     await nextOf(statusOf(reading), 'ready');
 
@@ -158,29 +142,20 @@ describe('store: useDiscoverList', () => {
     const ready = await nextOf(statusOf(reading), 'ready');
 
     expect(ready.data.map((row) => row.card)).toEqual(
-      MoviesTrendingMappedMock.map((entry) =>
-        toDiscoverCard({ kind: 'trending', entry })
-      ),
+      MoviesTrendingMappedMock.map((entry) => toDiscoverCard({ kind: 'trending', entry })),
     );
   });
 
   describe('a change of the eye', () => {
     async function renderToggled() {
-      const searches = recordSearches(
-        MOVIE_TRENDING_URL,
-        MoviesTrendingResponseMock,
-      );
-      const change = await renderWatchedChange(
-        discoverList,
-        renderSettledHistory,
-      );
+      const searches = recordSearches(MOVIE_TRENDING_URL, MoviesTrendingResponseMock);
+      const change = await renderWatchedChange(discoverList, renderSettledHistory);
 
       return { searches, ...change };
     }
 
     it('should fade the watched rows when fade comes on, with no request', async () => {
-      const { searches, states, statuses, waitForLateRequests } =
-        await renderToggled();
+      const { searches, states, statuses, waitForLateRequests } = await renderToggled();
 
       states.next({ watched: 'fade' });
       await waitForLateRequests();
@@ -198,9 +173,7 @@ describe('store: useDiscoverList', () => {
       states.next({ watched: 'hide' });
       await waitForLateRequests();
 
-      expect(searches.map((search) => search.get('ignore_watched'))).toEqual([
-        null,
-      ]);
+      expect(searches.map((search) => search.get('ignore_watched'))).toEqual([null]);
     });
   });
 });

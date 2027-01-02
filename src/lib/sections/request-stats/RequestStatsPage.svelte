@@ -5,10 +5,7 @@
   import StatRow from '#lib/components/stats/StatRow.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import { REQUEST_WINDOW_MINUTES } from '#lib/features/request-stats/REQUEST_WINDOW_MINUTES.ts';
-  import {
-    type RequestCounts,
-    requestStats,
-  } from '#lib/features/request-stats/requestLog.ts';
+  import { type RequestCounts, requestStats } from '#lib/features/request-stats/requestLog.ts';
   import ContainerPage from '#lib/sections/layout/ContainerPage.svelte';
   import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import { toHumanPatternDate } from '#lib/utils/formatting/date/toHumanPatternDate.ts';
@@ -25,12 +22,9 @@
 
   const totalOf = ({ reads, writes }: RequestCounts) => reads + writes;
 
-  const busiest = $derived(
-    Math.max(...$requestStats.minutes.map(totalOf)),
-  );
+  const busiest = $derived(Math.max(...$requestStats.minutes.map(totalOf)));
 
-  const shareOf = (total: number) =>
-    ratio({ value: total, total: busiest }) * 100;
+  const shareOf = (total: number) => ratio({ value: total, total: busiest }) * 100;
 </script>
 
 {#snippet windowHelp()}
@@ -53,11 +47,7 @@
 <div class="trakt-request-stats-page">
   <HiddenHeading level={1} title={m.page_title_requests()} />
   <ContainerPage>
-    <SectionHeader
-      title={m.text_requests_title()}
-      icon={IconActivity}
-      helpText={windowHelp}
-    />
+    <SectionHeader title={m.text_requests_title()} icon={IconActivity} helpText={windowHelp} />
     <StatRow>
       <CountStat
         icon={IconDownload}

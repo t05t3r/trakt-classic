@@ -27,8 +27,7 @@ describe('component: RenderFor', () => {
     it('should render content for the current device in the first render, before the page around it mounts', () => {
       setLayout('desktop');
 
-      expect(renderMoments(['desktop']))
-        .toEqual(['content attached', 'host mounted']);
+      expect(renderMoments(['desktop'])).toEqual(['content attached', 'host mounted']);
     });
 
     it('should leave content for another device out, from the first render on', async () => {

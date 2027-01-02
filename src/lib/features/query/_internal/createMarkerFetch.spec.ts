@@ -14,10 +14,9 @@ describe('createMarkerFetch', () => {
       method: 'GET',
     });
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data?foo=bar&marker=12345',
-      { method: 'GET' },
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data?foo=bar&marker=12345', {
+      method: 'GET',
+    });
   });
 
   it('should add marker to GET requests without existing query params', async () => {
@@ -25,10 +24,9 @@ describe('createMarkerFetch', () => {
 
     await markerFetch('https://api.example.com/data', { method: 'GET' });
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data?marker=67890',
-      { method: 'GET' },
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data?marker=67890', {
+      method: 'GET',
+    });
   });
 
   it('should add marker when method is lowercase get', async () => {
@@ -36,10 +34,9 @@ describe('createMarkerFetch', () => {
 
     await markerFetch('https://api.example.com/data', { method: 'get' });
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data?marker=11111',
-      { method: 'get' },
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data?marker=11111', {
+      method: 'get',
+    });
   });
 
   it('should not add marker to POST requests', async () => {
@@ -47,10 +44,7 @@ describe('createMarkerFetch', () => {
 
     await markerFetch('https://api.example.com/data', { method: 'POST' });
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data',
-      { method: 'POST' },
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data', { method: 'POST' });
   });
 
   it('should not add marker to PUT requests', async () => {
@@ -58,10 +52,7 @@ describe('createMarkerFetch', () => {
 
     await markerFetch('https://api.example.com/data', { method: 'PUT' });
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data',
-      { method: 'PUT' },
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data', { method: 'PUT' });
   });
 
   it('should not add marker to DELETE requests', async () => {
@@ -69,10 +60,7 @@ describe('createMarkerFetch', () => {
 
     await markerFetch('https://api.example.com/data', { method: 'DELETE' });
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data',
-      { method: 'DELETE' },
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data', { method: 'DELETE' });
   });
 
   it('should handle non-string input by passing through', async () => {
@@ -89,10 +77,7 @@ describe('createMarkerFetch', () => {
 
     await markerFetch('https://api.example.com/data');
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      'https://api.example.com/data?marker=12345',
-      undefined,
-    );
+    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com/data?marker=12345', undefined);
   });
 
   it('should rethrow a rejected fetch as a NetworkError', async () => {
@@ -102,8 +87,9 @@ describe('createMarkerFetch', () => {
       vi.fn(() => Promise.reject(failure)) as unknown as typeof fetch,
     );
 
-    const error = await markerFetch('https://api.example.com/data')
-      .catch((error: unknown) => error);
+    const error = await markerFetch('https://api.example.com/data').catch(
+      (error: unknown) => error,
+    );
 
     expect(error).toBeInstanceOf(NetworkError);
     expect(error).toHaveProperty('cause', failure);
@@ -116,8 +102,6 @@ describe('createMarkerFetch', () => {
       vi.fn(() => Promise.reject(abort)) as unknown as typeof fetch,
     );
 
-    await expect(markerFetch('https://api.example.com/data')).rejects.toBe(
-      abort,
-    );
+    await expect(markerFetch('https://api.example.com/data')).rejects.toBe(abort);
   });
 });

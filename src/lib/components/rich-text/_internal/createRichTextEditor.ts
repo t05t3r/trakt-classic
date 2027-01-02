@@ -24,19 +24,14 @@ export async function createRichTextEditor({
   onUpdate,
   onTransaction,
 }: CreateRichTextEditorProps): Promise<Editor> {
-  const [
-    { Editor },
-    { default: StarterKit },
-    { Markdown },
-    { SpoilerMark },
-    { BareAddress },
-  ] = await Promise.all([
-    import('@tiptap/core'),
-    import('@tiptap/starter-kit'),
-    import('@tiptap/markdown'),
-    import('./SpoilerMark.ts'),
-    import('./BareAddress.ts'),
-  ]);
+  const [{ Editor }, { default: StarterKit }, { Markdown }, { SpoilerMark }, { BareAddress }] =
+    await Promise.all([
+      import('@tiptap/core'),
+      import('@tiptap/starter-kit'),
+      import('@tiptap/markdown'),
+      import('./SpoilerMark.ts'),
+      import('./BareAddress.ts'),
+    ]);
 
   return new Editor({
     element,

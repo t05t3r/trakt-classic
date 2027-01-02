@@ -19,18 +19,21 @@ const squareOf = (
 
 describe('util: toSquareLabel', () => {
   it('should add Watched to a watched episode', () => {
-    expect(toSquareLabel({ season: 1, square: squareOf('watched') }))
-      .toBe('1x01 Freedom Day, Watched');
+    expect(toSquareLabel({ season: 1, square: squareOf('watched') })).toBe(
+      '1x01 Freedom Day, Watched',
+    );
   });
 
   it('should add Up Next to the episode next to watch', () => {
-    expect(toSquareLabel({ season: 1, square: squareOf('next') }))
-      .toBe('1x01 Freedom Day, Up Next');
+    expect(toSquareLabel({ season: 1, square: squareOf('next') })).toBe(
+      '1x01 Freedom Day, Up Next',
+    );
   });
 
   it('should add the day an announced episode airs', () => {
-    expect(toSquareLabel({ season: 1, square: squareOf('announced', OUTSIDE) }))
-      .toBe('1x10 Outside, Airs 30 Jun 2023');
+    expect(toSquareLabel({ season: 1, square: squareOf('announced', OUTSIDE) })).toBe(
+      '1x10 Outside, Airs 30 Jun 2023',
+    );
   });
 
   it('should leave an announced episode with no known air date at its label', () => {
@@ -43,8 +46,7 @@ describe('util: toSquareLabel', () => {
   });
 
   it('should leave an unwatched episode at its label', () => {
-    expect(toSquareLabel({ season: 1, square: squareOf('unwatched') }))
-      .toBe('1x01 Freedom Day');
+    expect(toSquareLabel({ season: 1, square: squareOf('unwatched') })).toBe('1x01 Freedom Day');
   });
 
   it('should name a square by its sxe and state while its episode loads', () => {

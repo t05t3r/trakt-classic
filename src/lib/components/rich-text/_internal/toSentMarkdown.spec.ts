@@ -15,8 +15,7 @@ async function sendTyped(text: string): Promise<string> {
 const post = (markdown: string) => render(MarkdownBody, { markdown }).container;
 
 const mentionsOf = (container: HTMLElement) =>
-  [...container.querySelectorAll('.markdown-mention')]
-    .map(({ textContent }) => textContent);
+  [...container.querySelectorAll('.markdown-mention')].map(({ textContent }) => textContent);
 
 describe('util: toSentMarkdown', () => {
   it.each([
@@ -52,16 +51,13 @@ describe('util: toSentMarkdown', () => {
     ['@a_b: yes', '@a_b: yes', ['@a_b']],
     ['(@a_b)', '(@a_b)', ['@a_b']],
     ['it_s @x_y_z_', 'it_s @x_y_z_', ['@x_y_z_']],
-  ])(
-    'should send the mention in %s as %s',
-    async (typed, sent, mentions) => {
-      expect(await sendTyped(typed)).toBe(sent);
+  ])('should send the mention in %s as %s', async (typed, sent, mentions) => {
+    expect(await sendTyped(typed)).toBe(sent);
 
-      const posted = post(sent);
-      expect(posted.textContent.trim()).toBe(typed);
-      expect(mentionsOf(posted)).toEqual(mentions);
-    },
-  );
+    const posted = post(sent);
+    expect(posted.textContent.trim()).toBe(typed);
+    expect(mentionsOf(posted)).toEqual(mentions);
+  });
 
   it.each([
     [
@@ -80,16 +76,13 @@ describe('util: toSentMarkdown', () => {
     expect(sent).toBe(`\\_so\\_ ${typed}, \\*${typed} \\_so\\_`);
     const posted = post(sent);
     expect(posted.textContent.trim()).toBe(`_so_ ${typed}, *${typed} _so_`);
-    expect([...posted.querySelectorAll('a')].map((a) => a.textContent))
-      .toEqual([linked, linked]);
+    expect([...posted.querySelectorAll('a')].map((a) => a.textContent)).toEqual([linked, linked]);
     expect(keepsText(await createEmptyRichTextEditor(), sent)).toBe(true);
   });
 
   it('should send an address a mark ends as typed', async () => {
     const editor = await createEmptyRichTextEditor();
-    editor.commands.setContent(
-      '<p><strong>https://x.com/a_(b)</strong> https://x.com/a_(b)_c</p>',
-    );
+    editor.commands.setContent('<p><strong>https://x.com/a_(b)</strong> https://x.com/a_(b)_c</p>');
 
     expect(toSentMarkdown(editor.getMarkdown())).toBe(
       '**https://x.com/a_(b)** https://x.com/a_(b)_c',

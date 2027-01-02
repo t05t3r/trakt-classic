@@ -51,21 +51,21 @@ describe('store: useMineLists', () => {
   });
 
   it('should read no ids, and send no request, for no Lists', async () => {
-    const requests = await captureRequests(async () => {
-      const { status } = await renderMine([]);
+    const requests = await captureRequests(
+      async () => {
+        const { status } = await renderMine([]);
 
-      expect((await nextOf(status, 'ready')).data).toEqual(new Set());
-    }, { pathIncludes: '/lists/' });
+        expect((await nextOf(status, 'ready')).data).toEqual(new Set());
+      },
+      { pathIncludes: '/lists/' },
+    );
 
     expect(requests).toEqual([]);
   });
 
   it('should read as loading until every List has settled', async () => {
     holdRequest({ method: 'get', url: WATCH_NEXT_ITEMS_URL });
-    const { status, waitForQueriesIdle } = await renderMine([
-      LISTED_ID,
-      WATCH_NEXT_LIST_ID,
-    ]);
+    const { status, waitForQueriesIdle } = await renderMine([LISTED_ID, WATCH_NEXT_LIST_ID]);
     const kinds = kindsOf(status);
 
     await waitForQueriesIdle({
@@ -77,10 +77,7 @@ describe('store: useMineLists', () => {
 
   it('should read as error when a read fails, retrying only that read', async () => {
     server.use(http.get(WATCH_NEXT_ITEMS_URL, notFound));
-    const { status, waitForLateRequests } = await renderMine([
-      LISTED_ID,
-      WATCH_NEXT_LIST_ID,
-    ]);
+    const { status, waitForLateRequests } = await renderMine([LISTED_ID, WATCH_NEXT_LIST_ID]);
     const failed = await nextOf(status, 'error');
     const refetch = holdRequest({
       method: 'get',
@@ -95,10 +92,7 @@ describe('store: useMineLists', () => {
     });
 
     expect(requests).toEqual([
-      toRequestLabel(
-        'GET',
-        `${listItemsUrl(WATCH_NEXT_LIST_ID)}/movie,show,season,episode`,
-      ),
+      toRequestLabel('GET', `${listItemsUrl(WATCH_NEXT_LIST_ID)}/movie,show,season,episode`),
     ]);
   });
 });

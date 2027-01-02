@@ -13,10 +13,10 @@ const TRAKT_TARGET_ENVIRONMENT = 'https://api.trakt.tv';
 
 export default defineConfig(({ mode }) => ({
   define: {
-    'TRAKT_MODE': `"${mode}"`,
-    'TRAKT_TARGET_ENVIRONMENT': `"${TRAKT_TARGET_ENVIRONMENT}"`,
-    'APP_NAME': `"${pkg.name}"`,
-    'APP_VERSION': `"${pkg.version}"`,
+    TRAKT_MODE: `"${mode}"`,
+    TRAKT_TARGET_ENVIRONMENT: `"${TRAKT_TARGET_ENVIRONMENT}"`,
+    APP_NAME: `"${pkg.name}"`,
+    APP_VERSION: `"${pkg.version}"`,
   },
 
   server: {
@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
     // Folders of many thousands of files, none of them source.
     watch: {
       ignored: ['tmp', '.cache', '.playwright-cli'].map((folder) =>
-        join(import.meta.dirname, folder, '**')
+        join(import.meta.dirname, folder, '**'),
       ),
     },
   },
@@ -60,10 +60,7 @@ export default defineConfig(({ mode }) => ({
 
   //TODO enable globals when typings are fixed
   test: {
-    include: [
-      'src/**/*.{test,spec}.{js,ts}',
-      'i18n/**/*.{test,spec}.{js,ts}',
-    ],
+    include: ['src/**/*.{test,spec}.{js,ts}', 'i18n/**/*.{test,spec}.{js,ts}'],
     environment: 'jsdom',
     // A worker and its jsdom serve many spec files, since starting both for each took most of a run.
     isolate: false,
@@ -79,20 +76,14 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: 'istanbul',
       reporter: ['clover', 'lcov'],
-      exclude: [
-        '.svelte-kit/**',
-        'test/**',
-        'static/**',
-        'src/mocks/**',
-        'src/lib/paraglide/**',
-      ],
+      exclude: ['.svelte-kit/**', 'test/**', 'static/**', 'src/mocks/**', 'src/lib/paraglide/**'],
     },
     reporters: process.env.GITHUB_ACTIONS ? ['dot', 'github-actions'] : ['dot'],
   },
 
   resolve: process.env.VITEST
     ? {
-      conditions: ['browser'],
-    }
+        conditions: ['browser'],
+      }
     : undefined,
 }));

@@ -3,10 +3,7 @@ import { time } from '#lib/utils/timing/time.ts';
 import type { createOAuthApp } from '../createOAuthApp.ts';
 
 type PostToAuthHostParams = {
-  readonly app: Pick<
-    ReturnType<typeof createOAuthApp>,
-    'authHost' | 'userAgent'
-  >;
+  readonly app: Pick<ReturnType<typeof createOAuthApp>, 'authHost' | 'userAgent'>;
   readonly fetch: typeof globalThis.fetch;
   readonly path: '/oauth/token' | '/oauth/revoke';
   readonly body: Record<string, unknown>;
@@ -33,9 +30,12 @@ function codeFlag(error: unknown): string {
 }
 
 // Logs only the fixed path, status and error code: the bodies carry tokens.
-export async function postToAuthHost(
-  { app, fetch, path, body }: PostToAuthHostParams,
-): Promise<Response> {
+export async function postToAuthHost({
+  app,
+  fetch,
+  path,
+  body,
+}: PostToAuthHostParams): Promise<Response> {
   const response = await fetch(`${app.authHost}${path}`, {
     method: 'POST',
     headers: {

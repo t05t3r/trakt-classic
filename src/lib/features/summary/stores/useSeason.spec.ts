@@ -49,10 +49,7 @@ function serveSeasons(body: SeasonsResponse) {
 
 // Silo's seasons with season 4, which lists no episodes yet; the page's own season reads fail, as these tests read only the list.
 function serveWithSeasonFour({ season }: SeasonParams) {
-  serveSeasons([
-    ...ShowSiloSeasonsResponseMock,
-    ShowSiloSeasonFourResponseMock,
-  ]);
+  serveSeasons([...ShowSiloSeasonsResponseMock, ShowSiloSeasonFourResponseMock]);
   server.use(http.get(`${SILO_SEASONS_URL}/${season}/*`, notFound));
 }
 
@@ -73,7 +70,7 @@ function readProgress(params: SeasonParams = SILO_SEASON_PARAMS) {
   return renderStore(() =>
     useSeason(valueObservable(params)).progressStatus.pipe(
       filter((status) => status !== undefined),
-    )
+    ),
   );
 }
 
@@ -117,16 +114,13 @@ describe('store: useSeason', () => {
     it.each([
       ['rating', { rating: null }],
       ['votes', { votes: null }],
-    ])(
-      'should read no ratings for a season with no %s',
-      async (_, missing) => {
-        serveSeason({ ...SeasonSiloResponseMock, ...missing });
-        const { season, ratings } = await renderSeason();
-        await readKnown(season);
+    ])('should read no ratings for a season with no %s', async (_, missing) => {
+      serveSeason({ ...SeasonSiloResponseMock, ...missing });
+      const { season, ratings } = await renderSeason();
+      await readKnown(season);
 
-        expect(await firstValueFrom(ratings)).toBeUndefined();
-      },
-    );
+      expect(await firstValueFrom(ratings)).toBeUndefined();
+    });
   });
 
   describe('comments', () => {
@@ -161,8 +155,9 @@ describe('store: useSeason', () => {
     it('should read a season the progress does not list as empty', async () => {
       serveSiloProgress({
         ...ShowSiloProgressResponseMock,
-        seasons: ShowSiloProgressResponseMock.seasons
-          .filter(({ number }) => number !== SILO_SEASON_PARAMS.season),
+        seasons: ShowSiloProgressResponseMock.seasons.filter(
+          ({ number }) => number !== SILO_SEASON_PARAMS.season,
+        ),
       });
       const status = await readProgress();
       const kinds = kindsOf(status);
@@ -174,9 +169,9 @@ describe('store: useSeason', () => {
 
     it('should read no progress for the specials', async () => {
       server.use(http.get(`${SILO_SEASONS_URL}/${SPECIALS}/*`, notFound));
-      const read = await readSettled(() =>
-        useSeason(valueObservable({ ...SILO_SEASON_PARAMS, season: SPECIALS }))
-          .progressStatus
+      const read = await readSettled(
+        () =>
+          useSeason(valueObservable({ ...SILO_SEASON_PARAMS, season: SPECIALS })).progressStatus,
       );
 
       expect(read).toBeUndefined();
@@ -194,9 +189,7 @@ describe('store: useSeason', () => {
 
     it('should be empty when the seasons fail', async () => {
       serveSeasonsFailure();
-      const read = await readSettled(() =>
-        useSeason(valueObservable(SILO_SEASON_PARAMS)).seasons
-      );
+      const read = await readSettled(() => useSeason(valueObservable(SILO_SEASON_PARAMS)).seasons);
 
       expect(read).toEqual([]);
     });
@@ -235,8 +228,8 @@ describe('store: useSeason', () => {
 
     it('should link none when the seasons fail', async () => {
       serveSeasonsFailure();
-      const read = await readSettled(() =>
-        useSeason(valueObservable(SILO_SEASON_PARAMS)).neighbours
+      const read = await readSettled(
+        () => useSeason(valueObservable(SILO_SEASON_PARAMS)).neighbours,
       );
 
       expect(read).toEqual({});
@@ -284,9 +277,7 @@ describe('store: useSeason', () => {
 
       const linked = reads.filter(({ previous, next }) => previous || next);
       expect(linked).not.toHaveLength(0);
-      linked.forEach((links) =>
-        expect(links).toEqual({ previous: '/shows/devs/seasons/1' })
-      );
+      linked.forEach((links) => expect(links).toEqual({ previous: '/shows/devs/seasons/1' }));
     });
   });
 
@@ -304,8 +295,7 @@ describe('store: useSeason', () => {
         url: SILO_SEASON_ALL_LISTS_URL,
         body: SiloListsResponseMock,
         itemCount: 2,
-        useCount: () =>
-          useSeason(valueObservable(SILO_SEASON_PARAMS)).listsCount,
+        useCount: () => useSeason(valueObservable(SILO_SEASON_PARAMS)).listsCount,
       });
     });
   });
@@ -320,9 +310,7 @@ describe('store: useSeason', () => {
     });
 
     it('should read a season with no episodes as empty', async () => {
-      server.use(
-        http.get(SILO_SEASON_ONE_EPISODES_URL, () => HttpResponse.json([])),
-      );
+      server.use(http.get(SILO_SEASON_ONE_EPISODES_URL, () => HttpResponse.json([])));
       const { episodesStatus } = await renderSeason();
 
       expect(await nextOf(episodesStatus, 'empty')).toEqual({ kind: 'empty' });

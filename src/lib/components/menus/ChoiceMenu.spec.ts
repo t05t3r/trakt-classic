@@ -63,8 +63,7 @@ describe('component: ChoiceMenu', () => {
   it('should name its trigger by its prefix and the current choice, its text', () => {
     renderMenu();
 
-    expect(screen.getByRole('button', { name: 'Type: Shows' }))
-      .toHaveTextContent(/^Type: Shows$/);
+    expect(screen.getByRole('button', { name: 'Type: Shows' })).toHaveTextContent(/^Type: Shows$/);
   });
 
   it('should give a labelled trigger the boxed look and no tooltip', () => {
@@ -86,14 +85,11 @@ describe('component: ChoiceMenu', () => {
     { value: 'movie' as const, name: 'Type: Movies 62' },
     { value: 'show' as const, name: 'Type: Shows 0' },
     { value: null, name: 'Type: All Types' },
-  ])(
-    "should show the current choice's count on its trigger, here $name",
-    ({ value, name }) => {
-      renderMenu({ value, all: 'All Types', choices: COUNTED });
+  ])("should show the current choice's count on its trigger, here $name", ({ value, name }) => {
+    renderMenu({ value, all: 'All Types', choices: COUNTED });
 
-      expect(screen.getByRole('button', { name })).toBeInTheDocument();
-    },
-  );
+    expect(screen.getByRole('button', { name })).toBeInTheDocument();
+  });
 
   it.each([
     { look: 'icon', props: { icon: glyphSnippet } },
@@ -118,10 +114,8 @@ describe('component: ChoiceMenu', () => {
 
     await openMenu('Type: Shows 0');
 
-    expect(readMenuRows('menuitemradio'))
-      .toEqual(['All Types', 'Movies 62', 'Shows 0']);
-    expect(screen.getByRole('menuitemradio', { name: 'Movies 62' }))
-      .toBeInTheDocument();
+    expect(readMenuRows('menuitemradio')).toEqual(['All Types', 'Movies 62', 'Shows 0']);
+    expect(screen.getByRole('menuitemradio', { name: 'Movies 62' })).toBeInTheDocument();
   });
 
   it('should report a choice picked from another row', async () => {
@@ -222,8 +216,7 @@ describe('component: ChoiceMenu', () => {
     it('should give no tooltip while the value matches no choice', () => {
       renderMenu({ icon: glyphSnippet, value: 'movie', choices: [] });
 
-      expect(readHint(screen.getByRole('button', { name: 'Type:' })))
-        .toBeUndefined();
+      expect(readHint(screen.getByRole('button', { name: 'Type:' }))).toBeUndefined();
     });
   });
 
@@ -233,8 +226,7 @@ describe('component: ChoiceMenu', () => {
 
       await openMenu('Type: All Types');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['All Types', 'Movies', 'Shows']);
+      expect(readMenuRows('menuitemradio')).toEqual(['All Types', 'Movies', 'Shows']);
       expect(readCheckedMenuRow()).toBe('All Types');
     });
 
@@ -269,9 +261,10 @@ describe('component: ChoiceMenu', () => {
 
     function renderGrouped(all?: string) {
       const onChange = vi.fn();
-      const rows = all === undefined
-        ? { value: 'personal' as const, onChange }
-        : { value: null, all, onChange };
+      const rows =
+        all === undefined
+          ? { value: 'personal' as const, onChange }
+          : { value: null, all, onChange };
       renderComponent(ChoiceMenu<View>, {
         props: {
           label: 'View',
@@ -290,14 +283,13 @@ describe('component: ChoiceMenu', () => {
 
       expect(screen.getByText('Lists')).toBeInTheDocument();
       expect(screen.getByText('Liked')).toBeInTheDocument();
-      expect(readMenuRows(
-        'menuitemradio',
-        screen.getByRole('group', { name: 'Lists' }),
-      )).toEqual(['Personal']);
-      expect(readMenuRows(
-        'menuitemradio',
-        screen.getByRole('group', { name: 'Liked' }),
-      )).toEqual(['Personal', 'Official']);
+      expect(readMenuRows('menuitemradio', screen.getByRole('group', { name: 'Lists' }))).toEqual([
+        'Personal',
+      ]);
+      expect(readMenuRows('menuitemradio', screen.getByRole('group', { name: 'Liked' }))).toEqual([
+        'Personal',
+        'Official',
+      ]);
     });
 
     it('should put a separator between the runs', async () => {
@@ -313,11 +305,9 @@ describe('component: ChoiceMenu', () => {
 
       await openMenuByClick('View: Personal', 'View');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['Personal', 'Personal', 'Official']);
+      expect(readMenuRows('menuitemradio')).toEqual(['Personal', 'Personal', 'Official']);
       expect(readCheckedMenuRow()).toBe('Personal');
-      expect(readCheckedMenuRow(screen.getByRole('group', { name: 'Lists' })))
-        .toBe('Personal');
+      expect(readCheckedMenuRow(screen.getByRole('group', { name: 'Lists' }))).toBe('Personal');
     });
 
     it('should report a choice picked from another group', async () => {
@@ -334,17 +324,20 @@ describe('component: ChoiceMenu', () => {
 
       await openMenuByClick('View: All Lists', 'View');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['All Lists', 'Personal', 'Personal', 'Official']);
+      expect(readMenuRows('menuitemradio')).toEqual([
+        'All Lists',
+        'Personal',
+        'Personal',
+        'Official',
+      ]);
       expect(readCheckedMenuRow()).toBe('All Lists');
-      expect(readMenuRows(
-        'menuitemradio',
-        screen.getByRole('group', { name: 'Lists' }),
-      )).toEqual(['Personal']);
-      expect(readMenuRows(
-        'menuitemradio',
-        screen.getByRole('group', { name: 'Liked' }),
-      )).toEqual(['Personal', 'Official']);
+      expect(readMenuRows('menuitemradio', screen.getByRole('group', { name: 'Lists' }))).toEqual([
+        'Personal',
+      ]);
+      expect(readMenuRows('menuitemradio', screen.getByRole('group', { name: 'Liked' }))).toEqual([
+        'Personal',
+        'Official',
+      ]);
       expect(screen.getAllByRole('separator')).toHaveLength(2);
     });
   });
@@ -361,10 +354,11 @@ describe('component: ChoiceMenu', () => {
       const menu = await openMenu('Type: Shows');
 
       const groups = screen.getAllByRole('group');
-      expect(groups.map((group) => readMenuRows('menuitemradio', group)))
-        .toEqual([['Movies'], ['Shows']]);
-      expect(groups.map((group) => group.getAttribute('aria-labelledby')))
-        .toEqual([null, null]);
+      expect(groups.map((group) => readMenuRows('menuitemradio', group))).toEqual([
+        ['Movies'],
+        ['Shows'],
+      ]);
+      expect(groups.map((group) => group.getAttribute('aria-labelledby'))).toEqual([null, null]);
       expect(screen.getAllByRole('separator')).toHaveLength(1);
       expect(menu).toHaveTextContent(/^Movies\s*Shows$/);
     });
@@ -374,8 +368,7 @@ describe('component: ChoiceMenu', () => {
 
       await openMenu('Type: Shows');
 
-      expect(screen.getAllByRole('menuitemradio', { checked: true }))
-        .toHaveLength(1);
+      expect(screen.getAllByRole('menuitemradio', { checked: true })).toHaveLength(1);
       expect(readCheckedMenuRow()).toBe('Shows');
     });
 
@@ -393,12 +386,10 @@ describe('component: ChoiceMenu', () => {
       await openMenuFromKeyboard(trigger(), 'Movies');
 
       await userEvent.keyboard('{ArrowDown}');
-      expect(screen.getByRole('menuitemradio', { name: 'Shows' }))
-        .toHaveFocus();
+      expect(screen.getByRole('menuitemradio', { name: 'Shows' })).toHaveFocus();
       await userEvent.keyboard('{ArrowUp}');
 
-      expect(screen.getByRole('menuitemradio', { name: 'Movies' }))
-        .toHaveFocus();
+      expect(screen.getByRole('menuitemradio', { name: 'Movies' })).toHaveFocus();
     });
 
     it('should draw no separator above the first row', async () => {
@@ -417,9 +408,7 @@ describe('component: ChoiceMenu', () => {
 
     expect(screen.queryByRole('separator')).not.toBeInTheDocument();
     expect(
-      screen.getAllByRole('group').map((group) =>
-        group.getAttribute('aria-labelledby')
-      ),
+      screen.getAllByRole('group').map((group) => group.getAttribute('aria-labelledby')),
     ).toEqual([null]);
   });
 
@@ -427,15 +416,10 @@ describe('component: ChoiceMenu', () => {
     [
       { kind: 'text', icon: undefined },
       { kind: 'icon', icon: glyphSnippet },
-    ].flatMap((triggerKind) =>
-      [true, false].map((changed) => ({ ...triggerKind, changed }))
-    ),
-  )(
-    'should light the $kind trigger while changed is $changed',
-    ({ icon, changed }) => {
-      renderMenu({ icon, changed });
+    ].flatMap((triggerKind) => [true, false].map((changed) => ({ ...triggerKind, changed }))),
+  )('should light the $kind trigger while changed is $changed', ({ icon, changed }) => {
+    renderMenu({ icon, changed });
 
-      expect(isTriggerChanged('Type: Shows')).toBe(changed);
-    },
-  );
+    expect(isTriggerChanged('Type: Shows')).toBe(changed);
+  });
 });

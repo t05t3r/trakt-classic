@@ -16,18 +16,16 @@ const CSP_BARE_KEYWORDS = new Set([
   'report-sample',
 ]);
 
-const CSP_LOCAL_SOURCES_BY_DIRECTIVE: ReadonlyMap<
-  string,
-  ReadonlySet<string>
-> = new Map([['worker-src', new Set(['blob:'])]]);
+const CSP_LOCAL_SOURCES_BY_DIRECTIVE: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['worker-src', new Set(['blob:'])],
+]);
 
 function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
 function toThirdPartySources([directive, sources]: [string, unknown]) {
-  const localSources = CSP_LOCAL_SOURCES_BY_DIRECTIVE.get(directive) ??
-    new Set();
+  const localSources = CSP_LOCAL_SOURCES_BY_DIRECTIVE.get(directive) ?? new Set();
 
   return [sources]
     .flat()
@@ -65,9 +63,7 @@ describe('config: csp', () => {
     'should only reach third parties over https under NODE_ENV=%s',
     async (nodeEnv) => {
       const directives = await loadDirectives(nodeEnv);
-      const thirdPartySources = Object.entries(directives).flatMap(
-        toThirdPartySources,
-      );
+      const thirdPartySources = Object.entries(directives).flatMap(toThirdPartySources);
 
       thirdPartySources.forEach((source) => {
         expect(source).toMatch(/^https:\/\/[^*]/);

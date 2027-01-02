@@ -13,10 +13,12 @@ export const MediaCommentSchema = z.object({
   isSpoiler: z.boolean(),
   isReview: z.boolean(),
   replyCount: z.number(),
-  reactions: z.array(z.object({
-    type: ReactionTypeSchema,
-    count: z.number(),
-  })),
+  reactions: z.array(
+    z.object({
+      type: ReactionTypeSchema,
+      count: z.number(),
+    }),
+  ),
   user: UserProfileSchema.extend({
     stats: z.object({
       rating: z.number().nullish(),

@@ -10,15 +10,15 @@ type ShownPeopleParams = {
   term: string;
 };
 
-export function toShownPeople(
-  { members, sort, term }: ShownPeopleParams,
-): ReadonlyArray<TitlePerson> {
+export function toShownPeople({
+  members,
+  sort,
+  term,
+}: ShownPeopleParams): ReadonlyArray<TitlePerson> {
   const places = new Map(members.map((person, place) => [person, place]));
 
   return sortByValue({
-    items: members.filter(({ name, role }) =>
-      matchesTerm(name, term) || matchesTerm(role, term)
-    ),
+    items: members.filter(({ name, role }) => matchesTerm(name, term) || matchesTerm(role, term)),
     sort,
     valueOf: (person, by) => {
       if (by === 'billing') return places.get(person) ?? null;

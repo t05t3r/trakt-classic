@@ -9,7 +9,6 @@ describe('component: StatRow', () => {
       props: { children: glyphSnippet },
     });
 
-    expect(container.querySelector('.trakt-stat-row > .glyph'))
-      .toBeInTheDocument();
+    expect(container.querySelector('.trakt-stat-row > .glyph')).toBeInTheDocument();
   });
 });

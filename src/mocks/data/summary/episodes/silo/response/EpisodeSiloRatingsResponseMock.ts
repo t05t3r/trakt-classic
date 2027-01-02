@@ -5,14 +5,14 @@ const SHOW = ShowSiloRatingsResponseMock;
 
 export const EpisodeSiloRatingsResponseMock: RatingsResponse = {
   ...SHOW,
-  'tmdb': {
+  tmdb: {
     ...SHOW.tmdb,
-    'link': 'https://www.themoviedb.org/tv/125988/season/1/episode/1',
+    link: 'https://www.themoviedb.org/tv/125988/season/1/episode/1',
   },
-  'imdb': { ...SHOW.imdb, 'link': 'https://www.imdb.com/title/tt14693272' },
-  'metascore': {
+  imdb: { ...SHOW.imdb, link: 'https://www.imdb.com/title/tt14693272' },
+  metascore: {
     ...SHOW.metascore,
-    'link': 'https://www.imdb.com/title/tt14693272/criticreviews',
+    link: 'https://www.imdb.com/title/tt14693272/criticreviews',
   },
-  'rotten_tomatoes': { ...SHOW.rotten_tomatoes, 'link': null },
+  rotten_tomatoes: { ...SHOW.rotten_tomatoes, link: null },
 };

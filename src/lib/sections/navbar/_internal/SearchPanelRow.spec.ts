@@ -42,10 +42,10 @@ const renderRow = (row: SearchSuggestion, onopen?: () => void) =>
 const link = () => screen.getByRole('link');
 
 const tags = () =>
-  Array.from(
-    link().querySelectorAll('.trakt-caption-tag'),
-    (tag) => [tag.textContent?.trim(), tag.getAttribute('data-color')],
-  );
+  Array.from(link().querySelectorAll('.trakt-caption-tag'), (tag) => [
+    tag.textContent?.trim(),
+    tag.getAttribute('data-color'),
+  ]);
 
 describe('component: SearchPanelRow', () => {
   it.each([
@@ -109,8 +109,7 @@ describe('component: SearchPanelRow', () => {
   ])('should draw $name as a $kind', ({ row, kind }) => {
     renderRow(row);
 
-    expect(link().querySelector('.trakt-lazy-image'))
-      .toHaveAttribute('data-kind', kind);
+    expect(link().querySelector('.trakt-lazy-image')).toHaveAttribute('data-kind', kind);
   });
 
   it("should put the day of a birthday on the accent, before the person's chips", () => {
@@ -130,10 +129,12 @@ describe('component: SearchPanelRow', () => {
     await renderRow({
       ...QUEUE,
       owner: { name: 'Bot', slug: ExtendedUserSettingsMappedMock.slug },
-    })
-      .userLoaded;
+    }).userLoaded;
 
-    expect(tags().slice(1, 3)).toEqual([['Bot', 'light'], ['Me', 'me']]);
+    expect(tags().slice(1, 3)).toEqual([
+      ['Bot', 'light'],
+      ['Me', 'me'],
+    ]);
   });
 
   it('should carry the id and the class of its place in the highlight', () => {

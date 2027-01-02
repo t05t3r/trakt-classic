@@ -1,7 +1,5 @@
 export function showUsage() {
-  console.log(
-    'Usage: generate-i18n -i <meta-dir> [-o <output-dir>] [options]',
-  );
+  console.log('Usage: generate-i18n -i <meta-dir> [-o <output-dir>] [options]');
   console.log('');
   console.log('Options:');
   console.log('  --input, -i      Meta directory (required)');
@@ -11,9 +9,7 @@ export function showUsage() {
   console.log('  --help, -h       Show this help');
   console.log('');
   console.log('Examples:');
-  console.log(
-    '  generate-i18n -i meta/ (processes all .json files in the directory)',
-  );
+  console.log('  generate-i18n -i meta/ (processes all .json files in the directory)');
   console.log('  generate-i18n -i meta/ -o ./output');
   console.log('  generate-i18n -i meta/ -o ./output --platforms web');
   console.log('  generate-i18n -i meta/ --watch');

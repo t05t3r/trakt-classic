@@ -44,13 +44,10 @@ async function renderRow(
   });
   await userLoaded;
 
-  return assertDefined(
-    container.querySelector<HTMLElement>('.trakt-season-row'),
-  );
+  return assertDefined(container.querySelector<HTMLElement>('.trakt-season-row'));
 }
 
-const head = (row: HTMLElement) =>
-  assertDefined(row.querySelector('.season-head'));
+const head = (row: HTMLElement) => assertDefined(row.querySelector('.season-head'));
 
 // One glyph, closed or open, which its class turns.
 const expectChevron = (toggle: HTMLElement, isOpen: boolean) => {
@@ -69,8 +66,10 @@ describe('component: SeasonRow', () => {
   it('should link the season to its page by its number', async () => {
     const row = await renderRow();
 
-    expect(within(row).getByRole('link', { name: 'Season 1' }))
-      .toHaveAttribute('href', '/shows/silo/seasons/1');
+    expect(within(row).getByRole('link', { name: 'Season 1' })).toHaveAttribute(
+      'href',
+      '/shows/silo/seasons/1',
+    );
   });
 
   it("should count the season's watched of its aired episodes, with the time and episodes left", async () => {
@@ -88,8 +87,7 @@ describe('component: SeasonRow', () => {
     });
     expect(bar).toHaveAttribute('data-size', 'sm');
     expect(bar).toHaveAttribute('aria-valuenow', '14');
-    expect(row.querySelector('.percentage-bar-value'))
-      .toHaveTextContent(/^14%$/);
+    expect(row.querySelector('.percentage-bar-value')).toHaveTextContent(/^14%$/);
   });
 
   it('should leave the time left out of a watched season', async () => {
@@ -112,10 +110,9 @@ describe('component: SeasonRow', () => {
     const menu = buttonSnippet('Season 1 actions');
     const row = await renderRow(PLAYED_ROW, { menu });
 
-    expect(
-      within(row).getByRole('link', { name: 'Season 1' }).nextElementSibling,
-    )
-      .toBe(within(row).getByRole('button', { name: 'Season 1 actions' }));
+    expect(within(row).getByRole('link', { name: 'Season 1' }).nextElementSibling).toBe(
+      within(row).getByRole('button', { name: 'Season 1 actions' }),
+    );
   });
 
   it('should read a hidden season dimmed, with a Hidden badge', async () => {
@@ -123,9 +120,7 @@ describe('component: SeasonRow', () => {
 
     expect(row).toHaveClass('is-hidden');
     const badge = within(row).getByText('Hidden');
-    expect(glyphClasses(badge)).toEqual([
-      expect.stringContaining('tabler-icon-ban'),
-    ]);
+    expect(glyphClasses(badge)).toEqual([expect.stringContaining('tabler-icon-ban')]);
   });
 
   it('should show no Hidden badge on a shown season', async () => {
@@ -139,9 +134,9 @@ describe('component: SeasonRow', () => {
     const row = await renderRow();
 
     expect(
-      within(row).getAllByRole('button').map((button) =>
-        button.getAttribute('aria-label')
-      ),
+      within(row)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
     ).toEqual(['Episodes of season 1']);
   });
 
@@ -156,9 +151,7 @@ describe('component: SeasonRow', () => {
     expect(toggle).toHaveAttribute('aria-controls', 'season-episodes');
     expectChevron(toggle, false);
     await userEvent.hover(toggle);
-    await waitFor(() =>
-      expect(toggle).toHaveAccessibleDescription('Episodes of season 1')
-    );
+    await waitFor(() => expect(toggle).toHaveAccessibleDescription('Episodes of season 1'));
 
     await userEvent.click(toggle);
 

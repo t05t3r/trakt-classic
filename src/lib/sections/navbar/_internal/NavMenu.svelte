@@ -66,11 +66,12 @@
     isHoverSuppressed = false;
   };
 
-  const onFocusOut = (
-    { currentTarget, relatedTarget }: FocusEvent & {
-      currentTarget: HTMLElement;
-    },
-  ) => {
+  const onFocusOut = ({
+    currentTarget,
+    relatedTarget,
+  }: FocusEvent & {
+    currentTarget: HTMLElement;
+  }) => {
     if (relatedTarget instanceof Node && currentTarget.contains(relatedTarget)) {
       return;
     }
@@ -87,9 +88,7 @@
   const onKeydown = (event: KeyboardEvent) => {
     if (!isOpen) return;
 
-    const rows = Array.from(
-      panel?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
-    );
+    const rows = Array.from(panel?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
     const next = nextRowIndex({
       key: event.key,
       index: rows.findIndex((row) => row === document.activeElement),
@@ -144,11 +143,7 @@
     onmouseleave={restoreHover}
   >
     {#each items as item (item.key)}
-      <a
-        {...row}
-        href={item.route}
-        aria-current={item.key === selected ? 'page' : undefined}
-      >
+      <a {...row} href={item.route} aria-current={item.key === selected ? 'page' : undefined}>
         <MenuRow variant="nav" checked={item.key === selected}>
           {item.label()}
         </MenuRow>

@@ -6,12 +6,9 @@ describe('util: toRatingsFilters', () => {
     expect(toRatingsFilters('')).toEqual({ type: 'all', rating: 'all' });
   });
 
-  it.each(['movies', 'shows', 'seasons', 'episodes'])(
-    'should read %s as its type',
-    (type) => {
-      expect(toRatingsFilters(`${type}/all`)).toEqual({ type, rating: 'all' });
-    },
-  );
+  it.each(['movies', 'shows', 'seasons', 'episodes'])('should read %s as its type', (type) => {
+    expect(toRatingsFilters(`${type}/all`)).toEqual({ type, rating: 'all' });
+  });
 
   it.each(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'])(
     'should read %s as its rating',

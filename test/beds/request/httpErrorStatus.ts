@@ -1,8 +1,6 @@
 import { isHttpError } from '@sveltejs/kit';
 
-export async function httpErrorStatus(
-  run: () => Promise<unknown>,
-): Promise<number | undefined> {
+export async function httpErrorStatus(run: () => Promise<unknown>): Promise<number | undefined> {
   try {
     await run();
   } catch (error) {

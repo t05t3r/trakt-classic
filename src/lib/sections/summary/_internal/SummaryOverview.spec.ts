@@ -7,11 +7,13 @@ import SummaryOverview from './SummaryOverview.svelte';
 const OVERVIEW = 'Two young missionaries are forced to prove their faith.';
 const text = paragraphSnippet(OVERVIEW);
 const TRAILER = 'https://youtube.com/watch?v=jpWUOxRozZg';
-const ROWS = [{
-  key: 'genres',
-  label: 'Genres',
-  values: [{ key: 'horror', text: 'Horror' }],
-}];
+const ROWS = [
+  {
+    key: 'genres',
+    label: 'Genres',
+    values: [{ key: 'horror', text: 'Horror' }],
+  },
+];
 
 describe('SummaryOverview', () => {
   it('should show the tagline above the overview', () => {
@@ -36,8 +38,9 @@ describe('SummaryOverview', () => {
   it('should clamp the text given', () => {
     const { container } = render(SummaryOverview, { props: { text } });
 
-    expect(container.querySelector('.trakt-clamped-text'))
-      .toContainElement(screen.getByText(OVERVIEW));
+    expect(container.querySelector('.trakt-clamped-text')).toContainElement(
+      screen.getByText(OVERVIEW),
+    );
   });
 
   it('should leave the text out without one', () => {

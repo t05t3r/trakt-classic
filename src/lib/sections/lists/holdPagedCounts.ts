@@ -1,7 +1,4 @@
-import type {
-  PagedCard,
-  PagedReading,
-} from '#lib/features/paging/stores/usePagedItems.ts';
+import type { PagedCard, PagedReading } from '#lib/features/paging/stores/usePagedItems.ts';
 import type { PageMeta } from '#lib/requests/models/Paginatable.ts';
 import { valuesKey } from '#lib/features/query/valuesKey.ts';
 
@@ -25,19 +22,18 @@ type HoldPagedCountsParams<V extends PagedValues> = Readonly<{
 }>;
 
 // JSON drops an undefined field, so this is the values' key without their page.
-const keyWithoutPage = (values: PagedValues) =>
-  valuesKey({ ...values, page: undefined });
+const keyWithoutPage = (values: PagedValues) => valuesKey({ ...values, page: undefined });
 
 const sharesAllButPage = (before: PagedValues, after: PagedValues) =>
   keyWithoutPage(before) === keyWithoutPage(after);
 
 // The total and meta hold across a page change alone, since any other change can move them.
-export function holdPagedCounts<V extends PagedValues>(
-  { held, live, values }: HoldPagedCountsParams<V>,
-): PagedCounts {
-  const kept = held && sharesAllButPage(held.values, values)
-    ? held.counts
-    : undefined;
+export function holdPagedCounts<V extends PagedValues>({
+  held,
+  live,
+  values,
+}: HoldPagedCountsParams<V>): PagedCounts {
+  const kept = held && sharesAllButPage(held.values, values) ? held.counts : undefined;
 
   return {
     pages: {

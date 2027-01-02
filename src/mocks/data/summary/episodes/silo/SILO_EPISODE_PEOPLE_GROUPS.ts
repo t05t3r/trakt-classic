@@ -4,9 +4,7 @@ import { castGroup } from '#mocks/data/people/castGroup.ts';
 import { crewGroup } from '#mocks/data/people/crewGroup.ts';
 import { EpisodeSiloPeopleMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloPeopleMappedMock.ts';
 
-const uncounted = (
-  { episodeCount: _, ...member }: CastMember,
-): CastMember => member;
+const uncounted = ({ episodeCount: _, ...member }: CastMember): CastMember => member;
 
 // An episode's groups leave out the episode counts its people carry.
 export const SILO_EPISODE_PEOPLE_GROUPS: ReadonlyArray<PeopleGroup> = [

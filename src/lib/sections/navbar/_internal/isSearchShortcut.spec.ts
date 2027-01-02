@@ -25,8 +25,7 @@ describe('util: isSearchShortcut', () => {
   });
 
   it('should take a slash typed with Shift, as some layouts need', () => {
-    expect(isSearchShortcut(pressOn(document.body, { shiftKey: true })))
-      .toBe(true);
+    expect(isSearchShortcut(pressOn(document.body, { shiftKey: true }))).toBe(true);
   });
 
   it('should take a slash pressed on a button outside any menu', () => {
@@ -34,8 +33,7 @@ describe('util: isSearchShortcut', () => {
   });
 
   it('should take a slash pressed inside text marked as not editable', () => {
-    expect(isSearchShortcut(pressOn(mountInside('contenteditable', 'false'))))
-      .toBe(true);
+    expect(isSearchShortcut(pressOn(mountInside('contenteditable', 'false')))).toBe(true);
   });
 
   it('should ignore any other key', () => {
@@ -45,8 +43,7 @@ describe('util: isSearchShortcut', () => {
   it.each(['ctrlKey', 'metaKey', 'altKey'] as const)(
     'should ignore a slash pressed with %s',
     (modifier) => {
-      expect(isSearchShortcut(pressOn(document.body, { [modifier]: true })))
-        .toBe(false);
+      expect(isSearchShortcut(pressOn(document.body, { [modifier]: true }))).toBe(false);
     },
   );
 
@@ -64,15 +61,11 @@ describe('util: isSearchShortcut', () => {
     },
   );
 
-  it.each(
-    [
-      { place: 'editable text', attribute: 'contenteditable', value: '' },
-      { place: 'an open dialog', attribute: 'role', value: 'dialog' },
-      { place: 'an open menu', attribute: 'role', value: 'menu' },
-    ],
-  )('should ignore a slash pressed inside $place', ({ attribute, value }) => {
-    expect(isSearchShortcut(pressOn(mountInside(attribute, value)))).toBe(
-      false,
-    );
+  it.each([
+    { place: 'editable text', attribute: 'contenteditable', value: '' },
+    { place: 'an open dialog', attribute: 'role', value: 'dialog' },
+    { place: 'an open menu', attribute: 'role', value: 'menu' },
+  ])('should ignore a slash pressed inside $place', ({ attribute, value }) => {
+    expect(isSearchShortcut(pressOn(mountInside(attribute, value)))).toBe(false);
   });
 });

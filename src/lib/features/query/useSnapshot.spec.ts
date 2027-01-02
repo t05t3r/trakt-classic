@@ -1,7 +1,4 @@
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import { listItemIdsQuery } from '#lib/requests/queries/lists/listItemIdsQuery.ts';
 import { ITEMS_URL } from '#mocks/data/users/ITEMS_URL.ts';
@@ -30,15 +27,10 @@ import { filter, firstValueFrom, map, type Observable } from 'rxjs';
 import { describe, expect, expectTypeOf, it, onTestFinished, vi } from 'vitest';
 import { useQueryClient } from './_internal/queryClientContext.ts';
 import { useInvalidator } from './useInvalidator.ts';
-import {
-  type SnapshotStatusOptions,
-  useSnapshot,
-  useSnapshotStatus,
-} from './useSnapshot.ts';
+import { type SnapshotStatusOptions, useSnapshot, useSnapshotStatus } from './useSnapshot.ts';
 
 const ACTION = InvalidateAction.ListedIn(LIST_ID);
-const QUERY_KEY = listItemIdsQuery({ list: LIST_REF })
-  .queryKey;
+const QUERY_KEY = listItemIdsQuery({ list: LIST_REF }).queryKey;
 
 function serveOnePage(ids: ReadonlyArray<number>) {
   servePaged({ url: ITEMS_URL, body: ids.map((id) => movieListItem(id)) });
@@ -47,7 +39,7 @@ function serveOnePage(ids: ReadonlyArray<number>) {
 // The second page waits for the spec, so a read can be taken while it loads.
 function serveGrownList() {
   const held = holdResponse(() =>
-    pagedResponse({ body: [movieListItem(482)], page: 2, pageCount: 2 })
+    pagedResponse({ body: [movieListItem(482)], page: 2, pageCount: 2 }),
   );
   serveTwoPages({
     url: ITEMS_URL,
@@ -63,21 +55,13 @@ function snapshotStore(whileUnsettled: 'hold' | 'unknown' = 'hold') {
     ...useInvalidator(),
     client: useQueryClient(),
     waitForUnobserved: useWaitForUnobserved(),
-    first: useSnapshot(
-      listItemIdsQuery({ list: LIST_REF }),
-      { select: idsOf, whileUnsettled },
-    ),
-    second: useSnapshot(
-      listItemIdsQuery({ list: LIST_REF }),
-      { select: idsOf, whileUnsettled },
-    ),
+    first: useSnapshot(listItemIdsQuery({ list: LIST_REF }), { select: idsOf, whileUnsettled }),
+    second: useSnapshot(listItemIdsQuery({ list: LIST_REF }), { select: idsOf, whileUnsettled }),
   }));
 }
 
 function readGrown(snapshot: Observable<ReadonlyArray<number> | undefined>) {
-  return firstValueFrom(
-    snapshot.pipe(filter((ids) => ids?.length === 2)),
-  );
+  return firstValueFrom(snapshot.pipe(filter((ids) => ids?.length === 2)));
 }
 
 describe('useSnapshot', () => {
@@ -163,9 +147,7 @@ describe('useSnapshot', () => {
     serveOnePage([483]);
     await client.resetQueries({ queryKey: QUERY_KEY });
 
-    await vi.waitFor(() =>
-      expect(reads).toEqual([undefined, [481], [482], undefined, [483]])
-    );
+    await vi.waitFor(() => expect(reads).toEqual([undefined, [481], [482], undefined, [483]]));
   });
 
   describe('when asked for unknown while unsettled', () => {
@@ -207,20 +189,18 @@ function statusStore(select = idsOf) {
   return renderStore(() => ({
     ...useInvalidator(),
     waitForQueriesIdle: useWaitForQueriesIdle(),
-    status: useSnapshotStatus(
-      listItemIdsQuery({ list: LIST_REF }),
-      { select, isEmpty: (ids) => ids.length === 0 },
-    ),
-    second: useSnapshotStatus(
-      listItemIdsQuery({ list: LIST_REF }),
-      { select, isEmpty: (ids) => ids.length === 0 },
-    ),
+    status: useSnapshotStatus(listItemIdsQuery({ list: LIST_REF }), {
+      select,
+      isEmpty: (ids) => ids.length === 0,
+    }),
+    second: useSnapshotStatus(listItemIdsQuery({ list: LIST_REF }), {
+      select,
+      isEmpty: (ids) => ids.length === 0,
+    }),
   }));
 }
 
-function serveFailedNextPage(
-  second: () => Response | Promise<Response> = notFound,
-) {
+function serveFailedNextPage(second: () => Response | Promise<Response> = notFound) {
   serveTwoPages({ url: ITEMS_URL, first: [movieListItem(481)], second });
 }
 
@@ -240,9 +220,7 @@ function kindsAll(status: Observable<IdsStatus>) {
 
 function nextOfLength(status: Observable<IdsStatus>, length: number) {
   return firstValueFrom(
-    status.pipe(
-      filter((read) => read.kind === 'ready' && read.data.length === length),
-    ),
+    status.pipe(filter((read) => read.kind === 'ready' && read.data.length === length)),
   );
 }
 
@@ -276,10 +254,7 @@ describe('useSnapshotStatus', () => {
   describe('with no isEmpty', () => {
     function neverEmptyStore() {
       return renderStore(() => ({
-        status: useSnapshotStatus(
-          listItemIdsQuery({ list: LIST_REF }),
-          { select: idsOf },
-        ),
+        status: useSnapshotStatus(listItemIdsQuery({ list: LIST_REF }), { select: idsOf }),
       }));
     }
 
@@ -299,23 +274,17 @@ describe('useSnapshotStatus', () => {
       serveOnePage([]);
       const { status } = await neverEmptyStore();
 
-      expectTypeOf(status).toEqualTypeOf<
-        Observable<NeverEmptyStatus<ReadonlyArray<number>>>
-      >();
+      expectTypeOf(status).toEqualTypeOf<Observable<NeverEmptyStatus<ReadonlyArray<number>>>>();
     });
   });
 
   it('should type its status with an empty kind when its isEmpty may be undefined', async () => {
     serveOnePage([]);
-    const snapshot: SnapshotStatusOptions<
-      { id: number },
-      ReadonlyArray<number>
-    > = { select: idsOf };
+    const snapshot: SnapshotStatusOptions<{ id: number }, ReadonlyArray<number>> = {
+      select: idsOf,
+    };
     const { status } = await renderStore(() => ({
-      status: useSnapshotStatus(
-        listItemIdsQuery({ list: LIST_REF }),
-        snapshot,
-      ),
+      status: useSnapshotStatus(listItemIdsQuery({ list: LIST_REF }), snapshot),
     }));
 
     expectTypeOf(status).toEqualTypeOf<Observable<IdsStatus>>();
@@ -357,15 +326,11 @@ describe('useSnapshotStatus', () => {
       const landed = await nextOfLength(status, 2);
 
       expect(failedKinds.at(0)).toBe('loading');
-      expect(failedKinds.filter((kind) => kind !== 'loading')).toEqual([
-        'error',
-      ]);
+      expect(failedKinds.filter((kind) => kind !== 'loading')).toEqual(['error']);
       expect(failedKinds.at(-1)).toBe('error');
       expect(retryKinds).not.toHaveLength(0);
       expect(retryKinds.filter((kind) => kind !== 'loading')).toEqual([]);
-      expect(kinds.slice(failedKinds.length + retryKinds.length)).toEqual([
-        'ready',
-      ]);
+      expect(kinds.slice(failedKinds.length + retryKinds.length)).toEqual(['ready']);
       expect(landed).toEqual({ kind: 'ready', data: [481, 482] });
     });
 
@@ -408,9 +373,7 @@ describe('useSnapshotStatus', () => {
       const retryReads = reads.slice(failedReads);
 
       expect(retryReads.slice(0, -1)).not.toHaveLength(0);
-      expect(
-        retryReads.slice(0, -1).filter(({ kind }) => kind !== 'loading'),
-      ).toEqual([]);
+      expect(retryReads.slice(0, -1).filter(({ kind }) => kind !== 'loading')).toEqual([]);
       expect(retryReads.at(-1)).toEqual({
         kind: 'error',
         retry: expect.any(Function),
@@ -422,24 +385,21 @@ describe('useSnapshotStatus', () => {
   it.each([
     { name: 'fails', answer: notFound },
     { name: 'is rate-limited', answer: rateLimited() },
-  ])(
-    'should keep reading ready when a refetch after a settled read $name',
-    async ({ answer }) => {
-      serveOnePage([481]);
-      const { invalidate, waitForQueriesIdle, status } = await statusStore();
-      const reads = collectStates(status);
-      const kinds = kindsOf(status);
-      await nextOf(status, 'ready');
-      const requests = failItems(answer);
+  ])('should keep reading ready when a refetch after a settled read $name', async ({ answer }) => {
+    serveOnePage([481]);
+    const { invalidate, waitForQueriesIdle, status } = await statusStore();
+    const reads = collectStates(status);
+    const kinds = kindsOf(status);
+    await nextOf(status, 'ready');
+    const requests = failItems(answer);
 
-      await invalidate(ACTION);
-      await waitForQueriesIdle({ queryKey: QUERY_KEY });
+    await invalidate(ACTION);
+    await waitForQueriesIdle({ queryKey: QUERY_KEY });
 
-      expect(requests).toHaveLength(1);
-      expect(reads.at(-1)).toEqual({ kind: 'ready', data: [481] });
-      expect(kinds).toEqual(['loading', 'ready']);
-    },
-  );
+    expect(requests).toHaveLength(1);
+    expect(reads.at(-1)).toEqual({ kind: 'ready', data: [481] });
+    expect(kinds).toEqual(['loading', 'ready']);
+  });
 
   it('should read loading, then a rate-limited error, for a rate-limited first page', async () => {
     const requests = failItems(rateLimited());
@@ -460,9 +420,7 @@ describe('useSnapshotStatus', () => {
   it('should select once for the same entries however often the status changes', async () => {
     serveOnePage([481]);
     const select = vi.fn(idsOf);
-    const { invalidate, waitForQueriesIdle, status } = await statusStore(
-      select,
-    );
+    const { invalidate, waitForQueriesIdle, status } = await statusStore(select);
     const reads = collectStates(status);
     await nextOf(status, 'ready');
 

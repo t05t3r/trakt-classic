@@ -73,9 +73,7 @@ describe('activityHistoryQuery', () => {
       body: ActivityHistoryResponseMock,
     });
     const read = () =>
-      readFetchedEntries(
-        activityHistoryQuery({ slug: 'me', limit: 10, seasonId }),
-      );
+      readFetchedEntries(activityHistoryQuery({ slug: 'me', limit: 10, seasonId }));
 
     const requests = await captureRequests(
       async () => expect(await read()).toEqual(ActivityHistoryMappedMock),
@@ -86,8 +84,6 @@ describe('activityHistoryQuery', () => {
   });
 
   it('should keep its data fresh for 15 minutes', () => {
-    expect(activityHistoryQuery({ slug: 'me', limit: 10 }).staleTime).toBe(
-      time.minutes(15),
-    );
+    expect(activityHistoryQuery({ slug: 'me', limit: 10 }).staleTime).toBe(time.minutes(15));
   });
 });

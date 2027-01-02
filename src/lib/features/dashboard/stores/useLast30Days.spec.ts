@@ -19,12 +19,10 @@ import { renderStore } from '#test/beds/store/renderStore.ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLast30Days } from './useLast30Days.ts';
 
-const HISTORY_QUERY_ID = activityHistoryQuery({ slug: 'me', limit: 1 })
-  .queryKey.at(0);
+const HISTORY_QUERY_ID = activityHistoryQuery({ slug: 'me', limit: 1 }).queryKey.at(0);
 
 function serveHistory(
-  answer: () => Response = () =>
-    pagedResponse({ body: ActivityHistoryResponseMock }),
+  answer: () => Response = () => pagedResponse({ body: ActivityHistoryResponseMock }),
 ) {
   return recordSearches(HISTORY_URL, answer);
 }
@@ -53,8 +51,7 @@ describe('store: useLast30Days', () => {
     const ready = await nextOf(status, 'ready');
 
     expect(ready.data.days).toHaveLength(30);
-    expect(ready.data.days.at(0)?.date)
-      .toEqual(new Date('2025-01-03T00:00:00.000Z'));
+    expect(ready.data.days.at(0)?.date).toEqual(new Date('2025-01-03T00:00:00.000Z'));
     expect(ready.data.days.at(28)).toEqual({
       key: '2025-01-31',
       date: new Date('2025-01-31T00:00:00.000Z'),
@@ -67,13 +64,12 @@ describe('store: useLast30Days', () => {
       episodes: { distinct: 1, plays: 1 },
       movies: { distinct: 1, plays: 1 },
     });
-    expect(ready.data.genres.map(({ slug, share }) => ({ slug, share })))
-      .toEqual([
-        { slug: 'drama', share: 0.25 },
-        { slug: 'horror', share: 0.25 },
-        { slug: 'science-fiction', share: 0.25 },
-        { slug: 'thriller', share: 0.25 },
-      ]);
+    expect(ready.data.genres.map(({ slug, share }) => ({ slug, share }))).toEqual([
+      { slug: 'drama', share: 0.25 },
+      { slug: 'horror', share: 0.25 },
+      { slug: 'science-fiction', share: 0.25 },
+      { slug: 'thriller', share: 0.25 },
+    ]);
   });
 
   it('should carry the clock read that set the window', async () => {
@@ -90,11 +86,13 @@ describe('store: useLast30Days', () => {
 
     await nextOf(status, 'ready');
 
-    expect(searches.map((search) => ({
-      startAt: search.get('start_at'),
-      endAt: search.get('end_at'),
-      limit: search.get('limit'),
-    }))).toEqual([
+    expect(
+      searches.map((search) => ({
+        startAt: search.get('start_at'),
+        endAt: search.get('end_at'),
+        limit: search.get('limit'),
+      })),
+    ).toEqual([
       {
         startAt: '2025-01-03T00:00:00.000Z',
         endAt: null,
@@ -111,10 +109,8 @@ describe('store: useLast30Days', () => {
 
     const ready = await nextOf(status, 'ready');
 
-    expect(searches.map((search) => search.get('start_at')))
-      .toEqual(['2025-01-03T15:00:00.000Z']);
-    expect(ready.data.days.at(0)?.date)
-      .toEqual(new Date('2025-01-03T15:00:00.000Z'));
+    expect(searches.map((search) => search.get('start_at'))).toEqual(['2025-01-03T15:00:00.000Z']);
+    expect(ready.data.days.at(0)?.date).toEqual(new Date('2025-01-03T15:00:00.000Z'));
   });
 
   it('should read empty when the window holds no play', async () => {
@@ -130,14 +126,16 @@ describe('store: useLast30Days', () => {
   it("should read empty when the window's plays sum to no minutes", async () => {
     serveHistory(() =>
       pagedResponse({
-        body: [{
-          id: 1,
-          watched_at: '2025-01-31T23:12:41.000Z',
-          action: 'watch',
-          type: 'movie',
-          movie: { ...MovieHereticResponseMock, runtime: 0 },
-        }],
-      })
+        body: [
+          {
+            id: 1,
+            watched_at: '2025-01-31T23:12:41.000Z',
+            action: 'watch',
+            type: 'movie',
+            movie: { ...MovieHereticResponseMock, runtime: 0 },
+          },
+        ],
+      }),
     );
     const { status } = await readLast30Days();
     const kinds = kindsOf(status);

@@ -51,14 +51,11 @@ describe('SortValue', () => {
     expect(screen.getByText('80%')).toBeInTheDocument();
   });
 
-  it.each(['released', 'runtime'] as const)(
-    'should render a %s value as static text',
-    (sortBy) => {
-      renderValue(MOVIE, sortBy);
+  it.each(['released', 'runtime'] as const)('should render a %s value as static text', (sortBy) => {
+    renderValue(MOVIE, sortBy);
 
-      expect(screen.queryByRole('button')).toBeNull();
-    },
-  );
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 
   it('should render nothing without a value', () => {
     const { container } = renderComponent(SortValue, {

@@ -1,2 +1,1 @@
-export const COLLABORATIONS_URL =
-  'http://localhost/users/me/lists/collaborations';
+export const COLLABORATIONS_URL = 'http://localhost/users/me/lists/collaborations';

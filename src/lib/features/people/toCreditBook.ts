@@ -1,7 +1,4 @@
-import type {
-  PersonCredit,
-  PersonCredits,
-} from '#lib/requests/models/PersonCredits.ts';
+import type { PersonCredit, PersonCredits } from '#lib/requests/models/PersonCredits.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { ACTING, mergeDepartments, toDepartment } from './departments.ts';
 
@@ -29,15 +26,14 @@ function joinCrews(
   shows: PersonCredits['crew'],
 ): PersonCredits['crew'] {
   return Object.fromEntries(
-    Object.keys({ ...movies, ...shows }).map((
+    Object.keys({ ...movies, ...shows }).map((name) => [
       name,
-    ) => [name, [...(movies[name] ?? []), ...(shows[name] ?? [])]]),
+      [...(movies[name] ?? []), ...(shows[name] ?? [])],
+    ]),
   );
 }
 
-export function toCreditBook(
-  { movies, shows, department }: CreditBookParams,
-): CreditBook {
+export function toCreditBook({ movies, shows, department }: CreditBookParams): CreditBook {
   const cast = [...movies.cast, ...shows.cast];
   const byRank = [
     ...(isEmpty(cast) ? [] : [{ name: ACTING, members: cast }]),

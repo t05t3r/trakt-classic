@@ -1,14 +1,9 @@
 import type { Session } from '#lib/features/auth/models/Session.ts';
-import {
-  type MockRequestEvent,
-  mockRequestEvent,
-} from '#test/beds/request/mockRequestEvent.ts';
+import { type MockRequestEvent, mockRequestEvent } from '#test/beds/request/mockRequestEvent.ts';
 import { describe, expect, it } from 'vitest';
 import { load } from './+layout.server.ts';
 
-type LoadEvent =
-  & Parameters<typeof load>[0]
-  & Pick<MockRequestEvent, 'trackedUrlReads'>;
+type LoadEvent = Parameters<typeof load>[0] & Pick<MockRequestEvent, 'trackedUrlReads'>;
 
 type LoadOptions = {
   isDataRequest: boolean;
@@ -17,10 +12,7 @@ type LoadOptions = {
 
 const AUTH = { access: 'access', refresh: 'refresh', expiresAt: 1 };
 
-const eventFor = (
-  path: string,
-  { isDataRequest, auth = null }: LoadOptions,
-) => {
+const eventFor = (path: string, { isDataRequest, auth = null }: LoadOptions) => {
   const event = mockRequestEvent({
     url: `http://localhost${path}`,
     locals: { auth, sessionEnded: false },
@@ -28,8 +20,7 @@ const eventFor = (
   return { ...event, isDataRequest } as unknown as LoadEvent;
 };
 
-const loadWith = (path: string, options: LoadOptions) =>
-  load(eventFor(path, options));
+const loadWith = (path: string, options: LoadOptions) => load(eventFor(path, options));
 
 describe('load: app layout', () => {
   describe('for a data request', () => {
@@ -43,9 +34,7 @@ describe('load: app layout', () => {
     });
 
     it('should keep the search in the return path', () => {
-      expect(() =>
-        loadWith('/shows/silo?actors=guest', { isDataRequest: true })
-      ).toThrow(
+      expect(() => loadWith('/shows/silo?actors=guest', { isDataRequest: true })).toThrow(
         expect.objectContaining({
           status: 307,
           location: '/?returnTo=%2Fshows%2Fsilo%3Factors%3Dguest',
@@ -65,10 +54,9 @@ describe('load: app layout', () => {
     });
 
     it("should pass the Session's token to the browser", () => {
-      expect(loadWith('/dashboard', { isDataRequest: true, auth: AUTH }))
-        .toEqual({
-          auth: { token: 'access', isAuthorized: true },
-        });
+      expect(loadWith('/dashboard', { isDataRequest: true, auth: AUTH })).toEqual({
+        auth: { token: 'access', isAuthorized: true },
+      });
     });
   });
 
@@ -89,9 +77,7 @@ describe('load: app layout', () => {
     it('should redirect a missing Session before setting any header', () => {
       const event = eventFor('/dashboard', { isDataRequest: false });
 
-      expect(() => load(event)).toThrow(
-        expect.objectContaining({ status: 307 }),
-      );
+      expect(() => load(event)).toThrow(expect.objectContaining({ status: 307 }));
       expect(event.setHeaders).not.toHaveBeenCalled();
     });
   });

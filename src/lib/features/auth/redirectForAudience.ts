@@ -16,23 +16,22 @@ type PublicAudienceParams = {
   returnTo: string;
 };
 
-type RedirectForAudienceParams =
-  | AuthenticatedAudienceParams
-  | PublicAudienceParams;
+type RedirectForAudienceParams = AuthenticatedAudienceParams | PublicAudienceParams;
 
 const AUTH_ROUTE_PREFIX = '/auth/';
 
 // The Login Page would loop back here, and the auth routes restart or end sign-in.
 function signedInTarget(returnTo: string) {
   const pathname = returnTo.split('?').at(0) ?? '';
-  const isSignInRoute = pathname === UrlBuilder.landing() ||
-    pathname.startsWith(AUTH_ROUTE_PREFIX);
+  const isSignInRoute = pathname === UrlBuilder.landing() || pathname.startsWith(AUTH_ROUTE_PREFIX);
   return isSignInRoute ? UrlBuilder.dashboard() : returnTo;
 }
 
-function redirectMissingSession(
-  { session, sessionEnded, pathAndSearch }: AuthenticatedAudienceParams,
-) {
+function redirectMissingSession({
+  session,
+  sessionEnded,
+  pathAndSearch,
+}: AuthenticatedAudienceParams) {
   if (hasAuthSession(session)) return;
 
   redirect(

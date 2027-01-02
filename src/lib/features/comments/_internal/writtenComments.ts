@@ -7,9 +7,7 @@ type Comments = ReadonlyArray<MediaComment>;
 
 type Written = Readonly<{
   // The newest first, each with the moment it was known to be on Trakt.
-  posts: ReadonlyArray<
-    Readonly<{ path: string; comment: MediaComment; knownAt: number }>
-  >;
+  posts: ReadonlyArray<Readonly<{ path: string; comment: MediaComment; knownAt: number }>>;
   replies: ReadonlyArray<Readonly<{ parentId: number; comment: MediaComment }>>;
   edits: ReadonlyMap<number, MediaComment>;
 }>;
@@ -48,10 +46,7 @@ function addEdit(comment: MediaComment): void {
   written.next({ ...written.value, edits });
 }
 
-async function whileEditSends<T>(
-  id: number,
-  send: () => Promise<T>,
-): Promise<T> {
+async function whileEditSends<T>(id: number, send: () => Promise<T>): Promise<T> {
   sendingEdits.next(new Set(sendingEdits.value).add(id));
   try {
     return await send();
@@ -79,9 +74,7 @@ function overReplies$(id: number): Observable<WrittenOverRead> {
   return written.pipe(
     map(({ replies }) => () => ({
       first: [],
-      last: replies
-        .filter(({ parentId }) => parentId === id)
-        .map(({ comment }) => comment),
+      last: replies.filter(({ parentId }) => parentId === id).map(({ comment }) => comment),
     })),
   );
 }
@@ -95,8 +88,13 @@ function toLatest(read: MediaComment, edit: MediaComment | undefined) {
   return { ...edit, replyCount, reactions, user };
 }
 
-const latestOf$: Observable<(read: MediaComment) => MediaComment> = written
-  .pipe(map(({ edits }) => (read) => toLatest(read, edits.get(read.id))));
+const latestOf$: Observable<(read: MediaComment) => MediaComment> = written.pipe(
+  map(
+    ({ edits }) =>
+      (read) =>
+        toLatest(read, edits.get(read.id)),
+  ),
+);
 
 const isEditSending$: Observable<(id: number) => boolean> = sendingEdits.pipe(
   map((ids) => (id) => ids.has(id)),

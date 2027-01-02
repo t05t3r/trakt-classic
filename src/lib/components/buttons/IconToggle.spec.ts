@@ -17,10 +17,7 @@ describe('component: IconToggle', () => {
       },
     });
 
-    expect(screen.getByRole('button', { name: 'Direction' })).toHaveAttribute(
-      'type',
-      'button',
-    );
+    expect(screen.getByRole('button', { name: 'Direction' })).toHaveAttribute('type', 'button');
   });
 
   it('should show its label in a tooltip on a hover', async () => {
@@ -37,28 +34,25 @@ describe('component: IconToggle', () => {
 
     await userEvent.hover(toggle);
 
-    await waitFor(() =>
-      expect(toggle).toHaveAccessibleDescription('Direction')
-    );
+    await waitFor(() => expect(toggle).toHaveAccessibleDescription('Direction'));
     expect(toggle).not.toHaveAttribute('title');
   });
 
-  it.each([true, false])(
-    'should report a pressed state of %s',
-    (pressed) => {
-      render(IconToggle, {
-        props: {
-          label: 'Direction',
-          pressed,
-          onToggle: vi.fn(),
-          children: glyphSnippet,
-        },
-      });
+  it.each([true, false])('should report a pressed state of %s', (pressed) => {
+    render(IconToggle, {
+      props: {
+        label: 'Direction',
+        pressed,
+        onToggle: vi.fn(),
+        children: glyphSnippet,
+      },
+    });
 
-      expect(screen.getByRole('button', { name: 'Direction' }))
-        .toHaveAttribute('aria-pressed', String(pressed));
-    },
-  );
+    expect(screen.getByRole('button', { name: 'Direction' })).toHaveAttribute(
+      'aria-pressed',
+      String(pressed),
+    );
+  });
 
   it('should call onToggle on a click', async () => {
     const onToggle = vi.fn();

@@ -18,11 +18,7 @@
   const isByYear = $derived(sortBy === 'released');
   const years = $derived(isByYear ? toYearGroups(credits) : []);
   const ends = $derived(
-    toStepEnds(
-      isByYear
-        ? years.map(({ end }) => end)
-        : credits.map((_, index) => index + 1),
-    ),
+    toStepEnds(isByYear ? years.map(({ end }) => end) : credits.map((_, index) => index + 1)),
   );
 
   const reveal = createStepReveal(() => ends);

@@ -25,14 +25,12 @@ describe(NAME, () => {
     expect(readHint(button())).toBeUndefined();
   });
 
-  it.each(
-    [
-      { glyphColor: undefined, drawn: 'count' },
-      { glyphColor: 'count', drawn: 'count' },
-      { glyphColor: 'help', drawn: 'help' },
-      { glyphColor: 'tertiary', drawn: 'tertiary' },
-    ] as const,
-  )(
+  it.each([
+    { glyphColor: undefined, drawn: 'count' },
+    { glyphColor: 'count', drawn: 'count' },
+    { glyphColor: 'help', drawn: 'help' },
+    { glyphColor: 'tertiary', drawn: 'tertiary' },
+  ] as const)(
     'should draw its glyph before its text, hidden from assistive technology, in the $drawn colour given $glyphColor',
     ({ glyphColor, drawn }) => {
       render(BorderedButton, {
@@ -68,9 +66,7 @@ describe(NAME, () => {
       });
 
       expect(button()).toHaveTextContent(/^React$/);
-      expect(button().classList.contains('is-label-hidden-on-phone')).toBe(
-        isMarked,
-      );
+      expect(button().classList.contains('is-label-hidden-on-phone')).toBe(isMarked);
     },
   );
 
@@ -89,9 +85,7 @@ describe(NAME, () => {
         props: { label: 'replies', figure: '2', blocked: 'Replies are off.' },
       });
 
-      expect(screen.getByRole('button')).toHaveAccessibleName(
-        '2 replies, Replies are off.',
-      );
+      expect(screen.getByRole('button')).toHaveAccessibleName('2 replies, Replies are off.');
     });
 
     it('should mark its text alone as hidden on a phone', () => {
@@ -104,8 +98,9 @@ describe(NAME, () => {
         },
       });
 
-      expect(screen.getByRole('button', { name: '2 replies' }))
-        .toHaveClass('is-label-hidden-on-phone');
+      expect(screen.getByRole('button', { name: '2 replies' })).toHaveClass(
+        'is-label-hidden-on-phone',
+      );
       expect(screen.getByText('replies')).toHaveClass('bordered-button-label');
       expect(screen.getByText('2')).toHaveClass('bordered-button-figure');
     });
@@ -116,8 +111,7 @@ describe(NAME, () => {
       props: { label: 'Like', accessibleName: 'Your reaction: Like' },
     });
 
-    expect(screen.getByRole('button', { name: 'Your reaction: Like' }))
-      .toHaveTextContent(/^Like$/);
+    expect(screen.getByRole('button', { name: 'Your reaction: Like' })).toHaveTextContent(/^Like$/);
   });
 
   it('should keep its own name while blocked, before the reason', () => {
@@ -135,13 +129,11 @@ describe(NAME, () => {
   });
 
   // The colours are CSS keyed on this attribute.
-  it.each(
-    [
-      { look: undefined, drawn: null },
-      { look: 'own', drawn: 'own' },
-      { look: 'spoiler', drawn: 'spoiler' },
-    ] as const,
-  )('should mark the look $look as $drawn', ({ look, drawn }) => {
+  it.each([
+    { look: undefined, drawn: null },
+    { look: 'own', drawn: 'own' },
+    { look: 'spoiler', drawn: 'spoiler' },
+  ] as const)('should mark the look $look as $drawn', ({ look, drawn }) => {
     render(BorderedButton, { props: { label: 'React', look } });
 
     expect(button().getAttribute('data-look')).toBe(drawn);

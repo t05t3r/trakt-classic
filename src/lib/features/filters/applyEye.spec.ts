@@ -9,14 +9,13 @@ import { applyEye } from './applyEye.ts';
 
 const THINGS = ['Beta', 'Gamma', 'Alpha'];
 
-const readyOf = <T>(data: ReadonlyArray<T>) =>
-  ({ kind: 'ready', data }) as const;
+const readyOf = <T>(data: ReadonlyArray<T>) => ({ kind: 'ready', data }) as const;
 
 // Matches Beta and Alpha.
 const judgeOf = (mode: EyeMode | null) =>
   ({
     kind: 'ready',
-    data: (thing: string) => thing === 'Gamma' ? null : mode,
+    data: (thing: string) => (thing === 'Gamma' ? null : mode),
   }) as const;
 
 describe('applyEye', () => {
@@ -49,8 +48,10 @@ describe('applyEye', () => {
       rows: [{ item: 'Gamma', isFaded: false }],
     },
   ])('should $name', ({ mode, rows }) => {
-    expect(applyEye({ status: readyOf(THINGS), judge: judgeOf(mode) }))
-      .toEqual({ status: readyOf(rows), isEmptiedByHide: false });
+    expect(applyEye({ status: readyOf(THINGS), judge: judgeOf(mode) })).toEqual({
+      status: readyOf(rows),
+      isEmptiedByHide: false,
+    });
   });
 
   it('should keep a list that hide empties ready, and record it', () => {
@@ -63,19 +64,21 @@ describe('applyEye', () => {
   });
 
   it('should not blame hide for a list that holds nothing', () => {
-    expect(applyEye({ status: readyOf([]), judge: judgeOf('hide') }))
-      .toEqual({ status: readyOf([]), isEmptiedByHide: false });
+    expect(applyEye({ status: readyOf([]), judge: judgeOf('hide') })).toEqual({
+      status: readyOf([]),
+      isEmptiedByHide: false,
+    });
   });
 
-  it.each<SectionStatus<ReadonlyArray<string>>>([
-    LOADING_STATUS,
-    EMPTY_STATUS,
-  ])('should read a status of kind $kind as it is', (status) => {
-    const eyed = applyEye({ status, judge: judgeOf('hide') });
+  it.each<SectionStatus<ReadonlyArray<string>>>([LOADING_STATUS, EMPTY_STATUS])(
+    'should read a status of kind $kind as it is',
+    (status) => {
+      const eyed = applyEye({ status, judge: judgeOf('hide') });
 
-    expect(eyed.status).toBe(status);
-    expect(eyed.isEmptiedByHide).toBe(false);
-  });
+      expect(eyed.status).toBe(status);
+      expect(eyed.isEmptiedByHide).toBe(false);
+    },
+  );
 
   it('should read loading while the judge loads', () => {
     const eyed = applyEye({ status: readyOf(THINGS), judge: LOADING_STATUS });
@@ -134,12 +137,8 @@ describe('applyEye', () => {
       const retryJudge = vi.fn();
 
       const { status, isEmptiedByHide } = applyEye({
-        status: isListFailed
-          ? { kind: 'error', retry: retryList }
-          : readyOf(THINGS),
-        judge: isJudgeFailed
-          ? { kind: 'error', retry: retryJudge }
-          : judgeOf('hide'),
+        status: isListFailed ? { kind: 'error', retry: retryList } : readyOf(THINGS),
+        judge: isJudgeFailed ? { kind: 'error', retry: retryJudge } : judgeOf('hide'),
       });
       if (status.kind === 'error') status.retry();
 

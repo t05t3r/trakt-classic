@@ -12,13 +12,9 @@ export type RecentLink = SearchLink & {
   removeLabel: string;
 };
 
-export function toRecentLink(
-  { term, type }: RecentSearch,
-  url: ReadonlyURL,
-): RecentLink {
-  const detail = type === 'media'
-    ? undefined
-    : m.text_search_recent_type({ type: SEARCH_TYPE_LABELS[type]() });
+export function toRecentLink({ term, type }: RecentSearch, url: ReadonlyURL): RecentLink {
+  const detail =
+    type === 'media' ? undefined : m.text_search_recent_type({ type: SEARCH_TYPE_LABELS[type]() });
 
   return {
     ...toSearchLink({ type, query: term, url }),

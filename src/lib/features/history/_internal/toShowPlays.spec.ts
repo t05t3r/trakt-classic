@@ -10,10 +10,7 @@ import { toShowPlays } from './toShowPlays.ts';
 const LATEST = new Date(LATEST_WATCHED_AT);
 const EARLIER = new Date('2025-01-30T20:00:00.000Z');
 
-function rowOf(
-  show: ShowEntry,
-  lastWatchedAt: Date | null,
-): WatchedShowProgress {
+function rowOf(show: ShowEntry, lastWatchedAt: Date | null): WatchedShowProgress {
   return { ...DEVS_WATCHED_PROGRESS, show, lastWatchedAt };
 }
 
@@ -50,10 +47,7 @@ describe('toShowPlays', () => {
   });
 
   it('should drop a show with no date, since it has no Play', () => {
-    const plays = toShowPlays([
-      rowOf(ShowDevsMappedMock, null),
-      rowOf(ShowSiloMappedMock, LATEST),
-    ]);
+    const plays = toShowPlays([rowOf(ShowDevsMappedMock, null), rowOf(ShowSiloMappedMock, LATEST)]);
 
     expect(plays.map(({ show }) => show)).toEqual([ShowSiloMappedMock]);
   });

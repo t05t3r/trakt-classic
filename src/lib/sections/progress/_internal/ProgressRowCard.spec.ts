@@ -16,17 +16,14 @@ import ProgressRowCard from './ProgressRowCard.svelte';
 type ProgressRowCardProps = ComponentProps<typeof ProgressRowCard>;
 
 async function renderCard(props: Partial<ProgressRowCardProps> = {}) {
-  const { container, userLoaded, rerender } = renderComponent(
-    ProgressRowCard,
-    {
-      props: {
-        show: ShowSiloMappedMock,
-        nextEpisode: ShowSiloLastEpisodeMappedMock,
-        isComplete: false,
-        ...props,
-      },
+  const { container, userLoaded, rerender } = renderComponent(ProgressRowCard, {
+    props: {
+      show: ShowSiloMappedMock,
+      nextEpisode: ShowSiloLastEpisodeMappedMock,
+      isComplete: false,
+      ...props,
     },
-  );
+  });
   await userLoaded;
   const cardNow = () => fanartCardOf(container);
 
@@ -46,8 +43,7 @@ describe('component: ProgressRowCard', () => {
       const { card } = await renderCard();
 
       expect(card).toHaveAttribute('data-type', 'episode');
-      expect(within(card).getByRole('heading', { level: 3 }))
-        .toHaveTextContent('1x10 Outside');
+      expect(within(card).getByRole('heading', { level: 3 })).toHaveTextContent('1x10 Outside');
       expect(showLineOf(card)).toHaveTextContent('Silo');
       expect(card).toHaveAttribute('data-show-line', 'phone');
     });
@@ -57,26 +53,20 @@ describe('component: ProgressRowCard', () => {
 
       expect(card.querySelector('.trakt-art-corner-tag')).toBeNull();
       expect(card.querySelectorAll('.trakt-episode-type-tag')).toHaveLength(1);
-      expect(captionLine(card).querySelectorAll('.trakt-episode-type-tag'))
-        .toHaveLength(1);
+      expect(captionLine(card).querySelectorAll('.trakt-episode-type-tag')).toHaveLength(1);
       expect(captionTags(card)).toEqual(['Season Finale', '30 Jun 2023 01:00']);
     });
 
-    it.each(
-      [
-        { type: 'series_premiere', tag: 'Series Premiere' },
-        { type: 'season_premiere', tag: 'Season Premiere' },
-      ] as const,
-    )(
-      'should tag a $type as "$tag", before its air time',
-      async ({ type, tag }) => {
-        const { card } = await renderCard({
-          nextEpisode: { ...SILO_FIRST_EPISODE, type },
-        });
+    it.each([
+      { type: 'series_premiere', tag: 'Series Premiere' },
+      { type: 'season_premiere', tag: 'Season Premiere' },
+    ] as const)('should tag a $type as "$tag", before its air time', async ({ type, tag }) => {
+      const { card } = await renderCard({
+        nextEpisode: { ...SILO_FIRST_EPISODE, type },
+      });
 
-        expect(captionTags(card)).toEqual([tag, '5 May 2023 01:00']);
-      },
-    );
+      expect(captionTags(card)).toEqual([tag, '5 May 2023 01:00']);
+    });
 
     it("should show the new episode's card once the next episode changes", async () => {
       const { rerender, cardNow } = await renderCard({
@@ -89,12 +79,12 @@ describe('component: ProgressRowCard', () => {
         isComplete: false,
       });
 
-      expect(within(cardNow()).getByRole('heading', { level: 3 }))
-        .toHaveTextContent('1x10 Outside');
+      expect(within(cardNow()).getByRole('heading', { level: 3 })).toHaveTextContent(
+        '1x10 Outside',
+      );
       expect(
         within(cardNow()).getByRole('img', { name: 'Silo 1x10 screenshot' }),
-      )
-        .toBeInTheDocument();
+      ).toBeInTheDocument();
     });
   });
 
@@ -112,14 +102,12 @@ describe('component: ProgressRowCard', () => {
       const { card } = await renderCard({ isComplete: true });
       await requestsLanded();
 
-      const strip = assertDefined(
-        card.querySelector<HTMLElement>('.trakt-quick-actions'),
-      );
+      const strip = assertDefined(card.querySelector<HTMLElement>('.trakt-quick-actions'));
       expect(strip).toHaveTextContent(/^Caught Up \d+%$/);
       expect(
-        within(strip).getAllByRole('button').map((button) =>
-          button.getAttribute('aria-label')
-        ),
+        within(strip)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
       ).toEqual([expect.stringMatching(/^\d+%, Change your rating$/)]);
     });
   });
@@ -132,29 +120,23 @@ describe('component: ProgressRowCard', () => {
       const title = within(card).getByRole('heading', { level: 3 });
       expect(title).toHaveTextContent('Silo 2023');
       expect(title.querySelector('a')).toHaveAttribute('href', '/shows/silo');
-      expect(within(card).getByRole('img', { name: '"Silo" fanart' }))
-        .toBeInTheDocument();
+      expect(within(card).getByRole('img', { name: '"Silo" fanart' })).toBeInTheDocument();
       expect(showLineOf(card)).toBeNull();
     });
 
-    it.each(
-      [
-        { status: 'ended', tag: 'Ended' },
-        { status: 'canceled', tag: 'Canceled' },
-        { status: 'returning series', tag: 'Returning' },
-        { status: 'in production', tag: 'Returning' },
-        { status: 'unknown', tag: 'Returning' },
-      ] as const,
-    )(
-      'should tag a show whose status is $status as "$tag"',
-      async ({ status, tag }) => {
-        const { card } = await renderCard({
-          show: { ...ShowSiloMappedMock, status },
-          nextEpisode: null,
-        });
+    it.each([
+      { status: 'ended', tag: 'Ended' },
+      { status: 'canceled', tag: 'Canceled' },
+      { status: 'returning series', tag: 'Returning' },
+      { status: 'in production', tag: 'Returning' },
+      { status: 'unknown', tag: 'Returning' },
+    ] as const)('should tag a show whose status is $status as "$tag"', async ({ status, tag }) => {
+      const { card } = await renderCard({
+        show: { ...ShowSiloMappedMock, status },
+        nextEpisode: null,
+      });
 
-        expect(captionTags(card)).toEqual([tag]);
-      },
-    );
+      expect(captionTags(card)).toEqual([tag]);
+    });
   });
 });

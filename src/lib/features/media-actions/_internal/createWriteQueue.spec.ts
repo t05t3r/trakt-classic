@@ -79,21 +79,19 @@ describe('createWriteQueue', () => {
   it('should resolve a task that records no response and resolves', async () => {
     const { queue } = setup();
 
-    await expect(queue.enqueue(() => Promise.resolve())).resolves
-      .toBeUndefined();
+    await expect(queue.enqueue(() => Promise.resolve())).resolves.toBeUndefined();
   });
 
-  it.each([200, 201, 204])(
-    'should resolve a task that records a %i',
-    async (status) => {
-      const { queue } = setup();
+  it.each([200, 201, 204])('should resolve a task that records a %i', async (status) => {
+    const { queue } = setup();
 
-      await expect(queue.enqueue(({ onResponse }) => {
+    await expect(
+      queue.enqueue(({ onResponse }) => {
         onResponse(new Response(null, { status }));
         return Promise.resolve();
-      })).resolves.toBeUndefined();
-    },
-  );
+      }),
+    ).resolves.toBeUndefined();
+  });
 
   describe('failures', () => {
     it.each([
@@ -107,9 +105,7 @@ describe('createWriteQueue', () => {
       async ({ answer, errorClass }) => {
         const { queue } = setup();
 
-        const error = await queue.enqueue(answering(answer).task).catch((
-          error,
-        ) => error);
+        const error = await queue.enqueue(answering(answer).task).catch((error) => error);
 
         expect(error).toBeInstanceOf(WriteError);
         expect(error).toMatchObject({ class: errorClass });
@@ -119,17 +115,21 @@ describe('createWriteQueue', () => {
     it('should give the status of the answer that failed the write', async () => {
       const { queue } = setup();
 
-      await expect(queue.enqueue(answering({ status: 409 }).task))
-        .rejects.toMatchObject({ class: 'failed', status: 409 });
+      await expect(queue.enqueue(answering({ status: 409 }).task)).rejects.toMatchObject({
+        class: 'failed',
+        status: 409,
+      });
     });
 
     it('should reject a task that records a 500 and resolves with class failed', async () => {
       const { queue } = setup();
 
-      await expect(queue.enqueue(({ onResponse }) => {
-        onResponse(new Response(null, { status: 500 }));
-        return Promise.resolve();
-      })).rejects.toMatchObject({ class: 'failed' });
+      await expect(
+        queue.enqueue(({ onResponse }) => {
+          onResponse(new Response(null, { status: 500 }));
+          return Promise.resolve();
+        }),
+      ).rejects.toMatchObject({ class: 'failed' });
     });
 
     it('should reject a task that records no response and rejects with class failed', async () => {
@@ -143,9 +143,11 @@ describe('createWriteQueue', () => {
     it('should reject a task that throws synchronously with class failed', async () => {
       const { queue } = setup();
 
-      const error = await queue.enqueue(() => {
-        throw new TypeError('network');
-      }).catch((error) => error);
+      const error = await queue
+        .enqueue(() => {
+          throw new TypeError('network');
+        })
+        .catch((error) => error);
 
       expect(error).toBeInstanceOf(WriteError);
       expect(error).toMatchObject({ class: 'failed' });
@@ -172,9 +174,7 @@ describe('createWriteQueue', () => {
         const { queue } = setup();
 
         await expect(
-          queue.enqueue(({ onResponse }) =>
-            throwingAfter({ status })(onResponse)
-          ),
+          queue.enqueue(({ onResponse }) => throwingAfter({ status })(onResponse)),
         ).rejects.toMatchObject({ class: errorClass });
       },
     );
@@ -183,9 +183,7 @@ describe('createWriteQueue', () => {
       const { queue } = setup();
 
       await expect(
-        queue.enqueue(({ onResponse }) =>
-          throwingAfter({ status: 201 })(onResponse)
-        ),
+        queue.enqueue(({ onResponse }) => throwingAfter({ status: 201 })(onResponse)),
       ).resolves.toBeUndefined();
     });
   });
@@ -199,26 +197,20 @@ describe('createWriteQueue', () => {
         headers: { 'Retry-After': 'Wed, 30 Sep 2026 10:00:00 GMT' },
         wait: 2000,
       },
-    ])(
-      'should retry a 429 once after $name',
-      async ({ headers, wait }) => {
-        const { queue } = setup();
-        const { task, calls } = answering(
-          { status: 429, headers },
-          { status: 201 },
-        );
+    ])('should retry a 429 once after $name', async ({ headers, wait }) => {
+      const { queue } = setup();
+      const { task, calls } = answering({ status: 429, headers }, { status: 201 });
 
-        const done = queue.enqueue(task).catch((error) => error);
-        await vi.advanceTimersByTimeAsync(wait - 1);
+      const done = queue.enqueue(task).catch((error) => error);
+      await vi.advanceTimersByTimeAsync(wait - 1);
 
-        expect(calls.count).toBe(1);
+      expect(calls.count).toBe(1);
 
-        await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(1);
 
-        expect(calls.count).toBe(2);
-        expect(await done).toBeUndefined();
-      },
-    );
+      expect(calls.count).toBe(2);
+      expect(await done).toBeUndefined();
+    });
 
     it('should retry a 429 once after a Retry-After at the cap', async () => {
       const { queue } = setup();
@@ -302,12 +294,14 @@ describe('createWriteQueue', () => {
       const { queue } = setup();
       const calls = { count: 0 };
 
-      const done = queue.enqueue(({ onResponse }) => {
-        calls.count += 1;
-        return calls.count === 1
-          ? throwingAfter({ status: 429 })(onResponse)
-          : respondWith({ status: 201 })(onResponse);
-      }).catch((error) => error);
+      const done = queue
+        .enqueue(({ onResponse }) => {
+          calls.count += 1;
+          return calls.count === 1
+            ? throwingAfter({ status: 429 })(onResponse)
+            : respondWith({ status: 201 })(onResponse);
+        })
+        .catch((error) => error);
       await vi.advanceTimersByTimeAsync(2000);
 
       expect(calls.count).toBe(2);
@@ -321,9 +315,7 @@ describe('createWriteQueue', () => {
         headers: { 'Retry-After': '3' },
       });
 
-      const done = queue.enqueue(({ onResponse }) => task(onResponse)).catch(
-        (error) => error,
-      );
+      const done = queue.enqueue(({ onResponse }) => task(onResponse)).catch((error) => error);
       await vi.advanceTimersByTimeAsync(3000);
 
       expect(await done).toMatchObject({
@@ -336,9 +328,9 @@ describe('createWriteQueue', () => {
       const { queue } = setup({ gapMs: 0 });
       const next = answering({ status: 201 });
 
-      const first = queue.enqueue(
-        answering({ status: 429 }, { status: 201 }).task,
-      ).catch((error) => error);
+      const first = queue
+        .enqueue(answering({ status: 429 }, { status: 201 }).task)
+        .catch((error) => error);
       const second = queue.enqueue(next.task).catch((error) => error);
       await vi.advanceTimersByTimeAsync(1999);
 
@@ -360,7 +352,8 @@ describe('createWriteQueue', () => {
         const { queue } = setup();
         const next = answering({ status: 201 });
 
-        const failed = queue.enqueue(answering({ status: 429, headers }).task)
+        const failed = queue
+          .enqueue(answering({ status: 429, headers }).task)
           .catch((error) => error);
         const done = queue.enqueue(next.task);
         await vi.advanceTimersByTimeAsync(wait);
@@ -383,12 +376,14 @@ describe('createWriteQueue', () => {
       const queued = answering({ status: 201 });
       const later = answering({ status: 201 });
 
-      const failed = queue.enqueue(
-        answering({
-          status: 429,
-          headers: { 'Retry-After': `${MAX_RETRY_AFTER_SECONDS + 1}` },
-        }).task,
-      ).catch((error) => error);
+      const failed = queue
+        .enqueue(
+          answering({
+            status: 429,
+            headers: { 'Retry-After': `${MAX_RETRY_AFTER_SECONDS + 1}` },
+          }).task,
+        )
+        .catch((error) => error);
       const queuedDone = queue.enqueue(queued.task).catch((error) => error);
       await flush();
 
@@ -400,9 +395,7 @@ describe('createWriteQueue', () => {
 
       expect(await laterDone).toMatchObject({ class: 'rate-limited' });
 
-      await vi.advanceTimersByTimeAsync(
-        time.seconds(MAX_RETRY_AFTER_SECONDS + 1),
-      );
+      await vi.advanceTimersByTimeAsync(time.seconds(MAX_RETRY_AFTER_SECONDS + 1));
 
       expect(queued.calls.count).toBe(0);
       expect(later.calls.count).toBe(0);
@@ -419,34 +412,33 @@ describe('createWriteQueue', () => {
           return hanging();
         },
       },
-    ])(
-      'should reject $name as failed and run the next task',
-      async ({ task }) => {
-        const { queue } = setup();
-        const next = answering({ status: 201 });
+    ])('should reject $name as failed and run the next task', async ({ task }) => {
+      const { queue } = setup();
+      const next = answering({ status: 201 });
 
-        const hung = queue.enqueue(task).catch((error) => error);
-        const done = queue.enqueue(next.task);
-        await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS - 1);
+      const hung = queue.enqueue(task).catch((error) => error);
+      const done = queue.enqueue(next.task);
+      await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS - 1);
 
-        expect(next.calls.count).toBe(0);
+      expect(next.calls.count).toBe(0);
 
-        await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(1);
 
-        expect(await hung).toMatchObject({ class: 'failed' });
-        await expect(done).resolves.toBeUndefined();
-        expect(next.calls.count).toBe(1);
-      },
-    );
+      expect(await hung).toMatchObject({ class: 'failed' });
+      await expect(done).resolves.toBeUndefined();
+      expect(next.calls.count).toBe(1);
+    });
 
     it('should abort the signal of a timed-out attempt', async () => {
       const { queue } = setup();
       const seen: { signal?: AbortSignal } = {};
 
-      const done = queue.enqueue(({ signal }) => {
-        seen.signal = signal;
-        return hanging();
-      }).catch((error) => error);
+      const done = queue
+        .enqueue(({ signal }) => {
+          seen.signal = signal;
+          return hanging();
+        })
+        .catch((error) => error);
       await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS - 1);
 
       expect(seen.signal?.aborted).toBe(false);
@@ -460,10 +452,12 @@ describe('createWriteQueue', () => {
     it('should resolve a timeout after a recorded 201', async () => {
       const { queue } = setup();
 
-      const done = queue.enqueue(({ onResponse }) => {
-        onResponse(new Response(null, { status: 201 }));
-        return hanging();
-      }).catch((error) => error);
+      const done = queue
+        .enqueue(({ onResponse }) => {
+          onResponse(new Response(null, { status: 201 }));
+          return hanging();
+        })
+        .catch((error) => error);
       await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS);
 
       expect(await done).toBeUndefined();
@@ -475,18 +469,20 @@ describe('createWriteQueue', () => {
       const wait = retryAfterSeconds * 1000;
       const calls = { count: 0 };
 
-      const done = queue.enqueue(({ onResponse }) => {
-        calls.count += 1;
-        if (calls.count > 1) return respondWith({ status: 201 })(onResponse);
+      const done = queue
+        .enqueue(({ onResponse }) => {
+          calls.count += 1;
+          if (calls.count > 1) return respondWith({ status: 201 })(onResponse);
 
-        onResponse(
-          new Response(null, {
-            status: 429,
-            headers: { 'Retry-After': `${retryAfterSeconds}` },
-          }),
-        );
-        return hanging();
-      }).catch((error) => error);
+          onResponse(
+            new Response(null, {
+              status: 429,
+              headers: { 'Retry-After': `${retryAfterSeconds}` },
+            }),
+          );
+          return hanging();
+        })
+        .catch((error) => error);
       await vi.advanceTimersByTimeAsync(WRITE_ATTEMPT_TIMEOUT_MS + wait - 1);
 
       expect(calls.count).toBe(1);
@@ -516,21 +512,17 @@ describe('createWriteQueue', () => {
       const calls = { count: 0 };
       const answerAfter = (answer: Answer, onResponse: OnResponse) =>
         new Promise<void>((resolve) => {
-          setTimeout(
-            () => resolve(respondWith(answer)(onResponse)),
-            nearlyTimedOut,
-          );
+          setTimeout(() => resolve(respondWith(answer)(onResponse)), nearlyTimedOut);
         });
 
-      const done = queue.enqueue(({ onResponse }) => {
-        calls.count += 1;
-        return calls.count === 1
-          ? answerAfter(
-            { status: 429, headers: { 'Retry-After': '10' } },
-            onResponse,
-          )
-          : answerAfter({ status: 201 }, onResponse);
-      }).catch((error) => error);
+      const done = queue
+        .enqueue(({ onResponse }) => {
+          calls.count += 1;
+          return calls.count === 1
+            ? answerAfter({ status: 429, headers: { 'Retry-After': '10' } }, onResponse)
+            : answerAfter({ status: 201 }, onResponse);
+        })
+        .catch((error) => error);
       await vi.advanceTimersByTimeAsync(nearlyTimedOut * 2 + 10_000);
 
       expect(calls.count).toBe(2);
@@ -582,16 +574,16 @@ describe('createWriteQueue', () => {
     it("should reject the in-flight task's final 401 as session-expired", async () => {
       const { queue, sessionExpired$ } = setup();
 
-      await expect(queue.enqueue(({ onResponse }) => {
-        sessionExpired$.next();
-        onResponse(new Response(null, { status: 401 }));
-        return Promise.resolve();
-      })).rejects.toMatchObject({ class: 'session-expired' });
+      await expect(
+        queue.enqueue(({ onResponse }) => {
+          sessionExpired$.next();
+          onResponse(new Response(null, { status: 401 }));
+          return Promise.resolve();
+        }),
+      ).rejects.toMatchObject({ class: 'session-expired' });
     });
 
-    it.each<
-      { name: string; outcome: (onResponse: OnResponse) => Promise<void> }
-    >([
+    it.each<{ name: string; outcome: (onResponse: OnResponse) => Promise<void> }>([
       { name: 'a 503', outcome: respondWith({ status: 503 }) },
       { name: 'a 420', outcome: respondWith({ status: 420 }) },
       {
@@ -614,10 +606,12 @@ describe('createWriteQueue', () => {
       async ({ outcome }) => {
         const { queue, sessionExpired$ } = setup();
 
-        const done = queue.enqueue(({ onResponse }) => {
-          sessionExpired$.next();
-          return outcome(onResponse);
-        }).catch((error) => error);
+        const done = queue
+          .enqueue(({ onResponse }) => {
+            sessionExpired$.next();
+            return outcome(onResponse);
+          })
+          .catch((error) => error);
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(await done).toMatchObject({ class: 'session-expired' });
@@ -627,19 +621,23 @@ describe('createWriteQueue', () => {
     it('should resolve an in-flight task succeeding after the Session expires', async () => {
       const { queue, sessionExpired$ } = setup();
 
-      await expect(queue.enqueue(({ onResponse }) => {
-        sessionExpired$.next();
-        return respondWith({ status: 201 })(onResponse);
-      })).resolves.toBeUndefined();
+      await expect(
+        queue.enqueue(({ onResponse }) => {
+          sessionExpired$.next();
+          return respondWith({ status: 201 })(onResponse);
+        }),
+      ).resolves.toBeUndefined();
     });
 
     it('should resolve an in-flight task throwing after a 201 once the Session expires', async () => {
       const { queue, sessionExpired$ } = setup();
 
-      await expect(queue.enqueue(({ onResponse }) => {
-        sessionExpired$.next();
-        return throwingAfter({ status: 201 })(onResponse);
-      })).resolves.toBeUndefined();
+      await expect(
+        queue.enqueue(({ onResponse }) => {
+          sessionExpired$.next();
+          return throwingAfter({ status: 201 })(onResponse);
+        }),
+      ).resolves.toBeUndefined();
     });
 
     it('should reject a task in its 429 wait without a retry', async () => {

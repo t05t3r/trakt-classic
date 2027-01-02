@@ -21,8 +21,7 @@ describe('component: SummaryPosterImage', () => {
   it('should draw the poster named after its title', () => {
     render(SummaryPosterImage, { props: FROM });
 
-    expect(screen.getByRole('img', { name: '"FROM" poster' }))
-      .toHaveAttribute('src', POSTER);
+    expect(screen.getByRole('img', { name: '"FROM" poster' })).toHaveAttribute('src', POSTER);
   });
 
   it('should link the poster when given a destination', () => {
@@ -30,8 +29,10 @@ describe('component: SummaryPosterImage', () => {
       props: { ...FROM, href: '/shows/from' },
     });
 
-    expect(screen.getByRole('link', { name: '"FROM" poster' }))
-      .toHaveAttribute('href', '/shows/from');
+    expect(screen.getByRole('link', { name: '"FROM" poster' })).toHaveAttribute(
+      'href',
+      '/shows/from',
+    );
   });
 
   it('should link nowhere without a destination', () => {
@@ -44,8 +45,7 @@ describe('component: SummaryPosterImage', () => {
     it("should show the viewer's rating of the target", async () => {
       renderComponent(SummaryPosterImage, { props: RATED });
 
-      expect(await screen.findByRole('img', { name: 'Your rating: 10' }))
-        .toBeVisible();
+      expect(await screen.findByRole('img', { name: 'Your rating: 10' })).toBeVisible();
     });
 
     it("should keep the rating out of the link's name", async () => {
@@ -54,8 +54,7 @@ describe('component: SummaryPosterImage', () => {
       });
       await screen.findByRole('img', { name: 'Your rating: 10' });
 
-      expect(screen.getByRole('link', { name: '"Heretic" poster' }))
-        .toBeVisible();
+      expect(screen.getByRole('link', { name: '"Heretic" poster' })).toBeVisible();
     });
 
     it('should show none while the target is unrated', async () => {
@@ -64,7 +63,9 @@ describe('component: SummaryPosterImage', () => {
         factory: useWaitForLateRequests,
       });
       await screen.findByRole('img', { name: '"Heretic" poster' });
-      await (await hooks)();
+      await (
+        await hooks
+      )();
 
       expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull();
     });
@@ -77,9 +78,7 @@ describe('component: SummaryPosterImage', () => {
 
       await rerender({ ...RATED, ratingTarget: MATRIX });
 
-      await waitFor(() =>
-        expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull()
-      );
+      await waitFor(() => expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull());
     });
   });
 });

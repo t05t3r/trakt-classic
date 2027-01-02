@@ -8,14 +8,16 @@ type AddToListParams = {
   userId: string;
 } & ApiParams;
 
-export function addToListRequest(
-  { body, fetch, listId, onResponse, signal, userId }: AddToListParams,
-): Promise<void> {
+export function addToListRequest({
+  body,
+  fetch,
+  listId,
+  onResponse,
+  signal,
+  userId,
+}: AddToListParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .users
-    .lists
-    .list
-    .add({
+    .users.lists.list.add({
       params: {
         id: userId,
         list_id: `${listId}`,

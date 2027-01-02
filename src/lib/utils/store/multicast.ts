@@ -16,9 +16,7 @@ const DEFAULT_GRACE_MS = time.seconds(1);
  * @param graceMs Grace window before tearing down after the last subscriber
  *   leaves. Defaults to 1s, which covers typical SvelteKit navigation gaps.
  */
-export function multicast<T>(
-  graceMs: number = DEFAULT_GRACE_MS,
-): OperatorFunction<T, T> {
+export function multicast<T>(graceMs: number = DEFAULT_GRACE_MS): OperatorFunction<T, T> {
   return share<T>({
     connector: () => new ReplaySubject<T>(1),
     resetOnRefCountZero: () => timer(graceMs),

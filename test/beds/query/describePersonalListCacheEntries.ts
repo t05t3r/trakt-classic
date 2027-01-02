@@ -8,20 +8,19 @@ type DescribePersonalListCacheEntriesProps = {
   query: (list: PersonalListRef) => { queryKey: QueryKey };
 };
 
-export function describePersonalListCacheEntries(
-  { name, query }: DescribePersonalListCacheEntriesProps,
-) {
+export function describePersonalListCacheEntries({
+  name,
+  query,
+}: DescribePersonalListCacheEntriesProps) {
   const keyOf = (list: PersonalListRef) => query(list).queryKey;
 
   describe(name, () => {
     it("should cache two owners' lists of one slug apart", () => {
-      expect(keyOf({ ...FOREIGN_LIST, user: 'other' }))
-        .not.toEqual(keyOf(FOREIGN_LIST));
+      expect(keyOf({ ...FOREIGN_LIST, user: 'other' })).not.toEqual(keyOf(FOREIGN_LIST));
     });
 
     it('should cache two lists of one owner apart', () => {
-      expect(keyOf({ ...FOREIGN_LIST, slug: 'other' }))
-        .not.toEqual(keyOf(FOREIGN_LIST));
+      expect(keyOf({ ...FOREIGN_LIST, slug: 'other' })).not.toEqual(keyOf(FOREIGN_LIST));
     });
   });
 }

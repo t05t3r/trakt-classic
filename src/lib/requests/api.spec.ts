@@ -20,12 +20,7 @@ describe('api', () => {
   }
 
   it('should hand onResponse the final response', async () => {
-    server.use(
-      http.post(
-        SYNC_WATCHLIST_URL,
-        () => HttpResponse.json({}, { status: 201 }),
-      ),
-    );
+    server.use(http.post(SYNC_WATCHLIST_URL, () => HttpResponse.json({}, { status: 201 })));
     const onResponse = vi.fn();
 
     await addToWatchlist(onResponse);
@@ -37,12 +32,10 @@ describe('api', () => {
   it('should hand onResponse only the retried response after a refresh', async () => {
     setToken({ value: 'rejected' });
     server.use(
-      http.post(
-        SYNC_WATCHLIST_URL,
-        ({ request }) =>
-          request.headers.get('Authorization') === 'Bearer rejected'
-            ? new HttpResponse(null, { status: 401 })
-            : HttpResponse.json({}, { status: 201 }),
+      http.post(SYNC_WATCHLIST_URL, ({ request }) =>
+        request.headers.get('Authorization') === 'Bearer rejected'
+          ? new HttpResponse(null, { status: 401 })
+          : HttpResponse.json({}, { status: 201 }),
       ),
       http.post('*/auth/refresh', () => HttpResponse.json(RefreshResponseMock)),
     );
@@ -50,8 +43,7 @@ describe('api', () => {
 
     await addToWatchlist(onResponse);
 
-    expect(onResponse.mock.calls.map(([response]) => response.status))
-      .toEqual([201]);
+    expect(onResponse.mock.calls.map(([response]) => response.status)).toEqual([201]);
   });
 
   it('should hand onResponse only the original 401 when the refresh is unavailable', async () => {
@@ -64,8 +56,7 @@ describe('api', () => {
 
     await addToWatchlist(onResponse);
 
-    expect(onResponse.mock.calls.map(([response]) => response.status))
-      .toEqual([401]);
+    expect(onResponse.mock.calls.map(([response]) => response.status)).toEqual([401]);
   });
 
   it('should fire sessionExpired before onResponse sees the final 401', async () => {
@@ -136,16 +127,13 @@ describe('api', () => {
     it('should keep an episode 0 in the request path', async () => {
       const path = `/shows/${slug}/seasons/${season}/episodes/0`;
       server.use(
-        http.get(
-          `http://localhost${path}`,
-          () => HttpResponse.json(EpisodeSiloResponseMock),
-        ),
+        http.get(`http://localhost${path}`, () => HttpResponse.json(EpisodeSiloResponseMock)),
       );
 
       const requests = await captureRequests(() =>
         api().shows.episode.summary({
           params: { id: slug, season, episode: 0 },
-        })
+        }),
       );
 
       expect(requests).toEqual([`GET ${path}`]);
@@ -153,12 +141,10 @@ describe('api', () => {
 
     it('should keep a season 0 in the request path', async () => {
       const path = `/shows/${slug}/seasons/0`;
-      server.use(
-        http.get(`http://localhost${path}`, () => HttpResponse.json([])),
-      );
+      server.use(http.get(`http://localhost${path}`, () => HttpResponse.json([])));
 
       const requests = await captureRequests(() =>
-        api().shows.season.episodes({ params: { id: slug, season: 0 } })
+        api().shows.season.episodes({ params: { id: slug, season: 0 } }),
       );
 
       expect(requests).toEqual([`GET ${path}`]);
@@ -167,13 +153,10 @@ describe('api', () => {
     it('should send a query param 0 as it is', async () => {
       const searches: string[] = [];
       server.use(
-        http.get(
-          'http://localhost/movies/popular',
-          ({ request }) => {
-            searches.push(new URL(request.url).search);
-            return HttpResponse.json([]);
-          },
-        ),
+        http.get('http://localhost/movies/popular', ({ request }) => {
+          searches.push(new URL(request.url).search);
+          return HttpResponse.json([]);
+        }),
       );
 
       await api().movies.popular({ query: { page: 0, limit: 0 } });
@@ -187,9 +170,8 @@ describe('rawApiFetch', () => {
   afterEach(() => setToken(null));
 
   function spyFetch() {
-    return vi.fn(
-      (_input: RequestInfo | URL, _init?: RequestInit) =>
-        Promise.resolve(new Response(null, { status: 200 })),
+    return vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(new Response(null, { status: 200 })),
     );
   }
 
@@ -206,8 +188,6 @@ describe('rawApiFetch', () => {
       path: '/x',
     });
 
-    expect(requestHeaders(fetch).get('Authorization')).to.equal(
-      'Bearer user-token',
-    );
+    expect(requestHeaders(fetch).get('Authorization')).to.equal('Bearer user-token');
   });
 });

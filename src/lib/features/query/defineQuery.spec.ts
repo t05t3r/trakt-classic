@@ -1,9 +1,6 @@
 import { api, type ApiParams } from '#lib/requests/api.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
-import {
-  type PageMeta,
-  PaginatableSchemaFactory,
-} from '#lib/requests/models/Paginatable.ts';
+import { type PageMeta, PaginatableSchemaFactory } from '#lib/requests/models/Paginatable.ts';
 import { setMarker } from '#lib/utils/date/marker.ts';
 import { ITEMS_URL } from '#mocks/data/users/ITEMS_URL.ts';
 import { LIST_ID } from '#mocks/data/users/LIST_ID.ts';
@@ -51,15 +48,10 @@ const defineSpecItemsQuery = ({ key, pageMeta }: SpecItemsQueryParams) =>
     invalidations: [],
     dependencies: [],
     request: ({ fetch, page = 1 }: ApiParams & { page?: number }) =>
-      api({ fetch })
-        .users
-        .lists
-        .list
-        .items
-        .all({
-          params: { id: 'me', list_id: String(LIST_ID) },
-          query: { page, limit: 1 },
-        }),
+      api({ fetch }).users.lists.list.items.all({
+        params: { id: 'me', list_id: String(LIST_ID) },
+        query: { page, limit: 1 },
+      }),
     mapper: (response) => ({
       entries: response.body,
       page: pageMeta,
@@ -96,21 +88,17 @@ function serveItems(respond: (page: number) => unknown[]) {
   return requestedPages;
 }
 
-async function fetchAllPages(
-  options: ReturnType<ReturnType<typeof defineSpecItemsQuery>>,
-) {
+async function fetchAllPages(options: ReturnType<ReturnType<typeof defineSpecItemsQuery>>) {
   const query = await renderStore(() => useAllPagesInfiniteQuery(options));
   const subscription = query.subscribe();
   onTestFinished(() => subscription.unsubscribe());
 
-  await firstValueFrom(
-    query.pipe(filter(hasStoppedPaging)),
-  );
+  await firstValueFrom(query.pipe(filter(hasStoppedPaging)));
 }
 
 describe('defineInfiniteQuery', () => {
   it('should request each page once in order until an empty page when the page meta has no total', async () => {
-    const requestedPages = serveItems((page) => page < LAST_PAGE ? [ITEM] : []);
+    const requestedPages = serveItems((page) => (page < LAST_PAGE ? [ITEM] : []));
 
     await fetchAllPages(specInfiniteItemsQuery());
 
@@ -130,16 +118,12 @@ type SpecListParams = ApiParams & { listId: string; page?: number };
 
 const SPEC_LIST_URL = 'http://localhost/define-query-spec';
 
-const specListRequest = async (
-  { fetch = globalThis.fetch }: SpecListParams,
-) => {
+const specListRequest = async ({ fetch = globalThis.fetch }: SpecListParams) => {
   await fetch(SPEC_LIST_URL);
   return { status: 200, body: [] };
 };
 
-const specListInvalidations = (
-  { listId }: SpecListParams,
-) => [InvalidateAction.ListedIn(listId)];
+const specListInvalidations = ({ listId }: SpecListParams) => [InvalidateAction.ListedIn(listId)];
 
 const specListQuery = defineQuery({
   key: 'defineQuerySpecList',
@@ -172,21 +156,15 @@ describe('invalidations given by params', () => {
     },
     {
       name: 'an infinite query',
-      factory: () =>
-        createTestBedInfiniteQuery(specListPagesQuery({ listId: 'own' })),
+      factory: () => createTestBedInfiniteQuery(specListPagesQuery({ listId: 'own' })),
     },
-  ])(
-    'should refetch $name only when an item is listed in its list',
-    async ({ factory }) => {
-      server.use(http.get(SPEC_LIST_URL, () => HttpResponse.json([])));
-      const invalidate = await observeInvalidation(factory);
+  ])('should refetch $name only when an item is listed in its list', async ({ factory }) => {
+    server.use(http.get(SPEC_LIST_URL, () => HttpResponse.json([])));
+    const invalidate = await observeInvalidation(factory);
 
-      expect(await invalidate(InvalidateAction.ListedIn('other'))).toEqual([]);
-      expect(await invalidate(InvalidateAction.ListedIn('own'))).toEqual([
-        'GET /define-query-spec',
-      ]);
-    },
-  );
+    expect(await invalidate(InvalidateAction.ListedIn('other'))).toEqual([]);
+    expect(await invalidate(InvalidateAction.ListedIn('own'))).toEqual(['GET /define-query-spec']);
+  });
 
   it('should mark a request with the markers its params give', async () => {
     const urls: string[] = [];
@@ -222,13 +200,12 @@ describe('defineQuery: an answer with no content', () => {
     });
 
   it('should read as null when the schema accepts null', async () => {
-    expect(await readFetchedData(specEmptyQuery(z.string().nullable())()))
-      .toBeNull();
+    expect(await readFetchedData(specEmptyQuery(z.string().nullable())())).toBeNull();
   });
 
   it('should fail when the schema does not accept null', async () => {
     const { error } = await readFetchedResult(() =>
-      createTestBedQuery(specEmptyQuery(z.string())())
+      createTestBedQuery(specEmptyQuery(z.string())()),
     );
 
     expect(error).toSatisfy((failure) => hasFetchStatus(failure, 204));

@@ -12,9 +12,10 @@ type LandNavigationsParams = {
 };
 
 // Each navigation of the mocked goto lands, at once or a frame later, then runs `onLanded`.
-export function landNavigations(
-  { onLanded = NOOP_FN, isFrameLater = false }: LandNavigationsParams = {},
-): void {
+export function landNavigations({
+  onLanded = NOOP_FN,
+  isFrameLater = false,
+}: LandNavigationsParams = {}): void {
   vi.mocked(goto).mockImplementation(async (url, options) => {
     if (isFrameLater) await nextFrame();
     openAt(String(url));

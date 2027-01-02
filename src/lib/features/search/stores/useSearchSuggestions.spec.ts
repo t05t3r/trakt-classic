@@ -41,9 +41,7 @@ const settledRead = (values: SuggestionsValues) =>
 const shownOf = (reading: SuggestionsReading) =>
   reading.map(({ source, status }) => [
     source,
-    status.kind === 'ready'
-      ? status.data.map(({ title }) => title)
-      : status.kind,
+    status.kind === 'ready' ? status.data.map(({ title }) => title) : status.kind,
   ]);
 
 describe('store: useSearchSuggestions', () => {
@@ -114,48 +112,49 @@ describe('store: useSearchSuggestions', () => {
   });
 
   describe('a term', () => {
-    it.each(
-      [
-        {
-          type: 'media',
-          path: '/search/movie,show',
-          body: [...SearchHereticResponseMock, ...SearchSiloResponseMock],
-          titles: ['Heretic', 'Silo'],
-        },
-        {
-          type: 'shows',
-          path: '/search/show',
-          body: SearchSiloResponseMock,
-          titles: ['Silo'],
-        },
-        {
-          type: 'movies',
-          path: '/search/movie',
-          body: SearchHereticResponseMock,
-          titles: ['Heretic'],
-        },
-        {
-          type: 'people',
-          path: '/search/person',
-          body: PersonSearchResponseMock,
-          titles: ['Hugh Grant'],
-        },
-        {
-          type: 'lists',
-          path: '/search/list',
-          body: ListSearchResponseMock,
-          titles: ['Digitally Released Series', 'Heretic Collection'],
-        },
-      ] as const,
-    )(
+    it.each([
+      {
+        type: 'media',
+        path: '/search/movie,show',
+        body: [...SearchHereticResponseMock, ...SearchSiloResponseMock],
+        titles: ['Heretic', 'Silo'],
+      },
+      {
+        type: 'shows',
+        path: '/search/show',
+        body: SearchSiloResponseMock,
+        titles: ['Silo'],
+      },
+      {
+        type: 'movies',
+        path: '/search/movie',
+        body: SearchHereticResponseMock,
+        titles: ['Heretic'],
+      },
+      {
+        type: 'people',
+        path: '/search/person',
+        body: PersonSearchResponseMock,
+        titles: ['Hugh Grant'],
+      },
+      {
+        type: 'lists',
+        path: '/search/list',
+        body: ListSearchResponseMock,
+        titles: ['Digitally Released Series', 'Heretic Collection'],
+      },
+    ] as const)(
       'should read the results of $type alone, with their count',
       async ({ type, path, body, titles }) => {
         servePaged({ url: SEARCH_URL, body, pageCount: 9, itemCount: 42 });
         const readings: SuggestionsReading[] = [];
 
-        const requests = await captureRequests(async () => {
-          readings.push(await settledRead({ type, term: 'silo' }));
-        }, { pathIncludes: '/search/' });
+        const requests = await captureRequests(
+          async () => {
+            readings.push(await settledRead({ type, term: 'silo' }));
+          },
+          { pathIncludes: '/search/' },
+        );
 
         expect(requests.map(decodeURIComponent)).toEqual([`GET ${path}`]);
         expect(readings.map(shownOf)).toEqual([[['results', titles]]]);
@@ -184,7 +183,7 @@ describe('store: useSearchSuggestions', () => {
       const status = await renderStore(() =>
         readOf({ type: 'media', term: 'silo' }).pipe(
           concatMap((sections) => sections.map(({ status }) => status)),
-        )
+        ),
       );
       const kinds = kindsOf(status);
 
@@ -199,18 +198,14 @@ describe('store: useSearchSuggestions', () => {
   describe('no term', () => {
     const readEmpty = (type: SearchType) => settledRead({ type, term: '' });
 
-    it.each(
-      [
-        { type: 'media', titles: ['Heretic', 'Silo', 'The Matrix', 'Devs'] },
-        { type: 'shows', titles: ['Silo', 'Devs'] },
-        { type: 'movies', titles: ['Heretic', 'The Matrix'] },
-      ] as const,
-    )('should read the most searched of $type', async ({ type, titles }) => {
+    it.each([
+      { type: 'media', titles: ['Heretic', 'Silo', 'The Matrix', 'Devs'] },
+      { type: 'shows', titles: ['Silo', 'Devs'] },
+      { type: 'movies', titles: ['Heretic', 'The Matrix'] },
+    ] as const)('should read the most searched of $type', async ({ type, titles }) => {
       const reading = await readEmpty(type);
 
-      expect(shownOf(reading)).toEqual([
-        ['trending', titles],
-      ]);
+      expect(shownOf(reading)).toEqual([['trending', titles]]);
       expect(reading.at(0)?.count).toBeUndefined();
     });
 
@@ -218,8 +213,7 @@ describe('store: useSearchSuggestions', () => {
       const requests = await captureRequests(
         async () => {
           const reading = await readEmpty('lists');
-          expect(reading.map(({ source }) => source))
-            .toEqual(['personal', 'official']);
+          expect(reading.map(({ source }) => source)).toEqual(['personal', 'official']);
         },
         { pathIncludes: '/lists/' },
       );
@@ -264,9 +258,7 @@ describe('store: useSearchSuggestions', () => {
     it('should read the birthdays as empty once none is left this month', async () => {
       fixNow(new Date(2026, 9, 1));
 
-      expect(shownOf(await readEmpty('people'))).toEqual([
-        ['birthdays', 'empty'],
-      ]);
+      expect(shownOf(await readEmpty('people'))).toEqual([['birthdays', 'empty']]);
     });
   });
 });

@@ -37,19 +37,11 @@
     <SearchPanelGroup heading={m.text_comments_tab_recent()}>
       {#each $recent as search (toRecentSearchKey(search))}
         {const link = $derived(toRecentLink(search, page.url))}
-        <SearchPanelLink
-          {link}
-          target={target(toRecentSearchKey(search))}
-          detail={link.detail}
-        >
+        <SearchPanelLink {link} target={target(toRecentSearchKey(search))} detail={link.detail}>
           {#snippet glyph()}<IconHistory aria-hidden="true" />{/snippet}
           {`${link.label} `}
           {#snippet action()}
-            <IconButton
-              label={link.removeLabel}
-              icon={IconX}
-              onclick={() => remove(search)}
-            />
+            <IconButton label={link.removeLabel} icon={IconX} onclick={() => remove(search)} />
           {/snippet}
         </SearchPanelLink>
       {/each}

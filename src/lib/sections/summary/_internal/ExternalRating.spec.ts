@@ -36,8 +36,7 @@ describe('ExternalRating', () => {
       },
     });
 
-    expect(screen.getByRole('img', { name: 'IMDb' }))
-      .toHaveAttribute('src', imdbLogo);
+    expect(screen.getByRole('img', { name: 'IMDb' })).toHaveAttribute('src', imdbLogo);
     expect(screen.queryByText('IMDb')).toBeNull();
   });
 
@@ -112,11 +111,8 @@ describe('ExternalRating', () => {
     const banded = container.querySelector('[data-band="medium"]');
 
     expect(banded).toHaveClass('trakt-external-rating');
-    expect(banded?.querySelector('.external-rating-metascore-bar'))
-      .not.toBeNull();
-    expect(banded).toContainElement(
-      screen.getByRole('img', { name: 'Metacritic' }),
-    );
+    expect(banded?.querySelector('.external-rating-metascore-bar')).not.toBeNull();
+    expect(banded).toContainElement(screen.getByRole('img', { name: 'Metacritic' }));
   });
 
   it('should draw no metascore bar for a source without a band', () => {
@@ -126,9 +122,7 @@ describe('ExternalRating', () => {
       },
     });
 
-    expect(container.querySelector('.trakt-external-rating'))
-      .not.toHaveAttribute('data-band');
-    expect(container.querySelector('.external-rating-metascore-bar'))
-      .toBeNull();
+    expect(container.querySelector('.trakt-external-rating')).not.toHaveAttribute('data-band');
+    expect(container.querySelector('.external-rating-metascore-bar')).toBeNull();
   });
 });

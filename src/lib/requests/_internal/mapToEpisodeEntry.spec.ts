@@ -39,33 +39,25 @@ describe('mapToEpisodeEntry', () => {
     expect(episode.cover.url.full).toBe(PLACEHOLDERS.fanart);
   });
 
-  it.each([0, 12])(
-    'should map an absolute number of %s',
-    (numberAbs) => {
-      const episode = mapToEpisodeEntry({
-        ...EpisodeSiloResponseMock,
-        number_abs: numberAbs,
-      });
+  it.each([0, 12])('should map an absolute number of %s', (numberAbs) => {
+    const episode = mapToEpisodeEntry({
+      ...EpisodeSiloResponseMock,
+      number_abs: numberAbs,
+    });
 
-      expect(episode.numberAbs).toBe(numberAbs);
-    },
-  );
-
-  it('should leave out an absolute number the response has none of', () => {
-    expect(mapToEpisodeEntry(EpisodeSiloResponseMock)).not.toHaveProperty(
-      'numberAbs',
-    );
+    expect(episode.numberAbs).toBe(numberAbs);
   });
 
-  it.each([31, 0, null, undefined])(
-    'should map a comment count of %s as it is',
-    (commentCount) => {
-      const episode = mapToEpisodeEntry({
-        ...EpisodeSiloResponseMock,
-        comment_count: commentCount,
-      });
+  it('should leave out an absolute number the response has none of', () => {
+    expect(mapToEpisodeEntry(EpisodeSiloResponseMock)).not.toHaveProperty('numberAbs');
+  });
 
-      expect(episode.commentCount).toBe(commentCount);
-    },
-  );
+  it.each([31, 0, null, undefined])('should map a comment count of %s as it is', (commentCount) => {
+    const episode = mapToEpisodeEntry({
+      ...EpisodeSiloResponseMock,
+      comment_count: commentCount,
+    });
+
+    expect(episode.commentCount).toBe(commentCount);
+  });
 });

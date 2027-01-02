@@ -5,12 +5,12 @@ import { showUsage } from './showUsage.ts';
 export type CliArgs =
   | { readonly help: true }
   | {
-    readonly help: false;
-    readonly input: string;
-    readonly output?: string;
-    readonly platforms?: string;
-    readonly watch: boolean;
-  };
+      readonly help: false;
+      readonly input: string;
+      readonly output?: string;
+      readonly platforms?: string;
+      readonly watch: boolean;
+    };
 
 function failWithUsage(message: string): never {
   console.error(`❌ Error: ${message}`);
@@ -33,15 +33,11 @@ function parseCliArgs(argv: ReadonlyArray<string>) {
       allowPositionals: false,
     }).values;
   } catch (error) {
-    return failWithUsage(
-      error instanceof Error ? error.message : String(error),
-    );
+    return failWithUsage(error instanceof Error ? error.message : String(error));
   }
 }
 
-export async function checkCliArgs(
-  argv: ReadonlyArray<string>,
-): Promise<CliArgs> {
+export async function checkCliArgs(argv: ReadonlyArray<string>): Promise<CliArgs> {
   const args = parseCliArgs(argv);
 
   if (args.help) {
@@ -53,7 +49,7 @@ export async function checkCliArgs(
   }
 
   await resolveMetaDirectory(args.input).catch((error: unknown) =>
-    failWithUsage(error instanceof Error ? error.message : String(error))
+    failWithUsage(error instanceof Error ? error.message : String(error)),
   );
 
   return {

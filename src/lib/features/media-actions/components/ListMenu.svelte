@@ -15,9 +15,7 @@
   {anchor}
   align="start"
   variant="flush"
-  width={anchor
-  ? 'var(--bits-popover-anchor-width)'
-  : 'var(--list-menu-width)'}
+  width={anchor ? 'var(--bits-popover-anchor-width)' : 'var(--list-menu-width)'}
   bind:open
 >
   <ListMenuPanel {type} {id} onClose={() => (open = false)} />

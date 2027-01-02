@@ -34,8 +34,7 @@
 
     // The caller may set the bottom block's gap above with `--list-pagination-bottom-offset`.
     &[data-position='bottom'] {
-      margin-block: var(--list-pagination-bottom-offset, var(--ni-0))
-        var(--ni-20);
+      margin-block: var(--list-pagination-bottom-offset, var(--ni-0)) var(--ni-20);
     }
   }
 </style>

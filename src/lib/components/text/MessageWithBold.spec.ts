@@ -8,8 +8,7 @@ describe('component: MessageWithBold', () => {
       props: { message: 'If you like <b>FROM</b>, check out...' },
     });
 
-    expect([...container.querySelectorAll('b')].map((b) => b.textContent))
-      .toEqual(['FROM']);
+    expect([...container.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['FROM']);
     expect(container.textContent).toBe('If you like FROM, check out...');
   });
 
@@ -18,8 +17,10 @@ describe('component: MessageWithBold', () => {
       props: { message: '<b>Silo</b> and <b>Dark</b>' },
     });
 
-    expect([...container.querySelectorAll('b')].map((b) => b.textContent))
-      .toEqual(['Silo', 'Dark']);
+    expect([...container.querySelectorAll('b')].map((b) => b.textContent)).toEqual([
+      'Silo',
+      'Dark',
+    ]);
     expect(container.textContent).toBe('Silo and Dark');
   });
 

@@ -1,10 +1,7 @@
 import { defineQuery } from '#lib/features/query/defineQuery.ts';
 import { api, type ApiParams } from '#lib/requests/api.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
-import {
-  type Permission,
-  permissionSchema,
-} from '#lib/requests/models/Permission.ts';
+import { type Permission, permissionSchema } from '#lib/requests/models/Permission.ts';
 import { UserNameSchema } from '#lib/requests/models/UserName.ts';
 import { PLACEHOLDERS } from '#lib/features/image/placeholders.ts';
 import { toImageUrl } from '#lib/features/image/toImageUrl.ts';
@@ -65,10 +62,7 @@ const UserSettingsSchema = z.object({
 
 export type UserSettings = z.infer<typeof UserSettingsSchema>;
 
-const PERMISSIONS_MAP: Record<
-  keyof SettingsResponse['permissions'],
-  Permission
-> = {
+const PERMISSIONS_MAP: Record<keyof SettingsResponse['permissions'], Permission> = {
   commenting: 'comment',
   liking: 'like',
   following: 'follow',
@@ -89,10 +83,7 @@ function mapToPreferredTheme(themeResponse?: string | Nil) {
 function mapUserSettingsResponse(response: SettingsResponse): UserSettings {
   const { user, account, browsing } = response;
 
-  const id = assertDefined(
-    user.ids.trakt ?? user.ids.uuid,
-    'Current user should have a valid ID',
-  );
+  const id = assertDefined(user.ids.trakt ?? user.ids.uuid, 'Current user should have a valid ID');
 
   return {
     id,
@@ -116,9 +107,8 @@ function mapUserSettingsResponse(response: SettingsResponse): UserSettings {
     isPrivate: user.private,
     preferences: {
       watch: {
-        action: browsing?.watch_popup_action === 'ask'
-          ? 'now'
-          : browsing?.watch_popup_action ?? 'now',
+        action:
+          browsing?.watch_popup_action === 'ask' ? 'now' : (browsing?.watch_popup_action ?? 'now'),
       },
       hasWatchAgain: !(browsing?.watch_only_once ?? true),
       showRatingPrompt: browsing?.show_rating_prompt ?? true,
@@ -127,8 +117,7 @@ function mapUserSettingsResponse(response: SettingsResponse): UserSettings {
         browsing?.spoilers.episodes,
         browsing?.spoilers.movies,
         browsing?.spoilers.shows,
-      ]
-        .some((topic) => topic?.includes('hide')),
+      ].some((topic) => topic?.includes('hide')),
       hideCommentSpoilers: browsing?.spoilers.comments === 'hide',
     },
     genres: {
@@ -155,13 +144,11 @@ function mapUserSettingsResponse(response: SettingsResponse): UserSettings {
 }
 
 const currentUserRequest = ({ fetch }: ApiParams) =>
-  api({ fetch })
-    .users
-    .settings({
-      query: {
-        extended: 'browsing',
-      },
-    });
+  api({ fetch }).users.settings({
+    query: {
+      extended: 'browsing',
+    },
+  });
 
 export const currentUserSettingsQuery = defineQuery({
   key: 'currentUserSettings',

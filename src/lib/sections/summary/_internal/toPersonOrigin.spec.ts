@@ -9,15 +9,16 @@ const SILO_ID = SILO_ACTIONS_TARGET.id;
 
 describe('toPersonOrigin', () => {
   it('should start from a movie itself', () => {
-    expect(toPersonOrigin(HERETIC_ACTIONS_TARGET))
-      .toEqual({ type: 'movie', id: HERETIC_ACTIONS_TARGET.id });
+    expect(toPersonOrigin(HERETIC_ACTIONS_TARGET)).toEqual({
+      type: 'movie',
+      id: HERETIC_ACTIONS_TARGET.id,
+    });
   });
 
-  it.each([
-    SILO_ACTIONS_TARGET,
-    SILO_SEASON_ACTIONS_TARGET,
-    SILO_EPISODE_ACTIONS_TARGET,
-  ])('should start from the show for a $type', (target) => {
-    expect(toPersonOrigin(target)).toEqual({ type: 'show', id: SILO_ID });
-  });
+  it.each([SILO_ACTIONS_TARGET, SILO_SEASON_ACTIONS_TARGET, SILO_EPISODE_ACTIONS_TARGET])(
+    'should start from the show for a $type',
+    (target) => {
+      expect(toPersonOrigin(target)).toEqual({ type: 'show', id: SILO_ID });
+    },
+  );
 });

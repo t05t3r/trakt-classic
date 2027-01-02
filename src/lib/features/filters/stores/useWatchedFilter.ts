@@ -5,11 +5,7 @@ import { dropPageOnChange } from '#lib/features/view-params/dropPageOnChange.ts'
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { HIDE_WATCHED } from '#lib/utils/url/HIDE_WATCHED.ts';
-import {
-  type HideParam,
-  toEyeStates,
-  toWatchedSearch,
-} from '#lib/utils/url/toWatchedSearch.ts';
+import { type HideParam, toEyeStates, toWatchedSearch } from '#lib/utils/url/toWatchedSearch.ts';
 import { distinctUntilChanged, map, type Observable } from 'rxjs';
 
 type UseWatchedFilterParams = {
@@ -20,9 +16,10 @@ type UseWatchedFilterParams = {
 
 export type EyeUpdate = (states: EyeStates) => EyeStates;
 
-export function useWatchedFilter(
-  { hide = HIDE_WATCHED, repaging = [] }: UseWatchedFilterParams = {},
-): {
+export function useWatchedFilter({
+  hide = HIDE_WATCHED,
+  repaging = [],
+}: UseWatchedFilterParams = {}): {
   states: Observable<EyeStates>;
   // The hidden ones among `repaging`; a fade leaves it unchanged, so a read keyed on it is not built again.
   hidden: Observable<EyeStates>;
@@ -32,9 +29,7 @@ export function useWatchedFilter(
   // Any string, since a list of names would drop a comma list whole.
   // Every write keeps the history entry's state, so a list opened step by step stays open.
   const { values, set } = useViewParam(
-    Object.fromEntries(
-      Object.keys(toWatchedSearch({}, hide)).map((param) => [param, ANY_VALUE]),
-    ),
+    Object.fromEntries(Object.keys(toWatchedSearch({}, hide)).map((param) => [param, ANY_VALUE])),
     { keepsState: true },
   );
 

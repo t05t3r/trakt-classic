@@ -11,9 +11,11 @@ type ToCalendarDaysParams = {
   today: Date;
 };
 
-export function toCalendarDays(
-  { rows, start, today }: ToCalendarDaysParams,
-): ReadonlyArray<CalendarWeekDay> {
+export function toCalendarDays({
+  rows,
+  start,
+  today,
+}: ToCalendarDaysParams): ReadonlyArray<CalendarWeekDay> {
   const todayKey = formatLocalDate(today);
   const days = bucketByLocalDate({
     entries: rows,

@@ -13,8 +13,7 @@ import { renderStore } from '#test/beds/store/renderStore.ts';
 import { describe, expect, it } from 'vitest';
 import { useLikedLists } from './useLikedLists.ts';
 
-const toNames = (lists: ReadonlyArray<MediaListSummary>) =>
-  lists.map((list) => list.name);
+const toNames = (lists: ReadonlyArray<MediaListSummary>) => lists.map((list) => list.name);
 
 describe('store: useLikedLists', () => {
   it('should read the liked personal lists', async () => {
@@ -66,9 +65,8 @@ describe('store: useLikedLists', () => {
   });
 
   it('should read both types from one request of 100 lists', async () => {
-    const searches = recordSearches(
-      LIKED_LISTS_URL,
-      () => pagedResponse({ body: LikedListsResponseMock }),
+    const searches = recordSearches(LIKED_LISTS_URL, () =>
+      pagedResponse({ body: LikedListsResponseMock }),
     );
     const [personal, official] = await renderStore(() => [
       useLikedLists('personal').status,

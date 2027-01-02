@@ -46,8 +46,7 @@ const VIEWER = { name, avatar, isVip, isDirector };
 const answerNew = answerNewComment({ id: NEW_ID });
 
 const servePost = () => recordBodies(COMMENTS_URL, { answer: answerNew });
-const serveReply = () =>
-  recordBodies(REPLIED_COMMENT_REPLIES_URL, { answer: answerNew });
+const serveReply = () => recordBodies(REPLIED_COMMENT_REPLIES_URL, { answer: answerNew });
 
 // A title's comments beside the form of a new one.
 async function renderPost(title: TitleAddress = HERETIC_ADDRESS) {
@@ -123,9 +122,7 @@ describe('store: useWrittenComment', () => {
 
       await send(TEXT);
 
-      expect((await nextOf(comments, 'ready')).data.at(0)?.user).toMatchObject(
-        VIEWER,
-      );
+      expect((await nextOf(comments, 'ready')).data.at(0)?.user).toMatchObject(VIEWER);
     });
 
     it("should step the page's own number by one", async () => {
@@ -185,8 +182,7 @@ describe('store: useWrittenComment', () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       const post = holdResponse(answerNew);
       recordBodies(COMMENTS_URL, { answer: post.answer });
-      const { shown, send, readAgain, waitForLateRequests } =
-        await renderPost();
+      const { shown, send, readAgain, waitForLateRequests } = await renderPost();
       await shown();
       const sent = send(TEXT);
       await post.requested;
@@ -205,8 +201,7 @@ describe('store: useWrittenComment', () => {
     ])('should give a newer read $name', async ({ ids }) => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1, 2));
       servePost();
-      const { shown, send, readAgain, waitForLateRequests } =
-        await renderPost();
+      const { shown, send, readAgain, waitForLateRequests } = await renderPost();
       await shown();
       await send(TEXT);
 
@@ -220,8 +215,7 @@ describe('store: useWrittenComment', () => {
     it('should give a newer read with no comments its empty state', async () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, commentResponses(1));
       servePost();
-      const { comments, shown, send, readAgain, waitForLateRequests } =
-        await renderPost();
+      const { comments, shown, send, readAgain, waitForLateRequests } = await renderPost();
       await shown();
       await send(TEXT);
 
@@ -299,8 +293,7 @@ describe('store: useWrittenComment', () => {
     ])('should $name', async ({ read }) => {
       recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2));
       serveReply();
-      const { shown, send, readAgain, waitForLateRequests } =
-        await renderReply();
+      const { shown, send, readAgain, waitForLateRequests } = await renderReply();
       await shown();
       await send(TEXT);
 

@@ -26,7 +26,7 @@
         season: episode.season,
         episode: episode.number,
         enabled: isInView,
-      })
+      }),
     ),
   );
 
@@ -36,35 +36,18 @@
     toKnownFigure(status, (data) => data[name]);
 
   const commentsHref = $derived(
-    UrlBuilder.titleComments(
-      UrlBuilder.episode(show.slug, episode.season, episode.number),
-    ),
+    UrlBuilder.titleComments(UrlBuilder.episode(show.slug, episode.season, episode.number)),
   );
 </script>
 
-<div
-  class="trakt-episode-counts"
-  {@attach whenInViewport(() => (isInView = true))}
->
-  <CountButton
-    count={toFigure('watchers')}
-    unit="watchers"
-    label={m.text_watchers_title()}
-  >
+<div class="trakt-episode-counts" {@attach whenInViewport(() => (isInView = true))}>
+  <CountButton count={toFigure('watchers')} unit="watchers" label={m.text_watchers_title()}>
     {#snippet glyph()}<IconUsers />{/snippet}
   </CountButton>
-  <CountButton
-    count={toFigure('plays')}
-    unit="plays"
-    label={m.text_history_plays()}
-  >
+  <CountButton count={toFigure('plays')} unit="plays" label={m.text_history_plays()}>
     {#snippet glyph()}<IconPlayerPlay />{/snippet}
   </CountButton>
-  <CountButton
-    count={toFigure('lists')}
-    unit="lists"
-    label={m.text_lists_unit()}
-  >
+  <CountButton count={toFigure('lists')} unit="lists" label={m.text_lists_unit()}>
     {#snippet glyph()}<IconListDetails />{/snippet}
   </CountButton>
   <CountButton

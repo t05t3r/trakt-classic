@@ -2,10 +2,7 @@ import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type { EyeMode } from '#lib/features/filters/EYE_STATES.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
-import type {
-  ProgressListEntry,
-  ProgressReading,
-} from '#lib/features/progress/ProgressReading.ts';
+import type { ProgressListEntry, ProgressReading } from '#lib/features/progress/ProgressReading.ts';
 import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { PROGRESS_PAGE_SIZE } from '#lib/utils/PROGRESS_PAGE_SIZE.ts';
 import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
@@ -25,20 +22,21 @@ const SILO_ROW: ProgressListEntry = {
   minutesLeft: -3,
 };
 
-const ready = (entries: ReadonlyArray<ProgressListEntry>) => ({
-  kind: 'ready',
-  data: entries.map((entry) => ({
-    entry,
-    card: toMediaCard({ type: 'show', show: entry.show }),
-  })),
-} as const);
+const ready = (entries: ReadonlyArray<ProgressListEntry>) =>
+  ({
+    kind: 'ready',
+    data: entries.map((entry) => ({
+      entry,
+      card: toMediaCard({ type: 'show', show: entry.show }),
+    })),
+  }) as const;
 
 // Answers each show by its id, and neither fades nor hides any other.
-const judgeOf = (modes: Readonly<Record<number, EyeMode>>) => ({
-  kind: 'ready',
-  data: ({ entry }: { entry: ProgressListEntry }) =>
-    modes[entry.show.id] ?? null,
-} as const);
+const judgeOf = (modes: Readonly<Record<number, EyeMode>>) =>
+  ({
+    kind: 'ready',
+    data: ({ entry }: { entry: ProgressListEntry }) => modes[entry.show.id] ?? null,
+  }) as const;
 
 const NO_EYE = judgeOf({});
 
@@ -48,46 +46,43 @@ const FAILED_READING = {
   isRateLimited: false,
 } as const;
 
-const rowsOf = ({ status }: ProgressReading) =>
-  status.kind === 'ready' ? status.data : [];
+const rowsOf = ({ status }: ProgressReading) => (status.kind === 'ready' ? status.data : []);
 
 describe('toProgressReading', () => {
-  it.each(
-    [
-      {
-        name: 'rows that load',
-        status: LOADING_STATUS,
-        judge: NO_EYE,
-        shown: LOADING_STATUS,
-        sums: 'not known yet',
-        stats: undefined,
-      },
-      {
-        name: 'rows that failed',
-        status: FAILED_STATUS,
-        judge: NO_EYE,
-        shown: FAILED_READING,
-        sums: 'known as none',
-        stats: null,
-      },
-      {
-        name: 'a judge that waits',
-        status: ready([DEVS_ROW]),
-        judge: LOADING_STATUS,
-        shown: LOADING_STATUS,
-        sums: 'not known yet',
-        stats: undefined,
-      },
-      {
-        name: 'a judge that failed',
-        status: ready([DEVS_ROW]),
-        judge: FAILED_STATUS,
-        shown: FAILED_READING,
-        sums: 'known as none',
-        stats: null,
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      name: 'rows that load',
+      status: LOADING_STATUS,
+      judge: NO_EYE,
+      shown: LOADING_STATUS,
+      sums: 'not known yet',
+      stats: undefined,
+    },
+    {
+      name: 'rows that failed',
+      status: FAILED_STATUS,
+      judge: NO_EYE,
+      shown: FAILED_READING,
+      sums: 'known as none',
+      stats: null,
+    },
+    {
+      name: 'a judge that waits',
+      status: ready([DEVS_ROW]),
+      judge: LOADING_STATUS,
+      shown: LOADING_STATUS,
+      sums: 'not known yet',
+      stats: undefined,
+    },
+    {
+      name: 'a judge that failed',
+      status: ready([DEVS_ROW]),
+      judge: FAILED_STATUS,
+      shown: FAILED_READING,
+      sums: 'known as none',
+      stats: null,
+    },
+  ] as const)(
     'should read $name as $shown.kind, with no rows, no count, and sums $sums',
     ({ status, judge, shown, stats }) => {
       const reading = toProgressReading({ status, judge, page: 1 });
@@ -155,13 +150,11 @@ describe('toProgressReading', () => {
     });
   });
 
-  it.each(
-    [
-      { mode: 'fade', faded: [false, true] },
-      { mode: 'hide', faded: [false] },
-      { mode: null, faded: [false, false] },
-    ] as const,
-  )(
+  it.each([
+    { mode: 'fade', faded: [false, true] },
+    { mode: 'hide', faded: [false] },
+    { mode: null, faded: [false, false] },
+  ] as const)(
     'should fade the rows its judge fades, and those alone, under $mode',
     ({ mode, faded }) => {
       const reading = toProgressReading({
@@ -212,9 +205,7 @@ describe('toProgressReading', () => {
       page: 1,
     });
 
-    expect(rowsOf(reading).map(({ droppedAt }) => droppedAt)).toEqual([
-      DROPPED_AT,
-    ]);
+    expect(rowsOf(reading).map(({ droppedAt }) => droppedAt)).toEqual([DROPPED_AT]);
   });
 
   it('should carry no date on a dropped row whose date is not known', () => {
@@ -224,19 +215,14 @@ describe('toProgressReading', () => {
       page: 1,
     });
 
-    expect(rowsOf(reading).map(({ droppedAt }) => droppedAt)).toEqual([
-      undefined,
-    ]);
+    expect(rowsOf(reading).map(({ droppedAt }) => droppedAt)).toEqual([undefined]);
   });
 
   it('should page the rows and sum the header over every page', () => {
-    const rows = Array.from(
-      { length: PROGRESS_PAGE_SIZE + 1 },
-      (_, index) => ({
-        ...DEVS_ROW,
-        show: { ...DEVS_ROW.show, id: index + 1 },
-      }),
-    );
+    const rows = Array.from({ length: PROGRESS_PAGE_SIZE + 1 }, (_, index) => ({
+      ...DEVS_ROW,
+      show: { ...DEVS_ROW.show, id: index + 1 },
+    }));
 
     const reading = toProgressReading({
       status: ready(rows),
@@ -244,9 +230,7 @@ describe('toProgressReading', () => {
       page: 2,
     });
 
-    expect(rowsOf(reading).map(({ entry }) => entry.show.id)).toEqual([
-      PROGRESS_PAGE_SIZE + 1,
-    ]);
+    expect(rowsOf(reading).map(({ entry }) => entry.show.id)).toEqual([PROGRESS_PAGE_SIZE + 1]);
     expect(reading.pages).toEqual({ current: 2, total: 2 });
     expect(reading.itemCount).toBe(PROGRESS_PAGE_SIZE + 1);
     expect(reading.stats?.shows).toBe(PROGRESS_PAGE_SIZE + 1);

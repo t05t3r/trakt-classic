@@ -5,13 +5,14 @@ export type RemoveWatchedParams = {
   body: HistoryRemoveRequest;
 } & ApiParams;
 
-export function removeWatchedRequest(
-  { body, fetch, onResponse, signal }: RemoveWatchedParams,
-): Promise<void> {
+export function removeWatchedRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: RemoveWatchedParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .history
-    .remove({
+    .sync.history.remove({
       body,
     })
     .then(() => undefined);

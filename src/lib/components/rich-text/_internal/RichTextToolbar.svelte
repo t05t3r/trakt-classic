@@ -7,8 +7,7 @@
   import type { ToolbarAction } from './ToolbarAction.ts';
   import { toolbarActions } from './toolbarActions.ts';
 
-  const { toolbarState, isInert, onpress, markdown }: RichTextToolbarProps =
-    $props();
+  const { toolbarState, isInert, onpress, markdown }: RichTextToolbarProps = $props();
 
   const toggleState = $derived(
     toBlockedState({
@@ -28,10 +27,7 @@
   const keepEditorFocus = (event: MouseEvent) => event.preventDefault();
 </script>
 
-<Toolbar.Root
-  aria-label={m.label_text_formatting()}
-  onmousedown={keepEditorFocus}
->
+<Toolbar.Root aria-label={m.label_text_formatting()} onmousedown={keepEditorFocus}>
   {#snippet child({ props: rowProps })}
     <div {...rowProps} class="trakt-rich-text-toolbar">
       {#each toolbarActions() as action (action.key)}
@@ -60,10 +56,7 @@
           <button
             {...props}
             type="button"
-            class={[
-              'toolbar-markdown',
-              { 'is-blocked': toggleState.isBlocked },
-            ]}
+            class={['toolbar-markdown', { 'is-blocked': toggleState.isBlocked }]}
             aria-label={toggleState.name}
             aria-pressed={markdown.isOn}
             aria-disabled={toggleState.isBlocked}

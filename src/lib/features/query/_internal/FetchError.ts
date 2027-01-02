@@ -4,11 +4,8 @@ import { isExpectedResponse } from './isExpectedResponse.ts';
 
 type StatusResponse = { status: number };
 
-function toDetail(
-  responses: ReadonlyArray<StatusResponse>,
-): StatusResponse {
-  const failed = responses.find((response) => !isExpectedResponse(response)) ??
-    responses.at(0);
+function toDetail(responses: ReadonlyArray<StatusResponse>): StatusResponse {
+  const failed = responses.find((response) => !isExpectedResponse(response)) ?? responses.at(0);
 
   return { status: failed?.status ?? 0 };
 }
@@ -17,7 +14,10 @@ function toDetail(
 export class FetchError<TInput> extends Error {
   readonly detail: StatusResponse;
 
-  constructor(public response: RequestResponse<TInput>, message: string) {
+  constructor(
+    public response: RequestResponse<TInput>,
+    message: string,
+  ) {
     super(message);
 
     printError(message);

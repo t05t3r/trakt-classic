@@ -3,8 +3,7 @@
   import type { EpisodesWatchedBarProps } from './_internal/EpisodesWatchedBarProps.ts';
   import TickProgressBar from './TickProgressBar.svelte';
 
-  const { completed, total, size, segments, highlight }:
-    EpisodesWatchedBarProps = $props();
+  const { completed, total, size, segments, highlight }: EpisodesWatchedBarProps = $props();
 </script>
 
 <TickProgressBar

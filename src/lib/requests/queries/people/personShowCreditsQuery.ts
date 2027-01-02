@@ -6,15 +6,11 @@ import { mapToPersonCredits } from './personMovieCreditsQuery.ts';
 
 type PersonShowCreditsParams = { slug: string } & ApiParams;
 
-const personShowCreditsRequest = (
-  { fetch, slug }: PersonShowCreditsParams,
-) =>
-  api({ fetch })
-    .people
-    .shows({
-      params: { id: slug },
-      query: { extended: 'full' },
-    });
+const personShowCreditsRequest = ({ fetch, slug }: PersonShowCreditsParams) =>
+  api({ fetch }).people.shows({
+    params: { id: slug },
+    query: { extended: 'full' },
+  });
 
 export const personShowCreditsQuery = defineQuery({
   key: 'personShowCredits',

@@ -13,7 +13,5 @@ type ListReading = Readonly<{
 export async function readyIdsOf(reading: Observable<ListReading>) {
   const ready = await nextOf(statusOf(reading), 'ready');
 
-  return ready.data.map(({ entry }) =>
-    'id' in entry ? entry.id : entry.show.id
-  );
+  return ready.data.map(({ entry }) => ('id' in entry ? entry.id : entry.show.id));
 }

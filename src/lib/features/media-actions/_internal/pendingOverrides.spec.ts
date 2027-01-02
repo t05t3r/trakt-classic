@@ -10,8 +10,7 @@ describe('pendingOverrides', () => {
         action: 'watched',
         targetKey: 'movie-none',
       }),
-    )
-      .toBeUndefined();
+    ).toBeUndefined();
   });
 
   it('should emit the override set for a key', async () => {
@@ -29,8 +28,7 @@ describe('pendingOverrides', () => {
         action: 'watchlist',
         targetKey: 'movie-set',
       }),
-    )
-      .toEqual(override);
+    ).toEqual(override);
   });
 
   it('should let the newer override for a key replace the older one', async () => {
@@ -91,8 +89,12 @@ describe('pendingOverrides', () => {
     const otherList = pendingOverrides.get({ ...key, listId: 4 });
     pendingOverrides.clear({ ...key, requestId: 'get' });
 
-    expect([before, during?.value, otherList, pendingOverrides.get(key)])
-      .toEqual([undefined, true, undefined, undefined]);
+    expect([before, during?.value, otherList, pendingOverrides.get(key)]).toEqual([
+      undefined,
+      true,
+      undefined,
+      undefined,
+    ]);
   });
 
   it('should list the keys of one action in flight', () => {
@@ -131,8 +133,7 @@ describe('pendingOverrides', () => {
     });
     pendingOverrides.clear({ ...key, requestId: 'live' });
 
-    expect(seen.map((override) => override?.value))
-      .toEqual([undefined, true, undefined]);
+    expect(seen.map((override) => override?.value)).toEqual([undefined, true, undefined]);
   });
 
   it('should emit the values of one action as they change', () => {
@@ -144,8 +145,12 @@ describe('pendingOverrides', () => {
     pendingOverrides.set({ ...drop, value: false, requestId: 'restore' });
     pendingOverrides.clear({ ...drop, requestId: 'restore' });
 
-    expect(seen.map((valueOf) => valueOf('show-values')))
-      .toEqual([undefined, true, false, undefined]);
+    expect(seen.map((valueOf) => valueOf('show-values'))).toEqual([
+      undefined,
+      true,
+      false,
+      undefined,
+    ]);
   });
 
   it('should read a value in flight over a kept one', () => {
@@ -158,8 +163,7 @@ describe('pendingOverrides', () => {
     pendingOverrides.set({ ...hide, value: false, requestId: 'newer' });
     pendingOverrides.clear({ ...hide, requestId: 'newer' });
 
-    expect(seen.map((valueOf) => valueOf('movie-values')))
-      .toEqual([undefined, true, false, true]);
+    expect(seen.map((valueOf) => valueOf('movie-values'))).toEqual([undefined, true, false, true]);
   });
 
   it('should not emit values for a change to another action', () => {
@@ -236,8 +240,7 @@ describe('pendingOverrides', () => {
       pendingOverrides.set({ ...key, value: false, requestId: 'newer' });
       pendingOverrides.clear({ ...key, requestId: 'newer' });
 
-      expect(seen.map((override) => override?.value))
-        .toEqual([undefined, true, false, true]);
+      expect(seen.map((override) => override?.value)).toEqual([undefined, true, false, true]);
     });
 
     it('should let a later kept override replace the older one', async () => {

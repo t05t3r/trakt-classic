@@ -6,10 +6,7 @@ type ExpanderState = {
   isOpen: boolean;
 };
 
-export function expectExpanderIcon(
-  icon: Element | Nil,
-  { control, isOpen }: ExpanderState,
-) {
+export function expectExpanderIcon(icon: Element | Nil, { control, isOpen }: ExpanderState) {
   expect(icon).toHaveClass('trakt-icon-expander');
   expect(icon).toHaveAttribute('aria-hidden', 'true');
   expect(control).toHaveAttribute('aria-expanded', String(isOpen));

@@ -14,12 +14,9 @@ type SortProgressRowsParams = {
 
 const LEADING_ARTICLE = /^(the|an?) /i;
 
-const toFinite = (value: number) => Number.isFinite(value) ? value : null;
+const toFinite = (value: number) => (Number.isFinite(value) ? value : null);
 
-function toSortValue(
-  row: ProgressListEntry,
-  by: ProgressRowSort['by'],
-): number | string | null {
+function toSortValue(row: ProgressListEntry, by: ProgressRowSort['by']): number | string | null {
   switch (by) {
     case 'added':
       return toKnownTime(row.lastWatchedAt);
@@ -44,8 +41,9 @@ function toSortValue(
   }
 }
 
-export function sortProgressRows(
-  { rows, sort }: SortProgressRowsParams,
-): ReadonlyArray<ProgressListEntry> {
+export function sortProgressRows({
+  rows,
+  sort,
+}: SortProgressRowsParams): ReadonlyArray<ProgressListEntry> {
   return sortByValue({ items: rows, sort, valueOf: toSortValue });
 }

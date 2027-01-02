@@ -14,17 +14,13 @@ describe('component: SearchField', () => {
     render(SearchField);
 
     expect(field()).toHaveAttribute('type', 'search');
-    expect(field())
-      .toHaveAttribute('placeholder', "Is it me you're looking for?");
+    expect(field()).toHaveAttribute('placeholder', "Is it me you're looking for?");
   });
 
   it('should hide its search glyph from assistive technology', () => {
     const { container } = render(SearchField);
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'aria-hidden',
-      'true',
-    );
+    expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('should show its value and hand back what is typed and its input', async () => {

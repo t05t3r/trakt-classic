@@ -6,14 +6,10 @@ export type ActionUnderInfoInput =
   | { kind: 'dropped'; counts?: string }
   | { kind: 'added'; at: Date | Nil };
 
-export function toActionUnderInfo(
-  input: ActionUnderInfoInput,
-): string | undefined {
+export function toActionUnderInfo(input: ActionUnderInfoInput): string | undefined {
   switch (input.kind) {
     case 'played':
-      return input.at
-        ? toHumanPatternDate(input.at, 'd MMM yyyy HH:mm')
-        : undefined;
+      return input.at ? toHumanPatternDate(input.at, 'd MMM yyyy HH:mm') : undefined;
     case 'dropped': {
       const dropped = m.tag_text_dropped();
 
@@ -24,8 +20,8 @@ export function toActionUnderInfo(
     case 'added':
       return input.at
         ? m.text_action_added({
-          date: toHumanPatternDate(input.at, 'd MMM yyyy'),
-        })
+            date: toHumanPatternDate(input.at, 'd MMM yyyy'),
+          })
         : undefined;
   }
 }

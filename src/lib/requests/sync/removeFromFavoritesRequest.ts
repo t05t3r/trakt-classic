@@ -5,13 +5,14 @@ type RemoveFromFavoritesParams = {
   body: FavoritesRequest;
 } & ApiParams;
 
-export function removeFromFavoritesRequest(
-  { body, fetch, onResponse, signal }: RemoveFromFavoritesParams,
-): Promise<void> {
+export function removeFromFavoritesRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: RemoveFromFavoritesParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .favorites
-    .remove({
+    .sync.favorites.remove({
       body,
     })
     .then(() => undefined);

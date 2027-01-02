@@ -1,8 +1,7 @@
 <script lang="ts">
   import type { SearchPanelLinkProps } from './SearchPanelLinkProps.ts';
 
-  const { link, target, detail, glyph, children, action }: SearchPanelLinkProps =
-    $props();
+  const { link, target, detail, glyph, children, action }: SearchPanelLinkProps = $props();
 </script>
 
 <div class={['trakt-search-panel-link', { 'has-action': action }]}>

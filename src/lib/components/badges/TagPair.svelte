@@ -5,9 +5,7 @@
   const {
     children,
     ...rest
-  }:
-    & { children: Snippet }
-    & Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children'> = $props();
+  }: { children: Snippet } & Omit<HTMLAttributes<HTMLSpanElement>, 'class' | 'children'> = $props();
 </script>
 
 <span {...rest} class="trakt-tag-pair">{@render children()}</span>

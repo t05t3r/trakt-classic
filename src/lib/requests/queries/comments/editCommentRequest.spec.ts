@@ -10,8 +10,7 @@ const BODY = {
 
 describeCommentWriteRequest({
   name: 'editCommentRequest',
-  request: (options) =>
-    editCommentRequest({ id: 1001, body: BODY, ...options }),
+  request: (options) => editCommentRequest({ id: 1001, body: BODY, ...options }),
   method: 'put',
   url: COMMENT_URL,
   status: 200,

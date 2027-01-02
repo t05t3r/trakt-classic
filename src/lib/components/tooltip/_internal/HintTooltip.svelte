@@ -32,9 +32,12 @@
 
 <Tooltip.Provider>
   <Tooltip.Root
-    bind:open={() => isOpen, (next) => {
-      if (!next) ondismiss();
-    }}
+    bind:open={
+      () => isOpen,
+      (next) => {
+        if (!next) ondismiss();
+      }
+    }
     disableHoverableContent={hint.isPassThrough}
     disableCloseOnTriggerClick={hint.keepOpenOnPress}
   >
@@ -61,7 +64,7 @@
               style:pointer-events={isPassedThrough ? 'none' : 'auto'}
               style:cursor
             >
-              {#if typeof hint.content === "function"}
+              {#if typeof hint.content === 'function'}
                 {@render hint.content()}
               {:else}
                 <p>{hint.content}</p>
@@ -112,7 +115,7 @@
 
   /* The fill sits inside the border triangle, one border width short of its tip. */
   :global(.trakt-tooltip .tooltip-arrow::after) {
-    content: "";
+    content: '';
     position: absolute;
     inset-block-end: var(--ni-1);
     left: 50%;

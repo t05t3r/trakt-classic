@@ -7,11 +7,10 @@ class InMemoryCookies {
   private store: Map<string, string> = new Map();
 
   getAll() {
-    return Array.from(this.store.entries())
-      .map(([name, value]) => ({
-        name,
-        value,
-      }));
+    return Array.from(this.store.entries()).map(([name, value]) => ({
+      name,
+      value,
+    }));
   }
 
   get(name: string): string | null {
@@ -26,15 +25,11 @@ class InMemoryCookies {
     this.store.delete(name);
   }
 
-  serialize(
-    name: string,
-    value: string,
-    options?: Record<string, unknown>,
-  ): string {
+  serialize(name: string, value: string, options?: Record<string, unknown>): string {
     const optionsStr = options
       ? Object.entries(options)
-        .map(([key, val]) => `;${key}=${val}`)
-        .join('')
+          .map(([key, val]) => `;${key}=${val}`)
+          .join('')
       : '';
     return `${name}=${value}${optionsStr}`;
   }
@@ -50,13 +45,15 @@ const TRACKED_URL_PROPERTIES = [
   'toJSON',
 ] as const;
 
-function trackUrlReads(
-  { url, isTracking, reads }: {
-    url: URL;
-    isTracking: () => boolean;
-    reads: Array<string>;
-  },
-): URL {
+function trackUrlReads({
+  url,
+  isTracking,
+  reads,
+}: {
+  url: URL;
+  isTracking: () => boolean;
+  reads: Array<string>;
+}): URL {
   const tracked = new URL(url);
   TRACKED_URL_PROPERTIES.forEach((property) => {
     Object.defineProperty(tracked, property, {
@@ -71,22 +68,19 @@ function trackUrlReads(
 }
 
 type MockFunction<T> = T & Mock;
-export type MockRequestEvent<
-  T extends Record<string, string> = Record<string, string>,
-> = RequestEvent<T> & {
-  cookies: {
-    get: MockFunction<(name: string) => string | null>;
-    set: MockFunction<
-      (name: string, value: string, options: Record<string, unknown>) => string
-    >;
-    serialize: MockFunction<
-      (name: string, value: string, options: Record<string, unknown>) => string
-    >;
+export type MockRequestEvent<T extends Record<string, string> = Record<string, string>> =
+  RequestEvent<T> & {
+    cookies: {
+      get: MockFunction<(name: string) => string | null>;
+      set: MockFunction<(name: string, value: string, options: Record<string, unknown>) => string>;
+      serialize: MockFunction<
+        (name: string, value: string, options: Record<string, unknown>) => string
+      >;
+    };
+    untrack: <R>(fn: () => R) => R;
+    // Each tracked URL property read outside `untrack`, in order.
+    trackedUrlReads: ReadonlyArray<string>;
   };
-  untrack: <R>(fn: () => R) => R;
-  // Each tracked URL property read outside `untrack`, in order.
-  trackedUrlReads: ReadonlyArray<string>;
-};
 
 type RequestEventProps = {
   url: string;
@@ -127,21 +121,13 @@ export function mockRequestEvent({
       get: vi.fn(function (name: string) {
         return cookieHandler?.(name) ?? cookies.get(name);
       }),
-      set: vi.fn(function (
-        name: string,
-        value: string,
-        options: Record<string, unknown>,
-      ) {
+      set: vi.fn(function (name: string, value: string, options: Record<string, unknown>) {
         return cookies.set(name, value, options);
       }),
       delete: vi.fn(function (name: string) {
         return cookies.delete(name);
       }),
-      serialize: vi.fn(function (
-        name: string,
-        value: string,
-        options: Record<string, unknown>,
-      ) {
+      serialize: vi.fn(function (name: string, value: string, options: Record<string, unknown>) {
         return cookies.serialize(name, value, options);
       }),
     },

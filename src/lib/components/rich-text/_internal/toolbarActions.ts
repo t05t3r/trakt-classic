@@ -38,25 +38,13 @@ export function toolbarActions(): ReadonlyArray<ToolbarAction> {
       key: 'bulletList',
       label: m.button_label_format_list(),
       icon: IconList,
-      run: (editor) =>
-        editor
-          .chain()
-          .focus()
-          .command(isolateCursorLine)
-          .toggleBulletList()
-          .run(),
+      run: (editor) => editor.chain().focus().command(isolateCursorLine).toggleBulletList().run(),
     },
     {
       key: 'blockquote',
       label: m.button_label_format_quote(),
       icon: IconQuote,
-      run: (editor) =>
-        editor
-          .chain()
-          .focus()
-          .command(isolateCursorLine)
-          .toggleBlockquote()
-          .run(),
+      run: (editor) => editor.chain().focus().command(isolateCursorLine).toggleBlockquote().run(),
     },
   ];
 }

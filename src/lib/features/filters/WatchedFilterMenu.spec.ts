@@ -24,9 +24,7 @@ const LIVE: EyeStates = { watched: 'fade', rated: 'fade' };
 const sentBy = (onChange: Mock<WatchedFilterMenuProps['onChange']>) =>
   onChange.mock.lastCall?.at(0)?.(LIVE);
 
-function renderMenu(
-  props: Partial<Omit<WatchedFilterMenuProps, 'onChange'>> = {},
-) {
+function renderMenu(props: Partial<Omit<WatchedFilterMenuProps, 'onChange'>> = {}) {
   const onChange = vi.fn<WatchedFilterMenuProps['onChange']>();
   const view = render(WatchedFilterMenu, {
     props: { states: {}, onChange, ...props },
@@ -39,13 +37,10 @@ const readLines = (menu: HTMLElement) =>
   within(menu)
     .getAllByText(
       (_, element) =>
-        element?.children.length === 0 &&
-        !element.closest('svg, [role="menuitemcheckbox"]'),
+        element?.children.length === 0 && !element.closest('svg, [role="menuitemcheckbox"]'),
     )
     .map((element) =>
-      element.getAttribute('role') === 'separator'
-        ? 'divider'
-        : element.textContent?.trim()
+      element.getAttribute('role') === 'separator' ? 'divider' : element.textContent?.trim(),
     );
 
 beforeEach(() => {
@@ -85,16 +80,13 @@ describe('component: WatchedFilterMenu', () => {
     { rated: 'fade' },
     { dropped: 'hide' },
     { self: 'hide' },
-  ])(
-    'should read as selected and strike the eye while %o is set',
-    (states) => {
-      const { container } = renderMenu({ states });
+  ])('should read as selected and strike the eye while %o is set', (states) => {
+    const { container } = renderMenu({ states });
 
-      expect(trigger()).toHaveClass('is-selected');
-      const eye = container.querySelector('.trakt-struck-glyph');
-      expect(eye).toHaveClass('is-struck');
-    },
-  );
+    expect(trigger()).toHaveClass('is-selected');
+    const eye = container.querySelector('.trakt-struck-glyph');
+    expect(eye).toHaveClass('is-struck');
+  });
 
   it('should show its name in a tooltip', async () => {
     renderComponent(WatchedFilterMenu, {
@@ -171,8 +163,7 @@ describe('component: WatchedFilterMenu', () => {
     renderMenu({ hasSelf: true });
     await openEyeMenu();
 
-    expect(readMenuRows('menuitemcheckbox').slice(-2))
-      .toEqual(['Fade Self', 'Hide Self']);
+    expect(readMenuRows('menuitemcheckbox').slice(-2)).toEqual(['Fade Self', 'Hide Self']);
   });
 
   it('should draw a mirrored half disc on Fade and a struck eye on Hide', async () => {
@@ -180,12 +171,11 @@ describe('component: WatchedFilterMenu', () => {
     await openEyeMenu();
 
     expect(glyphClasses(toggle('Fade Watched'))).toEqual([
-      expect.stringMatching(
-        /(?=.*tabler-icon-contrast-filled)(?=.*trakt-icon-mirrored)/,
-      ),
+      expect.stringMatching(/(?=.*tabler-icon-contrast-filled)(?=.*trakt-icon-mirrored)/),
     ]);
-    expect(glyphClasses(toggle('Hide Watched')))
-      .toEqual([expect.stringContaining('tabler-icon-eye-off')]);
+    expect(glyphClasses(toggle('Hide Watched'))).toEqual([
+      expect.stringContaining('tabler-icon-eye-off'),
+    ]);
   });
 
   it('should check the toggle of each set state in its mode', async () => {
@@ -212,19 +202,16 @@ describe('component: WatchedFilterMenu', () => {
       next: { watched: 'hide', rated: 'fade' },
     },
     { press: 'Fade Watched', doing: 'take off', next: { rated: 'fade' } },
-  ])(
-    'should $doing a state on a press of $press, keeping the others',
-    async ({ press, next }) => {
-      const { onChange } = renderMenu({ states: { watched: 'fade' } });
-      await openEyeMenu();
+  ])('should $doing a state on a press of $press, keeping the others', async ({ press, next }) => {
+    const { onChange } = renderMenu({ states: { watched: 'fade' } });
+    await openEyeMenu();
 
-      await pressMenuCheckbox(press);
+    await pressMenuCheckbox(press);
 
-      expect(onChange).toHaveBeenCalledOnce();
-      // Strict, since a state that is off has no key.
-      expect(sentBy(onChange)).toStrictEqual(next);
-    },
-  );
+    expect(onChange).toHaveBeenCalledOnce();
+    // Strict, since a state that is off has no key.
+    expect(sentBy(onChange)).toStrictEqual(next);
+  });
 
   it('should turn every state off on Show All, and stay open with the focus on it', async () => {
     const { onChange } = renderMenu({ states: { watched: 'fade' } });

@@ -33,9 +33,7 @@ describe('component: SearchMediaCard', () => {
   it.each([
     { name: "a movie's runtime", hit: HERETIC, caption: '1h 51m' },
     { name: "a show's episode count", hit: SILO, caption: '15 episodes' },
-  ])("should tag the art's corner with $name alone", async (
-    { hit, caption },
-  ) => {
+  ])("should tag the art's corner with $name alone", async ({ hit, caption }) => {
     const container = await renderCard(hit);
 
     expect(cornerTags(container)).toEqual([caption]);

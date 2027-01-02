@@ -29,9 +29,11 @@ function renderParams(filters = '') {
 describe('store: useRatingsParams', () => {
   describe('type and rating', () => {
     it('should type both slots as their filters', () => {
-      expectTypeOf(useRatingsParams).returns.toHaveProperty('type')
+      expectTypeOf(useRatingsParams)
+        .returns.toHaveProperty('type')
         .toEqualTypeOf<Observable<RatingsTypeFilter>>();
-      expectTypeOf(useRatingsParams).returns.toHaveProperty('rating')
+      expectTypeOf(useRatingsParams)
+        .returns.toHaveProperty('rating')
         .toEqualTypeOf<Observable<RatingFilter>>();
     });
 
@@ -42,16 +44,13 @@ describe('store: useRatingsParams', () => {
       { filters: 'all/added', type: 'all', rating: 'all' },
       { filters: 'seasons/10/added/asc', type: 'seasons', rating: '10' },
       { filters: 'films/11', type: 'all', rating: 'all' },
-    ])(
-      'should read "$filters" as $type and $rating',
-      async ({ filters, type, rating }) => {
-        openAt(RATINGS_PATH);
-        const params = await renderParams(filters);
+    ])('should read "$filters" as $type and $rating', async ({ filters, type, rating }) => {
+      openAt(RATINGS_PATH);
+      const params = await renderParams(filters);
 
-        expect(await readKnown(params.type)).toBe(type);
-        expect(await readKnown(params.rating)).toBe(rating);
-      },
-    );
+      expect(await readKnown(params.type)).toBe(type);
+      expect(await readKnown(params.rating)).toBe(rating);
+    });
 
     it('should follow the route while the store lives', async () => {
       openAt(RATINGS_PATH);
@@ -153,16 +152,11 @@ describe('store: useRatingsParams', () => {
   describe('pushes in a row', () => {
     it('should keep both slots of two presses made before the first lands', async () => {
       const { route, pushes } = followPushes(RATINGS_PATH);
-      const { setType, setRating } = await renderStore(() =>
-        useRatingsParams(route)
-      );
+      const { setType, setRating } = await renderStore(() => useRatingsParams(route));
 
       await Promise.all([setType('movies'), setRating('8')]);
 
-      expect(pushes()).toEqual([
-        `${RATINGS_PATH}/movies/all`,
-        `${RATINGS_PATH}/movies/8`,
-      ]);
+      expect(pushes()).toEqual([`${RATINGS_PATH}/movies/all`, `${RATINGS_PATH}/movies/8`]);
     });
 
     it('should drop a press made during another navigation that lands on another route', async () => {
@@ -240,9 +234,7 @@ describe('store: useRatingsParams', () => {
       await terms.set('silo');
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${RATINGS_PATH}/movies/8?hide=watched&terms=silo`,
-      );
+      expect(lastReplace()).toBe(`${RATINGS_PATH}/movies/8?hide=watched&terms=silo`);
     });
 
     it('should keep the term through a change of the type and the rating', async () => {

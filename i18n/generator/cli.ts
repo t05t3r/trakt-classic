@@ -9,11 +9,7 @@ import { checkCliArgs } from './utils/checkCliArgs.ts';
 import { showUsage } from './utils/showUsage.ts';
 import { watchMetaFiles } from './utils/watchMetaFiles.ts';
 
-async function generateFiles(
-  input: string,
-  outputDir: string,
-  platforms?: Platform[],
-) {
+async function generateFiles(input: string, outputDir: string, platforms?: Platform[]) {
   const results = await generateFromMeta(input, outputDir, platforms);
 
   console.log('\n✅ Generation completed successfully!');
@@ -23,15 +19,9 @@ async function generateFiles(
   }
 }
 
-async function watchFiles(
-  input: string,
-  outputDir: string,
-  platforms?: Platform[],
-) {
+async function watchFiles(input: string, outputDir: string, platforms?: Platform[]) {
   console.log(`👀 Watching ${input} for changes...`);
-  console.log(
-    `🎯 Platforms: ${platforms?.length ? platforms.join(', ') : 'all enabled'}`,
-  );
+  console.log(`🎯 Platforms: ${platforms?.length ? platforms.join(', ') : 'all enabled'}`);
   console.log('Press Ctrl+C to stop watching\n');
 
   await watchMetaFiles({
@@ -49,8 +39,7 @@ async function main() {
   }
 
   const { input } = args;
-  const outputDir = args.output ??
-    './.output/generated';
+  const outputDir = args.output ?? './.output/generated';
   let platforms: Platform[] | undefined;
 
   // Parse platforms

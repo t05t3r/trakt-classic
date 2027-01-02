@@ -28,9 +28,7 @@
   const episode = $derived(square.episode);
   const isAnnounced = $derived(square.state === 'announced');
   // Trakt may give no runtime, and one reading 0m would claim one.
-  const runtime = $derived(
-    episode ? nonNegativeFinite(toEpisodeRuntime({ episode, show })) : 0,
-  );
+  const runtime = $derived(episode ? nonNegativeFinite(toEpisodeRuntime({ episode, show })) : 0);
 </script>
 
 <div class="trakt-episode-hover-card">
@@ -54,23 +52,21 @@
         {/if}
       {:else}
         <OutlineBadge tone="neutral">
-          <FormattedDate
-            date={episode.airDate}
-            pattern="d MMM yyyy"
-            swap={false}
-          />
+          <FormattedDate date={episode.airDate} pattern="d MMM yyyy" swap={false} />
         </OutlineBadge>
         {#if runtime > 0}
           <OutlineBadge tone="neutral">
             <HumanizedMinutes minutes={runtime} swap={false} />
           </OutlineBadge>
         {/if}
-        {#if isRatingShown({
-          rating: episode.rating,
-          earliestReleaseDate: episode.effectiveReleaseDate,
-          displayEarlyRatings: $displayEarlyRatings,
-          now: new Date(),
-        })}
+        {#if
+          isRatingShown({
+            rating: episode.rating,
+            earliestReleaseDate: episode.effectiveReleaseDate,
+            displayEarlyRatings: $displayEarlyRatings,
+            now: new Date(),
+          })
+        }
           <OutlineBadge tone="neutral">
             <CommunityRating
               rating={episode.rating}

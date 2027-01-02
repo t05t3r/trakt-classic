@@ -13,13 +13,14 @@ describe('util: withCommentFacts', () => {
     { name: 'a list of comments', data: [COMMENT, mediaComment({ id: 2 })] },
     { name: 'one comment', data: COMMENT },
   ])('should hand on $name with the facts', ({ data }) => {
-    expect(withCommentFacts({ kind: 'ready', data }, COMMENT_FACTS))
-      .toEqual({ kind: 'ready', data: { shown: data, facts: COMMENT_FACTS } });
+    expect(withCommentFacts({ kind: 'ready', data }, COMMENT_FACTS)).toEqual({
+      kind: 'ready',
+      data: { shown: data, facts: COMMENT_FACTS },
+    });
   });
 
   it('should load until the facts are known', () => {
-    expect(withCommentFacts({ kind: 'ready', data: COMMENT }, undefined))
-      .toEqual(LOADING_STATUS);
+    expect(withCommentFacts({ kind: 'ready', data: COMMENT }, undefined)).toEqual(LOADING_STATUS);
   });
 
   it.each([LOADING_STATUS, EMPTY_STATUS, FAILED_STATUS])(

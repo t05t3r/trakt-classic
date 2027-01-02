@@ -1,8 +1,6 @@
 export type RottenTomatoRating = 'rotten' | 'fresh' | 'unrated';
 
-export function toRottenCriticRating(
-  rating?: number | Nil,
-): RottenTomatoRating {
+export function toRottenCriticRating(rating?: number | Nil): RottenTomatoRating {
   if (rating == null) {
     return 'unrated';
   }

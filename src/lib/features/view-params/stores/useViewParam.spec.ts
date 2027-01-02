@@ -56,13 +56,11 @@ async function startFirstSet() {
 describe('store: useViewParam', () => {
   describe('typing', () => {
     const typed = expectTypeOf(() =>
-      useViewParam(
-        {
-          sort: { values: ['likes', 'items'], fallback: 'likes' },
-          lists: { values: ['official', 'me'], fallback: null },
-          ...PREDICATE_SPEC,
-        } as const,
-      )
+      useViewParam({
+        sort: { values: ['likes', 'items'], fallback: 'likes' },
+        lists: { values: ['official', 'me'], fallback: null },
+        ...PREDICATE_SPEC,
+      } as const),
     ).returns;
 
     it('should type a list of values as one of them or its fallback, and a predicate as any string', () => {
@@ -78,8 +76,7 @@ describe('store: useViewParam', () => {
     });
 
     it('should set any string', () => {
-      typed.toHaveProperty('set')
-        .toBeCallableWith({ sort: 'any', lists: 'any', season: null });
+      typed.toHaveProperty('set').toBeCallableWith({ sort: 'any', lists: 'any', season: null });
     });
   });
 
@@ -165,9 +162,7 @@ describe('store: useViewParam', () => {
     await set({ actors: 'guest', comments: 'likes' });
 
     expect(goto).toHaveBeenCalledOnce();
-    expect(lastReplace()).toBe(
-      '/movies/heretic-2024?actors=guest&comments=likes',
-    );
+    expect(lastReplace()).toBe('/movies/heretic-2024?actors=guest&comments=likes');
   });
 
   it('should keep the other params and the hash', async () => {
@@ -176,9 +171,7 @@ describe('store: useViewParam', () => {
 
     await set({ actors: 'guest' });
 
-    expect(lastReplace()).toBe(
-      '/movies/heretic-2024?page=2&actors=guest#comments',
-    );
+    expect(lastReplace()).toBe('/movies/heretic-2024?page=2&actors=guest#comments');
   });
 
   it('should write a comma in a value as a literal comma', async () => {
@@ -186,7 +179,7 @@ describe('store: useViewParam', () => {
     const { set } = await renderStore(() =>
       useViewParam({
         seasons: { values: ['rating,desc'], fallback: null },
-      })
+      }),
     );
 
     await set({ seasons: 'rating,desc' });
@@ -201,9 +194,7 @@ describe('store: useViewParam', () => {
     await Promise.all([set({ actors: 'guest' }), set({ comments: 'likes' })]);
 
     expect(goto).toHaveBeenCalledOnce();
-    expect(lastReplace()).toBe(
-      '/movies/heretic-2024?actors=guest&comments=likes',
-    );
+    expect(lastReplace()).toBe('/movies/heretic-2024?actors=guest&comments=likes');
   });
 
   it('should drop a queued set once the pathname has changed', async () => {
@@ -286,9 +277,7 @@ describe('store: useViewParam', () => {
     await Promise.all([first, burst]);
 
     expect(goto).toHaveBeenCalledTimes(2);
-    expect(lastReplace()).toBe(
-      '/movies/heretic-2024?actors=guest&comments=recent',
-    );
+    expect(lastReplace()).toBe('/movies/heretic-2024?actors=guest&comments=recent');
   });
 
   it('should keep a queued key that a later set leaves undefined', async () => {
@@ -354,7 +343,7 @@ describe('store: useViewParam', () => {
     const navigation = startNavigation();
 
     const queued = set((values, made) =>
-      values.actors === made.actors ? {} : { comments: made.actors }
+      values.actors === made.actors ? {} : { comments: made.actors },
     );
     openAt('/movies/heretic-2024?comments=likes');
     navigation.land();
@@ -378,7 +367,7 @@ describe('store: useViewParam', () => {
       useViewParam({
         seasons: { values: ['rating,desc'], fallback: null },
         actors: { values: ['guest'], fallback: 'regular' },
-      })
+      }),
     );
 
     await set({ seasons: 'rating,desc', actors: 'regular' });
@@ -417,14 +406,12 @@ describe('store: useViewParam', () => {
       expect(page.state).toEqual(STATE);
     });
 
-    it.each<
-      {
-        first: 'plain' | 'keeping';
-        second: 'plain' | 'keeping';
-        outcome: 'stay' | 'drop';
-        state: App.PageState;
-      }
-    >([
+    it.each<{
+      first: 'plain' | 'keeping';
+      second: 'plain' | 'keeping';
+      outcome: 'stay' | 'drop';
+      state: App.PageState;
+    }>([
       { first: 'keeping', second: 'keeping', outcome: 'stay', state: STATE },
       { first: 'keeping', second: 'plain', outcome: 'drop', state: {} },
       { first: 'plain', second: 'keeping', outcome: 'drop', state: {} },

@@ -9,9 +9,7 @@ type RowRevealProps = {
 
 export type RevealedRows = RowReveal & { visibleCount: number };
 
-export function rowReveal(
-  { itemCount, perRow, rowCount, rowMax }: RowRevealProps,
-): RevealedRows {
+export function rowReveal({ itemCount, perRow, rowCount, rowMax }: RowRevealProps): RevealedRows {
   const filledRows = Math.min(Math.ceil(itemCount / perRow), rowMax);
   const openRows = Math.min(rowCount, filledRows);
 

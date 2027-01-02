@@ -52,22 +52,10 @@ const ROWS: Readonly<Record<LayoutLoadEvent['route']['id'], ReadRow>> = {
     type: 'movie',
     kind: 'recommendations',
   }),
-  '/(app)/(discover)/shows/watched/[period=discoverPeriod]': periodRow(
-    'show',
-    'watched',
-  ),
-  '/(app)/(discover)/shows/favorited/[period=discoverPeriod]': periodRow(
-    'show',
-    'favorited',
-  ),
-  '/(app)/(discover)/movies/watched/[period=discoverPeriod]': periodRow(
-    'movie',
-    'watched',
-  ),
-  '/(app)/(discover)/movies/favorited/[period=discoverPeriod]': periodRow(
-    'movie',
-    'favorited',
-  ),
+  '/(app)/(discover)/shows/watched/[period=discoverPeriod]': periodRow('show', 'watched'),
+  '/(app)/(discover)/shows/favorited/[period=discoverPeriod]': periodRow('show', 'favorited'),
+  '/(app)/(discover)/movies/watched/[period=discoverPeriod]': periodRow('movie', 'watched'),
+  '/(app)/(discover)/movies/favorited/[period=discoverPeriod]': periodRow('movie', 'favorited'),
   '/(app)/(discover)/movies/boxoffice': () => ({
     type: 'movie',
     kind: 'boxoffice',

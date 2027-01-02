@@ -1,14 +1,7 @@
 <script lang="ts">
   import type { DateFieldProps } from './DateFieldProps.ts';
 
-  let {
-    label,
-    type,
-    value = $bindable(),
-    min,
-    max,
-    required = false,
-  }: DateFieldProps = $props();
+  let { label, type, value = $bindable(), min, max, required = false }: DateFieldProps = $props();
 </script>
 
 <label class="trakt-date-field">

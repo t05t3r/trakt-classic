@@ -120,10 +120,7 @@ describe('util: toRelativeHumanTime', () => {
   describe('for a given locale', () => {
     it('should format in that locale', () => {
       expect(
-        toRelativeHumanTime(
-          { date: new Date(NOW.getTime() - time.hours(10)), now: NOW },
-          'en',
-        ),
+        toRelativeHumanTime({ date: new Date(NOW.getTime() - time.hours(10)), now: NOW }, 'en'),
       ).toBe('10 hours ago');
     });
   });

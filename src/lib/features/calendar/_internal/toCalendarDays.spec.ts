@@ -69,62 +69,49 @@ describe('toCalendarDays', () => {
       setTimeZone(zone);
 
       const days = toDays({
-        rows: [
-          episodeAt({ id: 1, airsAt: inside }),
-          episodeAt({ id: 2, airsAt: outside }),
-        ].map((entry) => calendarDayItem(entry)),
+        rows: [episodeAt({ id: 1, airsAt: inside }), episodeAt({ id: 2, airsAt: outside })].map(
+          (entry) => calendarDayItem(entry),
+        ),
       });
 
-      expect(entriesOf(days).filter(({ entries }) => entries.length > 0))
-        .toEqual([
-          { key: day, entries: [{ entry: 'episode-1', isFaded: false }] },
-        ]);
+      expect(entriesOf(days).filter(({ entries }) => entries.length > 0)).toEqual([
+        { key: day, entries: [{ entry: 'episode-1', isFaded: false }] },
+      ]);
     },
   );
 
   it.each([
     ['today', 'UTC', '2026-07-08T12:00:00.000Z', ['2026-07-08']],
-    ['today east of UTC', 'Asia/Tokyo', '2026-07-07T20:00:00.000Z', [
-      '2026-07-08',
-    ]],
-    ['today west of UTC', 'America/New_York', '2026-07-09T02:00:00.000Z', [
-      '2026-07-08',
-    ]],
-    [
-      'no day of a week that does not hold today',
-      'UTC',
-      '2026-07-13T12:00:00.000Z',
-      [],
-    ],
+    ['today east of UTC', 'Asia/Tokyo', '2026-07-07T20:00:00.000Z', ['2026-07-08']],
+    ['today west of UTC', 'America/New_York', '2026-07-09T02:00:00.000Z', ['2026-07-08']],
+    ['no day of a week that does not hold today', 'UTC', '2026-07-13T12:00:00.000Z', []],
   ])('should mark %s', (_, zone, today, keys) => {
     setTimeZone(zone);
 
     const days = toDays({ today: new Date(today) });
 
-    expect(days.filter(({ isToday }) => isToday).map(({ key }) => key))
-      .toEqual(keys);
+    expect(days.filter(({ isToday }) => isToday).map(({ key }) => key)).toEqual(keys);
   });
 
   it("should carry each row's card and fade into its day", () => {
     const days = toDays({
       rows: [
-        calendarDayItem(
-          episodeAt({ id: 1, airsAt: '2026-07-08T01:00:00.000Z' }),
-          true,
-        ),
+        calendarDayItem(episodeAt({ id: 1, airsAt: '2026-07-08T01:00:00.000Z' }), true),
         calendarDayItem(movieOn(2, '2026-07-09')),
       ],
     });
 
     expect(
-      days.filter(({ items }) => items.length > 0).map(({ key, items }) => ({
-        key,
-        lines: items.map(({ item, card, isFaded }) => ({
-          entry: toLineKey(item),
-          title: card.media.title,
-          isFaded,
+      days
+        .filter(({ items }) => items.length > 0)
+        .map(({ key, items }) => ({
+          key,
+          lines: items.map(({ item, card, isFaded }) => ({
+            entry: toLineKey(item),
+            title: card.media.title,
+            isFaded,
+          })),
         })),
-      })),
     ).toEqual([
       {
         key: '2026-07-08',

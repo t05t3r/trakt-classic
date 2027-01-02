@@ -21,19 +21,13 @@ describe('component: Tag', () => {
     expect(glyph).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it.each(
-    [
-      'watched',
-      'completed',
-      'rating',
-      'spoilers',
-      'op',
-      'neutral',
-    ] as const,
-  )('should carry the %s colour', (color) => {
-    render(Tag, { props: { color, icon: IconCheck, children } });
+  it.each(['watched', 'completed', 'rating', 'spoilers', 'op', 'neutral'] as const)(
+    'should carry the %s colour',
+    (color) => {
+      render(Tag, { props: { color, icon: IconCheck, children } });
 
-    expect(tag()).toHaveClass('trakt-tag');
-    expect(tag()).toHaveAttribute('data-color', color);
-  });
+      expect(tag()).toHaveClass('trakt-tag');
+      expect(tag()).toHaveAttribute('data-color', color);
+    },
+  );
 });

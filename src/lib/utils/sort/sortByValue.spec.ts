@@ -37,36 +37,30 @@ describe('sortByValue', () => {
     expect(numbersBy({ by: 'score', how: 'asc' })).toEqual([5, 1, 4, 3, 2]);
   });
 
-  it.each(
-    [
-      { how: 'desc', numbers: [1, 4, 5, 2, 3] },
-      { how: 'asc', numbers: [2, 5, 4, 1, 3] },
-    ] as const,
-  )(
+  it.each([
+    { how: 'desc', numbers: [1, 4, 5, 2, 3] },
+    { how: 'asc', numbers: [2, 5, 4, 1, 3] },
+  ] as const)(
     'should order equal values by number in the sort direction, $how',
     ({ how, numbers }) => {
       expect(numbersBy({ by: 'votes', how })).toEqual(numbers);
     },
   );
 
-  it.each(
-    [
-      { how: 'asc', numbers: [3, 5, 1, 4, 2] },
-      { how: 'desc', numbers: [4, 1, 5, 3, 2] },
-    ] as const,
-  )(
+  it.each([
+    { how: 'asc', numbers: [3, 5, 1, 4, 2] },
+    { how: 'desc', numbers: [4, 1, 5, 3, 2] },
+  ] as const)(
     'should order text as the locale does, $how, and a missing text last',
     ({ how, numbers }) => {
       expect(numbersBy({ by: 'title', how })).toEqual(numbers);
     },
   );
 
-  it.each(
-    [
-      { how: 'desc', numbers: [1, 4, 2, 5, 3] },
-      { how: 'asc', numbers: [2, 5, 4, 1, 3] },
-    ] as const,
-  )(
+  it.each([
+    { how: 'desc', numbers: [1, 4, 2, 5, 3] },
+    { how: 'asc', numbers: [2, 5, 4, 1, 3] },
+  ] as const)(
     'should keep equal values in their given order with no tie value, $how',
     ({ how, numbers }) => {
       const sorted = sortByValue({

@@ -22,9 +22,7 @@ function shard(id: number) {
 }
 
 function posterCandidate(id: number) {
-  return `media.trakt.tv/images/shows/${
-    shard(id)
-  }/posters/thumb/p${id}.jpg.webp`;
+  return `media.trakt.tv/images/shows/${shard(id)}/posters/thumb/p${id}.jpg.webp`;
 }
 
 // A show of its own; `withPoster: false` leaves it the Placeholder.
@@ -54,10 +52,7 @@ function proxied(id: number) {
 }
 
 // The Watchlist is empty unless a test asks for the preview mock.
-function renderWall(
-  answer: () => Response | Promise<Response>,
-  { withWatchlist = false } = {},
-) {
+function renderWall(answer: () => Response | Promise<Response>, { withWatchlist = false } = {}) {
   serveUpNext(answer);
   if (!withWatchlist) {
     servePaged({ url: SYNC_WATCHLIST_URL, body: [] });
@@ -68,9 +63,7 @@ function renderWall(
 
 describe('section: HeroPosterWall', () => {
   it("should cycle Up Next's posters in order", async () => {
-    const container = renderWall(() =>
-      HttpResponse.json([upNext(1), upNext(2), upNext(3)])
-    );
+    const container = renderWall(() => HttpResponse.json([upNext(1), upNext(2), upNext(3)]));
 
     await waitFor(() => expect(imageHrefs(container)).toHaveLength(24));
     expect(imageHrefs(container).slice(0, 7)).toEqual([
@@ -85,23 +78,15 @@ describe('section: HeroPosterWall', () => {
   });
 
   it('should leave out the shows without a poster', async () => {
-    const container = renderWall(() =>
-      HttpResponse.json([upNext(1), upNext(2, false), upNext(3)])
-    );
+    const container = renderWall(() => HttpResponse.json([upNext(1), upNext(2, false), upNext(3)]));
 
     await waitFor(() => expect(imageHrefs(container)).toHaveLength(24));
-    expect(imageHrefs(container).slice(0, 3)).toEqual([
-      proxied(1),
-      proxied(3),
-      proxied(1),
-    ]);
+    expect(imageHrefs(container).slice(0, 3)).toEqual([proxied(1), proxied(3), proxied(1)]);
   });
 
   it('should take the first 12 posters', async () => {
     const shows = Array.from({ length: 16 }, (_, index) => index + 1);
-    const container = renderWall(() =>
-      HttpResponse.json(shows.map((id) => upNext(id, id !== 2)))
-    );
+    const container = renderWall(() => HttpResponse.json(shows.map((id) => upNext(id, id !== 2))));
 
     await waitFor(() => expect(imageHrefs(container)).toHaveLength(24));
     const first12 = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(proxied);
@@ -109,10 +94,9 @@ describe('section: HeroPosterWall', () => {
   });
 
   it("should follow Up Next's posters with the Watchlist's, each item's by its type", async () => {
-    const container = renderWall(
-      () => HttpResponse.json([upNext(1), upNext(2)]),
-      { withWatchlist: true },
-    );
+    const container = renderWall(() => HttpResponse.json([upNext(1), upNext(2)]), {
+      withWatchlist: true,
+    });
 
     await waitFor(() =>
       expect(imageHrefs(container).slice(0, 9)).toEqual([
@@ -125,7 +109,7 @@ describe('section: HeroPosterWall', () => {
         '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
         '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp',
         proxied(1),
-      ])
+      ]),
     );
   });
 
@@ -141,15 +125,11 @@ describe('section: HeroPosterWall', () => {
         upNext(1),
         { ...silo, progress: { ...silo.progress, completed: 0 } },
         upNext(3),
-      ])
+      ]),
     );
 
     await waitFor(() => expect(imageHrefs(container)).toHaveLength(24));
-    expect(imageHrefs(container).slice(0, 3)).toEqual([
-      proxied(1),
-      proxied(3),
-      proxied(1),
-    ]);
+    expect(imageHrefs(container).slice(0, 3)).toEqual([proxied(1), proxied(3), proxied(1)]);
   });
 
   it('should render nothing while Up Next is pending and the Watchlist is empty', async () => {

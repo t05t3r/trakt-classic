@@ -12,20 +12,22 @@ type DescribeDisabledQueryProps<T> = {
   mapped: T;
 };
 
-export function describeDisabledQuery<T>(
-  { query, pathIncludes, mapped }: DescribeDisabledQueryProps<T>,
-) {
-  const readData = (enabled?: boolean) =>
-    useQuery(query(enabled)).pipe(map(({ data }) => data));
+export function describeDisabledQuery<T>({
+  query,
+  pathIncludes,
+  mapped,
+}: DescribeDisabledQueryProps<T>) {
+  const readData = (enabled?: boolean) => useQuery(query(enabled)).pipe(map(({ data }) => data));
 
   describe('disabled', () => {
     it('should send no request', async () => {
-      const requests = await captureRequests(async () => {
-        const { waitForLateRequests } = await renderReads(() =>
-          readData(false)
-        );
-        await waitForLateRequests();
-      }, { pathIncludes });
+      const requests = await captureRequests(
+        async () => {
+          const { waitForLateRequests } = await renderReads(() => readData(false));
+          await waitForLateRequests();
+        },
+        { pathIncludes },
+      );
 
       expect(requests).toEqual([]);
     });
@@ -36,9 +38,7 @@ export function describeDisabledQuery<T>(
 
     it('should read the entry an enabled read cached', async () => {
       const read = await readSettled(() =>
-        combineLatest([readData(), readData(false)]).pipe(
-          map(([, disabled]) => disabled),
-        )
+        combineLatest([readData(), readData(false)]).pipe(map(([, disabled]) => disabled)),
       );
 
       expect(read).toEqual(mapped);

@@ -3,9 +3,8 @@ import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { MattDamonMovieCreditsMappedMock } from '#mocks/data/people/mapped/MattDamonMovieCreditsMappedMock.ts';
 
-type CreditOfParams =
-  & Partial<Pick<PersonCredit, 'characters' | 'jobs' | 'episodeCount'>>
-  & Partial<
+type CreditOfParams = Partial<Pick<PersonCredit, 'characters' | 'jobs' | 'episodeCount'>> &
+  Partial<
     Pick<
       ShowEntry,
       | 'id'
@@ -27,9 +26,12 @@ const THE_ODYSSEY = assertDefined(
 ).media;
 
 // A credit on The Odyssey, but for the fields given.
-export function creditOf(
-  { characters = [], jobs = [], episodeCount, ...fields }: CreditOfParams,
-): PersonCredit {
+export function creditOf({
+  characters = [],
+  jobs = [],
+  episodeCount,
+  ...fields
+}: CreditOfParams): PersonCredit {
   const media = { ...THE_ODYSSEY, ...fields };
   const key = `${media.type}-${media.id}`;
 

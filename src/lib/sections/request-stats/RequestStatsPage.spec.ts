@@ -24,15 +24,15 @@ function recordWindow() {
 const minuteTable = () => screen.getByRole('table', { name: 'Per minute' });
 
 const rowTexts = () =>
-  within(minuteTable()).getAllByRole('row').map((row) =>
-    Array.from(row.querySelectorAll('th, td'), (cell) => cell.textContent)
-      .slice(0, 4)
-  );
+  within(minuteTable())
+    .getAllByRole('row')
+    .map((row) =>
+      Array.from(row.querySelectorAll('th, td'), (cell) => cell.textContent).slice(0, 4),
+    );
 
 const bars = () =>
-  Array.from(
-    minuteTable().querySelectorAll<HTMLElement>('.minute-bar'),
-    (bar) => bar.style.getPropertyValue('--share'),
+  Array.from(minuteTable().querySelectorAll<HTMLElement>('.minute-bar'), (bar) =>
+    bar.style.getPropertyValue('--share'),
   );
 
 describe('component: RequestStatsPage', () => {
@@ -45,12 +45,9 @@ describe('component: RequestStatsPage', () => {
   it('should head the page Requests, above its two sections, with no heading level skipped', () => {
     render(RequestStatsPage);
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveAccessibleName('Requests');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Requests');
     expect(
-      screen.getAllByRole('heading', { level: 2 }).map((heading) =>
-        heading.textContent?.trim()
-      ),
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim()),
     ).toEqual(['Requests to Trakt', 'Per minute']);
     expect(skippedHeadings()).toEqual([]);
   });
@@ -59,10 +56,8 @@ describe('component: RequestStatsPage', () => {
     recordWindow();
     render(RequestStatsPage);
 
-    expect(screen.getByRole('heading', { name: 'Requests to Trakt' }))
-      .toBeInTheDocument();
-    expect(screen.getByText('This browser, last 10 minutes: 4 requests'))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Requests to Trakt' })).toBeInTheDocument();
+    expect(screen.getByText('This browser, last 10 minutes: 4 requests')).toBeInTheDocument();
   });
 
   it('should total the reads, writes and rate limited answers, each word fitting its count', () => {
@@ -98,18 +93,7 @@ describe('component: RequestStatsPage', () => {
     recordWindow();
     render(RequestStatsPage);
 
-    expect(bars()).toEqual([
-      '0%',
-      '0%',
-      '0%',
-      '0%',
-      '100%',
-      '0%',
-      '0%',
-      '0%',
-      '50%',
-      '50%',
-    ]);
+    expect(bars()).toEqual(['0%', '0%', '0%', '0%', '100%', '0%', '0%', '0%', '50%', '50%']);
   });
 
   it('should draw no bar while no minute has a request', () => {
@@ -136,8 +120,9 @@ describe('component: RequestStatsPage', () => {
 
     recordRequest({ method: 'DELETE', status: 204 });
 
-    expect(await screen.findByText('This browser, last 10 minutes: 5 requests'))
-      .toBeInTheDocument();
+    expect(
+      await screen.findByText('This browser, last 10 minutes: 5 requests'),
+    ).toBeInTheDocument();
     expect(countStat('writes')).toHaveTextContent(/^2 writes$/);
   });
 });

@@ -6,10 +6,7 @@ import { SHOW_PLAYS } from '#mocks/data/users/SHOW_PLAYS.ts';
 import { describe, expect, it } from 'vitest';
 import { toPlayMinutes } from './toPlayMinutes.ts';
 
-function episodePlay(
-  runtime: number,
-  showRuntime: number,
-): EpisodeActivityHistory {
+function episodePlay(runtime: number, showRuntime: number): EpisodeActivityHistory {
   return {
     ...EPISODE_PLAY,
     episode: { ...EPISODE_PLAY.episode, runtime },

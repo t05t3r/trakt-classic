@@ -1,9 +1,6 @@
 import { ActivityHistoryMappedMock } from '#mocks/data/users/mapped/ActivityHistoryMappedMock.ts';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  type RecentlyWatchedCard,
-  toRecentlyWatchedCard,
-} from './toRecentlyWatchedCard.ts';
+import { type RecentlyWatchedCard, toRecentlyWatchedCard } from './toRecentlyWatchedCard.ts';
 
 const SILO_AIR_DATE = new Date('2023-05-05T01:00:00.000Z');
 const SILO_EFFECTIVE_RELEASE_DATE = new Date('2023-05-05T01:00:00.000Z');
@@ -16,8 +13,7 @@ if (EPISODE_PLAY?.type !== 'episode' || MOVIE_PLAY?.type !== 'movie') {
 
 describe('toRecentlyWatchedCard', () => {
   it('should type the target as a movie or an episode, never a show', () => {
-    expectTypeOf<RecentlyWatchedCard['target']['type']>()
-      .toEqualTypeOf<'movie' | 'episode'>();
+    expectTypeOf<RecentlyWatchedCard['target']['type']>().toEqualTypeOf<'movie' | 'episode'>();
   });
 
   it.each([

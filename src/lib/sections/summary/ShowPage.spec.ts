@@ -41,10 +41,7 @@ function renderPage(slug = SILO_SLUG) {
 // Only the summary is served; the rest of its reads fail at once.
 function serveDevs() {
   server.use(
-    http.get(
-      DEVS_SUMMARY_URL,
-      () => HttpResponse.json(ShowDevsResponseMock),
-    ),
+    http.get(DEVS_SUMMARY_URL, () => HttpResponse.json(ShowDevsResponseMock)),
     http.get(`${DEVS_SUMMARY_URL}/*`, notFound),
   );
 }
@@ -73,11 +70,11 @@ describe('component: ShowPage', () => {
       openAt(`/shows/${SILO_SLUG}`);
       const { container } = renderPage();
 
-      expect(await screen.findByRole('link', { name: 'People' }))
-        .toHaveAttribute('href', '#people');
-      expect(
-        [...container.querySelectorAll('section[id]')].map(({ id }) => id),
-      ).toEqual([
+      expect(await screen.findByRole('link', { name: 'People' })).toHaveAttribute(
+        'href',
+        '#people',
+      );
+      expect([...container.querySelectorAll('section[id]')].map(({ id }) => id)).toEqual([
         'overview',
         'recent-episodes',
         'people',
@@ -92,8 +89,10 @@ describe('component: ShowPage', () => {
       openAt(`/shows/${SILO_SLUG}`);
       renderPage();
 
-      expect(await readActorGroups('Actors: Series Regulars 13'))
-        .toEqual(['Series Regulars 13', 'Guest Stars 2']);
+      expect(await readActorGroups('Actors: Series Regulars 13')).toEqual([
+        'Series Regulars 13',
+        'Guest Stars 2',
+      ]);
     });
 
     it('should land on the People section when the URL opens on it', async () => {
@@ -104,9 +103,7 @@ describe('component: ShowPage', () => {
 
       await screen.findByRole('region', { name: 'People' });
 
-      expect(scroll.mock.contexts.at(0)).toBe(
-        container.querySelector('#people'),
-      );
+      expect(scroll.mock.contexts.at(0)).toBe(container.querySelector('#people'));
     });
   });
 
@@ -117,20 +114,15 @@ describe('component: ShowPage', () => {
     const { container } = renderPage();
     await screen.findByRole('link', { name: 'People' });
 
-    await waitFor(() =>
-      expect(container.querySelector('section#recent-episodes')).toBeNull()
-    );
-    expect(screen.queryByRole('link', { name: 'Recent Episodes' }))
-      .toBeNull();
+    await waitFor(() => expect(container.querySelector('section#recent-episodes')).toBeNull());
+    expect(screen.queryByRole('link', { name: 'Recent Episodes' })).toBeNull();
   });
 
   it('should show the tagline above the overview', async () => {
     renderPage();
 
     const tagline = await screen.findByText(ShowSiloResponseMock.tagline ?? '');
-    const overview = await screen.findByText(
-      ShowSiloResponseMock.overview ?? '',
-    );
+    const overview = await screen.findByText(ShowSiloResponseMock.overview ?? '');
 
     expect(follows(tagline, overview)).toBe(true);
   });
@@ -175,12 +167,12 @@ describe('component: ShowPage', () => {
     await screen.findByText(ShowDevsResponseMock.overview ?? '');
 
     await rerender({ slug: SILO_SLUG });
-    await userEvent.click(
-      await findOverviewToggle(ShowSiloResponseMock.overview),
-    );
+    await userEvent.click(await findOverviewToggle(ShowSiloResponseMock.overview));
     await rerender({ slug: DEVS_SLUG });
 
-    expect(await findOverviewToggle(ShowDevsResponseMock.overview))
-      .toHaveAttribute('aria-expanded', 'false');
+    expect(await findOverviewToggle(ShowDevsResponseMock.overview)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 });

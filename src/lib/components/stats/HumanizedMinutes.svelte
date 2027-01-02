@@ -4,8 +4,7 @@
   import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
   import SwapText from './_internal/SwapText.svelte';
 
-  const { minutes, swap = true }: { minutes: number; swap?: boolean } =
-    $props();
+  const { minutes, swap = true }: { minutes: number; swap?: boolean } = $props();
 
   const humanized = $derived(toHumanMinutes(minutes));
 </script>

@@ -9,9 +9,7 @@ type SortCreditsParams = {
   sort: SortParam<CreditSortBy>;
 };
 
-const VALUES: Readonly<
-  Record<CreditSortBy, (credit: PersonCredit) => number | string | null>
-> = {
+const VALUES: Readonly<Record<CreditSortBy, (credit: PersonCredit) => number | string | null>> = {
   // Finite, so a credit with no year is the newest, not one with no value.
   released: ({ media }) => media.year ?? Number.MAX_SAFE_INTEGER,
   title: ({ media }) => media.title,
@@ -21,9 +19,7 @@ const VALUES: Readonly<
   votes: ({ media }) => media.votes,
 };
 
-export function sortCredits(
-  { credits, sort }: SortCreditsParams,
-): ReadonlyArray<PersonCredit> {
+export function sortCredits({ credits, sort }: SortCreditsParams): ReadonlyArray<PersonCredit> {
   const byRelease = sortByValue({
     items: credits,
     sort: { by: 'released', how: sort.how },

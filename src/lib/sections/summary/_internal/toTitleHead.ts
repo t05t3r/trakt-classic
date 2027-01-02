@@ -25,9 +25,7 @@ function toHead(title: Title): SummaryHead {
 }
 
 // What a title's pages share of it, and the path of its own page.
-export const toTitleHead = (
-  title: Title,
-): { head: SummaryHead; href: TitlePath } => ({
+export const toTitleHead = (title: Title): { head: SummaryHead; href: TitlePath } => ({
   head: toHead(title),
   href: UrlBuilder.title(title.address),
 });

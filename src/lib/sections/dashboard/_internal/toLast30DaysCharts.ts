@@ -21,9 +21,7 @@ type Last30DaysChartsParams = {
   data: Last30Days;
 };
 
-function toChartDay(
-  { key, date, minutes, episodes, movies }: Last30Day,
-): ChartDay {
+function toChartDay({ key, date, minutes, episodes, movies }: Last30Day): ChartDay {
   return {
     key,
     date,
@@ -55,9 +53,7 @@ const toGenreBar =
     };
   };
 
-export function toLast30DaysCharts(
-  { data }: Last30DaysChartsParams,
-): Last30DaysCharts {
+export function toLast30DaysCharts({ data }: Last30DaysChartsParams): Last30DaysCharts {
   return {
     days: data.days.map(toChartDay),
     genres: data.genres.map(toGenreBar(toGenreLinkStart(data.now))),

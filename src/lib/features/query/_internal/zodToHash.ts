@@ -15,9 +15,7 @@ export function zodToHash(schema: z.ZodType): string {
     return cached;
   }
 
-  const hash = checksum(
-    JSON.stringify(z.toJSONSchema(schema, { unrepresentable: 'any' })),
-  );
+  const hash = checksum(JSON.stringify(z.toJSONSchema(schema, { unrepresentable: 'any' })));
   GLOBAL_CACHE.set(schema, hash);
 
   return hash;

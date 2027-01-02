@@ -10,10 +10,7 @@ import {
 import { readFetchedEntries } from '#test/beds/query/readFetchedEntries.ts';
 import { toListReadArgs } from '#test/beds/query/toListReadArgs.ts';
 import { describe, expect, it } from 'vitest';
-import {
-  type FavoritesType,
-  mediaFavoritesQuery,
-} from './mediaFavoritesQuery.ts';
+import { type FavoritesType, mediaFavoritesQuery } from './mediaFavoritesQuery.ts';
 
 type FavoritesParams = ListReadParams<FavoritesType>;
 
@@ -42,12 +39,10 @@ describe('mediaFavoritesQuery', () => {
     ]);
   });
 
-  it.each(
-    [
-      ['movies', FavoritedMoviesMappedMock],
-      ['shows', FavoritedShowsMappedMock],
-    ] as const,
-  )('should map the %s favorites', async (type, mapped) => {
+  it.each([
+    ['movies', FavoritedMoviesMappedMock],
+    ['shows', FavoritedShowsMappedMock],
+  ] as const)('should map the %s favorites', async (type, mapped) => {
     expect(await readFavorites({ type })).toEqual(mapped);
   });
 });

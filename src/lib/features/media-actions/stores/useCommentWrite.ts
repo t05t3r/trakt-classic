@@ -24,8 +24,7 @@ export type CommentWriteTarget =
 export type CommentText = { text: string; isSpoiler: boolean };
 
 const TOO_SHORT: WriteStatusWords = {
-  422: () =>
-    m.error_text_comment_too_short({ minimum: `${COMMENT_MIN_WORDS}` }),
+  422: () => m.error_text_comment_too_short({ minimum: `${COMMENT_MIN_WORDS}` }),
 };
 const REPLY_WORDS: WriteStatusWords = {
   ...TOO_SHORT,
@@ -64,10 +63,7 @@ function requestWrite(
 }
 
 // The text as sent, later than the version it was written over whatever the device's clock says.
-const toSentEdit = (
-  comment: MediaComment,
-  { text, isSpoiler }: CommentText,
-): MediaComment => ({
+const toSentEdit = (comment: MediaComment, { text, isSpoiler }: CommentText): MediaComment => ({
   ...comment,
   comment: text,
   isSpoiler,
@@ -79,17 +75,17 @@ const toSentEdit = (
  * with. The target is read at each send, but for its kind, one for the store's life.
  */
 export function useCommentWrite(target: () => CommentWriteTarget) {
-  const { isSending, failure, send: sendForm } = useFormWrite(
-    target().kind === 'reply' ? REPLY_WORDS : TOO_SHORT,
-  );
+  const {
+    isSending,
+    failure,
+    send: sendForm,
+  } = useFormWrite(target().kind === 'reply' ? REPLY_WORDS : TOO_SHORT);
   const { invalidateAll, markStale, readAgain } = useInvalidator();
 
   const send = async (text: CommentText) => {
     const written = target();
     const body = { comment: text.text, spoiler: text.isSpoiler };
-    const report = await sendForm((params) =>
-      requestWrite(written, body, params)
-    );
+    const report = await sendForm((params) => requestWrite(written, body, params));
     if (!report.landed) return report;
 
     const { answer } = report;

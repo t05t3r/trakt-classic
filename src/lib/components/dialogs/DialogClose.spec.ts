@@ -27,12 +27,10 @@ describe('component: DialogClose', () => {
     expect(await hoverTooltipLines(closeButton())).toEqual(['Close']);
   });
 
-  it.each(
-    [
-      { size: undefined, shown: 'normal' },
-      { size: 'large', shown: 'large' },
-    ] as const,
-  )('should draw the size $size as $shown', ({ size, shown }) => {
+  it.each([
+    { size: undefined, shown: 'normal' },
+    { size: 'large', shown: 'large' },
+  ] as const)('should draw the size $size as $shown', ({ size, shown }) => {
     renderInDialog(DialogClose, { size });
 
     expect(closeButton()).toHaveAttribute('data-size', shown);

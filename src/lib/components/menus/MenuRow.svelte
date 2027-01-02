@@ -2,19 +2,10 @@
   import MenuGlyph from './MenuGlyph.svelte';
   import type { MenuRowProps } from './_internal/MenuRowProps.ts';
 
-  const {
-    checked,
-    glyph,
-    variant = 'dropdown',
-    children,
-    end,
-  }: MenuRowProps = $props();
+  const { checked, glyph, variant = 'dropdown', children, end }: MenuRowProps = $props();
 </script>
 
-<span
-  class={['trakt-menu-row no-wrap', { 'is-checked': checked }]}
-  data-variant={variant}
->
+<span class={['trakt-menu-row no-wrap', { 'is-checked': checked }]} data-variant={variant}>
   {#if glyph}
     <MenuGlyph>{@render glyph()}</MenuGlyph>
   {/if}

@@ -20,8 +20,7 @@ const DEPARTMENT_MAP = {
 
 // No fallback to the raw value: self, narrator and unknown show no label.
 export function toTranslatedDepartment(department: string): string | undefined {
-  const translationFn = DEPARTMENT_MAP[
-    normalizeTranslationKey(department) as keyof typeof DEPARTMENT_MAP
-  ];
+  const translationFn =
+    DEPARTMENT_MAP[normalizeTranslationKey(department) as keyof typeof DEPARTMENT_MAP];
   return translationFn?.();
 }

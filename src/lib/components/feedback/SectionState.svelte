@@ -5,17 +5,19 @@
   import { isBoxStatus } from './isBoxStatus.ts';
   import type { SectionStateProps } from './SectionStateProps.ts';
 
-  const { header, lead, label, status, emptyText, children: content }:
-    SectionStateProps<T> = $props();
+  const {
+    header,
+    lead,
+    label,
+    status,
+    emptyText,
+    children: content,
+  }: SectionStateProps<T> = $props();
 
   const titleId = $props.id();
-  const isLoading = $derived(
-    status.kind === 'loading' || header.loading === true,
-  );
+  const isLoading = $derived(status.kind === 'loading' || header.loading === true);
   // A section's gap fits its ready content; every other state takes the default one.
-  const helpTextGap = $derived(
-    status.kind === 'ready' ? header.helpTextGap : 'default',
-  );
+  const helpTextGap = $derived(status.kind === 'ready' ? header.helpTextGap : 'default');
 
   let section: HTMLElement | undefined = $state();
 </script>
@@ -28,12 +30,7 @@
   aria-busy={isLoading}
 >
   {#snippet sectionHeader()}
-    <SectionHeader
-      {...header}
-      {helpTextGap}
-      {titleId}
-      loading={isLoading}
-    />
+    <SectionHeader {...header} {helpTextGap} {titleId} loading={isLoading} />
   {/snippet}
   {#if lead}
     <div class="section-state-header">
@@ -45,9 +42,7 @@
   {:else}
     {@render sectionHeader()}
   {/if}
-  <div
-    class={['section-state-body', { 'is-state': isBoxStatus(status) }]}
-  >
+  <div class={['section-state-body', { 'is-state': isBoxStatus(status) }]}>
     <StatusBody {status} fallback={section} describedBy={titleId}>
       {#snippet empty()}
         <EmptyState>{emptyText}</EmptyState>

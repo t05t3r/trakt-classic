@@ -54,9 +54,7 @@
 
   // One link for the block and the sidebar, so the two show and hide together.
   const allComments = $derived(
-    comments.status.kind === 'ready'
-      ? toAllCommentsLink(titlePath, comments.status)
-      : undefined,
+    comments.status.kind === 'ready' ? toAllCommentsLink(titlePath, comments.status) : undefined,
   );
 
   const extraAfter = (anchor: AnchoredSection['after']) =>
@@ -73,12 +71,13 @@
       id: 'people',
       label: m.list_title_people(),
       // Shown with the block's own link, so the two show and hide together.
-      more: people.kind === 'ready'
-        ? {
-          href: UrlBuilder.titlePeople(titlePath),
-          label: m.link_text_people_all(),
-        }
-        : undefined,
+      more:
+        people.kind === 'ready'
+          ? {
+              href: UrlBuilder.titlePeople(titlePath),
+              label: m.link_text_people_all(),
+            }
+          : undefined,
       content: peopleContent,
     },
     ...extraAfter('people'),
@@ -90,16 +89,20 @@
       content: commentsContent,
     },
     // A title on no list has no lists block to link.
-    ...(lists.status.kind === 'empty' ? [] : [{
-      id: 'lists',
-      label: countText.word({ count: lists.count, unit: 'listsTitle' }),
-      count: lists.count,
-      more: {
-        href: UrlBuilder.titleLists(titlePath, 'all'),
-        label: m.link_text_lists_see_all(),
-      },
-      content: listsContent,
-    }]),
+    ...(lists.status.kind === 'empty'
+      ? []
+      : [
+          {
+            id: 'lists',
+            label: countText.word({ count: lists.count, unit: 'listsTitle' }),
+            count: lists.count,
+            more: {
+              href: UrlBuilder.titleLists(titlePath, 'all'),
+              label: m.link_text_lists_see_all(),
+            },
+            content: listsContent,
+          },
+        ]),
   ]);
 </script>
 
@@ -149,12 +152,7 @@
 
 {#snippet mobilePoster()}
   <MobilePoster>
-    <SummaryPosterImage
-      {...poster}
-      {ratingTarget}
-      loading="lazy"
-      ratingSize="sm"
-    />
+    <SummaryPosterImage {...poster} {ratingTarget} loading="lazy" ratingSize="sm" />
   </MobilePoster>
 {/snippet}
 

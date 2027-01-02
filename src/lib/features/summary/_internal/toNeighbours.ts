@@ -28,9 +28,7 @@ type Place = { slug: string; season: number };
 
 type ForEpisode = Place & { episode: EpisodeInSeason };
 
-type ToNeighboursParams =
-  | (Place & { seasons: ReadonlyArray<Season> })
-  | ForEpisode;
+type ToNeighboursParams = (Place & { seasons: ReadonlyArray<Season> }) | ForEpisode;
 
 const numbersOf = (entries: ReadonlyArray<{ number: number }>) =>
   entries.map(({ number }) => number);
@@ -47,12 +45,9 @@ const seasonLink = (slug: string, season: number | undefined) =>
 const episodeLink = (
   slug: string,
   { season, number }: { season: number; number: number | undefined },
-) =>
-  number === undefined ? undefined : UrlBuilder.episode(slug, season, number);
+) => (number === undefined ? undefined : UrlBuilder.episode(slug, season, number));
 
-function previousEpisode(
-  { slug, season, episode }: ForEpisode,
-): ResolvedPathname | undefined {
+function previousEpisode({ slug, season, episode }: ForEpisode): ResolvedPathname | undefined {
   const within = below(numbersOf(episode.episodes), episode.number);
   if (within !== undefined) return UrlBuilder.episode(slug, season, within);
 
@@ -65,9 +60,7 @@ function previousEpisode(
   });
 }
 
-function nextEpisode(
-  { slug, season, episode }: ForEpisode,
-): ResolvedPathname | undefined {
+function nextEpisode({ slug, season, episode }: ForEpisode): ResolvedPathname | undefined {
   const within = above(numbersOf(episode.episodes), episode.number);
   if (within !== undefined) return UrlBuilder.episode(slug, season, within);
 

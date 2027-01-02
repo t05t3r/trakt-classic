@@ -10,11 +10,10 @@ type RemoveByIdParams = {
   parent?: () => Pick<MediaComment, 'id' | 'replyCount'>;
 };
 
-export function useRemoveById(
-  { title = HERETIC_ADDRESS, parent }: RemoveByIdParams = {},
-): (id: number) => Promise<boolean> {
+export function useRemoveById({ title = HERETIC_ADDRESS, parent }: RemoveByIdParams = {}): (
+  id: number,
+) => Promise<boolean> {
   const { remove } = parent ? useReplyDelete(parent) : useCommentDelete();
 
-  return (id) =>
-    remove({ comment: { id, parentId: parent?.().id ?? 0 }, title });
+  return (id) => remove({ comment: { id, parentId: parent?.().id ?? 0 }, title });
 }

@@ -56,16 +56,16 @@ describe('toEpisodeStatsRows', () => {
     const episode = { ...EpisodeSiloMappedMock, runtime: NaN };
     const show = { ...ShowSiloMappedMock, runtime: 51 };
 
-    expect(rowOf('runtime', { ...SILO_PILOT, episode, show })?.values)
-      .toEqual([{ key: 'runtime', minutes: 51 }]);
+    expect(rowOf('runtime', { ...SILO_PILOT, episode, show })?.values).toEqual([
+      { key: 'runtime', minutes: 51 },
+    ]);
   });
 
   it('should give no runtime when neither the episode nor its show has one', () => {
     const episode = { ...EpisodeSiloMappedMock, runtime: NaN };
     const show = { ...ShowSiloMappedMock, runtime: NaN };
 
-    expect(rowOf('runtime', { ...SILO_PILOT, episode, show })?.values)
-      .toEqual([]);
+    expect(rowOf('runtime', { ...SILO_PILOT, episode, show })?.values).toEqual([]);
   });
 
   it('should list only the crew with the Director job as directors', () => {
@@ -114,10 +114,8 @@ describe('toEpisodeStatsRows', () => {
       genres: [],
     };
 
-    expect(
-      toEpisodeStatsRows({ episode, show, crew: [] }).flatMap((row) =>
-        row.values
-      ),
-    ).toEqual([]);
+    expect(toEpisodeStatsRows({ episode, show, crew: [] }).flatMap((row) => row.values)).toEqual(
+      [],
+    );
   });
 });

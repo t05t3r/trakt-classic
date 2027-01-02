@@ -3,9 +3,7 @@ import { OWN_COMMENT_REACTIONS_URL } from '#mocks/data/users/OWN_COMMENT_REACTIO
 import { servePaged } from '#test/beds/request/servePaged.ts';
 
 // Each `id` is a comment's; a comment left out has no reaction of the viewer's.
-export function serveOwnReactions(
-  reactions: ReadonlyArray<OwnCommentReaction>,
-): void {
+export function serveOwnReactions(reactions: ReadonlyArray<OwnCommentReaction>): void {
   servePaged({
     url: OWN_COMMENT_REACTIONS_URL,
     body: reactions.map(({ id, type }) => ({

@@ -15,9 +15,7 @@ const MODES = ['hide', 'fade'] as const;
 type ToParamParams = { state: EyeState; mode: EyeMode; hide: HideParam };
 
 function toParam({ state, mode, hide }: ToParamParams): HideParam {
-  return mode === 'hide' && state === 'watched'
-    ? hide
-    : { param: mode, value: state };
+  return mode === 'hide' && state === 'watched' ? hide : { param: mode, value: state };
 }
 
 // Each param is written, null clearing it, so the states replace the ones before.
@@ -30,12 +28,12 @@ export function toWatchedSearch(
     return mode ? [toParam({ state, mode, hide })] : [];
   });
   const valuesOf = (param: string) =>
-    written.filter((each) => each.param === param).map(({ value }) => value)
+    written
+      .filter((each) => each.param === param)
+      .map(({ value }) => value)
       .join(',') || null;
 
-  return Object.fromEntries(
-    ['fade', 'hide', hide.param].map((param) => [param, valuesOf(param)]),
-  );
+  return Object.fromEntries(['fade', 'hide', hide.param].map((param) => [param, valuesOf(param)]));
 }
 
 export function toEyeStates(

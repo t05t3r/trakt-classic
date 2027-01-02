@@ -19,9 +19,7 @@ describe('util: splitBold', () => {
   });
 
   it('should keep a message with no bold segment as one plain segment', () => {
-    expect(splitBold('Nothing bold here')).toEqual([
-      { text: 'Nothing bold here', bold: false },
-    ]);
+    expect(splitBold('Nothing bold here')).toEqual([{ text: 'Nothing bold here', bold: false }]);
   });
 
   it('should split an empty message into no segment', () => {

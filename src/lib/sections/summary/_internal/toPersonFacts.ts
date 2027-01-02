@@ -22,8 +22,7 @@ const GENDERS: ReadonlyMap<string, () => string> = new Map([
   ['non_binary', m.text_person_gender_non_binary],
 ]);
 
-const toTextValues = (key: string, text: string | Nil): Values =>
-  text ? [{ key, text }] : [];
+const toTextValues = (key: string, text: string | Nil): Values => (text ? [{ key, text }] : []);
 
 function toAgeValues({ person, today }: PersonFactsInput): Values {
   const { birthday, deathDate } = person;
@@ -47,14 +46,16 @@ function toHeightValues(centimeters: number | Nil): Values {
 
   const inches = Math.round(centimeters / CM_PER_INCH);
 
-  return [{
-    key: 'height',
-    text: m.text_person_height_feet({
-      feet: Math.floor(inches / INCHES_PER_FOOT),
-      inches: inches % INCHES_PER_FOOT,
-    }),
-    alt: m.text_person_height_cm({ centimeters: Math.round(centimeters) }),
-  }];
+  return [
+    {
+      key: 'height',
+      text: m.text_person_height_feet({
+        feet: Math.floor(inches / INCHES_PER_FOOT),
+        inches: inches % INCHES_PER_FOOT,
+      }),
+      alt: m.text_person_height_cm({ centimeters: Math.round(centimeters) }),
+    },
+  ];
 }
 
 function toDepartmentLabel(department: string | Nil): string | undefined {
@@ -64,9 +65,7 @@ function toDepartmentLabel(department: string | Nil): string | undefined {
 }
 
 // Only the facts the person has.
-export function toPersonFacts(
-  { person, today }: PersonFactsInput,
-): ReadonlyArray<StatsRow> {
+export function toPersonFacts({ person, today }: PersonFactsInput): ReadonlyArray<StatsRow> {
   const { birthday, height, gender, birthplace, department } = person;
 
   return [

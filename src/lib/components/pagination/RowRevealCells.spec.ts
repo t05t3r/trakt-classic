@@ -1,10 +1,7 @@
 import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
 import { collapsedCells } from '#test/beds/pagination/collapsedCells.ts';
-import {
-  type NumberedPoster,
-  numberedPosters,
-} from '#test/beds/pagination/numberedPosters.ts';
+import { type NumberedPoster, numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { numberedRowReveal } from '#test/beds/pagination/numberedRowReveal.ts';
 import RowRevealCellsHost from '#test/beds/pagination/RowRevealCellsHost.svelte';
 import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
@@ -91,26 +88,23 @@ describe('component: RowRevealCells', () => {
   });
 
   // The phone gutters, poster divider and fanart spacing are CSS on the root.
-  it.each(
-    [
-      { variant: 'posters', count: 6 },
-      { variant: 'fanart', count: 3 },
-    ] as const,
-  )(
-    'should mark its root with the $variant variant',
-    ({ variant, count }) => {
-      render(RowRevealCells<NumberedPoster>, {
-        props: {
-          ...numberedRowReveal({ items: numberedPosters(count) }),
-          rowCount: 1,
-          variant,
-        },
-      });
+  it.each([
+    { variant: 'posters', count: 6 },
+    { variant: 'fanart', count: 3 },
+  ] as const)('should mark its root with the $variant variant', ({ variant, count }) => {
+    render(RowRevealCells<NumberedPoster>, {
+      props: {
+        ...numberedRowReveal({ items: numberedPosters(count) }),
+        rowCount: 1,
+        variant,
+      },
+    });
 
-      expect(document.querySelector('.trakt-row-reveal-cells'))
-        .toHaveAttribute('data-variant', variant);
-    },
-  );
+    expect(document.querySelector('.trakt-row-reveal-cells')).toHaveAttribute(
+      'data-variant',
+      variant,
+    );
+  });
 
   it('should leave its root unmarked with no variant', () => {
     render(RowRevealCells<NumberedPoster>, {
@@ -120,12 +114,12 @@ describe('component: RowRevealCells', () => {
       },
     });
 
-    expect(document.querySelector('.trakt-row-reveal-cells')).not
-      .toHaveAttribute('data-variant');
+    expect(document.querySelector('.trakt-row-reveal-cells')).not.toHaveAttribute('data-variant');
   });
 
   it('should report its reveal in the public shape', () => {
-    expectTypeOf<ComponentProps<typeof RowRevealCells>['reveal']>()
-      .toEqualTypeOf<RowReveal | undefined>();
+    expectTypeOf<ComponentProps<typeof RowRevealCells>['reveal']>().toEqualTypeOf<
+      RowReveal | undefined
+    >();
   });
 });

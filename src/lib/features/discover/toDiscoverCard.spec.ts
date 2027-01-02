@@ -24,10 +24,12 @@ describe('toDiscoverCard', () => {
 
     expect(card.media).toEqual({ type: 'movie', title: 'Heretic', year: 2024 });
     expect(card.href).toBe('/movies/heretic-2024');
-    expect(card.target).toEqual(expect.objectContaining({
-      type: 'movie',
-      title: 'Heretic',
-    }));
+    expect(card.target).toEqual(
+      expect.objectContaining({
+        type: 'movie',
+        title: 'Heretic',
+      }),
+    );
     expect(card.fanart).toEqual({
       src: '/img/movies/000/916/302/fanarts/thumb/626327d7b4.jpg.webp',
       alt: '"Heretic" fanart',
@@ -39,11 +41,13 @@ describe('toDiscoverCard', () => {
 
     expect(card.media).toEqual({ type: 'show', title: 'Silo', year: 2023 });
     expect(card.href).toBe('/shows/silo');
-    expect(card.target).toEqual(expect.objectContaining({
-      type: 'show',
-      title: 'Silo',
-      slug: 'silo',
-    }));
+    expect(card.target).toEqual(
+      expect.objectContaining({
+        type: 'show',
+        title: 'Silo',
+        slug: 'silo',
+      }),
+    );
     expect(card.fanart).toEqual({
       src: '/img/shows/000/180/770/fanarts/thumb/80d39f8578.jpg.webp',
       alt: '"Silo" fanart',
@@ -53,19 +57,15 @@ describe('toDiscoverCard', () => {
   it.each([
     { type: 'movie', entry: TRENDING_HERETIC, count: 127434 },
     { type: 'show', entry: TRENDING_SILO, count: 127434 },
-  ])(
-    'should caption a trending $type with its watchers',
-    ({ entry, count }) => {
-      expect(toDiscoverCard({ kind: 'trending', entry }).caption)
-        .toEqual({ kind: 'watchers', count });
-    },
-  );
+  ])('should caption a trending $type with its watchers', ({ entry, count }) => {
+    expect(toDiscoverCard({ kind: 'trending', entry }).caption).toEqual({
+      kind: 'watchers',
+      count,
+    });
+  });
 
   it('should caption an anticipated movie with its list count and its release date', () => {
-    expect(
-      toDiscoverCard({ kind: 'anticipated', entry: ANTICIPATED_HERETIC })
-        .caption,
-    ).toEqual({
+    expect(toDiscoverCard({ kind: 'anticipated', entry: ANTICIPATED_HERETIC }).caption).toEqual({
       kind: 'lists',
       count: 127434,
       releasedAt: new Date('2024-11-08T00:00:00.000Z'),
@@ -73,9 +73,7 @@ describe('toDiscoverCard', () => {
   });
 
   it('should caption an anticipated show with its list count and its first air time', () => {
-    expect(
-      toDiscoverCard({ kind: 'anticipated', entry: ANTICIPATED_SILO }).caption,
-    ).toEqual({
+    expect(toDiscoverCard({ kind: 'anticipated', entry: ANTICIPATED_SILO }).caption).toEqual({
       kind: 'lists',
       count: 127434,
       releasedAt: new Date('2023-05-05T01:00:00.000Z'),
@@ -128,22 +126,19 @@ describe('toDiscoverCard', () => {
     },
   );
 
-  it.each(['popular', 'recommendations'] as const)(
-    'should give a %s card no caption',
-    (kind) => {
-      const card = toDiscoverCard({
-        kind,
-        entry: assertDefined(MoviesPopularMappedMock.at(0)),
-      });
+  it.each(['popular', 'recommendations'] as const)('should give a %s card no caption', (kind) => {
+    const card = toDiscoverCard({
+      kind,
+      entry: assertDefined(MoviesPopularMappedMock.at(0)),
+    });
 
-      expect(card.media).toEqual({
-        type: 'movie',
-        title: 'Heretic',
-        year: 2024,
-      });
-      expect(card.caption).toBeUndefined();
-    },
-  );
+    expect(card.media).toEqual({
+      type: 'movie',
+      title: 'Heretic',
+      year: 2024,
+    });
+    expect(card.caption).toBeUndefined();
+  });
 
   it('should caption a box office movie with its revenue', () => {
     const card = toDiscoverCard({
@@ -157,8 +152,7 @@ describe('toDiscoverCard', () => {
 
   it('should give a box office movie with no revenue no caption', () => {
     expect(
-      toDiscoverCard({ kind: 'boxoffice', entry: MovieHereticMappedMock })
-        .caption,
+      toDiscoverCard({ kind: 'boxoffice', entry: MovieHereticMappedMock }).caption,
     ).toBeUndefined();
   });
 });

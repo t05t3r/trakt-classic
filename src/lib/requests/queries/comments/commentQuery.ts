@@ -22,7 +22,7 @@ export const commentQuery = defineQuery({
   invalidations: [],
   dependencies: (params) => [params.id],
   request: commentRequest,
-  mapper: ({ body }) => body ? mapToMediaComment(body) : null,
+  mapper: ({ body }) => (body ? mapToMediaComment(body) : null),
   schema: MediaCommentSchema.nullable(),
   ttl: time.minutes(30),
 });

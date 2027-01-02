@@ -6,5 +6,4 @@ export const LIST_TYPES = {
   list: ALL_TYPES,
 } as const;
 
-export type ListDisplayType =
-  (typeof LIST_TYPES)[keyof typeof LIST_TYPES][number];
+export type ListDisplayType = (typeof LIST_TYPES)[keyof typeof LIST_TYPES][number];

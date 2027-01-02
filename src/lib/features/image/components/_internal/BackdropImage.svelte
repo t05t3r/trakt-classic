@@ -4,18 +4,14 @@
   import { trackImageLoaded } from '#lib/utils/image/trackImageLoaded.ts';
   import type { BackdropPosition } from './BackdropPosition.ts';
 
-  const { src, position }: { src: ImageUrl; position: BackdropPosition } =
-    $props();
+  const { src, position }: { src: ImageUrl; position: BackdropPosition } = $props();
 
   let pending = $state(false);
   let failed = $state(false);
 </script>
 
 <img
-  class={[
-    'trakt-backdrop-image',
-    { 'is-pending': pending, 'is-failed': failed },
-  ]}
+  class={['trakt-backdrop-image', { 'is-pending': pending, 'is-failed': failed }]}
   data-position={position}
   {src}
   alt=""

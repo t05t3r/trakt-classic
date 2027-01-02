@@ -1,10 +1,7 @@
 <script lang="ts">
   import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
   import SectionState from '#lib/components/feedback/SectionState.svelte';
-  import type {
-    NeverEmptyStatus,
-    SectionStatus,
-  } from '#lib/components/feedback/SectionStatus.ts';
+  import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
   import SeeMoreLink from '#lib/components/headers/SeeMoreLink.svelte';
   import ChoiceMenu from '#lib/components/menus/ChoiceMenu.svelte';
   import { toChoices } from '#lib/components/menus/toChoices.ts';
@@ -36,8 +33,7 @@
     newest: m.text_comments_tab_recent,
   });
 
-  const { status, target, media, progress, allComments }: CommentsBlockProps =
-    $props();
+  const { status, target, media, progress, allComments }: CommentsBlockProps = $props();
 
   const { whenFree } = createCommentForms();
   const { filter, select: selectFilter } = useCommentsFilter();
@@ -121,16 +117,15 @@
 <div class="trakt-comments-block">
   <!-- One tree for every pick, so a menu keeps the focus through its own. -->
   <ListReader
-    values={block.kind === 'ready'
-    ? { sort: $filter, language: $language }
-    : undefined}
+    values={block.kind === 'ready' ? { sort: $filter, language: $language } : undefined}
     read={(values) =>
       useComments({
         target,
         ...values,
         max: BLOCK_CARDS,
         hasNone: () => status.kind === 'empty',
-      })}
+      })
+    }
   >
     {#snippet children(comments)}
       {@render section(toCardsStatus(comments))}

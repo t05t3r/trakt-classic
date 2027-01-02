@@ -15,9 +15,7 @@ type PagedItemsFn<V, T> = (
   states: Observable<EyeStates>,
 ) => PagedItems<Reading<T>>;
 
-type Render = <S extends object & { history?: never }>(
-  factory: () => S,
-) => Promise<S>;
+type Render = <S extends object & { history?: never }>(factory: () => S) => Promise<S>;
 
 export async function renderWatchedChange<V, T>(
   items: PagedItemsFn<V, T>,

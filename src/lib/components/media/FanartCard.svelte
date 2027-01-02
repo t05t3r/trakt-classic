@@ -44,13 +44,7 @@
   <div class="fanart" {@attach hint(() => tooltip)}>
     {@render badges?.()}
     <!-- Named by its own label, then by what its badge says. -->
-    <a
-      {id}
-      class="fanart-link"
-      {href}
-      aria-label={heading}
-      aria-labelledby="{id} {badgesId}"
-    >
+    <a {id} class="fanart-link" {href} aria-label={heading} aria-labelledby="{id} {badgesId}">
       <div class="art">{@render image()}</div>
       {#if logo}
         <div class="media-logo">{@render logo()}</div>
@@ -70,9 +64,7 @@
       <h3 class="card-title">
         {#if media.type === 'episode' && showLine !== 'never'}
           <!-- In the heading, so it reads the show; under a logo, read, not seen, and unlinked so no hidden link takes focus. -->
-          <span
-            class={['show-title', { 'is-visually-hidden': logo !== undefined }]}
-          >
+          <span class={['show-title', { 'is-visually-hidden': logo !== undefined }]}>
             {#if showHref && !logo}
               <a class="show-link" href={showHref}>{media.show}</a>
             {:else}
@@ -84,11 +76,7 @@
         <a class="title-link" {href} tabindex="-1">
           {#if media.type === 'episode'}
             <span class="title-name">
-              <EpisodeTitle
-                season={media.season}
-                number={media.number}
-                title={media.title}
-              />
+              <EpisodeTitle season={media.season} number={media.number} title={media.title} />
             </span>
           {:else}
             <span class="title-name">{media.title}</span>

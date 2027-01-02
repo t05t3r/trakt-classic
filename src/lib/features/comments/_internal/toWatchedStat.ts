@@ -17,9 +17,7 @@ export type WatchedStat = {
 };
 
 function hasAiredCount(airedEpisodes: number | Nil): airedEpisodes is number {
-  return typeof airedEpisodes === 'number' &&
-    Number.isFinite(airedEpisodes) &&
-    airedEpisodes > 0;
+  return typeof airedEpisodes === 'number' && Number.isFinite(airedEpisodes) && airedEpisodes > 0;
 }
 
 function playsStat(playCount: number): WatchedStat | undefined {
@@ -29,9 +27,7 @@ function playsStat(playCount: number): WatchedStat | undefined {
   return { figure, word };
 }
 
-function percentStat(
-  { completed, total }: ProgressCount,
-): WatchedStat | undefined {
+function percentStat({ completed, total }: ProgressCount): WatchedStat | undefined {
   if (completed === 0) return undefined;
 
   return {
@@ -42,9 +38,10 @@ function percentStat(
   };
 }
 
-export function toWatchedStat(
-  { stats, airedEpisodes }: WatchedStatParams,
-): WatchedStat | undefined {
+export function toWatchedStat({
+  stats,
+  airedEpisodes,
+}: WatchedStatParams): WatchedStat | undefined {
   if (!hasAiredCount(airedEpisodes)) return playsStat(stats.playCount);
 
   return percentStat({

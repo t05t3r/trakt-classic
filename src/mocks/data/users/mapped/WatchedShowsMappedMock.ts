@@ -60,7 +60,10 @@ export const WatchedShowsMappedMock: WatchedShow[] = [
         plays: 1,
       },
     ],
-    playsPerSeason: new Map([[0, 1], [1, 8]]),
+    playsPerSeason: new Map([
+      [0, 1],
+      [1, 8],
+    ]),
   },
   {
     id: 180770,

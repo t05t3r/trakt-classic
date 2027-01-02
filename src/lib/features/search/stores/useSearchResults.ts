@@ -1,8 +1,5 @@
 import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
-import {
-  type ListItemCard,
-  toListItemCard,
-} from '#lib/features/media-card/toListItemCard.ts';
+import { type ListItemCard, toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import {
   type PagedReading,
@@ -28,9 +25,9 @@ const RESULTS_PAGE_SIZE = 36;
 export type MediaResultRow = PagedRow<MediaSearchHit, ListItemCard>;
 
 export type SearchResultsReading =
-  | { kind: 'media' } & PagedReading<MediaSearchHit, ListItemCard>
-  | { kind: 'people' } & PageReading<PersonSummary>
-  | { kind: 'lists' } & PageReading<MediaListSummary>;
+  | ({ kind: 'media' } & PagedReading<MediaSearchHit, ListItemCard>)
+  | ({ kind: 'people' } & PageReading<PersonSummary>)
+  | ({ kind: 'lists' } & PageReading<MediaListSummary>);
 
 type UseSearchResultsParams = {
   values: SearchResultsValues;
@@ -38,9 +35,11 @@ type UseSearchResultsParams = {
   replacePage: (page: number) => void;
 };
 
-export function useSearchResults(
-  { values, states, replacePage }: UseSearchResultsParams,
-): Observable<SearchResultsReading> {
+export function useSearchResults({
+  values,
+  states,
+  replacePage,
+}: UseSearchResultsParams): Observable<SearchResultsReading> {
   const { kind, page } = values;
   const paging = { page, limit: RESULTS_PAGE_SIZE };
 

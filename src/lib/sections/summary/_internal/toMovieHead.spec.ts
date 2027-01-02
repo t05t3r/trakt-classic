@@ -24,16 +24,11 @@ describe('toMovieHead', () => {
       src: '/img/movies/000/916/302/posters/thumb/db9d66deb8.jpg.webp',
       title: 'Heretic',
     });
-    expect(head.links.map(({ key }) => key)).toEqual([
-      'official',
-      'imdb',
-      'tmdb',
-    ]);
+    expect(head.links.map(({ key }) => key)).toEqual(['official', 'imdb', 'tmdb']);
   });
 
   it('should title the document with the title and its year', () => {
-    expect(toMovieHead({ movie: MovieHereticMappedMock }).pageTitle)
-      .toBe('Heretic (2024)');
+    expect(toMovieHead({ movie: MovieHereticMappedMock }).pageTitle).toBe('Heretic (2024)');
   });
 
   it('should title the document with the title alone when it has no year', () => {
@@ -62,9 +57,11 @@ describe('toMovieHead', () => {
       collection: OFFICIAL_MEDIA_LIST,
     });
 
-    expect(head.hero.crumbs).toEqual([{
-      href: `/lists/official/${OFFICIAL_MEDIA_LIST.id}`,
-      label: OFFICIAL_MEDIA_LIST.name,
-    }]);
+    expect(head.hero.crumbs).toEqual([
+      {
+        href: `/lists/official/${OFFICIAL_MEDIA_LIST.id}`,
+        label: OFFICIAL_MEDIA_LIST.name,
+      },
+    ]);
   });
 });

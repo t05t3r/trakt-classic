@@ -16,10 +16,9 @@ describe('isShowDropped', () => {
   ])(
     'should read show $showId, its pending Drop $pending, as dropped: $expected',
     ({ showId, pending, expected }) => {
-      const isPending = (id: number) => id === showId ? pending : !pending;
+      const isPending = (id: number) => (id === showId ? pending : !pending);
 
-      expect(isShowDropped({ showId, dropped: DEVS_DROPPED, isPending }))
-        .toBe(expected);
+      expect(isShowDropped({ showId, dropped: DEVS_DROPPED, isPending })).toBe(expected);
     },
   );
 });

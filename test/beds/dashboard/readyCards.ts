@@ -8,9 +8,11 @@ interface ReadyCardsParams {
   count: number;
 }
 
-export async function readyCards(
-  { region, selector, count }: ReadyCardsParams,
-): Promise<ReadonlyArray<HTMLElement>> {
+export async function readyCards({
+  region,
+  selector,
+  count,
+}: ReadyCardsParams): Promise<ReadonlyArray<HTMLElement>> {
   await waitFor(() => expect(cards(region, selector)).toHaveLength(count));
   return cards(region, selector);
 }

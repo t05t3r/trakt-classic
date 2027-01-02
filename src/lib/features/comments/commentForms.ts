@@ -7,12 +7,7 @@ import { createFocusRetention } from '#lib/utils/focus/createFocusRetention.ts';
 import { firstTabbable } from '#lib/utils/focus/firstTabbable.ts';
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
-import {
-  BehaviorSubject,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, map, type Observable } from 'rxjs';
 import { getContext, setContext, tick } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 
@@ -46,8 +41,7 @@ export type CommentForms = {
 };
 
 type State = Readonly<
-  | { open?: CommentFormTarget; sentId?: never }
-  | { open?: never; sentId?: CommentId }
+  { open?: CommentFormTarget; sentId?: never } | { open?: never; sentId?: CommentId }
 >;
 
 const COMMENT_FORMS_KEY = Symbol('comment-forms');
@@ -57,14 +51,11 @@ const isOnCard: TakesForm = ({ kind }) => kind !== 'post';
 const toKey = (target: CommentFormTarget) =>
   target.kind === 'post' ? target.kind : `${target.kind} ${target.id}`;
 
-const isSame = (
-  open: CommentFormTarget | undefined,
-  target: CommentFormTarget,
-) => open !== undefined && isShallowEqual(open, target);
+const isSame = (open: CommentFormTarget | undefined, target: CommentFormTarget) =>
+  open !== undefined && isShallowEqual(open, target);
 
 function isMoving({ from, to }: BeforeNavigate): boolean {
-  return from?.url.pathname !== to?.url.pathname ||
-    from?.url.search !== to?.url.search;
+  return from?.url.pathname !== to?.url.pathname || from?.url.search !== to?.url.search;
 }
 
 // A task later: a press may close a menu or a panel, which first hands its focus on.
@@ -106,7 +97,8 @@ export function createCommentForms(): CommentForms {
   const { remember, settle } = createFocusRetention();
 
   const opener =
-    (target: CommentFormTarget): Attachment<HTMLElement> => (button) => {
+    (target: CommentFormTarget): Attachment<HTMLElement> =>
+    (button) => {
       const key = toKey(target);
       openers.set(key, button);
       return () => {
@@ -131,8 +123,7 @@ export function createCommentForms(): CommentForms {
     firstTabbable(card)?.focus();
   };
 
-  const isOpen = (target: CommentFormTarget) =>
-    isSame(state.value.open, target);
+  const isOpen = (target: CommentFormTarget) => isSame(state.value.open, target);
   const hasDraft = () => isHeldDraft?.() ?? false;
 
   // Applies what closes any open form, once no draft is lost by it.
@@ -190,7 +181,10 @@ export function createCommentForms(): CommentForms {
       distinctUntilChanged(),
       map((open) => (target) => isSame(open, target)),
     ),
-    sentId: state.pipe(map(({ sentId }) => sentId), distinctUntilChanged()),
+    sentId: state.pipe(
+      map(({ sentId }) => sentId),
+      distinctUntilChanged(),
+    ),
     opener,
     toggle,
     close: () => {

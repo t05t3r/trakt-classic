@@ -16,30 +16,28 @@ describe('util: toRecentLink', () => {
     });
   });
 
-  it.each(
-    [
-      {
-        type: 'shows',
-        detail: 'in Shows',
-        removeLabel: 'Remove silo in Shows from Recent',
-      },
-      {
-        type: 'movies',
-        detail: 'in Movies',
-        removeLabel: 'Remove silo in Movies from Recent',
-      },
-      {
-        type: 'people',
-        detail: 'in People',
-        removeLabel: 'Remove silo in People from Recent',
-      },
-      {
-        type: 'lists',
-        detail: 'in Lists',
-        removeLabel: 'Remove silo in Lists from Recent',
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      type: 'shows',
+      detail: 'in Shows',
+      removeLabel: 'Remove silo in Shows from Recent',
+    },
+    {
+      type: 'movies',
+      detail: 'in Movies',
+      removeLabel: 'Remove silo in Movies from Recent',
+    },
+    {
+      type: 'people',
+      detail: 'in People',
+      removeLabel: 'Remove silo in People from Recent',
+    },
+    {
+      type: 'lists',
+      detail: 'in Lists',
+      removeLabel: 'Remove silo in Lists from Recent',
+    },
+  ] as const)(
     'should follow a $type search with "$detail", in its remove too',
     ({ type, detail, removeLabel }) => {
       expect(toRecentLink({ term: 'silo', type }, DASHBOARD)).toEqual({

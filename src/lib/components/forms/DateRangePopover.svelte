@@ -16,9 +16,7 @@
   }: DateRangePopoverProps = $props();
 
   const active = $derived(
-    presets.find((preset) =>
-      preset.start === value.start && preset.end === value.end
-    ),
+    presets.find((preset) => preset.start === value.start && preset.end === value.end),
   );
 
   const apply = (days: DateRangeDays) => {

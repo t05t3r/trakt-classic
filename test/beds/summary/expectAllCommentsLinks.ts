@@ -10,14 +10,14 @@ type ExpectAllCommentsLinksProps = {
 };
 
 // On a title's page at a width that shows the sidebar.
-export async function expectAllCommentsLinks(
-  { name, path }: ExpectAllCommentsLinksProps,
-): Promise<void> {
+export async function expectAllCommentsLinks({
+  name,
+  path,
+}: ExpectAllCommentsLinksProps): Promise<void> {
   const href = `${path}/comments`;
   const block = await screen.findByRole('region', { name: 'Comments' });
 
-  expect(await within(block).findByRole('link', { name }))
-    .toHaveAttribute('href', href);
+  expect(await within(block).findByRole('link', { name })).toHaveAttribute('href', href);
   // The other is the sidebar's.
   expect(hrefsOf(name)).toEqual([href, href]);
 }

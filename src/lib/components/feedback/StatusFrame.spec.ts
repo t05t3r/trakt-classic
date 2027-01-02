@@ -26,16 +26,11 @@ type FrameOptions = {
   fallback?: HTMLElement;
 };
 
-function renderFrame(
-  status: SectionStatus<ReadonlyArray<string>>,
-  options: FrameOptions = {},
-) {
+function renderFrame(status: SectionStatus<ReadonlyArray<string>>, options: FrameOptions = {}) {
   const { container, rerender } = render(StatusFrame<ReadonlyArray<string>>, {
     props: { status, empty, children: items, ...options },
   });
-  const frame = assertDefined(
-    container.querySelector<HTMLElement>('.trakt-status-frame'),
-  );
+  const frame = assertDefined(container.querySelector<HTMLElement>('.trakt-status-frame'));
 
   return { frame, rerender };
 }
@@ -82,9 +77,7 @@ describe('component: StatusFrame', () => {
     expect(pendingSpinnerOf(frame)).toBeNull();
   });
 
-  it.each<
-    { status: SectionStatus<ReadonlyArray<string>>; isApart: boolean }
-  >([
+  it.each<{ status: SectionStatus<ReadonlyArray<string>>; isApart: boolean }>([
     { status: LOADING_STATUS, isApart: true },
     { status: FAILED_STATUS, isApart: true },
     { status: EMPTY_STATUS, isApart: true },

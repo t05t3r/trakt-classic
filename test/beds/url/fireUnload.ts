@@ -16,12 +16,15 @@ export function fireUnload(to?: string): boolean {
 
   return fireHook(beforeNavigate, (callback, ending) =>
     callback(
-      to === undefined ? { ...shared, ...ending, type: 'leave', to: null } : {
-        ...shared,
-        ...ending,
-        type: 'link',
-        event: new PointerEvent('click'),
-        to: navigationTargetOf(urlAt(to)),
-      },
-    ));
+      to === undefined
+        ? { ...shared, ...ending, type: 'leave', to: null }
+        : {
+            ...shared,
+            ...ending,
+            type: 'link',
+            event: new PointerEvent('click'),
+            to: navigationTargetOf(urlAt(to)),
+          },
+    ),
+  );
 }

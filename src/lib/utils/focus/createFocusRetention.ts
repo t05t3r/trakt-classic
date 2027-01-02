@@ -32,8 +32,7 @@ const itself = (control: HTMLElement) => control;
 const never = () => false;
 
 // A browser drops the focus of a control that left the page or went undisplayed.
-const canHoldFocus = (control: HTMLElement) =>
-  control.isConnected && !isUndisplayed(control);
+const canHoldFocus = (control: HTMLElement) => control.isConnected && !isUndisplayed(control);
 
 // Focus on the page at this point was dropped by the update, not the user.
 const refocusIfDropped = (control: HTMLElement) => {
@@ -41,10 +40,11 @@ const refocusIfDropped = (control: HTMLElement) => {
   control.focus({ preventScroll: true });
 };
 
-export function createFocusRetention(
-  { regionOf = itself, keep = never, claim = never }: FocusRetentionOptions =
-    {},
-): FocusRetention {
+export function createFocusRetention({
+  regionOf = itself,
+  keep = never,
+  claim = never,
+}: FocusRetentionOptions = {}): FocusRetention {
   let remembered: Remembered | undefined;
   let tracked: HTMLElement | undefined;
 

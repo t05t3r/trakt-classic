@@ -65,11 +65,10 @@ describe('component: SeasonRegions', () => {
       UNAIRED_SEASON,
     ]);
 
-    expect(
-      regions.map((region) =>
-        region.style.getPropertyValue('--season-episodes')
-      ),
-    ).toEqual(['10', '7']);
+    expect(regions.map((region) => region.style.getPropertyValue('--season-episodes'))).toEqual([
+      '10',
+      '7',
+    ]);
   });
 
   it("should give a complete season's share, counts with its time watched and last watch, under its name, badge and bar", async () => {
@@ -84,8 +83,10 @@ describe('component: SeasonRegions', () => {
     ]);
     expect(within(tooltip).getByText('Season 1')).toBeInTheDocument();
     expect(within(tooltip).getByText('Complete')).toBeInTheDocument();
-    expect(tooltip.querySelector('.trakt-tick-progress-bar'))
-      .toHaveAttribute('aria-valuenow', '100');
+    expect(tooltip.querySelector('.trakt-tick-progress-bar')).toHaveAttribute(
+      'aria-valuenow',
+      '100',
+    );
     expect(tooltip).not.toHaveTextContent(/left/);
   });
 
@@ -103,11 +104,7 @@ describe('component: SeasonRegions', () => {
 
     const { lines, tooltip } = await hoverRegion(region);
 
-    expect(lines).toEqual([
-      '14% watched',
-      '1 / 7 eps — 1 play (46m)',
-      'Last watched 27 Dec 2024',
-    ]);
+    expect(lines).toEqual(['14% watched', '1 / 7 eps — 1 play (46m)', 'Last watched 27 Dec 2024']);
     expect(within(tooltip).getByText('Season 2')).toBeInTheDocument();
     expect(within(tooltip).queryByText('Complete')).toBeNull();
     expect(tooltip).toHaveTextContent(/^Season 2 5h 1m \(6 eps\) left /);
@@ -149,7 +146,6 @@ describe('component: SeasonRegions', () => {
     expect(lines).toEqual(['0 / 3 watched']);
     expect(within(tooltip).getByText('Season 3')).toBeInTheDocument();
     expect(within(tooltip).queryByText('Complete')).toBeNull();
-    expect(tooltip.querySelector('.trakt-tick-progress-bar'))
-      .toHaveAttribute('aria-valuenow', '0');
+    expect(tooltip.querySelector('.trakt-tick-progress-bar')).toHaveAttribute('aria-valuenow', '0');
   });
 });

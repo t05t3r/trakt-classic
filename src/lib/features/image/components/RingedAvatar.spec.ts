@@ -13,8 +13,7 @@ describe('component: RingedAvatar', () => {
     const { container } = render(RingedAvatar, { props: { src: SRC, isVip } });
 
     expect(avatarImage(container)).toHaveAttribute('src', SRC);
-    expect(avatarImage(container)?.closest('[data-tier]'))
-      .toHaveAttribute('data-tier', tier);
+    expect(avatarImage(container)?.closest('[data-tier]')).toHaveAttribute('data-tier', tier);
   });
 
   it('should ring the Placeholder of someone with no picture', () => {
@@ -23,7 +22,6 @@ describe('component: RingedAvatar', () => {
     });
 
     expect(avatarImage(container)).toBeNull();
-    expect(container.querySelector('[data-tier="regular"] img.placeholder'))
-      .toBeInTheDocument();
+    expect(container.querySelector('[data-tier="regular"] img.placeholder')).toBeInTheDocument();
   });
 });

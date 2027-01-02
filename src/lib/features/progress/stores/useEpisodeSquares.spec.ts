@@ -18,30 +18,28 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { useEpisodeSquares } from './useEpisodeSquares.ts';
 
-const SEASON_TWO_SEASON = assertDefined(
-  ShowSiloProgressMappedMock.seasons.at(1),
-);
+const SEASON_TWO_SEASON = assertDefined(ShowSiloProgressMappedMock.seasons.at(1));
 
 const SEASON_TWO_PROGRESS = SEASON_TWO_SEASON.episodes;
 
 const siloSeasonTwo = () =>
-  useEpisodeSquares(
-    valueObservable(ShowSiloMappedMock),
-    valueObservable(SEASON_TWO_SEASON),
-  );
+  useEpisodeSquares(valueObservable(ShowSiloMappedMock), valueObservable(SEASON_TWO_SEASON));
 
 const readSeasonTwoSettled = () => readSettled(siloSeasonTwo);
 
 describe('store: useEpisodeSquares', () => {
   it('should send no request before a subscription', async () => {
-    const requests = await captureRequests(async () => {
-      const { waitForLateRequests } = await renderStore(() => {
-        siloSeasonTwo();
+    const requests = await captureRequests(
+      async () => {
+        const { waitForLateRequests } = await renderStore(() => {
+          siloSeasonTwo();
 
-        return { waitForLateRequests: useWaitForLateRequests() };
-      });
-      await waitForLateRequests();
-    }, { pathIncludes: '/shows/silo' });
+          return { waitForLateRequests: useWaitForLateRequests() };
+        });
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/shows/silo' },
+    );
 
     expect(requests).toEqual([]);
   });
@@ -49,16 +47,15 @@ describe('store: useEpisodeSquares', () => {
   it('should give each aired episode its watched state and its entry, in order', async () => {
     const squares = await readSeasonTwoSettled();
 
-    expect(squares?.slice(0, 7).map(({ number, state }) => [number, state]))
-      .toEqual([
-        [1, 'watched'],
-        [2, 'next'],
-        [3, 'unwatched'],
-        [4, 'unwatched'],
-        [5, 'unwatched'],
-        [6, 'unwatched'],
-        [7, 'unwatched'],
-      ]);
+    expect(squares?.slice(0, 7).map(({ number, state }) => [number, state])).toEqual([
+      [1, 'watched'],
+      [2, 'next'],
+      [3, 'unwatched'],
+      [4, 'unwatched'],
+      [5, 'unwatched'],
+      [6, 'unwatched'],
+      [7, 'unwatched'],
+    ]);
     expect(squares?.slice(0, 7).map(({ episode }) => episode)).toEqual(
       ShowSiloSeasonTwoEpisodesMappedMock.slice(0, 7),
     );
@@ -74,9 +71,7 @@ describe('store: useEpisodeSquares', () => {
         title: episode?.title,
       })),
     ).toEqual(
-      ShowSiloSeasonTwoEpisodesMappedMock.slice(7).map((
-        { number, title },
-      ) => ({
+      ShowSiloSeasonTwoEpisodesMappedMock.slice(7).map(({ number, title }) => ({
         number,
         state: 'announced',
         title,
@@ -89,17 +84,13 @@ describe('store: useEpisodeSquares', () => {
 
     const squares = await readSeasonTwoSettled();
 
-    expect(squares?.slice(0, 2).map(({ state }) => state)).toEqual([
-      'watched',
-      'unwatched',
-    ]);
+    expect(squares?.slice(0, 2).map(({ state }) => state)).toEqual(['watched', 'unwatched']);
   });
 
   it('should read only the season it is given', async () => {
-    const requests = await captureRequests(
-      () => readSeasonTwoSettled(),
-      { pathIncludes: '/shows/silo/seasons/' },
-    );
+    const requests = await captureRequests(() => readSeasonTwoSettled(), {
+      pathIncludes: '/shows/silo/seasons/',
+    });
 
     expect(requests).toEqual(['GET /shows/silo/seasons/2']);
   });
@@ -131,10 +122,9 @@ describe('store: useEpisodeSquares', () => {
     server.use(
       http.get(SILO_SEASON_TWO_EPISODES_URL, () =>
         HttpResponse.json(
-          ShowSiloSeasonTwoEpisodesResponseMock.filter(({ number }) =>
-            number === 1
-          ),
-        )),
+          ShowSiloSeasonTwoEpisodesResponseMock.filter(({ number }) => number === 1),
+        ),
+      ),
     );
 
     const squares = await readSeasonTwoSettled();

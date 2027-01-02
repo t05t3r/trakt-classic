@@ -55,36 +55,29 @@ describe('store: useCommentFacts', () => {
       media: SILO_EPISODE_ACTIONS_TARGET,
       airedEpisodes: undefined,
     },
-  ])(
-    'should read $name as watched, with no aired episodes',
-    async ({ media, airedEpisodes }) => {
-      const { states } = await renderFacts(media);
+  ])('should read $name as watched, with no aired episodes', async ({ media, airedEpisodes }) => {
+    const { states } = await renderFacts(media);
 
-      await waitFor(() =>
-        expect(states.at(-1)).toEqual({
-          title: HERETIC_ADDRESS,
-          viewerId: VIEWER_ID,
-          commentingBlocked: false,
-          airedEpisodes,
-          isWatched: true,
-          hidesSpoilers: false,
-        })
-      );
-    },
-  );
+    await waitFor(() =>
+      expect(states.at(-1)).toEqual({
+        title: HERETIC_ADDRESS,
+        viewerId: VIEWER_ID,
+        commentingBlocked: false,
+        airedEpisodes,
+        isWatched: true,
+        hidesSpoilers: false,
+      }),
+    );
+  });
 
   it('should read a movie with no play as not watched', async () => {
     serveMoviePlays([]);
-    const { states, waitForLateRequests } = await renderFacts(
-      HERETIC_ACTIONS_TARGET,
-    );
+    const { states, waitForLateRequests } = await renderFacts(HERETIC_ACTIONS_TARGET);
 
     await waitForLateRequests();
 
     expect(states.at(-1)).toMatchObject({ isWatched: false });
-    expect(states).not.toContainEqual(
-      expect.objectContaining({ isWatched: true }),
-    );
+    expect(states).not.toContainEqual(expect.objectContaining({ isWatched: true }));
   });
 
   it.each([
@@ -107,7 +100,7 @@ describe('store: useCommentFacts', () => {
           title: () => HERETIC_ADDRESS,
           media: () => media,
           progress: () => progress.current,
-        })
+        }),
       );
       const before = await readKnown(facts);
 
@@ -126,25 +119,25 @@ describe('store: useCommentFacts', () => {
     },
   );
 
-  it.each(
-    [
-      {
-        name: 'show',
-        media: SILO_ACTIONS_TARGET,
-        refetched: { ...SILO_ACTIONS_TARGET, episode: { count: 21 } },
+  it.each([
+    {
+      name: 'show',
+      media: SILO_ACTIONS_TARGET,
+      refetched: { ...SILO_ACTIONS_TARGET, episode: { count: 21 } },
+    },
+    {
+      name: 'season',
+      media: SILO_SEASON_ACTIONS_TARGET,
+      refetched: {
+        ...SILO_SEASON_ACTIONS_TARGET,
+        episodes: { count: 22, aired: 21 },
       },
-      {
-        name: 'season',
-        media: SILO_SEASON_ACTIONS_TARGET,
-        refetched: {
-          ...SILO_SEASON_ACTIONS_TARGET,
-          episodes: { count: 22, aired: 21 },
-        },
-      },
-    ] satisfies ReadonlyArray<
-      { name: string; media: QuickActionsTarget; refetched: QuickActionsTarget }
-    >,
-  )(
+    },
+  ] satisfies ReadonlyArray<{
+    name: string;
+    media: QuickActionsTarget;
+    refetched: QuickActionsTarget;
+  }>)(
     'should follow the aired episodes of a $name as they change',
     async ({ media, refetched }) => {
       const live = fromStore(writable<QuickActionsTarget>(media));
@@ -153,7 +146,7 @@ describe('store: useCommentFacts', () => {
           title: () => HERETIC_ADDRESS,
           media: () => live.current,
           progress: () => undefined,
-        })
+        }),
       );
       const before = await readKnown(facts);
 
@@ -164,17 +157,15 @@ describe('store: useCommentFacts', () => {
     },
   );
 
-  it.each(
-    [
-      {
-        name: 'incomplete',
-        progress: { kind: 'ready', data: { completed: 11, total: 17 } },
-      },
-      { name: 'empty', progress: { kind: 'empty' } },
-      { name: 'loading', progress: { kind: 'loading' } },
-      { name: 'failed', progress: FAILED_STATUS },
-    ] satisfies ReadonlyArray<{ name: string; progress: Progress }>,
-  )(
+  it.each([
+    {
+      name: 'incomplete',
+      progress: { kind: 'ready', data: { completed: 11, total: 17 } },
+    },
+    { name: 'empty', progress: { kind: 'empty' } },
+    { name: 'loading', progress: { kind: 'loading' } },
+    { name: 'failed', progress: FAILED_STATUS },
+  ] satisfies ReadonlyArray<{ name: string; progress: Progress }>)(
     'should read a show as not watched while its progress is $name',
     async ({ progress }) => {
       const { facts } = await renderFacts(SILO_ACTIONS_TARGET, progress);
@@ -201,12 +192,7 @@ describe('store: useCommentFacts', () => {
   });
 
   it('should know neither the viewer nor whether they may comment once the settings have failed', async () => {
-    server.use(
-      http.get(
-        USER_SETTINGS_URL,
-        () => new HttpResponse(null, { status: 500 }),
-      ),
-    );
+    server.use(http.get(USER_SETTINGS_URL, () => new HttpResponse(null, { status: 500 })));
     const { facts } = await renderFacts(SILO_ACTIONS_TARGET);
 
     expect(await readKnown(facts)).toMatchObject({
@@ -218,10 +204,7 @@ describe('store: useCommentFacts', () => {
 
   it("should give nothing until the viewer's setting is known", async () => {
     const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });
-    const { facts, states } = await renderFacts(
-      SILO_ACTIONS_TARGET,
-      COMPLETE_PROGRESS,
-    );
+    const { facts, states } = await renderFacts(SILO_ACTIONS_TARGET, COMPLETE_PROGRESS);
     await settings.requested;
     const whileHeld = [...states];
 
@@ -239,8 +222,6 @@ describe('store: useCommentFacts', () => {
     expect(await readKnown(facts)).toMatchObject({ isWatched: false });
 
     history.release();
-    await waitFor(() =>
-      expect(states.at(-1)).toMatchObject({ isWatched: true })
-    );
+    await waitFor(() => expect(states.at(-1)).toMatchObject({ isWatched: true }));
   });
 });

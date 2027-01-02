@@ -17,10 +17,9 @@ const STATUS_MAP = {
 } as const;
 
 export function toTranslatedStatus(
-  status: string | (keyof typeof STATUS_MAP),
+  status: string | keyof typeof STATUS_MAP,
   data?: Record<string, unknown>,
 ): string {
-  const translationFn =
-    STATUS_MAP[normalizeTranslationKey(status) as keyof typeof STATUS_MAP];
+  const translationFn = STATUS_MAP[normalizeTranslationKey(status) as keyof typeof STATUS_MAP];
   return translationFn?.(data) ?? status;
 }

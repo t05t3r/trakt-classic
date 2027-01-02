@@ -12,17 +12,15 @@ function optionalHeader(name: string, value: string | number | undefined) {
   return value === undefined ? {} : { [name]: String(value) };
 }
 
-export function pageHeaders(
-  {
-    page = 1,
-    pageCount = 1,
-    itemCount,
-    trendingUserCount,
-    listTotalRuntime,
-    sortBy,
-    sortHow,
-  }: PageHeadersParams = {},
-): Record<string, string> {
+export function pageHeaders({
+  page = 1,
+  pageCount = 1,
+  itemCount,
+  trendingUserCount,
+  listTotalRuntime,
+  sortBy,
+  sortHow,
+}: PageHeadersParams = {}): Record<string, string> {
   return {
     'x-pagination-page': String(page),
     'x-pagination-page-count': String(pageCount),

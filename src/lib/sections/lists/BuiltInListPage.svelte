@@ -1,9 +1,6 @@
 <script lang="ts">
   import { BUILT_IN_LISTS } from '#lib/features/lists/BUILT_IN_LISTS.ts';
-  import {
-    LIST_TYPES,
-    type ListDisplayType,
-  } from '#lib/features/lists/LIST_TYPES.ts';
+  import { LIST_TYPES, type ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
   import { useListItems } from '#lib/features/lists/stores/useListItems.ts';
   import { useListParams } from '#lib/features/lists/stores/useListParams.ts';
   import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
@@ -26,8 +23,7 @@
   });
 
   const descriptor: ListGridDescriptor = $derived.by(() => {
-    const { title, description, emptyText, href, ...flags } =
-      BUILT_IN_LISTS[list];
+    const { title, description, emptyText, href, ...flags } = BUILT_IN_LISTS[list];
 
     return {
       heading: { title: title(), href: href(slug), description: description() },

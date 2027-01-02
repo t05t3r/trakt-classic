@@ -21,9 +21,13 @@ type EpisodeHeadParams = {
   poster: ImageUrl;
 };
 
-export function toEpisodeHead(
-  { slug, season, show, episode, poster }: EpisodeHeadParams,
-): SummaryHead {
+export function toEpisodeHead({
+  slug,
+  season,
+  show,
+  episode,
+  poster,
+}: EpisodeHeadParams): SummaryHead {
   const seasonHref = UrlBuilder.season(slug, season);
   const sxe = episodeSxeLabel(episode);
   const screenshot = episode.cover.url.full;

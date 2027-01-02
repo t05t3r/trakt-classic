@@ -14,9 +14,7 @@ type SeasonPosterInput = {
 
 export type SeasonPoster = { src: ImageUrl };
 
-export function toSeasonPoster(
-  { season, show, seasons }: SeasonPosterInput,
-): SeasonPoster {
+export function toSeasonPoster({ season, show, seasons }: SeasonPosterInput): SeasonPoster {
   if (!show || isUnsettled(seasons)) return { src: PLACEHOLDERS.poster };
 
   const entry = seasons?.data?.find(({ number }) => number === season);

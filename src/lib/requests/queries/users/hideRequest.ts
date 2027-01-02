@@ -7,14 +7,17 @@ type HideParams = {
   body: HiddenMediaRequest;
 } & ApiParams;
 
-export function hideRequest(
-  { section, mode, body, fetch, onResponse, signal }: HideParams,
-): Promise<void> {
+export function hideRequest({
+  section,
+  mode,
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: HideParams): Promise<void> {
   const hidden = api({ fetch, onResponse, signal }).users.hidden;
   const request = { params: { section }, body };
-  const response = mode === 'add'
-    ? hidden.add(request)
-    : hidden.remove.section(request);
+  const response = mode === 'add' ? hidden.add(request) : hidden.remove.section(request);
 
   return response.then(() => undefined);
 }

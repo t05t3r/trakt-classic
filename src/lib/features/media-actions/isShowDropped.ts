@@ -8,8 +8,6 @@ type IsShowDroppedParams = {
 };
 
 // The Snapshot lags a Drop or a Restore, so the pending one wins.
-export function isShowDropped(
-  { showId, dropped, isPending }: IsShowDroppedParams,
-): boolean {
+export function isShowDropped({ showId, dropped, isPending }: IsShowDroppedParams): boolean {
   return isPending(showId) ?? dropped.shows.has(showId);
 }

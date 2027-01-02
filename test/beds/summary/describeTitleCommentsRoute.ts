@@ -1,26 +1,23 @@
 import { commentBodies } from '#test/beds/comments/commentBodies.ts';
-import {
-  type LayoutsData,
-  layoutsData,
-} from '#test/beds/component/layoutsData.ts';
+import { type LayoutsData, layoutsData } from '#test/beds/component/layoutsData.ts';
 import { commentPage } from '#test/beds/request/commentPage.ts';
 import { servePaged } from '#test/beds/request/servePaged.ts';
 import { itLoadsAsTitlePage } from '#test/beds/summary/itLoadsAsTitlePage.ts';
 import { waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 
-type DescribeTitleCommentsRouteProps =
-  & Parameters<typeof itLoadsAsTitlePage>[0]
-  & {
-    // Renders the route's page with this data.
-    renderRoute: (data: LayoutsData) => unknown;
-    // The title's `comments` requests, without their order.
-    commentsUrl: string;
-  };
+type DescribeTitleCommentsRouteProps = Parameters<typeof itLoadsAsTitlePage>[0] & {
+  // Renders the route's page with this data.
+  renderRoute: (data: LayoutsData) => unknown;
+  // The title's `comments` requests, without their order.
+  commentsUrl: string;
+};
 
-export function describeTitleCommentsRoute(
-  { renderRoute, commentsUrl, ...loads }: DescribeTitleCommentsRouteProps,
-): void {
+export function describeTitleCommentsRoute({
+  renderRoute,
+  commentsUrl,
+  ...loads
+}: DescribeTitleCommentsRouteProps): void {
   describe('title comments route', () => {
     itLoadsAsTitlePage(loads);
 

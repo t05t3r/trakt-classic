@@ -16,9 +16,8 @@
   {#if card.caption?.kind === 'watchers'}
     <CaptionTag>
       {countText.of({ count: card.caption.count, unit: 'watchers' })}
-    </CaptionTag>{#if card.caption.plays !== undefined}<CaptionTag
-        color="generic"
-      >
+    </CaptionTag>{#if card.caption.plays !== undefined}
+      <CaptionTag color="generic">
         {countText.of({ count: card.caption.plays, unit: 'plays' })}
       </CaptionTag>
     {/if}

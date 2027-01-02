@@ -38,10 +38,7 @@ describe('component: HeroTag', () => {
     expect(tagIn(container)).toHaveTextContent(role);
   });
 
-  it.each([
-    { type: 'series_premiere', text: 'Series Premiere' } as const,
-    CREDITS,
-  ])(
+  it.each([{ type: 'series_premiere', text: 'Series Premiere' } as const, CREDITS])(
     'should cut no $type tag',
     (props) => {
       const { container } = render(HeroTag, { props });
@@ -62,17 +59,16 @@ describe('component: HeroTag', () => {
     stubClientRects();
     const { container } = renderComponent(HeroTag, { props: CREDITS });
 
-    expect(await hoverTooltipLines(tagIn(container)))
-      .toEqual(['A scene after the credits']);
+    expect(await hoverTooltipLines(tagIn(container))).toEqual(['A scene after the credits']);
   });
 
   it("should hold the tooltip's sentence, a space after its text", () => {
     const { container } = render(HeroTag, { props: CREDITS });
 
-    expect(tagIn(container))
-      .toHaveTextContent(/^Post Credits A scene after the credits$/);
-    expect(tagIn(container).querySelector('.tag-tooltip'))
-      .toHaveTextContent(/^A scene after the credits$/);
+    expect(tagIn(container)).toHaveTextContent(/^Post Credits A scene after the credits$/);
+    expect(tagIn(container).querySelector('.tag-tooltip')).toHaveTextContent(
+      /^A scene after the credits$/,
+    );
   });
 
   it('should add no tab stop', async () => {

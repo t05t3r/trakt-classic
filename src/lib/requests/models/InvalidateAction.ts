@@ -30,22 +30,22 @@ export type InvalidateActionOptions =
   | `${typeof INVALIDATION_ID}:hide_recommended:${MediaType}`;
 
 type TypeDataMap = {
-  'auth': null;
-  'rated': TargetMediaType;
-  'mark_as_watched': TargetMediaType;
-  'watchlisted': TargetMediaType;
-  'dropped': MediaType;
-  'restored': 'show';
-  'hide_progress': null;
-  'listed': string | number | null;
-  'user': UserType;
-  'favorited': MediaType;
-  'list': ListType;
-  'reacted': null;
-  'commented': string;
-  'commented_in': string;
-  'rewatching': RewatchingType;
-  'hide_recommended': MediaType;
+  auth: null;
+  rated: TargetMediaType;
+  mark_as_watched: TargetMediaType;
+  watchlisted: TargetMediaType;
+  dropped: MediaType;
+  restored: 'show';
+  hide_progress: null;
+  listed: string | number | null;
+  user: UserType;
+  favorited: MediaType;
+  list: ListType;
+  reacted: null;
+  commented: string;
+  commented_in: string;
+  rewatching: RewatchingType;
+  hide_recommended: MediaType;
 };
 
 export function invalidationId(key?: string) {
@@ -69,11 +69,9 @@ export const InvalidateAction = {
 
   Rated: (type: TargetMediaType) => buildInvalidationKey('rated', type),
 
-  MarkAsWatched: (type: TargetMediaType) =>
-    buildInvalidationKey('mark_as_watched', type),
+  MarkAsWatched: (type: TargetMediaType) => buildInvalidationKey('mark_as_watched', type),
 
-  Watchlisted: (type: TargetMediaType) =>
-    buildInvalidationKey('watchlisted', type),
+  Watchlisted: (type: TargetMediaType) => buildInvalidationKey('watchlisted', type),
   Listed: buildInvalidationKey('listed'),
   ListedIn: (listId: string | number) => buildInvalidationKey('listed', listId),
 
@@ -101,15 +99,12 @@ export const InvalidateAction = {
   Reacted: buildInvalidationKey('reacted'),
 
   // A change of the number of comments on one title.
-  Commented: (title: TitleAddress) =>
-    buildInvalidationKey('commented', toTitlePath(title)),
+  Commented: (title: TitleAddress) => buildInvalidationKey('commented', toTitlePath(title)),
   // A change of the number of comments on an episode of one season.
   CommentedIn: ({ slug, season }: { slug: string; season: number }) =>
     buildInvalidationKey('commented_in', toShowPath({ slug, season })),
 
-  Rewatching: (type: RewatchingType) =>
-    buildInvalidationKey('rewatching', type),
+  Rewatching: (type: RewatchingType) => buildInvalidationKey('rewatching', type),
 
-  HideRecommended: (type: MediaType) =>
-    buildInvalidationKey('hide_recommended', type),
+  HideRecommended: (type: MediaType) => buildInvalidationKey('hide_recommended', type),
 };

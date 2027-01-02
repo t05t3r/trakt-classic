@@ -29,16 +29,7 @@ const PERIOD_YEARS = 5;
 const MAX_PERIODS = 10;
 
 // By the calendar: the hue of 2000, then of each period after it, over 40 years.
-const HUES = [
-  'pink',
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'light-blue',
-  'blue',
-  'purple',
-];
+const HUES = ['pink', 'red', 'orange', 'yellow', 'green', 'light-blue', 'blue', 'purple'];
 
 export function toPeriodStart(year: number): number {
   return Math.floor(year / PERIOD_YEARS) * PERIOD_YEARS;
@@ -54,7 +45,7 @@ export function toPeriodEnd(year: number): number {
 
 // Inline style: the period's bright colour and its dim one.
 export function toPeriodColors(year: number): string {
-  const hue = HUES.at(toPeriodStart(year) / PERIOD_YEARS % HUES.length);
+  const hue = HUES.at((toPeriodStart(year) / PERIOD_YEARS) % HUES.length);
   const color = `--person-color-period-${hue}`;
 
   return `--period-color: var(${color}); --period-color-dim: var(${color}-dim)`;
@@ -71,15 +62,16 @@ function toHint(
 }
 
 // From the newest period with a credit down to the first empty one.
-export function toCreditPeriods(
-  { credits, knownFor, history }: CreditPeriodsParams,
-): ReadonlyArray<CreditPeriod> {
-  const byStart = Map.groupBy(
-    credits,
-    ({ media }) => media.year == null ? undefined : toPeriodStart(media.year),
+export function toCreditPeriods({
+  credits,
+  knownFor,
+  history,
+}: CreditPeriodsParams): ReadonlyArray<CreditPeriod> {
+  const byStart = Map.groupBy(credits, ({ media }) =>
+    media.year == null ? undefined : toPeriodStart(media.year),
   );
   const periods = [...byStart]
-    .flatMap(([start, shown]) => start === undefined ? [] : [{ start, shown }])
+    .flatMap(([start, shown]) => (start === undefined ? [] : [{ start, shown }]))
     .toSorted((left, right) => right.start - left.start);
   const newest = periods.at(0)?.start;
 
@@ -90,8 +82,7 @@ export function toCreditPeriods(
     .map(({ start, shown }) => ({
       start,
       count: shown.length,
-      watched: history &&
-        countWatched({ targets: shown.map(({ media }) => media), history }),
+      watched: history && countWatched({ targets: shown.map(({ media }) => media), history }),
       hint: toHint(shown, knownFor),
     }));
 }

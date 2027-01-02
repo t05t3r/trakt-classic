@@ -2,10 +2,7 @@ import { isWebUrl } from '#lib/utils/url/isWebUrl.ts';
 import { Extension, type JSONContent } from '@tiptap/core';
 
 // Whether the words, typed as they stand, would link to the same address.
-function leadsWhereItReads(
-  words: ReadonlyArray<JSONContent>,
-  href: string,
-): boolean {
+function leadsWhereItReads(words: ReadonlyArray<JSONContent>, href: string): boolean {
   if (!isWebUrl(href)) return false;
 
   const text = words.map((word) => word.text ?? '').join('');

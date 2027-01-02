@@ -7,9 +7,9 @@ const [seasonOne] = ShowSiloProgressMappedMock.seasons;
 
 export const ShowSiloProgressHiddenSeasonTwoMappedMock: ShowProgressDetail = {
   ...ShowSiloProgressMappedMock,
-  'total': 10,
-  'completed': 10,
-  'nextEpisode': null,
-  'seasons': [assertDefined(seasonOne)],
-  'hiddenSeasons': [SILO_HIDDEN_SEASON],
+  total: 10,
+  completed: 10,
+  nextEpisode: null,
+  seasons: [assertDefined(seasonOne)],
+  hiddenSeasons: [SILO_HIDDEN_SEASON],
 };

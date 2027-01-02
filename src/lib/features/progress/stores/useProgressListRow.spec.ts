@@ -11,42 +11,35 @@ import { readsAfterParamsChange } from '#test/beds/store/readsAfterParamsChange.
 import { valueObservable } from '#test/beds/store/valueObservable.ts';
 import { filter, firstValueFrom, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import {
-  type ProgressListRow,
-  useProgressListRow,
-} from './useProgressListRow.ts';
+import { type ProgressListRow, useProgressListRow } from './useProgressListRow.ts';
 
 const readRow = (list: ProgressListFilter) =>
   readSettled(() => useProgressListRow(valueObservable(list)));
 
-const named = (
-  row: Observable<ProgressListRow | undefined>,
-  name: string,
-) => firstValueFrom(row.pipe(filter((read) => read?.name === name)));
+const named = (row: Observable<ProgressListRow | undefined>, name: string) =>
+  firstValueFrom(row.pipe(filter((read) => read?.name === name)));
 
 const thumbsOf = (row: Awaited<ReturnType<typeof readRow>>) =>
   row?.posters?.map((poster) => poster.url.thumb);
 
 describe('store: useProgressListRow', () => {
-  it.each(
-    [
-      {
-        kind: 'personal',
-        list: FOREIGN_LIST_BY_ID,
-        summary: ForeignListSummaryMappedMock,
-      },
-      {
-        kind: 'shared private',
-        list: SHARED_LIST_BY_ID,
-        summary: SHARED_MEDIA_LIST,
-      },
-      {
-        kind: 'official',
-        list: OFFICIAL_LIST,
-        summary: OfficialListSummaryMappedMock,
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      kind: 'personal',
+      list: FOREIGN_LIST_BY_ID,
+      summary: ForeignListSummaryMappedMock,
+    },
+    {
+      kind: 'shared private',
+      list: SHARED_LIST_BY_ID,
+      summary: SHARED_MEDIA_LIST,
+    },
+    {
+      kind: 'official',
+      list: OFFICIAL_LIST,
+      summary: OfficialListSummaryMappedMock,
+    },
+  ] as const)(
     "should read a $kind List's name, owner, count and posters from its summary",
     async ({ list, summary }) => {
       expect(await readRow(list)).toEqual({
@@ -65,8 +58,7 @@ describe('store: useProgressListRow', () => {
     expect(row?.user).toEqual(ExtendedUserSettingsMappedMock);
     // A movie, a show, a season and an episode.
     expect(row?.count).toBe(4);
-    expect(thumbsOf(row)?.at(0))
-      .toBe('/img/movies/000/259/852/posters/thumb/edaa502030.jpg.webp');
+    expect(thumbsOf(row)?.at(0)).toBe('/img/movies/000/259/852/posters/thumb/edaa502030.jpg.webp');
   });
 
   it('should read the favorites under their title', async () => {
@@ -90,9 +82,7 @@ describe('store: useProgressListRow', () => {
       loadedTo: (row) => named(row, OfficialListSummaryMappedMock.name),
     });
 
-    expect(reads.map((read) => read?.name)).not.toContain(
-      ForeignListSummaryMappedMock.name,
-    );
+    expect(reads.map((read) => read?.name)).not.toContain(ForeignListSummaryMappedMock.name);
     expect(reads.at(-1)?.name).toBe(OfficialListSummaryMappedMock.name);
   });
 });

@@ -23,19 +23,16 @@ const dialog = () => screen.queryByRole('dialog', { name: 'Your rating' });
 const anchor = (name = 'First anchor') => screen.getByRole('button', { name });
 const openPopover = async (opener = 'Rate') => {
   const opened = await openDialogByClick(opener, 'Your rating');
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-  );
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus());
   return opened;
 };
 
 // The trap sends any focus outside its content back, unless a layer the press opened has paused it.
 const focusPastTrap = (element: HTMLElement) => {
-  window.addEventListener(
-    'focusin',
-    (event) => event.stopImmediatePropagation(),
-    { capture: true, once: true },
-  );
+  window.addEventListener('focusin', (event) => event.stopImmediatePropagation(), {
+    capture: true,
+    once: true,
+  });
   element.focus();
 };
 
@@ -77,29 +74,25 @@ describe('component: Popover', () => {
     expect(controlledBy(trigger())).toBe(opened);
   });
 
-  it.each([['Enter', '{Enter}'], ['Space', ' ']])(
-    'should open with %s and focus its first control',
-    async (_name, key) => {
-      render(PopoverHost);
-      trigger().focus();
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('should open with %s and focus its first control', async (_name, key) => {
+    render(PopoverHost);
+    trigger().focus();
 
-      await userEvent.keyboard(key);
+    await userEvent.keyboard(key);
 
-      expect(await screen.findByRole('dialog', { name: 'Your rating' }))
-        .toBeVisible();
-      await waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-      );
-    },
-  );
+    expect(await screen.findByRole('dialog', { name: 'Your rating' })).toBeVisible();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus());
+  });
 
   it('should hold its content alone, with no arrow', async () => {
     render(PopoverHost);
 
     const opened = await openPopover();
 
-    expect([...opened.children].map((child) => child.textContent))
-      .toEqual(['Weak', 'Strong']);
+    expect([...opened.children].map((child) => child.textContent)).toEqual(['Weak', 'Strong']);
   });
 
   it('should render outside the container of its trigger', async () => {
@@ -123,16 +116,11 @@ describe('component: Popover', () => {
   });
 
   describe('a press outside the content', () => {
-    const isFocusHeld = async (
-      pressed: Element,
-      keys: '[MouseLeft]' | '[TouchA]',
-    ) => {
+    const isFocusHeld = async (pressed: Element, keys: '[MouseLeft]' | '[TouchA]') => {
       const { promise, resolve } = Promise.withResolvers<boolean>();
-      pressed.addEventListener(
-        'mousedown',
-        (event) => resolve(event.defaultPrevented),
-        { once: true },
-      );
+      pressed.addEventListener('mousedown', (event) => resolve(event.defaultPrevented), {
+        once: true,
+      });
       await userEvent.pointer({ keys, target: pressed });
       return promise;
     };
@@ -243,33 +231,27 @@ describe('component: Popover', () => {
     other.focus();
 
     fireEvent.click(trigger());
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus()
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus());
     await userEvent.keyboard('{Escape}');
 
     await expectClosedOn(dialog, trigger);
   });
 
-  it.each(
-    [
-      [undefined, 'bottom'],
-      ['top', 'top'],
-      ['bottom', 'bottom'],
-    ] as const,
-  )('should open on side %s as %s', async (side, placed) => {
+  it.each([
+    [undefined, 'bottom'],
+    ['top', 'top'],
+    ['bottom', 'bottom'],
+  ] as const)('should open on side %s as %s', async (side, placed) => {
     render(PopoverHost, { props: { side } });
 
     expect(await openPopover()).toHaveAttribute('data-side', placed);
   });
 
-  it.each(
-    [
-      { align: undefined, placed: 'center', panelLeft: 85 },
-      { align: 'start', placed: 'start', panelLeft: 150 },
-      { align: 'end', placed: 'end', panelLeft: 20 },
-    ] as const,
-  )(
+  it.each([
+    { align: undefined, placed: 'center', panelLeft: 85 },
+    { align: 'start', placed: 'start', panelLeft: 150 },
+    { align: 'end', placed: 'end', panelLeft: 20 },
+  ] as const)(
     'should align with its trigger as $placed given $align',
     async ({ align, placed, panelLeft }) => {
       render(PopoverHost, { props: { align } });
@@ -344,13 +326,11 @@ describe('component: Popover', () => {
     await expectPanelLeft(await openPopover(), panelLeft);
   });
 
-  it.each(
-    [
-      [undefined, 'default'],
-      ['default', 'default'],
-      ['flush', 'flush'],
-    ] as const,
-  )('should take variant %s as %s', async (variant, shown) => {
+  it.each([
+    [undefined, 'default'],
+    ['default', 'default'],
+    ['flush', 'flush'],
+  ] as const)('should take variant %s as %s', async (variant, shown) => {
     render(PopoverHost, { props: { variant } });
 
     expect(await openPopover()).toHaveAttribute('data-variant', shown);

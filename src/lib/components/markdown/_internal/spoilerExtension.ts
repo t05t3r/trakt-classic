@@ -1,38 +1,33 @@
 import { type MarkedExtension, Tokenizer, type Tokens } from 'marked';
 import { SPOILER_TAG } from './SPOILER_TAG.ts';
 
-const TAG_AT_START = new RegExp(
-  `^(?:${SPOILER_TAG.source})`,
-  SPOILER_TAG.flags,
-);
+const TAG_AT_START = new RegExp(`^(?:${SPOILER_TAG.source})`, SPOILER_TAG.flags);
 
 // An address or a title is not printed, so a tag in one would be lost.
-function unlessTagged<T extends Tokens.Link | Tokens.Image>(
-  link: T | undefined,
-) {
+function unlessTagged<T extends Tokens.Link | Tokens.Image>(link: T | undefined) {
   if (!link) return undefined;
-  return SPOILER_TAG.test(`${link.href} ${link.title ?? ''}`)
-    ? undefined
-    : link;
+  return SPOILER_TAG.test(`${link.href} ${link.title ?? ''}`) ? undefined : link;
 }
 
 /** Reads each spoiler tag as a token of its own, never as a link or in an address. */
 export function spoilerExtension(): MarkedExtension {
   return {
-    extensions: [{
-      name: 'spoilerTag',
-      level: 'inline',
-      // Marked ends a text at each bracket, so only the first can open a tag,
-      // which takes the spaces before it.
-      start(src) {
-        const start = src.slice(0, src.indexOf('[')).trimEnd().length;
-        return TAG_AT_START.test(src.slice(start)) ? start : undefined;
+    extensions: [
+      {
+        name: 'spoilerTag',
+        level: 'inline',
+        // Marked ends a text at each bracket, so only the first can open a tag,
+        // which takes the spaces before it.
+        start(src) {
+          const start = src.slice(0, src.indexOf('[')).trimEnd().length;
+          return TAG_AT_START.test(src.slice(start)) ? start : undefined;
+        },
+        tokenizer(src) {
+          const tag = TAG_AT_START.exec(src)?.at(0);
+          return tag ? { type: 'spoilerTag', raw: tag, text: tag } : undefined;
+        },
       },
-      tokenizer(src) {
-        const tag = TAG_AT_START.exec(src)?.at(0);
-        return tag ? { type: 'spoilerTag', raw: tag, text: tag } : undefined;
-      },
-    }],
+    ],
     tokenizer: {
       // A tag stays a tag after a backslash, which is then text.
       escape(src) {

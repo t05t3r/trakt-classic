@@ -7,9 +7,10 @@ type DispatchPageShowParams = {
 };
 
 // As SvelteKit's client does, a back/forward cache restore clears `navigating`.
-export function dispatchPageShow(
-  { persisted, isNavigatingClearedLater = false }: DispatchPageShowParams,
-) {
+export function dispatchPageShow({
+  persisted,
+  isNavigatingClearedLater = false,
+}: DispatchPageShowParams) {
   const clearNavigating = () => {
     if (persisted) navigating.shown = null;
   };

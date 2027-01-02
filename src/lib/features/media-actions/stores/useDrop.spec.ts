@@ -107,15 +107,8 @@ describe('store: useDrop', () => {
         expect(await drop()).toBe(true);
       });
 
-      expect(inFlight).toEqual([
-        showIdsBody(SILO_DROP_SHOW.id),
-        true,
-        true,
-      ]);
-      expect(requests).toEqual([
-        'POST /users/hidden/dropped',
-        'GET /users/hidden/dropped',
-      ]);
+      expect(inFlight).toEqual([showIdsBody(SILO_DROP_SHOW.id), true, true]);
+      expect(requests).toEqual(['POST /users/hidden/dropped', 'GET /users/hidden/dropped']);
       expect(await firstValueFrom(isUpdating)).toBe(false);
     });
 
@@ -125,18 +118,11 @@ describe('store: useDrop', () => {
 
       expect(await drop(new Date('2026-01-15T12:00:00.000Z'))).toBe(true);
 
-      expect(bodies).toEqual([
-        dropBody(SILO_DROP_SHOW.id, '2026-01-15T12:00:00.000Z'),
-      ]);
+      expect(bodies).toEqual([dropBody(SILO_DROP_SHOW.id, '2026-01-15T12:00:00.000Z')]);
     });
 
     it('should roll back and show the error toast when the request fails', async () => {
-      server.use(
-        http.post(
-          DROP_URL,
-          () => new HttpResponse(null, { status: 500 }),
-        ),
-      );
+      server.use(http.post(DROP_URL, () => new HttpResponse(null, { status: 500 })));
       const { drop, isDropped, isUpdating } = await renderBound(SILO_DROP_SHOW);
 
       expect(await drop()).toBe(false);
@@ -163,9 +149,7 @@ describe('store: useDrop', () => {
     });
 
     it('should write nothing and keep the show dropped when the restore is declined', async () => {
-      const { restore, isDropped, isUpdating } = await renderBound(
-        DEVS_DROP_SHOW,
-      );
+      const { restore, isDropped, isUpdating } = await renderBound(DEVS_DROP_SHOW);
       const writes = recordWrites();
 
       const restoring = restore();
@@ -180,9 +164,7 @@ describe('store: useDrop', () => {
     });
 
     it('should show the restore while the request is in flight, then settle', async () => {
-      const { restore, isDropped, isUpdating } = await renderBound(
-        DEVS_DROP_SHOW,
-      );
+      const { restore, isDropped, isUpdating } = await renderBound(DEVS_DROP_SHOW);
       const inFlight = recordBodies(RESTORE_URL, {
         reads: [isDropped, isUpdating],
       });
@@ -193,28 +175,14 @@ describe('store: useDrop', () => {
         expect(await restoring).toBe(true);
       });
 
-      expect(inFlight).toEqual([
-        showIdsBody(DEVS_DROP_SHOW.id),
-        false,
-        true,
-      ]);
-      expect(requests).toEqual([
-        'POST /users/hidden/dropped/remove',
-        'GET /users/hidden/dropped',
-      ]);
+      expect(inFlight).toEqual([showIdsBody(DEVS_DROP_SHOW.id), false, true]);
+      expect(requests).toEqual(['POST /users/hidden/dropped/remove', 'GET /users/hidden/dropped']);
       expect(await firstValueFrom(isUpdating)).toBe(false);
     });
 
     it('should roll back and show the error toast when the request fails', async () => {
-      server.use(
-        http.post(
-          RESTORE_URL,
-          () => new HttpResponse(null, { status: 500 }),
-        ),
-      );
-      const { restore, isDropped, isUpdating } = await renderBound(
-        DEVS_DROP_SHOW,
-      );
+      server.use(http.post(RESTORE_URL, () => new HttpResponse(null, { status: 500 })));
+      const { restore, isDropped, isUpdating } = await renderBound(DEVS_DROP_SHOW);
 
       const restoring = restore();
       await answerDialog('Restore this show?', 'Yes, restore it!');
@@ -247,9 +215,7 @@ describe('store: useDrop', () => {
       onTestFinished(() => bound.unsubscribe());
       await firstValueFrom(dropped.pipe(filter(Boolean)));
       const states = collectDistinctStates(devs.isDropped);
-      const secondPage = holdResponse(() =>
-        pagedResponse({ body: [], page: 2, pageCount: 2 })
-      );
+      const secondPage = holdResponse(() => pagedResponse({ body: [], page: 2, pageCount: 2 }));
       serveTwoPages({
         url: DROPPED_URL,
         first: DroppedShowsResponseMock,
@@ -354,13 +320,8 @@ describe('store: useDrop', () => {
 
   describe('beside Up Next', () => {
     it('should keep a Drop made while Up Next is off screen until a navigation re-reads it', async () => {
-      const {
-        drop,
-        isDropped,
-        upNext,
-        waitForUnobserved,
-        waitForLateRequests,
-      } = await renderBesideUpNext(SILO_DROP_SHOW);
+      const { drop, isDropped, upNext, waitForUnobserved, waitForLateRequests } =
+        await renderBesideUpNext(SILO_DROP_SHOW);
       upNext.unsubscribe();
       await waitForUnobserved({ queryKey: UP_NEXT_KEY, exact: true });
 
@@ -374,8 +335,7 @@ describe('store: useDrop', () => {
     });
 
     it('should let a Restore go once the dropped list reads, though the Up Next refetch fails', async () => {
-      const { restore, isDropped, waitForLateRequests } =
-        await renderBesideUpNext(DEVS_DROP_SHOW);
+      const { restore, isDropped, waitForLateRequests } = await renderBesideUpNext(DEVS_DROP_SHOW);
       failOnce(UP_NEXT_URL);
 
       const restoring = restore();

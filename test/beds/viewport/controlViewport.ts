@@ -1,14 +1,8 @@
 import { afterAll, vi } from 'vitest';
 
-type Callback = (
-  entries: IntersectionObserverEntry[],
-  observer: IntersectionObserver,
-) => void;
+type Callback = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => void;
 
-function entryFor(
-  target: Element,
-  isIntersecting: boolean,
-): IntersectionObserverEntry {
+function entryFor(target: Element, isIntersecting: boolean): IntersectionObserverEntry {
   return {
     isIntersecting,
     intersectionRatio: isIntersecting ? 1 : 0,
@@ -62,9 +56,7 @@ export function controlViewport() {
   function report(target: Element, isIntersecting: boolean) {
     [...observers]
       .filter((observer) => observer.targets.has(target))
-      .forEach((observer) =>
-        observer.callback([entryFor(target, isIntersecting)], observer)
-      );
+      .forEach((observer) => observer.callback([entryFor(target, isIntersecting)], observer));
   }
 
   return {

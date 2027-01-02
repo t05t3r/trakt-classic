@@ -10,10 +10,7 @@
   import { useDiscoverParams } from '#lib/features/discover/stores/useDiscoverParams.ts';
   import { toEmptyViewText } from '#lib/features/filters/toEmptyViewText.ts';
   import * as m from '#lib/features/i18n/messages.ts';
-  import {
-    type HeldCounts,
-    holdSettledCounts,
-  } from '#lib/sections/lists/holdSettledCounts.ts';
+  import { type HeldCounts, holdSettledCounts } from '#lib/sections/lists/holdSettledCounts.ts';
   import ListReader from '#lib/features/query/ListReader.svelte';
   import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
   import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
@@ -25,14 +22,9 @@
 
   const { view }: DiscoverPagedPageProps = $props();
 
-  const {
-    page,
-    replacePage,
-    states,
-    hidesWatched,
-    setStates,
-    setPeriod,
-  } = useDiscoverParams(fromRune(() => view));
+  const { page, replacePage, states, hidesWatched, setStates, setPeriod } = useDiscoverParams(
+    fromRune(() => view),
+  );
 
   const values = $derived({
     view,
@@ -54,10 +46,7 @@
 <ListReader {values} {read}>
   {#snippet children(reading, key)}
     <ReadingHold live={reading} {values} {key} hold={holdSettledCounts}>
-      {#snippet children({
-        live,
-        counts,
-      }: HeldCounts<DiscoverListValues, DiscoverListReading>)}
+      {#snippet children({ live, counts }: HeldCounts<DiscoverListValues, DiscoverListReading>)}
         <DiscoverListPage
           {view}
           meta={counts.meta}

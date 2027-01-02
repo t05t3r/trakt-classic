@@ -14,14 +14,11 @@ export type HeroCredit = Readonly<{
   credit: PersonCredit;
 }>;
 
-export function toHeroCredit(
-  { book, picked, title }: HeroCreditParams,
-): HeroCredit | undefined {
+export function toHeroCredit({ book, picked, title }: HeroCreditParams): HeroCredit | undefined {
   const onTitle = book.departments.flatMap((department) => {
     const credit = department.credits.find(({ key }) => key === title);
     return credit ? [{ department, credit }] : [];
   });
 
-  return onTitle.find(({ department }) => department.value === picked) ??
-    onTitle.at(0);
+  return onTitle.find(({ department }) => department.value === picked) ?? onTitle.at(0);
 }

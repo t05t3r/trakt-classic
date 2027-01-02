@@ -11,8 +11,7 @@ const NAME = 'component: IconButton';
 
 describeSharedButton({
   name: NAME,
-  renderButton: (props) =>
-    renderComponent(IconButton, { props: { icon: IconFlag, ...props } }),
+  renderButton: (props) => renderComponent(IconButton, { props: { icon: IconFlag, ...props } }),
 });
 
 describe(NAME, () => {
@@ -29,20 +28,17 @@ describe(NAME, () => {
     expect(glyph).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it.each(
-    [
-      { glyphColor: undefined, color: 'help' },
-      { glyphColor: 'count', color: 'count' },
-    ] as const,
-  )(
+  it.each([
+    { glyphColor: undefined, color: 'help' },
+    { glyphColor: 'count', color: 'count' },
+  ] as const)(
     'should draw its glyph in the $color colour given $glyphColor',
     ({ glyphColor, color }) => {
       render(IconButton, {
         props: { label: 'Report', icon: IconFlag, glyphColor },
       });
 
-      expect(button().querySelector('svg'))
-        .toHaveAttribute('data-color', color);
+      expect(button().querySelector('svg')).toHaveAttribute('data-color', color);
     },
   );
 

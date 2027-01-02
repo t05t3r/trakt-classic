@@ -4,7 +4,6 @@ import { removeFromWatchlistRequest } from './removeFromWatchlistRequest.ts';
 
 describeWriteRequest({
   name: 'removeFromWatchlistRequest',
-  request: (options) =>
-    removeFromWatchlistRequest({ body: MOVIE_IDS_BODY, ...options }),
+  request: (options) => removeFromWatchlistRequest({ body: MOVIE_IDS_BODY, ...options }),
   status: 200,
 });

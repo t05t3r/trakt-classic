@@ -80,6 +80,4 @@ const EPISODES: ReadonlyArray<DevsEpisode> = [
   },
 ];
 
-export const ShowDevsSeasonEpisodesMappedMock: EpisodeEntry[] = EPISODES.map(
-  toEntry,
-);
+export const ShowDevsSeasonEpisodesMappedMock: EpisodeEntry[] = EPISODES.map(toEntry);

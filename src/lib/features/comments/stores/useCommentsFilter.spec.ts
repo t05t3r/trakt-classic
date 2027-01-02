@@ -28,9 +28,7 @@ describe('store: useCommentsFilter', () => {
     await select('newest');
 
     expectOneReplace();
-    expect(lastReplace()).toBe(
-      `${MOVIE_PATH}?fade=watched&comments=recent#comments`,
-    );
+    expect(lastReplace()).toBe(`${MOVIE_PATH}?fade=watched&comments=recent#comments`);
   });
 
   it('should take the filter out of the URL when Popular is picked', async () => {

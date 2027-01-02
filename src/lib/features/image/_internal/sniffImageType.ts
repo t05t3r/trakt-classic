@@ -36,12 +36,8 @@ function extensionType(path: string): string | undefined {
 
 type SniffImageTypeParams = { bytes: Uint8Array; path: string };
 
-export function sniffImageType(
-  { bytes, path }: SniffImageTypeParams,
-): string {
-  const signature = SIGNATURES.find((candidate) =>
-    matchesSignature(bytes, candidate)
-  );
+export function sniffImageType({ bytes, path }: SniffImageTypeParams): string {
+  const signature = SIGNATURES.find((candidate) => matchesSignature(bytes, candidate));
   if (signature) return signature.type;
   if (isWebp(bytes)) return 'image/webp';
 

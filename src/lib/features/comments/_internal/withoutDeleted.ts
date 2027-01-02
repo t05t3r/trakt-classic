@@ -1,8 +1,5 @@
 import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
-import type {
-  PageMeta,
-  Paginatable,
-} from '#lib/requests/models/Paginatable.ts';
+import type { PageMeta, Paginatable } from '#lib/requests/models/Paginatable.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 
 type LoweredParams = {
@@ -18,9 +15,7 @@ function toLoweredMeta({ meta, removed, isEmptied }: LoweredParams): PageMeta {
     ...meta,
     // A later page with nothing left is past the last.
     total: isEmptied && meta.current > 1 ? meta.current - 1 : meta.total,
-    itemCount: meta.itemCount === undefined
-      ? undefined
-      : meta.itemCount - removed,
+    itemCount: meta.itemCount === undefined ? undefined : meta.itemCount - removed,
   };
 }
 

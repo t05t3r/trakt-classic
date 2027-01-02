@@ -17,7 +17,7 @@ import { combineLatest, map, type Observable } from 'rxjs';
 const toShows = (items: ReadonlyArray<ListItem>): ReadonlyArray<ShowEntry> =>
   dedupe(
     ({ id }) => id,
-    items.flatMap((item) => item.type === 'show' ? [item.entry] : []),
+    items.flatMap((item) => (item.type === 'show' ? [item.entry] : [])),
   );
 
 // The served progress already holds every Built-in's show that gets a row, so none is added.
@@ -32,12 +32,10 @@ function toBuiltInStatus(
   };
 }
 
-function toListStatus(
-  [shows, hiding]: [
-    NeverEmptyStatus<ReadonlyArray<ShowEntry>>,
-    NeverEmptyStatus<ReadonlySet<number>>,
-  ],
-): NeverEmptyStatus<ListShows> {
+function toListStatus([shows, hiding]: [
+  NeverEmptyStatus<ReadonlyArray<ShowEntry>>,
+  NeverEmptyStatus<ReadonlySet<number>>,
+]): NeverEmptyStatus<ListShows> {
   const failed = toFailedStatus([shows, hiding]);
   if (failed) return failed;
   if (shows.kind !== 'ready' || hiding.kind !== 'ready') return LOADING_STATUS;
@@ -47,16 +45,12 @@ function toListStatus(
     data: {
       ids: new Set(shows.data.map(({ id }) => id)),
       // The served progress also lacks a show with every season hidden, which must stay off.
-      addable: shows.data.filter(({ id, episode }) =>
-        episode.count > 0 && !hiding.data.has(id)
-      ),
+      addable: shows.data.filter(({ id, episode }) => episode.count > 0 && !hiding.data.has(id)),
     },
   };
 }
 
-export function useListShows(
-  list: ProgressListFilter,
-): Observable<NeverEmptyStatus<ListShows>> {
+export function useListShows(list: ProgressListFilter): Observable<NeverEmptyStatus<ListShows>> {
   if (list === 'watchlist') {
     return useUser().watchlistStatus.pipe(map(toBuiltInStatus));
   }

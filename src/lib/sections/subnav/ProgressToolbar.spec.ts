@@ -52,9 +52,7 @@ describe('section: ProgressToolbar', () => {
       async ({ filters, view }) => {
         await renderToolbar({ filters });
 
-        expect(button(`View: ${view}`)).toHaveTextContent(
-          new RegExp(`^View: ${view}$`),
-        );
+        expect(button(`View: ${view}`)).toHaveTextContent(new RegExp(`^View: ${view}$`));
         await openMenuByClick(`View: ${view}`, 'View');
 
         expect(readMenuRows('menuitemradio')).toEqual(['Watched', 'Dropped']);
@@ -74,20 +72,15 @@ describe('section: ProgressToolbar', () => {
         await pickMenuRadio(to);
 
         await waitFor(() =>
-          expect(lastPush()).toBe(
-            `${filtersPath(PROGRESS_PATH, path)}?fade=watched`,
-          )
+          expect(lastPush()).toBe(`${filtersPath(PROGRESS_PATH, path)}?fade=watched`),
         );
       },
     );
 
     it('should sit in the start block, alone', async () => {
       const { container } = await renderToolbar();
-      const start = assertDefined(container.querySelector<HTMLElement>(
-        '.toolbar-start',
-      ));
-      expect(buttonNames(start))
-        .toEqual(['View: Watched']);
+      const start = assertDefined(container.querySelector<HTMLElement>('.toolbar-start'));
+      expect(buttonNames(start)).toEqual(['View: Watched']);
     });
   });
 
@@ -95,18 +88,16 @@ describe('section: ProgressToolbar', () => {
     it.each([
       { filters: '', view: 'watched' as const },
       { filters: 'dropped', view: 'dropped' as const },
-    ])(
-      "should list the $view view's own sorts, its default checked",
-      async ({ filters, view }) => {
-        await renderToolbar({ filters });
+    ])("should list the $view view's own sorts, its default checked", async ({ filters, view }) => {
+      await renderToolbar({ filters });
 
-        await openMenuByClick('Sort: Watched Date', 'Sort by');
+      await openMenuByClick('Sort: Watched Date', 'Sort by');
 
-        expect(readMenuRows('menuitemradio'))
-          .toEqual(PROGRESS_SORTS[view].map(({ label }) => label()));
-        expect(readCheckedMenuRow()).toBe('Watched Date');
-      },
-    );
+      expect(readMenuRows('menuitemradio')).toEqual(
+        PROGRESS_SORTS[view].map(({ label }) => label()),
+      );
+      expect(readCheckedMenuRow()).toBe('Watched Date');
+    });
 
     it('should push a picked sort at its default direction, keeping the search but the page', async () => {
       await renderToolbar({ search: '?fade=watched&page=3' });
@@ -115,8 +106,7 @@ describe('section: ProgressToolbar', () => {
       await pickMenuRadio('Title');
 
       await waitFor(() =>
-        expect(lastPush())
-          .toBe(`${PROGRESS_PATH}/watched/title/asc?fade=watched`)
+        expect(lastPush()).toBe(`${PROGRESS_PATH}/watched/title/asc?fade=watched`),
       );
     });
 
@@ -160,9 +150,7 @@ describe('section: ProgressToolbar', () => {
         await renderToolbar({ filters });
 
         const direction = button('Sort direction');
-        expect(glyphClasses(direction)).toEqual([
-          expect.stringContaining(`tabler-icon-${glyph}`),
-        ]);
+        expect(glyphClasses(direction)).toEqual([expect.stringContaining(`tabler-icon-${glyph}`)]);
         expect(direction).toHaveAttribute('aria-pressed', String(pressed));
       },
     );
@@ -172,9 +160,7 @@ describe('section: ProgressToolbar', () => {
 
       await userEvent.click(button('Sort direction'));
 
-      await waitFor(() =>
-        expect(lastPush()).toBe(`${PROGRESS_PATH}/dropped/hidden/desc`)
-      );
+      await waitFor(() => expect(lastPush()).toBe(`${PROGRESS_PATH}/dropped/hidden/desc`));
     });
 
     it.each([
@@ -200,12 +186,9 @@ describe('section: ProgressToolbar', () => {
     it('should hold the sort menu and the direction alone in the options', async () => {
       const { container } = await renderToolbar();
 
-      const options = assertDefined(container.querySelector<HTMLElement>(
-        '.toolbar-options',
-      ));
+      const options = assertDefined(container.querySelector<HTMLElement>('.toolbar-options'));
 
-      expect(buttonNames(options))
-        .toEqual(['Sort: Watched Date', 'Sort direction']);
+      expect(buttonNames(options)).toEqual(['Sort: Watched Date', 'Sort direction']);
     });
   });
 
@@ -215,9 +198,7 @@ describe('section: ProgressToolbar', () => {
       async (filters) => {
         await renderToolbar({ filters, search: '?fade=watched&page=2' });
 
-        await expectTermReplaces(
-          `${filtersPath(PROGRESS_PATH, filters)}?fade=watched&terms=silo`,
-        );
+        await expectTermReplaces(`${filtersPath(PROGRESS_PATH, filters)}?fade=watched&terms=silo`);
       },
     );
 
@@ -270,8 +251,7 @@ describe('section: ProgressToolbar', () => {
         });
 
         expect(countStat('Watched')).toHaveTextContent(text);
-        expect(countStat('Watched').querySelector('.trakt-share-pie'))
-          .toBeInTheDocument();
+        expect(countStat('Watched').querySelector('.trakt-share-pie')).toBeInTheDocument();
       },
     );
 
@@ -280,8 +260,7 @@ describe('section: ProgressToolbar', () => {
         stats: { completed: 0, aired: 0, minutesLeft: 0, shows: 0 },
       });
 
-      expect(countStat('Watched'))
-        .toHaveTextContent(/^0% Watched 0 \/ 0 episodes$/);
+      expect(countStat('Watched')).toHaveTextContent(/^0% Watched 0 \/ 0 episodes$/);
     });
 
     it('should show the time left over the episodes left', async () => {
@@ -289,8 +268,9 @@ describe('section: ProgressToolbar', () => {
         stats: { completed: 545, aired: 783, minutesLeft: 11104, shows: 55 },
       });
 
-      expect(countStat('Time left to watch'))
-        .toHaveTextContent(/^7d 17h 4m Time left to watch 238 episodes$/);
+      expect(countStat('Time left to watch')).toHaveTextContent(
+        /^7d 17h 4m Time left to watch 238 episodes$/,
+      );
     });
 
     it('should show the shows count, with its word wide', async () => {
@@ -323,8 +303,7 @@ describe('section: ProgressToolbar', () => {
       const panel = assertDefined(controlledBy(button('Options')));
       await userEvent.click(button('Options'));
 
-      expect(buttonNames(panel))
-        .toEqual(['View: Watched', 'Sort: Watched Date', 'Sort direction']);
+      expect(buttonNames(panel)).toEqual(['View: Watched', 'Sort: Watched Date', 'Sort direction']);
       expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
 
@@ -334,9 +313,7 @@ describe('section: ProgressToolbar', () => {
       const panel = assertDefined(controlledBy(button('Options')));
       expect(panel).not.toContainElement(button('Filter by title'));
       expect(panel).not.toContainElement(button('Fade or hide'));
-      expect(panel).not.toContainElement(
-        container.querySelector('.trakt-count-stat'),
-      );
+      expect(panel).not.toContainElement(container.querySelector('.trakt-count-stat'));
     });
   });
 
@@ -354,16 +331,8 @@ describe('section: ProgressToolbar', () => {
     it.each([
       ['the dropped view', 'dropped', 'View: Dropped'],
       ['another sort', 'watched/title/asc', 'Sort: Title'],
-      [
-        'the default sort reversed',
-        'watched/added/desc',
-        'Sort: Watched Date',
-      ],
-    ])('should light the control under %s and dot the gear', async (
-      _,
-      filters,
-      name,
-    ) => {
+      ['the default sort reversed', 'watched/added/desc', 'Sort: Watched Date'],
+    ])('should light the control under %s and dot the gear', async (_, filters, name) => {
       await renderToolbar({ filters });
 
       expect([isTriggerChanged(name), isGearDotted()]).toEqual([true, true]);

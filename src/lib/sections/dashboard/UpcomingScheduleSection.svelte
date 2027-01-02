@@ -12,10 +12,7 @@
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconCalendar from '@tabler/icons-svelte/icons/calendar';
   import type { Attachment } from 'svelte/attachments';
-  import {
-    type ScheduleEpisodeEntry,
-    toScheduleEpisodes,
-  } from './_internal/toScheduleEpisodes.ts';
+  import { type ScheduleEpisodeEntry, toScheduleEpisodes } from './_internal/toScheduleEpisodes.ts';
 
   const NEAR_DATE_COUNT = 2;
 
@@ -106,12 +103,7 @@
       <div class="schedule-day-body" data-layout="grid">
         <div class="schedule-poster-column" data-grid-column>
           {#each posters as media (media.key)}
-            <div
-              class={[
-                'schedule-poster',
-                { 'is-shown': media.key === shownKey },
-              ]}
-            >
+            <div class={['schedule-poster', { 'is-shown': media.key === shownKey }]}>
               <LazyImage src={media.poster} alt="" kind="poster" />
             </div>
           {/each}

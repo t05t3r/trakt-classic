@@ -19,10 +19,12 @@ describe('createAuthenticatedFetch', () => {
   it('should attach the current bearer', async () => {
     setToken({ value: 'token' });
     const authorizations: Array<string | null> = [];
-    server.use(http.get('http://localhost/authenticated', ({ request }) => {
-      authorizations.push(request.headers.get('Authorization'));
-      return new HttpResponse(null, { status: 200 });
-    }));
+    server.use(
+      http.get('http://localhost/authenticated', ({ request }) => {
+        authorizations.push(request.headers.get('Authorization'));
+        return new HttpResponse(null, { status: 200 });
+      }),
+    );
 
     await createAuthenticatedFetch(fetch)('http://localhost/authenticated');
 
@@ -43,15 +45,10 @@ describe('createAuthenticatedFetch', () => {
       http.post('*/auth/refresh', () => HttpResponse.json(RefreshResponseMock)),
     );
 
-    const response = await createAuthenticatedFetch(fetch)(
-      'http://localhost/retry-authenticated',
-    );
+    const response = await createAuthenticatedFetch(fetch)('http://localhost/retry-authenticated');
 
     expect(response.status).toBe(200);
-    expect(authorizations).toEqual([
-      'Bearer rejected',
-      'Bearer fresh-access-token',
-    ]);
+    expect(authorizations).toEqual(['Bearer rejected', 'Bearer fresh-access-token']);
   });
 
   it.each([
@@ -101,18 +98,17 @@ describe('createAuthenticatedFetch', () => {
 
     const responses: Response[] = [];
 
-    const requests = await captureRequests(async () => {
-      responses.push(
-        await createAuthenticatedFetch(fetch)(
-          'http://localhost/same-token-refresh',
-        ),
-      );
-    }, { pathIncludes: '/same-token-refresh' });
+    const requests = await captureRequests(
+      async () => {
+        responses.push(
+          await createAuthenticatedFetch(fetch)('http://localhost/same-token-refresh'),
+        );
+      },
+      { pathIncludes: '/same-token-refresh' },
+    );
 
     expect(responses.map(({ status }) => status)).toEqual([401]);
-    expect(requests).toEqual([
-      toRequestLabel('GET', 'http://localhost/same-token-refresh'),
-    ]);
+    expect(requests).toEqual([toRequestLabel('GET', 'http://localhost/same-token-refresh')]);
   });
 
   it('should reject when the refresh gets no answer', async () => {
@@ -154,8 +150,7 @@ describe('createAuthenticatedFetch', () => {
       browser: false,
       load: async () => ({
         setServerToken: (await import('#lib/features/auth/token.ts')).setToken,
-        createServerFetch: (await import('./createAuthenticatedFetch.ts'))
-          .createAuthenticatedFetch,
+        createServerFetch: (await import('./createAuthenticatedFetch.ts')).createAuthenticatedFetch,
       }),
     });
     setServerToken({ value: 'shared' });
@@ -172,9 +167,7 @@ describe('createAuthenticatedFetch', () => {
       }),
     );
 
-    const response = await createServerFetch(fetch)(
-      'http://localhost/server-authenticated',
-    );
+    const response = await createServerFetch(fetch)('http://localhost/server-authenticated');
 
     expect(response.status).toBe(401);
     expect(authorizations).toEqual([null]);
@@ -190,14 +183,8 @@ describe('createAuthenticatedFetch', () => {
 
     it('should log each request it sends by its method and answer', async () => {
       server.use(
-        http.get(
-          'http://localhost/logged-read',
-          () => new HttpResponse(null, { status: 429 }),
-        ),
-        http.post(
-          'http://localhost/logged-write',
-          () => new HttpResponse(null, { status: 201 }),
-        ),
+        http.get('http://localhost/logged-read', () => new HttpResponse(null, { status: 429 })),
+        http.post('http://localhost/logged-write', () => new HttpResponse(null, { status: 201 })),
       );
       const authenticatedFetch = createAuthenticatedFetch(fetch);
 
@@ -222,12 +209,7 @@ describe('createAuthenticatedFetch', () => {
     });
 
     it('should log a request that gets no answer by its method, and still reject', async () => {
-      server.use(
-        http.delete(
-          'http://localhost/logged-failure',
-          () => HttpResponse.error(),
-        ),
-      );
+      server.use(http.delete('http://localhost/logged-failure', () => HttpResponse.error()));
 
       await expect(
         createAuthenticatedFetch(fetch)('http://localhost/logged-failure', {
@@ -256,10 +238,9 @@ describe('createAuthenticatedFetch', () => {
       });
       const controller = new AbortController();
 
-      const sent = createAuthenticatedFetch(fetch)(
-        'http://localhost/logged-in-flight',
-        { signal: controller.signal },
-      );
+      const sent = createAuthenticatedFetch(fetch)('http://localhost/logged-in-flight', {
+        signal: controller.signal,
+      });
       await requested;
       controller.abort();
 

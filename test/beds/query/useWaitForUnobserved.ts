@@ -8,9 +8,7 @@ export function useWaitForUnobserved() {
   return (filters?: QueryFilters): Promise<void> => {
     // A filter that matches nothing would read as unobserved and skip the wait.
     if (client.getQueryCache().findAll(filters).length === 0) {
-      return Promise.reject(
-        new Error(`No query matches ${JSON.stringify(filters)}`),
-      );
+      return Promise.reject(new Error(`No query matches ${JSON.stringify(filters)}`));
     }
 
     const unobserved = Promise.withResolvers<void>();

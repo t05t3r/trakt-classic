@@ -13,8 +13,5 @@ export function postCommentRequest({
   onResponse,
   signal,
 }: PostCommentParams): Promise<MediaComment> {
-  return api({ fetch, onResponse, signal })
-    .comments
-    .post({ body })
-    .then(mapToWrittenComment);
+  return api({ fetch, onResponse, signal }).comments.post({ body }).then(mapToWrittenComment);
 }

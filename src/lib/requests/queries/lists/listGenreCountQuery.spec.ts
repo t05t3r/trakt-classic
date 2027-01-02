@@ -84,9 +84,12 @@ describe('listGenreCountQuery', () => {
       second: () => pagedResponse({ body: [], page: 2, pageCount: 9 }),
     });
 
-    const requests = await captureRequests(async () => {
-      expect(await readCount(DRAMA)).toEqual([481]);
-    }, { pathIncludes: '/watchlist/' });
+    const requests = await captureRequests(
+      async () => {
+        expect(await readCount(DRAMA)).toEqual([481]);
+      },
+      { pathIncludes: '/watchlist/' },
+    );
 
     expect(requests).toEqual([
       `GET ${WATCHLIST_PATH}/all/rank/asc`,
@@ -94,44 +97,39 @@ describe('listGenreCountQuery', () => {
     ]);
   });
 
-  it.each(WATCHLIST_SEGMENTS)(
-    'should ask for the %s of the genre by rank',
-    async (type) => {
-      // The read ends at the empty page after the only one with items.
-      expect(await requestCount({ type, ...DRAMA })).toEqual([
-        `GET ${WATCHLIST_PATH}/${type}/rank/asc`,
-        `GET ${WATCHLIST_PATH}/${type}/rank/asc`,
-      ]);
-    },
-  );
+  it.each(WATCHLIST_SEGMENTS)('should ask for the %s of the genre by rank', async (type) => {
+    // The read ends at the empty page after the only one with items.
+    expect(await requestCount({ type, ...DRAMA })).toEqual([
+      `GET ${WATCHLIST_PATH}/${type}/rank/asc`,
+      `GET ${WATCHLIST_PATH}/${type}/rank/asc`,
+    ]);
+  });
 
   it('should not be sent without a genre', async () => {
-    const requests = await captureRequests(async () => {
-      const { waitForLateRequests } = await renderCount({});
+    const requests = await captureRequests(
+      async () => {
+        const { waitForLateRequests } = await renderCount({});
 
-      await waitForLateRequests();
-    }, { pathIncludes: '/watchlist/' });
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/watchlist/' },
+    );
 
     expect(requests).toEqual([]);
   });
 
   describe('invalidation', () => {
-    it.each(WATCHLIST_REFETCH_ACTIONS)(
-      'should refetch on %s',
-      async (action) => {
-        const invalidate = await observeInvalidation(() =>
-          createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
-        );
+    it.each(WATCHLIST_REFETCH_ACTIONS)('should refetch on %s', async (action) => {
+      const invalidate = await observeInvalidation(() =>
+        createTestBedInfiniteQuery(listGenreCountQuery(DRAMA)),
+      );
 
-        expect(await invalidate(action)).toEqual([
-          `GET ${WATCHLIST_PATH}/all/rank/asc`,
-        ]);
-      },
-    );
+      expect(await invalidate(action)).toEqual([`GET ${WATCHLIST_PATH}/all/rank/asc`]);
+    });
 
     it('should not refetch when a show is favorited', async () => {
       const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(listGenreCountQuery(DRAMA))
+        createTestBedInfiniteQuery(listGenreCountQuery(DRAMA)),
       );
 
       expect(await invalidate(InvalidateAction.Favorited('show'))).toEqual([]);
@@ -144,14 +142,14 @@ describe('listGenreCountQuery', () => {
     it('should count its items of the genre by rank', async () => {
       serveHeaderlessPages({ url, pages: [[movieListItem(481)], []] });
 
-      const requests = await captureRequests(async () => {
-        expect(await readCount({ list, ...DRAMA })).toEqual([481]);
-      }, { pathIncludes: path });
+      const requests = await captureRequests(
+        async () => {
+          expect(await readCount({ list, ...DRAMA })).toEqual([481]);
+        },
+        { pathIncludes: path },
+      );
 
-      expect(requests).toEqual([
-        `GET ${path}/all/rank/asc`,
-        `GET ${path}/all/rank/asc`,
-      ]);
+      expect(requests).toEqual([`GET ${path}/all/rank/asc`, `GET ${path}/all/rank/asc`]);
     });
 
     it('should ask for 250 items of the genre without extended info', async () => {
@@ -167,14 +165,12 @@ describe('listGenreCountQuery', () => {
           page: '1',
         }),
       ]);
-      expect(searches.map((search) => search.has('extended'))).toEqual([
-        false,
-      ]);
+      expect(searches.map((search) => search.has('extended'))).toEqual([false]);
     });
 
     it('should refetch only a personal list when an item is listed', async () => {
       const invalidate = await observeInvalidation(() =>
-        createTestBedInfiniteQuery(listGenreCountQuery({ list, ...DRAMA }))
+        createTestBedInfiniteQuery(listGenreCountQuery({ list, ...DRAMA })),
       );
 
       expect(await invalidate(InvalidateAction.Listed)).toEqual(refetches);

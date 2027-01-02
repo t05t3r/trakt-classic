@@ -10,7 +10,6 @@ describe('toCommentAuthorName', () => {
   });
 
   it('should give no name of a deleted author, whatever the API sent', () => {
-    expect(toCommentAuthorName({ ...AUTHOR, isDeleted: true }))
-      .toBe('Deleted user');
+    expect(toCommentAuthorName({ ...AUTHOR, isDeleted: true })).toBe('Deleted user');
   });
 });

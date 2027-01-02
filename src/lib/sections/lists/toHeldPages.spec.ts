@@ -34,18 +34,14 @@ describe('toHeldPages', () => {
 
   it('should give no pages before a read emits', () => {
     expect(
-      toHeldPages(
-        holdShownReading(undefined, liveReadingOf(undefined, POPULAR)),
-      ),
+      toHeldPages(holdShownReading(undefined, liveReadingOf(undefined, POPULAR))),
     ).toBeUndefined();
   });
 
   it("should give a ready reading's own pages", () => {
-    expect(
-      toHeldPages(
-        holdShownReading(undefined, liveReadingOf(FIRST_READING, POPULAR)),
-      ),
-    ).toEqual({ current: 1, total: 3 });
+    expect(toHeldPages(holdShownReading(undefined, liveReadingOf(FIRST_READING, POPULAR)))).toEqual(
+      { current: 1, total: 3 },
+    );
   });
 
   it.each([
@@ -56,10 +52,7 @@ describe('toHeldPages', () => {
     ({ values, current }) => {
       const held = holdShownReading(
         { shown: shownReadingOf(FIRST_READING, POPULAR) },
-        liveReadingOf(
-          pagedReadingOf({ status: LOADING_STATUS, current }),
-          values,
-        ),
+        liveReadingOf(pagedReadingOf({ status: LOADING_STATUS, current }), values),
       );
 
       expect(toHeldPages(held)).toEqual({ current, total: 3 });

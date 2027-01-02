@@ -14,22 +14,23 @@ export type CellRetentionOptions = {
   update: () => unknown;
 };
 
-export function createCellRetention(
-  { cellSelector, body, fallback, update }: CellRetentionOptions,
-): Attachment<HTMLElement> {
+export function createCellRetention({
+  cellSelector,
+  body,
+  fallback,
+  update,
+}: CellRetentionOptions): Attachment<HTMLElement> {
   const selector = () => cellSelector?.() || POSTER_GRID_CELLS;
 
   // The cells as they stood before the update, so a cell that left keeps its place.
   let cells: ReadonlyArray<HTMLElement> = [];
 
-  const cellOf = (control: HTMLElement) =>
-    control.closest<HTMLElement>(selector()) ?? control;
+  const cellOf = (control: HTMLElement) => control.closest<HTMLElement>(selector()) ?? control;
 
   const isConnected = (cell: HTMLElement) => cell.isConnected;
 
   const neighbourOf = (index: number) =>
-    cells.slice(index + 1).find(isConnected) ??
-      cells.slice(0, index).filter(isConnected).at(-1);
+    cells.slice(index + 1).find(isConnected) ?? cells.slice(0, index).filter(isConnected).at(-1);
 
   // A control that cannot take the focus leaves it to the retention's fallback.
   const focusOn = (control: HTMLElement | undefined) => {
@@ -41,9 +42,7 @@ export function createCellRetention(
 
   // A card that stays keeps the focus, on its first tabbable control; one that left
   // hands it to the next card, or the previous one at the end.
-  const refocusCell = (
-    { region, active }: { region: HTMLElement; active: Element | null },
-  ) => {
+  const refocusCell = ({ region, active }: { region: HTMLElement; active: Element | null }) => {
     const index = cells.indexOf(region);
     if (index === -1) return false;
     // Focus moved elsewhere was moved on purpose.
@@ -61,9 +60,7 @@ export function createCellRetention(
   $effect.pre(() => {
     void update();
     const element = body();
-    cells = element
-      ? [...element.querySelectorAll<HTMLElement>(selector())]
-      : [];
+    cells = element ? [...element.querySelectorAll<HTMLElement>(selector())] : [];
   });
 
   $effect(() => {

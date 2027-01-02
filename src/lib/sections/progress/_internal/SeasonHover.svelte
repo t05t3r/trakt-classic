@@ -41,11 +41,7 @@
       </div>
       <!-- The share below already says it, so a screen reader hears it once. -->
       <div class="season-hover-bar" aria-hidden="true">
-        <EpisodesWatchedBar
-          completed={season.completed}
-          total={season.total}
-          size="sm"
-        />
+        <EpisodesWatchedBar completed={season.completed} total={season.total} size="sm" />
       </div>
       <TimeLeftStat
         completed={season.completed}
@@ -67,10 +63,9 @@
       <p>
         {progress.counts}
         {#if season.minutesWatched > 0}
-          <i><Bracketed><HumanizedMinutes
-                minutes={season.minutesWatched}
-                swap={false}
-              /></Bracketed></i>
+          <i>
+            <Bracketed><HumanizedMinutes minutes={season.minutesWatched} swap={false} /></Bracketed>
+          </i>
         {/if}
       </p>
       {#if season.lastWatchedAt}
@@ -81,10 +76,12 @@
       {/if}
     {:else}
       <p class="season-hover-share">
-        <b>{m.text_progress_season_count({
+        <b>
+          {m.text_progress_season_count({
             completed: season.completed,
             aired: season.total,
-          })}</b>
+          })}
+        </b>
         {m.text_progress_stat_watched()}
       </p>
     {/if}

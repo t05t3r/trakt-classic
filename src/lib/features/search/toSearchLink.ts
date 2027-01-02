@@ -26,9 +26,13 @@ export type SearchLink = {
 };
 
 // A search page's params carry over, such as its fade; any other page's are its own.
-export function toSearchLink(
-  { type, listsType, query, page, url }: ToSearchLinkParams,
-): SearchLink {
+export function toSearchLink({
+  type,
+  listsType,
+  query,
+  page,
+  url,
+}: ToSearchLinkParams): SearchLink {
   const path = UrlBuilder.search({ type });
   const href = toHrefKeepingSearch({
     url: toSearchPathType(url.pathname) ? url : new URL(path, url.href),

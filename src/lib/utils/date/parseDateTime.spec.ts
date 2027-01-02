@@ -3,9 +3,7 @@ import { parseDateTime } from './parseDateTime.ts';
 
 describe('util: parseDateTime', () => {
   it('should read a valid date-time as that instant', () => {
-    expect(parseDateTime('2025-01-31T23:12:41.000Z')).toEqual(
-      new Date('2025-01-31T23:12:41.000Z'),
-    );
+    expect(parseDateTime('2025-01-31T23:12:41.000Z')).toEqual(new Date('2025-01-31T23:12:41.000Z'));
   });
 
   it('should read a value that is no date as undefined', () => {

@@ -1,10 +1,7 @@
 import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
-import {
-  type Tagged,
-  useTaggedQuery,
-} from '#lib/features/query/useTaggedQuery.ts';
+import { type Tagged, useTaggedQuery } from '#lib/features/query/useTaggedQuery.ts';
 import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
 import type { Season } from '#lib/requests/models/Season.ts';
 import type { ShowProgressDetail } from '#lib/requests/models/ShowProgressDetail.ts';
@@ -22,10 +19,7 @@ import {
 import { isUnsettled } from './_internal/isUnsettled.ts';
 import type { SeasonRead } from './_internal/isSameRead.ts';
 import { listFor } from './_internal/listFor.ts';
-import {
-  type EpisodesRead,
-  useSeasonEpisodes,
-} from './_internal/useSeasonEpisodes.ts';
+import { type EpisodesRead, useSeasonEpisodes } from './_internal/useSeasonEpisodes.ts';
 
 type Reads = {
   last: Tagged<string, EpisodeEntry | null>;
@@ -41,46 +35,51 @@ const isEmpty = ({ upNext, recentlyAired }: RecentEpisodes) =>
 
 // Up Next's season number, of the seasons the progress does not hide; null when progress does not read
 // nothing watched, hides every season or no such season has episodes, undefined while the seasons read is unsettled.
-function upNextSeason(
-  { progress, seasons }: Pick<Reads, 'progress' | 'seasons'>,
-): number | null | undefined {
+function upNextSeason({
+  progress,
+  seasons,
+}: Pick<Reads, 'progress' | 'seasons'>): number | null | undefined {
   const { data } = progress.result;
   if (data?.completed !== 0) return null;
   if (data.total === 0 && data.hiddenSeasons.length > 0) return null;
   if (isUnsettled(seasons.result)) return undefined;
 
   const hidden = new Set(data.hiddenSeasons.map(({ number }) => number));
-  const shown = (seasons.result.data ?? []).filter(({ number }) =>
-    !hidden.has(number)
-  );
+  const shown = (seasons.result.data ?? []).filter(({ number }) => !hidden.has(number));
 
   return firstSeasonNumber(shown) ?? null;
 }
 
 // The season that fills the row when the last episode's season may hold too few cards;
 // null when no season fills it, undefined while the seasons read is unsettled.
-function fillSeason(
-  { last, seasons }: Pick<Reads, 'last' | 'seasons'>,
-): number | null | undefined {
+function fillSeason({ last, seasons }: Pick<Reads, 'last' | 'seasons'>): number | null | undefined {
   const episode = last.result.data;
   if (!episode || episode.number >= RECENT_EPISODES_CARD_COUNT) return null;
   if (isUnsettled(seasons.result)) return undefined;
 
-  return previousSeasonNumber({
-    seasons: seasons.result.data ?? [],
-    season: episode.season,
-  }) ?? null;
+  return (
+    previousSeasonNumber({
+      seasons: seasons.result.data ?? [],
+      season: episode.season,
+    }) ?? null
+  );
 }
 
-function isConsistent(
-  { last, progress, seasons }: Pick<Reads, 'last' | 'progress' | 'seasons'>,
-): boolean {
+function isConsistent({
+  last,
+  progress,
+  seasons,
+}: Pick<Reads, 'last' | 'progress' | 'seasons'>): boolean {
   return last.read === progress.read && progress.read === seasons.read;
 }
 
-function seasonRead(
-  { last, season }: { last: Reads['last']; season: number | null | undefined },
-): SeasonRead | undefined {
+function seasonRead({
+  last,
+  season,
+}: {
+  last: Reads['last'];
+  season: number | null | undefined;
+}): SeasonRead | undefined {
   if (!last.result.data) return undefined;
   if (typeof season !== 'number') return undefined;
 
@@ -99,10 +98,7 @@ function toStatus(reads: Reads): SectionStatus<RecentEpisodes> {
     episode ? { slug: last.read, season: episode.season } : undefined,
   );
   const firstSeason = listFor(reads.firstSeason, seasonRead({ last, season }));
-  const previousSeason = listFor(
-    reads.previousSeason,
-    seasonRead({ last, season: fill }),
-  );
+  const previousSeason = listFor(reads.previousSeason, seasonRead({ last, season: fill }));
   const needed = [
     progress.result,
     lastSeason,
@@ -134,27 +130,15 @@ export function useRecentEpisodes(
   const seasons = useTaggedQuery(slug$, (slug) => showSeasonsQuery({ slug }));
   const lastSeason = useSeasonEpisodes(
     last.pipe(
-      map(({ read: slug, result: { data } }) =>
-        data ? { slug, season: data.season } : undefined
-      ),
+      map(({ read: slug, result: { data } }) => (data ? { slug, season: data.season } : undefined)),
     ),
   );
-  const consistent = combineLatest({ last, progress, seasons }).pipe(
-    filter(isConsistent),
-  );
+  const consistent = combineLatest({ last, progress, seasons }).pipe(filter(isConsistent));
   const firstSeason = useSeasonEpisodes(
-    consistent.pipe(
-      map((reads) =>
-        seasonRead({ last: reads.last, season: upNextSeason(reads) })
-      ),
-    ),
+    consistent.pipe(map((reads) => seasonRead({ last: reads.last, season: upNextSeason(reads) }))),
   );
   const previousSeason = useSeasonEpisodes(
-    consistent.pipe(
-      map((reads) =>
-        seasonRead({ last: reads.last, season: fillSeason(reads) })
-      ),
-    ),
+    consistent.pipe(map((reads) => seasonRead({ last: reads.last, season: fillSeason(reads) }))),
   );
 
   return combineLatest({

@@ -42,10 +42,7 @@ import { failOnce } from '#test/beds/request/failOnce.ts';
 import { holdResponse } from '#test/beds/request/holdResponse.ts';
 import { notFound } from '#test/beds/request/notFound.ts';
 import { recordSearches } from '#test/beds/request/recordSearches.ts';
-import {
-  pagedResponse,
-  type PagedResponseParams,
-} from '#test/beds/request/pagedResponse.ts';
+import { pagedResponse, type PagedResponseParams } from '#test/beds/request/pagedResponse.ts';
 import { servePaged } from '#test/beds/request/servePaged.ts';
 import { serveTwoPages } from '#test/beds/request/serveTwoPages.ts';
 import { fakeReadGrace } from '#test/beds/store/fakeReadGrace.ts';
@@ -63,17 +60,18 @@ const SLUG = ExtendedUserSettingsMappedMock.slug;
 
 const PATHS = { watchlist: WATCHLIST_PATH, favorites: FAVORITES_PATH } as const;
 
-type RenderPageParams =
-  & { list?: keyof typeof PATHS; defaultSort?: SortParam<string> }
-  & (
-    | { search?: string; follows?: never }
-    // page.url then follows each replace the page makes from `search`.
-    | { search?: `?${string}`; follows: true }
-  );
+type RenderPageParams = { list?: keyof typeof PATHS; defaultSort?: SortParam<string> } & (
+  | { search?: string; follows?: never }
+  // page.url then follows each replace the page makes from `search`.
+  | { search?: `?${string}`; follows: true }
+);
 
-async function renderPage(
-  { list = 'watchlist', defaultSort, search, follows }: RenderPageParams = {},
-) {
+async function renderPage({
+  list = 'watchlist',
+  defaultSort,
+  search,
+  follows,
+}: RenderPageParams = {}) {
   if (follows) {
     followNavigations(PATHS[list], search);
   } else {
@@ -88,7 +86,7 @@ async function renderPage(
   });
   await userLoaded;
 
-  return { container, ...await hooks };
+  return { container, ...(await hooks) };
 }
 
 function serveFavorites(params: PagedResponseParams) {
@@ -111,18 +109,14 @@ describe('section: BuiltInListPage', () => {
     stubClientRects();
   });
 
-  it.each(
-    [
-      { list: 'watchlist', name: 'Watchlist' },
-      { list: 'favorites', name: 'Favorites' },
-    ] as const,
-  )(
+  it.each([
+    { list: 'watchlist', name: 'Watchlist' },
+    { list: 'favorites', name: 'Favorites' },
+  ] as const)(
     'should keep the title bar of $list its one section heading, with no level skipped',
     async ({ list, name }) => {
       const { container } = await renderPage({ list });
-      await waitFor(() =>
-        expect(posterGridCells(container)).not.toHaveLength(0)
-      );
+      await waitFor(() => expect(posterGridCells(container)).not.toHaveLength(0));
 
       expectOneSection(name);
     },
@@ -139,16 +133,13 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
-        expect(posterGridCells(container)).toHaveLength(
-          FavoritedMediaResponseMock.length,
-        )
+        expect(posterGridCells(container)).toHaveLength(FavoritedMediaResponseMock.length),
       );
       expect(screen.getByRole('link', { name: 'Favorites' })).toHaveAttribute(
         'href',
         `/users/${SLUG}/favorites`,
       );
-      expect(screen.getByText('My favorite TV shows and movies.'))
-        .toBeInTheDocument();
+      expect(screen.getByText('My favorite TV shows and movies.')).toBeInTheDocument();
     });
 
     it("should badge each card with its favourite's rank", async () => {
@@ -164,7 +155,7 @@ describe('section: BuiltInListPage', () => {
         ['Heretic', 'Silo'].map((title) =>
           screen.findByRole('button', {
             name: `Remove "${title}" from your Favorites`,
-          })
+          }),
         ),
       );
       icons.forEach((icon) => expect(icon).toHaveClass('is-selected'));
@@ -174,15 +165,11 @@ describe('section: BuiltInListPage', () => {
       serveFavorites({ body: [] });
       await renderPage({ list: 'favorites' });
 
-      expect(await screen.findByText('You have no favorites yet.'))
-        .toBeVisible();
+      expect(await screen.findByText('You have no favorites yet.')).toBeVisible();
     });
 
     it("should send the genre menu's pick as the favourites' genres param", async () => {
-      const searches = recordSearches(
-        USER_FAVORITES_URL,
-        FavoritedMediaResponseMock,
-      );
+      const searches = recordSearches(USER_FAVORITES_URL, FavoritedMediaResponseMock);
       await renderPage({ list: 'favorites', follows: true });
 
       await pickFrom({
@@ -192,9 +179,7 @@ describe('section: BuiltInListPage', () => {
       });
 
       await waitFor(() =>
-        expect(searches.map((search) => search.get('genres'))).toContain(
-          'drama',
-        )
+        expect(searches.map((search) => search.get('genres'))).toContain('drama'),
       );
     });
 
@@ -207,9 +192,7 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
-        expect(posterGridCells(container)).toHaveLength(
-          FavoritedMediaResponseMock.length,
-        )
+        expect(posterGridCells(container)).toHaveLength(FavoritedMediaResponseMock.length),
       );
       expect(pagers()).toEqual([]);
     });
@@ -240,7 +223,7 @@ describe('section: BuiltInListPage', () => {
           '100% Watched 1 / 1 items',
           '6h 56m Runtime',
           '1 Item',
-        ])
+        ]),
       );
     });
 
@@ -251,9 +234,7 @@ describe('section: BuiltInListPage', () => {
       await renderPage({ list: 'favorites' });
 
       await waitFor(() =>
-        expect(countStat('Watched')).toHaveTextContent(
-          /^66% Watched 2 \/ 3 items$/,
-        )
+        expect(countStat('Watched')).toHaveTextContent(/^66% Watched 2 \/ 3 items$/),
       );
     });
 
@@ -266,16 +247,16 @@ describe('section: BuiltInListPage', () => {
       server.use(
         http.get(USER_FAVORITES_URL, ({ request }) =>
           pagedResponse({
-            body: new URL(request.url).searchParams.get('genres') === 'drama'
-              ? drama
-              : PartlyWatchedWatchlistResponseMock,
-          })),
+            body:
+              new URL(request.url).searchParams.get('genres') === 'drama'
+                ? drama
+                : PartlyWatchedWatchlistResponseMock,
+          }),
+        ),
       );
       await renderPage({ list: 'favorites', follows: true });
       await waitFor(() =>
-        expect(countStat('Watched')).toHaveTextContent(
-          /^66% Watched 2 \/ 3 items$/,
-        )
+        expect(countStat('Watched')).toHaveTextContent(/^66% Watched 2 \/ 3 items$/),
       );
 
       await pickFrom({
@@ -284,9 +265,7 @@ describe('section: BuiltInListPage', () => {
         row: 'Drama',
       });
       await waitFor(() =>
-        expect(countStat('Watched')).toHaveTextContent(
-          /^33% Watched 1 \/ 3 items$/,
-        )
+        expect(countStat('Watched')).toHaveTextContent(/^33% Watched 1 \/ 3 items$/),
       );
 
       await pickFrom({
@@ -296,9 +275,7 @@ describe('section: BuiltInListPage', () => {
       });
 
       await waitFor(() =>
-        expect(countStat('Watched')).toHaveTextContent(
-          /^66% Watched 2 \/ 3 items$/,
-        )
+        expect(countStat('Watched')).toHaveTextContent(/^66% Watched 2 \/ 3 items$/),
       );
     });
   });
@@ -320,8 +297,10 @@ describe('section: BuiltInListPage', () => {
 
         const grid = posterGrid(container);
         expect(cardArtOf(container)).toEqual(['fanart']);
-        expect(screen.getByRole('link', { name: 'House of the Dragon' }))
-          .toHaveAttribute('href', '/shows/house-of-the-dragon');
+        expect(screen.getByRole('link', { name: 'House of the Dragon' })).toHaveAttribute(
+          'href',
+          '/shows/house-of-the-dragon',
+        );
         expect(grid).toHaveAttribute('data-phone-divider', 'none');
         expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
       });
@@ -334,9 +313,7 @@ describe('section: BuiltInListPage', () => {
         async (_, search) => {
           const { container } = await renderPage({ search });
 
-          await waitFor(() =>
-            expect(cardArtOf(container).length).toBeGreaterThan(0)
-          );
+          await waitFor(() => expect(cardArtOf(container).length).toBeGreaterThan(0));
 
           const grid = posterGrid(container);
           expect(new Set(cardArtOf(container))).toEqual(new Set(['poster']));
@@ -355,18 +332,17 @@ describe('section: BuiltInListPage', () => {
     });
 
     describe("at the viewer's own order", () => {
-      const readItemsAt = (
-        { defaultSort, search }: Pick<
-          RenderPageParams,
-          'defaultSort' | 'search'
-        >,
-      ) =>
-        captureRequests(async () => {
-          const { container } = await renderPage({ defaultSort, search });
-          await waitFor(() =>
-            expect(posterGridCells(container)).not.toHaveLength(0)
-          );
-        }, { pathIncludes: `${WATCHLIST_PATH}/` });
+      const readItemsAt = ({
+        defaultSort,
+        search,
+      }: Pick<RenderPageParams, 'defaultSort' | 'search'>) =>
+        captureRequests(
+          async () => {
+            const { container } = await renderPage({ defaultSort, search });
+            await waitFor(() => expect(posterGridCells(container)).not.toHaveLength(0));
+          },
+          { pathIncludes: `${WATCHLIST_PATH}/` },
+        );
 
       it('should read a bare URL in that order', async () => {
         const requests = await readItemsAt({
@@ -390,8 +366,7 @@ describe('section: BuiltInListPage', () => {
       it('should read a key the sort menu lacks, under List order, which lights no sort', async () => {
         const requests = await readItemsAt({ defaultSort: OFF_MENU_LIST_SORT });
 
-        expect(requests)
-          .toEqual([`GET ${WATCHLIST_PATH}/all/imdb_rating/desc`]);
+        expect(requests).toEqual([`GET ${WATCHLIST_PATH}/all/imdb_rating/desc`]);
         expect(isTriggerChanged('Sort: List order')).toBe(false);
       });
     });
@@ -401,26 +376,21 @@ describe('section: BuiltInListPage', () => {
         failOnce(USER_WATCHLIST_URL);
         await renderPage();
 
-        expect(await screen.findByText("Couldn't load this section."))
-          .toBeVisible();
+        expect(await screen.findByText("Couldn't load this section.")).toBeVisible();
       });
 
       it("should show a card for each of the page's items, under the title bar", async () => {
         const { container } = await renderPage();
 
         await waitFor(() =>
-          expect(posterGridCells(container)).toHaveLength(
-            WatchlistPreviewResponseMock.length,
-          )
+          expect(posterGridCells(container)).toHaveLength(WatchlistPreviewResponseMock.length),
         );
         expect(screen.getByRole('link', { name: 'Watchlist' })).toHaveAttribute(
           'href',
           `/users/${SLUG}/watchlist`,
         );
         expect(
-          screen.getByText(
-            'Movies, shows, seasons, and episodes I plan to watch.',
-          ),
+          screen.getByText('Movies, shows, seasons, and episodes I plan to watch.'),
         ).toBeInTheDocument();
       });
 
@@ -428,19 +398,16 @@ describe('section: BuiltInListPage', () => {
         const { container } = await renderPage();
 
         await waitFor(() =>
-          expect(container.querySelector('img[data-position="cover"]'))
-            .not.toBeNull()
+          expect(container.querySelector('img[data-position="cover"]')).not.toBeNull(),
         );
-        expect(screen.getByRole('link', { current: 'page' }))
-          .toHaveTextContent('Lists');
+        expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Lists');
       });
 
       it('should show the empty text for an empty watchlist', async () => {
         serveWatchlist({ body: [] });
         await renderPage();
 
-        expect(await screen.findByText('Your watchlist is empty.'))
-          .toBeVisible();
+        expect(await screen.findByText('Your watchlist is empty.')).toBeVisible();
       });
 
       it.each([
@@ -451,8 +418,7 @@ describe('section: BuiltInListPage', () => {
         serveWatchlist({ body: [] });
         await renderPage({ search });
 
-        expect(await screen.findByText('Nothing matches these filters.'))
-          .toBeVisible();
+        expect(await screen.findByText('Nothing matches these filters.')).toBeVisible();
       });
 
       it.each([
@@ -465,8 +431,7 @@ describe('section: BuiltInListPage', () => {
           serveWatchlist({ body: WatchedWatchlistResponseMock, pageCount });
           await renderPage({ search });
 
-          expect(await screen.findByText('Nothing matches these filters.'))
-            .toBeVisible();
+          expect(await screen.findByText('Nothing matches these filters.')).toBeVisible();
           expect(screen.queryByText('Your watchlist is empty.')).toBeNull();
         },
       );
@@ -479,16 +444,14 @@ describe('section: BuiltInListPage', () => {
         });
         await renderPage({ search: '?genres=drama&hide=watched' });
 
-        expect(await screen.findByText('Nothing matches these filters.'))
-          .toBeVisible();
+        expect(await screen.findByText('Nothing matches these filters.')).toBeVisible();
       });
 
       it('should show the empty text for an empty watchlist under a hide', async () => {
         serveWatchlist({ body: [] });
         await renderPage({ search: '?hide=watched' });
 
-        expect(await screen.findByText('Your watchlist is empty.'))
-          .toBeVisible();
+        expect(await screen.findByText('Your watchlist is empty.')).toBeVisible();
       });
     });
 
@@ -502,9 +465,7 @@ describe('section: BuiltInListPage', () => {
 
       await pressMenuCheckbox('Hide Watched');
 
-      await waitFor(() =>
-        expect(posterCardNames(container)).toEqual(['Se7en'])
-      );
+      await waitFor(() => expect(posterCardNames(container)).toEqual(['Se7en']));
       await waitForLateRequests();
       expectOneReplace();
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?hide=watched`);
@@ -522,9 +483,7 @@ describe('section: BuiltInListPage', () => {
 
       await applyTerm('Filter by title', 'se7en');
 
-      await waitFor(() =>
-        expect(posterCardNames(container)).toEqual(['Se7en'])
-      );
+      await waitFor(() => expect(posterCardNames(container)).toEqual(['Se7en']));
       await waitForLateRequests();
       expectOneReplace();
       expect(lastReplace()).toBe(`${WATCHLIST_PATH}?terms=se7en`);
@@ -546,17 +505,14 @@ describe('section: BuiltInListPage', () => {
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(3));
       await passReadGrace();
 
-      await expect(invalidate(InvalidateAction.Watchlisted('movie'))).resolves
-        .toBeUndefined();
+      await expect(invalidate(InvalidateAction.Watchlisted('movie'))).resolves.toBeUndefined();
     });
 
     it('should replace a page past the last with the last page', async () => {
       serveWatchlist({ body: [], page: 5, pageCount: 2, itemCount: 130 });
       await renderPage({ search: '?page=5' });
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${WATCHLIST_PATH}?page=2`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${WATCHLIST_PATH}?page=2`));
     });
 
     describe('a page past the last, while the replace is on its way', () => {
@@ -565,8 +521,7 @@ describe('section: BuiltInListPage', () => {
         serveTwoPages({
           url: USER_WATCHLIST_URL,
           first: PartlyWatchedWatchlistResponseMock,
-          second: () =>
-            pagedResponse({ body: [], page: 3, pageCount: 1, itemCount: 3 }),
+          second: () => pagedResponse({ body: [], page: 3, pageCount: 1, itemCount: 3 }),
           listTotalRuntime,
         });
         const { waitForLateRequests } = await renderPage({ search: '?page=3' });
@@ -598,15 +553,11 @@ describe('section: BuiltInListPage', () => {
       });
       await renderPage({ search: '?page=2' });
 
-      await waitFor(() =>
-        expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/)
-      );
+      await waitFor(() => expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/));
     });
 
     describe('the stats of a page opened directly', () => {
-      async function renderLaterPage(
-        first: () => Response | Promise<Response>,
-      ) {
+      async function renderLaterPage(first: () => Response | Promise<Response>) {
         serveTwoPages({
           url: USER_WATCHLIST_URL,
           first,
@@ -630,7 +581,7 @@ describe('section: BuiltInListPage', () => {
             body: PartlyWatchedWatchlistResponseMock,
             pageCount: 2,
             listTotalRuntime: 1234,
-          })
+          }),
         );
         const container = await renderLaterPage(firstPage.answer);
         await firstPage.requested;
@@ -640,18 +591,13 @@ describe('section: BuiltInListPage', () => {
         firstPage.release();
         await waitFor(() => expect(countStats(container)).not.toEqual([]));
 
-        expect(countStatTexts(container)).toEqual([
-          '20h 34m Runtime',
-          '123 Items',
-        ]);
+        expect(countStatTexts(container)).toEqual(['20h 34m Runtime', '123 Items']);
       });
 
       it('should show the item count alone once page 1 fails', async () => {
         const container = await renderLaterPage(notFound);
 
-        await waitFor(() =>
-          expect(countStatTexts(container)).toEqual(['123 Items'])
-        );
+        await waitFor(() => expect(countStatTexts(container)).toEqual(['123 Items']));
       });
     });
 
@@ -661,11 +607,10 @@ describe('section: BuiltInListPage', () => {
           body: WatchlistPreviewResponseMock,
           pageCount: 3,
           itemCount: 250,
-        }));
-      const { waitForLateRequests } = await renderPage();
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^250 Items$/)
+        }),
       );
+      const { waitForLateRequests } = await renderPage();
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^250 Items$/));
       await waitForLateRequests();
 
       expect(queryCountStat('Watched')).toBeNull();
@@ -676,13 +621,11 @@ describe('section: BuiltInListPage', () => {
       const { container } = await renderPage();
 
       const gear = screen.getByRole('button', { name: 'Options' });
+      expect(container.querySelector('.trakt-subnav-toolbar .trakt-options-row')).toContainElement(
+        gear,
+      );
       expect(
-        container.querySelector('.trakt-subnav-toolbar .trakt-options-row'),
-      )
-        .toContainElement(gear);
-      expect(
-        assertDefined(container.querySelector('.trakt-list-title-bar'))
-          .querySelectorAll('button'),
+        assertDefined(container.querySelector('.trakt-list-title-bar')).querySelectorAll('button'),
       ).toHaveLength(0);
     });
 
@@ -693,13 +636,9 @@ describe('section: BuiltInListPage', () => {
       });
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^3 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^3 Items$/));
       // 111 for Heretic, 52 by 8 episodes for Devs and 127 for Se7en.
-      await waitFor(() =>
-        expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/)
-      );
+      await waitFor(() => expect(countStat('Runtime')).toHaveTextContent(/^10h 54m Runtime$/));
     });
 
     it('should hand the toolbar no likes', async () => {
@@ -709,9 +648,7 @@ describe('section: BuiltInListPage', () => {
       });
       await renderPage();
 
-      await waitFor(() =>
-        expect(countStat('Items')).toHaveTextContent(/^3 Items$/)
-      );
+      await waitFor(() => expect(countStat('Items')).toHaveTextContent(/^3 Items$/));
       expect(queryCountStat('Likes')).toBeNull();
     });
   });

@@ -1,7 +1,4 @@
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { UserDropped } from '#lib/features/auth/stores/useUser.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { applyEye, type EyedRows } from './applyEye.ts';
@@ -20,9 +17,11 @@ type ToWatchedCardsParams<C extends TargetCard> = {
   dropped: UserDropped | undefined;
 };
 
-export function toWatchedCards<C extends TargetCard>(
-  { status, judge, dropped }: ToWatchedCardsParams<C>,
-): EyedRows<WatchedCard<C>> {
+export function toWatchedCards<C extends TargetCard>({
+  status,
+  judge,
+  dropped,
+}: ToWatchedCardsParams<C>): EyedRows<WatchedCard<C>> {
   const { status: eyed, isEmptiedByHide } = applyEye({ status, judge });
   if (eyed.kind !== 'ready') return { status: eyed, isEmptiedByHide };
   if (isEmpty(eyed.data)) return { status: { kind: 'empty' }, isEmptiedByHide };

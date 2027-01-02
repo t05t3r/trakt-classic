@@ -10,9 +10,7 @@ export type Dividers = {
 
 // Read once, as the store is made, so a page renders its stored choice first.
 export function useDividers(): Dividers {
-  const shown = new BehaviorSubject(
-    safeLocalStorage.getItem(DIVIDERS_STORAGE_KEY) !== 'false',
-  );
+  const shown = new BehaviorSubject(safeLocalStorage.getItem(DIVIDERS_STORAGE_KEY) !== 'false');
 
   return {
     shown: shown.asObservable(),

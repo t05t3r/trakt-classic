@@ -12,16 +12,16 @@ interface RenderedSection<F> {
   hooks: F;
 }
 
-export function renderSection(
-  params: RenderSectionParams,
-): Promise<HTMLElement>;
+export function renderSection(params: RenderSectionParams): Promise<HTMLElement>;
 export function renderSection<F>(
   params: RenderSectionParams & { factory: () => F },
 ): Promise<RenderedSection<F>>;
 
-export async function renderSection<F>(
-  { component, name, factory }: RenderSectionParams & { factory?: () => F },
-): Promise<HTMLElement | RenderedSection<F>> {
+export async function renderSection<F>({
+  component,
+  name,
+  factory,
+}: RenderSectionParams & { factory?: () => F }): Promise<HTMLElement | RenderedSection<F>> {
   const { userLoaded, hooks } = renderComponent(component, {
     props: {},
     factory,

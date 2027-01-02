@@ -3,9 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { expect } from 'vitest';
 
 // Opens the phone panel, then presses Escape on `from`, an element outside the toolbar.
-export async function expectEscapeClosesPanel(
-  from: HTMLElement,
-): Promise<void> {
+export async function expectEscapeClosesPanel(from: HTMLElement): Promise<void> {
   const gear = screen.getByRole('button', { name: 'Options' });
 
   await userEvent.click(gear);

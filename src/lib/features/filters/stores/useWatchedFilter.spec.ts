@@ -1,11 +1,7 @@
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { pageState } from '#test/mocks/pageState.svelte.ts';
-import {
-  EYE_STATES,
-  type EyeState,
-  type EyeStates,
-} from '#lib/features/filters/EYE_STATES.ts';
+import { EYE_STATES, type EyeState, type EyeStates } from '#lib/features/filters/EYE_STATES.ts';
 import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import { withEyeStates } from '#test/beds/filters/withEyeStates.ts';
@@ -66,7 +62,7 @@ describe('store: useWatchedFilter', () => {
     async ({ search, hidden }) => {
       openAt(`/shows/silo${search}`);
       const { hidden: reading } = await renderStore(() =>
-        useWatchedFilter({ repaging: ['watched'] })
+        useWatchedFilter({ repaging: ['watched'] }),
       );
 
       expect(await readKnown(reading)).toEqual(hidden);
@@ -89,33 +85,29 @@ describe('store: useWatchedFilter', () => {
       expect(seen).toEqual([
         { watched: 'fade', rated: 'fade' },
         { watched: 'hide', rated: 'fade' },
-      ])
+      ]),
     );
   });
 
   it('should emit no change of hiding on a fade toggle', async () => {
     followNavigations('/shows/silo');
     const { states, hidden, set } = await renderStore(() =>
-      useWatchedFilter({ repaging: ['watched'] })
+      useWatchedFilter({ repaging: ['watched'] }),
     );
     const seen = collectStates(hidden);
 
     await set(withEyeStates({ watched: 'fade' }));
-    await vi.waitFor(async () =>
-      expect(await readKnown(states)).toEqual({ watched: 'fade' })
-    );
+    await vi.waitFor(async () => expect(await readKnown(states)).toEqual({ watched: 'fade' }));
     await waitNegativeClaim();
 
     expect(seen).toEqual([{}]);
   });
 
-  it.each<
-    {
-      name: string;
-      repaging: ReadonlyArray<EyeState> | undefined;
-      hidden: EyeStates;
-    }
-  >([
+  it.each<{
+    name: string;
+    repaging: ReadonlyArray<EyeState> | undefined;
+    hidden: EyeStates;
+  }>([
     { name: 'none by default', repaging: undefined, hidden: {} },
     {
       name: 'every hidden state among them all',
@@ -127,17 +119,12 @@ describe('store: useWatchedFilter', () => {
       repaging: ['rated', 'released'],
       hidden: {},
     },
-  ])(
-    'should give the hidden states it repages on: $name',
-    async ({ repaging, hidden }) => {
-      openAt('/shows/silo?fade=rated&hide=dropped,watched');
-      const { hidden: reading } = await renderStore(() =>
-        useWatchedFilter({ repaging })
-      );
+  ])('should give the hidden states it repages on: $name', async ({ repaging, hidden }) => {
+    openAt('/shows/silo?fade=rated&hide=dropped,watched');
+    const { hidden: reading } = await renderStore(() => useWatchedFilter({ repaging }));
 
-      expect(await readKnown(reading)).toEqual(hidden);
-    },
-  );
+    expect(await readKnown(reading)).toEqual(hidden);
+  });
 
   it('should set fade in one replace that clears hide', async () => {
     openAt('/shows/silo?hide=watched#seasons');
@@ -189,18 +176,15 @@ describe('store: useWatchedFilter', () => {
       to: { rated: 'hide', dropped: undefined },
       next: '?fade=watched&hide=rated',
     },
-  ])(
-    'should replace $search with $next on setting $to',
-    async ({ search, to, next }) => {
-      openAt(`/shows/silo${search}`);
-      const { set } = await renderStore(() => useWatchedFilter());
+  ])('should replace $search with $next on setting $to', async ({ search, to, next }) => {
+    openAt(`/shows/silo${search}`);
+    const { set } = await renderStore(() => useWatchedFilter());
 
-      await set(withEyeStates(to));
+    await set(withEyeStates(to));
 
-      expect(goto).toHaveBeenCalledOnce();
-      expect(lastReplace()).toBe(`/shows/silo${next}`);
-    },
-  );
+    expect(goto).toHaveBeenCalledOnce();
+    expect(lastReplace()).toBe(`/shows/silo${next}`);
+  });
 
   it('should keep a state that a write still waiting adds', async () => {
     openAt('/shows/silo?fade=watched');
@@ -220,9 +204,7 @@ describe('store: useWatchedFilter', () => {
 
   it('should land both of two quick presses, and the page drop of the first, in one replace', async () => {
     openAt('/shows/silo?page=3');
-    const { set } = await renderStore(() =>
-      useWatchedFilter({ repaging: EYE_STATES })
-    );
+    const { set } = await renderStore(() => useWatchedFilter({ repaging: EYE_STATES }));
 
     await Promise.all([
       set(withEyeStates({ dropped: 'hide' })),
@@ -264,9 +246,7 @@ describe('store: useWatchedFilter', () => {
   describe('the page', () => {
     type PageCase = { search: string; to: EyeStates; next: string };
 
-    describe.each<
-      { name: string; repaging?: ReadonlyArray<EyeState>; cases: PageCase[] }
-    >([
+    describe.each<{ name: string; repaging?: ReadonlyArray<EyeState>; cases: PageCase[] }>([
       {
         name: 'where Watched alone repages',
         repaging: ['watched'],
@@ -349,9 +329,7 @@ describe('store: useWatchedFilter', () => {
         'should replace $search with $next on setting $to',
         async ({ search, to, next }) => {
           openAt(`/shows/silo${search}`);
-          const { set } = await renderStore(() =>
-            useWatchedFilter({ repaging })
-          );
+          const { set } = await renderStore(() => useWatchedFilter({ repaging }));
 
           await set(withEyeStates(to));
 
@@ -380,32 +358,24 @@ describe('store: useWatchedFilter', () => {
       },
     ])('should read $search as $states', async ({ search, states }) => {
       openAt(`/shows/silo${search}`);
-      const { states: reading } = await renderStore(() =>
-        useWatchedFilter({ hide: HIDE_X })
-      );
+      const { states: reading } = await renderStore(() => useWatchedFilter({ hide: HIDE_X }));
 
       expect(await readKnown(reading)).toEqual(states);
     });
 
     it('should keep the other states on setting hide', async () => {
       openAt('/shows/silo?fade=watched,rated&hide=dropped');
-      const { set } = await renderStore(() =>
-        useWatchedFilter({ hide: HIDE_X })
-      );
+      const { set } = await renderStore(() => useWatchedFilter({ hide: HIDE_X }));
 
       await set(withEyeStates({ watched: 'hide' }));
 
       expect(goto).toHaveBeenCalledOnce();
-      expect(lastReplace()).toBe(
-        '/shows/silo?fade=rated&hide=dropped&hide_x=on',
-      );
+      expect(lastReplace()).toBe('/shows/silo?fade=rated&hide=dropped&hide_x=on');
     });
 
     it('should set fade in one replace that clears hide_x', async () => {
       openAt('/shows/silo?hide_x=on');
-      const { set } = await renderStore(() =>
-        useWatchedFilter({ hide: HIDE_X })
-      );
+      const { set } = await renderStore(() => useWatchedFilter({ hide: HIDE_X }));
 
       await set(withEyeStates({ watched: 'fade' }));
 
@@ -415,9 +385,7 @@ describe('store: useWatchedFilter', () => {
 
     it('should set hide in one replace that clears fade and a Watched left in hide', async () => {
       openAt('/shows/silo?fade=watched&hide=watched');
-      const { set } = await renderStore(() =>
-        useWatchedFilter({ hide: HIDE_X })
-      );
+      const { set } = await renderStore(() => useWatchedFilter({ hide: HIDE_X }));
 
       await set(withEyeStates({ watched: 'hide' }));
 
@@ -427,9 +395,7 @@ describe('store: useWatchedFilter', () => {
 
     it('should clear both when Watched is turned off', async () => {
       openAt('/shows/silo?fade=watched&hide_x=on&page=2');
-      const { set } = await renderStore(() =>
-        useWatchedFilter({ hide: HIDE_X })
-      );
+      const { set } = await renderStore(() => useWatchedFilter({ hide: HIDE_X }));
 
       await set(withEyeStates({ watched: undefined }));
 

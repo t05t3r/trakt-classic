@@ -79,10 +79,14 @@ describe('component: DateRangePopover', () => {
       await userEvent.click(button('Previous'));
 
       await expectClosedOn(dialog, trigger);
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-02-01',
-        end: '2026-02-28',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-02-01',
+            end: '2026-02-28',
+          },
+        ],
+      ]);
       expect(onClear).not.toHaveBeenCalled();
     });
 
@@ -123,10 +127,14 @@ describe('component: DateRangePopover', () => {
       await userEvent.click(button('Apply'));
 
       await expectClosedOn(dialog, trigger);
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-01-05',
-        end: '2026-01-09',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-01-05',
+            end: '2026-01-09',
+          },
+        ],
+      ]);
       expect(onClear).not.toHaveBeenCalled();
     });
 
@@ -140,10 +148,14 @@ describe('component: DateRangePopover', () => {
       await type(endField(), '');
       await userEvent.click(button('Apply'));
 
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-01-05',
-        end: '',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-01-05',
+            end: '',
+          },
+        ],
+      ]);
     });
 
     it('should leave a swapped pair for its caller', async () => {
@@ -154,18 +166,20 @@ describe('component: DateRangePopover', () => {
       await type(endField(), '2026-01-05');
       await userEvent.click(button('Apply'));
 
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-01-09',
-        end: '2026-01-05',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-01-09',
+            end: '2026-01-05',
+          },
+        ],
+      ]);
     });
 
-    it.each(
-      [
-        { name: 'start', field: startField },
-        { name: 'end', field: endField },
-      ],
-    )('should apply on Enter in the $name field', async ({ field }) => {
+    it.each([
+      { name: 'start', field: startField },
+      { name: 'end', field: endField },
+    ])('should apply on Enter in the $name field', async ({ field }) => {
       const { onApply } = renderPopover();
       await openPopover();
 
@@ -174,10 +188,14 @@ describe('component: DateRangePopover', () => {
       await userEvent.keyboard('{Enter}');
 
       await expectClosedOn(dialog, trigger);
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-01-05',
-        end: '',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-01-05',
+            end: '',
+          },
+        ],
+      ]);
     });
 
     it('should drop a draft abandoned by a close', async () => {
@@ -223,10 +241,14 @@ describe('component: DateRangePopover', () => {
 
       await userEvent.click(button('Apply'));
 
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-02-01',
-        end: '2026-02-28',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-02-01',
+            end: '2026-02-28',
+          },
+        ],
+      ]);
     });
 
     it('should apply the value when its parent opened it', async () => {
@@ -242,10 +264,14 @@ describe('component: DateRangePopover', () => {
 
       await userEvent.click(button('Apply'));
 
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-01-05',
-        end: '2026-01-09',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-01-05',
+            end: '2026-01-09',
+          },
+        ],
+      ]);
     });
 
     it('should apply the value when its parent reopens it on an abandoned draft', async () => {
@@ -265,18 +291,20 @@ describe('component: DateRangePopover', () => {
 
       await userEvent.click(button('Apply'));
 
-      expect(onApply.mock.calls).toEqual([[{
-        start: '2026-01-05',
-        end: '2026-01-09',
-      }]]);
+      expect(onApply.mock.calls).toEqual([
+        [
+          {
+            start: '2026-01-05',
+            end: '2026-01-09',
+          },
+        ],
+      ]);
     });
 
-    it.each(
-      [
-        { name: 'start', field: startField },
-        { name: 'end', field: endField },
-      ],
-    )('should cap the $name field at a four-digit year', async ({ field }) => {
+    it.each([
+      { name: 'start', field: startField },
+      { name: 'end', field: endField },
+    ])('should cap the $name field at a four-digit year', async ({ field }) => {
       renderPopover();
       await openPopover();
 

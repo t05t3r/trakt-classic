@@ -30,10 +30,7 @@ const targetToColorMap: Record<LogLevel | PrintTarget, string> = {
   [PrintTarget.Monitor]: Colors.Green,
 };
 
-const PRODUCTION_TARGETS: Array<LogLevel | PrintTarget> = [
-  LogLevel.Warn,
-  LogLevel.Error,
-];
+const PRODUCTION_TARGETS: Array<LogLevel | PrintTarget> = [LogLevel.Warn, LogLevel.Error];
 
 export function print(
   target: LogLevel | PrintTarget,

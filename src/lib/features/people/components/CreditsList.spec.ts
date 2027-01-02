@@ -1,8 +1,5 @@
 import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
-import {
-  closestHinted,
-  readHint,
-} from '#lib/components/tooltip/hint.svelte.ts';
+import { closestHinted, readHint } from '#lib/components/tooltip/hint.svelte.ts';
 import { toFavoritedInput } from '#lib/features/media-card/toFavoritedInput.ts';
 import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import type { CreditSortBy } from '#lib/features/people/CREDIT_SORT.ts';
@@ -36,13 +33,9 @@ import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CreditsList from './CreditsList.svelte';
 
-type RowFields =
-  & Parameters<typeof creditOf>[0]
-  & Partial<Pick<CreditRow, 'isFaded' | 'droppedAt'>>;
+type RowFields = Parameters<typeof creditOf>[0] & Partial<Pick<CreditRow, 'isFaded' | 'droppedAt'>>;
 
-const rowOf = (
-  { isFaded = false, droppedAt, ...fields }: RowFields,
-): CreditRow => {
+const rowOf = ({ isFaded = false, droppedAt, ...fields }: RowFields): CreditRow => {
   const credit = creditOf(fields);
 
   return {
@@ -55,15 +48,14 @@ const rowOf = (
 
 type RowsFields = { count: number; year: number; firstId: number };
 
-const rowsOf = (
-  { count, year, firstId }: RowsFields,
-): ReadonlyArray<CreditRow> =>
+const rowsOf = ({ count, year, firstId }: RowsFields): ReadonlyArray<CreditRow> =>
   Array.from({ length: count }, (_, index) =>
     rowOf({
       id: firstId + index,
       title: `Title ${firstId + index}`,
       year,
-    }));
+    }),
+  );
 
 // Three groups: the first step ends with the second, at 55 rows.
 const LONG = [
@@ -83,23 +75,18 @@ type ListProps = {
   sortBy?: CreditSortBy;
 };
 
-const renderList = (
-  { status, sortBy = 'released' }: ListProps,
-) => renderComponent(CreditsList, { props: { status, sortBy } });
+const renderList = ({ status, sortBy = 'released' }: ListProps) =>
+  renderComponent(CreditsList, { props: { status, sortBy } });
 
-const renderRows = (
-  rows: ReadonlyArray<CreditRow>,
-  sortBy?: CreditSortBy,
-) => renderList({ status: { kind: 'ready', data: rows }, sortBy });
+const renderRows = (rows: ReadonlyArray<CreditRow>, sortBy?: CreditSortBy) =>
+  renderList({ status: { kind: 'ready', data: rows }, sortBy });
 
 const rowsShown = (container: HTMLElement) =>
   container.querySelectorAll<HTMLElement>('.trakt-credit-row');
 
-const firstRow = (container: HTMLElement) =>
-  assertDefined(rowsShown(container).item(0));
+const firstRow = (container: HTMLElement) => assertDefined(rowsShown(container).item(0));
 
-const roleOf = (container: HTMLElement) =>
-  assertDefined(container.querySelector('.credit-role'));
+const roleOf = (container: HTMLElement) => assertDefined(container.querySelector('.credit-role'));
 
 const button = (name: string) => screen.queryByRole('button', { name });
 
@@ -142,7 +129,8 @@ describe('component: CreditsList', () => {
         const { container } = renderList({ status });
 
         expect(
-          container.querySelector('.trakt-credits-list .trakt-status-frame')
+          container
+            .querySelector('.trakt-credits-list .trakt-status-frame')
             ?.classList.contains('has-margin'),
         ).toBe(hasMessage);
       },
@@ -163,17 +151,15 @@ describe('component: CreditsList', () => {
         rowOf({ id: 2, year: 2024 }),
         rowOf({ id: 3, year: 2024 }),
       ]);
-      const groups = [
-        ...container.querySelectorAll<HTMLElement>('.trakt-credit-year'),
-      ];
+      const groups = [...container.querySelectorAll<HTMLElement>('.trakt-credit-year')];
 
       expect(
-        screen.getAllByRole('heading', { level: 3 })
-          .map(({ textContent }) => textContent?.trim()),
+        screen.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent?.trim()),
       ).toEqual(['TBA', '2024']);
-      expect(
-        groups.map((group) => group.querySelector('.year-count')?.textContent),
-      ).toEqual(['1 credit', '2 credits']);
+      expect(groups.map((group) => group.querySelector('.year-count')?.textContent)).toEqual([
+        '1 credit',
+        '2 credits',
+      ]);
       expect(groups.map((group) => rowsShown(group).length)).toEqual([1, 2]);
     });
 
@@ -183,9 +169,9 @@ describe('component: CreditsList', () => {
         rowOf({ id: 2, year: 1968 }),
       ]);
 
-      const colors = [
-        ...container.querySelectorAll<HTMLElement>('.trakt-credit-year'),
-      ].map(({ style }) => style.getPropertyValue('--period-color'));
+      const colors = [...container.querySelectorAll<HTMLElement>('.trakt-credit-year')].map(
+        ({ style }) => style.getPropertyValue('--period-color'),
+      );
       expect(colors).toEqual(['', 'var(--person-color-period-red)']);
     });
 
@@ -245,9 +231,7 @@ describe('component: CreditsList', () => {
 
   describe('row', () => {
     it('should link its title, and its poster for the pointer alone', () => {
-      const { container } = renderRows([
-        rowOf({ id: 1, title: 'The Martian', year: 2015 }),
-      ]);
+      const { container } = renderRows([rowOf({ id: 1, title: 'The Martian', year: 2015 })]);
       const row = firstRow(container);
       const title = within(row).getByRole('link', { name: 'The Martian' });
       const poster = row.querySelector('a[tabindex="-1"]');
@@ -260,9 +244,7 @@ describe('component: CreditsList', () => {
 
     it('should show the whole role in its line, and in a tooltip on its hover where the line is cut', async () => {
       stubOverflow();
-      const { container } = renderRows([
-        rowOf({ id: 1, jobs: ['Writer', 'Producer'] }),
-      ]);
+      const { container } = renderRows([rowOf({ id: 1, jobs: ['Writer', 'Producer'] })]);
       const role = roleOf(container);
 
       expect(role).toHaveTextContent(/^Writer, Producer$/);
@@ -280,8 +262,7 @@ describe('component: CreditsList', () => {
       const role = roleOf(container);
 
       expect(closestHinted(role)).toBe(role);
-      expect(closestHinted(assertDefined(container.querySelector(selector))))
-        .toBeNull();
+      expect(closestHinted(assertDefined(container.querySelector(selector)))).toBeNull();
     });
 
     it('should open no tooltip of a cut role on the focus of its title', async () => {
@@ -298,9 +279,7 @@ describe('component: CreditsList', () => {
 
     it('should close the tooltip as its role leaves', async () => {
       stubOverflow();
-      const { container, rerender } = renderRows([
-        rowOf({ id: 1, jobs: ['Writer'] }),
-      ]);
+      const { container, rerender } = renderRows([rowOf({ id: 1, jobs: ['Writer'] })]);
       const role = roleOf(container);
       await hoverTooltipLines(role);
       const tooltip = tooltipOf(role);
@@ -327,9 +306,10 @@ describe('component: CreditsList', () => {
     });
 
     it('should leave out the year, the role and the tags it has no value for', () => {
-      const { container } = renderRows([
-        rowOf({ id: 1, year: 2015, runtime: Number.NaN, votes: 0 }),
-      ], 'runtime');
+      const { container } = renderRows(
+        [rowOf({ id: 1, year: 2015, runtime: Number.NaN, votes: 0 })],
+        'runtime',
+      );
       const row = firstRow(container);
 
       expect(row.querySelector('.credit-role')).toBeNull();
@@ -343,37 +323,34 @@ describe('component: CreditsList', () => {
 
       expect(firstRow(container).querySelector('.credit-year')).toBeNull();
       expect(
-        [...firstRow(container).querySelectorAll('.trakt-caption-tag')]
-          .map((tag) => tag.getAttribute('data-color')),
+        [...firstRow(container).querySelectorAll('.trakt-caption-tag')].map((tag) =>
+          tag.getAttribute('data-color'),
+        ),
       ).toEqual(['accent', 'light']);
     });
 
     it("should tag a show's credit by its episodes", () => {
-      const { container } = renderRows([
-        rowOf({ id: 1, type: 'show', episodeCount: 36 }),
-      ]);
+      const { container } = renderRows([rowOf({ id: 1, type: 'show', episodeCount: 36 })]);
 
       expect(captionTag('Show')).toBeVisible();
       expect(queryCaptionTag('Movie')).toBeNull();
-      expect(firstRow(container).querySelector('.trakt-outline-badge'))
-        .toHaveTextContent(/^36 episodes$/);
+      expect(firstRow(container).querySelector('.trakt-outline-badge')).toHaveTextContent(
+        /^36 episodes$/,
+      );
     });
 
-    it.each(
-      [
-        { sortBy: 'runtime', tags: ['2h 24m'] },
-        { sortBy: 'votes', tags: ['56,175 votes'] },
-        { sortBy: 'title', tags: [] },
-        { sortBy: 'released', tags: [] },
-      ] as const,
-    )('should tag $tags under $sortBy', ({ sortBy, tags }) => {
-      const { container } = renderRows([
-        rowOf({ id: 1, runtime: 144, votes: 56175 }),
-      ], sortBy);
+    it.each([
+      { sortBy: 'runtime', tags: ['2h 24m'] },
+      { sortBy: 'votes', tags: ['56,175 votes'] },
+      { sortBy: 'title', tags: [] },
+      { sortBy: 'released', tags: [] },
+    ] as const)('should tag $tags under $sortBy', ({ sortBy, tags }) => {
+      const { container } = renderRows([rowOf({ id: 1, runtime: 144, votes: 56175 })], sortBy);
 
       expect(
-        [...container.querySelectorAll('.trakt-outline-badge')]
-          .map(({ textContent }) => textContent?.trim()),
+        [...container.querySelectorAll('.trakt-outline-badge')].map(({ textContent }) =>
+          textContent?.trim(),
+        ),
       ).toEqual(tags);
     });
 
@@ -389,22 +366,20 @@ describe('component: CreditsList', () => {
       ]);
       const row = firstRow(container);
 
-      expect(row.querySelector('.trakt-quick-actions'))
-        .toHaveAttribute('data-size', 'smaller');
+      expect(row.querySelector('.trakt-quick-actions')).toHaveAttribute('data-size', 'smaller');
       await waitFor(() =>
         expect(buttonNames(row)).toEqual([
           expect.stringMatching(/ as watched$/),
           expect.stringMatching(/ from lists$/),
           expect.stringMatching(/^80%/),
-        ])
+        ]),
       );
     });
 
     it('should show no rating for a title not rated', () => {
       const { container } = renderRows([rowOf({ id: 1, rating: undefined })]);
 
-      expect(within(firstRow(container)).queryByRole('button', { name: /%/ }))
-        .toBeNull();
+      expect(within(firstRow(container)).queryByRole('button', { name: /%/ })).toBeNull();
     });
 
     it('should show no rating for a title with no date, and 0% for a dated one rated 0', async () => {
@@ -433,25 +408,25 @@ describe('component: CreditsList', () => {
     it("should set the viewer's rating in the poster's small corner", async () => {
       renderRows([rowOf({ id: MovieHereticMappedMock.id })]);
 
-      expect(await screen.findByRole('img', { name: 'Your rating: 10' }))
-        .toHaveAttribute('data-size', 'sm');
+      expect(await screen.findByRole('img', { name: 'Your rating: 10' })).toHaveAttribute(
+        'data-size',
+        'sm',
+      );
     });
 
     it("should grey a dropped show's poster under its small drop badge, beside the viewer's rating", async () => {
       const { container } = renderRows(DROPPED_FIRST);
       const [dropped, other] = rowsShown(container);
-      const badge = assertDefined(
-        dropped?.querySelector<HTMLElement>('.trakt-dropped-badge'),
-      );
+      const badge = assertDefined(dropped?.querySelector<HTMLElement>('.trakt-dropped-badge'));
 
       expect(dropped).toHaveClass('is-dropped');
-      expect(dropped?.querySelector('a[tabindex="-1"]'))
-        .toContainElement(badge);
+      expect(dropped?.querySelector('a[tabindex="-1"]')).toContainElement(badge);
       expect(badge).toHaveAttribute('data-size', 'sm');
-      expect(badge.querySelector('[role="img"]'))
-        .toHaveAttribute('aria-label', 'Dropped on 1 Feb 2024 12:00');
-      expect(await screen.findByRole('img', { name: 'Your rating: 9' }))
-        .toBeVisible();
+      expect(badge.querySelector('[role="img"]')).toHaveAttribute(
+        'aria-label',
+        'Dropped on 1 Feb 2024 12:00',
+      );
+      expect(await screen.findByRole('img', { name: 'Your rating: 9' })).toBeVisible();
       expect(other).not.toHaveClass('is-dropped');
       expect(other?.querySelector('.trakt-dropped-badge')).toBeNull();
     });
@@ -460,8 +435,7 @@ describe('component: CreditsList', () => {
       const { container } = renderRows(DROPPED_FIRST);
       const dropDate = screen.getByText('Dropped on 1 Feb 2024 12:00');
 
-      expect(firstRow(container).querySelector('.credit-line'))
-        .toContainElement(dropDate);
+      expect(firstRow(container).querySelector('.credit-line')).toContainElement(dropDate);
       expect(dropDate.closest('[aria-hidden="true"]')).toBeNull();
     });
 
@@ -474,15 +448,12 @@ describe('component: CreditsList', () => {
     });
 
     it('should fade a faded row alone', () => {
-      const { container } = renderRows([
-        rowOf({ id: 1, isFaded: true }),
-        rowOf({ id: 2 }),
-      ]);
+      const { container } = renderRows([rowOf({ id: 1, isFaded: true }), rowOf({ id: 2 })]);
 
-      expect(
-        fadeCells(container)
-          .map(({ classList }) => classList.contains('is-faded')),
-      ).toEqual([true, false]);
+      expect(fadeCells(container).map(({ classList }) => classList.contains('is-faded'))).toEqual([
+        true,
+        false,
+      ]);
     });
   });
 });

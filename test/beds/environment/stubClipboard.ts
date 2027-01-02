@@ -3,9 +3,7 @@ import { onTestFinished } from 'vitest';
 type ClipboardState = 'writable' | 'refused' | 'missing';
 
 // Stands in for the Clipboard API for one test, and lists each text it took, in order.
-export function stubClipboard(
-  state: ClipboardState = 'writable',
-): ReadonlyArray<string> {
+export function stubClipboard(state: ClipboardState = 'writable'): ReadonlyArray<string> {
   const prior = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
   onTestFinished(() => {
     Reflect.deleteProperty(navigator, 'clipboard');

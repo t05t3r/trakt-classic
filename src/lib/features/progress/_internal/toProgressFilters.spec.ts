@@ -39,26 +39,14 @@ describe('util: toProgressFilters', () => {
     expect(toProgressFilters(filters)).toEqual({ view, sort: { by, how } });
   });
 
-  it.each([
-    '',
-    'watched',
-    'watched/title',
-    'watched/title/up',
-    'watched/hidden/desc',
-    'foo',
-  ])(
+  it.each(['', 'watched', 'watched/title', 'watched/title/up', 'watched/hidden/desc', 'foo'])(
     'should read %s as the watched view at its default sort',
     (filters) => {
       expect(toProgressFilters(filters)).toEqual(WATCHED_AT_DEFAULT);
     },
   );
 
-  it.each([
-    'dropped',
-    'dropped/title',
-    'dropped/released/asc',
-    'dropped/hidden/up',
-  ])(
+  it.each(['dropped', 'dropped/title', 'dropped/released/asc', 'dropped/hidden/up'])(
     'should read %s as the dropped view at its default sort',
     (filters) => {
       expect(toProgressFilters(filters)).toEqual(DROPPED_AT_DEFAULT);

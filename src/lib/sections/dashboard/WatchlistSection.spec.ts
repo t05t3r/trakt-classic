@@ -36,19 +36,16 @@ const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 type WatchlistResponse = typeof WatchlistPreviewResponseMock;
 
-const UNRELEASED_BATMAN_LIST: WatchlistResponse = [WATCHLIST_MOVIE_ROW].map((
-  item,
-) =>
-  item.movie
-    ? { ...item, movie: { ...item.movie, released: '2999-01-01' } }
-    : item
+const UNRELEASED_BATMAN_LIST: WatchlistResponse = [WATCHLIST_MOVIE_ROW].map((item) =>
+  item.movie ? { ...item, movie: { ...item.movie, released: '2999-01-01' } } : item,
 );
 
 // Eighteen copies of the first movie fill the three desktop rows of six.
-const EIGHTEEN_ITEMS: WatchlistResponse = Array.from(
-  { length: 18 },
-  (_, index) => ({ ...WATCHLIST_MOVIE_ROW, id: index + 1, rank: index + 1 }),
-);
+const EIGHTEEN_ITEMS: WatchlistResponse = Array.from({ length: 18 }, (_, index) => ({
+  ...WATCHLIST_MOVIE_ROW,
+  id: index + 1,
+  rank: index + 1,
+}));
 
 // The strip's preview, and the ids-only watchlist Snapshot beside it.
 function serve(
@@ -84,8 +81,7 @@ async function readyFixtureCards() {
 const BATMAN_RELEASES_QUERIES = {
   queryKey: movieReleasesQuery({
     slug: assertDefined(WATCHLIST_MOVIE_ROW.movie).ids.slug,
-  })
-    .queryKey,
+  }).queryKey,
 };
 
 // The unreleased movie's card, once any releases read it started has landed, so none leaks into the next case.
@@ -96,11 +92,13 @@ async function readyUnreleasedBatman() {
     factory: () => ({ waitForQueriesIdle: useWaitForQueriesIdle() }),
   });
   const movie = assertDefined(
-    (await readyCards({
-      region,
-      selector: CARD_SELECTOR,
-      count: 1,
-    })).at(0),
+    (
+      await readyCards({
+        region,
+        selector: CARD_SELECTOR,
+        count: 1,
+      })
+    ).at(0),
     'no card',
   );
 
@@ -121,9 +119,7 @@ function helpLine(region: HTMLElement) {
 }
 
 function subtitleLines(card: HTMLElement) {
-  return [...card.querySelectorAll('.card-subtitle')].map((line) =>
-    line.textContent
-  );
+  return [...card.querySelectorAll('.card-subtitle')].map((line) => line.textContent);
 }
 
 describe('section: WatchlistSection', () => {
@@ -162,9 +158,7 @@ describe('section: WatchlistSection', () => {
     ])(
       'should name the order $sortBy $sortHow and its direction in the help line, which ends with the $arrow arrow',
       async ({ sortBy, sortHow, text, arrow }) => {
-        serve(() =>
-          pagedResponse({ body: WatchlistPreviewResponseMock, sortBy, sortHow })
-        );
+        serve(() => pagedResponse({ body: WatchlistPreviewResponseMock, sortBy, sortHow }));
         const region = await renderSection(SECTION);
         await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
 
@@ -179,35 +173,31 @@ describe('section: WatchlistSection', () => {
       const region = await renderSection(SECTION);
       await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
 
-      expect(region.querySelector('.trakt-section-header'))
-        .toHaveAttribute('data-help-text-gap', 'none');
+      expect(region.querySelector('.trakt-section-header')).toHaveAttribute(
+        'data-help-text-gap',
+        'none',
+      );
     });
 
     it('should link the see-more to the watchlist page, its label and name holding the item count', async () => {
-      serve(() =>
-        pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 })
-      );
+      serve(() => pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 }));
 
       const region = await renderSection(SECTION);
       await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
 
       expect(seeMore(region)).toHaveAttribute('href', '/users/me/watchlist');
       expect(seeMore(region)).toHaveTextContent('All 69 items');
-      expect(seeMore(region))
-        .toHaveAccessibleName('All 69 items on your watchlist');
+      expect(seeMore(region)).toHaveAccessibleName('All 69 items on your watchlist');
     });
 
     it("should group the thousands of the see-more's count in its label and name", async () => {
-      serve(() =>
-        pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 1234 })
-      );
+      serve(() => pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 1234 }));
 
       const region = await renderSection(SECTION);
       await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
 
       expect(seeMore(region)).toHaveTextContent('All 1,234 items');
-      expect(seeMore(region))
-        .toHaveAccessibleName('All 1,234 items on your watchlist');
+      expect(seeMore(region)).toHaveAccessibleName('All 1,234 items on your watchlist');
     });
 
     it('should label and name the see-more without a count while loading', async () => {
@@ -217,8 +207,7 @@ describe('section: WatchlistSection', () => {
 
       expect(seeMore(region)).toHaveAttribute('href', '/users/me/watchlist');
       expect(seeMore(region)).toHaveTextContent('All items');
-      expect(seeMore(region))
-        .toHaveAccessibleName('All items on your watchlist');
+      expect(seeMore(region)).toHaveAccessibleName('All items on your watchlist');
     });
 
     it('should label the see-more without a count when the answer carries none', async () => {
@@ -237,14 +226,12 @@ describe('section: WatchlistSection', () => {
 
       const region = await renderSection(SECTION);
 
-      expect(await within(region).findByText('Your watchlist is empty.'))
-        .toBeVisible();
+      expect(await within(region).findByText('Your watchlist is empty.')).toBeVisible();
       expect(region).toHaveAttribute('aria-busy', 'false');
       expect(helpLine(region)).toBeNull();
       expect(seeMore(region)).toHaveAttribute('href', '/users/me/watchlist');
       expect(seeMore(region)).toHaveTextContent('All 0 items');
-      expect(seeMore(region))
-        .toHaveAccessibleName('All 0 items on your watchlist');
+      expect(seeMore(region)).toHaveAccessibleName('All 0 items on your watchlist');
     });
 
     it('should show the error box, no help line, the see-more without a count, and load the cards on Retry', async () => {
@@ -257,9 +244,7 @@ describe('section: WatchlistSection', () => {
       expect(helpLine(region)).toBeNull();
       expect(seeMore(region)).toHaveTextContent('All items');
 
-      serve(() =>
-        pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 })
-      );
+      serve(() => pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 }));
       await userEvent.click(retry);
 
       await readyCards({ region, selector: CARD_SELECTOR, count: 6 });
@@ -269,12 +254,8 @@ describe('section: WatchlistSection', () => {
 
   describe('cards', () => {
     it("should badge a dropped show with its drop date, with no rating of the viewer's", async () => {
-      const show = assertDefined(
-        WatchlistPreviewResponseMock.find(({ show }) => show),
-      );
-      serve(() =>
-        pagedResponse({ body: [{ ...show, show: ShowDevsResponseMock }] })
-      );
+      const show = assertDefined(WatchlistPreviewResponseMock.find(({ show }) => show));
+      serve(() => pagedResponse({ body: [{ ...show, show: ShowDevsResponseMock }] }));
 
       const region = await renderSection(SECTION);
 
@@ -286,9 +267,9 @@ describe('section: WatchlistSection', () => {
       const region = await renderSection(SECTION);
 
       expect(
-        (await readyCards({ region, selector: CARD_SELECTOR, count: 6 })).map((
-          card,
-        ) => card.querySelector('h3')?.textContent?.trim()),
+        (await readyCards({ region, selector: CARD_SELECTOR, count: 6 })).map((card) =>
+          card.querySelector('h3')?.textContent?.trim(),
+        ),
       ).toEqual([
         'The Batman',
         'Se7en',
@@ -305,7 +286,7 @@ describe('section: WatchlistSection', () => {
 
       expect(
         [movie, show, season, episode].map((card) =>
-          card.querySelector('a.poster')?.getAttribute('href')
+          card.querySelector('a.poster')?.getAttribute('href'),
         ),
       ).toEqual([
         '/movies/the-batman-2022',
@@ -326,36 +307,35 @@ describe('section: WatchlistSection', () => {
       const { season, episode } = await readyFixtureCards();
 
       expect(subtitleLines(season)).toEqual(['Silo']);
-      expect(within(season).getByRole('link', { name: 'Silo' }))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(within(season).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+        'href',
+        '/shows/silo',
+      );
       expect(subtitleLines(episode)).toEqual(['House of the Dragon']);
-      expect(within(episode).getByRole('link', { name: 'House of the Dragon' }))
-        .toHaveAttribute('href', '/shows/house-of-the-dragon');
+      expect(within(episode).getByRole('link', { name: 'House of the Dragon' })).toHaveAttribute(
+        'href',
+        '/shows/house-of-the-dragon',
+      );
     });
 
     it("should show a season's own poster and an episode's show poster", async () => {
       const { season, episode } = await readyFixtureCards();
 
-      expect(within(season).getByRole('img', { name: '"Silo" poster' }))
-        .toHaveAttribute(
-          'src',
-          '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
-        );
+      expect(within(season).getByRole('img', { name: '"Silo" poster' })).toHaveAttribute(
+        'src',
+        '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
+      );
       expect(
         within(episode).getByRole('img', {
           name: '"House of the Dragon" poster',
         }),
-      ).toHaveAttribute(
-        'src',
-        '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp',
-      );
+      ).toHaveAttribute('src', '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp');
     });
 
     it('should tag an episode card with its type, and no other card', async () => {
       const { region, episode } = await readyFixtureCards();
 
-      expect(region.querySelectorAll('.trakt-episode-type-tag'))
-        .toHaveLength(1);
+      expect(region.querySelectorAll('.trakt-episode-type-tag')).toHaveLength(1);
       expect(
         episode.querySelector('.trakt-art-corner-tag .trakt-episode-type-tag'),
       ).toHaveTextContent('Series Premiere');
@@ -374,18 +354,17 @@ describe('section: WatchlistSection', () => {
         'Mark "The Batman" as watched',
         'Add or remove "The Batman" from lists',
       ]);
-      expect(movie.querySelector('.trakt-quick-actions'))
-        .toHaveAttribute('data-size', 'smaller');
-      expect(movie.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('80%');
-      expect(movie.querySelector('.trakt-community-rating'))
-        .toHaveAttribute('data-variant', 'smaller');
+      expect(movie.querySelector('.trakt-quick-actions')).toHaveAttribute('data-size', 'smaller');
+      expect(movie.querySelector('.trakt-community-rating')).toHaveTextContent('80%');
+      expect(movie.querySelector('.trakt-community-rating')).toHaveAttribute(
+        'data-variant',
+        'smaller',
+      );
     });
 
     it('should select the list icon of an item on the watchlist', async () => {
       serve(
-        () =>
-          pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 }),
+        () => pagedResponse({ body: WatchlistPreviewResponseMock, itemCount: 69 }),
         () => [WATCHLIST_MOVIE_ROW],
       );
       const { movie } = await readyFixtureCards();
@@ -395,7 +374,7 @@ describe('section: WatchlistSection', () => {
           within(movie).getByRole('button', {
             name: 'Add or remove "The Batman" from lists',
           }),
-        ).toHaveClass('is-selected')
+        ).toHaveClass('is-selected'),
       );
     });
 
@@ -412,12 +391,12 @@ describe('section: WatchlistSection', () => {
         'Mark "Season 3 of Silo" as watched',
         'Add or remove "Season 3 of Silo" from lists',
       ]);
-      expect(season.querySelector('.trakt-quick-actions'))
-        .toHaveAttribute('data-size', 'smaller');
-      expect(season.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('82%');
-      expect(season.querySelector('.trakt-community-rating'))
-        .toHaveAttribute('data-variant', 'smaller');
+      expect(season.querySelector('.trakt-quick-actions')).toHaveAttribute('data-size', 'smaller');
+      expect(season.querySelector('.trakt-community-rating')).toHaveTextContent('82%');
+      expect(season.querySelector('.trakt-community-rating')).toHaveAttribute(
+        'data-variant',
+        'smaller',
+      );
     });
 
     it('should hide the community rating of an unreleased movie', async () => {
@@ -430,16 +409,14 @@ describe('section: WatchlistSection', () => {
       serveUserSettings(EarlyRatingsUserSettingsResponseMock);
       const movie = await readyUnreleasedBatman();
 
-      expect(movie.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('80%');
+      expect(movie.querySelector('.trakt-community-rating')).toHaveTextContent('80%');
     });
 
     it('should remove the card unticked from the Watchlist and hand the focus to the section', async () => {
       stubClientRects();
       const listed = { items: WatchlistPreviewResponseMock };
       serve(
-        () =>
-          pagedResponse({ body: listed.items, itemCount: listed.items.length }),
+        () => pagedResponse({ body: listed.items, itemCount: listed.items.length }),
         () => listed.items,
       );
       server.use(
@@ -459,9 +436,7 @@ describe('section: WatchlistSection', () => {
       const watchlist = within(menu).getByRole('checkbox', {
         name: 'Watchlist',
       });
-      await waitFor(() =>
-        expect(watchlist).toHaveAttribute('aria-checked', 'true')
-      );
+      await waitFor(() => expect(watchlist).toHaveAttribute('aria-checked', 'true'));
       await userEvent.click(watchlist);
 
       await waitFor(() => expect(movie.isConnected).toBe(false));
@@ -489,19 +464,15 @@ describe('section: WatchlistSection', () => {
       await readyCards({ region, selector: CARD_SELECTOR, count: 18 });
 
       expect(collapsedCells(region)).toHaveLength(6);
-      expect(within(region).getByRole('button', { name: 'less' }))
-        .toBeVisible();
-      expect(within(region).getByRole('button', { name: 'more' }))
-        .toBeVisible();
+      expect(within(region).getByRole('button', { name: 'less' })).toBeVisible();
+      expect(within(region).getByRole('button', { name: 'more' })).toBeVisible();
     });
 
     it('should keep its row count for its next render', async () => {
       serve(() => pagedResponse({ body: EIGHTEEN_ITEMS, itemCount: 69 }));
       const first = await renderSection(SECTION);
       await readyCards({ region: first, selector: CARD_SELECTOR, count: 18 });
-      await userEvent.click(
-        within(first).getByRole('button', { name: 'more' }),
-      );
+      await userEvent.click(within(first).getByRole('button', { name: 'more' }));
       cleanup();
 
       const region = await renderSection(SECTION);
@@ -511,7 +482,7 @@ describe('section: WatchlistSection', () => {
 
     it("should open the row count set under Classic's list key", async () => {
       const store = await renderStore(() =>
-        useRowCount({ key: 'list', rowMax: 3, defaultCount: 2 })
+        useRowCount({ key: 'list', rowMax: 3, defaultCount: 2 }),
       );
       store.setRowCount(3);
       cleanup();

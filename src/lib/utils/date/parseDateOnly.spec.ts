@@ -8,14 +8,9 @@ describe('util: parseDateOnly', () => {
 
     const date = parseDateOnly('2022-05-27');
 
-    expect(
-      [
-        date?.getFullYear(),
-        date?.getMonth(),
-        date?.getDate(),
-        date?.getHours(),
-      ],
-    ).toEqual([2022, 4, 27, 0]);
+    expect([date?.getFullYear(), date?.getMonth(), date?.getDate(), date?.getHours()]).toEqual([
+      2022, 4, 27, 0,
+    ]);
   });
 
   it('should reject an ISO datetime', () => {

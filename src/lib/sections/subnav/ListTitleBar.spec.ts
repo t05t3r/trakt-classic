@@ -22,7 +22,9 @@ describe('component: ListTitleBar', () => {
       name: 'Watchlist',
     });
     expect(heading).toHaveAttribute('id', 'list-title');
-    expect(within(heading).getByRole('link', { name: 'Watchlist' }))
-      .toHaveAttribute('href', WATCHLIST_PATH);
+    expect(within(heading).getByRole('link', { name: 'Watchlist' })).toHaveAttribute(
+      'href',
+      WATCHLIST_PATH,
+    );
   });
 });

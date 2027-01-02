@@ -1,7 +1,4 @@
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import type { EyeJudge } from './stores/useEyeJudge.ts';
@@ -17,9 +14,10 @@ type ApplyEyeParams<T> = {
   judge: NeverEmptyStatus<EyeJudge<T>>;
 };
 
-export function applyEye<T>(
-  { status, judge }: ApplyEyeParams<T>,
-): EyedRows<{ item: T; isFaded: boolean }> {
+export function applyEye<T>({
+  status,
+  judge,
+}: ApplyEyeParams<T>): EyedRows<{ item: T; isFaded: boolean }> {
   const failed = toFailedStatus([status, judge]);
   if (failed) return { status: failed, isEmptiedByHide: false };
 

@@ -43,8 +43,7 @@ describe('component: ListOwner', () => {
   ])('should ring the avatar in the $tier tier', ({ tier, user }) => {
     const { container } = render(ListOwner, { props: { user } });
 
-    expect(avatarImage(container)?.closest('[data-tier]'))
-      .toHaveAttribute('data-tier', tier);
+    expect(avatarImage(container)?.closest('[data-tier]')).toHaveAttribute('data-tier', tier);
   });
 
   it("should show the owner's avatar, not as a link", () => {

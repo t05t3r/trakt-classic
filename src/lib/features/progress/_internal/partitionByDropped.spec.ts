@@ -12,16 +12,17 @@ const ROWS = [DEVS_ROW, SILO_ROW];
 
 const SILO_DROPPED_AT = new Date('2026-06-01T10:00:00.000Z');
 
-const droppedOf = (
-  entries: ReadonlyArray<readonly [number, Date]>,
-): UserDropped => ({ shows: new Map(entries) });
+const droppedOf = (entries: ReadonlyArray<readonly [number, Date]>): UserDropped => ({
+  shows: new Map(entries),
+});
 
 const DEVS_DROPPED = droppedOf([[DEVS_ROW.show.id, DROPPED_AT]]);
 
 const NOTHING_PENDING: PendingDropLookup = () => undefined;
 
 const pendingFor =
-  (showId: number, value: boolean): PendingDropLookup => (id) =>
+  (showId: number, value: boolean): PendingDropLookup =>
+  (id) =>
     id === showId ? value : undefined;
 
 describe('partitionByDropped', () => {

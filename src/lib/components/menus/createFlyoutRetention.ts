@@ -12,9 +12,7 @@ export type FlyoutRetention = {
   settle: (fallback: HTMLElement | Nil) => void;
 };
 
-export function createFlyoutRetention(
-  options: FlyoutRetentionOptions = {},
-): FlyoutRetention {
+export function createFlyoutRetention(options: FlyoutRetentionOptions = {}): FlyoutRetention {
   const retention = createFocusRetention({
     ...options,
     // An open flyout holds the focus in its portal for the region.

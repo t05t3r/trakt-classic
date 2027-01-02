@@ -2,8 +2,7 @@
   import { hint } from '#lib/components/tooltip/hint.svelte.ts';
   import type { PaginationStepProps } from './PaginationStepProps.ts';
 
-  const { href, class: className, label, children }: PaginationStepProps =
-    $props();
+  const { href, class: className, label, children }: PaginationStepProps = $props();
 </script>
 
 {#if href === null}

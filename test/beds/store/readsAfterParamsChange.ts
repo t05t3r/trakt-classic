@@ -2,12 +2,7 @@ import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
 import { collectStates } from '#test/beds/store/collectStates.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
-import {
-  BehaviorSubject,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, map, type Observable } from 'rxjs';
 
 type ParamsChange<P, S, T> = {
   from: P;
@@ -19,9 +14,14 @@ type ParamsChange<P, S, T> = {
   loadedTo: (store: S) => Promise<unknown>;
 };
 
-export async function readsAfterParamsChange<P, S, T>(
-  { from, to, store, pick, loadedFrom, loadedTo }: ParamsChange<P, S, T>,
-): Promise<ReadonlyArray<T>> {
+export async function readsAfterParamsChange<P, S, T>({
+  from,
+  to,
+  store,
+  pick,
+  loadedFrom,
+  loadedTo,
+}: ParamsChange<P, S, T>): Promise<ReadonlyArray<T>> {
   const params$ = new BehaviorSubject(from);
   const { rendered, waitForLateRequests } = await renderStore(() => ({
     rendered: store(params$),

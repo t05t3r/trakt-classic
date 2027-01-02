@@ -24,16 +24,15 @@ const HistorySchema = z.discriminatedUnion('type', [
 ]);
 export type ActivityHistory = z.infer<typeof HistorySchema>;
 
-type ValidHistoryItemResponse =
-  | MovieActivityHistoryResponse
-  | EpisodeActivityHistoryResponse;
+type ValidHistoryItemResponse = MovieActivityHistoryResponse | EpisodeActivityHistoryResponse;
 
 function isValidHistoryItemResponse(
   response: ActivityHistoryResponse,
 ): response is ValidHistoryItemResponse {
-  return (response.type === 'movie' && Boolean(response.movie)) ||
-    (response.type === 'episode' && Boolean(response.episode) &&
-      Boolean(response.show));
+  return (
+    (response.type === 'movie' && Boolean(response.movie)) ||
+    (response.type === 'episode' && Boolean(response.episode) && Boolean(response.show))
+  );
 }
 
 export const activityHistoryQuery = defineHistoryQuery({
@@ -47,15 +46,15 @@ export const activityHistoryQuery = defineHistoryQuery({
   route: ({ history, slug, itemId, query }) =>
     itemId
       ? history.typedItem({
-        params: { id: slug, type: 'seasons', item_id: `${itemId}` },
-        query,
-      })
+          params: { id: slug, type: 'seasons', item_id: `${itemId}` },
+          query,
+        })
       : history.all({ params: { id: slug }, query }),
   mapEntries: (rows) =>
-    rows.filter(isValidHistoryItemResponse).map((item) =>
-      item.type === 'movie'
-        ? mapToMovieActivityHistory(item)
-        : mapToEpisodeActivityHistory(item)
-    ),
+    rows
+      .filter(isValidHistoryItemResponse)
+      .map((item) =>
+        item.type === 'movie' ? mapToMovieActivityHistory(item) : mapToEpisodeActivityHistory(item),
+      ),
   entrySchema: HistorySchema,
 });

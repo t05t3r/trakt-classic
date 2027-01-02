@@ -39,15 +39,16 @@ async function renderReader() {
   onTestFinished(() => subscription.unsubscribe());
   await waitForSuccess(store.reader);
   const cache = store.client.getQueryCache();
-  const query = assertDefined(
-    cache.find({ queryKey: readerQuery().queryKey, exact: true }),
-  );
+  const query = assertDefined(cache.find({ queryKey: readerQuery().queryKey, exact: true }));
   const track = () => trackReaderWait(cache, query);
   const reread = () =>
-    captureRequests(async () => {
-      await rereadWaitingReaders(store.client);
-      await store.waitForLateRequests();
-    }, { pathIncludes: PATH });
+    captureRequests(
+      async () => {
+        await rereadWaitingReaders(store.client);
+        await store.waitForLateRequests();
+      },
+      { pathIncludes: PATH },
+    );
 
   return { ...store, track, reread };
 }
@@ -98,13 +99,16 @@ describe('readerWaits', () => {
       answer: () => HttpResponse.json('held'),
     });
 
-    const requests = await captureRequests(async () => {
-      const invalidation = invalidate(ACTION);
-      await held.requested;
-      const rereading = rereadWaitingReaders(client);
-      held.release();
-      await Promise.all([invalidation, rereading]);
-    }, { pathIncludes: PATH });
+    const requests = await captureRequests(
+      async () => {
+        const invalidation = invalidate(ACTION);
+        await held.requested;
+        const rereading = rereadWaitingReaders(client);
+        held.release();
+        await Promise.all([invalidation, rereading]);
+      },
+      { pathIncludes: PATH },
+    );
 
     expect(requests).toEqual([`GET ${PATH}`]);
     expect((await waitForSuccess(reader)).data).toBe('held');

@@ -5,8 +5,7 @@ import { mapToImage } from './mapToImage.ts';
 describe('mapToImage', () => {
   it('should map one original Trakt image into every display size', () => {
     const result = mapToImage({
-      candidate:
-        'media.trakt.tv/images/movies/000/916/302/posters/original/db9d66deb8.jpg.webp',
+      candidate: 'media.trakt.tv/images/movies/000/916/302/posters/original/db9d66deb8.jpg.webp',
       placeholder: PLACEHOLDERS.poster,
     });
 

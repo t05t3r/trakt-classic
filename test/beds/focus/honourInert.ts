@@ -14,12 +14,13 @@ export function honourInert(): void {
   });
 
   const focus = HTMLElement.prototype.focus;
-  const spy = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(
-    function (this: HTMLElement, options?: FocusOptions) {
-      if (this.closest('[inert]')) return;
-      focus.call(this, options);
-    },
-  );
+  const spy = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
+    this: HTMLElement,
+    options?: FocusOptions,
+  ) {
+    if (this.closest('[inert]')) return;
+    focus.call(this, options);
+  });
 
   onTestFinished(() => {
     spy.mockRestore();

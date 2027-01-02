@@ -129,7 +129,7 @@ const rows = (container: HTMLElement) => [
 
 const fadedRows = (container: HTMLElement) =>
   rows(container).map((row) =>
-    row.querySelector('.trakt-progress-row')?.classList.contains('is-faded')
+    row.querySelector('.trakt-progress-row')?.classList.contains('is-faded'),
   );
 
 // The row's heading comes first; the card holds headings of its own.
@@ -140,8 +140,7 @@ const rowTitles = (container: HTMLElement) =>
   rows(container).map((row) => rowHeading(row).textContent?.trim());
 
 // The card links to the show as well.
-const titleLink = (row: HTMLElement) =>
-  within(rowHeading(row)).getByRole('link');
+const titleLink = (row: HTMLElement) => within(rowHeading(row)).getByRole('link');
 
 const EMPTY_WATCHED = "You haven't started any shows yet.";
 const EMPTY_HIDDEN = 'Every show is complete — nothing to hide.';
@@ -158,13 +157,12 @@ const EMPTY_TEXTS = [
   EMPTY_FILTERED,
 ];
 
-const LIST_SEARCH = `?list=${
-  encodeURIComponent(`${FOREIGN_LIST_BY_ID.user}/${FOREIGN_LIST_BY_ID.slug}`)
-}` as const;
+const LIST_SEARCH = `?list=${encodeURIComponent(
+  `${FOREIGN_LIST_BY_ID.user}/${FOREIGN_LIST_BY_ID.slug}`,
+)}` as const;
 const LIST_CLEAR = 'Back to all shows in progress';
 
-const clearButton = () =>
-  screen.queryByRole('button', { name: 'Back to all shows' });
+const clearButton = () => screen.queryByRole('button', { name: 'Back to all shows' });
 
 const gear = () => screen.getByRole('button', { name: 'Options' });
 
@@ -177,12 +175,11 @@ const expectNoStats = () => {
 const expectEmptyText = async (text: string) => {
   expect(await screen.findByText(text)).toBeVisible();
   EMPTY_TEXTS.filter((other) => other !== text).forEach((other) =>
-    expect(screen.queryByText(other)).toBeNull()
+    expect(screen.queryByText(other)).toBeNull(),
   );
 };
 
-const busy = (container: HTMLElement) =>
-  container.querySelector('[aria-busy="true"]');
+const busy = (container: HTMLElement) => container.querySelector('[aria-busy="true"]');
 
 const expectLoading = (container: HTMLElement) => {
   expect(busy(container)).not.toBeNull();
@@ -195,12 +192,8 @@ describe('section: ProgressPage', () => {
     serveRows();
     const page = await renderPage({ follows: true });
     // page.url is shared, so a second instance's write moves the page's.
-    const { setStates, terms } = await renderStore(() =>
-      useProgressParams(valueObservable(''))
-    );
-    await waitFor(() =>
-      expect(rowTitles(page.container)).toEqual(['Silo', 'Devs'])
-    );
+    const { setStates, terms } = await renderStore(() => useProgressParams(valueObservable('')));
+    await waitFor(() => expect(rowTitles(page.container)).toEqual(['Silo', 'Devs']));
 
     return { ...page, setStates, terms };
   };
@@ -208,9 +201,7 @@ describe('section: ProgressPage', () => {
   it('should title the document Progress', async () => {
     await renderPage();
 
-    await waitFor(() =>
-      expect(document.title).toBe('Progress · Trakt Classic')
-    );
+    await waitFor(() => expect(document.title).toBe('Progress · Trakt Classic'));
   });
 
   describe('rows', () => {
@@ -218,18 +209,14 @@ describe('section: ProgressPage', () => {
       serveRows([DEVS_ROW, SILO_ROW]);
       const { container } = await renderPage();
 
-      await waitFor(() =>
-        expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-      );
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
       expect(container.querySelector('.trakt-list-title-bar')).toBeNull();
     });
 
     it('should sit under a section named Progress, with no heading level skipped', async () => {
       serveRows();
       const { container } = await renderPage();
-      await waitFor(() =>
-        expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-      );
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
 
       expectOneSection('Progress');
     });
@@ -238,9 +225,7 @@ describe('section: ProgressPage', () => {
       serveRows();
       const { container } = await renderPage({ search: '?fade=watched' });
 
-      await waitFor(() =>
-        expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-      );
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
       expect(fadedRows(container)).toEqual([false, true]);
     });
 
@@ -249,11 +234,12 @@ describe('section: ProgressPage', () => {
       const { container } = await renderPage();
 
       await waitFor(() =>
-        expect(container.querySelector('img[data-position="cover"]'))
-          .not.toBeNull()
+        expect(container.querySelector('img[data-position="cover"]')).not.toBeNull(),
       );
-      expect(screen.getByRole('link', { name: 'Progress' }))
-        .toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('link', { name: 'Progress' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
     });
   });
 
@@ -266,9 +252,8 @@ describe('section: ProgressPage', () => {
       'should list $titles from one read of every row under "$search"',
       async ({ search, titles }) => {
         servePaged({ url: DROPPED_URL, body: [] });
-        const searches = recordSearches(
-          WATCHED_PROGRESS_URL,
-          () => pagedResponse({ body: [SILO_ROW, DEVS_ROW] }),
+        const searches = recordSearches(WATCHED_PROGRESS_URL, () =>
+          pagedResponse({ body: [SILO_ROW, DEVS_ROW] }),
         );
         const { container, waitForLateRequests } = await renderPage({ search });
 
@@ -276,26 +261,25 @@ describe('section: ProgressPage', () => {
         await waitForLateRequests();
 
         expect(rowTitles(container)).toEqual(titles);
-        expect(searches.map((each) => each.get('hide_completed')))
-          .toEqual([null]);
+        expect(searches.map((each) => each.get('hide_completed'))).toEqual([null]);
       },
     );
 
     it('should fade the complete row on a fade toggle, with no new read of the rows, the same list and no busy state', async () => {
-      const { container, waitForLateRequests, setStates } =
-        await renderListed();
+      const { container, waitForLateRequests, setStates } = await renderListed();
       const list = container.querySelector('.trakt-progress-list');
       // Past the age at which a new observer of the rows would refetch them.
       ageLoadedData();
 
-      const requests = await captureRequests(async () => {
-        await setStates(withEyeStates({ watched: 'fade' }));
-        await waitFor(() =>
-          expect(fadedRows(container)).toEqual([false, true])
-        );
-        expect(busy(container)).toBeNull();
-        await waitForLateRequests();
-      }, { pathIncludes: WATCHED_PROGRESS_PATH });
+      const requests = await captureRequests(
+        async () => {
+          await setStates(withEyeStates({ watched: 'fade' }));
+          await waitFor(() => expect(fadedRows(container)).toEqual([false, true]));
+          expect(busy(container)).toBeNull();
+          await waitForLateRequests();
+        },
+        { pathIncludes: WATCHED_PROGRESS_PATH },
+      );
 
       expect(requests).toEqual([]);
       expect(busy(container)).toBeNull();
@@ -309,8 +293,7 @@ describe('section: ProgressPage', () => {
     it.each([
       {
         name: 'Hide taking the complete row off',
-        change: ({ setStates }: Listed) =>
-          setStates(withEyeStates({ watched: 'hide' })),
+        change: ({ setStates }: Listed) => setStates(withEyeStates({ watched: 'hide' })),
         titles: ['Silo'],
       },
       {
@@ -320,33 +303,31 @@ describe('section: ProgressPage', () => {
       },
       {
         name: 'another sort',
-        change: ({ rerender }: Listed) =>
-          rerender({ filters: 'watched/title/asc' }),
+        change: ({ rerender }: Listed) => rerender({ filters: 'watched/title/asc' }),
         titles: ['Devs', 'Silo'],
       },
       {
         name: 'the reversed sort',
-        change: ({ rerender }: Listed) =>
-          rerender({ filters: 'watched/added/desc' }),
+        change: ({ rerender }: Listed) => rerender({ filters: 'watched/added/desc' }),
         titles: ['Devs', 'Silo'],
       },
-    ])(
-      'should show $name with no new read of the rows',
-      async ({ change, titles }) => {
-        const listed = await renderListed();
-        const { container, waitForLateRequests } = listed;
+    ])('should show $name with no new read of the rows', async ({ change, titles }) => {
+      const listed = await renderListed();
+      const { container, waitForLateRequests } = listed;
 
-        const requests = await captureRequests(async () => {
+      const requests = await captureRequests(
+        async () => {
           await change(listed);
           await waitFor(() => expect(rowTitles(container)).toEqual(titles));
           await waitForLateRequests();
-        }, { pathIncludes: WATCHED_PROGRESS_PATH });
+        },
+        { pathIncludes: WATCHED_PROGRESS_PATH },
+      );
 
-        expect(requests).toEqual([]);
-        expect(rowTitles(container)).toEqual(titles);
-        expect(busy(container)).toBeNull();
-      },
-    );
+      expect(requests).toEqual([]);
+      expect(rowTitles(container)).toEqual(titles);
+      expect(busy(container)).toBeNull();
+    });
   });
 
   describe('states', () => {
@@ -496,11 +477,8 @@ describe('section: ProgressPage', () => {
 
       read.release();
 
-      await waitFor(() =>
-        expect(countStat('shows')).toHaveTextContent(/^2 shows$/)
-      );
-      expect(countStat('Watched'))
-        .toHaveTextContent(/^62% Watched 10 \/ 16 episodes$/);
+      await waitFor(() => expect(countStat('shows')).toHaveTextContent(/^2 shows$/));
+      expect(countStat('Watched')).toHaveTextContent(/^62% Watched 10 \/ 16 episodes$/);
       expect(countStat('Time left to watch')).toBeInTheDocument();
     });
   });
@@ -510,9 +488,7 @@ describe('section: ProgressPage', () => {
       serveRows();
       await renderPage({ search: '?fade=watched&page=5' });
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${PROGRESS_PATH}?fade=watched`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${PROGRESS_PATH}?fade=watched`));
     });
 
     it('should replace a page past the last that a navigation reaches on a warm cache, once it lands, and list the rows', async () => {
@@ -542,10 +518,7 @@ describe('section: ProgressPage', () => {
       stubClientRects();
       serveRows([
         SILO_ROW,
-        ...Array.from(
-          { length: PROGRESS_PAGE_SIZE },
-          (_, index) => devsNumbered(index),
-        ),
+        ...Array.from({ length: PROGRESS_PAGE_SIZE }, (_, index) => devsNumbered(index)),
       ]);
       const { container, waitForLateRequests } = await renderPage({
         search: '?page=2',
@@ -560,8 +533,7 @@ describe('section: ProgressPage', () => {
       expectOneReplace();
       expect(lastReplace()).toBe(`${PROGRESS_PATH}?terms=silo`);
       expect(countStat('show')).toHaveTextContent(/^1 show$/);
-      expect(countStat('Watched'))
-        .toHaveTextContent(/^40% Watched 4 \/ 10 episodes$/);
+      expect(countStat('Watched')).toHaveTextContent(/^40% Watched 4 \/ 10 episodes$/);
     });
 
     it.each([
@@ -577,10 +549,10 @@ describe('section: ProgressPage', () => {
         await expectEmptyText(EMPTY_FILTERED);
 
         expect(countStat('shows')).toHaveTextContent(/^0 shows$/);
-        expect(countStat('Watched'))
-          .toHaveTextContent(/^0% Watched 0 \/ 0 episodes$/);
-        expect(countStat('Time left to watch'))
-          .toHaveTextContent(/^0m Time left to watch 0 episodes$/);
+        expect(countStat('Watched')).toHaveTextContent(/^0% Watched 0 \/ 0 episodes$/);
+        expect(countStat('Time left to watch')).toHaveTextContent(
+          /^0m Time left to watch 0 episodes$/,
+        );
       },
     );
   });
@@ -616,13 +588,9 @@ describe('section: ProgressPage', () => {
         search: `?show=${SILO.id}&page=2&hide_completed=true`,
       });
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Back to all shows' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Back to all shows' }));
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${PROGRESS_PATH}?hide_completed=true`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${PROGRESS_PATH}?hide_completed=true`));
     });
 
     describe('once cleared', () => {
@@ -640,13 +608,9 @@ describe('section: ProgressPage', () => {
       it('should list every row again', async () => {
         const container = await renderNarrowed();
 
-        await userEvent.click(
-          await screen.findByRole('button', { name: 'Back to all shows' }),
-        );
+        await userEvent.click(await screen.findByRole('button', { name: 'Back to all shows' }));
 
-        await waitFor(() =>
-          expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-        );
+        await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
         expect(clearButton()).toBeNull();
       });
 
@@ -700,16 +664,13 @@ describe('section: ProgressPage', () => {
     it("should show no stat once the list's read fails, the unfiltered page's stats known", async () => {
       serveRows();
       await renderPage({ follows: true });
-      await waitFor(() =>
-        expect(countStat('shows')).toHaveTextContent(/^2 shows$/)
-      );
+      await waitFor(() => expect(countStat('shows')).toHaveTextContent(/^2 shows$/));
       servePaged({ url: FOREIGN_LIST_ID_ITEMS_URL, body: [] });
       failOnce(FOREIGN_LIST_ID_ITEMS_URL);
 
       await goto(`${PROGRESS_PATH}${LIST_SEARCH}`);
 
-      expect(await screen.findByRole('button', { name: 'Retry' }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: 'Retry' })).toBeInTheDocument();
       expectNoStats();
     });
 
@@ -752,17 +713,11 @@ describe('section: ProgressPage', () => {
         body: [showListItem(DEVS_ID), item],
       });
       const { container } = await renderPage({ search: LIST_SEARCH });
-      await waitFor(() =>
-        expect(rowTitles(container)).toEqual(['Devs', 'Bravo'])
-      );
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Devs', 'Bravo']));
       expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
       const [devs, added] = rows(container).map((row) => within(row));
-      expect(
-        await assertDefined(devs).findByRole('button', { name: 'Caught Up' }),
-      )
-        .toBeVisible();
-      expect(assertDefined(added).queryByRole('button', { name: 'Watching' }))
-        .toBeNull();
+      expect(await assertDefined(devs).findByRole('button', { name: 'Caught Up' })).toBeVisible();
+      expect(assertDefined(added).queryByRole('button', { name: 'Watching' })).toBeNull();
 
       const row = assertDefined(rows(container).at(1));
       const watch = await settledButton('Mark "Bravo" as watched', row);
@@ -778,8 +733,7 @@ describe('section: ProgressPage', () => {
       await userEvent.click(watch);
       await answerDialog('Mark as watched?', 'Mark as Watched');
 
-      expect(await within(row).findByRole('button', { name: 'Caught Up' }))
-        .toBeVisible();
+      expect(await within(row).findByRole('button', { name: 'Caught Up' })).toBeVisible();
       expect(rowTitles(container)).toEqual(['Bravo', 'Devs']);
     });
 
@@ -802,15 +756,10 @@ describe('section: ProgressPage', () => {
       const LINE = 'Displaying shows from this list';
 
       const banner = async () =>
-        assertDefined(
-          (await screen.findByText(LINE)).closest<HTMLElement>(
-            '.trakt-filter-banner',
-          ),
-        );
+        assertDefined((await screen.findByText(LINE)).closest<HTMLElement>('.trakt-filter-banner'));
 
       const listName = async () =>
-        (await screen.findByText(/./, { selector: '.banner-name' }))
-          .textContent;
+        (await screen.findByText(/./, { selector: '.banner-name' })).textContent;
 
       const stripedSlots = (element: HTMLElement) =>
         element.querySelectorAll('.poster-stack-slot').length;
@@ -822,23 +771,19 @@ describe('section: ProgressPage', () => {
             HttpResponse.json({
               ...ForeignListSummaryResponseMock,
               images: {
-                posters: ForeignListSummaryResponseMock.images?.posters
-                  ?.slice(0, 2),
+                posters: ForeignListSummaryResponseMock.images?.posters?.slice(0, 2),
               },
-            })),
+            }),
+          ),
         );
         serveDevsListRows();
         await renderPage({ search: LIST_SEARCH });
 
         expect(await listName()).toBe('Digitally Released Series');
         const shown = await banner();
-        expect(
-          within(shown).getByRole('heading', { name: /^by Harry Du Bois/ }),
-        )
-          .toBeVisible();
+        expect(within(shown).getByRole('heading', { name: /^by Harry Du Bois/ })).toBeVisible();
         await waitFor(() =>
-          expect(posterStackSources(shown))
-            .toEqual(posters.map(({ url }) => url.thumb))
+          expect(posterStackSources(shown)).toEqual(posters.map(({ url }) => url.thumb)),
         );
         expect(stripedSlots(shown)).toBe(3);
       });
@@ -849,9 +794,7 @@ describe('section: ProgressPage', () => {
         await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
         expect(await listName()).toBe('Digitally Released Series');
 
-        expect(
-          within(await banner()).getByRole('heading', { name: /^by / }),
-        ).toBeInTheDocument();
+        expect(within(await banner()).getByRole('heading', { name: /^by / })).toBeInTheDocument();
         expectOneSection('Progress');
       });
 
@@ -875,13 +818,11 @@ describe('section: ProgressPage', () => {
         await waitForLateRequests();
 
         const shown = await banner();
-        expect(within(shown).getByRole('button', { name: LIST_CLEAR }))
-          .toBeVisible();
+        expect(within(shown).getByRole('button', { name: LIST_CLEAR })).toBeVisible();
         expect(posterStackSources(shown)).toEqual([]);
         expect(stripedSlots(shown)).toBe(0);
         expect(shown.querySelector('.banner-name')).toBeNull();
-        expect(within(shown).queryByRole('heading', { name: /^by / }))
-          .toBeNull();
+        expect(within(shown).queryByRole('heading', { name: /^by / })).toBeNull();
       });
 
       it('should name an official List and credit it to Trakt', async () => {
@@ -896,10 +837,7 @@ describe('section: ProgressPage', () => {
 
         await waitFor(() => expect(rowTitles(container)).toEqual(['Silo']));
         expect(await listName()).toBe('Heretic Collection');
-        expect(
-          within(await banner()).getByRole('heading', { name: 'by Trakt' }),
-        )
-          .toBeVisible();
+        expect(within(await banner()).getByRole('heading', { name: 'by Trakt' })).toBeVisible();
       });
 
       it('should name the watchlist and credit it to the viewer', async () => {
@@ -924,16 +862,12 @@ describe('section: ProgressPage', () => {
         const clear = await screen.findByRole('button', { name: LIST_CLEAR });
         // The page's own correction of page 2, which would else come after the press.
         await waitFor(() =>
-          expect(lastReplace()).toBe(
-            `${PROGRESS_PATH}${LIST_SEARCH}&hide_completed=true`,
-          )
+          expect(lastReplace()).toBe(`${PROGRESS_PATH}${LIST_SEARCH}&hide_completed=true`),
         );
 
         await userEvent.click(clear);
 
-        await waitFor(() =>
-          expect(lastReplace()).toBe(`${PROGRESS_PATH}?hide_completed=true`)
-        );
+        await waitFor(() => expect(lastReplace()).toBe(`${PROGRESS_PATH}?hide_completed=true`));
       });
 
       it('should stack the banner over the button that clears the show while both filters apply', async () => {
@@ -967,9 +901,7 @@ describe('section: ProgressPage', () => {
           screen.getByRole('button', { name: LIST_CLEAR }).focus();
           await userEvent.keyboard('{Enter}');
 
-          await waitFor(() =>
-            expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-          );
+          await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
           expect(screen.queryByRole('button', { name: LIST_CLEAR })).toBeNull();
           await waitFor(() => expect(gear()).toHaveFocus());
         },
@@ -981,28 +913,27 @@ describe('section: ProgressPage', () => {
     const DEVS_DROPPED = assertDefined(DroppedShowsResponseMock.at(0));
 
     // Silo was watched last, so it lists first under the default Watched Date.
-    const serveDropped = (
-      { dropped = [SILO_DROPPED, DEVS_DROPPED], body = [SILO_ROW, DEVS_ROW] }: {
-        dropped?: ReadonlyArray<unknown>;
-        body?: ReadonlyArray<unknown>;
-      } = {},
-    ) => {
+    const serveDropped = ({
+      dropped = [SILO_DROPPED, DEVS_DROPPED],
+      body = [SILO_ROW, DEVS_ROW],
+    }: {
+      dropped?: ReadonlyArray<unknown>;
+      body?: ReadonlyArray<unknown>;
+    } = {}) => {
       servePaged({ url: DROPPED_URL, body: dropped });
       servePaged({ url: WATCHED_PROGRESS_URL, body });
     };
 
-    const renderDropped = (search = '') =>
-      renderPage({ filters: 'dropped', search });
+    const renderDropped = (search = '') => renderPage({ filters: 'dropped', search });
 
     it('should title the document and its section Dropped progress', async () => {
       serveDropped();
       await renderDropped();
 
-      await waitFor(() =>
-        expect(document.title).toBe('Dropped progress · Trakt Classic')
+      await waitFor(() => expect(document.title).toBe('Dropped progress · Trakt Classic'));
+      expect(await screen.findByRole('heading', { level: 2 })).toHaveAccessibleName(
+        'Dropped progress',
       );
-      expect(await screen.findByRole('heading', { level: 2 }))
-        .toHaveAccessibleName('Dropped progress');
     });
 
     it('should stay busy, with no rows, no copy and no stats, while the rows load', async () => {
@@ -1011,8 +942,7 @@ describe('section: ProgressPage', () => {
       const { container } = await renderDropped();
       await read.requested;
 
-      expect(screen.getByRole('button', { name: 'View: Dropped' }))
-        .toBeVisible();
+      expect(screen.getByRole('button', { name: 'View: Dropped' })).toBeVisible();
       expectLoading(container);
       expectNoStats();
     });
@@ -1021,9 +951,7 @@ describe('section: ProgressPage', () => {
       serveDropped();
       const { container } = await renderDropped();
 
-      await waitFor(() =>
-        expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-      );
+      await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
       expect(countStat('shows')).toHaveTextContent(/^2 shows$/);
     });
 
@@ -1038,8 +966,7 @@ describe('section: ProgressPage', () => {
       await waitFor(() => expect(rowTitles(container)).toEqual(['Devs']));
       const devs = assertDefined(rows(container).at(0));
       expect(devs.querySelector('.trakt-dropped-badge')).not.toBeNull();
-      expect(within(devs).getByRole('button', { name: /^Dropped/ }))
-        .toBeVisible();
+      expect(within(devs).getByRole('button', { name: /^Dropped/ })).toBeVisible();
     });
 
     it.each([
@@ -1079,15 +1006,12 @@ describe('section: ProgressPage', () => {
         dropped: [DEVS_DROPPED],
         text: EMPTY_FILTERED,
       },
-    ])(
-      'should give its own copy for $name',
-      async ({ search, dropped, text }) => {
-        serveDropped({ dropped });
-        await renderDropped(search);
+    ])('should give its own copy for $name', async ({ search, dropped, text }) => {
+      serveDropped({ dropped });
+      await renderDropped(search);
 
-        await expectEmptyText(text);
-      },
-    );
+      await expectEmptyText(text);
+    });
 
     it.each([
       { read: 'progress', url: WATCHED_PROGRESS_URL },
@@ -1099,22 +1023,17 @@ describe('section: ProgressPage', () => {
         failOnce(url);
         const { container } = await renderDropped();
 
-        await userEvent.click(
-          await screen.findByRole('button', { name: 'Retry' }),
-        );
+        await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
-        await waitFor(() =>
-          expect(rowTitles(container)).toEqual(['Silo', 'Devs'])
-        );
+        await waitFor(() => expect(rowTitles(container)).toEqual(['Silo', 'Devs']));
       },
     );
 
     it('should stay on the first page Hide resets to, with no page clamp writing over the reset', async () => {
       // Three pages, two once Hide takes the complete rows off, so the page Hide leaves lies past the last.
       const completeRows = PROGRESS_PAGE_SIZE / 2;
-      const body = Array.from(
-        { length: 2 * PROGRESS_PAGE_SIZE + 1 },
-        (_, index) => devsNumbered(index, index < completeRows ? 6 : 3),
+      const body = Array.from({ length: 2 * PROGRESS_PAGE_SIZE + 1 }, (_, index) =>
+        devsNumbered(index, index < completeRows ? 6 : 3),
       );
       serveDropped({
         dropped: body.map(({ show }) => ({ ...DEVS_DROPPED, show })),
@@ -1126,26 +1045,17 @@ describe('section: ProgressPage', () => {
         follows: true,
       });
       // page.url is shared, so a second instance's write moves the page's.
-      const { setStates } = await renderStore(() =>
-        useProgressParams(valueObservable('dropped'))
-      );
+      const { setStates } = await renderStore(() => useProgressParams(valueObservable('dropped')));
       await waitFor(() => expect(rows(container)).toHaveLength(1));
 
       await setStates(withEyeStates({ watched: 'hide' }));
 
-      await waitFor(() =>
-        expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE)
-      );
+      await waitFor(() => expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE));
       await waitForLateRequests();
-      expect(lastReplace()).toBe(
-        `${PROGRESS_PATH}/dropped?hide_completed=true`,
-      );
+      expect(lastReplace()).toBe(`${PROGRESS_PATH}/dropped?hide_completed=true`);
       expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE);
-      const complete = body.slice(0, completeRows).map(({ show }) =>
-        show.title
-      );
-      expect(rowTitles(container).filter((title) => complete.includes(title)))
-        .toEqual([]);
+      const complete = body.slice(0, completeRows).map(({ show }) => show.title);
+      expect(rowTitles(container).filter((title) => complete.includes(title))).toEqual([]);
     });
 
     it("should swap the watched view's rows for the dropped ones on a change to it", async () => {
@@ -1186,13 +1096,9 @@ describe('section: ProgressPage', () => {
           await waitFor(() => expect(rows(container)).toHaveLength(2));
           const cells = rows(container);
           const leaving = assertDefined(
-            cells.find((cell) =>
-              rowHeading(cell).textContent?.trim() === restored
-            ),
+            cells.find((cell) => rowHeading(cell).textContent?.trim() === restored),
           );
-          const staying = assertDefined(
-            cells.find((cell) => cell !== leaving),
-          );
+          const staying = assertDefined(cells.find((cell) => cell !== leaving));
           const statusButton = await waitForEnabled(
             await within(leaving).findByRole('button', { name: status }),
           );
@@ -1204,8 +1110,7 @@ describe('section: ProgressPage', () => {
           await answerDialog('Restore this show?', 'Yes, restore it!');
 
           await waitFor(() => expect(leaving.isConnected).toBe(false));
-          expect(within(staying).getAllByRole('link', { name: next }).at(0))
-            .toHaveFocus();
+          expect(within(staying).getAllByRole('link', { name: next }).at(0)).toHaveFocus();
 
           serveDropped({
             dropped: [restored === 'Silo' ? DEVS_DROPPED : SILO_DROPPED],
@@ -1213,8 +1118,7 @@ describe('section: ProgressPage', () => {
           await write.requested;
           write.release();
           await waitFor(() => expect(rowTitles(container)).toEqual([next]));
-          expect(within(staying).getAllByRole('link', { name: next }).at(0))
-            .toHaveFocus();
+          expect(within(staying).getAllByRole('link', { name: next }).at(0)).toHaveFocus();
         },
       );
     });
@@ -1245,8 +1149,7 @@ describe('section: ProgressPage', () => {
         await userEvent.keyboard('{Enter}');
 
         await waitFor(() => expect(silo.isConnected).toBe(false));
-        expect(within(devs).getAllByRole('link', { name: 'Devs' }).at(0))
-          .toHaveFocus();
+        expect(within(devs).getAllByRole('link', { name: 'Devs' }).at(0)).toHaveFocus();
       },
     );
 
@@ -1259,13 +1162,9 @@ describe('section: ProgressPage', () => {
       const [first, second] = rows(container);
       const silo = assertDefined(first);
       const devs = assertDefined(second);
+      await userEvent.click(within(silo).getByRole('button', { name: 'Seasons' }));
       await userEvent.click(
-        within(silo).getByRole('button', { name: 'Seasons' }),
-      );
-      await userEvent.click(
-        await waitForEnabled(
-          await within(silo).findByRole('button', { name: 'Season 1 actions' }),
-        ),
+        await waitForEnabled(await within(silo).findByRole('button', { name: 'Season 1 actions' })),
       );
       await userEvent.click(
         await screen.findByRole('menuitem', {
@@ -1278,15 +1177,18 @@ describe('section: ProgressPage', () => {
 
       await waitFor(() => expect(silo.isConnected).toBe(false));
       expect(bodies).toHaveLength(1);
-      expect(within(devs).getAllByRole('link', { name: 'Devs' }).at(0))
-        .toHaveFocus();
+      expect(within(devs).getAllByRole('link', { name: 'Devs' }).at(0)).toHaveFocus();
     });
   });
 
   describe('a row that stays', () => {
-    const watchNextOnSilo = async (
-      { search = '', emulate }: { search?: string; emulate: () => void },
-    ) => {
+    const watchNextOnSilo = async ({
+      search = '',
+      emulate,
+    }: {
+      search?: string;
+      emulate: () => void;
+    }) => {
       serveRows([siloWatchedTo(4), DEVS_ROW]);
       const { container } = await renderPage({ search });
       await waitFor(() => expect(rows(container)).not.toHaveLength(0));
@@ -1326,28 +1228,28 @@ describe('section: ProgressPage', () => {
 
   // The global IntersectionObserver mock reports every row in view.
   describe("the rows' own reads", () => {
-    const FULL_PAGE_OF_OTHERS = Array.from(
-      { length: PROGRESS_PAGE_SIZE - 1 },
-      (_, index) => devsNumbered(index),
+    const FULL_PAGE_OF_OTHERS = Array.from({ length: PROGRESS_PAGE_SIZE - 1 }, (_, index) =>
+      devsNumbered(index),
     );
 
     it("should read no row's show progress for a full page of shows that hide no season, on load or after a watch", async () => {
       serveRows([siloWatchedTo(4), ...FULL_PAGE_OF_OTHERS]);
 
-      const requests = await captureRequests(async () => {
-        const { container, waitForLateRequests } = await renderPage();
-        await waitFor(() =>
-          expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE)
-        );
-        const silo = assertDefined(rows(container).at(0));
-        const watch = await settledButton('Mark "Episode 5" as watched', silo);
+      const requests = await captureRequests(
+        async () => {
+          const { container, waitForLateRequests } = await renderPage();
+          await waitFor(() => expect(rows(container)).toHaveLength(PROGRESS_PAGE_SIZE));
+          const silo = assertDefined(rows(container).at(0));
+          const watch = await settledButton('Mark "Episode 5" as watched', silo);
 
-        serveRows([siloWatchedTo(5), ...FULL_PAGE_OF_OTHERS]);
-        await userEvent.click(watch);
+          serveRows([siloWatchedTo(5), ...FULL_PAGE_OF_OTHERS]);
+          await userEvent.click(watch);
 
-        await settledButton('Mark "Episode 6" as watched', silo);
-        await waitForLateRequests();
-      }, { pathIncludes: '/shows/' });
+          await settledButton('Mark "Episode 6" as watched', silo);
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/shows/' },
+      );
 
       expect(requests).toEqual([]);
     });
@@ -1356,11 +1258,14 @@ describe('section: ProgressPage', () => {
       serveSiloHidingSeasonTwo();
       serveRows([SILO_ROW, DEVS_ROW]);
 
-      const requests = await captureRequests(async () => {
-        const { container, waitForLateRequests } = await renderPage();
-        await waitFor(() => expect(rows(container)).toHaveLength(2));
-        await waitForLateRequests();
-      }, { pathIncludes: '/shows/' });
+      const requests = await captureRequests(
+        async () => {
+          const { container, waitForLateRequests } = await renderPage();
+          await waitFor(() => expect(rows(container)).toHaveLength(2));
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/shows/' },
+      );
 
       expect(requests).toEqual(['GET /shows/silo/progress/watched']);
     });

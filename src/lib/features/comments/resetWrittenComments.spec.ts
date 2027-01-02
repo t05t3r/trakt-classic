@@ -9,19 +9,12 @@ const COMMENT = mediaComment({ id: 1 });
 const EDIT = { ...COMMENT, comment: 'Again.' };
 
 const readWritten = async () => {
-  const overTitle = await firstValueFrom(
-    writtenComments.overTitle$(HERETIC_ADDRESS),
-  );
+  const overTitle = await firstValueFrom(writtenComments.overTitle$(HERETIC_ADDRESS));
   const overReplies = await firstValueFrom(writtenComments.overReplies$(1));
   const latestOf = await firstValueFrom(writtenComments.latestOf$);
   const isEditSending = await firstValueFrom(writtenComments.isEditSending$);
 
-  return [
-    overTitle(0).first,
-    overReplies(0).last,
-    latestOf(COMMENT),
-    isEditSending(1),
-  ];
+  return [overTitle(0).first, overReplies(0).last, latestOf(COMMENT), isEditSending(1)];
 };
 
 describe('resetWrittenComments', () => {

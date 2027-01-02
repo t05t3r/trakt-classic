@@ -46,9 +46,13 @@ function toTrendingLine(lines: TypeLines, meta: PageMeta | undefined): string {
   });
 }
 
-export function toDiscoverDescription(
-  { view, meta }: { view: DiscoverView; meta?: PageMeta },
-): string {
+export function toDiscoverDescription({
+  view,
+  meta,
+}: {
+  view: DiscoverView;
+  meta?: PageMeta;
+}): string {
   const lines = TYPE_LINES[view.type];
 
   switch (view.kind) {

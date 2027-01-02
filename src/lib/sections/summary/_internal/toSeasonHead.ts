@@ -16,9 +16,7 @@ type SeasonHeadParams = {
   season: Season;
 };
 
-export function toSeasonHead(
-  { slug, number, show, season }: SeasonHeadParams,
-): SummaryHead {
+export function toSeasonHead({ slug, number, show, season }: SeasonHeadParams): SummaryHead {
   const showHref = UrlBuilder.show(slug);
 
   return {

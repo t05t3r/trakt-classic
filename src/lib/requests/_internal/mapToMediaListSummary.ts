@@ -28,9 +28,7 @@ export const ListSummaryFieldsSchema = z.object({
 
 export type ListSummaryFields = z.infer<typeof ListSummaryFieldsSchema>;
 
-export function mapToMediaListSummary(
-  listResponse: ListSummaryFields,
-): MediaListSummary {
+export function mapToMediaListSummary(listResponse: ListSummaryFields): MediaListSummary {
   return {
     id: listResponse.ids.trakt,
     key: `list-${listResponse.ids.trakt}`,
@@ -44,8 +42,9 @@ export function mapToMediaListSummary(
     updatedAt: new Date(listResponse.updated_at),
     sortHow: toSortDirection(listResponse.sort_how),
     sortBy: listResponse.sort_by,
-    posters: (listResponse.images?.posters ?? [])
-      .map((poster) => mapToPoster({ poster: [poster] })),
+    posters: (listResponse.images?.posters ?? []).map((poster) =>
+      mapToPoster({ poster: [poster] }),
+    ),
     type: parsedOr({
       schema: ListTypeSchema,
       value: listResponse.type,

@@ -4,8 +4,7 @@
   import BackdropImage from './_internal/BackdropImage.svelte';
   import type { BackdropPosition } from './_internal/BackdropPosition.ts';
 
-  const { src, position }: { src: ImageUrl | Nil; position: BackdropPosition } =
-    $props();
+  const { src, position }: { src: ImageUrl | Nil; position: BackdropPosition } = $props();
 </script>
 
 {#if src && !isPlaceholder(src)}

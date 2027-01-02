@@ -18,17 +18,12 @@ export type WatchlistType = ListTypeSegment<'watchlist'>;
 type WatchlistParams = TypedSortedParams<WatchlistType> & ApiParams;
 
 const watchlistRequest = ({ fetch, ...params }: WatchlistParams) =>
-  api({ fetch })
-    .users
-    .watchlist
-    .typedSorted(toTypedSortedArgs({ id: 'me' }, params));
+  api({ fetch }).users.watchlist.typedSorted(toTypedSortedArgs({ id: 'me' }, params));
 
 export const watchlistQuery = defineInfiniteQuery({
   key: 'watchlist',
   invalidations: WATCHLIST_INVALIDATIONS,
-  dependencies: (
-    params: WatchlistParams,
-  ) => [
+  dependencies: (params: WatchlistParams) => [
     params.type,
     params.sortBy,
     params.sortHow,

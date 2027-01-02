@@ -37,8 +37,10 @@ describe('component: ListRow', () => {
   it('should link the name to the list', () => {
     renderRow({ href: OFFICIAL_LIST_PAGE_PATH });
 
-    expect(screen.getByRole('link', { name: 'Top Gun Collection' }))
-      .toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
+    expect(screen.getByRole('link', { name: 'Top Gun Collection' })).toHaveAttribute(
+      'href',
+      OFFICIAL_LIST_PAGE_PATH,
+    );
   });
 
   it('should link the poster fan to the list, out of the tab order', () => {
@@ -68,8 +70,7 @@ describe('component: ListRow', () => {
   it('should render the name plain without an href', () => {
     renderRow();
 
-    expect(screen.getByRole('heading', { name: 'Top Gun Collection' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Top Gun Collection' })).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
   });
 
@@ -78,20 +79,14 @@ describe('component: ListRow', () => {
 
     const owner = assertDefined(container.querySelector('.owner'));
 
-    expect(
-      follows(
-        screen.getByRole('heading', { name: 'Top Gun Collection' }),
-        owner,
-      ),
-    ).toBe(true);
+    expect(follows(screen.getByRole('heading', { name: 'Top Gun Collection' }), owner)).toBe(true);
     expect(follows(owner, screen.getByText('Every Top Gun film.'))).toBe(true);
   });
 
   it('should show the description, clamped', () => {
     renderRow({ description: 'Every Top Gun film.' });
 
-    expect(screen.getByText('Every Top Gun film.').closest('.is-clamped'))
-      .toBeInTheDocument();
+    expect(screen.getByText('Every Top Gun film.').closest('.is-clamped')).toBeInTheDocument();
   });
 
   it('should render no description box for an empty description', () => {
@@ -109,8 +104,7 @@ describe('component: ListRow', () => {
   it('should clamp the description to the space the row leaves it', () => {
     const { container } = renderRow();
 
-    expect(container.querySelector('.trakt-clamped-text'))
-      .toHaveAttribute('data-fit', 'container');
+    expect(container.querySelector('.trakt-clamped-text')).toHaveAttribute('data-fit', 'container');
   });
 
   it('should show the tags after the name', () => {
@@ -122,8 +116,7 @@ describe('component: ListRow', () => {
 
     const name = screen.getByRole('heading', { name: 'Top Gun Collection' });
 
-    expect(follows(name, assertDefined(container.querySelector('.tag'))))
-      .toBe(true);
+    expect(follows(name, assertDefined(container.querySelector('.tag')))).toBe(true);
   });
 
   it('should show the stats under the description', () => {
@@ -153,9 +146,7 @@ describe('component: ListRow', () => {
     const RANK = 4;
 
     const rankBadge = (container: HTMLElement) => {
-      const badge = assertDefined(
-        container.querySelector<HTMLElement>('.trakt-rank-badge'),
-      );
+      const badge = assertDefined(container.querySelector<HTMLElement>('.trakt-rank-badge'));
       expect(badge.textContent?.trim()).toBe(String(RANK));
       return badge;
     };
@@ -167,9 +158,7 @@ describe('component: ListRow', () => {
       });
 
       const badge = rankBadge(container);
-      const fanLink = assertDefined(
-        container.querySelector('img.fan')?.closest('a'),
-      );
+      const fanLink = assertDefined(container.querySelector('img.fan')?.closest('a'));
 
       expect(fanLink).not.toContainElement(badge);
       expect(follows(badge, fanLink)).toBe(true);
@@ -178,12 +167,9 @@ describe('component: ListRow', () => {
     it('should set the rank before a plain fan', () => {
       const { container } = renderRow({ rank: RANK });
 
-      expect(
-        follows(
-          rankBadge(container),
-          assertDefined(container.querySelector('img.fan')),
-        ),
-      ).toBe(true);
+      expect(follows(rankBadge(container), assertDefined(container.querySelector('img.fan')))).toBe(
+        true,
+      );
     });
 
     it('should leave out the rank slot by default', () => {

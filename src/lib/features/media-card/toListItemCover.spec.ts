@@ -11,10 +11,8 @@ const EPISODE = itemOfType('episode');
 
 const MOVIE_FANART = '/img/movies/000/259/852/fanarts/full/e09daea46f.jpg.webp';
 const SHOW_FANART = '/img/shows/000/155/534/fanarts/full/d5270246b5.jpg.webp';
-const SEASON_SHOW_FANART =
-  '/img/shows/000/180/770/fanarts/full/b36cbd9e8a.jpg.webp';
-const EPISODE_SHOW_FANART =
-  '/img/shows/000/154/574/fanarts/full/13204ef9dd.jpg.webp';
+const SEASON_SHOW_FANART = '/img/shows/000/180/770/fanarts/full/b36cbd9e8a.jpg.webp';
+const EPISODE_SHOW_FANART = '/img/shows/000/154/574/fanarts/full/13204ef9dd.jpg.webp';
 
 const COVERS: ReadonlyArray<{
   name: string;
@@ -48,10 +46,7 @@ const COVERS: ReadonlyArray<{
 ];
 
 describe('util: toListItemCover', () => {
-  it.each(COVERS)(
-    "should give $name its movie's fanart, or else its show's",
-    ({ item, cover }) => {
-      expect(toListItemCover(item)).toBe(cover);
-    },
-  );
+  it.each(COVERS)("should give $name its movie's fanart, or else its show's", ({ item, cover }) => {
+    expect(toListItemCover(item)).toBe(cover);
+  });
 });

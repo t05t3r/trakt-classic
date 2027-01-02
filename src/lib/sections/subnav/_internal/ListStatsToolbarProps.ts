@@ -5,9 +5,8 @@ import type { CountedReading } from '#lib/features/paging/toKnownItemCount.ts';
 import type { WatchedCount } from '#lib/models/WatchedCount.ts';
 import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
 
-export type ListStatsReading =
-  & CountedReading
-  & Readonly<{
+export type ListStatsReading = CountedReading &
+  Readonly<{
     // The total runtime of the loaded items.
     minutes: number | undefined;
     // The whole List's runtime, or what a term or a Hide leaves of it; shown over `minutes`.

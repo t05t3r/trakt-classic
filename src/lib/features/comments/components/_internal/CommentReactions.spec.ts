@@ -44,8 +44,7 @@ const reactionGroup = () =>
     document.querySelector<HTMLElement>('.trakt-reaction-group'),
     'The comment has no reaction group.',
   );
-const part = (name: string) =>
-  within(reactionGroup()).getByRole('button', { name });
+const part = (name: string) => within(reactionGroup()).getByRole('button', { name });
 const drawnNames = () =>
   buttonNames(
     assertDefined(
@@ -56,14 +55,9 @@ const drawnNames = () =>
 const reactButton = () => screen.getByRole('button', { name: /React$|^Your/ });
 const panel = (name: string) => screen.queryByRole('dialog', { name });
 
-async function renderReactions(
-  comment: MediaComment = COMMENT,
-  row?: HTMLElement,
-) {
+async function renderReactions(comment: MediaComment = COMMENT, row?: HTMLElement) {
   const result = renderComponent(CommentReactions, { props: { comment, row } });
-  await waitFor(() =>
-    expect(reactButton()).not.toHaveAttribute('aria-disabled')
-  );
+  await waitFor(() => expect(reactButton()).not.toHaveAttribute('aria-disabled'));
   return result;
 }
 
@@ -92,19 +86,17 @@ describe('component: CommentReactions', () => {
       expect(opened.getByText('Add a reaction')).toBeInTheDocument();
       expect(
         opened.getByText('One reaction per comment; pick another to switch.'),
-      )
-        .toBeInTheDocument();
-      expect(opened.getAllByRole('button').map((each) => each.ariaLabel))
-        .toEqual([
-          'Close',
-          'Like',
-          'Dislike',
-          'Love',
-          'Laugh',
-          'Shocked',
-          'Bravo',
-          'Spoiler',
-        ]);
+      ).toBeInTheDocument();
+      expect(opened.getAllByRole('button').map((each) => each.ariaLabel)).toEqual([
+        'Close',
+        'Like',
+        'Dislike',
+        'Love',
+        'Laugh',
+        'Shocked',
+        'Bravo',
+        'Spoiler',
+      ]);
     });
 
     it("should draw the viewer's own kind in its place, light it and say so in its name", async () => {
@@ -124,8 +116,7 @@ describe('component: CommentReactions', () => {
       const opened = await openPanel('Your reaction: Love', 'React');
 
       expect(
-        opened.getAllByRole('button', { pressed: true })
-          .map((each) => each.ariaLabel),
+        opened.getAllByRole('button', { pressed: true }).map((each) => each.ariaLabel),
       ).toEqual(['Love']);
     });
 
@@ -135,7 +126,10 @@ describe('component: CommentReactions', () => {
 
       await userEvent.click(opened.getByRole('button', { name: 'Close' }));
 
-      await expectClosedOn(() => panel('React'), () => button('React'));
+      await expectClosedOn(
+        () => panel('React'),
+        () => button('React'),
+      );
     });
 
     it('should react with a pick, close the panel and keep the focus, busy until the answer', async () => {
@@ -151,16 +145,13 @@ describe('component: CommentReactions', () => {
         () => panel('React'),
         () => button('Your reaction: Laugh'),
       );
-      expect(button('Your reaction: Laugh'))
-        .toHaveAttribute('aria-busy', 'true');
+      expect(button('Your reaction: Laugh')).toHaveAttribute('aria-busy', 'true');
       expect(part('Laugh, 1')).toHaveAttribute('aria-pressed', 'true');
       // The panel's own button left with it, so no part is busy for it.
       expect(part('Laugh, 1')).not.toHaveAttribute('aria-busy');
 
       write.release();
-      await waitFor(() =>
-        expect(button('Your reaction: Laugh')).not.toHaveAttribute('aria-busy')
-      );
+      await waitFor(() => expect(button('Your reaction: Laugh')).not.toHaveAttribute('aria-busy'));
     });
   });
 
@@ -168,24 +159,19 @@ describe('component: CommentReactions', () => {
     it('should hold a part for each kind that has a count, most first, then "more"', async () => {
       await renderReactions();
 
-      expect(drawnNames())
-        .toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
+      expect(drawnNames()).toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
     });
 
     it('should show the name of "more" in a tooltip', async () => {
       await renderReactions();
 
-      expect(await hoverTooltipLines(button('All reactions')))
-        .toEqual(['All reactions']);
+      expect(await hoverTooltipLines(button('All reactions'))).toEqual(['All reactions']);
     });
 
     it('should keep equal counts in the order Trakt lists the kinds', async () => {
-      await renderReactions(
-        mediaComment({ id: 1, reactions: { bravo: 3, like: 3, laugh: 4 } }),
-      );
+      await renderReactions(mediaComment({ id: 1, reactions: { bravo: 3, like: 3, laugh: 4 } }));
 
-      expect(drawnNames())
-        .toEqual(['React', 'Laugh, 4', 'Like, 3', 'Bravo, 3', 'All reactions']);
+      expect(drawnNames()).toEqual(['React', 'Laugh, 4', 'Like, 3', 'Bravo, 3', 'All reactions']);
     });
 
     it('should not show on a comment with no reactions', async () => {
@@ -214,32 +200,22 @@ describe('component: CommentReactions', () => {
     });
 
     it('should react with a press on a part, busy with the React button, and move no part', async () => {
-      await renderReactions(
-        mediaComment({ id: 1, reactions: { love: 5, like: 5 } }),
-      );
+      await renderReactions(mediaComment({ id: 1, reactions: { love: 5, like: 5 } }));
       const write = holdReaction();
 
       await userEvent.click(part('Love, 5'));
       await write.requested;
 
-      expect(drawnNames()).toEqual([
-        'Your reaction: Love',
-        'Like, 5',
-        'Love, 6',
-        'All reactions',
-      ]);
+      expect(drawnNames()).toEqual(['Your reaction: Love', 'Like, 5', 'Love, 6', 'All reactions']);
       expect(part('Love, 6')).toHaveAttribute('aria-pressed', 'true');
       expect(part('Love, 6')).toHaveAttribute('aria-busy', 'true');
       expect(part('Love, 6')).toHaveFocus();
       expect(part('Like, 5')).toHaveAttribute('aria-pressed', 'false');
       expect(part('Like, 5')).not.toHaveAttribute('aria-busy');
-      expect(button('Your reaction: Love'))
-        .toHaveAttribute('aria-busy', 'true');
+      expect(button('Your reaction: Love')).toHaveAttribute('aria-busy', 'true');
 
       write.release();
-      await waitFor(() =>
-        expect(part('Love, 6')).not.toHaveAttribute('aria-busy')
-      );
+      await waitFor(() => expect(part('Love, 6')).not.toHaveAttribute('aria-busy'));
     });
 
     it('should refuse a second press while one is pending, and leave the first part busy', async () => {
@@ -273,20 +249,12 @@ describe('component: CommentReactions', () => {
 
     it('should go back to what it was on a failure, and say so', async () => {
       await renderReactions();
-      server.use(
-        http.post(
-          COMMENT_REACTION_URL,
-          () => new HttpResponse(null, { status: 500 }),
-        ),
-      );
+      server.use(http.post(COMMENT_REACTION_URL, () => new HttpResponse(null, { status: 500 })));
 
       await userEvent.click(part('Love, 5'));
 
-      await waitFor(async () =>
-        expect(await toastMessages()).toEqual([FAILED_WRITE_TOAST])
-      );
-      expect(drawnNames())
-        .toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
+      await waitFor(async () => expect(await toastMessages()).toEqual([FAILED_WRITE_TOAST]));
+      expect(drawnNames()).toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
       expect(part('Love, 5')).toHaveAttribute('aria-pressed', 'false');
     });
   });
@@ -302,19 +270,19 @@ describe('component: CommentReactions', () => {
       expect(
         opened.getByText('Pick one to react, or yours again to take it back.'),
       ).toBeInTheDocument();
-      expect(opened.getAllByRole('button').map((each) => each.ariaLabel))
-        .toEqual([
-          'Close',
-          'Love, 5, your reaction',
-          'Like, 2',
-          'Dislike, 0',
-          'Laugh, 0',
-          'Shocked, 0',
-          'Bravo, 0',
-          'Spoiler, 0',
-        ]);
-      expect(opened.getByRole('button', { pressed: true }))
-        .toHaveAccessibleName('Love, 5, your reaction');
+      expect(opened.getAllByRole('button').map((each) => each.ariaLabel)).toEqual([
+        'Close',
+        'Love, 5, your reaction',
+        'Like, 2',
+        'Dislike, 0',
+        'Laugh, 0',
+        'Shocked, 0',
+        'Bravo, 0',
+        'Spoiler, 0',
+      ]);
+      expect(opened.getByRole('button', { pressed: true })).toHaveAccessibleName(
+        'Love, 5, your reaction',
+      );
     });
 
     it('should name a sum of one in the singular', async () => {
@@ -327,13 +295,12 @@ describe('component: CommentReactions', () => {
 
     // The fill's length is CSS that reads this share.
     it("should give each row's bar its share of the sum", async () => {
-      await renderReactions(
-        mediaComment({ id: 1, reactions: { like: 3, love: 1 } }),
-      );
+      await renderReactions(mediaComment({ id: 1, reactions: { like: 3, love: 1 } }));
 
       const opened = await openAll();
       const shareOf = (name: string) =>
-        opened.getByRole('button', { name })
+        opened
+          .getByRole('button', { name })
           .querySelector<HTMLElement>('.reaction-bar')
           ?.style.getPropertyValue('--reaction-share');
 
@@ -347,14 +314,15 @@ describe('component: CommentReactions', () => {
       const none = opened.getByRole('button', { name: 'Bravo, 0' });
 
       expect(none).toHaveClass('is-none');
-      expect(opened.getByRole('button', { name: 'Like, 2' }))
-        .not.toHaveClass('is-none');
+      expect(opened.getByRole('button', { name: 'Like, 2' })).not.toHaveClass('is-none');
       serveOwnReactions([{ id: 1, type: 'bravo' }]);
 
       await userEvent.click(none);
 
-      expect(await screen.findByRole('button', { name: 'Bravo, 1' }))
-        .toHaveAttribute('aria-pressed', 'true');
+      expect(await screen.findByRole('button', { name: 'Bravo, 1' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
     });
 
     it('should close on a pick and give the focus back to "more"', async () => {
@@ -398,24 +366,22 @@ describe('component: CommentReactions', () => {
       placeElement(button('All reactions'), { left: 215, width: 30 });
     };
 
-    it.each(
-      [
-        { opener: 'React', name: 'React', layout: 'desktop', left: 20 },
-        {
-          opener: 'All reactions',
-          name: 'Reactions',
-          layout: 'desktop',
-          left: 115,
-        },
-        { opener: 'React', name: 'React', layout: 'phone', left: 155 },
-        {
-          opener: 'All reactions',
-          name: 'Reactions',
-          layout: 'phone',
-          left: 155,
-        },
-      ] as const,
-    )(
+    it.each([
+      { opener: 'React', name: 'React', layout: 'desktop', left: 20 },
+      {
+        opener: 'All reactions',
+        name: 'Reactions',
+        layout: 'desktop',
+        left: 115,
+      },
+      { opener: 'React', name: 'React', layout: 'phone', left: 155 },
+      {
+        opener: 'All reactions',
+        name: 'Reactions',
+        layout: 'phone',
+        left: 155,
+      },
+    ] as const)(
       'should start $name where its button or its group does, and end it with the row on a phone, here at $left on a $layout',
       async ({ opener, name, layout, left }) => {
         setLayout(layout);
@@ -434,8 +400,7 @@ describe('component: CommentReactions', () => {
       await openReact();
 
       expect(
-        screen.getByRole('dialog', { name: 'React' })
-          .style.getPropertyValue('--popover-width'),
+        screen.getByRole('dialog', { name: 'React' }).style.getPropertyValue('--popover-width'),
       ).toBe('var(--reaction-panel-width)');
     });
   });
@@ -451,22 +416,18 @@ describe('component: CommentReactions', () => {
       await userEvent.click(part('Like, 1'));
 
       await waitFor(() => expect(button('React')).toHaveFocus());
-      expect(screen.queryByRole('button', { name: 'All reactions' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: 'All reactions' })).toBeNull();
     });
 
     it("should go to the React button from the viewer's own part, others staying", async () => {
       serveOwnReactions([OWN_LIKE]);
-      await renderReactions(
-        mediaComment({ id: 1, reactions: { like: 1, love: 5 } }),
-      );
+      await renderReactions(mediaComment({ id: 1, reactions: { like: 1, love: 5 } }));
       serveOwnReactions([]);
 
       await userEvent.click(part('Like, 1'));
 
       await waitFor(() => expect(button('React')).toHaveFocus());
-      expect(drawnNames())
-        .toEqual(['React', 'Love, 5', 'All reactions']);
+      expect(drawnNames()).toEqual(['React', 'Love, 5', 'All reactions']);
     });
 
     it('should go to the React button from the Reactions panel, whose "more" left', async () => {
@@ -475,15 +436,15 @@ describe('component: CommentReactions', () => {
       const opened = await openAll();
       serveOwnReactions([]);
 
-      await userEvent.click(
-        opened.getByRole('button', { name: 'Like, 1, your reaction' }),
-      );
+      await userEvent.click(opened.getByRole('button', { name: 'Like, 1, your reaction' }));
 
       await waitFor(() =>
-        expect(screen.queryByRole('button', { name: 'All reactions' }))
-          .toBeNull()
+        expect(screen.queryByRole('button', { name: 'All reactions' })).toBeNull(),
       );
-      await expectClosedOn(() => panel('Reactions'), () => button('React'));
+      await expectClosedOn(
+        () => panel('Reactions'),
+        () => button('React'),
+      );
     });
 
     it('should go to the React button once a failure takes a new part back', async () => {
@@ -523,17 +484,16 @@ describe('component: CommentReactions', () => {
         expect(control.className).toMatch(/is-blocked|is-inert/);
         expect(control).toHaveFocus();
       }
-      expect(drawnNames())
-        .toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
+      expect(drawnNames()).toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
       expect(screen.queryByRole('dialog')).toBeNull();
 
       read.release();
       await waitFor(() =>
         expect(
-          within(container).getAllByRole('button').map((control) =>
-            control.ariaDisabled
-          ),
-        ).toEqual([null, null, null, null])
+          within(container)
+            .getAllByRole('button')
+            .map((control) => control.ariaDisabled),
+        ).toEqual([null, null, null, null]),
       );
       expect(writes).toEqual([]);
     });
@@ -552,7 +512,10 @@ describe('component: CommentReactions', () => {
       await read.requested;
       read.release();
 
-      await expectClosedOn(() => panel('React'), () => button('React'));
+      await expectClosedOn(
+        () => panel('React'),
+        () => button('React'),
+      );
       expect(writes).toEqual([]);
     });
   });

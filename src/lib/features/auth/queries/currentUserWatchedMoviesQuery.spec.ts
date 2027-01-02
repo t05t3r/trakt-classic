@@ -14,15 +14,18 @@ import { currentUserWatchedMoviesQuery } from './currentUserWatchedMoviesQuery.t
 const MOVIE_COUNT = Object.keys(WatchedMoviesResponseMock).length;
 
 function readAllPages(limit: number) {
-  return captureRequests(async () => {
-    const { snapshot, waitForLateRequests } = await renderSnapshot(
-      currentUserWatchedMoviesQuery({ limit }),
-      (entries) => entries,
-    );
+  return captureRequests(
+    async () => {
+      const { snapshot, waitForLateRequests } = await renderSnapshot(
+        currentUserWatchedMoviesQuery({ limit }),
+        (entries) => entries,
+      );
 
-    await readKnown(snapshot);
-    await waitForLateRequests();
-  }, { pathIncludes: '/watched/movies' });
+      await readKnown(snapshot);
+      await waitForLateRequests();
+    },
+    { pathIncludes: '/watched/movies' },
+  );
 }
 
 describe('currentUserWatchedMoviesQuery', () => {
@@ -31,8 +34,7 @@ describe('currentUserWatchedMoviesQuery', () => {
 
     await readFetchedEntries(currentUserWatchedMoviesQuery());
 
-    expect(searches.map((search) => search.get('limit')))
-      .to.deep.equal([String(MAX_PAGE_LIMIT)]);
+    expect(searches.map((search) => search.get('limit'))).to.deep.equal([String(MAX_PAGE_LIMIT)]);
   });
 
   it('should query for watched movies', async () => {
@@ -45,10 +47,7 @@ describe('currentUserWatchedMoviesQuery', () => {
   it('should read on past a page shorter than its limit until an empty one', async () => {
     serveHeaderlessPages({
       url: WATCHED_MOVIES_URL,
-      pages: [
-        WatchedMoviesResponseMock,
-        { '603': ['2024-12-21T20:00:00.000Z'] },
-      ],
+      pages: [WatchedMoviesResponseMock, { '603': ['2024-12-21T20:00:00.000Z'] }],
     });
 
     const requests = await readAllPages(MOVIE_COUNT + 1);

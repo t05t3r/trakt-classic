@@ -10,9 +10,11 @@ type CreateRenderBoundParams<P, S> = {
 };
 
 // A bound surface keeps the snapshot query active, so a write refetches it.
-export function createRenderBound<P, S>(
-  { store, flag, snapshot }: CreateRenderBoundParams<P, S>,
-): (target: P) => Promise<S> {
+export function createRenderBound<P, S>({
+  store,
+  flag,
+  snapshot,
+}: CreateRenderBoundParams<P, S>): (target: P) => Promise<S> {
   // Registers the unsubscribe first, so a call outside a test throws before it renders.
   return async (target) => {
     const subscriptions = new Subscription();

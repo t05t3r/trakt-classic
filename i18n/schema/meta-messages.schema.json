@@ -76,13 +76,7 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "string",
-                            "number",
-                            "date",
-                            "time",
-                            "currency"
-                          ],
+                          "enum": ["string", "number", "date", "time", "currency"],
                           "description": "Variable type"
                         },
                         "description": {

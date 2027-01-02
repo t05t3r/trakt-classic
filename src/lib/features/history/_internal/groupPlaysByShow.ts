@@ -11,9 +11,7 @@ export type ShowPlays = Readonly<{
 }>;
 
 // The API answers newest first, so a show's first Play is its latest.
-export function groupPlaysByShow(
-  plays: ReadonlyArray<EpisodeActivityHistory>,
-): ShowPlays[] {
+export function groupPlaysByShow(plays: ReadonlyArray<EpisodeActivityHistory>): ShowPlays[] {
   return dedupe(({ show }) => show.id, plays).map(({ show, watchedAt }) => ({
     type: 'show',
     key: show.key,

@@ -44,8 +44,7 @@ describe('component: NeighbourLinks', () => {
         },
       });
 
-      expect(await hoverTooltipLines(screen.getByRole('link', { name })))
-        .toEqual([name]);
+      expect(await hoverTooltipLines(screen.getByRole('link', { name }))).toEqual([name]);
     },
   );
 

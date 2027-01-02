@@ -4,9 +4,9 @@ type CreateWarnOnceParams = {
   readonly windowMs: number;
 };
 
-export function createWarnOnce(
-  { windowMs }: CreateWarnOnceParams,
-): (key: string, message: string) => void {
+export function createWarnOnce({
+  windowMs,
+}: CreateWarnOnceParams): (key: string, message: string) => void {
   const { tryAccept } = createCooldown({ windowMs });
 
   return (key, message) => {

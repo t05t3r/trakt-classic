@@ -92,10 +92,7 @@ describe('util: bucketByWindowDay', () => {
     setTimeZone('Asia/Tokyo');
 
     const days = bucketByWindowDay({
-      items: [
-        play(1, '2026-07-09T14:00:00.000Z'),
-        play(2, '2026-07-09T16:00:00.000Z'),
-      ],
+      items: [play(1, '2026-07-09T14:00:00.000Z'), play(2, '2026-07-09T16:00:00.000Z')],
       dayOf,
       start: new Date('2026-07-09T20:00:00.000Z'),
       days: 2,

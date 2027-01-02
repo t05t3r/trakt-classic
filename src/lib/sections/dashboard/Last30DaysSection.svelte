@@ -4,27 +4,17 @@
   import DailyMinutesChart from '#lib/components/stats/DailyMinutesChart.svelte';
   import GenreBars from '#lib/components/stats/GenreBars.svelte';
   import HumanizedMinutes from '#lib/components/stats/HumanizedMinutes.svelte';
-  import type {
-    Last30Days,
-    PlayCount,
-  } from '#lib/features/dashboard/models/Last30Days.ts';
+  import type { Last30Days, PlayCount } from '#lib/features/dashboard/models/Last30Days.ts';
   import { useLast30Days } from '#lib/features/dashboard/stores/useLast30Days.ts';
   import * as m from '#lib/features/i18n/messages.ts';
-  import {
-    type CountUnit,
-    countText,
-  } from '#lib/utils/formatting/number/countText.ts';
+  import { type CountUnit, countText } from '#lib/utils/formatting/number/countText.ts';
   import IconChartBar from '@tabler/icons-svelte/icons/chart-bar';
   import { toLast30DaysCharts } from './_internal/toLast30DaysCharts.ts';
 
   const last30Days = useLast30Days();
 
-  const status: SectionStatus<Last30Days> = $derived(
-    $last30Days,
-  );
-  const totals = $derived(
-    status.kind === 'ready' ? status.data.totals : undefined,
-  );
+  const status: SectionStatus<Last30Days> = $derived($last30Days);
+  const totals = $derived(status.kind === 'ready' ? status.data.totals : undefined);
 </script>
 
 {#snippet separator()}
@@ -32,9 +22,7 @@
 {/snippet}
 
 {#snippet total(count: PlayCount, unit: CountUnit)}
-  {const parts = $derived(
-    countText.withPlays({ count, unit, form: 'spelled' }),
-  )}
+  {const parts = $derived(countText.withPlays({ count, unit, form: 'spelled' }))}
   <span class="help-total">
     <b class="help-figure">{parts.figure}</b>
     {#if parts.plays}

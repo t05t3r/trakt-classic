@@ -7,9 +7,7 @@ describe('util: toCertificationText', () => {
   });
 
   it('should describe a hyphenated name', () => {
-    expect(toCertificationText('PG-13')).toBe(
-      'Parents Strongly Cautioned - Ages 13+ Recommended',
-    );
+    expect(toCertificationText('PG-13')).toBe('Parents Strongly Cautioned - Ages 13+ Recommended');
   });
 
   it.each(['Not Rated', 'pg-13', 'constructor'])(

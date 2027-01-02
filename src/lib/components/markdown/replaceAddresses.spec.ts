@@ -1,25 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { replaceAddresses } from './replaceAddresses.ts';
 
-const mark = (markdown: string) =>
-  replaceAddresses(markdown, (address) => `‹${address}›`);
+const mark = (markdown: string) => replaceAddresses(markdown, (address) => `‹${address}›`);
 
 describe('util: replaceAddresses', () => {
   it.each([
-    [
-      'see https://a.b/c, or (www.d.e).',
-      'see ‹https://a.b/c›, or (‹www.d.e›).',
-    ],
+    ['see https://a.b/c, or (www.d.e).', 'see ‹https://a.b/c›, or (‹www.d.e›).'],
     ['https://a.b/c https://a.b/c/d', '‹https://a.b/c› ‹https://a.b/c/d›'],
     [
       '> **https://a.b**\n>\n> - [spoiler]http://c.d[/spoiler]',
       '> **‹https://a.b›**\n>\n> - [spoiler]‹http://c.d›[/spoiler]',
     ],
     ['<https://a.b> c', '‹<https://a.b>› c'],
-    [
-      '[https://a.b](https://a.b) https://a.b',
-      '[https://a.b](https://a.b) ‹https://a.b›',
-    ],
+    ['[https://a.b](https://a.b) https://a.b', '[https://a.b](https://a.b) ‹https://a.b›'],
     [
       '[<https://a.b>](https://c.d) https://e.f <https://a.b>',
       '[<https://a.b>](https://c.d) ‹https://e.f› ‹<https://a.b>›',

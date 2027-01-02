@@ -25,9 +25,7 @@ describe('toKnownFigure', () => {
     expect(toKnownFigure(FAILED_STATUS, count)).toBeNull();
   });
 
-  it.each<
-    { status: NeverEmptyStatus<Stats>; figure: number | null | undefined }
-  >([
+  it.each<{ status: NeverEmptyStatus<Stats>; figure: number | null | undefined }>([
     { status: LOADING_STATUS, figure: undefined },
     { status: { kind: 'ready', data: { plays: 12 } }, figure: 12 },
     { status: FAILED_STATUS, figure: null },

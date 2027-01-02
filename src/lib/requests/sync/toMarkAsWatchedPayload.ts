@@ -24,19 +24,13 @@ type ShowsPayload = { shows: WatchedShowPayload[] };
 type SeasonsPayload = { seasons: WatchedPayload[] };
 type EpisodesPayload = { episodes: WatchedPayload[] };
 
-type MediaTypeMap =
-  | MoviesPayload
-  | ShowsPayload
-  | SeasonsPayload
-  | EpisodesPayload;
+type MediaTypeMap = MoviesPayload | ShowsPayload | SeasonsPayload | EpisodesPayload;
 
 export function toMarkAsWatchedPayload(
   target: ExtendedMediaStoreProps,
   watchedAt?: MarkAsWatchedAt,
 ): MediaTypeMap {
-  const watchedAtText = watchedAt instanceof Date
-    ? watchedAt.toISOString()
-    : watchedAt;
+  const watchedAtText = watchedAt instanceof Date ? watchedAt.toISOString() : watchedAt;
 
   if (target.type === 'show') {
     const shows = Array.isArray(target.media) ? target.media : [target.media];

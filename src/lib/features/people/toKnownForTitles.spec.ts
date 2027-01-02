@@ -18,9 +18,10 @@ function readTitles({ cast = [], crew = {}, own = 'acting', knownFor }: Scene) {
       shows: { cast: [], crew: {} },
       department: own,
     }),
-    knownFor: knownFor === undefined
-      ? [...cast, ...Object.values(crew).flat()].map(({ key }) => key)
-      : knownFor,
+    knownFor:
+      knownFor === undefined
+        ? [...cast, ...Object.values(crew).flat()].map(({ key }) => key)
+        : knownFor,
   });
 }
 
@@ -28,20 +29,18 @@ const roleIn = (scene: Scene) => readTitles(scene).map(({ role }) => role);
 
 describe('toKnownForTitles', () => {
   it('should give the six with the most votes, the most first', () => {
-    const cast = [30, 80, 10, 50, 70, 20, 60, 40].map((votes) =>
-      creditOf({ id: votes, votes })
-    );
+    const cast = [30, 80, 10, 50, 70, 20, 60, 40].map((votes) => creditOf({ id: votes, votes }));
 
-    expect(readTitles({ cast }).map(({ media }) => media.votes))
-      .toEqual([80, 70, 60, 50, 40, 30]);
+    expect(readTitles({ cast }).map(({ media }) => media.votes)).toEqual([80, 70, 60, 50, 40, 30]);
   });
 
   it('should give fewer than six as they are, without a title that has no credit or is not in known_for', () => {
     const [first, second] = [creditOf({ id: 1 }), creditOf({ id: 2 })];
 
     expect(
-      readTitles({ cast: [first, second], knownFor: [first.key, 'movie-404'] })
-        .map(({ key }) => key),
+      readTitles({ cast: [first, second], knownFor: [first.key, 'movie-404'] }).map(
+        ({ key }) => key,
+      ),
     ).toEqual([first.key]);
   });
 
@@ -61,29 +60,35 @@ describe('toKnownForTitles', () => {
   });
 
   it('should read the role in the own Department alone when it has the title', () => {
-    expect(roleIn({
-      own: 'directing',
-      cast: [creditOf({ characters: ['Raymond'] })],
-      crew: { directing: [creditOf({ jobs: ['Director'] })] },
-    })).toEqual(['Director']);
+    expect(
+      roleIn({
+        own: 'directing',
+        cast: [creditOf({ characters: ['Raymond'] })],
+        crew: { directing: [creditOf({ jobs: ['Director'] })] },
+      }),
+    ).toEqual(['Director']);
   });
 
   it("should name every character, then every job in the menu's order, on a title outside it", () => {
-    expect(roleIn({
-      own: 'editing',
-      cast: [creditOf({ characters: ['Raymond'] })],
-      crew: {
-        sound: [creditOf({ jobs: ['Foley'] })],
-        directing: [creditOf({ jobs: ['Director'] })],
-        editing: [creditOf({ id: 1, jobs: ['Editor'], votes: 0 })],
-      },
-    })).toEqual(['Raymond, Director, Foley', 'Editor']);
+    expect(
+      roleIn({
+        own: 'editing',
+        cast: [creditOf({ characters: ['Raymond'] })],
+        crew: {
+          sound: [creditOf({ jobs: ['Foley'] })],
+          directing: [creditOf({ jobs: ['Director'] })],
+          editing: [creditOf({ id: 1, jobs: ['Editor'], votes: 0 })],
+        },
+      }),
+    ).toEqual(['Raymond, Director, Foley', 'Editor']);
   });
 
   it('should give no role for a credit with none', () => {
-    expect(roleIn({
-      own: 'crew',
-      crew: { crew: [creditOf({ jobs: ['In Memory Of'] })] },
-    })).toEqual([undefined]);
+    expect(
+      roleIn({
+        own: 'crew',
+        crew: { crew: [creditOf({ jobs: ['In Memory Of'] })] },
+      }),
+    ).toEqual([undefined]);
   });
 });

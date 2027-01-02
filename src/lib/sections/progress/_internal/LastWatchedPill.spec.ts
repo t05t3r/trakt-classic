@@ -9,11 +9,10 @@ import type { LastWatchedPillProps } from './LastWatchedPillProps.ts';
 
 const LAST_EPISODE = assertDefined(DEVS_WATCHED_PROGRESS.lastEpisode);
 
-function renderPill(
-  { row = DEVS_WATCHED_PROGRESS, lastWatchedAt = row.lastWatchedAt }: Partial<
-    LastWatchedPillProps
-  > = {},
-) {
+function renderPill({
+  row = DEVS_WATCHED_PROGRESS,
+  lastWatchedAt = row.lastWatchedAt,
+}: Partial<LastWatchedPillProps> = {}) {
   render(LastWatchedPill, { props: { row, lastWatchedAt } });
 }
 
@@ -37,9 +36,7 @@ describe('component: LastWatchedPill', () => {
       },
     });
 
-    expect(pill()).toHaveTextContent(
-      /^Last watched 1x05 \(5\) "Episode 5" 10 hours ago$/,
-    );
+    expect(pill()).toHaveTextContent(/^Last watched 1x05 \(5\) "Episode 5" 10 hours ago$/);
   });
 
   it('should name an episode with no title by its number alone', () => {
@@ -58,9 +55,7 @@ describe('component: LastWatchedPill', () => {
     fixNow(TEN_HOURS_AFTER_DEVS_WATCH);
     renderPill();
 
-    expect(pill()).toHaveTextContent(
-      /^Last watched 1x05 "Episode 5" 10 hours ago$/,
-    );
+    expect(pill()).toHaveTextContent(/^Last watched 1x05 "Episode 5" 10 hours ago$/);
   });
 
   it('should draw nothing for a show never played', () => {

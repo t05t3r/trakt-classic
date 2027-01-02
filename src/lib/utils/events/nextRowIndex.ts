@@ -1,8 +1,6 @@
 type NextRowIndexParams = { key: string; index: number; count: number };
 
-export function nextRowIndex(
-  { key, index, count }: NextRowIndexParams,
-): number | undefined {
+export function nextRowIndex({ key, index, count }: NextRowIndexParams): number | undefined {
   if (count === 0) return undefined;
 
   switch (key) {

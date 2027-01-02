@@ -5,8 +5,9 @@ import { expect } from 'vitest';
 export async function expectSmallPhoneCorner(): Promise<void> {
   await waitFor(() =>
     expect(
-      screen.getAllByRole('img', { name: 'Your rating: 10' })
+      screen
+        .getAllByRole('img', { name: 'Your rating: 10' })
         .map((corner) => corner.getAttribute('data-size')),
-    ).toEqual(['sm', null])
+    ).toEqual(['sm', null]),
   );
 }

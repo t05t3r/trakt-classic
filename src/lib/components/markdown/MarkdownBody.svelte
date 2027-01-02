@@ -4,8 +4,7 @@
   import type { MarkdownBodyProps } from './MarkdownBodyProps.ts';
   import SpoilerReveal from './SpoilerReveal.svelte';
 
-  const { markdown, isRevealed = false, toOwnPath }: MarkdownBodyProps =
-    $props();
+  const { markdown, isRevealed = false, toOwnPath }: MarkdownBodyProps = $props();
 
   const nodes = $derived(toMarkdownNodes(markdown));
 
@@ -48,7 +47,9 @@
           href={node.href}
           target="_blank"
           rel="external nofollow noopener noreferrer"
-        >{@render renderNodes(node.children)}</a>
+        >
+          {@render renderNodes(node.children)}
+        </a>
       {/if}
     {:else if node.kind === 'spoiler'}
       <SpoilerReveal
@@ -78,9 +79,7 @@
   .trakt-markdown-body {
     // The fixed navbar's room and the focus ring's, where the browser scrolls up to the focus.
     :global(:focus) {
-      scroll-margin-block-start: calc(
-        var(--header-height) + var(--focus-ring-room)
-      );
+      scroll-margin-block-start: calc(var(--header-height) + var(--focus-ring-room));
     }
 
     .markdown-block {

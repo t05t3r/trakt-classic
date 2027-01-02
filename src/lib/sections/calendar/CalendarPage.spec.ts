@@ -42,15 +42,13 @@ type Week = CalendarPageProps['week'];
 
 const ONE_ITEM = '1 item airing between 6 November 2024 and 13 November 2024.';
 
-const countLine = () =>
-  screen.queryByRole('heading', { level: 2, name: / between / });
+const countLine = () => screen.queryByRole('heading', { level: 2, name: / between / });
 
 const separators = (container: HTMLElement) => [
   ...container.querySelectorAll('.trakt-date-separator'),
 ];
 
-const weekOf = (container: HTMLElement) =>
-  container.querySelector('.trakt-calendar-week');
+const weekOf = (container: HTMLElement) => container.querySelector('.trakt-calendar-week');
 
 function renderPage(week: Week = THIS_WEEK) {
   return renderComponent(CalendarPage, { props: { week } });
@@ -71,26 +69,19 @@ describe('section: CalendarPage', () => {
   });
 
   describe('count line', () => {
-    it.each(
+    it.each([
+      [THIS_WEEK, CalendarMoviesResponseMock, ONE_ITEM],
       [
-        [THIS_WEEK, CalendarMoviesResponseMock, ONE_ITEM],
-        [
-          { target: 'all', tab: 'movies', start: undefined },
-          [...CalendarMoviesResponseMock, MATRIX_ROW],
-          '2 movies premiering between 6 November 2024 and 13 November 2024.',
-        ],
-      ] as const,
-    )('should count %j as its tab does, the figure in bold', async (
-      week,
-      rows,
-      line,
-    ) => {
+        { target: 'all', tab: 'movies', start: undefined },
+        [...CalendarMoviesResponseMock, MATRIX_ROW],
+        '2 movies premiering between 6 November 2024 and 13 November 2024.',
+      ],
+    ] as const)('should count %j as its tab does, the figure in bold', async (week, rows, line) => {
       serveCalendarRows(rows, week.tab);
       renderPage(week);
 
       await waitFor(() => expect(countLine()).toHaveTextContent(line));
-      const figure = within(assertDefined(countLine()))
-        .getByText(/^\d+$/);
+      const figure = within(assertDefined(countLine())).getByText(/^\d+$/);
       expect(figure.tagName).toBe('B');
     });
 
@@ -102,9 +93,7 @@ describe('section: CalendarPage', () => {
 
       release();
 
-      await waitFor(() =>
-        expect(document.title).toBe(`${ONE_ITEM} · Trakt Classic`)
-      );
+      await waitFor(() => expect(document.title).toBe(`${ONE_ITEM} · Trakt Classic`));
       expect(countLine()).toHaveTextContent(ONE_ITEM);
     });
 
@@ -122,8 +111,7 @@ describe('section: CalendarPage', () => {
 
       moved.release();
 
-      const next =
-        '1 item airing between 13 November 2024 and 20 November 2024.';
+      const next = '1 item airing between 13 November 2024 and 20 November 2024.';
       await waitFor(() => expect(countLine()).toHaveTextContent(next));
       expect(document.title).toBe(`${next} · Trakt Classic`);
     });
@@ -142,8 +130,7 @@ describe('section: CalendarPage', () => {
     });
 
     it("should title the document Calendar while All's same tab and week loads", async () => {
-      const line =
-        '0 episodes airing between 6 November 2024 and 13 November 2024.';
+      const line = '0 episodes airing between 6 November 2024 and 13 November 2024.';
       serveCalendarRows([], 'shows');
       const { rerender } = renderPage({ ...THIS_WEEK, tab: 'shows' });
       await waitFor(() => expect(countLine()).toHaveTextContent(line));
@@ -161,8 +148,7 @@ describe('section: CalendarPage', () => {
 
   describe('headings', () => {
     // A collapsed sidenav hides every heading in it but its own.
-    const calendarHeading = () =>
-      screen.queryByRole('heading', { level: 2, name: 'Calendar' });
+    const calendarHeading = () => screen.queryByRole('heading', { level: 2, name: 'Calendar' });
 
     it('should skip no level, the section named Calendar until the count line names it', async () => {
       const { release } = await renderLoadingWeek();
@@ -199,32 +185,27 @@ describe('section: CalendarPage', () => {
 
     await pressMenuCheckbox('Hide Watched');
 
-    await waitFor(() =>
-      expect(document.title).toBe('Calendar · Trakt Classic')
-    );
+    await waitFor(() => expect(document.title).toBe('Calendar · Trakt Classic'));
     expect(countLine()).toHaveTextContent(two);
 
     history.release();
 
-    await waitFor(() =>
-      expect(document.title).toBe(`${ONE_ITEM} · Trakt Classic`)
-    );
+    await waitFor(() => expect(document.title).toBe(`${ONE_ITEM} · Trakt Classic`));
   });
 
   describe('while the week loads', () => {
     it("should head the week's seven days with their dates and show no empty box", async () => {
       const { container } = await renderLoadingWeek();
 
-      expect(separators(container).map(({ textContent }) => textContent))
-        .toEqual([
-          '6 November Wednesday',
-          '7 November Thursday',
-          '8 November Friday',
-          '9 November Saturday',
-          '10 November Sunday',
-          '11 November Monday',
-          '12 November Tuesday',
-        ]);
+      expect(separators(container).map(({ textContent }) => textContent)).toEqual([
+        '6 November Wednesday',
+        '7 November Thursday',
+        '8 November Friday',
+        '9 November Saturday',
+        '10 November Sunday',
+        '11 November Monday',
+        '12 November Tuesday',
+      ]);
       expect(screen.queryByText('Nothing on this day.')).toBeNull();
     });
 
@@ -245,22 +226,19 @@ describe('section: CalendarPage', () => {
     it.each([
       { state: 'watched', faded: ['Heretic'] },
       { state: 'watchlisted', faded: ['The Matrix'] },
-    ])(
-      "should fade $faded under the eye's fade of $state",
-      async ({ state, faded }) => {
-        openAt(`/calendars?fade=${state}`);
-        serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
-        const { container } = renderPage();
+    ])("should fade $faded under the eye's fade of $state", async ({ state, faded }) => {
+      openAt(`/calendars?fade=${state}`);
+      serveCalendarRows([...CalendarMoviesResponseMock, MATRIX_ROW]);
+      const { container } = renderPage();
 
-        await waitFor(() => expect(posterCards(container)).toHaveLength(2));
-        expect(posterCards(container)).toEqual(
-          ['The Matrix', 'Heretic'].map((name) => ({
-            name,
-            isFaded: faded.includes(name),
-          })),
-        );
-      },
-    );
+      await waitFor(() => expect(posterCards(container)).toHaveLength(2));
+      expect(posterCards(container)).toEqual(
+        ['The Matrix', 'Heretic'].map((name) => ({
+          name,
+          isFaded: faded.includes(name),
+        })),
+      );
+    });
 
     it('should show the error box with a retry in place of the days, then the days once it lands, the focus held on the week', async () => {
       serveCalendarRows(CalendarMoviesResponseMock);
@@ -296,10 +274,7 @@ describe('section: CalendarPage', () => {
       "should hand the focus to the next card's first control, on the next day, where removal $removal",
       async ({ emulate }) => {
         openAt('/calendars?hide=watched');
-        serveCalendarRows([
-          movieRow(1, '2024-11-07'),
-          movieRow(2, '2024-11-09'),
-        ]);
+        serveCalendarRows([movieRow(1, '2024-11-07'), movieRow(2, '2024-11-09')]);
         const writes = recordWrites();
         const write = holdPost(SYNC_HISTORY_URL);
         const { container } = renderPage();
@@ -317,8 +292,7 @@ describe('section: CalendarPage', () => {
         write.release();
 
         await waitFor(() => expect(leaving.isConnected).toBe(false));
-        expect(within(next).getAllByRole('link', { name: 'Movie 2' }).at(0))
-          .toHaveFocus();
+        expect(within(next).getAllByRole('link', { name: 'Movie 2' }).at(0)).toHaveFocus();
         expect(writes).toEqual(['POST /sync/history']);
       },
     );
@@ -333,9 +307,7 @@ describe('section: CalendarPage', () => {
 
       await pressMenuCheckbox('Fade Watched');
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe('/calendars?fade=watched')
-      );
+      await waitFor(() => expect(lastReplace()).toBe('/calendars?fade=watched'));
     });
   });
 
@@ -368,8 +340,7 @@ describe('section: CalendarPage', () => {
       renderPage({ target: 'all', tab: 'movies', start: undefined });
 
       const current = screen.getAllByRole('link', { current: 'page' });
-      expect(current.map((link) => link.getAttribute('href')))
-        .toEqual(['/calendars/movies']);
+      expect(current.map((link) => link.getAttribute('href'))).toEqual(['/calendars/movies']);
     });
   });
 });

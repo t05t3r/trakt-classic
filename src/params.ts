@@ -20,9 +20,7 @@ export const params = defineParams({
   integer: matching((param) => /^(0|[1-9]\d*)$/.test(param)),
   listSlug: matching(isTraktSlug),
   mediaListsType: TitleListsSegmentSchema,
-  personSlug: matching((param) =>
-    isTraktSlug(param) && !LIST_SEGMENTS.has(param)
-  ),
+  personSlug: matching((param) => isTraktSlug(param) && !LIST_SEGMENTS.has(param)),
   searchType: SearchTypeSegmentSchema,
   summarySlug: matching(isSummarySlug),
 });

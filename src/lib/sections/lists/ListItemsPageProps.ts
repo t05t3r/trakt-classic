@@ -2,10 +2,7 @@ import type { UserCoverChoice } from '#lib/sections/layout/UserCoverChoice.ts';
 import type { Observable } from 'rxjs';
 import type { Snippet } from 'svelte';
 import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
-import type {
-  ListItemsSectionProps,
-  ListItemsSectionReading,
-} from './ListItemsSectionProps.ts';
+import type { ListItemsSectionProps, ListItemsSectionReading } from './ListItemsSectionProps.ts';
 
 // Derived from the reading, so a page's grid needs no row annotation.
 export type RowOf<R> = R extends ListItemsSectionReading<infer T> ? T : never;
@@ -20,9 +17,9 @@ export type ListItemsPageToolbar<V, R> = Readonly<{
 // A title bar, or the section's name for a screen reader where the page has none.
 type ListItemsPageHeading =
   | {
-    heading: NonNullable<ListItemsSectionProps<unknown>['heading']>;
-    hiddenHeading?: undefined;
-  }
+      heading: NonNullable<ListItemsSectionProps<unknown>['heading']>;
+      hiddenHeading?: undefined;
+    }
   | { heading?: undefined; hiddenHeading: string };
 
 export type ListItemsPageProps<V, R> = ListItemsPageHeading & {

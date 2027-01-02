@@ -30,8 +30,7 @@
 
     const isEmptiedByHide = reading?.isEmptiedByHide ?? false;
     const isDropped = filters.view === 'dropped';
-    const hidesWatchedAtMost = Object.keys(hidden)
-      .every((state) => state === 'watched');
+    const hidesWatchedAtMost = Object.keys(hidden).every((state) => state === 'watched');
 
     if (isEmptiedByHide && (isDropped || !hidesWatchedAtMost)) {
       return m.text_lists_empty_filtered();
@@ -55,9 +54,7 @@
   });
   const { narrowing } = params;
 
-  const listRow = useProgressListRow(
-    params.list.pipe(filter((list) => list !== null)),
-  );
+  const listRow = useProgressListRow(params.list.pipe(filter((list) => list !== null)));
 
   // Every read emits on subscribe, so the dropped view's values never meet the watched view's
   // reading; the page holds the rows it shows, busy, until a List's read is ready.
@@ -69,9 +66,7 @@
     });
 
   const pageTitle = $derived(
-    $values?.filters.view === 'dropped'
-      ? m.page_title_progress_dropped()
-      : m.page_title_progress(),
+    $values?.filters.view === 'dropped' ? m.page_title_progress_dropped() : m.page_title_progress(),
   );
 </script>
 
@@ -101,10 +96,7 @@
                 onClear={params.clearList}
               >
                 {#snippet image()}
-                  <ListPosterFan
-                    posters={$listRow?.posters}
-                    count={$listRow?.count}
-                  />
+                  <ListPosterFan posters={$listRow?.posters} count={$listRow?.count} />
                 {/snippet}
                 {#snippet below()}
                   {#if $listRow}
@@ -131,11 +123,7 @@
     <ul class="trakt-progress-list" role="list">
       {#each rows as row (row.entry.show.id)}
         <li>
-          <ProgressRow
-            row={row.entry}
-            isFaded={row.isFaded}
-            droppedAt={row.droppedAt}
-          />
+          <ProgressRow row={row.entry} isFaded={row.isFaded} droppedAt={row.droppedAt} />
         </li>
       {/each}
     </ul>

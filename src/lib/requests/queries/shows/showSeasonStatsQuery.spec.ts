@@ -6,9 +6,7 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 describe('showSeasonStatsQuery', () => {
   it('should query the stats of Silo season 1', async () => {
-    const result = await readFetchedData(
-      showSeasonStatsQuery(SILO_SEASON_PARAMS),
-    );
+    const result = await readFetchedData(showSeasonStatsQuery(SILO_SEASON_PARAMS));
 
     expect(result).toEqual(SeasonSiloStatsMappedMock);
   });

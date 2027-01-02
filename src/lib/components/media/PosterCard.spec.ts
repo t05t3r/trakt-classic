@@ -64,10 +64,7 @@ function renderCard(props: Partial<PosterCardProps> = {}) {
 }
 
 const titleRows = (root: HTMLElement) =>
-  Array.from(
-    root.querySelectorAll('.titles > *'),
-    (row) => [row.tagName, row.textContent.trim()],
-  );
+  Array.from(root.querySelectorAll('.titles > *'), (row) => [row.tagName, row.textContent.trim()]);
 
 describe('component: PosterCard', () => {
   describe('dropped', () => {
@@ -77,9 +74,7 @@ describe('component: PosterCard', () => {
       });
 
       expect(root).toHaveClass('is-dropped');
-      expect(posterLink).toContainElement(
-        screen.getByRole('img', { name: /Dropped on/ }),
-      );
+      expect(posterLink).toContainElement(screen.getByRole('img', { name: /Dropped on/ }));
     });
 
     it('should leave a card without a drop date unmarked and unbadged', () => {
@@ -94,14 +89,12 @@ describe('component: PosterCard', () => {
     it('should hold the actions back until the card is in view', async () => {
       const { root } = renderCard({ actions: cardActions });
 
-      expect(screen.queryByRole('button', { name: 'Mark as watched' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: 'Mark as watched' })).toBeNull();
 
       viewport.enter(root);
       await tick();
 
-      expect(screen.getByRole('button', { name: 'Mark as watched' }))
-        .toBeVisible();
+      expect(screen.getByRole('button', { name: 'Mark as watched' })).toBeVisible();
     });
   });
 
@@ -181,15 +174,11 @@ describe('component: PosterCard', () => {
         const { posterLink } = renderCard({ media });
 
         const title = screen.getByRole('heading', { level: 3, name: heading });
-        expect(title.querySelector('a')).toHaveAttribute(
-          'href',
-          '/shows/slow-horses',
-        );
+        expect(title.querySelector('a')).toHaveAttribute('href', '/shows/slow-horses');
         expect(posterLink).toHaveAccessibleName(
           'show' in media ? `${media.show} ${heading}` : heading,
         );
-        expect(await hoverTooltipLines(assertDefined(posterLink)))
-          .toEqual(tooltip);
+        expect(await hoverTooltipLines(assertDefined(posterLink))).toEqual(tooltip);
         expect(posterLink).not.toHaveAttribute('title');
         expect(await hoverTooltipLines(title)).toEqual(tooltip);
         expect(title).not.toHaveAttribute('title');
@@ -223,10 +212,8 @@ describe('component: PosterCard', () => {
       });
 
       const tooltip = ['The Batman (2022)', '16 Jan 2025 17:39'];
-      expect(await hoverTooltipLines(assertDefined(posterLink)))
-        .toEqual(tooltip);
-      expect(await hoverTooltipLines(screen.getByRole('heading', { level: 3 })))
-        .toEqual(tooltip);
+      expect(await hoverTooltipLines(assertDefined(posterLink))).toEqual(tooltip);
+      expect(await hoverTooltipLines(screen.getByRole('heading', { level: 3 }))).toEqual(tooltip);
     });
 
     it("should show its poster tooltip on the poster link's focus, its one stop, and none past it", async () => {
@@ -236,14 +223,14 @@ describe('component: PosterCard', () => {
       await userEvent.tab();
 
       expect(posterLink).toHaveFocus();
-      await waitFor(() =>
-        expect(posterLink).toHaveAccessibleDescription('Slow Horses')
-      );
+      await waitFor(() => expect(posterLink).toHaveAccessibleDescription('Slow Horses'));
       await userEvent.tab();
       const title = screen.getByRole('heading', { level: 3 });
       expect(document.body).toHaveFocus();
-      expect(within(title).getByRole('link', { name: 'Slow Horses' }))
-        .toHaveAttribute('tabindex', '-1');
+      expect(within(title).getByRole('link', { name: 'Slow Horses' })).toHaveAttribute(
+        'tabindex',
+        '-1',
+      );
       await waitNegativeClaim();
       expect(posterLink).not.toHaveAttribute('aria-describedby');
       expect(title).not.toHaveAttribute('aria-describedby');
@@ -256,9 +243,7 @@ describe('component: PosterCard', () => {
       const badge = screen.getByRole('img', { name: /Dropped on/ });
 
       await userEvent.hover(badge);
-      await waitFor(() =>
-        expect(badge).toHaveAccessibleDescription(/Dropped on/)
-      );
+      await waitFor(() => expect(badge).toHaveAccessibleDescription(/Dropped on/));
       expect(poster).not.toHaveAttribute('aria-describedby');
 
       expect(await hoverTooltipLines(poster)).toEqual(['Slow Horses']);
@@ -356,12 +341,11 @@ describe('component: PosterCard', () => {
       type Base = Pick<PosterCardProps, 'media' | 'href' | 'image'>;
       type Show = { showHref: '/shows/silo' };
 
-      expectTypeOf<Base & Show & { lines: readonly [Snippet] }>()
-        .toExtend<PosterCardProps>();
-      expectTypeOf<Base & Show & { lines: readonly [Snippet, Snippet] }>()
-        .not.toExtend<PosterCardProps>();
-      expectTypeOf<Base & Show & { subtitle: Snippet }>().not
-        .toExtend<PosterCardProps>();
+      expectTypeOf<Base & Show & { lines: readonly [Snippet] }>().toExtend<PosterCardProps>();
+      expectTypeOf<
+        Base & Show & { lines: readonly [Snippet, Snippet] }
+      >().not.toExtend<PosterCardProps>();
+      expectTypeOf<Base & Show & { subtitle: Snippet }>().not.toExtend<PosterCardProps>();
     });
   });
 
@@ -393,8 +377,7 @@ describe('component: PosterCard', () => {
       expect(screen.getAllByRole('link')).toEqual([
         within(name).getByRole('link', { name: 'Hugh Grant' }),
       ]);
-      expect(within(name).getByRole('link'))
-        .toHaveAttribute('href', '/people/hugh-grant');
+      expect(within(name).getByRole('link')).toHaveAttribute('href', '/people/hugh-grant');
     });
 
     it('should take one Tab, on the name', async () => {
@@ -414,16 +397,12 @@ describe('component: PosterCard', () => {
         find: () => screen.getByRole('heading', { level: 3 }),
       },
       { part: 'chips', find: () => screen.getByText('Age 66') },
-    ])(
-      'should show its one tooltip on the card under a hover of the $part',
-      async ({ find }) => {
-        stubClientRects();
-        renderCard({ ...PERSON, chips, tooltipLine: 'Mr. Reed' });
+    ])('should show its one tooltip on the card under a hover of the $part', async ({ find }) => {
+      stubClientRects();
+      renderCard({ ...PERSON, chips, tooltipLine: 'Mr. Reed' });
 
-        expect(await hoverTooltipLines(find(), nameLink()))
-          .toEqual(['Hugh Grant', 'Mr. Reed']);
-      },
-    );
+      expect(await hoverTooltipLines(find(), nameLink())).toEqual(['Hugh Grant', 'Mr. Reed']);
+    });
 
     it('should let the pointer through its tooltip, which opens over other cards', () => {
       const { root } = renderCard(PERSON);
@@ -436,16 +415,12 @@ describe('component: PosterCard', () => {
       const { root, posterLink } = renderCard(PERSON);
 
       await userEvent.tab();
-      await waitFor(() =>
-        expect(nameLink()).toHaveAccessibleDescription('Hugh Grant')
-      );
+      await waitFor(() => expect(nameLink()).toHaveAccessibleDescription('Hugh Grant'));
       expect(root).not.toHaveAttribute('aria-describedby');
       expect(posterLink).not.toHaveAttribute('aria-describedby');
 
       await userEvent.tab();
-      await waitFor(() =>
-        expect(nameLink()).not.toHaveAttribute('aria-describedby')
-      );
+      await waitFor(() => expect(nameLink()).not.toHaveAttribute('aria-describedby'));
     });
 
     it('should draw no strip', () => {
@@ -487,9 +462,7 @@ describe('component: PosterCard', () => {
     it('should set the badges inside the poster link', () => {
       const { posterLink } = renderCard({ badges });
 
-      expect(posterLink?.querySelector('.ribbon')).toHaveTextContent(
-        'Season Premiere',
-      );
+      expect(posterLink?.querySelector('.ribbon')).toHaveTextContent('Season Premiere');
     });
 
     it('should set the rank before the poster link, outside its clip', () => {
@@ -512,11 +485,12 @@ describe('component: PosterCard', () => {
 
       const titles = root.querySelector('.titles');
       expect(titles).toHaveClass('has-progress');
-      expect(
-        Array.from(titles?.children ?? [], (child) => child.textContent.trim()),
-      ).toEqual(['progress', 'Slow Horses', 'Silo']);
-      expect(screen.getByRole('heading', { level: 4, name: 'Silo' }))
-        .toBeVisible();
+      expect(Array.from(titles?.children ?? [], (child) => child.textContent.trim())).toEqual([
+        'progress',
+        'Slow Horses',
+        'Silo',
+      ]);
+      expect(screen.getByRole('heading', { level: 4, name: 'Silo' })).toBeVisible();
     });
 
     it('should render no subtitle row by default', () => {
@@ -541,10 +515,10 @@ describe('component: PosterCard', () => {
       const { root } = renderCard({ lines: [subtitle] });
 
       expect(
-        Array.from(
-          root.querySelectorAll('.card-subtitle'),
-          (element) => [element.tagName, element.textContent],
-        ),
+        Array.from(root.querySelectorAll('.card-subtitle'), (element) => [
+          element.tagName,
+          element.textContent,
+        ]),
       ).toEqual([['H4', 'Silo']]);
     });
 
@@ -565,19 +539,17 @@ describe('component: PosterCard', () => {
 
       expectTypeOf<Base & { subtitle: Snippet }>().toExtend<PosterCardProps>();
       expectTypeOf<Base & { lines: Lines }>().toExtend<PosterCardProps>();
-      expectTypeOf<Base & { lines: readonly [Snippet] }>()
-        .toExtend<PosterCardProps>();
-      expectTypeOf<Base & { subtitle: Snippet; lines: Lines }>().not
-        .toExtend<PosterCardProps>();
+      expectTypeOf<Base & { lines: readonly [Snippet] }>().toExtend<PosterCardProps>();
+      expectTypeOf<Base & { subtitle: Snippet; lines: Lines }>().not.toExtend<PosterCardProps>();
     });
 
     it('should take no missing line', () => {
       type Base = Pick<PosterCardProps, 'media' | 'href' | 'image'>;
 
-      expectTypeOf<Base & { lines: readonly [undefined] }>().not
-        .toExtend<PosterCardProps>();
-      expectTypeOf<Base & { lines: readonly [Snippet, undefined] }>().not
-        .toExtend<PosterCardProps>();
+      expectTypeOf<Base & { lines: readonly [undefined] }>().not.toExtend<PosterCardProps>();
+      expectTypeOf<
+        Base & { lines: readonly [Snippet, undefined] }
+      >().not.toExtend<PosterCardProps>();
     });
 
     it('should keep the strip before the card is in view', () => {

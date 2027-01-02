@@ -31,9 +31,7 @@ describe('toMovieStatsRows', () => {
   });
 
   it('should read the release date as a full day', () => {
-    expect(rowOf('released')?.values).toEqual([
-      { key: 'released', text: '8 November 2024' },
-    ]);
+    expect(rowOf('released')?.values).toEqual([{ key: 'released', text: '8 November 2024' }]);
   });
 
   it("should print the release's local day east of UTC", () => {
@@ -49,10 +47,12 @@ describe('toMovieStatsRows', () => {
   });
 
   it('should hand the runtime on in minutes', () => {
-    expect(rowOf('runtime')?.values).toEqual([{
-      key: 'runtime',
-      minutes: 111,
-    }]);
+    expect(rowOf('runtime')?.values).toEqual([
+      {
+        key: 'runtime',
+        minutes: 111,
+      },
+    ]);
   });
 
   it('should list only the crew with the Director job as directors', () => {
@@ -99,10 +99,8 @@ describe('toMovieStatsRows', () => {
       genres: [],
     };
 
-    expect(
-      toMovieStatsRows({ movie, crew: [], studios: [] }).flatMap((row) =>
-        row.values
-      ),
-    ).toEqual([]);
+    expect(toMovieStatsRows({ movie, crew: [], studios: [] }).flatMap((row) => row.values)).toEqual(
+      [],
+    );
   });
 });

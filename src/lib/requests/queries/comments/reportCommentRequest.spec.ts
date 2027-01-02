@@ -8,8 +8,7 @@ const SPAM = { reason: 'spam', message: 'It sells shoes.' } as const;
 
 describeWriteRequest({
   name: 'reportCommentRequest',
-  request: (options) =>
-    reportCommentRequest({ id: 1001, body: SPAM, ...options }),
+  request: (options) => reportCommentRequest({ id: 1001, body: SPAM, ...options }),
   status: 201,
   sent: 'POST /comments/1001/report',
 });

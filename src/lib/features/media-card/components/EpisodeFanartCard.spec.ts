@@ -47,13 +47,13 @@ describe('component: EpisodeFanartCard', () => {
     });
 
     await userEvent.hover(button);
-    await waitFor(() =>
-      expect(button).toHaveAccessibleDescription('Change your rating')
-    );
+    await waitFor(() => expect(button).toHaveAccessibleDescription('Change your rating'));
     await userEvent.click(button);
 
-    expect(await screen.findByRole('dialog', { name: 'Rate this episode' }))
-      .toHaveAttribute('data-side', 'bottom');
+    expect(await screen.findByRole('dialog', { name: 'Rate this episode' })).toHaveAttribute(
+      'data-side',
+      'bottom',
+    );
   });
 
   it('should title the card with the episode, linked to its page, and no show line', async () => {
@@ -61,18 +61,14 @@ describe('component: EpisodeFanartCard', () => {
 
     const title = assertDefined(card.querySelector('h3'));
     expect(title).toHaveTextContent('1x10 Outside');
-    expect(title.querySelector('a')).toHaveAttribute(
-      'href',
-      '/shows/silo/seasons/1/episodes/10',
-    );
+    expect(title.querySelector('a')).toHaveAttribute('href', '/shows/silo/seasons/1/episodes/10');
     expect(showLineOf(card)).toBeNull();
   });
 
   it("should set the episode's screenshot, named after its show and number", async () => {
     await renderCard();
 
-    expect(screen.getByRole('img', { name: 'Silo 1x10 screenshot' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Silo 1x10 screenshot' })).toBeInTheDocument();
   });
 
   it('should caption the card with the air time after the type, and no runtime, by default', async () => {
@@ -84,20 +80,14 @@ describe('component: EpisodeFanartCard', () => {
   it("should add the episode's runtime last, on the generic colour, when asked", async () => {
     const card = await renderCard({ withRuntime: true });
 
-    expect(captionTags(card)).toEqual([
-      'Season Finale',
-      '30 Jun 2023 01:00',
-      '45m',
-    ]);
+    expect(captionTags(card)).toEqual(['Season Finale', '30 Jun 2023 01:00', '45m']);
     expect(captionTagColors(card).at(-1)).toBe('generic');
   });
 
   it.each([
     { runtime: 34, tag: '34m' },
     { runtime: 94, tag: '1h 34m' },
-  ])('should write a runtime of $runtime minutes as $tag', async (
-    { runtime, tag },
-  ) => {
+  ])('should write a runtime of $runtime minutes as $tag', async ({ runtime, tag }) => {
     const card = await renderCard({
       withRuntime: true,
       episode: { ...ShowSiloLastEpisodeMappedMock, runtime },

@@ -19,12 +19,9 @@ describe('param: summarySlug', () => {
     expect(matchParam(params.summarySlug, list)).toBe(false);
   });
 
-  it.each(['x%2F..%2Fusers', 'x/../users', 'From', ''])(
-    "should reject '%s'",
-    (param) => {
-      expect(matchParam(params.summarySlug, param)).toBe(false);
-    },
-  );
+  it.each(['x%2F..%2Fusers', 'x/../users', 'From', ''])("should reject '%s'", (param) => {
+    expect(matchParam(params.summarySlug, param)).toBe(false);
+  });
 
   it.each([
     'from',

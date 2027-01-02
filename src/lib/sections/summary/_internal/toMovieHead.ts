@@ -12,24 +12,25 @@ type MovieHeadParams = {
   collection?: MediaListSummary | Nil;
 };
 
-export function toMovieHead(
-  { movie, collection }: MovieHeadParams,
-): SummaryHead {
+export function toMovieHead({ movie, collection }: MovieHeadParams): SummaryHead {
   return {
     media: toMediaCard({ type: 'movie', movie }).target,
-    pageTitle: movie.year == null
-      ? movie.title
-      : m.page_title_movie({ title: movie.title, year: movie.year }),
+    pageTitle:
+      movie.year == null
+        ? movie.title
+        : m.page_title_movie({ title: movie.title, year: movie.year }),
     hero: {
       backdrop: movie.cover.url.full,
       title: movie.title,
       year: movie.year,
       certification: movie.certification,
       crumbs: collection
-        ? [{
-          href: UrlBuilder.lists.official(collection.id),
-          label: collection.name,
-        }]
+        ? [
+            {
+              href: UrlBuilder.lists.official(collection.id),
+              label: collection.name,
+            },
+          ]
         : [],
       tag: toCreditsTag(movie.postCredits),
     },

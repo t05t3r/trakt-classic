@@ -62,20 +62,18 @@ const SEASON_ONE = ShowSiloSeasonsMappedMock.at(0);
 
 const SEASON_TWO = ShowSiloSeasonsMappedMock.at(1);
 
-const NO_SEASON_ONE: SeasonsResponse = ShowSiloSeasonsResponseMock
-  .filter(({ number }) => number !== 1);
+const NO_SEASON_ONE: SeasonsResponse = ShowSiloSeasonsResponseMock.filter(
+  ({ number }) => number !== 1,
+);
 
-const SEASON_ONE_WITHOUT_POSTER: SeasonsResponse = ShowSiloSeasonsResponseMock
-  .map((season) =>
-    season.number === 1
-      ? { ...season, images: { poster: [], thumb: season.images?.thumb ?? [] } }
-      : season
-  );
+const SEASON_ONE_WITHOUT_POSTER: SeasonsResponse = ShowSiloSeasonsResponseMock.map((season) =>
+  season.number === 1
+    ? { ...season, images: { poster: [], thumb: season.images?.thumb ?? [] } }
+    : season,
+);
 
 function serveSeasonOne(body: ReadonlyArray<EpisodeResponse>) {
-  server.use(
-    http.get(SILO_SEASON_ONE_EPISODES_URL, () => HttpResponse.json(body)),
-  );
+  server.use(http.get(SILO_SEASON_ONE_EPISODES_URL, () => HttpResponse.json(body)));
 }
 
 const SEASON_ONE_EPISODE_TEN: EpisodeParams = {
@@ -140,8 +138,7 @@ function serveShorterSeasonOne() {
 }
 
 // One season of eight episodes, so Silo's lists would link on past episode 8.
-const serveDevsSeasonOne = () =>
-  serveDevs(ShowSiloSeasonsResponseMock.slice(0, 1));
+const serveDevsSeasonOne = () => serveDevs(ShowSiloSeasonsResponseMock.slice(0, 1));
 
 type ChangeCase<T> = {
   from?: EpisodeParams;
@@ -154,29 +151,20 @@ const isSameLinks = (a: Neighbours, b: Neighbours) =>
   a.previous === b.previous && a.next === b.next;
 
 // Every read emitted under the new params, until the links settle on `settled`.
-function readsAfterChange<T>(
-  { from = SILO_EPISODE_PARAMS, to, settled, pick }: ChangeCase<T>,
-) {
+function readsAfterChange<T>({ from = SILO_EPISODE_PARAMS, to, settled, pick }: ChangeCase<T>) {
   return readsAfterParamsChange({
     from,
     to,
     store: useEpisode,
     pick,
-    loadedFrom: ({ neighbours }) =>
-      firstValueFrom(neighbours.pipe(filter(({ next }) => !!next))),
+    loadedFrom: ({ neighbours }) => firstValueFrom(neighbours.pipe(filter(({ next }) => !!next))),
     loadedTo: ({ neighbours }) =>
-      firstValueFrom(
-        neighbours.pipe(filter((links) => isSameLinks(links, settled))),
-      ),
+      firstValueFrom(neighbours.pipe(filter((links) => isSameLinks(links, settled)))),
   });
 }
 
-function readLoadedPoster(
-  seasonPoster: Observable<{ src: string }>,
-) {
-  return firstValueFrom(
-    seasonPoster.pipe(filter(({ src }) => !isPlaceholder(src))),
-  );
+function readLoadedPoster(seasonPoster: Observable<{ src: string }>) {
+  return firstValueFrom(seasonPoster.pipe(filter(({ src }) => !isPlaceholder(src))));
 }
 
 function renderEpisode(params = SILO_EPISODE_PARAMS) {
@@ -219,8 +207,9 @@ describe('store: useEpisode', () => {
     it('should read its earliest release date as its effective release date', async () => {
       const { earliestReleaseDate } = await renderEpisode();
 
-      expect(await readKnown(earliestReleaseDate))
-        .toEqual(EpisodeSiloMappedMock.effectiveReleaseDate);
+      expect(await readKnown(earliestReleaseDate)).toEqual(
+        EpisodeSiloMappedMock.effectiveReleaseDate,
+      );
     });
   });
 
@@ -250,8 +239,7 @@ describe('store: useEpisode', () => {
       const { show, seasonPoster } = await renderEpisode();
       await readKnown(show);
 
-      expect(await firstValueFrom(seasonPoster))
-        .toEqual({ src: PLACEHOLDERS.poster });
+      expect(await firstValueFrom(seasonPoster)).toEqual({ src: PLACEHOLDERS.poster });
     });
 
     it("should be the season's poster, with the season's id", async () => {
@@ -275,15 +263,14 @@ describe('store: useEpisode', () => {
       serveSeasons(() => HttpResponse.json(NO_SEASON_ONE));
       const { seasonPoster } = await renderEpisode();
 
-      expect(await readLoadedPoster(seasonPoster))
-        .toEqual({ src: ShowSiloMappedMock.poster.url.thumb });
+      expect(await readLoadedPoster(seasonPoster)).toEqual({
+        src: ShowSiloMappedMock.poster.url.thumb,
+      });
     });
 
     it("should be the season's poster, with the season's id, when the season's episode count reads 0", async () => {
       serveSeasonTwoEpisodes();
-      serveSeasons(() =>
-        HttpResponse.json(ShowSiloSeasonsEmptySeasonTwoResponseMock)
-      );
+      serveSeasons(() => HttpResponse.json(ShowSiloSeasonsEmptySeasonTwoResponseMock));
       const { seasonPoster } = await renderEpisode(SEASON_TWO_EPISODE_SEVEN);
 
       expect(await readLoadedPoster(seasonPoster)).toEqual({
@@ -295,18 +282,14 @@ describe('store: useEpisode', () => {
       serveSeasons(notFound);
       const { seasonPoster } = await renderEpisode();
 
-      expect(await readLoadedPoster(seasonPoster))
-        .toEqual({ src: ShowSiloMappedMock.poster.url.thumb });
+      expect(await readLoadedPoster(seasonPoster)).toEqual({
+        src: ShowSiloMappedMock.poster.url.thumb,
+      });
     });
 
     it("should build no poster from the left show's seasons once the params name another", async () => {
       serveDevs(SEASON_ONE_WITHOUT_POSTER.filter(({ number }) => number === 1));
-      server.use(
-        http.get(
-          DEVS_SUMMARY_URL,
-          () => HttpResponse.json(ShowDevsResponseMock),
-        ),
-      );
+      server.use(http.get(DEVS_SUMMARY_URL, () => HttpResponse.json(ShowDevsResponseMock)));
 
       const reads = await readsAfterChange({
         to: DEVS_EPISODE_EIGHT,
@@ -319,7 +302,7 @@ describe('store: useEpisode', () => {
       loaded.forEach((poster) =>
         expect(poster).toEqual({
           src: ShowDevsMappedMock.poster.url.thumb,
-        })
+        }),
       );
     });
   });
@@ -338,8 +321,7 @@ describe('store: useEpisode', () => {
         url: SILO_EPISODE_ALL_LISTS_URL,
         body: SiloListsResponseMock,
         itemCount: 2,
-        useCount: () =>
-          useEpisode(valueObservable(SILO_EPISODE_PARAMS)).listsCount,
+        useCount: () => useEpisode(valueObservable(SILO_EPISODE_PARAMS)).listsCount,
       });
     });
   });
@@ -356,8 +338,7 @@ describe('store: useEpisode', () => {
       serveSeasonOne(ShowSiloSeasonEpisodesResponseMock.toReversed());
 
       const episodes = await runQuery({
-        factory: () =>
-          useEpisode(valueObservable(SILO_EPISODE_PARAMS)).episodes,
+        factory: () => useEpisode(valueObservable(SILO_EPISODE_PARAMS)).episodes,
         waitFor: (entries) => !isEmpty(entries),
       });
 
@@ -366,8 +347,8 @@ describe('store: useEpisode', () => {
 
     it("should be empty when the season's episodes fail", async () => {
       server.use(http.get(SILO_SEASON_ONE_EPISODES_URL, notFound));
-      const read = await readSettled(() =>
-        useEpisode(valueObservable(SILO_EPISODE_PARAMS)).episodes
+      const read = await readSettled(
+        () => useEpisode(valueObservable(SILO_EPISODE_PARAMS)).episodes,
       );
 
       expect(read).toEqual([]);
@@ -384,9 +365,7 @@ describe('store: useEpisode', () => {
 
       const loaded = reads.filter((entries) => !isEmpty(entries));
       expect(loaded).not.toHaveLength(0);
-      loaded.forEach((entries) =>
-        expect(entries).toEqual(ShowSiloSeasonTwoEpisodesMappedMock)
-      );
+      loaded.forEach((entries) => expect(entries).toEqual(ShowSiloSeasonTwoEpisodesMappedMock));
     });
   });
 
@@ -401,8 +380,8 @@ describe('store: useEpisode', () => {
 
     it("should link none when the season's episodes fail", async () => {
       server.use(http.get(SILO_SEASON_ONE_EPISODES_URL, notFound));
-      const read = await readSettled(() =>
-        useEpisode(valueObservable(SILO_EPISODE_PARAMS)).neighbours
+      const read = await readSettled(
+        () => useEpisode(valueObservable(SILO_EPISODE_PARAMS)).neighbours,
       );
 
       expect(read).toEqual({});
@@ -412,8 +391,7 @@ describe('store: useEpisode', () => {
       holdRequest({ method: 'get', url: SILO_SEASONS_URL });
 
       const links = await runQuery({
-        factory: () =>
-          useEpisode(valueObservable(SEASON_ONE_EPISODE_TEN)).neighbours,
+        factory: () => useEpisode(valueObservable(SEASON_ONE_EPISODE_TEN)).neighbours,
         waitFor: ({ previous }) => previous !== undefined,
       });
 
@@ -422,29 +400,25 @@ describe('store: useEpisode', () => {
 
     it('should link only within its season when the seasons fail', async () => {
       serveSeasons(notFound);
-      const read = await readSettled(() =>
-        useEpisode(valueObservable(SEASON_ONE_EPISODE_TEN)).neighbours
+      const read = await readSettled(
+        () => useEpisode(valueObservable(SEASON_ONE_EPISODE_TEN)).neighbours,
       );
 
       expect(read).toEqual(SEASON_ONE_EPISODE_TEN_WITHIN);
     });
 
     it('should link the next episode in its season', async () => {
-      expect(await readNeighbours())
-        .toEqual({ next: '/shows/silo/seasons/1/episodes/2' });
+      expect(await readNeighbours()).toEqual({ next: '/shows/silo/seasons/1/episodes/2' });
     });
 
     it("should link on to the next season after the season's last episode", async () => {
       serveSeasonOne(ShowSiloSeasonEpisodesResponseMock.slice(0, 1));
 
-      expect(await readNeighbours())
-        .toEqual({ next: '/shows/silo/seasons/2/episodes/1' });
+      expect(await readNeighbours()).toEqual({ next: '/shows/silo/seasons/2/episodes/1' });
     });
 
     it('should link on past a season with no episodes, never reading its list', async () => {
-      serveSeasons(() =>
-        HttpResponse.json(ShowSiloSeasonsEmptySeasonTwoResponseMock)
-      );
+      serveSeasons(() => HttpResponse.json(ShowSiloSeasonsEmptySeasonTwoResponseMock));
       server.use(
         http.get(SILO_SEASON_THREE_EPISODES_URL, () =>
           HttpResponse.json(
@@ -452,19 +426,17 @@ describe('store: useEpisode', () => {
               ...entry,
               season: 3,
             })),
-          )),
+          ),
+        ),
       );
 
       const { neighbours, waitForLateRequests } = await renderStore(() => ({
-        neighbours: useEpisode(valueObservable(SEASON_ONE_EPISODE_TEN))
-          .neighbours,
+        neighbours: useEpisode(valueObservable(SEASON_ONE_EPISODE_TEN)).neighbours,
         waitForLateRequests: useWaitForLateRequests(),
       }));
       const requests = await captureRequests(async () => {
         expect(
-          await firstValueFrom(
-            neighbours.pipe(filter(({ next }) => next !== undefined)),
-          ),
+          await firstValueFrom(neighbours.pipe(filter(({ next }) => next !== undefined))),
         ).toEqual({
           ...SEASON_ONE_EPISODE_TEN_WITHIN,
           next: '/shows/silo/seasons/3/episodes/1',
@@ -479,8 +451,7 @@ describe('store: useEpisode', () => {
       serveSeasonOne(ShowSiloSeasonEpisodesResponseMock.slice(0, 1));
       serveSeasonTwo(ShowSiloSeasonTwoEpisodesResponseMock.slice(1));
 
-      expect(await readNeighbours())
-        .toEqual({ next: '/shows/silo/seasons/2/episodes/2' });
+      expect(await readNeighbours()).toEqual({ next: '/shows/silo/seasons/2/episodes/2' });
     });
 
     it("should link within its season while the next season's episodes load, and on once they land", async () => {
@@ -491,16 +462,12 @@ describe('store: useEpisode', () => {
       const { neighbours } = await renderEpisode(SEASON_ONE_EPISODE_TEN);
       const reads = collectDistinctStates(neighbours);
       await held.requested;
-      const within = await firstValueFrom(
-        neighbours.pipe(filter(({ previous }) => !!previous)),
-      );
+      const within = await firstValueFrom(neighbours.pipe(filter(({ previous }) => !!previous)));
       await waitNegativeClaim();
       const linkedOnWhileHeld = reads.filter(({ next }) => next);
 
       held.release();
-      const across = await firstValueFrom(
-        neighbours.pipe(filter(({ next }) => !!next)),
-      );
+      const across = await firstValueFrom(neighbours.pipe(filter(({ next }) => !!next)));
 
       expect(within).toEqual(SEASON_ONE_EPISODE_TEN_WITHIN);
       expect(linkedOnWhileHeld).toEqual([]);
@@ -514,22 +481,21 @@ describe('store: useEpisode', () => {
       serveSeasonTwoEpisodes();
       server.use(http.get(SILO_SEASON_ONE_EPISODES_URL, notFound));
 
-      expect(await readNeighbours(SEASON_TWO_EPISODE_ONE))
-        .toEqual({ next: '/shows/silo/seasons/2/episodes/2' });
+      expect(await readNeighbours(SEASON_TWO_EPISODE_ONE)).toEqual({
+        next: '/shows/silo/seasons/2/episodes/2',
+      });
     });
 
     it("should build no link from the left params' next season once the params name another", async () => {
       serveSeasonTwo(ShowSiloSeasonTwoEpisodesResponseMock);
       server.use(
-        http.get(
-          SILO_SEASON_THREE_EPISODES_URL,
-          () =>
-            HttpResponse.json(
-              ShowSiloSeasonEpisodesResponseMock.slice(1).map((entry) => ({
-                ...entry,
-                season: 3,
-              })),
-            ),
+        http.get(SILO_SEASON_THREE_EPISODES_URL, () =>
+          HttpResponse.json(
+            ShowSiloSeasonEpisodesResponseMock.slice(1).map((entry) => ({
+              ...entry,
+              season: 3,
+            })),
+          ),
         ),
       );
       const within: Neighbours = {
@@ -548,9 +514,7 @@ describe('store: useEpisode', () => {
 
       const linked = reads.filter(({ previous, next }) => previous || next);
       expect(linked).not.toHaveLength(0);
-      linked.forEach((links) =>
-        expect([within, settled]).toContainEqual(links)
-      );
+      linked.forEach((links) => expect([within, settled]).toContainEqual(links));
     });
 
     it("should build no link from the left params' adjacent lists when the season's episodes are read first", async () => {
@@ -589,10 +553,7 @@ describe('store: useEpisode', () => {
         { pathIncludes: '/devs/seasons' },
       );
 
-      expect(requests).toEqual([
-        'GET /shows/devs/seasons',
-        'GET /shows/devs/seasons/1',
-      ]);
+      expect(requests).toEqual(['GET /shows/devs/seasons', 'GET /shows/devs/seasons/1']);
     });
 
     it.each([
@@ -602,12 +563,7 @@ describe('store: useEpisode', () => {
         SEASON_TWO_EPISODE_SEVEN_LINKS,
         serveShorterSeasonOne,
       ],
-      [
-        "show's lists",
-        DEVS_EPISODE_EIGHT,
-        DEVS_EPISODE_EIGHT_LINKS,
-        serveDevsSeasonOne,
-      ],
+      ["show's lists", DEVS_EPISODE_EIGHT, DEVS_EPISODE_EIGHT_LINKS, serveDevsSeasonOne],
     ])(
       'should build no links from the left %s once the params name others',
       async (_, to, settled, serve) => {

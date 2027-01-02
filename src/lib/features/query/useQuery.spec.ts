@@ -134,25 +134,19 @@ describe('store: useQuery', () => {
       timeline.events.push('write settled');
       await waitForLateRequests();
 
-      expect(timeline.events).toEqual([
-        'GET start (1 in flight)',
-        'GET end',
-        'write settled',
-      ]);
+      expect(timeline.events).toEqual(['GET start (1 in flight)', 'GET end', 'write settled']);
     });
 
     it('should request each page of a two-page Snapshot once', async () => {
       const timeline = serveTwoShowsPages();
-      const { invalidate, shows, waitForLateRequests } = await renderStore(
-        () => ({
-          ...useInvalidator(),
-          shows: useSnapshot(currentUserWatchedShowsQuery(), {
-            select: (entries) => entries.length,
-            whileUnsettled: 'unknown',
-          }),
-          waitForLateRequests: useWaitForLateRequests(),
+      const { invalidate, shows, waitForLateRequests } = await renderStore(() => ({
+        ...useInvalidator(),
+        shows: useSnapshot(currentUserWatchedShowsQuery(), {
+          select: (entries) => entries.length,
+          whileUnsettled: 'unknown',
         }),
-      );
+        waitForLateRequests: useWaitForLateRequests(),
+      }));
       const subscription = shows.subscribe();
       onTestFinished(() => subscription.unsubscribe());
       await readKnown(shows);
@@ -184,12 +178,9 @@ describe('store: useQuery', () => {
       server.use(
         http.get(`http://localhost/probe/${key}`, async ({ request }) => {
           await delay(RESPONSE_DELAY);
-          const isRejected =
-            request.headers.get('Authorization') === 'Bearer rejected';
+          const isRejected = request.headers.get('Authorization') === 'Bearer rejected';
           answered.push(isRejected ? 'GET 401' : 'GET 200');
-          return isRejected
-            ? new HttpResponse(null, { status: 401 })
-            : HttpResponse.json(key);
+          return isRejected ? new HttpResponse(null, { status: 401 }) : HttpResponse.json(key);
         }),
         http.post('*/auth/refresh', async () => {
           await delay(RESPONSE_DELAY);
@@ -204,16 +195,8 @@ describe('store: useQuery', () => {
         await waitForLateRequests();
       });
 
-      expect(requests).toEqual([
-        `GET /probe/${key}`,
-        'POST /auth/refresh',
-        `GET /probe/${key}`,
-      ]);
-      expect(answered).toEqual([
-        'GET 401',
-        'POST /auth/refresh',
-        'GET 200',
-      ]);
+      expect(requests).toEqual([`GET /probe/${key}`, 'POST /auth/refresh', `GET /probe/${key}`]);
+      expect(answered).toEqual(['GET 401', 'POST /auth/refresh', 'GET 200']);
     });
   });
   describe('its own refresh of observed data 31 s old', () => {

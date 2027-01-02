@@ -43,12 +43,7 @@ const EMPTY_UNITS = [
 ];
 
 // The sections whose mocked queries hold items.
-const FILLED_SECTIONS = [
-  'up-next',
-  'watchlist',
-  'recently-watched',
-  'recommendations',
-];
+const FILLED_SECTIONS = ['up-next', 'watchlist', 'recently-watched', 'recommendations'];
 
 const TITLES = [
   'Up Next',
@@ -65,19 +60,20 @@ function shells(container: HTMLElement) {
 }
 
 function shell(container: HTMLElement, name: string) {
-  const found = shells(container).find((element) =>
-    element.getAttribute('data-section') === name
-  );
+  const found = shells(container).find((element) => element.getAttribute('data-section') === name);
   if (!(found instanceof HTMLElement)) throw new Error(`no ${name} shell`);
   return found;
 }
 
 function emptyRegions() {
-  return screen.getAllByRole('region').filter((region) =>
-    !FILLED_SECTIONS.includes(
-      region.closest('[data-section]')?.getAttribute('data-section') ?? '',
-    )
-  );
+  return screen
+    .getAllByRole('region')
+    .filter(
+      (region) =>
+        !FILLED_SECTIONS.includes(
+          region.closest('[data-section]')?.getAttribute('data-section') ?? '',
+        ),
+    );
 }
 
 // The mocked calendar holds no entry in the three weeks from this day, nor the
@@ -113,9 +109,9 @@ describe('section: DashboardPage', () => {
   it('should stack the seven sections in order', async () => {
     const container = await renderPage();
 
-    expect(
-      shells(container).map((element) => element.getAttribute('data-section')),
-    ).toEqual(SECTIONS);
+    expect(shells(container).map((element) => element.getAttribute('data-section'))).toEqual(
+      SECTIONS,
+    );
   });
 
   it("should greet the user in the hero as the page's only h1", async () => {
@@ -124,8 +120,9 @@ describe('section: DashboardPage', () => {
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings.at(0)).toHaveTextContent(/^Hello, Harry Du Bois$/);
-    expect(within(shell(container, 'hero')).getByRole('heading', { level: 1 }))
-      .toBe(headings.at(0));
+    expect(within(shell(container, 'hero')).getByRole('heading', { level: 1 })).toBe(
+      headings.at(0),
+    );
   });
 
   it('should head the page Dashboard until the settings land, with no heading level skipped', async () => {
@@ -133,24 +130,21 @@ describe('section: DashboardPage', () => {
     renderComponent(DashboardPage, { props: {} });
     await settings.requested;
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveAccessibleName('Dashboard');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Dashboard');
     expect(skippedHeadings()).toEqual([]);
 
     settings.release();
 
     await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1 }))
-        .toHaveAccessibleName('Hello, Harry Du Bois')
+      expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+        'Hello, Harry Du Bois',
+      ),
     );
   });
 
   it('should skip no heading level down to the entries of the schedule', async () => {
     vi.setSystemTime(new Date('2023-05-04T12:00:00.000Z'));
-    serveCalendarRows([
-      SILO_ROW,
-      { released: '2023-05-06', movie: MovieHereticResponseMock },
-    ]);
+    serveCalendarRows([SILO_ROW, { released: '2023-05-06', movie: MovieHereticResponseMock }]);
     const { userLoaded } = renderComponent(DashboardPage, { props: {} });
     await userLoaded;
     await screen.findByText('Question everything.');
@@ -167,22 +161,21 @@ describe('section: DashboardPage', () => {
   it('should render Up Next from its query in its shell', async () => {
     const container = await renderPage();
 
-    const upNext = within(shell(container, 'up-next'))
-      .getByRole('region', { name: 'Up Next' });
+    const upNext = within(shell(container, 'up-next')).getByRole('region', { name: 'Up Next' });
     expect(
       await within(upNext).findByRole('heading', {
         level: 3,
         name: '1x01 Freedom Day',
       }),
-    )
-      .toBeVisible();
+    ).toBeVisible();
   });
 
   it('should render the Watchlist from its query in its shell', async () => {
     const container = await renderPage();
 
-    const watchlist = within(shell(container, 'watchlist'))
-      .getByRole('region', { name: 'Watchlist' });
+    const watchlist = within(shell(container, 'watchlist')).getByRole('region', {
+      name: 'Watchlist',
+    });
     expect(
       await within(watchlist).findByRole('heading', {
         level: 3,
@@ -194,8 +187,9 @@ describe('section: DashboardPage', () => {
   it('should render Recently Watched from its query in its shell', async () => {
     const container = await renderPage();
 
-    const recentlyWatched = within(shell(container, 'recently-watched'))
-      .getByRole('region', { name: 'Recently Watched' });
+    const recentlyWatched = within(shell(container, 'recently-watched')).getByRole('region', {
+      name: 'Recently Watched',
+    });
     expect(
       await within(recentlyWatched).findByRole('heading', {
         level: 3,
@@ -218,21 +212,19 @@ describe('section: DashboardPage', () => {
       name: 'Last 30 Days',
     });
     expect(shell(container, 'last-30-days')).toContainElement(last30Days);
-    expect(
-      await within(last30Days).findByRole('link', { name: 'Drama: 1 episode' }),
-    ).toBeVisible();
+    expect(await within(last30Days).findByRole('link', { name: 'Drama: 1 episode' })).toBeVisible();
   });
 
   it('should render each other section titled, in order, with its empty box', async () => {
     await renderPage();
 
     const regions = emptyRegions();
-    expect(regions.map((region) => region.getAttribute('aria-busy')))
-      .toEqual(EMPTY_UNITS.map(() => 'false'));
+    expect(regions.map((region) => region.getAttribute('aria-busy'))).toEqual(
+      EMPTY_UNITS.map(() => 'false'),
+    );
     expect(
       regions.map((region) => ({
-        title: within(region).getByRole('heading', { level: 2 }).textContent
-          ?.trim(),
+        title: within(region).getByRole('heading', { level: 2 }).textContent?.trim(),
         help: region.querySelector('.help-text')?.textContent?.trim() ?? null,
         empty: region.querySelector('.trakt-empty-state')?.textContent?.trim(),
       })),
@@ -242,23 +234,19 @@ describe('section: DashboardPage', () => {
   it('should label each section by its title', async () => {
     await renderPage();
 
-    TITLES.forEach((title) =>
-      expect(screen.getByRole('region', { name: title })).toBeVisible()
-    );
+    TITLES.forEach((title) => expect(screen.getByRole('region', { name: title })).toBeVisible());
   });
 
   it('should give only Recently Watched the wide header spacing', async () => {
     await renderPage();
 
     expect(
-      screen.getAllByRole('region').map((region) =>
-        region.querySelector('.trakt-section-header')?.getAttribute(
-          'data-spacing',
-        )
-      ),
-    ).toEqual(
-      TITLES.map((title) => title === 'Recently Watched' ? 'wide' : 'default'),
-    );
+      screen
+        .getAllByRole('region')
+        .map((region) =>
+          region.querySelector('.trakt-section-header')?.getAttribute('data-spacing'),
+        ),
+    ).toEqual(TITLES.map((title) => (title === 'Recently Watched' ? 'wide' : 'default')));
   });
 
   it('should hold both recommendation sections in one shell', async () => {
@@ -266,9 +254,9 @@ describe('section: DashboardPage', () => {
 
     const recommendations = shell(container, 'recommendations');
     expect(
-      within(recommendations).getAllByRole('region').map((region) =>
-        within(region).getByRole('heading', { level: 2 }).textContent?.trim()
-      ),
+      within(recommendations)
+        .getAllByRole('region')
+        .map((region) => within(region).getByRole('heading', { level: 2 }).textContent?.trim()),
     ).toEqual(['Show Recommendations', 'Movie Recommendations']);
   });
 
@@ -279,9 +267,9 @@ describe('section: DashboardPage', () => {
     const schedule = await screen.findByRole('region', {
       name: 'Upcoming Schedule',
     });
-    expect(
-      await within(schedule).findByRole('heading', { level: 3 }),
-    ).toHaveTextContent('Friday 5 May');
+    expect(await within(schedule).findByRole('heading', { level: 3 })).toHaveTextContent(
+      'Friday 5 May',
+    );
   });
 
   it("should draw the hero's poster wall from Up Next's one request", async () => {
@@ -293,11 +281,11 @@ describe('section: DashboardPage', () => {
     const container = await renderPage();
 
     const hero = shell(container, 'hero');
-    await waitFor(() =>
-      expect(hero.querySelectorAll('.trakt-poster-wall image')).toHaveLength(24)
-    );
-    await within(screen.getByRole('region', { name: 'Up Next' }))
-      .findByRole('heading', { level: 3, name: '1x01 Freedom Day' });
+    await waitFor(() => expect(hero.querySelectorAll('.trakt-poster-wall image')).toHaveLength(24));
+    await within(screen.getByRole('region', { name: 'Up Next' })).findByRole('heading', {
+      level: 3,
+      name: '1x01 Freedom Day',
+    });
     expect(calls.count).toBe(1);
   });
 
@@ -310,7 +298,6 @@ describe('section: DashboardPage', () => {
     await within(upNext).findByText(
       'Nothing up next. Start watching a show and it will appear here.',
     );
-    expect(shell(container, 'hero').querySelector('.trakt-poster-wall'))
-      .toBeNull();
+    expect(shell(container, 'hero').querySelector('.trakt-poster-wall')).toBeNull();
   });
 });

@@ -4,20 +4,12 @@
   import MenuRow from './MenuRow.svelte';
   import type { MenuCheckboxRowProps } from './_internal/MenuCheckboxRowProps.ts';
 
-  const {
-    checked,
-    onToggle,
-    glyph,
-    children,
-    role = 'checkbox',
-  }: MenuCheckboxRowProps = $props();
+  const { checked, onToggle, glyph, children, role = 'checkbox' }: MenuCheckboxRowProps = $props();
 
   const isChecked = $derived(checked === true);
 
   const roleProps = $derived(
-    role === 'button'
-      ? { 'aria-pressed': isChecked }
-      : { role, 'aria-checked': isChecked },
+    role === 'button' ? { 'aria-pressed': isChecked } : { role, 'aria-checked': isChecked },
   );
 </script>
 
@@ -38,11 +30,7 @@
   aria-disabled={checked === 'unknown' ? 'true' : undefined}
   onclick={onToggle}
 >
-  <MenuRow
-    checked={isChecked}
-    {glyph}
-    end={role === 'checkbox' ? mark : undefined}
-  >
+  <MenuRow checked={isChecked} {glyph} end={role === 'checkbox' ? mark : undefined}>
     {@render children()}
   </MenuRow>
 </button>

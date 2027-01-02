@@ -12,9 +12,12 @@ type DescribeMalformedPlayQueryProps<E extends PlayRow> = {
   response: ReadonlyArray<PlayRow>;
 };
 
-export function describeMalformedPlayQuery<E extends PlayRow>(
-  { name, query, url, response }: DescribeMalformedPlayQueryProps<E>,
-) {
+export function describeMalformedPlayQuery<E extends PlayRow>({
+  name,
+  query,
+  url,
+  response,
+}: DescribeMalformedPlayQueryProps<E>) {
   describe(name, () => {
     it.each(['soon', null])(
       'should drop a play whose watched_at is %j, keeping the rest',
@@ -28,9 +31,7 @@ export function describeMalformedPlayQuery<E extends PlayRow>(
 
         const entries = await readFetchedEntries(query());
 
-        expect(entries).toEqual(
-          response.map(({ id }) => expect.objectContaining({ id })),
-        );
+        expect(entries).toEqual(response.map(({ id }) => expect.objectContaining({ id })));
       },
     );
   });

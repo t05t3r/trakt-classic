@@ -9,12 +9,11 @@ type CollisionPaddingProps = {
 };
 
 // The end inset is a margin inside the box bits-ui places, so it is part of the gap already.
-export function toCollisionPadding(
-  { dir, align, isEndInset }: CollisionPaddingProps,
-): { left: number; right: number } {
-  const endPadding = isEndInset && align === 'end'
-    ? VIEWPORT_GAP - END_INSET
-    : VIEWPORT_GAP;
+export function toCollisionPadding({ dir, align, isEndInset }: CollisionPaddingProps): {
+  left: number;
+  right: number;
+} {
+  const endPadding = isEndInset && align === 'end' ? VIEWPORT_GAP - END_INSET : VIEWPORT_GAP;
 
   return dir === 'rtl'
     ? { left: endPadding, right: VIEWPORT_GAP }

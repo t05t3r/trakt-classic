@@ -23,8 +23,5 @@ function nextFailure(last: Error | null, result: LoadResult): Error | null {
 
 // The error of a read that never loaded or got a 401, held until a refetch succeeds; other refetch errors over loaded data are none.
 export function loadFailure(): OperatorFunction<LoadResult, Error | null> {
-  return pipe(
-    scan(nextFailure, null),
-    distinctUntilChanged(),
-  );
+  return pipe(scan(nextFailure, null), distinctUntilChanged());
 }

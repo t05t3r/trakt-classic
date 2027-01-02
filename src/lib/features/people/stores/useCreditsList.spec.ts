@@ -34,23 +34,14 @@ import { usePersonParams } from './usePersonParams.ts';
 
 const ODYSSEY = THE_ODYSSEY_RESPONSE.title;
 const MAKING_OF = 'The Story of Our Time: The Making of Oppenheimer';
-const ALL = [
-  "Ocean's Fourteen",
-  ODYSSEY,
-  'Skip Intro',
-  MAKING_OF,
-  'Promised Land',
-  '30 Rock',
-];
+const ALL = ["Ocean's Fourteen", ODYSSEY, 'Skip Intro', MAKING_OF, 'Promised Land', '30 Rock'];
 
 const SKIP_INTRO_ID = 318054;
 
 type Search = Parameters<typeof followNavigations>[1];
 
 const titlesOf = ({ status }: CreditsReading) =>
-  status.kind === 'ready'
-    ? status.data.map(({ media }) => media.title)
-    : status.kind;
+  status.kind === 'ready' ? status.data.map(({ media }) => media.title) : status.kind;
 
 // The three stores as the page wires them.
 async function renderList(search: Search = '') {
@@ -62,9 +53,7 @@ async function renderList(search: Search = '') {
     const rows = runeOf(periods);
     const params = usePersonParams({
       departments: () =>
-        shown.current?.kind === 'ready'
-          ? shown.current.data.departments
-          : undefined,
+        shown.current?.kind === 'ready' ? shown.current.data.departments : undefined,
       periods: () => rows.current,
     });
 
@@ -104,33 +93,19 @@ describe('store: useCreditsList', () => {
     { search: '?sort=released,asc', titles: ALL.toReversed() },
     {
       search: '?sort=episodes,desc',
-      titles: [
-        '30 Rock',
-        'Skip Intro',
-        "Ocean's Fourteen",
-        ODYSSEY,
-        MAKING_OF,
-        'Promised Land',
-      ],
+      titles: ['30 Rock', 'Skip Intro', "Ocean's Fourteen", ODYSSEY, MAKING_OF, 'Promised Land'],
     },
     {
       search: '?hide=self',
       titles: ALL.filter((title) => title !== 'Skip Intro'),
     },
-  ])('should list the titles of "$search", sorted', async ({
-    search,
-    titles,
-  }) => {
+  ])('should list the titles of "$search", sorted', async ({ search, titles }) => {
     const reading = await readList(search);
 
     expect(reading && titlesOf(reading)).toEqual(titles);
   });
 
-  it.each<Search>([
-    '?terms=nothing',
-    '?display=show&period=2020',
-    '?hide=released,unreleased',
-  ])(
+  it.each<Search>(['?terms=nothing', '?display=show&period=2020', '?hide=released,unreleased'])(
     'should read a list that %s leaves nothing of as empty, with no share',
     async (search) => {
       const reading = await readList(search);
@@ -145,8 +120,9 @@ describe('store: useCreditsList', () => {
     const { status } = await readyReadingOf(reading);
     const rows = status.kind === 'ready' ? status.data : [];
 
-    expect(rows.filter(({ isFaded }) => isFaded).map(({ card }) => card.href))
-      .toEqual(['/shows/skip-intro-2026']);
+    expect(rows.filter(({ isFaded }) => isFaded).map(({ card }) => card.href)).toEqual([
+      '/shows/skip-intro-2026',
+    ]);
     expect(rows).toHaveLength(6);
   });
 
@@ -162,7 +138,8 @@ describe('store: useCreditsList', () => {
 
     expect(rows).toHaveLength(6);
     expect(
-      rows.filter(({ droppedAt }) => droppedAt)
+      rows
+        .filter(({ droppedAt }) => droppedAt)
         .map(({ media, droppedAt }) => [media.title, droppedAt]),
     ).toEqual([['Skip Intro', new Date('2023-06-01T12:00:00.000Z')]]);
   });
@@ -221,13 +198,14 @@ describe('useCreditsList: a change', () => {
 
     expect(rowsOf(before).filter(({ isFaded }) => isFaded)).toEqual([]);
     expect(
-      rowsOf(after).filter(({ isFaded }) => isFaded).map(({ key }) => key),
+      rowsOf(after)
+        .filter(({ isFaded }) => isFaded)
+        .map(({ key }) => key),
     ).toEqual(['movie-1117351']);
     rowsOf(after).forEach(({ card }, index) => {
       expect(card).toBe(rowsOf(before).at(index)?.card);
     });
-    expect(readings.slice(count).map(({ status }) => status.kind))
-      .not.toContain('loading');
+    expect(readings.slice(count).map(({ status }) => status.kind)).not.toContain('loading');
   });
 });
 
@@ -275,8 +253,7 @@ describe('useCreditsList: a read that waits or fails', () => {
   });
 
   it('should wait for a store the eye needs, and hand on its failure until a retry lands', async () => {
-    const { reading, params, readings, waitForLateRequests } =
-      await renderList();
+    const { reading, params, readings, waitForLateRequests } = await renderList();
     await waitForLateRequests();
     failOnce(RATED_MOVIES_URL);
     await params.eye.set(withEyeStates({ rated: 'hide' }));
@@ -296,8 +273,7 @@ describe('useCreditsList: a read that waits or fails', () => {
 
 describe('useCreditsList: from one person to another', () => {
   it("should list none of the first person's titles once the page moves", async () => {
-    const { person, readings, reading, waitForLateRequests } =
-      await renderList();
+    const { person, readings, reading, waitForLateRequests } = await renderList();
     await readyReadingOf(reading);
     await waitForLateRequests();
     const count = readings.length;

@@ -10,13 +10,16 @@ import { toScheduleEpisodes } from './toScheduleEpisodes.ts';
 
 const AIRS_AT = new Date('2023-05-05T01:00:00.000Z');
 
-function episodeLine(
-  { showId = ShowSiloMappedMock.id, id = EpisodeSiloMappedMock.id, ...episode }:
-    & { showId?: number; id?: number }
-    & Partial<
-      { season: number; number: number; type: EpisodeType; airDate: Date }
-    >,
-): CalendarEntry {
+function episodeLine({
+  showId = ShowSiloMappedMock.id,
+  id = EpisodeSiloMappedMock.id,
+  ...episode
+}: { showId?: number; id?: number } & Partial<{
+  season: number;
+  number: number;
+  type: EpisodeType;
+  airDate: Date;
+}>): CalendarEntry {
   return {
     kind: 'episode',
     show: { ...ShowSiloMappedMock, id: showId, key: `show-${showId}` },
@@ -102,10 +105,12 @@ describe('toScheduleEpisodes', () => {
       ],
     });
 
-    expect(
-      entries.map(({ props }) => props.kind === 'episode' && props.sameShow),
-    )
-      .toEqual([false, true, false, false]);
+    expect(entries.map(({ props }) => props.kind === 'episode' && props.sameShow)).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
   });
 
   it('should let a movie between two episodes of a show break the run', () => {

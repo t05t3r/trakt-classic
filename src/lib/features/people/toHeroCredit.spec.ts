@@ -20,9 +20,7 @@ type Scene = {
   crew?: Record<string, PersonCredit[]>;
 };
 
-function readHero(
-  { own, picked = '', title = TITLE, cast = [], crew = {} }: Scene,
-) {
+function readHero({ own, picked = '', title = TITLE, cast = [], crew = {} }: Scene) {
   const hero = toHeroCredit({
     book: toCreditBook({
       movies: { cast, crew: { ...crew, editing: [ON_ANOTHER_TITLE] } },
@@ -43,27 +41,34 @@ describe('toHeroCredit', () => {
   };
 
   it('should take the credit in the picked Department', () => {
-    expect(readHero({ ...everywhere, own: 'directing', picked: 'camera' }))
-      .toEqual(['Camera', FILMED]);
+    expect(readHero({ ...everywhere, own: 'directing', picked: 'camera' })).toEqual([
+      'Camera',
+      FILMED,
+    ]);
   });
 
   it.each(['editing', 'lighting', ''])(
     'should take the one in the own Department for a pick of "%s", with none on the title',
     (picked) => {
-      expect(readHero({ ...everywhere, own: 'production', picked }))
-        .toEqual(['Production', PRODUCED]);
+      expect(readHero({ ...everywhere, own: 'production', picked })).toEqual([
+        'Production',
+        PRODUCED,
+      ]);
     },
   );
 
   it('should take acting before the crew when neither has one', () => {
-    expect(readHero({ ...everywhere, own: 'editing', picked: 'editing' }))
-      .toEqual(['Acting', ACTED]);
+    expect(readHero({ ...everywhere, own: 'editing', picked: 'editing' })).toEqual([
+      'Acting',
+      ACTED,
+    ]);
   });
 
   it("should take the first crew Department in the menu's order last", () => {
-    expect(
-      readHero({ crew: everywhere.crew, own: 'editing', picked: 'editing' }),
-    ).toEqual(['Directing', DIRECTED]);
+    expect(readHero({ crew: everywhere.crew, own: 'editing', picked: 'editing' })).toEqual([
+      'Directing',
+      DIRECTED,
+    ]);
   });
 
   it('should give none for a title the person has no credit on, or for no title', () => {
@@ -74,12 +79,10 @@ describe('toHeroCredit', () => {
     });
 
     expect(readHero({ ...everywhere, title: 'movie-404' })).toBeUndefined();
-    expect(toHeroCredit({ book, picked: 'acting', title: undefined }))
-      .toBeUndefined();
+    expect(toHeroCredit({ book, picked: 'acting', title: undefined })).toBeUndefined();
   });
 
   it('should tell a movie from a show of the same id', () => {
-    expect(readHero({ ...everywhere, title: TITLE.replace('movie', 'show') }))
-      .toBeUndefined();
+    expect(readHero({ ...everywhere, title: TITLE.replace('movie', 'show') })).toBeUndefined();
   });
 });

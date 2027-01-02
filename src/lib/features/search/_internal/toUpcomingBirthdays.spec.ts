@@ -9,8 +9,7 @@ const bornOn = (birthday: Date | null, name = 'Hugh Grant'): PersonSummary => ({
   birthday,
 });
 
-const namesOf = (people: ReadonlyArray<PersonSummary>) =>
-  people.map(({ name }) => name);
+const namesOf = (people: ReadonlyArray<PersonSummary>) => people.map(({ name }) => name);
 
 describe('util: toUpcomingBirthdays', () => {
   it('should keep a birthday today, whatever the hour, and leave a past day out', () => {
@@ -20,33 +19,35 @@ describe('util: toUpcomingBirthdays', () => {
       bornOn(new Date(1990, 11, 23), 'tomorrow'),
     ];
 
-    expect(namesOf(toUpcomingBirthdays({
-      people,
-      today: new Date(2026, 11, 22, 23, 59),
-      limit: 5,
-    }))).toEqual(['today', 'tomorrow']);
+    expect(
+      namesOf(
+        toUpcomingBirthdays({
+          people,
+          today: new Date(2026, 11, 22, 23, 59),
+          limit: 5,
+        }),
+      ),
+    ).toEqual(['today', 'tomorrow']);
   });
 
   it('should list nobody once the month has turned on a cached answer', () => {
-    const people = [
-      bornOn(new Date(1980, 11, 1)),
-      bornOn(new Date(1980, 11, 31)),
-    ];
+    const people = [bornOn(new Date(1980, 11, 1)), bornOn(new Date(1980, 11, 31))];
 
-    expect(
-      toUpcomingBirthdays({ people, today: new Date(2027, 0, 1), limit: 5 }),
-    )
-      .toEqual([]);
+    expect(toUpcomingBirthdays({ people, today: new Date(2027, 0, 1), limit: 5 })).toEqual([]);
   });
 
   it('should leave out a person with no birthday', () => {
     const people = [bornOn(null, 'unknown'), bornOn(new Date(1980, 11, 31))];
 
-    expect(namesOf(toUpcomingBirthdays({
-      people,
-      today: new Date(2026, 11, 22),
-      limit: 5,
-    }))).toEqual(['Hugh Grant']);
+    expect(
+      namesOf(
+        toUpcomingBirthdays({
+          people,
+          today: new Date(2026, 11, 22),
+          limit: 5,
+        }),
+      ),
+    ).toEqual(['Hugh Grant']);
   });
 
   it('should list them in day order, whatever the year, up to the limit', () => {
@@ -60,11 +61,13 @@ describe('util: toUpcomingBirthdays', () => {
     ];
 
     const upTo = (limit: number) =>
-      namesOf(toUpcomingBirthdays({
-        people,
-        today: new Date(2026, 11, 22),
-        limit,
-      }));
+      namesOf(
+        toUpcomingBirthdays({
+          people,
+          today: new Date(2026, 11, 22),
+          limit,
+        }),
+      );
 
     expect(upTo(5)).toEqual(['23', '24', '25', '27', '28']);
     expect(upTo(2)).toEqual(['23', '24']);

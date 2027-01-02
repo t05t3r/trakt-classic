@@ -44,7 +44,7 @@
 {/if}
 
 <style lang="scss">
-  @use "#style/scss/mixins/index.scss" as *;
+  @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-render-for-device {
     display: none;

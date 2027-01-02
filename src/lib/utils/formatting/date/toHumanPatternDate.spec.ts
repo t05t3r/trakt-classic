@@ -7,14 +7,10 @@ describe('util: toHumanPatternDate', () => {
   it('should format the date in each pattern', () => {
     expect(toHumanPatternDate(DATE, 'd MMM')).toBe('6 Jul');
     expect(toHumanPatternDate(DATE, 'd MMM yyyy')).toBe('6 Jul 2026');
-    expect(toHumanPatternDate(DATE, 'd MMM yyyy HH:mm')).toBe(
-      '6 Jul 2026 20:04',
-    );
+    expect(toHumanPatternDate(DATE, 'd MMM yyyy HH:mm')).toBe('6 Jul 2026 20:04');
     expect(toHumanPatternDate(DATE, 'd MMMM')).toBe('6 July');
     expect(toHumanPatternDate(DATE, 'd MMMM yyyy')).toBe('6 July 2026');
-    expect(toHumanPatternDate(DATE, 'd MMMM yyyy HH:mm')).toBe(
-      '6 July 2026 20:04',
-    );
+    expect(toHumanPatternDate(DATE, 'd MMMM yyyy HH:mm')).toBe('6 July 2026 20:04');
     expect(toHumanPatternDate(DATE, 'EEE')).toBe('Mon');
     expect(toHumanPatternDate(DATE, 'EEEE')).toBe('Monday');
     expect(toHumanPatternDate(DATE, 'd')).toBe('6');
@@ -27,8 +23,6 @@ describe('util: toHumanPatternDate', () => {
   });
 
   it('should fall back to en for a locale the app does not ship', () => {
-    expect(toHumanPatternDate(DATE, 'd MMMM yyyy', 'de-DE')).toBe(
-      '6 July 2026',
-    );
+    expect(toHumanPatternDate(DATE, 'd MMMM yyyy', 'de-DE')).toBe('6 July 2026');
   });
 });

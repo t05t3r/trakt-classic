@@ -37,11 +37,7 @@
   <div class="trakt-recent-searches" bind:this={body} {@attach track}>
     <SidenavNav label={m.text_comments_tab_recent()} {items}>
       {#snippet action({ search, removeLabel })}
-        <IconButton
-          label={removeLabel}
-          icon={IconX}
-          onclick={() => remove(search)}
-        />
+        <IconButton label={removeLabel} icon={IconX} onclick={() => remove(search)} />
       {/snippet}
     </SidenavNav>
   </div>

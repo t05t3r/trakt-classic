@@ -23,8 +23,6 @@ describe('toShowHead', () => {
       src: '/img/shows/000/180/770/posters/thumb/5312f1d1cf.jpg.webp',
       title: 'Silo',
     });
-    expect(head.links.map(({ href }) => href)).toContain(
-      'https://www.imdb.com/title/tt14688458',
-    );
+    expect(head.links.map(({ href }) => href)).toContain('https://www.imdb.com/title/tt14688458');
   });
 });

@@ -9,14 +9,10 @@ import { currentUserDroppedQuery } from './currentUserDroppedQuery.ts';
 describe('currentUserDroppedQuery', () => {
   it('should read the dropped shows 250 to a page', async () => {
     const searches = recordSearches(DROPPED_URL, []);
-    const { snapshot } = await renderSnapshot(
-      currentUserDroppedQuery(),
-      (entries) => entries,
-    );
+    const { snapshot } = await renderSnapshot(currentUserDroppedQuery(), (entries) => entries);
 
     await readKnown(snapshot);
 
-    expect(searches.map((search) => search.get('limit')))
-      .toEqual([String(MAX_PAGE_LIMIT)]);
+    expect(searches.map((search) => search.get('limit'))).toEqual([String(MAX_PAGE_LIMIT)]);
   });
 });

@@ -10,9 +10,7 @@ type ReadStatusParams<U> = {
   isEmpty?: (data: U) => boolean;
 };
 
-export function readStatus<U>(
-  { data, result, isEmpty }: ReadStatusParams<U>,
-): SectionStatus<U> {
+export function readStatus<U>({ data, result, isEmpty }: ReadStatusParams<U>): SectionStatus<U> {
   // A failed refetch keeps the data it had, so the data wins over the error.
   if (data !== undefined) {
     return isEmpty?.(data) ? { kind: 'empty' } : { kind: 'ready', data };

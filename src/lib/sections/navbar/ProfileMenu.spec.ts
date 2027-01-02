@@ -21,16 +21,13 @@ const MENU_NAME = "harrier_dubois's menu, VIP";
 const trigger = () => screen.getByRole('button', { name: MENU_NAME });
 
 const triggerImages = () =>
-  Array.from(trigger().querySelectorAll('img')).map((img) =>
-    img.getAttribute('src')
-  );
+  Array.from(trigger().querySelectorAll('img')).map((img) => img.getAttribute('src'));
 
 const avatarTierOf = (button: HTMLElement) =>
   button.querySelector('[data-tier]')?.getAttribute('data-tier');
 
 // Every page's row; Sign Out, a button, holds no menu row.
-const pageRows = () =>
-  menuLinkRows(screen.getByRole('menu', { name: MENU_NAME }));
+const pageRows = () => menuLinkRows(screen.getByRole('menu', { name: MENU_NAME }));
 
 // The trigger takes the username's name once the signed-in user has loaded.
 const renderProfileMenu = async (name = MENU_NAME) => {
@@ -48,11 +45,7 @@ describe('component: ProfileMenu', () => {
       within(screen.getByRole('menu', { name: MENU_NAME }))
         .getAllByRole('menuitem')
         .map((row) => [row.textContent?.trim(), row.getAttribute('href')]),
-    ).toEqual([
-      ...USER_NAV_LINKS,
-      ['Watchlist', '/users/me/watchlist'],
-      ['Sign Out', null],
-    ]);
+    ).toEqual([...USER_NAV_LINKS, ['Watchlist', '/users/me/watchlist'], ['Sign Out', null]]);
   });
 
   it("should mark the current page's row in the accent, with no check", async () => {
@@ -81,8 +74,7 @@ describe('component: ProfileMenu', () => {
 
     await fireEvent.click(trigger());
 
-    const rows = pageRows()
-      .map((row) => [row.textContent?.trim(), isMenuRowChecked(row)]);
+    const rows = pageRows().map((row) => [row.textContent?.trim(), isMenuRowChecked(row)]);
     expect(rows).toEqual([
       ['History', false],
       ['Progress', false],
@@ -119,8 +111,7 @@ describe('component: ProfileMenu', () => {
   it("should show the signed-in user's username and avatar on the trigger", async () => {
     await renderProfileMenu();
 
-    expect(await within(trigger()).findByText('harrier_dubois'))
-      .toBeInTheDocument();
+    expect(await within(trigger()).findByText('harrier_dubois')).toBeInTheDocument();
     expect(triggerImages()).toEqual([
       PLACEHOLDERS.avatar,
       ExtendedUserSettingsMappedMock.avatar.url,
@@ -134,9 +125,7 @@ describe('component: ProfileMenu', () => {
     const button = screen.getByRole('button');
 
     expect(button).toContainElement(name);
-    expect(button).toHaveAccessibleName(
-      expect.stringContaining('harrier_dubois'),
-    );
+    expect(button).toHaveAccessibleName(expect.stringContaining('harrier_dubois'));
   });
 
   it('should name the trigger Profile menu while the user loads', async () => {

@@ -1,6 +1,5 @@
 <script lang="ts">
-  const { message, href }: { message: string; href: `https://${string}` } =
-    $props();
+  const { message, href }: { message: string; href: `https://${string}` } = $props();
 
   function toLinkParts(text: string) {
     const parts = text.split(/(<\/?a>)/);
@@ -19,9 +18,9 @@
 </script>
 
 {#if linkParts}
-  {linkParts.beforeText}<a class="trakt-message-link" {href} rel="external"
-    >{linkParts.linkText}</a
-  >{linkParts.afterText}
+  {linkParts.beforeText}<a class="trakt-message-link" {href} rel="external">
+    {linkParts.linkText}
+  </a>{linkParts.afterText}
 {:else}
   {plainText}
 {/if}

@@ -9,8 +9,7 @@
     withSecondMenu?: boolean;
   };
 
-  const { withProfileMenu = true, withSecondMenu = false }: NavMenuHostProps =
-    $props();
+  const { withProfileMenu = true, withSecondMenu = false }: NavMenuHostProps = $props();
 
   const profileItems: ReadonlyArray<NavItem<ProfileKey>> = [
     {

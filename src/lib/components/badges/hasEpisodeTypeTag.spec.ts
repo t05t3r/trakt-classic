@@ -14,12 +14,10 @@ describe('util: hasEpisodeTypeTag', () => {
     expect(hasEpisodeTypeTag(type)).toBe(true);
   });
 
-  it.each<EpisodeType>([
-    'standard',
-    'unknown',
-    'full_season',
-    'multiple_episodes',
-  ])('should give a %s no tag', (type) => {
-    expect(hasEpisodeTypeTag(type)).toBe(false);
-  });
+  it.each<EpisodeType>(['standard', 'unknown', 'full_season', 'multiple_episodes'])(
+    'should give a %s no tag',
+    (type) => {
+      expect(hasEpisodeTypeTag(type)).toBe(false);
+    },
+  );
 });

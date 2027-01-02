@@ -23,29 +23,24 @@ function titleOf(entry: CalendarEntry): string {
 function describeTagged({ read, result }: TaggedTab): string {
   const titles = result.data?.map(titleOf).join(', ');
 
-  return titles
-    ? `${read}: ${result.status} ${titles}`
-    : `${read}: ${result.status}`;
+  return titles ? `${read}: ${result.status} ${titles}` : `${read}: ${result.status}`;
 }
 
 async function renderTagged() {
   const tab$ = new BehaviorSubject<CalendarTab>('shows-movies');
   const tagged = await renderStore(() =>
-    useTaggedQuery(
-      tab$,
-      (tab) =>
-        calendarQuery({
-          target: 'my',
-          tab,
-          startDate: '2024-11-05',
-          days: 9,
-          group: false,
-        }),
-    )
+    useTaggedQuery(tab$, (tab) =>
+      calendarQuery({
+        target: 'my',
+        tab,
+        startDate: '2024-11-05',
+        days: 9,
+        group: false,
+      }),
+    ),
   );
   const reads = collectDistinctStates(tagged.pipe(map(describeTagged)));
-  const settled = () =>
-    waitForSuccess(tagged.pipe(map(({ result }) => result)));
+  const settled = () => waitForSuccess(tagged.pipe(map(({ result }) => result)));
 
   return { tab$, reads, settled };
 }
@@ -103,9 +98,6 @@ describe('useTaggedQuery', () => {
     movieRows.release();
     await settled();
 
-    expect(reads).toEqual([
-      'shows-movies: pending',
-      'movies: success The Matrix',
-    ]);
+    expect(reads).toEqual(['shows-movies: pending', 'movies: success The Matrix']);
   });
 });

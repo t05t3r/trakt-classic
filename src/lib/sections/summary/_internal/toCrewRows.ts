@@ -6,9 +6,10 @@ import { toWriterValues } from './toWriterValues.ts';
 
 const DIRECTOR_JOB = 'Director';
 
-export function toCrewRows(
-  { crew, origin }: Omit<DepartmentPeopleParams, 'department'>,
-): ReadonlyArray<StatsRow> {
+export function toCrewRows({
+  crew,
+  origin,
+}: Omit<DepartmentPeopleParams, 'department'>): ReadonlyArray<StatsRow> {
   return [
     {
       key: 'director',

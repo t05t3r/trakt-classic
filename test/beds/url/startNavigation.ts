@@ -5,18 +5,13 @@ import type { NavigationType } from '$app/navigation';
 import { onTestFinished } from 'vitest';
 
 // The mocked `navigating` shows a navigation in flight, to `path` when given, until the spec lands or cancels it.
-export function startNavigation(
-  type: Exclude<NavigationType, 'enter'> = 'link',
-  path?: string,
-) {
+export function startNavigation(type: Exclude<NavigationType, 'enter'> = 'link', path?: string) {
   const complete = Promise.withResolvers<void>();
   // As in SvelteKit, a cancelled navigation's rejection is handled off the chain.
   complete.promise.catch(NOOP_FN);
   const shown = {
     type,
-    to: path === undefined
-      ? null
-      : navigationTargetOf(new URL(path, window.location.href)),
+    to: path === undefined ? null : navigationTargetOf(new URL(path, window.location.href)),
     complete: complete.promise,
   };
   navigating.shown = shown;

@@ -1,10 +1,7 @@
 <script lang="ts">
   import { useUser } from '#lib/features/auth/stores/useUser.ts';
   import * as m from '#lib/features/i18n/messages.ts';
-  import {
-    LIST_TYPES,
-    type ListDisplayType,
-  } from '#lib/features/lists/LIST_TYPES.ts';
+  import { LIST_TYPES, type ListDisplayType } from '#lib/features/lists/LIST_TYPES.ts';
   import { isOwnList } from '#lib/features/lists/isOwnList.ts';
   import { useListItems } from '#lib/features/lists/stores/useListItems.ts';
   import { useListParams } from '#lib/features/lists/stores/useListParams.ts';
@@ -16,10 +13,7 @@
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import { map } from 'rxjs';
   import ListGridPage from '../ListGridPage.svelte';
-  import type {
-    ListGridDescriptor,
-    ListGridPageProps,
-  } from '../ListGridPageProps.ts';
+  import type { ListGridDescriptor, ListGridPageProps } from '../ListGridPageProps.ts';
 
   type ListDetailGridProps = {
     list: ListRef;
@@ -87,7 +81,8 @@
       params,
       values,
       totalRuntime,
-    })}
+    })
+  }
   list={descriptor}
   {ownerCover}
 />

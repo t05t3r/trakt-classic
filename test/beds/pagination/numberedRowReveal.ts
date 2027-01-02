@@ -8,9 +8,7 @@ type NumberedRowRevealParams = {
 };
 
 // A row-reveal grid's shape: six, four and two up, at most three rows, "Poster N" cells by default.
-export function numberedRowReveal(
-  { items, item = posterItem }: NumberedRowRevealParams,
-) {
+export function numberedRowReveal({ items, item = posterItem }: NumberedRowRevealParams) {
   return {
     items,
     key: (poster: NumberedPoster) => poster.id,

@@ -83,11 +83,7 @@
   />
 {/snippet}
 
-<SubnavToolbar
-  {host}
-  start={hasStart ? menus : undefined}
-  figures={figures ?? undefined}
->
+<SubnavToolbar {host} start={hasStart ? menus : undefined} figures={figures ?? undefined}>
   {#snippet stats(label)}
     <button type="button">{label}</button>
   {/snippet}

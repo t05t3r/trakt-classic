@@ -8,34 +8,26 @@ describe('component: ProfileTabs', () => {
     render(ProfileTabs, { props: { selected: 'lists' } });
 
     expect(
-      screen.getAllByRole('link').map((link) => [
-        link.textContent?.trim(),
-        link.getAttribute('href'),
-      ]),
+      screen
+        .getAllByRole('link')
+        .map((link) => [link.textContent?.trim(), link.getAttribute('href')]),
     ).toEqual(USER_NAV_LINKS);
   });
 
-  it.each(
-    [
-      ['history', 'History'],
-      ['lists', 'Lists'],
-    ] as const,
-  )(
-    'should mark only the %s tab as the current page',
-    (selected, label) => {
-      render(ProfileTabs, { props: { selected } });
+  it.each([
+    ['history', 'History'],
+    ['lists', 'Lists'],
+  ] as const)('should mark only the %s tab as the current page', (selected, label) => {
+    render(ProfileTabs, { props: { selected } });
 
-      expect(
-        screen.queryAllByRole('link', { current: 'page' })
-          .map((link) => link.textContent?.trim()),
-      ).toEqual([label]);
-    },
-  );
+    expect(
+      screen.queryAllByRole('link', { current: 'page' }).map((link) => link.textContent?.trim()),
+    ).toEqual([label]);
+  });
 
   it('should name its navigation landmark', () => {
     render(ProfileTabs, { props: { selected: 'lists' } });
 
-    expect(screen.getByRole('navigation', { name: 'Profile' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Profile' })).toBeInTheDocument();
   });
 });

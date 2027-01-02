@@ -15,9 +15,11 @@ type MovieStatsInput = {
   studios: ReadonlyArray<MediaStudio>;
 };
 
-export function toMovieStatsRows(
-  { movie, crew, studios }: MovieStatsInput,
-): ReadonlyArray<StatsRow> {
+export function toMovieStatsRows({
+  movie,
+  crew,
+  studios,
+}: MovieStatsInput): ReadonlyArray<StatsRow> {
   const origin: PersonOrigin = { type: 'movie', id: movie.id };
 
   return [

@@ -9,9 +9,6 @@ export function mergeMembers<
 
   return dedupe(({ key }) => key, members).map((member) => ({
     ...member,
-    [field]: dedupe(
-      (text) => text,
-      ...(byKey.get(member.key) ?? []).map((same) => same[field]),
-    ),
+    [field]: dedupe((text) => text, ...(byKey.get(member.key) ?? []).map((same) => same[field])),
   }));
 }

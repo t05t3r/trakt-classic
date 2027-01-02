@@ -106,13 +106,9 @@ describe('upNextQuery', () => {
       InvalidateAction.Watchlisted('season'),
       InvalidateAction.HideProgress,
     ])('should refetch on %s', async (action) => {
-      const invalidate = await observeInvalidation(() =>
-        useQuery(upNextQuery())
-      );
+      const invalidate = await observeInvalidation(() => useQuery(upNextQuery()));
 
-      expect(await invalidate(action)).toEqual([
-        'GET /sync/progress/up_next',
-      ]);
+      expect(await invalidate(action)).toEqual(['GET /sync/progress/up_next']);
     });
 
     it.each([
@@ -120,9 +116,7 @@ describe('upNextQuery', () => {
       InvalidateAction.Watchlisted('movie'),
       InvalidateAction.Watchlisted('episode'),
     ])('should not refetch on %s', async (action) => {
-      const invalidate = await observeInvalidation(() =>
-        useQuery(upNextQuery())
-      );
+      const invalidate = await observeInvalidation(() => useQuery(upNextQuery()));
 
       expect(await invalidate(action)).toEqual([]);
     });

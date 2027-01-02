@@ -30,8 +30,9 @@ describe('popularListsQuery', () => {
 
     await readFetchedEntries(popularListsQuery(PARAMS));
 
-    expect(searches.map((search) => Object.fromEntries(search)))
-      .toEqual([{ page: '2', limit: '5' }]);
+    expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+      { page: '2', limit: '5' },
+    ]);
   });
 
   describePageMapping({
@@ -41,15 +42,14 @@ describe('popularListsQuery', () => {
     pageTwo: popularListsQuery(PARAMS),
   });
 
-  it.each(
-    [
-      ['type', { type: 'official' }],
-      ['page', { page: 1 }],
-      ['limit', { limit: 36 }],
-    ] as const,
-  )('should cache a read of another %s apart', (_, params) => {
-    expect(popularListsQuery({ ...PARAMS, ...params }).queryKey)
-      .not.toEqual(popularListsQuery(PARAMS).queryKey);
+  it.each([
+    ['type', { type: 'official' }],
+    ['page', { page: 1 }],
+    ['limit', { limit: 36 }],
+  ] as const)('should cache a read of another %s apart', (_, params) => {
+    expect(popularListsQuery({ ...PARAMS, ...params }).queryKey).not.toEqual(
+      popularListsQuery(PARAMS).queryKey,
+    );
   });
 
   it('should keep its data fresh for 30 minutes', () => {

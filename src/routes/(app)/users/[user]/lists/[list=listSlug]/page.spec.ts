@@ -29,8 +29,7 @@ const eventFor = (list: string) =>
     url: `http://localhost${LIST_PAGE_SEARCH}`,
   }).event;
 
-const runLoad = async (list: string = FOREIGN_LIST.slug) =>
-  load(eventFor(list));
+const runLoad = async (list: string = FOREIGN_LIST.slug) => load(eventFor(list));
 
 const serveSummary = (answer: HttpResponseResolver) =>
   server.use(http.get(FOREIGN_LIST_URL, answer));

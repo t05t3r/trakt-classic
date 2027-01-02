@@ -11,14 +11,11 @@ import { firstValueFrom } from 'rxjs';
 
 // Resolves to the act: add one movie, add the other while the first write's refetch is held, then land both.
 export async function renderAddWhileRefetchHeld() {
-  const { first, other, history, waitForLateRequests } =
-    await renderSettledHistory(
-      () => ({
-        first: useWatched(UNWATCHED_MOVIE),
-        other: useWatched(OTHER_UNWATCHED_MOVIE),
-        waitForLateRequests: useWaitForLateRequests(),
-      }),
-    );
+  const { first, other, history, waitForLateRequests } = await renderSettledHistory(() => ({
+    first: useWatched(UNWATCHED_MOVIE),
+    other: useWatched(OTHER_UNWATCHED_MOVIE),
+    waitForLateRequests: useWaitForLateRequests(),
+  }));
   const movies = holdRequest({
     method: 'get',
     url: WATCHED_MOVIES_URL,

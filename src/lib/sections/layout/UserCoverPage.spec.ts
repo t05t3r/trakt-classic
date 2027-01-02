@@ -28,9 +28,7 @@ const NAMED_PROPS = {
   children,
 } as const;
 
-const renderPage = async (
-  coverChoice: UserCoverChoice = { selected: 'lists' },
-) => {
+const renderPage = async (coverChoice: UserCoverChoice = { selected: 'lists' }) => {
   const { container, userLoaded } = renderComponent(UserCoverPage, {
     props: { cover: COVER, coverChoice, children },
   });
@@ -43,9 +41,7 @@ describe('component: UserCoverPage', () => {
   it("should title the cover with the signed-in user's name", async () => {
     await renderPage();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      /^Harry Du Bois$/,
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Harry Du Bois$/);
   });
 
   it('should draw the cover image it is given', async () => {
@@ -60,17 +56,13 @@ describe('component: UserCoverPage', () => {
   it('should mark the selected profile tab as the current page', async () => {
     await renderPage();
 
-    expect(
-      screen.getByRole('link', { current: 'page' }),
-    ).toHaveTextContent('Lists');
+    expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Lists');
   });
 
   it('should render its children after the cover', async () => {
     await renderPage();
 
-    const cover = assertDefined(
-      screen.getByRole('heading', { level: 1 }).closest('section'),
-    );
+    const cover = assertDefined(screen.getByRole('heading', { level: 1 }).closest('section'));
     const toolbar = screen.getByText('Stats toolbar');
     expect(follows(cover, toolbar)).toBe(true);
     expect(cover).not.toContainElement(toolbar);
@@ -84,8 +76,7 @@ describe('component: UserCoverPage', () => {
 
     const section = screen.getByRole('heading', { level: 2 });
     expect(section).toHaveAccessibleName('Lists');
-    expect(follows(screen.getByRole('heading', { level: 1 }), section))
-      .toBe(true);
+    expect(follows(screen.getByRole('heading', { level: 1 }), section)).toBe(true);
     expect(follows(section, screen.getByText('Stats toolbar'))).toBe(true);
   });
 
@@ -110,9 +101,7 @@ describe('component: UserCoverPage', () => {
     });
     await renderPage();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Harry Du Bois Private',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Harry Du Bois Private');
   });
 
   it('should draw the fade on the own cover when it is asked for', async () => {
@@ -128,13 +117,9 @@ describe('component: UserCoverPage', () => {
         subtitle: 'Official List',
       });
 
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        /^Kim Kitsuragi$/,
-      );
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Kim Kitsuragi$/);
       expect(screen.getByText('Official List')).toBeInTheDocument();
-      expect(container.querySelector('.trakt-user-cover')).not.toHaveClass(
-        'has-tabs',
-      );
+      expect(container.querySelector('.trakt-user-cover')).not.toHaveClass('has-tabs');
       expect(screen.queryByRole('link')).toBeNull();
     });
 
@@ -148,16 +133,13 @@ describe('component: UserCoverPage', () => {
           owner: { ...OTHER_USER_PROFILE, private: isPrivate },
         });
 
-        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-          title,
-        );
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
       },
     );
 
     it("should draw the owner's avatar, not the signed-in user's", async () => {
       const container = await renderPage({ owner: OTHER_USER_PROFILE });
-      const avatar = (url: string) =>
-        container.querySelector(`img[src="${url}"]`);
+      const avatar = (url: string) => container.querySelector(`img[src="${url}"]`);
 
       expect(avatar(OTHER_USER_PROFILE.avatar.url)).not.toBeNull();
       expect(avatar(ExtendedUserSettingsMappedMock.avatar.url)).toBeNull();
@@ -167,9 +149,7 @@ describe('component: UserCoverPage', () => {
       const container = await renderPage({ owner: OTHER_USER_PROFILE });
 
       expect(container.querySelector(`img[src="${COVER}"]`)).not.toBeNull();
-      const cover = assertDefined(
-        screen.getByRole('heading', { level: 1 }).closest('section'),
-      );
+      const cover = assertDefined(screen.getByRole('heading', { level: 1 }).closest('section'));
       const toolbar = screen.getByText('Stats toolbar');
       expect(follows(cover, toolbar)).toBe(true);
       expect(cover).not.toContainElement(toolbar);

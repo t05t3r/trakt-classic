@@ -22,28 +22,28 @@ const FINALE: WatchedEpisode = {
 const HISTORY: UserHistory = {
   movies: new Map(),
   shows: new Map([
-    [7, {
-      id: 7,
-      watchedAt: WATCHED_AT,
-      episodes: [PILOT, FINALE],
-      playsPerSeason: new Map([[1, 3]]),
-    }],
+    [
+      7,
+      {
+        id: 7,
+        watchedAt: WATCHED_AT,
+        episodes: [PILOT, FINALE],
+        playsPerSeason: new Map([[1, 3]]),
+      },
+    ],
   ]),
 };
 
 describe('findWatchedEpisode', () => {
   it("should find the episode's entry in its show's history", () => {
-    expect(findWatchedEpisode({ history: HISTORY, showId: 7, episodeId: 110 }))
-      .toEqual(FINALE);
+    expect(findWatchedEpisode({ history: HISTORY, showId: 7, episodeId: 110 })).toEqual(FINALE);
   });
 
   it('should find nothing for an episode of the show never watched', () => {
-    expect(findWatchedEpisode({ history: HISTORY, showId: 7, episodeId: 102 }))
-      .toBeUndefined();
+    expect(findWatchedEpisode({ history: HISTORY, showId: 7, episodeId: 102 })).toBeUndefined();
   });
 
   it('should find nothing for a show never watched', () => {
-    expect(findWatchedEpisode({ history: HISTORY, showId: 8, episodeId: 101 }))
-      .toBeUndefined();
+    expect(findWatchedEpisode({ history: HISTORY, showId: 8, episodeId: 101 })).toBeUndefined();
   });
 });

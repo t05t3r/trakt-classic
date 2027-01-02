@@ -11,10 +11,7 @@ export const AnticipatedShowSchema = ShowEntrySchema.extend({
 });
 export type AnticipatedShow = z.infer<typeof AnticipatedShowSchema>;
 
-function mapToAnticipatedShow({
-  list_count,
-  show,
-}: ShowAnticipatedResponse): AnticipatedShow {
+function mapToAnticipatedShow({ list_count, show }: ShowAnticipatedResponse): AnticipatedShow {
   return {
     score: list_count,
     ...mapToShowEntry(show),

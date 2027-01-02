@@ -10,10 +10,7 @@ const variables = exports.default as {
   'breakpoint-tablet-sm-min': `${string}px`;
 };
 
-assertDefined(
-  variables['breakpoint-mobile'],
-  '!! breakpoint-mobile not loaded from SCSS !!',
-);
+assertDefined(variables['breakpoint-mobile'], '!! breakpoint-mobile not loaded from SCSS !!');
 assertDefined(
   variables['breakpoint-tablet-sm-min'],
   '!! breakpoint-tablet-sm-min not loaded from SCSS !!',
@@ -30,10 +27,7 @@ assertDefined(
   variables['breakpoint-tablet-lg-max'],
   '!! breakpoint-tablet-lg-max not loaded from SCSS !!',
 );
-assertDefined(
-  variables['breakpoint-desktop'],
-  '!! `breakpoint-desktop` not loaded from SCSS !!',
-);
+assertDefined(variables['breakpoint-desktop'], '!! `breakpoint-desktop` not loaded from SCSS !!');
 
 export const breakpointDesktop = variables['breakpoint-desktop'];
 export const breakpointMobile = variables['breakpoint-mobile'];

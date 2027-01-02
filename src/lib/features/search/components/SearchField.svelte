@@ -4,11 +4,7 @@
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import type { SearchFieldProps } from './_internal/SearchFieldProps.ts';
 
-  let {
-    value = $bindable(''),
-    input = $bindable(),
-    ...rest
-  }: SearchFieldProps = $props();
+  let { value = $bindable(''), input = $bindable(), ...rest }: SearchFieldProps = $props();
 
   const clear = () => {
     value = '';

@@ -45,24 +45,21 @@ describe('store: useComments', () => {
     recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1 }));
     const { status } = await readComments();
 
-    expect(idsOf((await nextOf(status, 'ready')).data))
-      .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(idsOf((await nextOf(status, 'ready')).data)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
-  it.each(
-    [
-      { target: HERETIC_ADDRESS, url: HERETIC_COMMENTS_URL },
-      { target: SILO_ADDRESS, url: SILO_COMMENTS_URL },
-      {
-        target: SILO_SEASON_ADDRESS,
-        url: SILO_SEASON_COMMENTS_URL,
-      },
-      {
-        target: SILO_EPISODE_ADDRESS,
-        url: SILO_EPISODE_COMMENTS_URL,
-      },
-    ] satisfies ReadonlyArray<{ target: TitleAddress; url: string }>,
-  )(
+  it.each([
+    { target: HERETIC_ADDRESS, url: HERETIC_COMMENTS_URL },
+    { target: SILO_ADDRESS, url: SILO_COMMENTS_URL },
+    {
+      target: SILO_SEASON_ADDRESS,
+      url: SILO_SEASON_COMMENTS_URL,
+    },
+    {
+      target: SILO_EPISODE_ADDRESS,
+      url: SILO_EPISODE_COMMENTS_URL,
+    },
+  ] satisfies ReadonlyArray<{ target: TitleAddress; url: string }>)(
     "should read a $target.type's first page of ten from its own route",
     async ({ target, url }) => {
       const searches = recordSearches(`${url}/likes`, commentPage({ page: 1 }));
@@ -82,18 +79,11 @@ describe('store: useComments', () => {
     },
   );
 
-  it.each(
-    [
-      { language: 'fr', sent: 'fr' },
-      { language: 'all', sent: null },
-    ] as const,
-  )('should send $sent as the language of $language', async (
-    { language, sent },
-  ) => {
-    const searches = recordSearches(
-      HERETIC_COMMENTS_LIKES_URL,
-      commentPage({ page: 1 }),
-    );
+  it.each([
+    { language: 'fr', sent: 'fr' },
+    { language: 'all', sent: null },
+  ] as const)('should send $sent as the language of $language', async ({ language, sent }) => {
+    const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1 }));
     const { status } = await readComments({ language });
 
     await nextOf(status, 'ready');
@@ -102,14 +92,8 @@ describe('store: useComments', () => {
   });
 
   it('should read the newest from their own route and leave the most liked unasked', async () => {
-    const likes = recordSearches(
-      HERETIC_COMMENTS_LIKES_URL,
-      commentPage({ page: 1 }),
-    );
-    const newest = recordSearches(
-      `${HERETIC_COMMENTS_URL}/newest`,
-      commentPage({ page: 1 }),
-    );
+    const likes = recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1 }));
+    const newest = recordSearches(`${HERETIC_COMMENTS_URL}/newest`, commentPage({ page: 1 }));
     const { status, waitForLateRequests } = await readComments({
       sort: 'newest',
     });
@@ -141,10 +125,7 @@ describe('store: useComments', () => {
   });
 
   it('should leave out a comment once Trakt has accepted its delete', async () => {
-    recordSearches(
-      HERETIC_COMMENTS_LIKES_URL,
-      commentPage({ page: 1, count: 3 }),
-    );
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1, count: 3 }));
     const { status, remove } = await readComments();
     await nextOf(status, 'ready');
 
@@ -154,10 +135,7 @@ describe('store: useComments', () => {
   });
 
   it('should read as empty once its only comment is deleted', async () => {
-    recordSearches(
-      HERETIC_COMMENTS_LIKES_URL,
-      commentPage({ page: 1, count: 1 }),
-    );
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1, count: 1 }));
     const { status, remove } = await readComments();
     await nextOf(status, 'ready');
 
@@ -167,10 +145,7 @@ describe('store: useComments', () => {
   });
 
   it('should keep a comment whose delete fails', async () => {
-    recordSearches(
-      HERETIC_COMMENTS_LIKES_URL,
-      commentPage({ page: 1, count: 1 }),
-    );
+    recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1, count: 1 }));
     holdCommentDelete(500).release();
     const { status, kinds, remove } = await readComments();
     await nextOf(status, 'ready');

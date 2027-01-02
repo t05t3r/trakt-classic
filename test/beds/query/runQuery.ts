@@ -21,6 +21,6 @@ export function runQuery<T>({
             resolve(result);
           }),
       },
-    })
+    }),
   );
 }

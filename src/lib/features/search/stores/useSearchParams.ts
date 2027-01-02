@@ -1,15 +1,9 @@
 import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
 import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
-import {
-  type PageParam,
-  usePageParam,
-} from '#lib/features/view-params/stores/usePageParam.ts';
+import { type PageParam, usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
 import type { SearchType } from '#lib/requests/models/SearchType.ts';
-import {
-  type ApiListsType,
-  ApiListsTypeSchema,
-} from '#lib/requests/models/TitleListsType.ts';
+import { type ApiListsType, ApiListsTypeSchema } from '#lib/requests/models/TitleListsType.ts';
 import { DEFAULT_LISTS_TYPE } from '#lib/utils/url/DEFAULT_LISTS_TYPE.ts';
 import { toTermSearch } from '#lib/utils/url/toTermSearch.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
@@ -43,13 +37,9 @@ export function useSearchParams(): SearchParams {
       distinctUntilChanged(),
     ),
     page,
-    setQuery: (term) =>
-      withPageDropped(
-        set(({ type }) => toTermSearch(term, type)),
-      ),
+    setQuery: (term) => withPageDropped(set(({ type }) => toTermSearch(term, type))),
     setListsType: (listsType) => withPageDropped(set({ type: listsType })),
-    setType: (type) =>
-      pushKeepingSearch(UrlBuilder.search({ type }), toTypeWrite(type)),
+    setType: (type) => pushKeepingSearch(UrlBuilder.search({ type }), toTypeWrite(type)),
     replacePage,
   };
 }

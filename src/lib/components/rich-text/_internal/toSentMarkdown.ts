@@ -11,8 +11,7 @@ const ENTITY = new RegExp([...TYPED_BY_ENTITY.keys()].join('|'), 'g');
 
 const ESCAPED_SPOILER_TAG = /\\\[(\/?spoiler)\\\]/gi;
 
-const INNER_UNDERSCORE =
-  /(?<=[\p{L}\p{N}](?:\\_)*)\\_(?=(?:\\_)*[\p{L}\p{N}])/gu;
+const INNER_UNDERSCORE = /(?<=[\p{L}\p{N}](?:\\_)*)\\_(?=(?:\\_)*[\p{L}\p{N}])/gu;
 
 const WORD = /\S+/g;
 const MENTION_AT_END = new RegExp(`${MENTION.source}$`, MENTION.flags);

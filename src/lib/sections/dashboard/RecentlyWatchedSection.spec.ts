@@ -68,9 +68,7 @@ function siloPlay(number: number): ActivityHistoryResponse {
 // Nine plays fill the three desktop rows of three.
 const NINE_PLAYS = Array.from({ length: 9 }, (_, index) => siloPlay(index + 1));
 
-function serve(
-  answer: (info: { request: Request }) => Response | Promise<Response>,
-) {
+function serve(answer: (info: { request: Request }) => Response | Promise<Response>) {
   server.use(http.get(HISTORY_URL, answer));
 }
 
@@ -100,9 +98,7 @@ async function settledIcons(card: HTMLElement, count: number) {
   return await waitFor(() => {
     const icons = [...card.querySelectorAll('.trakt-quick-icon')];
     expect(icons).toHaveLength(count);
-    icons.forEach((icon) =>
-      expect(icon).toHaveAttribute('aria-disabled', 'false')
-    );
+    icons.forEach((icon) => expect(icon).toHaveAttribute('aria-disabled', 'false'));
     return icons;
   });
 }
@@ -142,15 +138,16 @@ describe('section: RecentlyWatchedSection', () => {
   it('should space its header wide', async () => {
     const region = await renderSection(SECTION);
 
-    expect(region.querySelector('.trakt-section-header'))
-      .toHaveAttribute('data-spacing', 'wide');
+    expect(region.querySelector('.trakt-section-header')).toHaveAttribute('data-spacing', 'wide');
   });
 
   it('should link the header to the history page', async () => {
     const region = await renderSection(SECTION);
 
-    expect(within(region).getByRole('link', { name: 'History' }))
-      .toHaveAttribute('href', '/users/me/history');
+    expect(within(region).getByRole('link', { name: 'History' })).toHaveAttribute(
+      'href',
+      '/users/me/history',
+    );
   });
 
   it('should show the empty box for no history', async () => {
@@ -158,8 +155,7 @@ describe('section: RecentlyWatchedSection', () => {
 
     const region = await renderSection(SECTION);
 
-    expect(await within(region).findByText('No recent history.'))
-      .toBeVisible();
+    expect(await within(region).findByText('No recent history.')).toBeVisible();
     expect(region).toHaveAttribute('aria-busy', 'false');
   });
 
@@ -182,10 +178,8 @@ describe('section: RecentlyWatchedSection', () => {
 
   describe('cards', () => {
     it('should request the first page of nine plays only', async () => {
-      const searches = recordSearches(
-        HISTORY_URL,
-        () =>
-          pagedResponse({ body: ActivityHistoryResponseMock, pageCount: 3 }),
+      const searches = recordSearches(HISTORY_URL, () =>
+        pagedResponse({ body: ActivityHistoryResponseMock, pageCount: 3 }),
       );
 
       const region = await renderSection(SECTION);
@@ -202,9 +196,7 @@ describe('section: RecentlyWatchedSection', () => {
     it('should render one card per play, in the order served', async () => {
       const { region, episode, movie } = await readyFixtureCards();
 
-      expect(episode.querySelector('h3')).toHaveTextContent(
-        '1x01 Freedom Day',
-      );
+      expect(episode.querySelector('h3')).toHaveTextContent('1x01 Freedom Day');
       expect(movie.querySelector('h3')).toHaveTextContent('Heretic 2024');
       expect(region).toHaveAttribute('aria-busy', 'false');
     });
@@ -217,23 +209,24 @@ describe('section: RecentlyWatchedSection', () => {
         '/shows/silo/seasons/1/episodes/1',
       );
       expect(
-        within(episode).getAllByRole('link', { name: '1x01 Freedom Day' })
+        within(episode)
+          .getAllByRole('link', { name: '1x01 Freedom Day' })
           .map((link) => link.getAttribute('href')),
-      ).toEqual([
-        '/shows/silo/seasons/1/episodes/1',
-        '/shows/silo/seasons/1/episodes/1',
-      ]);
-      expect(within(episode).getByRole('link', { name: 'Silo' }))
-        .toHaveAttribute('href', '/shows/silo');
+      ).toEqual(['/shows/silo/seasons/1/episodes/1', '/shows/silo/seasons/1/episodes/1']);
+      expect(within(episode).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+        'href',
+        '/shows/silo',
+      );
     });
 
     it('should link a movie card to its movie, with no show name', async () => {
       const { movie } = await readyFixtureCards();
 
-      expect(movie.querySelector('a.fanart-link'))
-        .toHaveAttribute('href', '/movies/heretic-2024');
-      expect(within(movie).getByRole('link', { name: 'Heretic 2024' }))
-        .toHaveAttribute('href', '/movies/heretic-2024');
+      expect(movie.querySelector('a.fanart-link')).toHaveAttribute('href', '/movies/heretic-2024');
+      expect(within(movie).getByRole('link', { name: 'Heretic 2024' })).toHaveAttribute(
+        'href',
+        '/movies/heretic-2024',
+      );
       expect(showLineOf(movie)).toBeNull();
     });
 
@@ -254,14 +247,12 @@ describe('section: RecentlyWatchedSection', () => {
       const { episode, movie } = await readyFixtureCards();
       await waitFor(() =>
         [episode, movie].forEach((card) =>
-          expect(card.querySelector('.trakt-corner-rating')).not.toBeNull()
-        )
+          expect(card.querySelector('.trakt-corner-rating')).not.toBeNull(),
+        ),
       );
 
-      expect(episode.querySelector('a.fanart-link'))
-        .toHaveAccessibleName('1x01 Freedom Day');
-      expect(movie.querySelector('a.fanart-link'))
-        .toHaveAccessibleName('Heretic');
+      expect(episode.querySelector('a.fanart-link')).toHaveAccessibleName('1x01 Freedom Day');
+      expect(movie.querySelector('a.fanart-link')).toHaveAccessibleName('Heretic');
     });
 
     it("should name an art link with no screenshot by its card's title", async () => {
@@ -276,26 +267,27 @@ describe('section: RecentlyWatchedSection', () => {
       serve(() => pagedResponse({ body: [play] }));
       const region = await renderSection(SECTION);
       const card = assertDefined(
-        (await readyCards({
-          region,
-          selector: CARD_SELECTOR,
-          count: 1,
-        })).at(0),
+        (
+          await readyCards({
+            region,
+            selector: CARD_SELECTOR,
+            count: 1,
+          })
+        ).at(0),
         'no card',
       );
 
       expect(card.querySelector('img:not(.placeholder)')).toBeNull();
-      expect(card.querySelector('a.fanart-link'))
-        .toHaveAccessibleName('1x01 Freedom Day');
+      expect(card.querySelector('a.fanart-link')).toHaveAccessibleName('1x01 Freedom Day');
     });
 
     it("should caption an episode with its type, then the play's date", async () => {
       const { episode } = await readyFixtureCards();
 
-      expect(captionTags(episode))
-        .toEqual(['Series Premiere', '31 Jan 2025 23:12']);
-      expect(captionLine(episode).querySelector('.trakt-caption-tag'))
-        .toHaveTextContent('31 Jan 2025 23:12');
+      expect(captionTags(episode)).toEqual(['Series Premiere', '31 Jan 2025 23:12']);
+      expect(captionLine(episode).querySelector('.trakt-caption-tag')).toHaveTextContent(
+        '31 Jan 2025 23:12',
+      );
     });
 
     it("should seat an episode's tags with nothing between them, so a tag's own end margin is the whole gap", async () => {
@@ -318,11 +310,13 @@ describe('section: RecentlyWatchedSection', () => {
       serve(() => pagedResponse({ body: [siloPlay(1)] }));
       const region = await renderSection(SECTION);
       const card = assertDefined(
-        (await readyCards({
-          region,
-          selector: CARD_SELECTOR,
-          count: 1,
-        })).at(0),
+        (
+          await readyCards({
+            region,
+            selector: CARD_SELECTOR,
+            count: 1,
+          })
+        ).at(0),
         'no card',
       );
       const button = await within(card).findByRole('button', {
@@ -331,19 +325,21 @@ describe('section: RecentlyWatchedSection', () => {
 
       await userEvent.click(await waitForEnabled(button));
 
-      expect(await screen.findByRole('dialog', { name: 'Rate this episode' }))
-        .toHaveAttribute('data-side', 'bottom');
+      expect(await screen.findByRole('dialog', { name: 'Rate this episode' })).toHaveAttribute(
+        'data-side',
+        'bottom',
+      );
     });
 
     it("should mark each card with the user's rating of its own episode or movie", async () => {
       const { episode, movie } = await readyFixtureCards();
 
       await waitFor(() =>
-        expect(within(episode).getByRole('img', { name: 'Your rating: 10' }))
-          .toHaveTextContent('10')
+        expect(within(episode).getByRole('img', { name: 'Your rating: 10' })).toHaveTextContent(
+          '10',
+        ),
       );
-      expect(within(movie).getByRole('img', { name: 'Your rating: 10' }))
-        .toHaveTextContent('10');
+      expect(within(movie).getByRole('img', { name: 'Your rating: 10' })).toHaveTextContent('10');
     });
 
     it("should give an episode card the full-size icons, its show's favourite and the community rating", async () => {
@@ -356,12 +352,12 @@ describe('section: RecentlyWatchedSection', () => {
         'Add or remove "Freedom Day" from lists',
         REMOVE_SILO_FAVORITE,
       ]);
-      expect(episode.querySelector('.trakt-quick-actions'))
-        .toHaveAttribute('data-size', 'full');
-      expect(episode.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('78%');
-      expect(episode.querySelector('.trakt-community-rating'))
-        .toHaveAttribute('data-variant', 'default');
+      expect(episode.querySelector('.trakt-quick-actions')).toHaveAttribute('data-size', 'full');
+      expect(episode.querySelector('.trakt-community-rating')).toHaveTextContent('78%');
+      expect(episode.querySelector('.trakt-community-rating')).toHaveAttribute(
+        'data-variant',
+        'default',
+      );
     });
 
     it("should give an episode card the Play's date and time on a hover", async () => {
@@ -370,9 +366,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       await userEvent.hover(assertDefined(watch));
 
-      await waitFor(() =>
-        expect(watch).toHaveAccessibleDescription('Watched on 31 Jan 2025 1h')
-      );
+      await waitFor(() => expect(watch).toHaveAccessibleDescription('Watched on 31 Jan 2025 1h'));
     });
 
     it("should select an episode card's watch icon though the watched history holds no play of that episode", async () => {
@@ -380,10 +374,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       const [watch] = await settledIcons(episode, 3);
 
-      expect(watch).toHaveAttribute(
-        'aria-label',
-        REMOVE_FREEDOM_DAY,
-      );
+      expect(watch).toHaveAttribute('aria-label', REMOVE_FREEDOM_DAY);
       expect(watch).toHaveClass('is-selected');
     });
 
@@ -398,7 +389,7 @@ describe('section: RecentlyWatchedSection', () => {
             body: datedPlays({
               episode: { first_aired: date, effective_release_date: date },
             }),
-          })
+          }),
         );
         const { episode } = await readyFixtureCards();
 
@@ -415,16 +406,13 @@ describe('section: RecentlyWatchedSection', () => {
       serve(() =>
         pagedResponse({
           body: datedPlays({ movie: { released: null } }),
-        })
+        }),
       );
       const { movie, waitForLateRequests } = await readyFixtureCards();
 
       const [watch] = await settledIcons(movie, 3);
 
-      expect(watch).toHaveAttribute(
-        'aria-label',
-        REMOVE_HERETIC,
-      );
+      expect(watch).toHaveAttribute('aria-label', REMOVE_HERETIC);
       expect(watch).toHaveClass('is-selected');
       await waitFor(() => expect(releases.length).toBeGreaterThan(0));
       await waitForLateRequests();
@@ -436,22 +424,19 @@ describe('section: RecentlyWatchedSection', () => {
       serve(() =>
         pagedResponse({
           body: datedPlays({ movie: { released: null } }),
-        })
+        }),
       );
       const { movie } = await readyFixtureCards();
 
       await settledIcons(movie, 3);
 
-      expect(movie.querySelector('.trakt-community-rating'))
-        .toHaveTextContent('72%');
+      expect(movie.querySelector('.trakt-community-rating')).toHaveTextContent('72%');
     });
 
-    it.each(
-      [
-        { type: 'episode', id: 1 },
-        { type: 'movie', id: 2 },
-      ] as const,
-    )(
+    it.each([
+      { type: 'episode', id: 1 },
+      { type: 'movie', id: 2 },
+    ] as const)(
       "should ask about the Play on a $type card's watch and post that entry's id",
       async ({ type, id }) => {
         const bodies = recordBodies(SYNC_HISTORY_REMOVE_URL);
@@ -471,7 +456,7 @@ describe('section: RecentlyWatchedSection', () => {
       serve(() =>
         pagedResponse({
           body: datedPlays({ episode: { first_aired: null } }),
-        })
+        }),
       );
       const { episode } = await readyFixtureCards();
       const [watch] = await settledIcons(episode, 3);
@@ -481,10 +466,7 @@ describe('section: RecentlyWatchedSection', () => {
       await answerDialog('Remove from history?', 'Only this play');
 
       await waitFor(() => expect(watch).toHaveAttribute('aria-busy', 'true'));
-      expect(watch).toHaveAttribute(
-        'aria-label',
-        REMOVE_FREEDOM_DAY,
-      );
+      expect(watch).toHaveAttribute('aria-label', REMOVE_FREEDOM_DAY);
       expect(episode).toContainElement(watch);
     });
 
@@ -493,10 +475,7 @@ describe('section: RecentlyWatchedSection', () => {
 
       const icons = await settledIcons(movie, 3);
 
-      expect(icons.at(2)).toHaveAttribute(
-        'aria-label',
-        REMOVE_HERETIC_FAVORITE,
-      );
+      expect(icons.at(2)).toHaveAttribute('aria-label', REMOVE_HERETIC_FAVORITE);
     });
   });
 
@@ -519,19 +498,15 @@ describe('section: RecentlyWatchedSection', () => {
       await readyCards({ region, selector: CARD_SELECTOR, count: 9 });
 
       expect(collapsedCells(region)).toHaveLength(6);
-      expect(within(region).getByRole('button', { name: 'more' }))
-        .toBeVisible();
-      expect(within(region).queryByRole('button', { name: 'less' }))
-        .toBeNull();
+      expect(within(region).getByRole('button', { name: 'more' })).toBeVisible();
+      expect(within(region).queryByRole('button', { name: 'less' })).toBeNull();
     });
 
     it('should open the stored rows after a remount', async () => {
       serve(() => pagedResponse({ body: NINE_PLAYS }));
       const first = await renderSection(SECTION);
       await readyCards({ region: first, selector: CARD_SELECTOR, count: 9 });
-      await userEvent.click(
-        within(first).getByRole('button', { name: 'more' }),
-      );
+      await userEvent.click(within(first).getByRole('button', { name: 'more' }));
       expect(collapsedCells(first)).toHaveLength(3);
       cleanup();
 
@@ -545,15 +520,12 @@ describe('section: RecentlyWatchedSection', () => {
       stubScrollIntoView();
       serve(() => pagedResponse({ body: NINE_PLAYS }));
       const region = await renderSection(SECTION);
-      const fourth =
-        (await readyCards({ region, selector: CARD_SELECTOR, count: 9 })).at(3);
+      const fourth = (await readyCards({ region, selector: CARD_SELECTOR, count: 9 })).at(3);
       const link = assertDefined(
         fourth?.querySelector<HTMLElement>('a.fanart-link'),
         'no fourth card',
       );
-      await userEvent.click(
-        within(region).getByRole('button', { name: 'more' }),
-      );
+      await userEvent.click(within(region).getByRole('button', { name: 'more' }));
       await waitFor(() => expect(collapsedCells(region)).toHaveLength(3));
 
       link.focus();

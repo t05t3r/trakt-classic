@@ -28,10 +28,7 @@ import { renderWatchedChange } from '#test/beds/store/renderWatchedChange.ts';
 import { statusOf } from '#test/beds/store/statusOf.ts';
 import { filter } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  type SearchResultsReading,
-  useSearchResults,
-} from './useSearchResults.ts';
+import { type SearchResultsReading, useSearchResults } from './useSearchResults.ts';
 
 // The store's readings of one kind, typed as that kind.
 function resultsOf<K extends SearchResultsReading['kind']>(
@@ -42,9 +39,7 @@ function resultsOf<K extends SearchResultsReading['kind']>(
   return pagedItemsOf(
     (props: Parameters<typeof useSearchResults>[0]) =>
       useSearchResults(props).pipe(
-        filter((reading): reading is KindReading =>
-          reading.kind === values.kind
-        ),
+        filter((reading): reading is KindReading => reading.kind === values.kind),
       ),
     values,
   );
@@ -55,8 +50,7 @@ const PEOPLE = { kind: 'people', term: 'grant', page: 1 } as const;
 const LISTS = { kind: 'lists', term: 'best', page: 1 } as const;
 const POPULAR = { kind: 'lists', popular: 'all', page: 1 } as const;
 
-const storeOf = (values: SearchResultsValues) =>
-  pagedItemsOf(useSearchResults, values)({});
+const storeOf = (values: SearchResultsValues) => pagedItemsOf(useSearchResults, values)({});
 
 const mediaResults = resultsOf(MEDIA);
 
@@ -68,9 +62,7 @@ describe('store: useSearchResults', () => {
     const ready = await nextOf(statusOf(reading), 'ready');
 
     expect(ready.data.map((row) => row.entry)).toEqual(MEDIA_HITS);
-    expect(ready.data.map((row) => row.card)).toEqual(
-      MEDIA_HITS.map(toListItemCard),
-    );
+    expect(ready.data.map((row) => row.card)).toEqual(MEDIA_HITS.map(toListItemCard));
     expect(await readingOf(reading, 'itemCount')).toBe(42);
     expect(await readingOf(reading, 'cover')).toBe(
       toListItemCover(assertDefined(MEDIA_HITS.at(0))),
@@ -88,17 +80,18 @@ describe('store: useSearchResults', () => {
     ]);
   });
 
-  it.each(
-    [
-      { type: 'media', path: '/search/movie,show' },
-      { type: 'shows', path: '/search/show' },
-      { type: 'movies', path: '/search/movie' },
-    ] as const,
-  )('should search $type at $path', async ({ type, path }) => {
-    const requests = await captureRequests(async () => {
-      const { reading } = await renderStore(mediaResults({ type }).store);
-      await readingOf(reading, 'entries');
-    }, { pathIncludes: '/search/' });
+  it.each([
+    { type: 'media', path: '/search/movie,show' },
+    { type: 'shows', path: '/search/show' },
+    { type: 'movies', path: '/search/movie' },
+  ] as const)('should search $type at $path', async ({ type, path }) => {
+    const requests = await captureRequests(
+      async () => {
+        const { reading } = await renderStore(mediaResults({ type }).store);
+        await readingOf(reading, 'entries');
+      },
+      { pathIncludes: '/search/' },
+    );
 
     expect(requests).toEqual([`GET ${path}`]);
   });
@@ -167,32 +160,22 @@ describe('store: useSearchResults', () => {
   it.each([
     { name: 'people', values: PEOPLE, path: '/search/person' },
     { name: 'lists', values: LISTS, path: '/search/list' },
-  ])(
-    'should ask for its page of $name at $path, 36 a page',
-    async ({ values, path }) => {
-      const searches = recordSearches(`http://localhost${path}`, []);
-      const { reading } = await renderStore(
-        storeOf({ ...values, page: 3 }).store,
-      );
+  ])('should ask for its page of $name at $path, 36 a page', async ({ values, path }) => {
+    const searches = recordSearches(`http://localhost${path}`, []);
+    const { reading } = await renderStore(storeOf({ ...values, page: 3 }).store);
 
-      await nextOf(statusOf<SectionStatus<unknown>>(reading), 'empty');
+    await nextOf(statusOf<SectionStatus<unknown>>(reading), 'empty');
 
-      expect(searches.map((search) => Object.fromEntries(search))).toEqual([
-        expect.objectContaining({ query: values.term, page: '3', limit: '36' }),
-      ]);
-    },
-  );
+    expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+      expect.objectContaining({ query: values.term, page: '3', limit: '36' }),
+    ]);
+  });
 
   it.each(ApiListsTypeSchema.options)(
     'should ask for its page of the popular lists of the type %s, 36 a page',
     async (popular) => {
-      const searches = recordSearches(
-        POPULAR_LISTS_URL.replace(':type', popular),
-        [],
-      );
-      const { reading } = await renderStore(
-        resultsOf(POPULAR)({ popular, page: 3 }).store,
-      );
+      const searches = recordSearches(POPULAR_LISTS_URL.replace(':type', popular), []);
+      const { reading } = await renderStore(resultsOf(POPULAR)({ popular, page: 3 }).store);
 
       await nextOf(statusOf(reading), 'empty');
 
@@ -207,18 +190,13 @@ describe('store: useSearchResults', () => {
     { name: 'people', values: PEOPLE, url: SEARCH_URL },
     { name: 'lists', values: LISTS, url: LIST_SEARCH_URL },
     { name: 'popular lists', values: POPULAR, url: POPULAR_LISTS_URL },
-  ])(
-    'should replace a page of $name past the last with the last',
-    async ({ values, url }) => {
-      servePaged({ url, body: [], page: 5, pageCount: 2 });
-      const { store, replacePage } = storeOf({ ...values, page: 5 });
-      const { reading } = await renderStore(store);
-      const kinds = kindsOf(statusOf<SectionStatus<unknown>>(reading));
+  ])('should replace a page of $name past the last with the last', async ({ values, url }) => {
+    servePaged({ url, body: [], page: 5, pageCount: 2 });
+    const { store, replacePage } = storeOf({ ...values, page: 5 });
+    const { reading } = await renderStore(store);
+    const kinds = kindsOf(statusOf<SectionStatus<unknown>>(reading));
 
-      await vi.waitFor(() =>
-        expect(replacePage).toHaveBeenCalledExactlyOnceWith(2)
-      );
-      expect(kinds).toEqual(['loading']);
-    },
-  );
+    await vi.waitFor(() => expect(replacePage).toHaveBeenCalledExactlyOnceWith(2));
+    expect(kinds).toEqual(['loading']);
+  });
 });

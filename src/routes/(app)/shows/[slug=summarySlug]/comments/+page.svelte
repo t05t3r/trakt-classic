@@ -5,6 +5,4 @@
   const { params }: PageProps = $props();
 </script>
 
-<MediaCommentsPage
-  address={{ type: 'show', slug: params.slug }}
-/>
+<MediaCommentsPage address={{ type: 'show', slug: params.slug }} />

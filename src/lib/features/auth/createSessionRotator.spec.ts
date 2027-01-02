@@ -38,11 +38,13 @@ describe('createSessionRotator', () => {
         refresh: OAuthTokenResponseMock.refresh_token,
       },
     });
-    expect(tokenBodies).toEqual([{
-      grant_type: 'refresh_token',
-      refresh_token: 'plain-refresh',
-      client_id: OAuthAppMappedMock.clientId,
-    }]);
+    expect(tokenBodies).toEqual([
+      {
+        grant_type: 'refresh_token',
+        refresh_token: 'plain-refresh',
+        client_id: OAuthAppMappedMock.clientId,
+      },
+    ]);
     expect(userAgents).toEqual([OAuthAppMappedMock.userAgent]);
   });
 
@@ -51,9 +53,8 @@ describe('createSessionRotator', () => {
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
 
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
+      http.post(OAUTH_TOKEN_URL, () =>
+        HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
       ),
     );
     const invalidGrant = await rotator.rotate({
@@ -62,9 +63,7 @@ describe('createSessionRotator', () => {
       expiresAt: 0,
     });
 
-    server.use(
-      http.post(OAUTH_TOKEN_URL, rateLimited()),
-    );
+    server.use(http.post(OAUTH_TOKEN_URL, rateLimited()));
     const unavailable = await rotator.rotate({
       access: 'access',
       refresh: 'unavailable-refresh',
@@ -78,9 +77,8 @@ describe('createSessionRotator', () => {
   it('should read a 400 with an error other than invalid_grant as unavailable', async () => {
     silenceWarnings();
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'invalid_request' }, { status: 400 }),
+      http.post(OAUTH_TOKEN_URL, () =>
+        HttpResponse.json({ error: 'invalid_request' }, { status: 400 }),
       ),
     );
     const rotator = createSessionRotator({ app: OAuthAppMappedMock, fetch });
@@ -105,10 +103,7 @@ describe('createSessionRotator', () => {
       expiresAt: 0,
     };
 
-    const [first, second] = await Promise.all([
-      rotator.rotate(session),
-      rotator.rotate(session),
-    ]);
+    const [first, second] = await Promise.all([rotator.rotate(session), rotator.rotate(session)]);
 
     expect(tokenBodies).toHaveLength(1);
     expect(first).toEqual(second);

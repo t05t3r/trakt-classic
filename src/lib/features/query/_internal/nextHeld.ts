@@ -41,9 +41,7 @@ function notKnown<T>(count: number): Held<T> {
   return { pages: undefined, count, isFailed: false };
 }
 
-function readPages<T>(
-  { held, query, count, isFailed }: ReadPagesParams<T>,
-): Held<T> {
+function readPages<T>({ held, query, count, isFailed }: ReadPagesParams<T>): Held<T> {
   if (held === undefined || held.data !== query.data) {
     const pages = query.data?.pages.flatMap((page) => page.entries) ?? [];
     return { data: query.data, pages, count, isFailed };
@@ -53,9 +51,7 @@ function readPages<T>(
   return { ...held, count, isFailed };
 }
 
-export function nextHeld<T>(
-  { held, query, count, whileUnsettled }: NextHeldParams<T>,
-): Held<T> {
+export function nextHeld<T>({ held, query, count, whileUnsettled }: NextHeldParams<T>): Held<T> {
   if (query.data === undefined) return notKnown(count);
   // A caller asking for unknown reads only a clean settle, never a held, refetching or failed one.
   if (whileUnsettled === 'unknown') {

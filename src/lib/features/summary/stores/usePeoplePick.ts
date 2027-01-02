@@ -19,10 +19,13 @@ export function usePeoplePick(
       const known = groups();
       const fallback = known?.find(({ members }) => !isEmpty(members));
 
-      return known && fallback && {
-        keys: known.map(({ value }) => value),
-        fallback: fallback.value,
-      };
+      return (
+        known &&
+        fallback && {
+          keys: known.map(({ value }) => value),
+          fallback: fallback.value,
+        }
+      );
     },
   });
 

@@ -56,94 +56,56 @@ import { SiloListsResponseMock } from '#mocks/data/summary/shows/silo/response/S
 import { noContent } from '#mocks/noContent.ts';
 
 export const shows = [
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}`,
-    () => {
-      return HttpResponse.json(ShowSiloResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/ratings`,
-    () => {
-      return HttpResponse.json(ShowSiloRatingsResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/stats`,
-    () => {
-      return HttpResponse.json(ShowSiloStatsResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/studios`,
-    () => {
-      return HttpResponse.json(ShowSiloStudiosResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/people`,
-    () => {
-      return HttpResponse.json(ShowSiloPeopleResponseMock);
-    },
-  ),
-  http.get(
-    SILO_PROGRESS_URL,
-    () => {
-      return HttpResponse.json(ShowSiloProgressResponseMock);
-    },
-  ),
-  http.get(
-    `${DEVS_SUMMARY_URL}/progress/watched`,
-    () => {
-      return HttpResponse.json(ShowDevsProgressResponseMock);
-    },
-  ),
-  http.get(
-    SILO_LAST_EPISODE_URL,
-    () => {
-      return HttpResponse.json(ShowSiloLastEpisodeResponseMock);
-    },
-  ),
-  http.get(
-    SILO_SEASONS_URL,
-    () => {
-      return HttpResponse.json(ShowSiloSeasonsResponseMock);
-    },
-  ),
-  http.get(
-    SILO_SEASON_SUMMARY_URL,
-    () => {
-      return HttpResponse.json(SeasonSiloResponseMock);
-    },
-  ),
+  http.get(`http://localhost/shows/${ShowSiloResponseMock.ids.slug}`, () => {
+    return HttpResponse.json(ShowSiloResponseMock);
+  }),
+  http.get(`http://localhost/shows/${ShowSiloResponseMock.ids.slug}/ratings`, () => {
+    return HttpResponse.json(ShowSiloRatingsResponseMock);
+  }),
+  http.get(`http://localhost/shows/${ShowSiloResponseMock.ids.slug}/stats`, () => {
+    return HttpResponse.json(ShowSiloStatsResponseMock);
+  }),
+  http.get(`http://localhost/shows/${ShowSiloResponseMock.ids.slug}/studios`, () => {
+    return HttpResponse.json(ShowSiloStudiosResponseMock);
+  }),
+  http.get(`http://localhost/shows/${ShowSiloResponseMock.ids.slug}/people`, () => {
+    return HttpResponse.json(ShowSiloPeopleResponseMock);
+  }),
+  http.get(SILO_PROGRESS_URL, () => {
+    return HttpResponse.json(ShowSiloProgressResponseMock);
+  }),
+  http.get(`${DEVS_SUMMARY_URL}/progress/watched`, () => {
+    return HttpResponse.json(ShowDevsProgressResponseMock);
+  }),
+  http.get(SILO_LAST_EPISODE_URL, () => {
+    return HttpResponse.json(ShowSiloLastEpisodeResponseMock);
+  }),
+  http.get(SILO_SEASONS_URL, () => {
+    return HttpResponse.json(ShowSiloSeasonsResponseMock);
+  }),
+  http.get(SILO_SEASON_SUMMARY_URL, () => {
+    return HttpResponse.json(SeasonSiloResponseMock);
+  }),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${SILO_MISSING_SEASON}/info`,
     noContent,
   ),
-  http.get(
-    SILO_SEASON_STATS_URL,
-    () => {
-      return HttpResponse.json(SeasonSiloStatsResponseMock);
-    },
-  ),
-  http.get(
-    SILO_SEASON_EPISODE_STATS_URL,
-    () => {
-      return HttpResponse.json(EpisodeSiloStatsResponseMock);
-    },
-  ),
+  http.get(SILO_SEASON_STATS_URL, () => {
+    return HttpResponse.json(SeasonSiloStatsResponseMock);
+  }),
+  http.get(SILO_SEASON_EPISODE_STATS_URL, () => {
+    return HttpResponse.json(EpisodeSiloStatsResponseMock);
+  }),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/ratings`,
     () => {
       return HttpResponse.json(EpisodeSiloRatingsResponseMock);
     },
   ),
-  http.get(
-    `${SILO_SEASON_COMMENTS_URL}/:sort`,
-    () =>
-      HttpResponse.json(ShowSiloCommentsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(`${SILO_SEASON_COMMENTS_URL}/:sort`, () =>
+    HttpResponse.json(ShowSiloCommentsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/people`,
@@ -151,12 +113,10 @@ export const shows = [
       return HttpResponse.json(ShowSiloPeopleResponseMock);
     },
   ),
-  http.get(
-    `${SILO_EPISODE_COMMENTS_URL}/:sort`,
-    () =>
-      HttpResponse.json(ShowSiloCommentsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(`${SILO_EPISODE_COMMENTS_URL}/:sort`, () =>
+    HttpResponse.json(ShowSiloCommentsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}/people`,
@@ -164,66 +124,39 @@ export const shows = [
       return HttpResponse.json(EpisodeSiloPeopleResponseMock);
     },
   ),
-  http.get(
-    `${SILO_SEASON_PERSONAL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(SiloListsResponseMock);
-    },
-  ),
-  http.get(
-    `${SILO_SEASON_OFFICIAL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(OfficialListsResponseMock);
-    },
-  ),
-  http.get(
-    `${SILO_EPISODE_PERSONAL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(SiloListsResponseMock);
-    },
-  ),
-  http.get(
-    `${SILO_EPISODE_OFFICIAL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(OfficialListsResponseMock);
-    },
-  ),
-  http.get(
-    `${SILO_SEASON_ALL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(SiloListsResponseMock);
-    },
-  ),
-  http.get(
-    `${SILO_EPISODE_ALL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(SiloListsResponseMock);
-    },
-  ),
+  http.get(`${SILO_SEASON_PERSONAL_LISTS_URL}*`, () => {
+    return HttpResponse.json(SiloListsResponseMock);
+  }),
+  http.get(`${SILO_SEASON_OFFICIAL_LISTS_URL}*`, () => {
+    return HttpResponse.json(OfficialListsResponseMock);
+  }),
+  http.get(`${SILO_EPISODE_PERSONAL_LISTS_URL}*`, () => {
+    return HttpResponse.json(SiloListsResponseMock);
+  }),
+  http.get(`${SILO_EPISODE_OFFICIAL_LISTS_URL}*`, () => {
+    return HttpResponse.json(OfficialListsResponseMock);
+  }),
+  http.get(`${SILO_SEASON_ALL_LISTS_URL}*`, () => {
+    return HttpResponse.json(SiloListsResponseMock);
+  }),
+  http.get(`${SILO_EPISODE_ALL_LISTS_URL}*`, () => {
+    return HttpResponse.json(SiloListsResponseMock);
+  }),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/seasons/${EpisodeSiloResponseMock.season}/episodes/${EpisodeSiloResponseMock.number}*`,
     () => {
       return HttpResponse.json(EpisodeSiloResponseMock);
     },
   ),
-  http.get(
-    SILO_SEASON_ONE_EPISODES_URL,
-    () => {
-      return HttpResponse.json(ShowSiloSeasonEpisodesResponseMock);
-    },
-  ),
-  http.get(
-    SILO_SEASON_TWO_EPISODES_URL,
-    () => {
-      return HttpResponse.json(ShowSiloSeasonTwoEpisodesResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/related*`,
-    () => {
-      return HttpResponse.json(ShowSiloRelatedResponseMock);
-    },
-  ),
+  http.get(SILO_SEASON_ONE_EPISODES_URL, () => {
+    return HttpResponse.json(ShowSiloSeasonEpisodesResponseMock);
+  }),
+  http.get(SILO_SEASON_TWO_EPISODES_URL, () => {
+    return HttpResponse.json(ShowSiloSeasonTwoEpisodesResponseMock);
+  }),
+  http.get(`http://localhost/shows/${ShowSiloResponseMock.ids.slug}/related*`, () => {
+    return HttpResponse.json(ShowSiloRelatedResponseMock);
+  }),
   http.get(
     `http://localhost/shows/${ShowSiloResponseMock.ids.slug}/lists/personal/popular*`,
     () => {
@@ -236,48 +169,33 @@ export const shows = [
       return HttpResponse.json(OfficialListsResponseMock);
     },
   ),
-  http.get(
-    `${SILO_ALL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(SiloListsResponseMock);
-    },
+  http.get(`${SILO_ALL_LISTS_URL}*`, () => {
+    return HttpResponse.json(SiloListsResponseMock);
+  }),
+  http.get(`${SILO_COMMENTS_URL}/:sort`, () =>
+    HttpResponse.json(ShowSiloCommentsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    `${SILO_COMMENTS_URL}/:sort`,
-    () =>
-      HttpResponse.json(ShowSiloCommentsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(SHOW_TRENDING_URL, () =>
+    HttpResponse.json(ShowsTrendingResponseMock, {
+      headers: pageHeaders({ trendingUserCount: SHOW_TRENDING_USER_COUNT }),
+    }),
   ),
-  http.get(
-    SHOW_TRENDING_URL,
-    () =>
-      HttpResponse.json(ShowsTrendingResponseMock, {
-        headers: pageHeaders({ trendingUserCount: SHOW_TRENDING_USER_COUNT }),
-      }),
+  http.get(SHOW_POPULAR_URL, () =>
+    HttpResponse.json(ShowsPopularResponseMock, { headers: pageHeaders() }),
   ),
-  http.get(
-    SHOW_POPULAR_URL,
-    () =>
-      HttpResponse.json(ShowsPopularResponseMock, { headers: pageHeaders() }),
+  http.get(SHOW_ANTICIPATED_URL, () =>
+    HttpResponse.json(ShowsAnticipatedResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    SHOW_ANTICIPATED_URL,
-    () =>
-      HttpResponse.json(ShowsAnticipatedResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(SHOW_WATCHED_URL, () =>
+    HttpResponse.json(ShowsWatchedResponseMock, { headers: pageHeaders() }),
   ),
-  http.get(
-    SHOW_WATCHED_URL,
-    () =>
-      HttpResponse.json(ShowsWatchedResponseMock, { headers: pageHeaders() }),
-  ),
-  http.get(
-    SHOW_FAVORITED_URL,
-    () =>
-      HttpResponse.json(ShowsFavoritedResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(SHOW_FAVORITED_URL, () =>
+    HttpResponse.json(ShowsFavoritedResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
 ];

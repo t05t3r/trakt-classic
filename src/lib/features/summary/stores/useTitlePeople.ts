@@ -15,9 +15,7 @@ import { toPeopleGroups } from './_internal/toPeopleGroups.ts';
 
 const NOBODY: MediaCrew = { cast: [], guestStars: [], crew: [] };
 
-function titlePeopleQuery(
-  address: TitleAddress,
-): CreateQueryOptions<MediaCrew | null, Error> {
+function titlePeopleQuery(address: TitleAddress): CreateQueryOptions<MediaCrew | null, Error> {
   switch (address.type) {
     case 'movie':
       return moviePeopleQuery(address);
@@ -48,7 +46,7 @@ export function useTitlePeople(address$: Observable<TitleAddress>): {
           result,
           select: (answer) => toPeopleGroups(read.type, answer ?? NOBODY),
           isEmpty: hasNobody,
-        })
+        }),
       ),
     ),
     crew: people.pipe(map(({ result }) => result.data?.crew ?? NOBODY.crew)),

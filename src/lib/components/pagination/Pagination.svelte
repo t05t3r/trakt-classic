@@ -14,9 +14,7 @@
 
   type PaginationEnd = 'previous' | 'next';
 
-  const ENDS: Readonly<
-    Record<PaginationEnd, Readonly<{ label: () => string; icon: Icon }>>
-  > = {
+  const ENDS: Readonly<Record<PaginationEnd, Readonly<{ label: () => string; icon: Icon }>>> = {
     previous: { label: m.button_label_previous_page, icon: IconArrowLeft },
     next: { label: m.button_label_next_page, icon: IconArrowRight },
   };

@@ -5,15 +5,12 @@
   import type { ActionSideIconProps } from './_internal/ActionSideIconProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
-  const { icon: Glyph, label, blocked, ...rest }: ActionSideIconProps =
-    $props();
+  const { icon: Glyph, label, blocked, ...rest }: ActionSideIconProps = $props();
 
   const blockedState = $derived(toBlockedState({ label, blocked }));
   // An inert menu's trigger takes no input, so it shows no tooltip.
   const ownHint = $derived<Hint | undefined>(
-    isInertTrigger(rest)
-      ? undefined
-      : { content: label, side: 'bottom', isPassThrough: true },
+    isInertTrigger(rest) ? undefined : { content: label, side: 'bottom', isPassThrough: true },
   );
 </script>
 

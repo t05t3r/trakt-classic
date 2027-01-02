@@ -4,13 +4,7 @@
   import type { SummaryOverviewProps } from './SummaryOverviewProps.ts';
   import TrailerChip from './TrailerChip.svelte';
 
-  const {
-    rows = [],
-    tagline,
-    text,
-    trailer,
-    actions,
-  }: SummaryOverviewProps = $props();
+  const { rows = [], tagline, text, trailer, actions }: SummaryOverviewProps = $props();
 </script>
 
 <div class="trakt-summary-overview" data-layout="grid">

@@ -38,54 +38,30 @@ const NO_RELEASE_PATHS = [
 ];
 
 export const movies = [
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}`,
-    () => {
-      return HttpResponse.json(MovieHereticResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/ratings`,
-    () => {
-      return HttpResponse.json(MovieHereticRatingsResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/releases`,
-    () => {
-      return HttpResponse.json(MovieHereticReleasesResponseMock);
-    },
-  ),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}`, () => {
+    return HttpResponse.json(MovieHereticResponseMock);
+  }),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}/ratings`, () => {
+    return HttpResponse.json(MovieHereticRatingsResponseMock);
+  }),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}/releases`, () => {
+    return HttpResponse.json(MovieHereticReleasesResponseMock);
+  }),
   ...NO_RELEASE_PATHS.map((path) =>
-    http.get(
-      `http://localhost/movies/${path}/releases`,
-      () => HttpResponse.json([]),
-    )
+    http.get(`http://localhost/movies/${path}/releases`, () => HttpResponse.json([])),
   ),
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/stats`,
-    () => {
-      return HttpResponse.json(MovieHereticStatsResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/studios`,
-    () => {
-      return HttpResponse.json(MovieStudiosResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/people`,
-    () => {
-      return HttpResponse.json(MovieHereticPeopleResponseMock);
-    },
-  ),
-  http.get(
-    `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/related*`,
-    () => {
-      return HttpResponse.json(MovieHereticRelatedResponseMock);
-    },
-  ),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}/stats`, () => {
+    return HttpResponse.json(MovieHereticStatsResponseMock);
+  }),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}/studios`, () => {
+    return HttpResponse.json(MovieStudiosResponseMock);
+  }),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}/people`, () => {
+    return HttpResponse.json(MovieHereticPeopleResponseMock);
+  }),
+  http.get(`http://localhost/movies/${MovieHereticResponseMock.ids.slug}/related*`, () => {
+    return HttpResponse.json(MovieHereticRelatedResponseMock);
+  }),
   http.get(
     `http://localhost/movies/${MovieHereticResponseMock.ids.slug}/lists/personal/popular*`,
     () => {
@@ -98,52 +74,34 @@ export const movies = [
       return HttpResponse.json(OfficialListsResponseMock);
     },
   ),
-  http.get(
-    `${HERETIC_ALL_LISTS_URL}*`,
-    () => {
-      return HttpResponse.json(HereticListsResponseMock);
-    },
+  http.get(`${HERETIC_ALL_LISTS_URL}*`, () => {
+    return HttpResponse.json(HereticListsResponseMock);
+  }),
+  http.get(`${HERETIC_COMMENTS_URL}/:sort`, () =>
+    HttpResponse.json(MovieHereticCommentsResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    `${HERETIC_COMMENTS_URL}/:sort`,
-    () =>
-      HttpResponse.json(MovieHereticCommentsResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(MOVIE_TRENDING_URL, () =>
+    HttpResponse.json(MoviesTrendingResponseMock, {
+      headers: pageHeaders({ trendingUserCount: MOVIE_TRENDING_USER_COUNT }),
+    }),
   ),
-  http.get(
-    MOVIE_TRENDING_URL,
-    () =>
-      HttpResponse.json(MoviesTrendingResponseMock, {
-        headers: pageHeaders({ trendingUserCount: MOVIE_TRENDING_USER_COUNT }),
-      }),
+  http.get(MOVIE_POPULAR_URL, () =>
+    HttpResponse.json(MoviesPopularResponseMock, { headers: pageHeaders() }),
   ),
-  http.get(
-    MOVIE_POPULAR_URL,
-    () =>
-      HttpResponse.json(MoviesPopularResponseMock, { headers: pageHeaders() }),
+  http.get(MOVIE_ANTICIPATED_URL, () =>
+    HttpResponse.json(MoviesAnticipatedResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    MOVIE_ANTICIPATED_URL,
-    () =>
-      HttpResponse.json(MoviesAnticipatedResponseMock, {
-        headers: pageHeaders(),
-      }),
+  http.get(MOVIE_WATCHED_URL, () =>
+    HttpResponse.json(MoviesWatchedResponseMock, { headers: pageHeaders() }),
   ),
-  http.get(
-    MOVIE_WATCHED_URL,
-    () =>
-      HttpResponse.json(MoviesWatchedResponseMock, { headers: pageHeaders() }),
+  http.get(MOVIE_FAVORITED_URL, () =>
+    HttpResponse.json(MoviesFavoritedResponseMock, {
+      headers: pageHeaders(),
+    }),
   ),
-  http.get(
-    MOVIE_FAVORITED_URL,
-    () =>
-      HttpResponse.json(MoviesFavoritedResponseMock, {
-        headers: pageHeaders(),
-      }),
-  ),
-  http.get(
-    MOVIE_BOX_OFFICE_URL,
-    () => HttpResponse.json(MoviesBoxOfficeResponseMock),
-  ),
+  http.get(MOVIE_BOX_OFFICE_URL, () => HttpResponse.json(MoviesBoxOfficeResponseMock)),
 ];

@@ -47,10 +47,9 @@ export const isKnownGenre = (genre: string): boolean =>
   Object.hasOwn(GENRE_MAP, normalizeTranslationKey(genre));
 
 export function toTranslatedGenre(
-  genre: string | (keyof typeof GENRE_MAP),
+  genre: string | keyof typeof GENRE_MAP,
   data?: Record<string, unknown>,
 ): string {
-  const translationFn =
-    GENRE_MAP[normalizeTranslationKey(genre) as keyof typeof GENRE_MAP];
+  const translationFn = GENRE_MAP[normalizeTranslationKey(genre) as keyof typeof GENRE_MAP];
   return translationFn?.(data) ?? genre;
 }

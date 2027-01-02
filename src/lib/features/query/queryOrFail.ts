@@ -21,9 +21,10 @@ function toErrorStatus(failure: unknown): number {
   return isErrorStatus(status) ? status : FALLBACK_STATUS;
 }
 
-export async function queryOrFail<TOutput, TError extends Error>(
-  { queryClient, query }: QueryOrFailParams<TOutput, TError>,
-): Promise<TOutput> {
+export async function queryOrFail<TOutput, TError extends Error>({
+  queryClient,
+  query,
+}: QueryOrFailParams<TOutput, TError>): Promise<TOutput> {
   try {
     // A page load must fail offline rather than wait for a reconnect.
     return await queryClient.query({ ...query, networkMode: 'always' });

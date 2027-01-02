@@ -8,8 +8,10 @@ const css = readFileSync(join(import.meta.dirname, 'index.scss'), 'utf8');
 
 const declarations = (block: string) =>
   new Map(
-    [...block.matchAll(/(--transition-[\w-]+):\s*([^;]+);/g)]
-      .map(([, name, value]) => [name, value?.trim()]),
+    [...block.matchAll(/(--transition-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
+      name,
+      value?.trim(),
+    ]),
   );
 
 const motion = declarations(css.replace(REDUCED_MOTION, ''));
@@ -30,8 +32,6 @@ describe('style: transitions', () => {
   });
 
   it('should zero every transition token under reduced motion', () => {
-    expect(reduced).toEqual(
-      new Map([...motion.keys()].map((name) => [name, '0ms'])),
-    );
+    expect(reduced).toEqual(new Map([...motion.keys()].map((name) => [name, '0ms'])));
   });
 });

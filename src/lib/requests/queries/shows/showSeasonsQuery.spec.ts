@@ -23,10 +23,8 @@ describe('showSeasonsQuery', () => {
   it('should keep a season with no episodes yet', async () => {
     server.use(
       http.get(SILO_SEASONS_URL, () =>
-        HttpResponse.json([
-          ...ShowSiloSeasonsResponseMock,
-          ShowSiloSeasonFourResponseMock,
-        ])),
+        HttpResponse.json([...ShowSiloSeasonsResponseMock, ShowSiloSeasonFourResponseMock]),
+      ),
     );
 
     expect(await readSiloSeasons()).to.deep.equal([
@@ -36,8 +34,7 @@ describe('showSeasonsQuery', () => {
   });
 
   describeDisabledQuery({
-    query: (enabled) =>
-      showSeasonsQuery({ slug: ShowSiloMappedMock.slug, enabled }),
+    query: (enabled) => showSeasonsQuery({ slug: ShowSiloMappedMock.slug, enabled }),
     pathIncludes: '/seasons',
     mapped: ShowSiloSeasonsMappedMock,
   });

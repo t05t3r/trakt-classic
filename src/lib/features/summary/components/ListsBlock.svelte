@@ -57,9 +57,7 @@
     if ($pick.shown === 'me') return toMineStatus(mine);
 
     const lists = status.data[$pick.shown];
-    return lists.lists.length === 0
-      ? { kind: 'empty' }
-      : { kind: 'ready', data: lists };
+    return lists.lists.length === 0 ? { kind: 'empty' } : { kind: 'ready', data: lists };
   }
 
   function toShownRows(
@@ -81,11 +79,13 @@
       {const { count } = $derived(rowsStatus.data)}
       <SeeMoreLink
         href={urlOf($pick.shown)}
-        label={count === undefined
-        ? m.link_text_lists_see_all()
-        : m.link_text_lists_all({
-          lists: countText.of({ count, unit: 'listsTitle' }),
-        })}
+        label={
+          count === undefined
+            ? m.link_text_lists_see_all()
+            : m.link_text_lists_all({
+                lists: countText.of({ count, unit: 'listsTitle' }),
+              })
+        }
       />
     {/if}
   {/snippet}
@@ -112,11 +112,7 @@
           />
         </div>
       {/if}
-      <ListRowsFrame
-        status={toShownRows(rowsStatus)}
-        empty={emptyContent}
-        describedBy={titleId}
-      >
+      <ListRowsFrame status={toShownRows(rowsStatus)} empty={emptyContent} describedBy={titleId}>
         {#snippet row(list)}
           <TitleListRow {list} />
         {/snippet}

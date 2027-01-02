@@ -21,9 +21,11 @@ const trendingMovieRow = (ids: DiscoverRowIds) => ({
   },
 });
 
-export function serveDiscoverPage(
-  { url, row = trendingMovieRow, ...meta }: ServeDiscoverPageParams,
-): void {
+export function serveDiscoverPage({
+  url,
+  row = trendingMovieRow,
+  ...meta
+}: ServeDiscoverPageParams): void {
   const body = pageIds({
     page: meta.page ?? FIRST_PAGE,
     pageSize: DISCOVER_PAGE_SIZE,

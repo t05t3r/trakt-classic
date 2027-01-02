@@ -6,9 +6,7 @@ type ParseEnvIntParams = {
   minimum: number;
 };
 
-export function parseEnvInt(
-  { value, fallback, minimum }: ParseEnvIntParams,
-): number {
+export function parseEnvInt({ value, fallback, minimum }: ParseEnvIntParams): number {
   const result = z
     .string()
     .trim()

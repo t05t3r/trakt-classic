@@ -54,14 +54,7 @@
     {/if}
   {/snippet}
   {#snippet actions()}
-    <QuickActions
-      target={card.target}
-      size="smaller"
-      {favorite}
-      {historyId}
-      {playedAt}
-      {hasPlay}
-    >
+    <QuickActions target={card.target} size="smaller" {favorite} {historyId} {playedAt} {hasPlay}>
       {#snippet metadata(hasPlayRead)}
         <CardCommunityRating
           rating={card.rating}

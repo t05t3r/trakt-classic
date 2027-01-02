@@ -7,18 +7,12 @@ function rethrowNetworkFailure(error: unknown): never {
   throw error instanceof TypeError ? new NetworkError(error) : error;
 }
 
-export function createMarkerFetch(
-  marker: string | null,
-  baseFetch?: typeof fetch,
-): typeof fetch {
+export function createMarkerFetch(marker: string | null, baseFetch?: typeof fetch): typeof fetch {
   const fetchImpl = baseFetch || globalThis.fetch;
   const send = (input: RequestInfo | URL, init?: RequestInit) =>
     fetchImpl(input, init).catch(rethrowNetworkFailure);
 
-  return function markerFetch(
-    input: RequestInfo | URL,
-    init?: RequestInit,
-  ): Promise<Response> {
+  return function markerFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     if (!(typeof input === 'string') || marker == null) {
       return send(input, init);
     }

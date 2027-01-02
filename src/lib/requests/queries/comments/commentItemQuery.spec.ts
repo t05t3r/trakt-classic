@@ -20,14 +20,12 @@ const rowOfType = (type: 'season' | 'episode') =>
   assertDefined(WatchlistPreviewResponseMock.find((row) => row.type === type));
 
 describe('commentItemQuery', () => {
-  it.each(
-    [
-      { type: 'movie', row: WATCHLIST_MOVIE_ROW },
-      { type: 'show', row: WATCHLIST_SHOW_ROW },
-      { type: 'season', row: rowOfType('season') },
-      { type: 'episode', row: rowOfType('episode') },
-    ] as const,
-  )('should read the $type a comment is on', async ({ type, row }) => {
+  it.each([
+    { type: 'movie', row: WATCHLIST_MOVIE_ROW },
+    { type: 'show', row: WATCHLIST_SHOW_ROW },
+    { type: 'season', row: rowOfType('season') },
+    { type: 'episode', row: rowOfType('episode') },
+  ] as const)('should read the $type a comment is on', async ({ type, row }) => {
     recordSearches(ITEM_URL, row);
 
     expect(await readFetchedData(itemQuery())).toEqual({
@@ -41,14 +39,11 @@ describe('commentItemQuery', () => {
 
     await readFetchedData(itemQuery());
 
-    expect(searches.map((search) => Object.fromEntries(search))).toEqual([
-      { extended: 'images' },
-    ]);
+    expect(searches.map((search) => Object.fromEntries(search))).toEqual([{ extended: 'images' }]);
   });
 
   it('should cache the titles of two comments apart', () => {
-    expect(commentItemQuery({ id: 1 }).queryKey)
-      .not.toEqual(commentItemQuery({ id: 2 }).queryKey);
+    expect(commentItemQuery({ id: 1 }).queryKey).not.toEqual(commentItemQuery({ id: 2 }).queryKey);
   });
 
   it("should read a List's comment as on no title", async () => {
@@ -57,9 +52,7 @@ describe('commentItemQuery', () => {
       list: ForeignListSummaryResponseMock,
     });
 
-    const { data, isSuccess } = await readFetchedResult(() =>
-      createTestBedQuery(itemQuery())
-    );
+    const { data, isSuccess } = await readFetchedResult(() => createTestBedQuery(itemQuery()));
 
     expect({ data, isSuccess }).toEqual({ data: null, isSuccess: true });
   });

@@ -27,11 +27,11 @@
   const title = $derived(
     $movie
       ? toTitleHead({
-        type: 'movie',
-        address,
-        entry: $movie,
-        collection: $collection,
-      })
+          type: 'movie',
+          address,
+          entry: $movie,
+          collection: $collection,
+        })
       : undefined,
   );
 </script>

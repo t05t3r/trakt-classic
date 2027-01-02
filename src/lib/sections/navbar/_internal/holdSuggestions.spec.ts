@@ -15,19 +15,21 @@ const LISTS: SuggestionsValues = { type: 'lists', term: '' };
 
 const READY: SuggestionsSection['status'] = {
   kind: 'ready',
-  data: [{
-    key: 'show-180770',
-    kind: 'show',
-    href: '/shows/silo',
-    title: 'Silo',
-    image: undefined,
-    chips: [],
-  }],
+  data: [
+    {
+      key: 'show-180770',
+      kind: 'show',
+      href: '/shows/silo',
+      title: 'Silo',
+      image: undefined,
+      chips: [],
+    },
+  ],
 };
 
-const resultsOf = (
-  status: SuggestionsSection['status'],
-): SuggestionsReading => [{ source: 'results', status }];
+const resultsOf = (status: SuggestionsSection['status']): SuggestionsReading => [
+  { source: 'results', status },
+];
 
 const columnsOf = (
   personal: SuggestionsSection['status'],
@@ -45,10 +47,7 @@ const SHOWN = show(resultsOf(READY));
 describe('holdSuggestions', () => {
   it('should show the live reading, loading or not read yet, with nothing shown before', () => {
     const loading = liveReadingOf(resultsOf(LOADING_STATUS), SILO);
-    const unread = liveReadingOf<SuggestionsValues, SuggestionsReading>(
-      undefined,
-      SILO,
-    );
+    const unread = liveReadingOf<SuggestionsValues, SuggestionsReading>(undefined, SILO);
 
     expect(holdSuggestions(undefined, loading)).toEqual({
       reading: loading.live,
@@ -72,34 +71,38 @@ describe('holdSuggestions', () => {
     'should keep the reading shown, with its own type and term, while $name loads',
     ({ values }) => {
       [undefined, resultsOf(LOADING_STATUS)].forEach((live) => {
-        expect(holdSuggestions(SHOWN, liveReadingOf(live, values)))
-          .toEqual({ ...SHOWN, pending: true });
+        expect(holdSuggestions(SHOWN, liveReadingOf(live, values))).toEqual({
+          ...SHOWN,
+          pending: true,
+        });
       });
     },
   );
 
   it('should keep a reading through more than one new term', () => {
-    const next = (term: string) =>
-      liveReadingOf(resultsOf(LOADING_STATUS), { ...SILO, term });
+    const next = (term: string) => liveReadingOf(resultsOf(LOADING_STATUS), { ...SILO, term });
 
     const held = holdSuggestions(SHOWN, next('silos'));
 
-    expect(holdSuggestions(held, next('silosa')))
-      .toEqual({ ...SHOWN, pending: true });
+    expect(holdSuggestions(held, next('silosa'))).toEqual({ ...SHOWN, pending: true });
   });
 
   it('should keep a reading with no hit', () => {
     const empty = show(resultsOf(EMPTY_STATUS));
 
-    expect(holdSuggestions(empty, liveReadingOf(undefined, LISTS)))
-      .toEqual({ ...empty, pending: true });
+    expect(holdSuggestions(empty, liveReadingOf(undefined, LISTS))).toEqual({
+      ...empty,
+      pending: true,
+    });
   });
 
   it('should keep two list columns while one of them has a row', () => {
     const lists = show(columnsOf(READY, EMPTY_STATUS), LISTS);
 
-    expect(holdSuggestions(lists, liveReadingOf(undefined, SILO)))
-      .toEqual({ ...lists, pending: true });
+    expect(holdSuggestions(lists, liveReadingOf(undefined, SILO))).toEqual({
+      ...lists,
+      pending: true,
+    });
   });
 
   it.each<{ name: string; reading: SuggestionsReading }>([
@@ -115,20 +118,17 @@ describe('holdSuggestions', () => {
       name: 'list in either column',
       reading: columnsOf(EMPTY_STATUS, EMPTY_STATUS),
     },
-  ])(
-    'should not keep a reading with no $name, which shows nothing',
-    ({ reading }) => {
-      const shown = show(reading, LISTS);
-      const live = liveReadingOf(resultsOf(LOADING_STATUS), SILO);
+  ])('should not keep a reading with no $name, which shows nothing', ({ reading }) => {
+    const shown = show(reading, LISTS);
+    const live = liveReadingOf(resultsOf(LOADING_STATUS), SILO);
 
-      expect(holdSuggestions(shown, live)).toEqual({
-        reading: live.live,
-        values: SILO,
-        pending: false,
-        landedKey: shown.landedKey,
-      });
-    },
-  );
+    expect(holdSuggestions(shown, live)).toEqual({
+      reading: live.live,
+      values: SILO,
+      pending: false,
+      landedKey: shown.landedKey,
+    });
+  });
 
   it.each([
     { name: 'ready', status: READY },
@@ -149,10 +149,11 @@ describe('holdSuggestions', () => {
     const live = (official: SuggestionsSection['status']) =>
       liveReadingOf(columnsOf(READY, official), LISTS);
 
-    expect(holdSuggestions(SHOWN, live(LOADING_STATUS)))
-      .toEqual({ ...SHOWN, pending: true });
-    expect(holdSuggestions(SHOWN, live(EMPTY_STATUS)))
-      .toMatchObject({ values: LISTS, pending: false });
+    expect(holdSuggestions(SHOWN, live(LOADING_STATUS))).toEqual({ ...SHOWN, pending: true });
+    expect(holdSuggestions(SHOWN, live(EMPTY_STATUS))).toMatchObject({
+      values: LISTS,
+      pending: false,
+    });
   });
 
   it.each([
@@ -162,10 +163,7 @@ describe('holdSuggestions', () => {
     'should never keep a reading with $name failed, so a retry shows its loading',
     ({ reading }) => {
       const failed = show(reading, LISTS);
-      const retried = liveReadingOf(
-        columnsOf(READY, LOADING_STATUS),
-        LISTS,
-      );
+      const retried = liveReadingOf(columnsOf(READY, LOADING_STATUS), LISTS);
 
       expect(holdSuggestions(failed, retried)).toEqual({
         reading: retried.live,
@@ -179,10 +177,7 @@ describe('holdSuggestions', () => {
   it('should name the last reading that landed until the next one lands', () => {
     const failed = show(resultsOf(FAILED_STATUS));
     const next = { ...SILO, term: 'silos' };
-    const loading = holdSuggestions(
-      failed,
-      liveReadingOf(resultsOf(LOADING_STATUS), next),
-    );
+    const loading = holdSuggestions(failed, liveReadingOf(resultsOf(LOADING_STATUS), next));
     const landed = liveReadingOf(resultsOf(READY), next);
 
     expect(failed.landedKey).toBe(liveReadingOf(undefined, SILO).key);
@@ -196,7 +191,9 @@ describe('holdSuggestions', () => {
   it('should not keep a reading that was still loading', () => {
     const live = liveReadingOf(resultsOf(LOADING_STATUS), LISTS);
 
-    expect(holdSuggestions(show(resultsOf(LOADING_STATUS)), live))
-      .toMatchObject({ values: LISTS, pending: false });
+    expect(holdSuggestions(show(resultsOf(LOADING_STATUS)), live)).toMatchObject({
+      values: LISTS,
+      pending: false,
+    });
   });
 });

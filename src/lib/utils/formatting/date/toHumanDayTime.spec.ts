@@ -7,90 +7,98 @@ describe('toHumanDayTime', () => {
   const now = new Date('2025-01-06T00:00:00Z');
 
   it('should keep the same day and time when source and user timezones match', () => {
-    const result = toHumanDayTime(
-      { day: 'Monday', time: '10:00', timezone: 'UTC', locale: 'en', now },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: '10:00',
+      timezone: 'UTC',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toEqual({ day: 'Monday', time: '10:00' });
   });
 
   it('should convert across timezones within the same day', () => {
-    const result = toHumanDayTime(
-      {
-        day: 'Monday',
-        time: '10:00',
-        timezone: 'America/New_York',
-        locale: 'en',
-        now,
-      },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: '10:00',
+      timezone: 'America/New_York',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toEqual({ day: 'Monday', time: '15:00' });
   });
 
   it('should wrap the day when the source time crosses midnight UTC', () => {
-    const result = toHumanDayTime(
-      {
-        day: 'Monday',
-        time: '22:00',
-        timezone: 'America/New_York',
-        locale: 'en',
-        now,
-      },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: '22:00',
+      timezone: 'America/New_York',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toEqual({ day: 'Tuesday', time: '03:00' });
   });
 
   it('should use DST offset when reference date is in summer', () => {
     const summer = new Date('2025-07-07T00:00:00Z');
-    const result = toHumanDayTime(
-      {
-        day: 'Monday',
-        time: '10:00',
-        timezone: 'America/New_York',
-        locale: 'en',
-        now: summer,
-      },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: '10:00',
+      timezone: 'America/New_York',
+      locale: 'en',
+      now: summer,
+    });
 
     expect(result).toEqual({ day: 'Monday', time: '14:00' });
   });
 
   it('should read midnight as 00:00', () => {
-    const result = toHumanDayTime(
-      { day: 'Monday', time: '00:00', timezone: 'UTC', locale: 'en', now },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: '00:00',
+      timezone: 'UTC',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toEqual({ day: 'Monday', time: '00:00' });
   });
 
   it('should return undefined for an invalid day', () => {
-    const result = toHumanDayTime(
-      { day: 'Funday', time: '10:00', timezone: 'UTC', locale: 'en', now },
-    );
+    const result = toHumanDayTime({
+      day: 'Funday',
+      time: '10:00',
+      timezone: 'UTC',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toBeUndefined();
   });
 
   it('should return undefined for an invalid time', () => {
-    const result = toHumanDayTime(
-      { day: 'Monday', time: 'not-a-time', timezone: 'UTC', locale: 'en', now },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: 'not-a-time',
+      timezone: 'UTC',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toBeUndefined();
   });
 
   it('should return undefined for an unknown time zone', () => {
-    const result = toHumanDayTime(
-      {
-        day: 'Monday',
-        time: '10:00',
-        timezone: 'Mars/Olympus_Mons',
-        locale: 'en',
-        now,
-      },
-    );
+    const result = toHumanDayTime({
+      day: 'Monday',
+      time: '10:00',
+      timezone: 'Mars/Olympus_Mons',
+      locale: 'en',
+      now,
+    });
 
     expect(result).toBeUndefined();
   });
@@ -128,16 +136,11 @@ describe('toHumanDayTime', () => {
       week: '2026-12-30T12:00:00Z',
       expected: { day: 'Friday', time: '07:00' },
     },
-  ])(
-    'should keep the day of a slot on $edge',
-    ({ day, time, timezone, week, expected }) => {
-      const result = toHumanDayTime(
-        { day, time, timezone, locale: 'en', now: new Date(week) },
-      );
+  ])('should keep the day of a slot on $edge', ({ day, time, timezone, week, expected }) => {
+    const result = toHumanDayTime({ day, time, timezone, locale: 'en', now: new Date(week) });
 
-      expect(result).toEqual(expected);
-    },
-  );
+    expect(result).toEqual(expected);
+  });
 
   it.each([
     {
@@ -166,9 +169,7 @@ describe('toHumanDayTime', () => {
     ({ timezone, day, time, week }) => {
       setTimeZone(timezone);
 
-      const result = toHumanDayTime(
-        { day, time, timezone, locale: 'en', now: new Date(week) },
-      );
+      const result = toHumanDayTime({ day, time, timezone, locale: 'en', now: new Date(week) });
 
       expect(result).toEqual({ day, time });
     },

@@ -4,8 +4,9 @@ import { toDayValues } from './toDayValues.ts';
 
 describe('toDayValues', () => {
   it('should read the day of the date', () => {
-    expect(toDayValues('released', new Date('2026-04-20T04:00:00.000Z')))
-      .toEqual([{ key: 'released', text: '20 April 2026' }]);
+    expect(toDayValues('released', new Date('2026-04-20T04:00:00.000Z'))).toEqual([
+      { key: 'released', text: '20 April 2026' },
+    ]);
   });
 
   it.each([

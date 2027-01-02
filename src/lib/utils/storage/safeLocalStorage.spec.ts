@@ -9,10 +9,7 @@ function loadSafeLocalStorage(browser: boolean) {
 }
 
 function replaceLocalStorage(descriptor: PropertyDescriptor) {
-  const originalDescriptor = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'localStorage',
-  );
+  const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   onTestFinished(() => {
     if (originalDescriptor) {
       Object.defineProperty(globalThis, 'localStorage', originalDescriptor);

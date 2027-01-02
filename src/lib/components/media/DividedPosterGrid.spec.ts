@@ -23,11 +23,9 @@ const item = createRawSnippet((play: () => Play) => ({
   render: () => `<span>Play ${play().id}</span>`,
 }));
 
-const artItem = createRawSnippet(
-  (_: () => Play, art: () => PosterGridArt) => ({
-    render: () => `<span>${art() ?? 'No art'}</span>`,
-  }),
-);
+const artItem = createRawSnippet((_: () => Play, art: () => PosterGridArt) => ({
+  render: () => `<span>${art() ?? 'No art'}</span>`,
+}));
 
 const GRID: DividedPosterGridProps<Play> = {
   items: PLAYS,
@@ -44,13 +42,10 @@ function renderGrid(props: Partial<DividedPosterGridProps<Play>> = {}) {
 
 const divider = (name: string | RegExp) => screen.getByRole('button', { name });
 
-const shownPlays = () =>
-  screen.queryAllByText(/^Play \d$/).map((play) => play.textContent);
+const shownPlays = () => screen.queryAllByText(/^Play \d$/).map((play) => play.textContent);
 
 const gridsIn = (container: HTMLElement) =>
-  [...container.querySelectorAll('.trakt-poster-grid')].map((grid) =>
-    grid.textContent
-  );
+  [...container.querySelectorAll('.trakt-poster-grid')].map((grid) => grid.textContent);
 
 describe('component: DividedPosterGrid', () => {
   describe('divided', () => {
@@ -58,12 +53,8 @@ describe('component: DividedPosterGrid', () => {
       renderGrid();
 
       expect(
-        screen.getAllByRole('heading', { level: 2 })
-          .map((heading) => heading.textContent),
-      ).toEqual([
-        expect.stringContaining(JULY_11),
-        expect.stringContaining(JULY_10),
-      ]);
+        screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+      ).toEqual([expect.stringContaining(JULY_11), expect.stringContaining(JULY_10)]);
     });
 
     // The phone divider's nth-child parity restarts in each grid.
@@ -95,9 +86,7 @@ describe('component: DividedPosterGrid', () => {
       const { container } = renderGrid({ divided: false });
 
       expect(screen.queryByRole('heading')).toBeNull();
-      expect(gridsIn(container)).toEqual([
-        expect.stringMatching(/Play 1\s*Play 2\s*Play 3/),
-      ]);
+      expect(gridsIn(container)).toEqual([expect.stringMatching(/Play 1\s*Play 2\s*Play 3/)]);
     });
   });
 
@@ -109,27 +98,23 @@ describe('component: DividedPosterGrid', () => {
     it.each([
       { state: 'divided', divided: true, count: 2 },
       { state: 'not divided', divided: false, count: 1 },
-    ])(
-      'should hand the fanart art to each grid when $state',
-      ({ divided, count }) => {
-        const { container } = renderGrid({
-          divided,
-          art: 'fanart',
-          item: artItem,
-        });
+    ])('should hand the fanart art to each grid when $state', ({ divided, count }) => {
+      const { container } = renderGrid({
+        divided,
+        art: 'fanart',
+        item: artItem,
+      });
 
-        const grids = gridsOf(container);
-        expect(grids).toHaveLength(count);
-        grids.forEach((grid) => {
-          expect(grid).toHaveAttribute('data-phone-divider', 'none');
-          expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
-        });
-        expect(
-          [...container.querySelectorAll('.poster-grid-cell')]
-            .map((cell) => cell.textContent),
-        ).toEqual(['fanart', 'fanart', 'fanart']);
-      },
-    );
+      const grids = gridsOf(container);
+      expect(grids).toHaveLength(count);
+      grids.forEach((grid) => {
+        expect(grid).toHaveAttribute('data-phone-divider', 'none');
+        expect(posterGridColumns(grid)).toEqual(['4', '3', '2', '1']);
+      });
+      expect(
+        [...container.querySelectorAll('.poster-grid-cell')].map((cell) => cell.textContent),
+      ).toEqual(['fanart', 'fanart', 'fanart']);
+    });
 
     it("should leave the grid's defaults without art", () => {
       const { container } = renderGrid();
@@ -147,8 +132,7 @@ describe('component: DividedPosterGrid', () => {
       const control = divider(/^Saturday/);
 
       expect(control).toHaveAttribute('aria-expanded', 'true');
-      expect(controlledBy(control))
-        .toContainElement(screen.getByText('Play 1'));
+      expect(controlledBy(control)).toContainElement(screen.getByText('Play 1'));
     });
 
     it("should hide and show its own day's cards on clicks", async () => {
@@ -209,7 +193,8 @@ describe('component: DividedPosterGrid', () => {
       renderGrid();
       renderGrid();
 
-      const ids = screen.getAllByRole('button')
+      const ids = screen
+        .getAllByRole('button')
         .map((control) => control.getAttribute('aria-controls'));
 
       expect(new Set(ids).size).toBe(4);
@@ -246,10 +231,7 @@ describe('component: DividedPosterGrid', () => {
       await userEvent.click(divider(/^Saturday/));
 
       await rerender({
-        items: [
-          { id: 4, at: new Date('2026-07-11T21:00:00.000Z'), runtime: 30 },
-          ...PLAYS,
-        ],
+        items: [{ id: 4, at: new Date('2026-07-11T21:00:00.000Z'), runtime: 30 }, ...PLAYS],
       });
 
       expect(divider(/^Saturday/)).toHaveAttribute('aria-expanded', 'false');

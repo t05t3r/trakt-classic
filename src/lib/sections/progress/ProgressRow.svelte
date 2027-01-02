@@ -31,10 +31,7 @@
 </script>
 
 <div
-  class={[
-    'trakt-progress-row',
-    { 'is-faded': isFaded, 'is-dropped': droppedAt != null },
-  ]}
+  class={['trakt-progress-row', { 'is-faded': isFaded, 'is-dropped': droppedAt != null }]}
   data-layout="grid"
   data-grid-variant="twenty-four-columns"
   {@attach whenInViewport(() => (isInView = true))}
@@ -60,11 +57,7 @@
 
   <SeasonsBox show={row.show} describedBy={titleId} canHide={!row.isAdded}>
     {#snippet info(seasonsControls)}
-      <div
-        class="row-info"
-        data-grid-column
-        data-grid-span="fifteen-twenty-fourths"
-      >
+      <div class="row-info" data-grid-column data-grid-span="fifteen-twenty-fourths">
         <!-- The year and the menu sit beside the heading, so the heading is named by the show alone. -->
         <div class="row-title">
           <div class="row-name">

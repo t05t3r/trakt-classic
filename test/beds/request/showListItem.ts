@@ -5,9 +5,6 @@ import type { ListedShowResponse, ShowResponse } from '@trakt/api';
 
 const ITEM = assertDefined(ListedShowsResponseMock.at(0));
 
-export function showListItem(
-  id: number,
-  show?: Partial<ShowResponse>,
-): ListedShowResponse {
+export function showListItem(id: number, show?: Partial<ShowResponse>): ListedShowResponse {
   return { ...ITEM, show: siloUnderId(id, show) };
 }

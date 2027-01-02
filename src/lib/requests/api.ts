@@ -38,10 +38,7 @@ const ENV = ((): string => {
   return TRAKT_TARGET_ENVIRONMENT;
 })();
 
-function tapResponse(
-  baseFetch: typeof fetch,
-  onResponse: ApiParams['onResponse'],
-): typeof fetch {
+function tapResponse(baseFetch: typeof fetch, onResponse: ApiParams['onResponse']): typeof fetch {
   if (!onResponse) return baseFetch;
 
   return (input, init) =>
@@ -51,10 +48,7 @@ function tapResponse(
     });
 }
 
-function withSignal(
-  baseFetch: typeof fetch,
-  signal: ApiParams['signal'],
-): typeof fetch {
+function withSignal(baseFetch: typeof fetch, signal: ApiParams['signal']): typeof fetch {
   if (!signal) return baseFetch;
 
   return (input, init) => baseFetch(input, { ...init, signal });
@@ -67,16 +61,13 @@ export const api = ({
   signal,
 }: ApiParams = {}) => {
   // Applied outside the authenticated fetch so it never aborts a refresh.
-  const send = tapResponse(
-    withSignal(createAuthenticatedFetch(fetch), signal),
-    onResponse,
-  );
+  const send = tapResponse(withSignal(createAuthenticatedFetch(fetch), signal), onResponse);
 
   return createTraktClient((path, init) =>
     send(`${environment}${path}`, {
       ...init,
       headers: { ...TRAKT_HEADERS, 'content-type': 'application/json' },
-    })
+    }),
   );
 };
 

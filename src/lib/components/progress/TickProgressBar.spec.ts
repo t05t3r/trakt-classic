@@ -20,29 +20,20 @@ describe('component: TickProgressBar', () => {
   it.each([
     { value: 10, total: 18, percent: '55' },
     { value: 29, total: 100, percent: '29' },
-  ])(
-    'should floor $value of $total to $percent percent',
-    ({ value, total, percent }) => {
-      render(TickProgressBar, {
-        props: { value, total, size: 'sm', label: `${percent}%` },
-      });
+  ])('should floor $value of $total to $percent percent', ({ value, total, percent }) => {
+    render(TickProgressBar, {
+      props: { value, total, size: 'sm', label: `${percent}%` },
+    });
 
-      expect(screen.getByRole('progressbar')).toHaveAttribute(
-        'aria-valuenow',
-        percent,
-      );
-    },
-  );
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', percent);
+  });
 
   it('should be empty for a zero total', () => {
     render(TickProgressBar, {
       props: { value: 0, total: 0, size: 'sm', label: '0%' },
     });
 
-    expect(screen.getByRole('progressbar')).toHaveAttribute(
-      'aria-valuenow',
-      '0',
-    );
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
   });
 
   it('should stay full when the value is over the total', () => {
@@ -100,11 +91,13 @@ describe('component: TickProgressBar', () => {
         },
       });
 
-      const runs = screen.getByRole('progressbar').querySelectorAll(
-        '.progress-run',
-      );
-      expect([...runs].map((run) => run.classList.contains('is-dimmed')))
-        .toEqual([true, false, false, true]);
+      const runs = screen.getByRole('progressbar').querySelectorAll('.progress-run');
+      expect([...runs].map((run) => run.classList.contains('is-dimmed'))).toEqual([
+        true,
+        false,
+        false,
+        true,
+      ]);
     });
 
     it('should expose the share of its value and total, not of its segments', () => {
@@ -118,10 +111,7 @@ describe('component: TickProgressBar', () => {
         },
       });
 
-      expect(screen.getByRole('progressbar')).toHaveAttribute(
-        'aria-valuenow',
-        '55',
-      );
+      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '55');
     });
   });
 

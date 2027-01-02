@@ -6,9 +6,7 @@ function toClippers(element: Element): ReadonlyArray<Element> {
   if (!parent || parent === document.body) return [];
 
   const rest = toClippers(parent);
-  return getComputedStyle(parent).overflowX === 'visible'
-    ? rest
-    : [parent, ...rest];
+  return getComputedStyle(parent).overflowX === 'visible' ? rest : [parent, ...rest];
 }
 
 // Reads the box anew on each call, but what clips it once.

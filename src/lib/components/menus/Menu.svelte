@@ -89,9 +89,7 @@
 
   .trakt-menu {
     // The available height leaves out the gap margin toward the trigger.
-    --menu-available-height: calc(
-      var(--bits-dropdown-menu-content-available-height) - var(--ni-2)
-    );
+    --menu-available-height: calc(var(--bits-dropdown-menu-content-available-height) - var(--ni-2));
 
     @include menu-panel-look;
 
@@ -104,10 +102,7 @@
     color: var(--color-text-tertiary);
 
     &[data-limited] {
-      max-height: min(
-        var(--menu-available-height),
-        var(--dropdown-limit-height)
-      );
+      max-height: min(var(--menu-available-height), var(--dropdown-limit-height));
     }
   }
 </style>

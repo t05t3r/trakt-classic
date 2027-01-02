@@ -4,9 +4,9 @@ import { http, HttpResponse } from 'msw';
 
 type ServeAfterWriteParams = {
   readonly read: string;
-  readonly answer: (
-    info: { readonly request: Request },
-  ) => Response | undefined | Promise<Response | undefined>;
+  readonly answer: (info: {
+    readonly request: Request;
+  }) => Response | undefined | Promise<Response | undefined>;
 };
 
 // Until a history write posts, the read passes on to the next handler.

@@ -47,23 +47,17 @@ import { describe, expect, it } from 'vitest';
 import { useRecentEpisodes } from './useRecentEpisodes.ts';
 
 const episode = (number: number) =>
-  assertDefined(
-    ShowSiloSeasonEpisodesMappedMock.find((entry) => entry.number === number),
-  );
+  assertDefined(ShowSiloSeasonEpisodesMappedMock.find((entry) => entry.number === number));
 
 const SLUG = ShowSiloMappedMock.slug;
 
 const NOTHING_WATCHED = { ...ShowSiloProgressResponseMock, completed: 0 };
 
-const SEASON_TWO_EPISODE = assertDefined(
-  ShowSiloProgressResponseMock.next_episode,
-);
+const SEASON_TWO_EPISODE = assertDefined(ShowSiloProgressResponseMock.next_episode);
 
 const SEASON_TWO_ENTRY = assertDefined(ShowSiloProgressMappedMock.nextEpisode);
 
-const SEASON_TWO_PREMIERE = assertDefined(
-  ShowSiloProgressResponseMock.last_episode,
-);
+const SEASON_TWO_PREMIERE = assertDefined(ShowSiloProgressResponseMock.last_episode);
 
 // Serves Up Next's episode as the last, alone in its season's list, under the episode number given.
 function serveLastInSeasonTwo(number = SEASON_TWO_EPISODE.number) {
@@ -79,29 +73,17 @@ const SEASON_LISTS = { pathIncludes: '/seasons/' };
 
 const DEVS_SLUG = ShowDevsMappedMock.slug;
 
-const DEVS_LAST_EPISODE = assertDefined(
-  ShowDevsSeasonEpisodesResponseMock.at(-1),
-);
+const DEVS_LAST_EPISODE = assertDefined(ShowDevsSeasonEpisodesResponseMock.at(-1));
 
 const devsEpisode = (number: number) =>
-  assertDefined(
-    ShowDevsSeasonEpisodesMappedMock.find((entry) => entry.number === number),
-  );
+  assertDefined(ShowDevsSeasonEpisodesMappedMock.find((entry) => entry.number === number));
 
 // Devs, watched unless given another progress, with Silo's season list.
-function serveWatchedDevs(
-  progress: ShowProgressResponse = ShowDevsProgressResponseMock,
-) {
+function serveWatchedDevs(progress: ShowProgressResponse = ShowDevsProgressResponseMock) {
   serveDevs(ShowSiloSeasonsResponseMock);
   server.use(
-    http.get(
-      `${DEVS_SUMMARY_URL}/last_episode`,
-      () => HttpResponse.json(DEVS_LAST_EPISODE),
-    ),
-    http.get(
-      `${DEVS_SUMMARY_URL}/progress/watched`,
-      () => HttpResponse.json(progress),
-    ),
+    http.get(`${DEVS_SUMMARY_URL}/last_episode`, () => HttpResponse.json(DEVS_LAST_EPISODE)),
+    http.get(`${DEVS_SUMMARY_URL}/progress/watched`, () => HttpResponse.json(progress)),
   );
 }
 
@@ -114,8 +96,7 @@ function serveDevsLastInSeasonTwo() {
   );
 }
 
-const episodeIdsOf = (episodes: ReadonlyArray<EpisodeEntry>) =>
-  episodes.map(({ id }) => id);
+const episodeIdsOf = (episodes: ReadonlyArray<EpisodeEntry>) => episodes.map(({ id }) => id);
 
 const EPISODE_IDS = new Map([
   [SLUG, episodeIdsOf([...ShowSiloSeasonEpisodesMappedMock, SEASON_TWO_ENTRY])],
@@ -277,9 +258,8 @@ describe('store: useRecentEpisodes', () => {
         hidden_seasons: ShowSiloSeasonsResponseMock,
       });
       server.use(
-        http.get(
-          SILO_SEASONS_URL,
-          () => HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock),
+        http.get(SILO_SEASONS_URL, () =>
+          HttpResponse.json(ShowSiloSeasonsWithSpecialsResponseMock),
         ),
       );
     }
@@ -299,9 +279,7 @@ describe('store: useRecentEpisodes', () => {
     it("should read the first season's list once when the last episode aired in it", async () => {
       serveSiloProgress(NOTHING_WATCHED);
 
-      expect(await readSeasonLists()).toEqual([
-        'GET /shows/silo/seasons/1',
-      ]);
+      expect(await readSeasonLists()).toEqual(['GET /shows/silo/seasons/1']);
     });
 
     it("should read the first season's list once, as the previous season's too, when the last episode aired in another", async () => {
@@ -318,9 +296,7 @@ describe('store: useRecentEpisodes', () => {
       const [seasonOne, seasonTwo] = ShowSiloSeasonsResponseMock;
       serveSiloProgress({
         ...NOTHING_WATCHED,
-        seasons: ShowSiloProgressResponseMock.seasons.filter(({ number }) =>
-          number === 2
-        ),
+        seasons: ShowSiloProgressResponseMock.seasons.filter(({ number }) => number === 2),
         hidden_seasons: [assertDefined(seasonOne)],
       });
       const status = await renderRecentEpisodes();
@@ -336,9 +312,7 @@ describe('store: useRecentEpisodes', () => {
     it("should read no specials' list when the progress hides every regular season", async () => {
       serveSiloHidingEverySeason();
 
-      expect(await readSeasonLists()).toEqual([
-        'GET /shows/silo/seasons/1',
-      ]);
+      expect(await readSeasonLists()).toEqual(['GET /shows/silo/seasons/1']);
     });
 
     it('should hold no Up next card while the progress hides every regular season', async () => {
@@ -415,9 +389,8 @@ describe('store: useRecentEpisodes', () => {
     it("should place the season's earlier episode before the previous season's", async () => {
       serveLastInSeasonTwo();
       server.use(
-        http.get(
-          SILO_SEASON_TWO_EPISODES_URL,
-          () => HttpResponse.json([SEASON_TWO_PREMIERE, SEASON_TWO_EPISODE]),
+        http.get(SILO_SEASON_TWO_EPISODES_URL, () =>
+          HttpResponse.json([SEASON_TWO_PREMIERE, SEASON_TWO_EPISODE]),
         ),
       );
       const status = await renderRecentEpisodes();
@@ -449,15 +422,11 @@ describe('store: useRecentEpisodes', () => {
     it('should fill the row past a previous season with no episodes', async () => {
       const last = { ...SEASON_TWO_EPISODE, season: 3 };
       server.use(
-        http.get(
-          SILO_SEASONS_URL,
-          () => HttpResponse.json(ShowSiloSeasonsEmptySeasonTwoResponseMock),
+        http.get(SILO_SEASONS_URL, () =>
+          HttpResponse.json(ShowSiloSeasonsEmptySeasonTwoResponseMock),
         ),
         http.get(SILO_LAST_EPISODE_URL, () => HttpResponse.json(last)),
-        http.get(
-          SILO_SEASON_THREE_EPISODES_URL,
-          () => HttpResponse.json([last]),
-        ),
+        http.get(SILO_SEASON_THREE_EPISODES_URL, () => HttpResponse.json([last])),
       );
 
       expect((await readSeasonLists()).toSorted()).toEqual([
@@ -528,25 +497,20 @@ describe('store: useRecentEpisodes', () => {
     held.release();
     await nextOf(status, 'ready');
 
-    const readies = statuses.flatMap((read) =>
-      read.kind === 'ready' ? [read.data] : []
-    );
+    const readies = statuses.flatMap((read) => (read.kind === 'ready' ? [read.data] : []));
     expect(readies).not.toHaveLength(0);
     readies.forEach((data) =>
       expect(data).toEqual({
         upNext: ShowDevsProgressMappedMock.nextEpisode,
         recentlyAired: [devsEpisode(8), devsEpisode(7)],
-      })
+      }),
     );
   });
 
   it('should read each ready status from the show whose slug it was read for', async () => {
     serveWatchedDevs();
-    const { slug$, status, waitForLateRequests, settle, visit } =
-      await renderOnSlug();
-    const reads = collectDistinctStates(
-      status.pipe(map((read) => ({ slug: slug$.value, read }))),
-    );
+    const { slug$, status, waitForLateRequests, settle, visit } = await renderOnSlug();
+    const reads = collectDistinctStates(status.pipe(map((read) => ({ slug: slug$.value, read }))));
     await settle();
     await visit(DEVS_SLUG);
 
@@ -554,17 +518,13 @@ describe('store: useRecentEpisodes', () => {
     await waitForLateRequests();
 
     const readies = reads.flatMap(({ slug, read }) =>
-      read.kind === 'ready' ? [{ slug, data: read.data }] : []
+      read.kind === 'ready' ? [{ slug, data: read.data }] : [],
     );
-    expect(new Set(readies.map(({ slug }) => slug))).toEqual(
-      new Set([SLUG, DEVS_SLUG]),
-    );
+    expect(new Set(readies.map(({ slug }) => slug))).toEqual(new Set([SLUG, DEVS_SLUG]));
     readies.forEach(({ slug, data: { upNext, recentlyAired } }) =>
       expect(EPISODE_IDS.get(slug)).toEqual(
-        expect.arrayContaining(
-          episodeIdsOf([...(upNext ? [upNext] : []), ...recentlyAired]),
-        ),
-      )
+        expect.arrayContaining(episodeIdsOf([...(upNext ? [upNext] : []), ...recentlyAired])),
+      ),
     );
   });
 
@@ -572,9 +532,7 @@ describe('store: useRecentEpisodes', () => {
     serveWatchedDevs();
     serveDevsLastInSeasonTwo();
     serveSiloProgress(NOTHING_WATCHED);
-    const { slug$, waitForLateRequests, settle, visit } = await renderOnSlug(
-      DEVS_SLUG,
-    );
+    const { slug$, waitForLateRequests, settle, visit } = await renderOnSlug(DEVS_SLUG);
     await settle();
     await visit(SLUG);
 
@@ -612,8 +570,7 @@ describe('store: useRecentEpisodes', () => {
 
   it('should read no list of the show it left once the slug changes', async () => {
     serveWatchedDevs();
-    const { slug$, status, waitForLateRequests, settle, visit } =
-      await renderOnSlug();
+    const { slug$, status, waitForLateRequests, settle, visit } = await renderOnSlug();
     const kinds = kindsOf(status);
     await settle();
 
@@ -625,17 +582,7 @@ describe('store: useRecentEpisodes', () => {
     const back = await nextOf(status, 'ready');
 
     expect(requests).toEqual(['GET /shows/devs/seasons/1']);
-    expect(back.data.recentlyAired).toEqual([
-      ShowSiloLastEpisodeMappedMock,
-      episode(9),
-    ]);
-    expect(kinds).toEqual([
-      'loading',
-      'ready',
-      'loading',
-      'ready',
-      'loading',
-      'ready',
-    ]);
+    expect(back.data.recentlyAired).toEqual([ShowSiloLastEpisodeMappedMock, episode(9)]);
+    expect(kinds).toEqual(['loading', 'ready', 'loading', 'ready', 'loading', 'ready']);
   });
 });

@@ -1,7 +1,4 @@
-import {
-  type UserDropped,
-  useUser,
-} from '#lib/features/auth/stores/useUser.ts';
+import { type UserDropped, useUser } from '#lib/features/auth/stores/useUser.ts';
 import { droppedAtOf } from '#lib/features/filters/droppedAtOf.ts';
 import {
   groupPlaysByShow,
@@ -9,10 +6,7 @@ import {
 } from '#lib/features/history/_internal/groupPlaysByShow.ts';
 import type { HistoryReading } from '#lib/features/history/stores/useHistoryItems.ts';
 import { toShowPlays } from '#lib/features/history/_internal/toShowPlays.ts';
-import {
-  type ListItemCard,
-  toListItemCard,
-} from '#lib/features/media-card/toListItemCard.ts';
+import { type ListItemCard, toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import { toListItemCover } from '#lib/features/media-card/toListItemCover.ts';
 import type { PagedRow } from '#lib/features/paging/stores/usePagedItems.ts';
 import { toClientPage } from '#lib/features/paging/toClientPage.ts';
@@ -40,14 +34,11 @@ function toRow(
 // The progress route has one row per show but takes no genre or date, so a filtered view groups every Play.
 function useShowPlays(params: ShowActivityHistoryParams) {
   return params.filter || params.startDate || params.endDate
-    ? useSnapshotStatus(
-      showActivityHistoryQuery({ ...params, limit: MAX_PAGE_LIMIT }),
-      { select: groupPlaysByShow, isEmpty },
-    )
-    : useSnapshotStatus(
-      watchedShowsProgressQuery(),
-      { select: toShowPlays, isEmpty },
-    );
+    ? useSnapshotStatus(showActivityHistoryQuery({ ...params, limit: MAX_PAGE_LIMIT }), {
+        select: groupPlaysByShow,
+        isEmpty,
+      })
+    : useSnapshotStatus(watchedShowsProgressQuery(), { select: toShowPlays, isEmpty });
 }
 
 type UseShowCardsParams = {
@@ -56,9 +47,11 @@ type UseShowCardsParams = {
   replacePage: (page: number) => void;
 };
 
-export function useShowCards(
-  { params, page, replacePage }: UseShowCardsParams,
-): Observable<HistoryReading> {
+export function useShowCards({
+  params,
+  page,
+  replacePage,
+}: UseShowCardsParams): Observable<HistoryReading> {
   const reading = combineLatest([useShowPlays(params), useUser().dropped]).pipe(
     map(([$status, $dropped]) =>
       toClientPage({
@@ -67,7 +60,7 @@ export function useShowCards(
         pageSize: HISTORY_PAGE_SIZE,
         toRow: (entry) => toRow(entry, $dropped),
         toCover: toListItemCover,
-      })
+      }),
     ),
   );
 

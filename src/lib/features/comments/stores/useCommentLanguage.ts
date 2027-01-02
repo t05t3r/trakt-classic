@@ -6,13 +6,7 @@ import {
 } from '#lib/requests/models/CommentLanguage.ts';
 import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
-import {
-  BehaviorSubject,
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 import { DEFAULT_COMMENT_LANGUAGE } from '../DEFAULT_COMMENT_LANGUAGE.ts';
 
 const LANGUAGE_STORAGE_KEY = 'trakt-comment-language';
@@ -22,8 +16,9 @@ const SPEC = {
 };
 
 const readStoredPick = (): CommentLanguage =>
-  CommentLanguageSchema.catch(DEFAULT_COMMENT_LANGUAGE)
-    .parse(safeLocalStorage.getItem(LANGUAGE_STORAGE_KEY));
+  CommentLanguageSchema.catch(DEFAULT_COMMENT_LANGUAGE).parse(
+    safeLocalStorage.getItem(LANGUAGE_STORAGE_KEY),
+  );
 
 // The URL's language wins over the stored pick, which is read once, as the store is made.
 export function useCommentLanguage(): {
@@ -46,8 +41,7 @@ export function useCommentLanguage(): {
       pick = language;
       return set({
         language: language === DEFAULT_COMMENT_LANGUAGE ? null : language,
-      })
-        .then(() => landed.next());
+      }).then(() => landed.next());
     },
   };
 }

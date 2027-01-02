@@ -14,13 +14,7 @@ import { calendarQuery } from '#lib/requests/queries/calendars/calendarQuery.ts'
 import { sum } from '#lib/utils/number/sum.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { multicast } from '#lib/utils/store/multicast.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-  scan,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable, scan } from 'rxjs';
 import { toCalendarDays } from '../_internal/toCalendarDays.ts';
 
 export type CalendarWeekInput = CalendarView & { start: string | undefined };
@@ -79,14 +73,13 @@ function keepLastCount(last: WeekDraft, next: WeekDraft): WeekDraft {
 type WeekKey = Pick<Week, 'view' | 'range'>;
 
 function isSameWeek(left: WeekKey, right: WeekKey): boolean {
-  return isShallowEqual(left.view, right.view) &&
-    left.range.start.getTime() === right.range.start.getTime();
+  return (
+    isShallowEqual(left.view, right.view) &&
+    left.range.start.getTime() === right.range.start.getTime()
+  );
 }
 
-function toWeekDraft(
-  week: ShownWeek,
-  status: WeekReading['status'],
-): WeekDraft {
+function toWeekDraft(week: ShownWeek, status: WeekReading['status']): WeekDraft {
   return {
     week,
     status,
@@ -99,15 +92,14 @@ function toWeekDraft(
 function toWeekReading({ week, ...draft }: WeekDraft): WeekReading {
   return {
     ...draft,
-    isCountOfShownWeek: draft.count != null &&
+    isCountOfShownWeek:
+      draft.count != null &&
       isSameWeek(draft.count, week) &&
       isShallowEqual(draft.count.states, week.states),
   };
 }
 
-export function useCalendarWeek(
-  { week, states }: UseCalendarWeekParams,
-): CalendarWeek {
+export function useCalendarWeek({ week, states }: UseCalendarWeekParams): CalendarWeek {
   const weeks = week.pipe(
     distinctUntilChanged(isShallowEqual),
     map(({ start, ...view }) => {
@@ -118,10 +110,8 @@ export function useCalendarWeek(
     multicast(),
   );
   // Each result keeps the week it answers, so a cached week never reads on the days of the week it left.
-  const tagged = useTaggedQuery(
-    weeks,
-    ({ view, range }) =>
-      calendarQuery({ ...view, ...range.request, group: false }),
+  const tagged = useTaggedQuery(weeks, ({ view, range }) =>
+    calendarQuery({ ...view, ...range.request, group: false }),
   );
   const range = weeks.pipe(map(({ range }) => range));
   const eye = useEyeJudge<ReturnType<typeof toCalendarLine>>(states);

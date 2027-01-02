@@ -22,14 +22,11 @@ export function usePageParam(): PageParamWrites {
 
   // A page the URL moved to after the call is the user's, so the replace leaves it.
   const replacePage: PageParam['replacePage'] = (page) =>
-    set((shown, made) => shown.page === made.page ? toPageSearch(page) : {});
+    set((shown, made) => (shown.page === made.page ? toPageSearch(page) : {}));
 
   return {
-    page: values.pipe(
-      map(({ page }) => page === null ? FIRST_PAGE : Number(page)),
-    ),
+    page: values.pipe(map(({ page }) => (page === null ? FIRST_PAGE : Number(page)))),
     replacePage,
-    withPageDropped: (write) =>
-      Promise.all([write, set({ page: null })]).then(() => undefined),
+    withPageDropped: (write) => Promise.all([write, set({ page: null })]).then(() => undefined),
   };
 }

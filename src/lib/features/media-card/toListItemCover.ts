@@ -7,7 +7,5 @@ import type { MediaCardInput } from './toMediaCard.ts';
 export function toListItemCover(item: ListItem | MediaCardInput): ImageUrl {
   const input = toCardInput(item);
 
-  return input.type === 'movie'
-    ? input.movie.cover.url.full
-    : input.show.cover.url.full;
+  return input.type === 'movie' ? input.movie.cover.url.full : input.show.cover.url.full;
 }

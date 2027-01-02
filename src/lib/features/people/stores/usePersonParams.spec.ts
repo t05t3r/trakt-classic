@@ -16,21 +16,15 @@ import { type PersonParams, usePersonParams } from './usePersonParams.ts';
 const PERSON_PATH = '/people/matt-damon';
 const OTHER_PATH = '/people/david-keighley';
 
-const DEPARTMENTS = [
-  { value: 'acting' },
-  { value: 'writing' },
-  { value: 'production' },
-];
+const DEPARTMENTS = [{ value: 'acting' }, { value: 'writing' }, { value: 'production' }];
 const PERIODS = [{ start: 2025 }, { start: 2020 }];
 
-const renderParams = (
-  { departments = DEPARTMENTS, periods = PERIODS } = {},
-) =>
+const renderParams = ({ departments = DEPARTMENTS, periods = PERIODS } = {}) =>
   renderStore(() =>
     usePersonParams({
       departments: () => departments,
       periods: () => periods,
-    })
+    }),
   );
 
 describe('store: usePersonParams', () => {
@@ -42,30 +36,24 @@ describe('store: usePersonParams', () => {
     { search: '?movie=the-odyssey-2026', origin: undefined },
     { search: '?movie=0', origin: undefined },
     { search: '?show=2.5', origin: undefined },
-  ])(
-    'should read $search as coming from the title $origin',
-    async ({ search, origin }) => {
-      openAt(`${PERSON_PATH}${search}`);
-      const params = await renderParams();
+  ])('should read $search as coming from the title $origin', async ({ search, origin }) => {
+    openAt(`${PERSON_PATH}${search}`);
+    const params = await renderParams();
 
-      expect(await firstValueFrom(params.origin)).toBe(origin);
-    },
-  );
+    expect(await firstValueFrom(params.origin)).toBe(origin);
+  });
 
   it.each([
     { search: '', shown: 'acting', isDefault: true },
     { search: '?department=acting', shown: 'acting', isDefault: true },
     { search: '?department=writing', shown: 'writing', isDefault: false },
     { search: '?department=lighting', shown: 'acting', isDefault: true },
-  ])(
-    'should read $search as the Department $shown',
-    async ({ search, ...pick }) => {
-      openAt(`${PERSON_PATH}${search}`);
-      const { department } = await renderParams();
+  ])('should read $search as the Department $shown', async ({ search, ...pick }) => {
+    openAt(`${PERSON_PATH}${search}`);
+    const { department } = await renderParams();
 
-      expect(await firstValueFrom(department.pick)).toEqual(pick);
-    },
-  );
+    expect(await firstValueFrom(department.pick)).toEqual(pick);
+  });
 
   it.each([
     { search: '', shown: '', isDefault: true },
@@ -73,10 +61,7 @@ describe('store: usePersonParams', () => {
     { search: '?period=2022', shown: '', isDefault: true },
     { search: '?period=1990', shown: '', isDefault: true },
     { search: '?period=old', shown: '', isDefault: true },
-  ])('should read $search as the period "$shown"', async ({
-    search,
-    ...pick
-  }) => {
+  ])('should read $search as the period "$shown"', async ({ search, ...pick }) => {
     openAt(`${PERSON_PATH}${search}`);
     const { period } = await renderParams();
 
@@ -88,10 +73,7 @@ describe('store: usePersonParams', () => {
     { search: '?display=movie', type: 'movie' },
     { search: '?display=show', type: 'show' },
     { search: '?display=season', type: null },
-  ])('should read $search as the media type $type', async ({
-    search,
-    type,
-  }) => {
+  ])('should read $search as the media type $type', async ({ search, type }) => {
     openAt(`${PERSON_PATH}${search}`);
     const { display } = await renderParams();
 
@@ -99,9 +81,7 @@ describe('store: usePersonParams', () => {
   });
 
   it('should read the sort, the term and the eye from the rest', async () => {
-    openAt(
-      `${PERSON_PATH}?sort=episodes,asc&terms=odyssey&fade=watched&hide=self`,
-    );
+    openAt(`${PERSON_PATH}?sort=episodes,asc&terms=odyssey&fade=watched&hide=self`);
     const { sort, terms, eye } = await renderParams();
 
     expect(await firstValueFrom(sort.sort)).toEqual({
@@ -127,34 +107,28 @@ describe('store: usePersonParams', () => {
     const writer = createStateWriter();
     const { department, period } = await renderStore(() =>
       usePersonParams({
-        departments: () => writer.writes > 0 ? DEPARTMENTS : undefined,
-        periods: () => writer.writes > 0 ? PERIODS : undefined,
-      })
+        departments: () => (writer.writes > 0 ? DEPARTMENTS : undefined),
+        periods: () => (writer.writes > 0 ? PERIODS : undefined),
+      }),
     );
     const departments = collectDistinctStates(department.pick);
     const periods = collectDistinctStates(period.pick);
 
     flushSync(writer.write);
 
-    expect(departments).toEqual([
-      undefined,
-      { shown: 'writing', isDefault: false },
-    ]);
+    expect(departments).toEqual([undefined, { shown: 'writing', isDefault: false }]);
     expect(periods).toEqual([undefined, { shown: '2020', isDefault: false }]);
   });
 });
 
 describe('usePersonParams: a change', () => {
-  const FULL =
-    '?movie=1117351&department=writing&display=show&period=2020&terms=ocean';
+  const FULL = '?movie=1117351&department=writing&display=show&period=2020&terms=ocean';
 
-  it.each<
-    {
-      name: string;
-      change: (params: PersonParams) => Promise<void>;
-      to: string;
-    }
-  >([
+  it.each<{
+    name: string;
+    change: (params: PersonParams) => Promise<void>;
+    to: string;
+  }>([
     {
       name: 'a Department',
       change: ({ department }) => department.select('production'),
@@ -205,18 +179,15 @@ describe('usePersonParams: a change', () => {
       change: ({ eye }) => eye.set(withEyeStates({ self: 'hide' })),
       to: `${FULL}&hide=self`,
     },
-  ])(
-    'should put $name in the URL in one replace that keeps the rest',
-    async ({ change, to }) => {
-      openAt(`${PERSON_PATH}${FULL}`);
-      const params = await renderParams();
+  ])('should put $name in the URL in one replace that keeps the rest', async ({ change, to }) => {
+    openAt(`${PERSON_PATH}${FULL}`);
+    const params = await renderParams();
 
-      await change(params);
+    await change(params);
 
-      expectOneReplace();
-      expect(decodeURIComponent(lastReplace())).toBe(`${PERSON_PATH}${to}`);
-    },
-  );
+    expectOneReplace();
+    expect(decodeURIComponent(lastReplace())).toBe(`${PERSON_PATH}${to}`);
+  });
 
   it.each<{ name: string; change: (params: PersonParams) => Promise<void> }>([
     {

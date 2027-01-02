@@ -50,17 +50,13 @@ describe('component: ActionButton', () => {
     { percent: 83, valueNow: '83' },
     { percent: 0, valueNow: '0' },
     { percent: undefined, valueNow: undefined },
-  ])(
-    'should draw a bar at $valueNow given the percent $percent',
-    ({ percent, valueNow }) => {
-      const { root } = renderActionButton({ selected: true, percent });
+  ])('should draw a bar at $valueNow given the percent $percent', ({ percent, valueNow }) => {
+    const { root } = renderActionButton({ selected: true, percent });
 
-      expect(
-        root?.querySelector('[role="progressbar"]')
-          ?.getAttribute('aria-valuenow'),
-      ).toBe(valueNow);
-    },
-  );
+    expect(root?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+      valueNow,
+    );
+  });
 
   it('should leave the bar to the label for a screen reader', () => {
     renderActionButton({ selected: true, percent: 83 });
@@ -78,16 +74,13 @@ describe('component: ActionButton', () => {
     expect(root?.classList.contains('is-selected')).toBe(isSelected);
   });
 
-  it.each([true, false])(
-    'should call onclick when selected is %s',
-    async (selected) => {
-      const { onclick } = renderActionButton({ selected });
+  it.each([true, false])('should call onclick when selected is %s', async (selected) => {
+    const { onclick } = renderActionButton({ selected });
 
-      await userEvent.click(mainButton());
+    await userEvent.click(mainButton());
 
-      expect(onclick).toHaveBeenCalledOnce();
-    },
-  );
+    expect(onclick).toHaveBeenCalledOnce();
+  });
 
   it('should ignore a click while its state is unknown', async () => {
     const { onclick } = renderActionButton({ selected: undefined });
@@ -115,17 +108,14 @@ describe('component: ActionButton', () => {
     { state: 'inert', props: { selected: false, isInert: true } },
     { state: 'unknown', props: { selected: true, isUnknown: true } },
     { state: 'unknown', props: { selected: false, isUnknown: true } },
-  ])(
-    'should ignore a click while $state, selected $props.selected',
-    async ({ props }) => {
-      const { onclick } = renderActionButton(props);
+  ])('should ignore a click while $state, selected $props.selected', async ({ props }) => {
+    const { onclick } = renderActionButton(props);
 
-      await userEvent.click(mainButton());
+    await userEvent.click(mainButton());
 
-      expect(onclick).not.toHaveBeenCalled();
-      expect(mainButton()).toHaveAttribute('aria-disabled', 'true');
-    },
-  );
+    expect(onclick).not.toHaveBeenCalled();
+    expect(mainButton()).toHaveAttribute('aria-disabled', 'true');
+  });
 
   it.each([
     { state: 'inert', props: { isInert: true } },
@@ -137,47 +127,42 @@ describe('component: ActionButton', () => {
   });
 
   // The dimming is CSS keyed on this class; a spinner or a reason already shows why.
-  it.each(
-    [
-      {
-        when: 'its state is unknown',
-        props: { selected: undefined },
-        isDimmed: true,
-      },
-      {
-        when: 'a value it needs is unknown',
-        props: { selected: true, isUnknown: true },
-        isDimmed: true,
-      },
-      {
-        when: 'inert',
-        props: { selected: true, isInert: true },
-        isDimmed: false,
-      },
-      { when: 'open to a click', props: { selected: false }, isDimmed: false },
-      {
-        when: 'updating',
-        props: { selected: true, isUnknown: true, isUpdating: true },
-        isDimmed: false,
-      },
-      {
-        when: 'blocked',
-        props: {
-          selected: false,
-          isUnknown: true,
-          blockedReason: 'Not released yet',
-        },
-        isDimmed: false,
-      },
-    ],
-  )(
-    'should set the inert mark while $when to $isDimmed',
-    ({ props, isDimmed }) => {
-      const { root } = renderActionButton(props);
-
-      expect(root?.classList.contains('is-inert')).toBe(isDimmed);
+  it.each([
+    {
+      when: 'its state is unknown',
+      props: { selected: undefined },
+      isDimmed: true,
     },
-  );
+    {
+      when: 'a value it needs is unknown',
+      props: { selected: true, isUnknown: true },
+      isDimmed: true,
+    },
+    {
+      when: 'inert',
+      props: { selected: true, isInert: true },
+      isDimmed: false,
+    },
+    { when: 'open to a click', props: { selected: false }, isDimmed: false },
+    {
+      when: 'updating',
+      props: { selected: true, isUnknown: true, isUpdating: true },
+      isDimmed: false,
+    },
+    {
+      when: 'blocked',
+      props: {
+        selected: false,
+        isUnknown: true,
+        blockedReason: 'Not released yet',
+      },
+      isDimmed: false,
+    },
+  ])('should set the inert mark while $when to $isDimmed', ({ props, isDimmed }) => {
+    const { root } = renderActionButton(props);
+
+    expect(root?.classList.contains('is-inert')).toBe(isDimmed);
+  });
 
   describe('while blocked', () => {
     it('should ignore a click and keep the focus, with its reason in a tooltip and at the end of its name', async () => {
@@ -192,11 +177,8 @@ describe('component: ActionButton', () => {
       expect(onclick).not.toHaveBeenCalled();
       expect(mainButton()).toHaveFocus();
       expect(mainButton()).toHaveAttribute('aria-disabled', 'true');
-      expect(mainButton())
-        .toHaveAccessibleName('Add to history, Not released yet');
-      await waitFor(() =>
-        expect(mainButton()).toHaveAccessibleDescription('Not released yet')
-      );
+      expect(mainButton()).toHaveAccessibleName('Add to history, Not released yet');
+      await waitFor(() => expect(mainButton()).toHaveAccessibleDescription('Not released yet'));
       expect(root).toHaveClass('is-blocked');
     });
 
@@ -250,18 +232,14 @@ describe('component: ActionButton', () => {
         underInfo: 'Added 6 Jul 2026',
       });
 
-      expect(container.querySelector('.action-button-text')).toHaveClass(
-        'has-under-info',
-      );
+      expect(container.querySelector('.action-button-text')).toHaveClass('has-under-info');
     },
   );
 
   it('should not mark its text as two-line without an under-info line', () => {
     const { container } = renderActionButton({ selected: true });
 
-    expect(container.querySelector('.action-button-text')).not.toHaveClass(
-      'has-under-info',
-    );
+    expect(container.querySelector('.action-button-text')).not.toHaveClass('has-under-info');
   });
 
   it('should lay its side icons beside the main button, not inside it', async () => {
@@ -272,9 +250,10 @@ describe('component: ActionButton', () => {
     });
 
     expect(container.querySelector('button button')).toBeNull();
-    expect(
-      ariaLabelsOf(container.querySelectorAll('.action-button-side > button')),
-    ).toEqual(['Add another play', 'Drop']);
+    expect(ariaLabelsOf(container.querySelectorAll('.action-button-side > button'))).toEqual([
+      'Add another play',
+      'Drop',
+    ]);
 
     await userEvent.click(screen.getByRole('button', { name: 'Drop' }));
 

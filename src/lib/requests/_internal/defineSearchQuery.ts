@@ -7,10 +7,7 @@ import { time } from '#lib/utils/timing/time.ts';
 import type { SearchResultResponse } from '@trakt/api';
 import type { ZodType } from 'zod';
 
-export type SearchQueryParams =
-  & { query: string }
-  & PaginationParams
-  & ApiParams;
+export type SearchQueryParams = { query: string } & PaginationParams & ApiParams;
 
 type SearchApiType = 'movie,show' | 'movie' | 'show' | 'person' | 'list';
 
@@ -32,22 +29,16 @@ function supersede(id: string): AbortSignal {
   return controller.signal;
 }
 
-export function defineSearchQuery<
-  TEntry,
-  TParams extends SearchQueryParams = SearchQueryParams,
->({ key, apiType, mapHit, entrySchema }: DefineSearchQueryProps<
-  TEntry,
-  TParams
->) {
+export function defineSearchQuery<TEntry, TParams extends SearchQueryParams = SearchQueryParams>({
+  key,
+  apiType,
+  mapHit,
+  entrySchema,
+}: DefineSearchQueryProps<TEntry, TParams>) {
   return defineInfiniteQuery({
     key,
     invalidations: [],
-    dependencies: (params: TParams) => [
-      params.query,
-      apiType(params),
-      params.page,
-      params.limit,
-    ],
+    dependencies: (params: TParams) => [params.query, apiType(params), params.page, params.limit],
     request: (params: TParams) => {
       const { fetch, query, page, limit } = params;
       const type = apiType(params);
@@ -62,9 +53,7 @@ export function defineSearchQuery<
       });
     },
     mapper: (response) => ({
-      entries: response.body
-        .map(mapHit)
-        .filter((entry) => entry !== undefined),
+      entries: response.body.map(mapHit).filter((entry) => entry !== undefined),
       page: extractPageMeta(response.headers),
     }),
     schema: PaginatableSchemaFactory(entrySchema),

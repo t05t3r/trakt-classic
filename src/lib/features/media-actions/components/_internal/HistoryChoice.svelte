@@ -8,8 +8,7 @@
   import IconCirclePlus from '@tabler/icons-svelte/icons/circle-plus';
   import type { Attachment } from 'svelte/attachments';
 
-  const { onAdd }: { onAdd: (at: Exclude<MarkAsWatchedAt, 'unknown'>) => void } =
-    $props();
+  const { onAdd }: { onAdd: (at: Exclude<MarkAsWatchedAt, 'unknown'>) => void } = $props();
 
   let control = $state<HTMLElement>();
   let isFieldOpen = $state(false);

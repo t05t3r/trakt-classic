@@ -13,20 +13,11 @@
   import { toDiscoverTitle } from './_internal/toDiscoverTitle.ts';
   import type { DiscoverListPageProps } from './DiscoverListPageProps.ts';
 
-  const {
-    view,
-    meta,
-    status,
-    emptyText,
-    steps,
-    eye,
-    onPeriodChange,
-  }: DiscoverListPageProps = $props();
+  const { view, meta, status, emptyText, steps, eye, onPeriodChange }: DiscoverListPageProps =
+    $props();
 
   const isLoading = $derived(status.kind === 'loading');
-  const heading = $derived(
-    view.type === 'show' ? m.text_sidenav_shows() : m.text_sidenav_movies(),
-  );
+  const heading = $derived(view.type === 'show' ? m.text_sidenav_shows() : m.text_sidenav_movies());
   const navItems = $derived(discoverNavItems({ view, url: page.url }));
 </script>
 

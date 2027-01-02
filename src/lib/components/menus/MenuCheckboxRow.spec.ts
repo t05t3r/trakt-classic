@@ -23,13 +23,11 @@ describe('component: MenuCheckboxRow', () => {
     expect(row()).toHaveAttribute('type', 'button');
   });
 
-  it.each(
-    [
-      { checked: true, ariaChecked: 'true' },
-      { checked: false, ariaChecked: 'false' },
-      { checked: 'unknown', ariaChecked: 'false' },
-    ] as const,
-  )(
+  it.each([
+    { checked: true, ariaChecked: 'true' },
+    { checked: false, ariaChecked: 'false' },
+    { checked: 'unknown', ariaChecked: 'false' },
+  ] as const)(
     'should read aria-checked $ariaChecked when checked is $checked',
     ({ checked, ariaChecked }) => {
       render(MenuCheckboxRow, {
@@ -48,32 +46,25 @@ describe('component: MenuCheckboxRow', () => {
     expect(row()).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it.each([true, false])(
-    'should not read as disabled when checked is %s',
-    (checked) => {
-      render(MenuCheckboxRow, {
-        props: { checked, onToggle: vi.fn(), children: menuLabel },
-      });
+  it.each([true, false])('should not read as disabled when checked is %s', (checked) => {
+    render(MenuCheckboxRow, {
+      props: { checked, onToggle: vi.fn(), children: menuLabel },
+    });
 
-      expect(row()).not.toHaveAttribute('aria-disabled');
-    },
-  );
+    expect(row()).not.toHaveAttribute('aria-disabled');
+  });
 
-  it.each(
-    [
-      { checked: true, shown: 'the check', glyph: ['tabler-icon-check'] },
-      { checked: false, shown: 'no glyph', glyph: [] },
-    ] as const,
-  )(
+  it.each([
+    { checked: true, shown: 'the check', glyph: ['tabler-icon-check'] },
+    { checked: false, shown: 'no glyph', glyph: [] },
+  ] as const)(
     'should show $shown in the check slot when checked is $checked',
     ({ checked, glyph }) => {
       const { container } = render(MenuCheckboxRow, {
         props: { checked, onToggle: vi.fn(), children: menuLabel },
       });
 
-      expect(glyphClasses(container)).toEqual(
-        glyph.map((name) => expect.stringContaining(name)),
-      );
+      expect(glyphClasses(container)).toEqual(glyph.map((name) => expect.stringContaining(name)));
     },
   );
 
@@ -99,13 +90,11 @@ describe('component: MenuCheckboxRow', () => {
     },
   );
 
-  it.each(
-    [
-      { checked: true, isMarked: true },
-      { checked: 'unknown', isMarked: false },
-      { checked: false, isMarked: false },
-    ] as const,
-  )(
+  it.each([
+    { checked: true, isMarked: true },
+    { checked: 'unknown', isMarked: false },
+    { checked: false, isMarked: false },
+  ] as const)(
     'should mark its row selected only when checked is true: $checked',
     ({ checked, isMarked }) => {
       const { container } = render(MenuCheckboxRow, {
@@ -126,9 +115,7 @@ describe('component: MenuCheckboxRow', () => {
       },
     });
 
-    const column = assertDefined(
-      container.querySelector<HTMLElement>('.trakt-menu-glyph'),
-    );
+    const column = assertDefined(container.querySelector<HTMLElement>('.trakt-menu-glyph'));
     expect(glyphClasses(column)).toEqual(['glyph']);
     expect(row()).toContainElement(column);
     expect(follows(column, screen.getByText('Watchlist'))).toBe(true);
@@ -148,12 +135,10 @@ describe('component: MenuCheckboxRow', () => {
   describe('with the button role', () => {
     const pressable = () => screen.getByRole('button', { name: 'Watchlist' });
 
-    it.each(
-      [
-        { checked: true, ariaPressed: 'true' },
-        { checked: false, ariaPressed: 'false' },
-      ] as const,
-    )(
+    it.each([
+      { checked: true, ariaPressed: 'true' },
+      { checked: false, ariaPressed: 'false' },
+    ] as const)(
       'should read aria-pressed $ariaPressed when checked is $checked',
       ({ checked, ariaPressed }) => {
         render(MenuCheckboxRow, {

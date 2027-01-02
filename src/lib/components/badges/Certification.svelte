@@ -9,10 +9,10 @@
 
 <span
   class="trakt-certification"
-  {@attach hint(() =>
-    description == null ? undefined : { content: description }
-  )}
->{certification}</span>
+  {@attach hint(() => (description == null ? undefined : { content: description }))}
+>
+  {certification}
+</span>
 
 <style lang="scss">
   @use '#style/scss/mixins/index.scss' as *;

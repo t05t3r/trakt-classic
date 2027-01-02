@@ -12,14 +12,14 @@ type RenderLatePageParams<P> = {
 };
 
 // Page 3 of 3, its cards drawn; every later read finds `body` the whole list, on one page.
-export async function renderLatePage<P extends { container: HTMLElement }>(
-  { url, body, renderPage }: RenderLatePageParams<P>,
-): Promise<P> {
+export async function renderLatePage<P extends { container: HTMLElement }>({
+  url,
+  body,
+  renderPage,
+}: RenderLatePageParams<P>): Promise<P> {
   servePaged({ url, body: [...body], page: 3, pageCount: 3, itemCount: 300 });
   const page = await renderPage({ search: '?page=3', follows: true });
-  await waitFor(() =>
-    expect(posterGridCells(page.container)).toHaveLength(body.length)
-  );
+  await waitFor(() => expect(posterGridCells(page.container)).toHaveLength(body.length));
   servePaged({ url, body: [...body] });
 
   return page;

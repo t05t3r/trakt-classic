@@ -5,13 +5,15 @@
   } from '#lib/features/comments/commentForms.ts';
   import CommentFormStandIn from './CommentFormStandIn.svelte';
 
-  const { cards, onpick }: {
+  const {
+    cards,
+    onpick,
+  }: {
     cards: ReadonlyArray<number>;
     onpick: () => void;
   } = $props();
 
-  const { isOpen, sentId, opener, toggle, receive, whenFree } =
-    createCommentForms();
+  const { isOpen, sentId, opener, toggle, receive, whenFree } = createCommentForms();
 
   const POST: CommentFormTarget = { kind: 'post' };
 
@@ -20,14 +22,10 @@
 </script>
 
 <button onclick={() => whenFree(onpick)}>Pick</button>
-<button
-  onclick={() => whenFree(onpick, (target) => isOn(target, 2))}
->Fold over 2</button>
-<button
-  aria-expanded={$isOpen(POST)}
-  onclick={() => toggle(POST)}
-  {@attach opener(POST)}
->Add comment</button>
+<button onclick={() => whenFree(onpick, (target) => isOn(target, 2))}>Fold over 2</button>
+<button aria-expanded={$isOpen(POST)} onclick={() => toggle(POST)} {@attach opener(POST)}>
+  Add comment
+</button>
 {#if $isOpen(POST)}
   <CommentFormStandIn target={POST} />
 {/if}

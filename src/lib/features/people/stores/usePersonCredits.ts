@@ -1,17 +1,11 @@
 import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
 import { useUser } from '#lib/features/auth/stores/useUser.ts';
 import { countWatched } from '#lib/features/media-actions/countWatched.ts';
 import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
 import { toSectionStatus } from '#lib/features/query/toSectionStatus.ts';
-import {
-  type Tagged,
-  useTaggedQuery,
-} from '#lib/features/query/useTaggedQuery.ts';
+import { type Tagged, useTaggedQuery } from '#lib/features/query/useTaggedQuery.ts';
 import type { WatchedCount } from '#lib/models/WatchedCount.ts';
 import type { Person } from '#lib/requests/models/Person.ts';
 import type { PersonCredits } from '#lib/requests/models/PersonCredits.ts';
@@ -20,12 +14,7 @@ import { personMovieCreditsQuery } from '#lib/requests/queries/people/personMovi
 import { personShowCreditsQuery } from '#lib/requests/queries/people/personShowCreditsQuery.ts';
 import { isEmpty } from '#lib/utils/array/isEmpty.ts';
 import { multicast } from '#lib/utils/store/multicast.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 import { type CreditPeriod, toCreditPeriods } from '../creditPeriods.ts';
 import { type CreditBook, toCreditBook } from '../toCreditBook.ts';
 import { type KnownForTitle, toKnownForTitles } from '../toKnownForTitles.ts';
@@ -35,7 +24,7 @@ type CreditedPerson = Pick<Person, 'slug' | 'department'>;
 // The total alone while the watch history loads, and no total while the credits do.
 export type WatchedFigure =
   | Readonly<{ kind: 'loading'; total?: number }>
-  | Readonly<{ kind: 'ready' }> & WatchedCount;
+  | (Readonly<{ kind: 'ready' }> & WatchedCount);
 
 type CreditsRead = Readonly<{
   slug: string;
@@ -49,20 +38,15 @@ type JoinedRead = Readonly<{
 }>;
 
 // An answer for the person moved away from reads as loading.
-function toStatusFor<T>(
-  slug: string,
-  { read, result }: Tagged<string, T>,
-): NeverEmptyStatus<T> {
+function toStatusFor<T>(slug: string, { read, result }: Tagged<string, T>): NeverEmptyStatus<T> {
   return read === slug ? toSectionStatus({ result }) : LOADING_STATUS;
 }
 
-function toBookStatus(
-  [{ slug, department }, movieRead, showRead]: [
-    CreditedPerson,
-    Tagged<string, PersonCredits>,
-    Tagged<string, PersonCredits>,
-  ],
-): SectionStatus<CreditBook> {
+function toBookStatus([{ slug, department }, movieRead, showRead]: [
+  CreditedPerson,
+  Tagged<string, PersonCredits>,
+  Tagged<string, PersonCredits>,
+]): SectionStatus<CreditBook> {
   const movies = toStatusFor(slug, movieRead);
   const shows = toStatusFor(slug, showRead);
   const failed = toFailedStatus([movies, shows]);
@@ -75,14 +59,13 @@ function toBookStatus(
     department,
   });
 
-  return isEmpty(book.departments)
-    ? { kind: 'empty' }
-    : { kind: 'ready', data: book };
+  return isEmpty(book.departments) ? { kind: 'empty' } : { kind: 'ready', data: book };
 }
 
-function toKnownForStatus(
-  { credits, keys }: JoinedRead,
-): SectionStatus<ReadonlyArray<KnownForTitle>> {
+function toKnownForStatus({
+  credits,
+  keys,
+}: JoinedRead): SectionStatus<ReadonlyArray<KnownForTitle>> {
   // The credits hold the titles, so with none there is nothing to show or retry here.
   if (credits.kind === 'error' || credits.kind === 'empty') {
     return { kind: 'empty' };
@@ -97,9 +80,9 @@ function toKnownForStatus(
   return isEmpty(titles) ? { kind: 'empty' } : { kind: 'ready', data: titles };
 }
 
-function toPeriods(
-  [{ credits, keys }, history]: [JoinedRead, NeverEmptyStatus<UserHistory>],
-): ReadonlyArray<CreditPeriod> | undefined {
+function toPeriods([{ credits, keys }, history]: [JoinedRead, NeverEmptyStatus<UserHistory>]):
+  | ReadonlyArray<CreditPeriod>
+  | undefined {
   if (credits.kind !== 'ready') return undefined;
 
   return toCreditPeriods({
@@ -109,9 +92,9 @@ function toPeriods(
   });
 }
 
-function toWatchedFigure(
-  [{ credits }, history]: [CreditsRead, NeverEmptyStatus<UserHistory>],
-): WatchedFigure | undefined {
+function toWatchedFigure([{ credits }, history]: [CreditsRead, NeverEmptyStatus<UserHistory>]):
+  | WatchedFigure
+  | undefined {
   if (history.kind === 'error') return undefined;
   if (credits.kind === 'loading') return LOADING_STATUS;
   if (credits.kind !== 'ready') return undefined;
@@ -137,7 +120,10 @@ export function usePersonCredits(person$: Observable<CreditedPerson>): {
   knownFor: Observable<SectionStatus<ReadonlyArray<KnownForTitle>>>;
 } {
   const { historyStatus } = useUser();
-  const slug$ = person$.pipe(map(({ slug }) => slug), distinctUntilChanged());
+  const slug$ = person$.pipe(
+    map(({ slug }) => slug),
+    distinctUntilChanged(),
+  );
 
   // Shared, so the book is built once for every reader.
   const read = combineLatest([

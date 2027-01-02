@@ -13,34 +13,23 @@ import { useReadFor } from './useReadFor.ts';
 export function useTitleStats(
   address$: Observable<TitleAddress>,
 ): Observable<QueryObserverResult<EpisodeStats> | undefined> {
-  const movieFor = useReadFor(
-    ofAddressType(address$, 'movie'),
-    movieStatsQuery,
-  );
+  const movieFor = useReadFor(ofAddressType(address$, 'movie'), movieStatsQuery);
   const showFor = useReadFor(ofAddressType(address$, 'show'), showStatsQuery);
-  const seasonFor = useReadFor(
-    ofAddressType(address$, 'season'),
-    showSeasonStatsQuery,
-  );
-  const episodeFor = useReadFor(
-    ofAddressType(address$, 'episode'),
-    episodeStatsQuery,
-  );
+  const seasonFor = useReadFor(ofAddressType(address$, 'season'), showSeasonStatsQuery);
+  const episodeFor = useReadFor(ofAddressType(address$, 'episode'), episodeStatsQuery);
 
   return address$.pipe(
-    switchMap(
-      (address): Observable<QueryObserverResult<EpisodeStats> | undefined> => {
-        switch (address.type) {
-          case 'movie':
-            return movieFor(address);
-          case 'show':
-            return showFor(address);
-          case 'season':
-            return seasonFor(address);
-          case 'episode':
-            return episodeFor(address);
-        }
-      },
-    ),
+    switchMap((address): Observable<QueryObserverResult<EpisodeStats> | undefined> => {
+      switch (address.type) {
+        case 'movie':
+          return movieFor(address);
+        case 'show':
+          return showFor(address);
+        case 'season':
+          return seasonFor(address);
+        case 'episode':
+          return episodeFor(address);
+      }
+    }),
   );
 }

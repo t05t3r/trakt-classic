@@ -103,13 +103,11 @@ describe('store: useHistoryStats', () => {
 
     it('should keep its figures, and repeat none, when a refetch fails', async () => {
       const read = statsAt();
-      const { stats, invalidate, waitForQueriesIdle } = await renderStore(
-        () => ({
-          stats: read(),
-          ...useInvalidator(),
-          waitForQueriesIdle: useWaitForQueriesIdle(),
-        }),
-      );
+      const { stats, invalidate, waitForQueriesIdle } = await renderStore(() => ({
+        stats: read(),
+        ...useInvalidator(),
+        waitForQueriesIdle: useWaitForQueriesIdle(),
+      }));
       const seen = collectDistinctStates(stats);
       await readKnown(stats);
 
@@ -126,8 +124,7 @@ describe('store: useHistoryStats', () => {
       const reads = await readsAfterParamsChange({
         from: 'shows',
         to: 'episodes',
-        store: (filters: Observable<string>) =>
-          useHistoryStats(useHistoryParams(filters)),
+        store: (filters: Observable<string>) => useHistoryStats(useHistoryParams(filters)),
         pick: (stats) => stats,
         loadedFrom: readKnown,
         loadedTo: () => Promise.resolve(),
@@ -138,28 +135,33 @@ describe('store: useHistoryStats', () => {
 
     it('should read new figures when only the plays change', async () => {
       const read = statsAt();
-      const { stats, invalidate, waitForQueriesIdle } = await renderStore(
-        () => ({
-          stats: read(),
-          ...useInvalidator(),
-          waitForQueriesIdle: useWaitForQueriesIdle(),
-        }),
-      );
+      const { stats, invalidate, waitForQueriesIdle } = await renderStore(() => ({
+        stats: read(),
+        ...useInvalidator(),
+        waitForQueriesIdle: useWaitForQueriesIdle(),
+      }));
       const seen = collectDistinctStates(stats);
       await readKnown(stats);
 
-      server.use(http.get(USER_STATS_URL, () =>
-        HttpResponse.json({
-          ...UserStatsResponseMock,
-          movies: { ...UserStatsResponseMock.movies, plays: 901 },
-        })));
+      server.use(
+        http.get(USER_STATS_URL, () =>
+          HttpResponse.json({
+            ...UserStatsResponseMock,
+            movies: { ...UserStatsResponseMock.movies, plays: 901 },
+          }),
+        ),
+      );
       await invalidate(InvalidateAction.MarkAsWatched('movie'));
       await waitForQueriesIdle();
 
-      expect(seen).toEqual([undefined, ALL_STATS, {
-        items: 5496,
-        plays: 6101,
-      }]);
+      expect(seen).toEqual([
+        undefined,
+        ALL_STATS,
+        {
+          items: 5496,
+          plays: 6101,
+        },
+      ]);
     });
   });
 });

@@ -17,17 +17,13 @@ type LikedListsParams = ApiParams & PaginationParams;
 
 // The SDK declares `likes` twice; the `/likes/:type` route is the one that runs.
 const likedListsRequest = ({ fetch, page, limit }: LikedListsParams) =>
-  api({ fetch })
-    .users
-    .likes({
-      params: { id: 'me', type: 'lists' },
-      query: { extended: 'images', page, limit },
-    });
+  api({ fetch }).users.likes({
+    params: { id: 'me', type: 'lists' },
+    query: { extended: 'images', page, limit },
+  });
 
 // A like may carry only part of its list, too little to draw a row from.
-const LikesOfWholeListsSchema = WholeRowsSchemaFactory(
-  z.object({ list: ListSummaryFieldsSchema }),
-);
+const LikesOfWholeListsSchema = WholeRowsSchemaFactory(z.object({ list: ListSummaryFieldsSchema }));
 
 export const likedListsQuery = defineInfiniteQuery({
   key: 'likedLists',
@@ -35,8 +31,9 @@ export const likedListsQuery = defineInfiniteQuery({
   dependencies: (params) => [params.page, params.limit],
   request: likedListsRequest,
   mapper: (response) => ({
-    entries: LikesOfWholeListsSchema.parse(response.body)
-      .map(({ list }) => mapToMediaListSummary(list)),
+    entries: LikesOfWholeListsSchema.parse(response.body).map(({ list }) =>
+      mapToMediaListSummary(list),
+    ),
     page: extractPageMeta(response.headers),
   }),
   schema: PaginatableSchemaFactory(MediaListSummarySchema),

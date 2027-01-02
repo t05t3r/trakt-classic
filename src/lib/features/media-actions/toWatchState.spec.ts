@@ -18,13 +18,7 @@ const PLAYED_AT = '2026-06-01T10:00:00.000Z';
 const SILO_SPECIAL_PLAYED: UserHistory = {
   movies: new Map(),
   shows: new Map([
-    [
-      SILO.id,
-      mapWatchedShowResponse([
-        String(SILO.id),
-        { '900|0': { '9001': [PLAYED_AT] } },
-      ]),
-    ],
+    [SILO.id, mapWatchedShowResponse([String(SILO.id), { '900|0': { '9001': [PLAYED_AT] } }])],
   ]),
 };
 
@@ -134,9 +128,7 @@ describe('toWatchState', () => {
         state: 'watched',
       },
     ])('should read $name as $state', ({ target, state }) => {
-      expect(toWatchState({ target, history: SILO_SPECIAL_PLAYED })).toBe(
-        state,
-      );
+      expect(toWatchState({ target, history: SILO_SPECIAL_PLAYED })).toBe(state);
     });
   });
 
@@ -187,8 +179,7 @@ describe('toWatchState', () => {
         state: 'unwatched',
       },
     ])('should read $name as $state', ({ target, progress, state }) => {
-      expect(toWatchState({ target, history: USER_HISTORY, progress }))
-        .toBe(state);
+      expect(toWatchState({ target, history: USER_HISTORY, progress })).toBe(state);
     });
   });
 });

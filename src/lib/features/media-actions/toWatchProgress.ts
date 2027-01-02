@@ -23,9 +23,7 @@ function toCounts({ completed, total, plays }: WatchProgressInput): string {
 }
 
 // A missing aired count maps to NaN, which reads as no total here too.
-export function toWatchProgress(
-  input: WatchProgressInput,
-): WatchProgress | undefined {
+export function toWatchProgress(input: WatchProgressInput): WatchProgress | undefined {
   const { completed, total } = input;
   if (completed < 1 || !(total > 0)) return undefined;
 

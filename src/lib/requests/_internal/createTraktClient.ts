@@ -4,16 +4,14 @@ import { TRAKT_ENDPOINTS } from './TRAKT_ENDPOINTS.ts';
 type Values = Record<string, unknown>;
 type RouteArgs = { params?: Values; query?: Values; body?: unknown };
 
-type Send = (
-  path: string,
-  init: { method: string; body?: string },
-) => Promise<Response>;
+type Send = (path: string, init: { method: string; body?: string }) => Promise<Response>;
 
 type EndpointNode = string | { readonly [key: string]: EndpointNode };
 
 // The SDK's client, cut down to the endpoints of the table.
 type ClientOf<TTable, TSdk> = {
-  readonly [K in keyof TTable & keyof TSdk]: TTable[K] extends string ? TSdk[K]
+  readonly [K in keyof TTable & keyof TSdk]: TTable[K] extends string
+    ? TSdk[K]
     : ClientOf<TTable[K], TSdk[K]>;
 };
 
@@ -21,18 +19,15 @@ type TraktClient = ClientOf<typeof TRAKT_ENDPOINTS, TraktApi>;
 
 // A param left out takes its segment with it, as the country of a movie's releases.
 const toPath = (template: string, params: Values) =>
-  template.replace(
-    /\/:(\w+)/g,
-    (_, name: string) => params[name] == null ? '' : `/${params[name]}`,
+  template.replace(/\/:(\w+)/g, (_, name: string) =>
+    params[name] == null ? '' : `/${params[name]}`,
   );
 
 // Not `URLSearchParams`, which writes a space as `+`.
 function toSearch(query: Values) {
   const pairs = Object.entries(query)
     .filter(([, value]) => value !== undefined)
-    .map(([key, value]) =>
-      `${encodeURIComponent(key)}=${encodeURIComponent(`${value}`)}`
-    );
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(`${value}`)}`);
 
   return pairs.length > 0 ? `?${pairs.join('&')}` : '';
 }
@@ -48,10 +43,10 @@ function toRoute(endpoint: string, send: Send) {
   const [method = '', template = ''] = endpoint.split(' ');
 
   return async ({ params = {}, query = {}, body }: RouteArgs = {}) => {
-    const response = await send(
-      `${toPath(template, params)}${toSearch(query)}`,
-      { method, body: JSON.stringify(body) },
-    );
+    const response = await send(`${toPath(template, params)}${toSearch(query)}`, {
+      method,
+      body: JSON.stringify(body),
+    });
 
     return {
       status: response.status,
@@ -69,5 +64,4 @@ function toClient(node: EndpointNode, send: Send): unknown {
   );
 }
 
-export const createTraktClient = (send: Send) =>
-  toClient(TRAKT_ENDPOINTS, send) as TraktClient;
+export const createTraktClient = (send: Send) => toClient(TRAKT_ENDPOINTS, send) as TraktClient;

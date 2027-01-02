@@ -7,15 +7,17 @@
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
   import IconLayoutList from '@tabler/icons-svelte/icons/layout-list';
 
-  const { href, name, progress }: {
+  const {
+    href,
+    name,
+    progress,
+  }: {
     href: ResolvedPathname;
     name: string;
     progress?: ProgressListFilter;
   } = $props();
 
-  const progressHref = $derived(
-    progress && UrlBuilder.progress({ list: progress }),
-  );
+  const progressHref = $derived(progress && UrlBuilder.progress({ list: progress }));
 
   const progressHint = m.button_label_view_watched_progress();
 </script>

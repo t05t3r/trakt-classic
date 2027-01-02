@@ -1,9 +1,6 @@
 import type { ResolvedPathname } from '$app/types';
 import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
-import type {
-  PagedCard,
-  PagedReading,
-} from '#lib/features/paging/stores/usePagedItems.ts';
+import type { PagedCard, PagedReading } from '#lib/features/paging/stores/usePagedItems.ts';
 import type { ToolbarHost } from '#lib/sections/subnav/ToolbarHost.ts';
 import type { Snippet } from 'svelte';
 

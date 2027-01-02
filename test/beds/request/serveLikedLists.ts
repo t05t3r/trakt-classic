@@ -9,13 +9,9 @@ type LikedListsChange = { added: number } | { removed: number };
 export function serveLikedLists(change: LikedListsChange): void {
   servePaged({
     url: LIKED_LISTS_URL,
-    body: 'added' in change
-      ? [
-        ...LikedListsResponseMock,
-        likedNamedList(change.added, `List ${change.added}`),
-      ]
-      : LikedListsResponseMock.filter(({ list }) =>
-        list.ids.trakt !== change.removed
-      ),
+    body:
+      'added' in change
+        ? [...LikedListsResponseMock, likedNamedList(change.added, `List ${change.added}`)]
+        : LikedListsResponseMock.filter(({ list }) => list.ids.trakt !== change.removed),
   });
 }

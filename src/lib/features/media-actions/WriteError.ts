@@ -1,8 +1,4 @@
-export type WriteErrorClass =
-  | 'rate-limited'
-  | 'limit-reached'
-  | 'failed'
-  | 'session-expired';
+export type WriteErrorClass = 'rate-limited' | 'limit-reached' | 'failed' | 'session-expired';
 
 type WriteErrorParams = {
   class: WriteErrorClass;

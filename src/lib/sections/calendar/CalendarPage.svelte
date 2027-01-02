@@ -43,7 +43,9 @@
   // announcer reads the title as a move lands, so a count kept from the week left stays out.
   const title = $derived(
     line && $reading.isCountOfShownWeek
-      ? splitBold(line).map(({ text }) => text).join('')
+      ? splitBold(line)
+          .map(({ text }) => text)
+          .join('')
       : m.page_title_calendar(),
   );
 
@@ -92,12 +94,7 @@
   {nav}
   {bar}
 >
-  <div
-    class="trakt-calendar-week"
-    aria-busy={isLoading}
-    bind:this={body}
-    {@attach track}
-  >
+  <div class="trakt-calendar-week" aria-busy={isLoading} bind:this={body} {@attach track}>
     {#if $reading.status.kind === 'error'}
       <div class="calendar-week-error">
         <SectionError status={$reading.status} fallback={body} />

@@ -211,23 +211,29 @@ export const MattDamonMovieCreditsMappedMock: PersonCredits = {
     },
   ],
   crew: {
-    production: [{
-      key: PROMISED_LAND.key,
-      media: PROMISED_LAND,
-      characters: [],
-      jobs: ['Producer'],
-    }],
-    writing: [{
-      key: PROMISED_LAND.key,
-      media: PROMISED_LAND,
-      characters: [],
-      jobs: ['Writer'],
-    }],
-    crew: [{
-      key: GONE_BABY_GONE.key,
-      media: GONE_BABY_GONE,
-      characters: [],
-      jobs: ['Thanks'],
-    }],
+    production: [
+      {
+        key: PROMISED_LAND.key,
+        media: PROMISED_LAND,
+        characters: [],
+        jobs: ['Producer'],
+      },
+    ],
+    writing: [
+      {
+        key: PROMISED_LAND.key,
+        media: PROMISED_LAND,
+        characters: [],
+        jobs: ['Writer'],
+      },
+    ],
+    crew: [
+      {
+        key: GONE_BABY_GONE.key,
+        media: GONE_BABY_GONE,
+        characters: [],
+        jobs: ['Thanks'],
+      },
+    ],
   },
 };

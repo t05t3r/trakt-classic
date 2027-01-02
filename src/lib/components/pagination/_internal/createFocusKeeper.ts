@@ -11,8 +11,8 @@ const NAVIGATOR = '.trakt-load-more';
 const RETENTION: FlyoutRetentionOptions = {
   regionOf: (control) =>
     control.closest<HTMLElement>('.row-reveal-cell') ??
-      control.closest<HTMLElement>(NAVIGATOR) ??
-      control,
+    control.closest<HTMLElement>(NAVIGATOR) ??
+    control,
   claim: ({ region, active, fallback }) => {
     // A navigator still on the page hands the focus between its own controls.
     if (region.matches(NAVIGATOR)) return region.isConnected;

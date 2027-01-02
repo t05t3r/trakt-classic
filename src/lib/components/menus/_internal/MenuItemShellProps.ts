@@ -6,19 +6,18 @@ type MenuItemShellBase = {
   children: Snippet<[boolean | undefined]>;
 };
 
-export type MenuItemShellProps =
-  & MenuItemShellBase
-  & (
+export type MenuItemShellProps = MenuItemShellBase &
+  (
     | {
-      onSelect: () => void;
-      // Given, the item is a checkbox item.
-      checked?: boolean;
-      radio?: never;
-    }
+        onSelect: () => void;
+        // Given, the item is a checkbox item.
+        checked?: boolean;
+        radio?: never;
+      }
     | {
-      // Given, the item is a row of the enclosing `MenuRadioGroup`.
-      radio: string;
-      onSelect?: never;
-      checked?: never;
-    }
+        // Given, the item is a row of the enclosing `MenuRadioGroup`.
+        radio: string;
+        onSelect?: never;
+        checked?: never;
+      }
   );

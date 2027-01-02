@@ -2,9 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type PaginationSlot, paginationWindow } from './paginationWindow.ts';
 
 function toText(slots: ReadonlyArray<PaginationSlot>): string {
-  return slots
-    .map((slot) => slot.kind === 'page' ? String(slot.page) : '…')
-    .join(' ');
+  return slots.map((slot) => (slot.kind === 'page' ? String(slot.page) : '…')).join(' ');
 }
 
 const WIDE = { reach: 2, edges: 2 };
@@ -49,9 +47,7 @@ describe('util: paginationWindow', () => {
   });
 
   it('should return the current page it was given inside the count', () => {
-    expect(paginationWindow({ ...WIDE, current: 7, count: 13 }).current).toBe(
-      7,
-    );
+    expect(paginationWindow({ ...WIDE, current: 7, count: 13 }).current).toBe(7);
   });
 
   it('should clamp a current page past the count to the last page', () => {
@@ -92,14 +88,11 @@ describe('util: paginationWindow', () => {
       { current: 4, count: 9, shown: '1 … 4 … 9' },
       { current: 5, count: 9, shown: '1 … 5 … 9' },
       { current: 6, count: 9, shown: '1 … 6 … 9' },
-    ])(
-      'should show $shown on page $current of $count',
-      ({ current, count, shown }) => {
-        const { slots } = paginationWindow({ ...NARROW, current, count });
+    ])('should show $shown on page $current of $count', ({ current, count, shown }) => {
+      const { slots } = paginationWindow({ ...NARROW, current, count });
 
-        expect(toText(slots)).toBe(shown);
-      },
-    );
+      expect(toText(slots)).toBe(shown);
+    });
 
     it.each([
       { current: 2, shown: '1 2 … 23' },

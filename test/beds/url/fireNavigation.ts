@@ -1,8 +1,5 @@
 import type { RouteId } from '$app/types';
-import {
-  fireHook,
-  type NavigationHook,
-} from '#test/beds/url/_internal/fireHook.ts';
+import { fireHook, type NavigationHook } from '#test/beds/url/_internal/fireHook.ts';
 import { navigationTargetOf } from '#test/beds/url/_internal/navigationTargetOf.ts';
 import { urlAt } from '#test/beds/url/urlAt.ts';
 import type { NavigationTarget } from '$app/navigation';
@@ -42,14 +39,7 @@ const toTarget = (
 // Returns whether a callback cancelled the navigation.
 export function fireNavigation(
   hook: NavigationHook,
-  {
-    type = 'goto',
-    from,
-    to,
-    delta = -1,
-    scroll = null,
-    routeOf,
-  }: FiredNavigation = {},
+  { type = 'goto', from, to, delta = -1, scroll = null, routeOf }: FiredNavigation = {},
 ): boolean {
   // Each type fits every hook; only beforeNavigate's callback reads cancel.
   return fireHook(hook, (callback, ending) => {

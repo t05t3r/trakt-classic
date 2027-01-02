@@ -19,9 +19,7 @@ type ShowStatsInput = {
 
 const CREATOR_JOB = 'Creator';
 
-export function toShowStatsRows(
-  { show, crew, studios }: ShowStatsInput,
-): ReadonlyArray<StatsRow> {
+export function toShowStatsRows({ show, crew, studios }: ShowStatsInput): ReadonlyArray<StatsRow> {
   const origin: PersonOrigin = { type: 'show', id: show.id };
 
   return [

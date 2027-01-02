@@ -51,8 +51,13 @@ describe('section: RatingsToolbar', () => {
 
       await openMenuByClick('Type: All Types', 'Type');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['All Types', 'Movies', 'Shows', 'Seasons', 'Episodes']);
+      expect(readMenuRows('menuitemradio')).toEqual([
+        'All Types',
+        'Movies',
+        'Shows',
+        'Seasons',
+        'Episodes',
+      ]);
       expect(readCheckedMenuRow()).toBe('All Types');
     });
 
@@ -78,12 +83,9 @@ describe('section: RatingsToolbar', () => {
     it('should sit in the start block, alone', async () => {
       const { container } = await renderToolbar();
 
-      const start = assertDefined(container.querySelector<HTMLElement>(
-        '.toolbar-start',
-      ));
+      const start = assertDefined(container.querySelector<HTMLElement>('.toolbar-start'));
 
-      expect(buttonNames(start))
-        .toEqual(['Type: All Types']);
+      expect(buttonNames(start)).toEqual(['Type: All Types']);
     });
   });
 
@@ -127,9 +129,7 @@ describe('section: RatingsToolbar', () => {
     it('should show the rating the path holds', async () => {
       await renderToolbar({ filters: 'all/8' });
 
-      expect(button('Rating: 8 - Great')).toHaveTextContent(
-        /^Rating: 8 - Great$/,
-      );
+      expect(button('Rating: 8 - Great')).toHaveTextContent(/^Rating: 8 - Great$/);
     });
 
     it('should push a picked rating, keeping the type and the search but the page', async () => {
@@ -141,9 +141,7 @@ describe('section: RatingsToolbar', () => {
 
       await pickMenuRadio('8 - Great');
 
-      await waitFor(() =>
-        expect(lastPush()).toBe(`${RATINGS_PATH}/movies/8?hide=watched`)
-      );
+      await waitFor(() => expect(lastPush()).toBe(`${RATINGS_PATH}/movies/8?hide=watched`));
     });
 
     it('should push the bare path on a pick of All Ratings under All Types', async () => {
@@ -158,8 +156,9 @@ describe('section: RatingsToolbar', () => {
     it('should sit in the options', async () => {
       const { container } = await renderToolbar();
 
-      expect(container.querySelector('.toolbar-panel'))
-        .toContainElement(button('Rating: All Ratings'));
+      expect(container.querySelector('.toolbar-panel')).toContainElement(
+        button('Rating: All Ratings'),
+      );
     });
 
     it.each([
@@ -271,8 +270,7 @@ describe('section: RatingsToolbar', () => {
 
       const panel = assertDefined(controlledBy(button('Options')));
 
-      expect(buttonNames(panel))
-        .toEqual(['Type: All Types', 'Rating: All Ratings']);
+      expect(buttonNames(panel)).toEqual(['Type: All Types', 'Rating: All Ratings']);
     });
   });
 

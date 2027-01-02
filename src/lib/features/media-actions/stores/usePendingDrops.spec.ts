@@ -19,9 +19,7 @@ import { usePendingDrops } from './usePendingDrops.ts';
 
 describe('store: usePendingDrops', () => {
   it('should read no pending value while no drop or restore is pending', async () => {
-    const pendingDropOf = await firstValueFrom(
-      await renderStore(() => usePendingDrops()),
-    );
+    const pendingDropOf = await firstValueFrom(await renderStore(() => usePendingDrops()));
 
     expect(pendingDropOf(SILO.id)).toBeUndefined();
   });
@@ -55,9 +53,7 @@ describe('store: usePendingDrops', () => {
   });
 
   it('should read no pending value once the drop fails', async () => {
-    server.use(
-      http.post(DROP_URL, () => new HttpResponse(null, { status: 500 })),
-    );
+    server.use(http.post(DROP_URL, () => new HttpResponse(null, { status: 500 })));
     const { drop, pendingDropOf } = await renderStore(() => ({
       drop: useDrop(SILO_DROP_SHOW).drop,
       pendingDropOf: usePendingDrops(),
@@ -91,10 +87,7 @@ describe('store: usePendingDrops', () => {
       requestId: 'elsewhere',
     });
 
-    expect(seen.map((pendingDropOf) => [
-      pendingDropOf(SILO.id),
-      pendingDropOf(DEVS.id),
-    ])).toEqual([
+    expect(seen.map((pendingDropOf) => [pendingDropOf(SILO.id), pendingDropOf(DEVS.id)])).toEqual([
       [undefined, undefined],
       [true, undefined],
       [true, false],

@@ -34,8 +34,9 @@ describe('component: WriteQueueProvider', () => {
 
     expireSession();
 
-    await expect(queue.enqueue(() => Promise.resolve())).rejects
-      .toMatchObject({ class: 'session-expired' });
+    await expect(queue.enqueue(() => Promise.resolve())).rejects.toMatchObject({
+      class: 'session-expired',
+    });
   });
 
   it('should reject writes as session-expired when the Session expired before it mounted', async () => {
@@ -43,8 +44,9 @@ describe('component: WriteQueueProvider', () => {
 
     const { queue } = renderWriteQueue();
 
-    await expect(queue.enqueue(() => Promise.resolve())).rejects
-      .toMatchObject({ class: 'session-expired' });
+    await expect(queue.enqueue(() => Promise.resolve())).rejects.toMatchObject({
+      class: 'session-expired',
+    });
   });
 
   it('should hold a second write for the default gap', async () => {
@@ -77,7 +79,6 @@ describe('component: WriteQueueProvider', () => {
     unmount();
     expireSession();
 
-    await expect(queue.enqueue(() => Promise.resolve())).resolves
-      .toBeUndefined();
+    await expect(queue.enqueue(() => Promise.resolve())).resolves.toBeUndefined();
   });
 });

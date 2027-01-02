@@ -1,8 +1,5 @@
 import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOptions.ts';
-import {
-  type SnapshotOptions,
-  useSnapshot,
-} from '#lib/features/query/useSnapshot.ts';
+import { type SnapshotOptions, useSnapshot } from '#lib/features/query/useSnapshot.ts';
 import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';

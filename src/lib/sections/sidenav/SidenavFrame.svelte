@@ -36,12 +36,7 @@
   };
 </script>
 
-<div
-  class={[
-    'trakt-sidenav-frame',
-    { 'is-collapsed': $isCollapsed, 'is-animated': isAnimated },
-  ]}
->
+<div class={['trakt-sidenav-frame', { 'is-collapsed': $isCollapsed, 'is-animated': isAnimated }]}>
   <div
     class="sidenav-column"
     bind:this={column}
@@ -76,8 +71,7 @@
     .sidenav-panel {
       position: sticky;
       inset-block-start: var(--ni-0);
-      padding: calc(var(--ni-15) + var(--header-height)) var(--ni-20)
-        var(--ni-20);
+      padding: calc(var(--ni-15) + var(--header-height)) var(--ni-20) var(--ni-20);
     }
 
     // Capped at the window, so a sidenav taller than a short window scrolls on its own.
@@ -97,8 +91,7 @@
       flex: 1 1 0;
       min-inline-size: 0;
       margin-block-start: var(--header-height);
-      border-inline-start: var(--border-thickness-xxs) solid
-        var(--color-border-subtle);
+      border-inline-start: var(--border-thickness-xxs) solid var(--color-border-subtle);
     }
 
     // Takes no width at once, so the frame widens in one step and the column slides over it.
@@ -114,9 +107,7 @@
     }
 
     &.is-collapsed .sidenav-column {
-      transform: translateX(
-        calc(var(--rtl-sign) * var(--sidenav-offset-collapsed))
-      );
+      transform: translateX(calc(var(--rtl-sign) * var(--sidenav-offset-collapsed)));
     }
 
     // The sidenav becomes a block above the frame, and a stored collapse is ignored.

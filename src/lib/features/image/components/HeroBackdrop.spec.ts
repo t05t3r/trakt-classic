@@ -71,10 +71,7 @@ describe('component: HeroBackdrop', () => {
         props: { src: BACKDROP, position },
       });
 
-      expect(container.querySelector('img')).toHaveAttribute(
-        'data-position',
-        position,
-      );
+      expect(container.querySelector('img')).toHaveAttribute('data-position', position);
     },
   );
 });

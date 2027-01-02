@@ -34,8 +34,7 @@ const commentsOf = ({
   sort = 'likes',
   language = 'all',
   page,
-}: CommentsOfParams = {}) =>
-  mediaCommentsQuery({ target, sort, language, page, limit: 10 });
+}: CommentsOfParams = {}) => mediaCommentsQuery({ target, sort, language, page, limit: 10 });
 
 const keyOf = (params?: CommentsOfParams) => commentsOf(params).queryKey;
 
@@ -76,24 +75,16 @@ describeCommentsQuery({
 });
 
 describe('mediaCommentsQuery', () => {
-  it.each(
-    [
-      'newest',
-      'oldest',
-      'likes',
-      'replies',
-      'highest',
-      'lowest',
-      'plays',
-    ] as const,
-  )('should read the order %s from its own route', async (sort) => {
-    const requests = await captureRequests(
-      () => readFetchedEntries(commentsOf({ sort })),
-      { pathIncludes: '/comments/' },
-    );
+  it.each(['newest', 'oldest', 'likes', 'replies', 'highest', 'lowest', 'plays'] as const)(
+    'should read the order %s from its own route',
+    async (sort) => {
+      const requests = await captureRequests(() => readFetchedEntries(commentsOf({ sort })), {
+        pathIncludes: '/comments/',
+      });
 
-    expect(requests).toEqual([`GET /movies/heretic-2024/comments/${sort}`]);
-  });
+      expect(requests).toEqual([`GET /movies/heretic-2024/comments/${sort}`]);
+    },
+  );
 
   it('should ask for the comments of one language', async () => {
     const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
@@ -110,8 +101,9 @@ describe('mediaCommentsQuery', () => {
   });
 
   it('should cache a movie and a show of one slug apart', () => {
-    expect(keyOf({ target: { type: 'movie', slug: 'silo' } }))
-      .not.toEqual(keyOf({ target: SILO_ADDRESS }));
+    expect(keyOf({ target: { type: 'movie', slug: 'silo' } })).not.toEqual(
+      keyOf({ target: SILO_ADDRESS }),
+    );
   });
 
   it('should share the entry of page one with a read that names no page', () => {
@@ -124,7 +116,7 @@ describe('mediaCommentsQuery', () => {
       { ...comment, user: { ...comment.user, vip_veteran_title: 'pro' } },
     ]);
 
-    expect(idsOf(await readFetchedEntries(commentsOf()) ?? [])).toEqual([1]);
+    expect(idsOf((await readFetchedEntries(commentsOf())) ?? [])).toEqual([1]);
   });
 
   it('should drop a comment it cannot read and keep the rest of the page', async () => {
@@ -134,6 +126,6 @@ describe('mediaCommentsQuery', () => {
       commentResponse({ id: 3 }),
     ]);
 
-    expect(idsOf(await readFetchedEntries(commentsOf()) ?? [])).toEqual([1, 3]);
+    expect(idsOf((await readFetchedEntries(commentsOf())) ?? [])).toEqual([1, 3]);
   });
 });

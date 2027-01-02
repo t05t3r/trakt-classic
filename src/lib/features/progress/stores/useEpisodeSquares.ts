@@ -1,9 +1,6 @@
 import { useQuery } from '#lib/features/query/useQuery.ts';
 import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
-import type {
-  EpisodeProgress,
-  SeasonProgress,
-} from '#lib/requests/models/ShowProgressDetail.ts';
+import type { EpisodeProgress, SeasonProgress } from '#lib/requests/models/ShowProgressDetail.ts';
 import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
 import { showProgressQuery } from '#lib/requests/queries/shows/showProgressQuery.ts';
 import { showSeasonEpisodesQuery } from '#lib/requests/queries/shows/showSeasonEpisodesQuery.ts';
@@ -28,16 +25,15 @@ type EpisodeSquaresInput = {
 };
 
 // The progress lists only aired episodes; the season's other episodes are announced.
-function toEpisodeSquares(
-  { season, entries, next }: EpisodeSquaresInput,
-): ReadonlyArray<EpisodeSquare> {
+function toEpisodeSquares({
+  season,
+  entries,
+  next,
+}: EpisodeSquaresInput): ReadonlyArray<EpisodeSquare> {
   const entryByNumber = indexByNumber(entries ?? []);
   const aired = new Set(season.episodes.map(({ number }) => number));
-  const isNext = (number: number) =>
-    next?.season === season.number && next.number === number;
-  const toState = (
-    { number, completed }: EpisodeProgress,
-  ): EpisodeSquare['state'] => {
+  const isNext = (number: number) => next?.season === season.number && next.number === number;
+  const toState = ({ number, completed }: EpisodeProgress): EpisodeSquare['state'] => {
     if (completed) return 'watched';
     return isNext(number) ? 'next' : 'unwatched';
   };
@@ -67,14 +63,10 @@ export function useEpisodeSquares(
   show$: Observable<ShowEntry>,
   season$: Observable<SeasonProgress>,
 ): Observable<ReadonlyArray<EpisodeSquare>> {
-  const progress = useQuery(
-    show$.pipe(map(({ slug }) => showProgressQuery({ slug }))),
-  );
+  const progress = useQuery(show$.pipe(map(({ slug }) => showProgressQuery({ slug }))));
   const entries = useQuery(
     combineLatest([show$, season$]).pipe(
-      map(([{ slug }, { number }]) =>
-        showSeasonEpisodesQuery({ slug, season: number })
-      ),
+      map(([{ slug }, { number }]) => showSeasonEpisodesQuery({ slug, season: number })),
     ),
   );
 
@@ -84,7 +76,7 @@ export function useEpisodeSquares(
         season,
         entries: entriesResult.data,
         next: progressResult.data?.nextEpisode,
-      })
+      }),
     ),
   );
 }

@@ -10,9 +10,7 @@ type ServeRejectedTokenParams = {
 };
 
 // The request rejects every token, so only its one renewal decides the answer.
-export function serveRejectedToken(
-  { method, url, refresh }: ServeRejectedTokenParams,
-): void {
+export function serveRejectedToken({ method, url, refresh }: ServeRejectedTokenParams): void {
   setToken({ value: 'rejected' });
   onTestFinished(() => setToken(null));
   server.use(

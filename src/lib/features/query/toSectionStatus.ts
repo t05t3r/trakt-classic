@@ -1,7 +1,4 @@
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { readStatus } from './_internal/readStatus.ts';
 
@@ -13,9 +10,9 @@ type ToSectionStatusParams<T> = {
 };
 
 // Tried before the maybe-empty overload; params that may hold an isEmpty fall through to it.
-type ToNeverEmptyStatusParams<T> =
-  & Pick<ToSectionStatusParams<T>, 'result' | 'select'>
-  & { isEmpty?: never };
+type ToNeverEmptyStatusParams<T> = Pick<ToSectionStatusParams<T>, 'result' | 'select'> & {
+  isEmpty?: never;
+};
 
 type ToSelectedSectionStatusParams<T, U> = {
   result: QueryObserverResult<T>;
@@ -23,9 +20,10 @@ type ToSelectedSectionStatusParams<T, U> = {
   isEmpty: (data: U) => boolean;
 };
 
-type ToNeverEmptySelectedStatusParams<T, U> =
-  & Pick<ToSelectedSectionStatusParams<T, U>, 'result' | 'select'>
-  & { isEmpty?: never };
+type ToNeverEmptySelectedStatusParams<T, U> = Pick<
+  ToSelectedSectionStatusParams<T, U>,
+  'result' | 'select'
+> & { isEmpty?: never };
 
 type ToGuardedSectionStatusParams<T, U, E extends U> = {
   result: QueryObserverResult<T>;
@@ -43,12 +41,8 @@ export function toSectionStatus<T, U>(
 export function toSectionStatus<T, U>(
   params: ToNeverEmptySelectedStatusParams<T, U>,
 ): NeverEmptyStatus<U>;
-export function toSectionStatus<T>(
-  params: ToNeverEmptyStatusParams<T>,
-): NeverEmptyStatus<T>;
-export function toSectionStatus<T>(
-  params: ToSectionStatusParams<T>,
-): SectionStatus<T>;
+export function toSectionStatus<T>(params: ToNeverEmptyStatusParams<T>): NeverEmptyStatus<T>;
+export function toSectionStatus<T>(params: ToSectionStatusParams<T>): SectionStatus<T>;
 export function toSectionStatus<T, U>(
   params:
     | ToSectionStatusParams<T>

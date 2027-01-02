@@ -58,8 +58,7 @@ describe('section: HistoryToolbar', () => {
 
       await openMenuByClick('Type: All Types', 'Type');
 
-      expect(readMenuRows('menuitemradio'))
-        .toEqual(['All Types', 'Movies', 'Shows', 'Episodes']);
+      expect(readMenuRows('menuitemradio')).toEqual(['All Types', 'Movies', 'Shows', 'Episodes']);
       expect(readCheckedMenuRow()).toBe('All Types');
     });
 
@@ -75,9 +74,7 @@ describe('section: HistoryToolbar', () => {
 
       await pickMenuRadio('Movies');
 
-      await waitFor(() =>
-        expect(lastPush()).toBe(`${HISTORY_PATH}/movies?genres=drama`)
-      );
+      await waitFor(() => expect(lastPush()).toBe(`${HISTORY_PATH}/movies?genres=drama`));
     });
 
     it('should clear the item on a pick of the checked row', async () => {
@@ -117,8 +114,7 @@ describe('section: HistoryToolbar', () => {
     it('should sit in the start block', async () => {
       const { container } = await renderToolbar();
 
-      expect(container.querySelector('.toolbar-start'))
-        .toContainElement(button('Type: All Types'));
+      expect(container.querySelector('.toolbar-start')).toContainElement(button('Type: All Types'));
     });
   });
 
@@ -126,11 +122,8 @@ describe('section: HistoryToolbar', () => {
     it('should follow the type menu in the start block', async () => {
       const { container } = await renderToolbar();
 
-      const start = assertDefined(
-        container.querySelector<HTMLElement>('.toolbar-start'),
-      );
-      expect(buttonNames(start))
-        .toEqual(['Type: All Types', 'Date Range']);
+      const start = assertDefined(container.querySelector<HTMLElement>('.toolbar-start'));
+      expect(buttonNames(start)).toEqual(['Type: All Types', 'Date Range']);
     });
 
     it('should sit between the gear and the dividers toggle on phones, out of the panel', async () => {
@@ -138,8 +131,7 @@ describe('section: HistoryToolbar', () => {
       await renderToolbar();
 
       const panel = assertDefined(controlledBy(button('Options')));
-      expect(buttonNames(panel))
-        .toEqual(['Type: All Types']);
+      expect(buttonNames(panel)).toEqual(['Type: All Types']);
       expect(buttonNames()).toEqual([
         'Options',
         'Type: All Types',
@@ -155,9 +147,7 @@ describe('section: HistoryToolbar', () => {
 
       expect(trigger).toHaveClass('is-selected');
       await userEvent.hover(trigger);
-      await waitFor(() =>
-        expect(trigger).toHaveAccessibleDescription('Since 7 Jun 2026')
-      );
+      await waitFor(() => expect(trigger).toHaveAccessibleDescription('Since 7 Jun 2026'));
     });
 
     it('should write through the params the screen hands it', async () => {
@@ -166,9 +156,7 @@ describe('section: HistoryToolbar', () => {
       await openDialogByClick('Date Range: Since 7 Jun 2026', 'Date Range');
       await userEvent.click(button('Clear'));
 
-      await waitFor(() =>
-        expect(lastReplace()).toBe(`${HISTORY_PATH}?genres=drama`)
-      );
+      await waitFor(() => expect(lastReplace()).toBe(`${HISTORY_PATH}?genres=drama`));
     });
   });
 
@@ -238,14 +226,11 @@ describe('section: HistoryToolbar', () => {
       expect(countStat('Plays')).toHaveTextContent(/^1,234 Plays$/);
     });
 
-    it.each(['Items', 'Plays'])(
-      'should mark the %s word wide',
-      async (label) => {
-        await renderToolbar({ itemCount: 729, totals: { plays: 730 } });
+    it.each(['Items', 'Plays'])('should mark the %s word wide', async (label) => {
+      await renderToolbar({ itemCount: 729, totals: { plays: 730 } });
 
-        expect(countStat(label)).toHaveAttribute('data-label', 'wide');
-      },
-    );
+      expect(countStat(label)).toHaveAttribute('data-label', 'wide');
+    });
   });
 
   describe('dividers toggle', () => {
@@ -278,8 +263,7 @@ describe('section: HistoryToolbar', () => {
       const panel = assertDefined(controlledBy(button('Options')));
       await userEvent.click(button('Options'));
 
-      expect(buttonNames(panel))
-        .toEqual(['Type: All Types']);
+      expect(buttonNames(panel)).toEqual(['Type: All Types']);
       expect(panel).not.toContainElement(button('Toggle Dividers'));
       expect(button('Options')).toHaveAttribute('aria-expanded', 'true');
     });
@@ -289,23 +273,23 @@ describe('section: HistoryToolbar', () => {
     it('should light no trigger and dot no gear at the defaults', async () => {
       await renderToolbar();
 
-      expect([isTriggerChanged('Type: All Types'), isGearDotted()])
-        .toEqual([false, false]);
+      expect([isTriggerChanged('Type: All Types'), isGearDotted()]).toEqual([false, false]);
     });
 
     it('should light the type and dot the gear', async () => {
       await renderToolbar({ filters: 'episodes' });
 
-      expect([isTriggerChanged('Type: Episodes'), isGearDotted()])
-        .toEqual([true, true]);
+      expect([isTriggerChanged('Type: Episodes'), isGearDotted()]).toEqual([true, true]);
     });
 
     it('should dot no gear for a range, whose button stays in the row', async () => {
       setLayout('mobile');
       await renderToolbar({ search: '?start_at=2026-06-07' });
 
-      expect([isTriggerChanged('Date Range: Since 7 Jun 2026'), isGearDotted()])
-        .toEqual([true, false]);
+      expect([isTriggerChanged('Date Range: Since 7 Jun 2026'), isGearDotted()]).toEqual([
+        true,
+        false,
+      ]);
     });
   });
 });

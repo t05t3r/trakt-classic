@@ -39,8 +39,10 @@ describe('component: SectionState', () => {
     renderSection({ kind: 'empty' });
 
     const heading = screen.getByRole('heading', { level: 2, name: 'Up Next' });
-    expect(screen.getByRole('region', { name: 'Up Next' }))
-      .toHaveAttribute('aria-labelledby', heading.id);
+    expect(screen.getByRole('region', { name: 'Up Next' })).toHaveAttribute(
+      'aria-labelledby',
+      heading.id,
+    );
   });
 
   describe('lead', () => {
@@ -73,8 +75,10 @@ describe('component: SectionState', () => {
       renderWithLead();
 
       const main = screen.getByRole('heading', { name: 'Recently Aired' });
-      expect(screen.getByRole('region', { name: 'Recently Aired' }))
-        .toHaveAttribute('aria-labelledby', main.id);
+      expect(screen.getByRole('region', { name: 'Recently Aired' })).toHaveAttribute(
+        'aria-labelledby',
+        main.id,
+      );
     });
 
     it('should leave the header unwrapped without a lead', () => {
@@ -107,8 +111,9 @@ describe('component: SectionState', () => {
     it('should keep describing the retry by the section title', () => {
       renderWithLabel({ kind: 'error', retry: vi.fn() });
 
-      expect(screen.getByRole('button', { name: 'Retry' }))
-        .toHaveAccessibleDescription('Recently Aired');
+      expect(screen.getByRole('button', { name: 'Retry' })).toHaveAccessibleDescription(
+        'Recently Aired',
+      );
     });
   });
 
@@ -155,8 +160,7 @@ describe('component: SectionState', () => {
     it('should show the empty text in the empty box, without a spinner', () => {
       const { container } = renderSection({ kind: 'empty' });
 
-      expect(container.querySelector('.trakt-empty-state'))
-        .toHaveTextContent(EMPTY_TEXT);
+      expect(container.querySelector('.trakt-empty-state')).toHaveTextContent(EMPTY_TEXT);
       expect(pendingSpinnerOf(container)).toBeNull();
       expect(screen.getByRole('region')).toHaveAttribute('aria-busy', 'false');
     });
@@ -166,18 +170,18 @@ describe('component: SectionState', () => {
     it('should say the section failed and offer a retry in the same box', () => {
       const { container } = renderSection({ kind: 'error', retry: vi.fn() });
 
-      expect(container.querySelector('.trakt-empty-state')?.textContent)
-        .toBe("Couldn't load this section. Retry");
+      expect(container.querySelector('.trakt-empty-state')?.textContent).toBe(
+        "Couldn't load this section. Retry",
+      );
       expect(screen.queryByText(EMPTY_TEXT)).toBeNull();
     });
 
     it('should name the rate limit when Trakt rate-limited the section', () => {
       const { container } = renderSection(RATE_LIMITED_STATUS);
 
-      expect(container.querySelector('.trakt-empty-state')?.textContent)
-        .toBe(
-          "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes. Retry",
-        );
+      expect(container.querySelector('.trakt-empty-state')?.textContent).toBe(
+        "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes. Retry",
+      );
     });
 
     it('should describe the retry by the section title', () => {
@@ -314,9 +318,12 @@ describe('component: SectionState', () => {
       const retryUpNext = vi.fn();
       const retryWatchlist = vi.fn();
       renderSection({ kind: 'error', retry: retryUpNext });
-      renderSection({ kind: 'error', retry: retryWatchlist }, {
-        title: 'Watchlist',
-      });
+      renderSection(
+        { kind: 'error', retry: retryWatchlist },
+        {
+          title: 'Watchlist',
+        },
+      );
 
       await userEvent.click(
         screen.getByRole('button', { name: 'Retry', description: 'Watchlist' }),
@@ -341,29 +348,24 @@ describe('component: SectionState', () => {
   });
 
   // The space above and below the box is CSS keyed on this class.
-  it.each(
-    [
-      { status: EMPTY_STATUS, isState: true },
-      { status: FAILED_STATUS, isState: true },
-      { status: LOADING_STATUS, isState: false },
-      { status: { kind: 'ready', data: 'Our History' }, isState: false },
-    ] as const,
-  )(
+  it.each([
+    { status: EMPTY_STATUS, isState: true },
+    { status: FAILED_STATUS, isState: true },
+    { status: LOADING_STATUS, isState: false },
+    { status: { kind: 'ready', data: 'Our History' }, isState: false },
+  ] as const)(
     'should set the state mark of a body whose status is $status.kind to $isState',
     ({ status, isState }) => {
       const { container } = renderSection(status);
 
-      const body = assertDefined(
-        container.querySelector('.section-state-body'),
-      );
+      const body = assertDefined(container.querySelector('.section-state-body'));
       expect(body.classList.contains('is-state')).toBe(isState);
     },
   );
 
   describe('help text gap', () => {
     function helpTextGapOf(container: HTMLElement) {
-      return container.querySelector('.trakt-section-header')
-        ?.getAttribute('data-help-text-gap');
+      return container.querySelector('.trakt-section-header')?.getAttribute('data-help-text-gap');
     }
 
     it("should give the header the section's gap while ready", () => {
@@ -379,14 +381,11 @@ describe('component: SectionState', () => {
       { state: 'on error', status: FAILED_STATUS },
       { state: 'when empty', status: EMPTY_STATUS },
       { state: 'while loading', status: LOADING_STATUS },
-    ])(
-      'should give the header the default gap $state',
-      ({ status }) => {
-        const { container } = renderSection(status, { helpTextGap: 'none' });
+    ])('should give the header the default gap $state', ({ status }) => {
+      const { container } = renderSection(status, { helpTextGap: 'none' });
 
-        expect(helpTextGapOf(container)).toBe('default');
-      },
-    );
+      expect(helpTextGapOf(container)).toBe('default');
+    });
   });
 
   describe('empty text', () => {
@@ -397,15 +396,14 @@ describe('component: SectionState', () => {
     };
 
     it('should take an empty text when the status may be empty', () => {
-      expectTypeOf<Header & MayBeEmpty & { emptyText: string }>()
-        .toExtend<SectionStateProps<string>>();
-      expectTypeOf<Header & MayBeEmpty>().not
-        .toExtend<SectionStateProps<string>>();
+      expectTypeOf<Header & MayBeEmpty & { emptyText: string }>().toExtend<
+        SectionStateProps<string>
+      >();
+      expectTypeOf<Header & MayBeEmpty>().not.toExtend<SectionStateProps<string>>();
     });
 
     it('should need no empty text when the status is never empty', () => {
-      expectTypeOf<Header & NeverEmpty>()
-        .toExtend<SectionStateProps<string>>();
+      expectTypeOf<Header & NeverEmpty>().toExtend<SectionStateProps<string>>();
     });
   });
 });

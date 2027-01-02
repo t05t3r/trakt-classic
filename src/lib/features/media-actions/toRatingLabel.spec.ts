@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { toRatingLabel } from './toRatingLabel.ts';
 
 describe('util: toRatingLabel', () => {
-  it.each(
-    [
-      [1, 'Weak Sauce :('],
-      [8, 'Great'],
-      [10, 'Totally Ninja!'],
-    ] as const,
-  )('should label a rating of %i as %s', (rating, label) => {
+  it.each([
+    [1, 'Weak Sauce :('],
+    [8, 'Great'],
+    [10, 'Totally Ninja!'],
+  ] as const)('should label a rating of %i as %s', (rating, label) => {
     expect(toRatingLabel(rating)).toBe(label);
   });
 

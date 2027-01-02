@@ -27,6 +27,4 @@ export const PaginatableSchemaFactory = <T extends z.ZodType>(entrySchema: T) =>
   });
 
 export type PageMeta = z.infer<typeof PageMetaSchema>;
-export type Paginatable<T> = z.infer<
-  ReturnType<typeof PaginatableSchemaFactory<z.ZodType<T>>>
->;
+export type Paginatable<T> = z.infer<ReturnType<typeof PaginatableSchemaFactory<z.ZodType<T>>>>;

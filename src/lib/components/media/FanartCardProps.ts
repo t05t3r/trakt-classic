@@ -2,10 +2,7 @@ import type { ResolvedPathname } from '$app/types';
 import type { Snippet } from 'svelte';
 import type { PosterCardMedia } from './PosterCardProps.ts';
 
-export type FanartCardMedia = Extract<
-  PosterCardMedia,
-  { type: 'movie' | 'show' | 'episode' }
->;
+export type FanartCardMedia = Extract<PosterCardMedia, { type: 'movie' | 'show' | 'episode' }>;
 
 export type FanartCardProps = {
   media: FanartCardMedia;

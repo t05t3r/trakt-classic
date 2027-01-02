@@ -5,7 +5,10 @@
   import { useCommentForms } from '../commentForms.ts';
   import type { CommentFacts } from '../stores/useCommentFacts.ts';
 
-  let { facts, element = $bindable() }: {
+  let {
+    facts,
+    element = $bindable(),
+  }: {
     // Inert until they are known.
     facts: CommentFacts | undefined;
     // The button, which takes the focus of the last card once it is deleted.

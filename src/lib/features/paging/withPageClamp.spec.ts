@@ -52,11 +52,13 @@ describe('withPageClamp', () => {
 
       source.next(pageOf({ status, total: 2 }));
 
-      expect(readings).toEqual([{
-        status: LOADING_STATUS,
-        pages: { current: 5, total: 2 },
-        itemCount: 100,
-      }]);
+      expect(readings).toEqual([
+        {
+          status: LOADING_STATUS,
+          pages: { current: 5, total: 2 },
+          itemCount: 100,
+        },
+      ]);
     },
   );
 
@@ -74,22 +76,19 @@ describe('withPageClamp', () => {
     { name: 'inside the total', total: 9 },
     { name: 'that is the last', total: 5 },
     { name: 'whose total is not known yet', total: undefined },
-  ])(
-    'should hand on a page $name as it came, replacing nothing',
-    async ({ total }) => {
-      const { source, replacePage, reading } = clampedPage();
-      const readings = collectStates(reading);
-      const pages = [EMPTY_STATUS, FAILED_STATUS, READY_STATUS].map((status) =>
-        pageOf({ status, total })
-      );
+  ])('should hand on a page $name as it came, replacing nothing', async ({ total }) => {
+    const { source, replacePage, reading } = clampedPage();
+    const readings = collectStates(reading);
+    const pages = [EMPTY_STATUS, FAILED_STATUS, READY_STATUS].map((status) =>
+      pageOf({ status, total }),
+    );
 
-      pages.forEach((page) => source.next(page));
-      await waitNegativeClaim();
+    pages.forEach((page) => source.next(page));
+    await waitNegativeClaim();
 
-      expect(readings).toEqual(pages);
-      expect(replacePage).not.toHaveBeenCalled();
-    },
-  );
+    expect(readings).toEqual(pages);
+    expect(replacePage).not.toHaveBeenCalled();
+  });
 
   it('should replace the page once per total, however many readings and readers', () => {
     const { source, replacePage, reading } = clampedPage();

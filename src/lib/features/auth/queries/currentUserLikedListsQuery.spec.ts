@@ -8,14 +8,8 @@ import { currentUserLikedListsQuery } from './currentUserLikedListsQuery.ts';
 
 describe('currentUserLikedListsQuery', () => {
   it('should read the liked Lists 100 to a page', async () => {
-    const searches = recordSearches(
-      LIKED_LISTS_URL,
-      () => pagedResponse({ body: [] }),
-    );
-    const { snapshot } = await renderSnapshot(
-      currentUserLikedListsQuery(),
-      (entries) => entries,
-    );
+    const searches = recordSearches(LIKED_LISTS_URL, () => pagedResponse({ body: [] }));
+    const { snapshot } = await renderSnapshot(currentUserLikedListsQuery(), (entries) => entries);
 
     await readKnown(snapshot);
 

@@ -29,7 +29,10 @@ const countsOf = (reactions: { like: number; love: number }) =>
 
 describe('store: useCommentReaction', () => {
   it('should read the kind the viewer reacted with', async () => {
-    serveOwnReactions([{ id: 2, type: 'laugh' }, { id: 1, type: 'love' }]);
+    serveOwnReactions([
+      { id: 2, type: 'laugh' },
+      { id: 1, type: 'love' },
+    ]);
 
     const { reaction } = await renderCommentReaction(COMMENT);
 
@@ -45,8 +48,7 @@ describe('store: useCommentReaction', () => {
   });
 
   it('should show the reaction and count it while its request is in flight', async () => {
-    const { react, reaction, reactions, isUpdating } =
-      await renderCommentReaction(COMMENT);
+    const { react, reaction, reactions, isUpdating } = await renderCommentReaction(COMMENT);
     const write = holdRequest({ method: 'post', url: COMMENT_REACTION_URL });
 
     const reacting = react('love');
@@ -74,10 +76,7 @@ describe('store: useCommentReaction', () => {
       pathIncludes: '/',
     });
 
-    expect(requests).toEqual([
-      'POST /comments/1/reactions/love',
-      'GET /users/reactions/comments',
-    ]);
+    expect(requests).toEqual(['POST /comments/1/reactions/love', 'GET /users/reactions/comments']);
   });
 
   it("should take the viewer's own reaction back with a delete of its kind", async () => {
@@ -112,19 +111,14 @@ describe('store: useCommentReaction', () => {
     expect(await react('like')).toBe(true);
 
     expect(await firstValueFrom(reaction)).toBe('like');
-    expect(shown).toEqual([
-      countsOf({ like: 5, love: 2 }),
-      countsOf({ like: 6, love: 1 }),
-    ]);
+    expect(shown).toEqual([countsOf({ like: 5, love: 2 }), countsOf({ like: 6, love: 1 })]);
     expect(writes).toEqual(['POST /comments/1/reactions/like']);
   });
 
   it.each(['like', 'love'] as const)(
     'should refuse a press on %s while a like is pending on the comment',
     async (kind) => {
-      const { react, reaction, reactions } = await renderCommentReaction(
-        COMMENT,
-      );
+      const { react, reaction, reactions } = await renderCommentReaction(COMMENT);
       const writes = recordWrites();
       const write = holdRequest({ method: 'post', url: COMMENT_REACTION_URL });
 
@@ -148,24 +142,15 @@ describe('store: useCommentReaction', () => {
     },
   );
 
-  it.each(
-    [
-      { change: 'a change of reaction', kind: 'like', method: 'post' },
-      { change: 'taking it back', kind: 'love', method: 'delete' },
-    ] as const,
-  )(
+  it.each([
+    { change: 'a change of reaction', kind: 'like', method: 'post' },
+    { change: 'taking it back', kind: 'love', method: 'delete' },
+  ] as const)(
     'should put the kind and every count back, with the failure toast, when $change fails',
     async ({ kind, method }) => {
       serveOwnReactions([{ id: 1, type: 'love' }]);
-      const { react, reaction, reactions } = await renderCommentReaction(
-        COMMENT,
-      );
-      server.use(
-        http[method](
-          COMMENT_REACTION_URL,
-          () => new HttpResponse(null, { status: 500 }),
-        ),
-      );
+      const { react, reaction, reactions } = await renderCommentReaction(COMMENT);
+      server.use(http[method](COMMENT_REACTION_URL, () => new HttpResponse(null, { status: 500 })));
 
       expect(await react(kind)).toBe(false);
 
@@ -185,7 +170,7 @@ describe('store: useCommentReaction', () => {
       useCommentReaction({
         id: COMMENT.id,
         counts: new BehaviorSubject(COMMENT.reactions),
-      })
+      }),
     );
     collectStates(reaction);
     await known.requested;
@@ -211,10 +196,13 @@ describe('store: useCommentReaction', () => {
     };
     const writes = recordWrites();
 
-    const requests = await captureRequests(async () => {
-      expect(await react('love')).toBe(false);
-      await waitForQueriesIdle();
-    }, { pathIncludes: '/' });
+    const requests = await captureRequests(
+      async () => {
+        expect(await react('love')).toBe(false);
+        await waitForQueriesIdle();
+      },
+      { pathIncludes: '/' },
+    );
 
     expect(afterFailure).toEqual({ reaction: undefined, isReadFailed: true });
     expect(requests).toEqual(['GET /users/reactions/comments']);
@@ -226,16 +214,12 @@ describe('store: useCommentReaction', () => {
   });
 
   it("should show a new read's own count in place of the stepped one", async () => {
-    const { react, reactions, readCounts } = await renderCommentReaction(
-      COMMENT,
-    );
+    const { react, reactions, readCounts } = await renderCommentReaction(COMMENT);
     await react('love');
 
     readCounts.next(countsOf({ like: 5, love: 9 }));
 
-    expect(await firstValueFrom(reactions)).toEqual(
-      countsOf({ like: 5, love: 9 }),
-    );
+    expect(await firstValueFrom(reactions)).toEqual(countsOf({ like: 5, love: 9 }));
   });
 
   it('should show one kind and one set of counts in two stores of the same comment', async () => {
@@ -247,9 +231,7 @@ describe('store: useCommentReaction', () => {
 
     const second = await renderCommentReaction(COMMENT);
     expect(await firstValueFrom(second.reaction)).toBeNull();
-    expect(await firstValueFrom(second.reactions)).toEqual(
-      countsOf({ like: 5, love: 1 }),
-    );
+    expect(await firstValueFrom(second.reactions)).toEqual(countsOf({ like: 5, love: 1 }));
   });
 
   it('should emit no counts when another comment is reacted to', async () => {

@@ -1,8 +1,5 @@
 import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOptions.ts';
 import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import { multicast } from '#lib/utils/store/multicast.ts';
@@ -13,11 +10,7 @@ import type {
   QueryKey,
 } from '@tanstack/query-core';
 import { distinctUntilChanged, map, type Observable, scan } from 'rxjs';
-import {
-  type Held,
-  nextHeld,
-  type WhileUnsettled,
-} from './_internal/nextHeld.ts';
+import { type Held, nextHeld, type WhileUnsettled } from './_internal/nextHeld.ts';
 import { useQueryClient } from './_internal/queryClientContext.ts';
 import { readStatus } from './_internal/readStatus.ts';
 import { heldOf, keepHeld } from './_internal/snapshotHolds.ts';
@@ -34,9 +27,11 @@ type ReadParams<T, TError> = {
   whileUnsettled: WhileUnsettled;
 };
 
-function read<T, TError>(
-  { query, result, whileUnsettled }: ReadParams<T, TError>,
-): Held<T> | undefined {
+function read<T, TError>({
+  query,
+  result,
+  whileUnsettled,
+}: ReadParams<T, TError>): Held<T> | undefined {
   // An observer left on a removed Query emits data that is not this Query's.
   if (query === undefined || query.state.data !== result.data) return undefined;
 
@@ -74,22 +69,19 @@ export function useSnapshot<
 ): Observable<S | undefined> {
   const cache = useQueryClient().getQueryCache();
 
-  return useAllPagesInfiniteQuery<
-    T,
-    TError,
-    InfiniteData<Paginatable<T>>,
-    TQueryKey,
-    TPageParam
-  >(options).pipe(
-    map((result) =>
-      read({
-        query: cache.find({ queryKey: options.queryKey, exact: true }),
-        result,
-        whileUnsettled,
-      })?.pages
+  return useAllPagesInfiniteQuery<T, TError, InfiniteData<Paginatable<T>>, TQueryKey, TPageParam>(
+    options,
+  ).pipe(
+    map(
+      (result) =>
+        read({
+          query: cache.find({ queryKey: options.queryKey, exact: true }),
+          result,
+          whileUnsettled,
+        })?.pages,
     ),
     distinctUntilChanged(),
-    map((entries) => entries === undefined ? undefined : select(entries)),
+    map((entries) => (entries === undefined ? undefined : select(entries))),
     multicast(),
   );
 }
@@ -101,18 +93,20 @@ export type SnapshotStatusOptions<T, S> = {
 };
 
 // Tried first; an options object that may hold an isEmpty falls through to maybe empty.
-type NeverEmptyOptions<T, S> =
-  & Pick<SnapshotStatusOptions<T, S>, 'select'>
-  & { isEmpty?: never };
+type NeverEmptyOptions<T, S> = Pick<SnapshotStatusOptions<T, S>, 'select'> & { isEmpty?: never };
 
-type StatusQueryOptions<T, TError, TQueryKey extends QueryKey, TPageParam> =
-  CreateInfiniteQueryOptions<
-    Paginatable<T>,
-    TError,
-    InfiniteData<Paginatable<T>>,
-    TQueryKey,
-    TPageParam
-  >;
+type StatusQueryOptions<
+  T,
+  TError,
+  TQueryKey extends QueryKey,
+  TPageParam,
+> = CreateInfiniteQueryOptions<
+  Paginatable<T>,
+  TError,
+  InfiniteData<Paginatable<T>>,
+  TQueryKey,
+  TPageParam
+>;
 
 type SnapshotRead<T, S, TError> = {
   result: InfiniteQueryObserverResult<InfiniteData<Paginatable<T>>, TError>;
@@ -175,13 +169,9 @@ export function useSnapshotStatus<
 ): Observable<SectionStatus<S>> {
   const cache = useQueryClient().getQueryCache();
 
-  return useAllPagesInfiniteQuery<
-    T,
-    TError,
-    InfiniteData<Paginatable<T>>,
-    TQueryKey,
-    TPageParam
-  >(options).pipe(
+  return useAllPagesInfiniteQuery<T, TError, InfiniteData<Paginatable<T>>, TQueryKey, TPageParam>(
+    options,
+  ).pipe(
     map((result) => ({
       result,
       entries: knownPages(
@@ -201,7 +191,7 @@ export function useSnapshotStatus<
     map(({ result, data }) =>
       data === undefined && result.fetchStatus !== 'idle'
         ? LOADING_STATUS
-        : readStatus({ data, result, isEmpty })
+        : readStatus({ data, result, isEmpty }),
     ),
     multicast(),
   );

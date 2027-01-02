@@ -6,7 +6,5 @@ import { toDisplayableName } from '#lib/utils/profile/toDisplayableName.ts';
 export function toCommentAuthorName(
   user: Pick<MediaComment['user'], 'username' | 'name' | 'isDeleted'>,
 ): string {
-  return user.isDeleted
-    ? m.text_comment_author_deleted()
-    : toDisplayableName(user);
+  return user.isDeleted ? m.text_comment_author_deleted() : toDisplayableName(user);
 }

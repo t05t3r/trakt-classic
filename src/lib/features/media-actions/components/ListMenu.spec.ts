@@ -75,8 +75,7 @@ const settledRow = async (name: string, checked: boolean) => {
   return row(name);
 };
 
-const rowNames = () =>
-  screen.getAllByRole('checkbox').map((row) => row.textContent?.trim());
+const rowNames = () => screen.getAllByRole('checkbox').map((row) => row.textContent?.trim());
 
 const button = (name: string) => screen.getByRole('button', { name });
 const searchButton = () => button('Filter lists');
@@ -128,26 +127,21 @@ describe('component: ListMenu', () => {
       expect(await openMenu()).toBeVisible();
     });
 
-    it.each(
-      [
-        { from: 'desktop', to: 'mobile' },
-        { from: 'mobile', to: 'desktop' },
-      ] as const,
-    )(
-      'should stay open as the layout goes from $from to $to',
-      async ({ from, to }) => {
-        setLayout(from);
-        renderComponent(ListMenuHost, { props: MATRIX });
-        const menu = await openMenu();
+    it.each([
+      { from: 'desktop', to: 'mobile' },
+      { from: 'mobile', to: 'desktop' },
+    ] as const)('should stay open as the layout goes from $from to $to', async ({ from, to }) => {
+      setLayout(from);
+      renderComponent(ListMenuHost, { props: MATRIX });
+      const menu = await openMenu();
 
-        setLayout(to);
-        await waitNegativeClaim();
+      setLayout(to);
+      await waitNegativeClaim();
 
-        expect(dialog()).toBe(menu);
-        expect(menu).toBeVisible();
-        expect(await trigger()).toHaveAttribute('aria-expanded', 'true');
-      },
-    );
+      expect(dialog()).toBe(menu);
+      expect(menu).toBeVisible();
+      expect(await trigger()).toHaveAttribute('aria-expanded', 'true');
+    });
 
     it('should start at its trigger, at a width of its own', async () => {
       renderComponent(ListMenuHost, { props: MATRIX });
@@ -156,8 +150,7 @@ describe('component: ListMenu', () => {
       const menu = await openMenu();
 
       await expectPanelLeft(menu, 50);
-      expect(menu.style.getPropertyValue('--popover-width'))
-        .toBe('var(--list-menu-width)');
+      expect(menu.style.getPropertyValue('--popover-width')).toBe('var(--list-menu-width)');
     });
 
     it('should focus its first control as it opens', async () => {
@@ -191,9 +184,7 @@ describe('component: ListMenu', () => {
       emulateFocusVisible();
       renderComponent(ListMenuHost, { props: MATRIX });
       await openFromKeyboard();
-      await waitFor(() =>
-        expect(searchButton()).toHaveAccessibleDescription('Filter lists')
-      );
+      await waitFor(() => expect(searchButton()).toHaveAccessibleDescription('Filter lists'));
       expect(searchButton()).toHaveFocus();
 
       await userEvent.keyboard('{Escape}');
@@ -214,9 +205,7 @@ describe('component: ListMenu', () => {
       await userEvent.tab();
 
       expect(searchButton()).toHaveFocus();
-      await waitFor(() =>
-        expect(searchButton()).toHaveAccessibleDescription('Filter lists')
-      );
+      await waitFor(() => expect(searchButton()).toHaveAccessibleDescription('Filter lists'));
 
       await userEvent.tab({ shift: true });
 
@@ -248,10 +237,9 @@ describe('component: ListMenu', () => {
       await waitFor(() => {
         expect(pendingSpinnerOf(menu)).toBeNull();
         expect(
-          screen.getAllByRole('checkbox').map((row) => [
-            row.textContent?.trim(),
-            row.getAttribute('aria-checked'),
-          ]),
+          screen
+            .getAllByRole('checkbox')
+            .map((row) => [row.textContent?.trim(), row.getAttribute('aria-checked')]),
         ).toEqual([
           ['Watchlist', 'true'],
           ['My personal list', 'true'],
@@ -267,9 +255,7 @@ describe('component: ListMenu', () => {
       });
       renderComponent(ListMenuHost, { props: MATRIX });
       const menu = await openMenu();
-      await waitFor(() =>
-        expect(watchlistRow()).toHaveAttribute('aria-checked', 'true')
-      );
+      await waitFor(() => expect(watchlistRow()).toHaveAttribute('aria-checked', 'true'));
 
       expect(screen.getAllByRole('checkbox')).toEqual([watchlistRow()]);
       expect(pendingSpinnersOf(menu)).toHaveLength(0);
@@ -328,32 +314,29 @@ describe('component: ListMenu', () => {
         name: 'Watchlist',
         url: WATCHLIST_URL,
       },
-    ])(
-      'should ignore a click on $name while its state is unknown',
-      async ({ name, url }) => {
-        const known = holdRequest({
-          method: 'get',
-          url,
-          answer: () => pagedResponse({ body: [] }),
-        });
-        const writes = recordWrites();
-        renderComponent(ListMenuHost, { props: MATRIX });
-        const menu = await openMenu();
-        const unknownRow = await screen.findByRole('checkbox', {
-          name,
-        });
+    ])('should ignore a click on $name while its state is unknown', async ({ name, url }) => {
+      const known = holdRequest({
+        method: 'get',
+        url,
+        answer: () => pagedResponse({ body: [] }),
+      });
+      const writes = recordWrites();
+      renderComponent(ListMenuHost, { props: MATRIX });
+      const menu = await openMenu();
+      const unknownRow = await screen.findByRole('checkbox', {
+        name,
+      });
 
-        await userEvent.click(unknownRow);
+      await userEvent.click(unknownRow);
 
-        expect(unknownRow).toHaveAttribute('aria-checked', 'false');
-        expect(pendingSpinnerOf(unknownRow)).not.toBeNull();
-        expect(menu).toBeVisible();
-        known.release();
-        await settledRow(name, false);
-        await waitNegativeClaim();
-        expect(writes).toEqual([]);
-      },
-    );
+      expect(unknownRow).toHaveAttribute('aria-checked', 'false');
+      expect(pendingSpinnerOf(unknownRow)).not.toBeNull();
+      expect(menu).toBeVisible();
+      known.release();
+      await settledRow(name, false);
+      await waitNegativeClaim();
+      expect(writes).toEqual([]);
+    });
 
     it('should flip a row on click, before its write lands', async () => {
       const write = holdPost(listItemsUrl(WATCH_NEXT_LIST_ID));
@@ -363,12 +346,8 @@ describe('component: ListMenu', () => {
 
       await userEvent.click(await settledRow('Watch next', false));
 
-      await waitFor(() =>
-        expect(row('Watch next')).toHaveAttribute('aria-checked', 'true')
-      );
-      expect(writes).toEqual([
-        `POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items`,
-      ]);
+      await waitFor(() => expect(row('Watch next')).toHaveAttribute('aria-checked', 'true'));
+      expect(writes).toEqual([`POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items`]);
 
       // Its items read still lists nothing, so false again means it settled.
       write.release();
@@ -382,11 +361,7 @@ describe('component: ListMenu', () => {
       // The refetch puts a new list first, so the clicked row's index moves.
       servePaged({
         url: LISTS_EXACT_URL,
-        body: [
-          SECOND_LIST_RESPONSE,
-          LIST_RESPONSE,
-          WATCH_NEXT_LIST_RESPONSE,
-        ],
+        body: [SECOND_LIST_RESPONSE, LIST_RESPONSE, WATCH_NEXT_LIST_RESPONSE],
       });
 
       const before = await settledRow('My personal list', true);
@@ -403,10 +378,10 @@ describe('component: ListMenu', () => {
 
   describe('its groups', () => {
     const headings = () =>
-      screen.getAllByRole('heading', { level: 3 })
-        .map((heading) => heading.textContent);
+      screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
     const groupRows = (name: string) =>
-      within(screen.getByRole('list', { name })).getAllByRole('checkbox')
+      within(screen.getByRole('list', { name }))
+        .getAllByRole('checkbox')
         .map((row) => row.textContent?.trim());
     const serveCollaborations = (...body: ReadonlyArray<ListResponse>) =>
       servePaged({ url: COLLABORATIONS_URL, body });
@@ -419,8 +394,7 @@ describe('component: ListMenu', () => {
       await requestsLanded();
 
       expect(headings()).toEqual(['Your lists', 'Collaborating']);
-      expect(groupRows('Your lists'))
-        .toEqual(['Watchlist', 'My personal list', 'Watch next']);
+      expect(groupRows('Your lists')).toEqual(['Watchlist', 'My personal list', 'Watch next']);
       expect(groupRows('Collaborating')).toEqual([SHARED_LIST_RESPONSE.name]);
     });
 
@@ -431,11 +405,7 @@ describe('component: ListMenu', () => {
       await waitFor(() => expect(menu).toHaveTextContent('On 2 of 3'));
 
       expect(headings()).toEqual(['Your lists']);
-      expect(rowNames()).toEqual([
-        'Watchlist',
-        'My personal list',
-        'Watch next',
-      ]);
+      expect(rowNames()).toEqual(['Watchlist', 'My personal list', 'Watch next']);
     });
 
     it('should give each kind of list its icon', async () => {
@@ -450,17 +420,16 @@ describe('component: ListMenu', () => {
       // On none of them, so no row has a tick beside its icon.
       renderComponent(ListMenuHost, { props: DEVS });
       await openMenu();
-      const iconOf = async (name: string) =>
-        glyphClasses(await settledRow(name, false));
+      const iconOf = async (name: string) => glyphClasses(await settledRow(name, false));
 
-      expect(await iconOf('Watchlist'))
-        .toEqual([expect.stringContaining('tabler-icon-bookmark')]);
-      expect(await iconOf('My personal list'))
-        .toEqual([expect.stringContaining('tabler-icon-lock')]);
-      expect(await iconOf('Watch next'))
-        .toEqual([expect.stringMatching(/tabler-icon-list(\s|$)/)]);
-      expect(await iconOf(SHARED_LIST_RESPONSE.name))
-        .toEqual([expect.stringContaining('tabler-icon-users')]);
+      expect(await iconOf('Watchlist')).toEqual([expect.stringContaining('tabler-icon-bookmark')]);
+      expect(await iconOf('My personal list')).toEqual([
+        expect.stringContaining('tabler-icon-lock'),
+      ]);
+      expect(await iconOf('Watch next')).toEqual([expect.stringMatching(/tabler-icon-list(\s|$)/)]);
+      expect(await iconOf(SHARED_LIST_RESPONSE.name)).toEqual([
+        expect.stringContaining('tabler-icon-users'),
+      ]);
     });
 
     it("should link each row's arrow to its list, in a new tab, as its tooltip says", async () => {
@@ -484,11 +453,7 @@ describe('component: ListMenu', () => {
           `/users/me/lists/${LIST_RESPONSE.ids.slug}`,
           '_blank',
         ],
-        [
-          'Open Watch next in a new tab',
-          '/users/me/lists/watch-next',
-          '_blank',
-        ],
+        ['Open Watch next in a new tab', '/users/me/lists/watch-next', '_blank'],
         [
           'Open Precinct 41 Movie Nights in a new tab',
           `/users/${SHARED_LIST_RESPONSE.user.ids.slug}/lists/precinct-41-movie-nights`,
@@ -500,8 +465,7 @@ describe('component: ListMenu', () => {
       });
       await userEvent.hover(arrow);
       await waitFor(() =>
-        expect(arrow)
-          .toHaveAccessibleDescription('Open Watch next in a new tab')
+        expect(arrow).toHaveAccessibleDescription('Open Watch next in a new tab'),
       );
     });
 
@@ -516,15 +480,11 @@ describe('component: ListMenu', () => {
         renderComponent(ListMenuHost, { props: target });
         await openMenu();
 
-        await userEvent.click(
-          await settledRow(SHARED_LIST_RESPONSE.name, checked),
-        );
+        await userEvent.click(await settledRow(SHARED_LIST_RESPONSE.name, checked));
 
         const { user, ids } = SHARED_LIST_RESPONSE;
         await waitFor(() =>
-          expect(writes).toEqual([
-            `POST /users/${user.ids.slug}/lists/${ids.trakt}/${path}`,
-          ])
+          expect(writes).toEqual([`POST /users/${user.ids.slug}/lists/${ids.trakt}/${path}`]),
         );
       },
     );
@@ -600,17 +560,14 @@ describe('component: ListMenu', () => {
     it.each([
       { term: 'LÍST', names: ['Watchlist', 'My personal list'] },
       { term: ' movie nights ', names: [SHARED_LIST_RESPONSE.name] },
-    ])(
-      'should keep the lists whose name holds "$term" as it is typed',
-      async ({ term, names }) => {
-        const menu = await openSearched(term);
+    ])('should keep the lists whose name holds "$term" as it is typed', async ({ term, names }) => {
+      const menu = await openSearched(term);
 
-        expect(rowNames()).toEqual(names);
-        expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
-        // The count stays that of every list.
-        expect(menu).toHaveTextContent('On 3 of 4');
-      },
-    );
+      expect(rowNames()).toEqual(names);
+      expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1);
+      // The count stays that of every list.
+      expect(menu).toHaveTextContent('On 3 of 4');
+    });
 
     // A screen reader announces only what changes in a status it already knows.
     it('should say that no list matches in the status it holds while some do', async () => {
@@ -672,11 +629,8 @@ describe('component: ListMenu', () => {
       renderComponent(ListMenuHost, { props: MATRIX });
       const menu = await openMenu();
       await settledRow(SHARED_LIST_RESPONSE.name, true);
-      const panel = assertDefined(
-        menu.querySelector<HTMLElement>('.trakt-list-menu-panel'),
-      );
-      const keptHeight = () =>
-        panel.style.getPropertyValue('--list-menu-kept-height');
+      const panel = assertDefined(menu.querySelector<HTMLElement>('.trakt-list-menu-panel'));
+      const keptHeight = () => panel.style.getPropertyValue('--list-menu-kept-height');
       const resizeTo = async (height: number) => {
         placeElement(panel, { left: 0, width: 340, height });
         resize(panel);
@@ -709,13 +663,15 @@ describe('component: ListMenu', () => {
       serveTwoPages({
         url: WATCH_NEXT_ITEMS_URL,
         first: [movieListItem(listed)],
-        second: vi.fn(() =>
-          pagedResponse({
-            body: [movieListItem(MATRIX.id)],
-            page: 2,
-            pageCount: 2,
-          })
-        ).mockImplementationOnce(notFound),
+        second: vi
+          .fn(() =>
+            pagedResponse({
+              body: [movieListItem(MATRIX.id)],
+              page: 2,
+              pageCount: 2,
+            }),
+          )
+          .mockImplementationOnce(notFound),
       });
 
     it.each([
@@ -773,9 +729,7 @@ describe('component: ListMenu', () => {
       await userEvent.click(ticked);
 
       await waitFor(() =>
-        expect(writes).toEqual([
-          `POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items/remove`,
-        ])
+        expect(writes).toEqual([`POST /users/me/lists/${WATCH_NEXT_LIST_ID}/items/remove`]),
       );
     });
 
@@ -821,11 +775,14 @@ describe('component: ListMenu', () => {
   });
 
   it('should read no lists until it opens', async () => {
-    const requests = await captureRequests(async () => {
-      renderComponent(ListMenuHost, { props: MATRIX });
-      await trigger();
-      await waitNegativeClaim();
-    }, { pathIncludes: '/lists' });
+    const requests = await captureRequests(
+      async () => {
+        renderComponent(ListMenuHost, { props: MATRIX });
+        await trigger();
+        await waitNegativeClaim();
+      },
+      { pathIncludes: '/lists' },
+    );
 
     expect(requests).toEqual([]);
   });

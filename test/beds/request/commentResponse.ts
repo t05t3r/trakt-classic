@@ -17,8 +17,7 @@ export type CommentResponseParams = {
   replies?: number;
 };
 
-const GRAVATAR =
-  'https://secure.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50?s=256';
+const GRAVATAR = 'https://secure.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50?s=256';
 
 const LONG_BODY = Array.from(
   { length: 12 },
@@ -34,12 +33,7 @@ const MARKDOWN_BODY = [
 const XSS_BODY =
   '<script>alert(1)</script><img src="x" onerror="alert(1)"> [x](javascript:alert(1))';
 
-const VARIANTS: Readonly<
-  Record<
-    CommentVariant,
-    (comment: CommentResponse) => CommentResponse
-  >
-> = {
+const VARIANTS: Readonly<Record<CommentVariant, (comment: CommentResponse) => CommentResponse>> = {
   spoiler: (comment) => ({ ...comment, spoiler: true }),
   review: (comment) => ({ ...comment, review: true }),
   unrated: (comment) => ({
@@ -61,9 +55,11 @@ const VARIANTS: Readonly<
   }),
 };
 
-export function commentResponse(
-  { id, variant, replies = 0 }: CommentResponseParams,
-): CommentResponse {
+export function commentResponse({
+  id,
+  variant,
+  replies = 0,
+}: CommentResponseParams): CommentResponse {
   const comment: CommentResponse = {
     id,
     parent_id: 0,

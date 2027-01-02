@@ -12,9 +12,7 @@ import { getLastWatchedAt } from './_internal/getLastWatchedAt.ts';
 
 export type WatchedMovie = z.infer<typeof WatchedMediaSchema>;
 
-function mapWatchedMovieResponse(
-  [id, timestamps]: [string, string[]],
-): WatchedMovie {
+function mapWatchedMovieResponse([id, timestamps]: [string, string[]]): WatchedMovie {
   return {
     id: Number(id),
     watchedAt: getLastWatchedAt(timestamps),
@@ -24,32 +22,28 @@ function mapWatchedMovieResponse(
 
 type CurrentUserWatchedMoviesParams = PaginationParams & ApiParams;
 
-const currentUserWatchedMoviesRequest = (
-  { fetch, page = 1, limit = MAX_PAGE_LIMIT }: CurrentUserWatchedMoviesParams,
-) => {
+const currentUserWatchedMoviesRequest = ({
+  fetch,
+  page = 1,
+  limit = MAX_PAGE_LIMIT,
+}: CurrentUserWatchedMoviesParams) => {
   const pagination = {
     page,
     limit,
   };
 
-  return api({ fetch })
-    .users
-    .watched
-    .minimal
-    .movies({
-      params: { id: 'me' },
-      query: {
-        extended: 'min',
-        ...pagination,
-      },
-    });
+  return api({ fetch }).users.watched.minimal.movies({
+    params: { id: 'me' },
+    query: {
+      extended: 'min',
+      ...pagination,
+    },
+  });
 };
 
 export const currentUserWatchedMoviesQuery = defineInfiniteQuery({
   key: 'currentUserWatchedMovies',
-  invalidations: [
-    InvalidateAction.MarkAsWatched('movie'),
-  ],
+  invalidations: [InvalidateAction.MarkAsWatched('movie')],
   dependencies: (params) => [params.limit],
   request: currentUserWatchedMoviesRequest,
   // Trakt sends these pages without page headers, so paging ends at an empty one.

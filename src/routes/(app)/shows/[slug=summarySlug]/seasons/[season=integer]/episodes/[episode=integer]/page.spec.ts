@@ -36,8 +36,7 @@ describe('load: episode summary', () => {
 
     expect(
       queryClient.getQueryData(
-        episodeSummaryQuery({ slug: SLUG, season: SEASON, episode: EPISODE })
-          .queryKey,
+        episodeSummaryQuery({ slug: SLUG, season: SEASON, episode: EPISODE }).queryKey,
       ),
     ).toEqual(EpisodeSiloMappedMock);
   });
@@ -45,8 +44,9 @@ describe('load: episode summary', () => {
   it("should leave the show's summary in the query cache for the page", async () => {
     const queryClient = await runLoad();
 
-    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey))
-      .toEqual(ShowSiloMappedMock);
+    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey)).toEqual(
+      ShowSiloMappedMock,
+    );
   });
 
   it('should not wait for the seasons', async () => {
@@ -54,8 +54,9 @@ describe('load: episode summary', () => {
 
     const queryClient = await runLoad();
 
-    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey))
-      .toEqual(ShowSiloMappedMock);
+    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey)).toEqual(
+      ShowSiloMappedMock,
+    );
   });
 
   it('should raise a 404 for an episode the API does not know', async () => {

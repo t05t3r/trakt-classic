@@ -17,11 +17,7 @@
 </script>
 
 <Layout {data}>
-  <LazyImage
-    src={`/img/${POSTER_PATH}`}
-    alt="Heretic"
-    kind="poster"
-  />
+  <LazyImage src={`/img/${POSTER_PATH}`} alt="Heretic" kind="poster" />
   {#if late}
     <LazyImage
       src="/img/movies/000/075/994/posters/thumb/a12a59d031.jpg.webp"

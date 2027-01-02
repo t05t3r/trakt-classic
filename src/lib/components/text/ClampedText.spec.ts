@@ -33,8 +33,7 @@ function readLess() {
 }
 
 function holdResizeReports() {
-  const observe = vi.spyOn(ResizeObserver.prototype, 'observe')
-    .mockImplementation(NOOP_FN);
+  const observe = vi.spyOn(ResizeObserver.prototype, 'observe').mockImplementation(NOOP_FN);
   onTestFinished(() => observe.mockRestore());
 }
 
@@ -79,14 +78,13 @@ describe('ClampedText', () => {
     stubOverflow();
     const buttons = () => screen.queryAllByRole('button').length;
     const drawnAtRead: number[] = [];
-    vi.spyOn(Element.prototype, 'scrollHeight', 'get')
-      .mockImplementation(() => {
-        drawnAtRead.push(buttons());
-        return 600;
-      });
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(() => {
+      drawnAtRead.push(buttons());
+      return 600;
+    });
 
     const texts = [1, 2, 3].map(() =>
-      mount(ClampedText, { target: document.body, props: { children } })
+      mount(ClampedText, { target: document.body, props: { children } }),
     );
     onTestFinished(() => texts.forEach((text) => void unmount(text)));
     flushSync();
@@ -174,7 +172,7 @@ describe('ClampedText', () => {
   it('should bring the text and its button back into view on Read less, not on Read more', async () => {
     const clampedAtScroll: Array<boolean | undefined> = [];
     const scroll = stubScrollIntoView(() =>
-      clampedAtScroll.push(textBox()?.classList.contains('is-clamped'))
+      clampedAtScroll.push(textBox()?.classList.contains('is-clamped')),
     );
     stubOverflow();
     render(ClampedText, { props: { children } });
@@ -212,22 +210,18 @@ describe('ClampedText', () => {
       // Records each move of the page, and whether the text was still clamped then.
       function recordPageScrolls() {
         const scrolls: Array<{ by: unknown; isClamped?: boolean }> = [];
-        const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(
-          (by: unknown) => {
-            scrolls.push({
-              by,
-              isClamped: textBox()?.classList.contains('is-clamped'),
-            });
-          },
-        );
+        const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation((by: unknown) => {
+          scrolls.push({
+            by,
+            isClamped: textBox()?.classList.contains('is-clamped'),
+          });
+        });
         onTestFinished(() => scrollBy.mockRestore());
 
         return scrolls;
       }
 
-      const SCROLLED_AS_THE_BOX_WAS = [
-        { by: { top: 220, behavior: 'instant' }, isClamped: false },
-      ];
+      const SCROLLED_AS_THE_BOX_WAS = [{ by: { top: 220, behavior: 'instant' }, isClamped: false }];
 
       it('should open the text from its start, the focus kept and where it was on the screen', async () => {
         const pageScrolls = recordPageScrolls();

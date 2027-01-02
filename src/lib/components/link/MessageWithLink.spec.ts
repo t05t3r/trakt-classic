@@ -11,8 +11,7 @@ describe('component: MessageWithLink', () => {
       },
     });
 
-    expect(screen.getByRole('link', { name: 'Trakt' }))
-      .toHaveAttribute('href', 'https://trakt.tv');
+    expect(screen.getByRole('link', { name: 'Trakt' })).toHaveAttribute('href', 'https://trakt.tv');
     expect(container.textContent).toBe('Data from Trakt. Metadata by Trakt.');
   });
 
@@ -47,16 +46,13 @@ describe('component: MessageWithLink', () => {
         message: 'Data from <a>Trakt.',
         text: 'Data from Trakt.',
       },
-    ])(
-      'should render $scenario as plain text without the tags',
-      ({ message, text }) => {
-        const { container } = render(MessageWithLink, {
-          props: { message, href: 'https://trakt.tv' },
-        });
+    ])('should render $scenario as plain text without the tags', ({ message, text }) => {
+      const { container } = render(MessageWithLink, {
+        props: { message, href: 'https://trakt.tv' },
+      });
 
-        expect(screen.queryByRole('link')).toBeNull();
-        expect(container.textContent).toBe(text);
-      },
-    );
+      expect(screen.queryByRole('link')).toBeNull();
+      expect(container.textContent).toBe(text);
+    });
   });
 });

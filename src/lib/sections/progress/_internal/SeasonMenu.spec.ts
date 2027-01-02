@@ -11,7 +11,10 @@ import SeasonMenu from './SeasonMenu.svelte';
 import type { SeasonMenuProps } from './SeasonMenuProps.ts';
 
 const SEASON_THREE = { number: 3, id: 33 };
-const LATER = [{ number: 4, id: 44 }, { number: 5, id: 55 }];
+const LATER = [
+  { number: 4, id: 44 },
+  { number: 5, id: 55 },
+];
 
 function renderMenu(props: Partial<SeasonMenuProps> = {}) {
   const onhide = vi.fn();
@@ -44,12 +47,8 @@ describe('component: SeasonMenu', () => {
 
     await userEvent.hover(trigger);
 
-    await waitFor(() =>
-      expect(trigger).toHaveAccessibleDescription('Season 3 actions')
-    );
-    expect(glyphClasses(trigger)).toEqual([
-      expect.stringContaining('tabler-icon-dots'),
-    ]);
+    await waitFor(() => expect(trigger).toHaveAccessibleDescription('Season 3 actions'));
+    expect(glyphClasses(trigger)).toEqual([expect.stringContaining('tabler-icon-dots')]);
   });
 
   it('should offer to hide the season, it and later, or every season after it', async () => {
@@ -62,9 +61,7 @@ describe('component: SeasonMenu', () => {
       'Hide Season 3 and later',
       'Hide every season after Season 3',
     ]);
-    expect(glyphClasses(menu)).toEqual(
-      Array(3).fill(expect.stringContaining('tabler-icon-ban')),
-    );
+    expect(glyphClasses(menu)).toEqual(Array(3).fill(expect.stringContaining('tabler-icon-ban')));
   });
 
   it.each([
@@ -97,13 +94,9 @@ describe('component: SeasonMenu', () => {
 
     const menu = await openMenu();
     expect(readMenuRows()).toEqual(['Unhide Season 3']);
-    expect(glyphClasses(menu)).toEqual([
-      expect.stringContaining('tabler-icon-eye'),
-    ]);
+    expect(glyphClasses(menu)).toEqual([expect.stringContaining('tabler-icon-eye')]);
 
-    await userEvent.click(
-      screen.getByRole('menuitem', { name: 'Unhide Season 3' }),
-    );
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Unhide Season 3' }));
 
     expect(onunhide).toHaveBeenCalledExactlyOnceWith([SEASON_THREE]);
     expect(onhide).not.toHaveBeenCalled();
@@ -127,15 +120,11 @@ describe('component: SeasonMenu', () => {
     ['while a hide is saving', { isUpdating: true }, true],
     ["until the season's ids load", { hides: undefined }, true],
     ['once it takes presses', {}, false],
-  ])(
-    'should mark its trigger dimmed only while inert, %s',
-    (_, props, isDimmed) => {
-      renderMenu(props);
+  ])('should mark its trigger dimmed only while inert, %s', (_, props, isDimmed) => {
+    renderMenu(props);
 
-      expect(
-        screen.getByRole('button', { name: 'Season 3 actions' }).classList
-          .contains('is-inert'),
-      ).toBe(isDimmed);
-    },
-  );
+    expect(
+      screen.getByRole('button', { name: 'Season 3 actions' }).classList.contains('is-inert'),
+    ).toBe(isDimmed);
+  });
 });

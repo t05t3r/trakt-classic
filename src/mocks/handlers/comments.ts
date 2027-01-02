@@ -13,19 +13,13 @@ import { noContent } from '#mocks/noContent.ts';
 const [WRITTEN] = EpisodeSiloCommentReplyResponseMock;
 
 export const comments = [
-  http.get(
-    SILO_EPISODE_COMMENT_REPLIES_URL,
-    () => {
-      return HttpResponse.json(EpisodeSiloCommentReplyResponseMock);
-    },
-  ),
+  http.get(SILO_EPISODE_COMMENT_REPLIES_URL, () => {
+    return HttpResponse.json(EpisodeSiloCommentReplyResponseMock);
+  }),
   http.post(COMMENT_REACTION_URL, noContent),
   http.delete(COMMENT_REACTION_URL, noContent),
   http.post(COMMENTS_URL, () => HttpResponse.json(WRITTEN, { status: 201 })),
-  http.post(
-    COMMENT_REPLIES_URL,
-    () => HttpResponse.json(WRITTEN, { status: 201 }),
-  ),
+  http.post(COMMENT_REPLIES_URL, () => HttpResponse.json(WRITTEN, { status: 201 })),
   http.put(COMMENT_URL, () => HttpResponse.json(WRITTEN)),
   http.delete(COMMENT_URL, noContent),
   http.post(COMMENT_REPORT_URL, () => new HttpResponse(null, { status: 201 })),

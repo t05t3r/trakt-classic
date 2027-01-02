@@ -48,9 +48,7 @@ function readSummary(list: ListSummaryRef) {
 }
 
 function observeSummary(list: ListSummaryRef) {
-  return observeInvalidation(() =>
-    createTestBedQuery(listSummaryQuery({ list }))
-  );
+  return observeInvalidation(() => createTestBedQuery(listSummaryQuery({ list })));
 }
 
 describe('listSummaryQuery', () => {
@@ -69,9 +67,7 @@ describe('listSummaryQuery', () => {
       });
 
       expect(requests).toEqual([`GET ${path}`]);
-      expect(searches.map((search) => search.get('extended'))).toEqual([
-        'images',
-      ]);
+      expect(searches.map((search) => search.get('extended'))).toEqual(['images']);
     });
 
     it('should read a missing list as null', async () => {
@@ -93,10 +89,7 @@ describe('listSummaryQuery', () => {
     );
 
     it("should ask for the collaborations with their images, after the List's own summary", async () => {
-      const searches = recordSearches(
-        COLLABORATIONS_URL,
-        CollaborationListsResponseMock,
-      );
+      const searches = recordSearches(COLLABORATIONS_URL, CollaborationListsResponseMock);
 
       const requests = await captureRequests(() => readSummary(SHARED_LIST), {
         pathIncludes: '/lists/',
@@ -106,9 +99,7 @@ describe('listSummaryQuery', () => {
         `GET /users/${SHARED_LIST.user}/lists/${SHARED_LIST.slug}/`,
         'GET /users/me/lists/collaborations',
       ]);
-      expect(searches.map((search) => search.get('extended'))).toEqual([
-        'images',
-      ]);
+      expect(searches.map((search) => search.get('extended'))).toEqual(['images']);
     });
 
     it('should read the List of that slug over one of that numeric id', async () => {
@@ -122,8 +113,10 @@ describe('listSummaryQuery', () => {
       };
       recordSearches(COLLABORATIONS_URL, [byId, bySlug]);
 
-      expect(await readSummary({ ...SHARED_LIST, slug: '1984' }))
-        .toMatchObject({ id: 451, slug: '1984' });
+      expect(await readSummary({ ...SHARED_LIST, slug: '1984' })).toMatchObject({
+        id: 451,
+        slug: '1984',
+      });
     });
 
     describe.each([
@@ -156,7 +149,7 @@ describe('listSummaryQuery', () => {
       failOnce(COLLABORATIONS_URL, rateLimited());
 
       const result = await readFetchedResult(() =>
-        createTestBedQuery(listSummaryQuery({ list: SHARED_LIST }))
+        createTestBedQuery(listSummaryQuery({ list: SHARED_LIST })),
       );
 
       expect(result).toMatchObject({
@@ -170,10 +163,9 @@ describe('listSummaryQuery', () => {
     const { url, path } = OFFICIAL_LIST_CASE.summaryRead;
     server.use(http.get(url, noContent));
 
-    const requests = await captureRequests(
-      () => readSummary(OFFICIAL_LIST_CASE.list),
-      { pathIncludes: '/lists/' },
-    );
+    const requests = await captureRequests(() => readSummary(OFFICIAL_LIST_CASE.list), {
+      pathIncludes: '/lists/',
+    });
 
     expect(requests).toEqual([`GET ${path}`]);
   });

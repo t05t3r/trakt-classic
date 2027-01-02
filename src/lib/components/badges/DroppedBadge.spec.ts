@@ -19,17 +19,14 @@ describe('component: DroppedBadge', () => {
 
     await userEvent.hover(badge);
 
-    await waitFor(() =>
-      expect(badge).toHaveAccessibleDescription('Dropped on 4 Mar 2026 21:05')
-    );
+    await waitFor(() => expect(badge).toHaveAccessibleDescription('Dropped on 4 Mar 2026 21:05'));
   });
 
   // The smaller glyph is CSS keyed on this attribute.
   it('should mark its size when asked for the small one', () => {
     render(DroppedBadge, { props: { droppedAt: new Date(), size: 'sm' } });
 
-    expect(document.querySelector('.trakt-dropped-badge'))
-      .toHaveAttribute('data-size', 'sm');
+    expect(document.querySelector('.trakt-dropped-badge')).toHaveAttribute('data-size', 'sm');
   });
 
   it('should add no tab stop', async () => {

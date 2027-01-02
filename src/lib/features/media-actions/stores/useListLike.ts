@@ -13,7 +13,12 @@ export type ListLikeStoreProps = {
 };
 
 export function useListLike({ id, likeCount }: ListLikeStoreProps) {
-  const { value: isLiked, isUpdating, isReadFailed, press } = useOwnMark({
+  const {
+    value: isLiked,
+    isUpdating,
+    isReadFailed,
+    press,
+  } = useOwnMark({
     key: { action: 'like', targetKey: `${id}` },
     query: currentUserLikedListsQuery(),
     invalidation: InvalidateAction.List.Like,
@@ -21,9 +26,7 @@ export function useListLike({ id, likeCount }: ListLikeStoreProps) {
     fromOverride: (value) => value === true,
   });
 
-  const pressLike = (
-    { value, by, task }: { value: boolean; by: 1 | -1; task: WriteTask },
-  ) =>
+  const pressLike = ({ value, by, task }: { value: boolean; by: 1 | -1; task: WriteTask }) =>
     press(async () => {
       const read = await firstValueFrom(likeCount);
       return {

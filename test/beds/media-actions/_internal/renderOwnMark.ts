@@ -11,9 +11,11 @@ type OwnMarkStoreParams<S, R> = {
 };
 
 // Resolves once the read of the viewer's marks has settled, known or failed; `read` moves the counts.
-export async function renderOwnMark<S extends object, R>(
-  { store, mark, first }: OwnMarkStoreParams<S, R>,
-) {
+export async function renderOwnMark<S extends object, R>({
+  store,
+  mark,
+  first,
+}: OwnMarkStoreParams<S, R>) {
   const read = new BehaviorSubject(first);
   const rendered = await renderStore(() => ({
     ...store(read),

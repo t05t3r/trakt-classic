@@ -47,13 +47,11 @@ describe('toEpisodeHead', () => {
   });
 
   it('should tag no regular episode', () => {
-    expect(headOf({ type: 'standard' }).hero.tag)
-      .toBeUndefined();
+    expect(headOf({ type: 'standard' }).hero.tag).toBeUndefined();
   });
 
   it('should title the document with no quotes for an untitled episode', () => {
-    expect(headOf({ title: '' }).pageTitle)
-      .toBe('Silo 1x01');
+    expect(headOf({ title: '' }).pageTitle).toBe('Silo 1x01');
   });
 
   it("should be the show's full fanart when the screenshot is a Placeholder", () => {

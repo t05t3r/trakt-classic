@@ -11,16 +11,8 @@
   import type { ReactionGroupProps } from './ReactionGroupProps.ts';
   import ReactionPanel from './ReactionPanel.svelte';
 
-  const {
-    reactions,
-    parts,
-    own,
-    isInert,
-    busyPart,
-    row,
-    onpress,
-    onpick,
-  }: ReactionGroupProps = $props();
+  const { reactions, parts, own, isInert, busyPart, row, onpress, onpick }: ReactionGroupProps =
+    $props();
 
   let group = $state<HTMLElement>();
 
@@ -76,9 +68,11 @@
           <button
             type="button"
             class={['reaction-row', { 'is-none': reaction.count === 0 }]}
-            aria-label={reaction.type === own
-              ? m.button_label_reaction_count_own(nameOf(reaction))
-              : m.button_label_reaction_count(nameOf(reaction))}
+            aria-label={
+              reaction.type === own
+                ? m.button_label_reaction_count_own(nameOf(reaction))
+                : m.button_label_reaction_count(nameOf(reaction))
+            }
             aria-pressed={reaction.type === own}
             onclick={() => pick(reaction.type)}
           >

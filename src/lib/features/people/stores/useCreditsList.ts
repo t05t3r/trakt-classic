@@ -1,30 +1,15 @@
 import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
-import {
-  type UserDropped,
-  useUser,
-} from '#lib/features/auth/stores/useUser.ts';
-import {
-  type EyeReading,
-  useEyeJudge,
-} from '#lib/features/filters/stores/useEyeJudge.ts';
-import {
-  toWatchedCards,
-  type WatchedCard,
-} from '#lib/features/filters/toWatchedCards.ts';
+import { type UserDropped, useUser } from '#lib/features/auth/stores/useUser.ts';
+import { type EyeReading, useEyeJudge } from '#lib/features/filters/stores/useEyeJudge.ts';
+import { toWatchedCards, type WatchedCard } from '#lib/features/filters/toWatchedCards.ts';
 import { countWatched } from '#lib/features/media-actions/countWatched.ts';
 import {
   type FavoritedInput,
   toFavoritedInput,
 } from '#lib/features/media-card/toFavoritedInput.ts';
-import {
-  type MediaCard,
-  toMediaCard,
-} from '#lib/features/media-card/toMediaCard.ts';
+import { type MediaCard, toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
 import type { WatchedCount } from '#lib/models/WatchedCount.ts';
 import type { MediaType } from '#lib/requests/models/MediaType.ts';
@@ -39,9 +24,7 @@ import { sortCredits } from '../sortCredits.ts';
 import type { CreditBook } from '../toCreditBook.ts';
 import type { PersonParams } from './usePersonParams.ts';
 
-type CardedCredit =
-  & PersonCredit
-  & Readonly<{ card: MediaCard<FavoritedInput['type']> }>;
+type CardedCredit = PersonCredit & Readonly<{ card: MediaCard<FavoritedInput['type']> }>;
 
 export type CreditRow = Readonly<WatchedCard<CardedCredit>>;
 
@@ -73,17 +56,15 @@ function toSortedStatus(
 ): SortedStatus {
   if (credits.kind !== 'ready') return credits;
 
-  const picked = credits.data.departments.find(({ value }) =>
-    value === department
-  );
+  const picked = credits.data.departments.find(({ value }) => value === department);
   // The picks land a pass after the credits they pick from.
   if (!picked || period === undefined) return LOADING_STATUS;
 
-  const shown = picked.credits.filter(({ media }) =>
-    (type === null || media.type === type) &&
-    (period === NO_PERIOD ||
-      (media.year != null && toPeriodValue(media.year) === period)) &&
-    matchesTerm(media.title, term)
+  const shown = picked.credits.filter(
+    ({ media }) =>
+      (type === null || media.type === type) &&
+      (period === NO_PERIOD || (media.year != null && toPeriodValue(media.year) === period)) &&
+      matchesTerm(media.title, term),
   );
 
   return {
@@ -95,33 +76,33 @@ function toSortedStatus(
   };
 }
 
-function toReading(
-  [sorted, { judge }, history, dropped]: [
-    SortedStatus,
-    EyeReading<CardedCredit>,
-    NeverEmptyStatus<UserHistory>,
-    UserDropped | undefined,
-  ],
-): CreditsReading {
+function toReading([sorted, { judge }, history, dropped]: [
+  SortedStatus,
+  EyeReading<CardedCredit>,
+  NeverEmptyStatus<UserHistory>,
+  UserDropped | undefined,
+]): CreditsReading {
   const { status } = toWatchedCards({ status: sorted, judge, dropped });
   if (status.kind !== 'ready') return { status, share: undefined };
 
-  const share = history.kind === 'ready'
-    ? {
-      watched: countWatched({
-        targets: status.data.map(({ media }) => media),
-        history: history.data,
-      }),
-      total: status.data.length,
-    }
-    : undefined;
+  const share =
+    history.kind === 'ready'
+      ? {
+          watched: countWatched({
+            targets: status.data.map(({ media }) => media),
+            history: history.data,
+          }),
+          total: status.data.length,
+        }
+      : undefined;
 
   return { status, share };
 }
 
-export function useCreditsList(
-  { credits, params }: UseCreditsListParams,
-): Observable<CreditsReading> {
+export function useCreditsList({
+  credits,
+  params,
+}: UseCreditsListParams): Observable<CreditsReading> {
   const { historyStatus, dropped } = useUser();
   const { department, display, period, sort, terms, eye } = params;
 
@@ -140,7 +121,7 @@ export function useCreditsList(
         period: periodPick?.shown,
         sort: sortBy,
         term,
-      })
+      }),
     ),
   );
 

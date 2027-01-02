@@ -7,12 +7,8 @@ type Images = {
   poster?: string[];
 };
 
-export function mapToPoster(
-  images: Images | Nil,
-): MediaEntry['poster'] {
-  const posterCandidate = findDefined(
-    ...(images?.poster ?? []),
-  );
+export function mapToPoster(images: Images | Nil): MediaEntry['poster'] {
+  const posterCandidate = findDefined(...(images?.poster ?? []));
 
   return {
     url: mapToImage({

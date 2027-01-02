@@ -5,6 +5,6 @@ import { PersonSummarySchema } from '#lib/requests/models/PersonSummary.ts';
 export const searchPeopleQuery = defineSearchQuery({
   key: 'searchPeople',
   apiType: () => 'person',
-  mapHit: ({ person }) => person ? mapToPersonSummary(person) : undefined,
+  mapHit: ({ person }) => (person ? mapToPersonSummary(person) : undefined),
   entrySchema: PersonSummarySchema,
 });

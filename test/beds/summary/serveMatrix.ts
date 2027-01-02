@@ -7,10 +7,7 @@ import { http, HttpResponse } from 'msw';
 // Listed first, so it wins over the catch-all that fails every other Matrix request.
 export function serveMatrix(): void {
   server.use(
-    http.get(
-      MATRIX_SUMMARY_URL,
-      () => HttpResponse.json(MovieMatrixResponseMock),
-    ),
+    http.get(MATRIX_SUMMARY_URL, () => HttpResponse.json(MovieMatrixResponseMock)),
     http.get(`${MATRIX_SUMMARY_URL}/*`, notFound),
   );
 }

@@ -5,12 +5,12 @@ import { MovieMatrixMappedMock } from '#mocks/data/summary/movies/matrix/MovieMa
 export const OfficialListItemsMappedMock: ListItem[] = [
   ...ForeignListItemsMappedMock,
   {
-    'id': 1146014562,
-    'key': 'movie-1146014562',
-    'rank': 3,
-    'notes': null,
-    'listedAt': new Date('2024-12-27T21:34:14.000Z'),
-    'type': 'movie',
-    'entry': MovieMatrixMappedMock,
+    id: 1146014562,
+    key: 'movie-1146014562',
+    rank: 3,
+    notes: null,
+    listedAt: new Date('2024-12-27T21:34:14.000Z'),
+    type: 'movie',
+    entry: MovieMatrixMappedMock,
   },
 ];

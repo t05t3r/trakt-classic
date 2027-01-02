@@ -20,18 +20,12 @@
       onclick={() => (isExpanded = !isExpanded)}
     >
       {label}
-      <IconChevronDown
-        class="sidenav-nav-chevron trakt-icon-expander"
-        aria-hidden="true"
-      />
+      <IconChevronDown class="sidenav-nav-chevron trakt-icon-expander" aria-hidden="true" />
     </button>
   </h3>
   {#if isExpanded}
     {#each items as item, index (item.href)}
-      <div
-        class="sidenav-nav-row"
-        {@attach scrollActiveItemIntoView(() => item.selected && index)}
-      >
+      <div class="sidenav-nav-row" {@attach scrollActiveItemIntoView(() => item.selected && index)}>
         <a
           class="sidenav-nav-link"
           href={item.href}

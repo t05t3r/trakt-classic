@@ -5,9 +5,7 @@ import { DEVS } from '#mocks/data/media-actions/DEVS.ts';
 import { ShowDevsProgressMappedMock } from '#mocks/data/summary/shows/devs/mapped/ShowDevsProgressMappedMock.ts';
 import { ShowDevsSeasonEpisodesMappedMock } from '#mocks/data/summary/shows/devs/mapped/ShowDevsSeasonEpisodesMappedMock.ts';
 
-const DEVS_PROGRESS_SEASON = assertDefined(
-  ShowDevsProgressMappedMock.seasons.at(0),
-);
+const DEVS_PROGRESS_SEASON = assertDefined(ShowDevsProgressMappedMock.seasons.at(0));
 
 // Unrated; its show's watched history holds ten plays of its eight aired episodes.
 export const DEVS_SEASON_ACTIONS_TARGET = {

@@ -3,10 +3,7 @@ import { follows } from '#test/beds/dom/follows.ts';
 import { within } from '@testing-library/svelte';
 import { expect } from 'vitest';
 
-export function expectTagAfterBreadcrumb(
-  breadcrumb: HTMLElement,
-  text: string,
-): HTMLElement {
+export function expectTagAfterBreadcrumb(breadcrumb: HTMLElement, text: string): HTMLElement {
   const bar = assertDefined(breadcrumb.closest<HTMLElement>('.hero-bar'));
   const tag = within(bar).getByText(text);
 

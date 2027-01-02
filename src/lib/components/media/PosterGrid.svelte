@@ -1,10 +1,7 @@
 <script lang="ts" generics="T">
   import { FANART_COLUMNS } from './FANART_COLUMNS.ts';
   import { FRAME_COLUMNS } from './FRAME_COLUMNS.ts';
-  import type {
-    PosterGridColumns,
-    PosterGridProps,
-  } from './PosterGridProps.ts';
+  import type { PosterGridColumns, PosterGridProps } from './PosterGridProps.ts';
 
   const {
     items,
@@ -26,14 +23,11 @@
     return variant === 'frame' ? FRAME_COLUMNS : FANART_COLUMNS;
   });
   const phoneDivider = $derived(
-    variant === 'frame' || presetColumns
-      ? 'none'
-      : (phoneDividerProp ?? 'default'),
+    variant === 'frame' || presetColumns ? 'none' : (phoneDividerProp ?? 'default'),
   );
   const columns = $derived(presetColumns ?? columnsProp);
 
-  const isPastTabletLimit = (index: number) =>
-    tabletLimit != null && index >= tabletLimit;
+  const isPastTabletLimit = (index: number) => tabletLimit != null && index >= tabletLimit;
 
   const isHero = (index: number) => hasHeroPair === true && index < 2;
 </script>
@@ -64,7 +58,8 @@
     >
       {@render item(entry, art)}
     </li>
-  {/each}{#if trailing}
+  {/each}
+  {#if trailing}
     <li class="poster-grid-trailing">{@render trailing()}</li>
   {/if}
 </ul>
@@ -73,10 +68,7 @@
   @use '#style/scss/mixins/index.scss' as *;
 
   .trakt-poster-grid {
-    --poster-grid-columns: var(
-      --poster-grid-columns-desktop,
-      var(--poster-columns-desktop)
-    );
+    --poster-grid-columns: var(--poster-grid-columns-desktop, var(--poster-columns-desktop));
 
     // A hero pair doubles the tracks, so a hero can take half a row at any count.
     --poster-grid-tracks: var(--poster-grid-columns);
@@ -95,24 +87,15 @@
     }
 
     @include for-tablet-lg {
-      --poster-grid-columns: var(
-        --poster-grid-columns-tablet-lg,
-        var(--poster-columns-desktop)
-      );
+      --poster-grid-columns: var(--poster-grid-columns-tablet-lg, var(--poster-columns-desktop));
     }
 
     @include for-tablet-sm {
-      --poster-grid-columns: var(
-        --poster-grid-columns-tablet-sm,
-        var(--poster-columns-tablet)
-      );
+      --poster-grid-columns: var(--poster-grid-columns-tablet-sm, var(--poster-columns-tablet));
     }
 
     @include for-mobile {
-      --poster-grid-columns: var(
-        --poster-grid-columns-mobile,
-        var(--poster-columns-mobile)
-      );
+      --poster-grid-columns: var(--poster-grid-columns-mobile, var(--poster-columns-mobile));
     }
 
     .poster-grid-cell {
@@ -162,10 +145,8 @@
 
       .poster-grid-cell,
       .poster-grid-trailing {
-        border-block-end: var(--border-thickness-xxs) solid
-          var(--color-border-subtle);
-        border-inline-end: var(--border-thickness-xxs) solid
-          var(--color-border-subtle);
+        border-block-end: var(--border-thickness-xxs) solid var(--color-border-subtle);
+        border-inline-end: var(--border-thickness-xxs) solid var(--color-border-subtle);
       }
 
       .poster-grid-cell {

@@ -1,9 +1,6 @@
 <script lang="ts">
   import Toast from '#lib/components/feedback/Toast.svelte';
-  import {
-    type ToastEntry,
-    useToasts,
-  } from '#lib/features/action-toast/stores/useToasts.ts';
+  import { type ToastEntry, useToasts } from '#lib/features/action-toast/stores/useToasts.ts';
   import { holdFallbackFocus } from '#lib/utils/focus/holdFallbackFocus.ts';
   import { onDestroy, tick } from 'svelte';
 
@@ -14,15 +11,13 @@
   let priorFocus: HTMLElement | undefined;
 
   // Each strip's only button is its dismiss button.
-  const dismissButtons = () =>
-    Array.from(region?.querySelectorAll('button') ?? []);
+  const dismissButtons = () => Array.from(region?.querySelectorAll('button') ?? []);
 
   const recordPriorFocus = ({ relatedTarget }: FocusEvent) => {
     if (relatedTarget instanceof Node && region?.contains(relatedTarget)) return;
 
     // Body holds focus only when nothing else does, so it is no element to return to.
-    const isElement =
-      relatedTarget instanceof HTMLElement && relatedTarget !== document.body;
+    const isElement = relatedTarget instanceof HTMLElement && relatedTarget !== document.body;
     priorFocus = isElement ? relatedTarget : undefined;
   };
 
@@ -67,11 +62,7 @@
   aria-atomic="false"
 >
   {#each entries as toast (toast.id)}
-    <Toast
-      message={toast.message}
-      tone={toast.tone}
-      onDismiss={() => dismiss(toast.id)}
-    />
+    <Toast message={toast.message} tone={toast.tone} onDismiss={() => dismiss(toast.id)} />
   {/each}
 </div>
 

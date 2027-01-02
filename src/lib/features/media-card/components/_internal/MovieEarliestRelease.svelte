@@ -20,6 +20,4 @@
 </script>
 
 <!-- A failed or pending read leaves no data, so the movie's own date stands. -->
-{@render children(
-  toEarliestReleaseDate({ earliestRelease: $releases.data, released }),
-)}
+{@render children(toEarliestReleaseDate({ earliestRelease: $releases.data, released }))}

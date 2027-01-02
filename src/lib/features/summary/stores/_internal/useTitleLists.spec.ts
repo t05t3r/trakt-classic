@@ -35,13 +35,11 @@ const useHereticLists = () => useTitleLists(valueObservable(HERETIC_ADDRESS));
 const useCount = () => useHereticLists().listsCount;
 
 async function renderListsStatus() {
-  const { status, waitForQueriesIdle, waitForLateRequests } = await renderStore(
-    () => ({
-      status: useHereticLists().listsStatus,
-      waitForQueriesIdle: useWaitForQueriesIdle(),
-      waitForLateRequests: useWaitForLateRequests(),
-    }),
-  );
+  const { status, waitForQueriesIdle, waitForLateRequests } = await renderStore(() => ({
+    status: useHereticLists().listsStatus,
+    waitForQueriesIdle: useWaitForQueriesIdle(),
+    waitForLateRequests: useWaitForLateRequests(),
+  }));
 
   return {
     status,
@@ -95,9 +93,7 @@ describe('useTitleLists: status', () => {
       await waitForLateRequests();
     });
 
-    expect(requests).toEqual([
-      toRequestLabel('GET', HERETIC_PERSONAL_LISTS_URL),
-    ]);
+    expect(requests).toEqual([toRequestLabel('GET', HERETIC_PERSONAL_LISTS_URL)]);
   });
 
   it('should retry each read that failed', async () => {
@@ -129,10 +125,7 @@ describe('useTitleLists: status', () => {
     const failed = await nextOf(status, 'error');
 
     server.use(
-      http.get(
-        HERETIC_PERSONAL_LISTS_URL,
-        () => HttpResponse.json(HereticListsResponseMock),
-      ),
+      http.get(HERETIC_PERSONAL_LISTS_URL, () => HttpResponse.json(HereticListsResponseMock)),
     );
     failed.retry();
     const ready = await nextOf(status, 'ready');
@@ -251,17 +244,23 @@ describe('useTitleLists: count', () => {
   it("should send the read the All page's first page sends, so the two share it", async () => {
     openAt(movieListsPath('all'));
 
-    const requests = await captureRequests(async () => {
-      const { count, reading, waitForQueriesIdle } = await renderStore(() => ({
-        count: useCount(),
-        reading: useMediaListsPage(() => HERETIC_ADDRESS)
-          .read({ type: 'all', sort: 'popular', page: 1 }),
-        waitForQueriesIdle: useWaitForQueriesIdle(),
-      }));
-      collectStates(count);
-      collectStates(reading);
-      await waitForQueriesIdle();
-    }, { pathIncludes: '/lists/' });
+    const requests = await captureRequests(
+      async () => {
+        const { count, reading, waitForQueriesIdle } = await renderStore(() => ({
+          count: useCount(),
+          reading: useMediaListsPage(() => HERETIC_ADDRESS).read({
+            type: 'all',
+            sort: 'popular',
+            page: 1,
+          }),
+          waitForQueriesIdle: useWaitForQueriesIdle(),
+        }));
+        collectStates(count);
+        collectStates(reading);
+        await waitForQueriesIdle();
+      },
+      { pathIncludes: '/lists/' },
+    );
 
     expect(requests).toEqual([toRequestLabel('GET', HERETIC_ALL_LISTS_URL)]);
   });

@@ -4,11 +4,7 @@
   import SeasonHover from './SeasonHover.svelte';
   import type { SeasonRegionsProps } from './SeasonRegionsProps.ts';
 
-  let {
-    seasons,
-    nextEpisode,
-    highlight = $bindable(),
-  }: SeasonRegionsProps = $props();
+  let { seasons, nextEpisode, highlight = $bindable() }: SeasonRegionsProps = $props();
 
   // A season with no aired episode takes no room on the bar.
   const regions = $derived(

@@ -3,12 +3,9 @@ import { matchParam } from '#test/beds/url/matchParam.ts';
 import { params } from './params.ts';
 
 describe('param: date', () => {
-  it.each(['2026-07-14', '2024-02-29', '1999-12-31'])(
-    'should accept the date %s',
-    (param) => {
-      expect(matchParam(params.date, param)).toBe(true);
-    },
-  );
+  it.each(['2026-07-14', '2024-02-29', '1999-12-31'])('should accept the date %s', (param) => {
+    expect(matchParam(params.date, param)).toBe(true);
+  });
 
   it.each([
     '',

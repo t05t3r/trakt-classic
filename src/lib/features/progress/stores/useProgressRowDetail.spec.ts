@@ -47,12 +47,13 @@ const HIDING_ROW: WatchedShowProgress = {
   lastWatchedAt: new Date('2025-01-02T10:00:00Z'),
 };
 
-const siloRow = (
-  { row = SILO_WATCHED_PROGRESS, isInView$ = valueObservable(true) }: {
-    row?: WatchedShowProgress;
-    isInView$?: Observable<boolean>;
-  } = {},
-) => useProgressRowDetail({ row$: valueObservable(row), isInView$ });
+const siloRow = ({
+  row = SILO_WATCHED_PROGRESS,
+  isInView$ = valueObservable(true),
+}: {
+  row?: WatchedShowProgress;
+  isInView$?: Observable<boolean>;
+} = {}) => useProgressRowDetail({ row$: valueObservable(row), isInView$ });
 
 // Another read of the show, such as its seasons box's, caches the progress the row only looks up.
 async function readWithProgressCached(row: WatchedShowProgress) {
@@ -60,7 +61,7 @@ async function readWithProgressCached(row: WatchedShowProgress) {
     combineLatest([
       createTestBedQuery(showProgressQuery({ slug: ShowSiloMappedMock.slug })),
       siloRow({ row }),
-    ]).pipe(map(([, draw]) => draw))
+    ]).pipe(map(([, draw]) => draw)),
   );
   await waitForLateRequests();
 
@@ -72,14 +73,17 @@ describe('store: useProgressRowDetail', () => {
     it("should send no request and draw the row's own, out of view, though the show hides a season", async () => {
       serveSiloHidingSeasonTwo();
 
-      const requests = await captureRequests(async () => {
-        const { reads, waitForLateRequests } = await renderReads(() =>
-          siloRow({ isInView$: valueObservable(false) })
-        );
-        await waitForLateRequests();
+      const requests = await captureRequests(
+        async () => {
+          const { reads, waitForLateRequests } = await renderReads(() =>
+            siloRow({ isInView$: valueObservable(false) }),
+          );
+          await waitForLateRequests();
 
-        expect(reads.at(-1)).toEqual(OWN_DETAIL);
-      }, { pathIncludes: '/shows/silo' });
+          expect(reads.at(-1)).toEqual(OWN_DETAIL);
+        },
+        { pathIncludes: '/shows/silo' },
+      );
 
       expect(requests).toEqual([]);
     });
@@ -97,34 +101,34 @@ describe('store: useProgressRowDetail', () => {
     });
 
     it("should read no progress, in view, while the show hides no season, and draw the row's own while its progress is uncached", async () => {
-      const requests = await captureRequests(async () => {
-        const { reads, waitForLateRequests } = await renderReads(siloRow);
-        await waitForLateRequests();
+      const requests = await captureRequests(
+        async () => {
+          const { reads, waitForLateRequests } = await renderReads(siloRow);
+          await waitForLateRequests();
 
-        expect(reads.at(-1)).toEqual(OWN_DETAIL);
-      }, { pathIncludes: '/shows/silo/progress' });
+          expect(reads.at(-1)).toEqual(OWN_DETAIL);
+        },
+        { pathIncludes: '/shows/silo/progress' },
+      );
 
       expect(requests).toEqual([]);
     });
 
     it("should read the progress on a watch only while a hide's refetch of the hidden seasons list names the show", async () => {
-      const { draw, invalidate, waitForLateRequests } = await renderStore(
-        () => ({
-          draw: siloRow(),
-          waitForLateRequests: useWaitForLateRequests(),
-          ...useInvalidator(),
-        }),
-      );
+      const { draw, invalidate, waitForLateRequests } = await renderStore(() => ({
+        draw: siloRow(),
+        waitForLateRequests: useWaitForLateRequests(),
+        ...useInvalidator(),
+      }));
       collectDistinctStates(draw);
       const settle = async (action: InvalidateActionOptions) => {
         await invalidate(action);
         await waitForLateRequests();
       };
       const watchRequests = () =>
-        captureRequests(
-          () => settle(InvalidateAction.MarkAsWatched('episode')),
-          { pathIncludes: '/shows/silo' },
-        );
+        captureRequests(() => settle(InvalidateAction.MarkAsWatched('episode')), {
+          pathIncludes: '/shows/silo',
+        });
       await waitForLateRequests();
 
       const beforeHide = await watchRequests();
@@ -156,11 +160,9 @@ describe('store: useProgressRowDetail', () => {
           nextEpisode: null,
           lastWatchedAt: new Date('2024-12-27T19:40:26.000Z'),
           segments: Array.from({ length: 10 }, () => true),
-          regionSeasons: [
-            assertDefined(ShowSiloProgressMappedMock.seasons.at(0)),
-          ],
+          regionSeasons: [assertDefined(ShowSiloProgressMappedMock.seasons.at(0))],
           isNoneAired: false,
-        })
+        }),
       );
     });
 
@@ -171,7 +173,7 @@ describe('store: useProgressRowDetail', () => {
         seasons: [],
       });
       const { reads } = await renderReads(() =>
-        siloRow({ row: { ...HIDING_ROW, total: 0, completed: 0 } })
+        siloRow({ row: { ...HIDING_ROW, total: 0, completed: 0 } }),
       );
 
       expect(reads.at(0)?.isNoneAired).toBe(true);
@@ -204,13 +206,15 @@ describe('store: useProgressRowDetail', () => {
       serveSiloHidingSeasonTwo();
       serveSiloProgress(ShowSiloProgressResponseMock);
 
-      const requests = await captureRequests(async () => {
-        const { reads, waitForLateRequests } = await renderReads(siloRow);
-        await waitForLateRequests();
+      const requests = await captureRequests(
+        async () => {
+          const { reads, waitForLateRequests } = await renderReads(siloRow);
+          await waitForLateRequests();
 
-        expect(reads.at(-1)?.nextEpisode)
-          .toEqual(SILO_WATCHED_PROGRESS.nextEpisode);
-      }, { pathIncludes: '/shows/silo/progress' });
+          expect(reads.at(-1)?.nextEpisode).toEqual(SILO_WATCHED_PROGRESS.nextEpisode);
+        },
+        { pathIncludes: '/shows/silo/progress' },
+      );
 
       expect(requests).toEqual(['GET /shows/silo/progress/watched']);
     });

@@ -38,22 +38,19 @@ describe('section: OptionsRow', () => {
   beforeEach(() => setLayout('desktop'));
 
   describe('its fold', () => {
-    it.each(
-      [
-        { foldAt: 'mobile', layout: 'mobile', isFolded: true },
-        { foldAt: 'mobile', layout: 'tablet', isFolded: false },
-        { foldAt: 'tabletSmallAndBelow', layout: 'tablet', isFolded: true },
-        { foldAt: 'tabletSmallAndBelow', layout: 'desktop', isFolded: false },
-      ] as const,
-    )(
+    it.each([
+      { foldAt: 'mobile', layout: 'mobile', isFolded: true },
+      { foldAt: 'mobile', layout: 'tablet', isFolded: false },
+      { foldAt: 'tabletSmallAndBelow', layout: 'tablet', isFolded: true },
+      { foldAt: 'tabletSmallAndBelow', layout: 'desktop', isFolded: false },
+    ] as const)(
       'should read folded $isFolded at $layout when it folds at $foldAt',
       ({ foldAt, layout, isFolded }) => {
         setLayout(layout);
         const row = renderRow({ foldAt });
 
         expect(row.classList.contains('is-folded')).toBe(isFolded);
-        expect(button('Options').classList.contains('is-folded'))
-          .toBe(isFolded);
+        expect(button('Options').classList.contains('is-folded')).toBe(isFolded);
         expect(isPinnedInPanel()).toBe(!isFolded);
       },
     );

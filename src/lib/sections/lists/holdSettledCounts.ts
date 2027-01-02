@@ -8,9 +8,8 @@ import {
 } from '#lib/sections/lists/holdPagedCounts.ts';
 import type { LiveReading } from '#lib/sections/lists/LiveReading.ts';
 
-export type HeldCounts<V, R> =
-  & Pick<LiveReading<V, R>, 'live'>
-  & Readonly<{
+export type HeldCounts<V, R> = Pick<LiveReading<V, R>, 'live'> &
+  Readonly<{
     // The counts of the last settled reading that was no error, which the next call holds.
     saved: CountedValues<V> | undefined;
     counts: PagedCounts;

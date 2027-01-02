@@ -10,9 +10,7 @@ type RankedReactionsParams = {
 };
 
 // Ranked by the read's counts, so a press moves no kind; equal ones keep the read's order.
-export function toRankedReactions(
-  { read, shown }: RankedReactionsParams,
-): Reactions {
+export function toRankedReactions({ read, shown }: RankedReactionsParams): Reactions {
   const counts = new Map(read.map(({ type, count }) => [type, count]));
   const rankOf = ({ type }: Reactions[number]) => counts.get(type) ?? 0;
 

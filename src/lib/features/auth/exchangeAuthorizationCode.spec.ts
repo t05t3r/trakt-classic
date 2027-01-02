@@ -8,12 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { exchangeAuthorizationCode } from './exchangeAuthorizationCode.ts';
 
 function answerTokenWith(status: number) {
-  server.use(
-    http.post(
-      OAUTH_TOKEN_URL,
-      () => HttpResponse.json({ error: 'refused' }, { status }),
-    ),
-  );
+  server.use(http.post(OAUTH_TOKEN_URL, () => HttpResponse.json({ error: 'refused' }, { status })));
 }
 
 function exchange() {
@@ -38,10 +33,7 @@ describe('exchangeAuthorizationCode', () => {
 
   it('should report a failure when the token response is malformed', async () => {
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ access_token: 'access-token' }),
-      ),
+      http.post(OAUTH_TOKEN_URL, () => HttpResponse.json({ access_token: 'access-token' })),
     );
 
     expect(await exchange()).toEqual({ kind: 'failed' });

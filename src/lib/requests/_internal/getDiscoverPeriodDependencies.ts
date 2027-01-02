@@ -3,8 +3,8 @@ import type { DiscoverListParams } from '#lib/requests/_internal/defineDiscoverL
 import type { DiscoverPeriodParams } from '#lib/requests/models/DiscoverPeriod.ts';
 
 // Its annotated parameter is what gives a period list's query its params type.
-export function getDiscoverPeriodDependencies(
-  { period }: DiscoverListParams & DiscoverPeriodParams,
-): Dependency[] {
+export function getDiscoverPeriodDependencies({
+  period,
+}: DiscoverListParams & DiscoverPeriodParams): Dependency[] {
   return [period];
 }

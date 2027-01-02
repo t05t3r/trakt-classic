@@ -5,9 +5,7 @@ type CastGroupMock = Pick<PeopleGroup, 'value' | 'label'> & {
   members: ReadonlyArray<CastMember>;
 };
 
-export const castGroup = (
-  { value, label, members }: CastGroupMock,
-): PeopleGroup => ({
+export const castGroup = ({ value, label, members }: CastGroupMock): PeopleGroup => ({
   kind: 'cast',
   value,
   label,

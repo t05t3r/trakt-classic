@@ -35,17 +35,12 @@ describe('util: createRichTextEditor', () => {
   it.each([
     ['capitals', '[SPOILER]x[/SPOILER]'],
     ['mixed case', '[Spoiler]x[/sPOILER]'],
-  ])(
-    'should read a spoiler tag in %s, and send it in lower case',
-    (_name, tagged) => {
-      const sent = roundTrip(`he is ${tagged}`);
+  ])('should read a spoiler tag in %s, and send it in lower case', (_name, tagged) => {
+    const sent = roundTrip(`he is ${tagged}`);
 
-      expect(editor.getHTML()).toBe(
-        '<p>he is <span data-spoiler="">x</span></p>',
-      );
-      expect(sent).toBe('he is [spoiler]x[/spoiler]');
-    },
-  );
+    expect(editor.getHTML()).toBe('<p>he is <span data-spoiler="">x</span></p>');
+    expect(sent).toBe('he is [spoiler]x[/spoiler]');
+  });
 
   it('should keep single line breaks', () => {
     const result = roundTrip('one\ntwo');
@@ -96,9 +91,7 @@ describe('util: createRichTextEditor', () => {
     // Types words over others.
     const correct = (words: string, others: string) => {
       const from = 1 + editor.state.doc.textContent.indexOf(words);
-      editor.view.dispatch(
-        editor.state.tr.insertText(others, from, from + words.length),
-      );
+      editor.view.dispatch(editor.state.tr.insertText(others, from, from + words.length));
     };
 
     it.each([
@@ -106,10 +99,7 @@ describe('util: createRichTextEditor', () => {
       ['www.exmaple.com/a', 'www.example.com/a'],
       ['<http://exmaple.com/a>', 'http://example.com/a'],
       ['[http://exmaple.com/a](http://exmaple.com/a)', 'http://example.com/a'],
-      [
-        '[http://exmaple.com/a\\_b](http://exmaple.com/a_b)',
-        'http://example.com/a_b',
-      ],
+      ['[http://exmaple.com/a\\_b](http://exmaple.com/a_b)', 'http://example.com/a_b'],
       ['[www.exmaple.com/a](http://www.exmaple.com/a)', 'www.example.com/a'],
     ])('should lead where it reads once %s is corrected', (typed, sent) => {
       setMarkdown(editor, `See ${typed} now`);
@@ -119,23 +109,14 @@ describe('util: createRichTextEditor', () => {
     });
 
     it('should lead where it reads once a pasted one is cut', () => {
-      editor.view.pasteText(
-        'https://example.com/a?utm=b',
-        new Event('paste') as ClipboardEvent,
-      );
+      editor.view.pasteText('https://example.com/a?utm=b', new Event('paste') as ClipboardEvent);
       correct('?utm=b', '');
 
-      expect(toSentMarkdown(editor.getMarkdown())).toBe(
-        'https://example.com/a',
-      );
+      expect(toSentMarkdown(editor.getMarkdown())).toBe('https://example.com/a');
     });
 
     it.each([
-      [
-        'a named link',
-        '[the exmaple list](https://a.b/c)',
-        '[the example list](https://a.b/c)',
-      ],
+      ['a named link', '[the exmaple list](https://a.b/c)', '[the example list](https://a.b/c)'],
       [
         'one with a title',
         '[http://exmaple.com](http://exmaple.com "t")',

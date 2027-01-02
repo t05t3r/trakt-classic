@@ -1,9 +1,7 @@
 import type { RowReveal } from './RowReveal.ts';
 
 // One navigator for several grids that share a row count.
-export function combineReveals(
-  reveals: ReadonlyArray<RowReveal | Nil>,
-): RowReveal | undefined {
+export function combineReveals(reveals: ReadonlyArray<RowReveal | Nil>): RowReveal | undefined {
   const reported = reveals.filter((reveal) => reveal != null);
   if (reported.length === 0) return undefined;
 

@@ -13,9 +13,8 @@ import {
 } from '#lib/features/progress/stores/_internal/useProgressRows.ts';
 import { combineLatest, map, type Observable } from 'rxjs';
 
-export type ProgressItemsValues =
-  & ProgressRowsValues
-  & Readonly<{ page: number; hidden: EyeStates }>;
+export type ProgressItemsValues = ProgressRowsValues &
+  Readonly<{ page: number; hidden: EyeStates }>;
 
 type UseProgressItemsParams = {
   values: ProgressItemsValues;
@@ -23,19 +22,18 @@ type UseProgressItemsParams = {
   replacePage: (page: number) => void;
 };
 
-export function useProgressItems(
-  { values: { page, hidden, ...values }, states, replacePage }:
-    UseProgressItemsParams,
-): Observable<ProgressReading> {
+export function useProgressItems({
+  values: { page, hidden, ...values },
+  states,
+  replacePage,
+}: UseProgressItemsParams): Observable<ProgressReading> {
   // The rows are narrowed and sorted before the eye joins, so a fade toggle does neither again.
   const reading = combineLatest([
     useProgressRows(values),
     useEyeJudge<CardedProgressEntry>(withHeldHide({ states, hidden }), {
       progressOf: ({ entry }) => entry,
     }),
-  ]).pipe(
-    map(([status, { judge }]) => toProgressReading({ status, judge, page })),
-  );
+  ]).pipe(map(([status, { judge }]) => toProgressReading({ status, judge, page })));
 
   return withPageClamp({ reading, replacePage });
 }

@@ -15,10 +15,8 @@ describe('currentUserWatchlistQuery', () => {
 
     await readFetchedEntries(currentUserWatchlistQuery());
 
-    expect(searches.map((search) => search.get('limit')))
-      .toEqual([String(MAX_PAGE_LIMIT)]);
-    expect(searches.map((search) => search.has('extended')))
-      .toEqual([false]);
+    expect(searches.map((search) => search.get('limit'))).toEqual([String(MAX_PAGE_LIMIT)]);
+    expect(searches.map((search) => search.has('extended'))).toEqual([false]);
   });
 
   it('should map each item to its own type, trakt id and listed date', async () => {
@@ -29,7 +27,7 @@ describe('currentUserWatchlistQuery', () => {
 
   it.each(WATCHLIST_REFETCH_ACTIONS)('should refetch on %s', async (action) => {
     const invalidate = await observeInvalidation(() =>
-      createTestBedInfiniteQuery(currentUserWatchlistQuery())
+      createTestBedInfiniteQuery(currentUserWatchlistQuery()),
     );
 
     const requests = await invalidate(action);
@@ -38,7 +36,8 @@ describe('currentUserWatchlistQuery', () => {
   });
 
   it('should cache each start page apart', () => {
-    expect(currentUserWatchlistQuery({ page: 2 }).queryKey)
-      .not.toEqual(currentUserWatchlistQuery({ page: 1 }).queryKey);
+    expect(currentUserWatchlistQuery({ page: 2 }).queryKey).not.toEqual(
+      currentUserWatchlistQuery({ page: 1 }).queryKey,
+    );
   });
 });

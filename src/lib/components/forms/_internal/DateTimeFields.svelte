@@ -26,18 +26,6 @@
   };
 </script>
 
-<DateForm
-  dismissLabel={m.button_text_cancel()}
-  onDismiss={onCancel}
-  onSubmit={submit}
-  noValidate
->
-  <DateField
-    {label}
-    type="datetime-local"
-    min={MIN_TIME}
-    {max}
-    required
-    bind:value
-  />
+<DateForm dismissLabel={m.button_text_cancel()} onDismiss={onCancel} onSubmit={submit} noValidate>
+  <DateField {label} type="datetime-local" min={MIN_TIME} {max} required bind:value />
 </DateForm>

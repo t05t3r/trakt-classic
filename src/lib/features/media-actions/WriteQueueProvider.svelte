@@ -4,12 +4,9 @@
   import { onDestroy, type Snippet } from 'svelte';
   import { createWriteQueueContext } from './_internal/createWriteQueueContext.ts';
 
-  const { children, gapMs }: { children: Snippet; gapMs?: number } =
-    $props();
+  const { children, gapMs }: { children: Snippet; gapMs?: number } = $props();
 
-  const queue = iffy(() =>
-    createWriteQueueContext({ sessionExpired$: sessionExpired, gapMs })
-  );
+  const queue = iffy(() => createWriteQueueContext({ sessionExpired$: sessionExpired, gapMs }));
 
   onDestroy(() => queue.dispose());
 </script>

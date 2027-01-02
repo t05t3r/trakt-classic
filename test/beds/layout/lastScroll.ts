@@ -8,9 +8,7 @@ type LastScrollParams = {
 };
 
 // Whether the last scroll moved the item's own row, and left the item whole in view.
-export function lastScroll(
-  { scrollTo, item, itemWidth, viewWidth }: LastScrollParams,
-) {
+export function lastScroll({ scrollTo, item, itemWidth, viewWidth }: LastScrollParams) {
   const left: number = scrollTo.mock.calls.at(-1)?.at(0)?.left ?? 0;
   const itemLeft = item.offsetLeft;
 

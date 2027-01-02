@@ -25,6 +25,6 @@ export async function observeInvalidation(
       actions.reduce<Promise<void>>(
         (previous, action) => previous.then(() => invalidate(action)),
         Promise.resolve(),
-      )
+      ),
     );
 }

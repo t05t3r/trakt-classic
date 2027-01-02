@@ -43,10 +43,9 @@ describe('toMediaCard', () => {
     it("should carry a movie's runtime on its Target", () => {
       const { movie } = movieAired({});
 
-      expect(
-        toMediaCard({ type: 'movie', movie: { ...movie, runtime: 159 } }).target
-          .runtime,
-      ).toBe(159);
+      expect(toMediaCard({ type: 'movie', movie: { ...movie, runtime: 159 } }).target.runtime).toBe(
+        159,
+      );
     });
 
     it("should carry an episode's runtime, else its show's, on its Target", () => {
@@ -64,12 +63,15 @@ describe('toMediaCard', () => {
   });
 
   it("should type a card's Target by its kind", () => {
-    expectTypeOf(toMediaCard(movieAired({})).target)
-      .toEqualTypeOf<Extract<QuickActionsTarget, { type: 'movie' }>>();
-    expectTypeOf(toMediaCard(episodeAired({})).target)
-      .toEqualTypeOf<Extract<QuickActionsTarget, { type: 'episode' }>>();
-    expectTypeOf<MediaCard<'season'>['target']>()
-      .toEqualTypeOf<Extract<QuickActionsTarget, { type: 'season' }>>();
+    expectTypeOf(toMediaCard(movieAired({})).target).toEqualTypeOf<
+      Extract<QuickActionsTarget, { type: 'movie' }>
+    >();
+    expectTypeOf(toMediaCard(episodeAired({})).target).toEqualTypeOf<
+      Extract<QuickActionsTarget, { type: 'episode' }>
+    >();
+    expectTypeOf<MediaCard<'season'>['target']>().toEqualTypeOf<
+      Extract<QuickActionsTarget, { type: 'season' }>
+    >();
   });
 
   it('should map a movie to its page, its Target and its rating', () => {

@@ -8,10 +8,7 @@
   import * as m from '#lib/features/i18n/messages.ts';
   import CreditPeriods from '#lib/features/people/components/CreditPeriods.svelte';
   import CreditsList from '#lib/features/people/components/CreditsList.svelte';
-  import {
-    CREDIT_SORT,
-    type CreditSortBy,
-  } from '#lib/features/people/CREDIT_SORT.ts';
+  import { CREDIT_SORT, type CreditSortBy } from '#lib/features/people/CREDIT_SORT.ts';
   import { NO_PERIOD } from '#lib/features/people/creditPeriods.ts';
   import type { CreditBook } from '#lib/features/people/toCreditBook.ts';
   import RenderFor from '#lib/guards/RenderFor.svelte';
@@ -38,9 +35,7 @@
     CREDIT_SORT.sorts.map(({ by }) => by),
     SORT_LABELS,
   ).map((choice) =>
-    choice.value === 'percentage'
-      ? { ...choice, startsRun: true as const }
-      : choice
+    choice.value === 'percentage' ? { ...choice, startsRun: true as const } : choice,
   );
 
   const MEDIA_CHOICES = toChoices(MediaTypeSchema.options, {
@@ -48,8 +43,7 @@
     show: m.button_text_shows,
   });
 
-  const { credits, params, list, periods, onPeriod }: CreditsBlockProps =
-    $props();
+  const { credits, params, list, periods, onPeriod }: CreditsBlockProps = $props();
 
   let root: HTMLElement | undefined = $state();
 
@@ -62,7 +56,7 @@
 
   // The pick lands a pass after the credits it picks from.
   const status = $derived.by((): SectionStatus<CreditBook> =>
-    credits.kind === 'ready' && !$pick ? LOADING_STATUS : credits
+    credits.kind === 'ready' && !$pick ? LOADING_STATUS : credits,
   );
   const share = $derived(list?.share);
 </script>
@@ -94,11 +88,7 @@
           </RenderFor>
         {/if}
         <div class="credits-toolbar">
-          <OptionsRow
-            foldAt="tabletSmallAndBelow"
-            escapeScope={root}
-            stats={watchedShare}
-          >
+          <OptionsRow foldAt="tabletSmallAndBelow" escapeScope={root} stats={watchedShare}>
             {#snippet start()}
               {#if $pick}
                 <PanelChoiceMenu

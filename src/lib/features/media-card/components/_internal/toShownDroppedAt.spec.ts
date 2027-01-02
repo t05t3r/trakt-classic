@@ -8,12 +8,9 @@ describe('toShownDroppedAt', () => {
     expect(toShownDroppedAt('show', DROPPED_AT)).toEqual(DROPPED_AT);
   });
 
-  it.each(['movie', 'season', 'episode'] as const)(
-    'should show no date for a %s',
-    (type) => {
-      expect(toShownDroppedAt(type, DROPPED_AT)).toBeUndefined();
-    },
-  );
+  it.each(['movie', 'season', 'episode'] as const)('should show no date for a %s', (type) => {
+    expect(toShownDroppedAt(type, DROPPED_AT)).toBeUndefined();
+  });
 
   it('should show no date for a show dropped at no known date', () => {
     expect(toShownDroppedAt('show', MAX_DATE)).toBeUndefined();

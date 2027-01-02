@@ -59,8 +59,7 @@ beforeEach(async () => {
 // The toast list is module state, so a toast would outlive its test.
 beforeEach(() => {
   const { toasts, dismiss } = useToasts();
-  toasts.subscribe((entries) => entries.forEach(({ id }) => dismiss(id)))
-    .unsubscribe();
+  toasts.subscribe((entries) => entries.forEach(({ id }) => dismiss(id))).unsubscribe();
 });
 // A write pending or kept at a test's end, a Hide included, would leak its override into the next.
 beforeEach(() => resetPendingOverrides());

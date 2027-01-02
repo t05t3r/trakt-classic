@@ -1,14 +1,7 @@
-import type {
-  afterNavigate,
-  beforeNavigate,
-  onNavigate,
-} from '$app/navigation';
+import type { afterNavigate, beforeNavigate, onNavigate } from '$app/navigation';
 import { vi } from 'vitest';
 
-export type NavigationHook =
-  | typeof beforeNavigate
-  | typeof onNavigate
-  | typeof afterNavigate;
+export type NavigationHook = typeof beforeNavigate | typeof onNavigate | typeof afterNavigate;
 
 type Ending = { complete: Promise<void>; cancel: () => void };
 
@@ -24,9 +17,7 @@ export function fireHook<Hook extends NavigationHook>(
   }
   const cancel = vi.fn();
 
-  callbacks.forEach((callback) =>
-    call(callback, { complete: Promise.resolve(), cancel })
-  );
+  callbacks.forEach((callback) => call(callback, { complete: Promise.resolve(), cancel }));
 
   return cancel.mock.calls.length > 0;
 }

@@ -5,8 +5,7 @@ import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 
-const renderBand = (filter: string | null) =>
-  render(ToolbarFilterBandHost, { props: { filter } });
+const renderBand = (filter: string | null) => render(ToolbarFilterBandHost, { props: { filter } });
 
 const button = (name: string) => screen.getByRole('button', { name });
 const clearButton = () => screen.queryByRole('button', { name: 'Clear Silo' });

@@ -113,10 +113,7 @@ describe('dedupe', () => {
       { firstName: 'John', lastName: 'Doe' },
     ];
 
-    const result = dedupe(
-      (item) => `${item.firstName}-${item.lastName}`,
-      items,
-    );
+    const result = dedupe((item) => `${item.firstName}-${item.lastName}`, items);
 
     expect(result).toHaveLength(2);
   });
@@ -151,11 +148,7 @@ describe('dedupe', () => {
   });
 
   it('should take readonly arrays without copying them first', () => {
-    const items: ReadonlyArray<{ id: string }> = [
-      { id: 'a' },
-      { id: 'b' },
-      { id: 'a' },
-    ];
+    const items: ReadonlyArray<{ id: string }> = [{ id: 'a' }, { id: 'b' }, { id: 'a' }];
 
     const result = dedupe((item) => item.id, items);
 

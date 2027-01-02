@@ -72,9 +72,8 @@ beforeEach(() => {
 
 const serveMatt = (change: Partial<PersonResponse>) =>
   server.use(
-    http.get(
-      MATT_DAMON_SUMMARY_URL,
-      () => HttpResponse.json({ ...MattDamonResponseMock, ...change }),
+    http.get(MATT_DAMON_SUMMARY_URL, () =>
+      HttpResponse.json({ ...MattDamonResponseMock, ...change }),
     ),
   );
 
@@ -107,40 +106,33 @@ async function renderSettled(slug?: string, search?: Search) {
   return page;
 }
 
-const personName = () =>
-  screen.getByRole('heading', { level: 1 }).textContent.trim();
+const personName = () => screen.getByRole('heading', { level: 1 }).textContent.trim();
 const bar = () => screen.queryByRole('navigation', { name: 'Breadcrumb' });
 const roleTag = () => document.querySelector('.hero-bar .trakt-hero-tag');
-const backdrop = () =>
-  document.querySelector('.trakt-backdrop-image')?.getAttribute('src');
+const backdrop = () => document.querySelector('.trakt-backdrop-image')?.getAttribute('src');
 const anchors = () =>
   [...document.querySelectorAll('.sidebar-section-link')].map((link) => [
     link.textContent?.trim(),
     link.getAttribute('href'),
   ]);
 const headings = () =>
-  screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) =>
-    textContent?.trim()
-  );
+  screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent?.trim());
 const credits = () => screen.queryByRole('region', { name: /^Credits/ });
 const creditTitles = () =>
-  [...document.querySelectorAll('.trakt-credit-row .credit-title')].map((
-    title,
-  ) => title.textContent?.trim());
+  [...document.querySelectorAll('.trakt-credit-row .credit-title')].map((title) =>
+    title.textContent?.trim(),
+  );
 const episodeTags = () =>
   [...document.querySelectorAll('.trakt-credit-row')].map((row) =>
-    row.querySelector('.trakt-outline-badge')?.textContent?.trim()
+    row.querySelector('.trakt-outline-badge')?.textContent?.trim(),
   );
-const histogram = () =>
-  screen.queryByRole('list', { name: 'Credits by period' });
+const histogram = () => screen.queryByRole('list', { name: 'Credits by period' });
 // The share's percentage, then its counts.
-const share = () =>
-  queryCountStat('Watched')?.textContent.replace(/\s+/g, ' ').trim();
+const share = () => queryCountStat('Watched')?.textContent.replace(/\s+/g, ' ').trim();
 const watchedBox = () => document.querySelector('.trakt-watched-box');
 
-const NO_SHOW_CREDITS = http.get(
-  MATT_DAMON_SHOW_CREDITS_URL,
-  () => HttpResponse.json(PeopleEmptyResponseMock),
+const NO_SHOW_CREDITS = http.get(MATT_DAMON_SHOW_CREDITS_URL, () =>
+  HttpResponse.json(PeopleEmptyResponseMock),
 );
 
 // Years whose first step ends at 55 of the 60, from the newest year or the oldest.
@@ -164,7 +156,8 @@ const serveLongCredits = () =>
       HttpResponse.json({
         cast: LONG_CREDITS,
         crew: { production: LONG_CREDITS },
-      })),
+      }),
+    ),
     NO_SHOW_CREDITS,
   );
 
@@ -176,12 +169,14 @@ describe('PersonPage', () => {
       const nav = bar();
       expect(nav).toHaveTextContent(/Acting\s*The Odyssey\s*\/\s*2026/);
       expect(
-        within(nav ?? document.body).getAllByRole('link').map((link) =>
-          link.getAttribute('href')
-        ),
+        within(nav ?? document.body)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
       ).toEqual(['/movies/the-odyssey-2026']);
-      expect(within(nav ?? document.body).getByText('Acting'))
-        .toHaveAttribute('aria-current', 'true');
+      expect(within(nav ?? document.body).getByText('Acting')).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
       expect(roleTag()).toHaveTextContent('Odysseus');
       expect(backdrop()).toContain(`/movies/${ODYSSEY_ID}/`);
       expect(personName()).toBe('Matt Damon');
@@ -267,11 +262,11 @@ describe('PersonPage', () => {
       await renderSettled();
       const biography = document.getElementById('biography');
 
-      expect(biography).toHaveTextContent(
-        'BirthplaceBoston, Massachusetts, USA',
+      expect(biography).toHaveTextContent('BirthplaceBoston, Massachusetts, USA');
+      expect(screen.getByRole('link', { name: 'Good Will Hunting' })).toHaveAttribute(
+        'href',
+        '/movies/good-will-hunting-1997',
       );
-      expect(screen.getByRole('link', { name: 'Good Will Hunting' }))
-        .toHaveAttribute('href', '/movies/good-will-hunting-1997');
     });
 
     it('should keep the facts and the watched box, with no entry, without a biography', async () => {
@@ -280,29 +275,26 @@ describe('PersonPage', () => {
 
       expect(headings()).toEqual(['Known For', 'Credits']);
       expect(skippedHeadings()).toEqual([]);
-      expect(anchors().map(([label]) => label)).toEqual([
-        'Known For',
-        'Credits',
-      ]);
-      expect(document.querySelector('.info-column'))
-        .toHaveTextContent('BirthplaceBoston, Massachusetts, USA');
+      expect(anchors().map(([label]) => label)).toEqual(['Known For', 'Credits']);
+      expect(document.querySelector('.info-column')).toHaveTextContent(
+        'BirthplaceBoston, Massachusetts, USA',
+      );
       expect(watchedBox()).toBeInTheDocument();
     });
 
-    it.each(
-      [
-        { layout: 'desktop', place: '.sidebar-poster-frame' },
-        { layout: 'mobile', place: '.trakt-summary-hero' },
-      ] as const,
-    )(
+    it.each([
+      { layout: 'desktop', place: '.sidebar-poster-frame' },
+      { layout: 'mobile', place: '.trakt-summary-hero' },
+    ] as const)(
       'should name the headshot after the person on $layout',
       async ({ layout, place }) => {
         setLayout(layout);
         await renderSettled();
 
         expect(
-          within(assertDefined(document.querySelector<HTMLElement>(place)))
-            .getByRole('img', { name: 'Matt Damon headshot' }),
+          within(assertDefined(document.querySelector<HTMLElement>(place))).getByRole('img', {
+            name: 'Matt Damon headshot',
+          }),
         ).toBeInTheDocument();
       },
     );
@@ -311,14 +303,11 @@ describe('PersonPage', () => {
       serveMatt({ images: { headshot: [], fanart: [] } });
       await renderSettled();
 
-      expect(document.querySelector('.sidebar-poster-frame .has-figure'))
-        .toBeInTheDocument();
+      expect(document.querySelector('.sidebar-poster-frame .has-figure')).toBeInTheDocument();
     });
 
     it('should leave Known For out with no known-for title', async () => {
-      server.use(
-        http.get(MATT_DAMON_KNOWN_FOR_URL, noContent),
-      );
+      server.use(http.get(MATT_DAMON_KNOWN_FOR_URL, noContent));
       await renderSettled();
 
       expect(headings()).toEqual(['Biography', 'Credits']);
@@ -334,12 +323,9 @@ describe('PersonPage', () => {
       expect(section).toHaveTextContent("Couldn't load this section.");
       expect(creditTitles()).toHaveLength(6);
 
-      await userEvent.click(
-        within(section).getByRole('button', { name: 'Retry' }),
-      );
+      await userEvent.click(within(section).getByRole('button', { name: 'Retry' }));
       await waitForLateRequests();
-      expect(within(section).queryByRole('button', { name: 'Retry' }))
-        .toBeNull();
+      expect(within(section).queryByRole('button', { name: 'Retry' })).toBeNull();
     });
 
     it('should wait beside the headings while the credits load', async () => {
@@ -351,8 +337,10 @@ describe('PersonPage', () => {
 
       expect(anchors()).toHaveLength(3);
       expect(credits()).toHaveAttribute('aria-busy', 'true');
-      expect(screen.getByRole('region', { name: /^Known For/ }))
-        .toHaveAttribute('aria-busy', 'true');
+      expect(screen.getByRole('region', { name: /^Known For/ })).toHaveAttribute(
+        'aria-busy',
+        'true',
+      );
       expect(watchedBox()).toHaveTextContent(/^\s*Watched\s*$/);
       expect(histogram()).toBeNull();
       expect(screen.queryByRole('button', { name: /^Department/ })).toBeNull();
@@ -387,8 +375,7 @@ describe('PersonPage', () => {
       expect(personName()).toBe('Mickey Shilowich');
       expect(headings()).toEqual(['Credits']);
       expect(anchors()).toEqual([['Credits', '#credits']]);
-      expect(buttonNames(histogram() ?? undefined))
-        .toEqual(['2025–2029, 1 credit, 0 watched']);
+      expect(buttonNames(histogram() ?? undefined)).toEqual(['2025–2029, 1 credit, 0 watched']);
       expect(creditTitles()).toEqual(['The Odyssey']);
       expect(credits()).toHaveTextContent('Infant Telemachus');
       expect(watchedBox()).toHaveTextContent('0 / 1 items');
@@ -412,9 +399,10 @@ describe('PersonPage', () => {
       expect(watchedBox()).toBeNull();
       expect(share()).toBeUndefined();
       expect(creditTitles()).toHaveLength(6);
-      expect(
-        buttonNames(histogram() ?? undefined),
-      ).toEqual(['2025–2029, 2 credits', '2020–2024, 1 credit']);
+      expect(buttonNames(histogram() ?? undefined)).toEqual([
+        '2025–2029, 2 credits',
+        '2020–2024, 1 credit',
+      ]);
     });
   });
 
@@ -439,9 +427,7 @@ describe('PersonPage', () => {
       await openMenuByClick('Media: All', 'Media');
       expect(readMenuRows('menuitemradio')).toEqual(['All', 'Movies', 'Shows']);
       await pickMenuRadio('Shows');
-      await waitFor(() =>
-        expect(creditTitles()).toEqual(['Skip Intro', '30 Rock'])
-      );
+      await waitFor(() => expect(creditTitles()).toEqual(['Skip Intro', '30 Rock']));
 
       const sorts = await openMenuByClick('Sort: Released', 'Sort by');
       expect(readMenuRows('menuitemradio', sorts)).toEqual([
@@ -453,13 +439,11 @@ describe('PersonPage', () => {
         'Votes',
       ]);
       expect(within(sorts).getAllByRole('separator')).toHaveLength(1);
-      expect(
-        within(sorts).getByRole('separator').nextElementSibling?.textContent,
-      ).toContain('Percentage');
-      await pickMenuRadio('Title');
-      await waitFor(() =>
-        expect(creditTitles()).toEqual(['30 Rock', 'Skip Intro'])
+      expect(within(sorts).getByRole('separator').nextElementSibling?.textContent).toContain(
+        'Percentage',
       );
+      await pickMenuRadio('Title');
+      await waitFor(() => expect(creditTitles()).toEqual(['30 Rock', 'Skip Intro']));
     });
 
     it('should sort a crew credit that has an episode count by it, and tag it', async () => {
@@ -475,7 +459,8 @@ describe('PersonPage', () => {
                 episode_count: 7,
               })),
             },
-          })),
+          }),
+        ),
       );
       await renderSettled(MATT, '?department=production&sort=episodes,desc');
 
@@ -489,12 +474,11 @@ describe('PersonPage', () => {
         http.get(MATT_DAMON_SHOW_CREDITS_URL, () =>
           HttpResponse.json({
             cast: cast?.map((credit) =>
-              credit.show.title === 'Skip Intro'
-                ? { ...credit, episode_count: 0 }
-                : credit
+              credit.show.title === 'Skip Intro' ? { ...credit, episode_count: 0 } : credit,
             ),
             crew,
-          })),
+          }),
+        ),
       );
       await renderSettled(MATT, '?display=show&sort=episodes,asc');
 
@@ -507,11 +491,9 @@ describe('PersonPage', () => {
       await renderSettled();
       expect(share()).toMatch(/^16%/);
       expect(share()).toContain('1 / 6 items');
-      expect(countStat('Watched').querySelector('.trakt-share-pie'))
-        .toBeInTheDocument();
+      expect(countStat('Watched').querySelector('.trakt-share-pie')).toBeInTheDocument();
 
-      expect(screen.getByRole('button', { name: 'Filter by title' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Filter by title' })).toBeInTheDocument();
       await applyTerm('Filter by title', 'odyssey');
       await waitFor(() => expect(creditTitles()).toEqual(['The Odyssey']));
       expect(share()).toMatch(/^100%/);
@@ -523,16 +505,14 @@ describe('PersonPage', () => {
 
       expect(credits()).toHaveTextContent('Nothing matches these filters.');
       expect(share()).toBeUndefined();
-      expect(screen.getByRole('button', { name: 'Department: Acting 6' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Department: Acting 6' })).toBeInTheDocument();
     });
 
     it('should offer the Self states', async () => {
       await renderSettled();
       await openEyeMenu();
 
-      expect(screen.getByRole('menuitemcheckbox', { name: /Hide Self/ }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('menuitemcheckbox', { name: /Hide Self/ })).toBeInTheDocument();
     });
 
     it('should show the failure of a store the eye needs in the list alone', async () => {
@@ -541,8 +521,7 @@ describe('PersonPage', () => {
 
       expect(credits()).toHaveTextContent("Couldn't load this section.");
       expect(share()).toBeUndefined();
-      expect(screen.getByRole('button', { name: 'Department: Acting 6' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Department: Acting 6' })).toBeInTheDocument();
       expect(headings()).toEqual(['Biography', 'Known For', 'Credits']);
     });
 
@@ -567,11 +546,9 @@ describe('PersonPage', () => {
     it("should name a period's best known role over the sidebar's row", async () => {
       await renderSettled();
 
-      expect(
-        await hoverTooltipLines(
-          screen.getByRole('button', { name: /^2025–2029/ }),
-        ),
-      ).toEqual(['Best known for Odysseus']);
+      expect(await hoverTooltipLines(screen.getByRole('button', { name: /^2025–2029/ }))).toEqual([
+        'Best known for Odysseus',
+      ]);
     });
 
     it('should filter by a pressed period and scroll to the Credits, and clear it on a second press', async () => {
@@ -580,15 +557,11 @@ describe('PersonPage', () => {
 
       await userEvent.click(screen.getByRole('button', { name: /^2020–2024/ }));
       await waitFor(() => expect(scroll).toHaveBeenCalledOnce());
-      expect(scroll.mock.contexts.at(0)).toBe(
-        document.getElementById('credits'),
-      );
+      expect(scroll.mock.contexts.at(0)).toBe(document.getElementById('credits'));
       expect(window.location.search).toBe('?period=2020');
       expect(creditTitles()).toHaveLength(1);
 
-      await userEvent.click(
-        screen.getByRole('button', { name: /^2020–2024/, pressed: true }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: /^2020–2024/, pressed: true }));
       await waitFor(() => expect(creditTitles()).toHaveLength(6));
       expect(window.location.search).toBe('');
       await waitNegativeClaim();
@@ -601,8 +574,7 @@ describe('PersonPage', () => {
 
       expect(credits()).toContainElement(histogram());
       expect(screen.queryByRole('button', { name: 'Share' })).toBeNull();
-      expect(screen.getByRole('button', { name: 'Options' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Options' })).toBeInTheDocument();
       expect(isGearDotted()).toBe(false);
     });
 
@@ -611,8 +583,7 @@ describe('PersonPage', () => {
       await renderSettled();
 
       await expectEscapeClosesPanel(
-        within(credits() ?? document.body)
-          .getByRole('link', { name: 'The Odyssey' }),
+        within(credits() ?? document.body).getByRole('link', { name: 'The Odyssey' }),
       );
     });
 
@@ -620,12 +591,15 @@ describe('PersonPage', () => {
       server.use(
         http.get(MATT_DAMON_MOVIE_CREDITS_URL, () =>
           HttpResponse.json({
-            cast: [{
-              characters: ['Linus'],
-              movie: { ...THE_ODYSSEY_RESPONSE, year: null },
-            }],
+            cast: [
+              {
+                characters: ['Linus'],
+                movie: { ...THE_ODYSSEY_RESPONSE, year: null },
+              },
+            ],
             crew: {},
-          })),
+          }),
+        ),
         NO_SHOW_CREDITS,
       );
       await renderSettled();
@@ -671,8 +645,7 @@ describe('PersonPage', () => {
       {
         name: 'a press on a period',
         search: '?period=2025',
-        change: () =>
-          userEvent.click(screen.getByRole('button', { name: /^2025–2029/ })),
+        change: () => userEvent.click(screen.getByRole('button', { name: /^2025–2029/ })),
         first: 55,
       },
       {
@@ -687,10 +660,7 @@ describe('PersonPage', () => {
       {
         name: 'a press of the direction',
         search: '?sort=released,asc',
-        change: () =>
-          userEvent.click(
-            screen.getByRole('button', { name: 'Sort direction' }),
-          ),
+        change: () => userEvent.click(screen.getByRole('button', { name: 'Sort direction' })),
         first: 55,
       },
       {
@@ -699,19 +669,16 @@ describe('PersonPage', () => {
         change: () => applyTerm('Filter by title', 'title'),
         first: 55,
       },
-    ])(
-      'should go back to the first step on $name',
-      async ({ search, change, first }) => {
-        await renderOpened();
+    ])('should go back to the first step on $name', async ({ search, change, first }) => {
+      await renderOpened();
 
-        await change();
+      await change();
 
-        expect(creditTitles()).toHaveLength(first);
-        expect(window.location.search).toBe(search);
-        expect(screen.queryByRole('button', { name: 'less' })).toBeNull();
-        expect(screen.getByRole('button', { name: 'more' })).toBeVisible();
-      },
-    );
+      expect(creditTitles()).toHaveLength(first);
+      expect(window.location.search).toBe(search);
+      expect(screen.queryByRole('button', { name: 'less' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'more' })).toBeVisible();
+    });
 
     it('should keep the open step on a change of the eye', async () => {
       await renderOpened();
@@ -735,10 +702,7 @@ describe('PersonPage', () => {
     };
 
     it('should show none of the first while the next loads', async () => {
-      const { moveTo, waitForLateRequests } = await renderSettled(
-        MATT,
-        FROM_ODYSSEY,
-      );
+      const { moveTo, waitForLateRequests } = await renderSettled(MATT, FROM_ODYSSEY);
       const { release } = holdRequest({
         method: 'get',
         url: DAVID_KEIGHLEY_MOVIE_CREDITS_URL,
@@ -746,9 +710,7 @@ describe('PersonPage', () => {
 
       await moveTo(DAVID);
       await screen.findByRole('heading', { name: 'David Keighley' });
-      await waitFor(() =>
-        expect(credits()).toHaveAttribute('aria-busy', 'true')
-      );
+      await waitFor(() => expect(credits()).toHaveAttribute('aria-busy', 'true'));
       expectDavid();
       expect(creditTitles()).toEqual([]);
       expect(histogram()).toBeNull();
@@ -756,15 +718,11 @@ describe('PersonPage', () => {
       release();
       await waitForLateRequests();
       expectDavid();
-      expect(screen.getByRole('button', { name: /^Department: Production/ }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Department: Production/ })).toBeInTheDocument();
     });
 
     it('should show each person their own on Back and on a second visit', async () => {
-      const { moveTo, waitForLateRequests } = await renderSettled(
-        MATT,
-        FROM_ODYSSEY,
-      );
+      const { moveTo, waitForLateRequests } = await renderSettled(MATT, FROM_ODYSSEY);
       const matts = creditTitles();
       await moveTo(DAVID);
       await waitForLateRequests();
@@ -775,15 +733,17 @@ describe('PersonPage', () => {
       await waitFor(() => expect(personName()).toBe('Matt Damon'));
       await waitFor(() => expect(creditTitles()).toEqual(matts));
       expect(roleTag()).toHaveTextContent('Odysseus');
-      expect(screen.getByRole('button', { name: 'Department: Acting 6' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Department: Acting 6' })).toBeInTheDocument();
       expect(watchedBox()).toHaveTextContent('0 / 6 items');
 
-      const requests = await captureRequests(async () => {
-        await moveTo(DAVID);
-        await waitFor(() => expect(creditTitles()).toEqual(davids));
-        await waitForLateRequests();
-      }, { pathIncludes: '/people/' });
+      const requests = await captureRequests(
+        async () => {
+          await moveTo(DAVID);
+          await waitFor(() => expect(creditTitles()).toEqual(davids));
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/people/' },
+      );
       expect(requests).toEqual([]);
       expectDavid();
     });
@@ -811,13 +771,17 @@ describe('PersonPage', () => {
       setLayout('mobile');
       const { moveTo, waitForLateRequests } = await renderSettled();
       await userEvent.click(screen.getByRole('button', { name: 'Options' }));
-      expect(screen.getByRole('button', { name: 'Options' }))
-        .toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('button', { name: 'Options' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
 
       await moveTo(DAVID);
       await waitForLateRequests();
-      expect(screen.getByRole('button', { name: 'Options' }))
-        .toHaveAttribute('aria-expanded', 'false');
+      expect(screen.getByRole('button', { name: 'Options' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
     });
   });
 });

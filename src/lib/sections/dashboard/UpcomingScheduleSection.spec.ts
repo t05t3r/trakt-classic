@@ -38,9 +38,10 @@ function episodeRow(day: number): HotReleaseResponse {
 
 // An entry's headings, under the date's own `h3`.
 function entryHeadingsOf(group: HTMLElement) {
-  return within(group).getAllByRole('heading').slice(1).map((heading) =>
-    heading.textContent?.replace(/\s+/g, ' ').trim()
-  );
+  return within(group)
+    .getAllByRole('heading')
+    .slice(1)
+    .map((heading) => heading.textContent?.replace(/\s+/g, ' ').trim());
 }
 
 const SILO_POSTER = ShowSiloMappedMock.poster.url.thumb;
@@ -67,7 +68,8 @@ const MIXED_DAY: HotReleaseResponse[] = [
 
 // A same-show entry's empty meta line is presentational too, so only images count.
 function postersOf(group: HTMLElement) {
-  return within(group).queryAllByRole('presentation')
+  return within(group)
+    .queryAllByRole('presentation')
     .filter((poster) => poster instanceof HTMLImageElement)
     .map((poster) => ({
       src: poster.getAttribute('src'),
@@ -76,16 +78,18 @@ function postersOf(group: HTMLElement) {
 }
 
 function shownPosterOf(group: HTMLElement) {
-  return postersOf(group).filter(({ isShown }) => isShown).map(({ src }) =>
-    src
-  );
+  return postersOf(group)
+    .filter(({ isShown }) => isShown)
+    .map(({ src }) => src);
 }
 
 function columnsOf(region: HTMLElement) {
-  return within(region).getAllByRole('group').map((group) => [
-    within(group).getByRole('heading', { level: 3 }).textContent?.trim(),
-    group.dataset.column,
-  ]);
+  return within(region)
+    .getAllByRole('group')
+    .map((group) => [
+      within(group).getByRole('heading', { level: 3 }).textContent?.trim(),
+      group.dataset.column,
+    ]);
 }
 
 const SECTION = {
@@ -106,12 +110,14 @@ describe('section: UpcomingScheduleSection', () => {
     const headings = await within(region).findAllByRole('heading', {
       level: 3,
     });
-    expect(headings.map((heading) => heading.textContent?.trim()))
-      .toEqual(['Friday 5 May', 'Saturday 6 May']);
-    expect(
-      headings.map((heading) => heading.querySelector('strong')?.textContent),
-    )
-      .toEqual(['Friday', 'Saturday']);
+    expect(headings.map((heading) => heading.textContent?.trim())).toEqual([
+      'Friday 5 May',
+      'Saturday 6 May',
+    ]);
+    expect(headings.map((heading) => heading.querySelector('strong')?.textContent)).toEqual([
+      'Friday',
+      'Saturday',
+    ]);
   });
 
   it("should list a show's episode and a movie under their dates", async () => {
@@ -120,14 +126,8 @@ describe('section: UpcomingScheduleSection', () => {
     const region = await renderSection(SECTION);
 
     expect(
-      entryHeadingsOf(
-        await within(region).findByRole('group', { name: 'Friday 5 May' }),
-      ),
-    ).toEqual([
-      'Silo',
-      '1x01 Freedom Day',
-      'Series Premiere01:00 on Apple TV+',
-    ]);
+      entryHeadingsOf(await within(region).findByRole('group', { name: 'Friday 5 May' })),
+    ).toEqual(['Silo', '1x01 Freedom Day', 'Series Premiere01:00 on Apple TV+']);
     const saturday = within(region).getByRole('group', {
       name: 'Saturday 6 May',
     });
@@ -136,8 +136,10 @@ describe('section: UpcomingScheduleSection', () => {
     const tagline = within(saturday).getByText('Question everything.');
     expect(tagline).toBeVisible();
     expect(follows(title, tagline)).toBe(true);
-    expect(within(region).getByText('Series Premiere'))
-      .toHaveAttribute('data-type', 'series_premiere');
+    expect(within(region).getByText('Series Premiere')).toHaveAttribute(
+      'data-type',
+      'series_premiere',
+    );
   });
 
   it("should list a show's run with its title and air line once", async () => {
@@ -165,9 +167,9 @@ describe('section: UpcomingScheduleSection', () => {
     ]);
     // An entry's episode line sits directly in the entry.
     expect(
-      within(group).getAllByRole('heading', { level: 5 }).map((line) =>
-        line.parentElement?.classList.contains('is-same-show')
-      ),
+      within(group)
+        .getAllByRole('heading', { level: 5 })
+        .map((line) => line.parentElement?.classList.contains('is-same-show')),
     ).toEqual([false, true]);
   });
 
@@ -190,39 +192,45 @@ describe('section: UpcomingScheduleSection', () => {
       name: 'Friday 5 May',
     });
     expect(within(group).getAllByRole('heading', { level: 5 })).toHaveLength(2);
-    expect(within(group).getByRole('link', { name: 'Season 1' }))
-      .toBeVisible();
+    expect(within(group).getByRole('link', { name: 'Season 1' })).toBeVisible();
     expect(within(group).queryByText(/premiere|finale/i)).toBeNull();
   });
 
   it.each([
     [1, [['Friday 5 May', 'near']]],
-    [2, [['Friday 5 May', 'near'], ['Saturday 6 May', 'near']]],
-    [3, [
-      ['Friday 5 May', 'near'],
-      ['Saturday 6 May', 'near'],
-      ['Sunday 7 May', 'far'],
-    ]],
-    [5, [
-      ['Friday 5 May', 'near'],
-      ['Saturday 6 May', 'near'],
-      ['Sunday 7 May', 'far'],
-      ['Monday 8 May', 'far'],
-      ['Tuesday 9 May', 'far'],
-    ]],
-  ])(
-    'should fill the near column first when %i dates hold entries',
-    async (count, columns) => {
-      serveCalendarRows(
-        Array.from({ length: count }, (_, index) => episodeRow(5 + index)),
-      );
+    [
+      2,
+      [
+        ['Friday 5 May', 'near'],
+        ['Saturday 6 May', 'near'],
+      ],
+    ],
+    [
+      3,
+      [
+        ['Friday 5 May', 'near'],
+        ['Saturday 6 May', 'near'],
+        ['Sunday 7 May', 'far'],
+      ],
+    ],
+    [
+      5,
+      [
+        ['Friday 5 May', 'near'],
+        ['Saturday 6 May', 'near'],
+        ['Sunday 7 May', 'far'],
+        ['Monday 8 May', 'far'],
+        ['Tuesday 9 May', 'far'],
+      ],
+    ],
+  ])('should fill the near column first when %i dates hold entries', async (count, columns) => {
+    serveCalendarRows(Array.from({ length: count }, (_, index) => episodeRow(5 + index)));
 
-      const region = await renderSection(SECTION);
+    const region = await renderSection(SECTION);
 
-      await within(region).findAllByRole('group');
-      expect(columnsOf(region)).toEqual(columns);
-    },
-  );
+    await within(region).findAllByRole('group');
+    expect(columnsOf(region)).toEqual(columns);
+  });
 
   it('should stack one poster per show or movie of a near date, the first shown', async () => {
     serveCalendarRows(MIXED_DAY);
@@ -258,9 +266,7 @@ describe('section: UpcomingScheduleSection', () => {
     await user.hover(within(group).getByText('Question everything.'));
     expect(shownPosterOf(group)).toEqual([HERETIC_POSTER]);
 
-    await user.hover(
-      within(group).getByRole('link', { name: "1x02 Holston's Pick" }),
-    );
+    await user.hover(within(group).getByRole('link', { name: "1x02 Holston's Pick" }));
     expect(shownPosterOf(group)).toEqual([SILO_POSTER]);
   });
 
@@ -309,10 +315,9 @@ describe('section: UpcomingScheduleSection', () => {
       name: 'Sunday 7 May',
     });
     expect(postersOf(group)).toEqual([]);
-    expect(
-      postersOf(within(region).getByRole('group', { name: 'Saturday 6 May' })),
-    )
-      .toEqual([{ src: SILO_POSTER, isShown: true }]);
+    expect(postersOf(within(region).getByRole('group', { name: 'Saturday 6 May' }))).toEqual([
+      { src: SILO_POSTER, isShown: true },
+    ]);
   });
 
   it('should link the header to the calendar page', async () => {
@@ -320,8 +325,10 @@ describe('section: UpcomingScheduleSection', () => {
 
     const region = await renderSection(SECTION);
 
-    expect(await within(region).findByRole('link', { name: 'Calendar' }))
-      .toHaveAttribute('href', '/calendars');
+    expect(await within(region).findByRole('link', { name: 'Calendar' })).toHaveAttribute(
+      'href',
+      '/calendars',
+    );
   });
 
   it('should show the empty box when no date holds an entry', async () => {
@@ -330,9 +337,7 @@ describe('section: UpcomingScheduleSection', () => {
     const region = await renderSection(SECTION);
 
     expect(
-      await within(region).findByText(
-        'Nothing airing in the next three weeks.',
-      ),
+      await within(region).findByText('Nothing airing in the next three weeks.'),
     ).toBeVisible();
   });
 });

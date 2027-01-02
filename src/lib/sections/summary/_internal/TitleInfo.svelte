@@ -15,12 +15,7 @@
     <ul class="trakt-title-info-links" role="list">
       {#each links as link (link.key)}
         <li>
-          <a
-            class="external-link"
-            href={link.href}
-            target="_blank"
-            rel="external noopener"
-          >
+          <a class="external-link" href={link.href} target="_blank" rel="external noopener">
             {link.label}
           </a>
         </li>

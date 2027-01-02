@@ -16,10 +16,9 @@ type PopoverBaseProps = {
   open?: boolean;
 };
 
-export type PopoverProps =
-  & PopoverBaseProps
-  & (
-    // The panel sits on the anchor, or on the trigger without one; the focus goes back to the trigger.
+export type PopoverProps = PopoverBaseProps &
+  // The panel sits on the anchor, or on the trigger without one; the focus goes back to the trigger.
+  (
     | { trigger: TriggerSnippet; anchor?: HTMLElement | Nil }
     // Opened by its parent, it sits on the anchor and gives it back the focus.
     | { anchor: HTMLElement | Nil; trigger?: never }

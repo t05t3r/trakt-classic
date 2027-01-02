@@ -45,12 +45,14 @@ describe('bucketByLocalDate', () => {
     const AIRS_AT = '2026-07-10T04:00:00.000Z';
 
     function bucketOneDay(entries: ReadonlyArray<CalendarEntry>) {
-      return entriesOf(bucketByLocalDate({
-        entries,
-        entryOf: AS_IS,
-        start: new Date(2026, 6, 10),
-        days: 1,
-      }));
+      return entriesOf(
+        bucketByLocalDate({
+          entries,
+          entryOf: AS_IS,
+          start: new Date(2026, 6, 10),
+          days: 1,
+        }),
+      );
     }
 
     it('should order the episodes by show trakt id', () => {

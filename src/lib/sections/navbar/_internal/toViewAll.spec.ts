@@ -28,26 +28,22 @@ describe('util: toViewAll', () => {
     });
   });
 
-  it.each(
-    [
-      { source: 'personal', label: 'View all <b>popular lists</b>' },
-      { source: 'official', label: 'View all <b>official lists</b>' },
-    ] as const,
-  )('should link the $source lists as "$label"', ({ source, label }) => {
-    expect(toViewAll({ section: { source }, values: LISTS, url: HOME }))
-      .toEqual({
-        key: `view-all:${source}`,
-        href: `/search/lists?type=${source}`,
-        replaceState: false,
-        label,
-      });
+  it.each([
+    { source: 'personal', label: 'View all <b>popular lists</b>' },
+    { source: 'official', label: 'View all <b>official lists</b>' },
+  ] as const)('should link the $source lists as "$label"', ({ source, label }) => {
+    expect(toViewAll({ section: { source }, values: LISTS, url: HOME })).toEqual({
+      key: `view-all:${source}`,
+      href: `/search/lists?type=${source}`,
+      replaceState: false,
+      label,
+    });
   });
 
   it.each(['results', 'trending', 'birthdays'] as const)(
     'should link nothing under the %s with no count',
     (source) => {
-      expect(toViewAll({ section: { source }, values: SILO, url: HOME }))
-        .toBeUndefined();
+      expect(toViewAll({ section: { source }, values: SILO, url: HOME })).toBeUndefined();
     },
   );
 

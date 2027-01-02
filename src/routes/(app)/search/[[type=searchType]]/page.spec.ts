@@ -47,22 +47,24 @@ describe('page: search results', () => {
     openAt('/search/shows?query=silo');
     servePaged({ url: SEARCH_URL, body: SearchSiloResponseMock });
 
-    const requests = await captureRequests(async () => {
-      const { container } = renderComponent(Page, {
-        props: {
-          params: { type: 'shows' },
-          data: {
-            type: 'shows',
-            // The layouts' data, which the page never reads.
-            ...layoutsData(),
+    const requests = await captureRequests(
+      async () => {
+        const { container } = renderComponent(Page, {
+          props: {
+            params: { type: 'shows' },
+            data: {
+              type: 'shows',
+              // The layouts' data, which the page never reads.
+              ...layoutsData(),
+            },
           },
-        },
-      });
-      await waitFor(() => expect(posterCardNames(container)).toEqual(['Silo']));
-    }, { pathIncludes: '/search/' });
+        });
+        await waitFor(() => expect(posterCardNames(container)).toEqual(['Silo']));
+      },
+      { pathIncludes: '/search/' },
+    );
 
     expect(requests).toEqual(['GET /search/show']);
-    expect(screen.getByRole('button', { name: 'Type: Shows' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Type: Shows' })).toBeInTheDocument();
   });
 });

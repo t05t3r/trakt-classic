@@ -17,11 +17,9 @@ const tabs = createRawSnippet(() => ({
 const avatarImage = (container: HTMLElement) =>
   container.querySelector(`img[src="${USER.avatar.url}"]`);
 
-const root = (container: HTMLElement) =>
-  container.querySelector('.trakt-user-cover');
+const root = (container: HTMLElement) => container.querySelector('.trakt-user-cover');
 
-const shade = (container: HTMLElement) =>
-  container.querySelector('.cover-shade');
+const shade = (container: HTMLElement) => container.querySelector('.cover-shade');
 
 describe('component: UserCover', () => {
   it("should title the cover with the user's name, linked to the dashboard", () => {
@@ -29,9 +27,10 @@ describe('component: UserCover', () => {
 
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent(/^Harry Du Bois$/);
-    expect(
-      screen.getByRole('link', { name: 'Harry Du Bois' }),
-    ).toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: 'Harry Du Bois' })).toHaveAttribute(
+      'href',
+      '/dashboard',
+    );
   });
 
   it('should label a private profile as private', () => {
@@ -39,9 +38,7 @@ describe('component: UserCover', () => {
       props: { cover: COVER, user: USER, isPrivate: true, tabs },
     });
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Harry Du Bois Private',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Harry Du Bois Private');
     expect(captionTag('Private')).toHaveAttribute('data-color', 'generic');
   });
 
@@ -138,9 +135,7 @@ describe('component: UserCover', () => {
         props: { cover: COVER, user: USER },
       });
 
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        /^Harry Du Bois$/,
-      );
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Harry Du Bois$/);
       expect(avatarImage(container)).not.toBeNull();
       expect(container.querySelector('a')).toBeNull();
     });

@@ -67,22 +67,21 @@ describe('sessionPersistence', () => {
     expect(result.kind).toBe('success');
     expect(event.locals.auth?.access).toBe(OAuthTokenResponseMock.access_token);
     event.locals.auth = null;
-    expect(sessionPersistence.read(event)?.access).toBe(
-      OAuthTokenResponseMock.access_token,
-    );
-    expect(tokenBodies).toEqual([{
-      grant_type: 'refresh_token',
-      refresh_token: 'rotate-success-refresh',
-      client_id: OAuthAppMappedMock.clientId,
-    }]);
+    expect(sessionPersistence.read(event)?.access).toBe(OAuthTokenResponseMock.access_token);
+    expect(tokenBodies).toEqual([
+      {
+        grant_type: 'refresh_token',
+        refresh_token: 'rotate-success-refresh',
+        client_id: OAuthAppMappedMock.clientId,
+      },
+    ]);
   });
 
   it('should end the Session when Trakt rejects the rotation', async () => {
     silenceWarnings();
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
+      http.post(OAUTH_TOKEN_URL, () =>
+        HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
       ),
     );
     const event = authEvent();
@@ -102,22 +101,19 @@ describe('sessionPersistence', () => {
   it.each([
     ['rate limited', rateLimited()],
     ['unreachable', () => HttpResponse.error()],
-  ])(
-    'should keep the Session untouched when auth is %s',
-    async (label, response) => {
-      silenceWarnings();
-      server.use(http.post(OAUTH_TOKEN_URL, response));
-      const session = { ...SessionMappedMock, refresh: `kept-${label}` };
-      const event = authEvent();
-      sessionPersistence.begin(event, session);
+  ])('should keep the Session untouched when auth is %s', async (label, response) => {
+    silenceWarnings();
+    server.use(http.post(OAUTH_TOKEN_URL, response));
+    const session = { ...SessionMappedMock, refresh: `kept-${label}` };
+    const event = authEvent();
+    sessionPersistence.begin(event, session);
 
-      const result = await sessionPersistence.rotate(event, session);
+    const result = await sessionPersistence.rotate(event, session);
 
-      expect(result).toEqual({ kind: 'unavailable' });
-      expect(event.locals.auth).toEqual(session);
-      expect(sessionPersistence.read(event)).toEqual(session);
-    },
-  );
+    expect(result).toEqual({ kind: 'unavailable' });
+    expect(event.locals.auth).toEqual(session);
+    expect(sessionPersistence.read(event)).toEqual(session);
+  });
 
   it('should end a Session so a later read returns none', () => {
     const event = authEvent();

@@ -17,9 +17,9 @@ function claimReload(): boolean {
 }
 
 // Reloads the page, once a session, when a new version of the app took a lazy chunk away.
-export async function reloadForStaleChunk(
-  { payload }: Pick<VitePreloadErrorEvent, 'payload'>,
-): Promise<void> {
+export async function reloadForStaleChunk({
+  payload,
+}: Pick<VitePreloadErrorEvent, 'payload'>): Promise<void> {
   if (!navigator.onLine) return;
   if (!payload.message.includes(LAZY_CHUNK_PATH)) return;
   if (!(await updated.check())) return;

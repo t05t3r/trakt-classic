@@ -5,13 +5,14 @@ type AddRatingParams = {
   body: RatingsSyncRequest;
 } & ApiParams;
 
-export function addRatingRequest(
-  { body, fetch, onResponse, signal }: AddRatingParams,
-): Promise<void> {
+export function addRatingRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: AddRatingParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .ratings
-    .add({
+    .sync.ratings.add({
       body,
     })
     .then(() => undefined);

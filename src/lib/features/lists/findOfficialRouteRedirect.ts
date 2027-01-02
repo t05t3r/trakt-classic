@@ -10,9 +10,11 @@ type FindOfficialRouteRedirectParams = {
 };
 
 // The API answers a slug both kinds hold with the personal List, and an id with the List it names.
-export async function findOfficialRouteRedirect(
-  { param, summary, findOfficialId }: FindOfficialRouteRedirectParams,
-): Promise<string | undefined> {
+export async function findOfficialRouteRedirect({
+  param,
+  summary,
+  findOfficialId,
+}: FindOfficialRouteRedirectParams): Promise<string | undefined> {
   if (isPositiveIntegerText(param)) return toListLinks(summary)?.href;
 
   const officialId = await findOfficialId(param);

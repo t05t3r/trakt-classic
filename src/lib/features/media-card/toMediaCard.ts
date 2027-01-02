@@ -17,9 +17,8 @@ export type MediaCardInput =
 
 type MediaCardKind = MediaCardInput['type'];
 
-export type MediaCard<K extends MediaCardKind = MediaCardKind> = K extends
-  MediaCardKind ?
-    & {
+export type MediaCard<K extends MediaCardKind = MediaCardKind> = K extends MediaCardKind
+  ? {
       media: Extract<PosterCardMedia, { type: K }>;
       href: ResolvedPathname;
       showHref?: ResolvedPathname;
@@ -29,8 +28,7 @@ export type MediaCard<K extends MediaCardKind = MediaCardKind> = K extends
         // A movie's earliest release of any kind may come before `earliestReleaseDate`.
         movieSlug?: string;
       };
-    }
-    & { target: Extract<QuickActionsTarget, { type: K }> }
+    } & { target: Extract<QuickActionsTarget, { type: K }> }
   : never;
 
 export function toMediaCard<K extends MediaCardKind>(

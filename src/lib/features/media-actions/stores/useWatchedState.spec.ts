@@ -1,10 +1,7 @@
 import { useUser } from '#lib/features/auth/stores/useUser.ts';
 import { pendingOverrides } from '#lib/features/media-actions/_internal/pendingOverrides.ts';
 import { toTargetKey } from '#lib/features/media-actions/toTargetKey.ts';
-import type {
-  ExtendedMediaStoreProps,
-  MediaStoreProps,
-} from '#lib/models/MediaStoreProps.ts';
+import type { ExtendedMediaStoreProps, MediaStoreProps } from '#lib/models/MediaStoreProps.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { DEVS } from '#mocks/data/media-actions/DEVS.ts';
 import { DEVS_FIRST_SEASON } from '#mocks/data/media-actions/DEVS_FIRST_SEASON.ts';
@@ -94,9 +91,7 @@ async function statesWhileRefetching(field: 'hasShowPlay' | 'hasPlayHeld') {
 }
 
 async function readIsWatched(props: ExtendedMediaStoreProps) {
-  const { isWatched } = await renderSettledHistory(() =>
-    useWatchedState(props)
-  );
+  const { isWatched } = await renderSettledHistory(() => useWatchedState(props));
 
   return firstValueFrom(isWatched);
 }
@@ -111,29 +106,22 @@ describe('store: useWatchedState', () => {
     it.each([
       { id: HERETIC.id, expected: true },
       { id: UNWATCHED_MOVIE.media.id, expected: false },
-    ])(
-      'should read movie $id as watched: $expected',
-      async ({ id, expected }) => {
-        expect(await readIsWatched({ type: 'movie', media: { id } }))
-          .toBe(expected);
-      },
-    );
+    ])('should read movie $id as watched: $expected', async ({ id, expected }) => {
+      expect(await readIsWatched({ type: 'movie', media: { id } })).toBe(expected);
+    });
 
     it.each([
       { id: 1, expected: true },
       { id: 2, expected: false },
-    ])(
-      'should read episode $id of Silo as watched: $expected',
-      async ({ id, expected }) => {
-        expect(
-          await readIsWatched({
-            type: 'episode',
-            media: { id, season: 1, number: id },
-            show: { id: SILO.id, title: 'Silo' },
-          }),
-        ).toBe(expected);
-      },
-    );
+    ])('should read episode $id of Silo as watched: $expected', async ({ id, expected }) => {
+      expect(
+        await readIsWatched({
+          type: 'episode',
+          media: { id, season: 1, number: id },
+          show: { id: SILO.id, title: 'Silo' },
+        }),
+      ).toBe(expected);
+    });
 
     it.each([
       { count: 1, expected: true },
@@ -150,39 +138,35 @@ describe('store: useWatchedState', () => {
       },
     );
 
-    it.each(
-      [
-        {
-          name: 'a movie',
-          props: HERETIC_MOVIE_PROPS,
-          expected: 1,
-        },
-        {
-          name: 'a show, summed over its episodes',
-          props: {
-            type: 'show',
-            media: {
-              id: 147971,
-              slug: 'show',
-              title: 'Show',
-              episode: { count: 20 },
-            },
+    it.each([
+      {
+        name: 'a movie',
+        props: HERETIC_MOVIE_PROPS,
+        expected: 1,
+      },
+      {
+        name: 'a show, summed over its episodes',
+        props: {
+          type: 'show',
+          media: {
+            id: 147971,
+            slug: 'show',
+            title: 'Show',
+            episode: { count: 20 },
           },
-          expected: 11,
         },
-        {
-          name: 'an episode',
-          props: {
-            type: 'episode',
-            media: { id: 2, title: 'Episode', season: 1, number: 2 },
-            show: { id: 147971, title: 'Show' },
-          },
-          expected: 3,
+        expected: 11,
+      },
+      {
+        name: 'an episode',
+        props: {
+          type: 'episode',
+          media: { id: 2, title: 'Episode', season: 1, number: 2 },
+          show: { id: 147971, title: 'Show' },
         },
-      ] satisfies Array<
-        { name: string; props: WatchedStoreProps; expected: number }
-      >,
-    )(
+        expected: 3,
+      },
+    ] satisfies Array<{ name: string; props: WatchedStoreProps; expected: number }>)(
       'should count the plays of $name',
       async ({ props, expected }) => {
         const { plays } = await renderStore(() => useWatchedState(props));
@@ -191,40 +175,30 @@ describe('store: useWatchedState', () => {
       },
     );
 
-    it.each(
-      [
-        {
-          name: 'a movie',
-          props: HERETIC_MOVIE_PROPS,
-          expected: assertDefined(
-            WatchedMoviesMappedMock.find(({ id }) =>
-              id === HERETIC_MOVIE_PROPS.media.id
-            ),
-          ).watchedAt,
-        },
-        {
-          name: 'a show',
-          props: SILO_SHOW_PROPS,
-          expected: SILO_HISTORY.watchedAt,
-        },
-        {
-          name: 'an episode',
-          props: SILO_EPISODE,
-          expected: assertDefined(
-            SILO_HISTORY.episodes.find(({ episodeId }) =>
-              episodeId === SILO_EPISODE.media.id
-            ),
-          ).watchedAt,
-        },
-      ] satisfies Array<
-        { name: string; props: WatchedStoreProps; expected: Date }
-      >,
-    )(
+    it.each([
+      {
+        name: 'a movie',
+        props: HERETIC_MOVIE_PROPS,
+        expected: assertDefined(
+          WatchedMoviesMappedMock.find(({ id }) => id === HERETIC_MOVIE_PROPS.media.id),
+        ).watchedAt,
+      },
+      {
+        name: 'a show',
+        props: SILO_SHOW_PROPS,
+        expected: SILO_HISTORY.watchedAt,
+      },
+      {
+        name: 'an episode',
+        props: SILO_EPISODE,
+        expected: assertDefined(
+          SILO_HISTORY.episodes.find(({ episodeId }) => episodeId === SILO_EPISODE.media.id),
+        ).watchedAt,
+      },
+    ] satisfies Array<{ name: string; props: WatchedStoreProps; expected: Date }>)(
       'should read the last play of $name',
       async ({ props, expected }) => {
-        const { lastWatchedAt } = await renderStore(() =>
-          useWatchedState(props)
-        );
+        const { lastWatchedAt } = await renderStore(() => useWatchedState(props));
 
         expect(await firstValueFrom(lastWatchedAt)).toEqual(expected);
       },
@@ -243,18 +217,14 @@ describe('store: useWatchedState', () => {
         useWatchedState({
           type: 'movie',
           media: [{ id: 1 }, { id: 2 }, { id: 3 }],
-        })
+        }),
       );
 
-      expect(await firstValueFrom(lastWatchedAt)).toEqual(
-        new Date('2024-03-10T20:00:00.000Z'),
-      );
+      expect(await firstValueFrom(lastWatchedAt)).toEqual(new Date('2024-03-10T20:00:00.000Z'));
     });
 
     it('should read no last play for a target never watched', async () => {
-      const { lastWatchedAt } = await renderStore(() =>
-        useWatchedState(UNWATCHED_MOVIE)
-      );
+      const { lastWatchedAt } = await renderStore(() => useWatchedState(UNWATCHED_MOVIE));
 
       expect(await firstValueFrom(lastWatchedAt)).toBeUndefined();
     });
@@ -292,16 +262,9 @@ describe('store: useWatchedState', () => {
   });
 
   describe('cached history', () => {
-    it(
-      'should read the cached watched state, with no refetch, for a fresh subscriber once the history has no observer left',
-      async () => {
-        const {
-          heretic,
-          unwatched,
-          history,
-          waitForUnobserved,
-          waitForLateRequests,
-        } = await renderStore(() => ({
+    it('should read the cached watched state, with no refetch, for a fresh subscriber once the history has no observer left', async () => {
+      const { heretic, unwatched, history, waitForUnobserved, waitForLateRequests } =
+        await renderStore(() => ({
           heretic: useWatchedState({
             type: 'movie',
             media: { id: HERETIC.id },
@@ -311,35 +274,29 @@ describe('store: useWatchedState', () => {
           waitForUnobserved: useWaitForUnobserved(),
           waitForLateRequests: useWaitForLateRequests(),
         }));
-        await firstValueFrom(
-          history.pipe(filter(($history) => $history !== null)),
-        );
-        await Promise.all([
-          waitForUnobserved(WATCHED_MOVIES_QUERIES),
-          waitForUnobserved(WATCHED_SHOWS_QUERIES),
-        ]);
+      await firstValueFrom(history.pipe(filter(($history) => $history !== null)));
+      await Promise.all([
+        waitForUnobserved(WATCHED_MOVIES_QUERIES),
+        waitForUnobserved(WATCHED_SHOWS_QUERIES),
+      ]);
 
-        const requests = await captureRequests(async () => {
-          const states = {
-            heretic: collectDistinctStates(heretic.isWatched),
-            unwatched: collectDistinctStates(unwatched.isWatched),
-          };
-          await waitForLateRequests();
+      const requests = await captureRequests(async () => {
+        const states = {
+          heretic: collectDistinctStates(heretic.isWatched),
+          unwatched: collectDistinctStates(unwatched.isWatched),
+        };
+        await waitForLateRequests();
 
-          expect(states).toEqual({ heretic: [true], unwatched: [false] });
-        });
+        expect(states).toEqual({ heretic: [true], unwatched: [false] });
+      });
 
-        expect(requests).toEqual([]);
-      },
-      10_000,
-    );
+      expect(requests).toEqual([]);
+    }, 10_000);
   });
 
   describe('no targets', () => {
     it('should read an empty list as not watched and not updating', async () => {
-      const { isWatched, isUpdating } = await renderStore(() =>
-        useWatchedState(NO_MOVIES)
-      );
+      const { isWatched, isUpdating } = await renderStore(() => useWatchedState(NO_MOVIES));
 
       expect(await firstValueFrom(isWatched)).toBe(false);
       expect(await firstValueFrom(isUpdating)).toBe(false);
@@ -352,9 +309,7 @@ describe('store: useWatchedState', () => {
     });
 
     it('should read no pending value', async () => {
-      const { pendingWatched } = await renderStore(() =>
-        useWatchedState(NO_MOVIES)
-      );
+      const { pendingWatched } = await renderStore(() => useWatchedState(NO_MOVIES));
 
       expect(await firstValueFrom(pendingWatched)).toBeUndefined();
     });
@@ -364,7 +319,7 @@ describe('store: useWatchedState', () => {
     it('should read a Target as not known while the history loads', async () => {
       holdHistory();
       const { isWatched } = await renderStore(() =>
-        useWatchedState({ type: 'movie', media: { id: HERETIC.id } })
+        useWatchedState({ type: 'movie', media: { id: HERETIC.id } }),
       );
 
       expect(await firstValueFrom(isWatched)).toBeUndefined();
@@ -377,9 +332,7 @@ describe('store: useWatchedState', () => {
         unwatched: useWatched(UNWATCHED_MOVIE),
       }));
       const states = collectDistinctStates(heretic.isWatchedKnown);
-      const secondPage = holdResponse(() =>
-        pagedResponse({ body: {}, page: 2, pageCount: 2 })
-      );
+      const secondPage = holdResponse(() => pagedResponse({ body: {}, page: 2, pageCount: 2 }));
       serveTwoPages({
         url: WATCHED_MOVIES_URL,
         first: WatchedMoviesResponseMock,
@@ -398,19 +351,16 @@ describe('store: useWatchedState', () => {
 
     it('should turn not known when an add grows it past one page and that page fails', async () => {
       servePaged({ url: WATCHED_MOVIES_URL, body: WatchedMoviesResponseMock });
-      const { heretic, unwatched, waitForQueriesIdle } =
-        await renderSettledHistory(() => ({
-          heretic: useWatchedState({
-            type: 'movie',
-            media: { id: HERETIC.id },
-          }),
-          unwatched: useWatched(UNWATCHED_MOVIE),
-          waitForQueriesIdle: useWaitForQueriesIdle(),
-        }));
+      const { heretic, unwatched, waitForQueriesIdle } = await renderSettledHistory(() => ({
+        heretic: useWatchedState({
+          type: 'movie',
+          media: { id: HERETIC.id },
+        }),
+        unwatched: useWatched(UNWATCHED_MOVIE),
+        waitForQueriesIdle: useWaitForQueriesIdle(),
+      }));
       expect(await firstValueFrom(heretic.isWatched)).toBe(true);
-      const secondPage = holdResponse(() =>
-        new HttpResponse(null, { status: 500 })
-      );
+      const secondPage = holdResponse(() => new HttpResponse(null, { status: 500 }));
       secondPage.release();
       serveTwoPages({
         url: WATCHED_MOVIES_URL,
@@ -459,17 +409,14 @@ describe('store: useWatchedState', () => {
     it('should read the override before the snapshot', async () => {
       pendingOverrides.set({ ...HERETIC_OVERRIDE, value: false });
 
-      expect(await readIsWatched({ type: 'movie', media: { id: HERETIC.id } }))
-        .toBe(false);
+      expect(await readIsWatched({ type: 'movie', media: { id: HERETIC.id } })).toBe(false);
     });
 
     it('should read only a write in flight as updating', async () => {
       pendingOverrides.set({ ...HERETIC_OVERRIDE, value: true });
       pendingOverrides.set({ ...UNWATCHED_OVERRIDE, value: true });
       pendingOverrides.keep(UNWATCHED_OVERRIDE);
-      const { isUpdating } = await renderSettledHistory(() =>
-        useWatchedState(SEVERAL)
-      );
+      const { isUpdating } = await renderSettledHistory(() => useWatchedState(SEVERAL));
       const whileOneInFlight = await firstValueFrom(isUpdating);
       pendingOverrides.clear(HERETIC_OVERRIDE);
 
@@ -479,89 +426,77 @@ describe('store: useWatchedState', () => {
   });
 
   describe('has a Play', () => {
-    it.each(
-      [
-        {
-          name: 'a movie with a play',
-          props: HERETIC_MOVIE_PROPS,
-          expected: true,
-        },
-        { name: 'a movie with none', props: UNWATCHED_MOVIE, expected: false },
-        {
-          name: 'a show with one episode played',
-          props: SILO_SHOW_PROPS,
-          expected: true,
-        },
-        { name: 'an episode with a play', props: SILO_EPISODE, expected: true },
-        {
-          name: 'a season with one episode played',
-          props: SILO_FIRST_SEASON,
-          expected: true,
-        },
-        {
-          name: 'a season with none, though its show has one',
-          props: SILO_SECOND_SEASON,
-          expected: false,
-        },
-      ] satisfies Array<
-        { name: string; props: WatchedStoreProps; expected: boolean }
-      >,
-    )('should read $expected for $name', async ({ props, expected }) => {
-      const { hasPlayHeld } = await renderSettledHistory(() =>
-        useWatchedState(props)
-      );
+    it.each([
+      {
+        name: 'a movie with a play',
+        props: HERETIC_MOVIE_PROPS,
+        expected: true,
+      },
+      { name: 'a movie with none', props: UNWATCHED_MOVIE, expected: false },
+      {
+        name: 'a show with one episode played',
+        props: SILO_SHOW_PROPS,
+        expected: true,
+      },
+      { name: 'an episode with a play', props: SILO_EPISODE, expected: true },
+      {
+        name: 'a season with one episode played',
+        props: SILO_FIRST_SEASON,
+        expected: true,
+      },
+      {
+        name: 'a season with none, though its show has one',
+        props: SILO_SECOND_SEASON,
+        expected: false,
+      },
+    ] satisfies Array<{ name: string; props: WatchedStoreProps; expected: boolean }>)(
+      'should read $expected for $name',
+      async ({ props, expected }) => {
+        const { hasPlayHeld } = await renderSettledHistory(() => useWatchedState(props));
 
-      expect(await firstValueFrom(hasPlayHeld)).toBe(expected);
-    });
+        expect(await firstValueFrom(hasPlayHeld)).toBe(expected);
+      },
+    );
 
-    it.each(
-      [
-        {
-          name: 'an unplayed episode of a show with a play',
-          props: { ...SILO_EPISODE, media: UNPLAYED_SILO_EPISODE },
-          expected: [false, true],
-        },
-        {
-          name: 'an unplayed season of a show with a play',
-          props: SILO_SECOND_SEASON,
-          expected: [false, true],
-        },
-        {
-          name: 'an episode of a show with none',
-          props: { ...SILO_EPISODE, show: UNPLAYED_SHOW },
-          expected: [false, false],
-        },
-        { name: 'a movie', props: HERETIC_MOVIE_PROPS, expected: [true, true] },
-      ] satisfies Array<
-        { name: string; props: WatchedStoreProps; expected: boolean[] }
-      >,
-    )(
+    it.each([
+      {
+        name: 'an unplayed episode of a show with a play',
+        props: { ...SILO_EPISODE, media: UNPLAYED_SILO_EPISODE },
+        expected: [false, true],
+      },
+      {
+        name: 'an unplayed season of a show with a play',
+        props: SILO_SECOND_SEASON,
+        expected: [false, true],
+      },
+      {
+        name: 'an episode of a show with none',
+        props: { ...SILO_EPISODE, show: UNPLAYED_SHOW },
+        expected: [false, false],
+      },
+      { name: 'a movie', props: HERETIC_MOVIE_PROPS, expected: [true, true] },
+    ] satisfies Array<{ name: string; props: WatchedStoreProps; expected: boolean[] }>)(
       "should read its own and its show's Play for $name",
       async ({ props, expected }) => {
         const { hasPlayHeld, hasShowPlay } = await renderSettledHistory(() =>
-          useWatchedState(props)
+          useWatchedState(props),
         );
 
-        expect([
-          await firstValueFrom(hasPlayHeld),
-          await firstValueFrom(hasShowPlay),
-        ]).toEqual(expected);
+        expect([await firstValueFrom(hasPlayHeld), await firstValueFrom(hasShowPlay)]).toEqual(
+          expected,
+        );
       },
     );
 
     it('should read not known while the history is not known', async () => {
       holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      const { hasShowPlay } = await renderStore(() =>
-        useWatchedState(HERETIC_MOVIE_PROPS)
-      );
+      const { hasShowPlay } = await renderStore(() => useWatchedState(HERETIC_MOVIE_PROPS));
 
       expect(await firstValueFrom(hasShowPlay)).toBeUndefined();
     });
 
     it('should read not known for a Play and for no Play while the history refetches', async () => {
-      const { playedStates, unplayedStates } = await statesWhileRefetching(
-        'hasShowPlay',
-      );
+      const { playedStates, unplayedStates } = await statesWhileRefetching('hasShowPlay');
 
       expect(playedStates).toEqual([true, undefined, true]);
       expect(unplayedStates).toEqual([false, undefined, false]);
@@ -571,17 +506,13 @@ describe('store: useWatchedState', () => {
   describe('held Play', () => {
     it('should read not known until the history first settles', async () => {
       holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
-      const { hasPlayHeld } = await renderStore(() =>
-        useWatchedState(HERETIC_MOVIE_PROPS)
-      );
+      const { hasPlayHeld } = await renderStore(() => useWatchedState(HERETIC_MOVIE_PROPS));
 
       expect(await firstValueFrom(hasPlayHeld)).toBeUndefined();
     });
 
     it('should keep the last known Play and no Play while the history refetches', async () => {
-      const { playedStates, unplayedStates } = await statesWhileRefetching(
-        'hasPlayHeld',
-      );
+      const { playedStates, unplayedStates } = await statesWhileRefetching('hasPlayHeld');
 
       expect(playedStates).toEqual([true]);
       expect(unplayedStates).toEqual([false]);
@@ -589,7 +520,7 @@ describe('store: useWatchedState', () => {
 
     it('should read a partly watched show as played, though it is not watched', async () => {
       const { hasPlayHeld, isWatched } = await renderSettledHistory(() =>
-        useWatchedState(SILO_SHOW_PROPS)
+        useWatchedState(SILO_SHOW_PROPS),
       );
 
       expect(await firstValueFrom(hasPlayHeld)).toBe(true);
@@ -598,50 +529,46 @@ describe('store: useWatchedState', () => {
   });
 
   describe('watched episodes', () => {
-    it.each(
-      [
-        { name: 'a show', props: DEVS_SHOW, episodes: 8, plays: 11 },
-        { name: 'a season', props: DEVS_FIRST_SEASON, episodes: 8, plays: 10 },
-        {
-          name: 'a show of one play',
-          props: SILO_SHOW_PROPS,
-          episodes: 1,
-          plays: 1,
-        },
-        {
-          name: 'a season of one play',
-          props: SILO_FIRST_SEASON,
-          episodes: 1,
-          plays: 1,
-        },
-        {
-          name: 'a season with none',
-          props: SILO_SECOND_SEASON,
-          episodes: 0,
-          plays: 0,
-        },
-        {
-          name: 'a show with none',
-          props: {
-            type: 'show',
-            media: {
-              ...UNPLAYED_SHOW,
-              slug: 'unplayed',
-              episode: { count: 8 },
-            },
+    it.each([
+      { name: 'a show', props: DEVS_SHOW, episodes: 8, plays: 11 },
+      { name: 'a season', props: DEVS_FIRST_SEASON, episodes: 8, plays: 10 },
+      {
+        name: 'a show of one play',
+        props: SILO_SHOW_PROPS,
+        episodes: 1,
+        plays: 1,
+      },
+      {
+        name: 'a season of one play',
+        props: SILO_FIRST_SEASON,
+        episodes: 1,
+        plays: 1,
+      },
+      {
+        name: 'a season with none',
+        props: SILO_SECOND_SEASON,
+        episodes: 0,
+        plays: 0,
+      },
+      {
+        name: 'a show with none',
+        props: {
+          type: 'show',
+          media: {
+            ...UNPLAYED_SHOW,
+            slug: 'unplayed',
+            episode: { count: 8 },
           },
-          episodes: 0,
-          plays: 0,
         },
-      ] satisfies Array<
-        {
-          name: string;
-          props: WatchedStoreProps;
-          episodes: number;
-          plays: number;
-        }
-      >,
-    )(
+        episodes: 0,
+        plays: 0,
+      },
+    ] satisfies Array<{
+      name: string;
+      props: WatchedStoreProps;
+      episodes: number;
+      plays: number;
+    }>)(
       'should count $episodes episodes and $plays plays of $name, specials among the plays only',
       async ({ props, episodes, plays }) => {
         const store = await renderSettledHistory(() => useWatchedState(props));
@@ -652,26 +579,23 @@ describe('store: useWatchedState', () => {
     );
 
     it('should read no episode count for the specials season, keeping its plays', async () => {
-      const store = await renderSettledHistory(() =>
-        useWatchedState(DEVS_SPECIALS_SEASON)
-      );
+      const store = await renderSettledHistory(() => useWatchedState(DEVS_SPECIALS_SEASON));
 
       expect(await firstValueFrom(store.watchedEpisodes)).toBeUndefined();
       expect(await firstValueFrom(store.plays)).toBe(1);
     });
 
-    it.each(
-      [
-        { name: 'a movie', props: HERETIC_MOVIE_PROPS },
-        { name: 'an episode', props: SILO_EPISODE },
-      ] satisfies Array<{ name: string; props: WatchedStoreProps }>,
-    )('should read no episode count for $name', async ({ props }) => {
-      const { watchedEpisodes } = await renderSettledHistory(() =>
-        useWatchedState(props)
-      );
+    it.each([
+      { name: 'a movie', props: HERETIC_MOVIE_PROPS },
+      { name: 'an episode', props: SILO_EPISODE },
+    ] satisfies Array<{ name: string; props: WatchedStoreProps }>)(
+      'should read no episode count for $name',
+      async ({ props }) => {
+        const { watchedEpisodes } = await renderSettledHistory(() => useWatchedState(props));
 
-      expect(await firstValueFrom(watchedEpisodes)).toBeUndefined();
-    });
+        expect(await firstValueFrom(watchedEpisodes)).toBeUndefined();
+      },
+    );
 
     it('should keep its last count while the history refetches', async () => {
       const { show, writer } = await renderSettledHistory(() => ({
@@ -692,9 +616,7 @@ describe('store: useWatchedState', () => {
 
   describe("another Target's write", () => {
     it("should emit nothing on any read when another Target's write is set, kept or cleared", async () => {
-      const store = await renderSettledHistory(() =>
-        useWatchedState(SILO_EPISODE)
-      );
+      const store = await renderSettledHistory(() => useWatchedState(SILO_EPISODE));
       const sources: ReadonlyArray<Observable<unknown>> = [
         store.isWatched,
         store.isWatchedKnown,
@@ -718,9 +640,7 @@ describe('store: useWatchedState', () => {
       pendingOverrides.set({ ...play, value: false });
       pendingOverrides.clear(play);
 
-      expect(reads.map((states) => states.length)).toEqual(
-        reads.map(() => 1),
-      );
+      expect(reads.map((states) => states.length)).toEqual(reads.map(() => 1));
     });
   });
 });

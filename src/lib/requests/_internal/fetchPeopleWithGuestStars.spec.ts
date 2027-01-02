@@ -33,8 +33,7 @@ describe('fetchPeopleWithGuestStars', () => {
       slug: ShowSiloResponseMock.ids.slug,
     });
 
-    expect(body?.crew?.stunts?.map(({ person }) => person.name))
-      .toEqual(['Levan Doran']);
+    expect(body?.crew?.stunts?.map(({ person }) => person.name)).toEqual(['Levan Doran']);
   });
 
   it('should answer a failed request with its status and no body', async () => {

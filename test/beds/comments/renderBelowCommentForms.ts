@@ -8,10 +8,7 @@ type BelowCommentFormsParams<T, F> = {
 };
 
 // `renderComponent` for a part of the comments, inside a container that makes their forms.
-export function renderBelowCommentForms<
-  T extends Record<string, unknown>,
-  F = never,
->(
+export function renderBelowCommentForms<T extends Record<string, unknown>, F = never>(
   component: Component<T>,
   { props, factory }: BelowCommentFormsParams<NoInfer<T>, F>,
 ) {

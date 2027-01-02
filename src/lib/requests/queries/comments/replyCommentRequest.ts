@@ -16,7 +16,6 @@ export function replyCommentRequest({
   signal,
 }: ReplyCommentParams): Promise<MediaComment> {
   return api({ fetch, onResponse, signal })
-    .comments
-    .reply({ params: { id: `${id}` }, body })
+    .comments.reply({ params: { id: `${id}` }, body })
     .then(mapToWrittenComment);
 }

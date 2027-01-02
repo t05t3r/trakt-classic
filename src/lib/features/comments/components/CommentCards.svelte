@@ -7,8 +7,7 @@
   import CommentCells from './CommentCells.svelte';
   import CommentsEmpty from './CommentsEmpty.svelte';
 
-  const { status, language, describedBy, fallback }: CommentCardsProps =
-    $props();
+  const { status, language, describedBy, fallback }: CommentCardsProps = $props();
 
   let cards: HTMLElement | undefined = $state();
 

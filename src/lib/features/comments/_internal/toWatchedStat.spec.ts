@@ -27,15 +27,12 @@ describe('toWatchedStat', () => {
     { name: 'null', airedEpisodes: null },
     { name: 'not a number', airedEpisodes: NaN },
     { name: 'zero', airedEpisodes: 0 },
-  ])(
-    'should fall back to the play count when the aired count is $name',
-    ({ airedEpisodes }) => {
-      expect(toWatchedStat({ stats: STATS, airedEpisodes })).toEqual({
-        figure: '54',
-        word: 'plays',
-      });
-    },
-  );
+  ])('should fall back to the play count when the aired count is $name', ({ airedEpisodes }) => {
+    expect(toWatchedStat({ stats: STATS, airedEpisodes })).toEqual({
+      figure: '54',
+      word: 'plays',
+    });
+  });
 
   it('should read one play in the singular', () => {
     const stats = { ...STATS, playCount: 1, completedCount: 1 };

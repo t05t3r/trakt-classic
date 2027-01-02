@@ -24,22 +24,18 @@
     neighbours: episodeNeighbours,
     listsStatus,
     listsCount,
-  } = useEpisode(
-    fromRune(() => ({ slug, season, episode: episodeNumber })),
-  );
+  } = useEpisode(fromRune(() => ({ slug, season, episode: episodeNumber })));
 
-  const address = $derived(
-    { type: 'episode', slug, season, episode: episodeNumber } as const,
-  );
+  const address = $derived({ type: 'episode', slug, season, episode: episodeNumber } as const);
 
   const title = $derived(
     $episode && $show
       ? toTitleHead({
-        type: 'episode',
-        address,
-        entry: { episode: $episode, show: $show },
-        seasonPoster: $seasonPoster,
-      })
+          type: 'episode',
+          address,
+          entry: { episode: $episode, show: $show },
+          seasonPoster: $seasonPoster,
+        })
       : undefined,
   );
 </script>

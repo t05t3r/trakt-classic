@@ -33,8 +33,7 @@ type DescribeUnpagedDiscoverPageProps<V extends DiscoverView> = {
   retried: ReadonlyArray<string>;
 };
 
-const ignoreWatchedOf = (search: URLSearchParams) =>
-  search.get('ignore_watched');
+const ignoreWatchedOf = (search: URLSearchParams) => search.get('ignore_watched');
 
 export function describeUnpagedDiscoverPage<V extends DiscoverView>({
   page,
@@ -51,91 +50,81 @@ export function describeUnpagedDiscoverPage<V extends DiscoverView>({
       const { container } = renderUnpagedDiscoverPage(page, { body });
       await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
 
-      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-        description,
-      );
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(description);
       expect(
-        within(screen.getByRole('navigation', { name: 'Trakt' })).getByRole(
-          'link',
-          { current: 'page' },
-        ),
+        within(screen.getByRole('navigation', { name: 'Trakt' })).getByRole('link', {
+          current: 'page',
+        }),
       ).toHaveTextContent(link);
       expect(screen.queryAllByRole('link', { name: /page$/ })).toEqual([]);
-      expect(screen.queryByRole('navigation', { name: 'Pagination' }))
-        .toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
     });
 
-    it.each(
-      [
-        {
-          eye: 'off',
-          drawn: 'both cards unfaded',
-          search: '',
-          sent: ignoreWatched.off,
-          cards: [
-            { name: 'Heretic', isFaded: false },
-            { name: unwatched, isFaded: false },
-          ],
-        },
-        {
-          eye: 'at fade',
-          drawn: 'Heretic faded',
-          search: '?fade=watched',
-          sent: ignoreWatched.fade,
-          cards: [
-            { name: 'Heretic', isFaded: true },
-            { name: unwatched, isFaded: false },
-          ],
-        },
-        {
-          eye: 'at hide',
-          drawn: `only ${unwatched}`,
-          search: '?hide=watched',
-          sent: ignoreWatched.hide,
-          cards: [{ name: unwatched, isFaded: false }],
-        },
-      ] as const,
-    )(
+    it.each([
+      {
+        eye: 'off',
+        drawn: 'both cards unfaded',
+        search: '',
+        sent: ignoreWatched.off,
+        cards: [
+          { name: 'Heretic', isFaded: false },
+          { name: unwatched, isFaded: false },
+        ],
+      },
+      {
+        eye: 'at fade',
+        drawn: 'Heretic faded',
+        search: '?fade=watched',
+        sent: ignoreWatched.fade,
+        cards: [
+          { name: 'Heretic', isFaded: true },
+          { name: unwatched, isFaded: false },
+        ],
+      },
+      {
+        eye: 'at hide',
+        drawn: `only ${unwatched}`,
+        search: '?hide=watched',
+        sent: ignoreWatched.hide,
+        cards: [{ name: unwatched, isFaded: false }],
+      },
+    ] as const)(
       'should send ignore_watched $sent and draw $drawn with the eye $eye',
       async ({ search, sent, cards }) => {
-        const { container, searches, hooks } = renderUnpagedDiscoverPage(
-          page,
-          { body, search },
-        );
+        const { container, searches, hooks } = renderUnpagedDiscoverPage(page, { body, search });
 
         await waitFor(() => expect(posterCards(container)).toEqual(cards));
-        await (await hooks)();
+        await (
+          await hooks
+        )();
 
         expect(searches.map(ignoreWatchedOf)).toEqual(sent);
       },
     );
 
-    it(
-      `should send ignore_watched ${
-        JSON.stringify(ignoreWatched.pressed)
-      } in turn and draw only ${unwatched} once Hide Watched is pressed`,
-      async () => {
-        stubClientRects();
-        const { container, searches, hooks } = renderUnpagedDiscoverPage(page, {
-          body,
-        });
-        await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
-        await openEyeMenu();
+    it(`should send ignore_watched ${JSON.stringify(
+      ignoreWatched.pressed,
+    )} in turn and draw only ${unwatched} once Hide Watched is pressed`, async () => {
+      stubClientRects();
+      const { container, searches, hooks } = renderUnpagedDiscoverPage(page, {
+        body,
+      });
+      await waitFor(() => expect(posterGridCells(container)).toHaveLength(2));
+      await openEyeMenu();
 
-        await pressMenuCheckbox('Hide Watched');
-        await (await hooks)();
+      await pressMenuCheckbox('Hide Watched');
+      await (
+        await hooks
+      )();
 
-        expect(searches.map(ignoreWatchedOf)).toEqual(ignoreWatched.pressed);
-        expect(posterCardNames(container)).toEqual([unwatched]);
-      },
-    );
+      expect(searches.map(ignoreWatchedOf)).toEqual(ignoreWatched.pressed);
+      expect(posterCardNames(container)).toEqual([unwatched]);
+    });
 
-    it.each(
-      [
-        { eye: 'off', search: '' },
-        { eye: 'at hide', search: '?hide=released' },
-      ] as const,
-    )(
+    it.each([
+      { eye: 'off', search: '' },
+      { eye: 'at hide', search: '?hide=released' },
+    ] as const)(
       'should show the empty box when the list is empty with the eye $eye',
       async ({ search }) => {
         renderUnpagedDiscoverPage(page, { body: [], search });
@@ -147,8 +136,7 @@ export function describeUnpagedDiscoverPage<V extends DiscoverView>({
     it('should say that nothing matches the filters when a hide empties the list', async () => {
       renderUnpagedDiscoverPage(page, { body, search: '?hide=released' });
 
-      expect(await screen.findByText('Nothing matches these filters.'))
-        .toBeVisible();
+      expect(await screen.findByText('Nothing matches these filters.')).toBeVisible();
       expect(screen.queryByText(emptyText)).toBeNull();
     });
 
@@ -159,9 +147,7 @@ export function describeUnpagedDiscoverPage<V extends DiscoverView>({
         props: { view: page.view },
       });
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Retry' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
       await waitFor(() => expect(posterCardNames(container)).toEqual(retried));
     });

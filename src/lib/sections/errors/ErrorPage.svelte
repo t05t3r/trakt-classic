@@ -3,43 +3,41 @@
   import PageTitle from '#lib/sections/layout/PageTitle.svelte';
   import type { ErrorPageProps } from './_internal/ErrorPageProps.ts';
 
-  const {
-    frame,
-    status,
-    help,
-    retry,
-    homeHref,
-  }: ErrorPageProps = $props();
+  const { frame, status, help, retry, homeHref }: ErrorPageProps = $props();
 
   type ErrorCopy = { title: () => string; help: () => string };
 
   const COPY: ReadonlyMap<number, ErrorCopy> = new Map([
-    [404, {
-      title: m.error_text_not_found_title,
-      help: m.error_text_not_found_help,
-    }],
-    [429, {
-      title: m.error_text_rate_limited_title,
-      help: m.error_text_rate_limited_help,
-    }],
+    [
+      404,
+      {
+        title: m.error_text_not_found_title,
+        help: m.error_text_not_found_help,
+      },
+    ],
+    [
+      429,
+      {
+        title: m.error_text_rate_limited_title,
+        help: m.error_text_rate_limited_help,
+      },
+    ],
   ]);
   const GENERIC_COPY: ErrorCopy = {
     title: m.error_text_generic_title,
     help: m.error_text_generic_help,
   };
 
-  const copy = $derived(
-    status === undefined ? GENERIC_COPY : COPY.get(status) ?? GENERIC_COPY,
-  );
+  const copy = $derived(status === undefined ? GENERIC_COPY : (COPY.get(status) ?? GENERIC_COPY));
   const title = $derived(copy.title());
   const helpLine = $derived(help ?? copy.help());
   const action = $derived(
     retry
       ? { label: m.button_text_retry(), run: retry }
       : {
-        label: m.button_text_reload(),
-        run: () => window.location.reload(),
-      },
+          label: m.button_text_reload(),
+          run: () => window.location.reload(),
+        },
   );
   // A missing page stays missing, however often it is asked for.
   const hasAction = $derived(status !== 404);
@@ -47,11 +45,7 @@
 
 <PageTitle {title} />
 
-<section
-  class="trakt-error-page"
-  data-frame={frame}
-  aria-labelledby="error-page-title"
->
+<section class="trakt-error-page" data-frame={frame} aria-labelledby="error-page-title">
   <div class="error-page-head">
     {#if status !== undefined}
       <div class="error-page-status" aria-hidden="true">{status}</div>
@@ -67,11 +61,7 @@
         </button>
       {/if}
       {#if homeHref}
-        <a
-          class="error-page-link"
-          data-variant={hasAction ? 'text' : 'primary'}
-          href={homeHref}
-        >
+        <a class="error-page-link" data-variant={hasAction ? 'text' : 'primary'} href={homeHref}>
           <span class="bold">{m.button_text_go_to_dashboard()}</span>
         </a>
       {/if}
@@ -114,8 +104,7 @@
     }
 
     .error-page-body {
-      border-block-start: var(--border-thickness-xxs) solid
-        var(--color-border-strong);
+      border-block-start: var(--border-thickness-xxs) solid var(--color-border-strong);
     }
 
     .error-page-status,

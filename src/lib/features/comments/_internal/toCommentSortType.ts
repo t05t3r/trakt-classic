@@ -3,9 +3,7 @@ import type { CommentSortType } from '#lib/requests/models/CommentSortType.ts';
 import type { CommentSortBy } from '../COMMENT_SORT.ts';
 
 // The API's order for a sort of the comments page.
-export function toCommentSortType(
-  { by, how }: SortParam<CommentSortBy>,
-): CommentSortType {
+export function toCommentSortType({ by, how }: SortParam<CommentSortBy>): CommentSortType {
   switch (by) {
     case 'popular':
       return 'likes';

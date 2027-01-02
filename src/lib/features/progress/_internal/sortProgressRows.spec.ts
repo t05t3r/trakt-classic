@@ -2,11 +2,7 @@ import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts
 import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { DEVS_WATCHED_PROGRESS } from '#mocks/data/sync/DEVS_WATCHED_PROGRESS.ts';
 import { describe, expect, it } from 'vitest';
-import {
-  PROGRESS_SORTS,
-  type ProgressSortBy,
-  type ProgressView,
-} from '../PROGRESS_SORTS.ts';
+import { PROGRESS_SORTS, type ProgressSortBy, type ProgressView } from '../PROGRESS_SORTS.ts';
 import type { ProgressListEntry } from '../ProgressReading.ts';
 import { sortProgressRows } from './sortProgressRows.ts';
 
@@ -89,7 +85,11 @@ const ROWS: ReadonlyArray<ProgressListEntry> = [
 ];
 
 const EVERY_SORT = [
-  ...new Set(Object.values(PROGRESS_SORTS).flat().map(({ by }) => by)),
+  ...new Set(
+    Object.values(PROGRESS_SORTS)
+      .flat()
+      .map(({ by }) => by),
+  ),
 ];
 
 const idsBy = (
@@ -98,38 +98,36 @@ const idsBy = (
 ) => sortProgressRows({ rows, sort }).map(({ show }) => show.id);
 
 describe('sortProgressRows', () => {
-  it.each(
-    [
-      { by: 'added', key: 'last watch', asc: [4, 1, 3, 2], desc: [3, 1, 4, 2] },
-      {
-        by: 'released',
-        key: 'last aired date',
-        asc: [3, 1, 4, 2],
-        desc: [4, 1, 3, 2],
-      },
-      {
-        by: 'premiered',
-        key: 'first aired date',
-        asc: [1, 4, 3, 2],
-        desc: [3, 4, 1, 2],
-      },
-      { by: 'popularity', key: 'votes', asc: [4, 3, 1, 2], desc: [1, 3, 4, 2] },
-      {
-        by: 'episodes',
-        key: 'episodes left',
-        asc: [3, 1, 4, 2],
-        desc: [4, 1, 3, 2],
-      },
-      {
-        by: 'time',
-        key: 'minutes left',
-        asc: [1, 4, 3, 2],
-        desc: [3, 4, 1, 2],
-      },
-      { by: 'plays', key: 'plays', asc: [4, 1, 3, 2], desc: [3, 1, 4, 2] },
-      { by: 'runtime', key: 'runtime', asc: [4, 3, 1, 2], desc: [1, 3, 4, 2] },
-    ] as const,
-  )(
+  it.each([
+    { by: 'added', key: 'last watch', asc: [4, 1, 3, 2], desc: [3, 1, 4, 2] },
+    {
+      by: 'released',
+      key: 'last aired date',
+      asc: [3, 1, 4, 2],
+      desc: [4, 1, 3, 2],
+    },
+    {
+      by: 'premiered',
+      key: 'first aired date',
+      asc: [1, 4, 3, 2],
+      desc: [3, 4, 1, 2],
+    },
+    { by: 'popularity', key: 'votes', asc: [4, 3, 1, 2], desc: [1, 3, 4, 2] },
+    {
+      by: 'episodes',
+      key: 'episodes left',
+      asc: [3, 1, 4, 2],
+      desc: [4, 1, 3, 2],
+    },
+    {
+      by: 'time',
+      key: 'minutes left',
+      asc: [1, 4, 3, 2],
+      desc: [3, 4, 1, 2],
+    },
+    { by: 'plays', key: 'plays', asc: [4, 1, 3, 2], desc: [3, 1, 4, 2] },
+    { by: 'runtime', key: 'runtime', asc: [4, 3, 1, 2], desc: [1, 3, 4, 2] },
+  ] as const)(
     'should sort by the $key under $by, a show without one last both ways',
     ({ by, asc, desc }) => {
       expect(idsBy({ by, how: 'asc' })).toEqual(asc);
@@ -137,24 +135,17 @@ describe('sortProgressRows', () => {
     },
   );
 
-  it.each(
-    [
-      { how: 'asc', ids: [2, 4, 3, 1] },
-      { how: 'desc', ids: [1, 3, 4, 2] },
-    ] as const,
-  )(
-    'should sort by title without its leading article, $how',
-    ({ how, ids }) => {
-      expect(idsBy({ by: 'title', how })).toEqual(ids);
-    },
-  );
+  it.each([
+    { how: 'asc', ids: [2, 4, 3, 1] },
+    { how: 'desc', ids: [1, 3, 4, 2] },
+  ] as const)('should sort by title without its leading article, $how', ({ how, ids }) => {
+    expect(idsBy({ by: 'title', how })).toEqual(ids);
+  });
 
-  it.each(
-    [
-      { how: 'desc', ids: [2, 1, 4, 3] },
-      { how: 'asc', ids: [3, 4, 1, 2] },
-    ] as const,
-  )('should sort by the date dropped, $how', ({ how, ids }) => {
+  it.each([
+    { how: 'desc', ids: [2, 1, 4, 3] },
+    { how: 'asc', ids: [3, 4, 1, 2] },
+  ] as const)('should sort by the date dropped, $how', ({ how, ids }) => {
     expect(idsBy({ by: 'hidden', how })).toEqual(ids);
   });
 
@@ -167,12 +158,7 @@ describe('sortProgressRows', () => {
     },
   );
 
-  it.each(
-    EVERY_SORT.flatMap((by) => [
-      { by, how: 'asc' } as const,
-      { by, how: 'desc' } as const,
-    ]),
-  )(
+  it.each(EVERY_SORT.flatMap((by) => [{ by, how: 'asc' } as const, { by, how: 'desc' } as const]))(
     'should keep rows of equal values in the order given, under $by $how',
     (sort) => {
       const rows = [3, 1, 2].map((id) => rowOf({ show: { id } }));

@@ -28,9 +28,7 @@ function mapMedia(hit: MediaSearchHit): SearchSuggestion {
     title: media.title,
     year: media.year,
     image: poster.url.thumb,
-    chips: genres
-      .slice(0, GENRE_LIMIT)
-      .map((genre) => toTranslatedGenre(genre)),
+    chips: genres.slice(0, GENRE_LIMIT).map((genre) => toTranslatedGenre(genre)),
   };
 }
 

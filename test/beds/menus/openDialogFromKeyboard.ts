@@ -9,14 +9,14 @@ type OpenDialogFromKeyboardParams = {
   focused: string;
 };
 
-export async function openDialogFromKeyboard(
-  { trigger, dialog, focused }: OpenDialogFromKeyboardParams,
-): Promise<HTMLElement> {
+export async function openDialogFromKeyboard({
+  trigger,
+  dialog,
+  focused,
+}: OpenDialogFromKeyboardParams): Promise<HTMLElement> {
   trigger.focus();
   await userEvent.keyboard('{Enter}');
   const opened = await screen.findByRole('dialog', { name: dialog });
-  await waitFor(() =>
-    expect(within(opened).getByRole('button', { name: focused })).toHaveFocus()
-  );
+  await waitFor(() => expect(within(opened).getByRole('button', { name: focused })).toHaveFocus());
   return opened;
 }

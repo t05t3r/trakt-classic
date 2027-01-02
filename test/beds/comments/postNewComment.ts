@@ -8,15 +8,11 @@ import { draftComment } from './draftComment.ts';
 import { sendComment } from './sendComment.ts';
 
 // Posts a comment through Add comment; resolves with the sent bodies once the form has closed.
-export async function postNewComment(
-  id: number,
-): Promise<ReadonlyArray<unknown>> {
+export async function postNewComment(id: number): Promise<ReadonlyArray<unknown>> {
   const bodies = recordBodies(COMMENTS_URL, {
     answer: answerNewComment({ id, variant: 'own' }),
   });
-  await draftComment(
-    await waitForEnabled(screen.getByRole('button', { name: 'Add comment' })),
-  );
+  await draftComment(await waitForEnabled(screen.getByRole('button', { name: 'Add comment' })));
   await sendComment();
   await waitFor(() => expect(screen.queryByRole('form')).toBeNull());
 

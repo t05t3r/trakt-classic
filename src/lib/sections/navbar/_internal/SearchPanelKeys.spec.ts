@@ -4,12 +4,13 @@ import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import SearchPanelKeys from './SearchPanelKeys.svelte';
 
-function renderKeys(
-  { platform = 'Linux x86_64', hasColumns = false }: {
-    platform?: string;
-    hasColumns?: boolean;
-  } = {},
-) {
+function renderKeys({
+  platform = 'Linux x86_64',
+  hasColumns = false,
+}: {
+  platform?: string;
+  hasColumns?: boolean;
+} = {}) {
   const spy = vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
   onTestFinished(() => spy.mockRestore());
 
@@ -18,14 +19,15 @@ function renderKeys(
 
 // A key drawn as a glyph takes its name from it.
 const nameOf = (key: Element) =>
-  key.querySelector('[role="img"]')?.getAttribute('aria-label') ??
-    key.textContent?.trim();
+  key.querySelector('[role="img"]')?.getAttribute('aria-label') ?? key.textContent?.trim();
 
 const hints = () =>
-  screen.getAllByRole('listitem').map((hint) => [
-    Array.from(hint.querySelectorAll('kbd'), nameOf).join('+'),
-    hint.querySelector('.key-hint-label')?.textContent,
-  ]);
+  screen
+    .getAllByRole('listitem')
+    .map((hint) => [
+      Array.from(hint.querySelectorAll('kbd'), nameOf).join('+'),
+      hint.querySelector('.key-hint-label')?.textContent,
+    ]);
 
 describe('component: SearchPanelKeys', () => {
   it('should name each key and what it does', () => {

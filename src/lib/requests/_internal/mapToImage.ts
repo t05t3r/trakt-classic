@@ -8,9 +8,7 @@ type MapToImageParams = {
   placeholder: ImageUrl;
 };
 
-export function mapToImage(
-  { candidate, placeholder }: MapToImageParams,
-): ImageUrls {
+export function mapToImage({ candidate, placeholder }: MapToImageParams): ImageUrls {
   if (candidate == null) {
     return { medium: placeholder, thumb: placeholder, full: placeholder };
   }

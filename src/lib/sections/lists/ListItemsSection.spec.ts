@@ -35,11 +35,7 @@ const WITH_DEVS = ready([...ENTRIES, DEVS]);
 const SILO_REMOVED = ready([HERETIC, DEVS]);
 
 // Silo at a new revision, so its card is re-made in the cell that stays.
-const SILO_REMADE = ready([
-  HERETIC,
-  { ...assertDefined(ENTRIES.at(1)), revision: 1 },
-  DEVS,
-]);
+const SILO_REMADE = ready([HERETIC, { ...assertDefined(ENTRIES.at(1)), revision: 1 }, DEVS]);
 
 const card = (name: string) => screen.getByRole('button', { name });
 
@@ -55,9 +51,7 @@ describe('section: ListItemsSection', () => {
     it('should close the panel on Escape and return the focus to the gear', async () => {
       render(ListItemsSectionHost, { props: { status: READY } });
 
-      await expectEscapeClosesPanel(
-        screen.getByRole('link', { name: 'Watchlist' }),
-      );
+      await expectEscapeClosesPanel(screen.getByRole('link', { name: 'Watchlist' }));
     });
 
     it('should leave the panel open on an Escape from a focused element outside the section', async () => {
@@ -74,21 +68,13 @@ describe('section: ListItemsSection', () => {
   });
 
   describe('states', () => {
-    it.each(
-      [
-        LOADING_STATUS,
-        { kind: 'empty' },
-        FAILED_STATUS,
-        READY,
-      ] as const,
-    )(
+    it.each([LOADING_STATUS, { kind: 'empty' }, FAILED_STATUS, READY] as const)(
       'should keep the toolbar, title bar and description while $kind',
       (status) => {
         render(ListItemsSectionHost, { props: { status } });
 
         expect(toolbar()).toBeInTheDocument();
-        expect(screen.getByRole('heading', { level: 2, name: 'Watchlist' }))
-          .toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: 'Watchlist' })).toBeInTheDocument();
         expect(screen.getByText('Movies I plan to watch.')).toBeInTheDocument();
       },
     );
@@ -98,8 +84,7 @@ describe('section: ListItemsSection', () => {
         props: { status: READY, description: '' },
       });
 
-      expect(screen.getByRole('heading', { level: 2, name: 'Watchlist' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 2, name: 'Watchlist' })).toBeInTheDocument();
       expect(container.querySelector('.trakt-list-description')).toBeNull();
     });
 
@@ -155,19 +140,13 @@ describe('section: ListItemsSection', () => {
         props: { status: READY },
       });
 
-      const cells = container.querySelectorAll(
-        '.trakt-poster-grid .host-card',
-      );
-      expect(Array.from(cells, (cell) => cell.textContent)).toEqual([
-        'Heretic',
-        'Silo',
-      ]);
+      const cells = container.querySelectorAll('.trakt-poster-grid .host-card');
+      expect(Array.from(cells, (cell) => cell.textContent)).toEqual(['Heretic', 'Silo']);
     });
   });
 
   describe('a card that leaves with the focus', () => {
-    const menuOf = (name: string) =>
-      screen.queryByRole('menu', { name: `Menu ${name}` });
+    const menuOf = (name: string) => screen.queryByRole('menu', { name: `Menu ${name}` });
 
     // An empty selector leaves the section its default cells, as none does.
     const SELECTORS = [
@@ -176,9 +155,7 @@ describe('section: ListItemsSection', () => {
     ];
 
     it.each(
-      REMOVALS.flatMap((removal) =>
-        SELECTORS.map((selector) => ({ ...removal, ...selector }))
-      ),
+      REMOVALS.flatMap((removal) => SELECTORS.map((selector) => ({ ...removal, ...selector }))),
     )(
       'should move the focus to the next card, given $selector cell selector, where removal $removal',
       async ({ emulate, cellSelector }) => {
@@ -265,14 +242,7 @@ describe('section: ListItemsSection', () => {
   describe('without a title bar', () => {
     const UNTITLED = { status: READY, isTitled: false };
 
-    it.each(
-      [
-        LOADING_STATUS,
-        { kind: 'empty' },
-        FAILED_STATUS,
-        READY,
-      ] as const,
-    )(
+    it.each([LOADING_STATUS, { kind: 'empty' }, FAILED_STATUS, READY] as const)(
       'should keep the toolbar and show no title or description while $kind',
       (status) => {
         render(ListItemsSectionHost, { props: { status, isTitled: false } });
@@ -311,8 +281,7 @@ describe('section: ListItemsSection', () => {
         props: { status: FAILED_STATUS, isTitled: false },
       });
 
-      expect(screen.getByRole('button', { name: 'Retry' }))
-        .not.toHaveAttribute('aria-describedby');
+      expect(screen.getByRole('button', { name: 'Retry' })).not.toHaveAttribute('aria-describedby');
     });
   });
 
@@ -375,9 +344,7 @@ describe('section: ListItemsSection', () => {
         });
         emulate();
 
-        expect(container.querySelectorAll('.trakt-poster-grid')).toHaveLength(
-          2,
-        );
+        expect(container.querySelectorAll('.trakt-poster-grid')).toHaveLength(2);
         card('Silo').focus();
         await rerender({
           status: SILO_REMOVED,
@@ -390,12 +357,13 @@ describe('section: ListItemsSection', () => {
   });
 
   describe('a grid snippet that names its own cells', () => {
-    const removeSilo = async (
-      { after, emulate }: {
-        after: ReadonlyArray<typeof DEVS>;
-        emulate: () => void;
-      },
-    ) => {
+    const removeSilo = async ({
+      after,
+      emulate,
+    }: {
+      after: ReadonlyArray<typeof DEVS>;
+      emulate: () => void;
+    }) => {
       const { container, rerender } = render(ListItemsSectionHost, {
         props: { status: ready([...ENTRIES, ...after]), isPlain: true },
       });
@@ -443,24 +411,25 @@ describe('section: ListItemsSection', () => {
       { id: 5, title: 'Dune', at: july10 },
     ];
 
-    const removeOnlyCard = async (
-      { after, emulate }: {
-        after: ReadonlyArray<typeof onlyCard>;
-        emulate: () => void;
-      },
-    ) => {
-      const props = (data: ReadonlyArray<typeof onlyCard>) => ({
-        status: ready(data),
-        isDivided: true,
-      } as const);
+    const removeOnlyCard = async ({
+      after,
+      emulate,
+    }: {
+      after: ReadonlyArray<typeof onlyCard>;
+      emulate: () => void;
+    }) => {
+      const props = (data: ReadonlyArray<typeof onlyCard>) =>
+        ({
+          status: ready(data),
+          isDivided: true,
+        }) as const;
       const { rerender } = render(ListItemsSectionHost, {
         props: props([...previousDay, onlyCard, ...after]),
       });
       emulate();
 
       const devs = card('Devs');
-      expect(devs.closest('.trakt-poster-grid')?.querySelectorAll('li'))
-        .toHaveLength(1);
+      expect(devs.closest('.trakt-poster-grid')?.querySelectorAll('li')).toHaveLength(1);
       devs.focus();
       await rerender(props([...previousDay, ...after]));
     };

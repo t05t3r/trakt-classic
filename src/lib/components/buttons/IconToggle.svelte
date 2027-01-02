@@ -21,10 +21,7 @@
 
   .trakt-icon-toggle {
     @include button-reset;
-    @include hanging-icon-control(
-      var(--icon-size-control),
-      var(--control-height)
-    );
+    @include hanging-icon-control(var(--icon-size-control), var(--control-height));
 
     color: var(--color-text-primary);
 

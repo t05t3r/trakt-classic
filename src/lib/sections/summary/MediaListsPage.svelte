@@ -24,10 +24,7 @@
     type TitleListsType,
     TitleListsTypeSchema,
   } from '#lib/requests/models/TitleListsType.ts';
-  import {
-    type HeldReading,
-    holdShownReading,
-  } from '#lib/sections/lists/holdShownReading.ts';
+  import { type HeldReading, holdShownReading } from '#lib/sections/lists/holdShownReading.ts';
   import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
   import { toHeldPages } from '#lib/sections/lists/toHeldPages.ts';
   import ListRowsFrame from '#lib/features/lists/components/ListRowsFrame.svelte';
@@ -59,15 +56,11 @@
     updated: m.button_text_sort_updated_date,
   };
 
-  const TYPE_CHOICES = toChoices(
-    TitleListsTypeSchema.options,
-    TITLE_LISTS_TYPE_LABELS,
-  );
+  const TYPE_CHOICES = toChoices(TitleListsTypeSchema.options, TITLE_LISTS_TYPE_LABELS);
 
   const SORT_CHOICES = toChoices(MediaListsSortSchema.options, SORT_LABELS);
 
-  const { address, type }: { address: TitleAddress; type: TitleListsType } =
-    $props();
+  const { address, type }: { address: TitleAddress; type: TitleListsType } = $props();
 
   const { title } = useTitle({ address$: fromRune(() => address) });
 
@@ -77,8 +70,7 @@
     UrlBuilder.titleLists(UrlBuilder.title(address), listsType);
 
   // The path is built once the push runs, when the page may show another title.
-  const pickType = (next: TitleListsType) =>
-    pushKeepingSearch(async () => urlOf(next));
+  const pickType = (next: TitleListsType) => pushKeepingSearch(async () => urlOf(next));
 
   // Mine reads all of its Lists at once, so it sorts them here and has no pages.
   function toMineReading(mine: SectionStatus<Lists>): MediaListsReading {

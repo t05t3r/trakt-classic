@@ -26,9 +26,7 @@ export function extractPageMeta(headers: Headers): PageMeta {
 
   const current = parseValue(headers.get('x-pagination-page'));
   const total = parseValue(pageCountHeader);
-  const trendingUserCount = parseCount(
-    headers.get('x-trending-user-count'),
-  );
+  const trendingUserCount = parseCount(headers.get('x-trending-user-count'));
   const listTotalRuntime = parseCount(headers.get('x-list-total-runtime'));
 
   return {

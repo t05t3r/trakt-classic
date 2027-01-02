@@ -4,7 +4,6 @@ import { addToFavoritesRequest } from './addToFavoritesRequest.ts';
 
 describeWriteRequest({
   name: 'addToFavoritesRequest',
-  request: (options) =>
-    addToFavoritesRequest({ body: MOVIE_IDS_BODY, ...options }),
+  request: (options) => addToFavoritesRequest({ body: MOVIE_IDS_BODY, ...options }),
   status: 201,
 });

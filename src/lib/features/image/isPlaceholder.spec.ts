@@ -17,16 +17,12 @@ describe('isPlaceholder', () => {
   });
 
   it('should not treat an Image Proxy path as a Placeholder', () => {
-    expect(
-      isPlaceholder(POSTER_SRC),
-    ).toBe(false);
+    expect(isPlaceholder(POSTER_SRC)).toBe(false);
   });
 
   it('should not treat a Gravatar URL as a Placeholder', () => {
     expect(
-      isPlaceholder(
-        'https://secure.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50',
-      ),
+      isPlaceholder('https://secure.gravatar.com/avatar/205e460b479e2e5b48aec07710c08d50'),
     ).toBe(false);
   });
 });

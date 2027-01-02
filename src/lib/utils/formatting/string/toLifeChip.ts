@@ -20,8 +20,5 @@ export function toLifeChip(
 
   if (!birthday) return undefined;
 
-  return m.tag_text_age(
-    { age: differenceInYears(today, birthday) },
-    { locale },
-  );
+  return m.tag_text_age({ age: differenceInYears(today, birthday) }, { locale });
 }

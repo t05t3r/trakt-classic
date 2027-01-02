@@ -20,17 +20,20 @@ type DescribeSearchQueryProps<E> = {
   mapped: ReadonlyArray<E>;
 };
 
-export function describeSearchQuery<E>(
-  { name, query, path, response, mapped }: DescribeSearchQueryProps<E>,
-) {
+export function describeSearchQuery<E>({
+  name,
+  query,
+  path,
+  response,
+  mapped,
+}: DescribeSearchQueryProps<E>) {
   describe(name, () => {
     it('should search for the term, a page of full items with images', async () => {
       const searches = recordSearches(SEARCH_URL, []);
 
-      const requests = await captureRequests(
-        () => readFetchedEntries(query(PAGE_TWO)),
-        { pathIncludes: '/search/' },
-      );
+      const requests = await captureRequests(() => readFetchedEntries(query(PAGE_TWO)), {
+        pathIncludes: '/search/',
+      });
 
       expect(requests).toEqual([`GET ${path}`]);
       expect(searches.map((search) => Object.fromEntries(search))).toEqual([

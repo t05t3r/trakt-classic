@@ -27,10 +27,12 @@ describe('component: PersonLinks', () => {
     renderLinks({ homepage: 'https://mattdamon.example/' });
 
     expect(
-      screen.getAllByRole('link').map((link) => [
-        link.getAttribute('aria-label') ?? link.textContent?.trim(),
-        link.getAttribute('href'),
-      ]),
+      screen
+        .getAllByRole('link')
+        .map((link) => [
+          link.getAttribute('aria-label') ?? link.textContent?.trim(),
+          link.getAttribute('href'),
+        ]),
     ).toEqual([
       ['Official Site', 'https://mattdamon.example/'],
       ['IMDb', 'https://www.imdb.com/name/nm0000354'],
@@ -53,10 +55,8 @@ describe('component: PersonLinks', () => {
   it('should leave no gap for a link the person lacks', () => {
     renderLinks({ imdb: null });
 
-    expect(screen.queryByRole('link', { name: 'IMDb' })).not
-      .toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Official Site' })).not
-      .toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'IMDb' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Official Site' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
   });
 
@@ -74,9 +74,7 @@ describe('component: PersonLinks', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Share' }));
 
-    await waitFor(() =>
-      expect(written).toEqual([`${window.location.origin}/people/matt-damon`])
-    );
+    await waitFor(() => expect(written).toEqual([`${window.location.origin}/people/matt-damon`]));
   });
 
   it.each(['IMDb', 'Wikipedia'])(
@@ -85,8 +83,7 @@ describe('component: PersonLinks', () => {
       stubClientRects();
       renderLinks();
 
-      expect(await hoverTooltipLines(screen.getByRole('link', { name })))
-        .toEqual([name]);
+      expect(await hoverTooltipLines(screen.getByRole('link', { name }))).toEqual([name]);
     },
   );
 
@@ -94,8 +91,8 @@ describe('component: PersonLinks', () => {
     stubClientRects();
     renderLinks();
 
-    expect(
-      await hoverTooltipLines(screen.getByRole('button', { name: 'Share' })),
-    ).toEqual(['Share']);
+    expect(await hoverTooltipLines(screen.getByRole('button', { name: 'Share' }))).toEqual([
+      'Share',
+    ]);
   });
 });

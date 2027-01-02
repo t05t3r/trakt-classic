@@ -30,9 +30,7 @@ describe('util: toRuns', () => {
   });
 
   it('should split the runs at the highlight and dim the segments outside it', () => {
-    expect(
-      toRuns([true, true, true, false, false, false], { start: 2, length: 2 }),
-    ).toEqual([
+    expect(toRuns([true, true, true, false, false, false], { start: 2, length: 2 })).toEqual([
       { isFilled: true, isDimmed: true, start: 0, length: 2 },
       { isFilled: true, isDimmed: false, start: 2, length: 1 },
       { isFilled: false, isDimmed: false, start: 3, length: 1 },

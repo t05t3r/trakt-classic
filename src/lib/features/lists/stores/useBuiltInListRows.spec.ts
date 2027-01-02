@@ -25,18 +25,13 @@ import { openAt } from '#test/beds/url/openAt.ts';
 import { http } from 'msw';
 import { firstValueFrom, map, type Observable } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import {
-  type BuiltInListRow,
-  useBuiltInListRows,
-} from './useBuiltInListRows.ts';
+import { type BuiltInListRow, useBuiltInListRows } from './useBuiltInListRows.ts';
 import { toRequestLabel } from '#mocks/toRequestLabel.ts';
 
-const countOf = (row: Observable<BuiltInListRow>) =>
-  readKnown(row.pipe(map(({ count }) => count)));
+const countOf = (row: Observable<BuiltInListRow>) => readKnown(row.pipe(map(({ count }) => count)));
 
 const thumbsOf = async (row: Observable<BuiltInListRow>) =>
-  (await readKnown(row.pipe(map(({ posters }) => posters))))
-    .map((poster) => poster.url.thumb);
+  (await readKnown(row.pipe(map(({ posters }) => posters)))).map((poster) => poster.url.thumb);
 
 describe('store: useBuiltInListRows', () => {
   describe('watchlist', () => {
@@ -59,10 +54,7 @@ describe('store: useBuiltInListRows', () => {
     });
 
     it('should leave the posters unknown when the watchlist fails', async () => {
-      server.use(
-        http.get(WATCHLIST_URL, notFound),
-        http.get(SYNC_WATCHLIST_URL, notFound),
-      );
+      server.use(http.get(WATCHLIST_URL, notFound), http.get(SYNC_WATCHLIST_URL, notFound));
 
       expect(await readSettled(() => useBuiltInListRows().watchlist)).toEqual({
         count: undefined,
@@ -111,18 +103,21 @@ describe('store: useBuiltInListRows', () => {
     it("should read the fan from the Favorites page's own page 1", async () => {
       openAt(FAVORITES_PATH);
 
-      const requests = await captureRequests(async () => {
-        const { rows, page } = await renderStore(() => ({
-          rows: useBuiltInListRows(),
-          page: useListItems({
-            list: 'favorites',
-            params: useListParams({ types: LIST_TYPES.favorites }),
-            values: DEFAULT_LIST_VALUES,
-          }),
-        }));
-        await nextOf(statusOf(page.reading), 'ready');
-        await thumbsOf(rows.favorites);
-      }, { pathIncludes: '/favorites/all/' });
+      const requests = await captureRequests(
+        async () => {
+          const { rows, page } = await renderStore(() => ({
+            rows: useBuiltInListRows(),
+            page: useListItems({
+              list: 'favorites',
+              params: useListParams({ types: LIST_TYPES.favorites }),
+              values: DEFAULT_LIST_VALUES,
+            }),
+          }));
+          await nextOf(statusOf(page.reading), 'ready');
+          await thumbsOf(rows.favorites);
+        },
+        { pathIncludes: '/favorites/all/' },
+      );
 
       expect(requests).toEqual([toRequestLabel('GET', FAVORITES_READ_URL)]);
     });
@@ -140,8 +135,7 @@ describe('store: useBuiltInListRows', () => {
     it('should read no cover for an empty watchlist', async () => {
       servePaged({ url: SYNC_WATCHLIST_URL, body: [] });
 
-      expect(await readSettled(() => useBuiltInListRows().cover))
-        .toBeUndefined();
+      expect(await readSettled(() => useBuiltInListRows().cover)).toBeUndefined();
     });
   });
 });

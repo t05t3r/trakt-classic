@@ -36,19 +36,13 @@
   });
   // One on the whole card, as its parts all lead to the same page.
   const personTooltip = $derived(
-    media.type === 'person'
-      ? { ...tooltip, opensOnFocusWithin: true }
-      : undefined,
+    media.type === 'person' ? { ...tooltip, opensOnFocusWithin: true } : undefined,
   );
   const heading = $derived(toCardHeading(media));
   const showTitle = $derived('show' in media ? media.show : undefined);
-  const posterLabel = $derived(
-    showTitle === undefined ? heading : `${showTitle} ${heading}`,
-  );
+  const posterLabel = $derived(showTitle === undefined ? heading : `${showTitle} ${heading}`);
   const show = $derived(
-    showHref && showTitle !== undefined
-      ? { href: showHref, title: showTitle }
-      : undefined,
+    showHref && showTitle !== undefined ? { href: showHref, title: showTitle } : undefined,
   );
 </script>
 
@@ -67,12 +61,7 @@
   {/if}
   {#if media.type === 'person'}
     <!-- The name links to the same page. -->
-    <a
-      class="poster"
-      {href}
-      tabindex="-1"
-      aria-hidden="true"
-    >
+    <a class="poster" {href} tabindex="-1" aria-hidden="true">
       {@render image()}
     </a>
   {:else}
@@ -105,22 +94,11 @@
       <div class="card-progress">{@render progress()}</div>
     {/if}
     <!-- The tooltip opens over the strip's icons, whose press it must not take. -->
-    <h3
-      class="card-title"
-      {@attach hint(() => personTooltip ? undefined : tooltip)}
-    >
+    <h3 class="card-title" {@attach hint(() => (personTooltip ? undefined : tooltip))}>
       <!-- One stop for this page: the poster, or the name where the headshot is out of the tab order. -->
-      <a
-        class="title-link ellipsis"
-        {href}
-        tabindex={media.type === 'person' ? undefined : -1}
-      >
+      <a class="title-link ellipsis" {href} tabindex={media.type === 'person' ? undefined : -1}>
         {#if media.type === 'episode'}
-          <EpisodeTitle
-            season={media.season}
-            number={media.number}
-            title={media.title}
-          />
+          <EpisodeTitle season={media.season} number={media.number} title={media.title} />
         {:else}
           {heading}
         {/if}

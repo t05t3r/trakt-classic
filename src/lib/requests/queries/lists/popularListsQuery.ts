@@ -8,14 +8,9 @@ import type { PaginationParams } from '#lib/requests/models/PaginationParams.ts'
 import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
 import { time } from '#lib/utils/timing/time.ts';
 
-type PopularListsParams =
-  & { type: ApiListsType }
-  & PaginationParams
-  & ApiParams;
+type PopularListsParams = { type: ApiListsType } & PaginationParams & ApiParams;
 
-const popularListsRequest = (
-  { fetch, type, page, limit }: PopularListsParams,
-) =>
+const popularListsRequest = ({ fetch, type, page, limit }: PopularListsParams) =>
   api({ fetch }).lists.popularByType({
     params: { type },
     query: { page, limit },

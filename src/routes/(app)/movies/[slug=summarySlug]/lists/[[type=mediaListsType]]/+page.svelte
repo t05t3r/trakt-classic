@@ -5,7 +5,4 @@
   const { params }: PageProps = $props();
 </script>
 
-<MediaListsPage
-  address={{ type: 'movie', slug: params.slug }}
-  type={params.type ?? 'personal'}
-/>
+<MediaListsPage address={{ type: 'movie', slug: params.slug }} type={params.type ?? 'personal'} />

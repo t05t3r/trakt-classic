@@ -11,8 +11,7 @@
   import MovieEarliestRelease from './_internal/MovieEarliestRelease.svelte';
   import type { CardCommunityRatingProps } from './CardCommunityRatingProps.ts';
 
-  const { rating, target, hasPlay, variant }: CardCommunityRatingProps =
-    $props();
+  const { rating, target, hasPlay, variant }: CardCommunityRatingProps = $props();
 
   const displayEarlyRatings = useDisplayEarlyRatings();
 
@@ -34,30 +33,19 @@
   const toHover = (gate: PlayGate, isRated: boolean) => {
     if (gate.blockedReason) return gate.blockedReason;
 
-    return isRated
-      ? m.tooltip_text_change_your_rating()
-      : toRateThisLabel(target.type);
+    return isRated ? m.tooltip_text_change_your_rating() : toRateThisLabel(target.type);
   };
 
   // The tooltip describes the button only while open, so the name holds its text after the visible percentage.
-  const toName = (
-    { percent, gate, hover }: { percent: string; gate: PlayGate; hover: string },
-  ) =>
-    gate.isInert
-      ? percent
-      : m.button_label_card_rating({ percent, action: hover });
+  const toName = ({ percent, gate, hover }: { percent: string; gate: PlayGate; hover: string }) =>
+    gate.isInert ? percent : m.button_label_card_rating({ percent, action: hover });
 </script>
 
 {#snippet ratingButton(earliestReleaseDate: Date)}
   {const shownRating = $derived(toShown(earliestReleaseDate))}
   {#if shownRating != null}
     {#key toTargetKey(target.type, target.id)}
-      <RatingPopover
-        {target}
-        label={toRateThisLabel(target.type)}
-        side="bottom"
-        {hasPlay}
-      >
+      <RatingPopover {target} label={toRateThisLabel(target.type)} side="bottom" {hasPlay}>
         {#snippet trigger({ props, shown, isOpen, gate })}
           {const hover = $derived(toHover(gate, shown !== null))}
           <!-- The tooltip opens over the card's title, whose click it must not take. -->
@@ -69,12 +57,14 @@
             ]}
             aria-label={toName({ percent: shownRating.percent, gate, hover })}
             {@attach hint(() =>
-              isOpen || gate.isInert ? undefined : {
-                content: hover,
-                side: 'bottom',
-                isPassThrough: true,
-                keepOpenOnPress: gate.isBlocked,
-              }
+              isOpen || gate.isInert
+                ? undefined
+                : {
+                    content: hover,
+                    side: 'bottom',
+                    isPassThrough: true,
+                    keepOpenOnPress: gate.isBlocked,
+                  },
             )}
             {...props}
           >
@@ -93,10 +83,7 @@
 
 {#if hiddenMovieSlug}
   {#key hiddenMovieSlug}
-    <MovieEarliestRelease
-      slug={hiddenMovieSlug}
-      released={rating.earliestReleaseDate}
-    >
+    <MovieEarliestRelease slug={hiddenMovieSlug} released={rating.earliestReleaseDate}>
       {#snippet children(earliestReleaseDate)}
         {@render ratingButton(earliestReleaseDate)}
       {/snippet}

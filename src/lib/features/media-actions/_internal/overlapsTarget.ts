@@ -24,8 +24,6 @@ function overlapsKey(targetKey: string, pendingKey: string): boolean {
   }
 }
 
-export function overlapsTarget(
-  { targetKeys, pendingKey }: OverlapsTargetParams,
-): boolean {
+export function overlapsTarget({ targetKeys, pendingKey }: OverlapsTargetParams): boolean {
   return targetKeys.some((targetKey) => overlapsKey(targetKey, pendingKey));
 }

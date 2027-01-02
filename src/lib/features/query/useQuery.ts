@@ -12,13 +12,7 @@ import type {
   QueryKey,
   QueryObserverResult,
 } from '@tanstack/query-core';
-import {
-  isObservable,
-  map,
-  Observable,
-  type OperatorFunction,
-  pipe,
-} from 'rxjs';
+import { isObservable, map, Observable, type OperatorFunction, pipe } from 'rxjs';
 import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import { findInvalidationId } from './_internal/findInvalidationId.ts';
 import { findQueryId } from './_internal/findQueryId.ts';
@@ -39,9 +33,7 @@ const INVALIDATION_MAP = new Map<string, number>();
 const MIN_INVALIDATION_AGE = time.seconds(30);
 
 function invalidationHook<T>(
-  queryKeyOrFn:
-    | CreateQueryOptions['queryKey']
-    | (() => CreateQueryOptions['queryKey'] | undefined),
+  queryKeyOrFn: CreateQueryOptions['queryKey'] | (() => CreateQueryOptions['queryKey'] | undefined),
 ): OperatorFunction<T, T> {
   const client = browser ? useQueryClient() : undefined;
 
@@ -51,9 +43,7 @@ function invalidationHook<T>(
         return value;
       }
 
-      const queryKey = typeof queryKeyOrFn === 'function'
-        ? queryKeyOrFn()
-        : queryKeyOrFn;
+      const queryKey = typeof queryKeyOrFn === 'function' ? queryKeyOrFn() : queryKeyOrFn;
 
       if (!queryKey) {
         return value;
@@ -93,9 +83,12 @@ function invalidationHook<T>(
       // Deferred so this emission reaches subscribers before the refetch's own;
       // a fetch already running, such as a write's or a mount's, is joined.
       queueMicrotask(() =>
-        client.invalidateQueries({
-          predicate: (query) => invalidationPredicate(query.queryKey, id),
-        }, { cancelRefetch: false })
+        client.invalidateQueries(
+          {
+            predicate: (query) => invalidationPredicate(query.queryKey, id),
+          },
+          { cancelRefetch: false },
+        ),
       );
 
       return value;
@@ -103,13 +96,8 @@ function invalidationHook<T>(
   );
 }
 
-export function useQuery<
-  TOutput,
-  TError extends Error,
->(
-  props:
-    | CreateQueryOptions<TOutput, TError>
-    | Observable<CreateQueryOptions<TOutput, TError>>,
+export function useQuery<TOutput, TError extends Error>(
+  props: CreateQueryOptions<TOutput, TError> | Observable<CreateQueryOptions<TOutput, TError>>,
 ): Observable<QueryObserverResult<TOutput, TError>> {
   const client = useQueryClient();
 
@@ -136,23 +124,11 @@ export function useInfiniteQuery<
   // A page may carry more than its entries and its meta.
   TPage extends Paginatable<TOutput> = Paginatable<TOutput>,
 >(
-  props: CreateInfiniteQueryOptions<
-    TPage,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >,
+  props: CreateInfiniteQueryOptions<TPage, TError, TData, TQueryKey, TPageParam>,
 ): Observable<InfiniteQueryObserverResult<TData, TError>> {
   const client = useQueryClient();
 
-  return infiniteQueryBridge<
-    TPage,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >(() => props, client).pipe(
+  return infiniteQueryBridge<TPage, TError, TData, TQueryKey, TPageParam>(() => props, client).pipe(
     invalidationHook(props.queryKey),
     multicast(),
   );

@@ -18,9 +18,7 @@ describe('component: Certification', () => {
     await userEvent.hover(badge);
 
     await waitFor(() =>
-      expect(badge).toHaveAccessibleDescription(
-        'Mature Audiences - Ages 17+ Recommended',
-      )
+      expect(badge).toHaveAccessibleDescription('Mature Audiences - Ages 17+ Recommended'),
     );
     expect(badge).not.toHaveAttribute('title');
   });

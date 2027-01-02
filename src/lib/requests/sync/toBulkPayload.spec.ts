@@ -6,11 +6,7 @@ describe('toBulkPayload', () => {
     const result = toBulkPayload('movie', [1, 2, 3]);
 
     expect(result).toEqual({
-      movies: [
-        { ids: { trakt: 1 } },
-        { ids: { trakt: 2 } },
-        { ids: { trakt: 3 } },
-      ],
+      movies: [{ ids: { trakt: 1 } }, { ids: { trakt: 2 } }, { ids: { trakt: 3 } }],
     });
   });
 
@@ -18,10 +14,7 @@ describe('toBulkPayload', () => {
     const result = toBulkPayload('show', [4, 5]);
 
     expect(result).toEqual({
-      shows: [
-        { ids: { trakt: 4 } },
-        { ids: { trakt: 5 } },
-      ],
+      shows: [{ ids: { trakt: 4 } }, { ids: { trakt: 5 } }],
     });
   });
 
@@ -29,9 +22,7 @@ describe('toBulkPayload', () => {
     const result = toBulkPayload('episode', [6]);
 
     expect(result).toEqual({
-      episodes: [
-        { ids: { trakt: 6 } },
-      ],
+      episodes: [{ ids: { trakt: 6 } }],
     });
   });
 
@@ -39,9 +30,7 @@ describe('toBulkPayload', () => {
     const result = toBulkPayload('season', [7]);
 
     expect(result).toEqual({
-      seasons: [
-        { ids: { trakt: 7 } },
-      ],
+      seasons: [{ ids: { trakt: 7 } }],
     });
   });
 });

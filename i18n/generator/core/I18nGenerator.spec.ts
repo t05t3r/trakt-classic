@@ -63,34 +63,26 @@ describe('I18nGenerator', () => {
   describe('generatePlatforms', () => {
     describe('Web platform', () => {
       it('should generate correct Inlang JSON format', async () => {
-        const results = await generator.generatePlatforms(
-          [Platform.WEB],
-          tempDir,
-        );
+        const results = await generator.generatePlatforms([Platform.WEB], tempDir);
         expect(results).toHaveLength(1);
         expect(firstItem(results).platform).toBe(Platform.WEB);
 
         const content = JSON.parse(firstItem(results).content);
         expect(content).toEqual({
-          '$schema': 'https://inlang.com/schema/inlang-message-format',
-          'simple_message': 'Hello World',
-          'greeting': 'Hello, {name}!',
-          'count_message': '{count} items remaining',
-          'mixed_variables': 'User {userName} has {count} messages',
+          $schema: 'https://inlang.com/schema/inlang-message-format',
+          simple_message: 'Hello World',
+          greeting: 'Hello, {name}!',
+          count_message: '{count} items remaining',
+          mixed_variables: 'User {userName} has {count} messages',
         });
       });
 
       it('should use clean placeholders without type annotations', async () => {
-        const results = await generator.generatePlatforms(
-          [Platform.WEB],
-          tempDir,
-        );
+        const results = await generator.generatePlatforms([Platform.WEB], tempDir);
         const content = JSON.parse(firstItem(results).content);
 
         expect(content.count_message).toBe('{count} items remaining');
-        expect(content.mixed_variables).toBe(
-          'User {userName} has {count} messages',
-        );
+        expect(content.mixed_variables).toBe('User {userName} has {count} messages');
         expect(JSON.stringify(content)).not.toContain('{count, number}');
         expect(JSON.stringify(content)).not.toContain('{userName, string}');
       });
@@ -123,21 +115,20 @@ describe('I18nGenerator', () => {
 
   describe('edge cases', () => {
     it('should handle messages without variables', async () => {
-      const simpleGenerator = new I18nGenerator([{
-        meta: {
-          locale: 'en',
-          direction: 'ltr',
-          generator: {
-            inlang: { enabled: true, outputPath: './messages/{locale}.json' },
+      const simpleGenerator = new I18nGenerator([
+        {
+          meta: {
+            locale: 'en',
+            direction: 'ltr',
+            generator: {
+              inlang: { enabled: true, outputPath: './messages/{locale}.json' },
+            },
           },
+          messages: { simple: { default: 'Hello' } },
         },
-        messages: { simple: { default: 'Hello' } },
-      }]);
+      ]);
 
-      const results = await simpleGenerator.generatePlatforms(
-        [Platform.WEB],
-        tempDir,
-      );
+      const results = await simpleGenerator.generatePlatforms([Platform.WEB], tempDir);
       const content = JSON.parse(firstItem(results).content);
       expect(content.simple).toBe('Hello');
     });

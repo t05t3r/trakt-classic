@@ -47,14 +47,13 @@ async function renderCached() {
   return bed.store;
 }
 
-const isSeasonTwoHidden = (
-  hiddenSeasons: ReadonlyArray<{ id: number }> | undefined,
-) => hiddenSeasons?.some(({ id }) => id === SILO_HIDDEN_SEASON.id) ?? false;
+const isSeasonTwoHidden = (hiddenSeasons: ReadonlyArray<{ id: number }> | undefined) =>
+  hiddenSeasons?.some(({ id }) => id === SILO_HIDDEN_SEASON.id) ?? false;
 
 describe('store: useHiddenSeasons', () => {
   it("should read nothing while the show's progress is not cached", async () => {
-    const read = await readSettled(() =>
-      useHiddenSeasons(valueObservable(SILO_PROGRESS_SHOW)).hiddenSeasons
+    const read = await readSettled(
+      () => useHiddenSeasons(valueObservable(SILO_PROGRESS_SHOW)).hiddenSeasons,
     );
 
     expect(read).toBeUndefined();
@@ -126,7 +125,7 @@ describe('store: useHiddenSeasons', () => {
         seasons: ShowSiloProgressResponseMock.seasons.map((season) =>
           season.number === SILO_HIDDEN_SEASON.number
             ? { ...season, aired: 0, completed: 0, episodes: [] }
-            : season
+            : season,
         ),
       });
       const { hide } = await renderCached();
@@ -197,10 +196,7 @@ describe('store: useHiddenSeasons', () => {
     write.release();
     await read.requested;
 
-    expect([before, await firstValueFrom(unhiding)]).toEqual([
-      [],
-      HIDDEN_SEASON,
-    ]);
+    expect([before, await firstValueFrom(unhiding)]).toEqual([[], HIDDEN_SEASON]);
     read.release();
     await unhidden;
     expect(await firstValueFrom(unhiding)).toEqual([]);

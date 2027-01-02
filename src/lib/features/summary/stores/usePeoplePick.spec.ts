@@ -16,11 +16,9 @@ import { usePeoplePick } from './usePeoplePick.ts';
 const groupOf = (value: string) =>
   assertDefined(SILO_PEOPLE_GROUPS.find((group) => group.value === value));
 
-const without = (
-  ...values: ReadonlyArray<string>
-): ReadonlyArray<PeopleGroup> =>
+const without = (...values: ReadonlyArray<string>): ReadonlyArray<PeopleGroup> =>
   SILO_PEOPLE_GROUPS.map((group) =>
-    values.includes(group.value) ? { ...group, members: [] } : group
+    values.includes(group.value) ? { ...group, members: [] } : group,
   );
 
 const renderPick = (groups: ReadonlyArray<PeopleGroup> = SILO_PEOPLE_GROUPS) =>
@@ -46,18 +44,15 @@ describe('store: usePeoplePick', () => {
       isDefault: true,
     },
     { search: '?actors=guest', shown: 'series-regulars', isDefault: true },
-  ])(
-    'should read $search as the group $shown',
-    async ({ search, shown, isDefault }) => {
-      openAt(`${SHOW_PATH}${search}`);
-      const { pick } = await renderPick();
+  ])('should read $search as the group $shown', async ({ search, shown, isDefault }) => {
+    openAt(`${SHOW_PATH}${search}`);
+    const { pick } = await renderPick();
 
-      expect(await readKnown(pick)).toEqual({
-        shown: groupOf(shown),
-        isDefault,
-      });
-    },
-  );
+    expect(await readKnown(pick)).toEqual({
+      shown: groupOf(shown),
+      isDefault,
+    });
+  });
 
   it.each([
     { name: 'no regulars', empty: ['series-regulars'], shown: 'guest-stars' },
@@ -93,7 +88,7 @@ describe('store: usePeoplePick', () => {
     openAt(SHOW_PATH);
     const writer = createStateWriter();
     const { pick } = await renderStore(() =>
-      usePeoplePick(() => writer.writes === 1 ? SILO_PEOPLE_GROUPS : undefined)
+      usePeoplePick(() => (writer.writes === 1 ? SILO_PEOPLE_GROUPS : undefined)),
     );
     const picks = collectDistinctStates(pick);
 
@@ -123,7 +118,7 @@ describe('store: usePeoplePick', () => {
     const fewer = { ...regulars, members: regulars.members.slice(0, 3) };
     const writer = createStateWriter();
     const { pick } = await renderStore(() =>
-      usePeoplePick(() => writer.writes === 0 ? SILO_PEOPLE_GROUPS : [fewer])
+      usePeoplePick(() => (writer.writes === 0 ? SILO_PEOPLE_GROUPS : [fewer])),
     );
     const picks = collectDistinctStates(pick);
 
@@ -142,9 +137,7 @@ describe('store: usePeoplePick', () => {
     await select('guest-stars');
 
     expectOneReplace();
-    expect(lastReplace()).toBe(
-      `${SHOW_PATH}?fade=watched&department=guest-stars#people`,
-    );
+    expect(lastReplace()).toBe(`${SHOW_PATH}?fade=watched&department=guest-stars#people`);
   });
 
   it('should take the param out of the URL when the default is picked', async () => {

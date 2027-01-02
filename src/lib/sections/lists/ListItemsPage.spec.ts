@@ -52,11 +52,9 @@ const readStreams = () => {
 
 const readReady = () => of(readingOf(READY));
 
-const toolbarOutput = () =>
-  screen.getByRole('status', { name: 'Toolbar reading' });
+const toolbarOutput = () => screen.getByRole('status', { name: 'Toolbar reading' });
 
-const gridButton = () =>
-  screen.getByRole('button', { name: /^Heretic on page/ });
+const gridButton = () => screen.getByRole('button', { name: /^Heretic on page/ });
 
 describe('ListItemsPage', () => {
   it('should render nothing until the values are known', () => {
@@ -94,8 +92,7 @@ describe('ListItemsPage', () => {
       props: { values: PAGE_1, read: readReady },
     });
 
-    expect(screen.getByRole('list', { name: 'Grid under {"page":1}' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Grid under {"page":1}' })).toBeInTheDocument();
   });
 
   it('should give the empty text of the values and the reading', () => {
@@ -122,8 +119,7 @@ describe('ListItemsPage', () => {
   });
 
   describe("a later values' read", () => {
-    const busy = (container: HTMLElement) =>
-      container.querySelector('[aria-busy="true"]');
+    const busy = (container: HTMLElement) => container.querySelector('[aria-busy="true"]');
 
     const renderLanded = async () => {
       const { read, land } = readStreams();
@@ -142,8 +138,7 @@ describe('ListItemsPage', () => {
 
       expect(gridButton()).toBe(cell);
       expect(gridButton()).toHaveTextContent(/^Heretic on page 1$/);
-      expect(screen.getByRole('list', { name: 'Grid under {"page":1}' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Grid under {"page":1}' })).toBeInTheDocument();
       expect(busy(container)).not.toBeNull();
     });
 
@@ -157,8 +152,7 @@ describe('ListItemsPage', () => {
       await renderLanded();
 
       const top = screen.getByRole('navigation', { name: 'Pagination, top' });
-      expect(within(top).getByRole('link', { name: '2' }))
-        .toHaveAttribute('aria-current', 'page');
+      expect(within(top).getByRole('link', { name: '2' })).toHaveAttribute('aria-current', 'page');
       expect(within(top).getByRole('link', { name: '3' })).toBeVisible();
     });
 
@@ -168,8 +162,7 @@ describe('ListItemsPage', () => {
       await rerender({ values: { page: 3, sort: 'title' }, read });
 
       expect(gridButton()).toHaveTextContent(/^Heretic on page 1$/);
-      expect(screen.queryByRole('navigation', { name: 'Pagination, top' }))
-        .toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Pagination, top' })).toBeNull();
     });
 
     it('should swap in its cards once ready, in the cell that stays', async () => {
@@ -179,8 +172,7 @@ describe('ListItemsPage', () => {
 
       expect(gridButton()).toBe(cell);
       expect(gridButton()).toHaveTextContent(/^Heretic on page 2$/);
-      expect(screen.getByRole('list', { name: 'Grid under {"page":2}' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Grid under {"page":2}' })).toBeInTheDocument();
       expect(busy(container)).toBeNull();
     });
 
@@ -249,8 +241,7 @@ describe('ListItemsPage', () => {
 
       expect(gridButton()).toBe(cell);
       expect(gridButton()).toHaveTextContent(/^Heretic on page 1$/);
-      expect(screen.getByRole('list', { name: 'Grid under {"page":1}' }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Grid under {"page":1}' })).toBeInTheDocument();
       expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
       expect(toolbarOutput()).toHaveTextContent(/^Page 2, unread$/);
     });
@@ -280,9 +271,7 @@ describe('ListItemsPage', () => {
       });
       await userLoaded;
 
-      expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent(
-        'History',
-      );
+      expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('History');
     });
 
     it("should put the page under an owner's cover", async () => {
@@ -295,9 +284,7 @@ describe('ListItemsPage', () => {
       });
       await userLoaded;
 
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        /^Kim Kitsuragi$/,
-      );
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Kim Kitsuragi$/);
       expect(gridButton()).toHaveTextContent(/^Heretic on page 1$/);
     });
   });

@@ -20,11 +20,9 @@ import ReportComment from './ReportComment.svelte';
 const NOTE = "If you've already seen this item, spoilers won't be hidden.";
 
 const flag = () => screen.getByRole('button', { name: 'Report' });
-const queryDialog = () =>
-  screen.queryByRole('dialog', { name: 'Report comment' });
+const queryDialog = () => screen.queryByRole('dialog', { name: 'Report comment' });
 const dialogButton = (name: string) =>
-  within(screen.getByRole('dialog', { name: 'Report comment' }))
-    .getByRole('button', { name });
+  within(screen.getByRole('dialog', { name: 'Report comment' })).getByRole('button', { name });
 const reason = () => screen.getByRole('button', { name: /^Reason: / });
 const message = () => screen.getByRole('textbox', { name: 'Message' });
 
@@ -62,13 +60,9 @@ describe('component: ReportComment', () => {
 
     expect(reason()).toHaveAccessibleName('Reason: Select a reason');
     expect(reason()).toHaveTextContent('Select a reason');
-    expect(message()).toHaveAttribute(
-      'placeholder',
-      'Provide details about this report',
-    );
+    expect(message()).toHaveAttribute('placeholder', 'Provide details about this report');
     expect(message()).not.toHaveAttribute('aria-describedby');
-    expect(within(dialog).getByRole('button', { name: 'Cancel' }))
-      .toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
     expect(dialogButton('Send')).toHaveAttribute('aria-disabled', 'true');
   });
 
@@ -110,9 +104,7 @@ describe('component: ReportComment', () => {
     await userEvent.type(message(), ' See the end. ');
     await userEvent.click(dialogButton('Send'));
 
-    await waitFor(() =>
-      expect(bodies).toEqual([{ reason: sent, message: 'See the end.' }])
-    );
+    await waitFor(() => expect(bodies).toEqual([{ reason: sent, message: 'See the end.' }]));
     expect(writes).toEqual(['POST /comments/7/report']);
   });
 
@@ -258,9 +250,7 @@ describe('component: ReportComment', () => {
       expect(await toastMessages()).toEqual([]);
       held.release();
 
-      await waitFor(async () =>
-        expect(await toastMessages()).toEqual(['Report sent.'])
-      );
+      await waitFor(async () => expect(await toastMessages()).toEqual(['Report sent.']));
     });
 
     it.each([
@@ -279,9 +269,7 @@ describe('component: ReportComment', () => {
 
         expect(reason()).toHaveAccessibleName('Reason: Select a reason');
         held.release();
-        await waitFor(async () =>
-          expect(await toastMessages()).toEqual([toast])
-        );
+        await waitFor(async () => expect(await toastMessages()).toEqual([toast]));
         await waitNegativeClaim();
 
         expect(queryDialog()).toBeInTheDocument();

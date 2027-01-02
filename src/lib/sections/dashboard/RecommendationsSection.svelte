@@ -72,10 +72,8 @@
   let moviesReveal = $state<RowReveal>();
 
   // A grid that left keeps its last report, so only a ready column's counts.
-  const whileReady = (
-    status: SectionStatus<unknown>,
-    reveal: RowReveal | undefined,
-  ) => (status.kind === 'ready' ? reveal : undefined);
+  const whileReady = (status: SectionStatus<unknown>, reveal: RowReveal | undefined) =>
+    status.kind === 'ready' ? reveal : undefined;
 
   const isNavigable = (reveal: RowReveal | undefined) =>
     reveal != null && (reveal.showLess || reveal.showMore);
@@ -86,24 +84,22 @@
   const hasNavigator = $derived(isNavigable(combined));
 
   // A navigator that leaves with the focus hands it to its fallback.
-  const holdFocusOnLeave = (
-    findFallback: (navigator: HTMLElement) => HTMLElement | Nil,
-  ): Attachment<HTMLElement> => (navigator) => {
-    // Found now, since a navigator that left no longer finds its column.
-    const fallback = findFallback(navigator);
-    const retention = createFocusRetention();
-    const untrack = retention.track(navigator);
+  const holdFocusOnLeave =
+    (findFallback: (navigator: HTMLElement) => HTMLElement | Nil): Attachment<HTMLElement> =>
+    (navigator) => {
+      // Found now, since a navigator that left no longer finds its column.
+      const fallback = findFallback(navigator);
+      const retention = createFocusRetention();
+      const untrack = retention.track(navigator);
 
-    return () => {
-      untrack();
-      retention.settle(fallback);
+      return () => {
+        untrack();
+        retention.settle(fallback);
+      };
     };
-  };
 
   const columnSection = (navigator: HTMLElement) =>
-    navigator
-      .closest('.recommendations-column')
-      ?.querySelector<HTMLElement>(':scope > section');
+    navigator.closest('.recommendations-column')?.querySelector<HTMLElement>(':scope > section');
 
   // The shared buttons span both columns, so the first column's section takes its focus.
   const firstColumnSection = (navigator: HTMLElement) =>
@@ -127,10 +123,7 @@
         aria-label={m.button_label_hide_recommendation({ title: entry.title })}
         onclick={() => void hide(hideTarget)}
       >
-        <IconBan
-          class="recommendations-hide-glyph trakt-icon-mirrored"
-          aria-hidden="true"
-        />
+        <IconBan class="recommendations-hide-glyph trakt-icon-mirrored" aria-hidden="true" />
         {m.button_text_hide()}
       </button>
     {/snippet}
@@ -139,30 +132,16 @@
 
 {#snippet stepper()}
   {#if combined}
-    <LoadMore
-      variant="dark"
-      {...rowRevealSteps({ reveal: combined, setRowCount })}
-    />
+    <LoadMore variant="dark" {...rowRevealSteps({ reveal: combined, setRowCount })} />
   {/if}
 {/snippet}
 
-{#snippet column(
-  { title, icon, seeMore, status, reveal, isShown }: RecommendationColumn,
-)}
+{#snippet column({ title, icon, seeMore, status, reveal, isShown }: RecommendationColumn)}
   {#snippet seeMoreLink()}
-    <SeeMoreLink
-      href={seeMore.href}
-      label={m.button_text_view_all()}
-      context={seeMore.context}
-    />
+    <SeeMoreLink href={seeMore.href} label={m.button_text_view_all()} context={seeMore.context} />
   {/snippet}
 
-  <div
-    class={[
-      'recommendations-column',
-      { 'has-navigator': isShown && hasNavigator },
-    ]}
-  >
+  <div class={['recommendations-column', { 'has-navigator': isShown && hasNavigator }]}>
     <SectionState
       header={{
         title,
@@ -193,10 +172,7 @@
 
     {#if isShown && hasNavigator}
       <RenderFor audience="all" device={['mobile']}>
-        <div
-          class="recommendations-phone-navigator"
-          {@attach holdFocusOnLeave(columnSection)}
-        >
+        <div class="recommendations-phone-navigator" {@attach holdFocusOnLeave(columnSection)}>
           {@render stepper()}
         </div>
       </RenderFor>
@@ -244,10 +220,7 @@
 
   {#if hasNavigator}
     <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
-      <div
-        class="recommendations-shared-navigator"
-        {@attach holdFocusOnLeave(firstColumnSection)}
-      >
+      <div class="recommendations-shared-navigator" {@attach holdFocusOnLeave(firstColumnSection)}>
         {@render stepper()}
       </div>
     </RenderFor>

@@ -94,13 +94,11 @@ const button = (name: string) => screen.queryByRole('button', { name });
 
 const names = () => posterCardNames(document.body);
 
-const expectShown = (count: number) =>
-  waitFor(() => expect(names()).toHaveLength(count));
+const expectShown = (count: number) => waitFor(() => expect(names()).toHaveLength(count));
 
 // What the phone's row says of the shown group.
 const phoneGroup = () =>
-  document.querySelector('.people-group')?.textContent.replace(/\s+/g, ' ')
-    .trim();
+  document.querySelector('.people-group')?.textContent.replace(/\s+/g, ' ').trim();
 
 async function pickDepartment(trigger: string, name: string) {
   await openMenuByClick(trigger, 'Department');
@@ -113,10 +111,8 @@ async function pickSort(from: string, to: string) {
 }
 
 const expectNoControls = () => {
-  expect(screen.queryByRole('button', { name: /^(Actors|Crew|Sort):/ }))
-    .toBeNull();
-  expect(screen.queryByRole('button', { name: /^(Filter by|Options)/ }))
-    .toBeNull();
+  expect(screen.queryByRole('button', { name: /^(Actors|Crew|Sort):/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^(Filter by|Options)/ })).toBeNull();
   expect(phoneGroup()).toBeUndefined();
 };
 
@@ -166,19 +162,18 @@ describe('section: PeoplePage', () => {
       async ({ address, path, group, media, first, href }) => {
         await renderPage(address);
 
-        expect(
-          await screen.findByRole('button', { name: `Actors: ${group}` }),
-        ).toBeVisible();
+        expect(await screen.findByRole('button', { name: `Actors: ${group}` })).toBeVisible();
         expect(names().at(0)).toBe(first);
-        expect(screen.getByRole('link', { name: first }))
-          .toHaveAttribute('href', href);
+        expect(screen.getByRole('link', { name: first })).toHaveAttribute('href', href);
 
         const entry = screen.getByRole('link', { name: 'People' });
         expect(entry).toHaveAttribute('href', `${path}/people`);
         expect(entry).toHaveAttribute('aria-current', 'true');
-        expect(screen.getByText('People', {
-          selector: '[aria-current="page"]',
-        })).toBeInTheDocument();
+        expect(
+          screen.getByText('People', {
+            selector: '[aria-current="page"]',
+          }),
+        ).toBeInTheDocument();
         await waitFor(() => expect(document.title).toContain('People: '));
         expect(document.title).toContain(media);
       },
@@ -199,12 +194,8 @@ describe('section: PeoplePage', () => {
       });
 
       expect(
-        requests.filter((request) => /heretic-2024(\/people)?$/.test(request))
-          .toSorted(),
-      ).toEqual([
-        'GET /movies/heretic-2024',
-        'GET /movies/heretic-2024/people',
-      ]);
+        requests.filter((request) => /heretic-2024(\/people)?$/.test(request)).toSorted(),
+      ).toEqual(['GET /movies/heretic-2024', 'GET /movies/heretic-2024/people']);
     });
   });
 
@@ -215,16 +206,13 @@ describe('section: PeoplePage', () => {
       const menu = await openMenuByClick('Actors: Cast 15', 'Department');
 
       expect(
-        readMenuRows(
-          'menuitemradio',
-          within(menu).getByRole('group', { name: 'Crew' }),
-        ).slice(0, 3),
+        readMenuRows('menuitemradio', within(menu).getByRole('group', { name: 'Crew' })).slice(
+          0,
+          3,
+        ),
       ).toEqual(['Directing 3', 'Writing 2', 'Production 1']);
       expect(
-        readMenuRows(
-          'menuitemradio',
-          within(menu).getByRole('group', { name: 'Actors' }),
-        ),
+        readMenuRows('menuitemradio', within(menu).getByRole('group', { name: 'Actors' })),
       ).toEqual(['Cast 15']);
     });
 
@@ -236,9 +224,7 @@ describe('section: PeoplePage', () => {
       await pickDepartment('Actors: Cast 15', 'Directing 3');
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${PATH}?sort=name,desc&terms=s&department=directing`,
-      );
+      expect(lastReplace()).toBe(`${PATH}?sort=name,desc&terms=s&department=directing`);
       expect(isTriggerChanged('Crew: Directing 3')).toBe(true);
       expect(names()).toEqual(['Scott Beck', 'Richard Cowan', 'Bryan Woods']);
       expect(screen.getByRole('link', { name: 'Scott Beck' })).toHaveAttribute(
@@ -279,9 +265,7 @@ describe('section: PeoplePage', () => {
       expect(lastReplace()).toBe(`${PATH}?sort=name,asc`);
       expect(names().slice(0, 2)).toEqual(['Anesha Bailey', 'Carolyn Adair']);
 
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Sort direction' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: 'Sort direction' }));
 
       expect(lastReplace()).toBe(`${PATH}?sort=name,desc`);
       expect(names().slice(0, 2)).toEqual(['Wendy Gorling', 'Topher Grace']);
@@ -293,11 +277,7 @@ describe('section: PeoplePage', () => {
       await expectShown(15);
       await openMenuByClick('Sort: Billing', 'Sort by');
 
-      expect(readMenuRows('menuitemradio')).toEqual([
-        'Billing',
-        'Name',
-        'Role',
-      ]);
+      expect(readMenuRows('menuitemradio')).toEqual(['Billing', 'Name', 'Role']);
     });
   });
 
@@ -318,8 +298,7 @@ describe('section: PeoplePage', () => {
       followNavigations(PATH, '?terms=zzz');
       await renderPage();
 
-      expect(await screen.findByText('Nothing matches these filters.'))
-        .toBeVisible();
+      expect(await screen.findByText('Nothing matches these filters.')).toBeVisible();
       expect(button('Actors: Cast 15')).toBeVisible();
 
       await applyTerm(FILTER, ' ');
@@ -333,22 +312,19 @@ describe('section: PeoplePage', () => {
       await expectShown(15);
       await openDialogByClick(FILTER, FILTER);
 
-      expect(screen.getByRole('textbox', { name: 'Search terms' }))
-        .toHaveAccessibleDescription(
-          'Only display people with a name or role matching your search term.',
-        );
+      expect(screen.getByRole('textbox', { name: 'Search terms' })).toHaveAccessibleDescription(
+        'Only display people with a name or role matching your search term.',
+      );
     });
   });
 
   describe('the reveal', () => {
-    it.each(
-      [
-        { layout: 'desktop', steps: [63, 126, 130] },
-        { layout: 'tabletLarge', steps: [66, 130] },
-        { layout: 'tabletSmall', steps: [64, 128, 130] },
-        { layout: 'mobile', steps: [63, 126, 130] },
-      ] as const,
-    )(
+    it.each([
+      { layout: 'desktop', steps: [63, 126, 130] },
+      { layout: 'tabletLarge', steps: [66, 130] },
+      { layout: 'tabletSmall', steps: [64, 128, 130] },
+      { layout: 'mobile', steps: [63, 126, 130] },
+    ] as const)(
       'should open a batch at a time at the $layout width, and undo the last by less',
       async ({ layout, steps }) => {
         stubScrollIntoView();
@@ -385,10 +361,7 @@ describe('section: PeoplePage', () => {
       },
       {
         name: 'a press of the direction',
-        change: () =>
-          userEvent.click(
-            screen.getByRole('button', { name: 'Sort direction' }),
-          ),
+        change: () => userEvent.click(screen.getByRole('button', { name: 'Sort direction' })),
       },
       { name: 'a term', change: () => applyTerm(FILTER, 'extra') },
       {
@@ -437,10 +410,7 @@ describe('section: PeoplePage', () => {
       serveHeretic(numberedCast(130));
       serveMatrix();
       server.use(
-        http.get(
-          `${MATRIX_SUMMARY_URL}/people`,
-          () => HttpResponse.json(numberedCast(140)),
-        ),
+        http.get(`${MATRIX_SUMMARY_URL}/people`, () => HttpResponse.json(numberedCast(140))),
       );
       const { rerender } = await renderPage();
       await expectShown(63);
@@ -459,12 +429,7 @@ describe('section: PeoplePage', () => {
     await renderPage();
     await expectShown(15);
 
-    expect(posterGridColumns(posterGrid(document.body))).toEqual([
-      '7',
-      '6',
-      '4',
-      '3',
-    ]);
+    expect(posterGridColumns(posterGrid(document.body))).toEqual(['7', '6', '4', '3']);
   });
 
   describe('on a phone', () => {
@@ -498,9 +463,7 @@ describe('section: PeoplePage', () => {
     it('should close the panel on an Escape from a card', async () => {
       await renderPage();
 
-      await expectEscapeClosesPanel(
-        await screen.findByRole('link', { name: 'Hugh Grant' }),
-      );
+      await expectEscapeClosesPanel(await screen.findByRole('link', { name: 'Hugh Grant' }));
     });
   });
 
@@ -553,8 +516,7 @@ describe('section: PeoplePage', () => {
       {
         name: 'a rate limit',
         answer: rateLimited(),
-        text:
-          "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes.",
+        text: "Trakt is rate limiting you. Couldn't load this section. Try again in a few minutes.",
       },
     ])(
       'should show $name with Retry and an empty toolbar, then the people',

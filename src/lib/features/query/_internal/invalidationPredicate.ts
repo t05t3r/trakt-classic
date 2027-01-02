@@ -1,6 +1,3 @@
-export function invalidationPredicate(
-  queryKey: readonly unknown[],
-  id: string,
-) {
+export function invalidationPredicate(queryKey: readonly unknown[], id: string) {
   return queryKey.includes(id);
 }

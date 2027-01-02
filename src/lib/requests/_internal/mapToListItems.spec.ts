@@ -9,8 +9,7 @@ import { mapToListItems } from './mapToListItems.ts';
 
 describe('mapToListItems', () => {
   it('should map movie, show, season and episode rows in rank order', () => {
-    expect(mapToListItems(WatchlistPreviewResponseMock))
-      .toEqual(WatchlistPreviewMappedMock);
+    expect(mapToListItems(WatchlistPreviewResponseMock)).toEqual(WatchlistPreviewMappedMock);
   });
 
   it('should read a season with a null air date as aired at no known date', () => {

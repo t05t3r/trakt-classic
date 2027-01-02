@@ -19,9 +19,7 @@ export const MovieActivityHistorySchema = z.object({
 });
 export type MovieActivityHistory = z.infer<typeof MovieActivityHistorySchema>;
 
-export const mapToMovieActivityHistory = (
-  historyMovie: MovieActivityHistoryResponse,
-) => ({
+export const mapToMovieActivityHistory = (historyMovie: MovieActivityHistoryResponse) => ({
   id: historyMovie.id,
   key: `movie-${historyMovie.id}`,
   watchedAt: new Date(historyMovie.watched_at),

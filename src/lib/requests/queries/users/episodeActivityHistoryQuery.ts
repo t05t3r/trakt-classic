@@ -18,9 +18,7 @@ export const EpisodeActivityHistorySchema = z.object({
   show: ShowEntrySchema,
   type: z.literal('episode'),
 });
-export type EpisodeActivityHistory = z.infer<
-  typeof EpisodeActivityHistorySchema
->;
+export type EpisodeActivityHistory = z.infer<typeof EpisodeActivityHistorySchema>;
 
 export const episodeActivityHistoryQuery = defineHistoryQuery({
   key: 'episodeHistory',

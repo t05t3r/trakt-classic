@@ -65,10 +65,7 @@ import { createRawSnippet } from 'svelte';
 import { beforeEach, describe, expect, it } from 'vitest';
 import QuickActionsHost from '#test/beds/media-actions/QuickActionsHost.svelte';
 import QuickActions from './QuickActions.svelte';
-import type {
-  QuickActionsProps,
-  QuickActionsTarget,
-} from './QuickActionsProps.ts';
+import type { QuickActionsProps, QuickActionsTarget } from './QuickActionsProps.ts';
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -97,10 +94,7 @@ describe('component: QuickActions', () => {
   it.each([
     {
       target: HERETIC_ACTIONS_TARGET,
-      selected: [
-        REMOVE_HERETIC,
-        REMOVE_HERETIC_FAVORITE,
-      ],
+      selected: [REMOVE_HERETIC, REMOVE_HERETIC_FAVORITE],
       unselected: ['Add or remove "Heretic" from lists'],
     },
     {
@@ -117,12 +111,8 @@ describe('component: QuickActions', () => {
       renderComponent(QuickActions, { props: { target, favorite: true } });
 
       await waitFor(() => {
-        selected.forEach((name) =>
-          expect(button(name)).toHaveClass('is-selected')
-        );
-        unselected.forEach((name) =>
-          expect(button(name)).not.toHaveClass('is-selected')
-        );
+        selected.forEach((name) => expect(button(name)).toHaveClass('is-selected'));
+        unselected.forEach((name) => expect(button(name)).not.toHaveClass('is-selected'));
       });
     },
   );
@@ -143,18 +133,15 @@ describe('component: QuickActions', () => {
       name: 'Add or remove "The Matrix" from lists',
       text: /^Added to Watchlist on \d{1,2} [A-Z][a-z]{2} \d{4}$/,
     },
-  ])(
-    'should read $text on hover over $name',
-    async ({ target, name, text }) => {
-      renderComponent(QuickActions, { props: { target, favorite: true } });
-      const icon = await settledButton(name);
+  ])('should read $text on hover over $name', async ({ target, name, text }) => {
+    renderComponent(QuickActions, { props: { target, favorite: true } });
+    const icon = await settledButton(name);
 
-      await userEvent.hover(icon);
+    await userEvent.hover(icon);
 
-      await waitFor(() => expect(icon).toHaveAccessibleDescription(text));
-      expect(icon).not.toHaveAttribute('title');
-    },
-  );
+    await waitFor(() => expect(icon).toHaveAccessibleDescription(text));
+    expect(icon).not.toHaveAttribute('title');
+  });
 
   describe.each([
     {
@@ -235,9 +222,7 @@ describe('component: QuickActions', () => {
     });
     const show = await settledButton(REMOVE_SILO);
 
-    await userEvent.click(
-      await settledButton('Mark "Season 2 of Silo" as watched'),
-    );
+    await userEvent.click(await settledButton('Mark "Season 2 of Silo" as watched'));
     await answerDialog('Mark as watched?', 'Mark as Watched');
     await refetch.requested;
     await waitFor(() => expect(show).toHaveAttribute('aria-disabled', 'true'));
@@ -311,15 +296,9 @@ describe('component: QuickActions', () => {
       props: { target: HERETIC_ACTIONS_TARGET },
     });
 
-    await userEvent.click(
-      await settledButton(REMOVE_HERETIC),
-    );
+    await userEvent.click(await settledButton(REMOVE_HERETIC));
 
-    expect(
-      await screen.findByText(
-        REMOVE_HERETIC_PLAY_PROMPT,
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText(REMOVE_HERETIC_PLAY_PROMPT)).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Only this play' })).toBeNull();
     await waitNegativeClaim();
     expect(writes).toEqual([]);
@@ -341,21 +320,16 @@ describe('component: QuickActions', () => {
         kind: 'episode',
         target: { ...SILO_EPISODE_ACTIONS_TARGET, airDate: UNAIRED },
       },
-    ])(
-      'should leave an unaired $kind selected and unblocked',
-      async ({ target }) => {
-        serveMoviePlays([]);
-        renderComponent(QuickActions, {
-          props: { target, historyId: HISTORY_ID },
-        });
-        const icon = await settledButton(
-          `Remove "${target.title}" from your History`,
-        );
+    ])('should leave an unaired $kind selected and unblocked', async ({ target }) => {
+      serveMoviePlays([]);
+      renderComponent(QuickActions, {
+        props: { target, historyId: HISTORY_ID },
+      });
+      const icon = await settledButton(`Remove "${target.title}" from your History`);
 
-        expect(icon).toHaveClass('is-selected');
-        expect(icon).not.toHaveClass('is-blocked');
-      },
-    );
+      expect(icon).toHaveClass('is-selected');
+      expect(icon).not.toHaveClass('is-blocked');
+    });
 
     it('should read selected with the remove label though the history reads the Target unwatched', async () => {
       renderPlay();
@@ -433,10 +407,8 @@ describe('component: QuickActions', () => {
 
         await userEvent.click(await settledButton(REMOVE_SILO));
 
-        expect(await screen.findByRole('dialog', { name: answer.dialog }))
-          .toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Only this play' }))
-          .toBeNull();
+        expect(await screen.findByRole('dialog', { name: answer.dialog })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Only this play' })).toBeNull();
         await answerDialog(answer.dialog, answer.button);
         await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
       },
@@ -487,9 +459,7 @@ describe('component: QuickActions', () => {
         },
       });
 
-      await userEvent.click(
-        await settledButton('Remove "Unplayed" from your History'),
-      );
+      await userEvent.click(await settledButton('Remove "Unplayed" from your History'));
 
       await waitNegativeClaim();
       expect(screen.queryByRole('dialog')).toBeNull();
@@ -500,70 +470,68 @@ describe('component: QuickActions', () => {
   describe('hover text of the watch icon', () => {
     const HERETIC_WITH_RUNTIME = { ...HERETIC_ACTIONS_TARGET, runtime: 53 };
 
-    it.each(
-      [
-        {
-          row: 'a title with no Play',
-          props: { target: MATRIX_ACTIONS_TARGET },
-          name: 'Mark "The Matrix" as watched',
-          text: 'Add to watched history',
+    it.each([
+      {
+        row: 'a title with no Play',
+        props: { target: MATRIX_ACTIONS_TARGET },
+        name: 'Mark "The Matrix" as watched',
+        text: 'Add to watched history',
+      },
+      {
+        row: "a Play's card",
+        props: {
+          target: HERETIC_WITH_RUNTIME,
+          historyId: HISTORY_ID,
+          playedAt: new Date('2026-11-04T22:19:00.000Z'),
         },
-        {
-          row: "a Play's card",
-          props: {
-            target: HERETIC_WITH_RUNTIME,
-            historyId: HISTORY_ID,
-            playedAt: new Date('2026-11-04T22:19:00.000Z'),
+        name: REMOVE_HERETIC,
+        text: 'Watched on 4 Nov 2026 53m',
+      },
+      {
+        row: 'a watched movie on another page',
+        props: { target: HERETIC_WITH_RUNTIME },
+        name: REMOVE_HERETIC,
+        text: '1 play 53m',
+      },
+      {
+        row: 'a show with Plays, specials among the plays only',
+        props: {
+          target: { ...DEVS_ACTIONS_TARGET, episode: { count: 30 } },
+        },
+        name: REMOVE_DEVS,
+        text: '26% watched 8 / 30 eps — 11 plays',
+      },
+      {
+        row: 'a season with Plays',
+        props: {
+          target: {
+            ...DEVS_SEASON_ACTIONS_TARGET,
+            episodes: { count: 30, aired: 30 },
           },
-          name: REMOVE_HERETIC,
-          text: 'Watched on 4 Nov 2026 53m',
         },
-        {
-          row: 'a watched movie on another page',
-          props: { target: HERETIC_WITH_RUNTIME },
-          name: REMOVE_HERETIC,
-          text: '1 play 53m',
+        name: REMOVE_DEVS_SEASON,
+        text: '26% watched 8 / 30 eps — 10 plays',
+      },
+      {
+        row: 'a show with no aired count',
+        props: {
+          target: { ...DEVS_ACTIONS_TARGET, episode: { count: NaN } },
         },
-        {
-          row: 'a show with Plays, specials among the plays only',
-          props: {
-            target: { ...DEVS_ACTIONS_TARGET, episode: { count: 30 } },
-          },
-          name: REMOVE_DEVS,
-          text: '26% watched 8 / 30 eps — 11 plays',
-        },
-        {
-          row: 'a season with Plays',
-          props: {
-            target: {
-              ...DEVS_SEASON_ACTIONS_TARGET,
-              episodes: { count: 30, aired: 30 },
-            },
-          },
-          name: REMOVE_DEVS_SEASON,
-          text: '26% watched 8 / 30 eps — 10 plays',
-        },
-        {
-          row: 'a show with no aired count',
-          props: {
-            target: { ...DEVS_ACTIONS_TARGET, episode: { count: NaN } },
-          },
-          name: REMOVE_DEVS,
-          text: '11 plays',
-        },
-        {
-          row: 'the specials season',
-          props: { target: { ...DEVS_SEASON_ACTIONS_TARGET, number: 0 } },
-          name: REMOVE_DEVS_SEASON,
-          text: '1 play',
-        },
-      ] satisfies Array<{
-        row: string;
-        props: QuickActionsProps;
-        name: string;
-        text: string;
-      }>,
-    )('should read "$text" on $row', async ({ props, name, text }) => {
+        name: REMOVE_DEVS,
+        text: '11 plays',
+      },
+      {
+        row: 'the specials season',
+        props: { target: { ...DEVS_SEASON_ACTIONS_TARGET, number: 0 } },
+        name: REMOVE_DEVS_SEASON,
+        text: '1 play',
+      },
+    ] satisfies Array<{
+      row: string;
+      props: QuickActionsProps;
+      name: string;
+      text: string;
+    }>)('should read "$text" on $row', async ({ props, name, text }) => {
       renderComponent(QuickActions, { props });
       const watch = await settledButton(name);
 
@@ -581,9 +549,7 @@ describe('component: QuickActions', () => {
       await userEvent.tab();
 
       expect(watch).toHaveFocus();
-      await waitFor(() =>
-        expect(watch).toHaveAccessibleDescription('Add to watched history')
-      );
+      await waitFor(() => expect(watch).toHaveAccessibleDescription('Add to watched history'));
     });
 
     it('should stay disabled while the counts lag, until they arrive', async () => {
@@ -605,52 +571,47 @@ describe('component: QuickActions', () => {
       await settledButton(REMOVE_DEVS);
       await userEvent.hover(watch);
       await waitFor(() =>
-        expect(watch).toHaveAccessibleDescription(
-          '100% watched 8 / 8 eps — 11 plays',
-        )
+        expect(watch).toHaveAccessibleDescription('100% watched 8 / 8 eps — 11 plays'),
       );
     });
 
-    it.each(
-      [
-        { state: 'before the history lands', fails: false },
-        { state: 'after the history failed', fails: true },
-      ],
-    )(
-      'should offer no add on a watched title $state',
-      async ({ fails }) => {
-        const answered = Promise.withResolvers<void>();
-        const read = holdRequest({
-          method: 'get',
-          url: WATCHED_MOVIES_URL,
-          answer: () => {
-            answered.resolve();
-            return notFound();
-          },
-        });
-        const { hooks } = renderComponent(QuickActions, {
-          props: { target: HERETIC_ACTIONS_TARGET },
-          factory: useWaitForLateRequests,
-        });
-        const watch = await screen.findByRole('button', {
-          name: 'Mark "Heretic" as watched',
-        });
-        await read.requested;
-        if (fails) {
-          read.release();
-          await answered.promise;
-          // The failure reaches the store a moment after its answer.
-          await (await hooks)();
-        }
+    it.each([
+      { state: 'before the history lands', fails: false },
+      { state: 'after the history failed', fails: true },
+    ])('should offer no add on a watched title $state', async ({ fails }) => {
+      const answered = Promise.withResolvers<void>();
+      const read = holdRequest({
+        method: 'get',
+        url: WATCHED_MOVIES_URL,
+        answer: () => {
+          answered.resolve();
+          return notFound();
+        },
+      });
+      const { hooks } = renderComponent(QuickActions, {
+        props: { target: HERETIC_ACTIONS_TARGET },
+        factory: useWaitForLateRequests,
+      });
+      const watch = await screen.findByRole('button', {
+        name: 'Mark "Heretic" as watched',
+      });
+      await read.requested;
+      if (fails) {
+        read.release();
+        await answered.promise;
+        // The failure reaches the store a moment after its answer.
+        await (
+          await hooks
+        )();
+      }
 
-        // Keyboard focus opens at once, so the short window can see it.
-        await userEvent.tab();
-        expect(watch).toHaveFocus();
-        await waitNegativeClaim();
+      // Keyboard focus opens at once, so the short window can see it.
+      await userEvent.tab();
+      expect(watch).toHaveFocus();
+      await waitNegativeClaim();
 
-        expect(watch).not.toHaveAttribute('aria-describedby');
-      },
-    );
+      expect(watch).not.toHaveAttribute('aria-describedby');
+    });
 
     it('should offer the add once the history knows the title has no Play', async () => {
       const read = holdRequest({ method: 'get', url: WATCHED_MOVIES_URL });
@@ -663,9 +624,7 @@ describe('component: QuickActions', () => {
 
       const watch = await settledButton('Mark "The Matrix" as watched');
       await userEvent.tab();
-      await waitFor(() =>
-        expect(watch).toHaveAccessibleDescription('Add to watched history')
-      );
+      await waitFor(() => expect(watch).toHaveAccessibleDescription('Add to watched history'));
     });
 
     it('should let the pointer through its text to the title under it', async () => {
@@ -675,9 +634,7 @@ describe('component: QuickActions', () => {
       const watch = await settledButton('Mark "The Matrix" as watched');
 
       await userEvent.hover(watch);
-      await waitFor(() =>
-        expect(watch).toHaveAccessibleDescription('Add to watched history')
-      );
+      await waitFor(() => expect(watch).toHaveAccessibleDescription('Add to watched history'));
 
       const text = document.querySelector('.trakt-tooltip');
       expect(text).toHaveStyle({ pointerEvents: 'none' });
@@ -693,9 +650,7 @@ describe('component: QuickActions', () => {
       const watch = await settledButton('Mark "The Matrix" as watched');
 
       await userEvent.hover(watch);
-      await waitFor(() =>
-        expect(watch).toHaveAccessibleDescription('Add to watched history')
-      );
+      await waitFor(() => expect(watch).toHaveAccessibleDescription('Add to watched history'));
       await userEvent.click(watch);
 
       await waitFor(() => expect(writes).toHaveLength(1));
@@ -736,9 +691,7 @@ describe('component: QuickActions', () => {
     const watched = await settledButton(REMOVE_HERETIC);
     await userEvent.click(await settledButton('Mark "The Matrix" as watched'));
     await refetch.requested;
-    await waitFor(() =>
-      expect(watched).toHaveAttribute('aria-disabled', 'true')
-    );
+    await waitFor(() => expect(watched).toHaveAttribute('aria-disabled', 'true'));
 
     await userEvent.click(watched);
 
@@ -774,9 +727,7 @@ describe('component: QuickActions', () => {
       props: { target: MATRIX_ACTIONS_TARGET, favorite: true },
     });
 
-    await userEvent.click(
-      await settledButton('Add "The Matrix" to your Favorites'),
-    );
+    await userEvent.click(await settledButton('Add "The Matrix" to your Favorites'));
 
     const icon = await screen.findByRole('button', {
       name: 'Remove "The Matrix" from your Favorites',
@@ -822,9 +773,7 @@ describe('component: QuickActions', () => {
       await answerDialog('Remove from history?', 'Remove from History');
 
       await waitFor(() =>
-        expect(icon).toHaveAccessibleName(
-          'Mark "Heretic" as watched, Not released yet',
-        )
+        expect(icon).toHaveAccessibleName('Mark "Heretic" as watched, Not released yet'),
       );
       expect(icon).toBeInTheDocument();
       expect(icon).toHaveClass('is-blocked');
@@ -852,42 +801,32 @@ describe('component: QuickActions', () => {
       },
       { kind: 'show', target: SHOW, name: REMOVE_DEVS },
       { kind: 'season', target: SEASON, name: REMOVE_DEVS_SEASON },
-    ])(
-      'should fill the icon of a $kind from its history',
-      async ({ target, name }) => {
-        renderComponent(QuickActions, { props: { target } });
+    ])('should fill the icon of a $kind from its history', async ({ target, name }) => {
+      renderComponent(QuickActions, { props: { target } });
 
-        expect(await settledButton(name)).toHaveClass('is-selected');
-      },
-    );
+      expect(await settledButton(name)).toHaveClass('is-selected');
+    });
 
     it.each([
       { kind: 'show', target: SHOW, name: REMOVE_DEVS },
       { kind: 'season', target: SEASON, name: REMOVE_DEVS_SEASON },
-    ])(
-      'should keep the icon of a $kind while the history refetches',
-      async ({ target, name }) => {
-        // Returning nothing hands the request on to the default handler.
-        const refetch = holdResponse(() => undefined);
-        serveAfterWrite({ read: WATCHED_SHOWS_URL, answer: refetch.answer });
-        renderComponent(QuickActionsHost, {
-          props: { targets: [target, UNPLAYED_SILO_SEASON] },
-        });
-        const icon = await settledButton(name);
+    ])('should keep the icon of a $kind while the history refetches', async ({ target, name }) => {
+      // Returning nothing hands the request on to the default handler.
+      const refetch = holdResponse(() => undefined);
+      serveAfterWrite({ read: WATCHED_SHOWS_URL, answer: refetch.answer });
+      renderComponent(QuickActionsHost, {
+        props: { targets: [target, UNPLAYED_SILO_SEASON] },
+      });
+      const icon = await settledButton(name);
 
-        await userEvent.click(
-          await settledButton('Mark "Season 2 of Silo" as watched'),
-        );
-        await answerDialog('Mark as watched?', 'Mark as Watched');
-        await refetch.requested;
-        await waitFor(() =>
-          expect(icon).toHaveAttribute('aria-disabled', 'true')
-        );
+      await userEvent.click(await settledButton('Mark "Season 2 of Silo" as watched'));
+      await answerDialog('Mark as watched?', 'Mark as Watched');
+      await refetch.requested;
+      await waitFor(() => expect(icon).toHaveAttribute('aria-disabled', 'true'));
 
-        expect(screen.getByRole('button', { name })).toBe(icon);
-        expect(icon).toHaveClass('is-selected');
-      },
-    );
+      expect(screen.getByRole('button', { name })).toBe(icon);
+      expect(icon).toHaveClass('is-selected');
+    });
   });
 
   it("should show a watched episode selected, with its show's favourite state", async () => {
@@ -900,9 +839,11 @@ describe('component: QuickActions', () => {
 
     expect(watch).toHaveClass('is-selected');
     expect(favorite).toHaveClass('is-selected');
-    expect(
-      screen.getAllByRole('button').map((icon) => icon.dataset.action),
-    ).toEqual(['watch', 'list', 'favorite']);
+    expect(screen.getAllByRole('button').map((icon) => icon.dataset.action)).toEqual([
+      'watch',
+      'list',
+      'favorite',
+    ]);
   });
 
   it("should write an episode's favourite to its show", async () => {
@@ -911,9 +852,7 @@ describe('component: QuickActions', () => {
       props: { target: SILO_EPISODE_ACTIONS_TARGET, favorite: true },
     });
 
-    await userEvent.click(
-      await settledButton(REMOVE_SILO_FAVORITE),
-    );
+    await userEvent.click(await settledButton(REMOVE_SILO_FAVORITE));
 
     await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
   });
@@ -928,9 +867,10 @@ describe('component: QuickActions', () => {
 
       button('Add or remove "Season 2 of Silo" from lists');
       expect(watch).not.toHaveClass('is-selected');
-      expect(
-        screen.getAllByRole('button').map((icon) => icon.dataset.action),
-      ).toEqual(['watch', 'list']);
+      expect(screen.getAllByRole('button').map((icon) => icon.dataset.action)).toEqual([
+        'watch',
+        'list',
+      ]);
     });
 
     it('should read a watchlisted season as listed', async () => {
@@ -953,9 +893,9 @@ describe('component: QuickActions', () => {
         },
       });
 
-      expect(
-        await settledButton('Remove "Season 1 of Silo" from your History'),
-      ).toHaveClass('is-selected');
+      expect(await settledButton('Remove "Season 1 of Silo" from your History')).toHaveClass(
+        'is-selected',
+      );
     });
 
     it('should confirm, then post the season from the watch icon', async () => {
@@ -964,20 +904,20 @@ describe('component: QuickActions', () => {
         props: { target: UNPLAYED_SILO_SEASON },
       });
 
-      await userEvent.click(
-        await settledButton('Mark "Season 2 of Silo" as watched'),
-      );
+      await userEvent.click(await settledButton('Mark "Season 2 of Silo" as watched'));
       await answerDialog('Mark as watched?', 'Mark as Watched');
 
       await waitFor(() =>
         expect(bodies).toEqual([
           {
-            seasons: [{
-              ids: { trakt: UNPLAYED_SILO_SEASON.id },
-              watched_at: 'now',
-            }],
+            seasons: [
+              {
+                ids: { trakt: UNPLAYED_SILO_SEASON.id },
+                watched_at: 'now',
+              },
+            ],
           },
-        ])
+        ]),
       );
     });
 
@@ -987,9 +927,7 @@ describe('component: QuickActions', () => {
         props: { target: SILO_SEASON_ACTIONS_TARGET, favorite: true },
       });
 
-      await userEvent.click(
-        await settledButton(REMOVE_SILO_FAVORITE),
-      );
+      await userEvent.click(await settledButton(REMOVE_SILO_FAVORITE));
 
       await waitFor(() => expect(bodies).toEqual([showIdsBody(SILO.id)]));
     });
@@ -1021,9 +959,7 @@ describe('component: QuickActions', () => {
       expect(icon).toHaveAttribute('aria-disabled', 'true');
       expect(icon).toHaveClass('is-blocked');
       expect(icon).not.toHaveAttribute('title');
-      await waitFor(() =>
-        expect(icon).toHaveAccessibleDescription(WATCH_FIRST_TO_FAVORITE)
-      );
+      await waitFor(() => expect(icon).toHaveAccessibleDescription(WATCH_FIRST_TO_FAVORITE));
     });
 
     it('should read "Favorited" while an add\'s date is not known yet', async () => {
@@ -1033,16 +969,12 @@ describe('component: QuickActions', () => {
         props: { target: MATRIX_ACTIONS_TARGET, favorite: true },
       });
 
-      await userEvent.click(
-        await settledButton('Add "The Matrix" to your Favorites'),
-      );
+      await userEvent.click(await settledButton('Add "The Matrix" to your Favorites'));
       await write.requested;
       const icon = button('Remove "The Matrix" from your Favorites');
       await userEvent.hover(icon);
 
-      await waitFor(() =>
-        expect(icon).toHaveAccessibleDescription('Favorited')
-      );
+      await waitFor(() => expect(icon).toHaveAccessibleDescription('Favorited'));
       write.release();
     });
 
@@ -1053,9 +985,7 @@ describe('component: QuickActions', () => {
         props: { target: DEVS_SECOND_SEASON, favorite: true },
       });
 
-      await userEvent.click(
-        await settledButton('Add "Devs" to your Favorites'),
-      );
+      await userEvent.click(await settledButton('Add "Devs" to your Favorites'));
 
       await waitFor(() => expect(writes).toEqual(['POST /sync/favorites']));
     });
@@ -1067,13 +997,9 @@ describe('component: QuickActions', () => {
         props: { target: HERETIC_ACTIONS_TARGET, favorite: true },
       });
 
-      await userEvent.click(
-        await settledButton(REMOVE_HERETIC_FAVORITE),
-      );
+      await userEvent.click(await settledButton(REMOVE_HERETIC_FAVORITE));
 
-      await waitFor(() =>
-        expect(writes).toEqual(['POST /sync/favorites/remove'])
-      );
+      await waitFor(() => expect(writes).toEqual(['POST /sync/favorites/remove']));
     });
   });
 
@@ -1092,9 +1018,7 @@ describe('component: QuickActions', () => {
         props: { target: HERETIC_ACTIONS_TARGET, hide: HERETIC_HIDE_TARGET },
       });
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: HIDE_SILO }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: HIDE_SILO }));
       await waitFor(() => expect(writes).toEqual([SILO_HIDE_WRITE]));
 
       return { writes, standAt };
@@ -1114,15 +1038,13 @@ describe('component: QuickActions', () => {
       });
 
       await settledButton(REMOVE_HERETIC_FAVORITE);
-      expect(
-        screen.getAllByRole('button').map((icon) => icon.dataset.action),
-      ).toEqual(['watch', 'list', 'favorite', 'hide']);
-      expect(
-        follows(
-          button(HIDE_HERETIC),
-          screen.getByText('74%'),
-        ),
-      ).toBe(true);
+      expect(screen.getAllByRole('button').map((icon) => icon.dataset.action)).toEqual([
+        'watch',
+        'list',
+        'favorite',
+        'hide',
+      ]);
+      expect(follows(button(HIDE_HERETIC), screen.getByText('74%'))).toBe(true);
     });
 
     it('should be named for its title, unselected, with the ban glyph flipped', async () => {
@@ -1133,10 +1055,7 @@ describe('component: QuickActions', () => {
       const hide = await screen.findByRole('button', { name: HIDE_SILO });
 
       expect(hide).not.toHaveClass('is-selected');
-      expect(hide.querySelector('svg')).toHaveClass(
-        'tabler-icon-ban',
-        'trakt-icon-mirrored',
-      );
+      expect(hide.querySelector('svg')).toHaveClass('tabler-icon-ban', 'trakt-icon-mirrored');
     });
 
     it.each([
@@ -1173,9 +1092,7 @@ describe('component: QuickActions', () => {
       });
       const { isHidden } = await hooks;
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: HIDE_SILO }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: HIDE_SILO }));
       await request.requested;
 
       expect(writes).toEqual([SILO_HIDE_WRITE]);
@@ -1213,12 +1130,7 @@ describe('component: QuickActions', () => {
       standAt(500);
       await userEvent.click(button(HIDE_HERETIC));
 
-      await waitFor(() =>
-        expect(writes).toEqual([
-          SILO_HIDE_WRITE,
-          HERETIC_HIDE_WRITE,
-        ])
-      );
+      await waitFor(() => expect(writes).toEqual([SILO_HIDE_WRITE, HERETIC_HIDE_WRITE]));
     });
   });
 
@@ -1228,9 +1140,10 @@ describe('component: QuickActions', () => {
     });
 
     await settledButton(REMOVE_HERETIC);
-    expect(
-      screen.getAllByRole('button').map((icon) => icon.dataset.action),
-    ).toEqual(['watch', 'list']);
+    expect(screen.getAllByRole('button').map((icon) => icon.dataset.action)).toEqual([
+      'watch',
+      'list',
+    ]);
   });
 
   it.each([

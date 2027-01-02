@@ -14,9 +14,11 @@ type BucketByLocalDayParams<T> = {
   minutesOf?: (row: T) => number;
 };
 
-export function bucketByLocalDay<T>(
-  { rows, dayOf, minutesOf }: BucketByLocalDayParams<T>,
-): ReadonlyArray<LocalDayGroup<T>> {
+export function bucketByLocalDay<T>({
+  rows,
+  dayOf,
+  minutesOf,
+}: BucketByLocalDayParams<T>): ReadonlyArray<LocalDayGroup<T>> {
   const byKey = Map.groupBy(rows, (row) => formatLocalDate(dayOf(row)));
 
   return Array.from(byKey, ([key, items]) => {

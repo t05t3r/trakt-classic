@@ -41,34 +41,36 @@ describe('searchMediaQuery', () => {
   it('should keep a released movie with no year and no genre', async () => {
     servePaged({
       url: SEARCH_URL,
-      body: [{
-        type: 'movie',
-        score: 1,
-        movie: {
-          ...MovieHereticResponseMock,
-          year: null,
-          genres: ['tv-movie'],
+      body: [
+        {
+          type: 'movie',
+          score: 1,
+          movie: {
+            ...MovieHereticResponseMock,
+            year: null,
+            genres: ['tv-movie'],
+          },
         },
-      }],
+      ],
     });
 
     const hits = await readFetchedEntries(
       searchMediaQuery({ query: 'heretic', type: 'movies', limit: 36 }),
     );
 
-    expect(hits).toEqual([{
-      type: 'movie',
-      movie: { ...MovieHereticMappedMock, year: null, genres: [] },
-    }]);
+    expect(hits).toEqual([
+      {
+        type: 'movie',
+        movie: { ...MovieHereticMappedMock, year: null, genres: [] },
+      },
+    ]);
   });
 
-  it.each(
-    [
-      ['media', 'shows'],
-      ['media', 'movies'],
-      ['shows', 'movies'],
-    ] as const,
-  )('should cache %s and %s apart', (type, other) => {
+  it.each([
+    ['media', 'shows'],
+    ['media', 'movies'],
+    ['shows', 'movies'],
+  ] as const)('should cache %s and %s apart', (type, other) => {
     const params = { query: 'heretic', limit: 36 };
 
     expect(searchMediaQuery({ ...params, type }).queryKey).not.toEqual(

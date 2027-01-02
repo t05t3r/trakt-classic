@@ -19,9 +19,7 @@ describe('util: shareLink', () => {
 
     await share();
 
-    await waitFor(() =>
-      expect(toastTexts()).toEqual(['Link copied to your clipboard!'])
-    );
+    await waitFor(() => expect(toastTexts()).toEqual(['Link copied to your clipboard!']));
     expect(toastTexts(toastTone)).toEqual(['success']);
   });
 
@@ -32,9 +30,7 @@ describe('util: shareLink', () => {
 
       await share();
 
-      await waitFor(() =>
-        expect(toastTexts()).toEqual(["Couldn't copy the link."])
-      );
+      await waitFor(() => expect(toastTexts()).toEqual(["Couldn't copy the link."]));
       expect(toastTexts(toastTone)).toEqual(['error']);
     },
   );

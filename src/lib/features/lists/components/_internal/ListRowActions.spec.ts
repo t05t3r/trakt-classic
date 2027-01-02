@@ -14,8 +14,7 @@ import ListRowActions from './ListRowActions.svelte';
 const NAME = 'Silos';
 
 const share = () => screen.getByRole('button', { name: 'Share "Silos"' });
-const progressLink = () =>
-  screen.getByRole('link', { name: 'View watched progress for "Silos"' });
+const progressLink = () => screen.getByRole('link', { name: 'View watched progress for "Silos"' });
 
 const progressSlot = (container: HTMLElement) =>
   container.querySelector<HTMLElement>('.list-row-progress-slot');
@@ -30,9 +29,7 @@ describe('component: ListRowActions', () => {
     await userEvent.click(share());
 
     await waitFor(() =>
-      expect(written).toEqual([
-        `${window.location.origin}${OFFICIAL_LIST_PAGE_PATH}`,
-      ])
+      expect(written).toEqual([`${window.location.origin}${OFFICIAL_LIST_PAGE_PATH}`]),
     );
   });
 
@@ -48,8 +45,7 @@ describe('component: ListRowActions', () => {
     const url = progressLinkUrl(container);
 
     expect(url?.pathname).toBe('/users/me/progress');
-    expect(Object.fromEntries(url?.searchParams ?? []))
-      .toEqual({ list: 'harry_du_bois/5678' });
+    expect(Object.fromEntries(url?.searchParams ?? [])).toEqual({ list: 'harry_du_bois/5678' });
   });
 
   it('should show no progress link without a progress filter', () => {
@@ -127,10 +123,7 @@ describe('component: ListRowActions', () => {
     });
 
     expect(
-      Array.from(
-        container.querySelectorAll('svg'),
-        (glyph) => glyph.getAttribute('aria-hidden'),
-      ),
+      Array.from(container.querySelectorAll('svg'), (glyph) => glyph.getAttribute('aria-hidden')),
     ).toEqual(['true', 'true']);
   });
 });

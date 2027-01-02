@@ -9,10 +9,7 @@ export function emulateFocusVisible(): void {
   const fromPointer = () => (isKeyboard = false);
   document.addEventListener('keydown', fromKeyboard, true);
   document.addEventListener('pointerdown', fromPointer, true);
-  answerMatches(
-    ':focus-visible',
-    (element) => isKeyboard && element === document.activeElement,
-  );
+  answerMatches(':focus-visible', (element) => isKeyboard && element === document.activeElement);
 
   onTestFinished(() => {
     document.removeEventListener('keydown', fromKeyboard, true);

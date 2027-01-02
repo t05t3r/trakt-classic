@@ -1,16 +1,9 @@
 <script lang="ts">
   import type { ResolvedPathname } from '$app/types';
   import * as m from '#lib/features/i18n/messages.ts';
-  import {
-    type CountUnit,
-    countText,
-  } from '#lib/utils/formatting/number/countText.ts';
+  import { type CountUnit, countText } from '#lib/utils/formatting/number/countText.ts';
   import { toPercentage } from '#lib/utils/formatting/number/toPercentage.ts';
-  import type {
-    GenreBar,
-    GenreBarsProps,
-    GenreCount,
-  } from './GenreBarsProps.ts';
+  import type { GenreBar, GenreBarsProps, GenreCount } from './GenreBarsProps.ts';
 
   type CountLink = {
     unit: CountUnit;
@@ -27,9 +20,7 @@
     unit: CountUnit;
   };
 
-  function countLink(
-    { genre, tally, unit }: CountLinkParams,
-  ): CountLink | undefined {
+  function countLink({ genre, tally, unit }: CountLinkParams): CountLink | undefined {
     if (tally.distinct === 0) return undefined;
 
     const { count, plays, text } = countText.withPlays({
@@ -37,13 +28,14 @@
       unit,
       form: 'bare',
     });
-    const label = plays === undefined
-      ? m.text_stats_genre_count_label({ genre, count })
-      : m.text_stats_genre_count_label_plays({
-        genre,
-        count,
-        plays: countText.of({ count: plays.count, unit: 'plays' }),
-      });
+    const label =
+      plays === undefined
+        ? m.text_stats_genre_count_label({ genre, count })
+        : m.text_stats_genre_count_label_plays({
+            genre,
+            count,
+            plays: countText.of({ count: plays.count, unit: 'plays' }),
+          });
 
     return { unit, text, label, href: tally.href };
   }
@@ -75,11 +67,7 @@
                 {m.text_stats_genre_count_separator()}
               </span>
             {/if}
-            <a
-              class="genre-count"
-              href={count.href}
-              aria-label={count.label}
-            >
+            <a class="genre-count" href={count.href} aria-label={count.label}>
               {count.text}
             </a>
           {/each}
@@ -138,8 +126,7 @@
       inset-block-end: 100%;
       padding-block: var(--ni-2);
       padding-inline-start: var(--ni-4);
-      border-inline-start: var(--border-thickness-xxs) solid
-        var(--genre-bar-color);
+      border-inline-start: var(--border-thickness-xxs) solid var(--genre-bar-color);
       color: var(--color-genre-label);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-text-small);

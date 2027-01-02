@@ -1,10 +1,5 @@
 import type { ReactionType } from '#lib/requests/models/ReactionType.ts';
-import {
-  BehaviorSubject,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, map, type Observable } from 'rxjs';
 
 export type PendingOverrideAction =
   | 'watched'
@@ -46,11 +41,7 @@ const layers = new BehaviorSubject<Layers>({
 });
 
 function toId({ action, targetKey, listId }: PendingOverrideKey): string {
-  return JSON.stringify([
-    action,
-    targetKey,
-    listId == null ? null : `${listId}`,
-  ]);
+  return JSON.stringify([action, targetKey, listId == null ? null : `${listId}`]);
 }
 
 function without(overrides: OverrideMap, id: string): OverrideMap {
@@ -91,9 +82,7 @@ function dropKeptEntry(id: string, requestId?: string): void {
   layers.next({ ...layers.value, kept: without(layers.value.kept, id) });
 }
 
-function keep(
-  { requestId, until, ...key }: OwnKey & { until?: Promise<void> },
-): void {
+function keep({ requestId, until, ...key }: OwnKey & { until?: Promise<void> }): void {
   const id = toId(key);
   const override = ownInFlight(id, requestId);
   if (!override) return;
@@ -130,32 +119,25 @@ const keysOf = (overrides: OverrideMap, action: PendingOverrideAction) =>
       listId,
     }));
 
-function inFlightOf(
-  action: PendingOverrideAction,
-): ReadonlyArray<PendingOverrideKey> {
+function inFlightOf(action: PendingOverrideAction): ReadonlyArray<PendingOverrideKey> {
   return keysOf(layers.value.inFlight, action);
 }
 
-const toIds = (keys: ReadonlyArray<PendingOverrideKey>) =>
-  JSON.stringify(keys.map(toId));
+const toIds = (keys: ReadonlyArray<PendingOverrideKey>) => JSON.stringify(keys.map(toId));
 
 const isSameKeys = (
   previous: ReadonlyArray<PendingOverrideKey>,
   next: ReadonlyArray<PendingOverrideKey>,
 ) => toIds(previous) === toIds(next);
 
-function inFlightOf$(
-  action: PendingOverrideAction,
-): Observable<ReadonlyArray<PendingOverrideKey>> {
+function inFlightOf$(action: PendingOverrideAction): Observable<ReadonlyArray<PendingOverrideKey>> {
   return layers.pipe(
     map(({ inFlight }) => keysOf(inFlight, action)),
     distinctUntilChanged(isSameKeys),
   );
 }
 
-function lookup$(
-  key: PendingOverrideKey,
-): Observable<PendingOverride | undefined> {
+function lookup$(key: PendingOverrideKey): Observable<PendingOverride | undefined> {
   const id = toId(key);
 
   return layers.pipe(
@@ -164,9 +146,7 @@ function lookup$(
   );
 }
 
-function isInFlight$(
-  keys: ReadonlyArray<PendingOverrideKey>,
-): Observable<boolean> {
+function isInFlight$(keys: ReadonlyArray<PendingOverrideKey>): Observable<boolean> {
   const ids = keys.map(toId);
 
   return layers.pipe(
@@ -183,10 +163,7 @@ const valuesByTarget = (
     .filter((override) => override.action === action)
     .map((override) => [override.targetKey, override.value === true]);
 
-const isSameMap = (
-  previous: ReadonlyMap<string, boolean>,
-  next: ReadonlyMap<string, boolean>,
-) =>
+const isSameMap = (previous: ReadonlyMap<string, boolean>, next: ReadonlyMap<string, boolean>) =>
   previous.size === next.size &&
   [...previous].every(([targetKey, value]) => next.get(targetKey) === value);
 
@@ -194,11 +171,9 @@ function valuesOf$(
   action: PendingOverrideAction,
 ): Observable<(targetKey: string) => boolean | undefined> {
   return layers.pipe(
-    map(({ inFlight, kept }) =>
-      new Map([
-        ...valuesByTarget(kept, action),
-        ...valuesByTarget(inFlight, action),
-      ])
+    map(
+      ({ inFlight, kept }) =>
+        new Map([...valuesByTarget(kept, action), ...valuesByTarget(inFlight, action)]),
     ),
     distinctUntilChanged(isSameMap),
     map((values) => (targetKey: string) => values.get(targetKey)),

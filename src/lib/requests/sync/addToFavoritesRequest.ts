@@ -5,13 +5,14 @@ type AddToFavoritesParams = {
   body: FavoritesRequest;
 } & ApiParams;
 
-export function addToFavoritesRequest(
-  { body, fetch, onResponse, signal }: AddToFavoritesParams,
-): Promise<void> {
+export function addToFavoritesRequest({
+  body,
+  fetch,
+  onResponse,
+  signal,
+}: AddToFavoritesParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .sync
-    .favorites
-    .add({
+    .sync.favorites.add({
       body,
     })
     .then(() => undefined);

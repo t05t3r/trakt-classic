@@ -5,13 +5,10 @@ import type { ApiParams } from '#lib/requests/api.ts';
 import { MediaCrewSchema } from '#lib/requests/models/MediaCrew.ts';
 import { time } from '#lib/utils/timing/time.ts';
 
-type EpisodePeopleParams =
-  & { slug: string; season: number; episode: number }
-  & ApiParams;
+type EpisodePeopleParams = { slug: string; season: number; episode: number } & ApiParams;
 
-const episodePeopleRequest = (
-  { fetch, slug, season, episode }: EpisodePeopleParams,
-) => fetchPeopleWithGuestStars({ fetch, slug, season, episode });
+const episodePeopleRequest = ({ fetch, slug, season, episode }: EpisodePeopleParams) =>
+  fetchPeopleWithGuestStars({ fetch, slug, season, episode });
 
 export const episodePeopleQuery = defineQuery({
   key: 'episodePeopleQuery',

@@ -7,10 +7,10 @@ type FindWatchedEpisodeParams = {
   episodeId: number;
 };
 
-export function findWatchedEpisode(
-  { history, showId, episodeId }: FindWatchedEpisodeParams,
-): WatchedEpisode | undefined {
-  return history.shows.get(showId)?.episodes.find((episode) =>
-    episode.episodeId === episodeId
-  );
+export function findWatchedEpisode({
+  history,
+  showId,
+  episodeId,
+}: FindWatchedEpisodeParams): WatchedEpisode | undefined {
+  return history.shows.get(showId)?.episodes.find((episode) => episode.episodeId === episodeId);
 }

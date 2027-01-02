@@ -11,14 +11,8 @@
   import LoadMore from '#lib/components/pagination/LoadMore.svelte';
   import * as m from '#lib/features/i18n/messages.ts';
   import PersonCard from '#lib/features/summary/components/PersonCard.svelte';
-  import {
-    PEOPLE_SORT,
-    type PeopleSortBy,
-  } from '#lib/features/summary/PEOPLE_SORT.ts';
-  import type {
-    PeopleGroup,
-    TitlePerson,
-  } from '#lib/features/summary/PeopleGroup.ts';
+  import { PEOPLE_SORT, type PeopleSortBy } from '#lib/features/summary/PEOPLE_SORT.ts';
+  import type { PeopleGroup, TitlePerson } from '#lib/features/summary/PeopleGroup.ts';
   import { usePeoplePick } from '#lib/features/summary/stores/usePeoplePick.ts';
   import { useTitle } from '#lib/features/summary/stores/useTitle.ts';
   import { useTitlePeople } from '#lib/features/summary/stores/useTitlePeople.ts';
@@ -58,14 +52,10 @@
   const { title } = useTitle({ address$ });
   const { peopleStatus } = useTitlePeople(address$);
 
-  const groups = $derived(
-    $peopleStatus.kind === 'ready' ? $peopleStatus.data : undefined,
-  );
+  const groups = $derived($peopleStatus.kind === 'ready' ? $peopleStatus.data : undefined);
   const { pick, select } = usePeoplePick(() => groups);
 
-  const { sort, facts, select: selectSort, reverse } = useSortParam(
-    PEOPLE_SORT,
-  );
+  const { sort, facts, select: selectSort, reverse } = useSortParam(PEOPLE_SORT);
   const { term, set: setTerm } = useTermsParam();
 
   const isPhone = useMedia(WELL_KNOWN_MEDIA_QUERY.mobile);
@@ -91,9 +81,7 @@
     }),
   );
 
-  const reveal = createStepReveal(() =>
-    toBatchEnds({ count: people.length, columns })
-  );
+  const reveal = createStepReveal(() => toBatchEnds({ count: people.length, columns }));
 
   const status = $derived.by((): SectionStatus<ReadonlyArray<TitlePerson>> => {
     if ($peopleStatus.kind !== 'ready') return $peopleStatus;
@@ -104,19 +92,13 @@
   });
 
   const emptyText = $derived(
-    isEmpty(ready?.shown.members ?? [])
-      ? m.text_people_empty()
-      : m.text_lists_empty_filtered(),
+    isEmpty(ready?.shown.members ?? []) ? m.text_people_empty() : m.text_lists_empty_filtered(),
   );
 </script>
 
 {#snippet departmentMenu()}
   {#if ready}
-    <PanelChoiceMenu
-      {...toDepartmentMenu(ready)}
-      onChange={select}
-      changed={!ready.isDefault}
-    />
+    <PanelChoiceMenu {...toDepartmentMenu(ready)} onChange={select} changed={!ready.isDefault} />
   {/if}
 {/snippet}
 

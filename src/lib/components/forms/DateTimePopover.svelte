@@ -3,12 +3,7 @@
   import type { DateTimePopoverProps } from './DateTimePopoverProps.ts';
   import DateTimeFields from './_internal/DateTimeFields.svelte';
 
-  let {
-    label,
-    anchor,
-    onApply,
-    open = $bindable(false),
-  }: DateTimePopoverProps = $props();
+  let { label, anchor, onApply, open = $bindable(false) }: DateTimePopoverProps = $props();
 
   const apply = (at: Date) => {
     open = false;

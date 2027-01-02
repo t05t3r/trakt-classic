@@ -55,21 +55,17 @@ const setLayout = fakeLayouts({
 type Answer = () => Response | Promise<Response>;
 
 function serve({ shows, movies }: { shows: Answer; movies: Answer }) {
-  server.use(
-    http.get(RECOMMENDED_SHOWS_URL, shows),
-    http.get(RECOMMENDED_MOVIES_URL, movies),
-  );
+  server.use(http.get(RECOMMENDED_SHOWS_URL, shows), http.get(RECOMMENDED_MOVIES_URL, movies));
 }
 
-const json =
-  (body: RecommendationsShowResponse | RecommendationsMovieResponse) => () =>
-    HttpResponse.json(body);
+const json = (body: RecommendationsShowResponse | RecommendationsMovieResponse) => () =>
+  HttpResponse.json(body);
 
 async function renderRegions<F = never>(factory?: () => F) {
-  const { container, userLoaded, hooks } = renderComponent(
-    RecommendationsSection,
-    { props: {}, factory },
-  );
+  const { container, userLoaded, hooks } = renderComponent(RecommendationsSection, {
+    props: {},
+    factory,
+  });
   await userLoaded;
 
   return {
@@ -141,16 +137,14 @@ async function watchMovieOne(moviesRegion: HTMLElement) {
 
 // The shared navigator sits under both columns, outside either column.
 function sharedButton(name: 'less' | 'more') {
-  return screen.queryAllByRole('button', { name })
+  return screen
+    .queryAllByRole('button', { name })
     .find((button) => button.closest('.recommendations-column') == null);
 }
 
 // A phone navigator sits in its column, under the column's section.
 function columnOf(region: HTMLElement) {
-  const column = assertDefined(
-    region.closest<HTMLElement>('.recommendations-column'),
-    'no column',
-  );
+  const column = assertDefined(region.closest<HTMLElement>('.recommendations-column'), 'no column');
   return column;
 }
 
@@ -159,14 +153,15 @@ function phoneButton(region: HTMLElement, name: 'less' | 'more') {
 }
 
 function phoneControls(region: HTMLElement) {
-  return Array.from(
-    columnOf(region).querySelectorAll('.trakt-load-more .load-more-control'),
-  ).map((control) => control.textContent?.trim());
+  return Array.from(columnOf(region).querySelectorAll('.trakt-load-more .load-more-control')).map(
+    (control) => control.textContent?.trim(),
+  );
 }
 
 function titles(region: HTMLElement) {
-  return [...region.querySelectorAll('.trakt-poster-card h3')]
-    .map((heading) => heading.textContent?.trim());
+  return [...region.querySelectorAll('.trakt-poster-card h3')].map((heading) =>
+    heading.textContent?.trim(),
+  );
 }
 
 function hideButton(region: HTMLElement, title: string) {
@@ -188,12 +183,8 @@ describe('section: RecommendationsSection', () => {
   it('should render the show and the movie column from their queries', async () => {
     const { shows, movies } = await renderRegions();
 
-    expect(
-      await within(shows).findByRole('heading', { level: 3, name: 'Silo' }),
-    ).toBeVisible();
-    expect(
-      await within(movies).findByRole('heading', { level: 3, name: 'Heretic' }),
-    ).toBeVisible();
+    expect(await within(shows).findByRole('heading', { level: 3, name: 'Silo' })).toBeVisible();
+    expect(await within(movies).findByRole('heading', { level: 3, name: 'Heretic' })).toBeVisible();
   });
 
   it("should badge a dropped show with its drop date and show the viewer's rating in the corner", async () => {
@@ -228,8 +219,7 @@ describe('section: RecommendationsSection', () => {
       name: 'Add or remove "Movie 1" from lists',
     });
 
-    expect(moviesRegion.querySelector('.trakt-community-rating'))
-      .toHaveTextContent('72%');
+    expect(moviesRegion.querySelector('.trakt-community-rating')).toHaveTextContent('72%');
   });
 
   it('should leave no gap of its own under each help line', async () => {
@@ -237,9 +227,7 @@ describe('section: RecommendationsSection', () => {
 
     expect(
       [shows, movies].map((region) =>
-        region.querySelector('.trakt-section-header')?.getAttribute(
-          'data-help-text-gap',
-        )
+        region.querySelector('.trakt-section-header')?.getAttribute('data-help-text-gap'),
       ),
     ).toEqual(['none', 'none']);
   });
@@ -260,16 +248,20 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should open two rows of three in each column at first', async () => {
-    const { shows: showsRegion, movies: moviesRegion } =
-      await renderReadyColumns({ shows: 12, movies: 12 });
+    const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+      shows: 12,
+      movies: 12,
+    });
 
     expect(openCells(showsRegion)).toHaveLength(6);
     expect(openCells(moviesRegion)).toHaveLength(6);
   });
 
   it('should step both columns with the one navigator under them', async () => {
-    const { shows: showsRegion, movies: moviesRegion } =
-      await renderReadyColumns({ shows: 12, movies: 12 });
+    const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+      shows: 12,
+      movies: 12,
+    });
     await waitFor(() => expect(sharedButton('more')).toBeDefined());
 
     await clickShared('more');
@@ -284,8 +276,10 @@ describe('section: RecommendationsSection', () => {
   });
 
   it('should step from the longer column when the columns differ in length', async () => {
-    const { shows: showsRegion, movies: moviesRegion } =
-      await renderReadyColumns({ shows: 2, movies: 12 });
+    const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+      shows: 2,
+      movies: 12,
+    });
     await waitFor(() => expect(sharedButton('less')).toBeDefined());
 
     await clickShared('more');
@@ -317,9 +311,7 @@ describe('section: RecommendationsSection', () => {
       movies: () => new HttpResponse(null, { status: 500 }),
     });
     const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
-    expect(
-      await within(moviesRegion).findByRole('button', { name: 'Retry' }),
-    ).toBeVisible();
+    expect(await within(moviesRegion).findByRole('button', { name: 'Retry' })).toBeVisible();
     await readyColumn(showsRegion, 12);
     await waitFor(() => expect(sharedButton('more')).toBeDefined());
 
@@ -347,8 +339,7 @@ describe('section: RecommendationsSection', () => {
     'should hand the focus to the shows section when $when, where removal $removal',
     async ({ emulate, refetched }) => {
       const refetch = serveMoviesThenHold(recommendedMovies(4), refetched);
-      const { shows: showsRegion, movies: moviesRegion } =
-        await renderRegions();
+      const { shows: showsRegion, movies: moviesRegion } = await renderRegions();
       await watchMovieOne(moviesRegion);
       await refetch.requested;
       emulate();
@@ -368,26 +359,20 @@ describe('section: RecommendationsSection', () => {
     });
 
     it("should step both columns by two cards from either column's navigator", async () => {
-      const { shows: showsRegion, movies: moviesRegion } =
-        await renderReadyColumns({ shows: 12, movies: 12 });
+      const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+        shows: 12,
+        movies: 12,
+      });
       expect(openCells(showsRegion)).toHaveLength(4);
-      await waitFor(() =>
-        expect(phoneButton(moviesRegion, 'more')).not.toBeNull()
-      );
+      await waitFor(() => expect(phoneButton(moviesRegion, 'more')).not.toBeNull());
       expect(sharedButton('more')).toBeUndefined();
 
-      const showsMore = assertDefined(
-        phoneButton(showsRegion, 'more'),
-        'no shows more',
-      );
+      const showsMore = assertDefined(phoneButton(showsRegion, 'more'), 'no shows more');
       await userEvent.click(showsMore);
       expect(openCells(showsRegion)).toHaveLength(6);
       expect(openCells(moviesRegion)).toHaveLength(6);
 
-      const moviesLess = assertDefined(
-        phoneButton(moviesRegion, 'less'),
-        'no movies less',
-      );
+      const moviesLess = assertDefined(phoneButton(moviesRegion, 'less'), 'no movies less');
       await userEvent.click(moviesLess);
       expect(openCells(showsRegion)).toHaveLength(4);
       expect(openCells(moviesRegion)).toHaveLength(4);
@@ -395,21 +380,18 @@ describe('section: RecommendationsSection', () => {
 
     it("should step the longer column by one row from the shorter column's navigator", async () => {
       const store = await renderStore(() =>
-        useRowCount({ key: 'recommendations', rowMax: 4, defaultCount: 2 })
+        useRowCount({ key: 'recommendations', rowMax: 4, defaultCount: 2 }),
       );
       store.setRowCount(4);
       cleanup();
-      const { shows: showsRegion, movies: moviesRegion } =
-        await renderReadyColumns({ shows: 4, movies: 12 });
+      const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+        shows: 4,
+        movies: 12,
+      });
       expect(openCells(moviesRegion)).toHaveLength(8);
-      await waitFor(() =>
-        expect(phoneButton(showsRegion, 'less')).not.toBeNull()
-      );
+      await waitFor(() => expect(phoneButton(showsRegion, 'less')).not.toBeNull());
 
-      const showsLess = assertDefined(
-        phoneButton(showsRegion, 'less'),
-        'no shows less',
-      );
+      const showsLess = assertDefined(phoneButton(showsRegion, 'less'), 'no shows less');
       await userEvent.click(showsLess);
 
       expect(openCells(moviesRegion)).toHaveLength(6);
@@ -417,8 +399,10 @@ describe('section: RecommendationsSection', () => {
     });
 
     it('should offer the same controls under both columns', async () => {
-      const { shows: showsRegion, movies: moviesRegion } =
-        await renderReadyColumns({ shows: 4, movies: 12 });
+      const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+        shows: 4,
+        movies: 12,
+      });
       await waitFor(() => expect(phoneControls(showsRegion)).toHaveLength(2));
 
       expect(phoneControls(showsRegion)).toEqual(['less', 'more']);
@@ -428,30 +412,32 @@ describe('section: RecommendationsSection', () => {
     // The room under a phone navigator is CSS keyed on these marks; the
     // shared navigator overhangs the section, so the section is never marked.
     it('should give a navigator and its room only to each column that shows cards', async () => {
-      const { container, shows: showsRegion, movies: moviesRegion } =
-        await renderReadyColumns({ shows: 0, movies: 12 });
-      await waitFor(() =>
-        expect(phoneButton(moviesRegion, 'more')).not.toBeNull()
-      );
+      const {
+        container,
+        shows: showsRegion,
+        movies: moviesRegion,
+      } = await renderReadyColumns({ shows: 0, movies: 12 });
+      await waitFor(() => expect(phoneButton(moviesRegion, 'more')).not.toBeNull());
 
       expect(phoneControls(showsRegion)).toEqual([]);
       expect(
         [showsRegion, moviesRegion].map((region) =>
-          columnOf(region).classList.contains('has-navigator')
+          columnOf(region).classList.contains('has-navigator'),
         ),
       ).toEqual([false, true]);
-      expect(container.querySelector('.trakt-recommendations-section'))
-        .not.toHaveClass('has-navigator');
+      expect(container.querySelector('.trakt-recommendations-section')).not.toHaveClass(
+        'has-navigator',
+      );
     });
 
     it.each(REMOVALS)(
       'should keep the focus in a phone navigator whose control leaves, where removal $removal',
       async ({ emulate }) => {
-        const { shows: showsRegion, movies: moviesRegion } =
-          await renderReadyColumns({ shows: 12, movies: 12 });
-        await waitFor(() =>
-          expect(phoneButton(showsRegion, 'less')).not.toBeNull()
-        );
+        const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+          shows: 12,
+          movies: 12,
+        });
+        await waitFor(() => expect(phoneButton(showsRegion, 'less')).not.toBeNull());
         emulate();
 
         phoneButton(showsRegion, 'less')?.focus();
@@ -466,19 +452,13 @@ describe('section: RecommendationsSection', () => {
     it.each(REMOVALS)(
       "should hand the focus to the column's section when its phone navigator leaves, where removal $removal",
       async ({ emulate }) => {
-        const refetch = serveMoviesThenHold(
-          recommendedMovies(4),
-          recommendedMovies(2),
-        );
+        const refetch = serveMoviesThenHold(recommendedMovies(4), recommendedMovies(2));
         const { movies: moviesRegion } = await renderRegions();
         await watchMovieOne(moviesRegion);
         await refetch.requested;
         emulate();
 
-        const less = assertDefined(
-          phoneButton(moviesRegion, 'less'),
-          'no movies less',
-        );
+        const less = assertDefined(phoneButton(moviesRegion, 'less'), 'no movies less');
         less.focus();
         refetch.release();
 
@@ -505,17 +485,16 @@ describe('section: RecommendationsSection', () => {
     }
 
     it('should give each card a Hide row with a flipped glyph, named for its title', async () => {
-      const { shows: showsRegion, movies: moviesRegion } =
-        await renderReadyColumns({ shows: 1, movies: 1 });
+      const { shows: showsRegion, movies: moviesRegion } = await renderReadyColumns({
+        shows: 1,
+        movies: 1,
+      });
 
       const hide = hideButton(showsRegion, 'Show 1');
 
       expect(hide).toHaveTextContent('Hide');
       expect(hide.closest('h4')).not.toBeNull();
-      expect(hide.querySelector('svg')).toHaveClass(
-        'tabler-icon-ban',
-        'trakt-icon-mirrored',
-      );
+      expect(hide.querySelector('svg')).toHaveClass('tabler-icon-ban', 'trakt-icon-mirrored');
       expect(hideButton(moviesRegion, 'Movie 1')).toBeVisible();
     });
 
@@ -550,10 +529,7 @@ describe('section: RecommendationsSection', () => {
       await userEvent.click(hideButton(moviesRegion, 'Movie 2'));
 
       await waitFor(() =>
-        expect(writes).toEqual([
-          MOVIE_ONE_HIDE_WRITE,
-          'DELETE /recommendations/movies/movie-2',
-        ])
+        expect(writes).toEqual([MOVIE_ONE_HIDE_WRITE, 'DELETE /recommendations/movies/movie-2']),
       );
       expect(titles(moviesRegion)).toEqual([]);
     });
@@ -569,9 +545,7 @@ describe('section: RecommendationsSection', () => {
         props: { target: SILO_ACTIONS_TARGET, hide: SILO_HIDE_TARGET },
       });
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: hideLabel('Silo') }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: hideLabel('Silo') }));
       await waitFor(() => expect(writes).toEqual([SILO_HIDE_WRITE]));
       standAt(499);
       await userEvent.click(hideButton(moviesRegion, 'Movie 1'));
@@ -586,7 +560,7 @@ describe('section: RecommendationsSection', () => {
       const refetched = recommendedMovies(2).map((entry) =>
         entry.movie.ids.slug === 'movie-2'
           ? { ...entry, movie: { ...entry.movie, title: 'Movie 2, refetched' } }
-          : entry
+          : entry,
       );
       const refetch = serveMoviesThenHold(recommendedMovies(2), refetched);
       const { movies: moviesRegion } = await renderRegions();
@@ -596,9 +570,7 @@ describe('section: RecommendationsSection', () => {
       await refetch.requested;
       refetch.release();
 
-      await waitFor(() =>
-        expect(titles(moviesRegion)).toContain('Movie 2, refetched')
-      );
+      await waitFor(() => expect(titles(moviesRegion)).toContain('Movie 2, refetched'));
       expect(titles(moviesRegion)).toEqual(['Movie 2, refetched']);
     });
 
@@ -614,9 +586,7 @@ describe('section: RecommendationsSection', () => {
       request.release();
 
       await waitFor(() => expect(toastTexts()).toEqual([FAILED_WRITE_TOAST]));
-      await waitFor(() =>
-        expect(titles(moviesRegion)).toEqual(['Movie 1', 'Movie 2'])
-      );
+      await waitFor(() => expect(titles(moviesRegion)).toEqual(['Movie 1', 'Movie 2']));
     });
 
     it('should leave a title hidden before an unmount out of the next mount', async () => {

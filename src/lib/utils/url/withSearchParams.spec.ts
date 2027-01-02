@@ -9,9 +9,7 @@ describe('util: withSearchParams', () => {
 
     const next = withSearchParams({ url, params: { page: '2' } });
 
-    expect(next.href).toBe(
-      urlAt(`${WATCHLIST_PATH}?sort=title,asc&page=2#items`).href,
-    );
+    expect(next.href).toBe(urlAt(`${WATCHLIST_PATH}?sort=title,asc&page=2#items`).href);
   });
 
   it('should replace a param already in the URL', () => {

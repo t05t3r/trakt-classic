@@ -20,10 +20,7 @@ describe('sumProgressStats', () => {
   });
 
   it('should count a row with negative minutes left as none, not take them off the total', () => {
-    const stats = sumProgressStats([
-      DEVS_ROW,
-      { ...DEVS_ROW, minutesLeft: -14 },
-    ]);
+    const stats = sumProgressStats([DEVS_ROW, { ...DEVS_ROW, minutesLeft: -14 }]);
 
     expect(stats.minutesLeft).toBe(156);
   });

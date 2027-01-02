@@ -3,10 +3,7 @@ import { PERSONAL_MEDIA_LIST } from '#mocks/data/lists/PERSONAL_MEDIA_LIST.ts';
 import { describe, expect, it } from 'vitest';
 import { sortMediaLists } from './sortMediaLists.ts';
 
-type ListValues = Pick<
-  MediaListSummary,
-  'likeCount' | 'count' | 'createdAt' | 'updatedAt'
->;
+type ListValues = Pick<MediaListSummary, 'likeCount' | 'count' | 'createdAt' | 'updatedAt'>;
 
 const list = (slug: string, values: ListValues): MediaListSummary => ({
   ...PERSONAL_MEDIA_LIST,
@@ -36,30 +33,25 @@ const LISTS = [
   }),
 ];
 
-const slugsOf = (lists: ReadonlyArray<MediaListSummary>) =>
-  lists.map(({ slug }) => slug);
+const slugsOf = (lists: ReadonlyArray<MediaListSummary>) => lists.map(({ slug }) => slug);
 
 describe('sortMediaLists', () => {
   it('should keep the given order at Popularity', () => {
-    expect(slugsOf(sortMediaLists(LISTS, 'popular')))
-      .toEqual(['first', 'second', 'third']);
+    expect(slugsOf(sortMediaLists(LISTS, 'popular'))).toEqual(['first', 'second', 'third']);
   });
 
-  it.each(
-    [
-      { sort: 'likes', slugs: ['third', 'second', 'first'] },
-      { sort: 'items', slugs: ['second', 'first', 'third'] },
-      { sort: 'added', slugs: ['third', 'first', 'second'] },
-      { sort: 'updated', slugs: ['second', 'first', 'third'] },
-    ] as const,
-  )('should sort by $sort, most first', ({ sort, slugs }) => {
+  it.each([
+    { sort: 'likes', slugs: ['third', 'second', 'first'] },
+    { sort: 'items', slugs: ['second', 'first', 'third'] },
+    { sort: 'added', slugs: ['third', 'first', 'second'] },
+    { sort: 'updated', slugs: ['second', 'first', 'third'] },
+  ] as const)('should sort by $sort, most first', ({ sort, slugs }) => {
     expect(slugsOf(sortMediaLists(LISTS, sort))).toEqual(slugs);
   });
 
   it('should keep the given order among equal values', () => {
     const tied = LISTS.map((tie) => ({ ...tie, likeCount: 7 }));
 
-    expect(slugsOf(sortMediaLists(tied, 'likes')))
-      .toEqual(['first', 'second', 'third']);
+    expect(slugsOf(sortMediaLists(tied, 'likes'))).toEqual(['first', 'second', 'third']);
   });
 });

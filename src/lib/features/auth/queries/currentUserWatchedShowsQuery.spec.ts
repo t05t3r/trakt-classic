@@ -17,15 +17,18 @@ import {
 const SHOW_COUNT = Object.keys(WatchedShowsMinimalResponseMock).length;
 
 function readAllPages(limit: number) {
-  return captureRequests(async () => {
-    const { snapshot, waitForLateRequests } = await renderSnapshot(
-      currentUserWatchedShowsQuery({ limit }),
-      (entries) => entries,
-    );
+  return captureRequests(
+    async () => {
+      const { snapshot, waitForLateRequests } = await renderSnapshot(
+        currentUserWatchedShowsQuery({ limit }),
+        (entries) => entries,
+      );
 
-    await readKnown(snapshot);
-    await waitForLateRequests();
-  }, { pathIncludes: '/watched/shows' });
+      await readKnown(snapshot);
+      await waitForLateRequests();
+    },
+    { pathIncludes: '/watched/shows' },
+  );
 }
 
 describe('currentUserWatchedShowsQuery', () => {
@@ -34,8 +37,7 @@ describe('currentUserWatchedShowsQuery', () => {
 
     await readFetchedEntries(currentUserWatchedShowsQuery());
 
-    expect(searches.map((search) => search.get('limit')))
-      .to.deep.equal([String(MAX_PAGE_LIMIT)]);
+    expect(searches.map((search) => search.get('limit'))).to.deep.equal([String(MAX_PAGE_LIMIT)]);
   });
 
   it('should query for watched shows', async () => {
@@ -70,10 +72,7 @@ describe('mapWatchedShowResponse', () => {
       '147971',
       {
         '1|1': {
-          '1': [
-            '2024-01-05T20:00:00.000Z',
-            '2024-03-15T20:00:00.000Z',
-          ],
+          '1': ['2024-01-05T20:00:00.000Z', '2024-03-15T20:00:00.000Z'],
         },
       },
     ]);
@@ -93,11 +92,7 @@ describe('mapWatchedShowResponse', () => {
       '147971',
       {
         '1|1': {
-          '1': [
-            '2024-01-05T20:00:00.000Z',
-            '2024-02-20T20:00:00.000Z',
-            '2024-03-15T20:00:00.000Z',
-          ],
+          '1': ['2024-01-05T20:00:00.000Z', '2024-02-20T20:00:00.000Z', '2024-03-15T20:00:00.000Z'],
           '2': ['2024-01-06T20:00:00.000Z'],
         },
         '2|2': {
@@ -106,7 +101,12 @@ describe('mapWatchedShowResponse', () => {
       },
     ]);
 
-    expect(result.playsPerSeason).to.deep.equal(new Map([[1, 2], [2, 1]]));
+    expect(result.playsPerSeason).to.deep.equal(
+      new Map([
+        [1, 2],
+        [2, 1],
+      ]),
+    );
   });
 
   it('should expose the most recent play across all episodes as watchedAt', () => {
@@ -114,17 +114,12 @@ describe('mapWatchedShowResponse', () => {
       '147971',
       {
         '1|1': {
-          '1': [
-            '2024-03-15T20:00:00.000Z',
-            '2024-01-05T20:00:00.000Z',
-          ],
+          '1': ['2024-03-15T20:00:00.000Z', '2024-01-05T20:00:00.000Z'],
           '2': ['2024-02-20T20:00:00.000Z'],
         },
       },
     ]);
 
-    expect(result.watchedAt).to.deep.equal(
-      new Date('2024-03-15T20:00:00.000Z'),
-    );
+    expect(result.watchedAt).to.deep.equal(new Date('2024-03-15T20:00:00.000Z'));
   });
 });

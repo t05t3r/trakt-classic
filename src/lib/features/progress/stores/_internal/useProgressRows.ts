@@ -1,12 +1,6 @@
 import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
-import {
-  type UserDropped,
-  useUser,
-} from '#lib/features/auth/stores/useUser.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import { type UserDropped, useUser } from '#lib/features/auth/stores/useUser.ts';
 import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
 import {
   type PendingDropLookup,
@@ -16,10 +10,7 @@ import { matchesItemTerm } from '#lib/features/media-card/matchesItemTerm.ts';
 import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import { partitionByDropped } from '#lib/features/progress/_internal/partitionByDropped.ts';
 import { sortProgressRows } from '#lib/features/progress/_internal/sortProgressRows.ts';
-import {
-  type ListShows,
-  toListRows,
-} from '#lib/features/progress/_internal/toListRows.ts';
+import { type ListShows, toListRows } from '#lib/features/progress/_internal/toListRows.ts';
 import { PROGRESS_SORTS } from '#lib/features/progress/PROGRESS_SORTS.ts';
 import type { ProgressFilters } from '#lib/features/progress/ProgressFilters.ts';
 import type { CardedProgressEntry } from '#lib/features/progress/ProgressReading.ts';
@@ -63,19 +54,17 @@ function toRowsStatus(
 ): NeverEmptyStatus<ReadonlyArray<CardedProgressEntry>> {
   const failed = toFailedStatus([rows, dropped, list]);
   if (failed) return failed;
-  if (
-    rows.kind !== 'ready' || dropped.kind !== 'ready' || list.kind !== 'ready'
-  ) {
+  if (rows.kind !== 'ready' || dropped.kind !== 'ready' || list.kind !== 'ready') {
     return LOADING_STATUS;
   }
 
   // Before a served row leaves for a Drop, or its show would come back as an added one.
-  const listed = list.data === null
-    ? rows.data
-    : toListRows({ served: rows.data, list: list.data });
-  const shown = listed.filter((row) =>
-    (show === null || row.show.id === show) &&
-    matchesItemTerm({ type: 'show', show: row.show }, term)
+  const listed =
+    list.data === null ? rows.data : toListRows({ served: rows.data, list: list.data });
+  const shown = listed.filter(
+    (row) =>
+      (show === null || row.show.id === show) &&
+      matchesItemTerm({ type: 'show', show: row.show }, term),
   );
   const partition = partitionByDropped({
     rows: shown,
@@ -100,9 +89,10 @@ function toRowsStatus(
   };
 }
 
-export function useProgressRows(
-  { list, ...values }: ProgressRowsValues,
-): Observable<NeverEmptyStatus<ReadonlyArray<CardedProgressEntry>>> {
+export function useProgressRows({
+  list,
+  ...values
+}: ProgressRowsValues): Observable<NeverEmptyStatus<ReadonlyArray<CardedProgressEntry>>> {
   return combineLatest([
     // Emptiness waits for the filters and the partition.
     useSnapshotStatus(watchedShowsProgressQuery(), { select: dedupeShows }),

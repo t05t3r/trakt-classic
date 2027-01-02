@@ -23,13 +23,13 @@ const OwnReactionRowsSchema = WholeRowsSchemaFactory(
   }),
 );
 
-const currentUserCommentReactionsRequest = (
-  { fetch, page = 1 }: Pick<PaginationParams, 'page'> & ApiParams,
-) =>
-  api({ fetch })
-    .users
-    .reactions
-    .comments({ query: { extended: 'min', page, limit: MAX_PAGE_LIMIT } });
+const currentUserCommentReactionsRequest = ({
+  fetch,
+  page = 1,
+}: Pick<PaginationParams, 'page'> & ApiParams) =>
+  api({ fetch }).users.reactions.comments({
+    query: { extended: 'min', page, limit: MAX_PAGE_LIMIT },
+  });
 
 export const currentUserCommentReactionsQuery = defineInfiniteQuery({
   key: 'currentUserCommentReactions',
@@ -37,11 +37,10 @@ export const currentUserCommentReactionsQuery = defineInfiniteQuery({
   dependencies: (params) => [params.page],
   request: currentUserCommentReactionsRequest,
   mapper: (response) => ({
-    entries: OwnReactionRowsSchema.parse(response.body)
-      .map(({ comment, reaction }) => ({
-        id: comment.id,
-        type: reaction.type,
-      })),
+    entries: OwnReactionRowsSchema.parse(response.body).map(({ comment, reaction }) => ({
+      id: comment.id,
+      type: reaction.type,
+    })),
     page: extractPageMeta(response.headers),
   }),
   schema: PaginatableSchemaFactory(OwnCommentReactionSchema),

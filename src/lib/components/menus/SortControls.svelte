@@ -4,14 +4,7 @@
   import type { SortControlsProps } from './_internal/SortControlsProps.ts';
   import SortDirectionButton from './_internal/SortDirectionButton.svelte';
 
-  const {
-    value,
-    choices,
-    onSelect,
-    onRepick,
-    facts,
-    onReverse,
-  }: SortControlsProps<K> = $props();
+  const { value, choices, onSelect, onRepick, facts, onReverse }: SortControlsProps<K> = $props();
 </script>
 
 <div class="trakt-sort-controls">

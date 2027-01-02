@@ -14,9 +14,5 @@
 </script>
 
 {#if $rating != null}
-  <CornerRating
-    rating={$rating}
-    label={m.label_your_rating({ rating: $rating })}
-    {size}
-  />
+  <CornerRating rating={$rating} label={m.label_your_rating({ rating: $rating })} {size} />
 {/if}

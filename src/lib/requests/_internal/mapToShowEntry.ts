@@ -18,11 +18,13 @@ import { TitleFieldsSchema } from './TitleFieldsSchema.ts';
 export const ShowFieldsSchema = TitleFieldsSchema.extend({
   first_aired: z.string().nullish(),
   last_aired: z.string().nullish(),
-  airs: z.object({
-    day: z.string().nullish(),
-    time: z.string().nullish(),
-    timezone: z.string().nullish(),
-  }).nullish(),
+  airs: z
+    .object({
+      day: z.string().nullish(),
+      time: z.string().nullish(),
+      timezone: z.string().nullish(),
+    })
+    .nullish(),
   aired_episodes: z.number().nullish(),
   total_runtime: z.number().nullish(),
   network: z.string().nullish(),
@@ -30,20 +32,16 @@ export const ShowFieldsSchema = TitleFieldsSchema.extend({
 
 export type ShowFields = z.infer<typeof ShowFieldsSchema>;
 
-export function mapToShowEntry(
-  show: ShowFields,
-): ShowEntry {
+export function mapToShowEntry(show: ShowFields): ShowEntry {
   const poster = mapToPoster(show.images);
   const cover = mapToCover(show.images);
   const logo = mapToLogo(show.images);
 
-  const thumbCandidate = findDefined(
-    ...(show.images?.thumb ?? []),
-  );
+  const thumbCandidate = findDefined(...(show.images?.thumb ?? []));
 
   const runtime = show.runtime ?? NaN;
   const episodeCount = show.aired_episodes ?? NaN;
-  const totalRuntime = show.total_runtime ?? (runtime * episodeCount);
+  const totalRuntime = show.total_runtime ?? runtime * episodeCount;
   const effectiveReleaseDate = new Date(show.first_aired ?? MAX_DATE);
 
   return {
@@ -90,13 +88,14 @@ export function mapToShowEntry(
     totalRuntime,
     rating: mapToTraktRating(show.rating),
     network: show.network,
-    airs: show.airs?.day && show.airs.time && show.airs.timezone
-      ? {
-        day: show.airs.day,
-        time: show.airs.time,
-        timezone: show.airs.timezone,
-      }
-      : undefined,
+    airs:
+      show.airs?.day && show.airs.time && show.airs.timezone
+        ? {
+            day: show.airs.day,
+            time: show.airs.time,
+            timezone: show.airs.timezone,
+          }
+        : undefined,
     homepage: prependHttps(show.homepage),
     updatedAt: show.updated_at ? new Date(show.updated_at) : undefined,
     lastAiredAt: show.last_aired ? new Date(show.last_aired) : undefined,

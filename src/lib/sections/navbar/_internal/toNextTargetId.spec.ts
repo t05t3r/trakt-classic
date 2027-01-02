@@ -12,20 +12,15 @@ const nextOf = (
 ) => toNextTargetId({ key, highlighted, rows: ROWS, columns });
 
 describe('util: toNextTargetId', () => {
-  it.each(
-    [
-      ['ArrowDown', 'personal-1', 'personal-2'],
-      ['ArrowDown', 'personal-all', 'official-1'],
-      ['ArrowDown', 'recent-silo', 'personal-1'],
-      ['ArrowUp', 'official-1', 'personal-all'],
-      ['ArrowUp', 'personal-1', 'recent-silo'],
-    ] as const,
-  )(
-    'should move %s from %s to %s, across the sections',
-    (key, highlighted, expected) => {
-      expect(nextOf(key, highlighted)).toBe(expected);
-    },
-  );
+  it.each([
+    ['ArrowDown', 'personal-1', 'personal-2'],
+    ['ArrowDown', 'personal-all', 'official-1'],
+    ['ArrowDown', 'recent-silo', 'personal-1'],
+    ['ArrowUp', 'official-1', 'personal-all'],
+    ['ArrowUp', 'personal-1', 'recent-silo'],
+  ] as const)('should move %s from %s to %s, across the sections', (key, highlighted, expected) => {
+    expect(nextOf(key, highlighted)).toBe(expected);
+  });
 
   it.each([
     { name: 'none', highlighted: undefined },
@@ -38,16 +33,14 @@ describe('util: toNextTargetId', () => {
     },
   );
 
-  it.each(
-    [
-      ['ArrowRight', 'personal-1', 'official-1'],
-      ['ArrowLeft', 'official-1', 'personal-1'],
-      ['ArrowLeft', 'personal-1', 'official-1'],
-      ['ArrowRight', 'official-1', 'personal-1'],
-      ['ArrowLeft', 'official-all', 'personal-2'],
-      ['ArrowRight', 'personal-all', 'official-all'],
-    ] as const,
-  )(
+  it.each([
+    ['ArrowRight', 'personal-1', 'official-1'],
+    ['ArrowLeft', 'official-1', 'personal-1'],
+    ['ArrowLeft', 'personal-1', 'official-1'],
+    ['ArrowRight', 'official-1', 'personal-1'],
+    ['ArrowLeft', 'official-all', 'personal-2'],
+    ['ArrowRight', 'personal-all', 'official-all'],
+  ] as const)(
     'should move %s from %s to %s, the same place or the last of the other column',
     (key, highlighted, expected) => {
       expect(nextOf(key, highlighted)).toBe(expected);
@@ -65,31 +58,27 @@ describe('util: toNextTargetId', () => {
   it.each([
     { name: 'no column', columns: [] },
     { name: 'one column', columns: [PERSONAL] },
-  ])(
-    'should leave ArrowLeft and ArrowRight to the field with $name',
-    ({ columns }) => {
-      expect(nextOf('ArrowLeft', 'personal-1', columns)).toBeUndefined();
-      expect(nextOf('ArrowRight', 'personal-1', columns)).toBeUndefined();
-    },
-  );
+  ])('should leave ArrowLeft and ArrowRight to the field with $name', ({ columns }) => {
+    expect(nextOf('ArrowLeft', 'personal-1', columns)).toBeUndefined();
+    expect(nextOf('ArrowRight', 'personal-1', columns)).toBeUndefined();
+  });
 
   it('should leave ArrowRight to the field with no row in the other column', () => {
     expect(nextOf('ArrowRight', 'personal-1', [PERSONAL, []])).toBeUndefined();
   });
 
-  it.each(['Home', 'End', 'Enter', 'a'])(
-    'should leave %s to the field',
-    (key) => {
-      expect(nextOf(key, 'personal-2')).toBeUndefined();
-    },
-  );
+  it.each(['Home', 'End', 'Enter', 'a'])('should leave %s to the field', (key) => {
+    expect(nextOf(key, 'personal-2')).toBeUndefined();
+  });
 
   it('should have nowhere to move with no rows', () => {
-    expect(toNextTargetId({
-      key: 'ArrowDown',
-      highlighted: undefined,
-      rows: [],
-      columns: [],
-    })).toBeUndefined();
+    expect(
+      toNextTargetId({
+        key: 'ArrowDown',
+        highlighted: undefined,
+        rows: [],
+        columns: [],
+      }),
+    ).toBeUndefined();
   });
 });

@@ -10,10 +10,7 @@ const LATEST = new Date(LATEST_WATCHED_AT);
 const LATER = new Date('2025-01-30T20:00:00.000Z');
 const EARLIEST = new Date('2025-01-02T08:30:00.000Z');
 
-function playOf(
-  show: EpisodeActivityHistory['show'],
-  watchedAt: Date,
-): EpisodeActivityHistory {
+function playOf(show: EpisodeActivityHistory['show'], watchedAt: Date): EpisodeActivityHistory {
   return { ...EPISODE_PLAY, show, watchedAt };
 }
 
@@ -25,12 +22,14 @@ describe('util: groupPlaysByShow', () => {
   it('should map a play to its show, keyed and dated, with no history id', () => {
     const groups = groupPlaysByShow([playOf(ShowSiloMappedMock, LATEST)]);
 
-    expect(groups).toEqual([{
-      type: 'show',
-      key: ShowSiloMappedMock.key,
-      watchedAt: LATEST,
-      show: ShowSiloMappedMock,
-    }]);
+    expect(groups).toEqual([
+      {
+        type: 'show',
+        key: ShowSiloMappedMock.key,
+        watchedAt: LATEST,
+        show: ShowSiloMappedMock,
+      },
+    ]);
     expect(groups.at(0)).not.toHaveProperty('id');
   });
 

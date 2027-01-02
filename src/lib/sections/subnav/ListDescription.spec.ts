@@ -30,8 +30,10 @@ describe('component: ListDescription', () => {
     expect(paragraphs.at(1)).toHaveTextContent(/^Bold and italic Trakt$/);
     expect(screen.getByText('Bold').tagName).toBe('STRONG');
     expect(screen.getByText('italic').tagName).toBe('EM');
-    expect(screen.getByRole('link', { name: 'Trakt' }))
-      .toHaveAttribute('href', 'https://trakt.tv/');
+    expect(screen.getByRole('link', { name: 'Trakt' })).toHaveAttribute(
+      'href',
+      'https://trakt.tv/',
+    );
     expect(screen.getByText('the twist')).toHaveClass('is-blurred');
   });
 });

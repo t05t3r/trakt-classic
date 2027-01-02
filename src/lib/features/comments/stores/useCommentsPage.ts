@@ -1,14 +1,8 @@
-import {
-  type PageReading,
-  toPageReading,
-} from '#lib/features/paging/toPageReading.ts';
+import { type PageReading, toPageReading } from '#lib/features/paging/toPageReading.ts';
 import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
 import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
 import { usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
-import {
-  type SortParam,
-  useSortParam,
-} from '#lib/features/view-params/stores/useSortParam.ts';
+import { type SortParam, useSortParam } from '#lib/features/view-params/stores/useSortParam.ts';
 import type { SortFacts } from '#lib/features/view-params/toSortFacts.ts';
 import type { CommentLanguage } from '#lib/requests/models/CommentLanguage.ts';
 import type { MediaComment } from '#lib/requests/models/MediaComment.ts';
@@ -60,13 +54,15 @@ export function useCommentsPage(target: TitleAddress): {
     read: ({ sort, language, page }) =>
       withPageClamp({
         reading: combineLatest([
-          useInfiniteQuery(mediaCommentsQuery({
-            target,
-            sort: toCommentSortType(sort),
-            language,
-            page,
-            limit: COMMENTS_PAGE_SIZE,
-          })),
+          useInfiniteQuery(
+            mediaCommentsQuery({
+              target,
+              sort: toCommentSortType(sort),
+              language,
+              page,
+              limit: COMMENTS_PAGE_SIZE,
+            }),
+          ),
           shown,
         ]).pipe(
           map(([result, toShown]) =>
@@ -77,7 +73,7 @@ export function useCommentsPage(target: TitleAddress): {
                 return own && toShown(own);
               },
               page,
-            })
+            }),
           ),
         ),
         replacePage,

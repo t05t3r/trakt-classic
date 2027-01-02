@@ -14,20 +14,14 @@ import { hiddenSeasonsQuery } from './hiddenSeasonsQuery.ts';
 describe('hiddenSeasonsQuery', () => {
   it('should read each season hidden from the watched progress by its show', async () => {
     servePaged({ url: HIDE_PROGRESS_URL, body: HiddenSeasonsResponseMock });
-    const { snapshot } = await renderSnapshot(
-      hiddenSeasonsQuery(),
-      (entries) => entries,
-    );
+    const { snapshot } = await renderSnapshot(hiddenSeasonsQuery(), (entries) => entries);
 
     expect(await readKnown(snapshot)).toEqual(HiddenSeasonsMappedMock);
   });
 
   it('should ask for the hidden seasons a full page at a time', async () => {
     const searches = recordSearches(HIDE_PROGRESS_URL, []);
-    const { snapshot } = await renderSnapshot(
-      hiddenSeasonsQuery(),
-      (entries) => entries,
-    );
+    const { snapshot } = await renderSnapshot(hiddenSeasonsQuery(), (entries) => entries);
 
     await readKnown(snapshot);
 
@@ -39,7 +33,7 @@ describe('hiddenSeasonsQuery', () => {
   it('should read again once a season is hidden or unhidden', async () => {
     servePaged({ url: HIDE_PROGRESS_URL, body: HiddenSeasonsResponseMock });
     const invalidate = await observeInvalidation(() =>
-      createTestBedInfiniteQuery(hiddenSeasonsQuery())
+      createTestBedInfiniteQuery(hiddenSeasonsQuery()),
     );
 
     expect(await invalidate(InvalidateAction.HideProgress)).toEqual([

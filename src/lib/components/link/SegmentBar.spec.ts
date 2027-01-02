@@ -17,11 +17,10 @@ describe('component: SegmentBar', () => {
     render(SegmentBar, { props: { label: 'Breadcrumb', links: LINKS } });
 
     const links = within(bar()).getAllByRole('link');
-    expect(links.map((link) => [link.textContent, link.getAttribute('href')]))
-      .toEqual([
-        ['Silo', '/shows/silo'],
-        ['Season 1', '/shows/silo/seasons/1'],
-      ]);
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Silo', '/shows/silo'],
+      ['Season 1', '/shows/silo/seasons/1'],
+    ]);
     expect(bar()).toHaveTextContent(/^Silo\s?\/\s?Season 1$/);
     expect(within(bar()).getByText('/')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -55,22 +54,27 @@ describe('component: SegmentBar', () => {
       },
     });
 
-    expect(within(bar()).getByText('Acting'))
-      .toHaveAttribute('aria-current', 'true');
+    expect(within(bar()).getByText('Acting')).toHaveAttribute('aria-current', 'true');
   });
 
   it('should show a segment with no address as plain text, a slash before it', () => {
     render(SegmentBar, {
       props: {
         label: 'Breadcrumb',
-        links: [{ href: '/movies/heretic-2024', label: 'Heretic' }, {
-          label: '2024',
-        }],
+        links: [
+          { href: '/movies/heretic-2024', label: 'Heretic' },
+          {
+            label: '2024',
+          },
+        ],
       },
     });
 
-    expect(within(bar()).getAllByRole('link').map((link) => link.textContent))
-      .toEqual(['Heretic']);
+    expect(
+      within(bar())
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Heretic']);
     expect(within(bar()).getByText('2024')).not.toHaveAttribute('aria-current');
     expect(bar()).toHaveTextContent(/^Heretic\s?\/\s?2024$/);
   });
@@ -101,29 +105,22 @@ describe('component: SegmentBar', () => {
       current: 'Shout by User 1',
       cut: ['Shout by User 1', 'Silo'],
     },
-  ])(
-    'should shorten $name, and no link after it',
-    ({ current, cut }) => {
-      const { container } = render(SegmentBar, {
-        props: { label: 'Breadcrumb', current, links: LINKS },
-      });
+  ])('should shorten $name, and no link after it', ({ current, cut }) => {
+    const { container } = render(SegmentBar, {
+      props: { label: 'Breadcrumb', current, links: LINKS },
+    });
 
-      expect(
-        [...container.querySelectorAll('.ellipsis')].map((segment) =>
-          segment.textContent
-        ),
-      ).toEqual(cut);
-    },
-  );
+    expect(
+      [...container.querySelectorAll('.ellipsis')].map((segment) => segment.textContent),
+    ).toEqual(cut);
+  });
 
   it('should end with the content given, after the navigation and outside it', () => {
     const { container } = render(SegmentBar, {
       props: { label: 'Breadcrumb', links: LINKS, end: glyphSnippet },
     });
 
-    const end = assertDefined(
-      container.querySelector<SVGElement>('.glyph'),
-    );
+    const end = assertDefined(container.querySelector<SVGElement>('.glyph'));
     expect(follows(bar(), end)).toBe(true);
     expect(bar()).not.toContainElement(end);
   });
@@ -134,7 +131,6 @@ describe('component: SegmentBar', () => {
     });
 
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(container.querySelector('.trakt-segment-bar > .glyph'))
-      .not.toBeNull();
+    expect(container.querySelector('.trakt-segment-bar > .glyph')).not.toBeNull();
   });
 });

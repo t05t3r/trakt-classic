@@ -6,17 +6,15 @@ import { toWriteErrorMessage } from './toWriteErrorMessage.ts';
 const WORDS: WriteStatusWords = { 409: () => 'Already done.' };
 
 describe('toWriteErrorMessage', () => {
-  it.each(
-    [
-      {
-        errorClass: 'rate-limited',
-        message: 'Trakt is rate limiting you. Wait a moment.',
-      },
-      { errorClass: 'limit-reached', message: 'Your list is full.' },
-      { errorClass: 'failed', message: "Couldn't save. Try again." },
-      { errorClass: 'session-expired', message: undefined },
-    ] as const,
-  )(
+  it.each([
+    {
+      errorClass: 'rate-limited',
+      message: 'Trakt is rate limiting you. Wait a moment.',
+    },
+    { errorClass: 'limit-reached', message: 'Your list is full.' },
+    { errorClass: 'failed', message: "Couldn't save. Try again." },
+    { errorClass: 'session-expired', message: undefined },
+  ] as const)(
     'should give $errorClass its message, with and without words of the write',
     ({ errorClass, message }) => {
       const error = new WriteError({ class: errorClass });

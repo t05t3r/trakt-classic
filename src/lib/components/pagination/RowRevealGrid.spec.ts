@@ -1,8 +1,5 @@
 import { collapsedCells } from '#test/beds/pagination/collapsedCells.ts';
-import {
-  type NumberedPoster,
-  numberedPosters,
-} from '#test/beds/pagination/numberedPosters.ts';
+import { type NumberedPoster, numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { numberedRowReveal } from '#test/beds/pagination/numberedRowReveal.ts';
 import { posterControls } from '#test/beds/pagination/posterControls.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '#lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
@@ -33,13 +30,15 @@ const setLayout = fakeLayouts({
 // Three desktop rows of six.
 const EIGHTEEN_IDS = Array.from({ length: 18 }, (_, index) => index + 1);
 
-async function renderGrid(
-  { count, rowCount, variant }: {
-    count: number;
-    rowCount: number;
-    variant?: 'posters' | 'fanart';
-  },
-) {
+async function renderGrid({
+  count,
+  rowCount,
+  variant,
+}: {
+  count: number;
+  rowCount: number;
+  variant?: 'posters' | 'fanart';
+}) {
   render(RowRevealGrid<NumberedPoster>, {
     props: {
       ...numberedRowReveal({ items: numberedPosters(count) }),
@@ -59,13 +58,15 @@ const openDisclosure = createRawSnippet((poster: () => NumberedPoster) => ({
 
 // A grid of cells with two buttons each, whose items and rows the test sets,
 // in a section that takes the focus a leaving control hands on.
-async function renderFocusGrid(
-  { ids, rowCount, item = posterControls }: {
-    ids: ReadonlyArray<number>;
-    rowCount: number;
-    item?: typeof posterControls;
-  },
-) {
+async function renderFocusGrid({
+  ids,
+  rowCount,
+  item = posterControls,
+}: {
+  ids: ReadonlyArray<number>;
+  rowCount: number;
+  item?: typeof posterControls;
+}) {
   const props = (ids: ReadonlyArray<number>, rowCount: number) => ({
     ...numberedRowReveal({ items: ids.map((id) => ({ id })), item }),
     rowCount,
@@ -87,7 +88,11 @@ async function renderFocusGrid(
 }
 
 // A grid whose cells each hold a real menu, or a real popover, whose ids and rows the test sets.
-async function renderMenuGrid({ ids, rowCount, isPopover }: {
+async function renderMenuGrid({
+  ids,
+  rowCount,
+  isPopover,
+}: {
   ids: ReadonlyArray<number>;
   rowCount: number;
   isPopover?: boolean;
@@ -109,8 +114,7 @@ async function renderMenuGrid({ ids, rowCount, isPopover }: {
   };
 }
 
-const menuOf = (id: number) =>
-  screen.queryByRole('menu', { name: `Menu ${id}` });
+const menuOf = (id: number) => screen.queryByRole('menu', { name: `Menu ${id}` });
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -151,8 +155,7 @@ describe('component: RowRevealGrid', () => {
 
     // jsdom does not reflect the inert property Svelte sets to its attribute.
     const isInert = (id: number) =>
-      screen.getByText(`Poster ${id}`).closest<HTMLElement>('.row-reveal-cell')
-        ?.inert;
+      screen.getByText(`Poster ${id}`).closest<HTMLElement>('.row-reveal-cell')?.inert;
 
     expect(isInert(12)).toBe(false);
     expect(isInert(13)).toBe(true);
@@ -245,8 +248,7 @@ describe('component: RowRevealGrid', () => {
     await renderGrid({ count: 6, rowCount: 1 });
     const grid = document.querySelector('.trakt-row-reveal-grid');
     expect(grid).not.toHaveAttribute('data-variant');
-    expect(grid?.querySelector('.trakt-row-reveal-cells')).not
-      .toHaveAttribute('data-variant');
+    expect(grid?.querySelector('.trakt-row-reveal-cells')).not.toHaveAttribute('data-variant');
   });
 
   describe('focus', () => {
@@ -385,9 +387,7 @@ describe('component: RowRevealGrid', () => {
 
       await update([100, ...EIGHTEEN_IDS.slice(0, 17)]);
 
-      expect(collapsedCells(document)).toContain(
-        button('Details 12').closest('.row-reveal-cell'),
-      );
+      expect(collapsedCells(document)).toContain(button('Details 12').closest('.row-reveal-cell'));
       await waitNegativeClaim();
 
       expect(document.body).toHaveFocus();
@@ -397,21 +397,18 @@ describe('component: RowRevealGrid', () => {
     it.each([
       { change: 'moves', ids: [2, 3, 1] },
       { change: 'removes', ids: [2, 3] },
-    ])(
-      'should leave the focus where it moved when a refetch $change its cell',
-      async ({ ids }) => {
-        const { update } = await renderFocusGrid({
-          ids: [1, 2, 3],
-          rowCount: 1,
-        });
-        button('List 1').focus();
-        button('Watch 3').focus();
+    ])('should leave the focus where it moved when a refetch $change its cell', async ({ ids }) => {
+      const { update } = await renderFocusGrid({
+        ids: [1, 2, 3],
+        rowCount: 1,
+      });
+      button('List 1').focus();
+      button('Watch 3').focus();
 
-        await update(ids);
+      await update(ids);
 
-        expect(button('Watch 3')).toHaveFocus();
-      },
-    );
+      expect(button('Watch 3')).toHaveFocus();
+    });
 
     it.each(REMOVALS)(
       'should hand the focus between the navigator controls at either end, where removal $removal',
@@ -482,8 +479,7 @@ describe('component: RowRevealGrid', () => {
       expect(document.body).toHaveFocus();
       await Promise.resolve();
       await waitFor(() =>
-        expect(screen.getByRole('menuitem', { name: 'Right now 2' }))
-          .toHaveFocus()
+        expect(screen.getByRole('menuitem', { name: 'Right now 2' })).toHaveFocus(),
       );
 
       await update([1, 3]);
@@ -529,8 +525,7 @@ describe('component: RowRevealGrid', () => {
       await update([100, ...EIGHTEEN_IDS.slice(0, 17)]);
 
       await waitFor(() =>
-        expect(screen.queryByRole('dialog', { name: 'Popover 12' }))
-          .not.toBeInTheDocument()
+        expect(screen.queryByRole('dialog', { name: 'Popover 12' })).not.toBeInTheDocument(),
       );
       expect(button('Rate 12')).toHaveAttribute('aria-expanded', 'false');
       expect(fallback).toHaveFocus();
@@ -548,9 +543,7 @@ describe('component: RowRevealGrid', () => {
       const menu = await openMenuByTouch(button('Rank'), 'Sort by');
 
       await update([100, ...EIGHTEEN_IDS.slice(0, 17)]);
-      expect(collapsedCells(document)).toContain(
-        button('Watch 12').closest('.row-reveal-cell'),
-      );
+      expect(collapsedCells(document)).toContain(button('Watch 12').closest('.row-reveal-cell'));
       await waitNegativeClaim();
 
       expect(menu).toBeInTheDocument();

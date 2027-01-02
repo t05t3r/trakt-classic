@@ -4,10 +4,7 @@ import { monitor } from './monitor.ts';
 
 describe('monitor', () => {
   beforeEach(() => {
-    localStorage.setItem(
-      'debug:monitor',
-      'true',
-    );
+    localStorage.setItem('debug:monitor', 'true');
   });
 
   afterEach(() => {
@@ -25,9 +22,7 @@ describe('monitor', () => {
     expect(result).toBe(4);
     expect(mockLog).toHaveBeenCalledOnce();
     expect(mockLog.mock.lastCall).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/testFn took \d+(\.\d+)?ms/),
-      ]),
+      expect.arrayContaining([expect.stringMatching(/testFn took \d+(\.\d+)?ms/)]),
     );
   });
 
@@ -45,9 +40,7 @@ describe('monitor', () => {
     expect(result).toBe(4);
     expect(mockLog).toHaveBeenCalledOnce();
     expect(mockLog.mock.lastCall).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/testFn took \d+(\.\d+)?ms/),
-      ]),
+      expect.arrayContaining([expect.stringMatching(/testFn took \d+(\.\d+)?ms/)]),
     );
   });
 
@@ -90,9 +83,7 @@ describe('monitor', () => {
     await expect(monitoredFn()).rejects.toThrow('Test error');
     expect(mockLog).toHaveBeenCalledOnce();
     expect(mockLog.mock.lastCall).toEqual(
-      expect.arrayContaining([
-        expect.stringMatching(/testFn took \d+(\.\d+)?ms/),
-      ]),
+      expect.arrayContaining([expect.stringMatching(/testFn took \d+(\.\d+)?ms/)]),
     );
   });
 

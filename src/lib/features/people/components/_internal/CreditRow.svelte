@@ -20,32 +20,23 @@
   import { toKnownDate } from '#lib/utils/date/toKnownDate.ts';
   import { nonNegativeFinite } from '#lib/utils/number/nonNegativeFinite.ts';
 
-  const { credit, sortBy }: { credit: CreditRow; sortBy: CreditSortBy } =
-    $props();
+  const { credit, sortBy }: { credit: CreditRow; sortBy: CreditSortBy } = $props();
 
   const { card, media, episodeCount } = $derived(credit);
   const role = $derived(toRoleText(credit));
   const droppedAt = $derived(toKnownDate(credit.droppedAt));
-  const runtime = $derived(
-    sortBy === 'runtime' ? nonNegativeFinite(media.runtime) : 0,
-  );
+  const runtime = $derived(sortBy === 'runtime' ? nonNegativeFinite(media.runtime) : 0);
   const votes = $derived(sortBy === 'votes' ? media.votes : 0);
 
   let roleLine: HTMLElement | Nil = $state();
 
   // Read as the tooltip is about to open, so it follows a resize.
-  const isRoleCut = () =>
-    roleLine != null && roleLine.scrollHeight > roleLine.clientHeight;
+  const isRoleCut = () => roleLine != null && roleLine.scrollHeight > roleLine.clientHeight;
 </script>
 
 {#snippet rating(hasPlay: boolean | undefined)}
   <div class="credit-rating">
-    <CardCommunityRating
-      rating={card.rating}
-      target={card.target}
-      {hasPlay}
-      variant="smaller"
-    />
+    <CardCommunityRating rating={card.rating} target={card.target} {hasPlay} variant="smaller" />
   </div>
 {/snippet}
 
@@ -79,9 +70,7 @@
       <p
         class="credit-role"
         bind:this={roleLine}
-        {@attach hint(() =>
-          isRoleCut() ? { content: role, isPassThrough: true } : undefined
-        )}
+        {@attach hint(() => (isRoleCut() ? { content: role, isPassThrough: true } : undefined))}
       >
         {role}
       </p>
@@ -246,8 +235,7 @@
       align-items: center;
       height: var(--person-credit-action-size);
       padding-inline: var(--ni-10);
-      border-inline-start: var(--border-thickness-xxs) solid
-        var(--color-control-border);
+      border-inline-start: var(--border-thickness-xxs) solid var(--color-control-border);
     }
   }
 </style>

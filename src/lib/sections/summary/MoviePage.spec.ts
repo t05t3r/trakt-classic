@@ -67,16 +67,11 @@ describe('component: MoviePage', () => {
         name: '10 Totally Ninja!',
       });
       await waitFor(() =>
-        expect(ratingCornerNames()).toEqual([
-          'Your rating: 10',
-          'Your rating: 10',
-        ])
+        expect(ratingCornerNames()).toEqual(['Your rating: 10', 'Your rating: 10']),
       );
 
       await userEvent.click(slot);
-      await userEvent.click(
-        await screen.findByRole('button', { name: '8 hearts, Great' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: '8 hearts, Great' }));
 
       await write.requested;
       expect(screen.getByRole('button', { name: '8 Great' })).toHaveFocus();
@@ -109,13 +104,13 @@ describe('component: MoviePage', () => {
     await screen.findByText(MovieMatrixResponseMock.overview ?? '');
 
     await rerender({ slug: HERETIC_SLUG });
-    await userEvent.click(
-      await findOverviewToggle(MovieHereticResponseMock.overview),
-    );
+    await userEvent.click(await findOverviewToggle(MovieHereticResponseMock.overview));
     await rerender({ slug: MATRIX_SLUG });
 
-    expect(await findOverviewToggle(MovieMatrixResponseMock.overview))
-      .toHaveAttribute('aria-expanded', 'false');
+    expect(await findOverviewToggle(MovieMatrixResponseMock.overview)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   // Matrix's stats are in the cache on the way back, so only the key remounts its comments.
@@ -133,26 +128,16 @@ describe('component: MoviePage', () => {
       second: notFound,
     });
     const { rerender } = renderPage(MATRIX_SLUG);
-    await waitFor(() =>
-      expect(commentBodies(commentsRegion())).toHaveLength(3)
-    );
+    await waitFor(() => expect(commentBodies(commentsRegion())).toHaveLength(3));
 
     await rerender({ slug: HERETIC_SLUG });
     await waitFor(() =>
-      expect(commentBodies(commentsRegion())).toEqual([
-        'Comment 1',
-        'Comment 2',
-        'Comment 3',
-      ])
+      expect(commentBodies(commentsRegion())).toEqual(['Comment 1', 'Comment 2', 'Comment 3']),
     );
     await rerender({ slug: MATRIX_SLUG });
 
     await waitFor(() =>
-      expect(commentBodies(commentsRegion())).toEqual([
-        'Comment 21',
-        'Comment 22',
-        'Comment 23',
-      ])
+      expect(commentBodies(commentsRegion())).toEqual(['Comment 21', 'Comment 22', 'Comment 23']),
     );
   });
 
@@ -184,8 +169,7 @@ describe('component: MoviePage', () => {
       const crumb = await findBreadcrumb();
 
       expect(crumb).toHaveTextContent(/^Heretic Collection$/);
-      expect(within(crumb).getByRole('link'))
-        .toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
+      expect(within(crumb).getByRole('link')).toHaveAttribute('href', OFFICIAL_LIST_PAGE_PATH);
       expect(crumb.querySelector('[aria-current]')).toBeNull();
     });
   });
@@ -198,10 +182,8 @@ describe('component: MoviePage', () => {
       await screen.findByRole('heading', { level: 1 });
       await waitForLateRequests();
 
-      expect(container.querySelector('.hero-bar'))
-        .toHaveTextContent(/^Post Credits ×2/);
-      expect(screen.queryByRole('navigation', { name: 'Breadcrumb' }))
-        .toBeNull();
+      expect(container.querySelector('.hero-bar')).toHaveTextContent(/^Post Credits ×2/);
+      expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
     });
   });
 
@@ -223,11 +205,8 @@ describe('component: MoviePage', () => {
       renderPage();
       await screen.findByRole('link', { name: '68 Comments' });
 
-      await waitFor(() =>
-        expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull()
-      );
-      expect(screen.queryByRole('region', { name: 'Popular Lists' }))
-        .toBeNull();
+      await waitFor(() => expect(screen.queryByRole('link', { name: /Lists$/ })).toBeNull());
+      expect(screen.queryByRole('region', { name: 'Popular Lists' })).toBeNull();
     });
   });
 });

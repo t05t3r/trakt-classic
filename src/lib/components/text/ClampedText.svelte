@@ -54,9 +54,7 @@
 
   // A clamped box scrolls only to what a Tab or a search reaches below the cut,
   // which hides the text's start, so the whole text opens and the page scrolls instead.
-  const openScrolled = async (
-    { currentTarget: box }: { currentTarget: HTMLElement },
-  ) => {
+  const openScrolled = async ({ currentTarget: box }: { currentTarget: HTMLElement }) => {
     const { scrollTop } = box;
     if (isExpanded || scrollTop === 0) return;
 
@@ -90,12 +88,7 @@
   </div>
 
   {#if isOverflowing}
-    <button
-      type="button"
-      class="read-more-button"
-      aria-expanded={isExpanded}
-      onclick={toggle}
-    >
+    <button type="button" class="read-more-button" aria-expanded={isExpanded} onclick={toggle}>
       {isExpanded ? m.button_label_read_less() : m.button_label_read_more()}
     </button>
   {/if}

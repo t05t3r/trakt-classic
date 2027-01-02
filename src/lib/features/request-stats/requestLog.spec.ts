@@ -128,8 +128,7 @@ describe('store: requestLog', () => {
 
       expect(beforeTheMinute).toBe(1);
       expect(atTheMinute).toBe(2);
-      expect(seen.at(1)?.minutes.at(-1)?.start)
-        .toBe(Date.parse('2026-01-01T14:33:00Z'));
+      expect(seen.at(1)?.minutes.at(-1)?.start).toBe(Date.parse('2026-01-01T14:33:00Z'));
       expect(seen.at(1)).toMatchObject({ reads: 1 });
       expect(seen).toHaveLength(11);
       expect(seen.at(-1)).toMatchObject({ reads: 0 });
@@ -148,8 +147,7 @@ describe('store: requestLog', () => {
       expect(lateTick).toBe(2);
       expect(Date.now()).toBe(Date.parse('2026-01-01T14:34:00Z'));
       expect(seen).toHaveLength(3);
-      expect(seen.at(-1)?.minutes.at(-1)?.start)
-        .toBe(Date.parse('2026-01-01T14:34:00Z'));
+      expect(seen.at(-1)?.minutes.at(-1)?.start).toBe(Date.parse('2026-01-01T14:34:00Z'));
     });
 
     it("should save this tab's records 2 s after its first unsaved one, not before", async () => {
@@ -163,8 +161,7 @@ describe('store: requestLog', () => {
       vi.advanceTimersByTime(1);
 
       expect(beforeTheFlush).toMatchObject({ reads: 0, writes: 0 });
-      expect(await firstValueFrom(otherTab.requestStats))
-        .toMatchObject({ reads: 1, writes: 1 });
+      expect(await firstValueFrom(otherTab.requestStats)).toMatchObject({ reads: 1, writes: 1 });
     });
 
     it("should save this tab's records when the page is hidden for good", async () => {
@@ -174,8 +171,7 @@ describe('store: requestLog', () => {
       recordRequest({ method: 'GET', status: 200 });
       globalThis.dispatchEvent(new Event('pagehide'));
 
-      expect(await firstValueFrom(otherTab.requestStats))
-        .toMatchObject({ reads: 1 });
+      expect(await firstValueFrom(otherTab.requestStats)).toMatchObject({ reads: 1 });
     });
 
     it("should keep this tab's saved records when it saves again", async () => {
@@ -187,8 +183,7 @@ describe('store: requestLog', () => {
       recordRequest({ method: 'POST', status: 201 });
       vi.advanceTimersByTime(FLUSH_DELAY);
 
-      expect(await firstValueFrom(otherTab.requestStats))
-        .toMatchObject({ reads: 1, writes: 1 });
+      expect(await firstValueFrom(otherTab.requestStats)).toMatchObject({ reads: 1, writes: 1 });
       expect(await current()).toMatchObject({ reads: 1, writes: 1 });
     });
 
@@ -286,8 +281,7 @@ describe('store: requestLog', () => {
     vi.advanceTimersByTime(FLUSH_DELAY / 2);
 
     expect(halfway).toMatchObject({ reads: 0, writes: 0 });
-    expect(await firstValueFrom(otherTab.requestStats))
-      .toMatchObject({ reads: 0, writes: 1 });
+    expect(await firstValueFrom(otherTab.requestStats)).toMatchObject({ reads: 0, writes: 1 });
   });
 
   it('should not emit for a storage change under another key', async () => {
@@ -320,8 +314,11 @@ describe('store: requestLog', () => {
 
     server.recordRequest({ method: 'GET', status: 200 });
 
-    expect(await firstValueFrom(server.requestStats))
-      .toMatchObject({ reads: 0, writes: 0, limited: 0 });
+    expect(await firstValueFrom(server.requestStats)).toMatchObject({
+      reads: 0,
+      writes: 0,
+      limited: 0,
+    });
     expect(vi.getTimerCount()).toBe(0);
   });
 });

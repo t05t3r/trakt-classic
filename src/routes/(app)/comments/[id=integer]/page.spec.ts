@@ -39,8 +39,7 @@ const serveComment = (id: number, parentId = 0) =>
 const serveItem = (id: number, answer: CommentAnswer = WATCHLIST_MOVIE_ROW) =>
   recordSearches(`${urlOf(id)}/item`, answer);
 
-const eventFor = (id: number) =>
-  mockLoadEvent({ load, params: { id: `${id}` } });
+const eventFor = (id: number) => mockLoadEvent({ load, params: { id: `${id}` } });
 
 const loadFor = async (id: number) => load(eventFor(id).event);
 
@@ -74,11 +73,7 @@ describe('load: a comment', () => {
       const requests = await captureRequests(run);
 
       expect(requests.toSorted()).toEqual(
-        [
-          ...reads.map((read) => `GET /comments/${read}`),
-          `GET /comments/${id}/item`,
-        ]
-          .toSorted(),
+        [...reads.map((read) => `GET /comments/${read}`), `GET /comments/${id}/item`].toSorted(),
       );
       expect(await load(event)).toEqual({
         entry: MOVIE,

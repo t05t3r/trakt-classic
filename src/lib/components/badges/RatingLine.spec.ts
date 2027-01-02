@@ -9,12 +9,10 @@ function renderLine(rating: number, label: string) {
 }
 
 describe('component: RatingLine', () => {
-  it.each(
-    [
-      { rating: 1, label: 'Weak Sauce :(' },
-      { rating: 10, label: 'Totally Ninja!' },
-    ] as const,
-  )(
+  it.each([
+    { rating: 1, label: 'Weak Sauce :(' },
+    { rating: 10, label: 'Totally Ninja!' },
+  ] as const)(
     'should read $rating in bold, a dash and its label, its heart coloured by the rating',
     ({ rating, label }) => {
       const line = renderLine(rating, label);

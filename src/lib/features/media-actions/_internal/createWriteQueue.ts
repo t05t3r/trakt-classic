@@ -8,9 +8,10 @@ import type { Observable } from 'rxjs';
 import { WRITE_ATTEMPT_TIMEOUT_MS } from './WRITE_ATTEMPT_TIMEOUT_MS.ts';
 import { WRITE_GAP_MS } from './WRITE_GAP_MS.ts';
 
-export type WriteTask = (
-  params: { onResponse: (response: Response) => void; signal: AbortSignal },
-) => Promise<void>;
+export type WriteTask = (params: {
+  onResponse: (response: Response) => void;
+  signal: AbortSignal;
+}) => Promise<void>;
 
 export type WriteQueue = {
   enqueue: (task: WriteTask) => Promise<void>;
@@ -22,15 +23,11 @@ export type CreateWriteQueueParams = {
   gapMs?: number;
 };
 
-type Attempt =
-  | { ok: true }
-  | { ok: false; status?: number; retryAfter?: number };
+type Attempt = { ok: true } | { ok: false; status?: number; retryAfter?: number };
 
 const LIMIT_REACHED = 420;
 
-function isRateLimited(
-  attempt: Attempt,
-): attempt is Extract<Attempt, { ok: false }> & {
+function isRateLimited(attempt: Attempt): attempt is Extract<Attempt, { ok: false }> & {
   status: typeof RATE_LIMITED;
 } {
   return !attempt.ok && attempt.status === RATE_LIMITED;
@@ -43,9 +40,7 @@ type SettleWithinParams = {
 };
 
 // Resolves on timeout even when the task ignores the abort, to free the slot.
-function settleWithin(
-  { settled, controller, onTimeout }: SettleWithinParams,
-): Promise<boolean> {
+function settleWithin({ settled, controller, onTimeout }: SettleWithinParams): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       controller.abort(new DOMException('The write timed out', 'TimeoutError'));
@@ -68,7 +63,10 @@ async function runAttempt(task: WriteTask): Promise<Attempt> {
 
   const settled = Promise.resolve()
     .then(() => task({ onResponse, signal: controller.signal }))
-    .then(() => true, () => false);
+    .then(
+      () => true,
+      () => false,
+    );
   const succeeded = await settleWithin({
     settled,
     controller,
@@ -88,10 +86,7 @@ async function runAttempt(task: WriteTask): Promise<Attempt> {
   };
 }
 
-function toWriteError(
-  attempt: Attempt,
-  closed: boolean,
-): WriteError | undefined {
+function toWriteError(attempt: Attempt, closed: boolean): WriteError | undefined {
   if (attempt.ok) return;
   if (closed) return sessionExpiredError();
   if (isRateLimited(attempt)) return rateLimitedError(attempt);
@@ -110,9 +105,10 @@ function sessionExpiredError(): WriteError {
   return new WriteError({ class: 'session-expired' });
 }
 
-export function createWriteQueue(
-  { sessionExpired$, gapMs = WRITE_GAP_MS }: CreateWriteQueueParams,
-): WriteQueue {
+export function createWriteQueue({
+  sessionExpired$,
+  gapMs = WRITE_GAP_MS,
+}: CreateWriteQueueParams): WriteQueue {
   const closeListeners = new Set<() => void>();
   const state: { closed: boolean; tail: Promise<void>; nextStartAt: number } = {
     closed: false,
@@ -159,10 +155,7 @@ export function createWriteQueue(
     if (!isRateLimited(attempt)) return;
 
     const retryAfter = attempt.retryAfter ?? DEFAULT_RETRY_AFTER_SECONDS;
-    state.nextStartAt = Math.max(
-      state.nextStartAt,
-      performance.now() + time.seconds(retryAfter),
-    );
+    state.nextStartAt = Math.max(state.nextStartAt, performance.now() + time.seconds(retryAfter));
   };
 
   const runAndPause = async (task: WriteTask) => {

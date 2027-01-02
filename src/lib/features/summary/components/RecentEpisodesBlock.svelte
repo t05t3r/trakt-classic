@@ -19,7 +19,10 @@
   // Classic hides the third card at tablet width.
   const TABLET_LIMIT = 2;
 
-  const { show, status }: {
+  const {
+    show,
+    status,
+  }: {
     show: ShowEntry;
     status: SectionStatus<RecentEpisodes>;
   } = $props();
@@ -47,9 +50,9 @@
 {/snippet}
 
 {#snippet splitTitle()}
-  <span class="wide-title">{m.text_recently_aired()}</span><span
-    class="narrow-title"
-  >{m.text_up_next()}</span>
+  <span class="wide-title">{m.text_recently_aired()}</span><span class="narrow-title">
+    {m.text_up_next()}
+  </span>
 {/snippet}
 
 {#if status.kind !== 'empty'}
@@ -86,10 +89,7 @@
     // Its span tokens make a third of the row, a card's width at COLUMNS.desktop: keep them in step.
     .up-next-lead {
       flex: 0 0
-        calc(
-          (100% + var(--gutter)) * var(--grid-column-span-desktop) /
-            var(--grid-column-count)
-        );
+        calc((100% + var(--gutter)) * var(--grid-column-span-desktop) / var(--grid-column-count));
       box-sizing: border-box;
       padding-inline-end: var(--gutter);
 

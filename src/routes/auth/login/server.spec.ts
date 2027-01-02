@@ -14,9 +14,7 @@ async function signIn(returnTo = '/calendar') {
   const thrown = await Promise.resolve()
     .then(() => GET(event))
     .catch((error: unknown) => error);
-  const authorizeUrl = new URL(
-    (thrown as { location?: string }).location ?? '',
-  );
+  const authorizeUrl = new URL((thrown as { location?: string }).location ?? '');
 
   return { event, authorizeUrl };
 }
@@ -55,18 +53,16 @@ describe('GET /auth/login', () => {
   });
 
   it('should write no state cookie when the code challenge cannot be derived', async () => {
-    const digest = vi.spyOn(crypto.subtle, 'digest').mockRejectedValueOnce(
-      new Error('digest unavailable'),
-    );
+    const digest = vi
+      .spyOn(crypto.subtle, 'digest')
+      .mockRejectedValueOnce(new Error('digest unavailable'));
     onTestFinished(() => digest.mockRestore());
     const event = mockRequestEvent({
       url: 'http://vite-upstream/auth/login?returnTo=/calendar',
       locals: { oauthApp: OAuthAppMappedMock },
     });
 
-    await expect(Promise.resolve().then(() => GET(event))).rejects.toThrow(
-      'digest unavailable',
-    );
+    await expect(Promise.resolve().then(() => GET(event))).rejects.toThrow('digest unavailable');
     expect(event.cookies.set).not.toHaveBeenCalled();
   });
 

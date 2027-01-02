@@ -1,7 +1,3 @@
-import {
-  type SortDirection,
-  SortDirectionSchema,
-} from '#lib/requests/models/SortDirection.ts';
+import { type SortDirection, SortDirectionSchema } from '#lib/requests/models/SortDirection.ts';
 
-export const DIRECTIONS: ReadonlyArray<SortDirection> =
-  SortDirectionSchema.options;
+export const DIRECTIONS: ReadonlyArray<SortDirection> = SortDirectionSchema.options;

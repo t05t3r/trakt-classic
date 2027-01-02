@@ -66,17 +66,13 @@ async function renderBesideReads(target: CommentWriteTarget) {
     waitForLateRequests: useWaitForLateRequests(),
     reads: [
       createTestBedInfiniteQuery(HERETIC_COMMENTS_QUERY),
-      createTestBedInfiniteQuery(
-        commentRepliesQuery({ id: REPLIED_COMMENT_ID, limit: 100 }),
-      ),
+      createTestBedInfiniteQuery(commentRepliesQuery({ id: REPLIED_COMMENT_ID, limit: 100 })),
       createTestBedQuery(movieStatsQuery(HERETIC_ADDRESS)),
       createTestBedQuery(showSeasonEpisodesQuery(SILO_SEASON_PARAMS)),
     ],
   }));
   reads.forEach((read) => collectStates<unknown>(read));
-  await Promise.all(
-    reads.map((read) => waitForSuccess<{ readonly isSuccess: boolean }>(read)),
-  );
+  await Promise.all(reads.map((read) => waitForSuccess<{ readonly isSuccess: boolean }>(read)));
 
   return () =>
     captureRequests(async () => {
@@ -97,11 +93,13 @@ describe('store: useCommentWrite', () => {
 
     await send(TEXT);
 
-    expect(bodies).toEqual([{
-      comment: TEXT.text,
-      spoiler: true,
-      [title.type]: { ids: { trakt: 7 } },
-    }]);
+    expect(bodies).toEqual([
+      {
+        comment: TEXT.text,
+        spoiler: true,
+        [title.type]: { ids: { trakt: 7 } },
+      },
+    ]);
   });
 
   it('should reply to the comment with the words and the mark alone', async () => {
@@ -194,8 +192,8 @@ describe('store: useCommentWrite', () => {
   });
 
   it("should have the title's comments read again when they are next shown after a post", async () => {
-    const { send, readsWhenShownAgain } = await renderShownComments(
-      () => useCommentWrite(() => POST),
+    const { send, readsWhenShownAgain } = await renderShownComments(() =>
+      useCommentWrite(() => POST),
     );
 
     await send(TEXT);
@@ -219,15 +217,12 @@ describe('store: useCommentWrite', () => {
         read: "the comment's replies",
         requests: ['POST /comments/1/replies', 'GET /comments/1/replies'],
       },
-    ])(
-      'should read $read again after a $name',
-      async ({ target, url, method, requests }) => {
-        recordBodies(url, { method, status: 201 });
-        const requestsOf = await renderBesideReads(target);
+    ])('should read $read again after a $name', async ({ target, url, method, requests }) => {
+      recordBodies(url, { method, status: 201 });
+      const requestsOf = await renderBesideReads(target);
 
-        expect((await requestsOf()).toSorted()).toEqual(requests.toSorted());
-      },
-    );
+      expect((await requestsOf()).toSorted()).toEqual(requests.toSorted());
+    });
 
     it.each([
       { name: 'older', updatedAt: new Date('2024-11-08T06:21:26.000Z') },
@@ -248,9 +243,7 @@ describe('store: useCommentWrite', () => {
           isSpoiler: true,
           updatedAt: expect.any(Date),
         });
-        expect(answer?.updatedAt.getTime()).toBeGreaterThan(
-          updatedAt.getTime(),
-        );
+        expect(answer?.updatedAt.getTime()).toBeGreaterThan(updatedAt.getTime());
       },
     );
 

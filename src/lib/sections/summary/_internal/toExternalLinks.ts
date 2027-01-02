@@ -64,33 +64,38 @@ function toTmdbHref(ids: ExternalIds, tmdbId: string): string {
   }
 }
 
-export function toExternalLinks(
-  ids: ExternalIds,
-): ReadonlyArray<ExternalLink> {
+export function toExternalLinks(ids: ExternalIds): ReadonlyArray<ExternalLink> {
   const { imdbId, tmdbId } = ids;
-  const homepage = ids.type === 'season' || ids.type === 'episode'
-    ? null
-    : ids.homepage;
+  const homepage = ids.type === 'season' || ids.type === 'episode' ? null : ids.homepage;
 
   const official: ReadonlyArray<ExternalLink> = homepage
-    ? [{
-      key: 'official',
-      label: m.text_external_official_site(),
-      href: homepage,
-    }]
+    ? [
+        {
+          key: 'official',
+          label: m.text_external_official_site(),
+          href: homepage,
+        },
+      ]
     : [];
   const imdb: ReadonlyArray<ExternalLink> = imdbId
-    ? [{
-      key: 'imdb',
-      label: m.text_rating_source_imdb(),
-      href: toImdbHref(ids, imdbId),
-    }]
+    ? [
+        {
+          key: 'imdb',
+          label: m.text_rating_source_imdb(),
+          href: toImdbHref(ids, imdbId),
+        },
+      ]
     : [];
-  const tmdb: ReadonlyArray<ExternalLink> = tmdbId == null ? [] : [{
-    key: 'tmdb',
-    label: m.text_rating_source_tmdb(),
-    href: toTmdbHref(ids, String(tmdbId)),
-  }];
+  const tmdb: ReadonlyArray<ExternalLink> =
+    tmdbId == null
+      ? []
+      : [
+          {
+            key: 'tmdb',
+            label: m.text_rating_source_tmdb(),
+            href: toTmdbHref(ids, String(tmdbId)),
+          },
+        ];
 
   return [...official, ...imdb, ...tmdb];
 }

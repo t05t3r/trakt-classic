@@ -83,16 +83,15 @@ function heartSlot(container: HTMLElement) {
 }
 
 function kindsOf(container: HTMLElement, selector: string) {
-  return Array.from(
-    container.querySelectorAll(`${selector} > li`),
-    (item) =>
-      item.querySelector('.trakt-external-rating') ? 'rating' : 'counter',
+  return Array.from(container.querySelectorAll(`${selector} > li`), (item) =>
+    item.querySelector('.trakt-external-rating') ? 'rating' : 'counter',
   );
 }
 
 function itemsOf(container: HTMLElement, selector: string) {
-  return Array.from(container.querySelectorAll(selector))
-    .map((item) => item.textContent?.replace(/\s+/g, ' ').trim());
+  return Array.from(container.querySelectorAll(selector)).map((item) =>
+    item.textContent?.replace(/\s+/g, ' ').trim(),
+  );
 }
 
 describe('component: SummaryRatings', () => {
@@ -162,30 +161,26 @@ describe('component: SummaryRatings', () => {
         stats: EpisodeSiloStatsMappedMock,
       });
 
-      expect(await slot('Rate this episode What did you think?'))
-        .toBeVisible();
+      expect(await slot('Rate this episode What did you think?')).toBeVisible();
     });
 
     it("should name the slot's button after the season's prompt on a season", async () => {
       renderRatings(SEASON);
 
-      expect(await slot('Rate this season What did you think?'))
-        .toBeVisible();
+      expect(await slot('Rate this season What did you think?')).toBeVisible();
     });
 
     it('should show the stored rating in its colour, its label in white', async () => {
       const { container } = renderRatings({ target: HERETIC_ACTIONS_TARGET });
 
       expect(await slot('10 Totally Ninja!')).toHaveClass('is-rated');
-      expect(container.querySelector('.ratings-user-heart'))
-        .toHaveAttribute('data-rating', '10');
+      expect(container.querySelector('.ratings-user-heart')).toHaveAttribute('data-rating', '10');
     });
 
     it("should describe the stored rating as the user's, named by its visible text alone", async () => {
       renderRatings({ target: HERETIC_ACTIONS_TARGET });
 
-      expect(await slot('10 Totally Ninja!'))
-        .toHaveAccessibleDescription('Your rating');
+      expect(await slot('10 Totally Ninja!')).toHaveAccessibleDescription('Your rating');
     });
 
     it('should leave a preview undescribed while unrated', async () => {
@@ -226,27 +221,21 @@ describe('component: SummaryRatings', () => {
 
       await userEvent.keyboard('{Enter}');
 
-      expect(await slot('Unrate Totally Ninja!'))
-        .toHaveAccessibleDescription('');
+      expect(await slot('Unrate Totally Ninja!')).toHaveAccessibleDescription('');
     });
 
-    it.each(
-      [
-        ['movie', MATRIX_ACTIONS_TARGET, 'Rate this movie'],
-        ['show', DEVS_ACTIONS_TARGET, 'Rate this show'],
-        ['season', DEVS_SEASON_ACTIONS_TARGET, 'Rate this season'],
-      ] as const,
-    )(
-      "should name the picker after a %s's prompt",
-      async (_, target, name) => {
-        stubClientRects();
-        renderRatings({ target });
+    it.each([
+      ['movie', MATRIX_ACTIONS_TARGET, 'Rate this movie'],
+      ['show', DEVS_ACTIONS_TARGET, 'Rate this show'],
+      ['season', DEVS_SEASON_ACTIONS_TARGET, 'Rate this season'],
+    ] as const)("should name the picker after a %s's prompt", async (_, target, name) => {
+      stubClientRects();
+      renderRatings({ target });
 
-        await userEvent.click(await settledSlot(`${name} What did you think?`));
+      await userEvent.click(await settledSlot(`${name} What did you think?`));
 
-        expect(await screen.findByRole('dialog')).toHaveAccessibleName(name);
-      },
-    );
+      expect(await screen.findByRole('dialog')).toHaveAccessibleName(name);
+    });
 
     it('should mark the slot open while the picker is open', async () => {
       stubClientRects();
@@ -255,8 +244,7 @@ describe('component: SummaryRatings', () => {
       await userEvent.click(await settledSlot(PROMPT));
 
       expect(await screen.findByRole('dialog')).toBeVisible();
-      expect(screen.getByRole('button', { name: PROMPT }))
-        .toHaveAttribute('data-state', 'open');
+      expect(screen.getByRole('button', { name: PROMPT })).toHaveAttribute('data-state', 'open');
     });
 
     it('should show Unrate as a question and the label in grey while keyboard focus is on the current heart', async () => {
@@ -271,8 +259,7 @@ describe('component: SummaryRatings', () => {
       });
       expect(await slot('Unrate Totally Ninja!')).not.toHaveClass('is-rated');
       expect(screen.getByText('Unrate')).toHaveClass('ratings-user-question');
-      expect(container.querySelector('.ratings-user-heart'))
-        .not.toHaveAttribute('data-rating');
+      expect(container.querySelector('.ratings-user-heart')).not.toHaveAttribute('data-rating');
     });
 
     it('should show the picked rating once the picker closes', async () => {
@@ -281,9 +268,7 @@ describe('component: SummaryRatings', () => {
       renderRatings();
       await userEvent.click(await settledSlot(PROMPT));
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: '8 hearts, Great' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: '8 hearts, Great' }));
 
       await write.requested;
       expect(await slot('8 Great')).toHaveFocus();
@@ -297,8 +282,7 @@ describe('component: SummaryRatings', () => {
       await rerender(MOVIE);
 
       expect(await slot(PROMPT)).toBeVisible();
-      expect(screen.queryByRole('button', { name: '10 Totally Ninja!' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: '10 Totally Ninja!' })).toBeNull();
     });
   });
 
@@ -319,9 +303,7 @@ describe('component: SummaryRatings', () => {
       expect(trigger).toHaveAttribute('aria-disabled', 'true');
       expect(trigger).toHaveClass('is-blocked');
       expect(trigger).not.toHaveAttribute('title');
-      await waitFor(() =>
-        expect(trigger).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE)
-      );
+      await waitFor(() => expect(trigger).toHaveAccessibleDescription(WATCH_FIRST_TO_RATE));
     });
 
     it.each(UNREAD_HISTORIES)(
@@ -400,8 +382,7 @@ describe('component: SummaryRatings', () => {
 
         expect(trigger).toHaveClass('is-blocked');
         expect(trigger).toHaveAttribute('aria-disabled', 'true');
-        expect(trigger)
-          .toHaveAccessibleName(`Rate this movie, ${WATCH_FIRST_TO_RATE}`);
+        expect(trigger).toHaveAccessibleName(`Rate this movie, ${WATCH_FIRST_TO_RATE}`);
       },
     );
   });
@@ -410,17 +391,14 @@ describe('component: SummaryRatings', () => {
     it("should size the prompt's caption as a tag", async () => {
       renderRatings();
 
-      expect(await screen.findByText('What did you think?'))
-        .toHaveClass('tag');
+      expect(await screen.findByText('What did you think?')).toHaveClass('tag');
     });
 
     it("should size every counter's caption as a tag", async () => {
       const { container } = renderRatings();
       await screen.findByText('Rate this movie');
 
-      const captions = Array.from(
-        container.querySelectorAll('.ratings-counter .ratings-caption'),
-      );
+      const captions = Array.from(container.querySelectorAll('.ratings-counter .ratings-caption'));
 
       expect(captions).toHaveLength(6);
       captions.forEach((caption) => expect(caption).toHaveClass('tag'));
@@ -432,15 +410,11 @@ describe('component: SummaryRatings', () => {
       const { container } = renderRatings();
       await screen.findByText('72%');
 
-      const first = container.querySelector(
-        '.ratings-list:not(.ratings-stats)',
-      );
+      const first = container.querySelector('.ratings-list:not(.ratings-stats)');
 
       expect(first?.children).toHaveLength(2);
-      expect(first?.querySelector(':scope > .ratings-community'))
-        .toHaveTextContent('72%');
-      expect(first?.lastElementChild)
-        .toHaveTextContent('Rate this movie What did you think?');
+      expect(first?.querySelector(':scope > .ratings-community')).toHaveTextContent('72%');
+      expect(first?.lastElementChild).toHaveTextContent('Rate this movie What did you think?');
     });
 
     // Safari drops the list role of a list with no markers unless it is explicit.
@@ -448,9 +422,10 @@ describe('component: SummaryRatings', () => {
       renderRatings();
       await screen.findByText('Rate this movie');
 
-      expect(
-        screen.getAllByRole('list').map((list) => list.getAttribute('role')),
-      ).toEqual(['list', 'list']);
+      expect(screen.getAllByRole('list').map((list) => list.getAttribute('role'))).toEqual([
+        'list',
+        'list',
+      ]);
     });
 
     it('should open the stats list with the external ratings, then the counters', async () => {
@@ -467,18 +442,14 @@ describe('component: SummaryRatings', () => {
       const { container } = renderRatings({ stats: undefined });
       await screen.findByText('Rate this movie');
 
-      expect(kindsOf(container, '.ratings-stats')).toEqual(
-        Array(3).fill('rating'),
-      );
+      expect(kindsOf(container, '.ratings-stats')).toEqual(Array(3).fill('rating'));
     });
 
     it('should render the counters while the ratings are unknown', async () => {
       const { container } = renderRatings({ rating: undefined });
       await screen.findByText('Rate this movie');
 
-      expect(kindsOf(container, '.ratings-stats')).toEqual(
-        Array(6).fill('counter'),
-      );
+      expect(kindsOf(container, '.ratings-stats')).toEqual(Array(6).fill('counter'));
     });
 
     it('should render no stats list while the ratings and the stats are unknown', async () => {
@@ -497,9 +468,8 @@ describe('component: SummaryRatings', () => {
       const { container } = renderRatings();
       await screen.findByText('Rate this movie');
 
-      const sources = Array.from(
-        container.querySelectorAll('.trakt-external-rating img'),
-        (logo) => logo.getAttribute('alt'),
+      const sources = Array.from(container.querySelectorAll('.trakt-external-rating img'), (logo) =>
+        logo.getAttribute('alt'),
       );
 
       expect(sources).toEqual(['IMDb', 'TMDB', 'Metacritic']);

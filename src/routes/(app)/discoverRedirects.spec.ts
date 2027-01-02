@@ -36,20 +36,15 @@ describe('load: discover redirects', () => {
       bind: boundTo(moviesFavorited),
       target: '/movies/favorited/weekly',
     },
-  ])(
-    'should redirect $path to $target, keeping the search',
-    ({ path, bind, target }) => {
-      const { event, run } = bind(
-        `http://localhost${path}?hide=watched&page=2`,
-      );
+  ])('should redirect $path to $target, keeping the search', ({ path, bind, target }) => {
+    const { event, run } = bind(`http://localhost${path}?hide=watched&page=2`);
 
-      expect(run).toThrow(
-        expect.objectContaining({
-          status: 307,
-          location: `${target}?hide=watched&page=2`,
-        }),
-      );
-      expect(event.trackedUrlReads).toEqual([]);
-    },
-  );
+    expect(run).toThrow(
+      expect.objectContaining({
+        status: 307,
+        location: `${target}?hide=watched&page=2`,
+      }),
+    );
+    expect(event.trackedUrlReads).toEqual([]);
+  });
 });

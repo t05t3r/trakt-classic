@@ -38,7 +38,6 @@ describe('previousSeasonNumber', () => {
   });
 
   it('should find none without a season before the given one', () => {
-    expect(previousSeasonNumber({ seasons: SEASONS, season: 1 }))
-      .toBeUndefined();
+    expect(previousSeasonNumber({ seasons: SEASONS, season: 1 })).toBeUndefined();
   });
 });

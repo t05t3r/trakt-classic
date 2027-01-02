@@ -1,7 +1,4 @@
-import type {
-  NeverEmptyStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { type ApiParams, rawApiFetch } from '#lib/requests/api.ts';
 import { toParsedResponse } from '#lib/requests/toParsedResponse.ts';
 import { server } from '#mocks/server.ts';
@@ -15,13 +12,7 @@ import { readSettled } from '#test/beds/store/readSettled.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
 import type { QueryObserverResult } from '@tanstack/query-core';
 import { http, HttpResponse } from 'msw';
-import {
-  filter,
-  firstValueFrom,
-  map,
-  type Observable,
-  shareReplay,
-} from 'rxjs';
+import { filter, firstValueFrom, map, type Observable, shareReplay } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { defineQuery } from './defineQuery.ts';
@@ -52,16 +43,14 @@ const titlesQuery = (name: string) =>
     ttl: null,
   })();
 
-const FAILURES = { 'fail': notFound, 'rate-limited': rateLimited() };
+const FAILURES = { fail: notFound, 'rate-limited': rateLimited() };
 
 function serve(name: string, answer: Titles | keyof typeof FAILURES) {
   const requests: string[] = [];
   server.use(
     http.get(`http://localhost/section-status/${name}`, () => {
       requests.push(name);
-      return typeof answer === 'string'
-        ? FAILURES[answer]()
-        : HttpResponse.json(answer);
+      return typeof answer === 'string' ? FAILURES[answer]() : HttpResponse.json(answer);
     }),
   );
 
@@ -82,9 +71,7 @@ function readSection(name: string) {
 }
 
 function watch(readings: Observable<Reading>) {
-  const kinds = collectDistinctStates(
-    readings.pipe(map(({ status }) => status.kind)),
-  );
+  const kinds = collectDistinctStates(readings.pipe(map(({ status }) => status.kind)));
 
   const next = (accept: (reading: Reading) => boolean) =>
     firstValueFrom(readings.pipe(filter(accept)));
@@ -133,7 +120,7 @@ describe('toSectionStatus', () => {
     const status = await readSettled(() =>
       createTestBedQuery(titlesQuery('never-empty')).pipe(
         map((result) => toSectionStatus({ result })),
-      )
+      ),
     );
 
     expect(status).toEqual({ kind: 'ready', data: [] });
@@ -147,9 +134,9 @@ describe('toSectionStatus', () => {
           toSectionStatus({
             result,
             select: (data) => data.filter((title) => title !== 'Hidden'),
-          })
+          }),
         ),
-      )
+      ),
     );
 
     expect(status).toEqual({ kind: 'ready', data: [] });
@@ -158,25 +145,22 @@ describe('toSectionStatus', () => {
   it.each([
     [['Severance', 'Hidden'], { kind: 'ready', data: ['Severance'] }],
     [['Hidden'], { kind: 'empty' }],
-  ])(
-    'should select from %j before judging it empty: %j',
-    async (titles, expected) => {
-      serve('selected', titles);
-      const status = await readSettled(() =>
-        createTestBedQuery(titlesQuery('selected')).pipe(
-          map((result) =>
-            toSectionStatus({
-              result,
-              select: (data) => data.filter((title) => title !== 'Hidden'),
-              isEmpty: (shown) => shown.length === 0,
-            })
-          ),
-        )
-      );
+  ])('should select from %j before judging it empty: %j', async (titles, expected) => {
+    serve('selected', titles);
+    const status = await readSettled(() =>
+      createTestBedQuery(titlesQuery('selected')).pipe(
+        map((result) =>
+          toSectionStatus({
+            result,
+            select: (data) => data.filter((title) => title !== 'Hidden'),
+            isEmpty: (shown) => shown.length === 0,
+          }),
+        ),
+      ),
+    );
 
-      expect(status).toEqual(expected);
-    },
-  );
+    expect(status).toEqual(expected);
+  });
 
   it.each([
     [['Hidden', 'Severance'], { kind: 'ready', data: 'Severance' }],
@@ -190,56 +174,50 @@ describe('toSectionStatus', () => {
           map((result): SectionStatus<string> =>
             toSectionStatus({
               result,
-              select: (data) =>
-                data.find((title) => title !== 'Hidden') ?? null,
+              select: (data) => data.find((title) => title !== 'Hidden') ?? null,
               isEmpty: (title) => title === null,
-            })
+            }),
           ),
-        )
+        ),
       );
 
       expect(status).toEqual(expected);
     },
   );
 
-  it.each(
-    [
-      {
-        name: 'a failed first fetch',
-        answer: 'fail',
-        expected: {
-          kind: 'error',
-          retry: expect.any(Function),
-          isRateLimited: false,
-        },
+  it.each([
+    {
+      name: 'a failed first fetch',
+      answer: 'fail',
+      expected: {
+        kind: 'error',
+        retry: expect.any(Function),
+        isRateLimited: false,
       },
-      {
-        name: 'a rate-limited first fetch',
-        answer: 'rate-limited',
-        expected: {
-          kind: 'error',
-          retry: expect.any(Function),
-          isRateLimited: true,
-        },
-      },
-    ] as const,
-  )(
-    'should read loading, then error, for $name',
-    async ({ answer, expected }) => {
-      const name = `failed-${answer}`;
-      const served = serve(name, answer);
-      const { readings } = await renderStore(() => ({
-        readings: readSection(name),
-      }));
-      const { kinds, next } = watch(readings);
-
-      const { status } = await next(isSettled);
-
-      expect(served).toEqual([name]);
-      expect(kinds).toEqual(['loading', 'error']);
-      expect(status).toStrictEqual(expected);
     },
-  );
+    {
+      name: 'a rate-limited first fetch',
+      answer: 'rate-limited',
+      expected: {
+        kind: 'error',
+        retry: expect.any(Function),
+        isRateLimited: true,
+      },
+    },
+  ] as const)('should read loading, then error, for $name', async ({ answer, expected }) => {
+    const name = `failed-${answer}`;
+    const served = serve(name, answer);
+    const { readings } = await renderStore(() => ({
+      readings: readSection(name),
+    }));
+    const { kinds, next } = watch(readings);
+
+    const { status } = await next(isSettled);
+
+    expect(served).toEqual([name]);
+    expect(kinds).toEqual(['loading', 'error']);
+    expect(status).toStrictEqual(expected);
+  });
 
   it('should keep reading the cached data when a rate-limited refetch fails', async () => {
     serve('rate-limited-cached', ['Severance']);
@@ -261,28 +239,23 @@ describe('toSectionStatus', () => {
   it.each([
     [['Severance'], 'ready'],
     [[], 'empty'],
-  ])(
-    'should keep reading the cached data %j when a refetch fails: %s',
-    async (titles, kind) => {
-      serve('cached', titles);
-      const { readings, client } = await renderStore(() => ({
-        readings: readSection('cached'),
-        client: useQueryClient(),
-      }));
-      const { kinds, next } = watch(readings);
-      await next(isSettled);
+  ])('should keep reading the cached data %j when a refetch fails: %s', async (titles, kind) => {
+    serve('cached', titles);
+    const { readings, client } = await renderStore(() => ({
+      readings: readSection('cached'),
+      client: useQueryClient(),
+    }));
+    const { kinds, next } = watch(readings);
+    await next(isSettled);
 
-      serve('cached', 'fail');
-      await client.refetchQueries();
-      const { result, status } = await next(({ result }) =>
-        result.status === 'error'
-      );
+    serve('cached', 'fail');
+    await client.refetchQueries();
+    const { result, status } = await next(({ result }) => result.status === 'error');
 
-      expect(result.data).toEqual(titles);
-      expect(status.kind).toBe(kind);
-      expect(kinds).toEqual(['loading', kind]);
-    },
-  );
+    expect(result.data).toEqual(titles);
+    expect(status.kind).toBe(kind);
+    expect(kinds).toEqual(['loading', kind]);
+  });
 
   it('should read loading while a first load waits offline', async () => {
     serve('offline', ['Severance']);
@@ -297,9 +270,7 @@ describe('toSectionStatus', () => {
     const { kinds, next } = watch(readings);
 
     await paused;
-    const { result, status } = await next(({ result }) =>
-      result.fetchStatus === 'paused'
-    );
+    const { result, status } = await next(({ result }) => result.fetchStatus === 'paused');
 
     expect(result.status).toBe('pending');
     expect(status).toEqual({ kind: 'loading' });

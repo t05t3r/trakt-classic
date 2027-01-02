@@ -52,10 +52,7 @@ describe('store: useWatchedCount', () => {
     // The mocked favourites are Heretic, watched, and Silo, one episode in.
     const { watched } = await renderSettledHistory(() => ({
       watched: useWatchedCount({
-        entries: valueObservable([
-          ...FavoritedMoviesMappedMock,
-          ...FavoritedShowsMappedMock,
-        ]),
+        entries: valueObservable([...FavoritedMoviesMappedMock, ...FavoritedShowsMappedMock]),
         count: 2,
         toTarget: favoriteTarget,
       }),
@@ -68,9 +65,7 @@ describe('store: useWatchedCount', () => {
   });
 
   it('should read an empty list as none watched, its entries not known', async () => {
-    const { reads } = await renderReads(() =>
-      listWatched(valueObservable(undefined), 0)
-    );
+    const { reads } = await renderReads(() => listWatched(valueObservable(undefined), 0));
 
     expect(reads.at(0)).toEqual({
       watched: 0,

@@ -27,9 +27,10 @@ const API_TYPES = {
   movies: 'movie',
 } as const;
 
-export function mapToMediaSearchHit(
-  { movie, show }: Pick<SearchResultResponse, 'type' | 'movie' | 'show'>,
-): MediaSearchHit | undefined {
+export function mapToMediaSearchHit({
+  movie,
+  show,
+}: Pick<SearchResultResponse, 'type' | 'movie' | 'show'>): MediaSearchHit | undefined {
   if (movie) return { type: 'movie', movie: mapToMovieEntry(movie) };
   if (show) return { type: 'show', show: mapToShowEntry(show) };
 

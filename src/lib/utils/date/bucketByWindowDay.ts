@@ -15,13 +15,15 @@ type BucketByWindowDayParams<T> = {
   days: number;
 };
 
-export function bucketByWindowDay<T>(
-  { items, dayOf, start, days }: BucketByWindowDayParams<T>,
-): ReadonlyArray<WindowDay<T>> {
+export function bucketByWindowDay<T>({
+  items,
+  dayOf,
+  start,
+  days,
+}: BucketByWindowDayParams<T>): ReadonlyArray<WindowDay<T>> {
   const byKey = Map.groupBy(items, (item) => formatLocalDate(dayOf(item)));
-  const localDays = Array.from(
-    { length: days },
-    (_, offset) => toLocalDay(getStartOfDay(addDays(start, offset))),
+  const localDays = Array.from({ length: days }, (_, offset) =>
+    toLocalDay(getStartOfDay(addDays(start, offset))),
   );
 
   // A zone that skips a calendar day maps two offsets onto the next one.

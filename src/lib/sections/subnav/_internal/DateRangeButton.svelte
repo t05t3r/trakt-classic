@@ -21,8 +21,7 @@
   // Read per open, so a page left open past midnight gets today's presets.
   const presets = $derived(open ? dateRangePresets(new Date()) : []);
 
-  const toShownDay = (day: string) =>
-    toHumanPatternDate(parseLocalDate(day), 'd MMM yyyy');
+  const toShownDay = (day: string) => toHumanPatternDate(parseLocalDate(day), 'd MMM yyyy');
 
   const toRangeText = ({ start, end }: DateRangeDays) => {
     if (start && end) {
@@ -52,9 +51,11 @@
     {#snippet trigger({ props })}
       <DropdownButton
         {...props}
-        label={rangeText
-        ? m.button_label_date_range_active({ range: rangeText })
-        : m.button_label_date_range()}
+        label={
+          rangeText
+            ? m.button_label_date_range_active({ range: rangeText })
+            : m.button_label_date_range()
+        }
         variant="icon"
         selected={hasDateRange($range)}
         {@attach hint(() => ({

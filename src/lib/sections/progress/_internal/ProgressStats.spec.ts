@@ -37,9 +37,7 @@ describe('component: ProgressStats', () => {
       watched: { plays: 1, minutes: 57 },
     });
 
-    expect(stats).toHaveTextContent(
-      /^1 \/ 2 watched 1 play 57m watched 57m \(1 ep\) left$/,
-    );
+    expect(stats).toHaveTextContent(/^1 \/ 2 watched 1 play 57m watched 57m \(1 ep\) left$/);
   });
 
   it('should give the episodes left alone when Trakt gives no time', () => {
@@ -63,8 +61,10 @@ describe('component: ProgressStats', () => {
   it('should draw the watched share as a pie', () => {
     const stats = renderStats(SHOW);
 
-    expect(stats.querySelector('.trakt-share-pie .pie-share'))
-      .toHaveAttribute('stroke-dasharray', '62.5 100');
+    expect(stats.querySelector('.trakt-share-pie .pie-share')).toHaveAttribute(
+      'stroke-dasharray',
+      '62.5 100',
+    );
   });
 
   it('should name the watched share in its tooltip', async () => {
@@ -72,8 +72,7 @@ describe('component: ProgressStats', () => {
     renderStats(SHOW);
 
     const share = assertDefined(screen.getByText('5 / 8').parentElement);
-    expect(await hoverTooltipLines(share))
-      .toEqual(['Episodes watched']);
+    expect(await hoverTooltipLines(share)).toEqual(['Episodes watched']);
   });
 
   it('should name the plays in their tooltip', async () => {
@@ -88,9 +87,7 @@ describe('component: ProgressStats', () => {
     stubClientRects();
     renderStats(SHOW);
 
-    const timeWatched = assertDefined(
-      screen.getByText('4h 20m').closest('.trakt-count-stat'),
-    );
+    const timeWatched = assertDefined(screen.getByText('4h 20m').closest('.trakt-count-stat'));
     expect(await hoverTooltipLines(timeWatched)).toEqual(['Time watched']);
   });
 
@@ -98,10 +95,7 @@ describe('component: ProgressStats', () => {
     stubClientRects();
     renderStats(SHOW);
 
-    const timeLeft = assertDefined(
-      screen.getByText('2h 36m').closest('.trakt-count-stat'),
-    );
-    expect(await hoverTooltipLines(timeLeft))
-      .toEqual(['Time left to watch', '3 episodes']);
+    const timeLeft = assertDefined(screen.getByText('2h 36m').closest('.trakt-count-stat'));
+    expect(await hoverTooltipLines(timeLeft)).toEqual(['Time left to watch', '3 episodes']);
   });
 });

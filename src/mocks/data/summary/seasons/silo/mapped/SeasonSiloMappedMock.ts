@@ -4,5 +4,5 @@ import { ShowSiloSeasonsMappedMock } from '#mocks/data/summary/shows/silo/mapped
 
 export const SeasonSiloMappedMock: Season = {
   ...assertDefined(ShowSiloSeasonsMappedMock.at(0)),
-  'network': null,
+  network: null,
 };

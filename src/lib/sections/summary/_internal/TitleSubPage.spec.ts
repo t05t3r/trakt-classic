@@ -47,8 +47,7 @@ describe('section: TitleSubPage', () => {
     renderFrame();
 
     await waitFor(() =>
-      expect(document.title)
-        .toBe('Shout by Tim: Heretic (2024) · Trakt Classic')
+      expect(document.title).toBe('Shout by Tim: Heretic (2024) · Trakt Classic'),
     );
   });
 
@@ -57,8 +56,7 @@ describe('section: TitleSubPage', () => {
     const section = screen.getByRole('heading', { level: 2 });
 
     expect(section).toHaveAccessibleName('Shout by Tim');
-    expect(follows(screen.getByRole('heading', { level: 1 }), section))
-      .toBe(true);
+    expect(follows(screen.getByRole('heading', { level: 1 }), section)).toBe(true);
     expect(follows(section, content())).toBe(true);
 
     await rerender({ title: HERETIC, current: 'Review by Tim' });
@@ -70,9 +68,7 @@ describe('section: TitleSubPage', () => {
     const { container } = renderFrame();
     await findBreadcrumb();
 
-    expect(container.querySelector('#info-wrapper')).not.toHaveClass(
-      'has-band',
-    );
+    expect(container.querySelector('#info-wrapper')).not.toHaveClass('has-band');
   });
 
   it('should draw the small rating corner on the phone poster alone', async () => {
@@ -99,14 +95,12 @@ describe('section: TitleSubPage', () => {
       current: CURRENT,
     });
 
-    expect(await findBreadcrumb())
-      .toHaveTextContent(OfficialListSummaryMappedMock.name);
+    expect(await findBreadcrumb()).toHaveTextContent(OfficialListSummaryMappedMock.name);
     expect(content()).toBe(before);
 
     await rerender({ title: SILO, current: CURRENT });
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveTextContent(ShowSiloMappedMock.title);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(ShowSiloMappedMock.title);
     expect(content()).not.toBe(before);
   });
 });

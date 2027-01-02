@@ -26,10 +26,7 @@ function htmlEvent(cookieHandler?: (name: string) => string) {
   return requestEvent(htmlRequest, cookieHandler);
 }
 
-function requestEvent(
-  request: Request,
-  cookieHandler?: (name: string) => string,
-) {
+function requestEvent(request: Request, cookieHandler?: (name: string) => string) {
   return mockRequestEvent({
     url: 'http://localhost/dashboard',
     request,
@@ -70,11 +67,13 @@ describe('auth handle', () => {
     await handle({ event, resolve: vi.fn(async () => new Response()) });
 
     expect(event.locals.auth?.access).toBe(OAuthTokenResponseMock.access_token);
-    expect(tokenBodies).toEqual([{
-      grant_type: 'refresh_token',
-      refresh_token: 'expiring-refresh',
-      client_id: 'client-id',
-    }]);
+    expect(tokenBodies).toEqual([
+      {
+        grant_type: 'refresh_token',
+        refresh_token: 'expiring-refresh',
+        client_id: 'client-id',
+      },
+    ]);
   });
 
   it('should not rotate a fresh Session on an HTML navigation', async () => {
@@ -117,9 +116,8 @@ describe('auth handle', () => {
   it('should end the Session when its rotation answers invalid_grant', async () => {
     silenceWarnings();
     server.use(
-      http.post(
-        OAUTH_TOKEN_URL,
-        () => HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
+      http.post(OAUTH_TOKEN_URL, () =>
+        HttpResponse.json({ error: 'invalid_grant' }, { status: 400 }),
       ),
     );
     const event = htmlEvent();

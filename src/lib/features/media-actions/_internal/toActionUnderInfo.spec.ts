@@ -6,9 +6,7 @@ const LAST_WATCHED_AT = new Date('2026-07-06T20:04:00Z');
 describe('toActionUnderInfo', () => {
   describe('for a played title', () => {
     it('should read the date and time of its latest play', () => {
-      expect(toActionUnderInfo({ kind: 'played', at: LAST_WATCHED_AT })).toBe(
-        '6 Jul 2026 20:04',
-      );
+      expect(toActionUnderInfo({ kind: 'played', at: LAST_WATCHED_AT })).toBe('6 Jul 2026 20:04');
     });
 
     it('should give no line while the date is not known', () => {
@@ -33,14 +31,11 @@ describe('toActionUnderInfo', () => {
 
   describe('for an added title', () => {
     it('should read the date it was added', () => {
-      expect(toActionUnderInfo({ kind: 'added', at: LAST_WATCHED_AT })).toBe(
-        'Added 6 Jul 2026',
-      );
+      expect(toActionUnderInfo({ kind: 'added', at: LAST_WATCHED_AT })).toBe('Added 6 Jul 2026');
     });
 
     it('should give no line while the date is not known', () => {
-      expect(toActionUnderInfo({ kind: 'added', at: undefined }))
-        .toBeUndefined();
+      expect(toActionUnderInfo({ kind: 'added', at: undefined })).toBeUndefined();
     });
   });
 });

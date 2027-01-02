@@ -7,9 +7,8 @@
 
   type HostValues = Readonly<{ page: number; sort?: string }>;
 
-  type HostReading =
-    & ListItemsSectionReading<Readonly<{ id: number; title: string }>>
-    & Readonly<{ cover: ImageUrl | undefined }>;
+  type HostReading = ListItemsSectionReading<Readonly<{ id: number; title: string }>> &
+    Readonly<{ cover: ImageUrl | undefined }>;
 
   type ListItemsPageHostProps = {
     values: HostValues | undefined;
@@ -17,11 +16,7 @@
     coverChoice?: UserCoverChoice;
   };
 
-  const {
-    values,
-    read,
-    coverChoice = { selected: 'lists' },
-  }: ListItemsPageHostProps = $props();
+  const { values, read, coverChoice = { selected: 'lists' } }: ListItemsPageHostProps = $props();
 </script>
 
 <ListItemsPage
@@ -29,11 +24,12 @@
   {read}
   {coverChoice}
   hiddenHeading="Rows"
-  emptyText={({ page }, reading) =>
-    `Nothing on page ${page} of ${reading?.pages.total}`}
+  emptyText={({ page }, reading) => `Nothing on page ${page} of ${reading?.pages.total}`}
 >
   {#snippet toolbar({ values: current, reading })}
-    <output aria-label="Toolbar reading">Page {current.page}, {reading?.status.kind ?? 'unread'}</output>
+    <output aria-label="Toolbar reading">
+      Page {current.page}, {reading?.status.kind ?? 'unread'}
+    </output>
   {/snippet}
   {#snippet grid(rows, current, key)}
     <ul class="trakt-poster-grid" aria-label="Grid under {key}">

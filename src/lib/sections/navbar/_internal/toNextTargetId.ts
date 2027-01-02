@@ -9,9 +9,7 @@ type ToNextTargetIdParams = {
   columns: ReadonlyArray<ReadonlyArray<string>>;
 };
 
-function toNextRow(
-  { key, highlighted, rows }: ToNextTargetIdParams,
-): string | undefined {
+function toNextRow({ key, highlighted, rows }: ToNextTargetIdParams): string | undefined {
   const next = nextRowIndex({
     key,
     index: rows.findIndex((id) => id === highlighted),
@@ -21,9 +19,7 @@ function toNextRow(
   return next === undefined ? undefined : rows.at(next);
 }
 
-function toOtherColumn(
-  { highlighted, columns }: ToNextTargetIdParams,
-): string | undefined {
+function toOtherColumn({ highlighted, columns }: ToNextTargetIdParams): string | undefined {
   if (columns.length < 2 || highlighted === undefined) return undefined;
 
   const from = columns.findIndex((ids) => ids.includes(highlighted));
@@ -36,9 +32,7 @@ function toOtherColumn(
 }
 
 // The id the highlight moves to, or undefined where the key stays the field's.
-export function toNextTargetId(
-  params: ToNextTargetIdParams,
-): string | undefined {
+export function toNextTargetId(params: ToNextTargetIdParams): string | undefined {
   switch (params.key) {
     case 'ArrowDown':
     case 'ArrowUp':

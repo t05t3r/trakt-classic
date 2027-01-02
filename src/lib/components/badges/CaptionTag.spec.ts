@@ -22,8 +22,10 @@ describe('component: CaptionTag', () => {
     (color) => {
       render(CaptionTag, { props: { children, color } });
 
-      expect(screen.getByText('6 Jul 2026 20:04').parentElement)
-        .toHaveAttribute('data-color', color);
+      expect(screen.getByText('6 Jul 2026 20:04').parentElement).toHaveAttribute(
+        'data-color',
+        color,
+      );
     },
   );
 });

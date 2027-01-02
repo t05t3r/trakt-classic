@@ -33,15 +33,12 @@ describe('component: OptionsGear', () => {
   it.each([
     [false, 'false'],
     [true, 'true'],
-  ])(
-    'should mark the gear expanded %s, controlling the panel',
-    (open, expanded) => {
-      const { gear } = renderGear({ open });
+  ])('should mark the gear expanded %s, controlling the panel', (open, expanded) => {
+    const { gear } = renderGear({ open });
 
-      expect(gear).toHaveAttribute('aria-expanded', expanded);
-      expect(gear).toHaveAttribute('aria-controls', PANEL_ID);
-    },
-  );
+    expect(gear).toHaveAttribute('aria-expanded', expanded);
+    expect(gear).toHaveAttribute('aria-controls', PANEL_ID);
+  });
 
   it('should give the gear the id it is handed, for the focus to find it', () => {
     const { gear } = renderGear();
@@ -73,19 +70,15 @@ describe('component: OptionsGear', () => {
     expect(await hoverTooltipLines(gear)).toEqual(['Options']);
   });
 
-  it.each([true, false])(
-    'should show its dot while changed is %s',
-    (changed) => {
-      const { gear } = renderGear({ changed });
+  it.each([true, false])('should show its dot while changed is %s', (changed) => {
+    const { gear } = renderGear({ changed });
 
-      expect(gear.querySelector('.options-gear-dot') !== null).toBe(changed);
-    },
-  );
+    expect(gear.querySelector('.options-gear-dot') !== null).toBe(changed);
+  });
 
   it('should hide the dot from assistive technology', () => {
     const { gear } = renderGear({ changed: true });
 
-    expect(gear.querySelector('.options-gear-dot'))
-      .toHaveAttribute('aria-hidden', 'true');
+    expect(gear.querySelector('.options-gear-dot')).toHaveAttribute('aria-hidden', 'true');
   });
 });

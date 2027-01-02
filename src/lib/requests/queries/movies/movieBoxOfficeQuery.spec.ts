@@ -15,10 +15,7 @@ function readBoxOffice() {
 
 describe('movieBoxOfficeQuery', () => {
   it('should ask for the box office with the full summary and images', async () => {
-    const searches = recordSearches(
-      MOVIE_BOX_OFFICE_URL,
-      MoviesBoxOfficeResponseMock,
-    );
+    const searches = recordSearches(MOVIE_BOX_OFFICE_URL, MoviesBoxOfficeResponseMock);
 
     await readBoxOffice();
 

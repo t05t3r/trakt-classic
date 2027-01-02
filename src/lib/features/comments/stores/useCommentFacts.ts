@@ -8,18 +8,10 @@ import { useWatchedState } from '#lib/features/media-actions/stores/useWatchedSt
 import { toWatchedProps } from '#lib/features/media-actions/toWatchedProps.ts';
 import * as m from '#lib/features/i18n/messages.ts';
 import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
-import {
-  isProgressComplete,
-  type ProgressCount,
-} from '#lib/utils/media/isProgressComplete.ts';
+import { isProgressComplete, type ProgressCount } from '#lib/utils/media/isProgressComplete.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 
 type CommentFactsParams = {
   // The title the comments are on, one for the store's life.
@@ -50,20 +42,15 @@ function toViewerFacts(
   const { id, permissions } = settings;
   return {
     viewerId: id,
-    commentingBlocked: !permissions.includes('comment') &&
-      m.text_commenting_paused(),
+    commentingBlocked: !permissions.includes('comment') && m.text_commenting_paused(),
   };
 }
 
 function toAiredEpisodes(media: QuickActionsTarget): number | undefined {
-  return media.type === 'show' || media.type === 'season'
-    ? airedEpisodesOf(media)
-    : undefined;
+  return media.type === 'show' || media.type === 'season' ? airedEpisodesOf(media) : undefined;
 }
 
-function watchedStateOf(
-  { media, progress }: CommentFactsParams,
-): Observable<boolean> {
+function watchedStateOf({ media, progress }: CommentFactsParams): Observable<boolean> {
   const target = media();
   if (target.type === 'movie' || target.type === 'episode') {
     return useWatchedState(toWatchedProps(target)).isWatched.pipe(
@@ -72,9 +59,7 @@ function watchedStateOf(
   }
 
   return fromRune(progress).pipe(
-    map((status) =>
-      status?.kind === 'ready' && isProgressComplete(status.data)
-    ),
+    map((status) => status?.kind === 'ready' && isProgressComplete(status.data)),
   );
 }
 
@@ -82,17 +67,12 @@ function watchedStateOf(
  * What a comment's card needs of its title and its viewer, `undefined` until
  * the viewer's setting is known, so a hidden spoiler never shows before it blurs.
  */
-export function useCommentFacts(
-  params: CommentFactsParams,
-): Observable<CommentFacts | undefined> {
+export function useCommentFacts(params: CommentFactsParams): Observable<CommentFacts | undefined> {
   const title = params.title();
 
   return combineLatest([
     // First, so the facts are never known a moment before their viewer.
-    useUser().settings.pipe(
-      map(toViewerFacts),
-      distinctUntilChanged(isShallowEqual),
-    ),
+    useUser().settings.pipe(map(toViewerFacts), distinctUntilChanged(isShallowEqual)),
     useHideCommentSpoilers(),
     watchedStateOf(params).pipe(distinctUntilChanged()),
     fromRune(params.media).pipe(map(toAiredEpisodes), distinctUntilChanged()),
@@ -100,7 +80,7 @@ export function useCommentFacts(
     map(([viewer, hidesSpoilers, isWatched, airedEpisodes]) =>
       hidesSpoilers === undefined
         ? undefined
-        : { title, ...viewer, airedEpisodes, isWatched, hidesSpoilers }
+        : { title, ...viewer, airedEpisodes, isWatched, hidesSpoilers },
     ),
   );
 }

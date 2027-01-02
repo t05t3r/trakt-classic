@@ -22,10 +22,7 @@ describe('component: MobileMenu', () => {
   it('should name the hamburger button', () => {
     renderAt('/dashboard');
 
-    expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute(
-      'aria-haspopup',
-      'menu',
-    );
+    expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-haspopup', 'menu');
   });
 
   it('should link each row to its top link route', async () => {
@@ -34,10 +31,9 @@ describe('component: MobileMenu', () => {
     const menu = await openMenu();
 
     expect(
-      within(menu).getAllByRole('menuitem').map((row) => [
-        row.textContent?.trim(),
-        row.getAttribute('href'),
-      ]),
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((row) => [row.textContent?.trim(), row.getAttribute('href')]),
     ).toEqual(TOP_NAV_LINKS);
   });
 

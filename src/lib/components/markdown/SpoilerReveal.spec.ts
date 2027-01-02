@@ -29,24 +29,18 @@ function revealSpoilers() {
 }
 
 describe('SpoilerReveal', () => {
-  it.each(DISPLAYS)(
-    'should hold $display content in a $tag',
-    ({ display, tag }) => {
-      render(SpoilerReveal, { props: { children, display } });
+  it.each(DISPLAYS)('should hold $display content in a $tag', ({ display, tag }) => {
+    render(SpoilerReveal, { props: { children, display } });
 
-      expect(content()?.tagName).toBe(tag);
-      expect(content()?.parentElement?.tagName).toBe(tag);
-    },
-  );
+    expect(content()?.tagName).toBe(tag);
+    expect(content()?.parentElement?.tagName).toBe(tag);
+  });
 
-  it.each(DISPLAYS)(
-    'should tell its style that it holds $display content',
-    ({ display }) => {
-      render(SpoilerReveal, { props: { children, display } });
+  it.each(DISPLAYS)('should tell its style that it holds $display content', ({ display }) => {
+    render(SpoilerReveal, { props: { children, display } });
 
-      expect(content()?.parentElement).toHaveAttribute('data-display', display);
-    },
-  );
+    expect(content()?.parentElement).toHaveAttribute('data-display', display);
+  });
 
   it('should box the spoiler only while it is concealed', async () => {
     render(SpoilerReveal, { props: { children, display: 'inline' } });

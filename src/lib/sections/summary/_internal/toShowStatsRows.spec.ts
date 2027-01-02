@@ -32,9 +32,7 @@ describe('toShowStatsRows', () => {
   });
 
   it('should read the premiere as a full day', () => {
-    expect(rowOf('premiered')?.values).toEqual([
-      { key: 'premiered', text: '5 May 2023' },
-    ]);
+    expect(rowOf('premiered')?.values).toEqual([{ key: 'premiered', text: '5 May 2023' }]);
   });
 
   it('should hand the runtime on in minutes', () => {
@@ -54,23 +52,25 @@ describe('toShowStatsRows', () => {
   });
 
   it('should list only the crew with the Creator job as creators', () => {
-    const crew = [{
-      name: 'created by',
-      members: [
-        {
-          key: 'graham-yost',
-          name: 'Graham Yost',
-          headshot: NO_HEADSHOT,
-          jobs: ['Creator'],
-        },
-        {
-          key: 'hugh-howey',
-          name: 'Hugh Howey',
-          headshot: NO_HEADSHOT,
-          jobs: ['Novel'],
-        },
-      ],
-    }];
+    const crew = [
+      {
+        name: 'created by',
+        members: [
+          {
+            key: 'graham-yost',
+            name: 'Graham Yost',
+            headshot: NO_HEADSHOT,
+            jobs: ['Creator'],
+          },
+          {
+            key: 'hugh-howey',
+            name: 'Hugh Howey',
+            headshot: NO_HEADSHOT,
+            jobs: ['Novel'],
+          },
+        ],
+      },
+    ];
 
     expect(rowOf('creator', { ...SILO, crew })?.values).toEqual([
       {
@@ -108,10 +108,8 @@ describe('toShowStatsRows', () => {
       genres: [],
     };
 
-    expect(
-      toShowStatsRows({ show, crew: [], studios: [] }).flatMap((row) =>
-        row.values
-      ),
-    ).toEqual([]);
+    expect(toShowStatsRows({ show, crew: [], studios: [] }).flatMap((row) => row.values)).toEqual(
+      [],
+    );
   });
 });

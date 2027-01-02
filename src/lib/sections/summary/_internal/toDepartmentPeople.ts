@@ -16,9 +16,11 @@ type DepartmentPerson = {
   name: StatsValue;
 };
 
-export function toDepartmentPeople(
-  { crew, department, origin }: DepartmentPeopleParams,
-): ReadonlyArray<DepartmentPerson> {
+export function toDepartmentPeople({
+  crew,
+  department,
+  origin,
+}: DepartmentPeopleParams): ReadonlyArray<DepartmentPerson> {
   const members = crew.find(({ name }) => name === department)?.members ?? [];
   const from = { ...origin, department: toDepartment(department).value };
 

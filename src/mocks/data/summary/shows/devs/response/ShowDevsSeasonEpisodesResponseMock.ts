@@ -5,9 +5,12 @@ type DevsEpisode = Pick<EpisodeResponse, 'number' | 'first_aired'> & {
   episode_type: EpisodeResponse['episode_type'];
 };
 
-const toResponse = (
-  { number, first_aired, trakt, episode_type }: DevsEpisode,
-): EpisodeResponse => ({
+const toResponse = ({
+  number,
+  first_aired,
+  trakt,
+  episode_type,
+}: DevsEpisode): EpisodeResponse => ({
   season: 1,
   number,
   title: `Episode ${number}`,
@@ -70,5 +73,4 @@ const EPISODES: ReadonlyArray<DevsEpisode> = [
   },
 ];
 
-export const ShowDevsSeasonEpisodesResponseMock: EpisodeResponse[] = EPISODES
-  .map(toResponse);
+export const ShowDevsSeasonEpisodesResponseMock: EpisodeResponse[] = EPISODES.map(toResponse);

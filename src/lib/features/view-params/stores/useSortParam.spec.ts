@@ -49,32 +49,24 @@ describe('store: useSortParam', () => {
       { search: '?seasons=rating%2Casc', sort: { by: 'rating', how: 'asc' } },
       { search: '?seasons=title,asc', sort: { by: 'number', how: 'desc' } },
       { search: '?seasons=rating', sort: { by: 'number', how: 'desc' } },
-    ])(
-      'should read $search as $sort.by $sort.how',
-      async ({ search, sort }) => {
-        openAt(`${SHOW_PATH}${search}`);
-        const { sort: reading } = await renderStore(() =>
-          useSortParam(SEASONS)
-        );
+    ])('should read $search as $sort.by $sort.how', async ({ search, sort }) => {
+      openAt(`${SHOW_PATH}${search}`);
+      const { sort: reading } = await renderStore(() => useSortParam(SEASONS));
 
-        expect(await readKnown(reading)).toEqual(sort);
-      },
-    );
+      expect(await readKnown(reading)).toEqual(sort);
+    });
 
     it.each([
       { search: '', reversed: false },
       { search: '?seasons=rating,desc', reversed: false },
       { search: '?seasons=number,asc', reversed: true },
       { search: '?seasons=aired,asc', reversed: true },
-    ])(
-      'should read $search as reversed: $reversed',
-      async ({ search, reversed }) => {
-        openAt(`${SHOW_PATH}${search}`);
-        const { facts } = await renderStore(() => useSortParam(SEASONS));
+    ])('should read $search as reversed: $reversed', async ({ search, reversed }) => {
+      openAt(`${SHOW_PATH}${search}`);
+      const { facts } = await renderStore(() => useSortParam(SEASONS));
 
-        expect((await readKnown(facts)).isReversed).toBe(reversed);
-      },
-    );
+      expect((await readKnown(facts)).isReversed).toBe(reversed);
+    });
 
     it.each(['number,asc', 'aired,asc'])(
       'should select rating at its default direction from %s',
@@ -128,17 +120,12 @@ describe('store: useSortParam', () => {
       { search: '?episodes=votes,desc', sort: { by: 'votes', how: 'desc' } },
       { search: '?episodes=aired,desc', sort: { by: 'aired', how: 'desc' } },
       { search: '?seasons=rating,desc', sort: { by: 'number', how: 'asc' } },
-    ])(
-      'should read $search as $sort.by $sort.how',
-      async ({ search, sort }) => {
-        openAt(`${SEASON_PATH}${search}`);
-        const { sort: reading } = await renderStore(() =>
-          useSortParam(EPISODES)
-        );
+    ])('should read $search as $sort.by $sort.how', async ({ search, sort }) => {
+      openAt(`${SEASON_PATH}${search}`);
+      const { sort: reading } = await renderStore(() => useSortParam(EPISODES));
 
-        expect(await readKnown(reading)).toEqual(sort);
-      },
-    );
+      expect(await readKnown(reading)).toEqual(sort);
+    });
 
     it.each([
       { search: '', reversed: false },
@@ -157,22 +144,17 @@ describe('store: useSortParam', () => {
       },
     );
 
-    it.each(
-      [
-        { by: 'aired', to: '?episodes=aired,asc' },
-        { by: 'votes', to: '?episodes=votes,desc' },
-      ] as const,
-    )(
-      'should select $by at its own default direction',
-      async ({ by, to }) => {
-        openAt(`${SEASON_PATH}?episodes=rating,asc`);
-        const { select } = await renderStore(() => useSortParam(EPISODES));
+    it.each([
+      { by: 'aired', to: '?episodes=aired,asc' },
+      { by: 'votes', to: '?episodes=votes,desc' },
+    ] as const)('should select $by at its own default direction', async ({ by, to }) => {
+      openAt(`${SEASON_PATH}?episodes=rating,asc`);
+      const { select } = await renderStore(() => useSortParam(EPISODES));
 
-        await select(by);
+      await select(by);
 
-        expect(lastReplace()).toBe(`${SEASON_PATH}${to}`);
-      },
-    );
+      expect(lastReplace()).toBe(`${SEASON_PATH}${to}`);
+    });
 
     it.each([
       { from: '', to: '?episodes=number,desc' },
@@ -215,9 +197,7 @@ describe('store: useSortParam', () => {
     it('should reverse the sort selected just before, while its replace waits', async () => {
       const held = holdFirstNavigation();
       openAt(SEASON_PATH);
-      const { select, reverse } = await renderStore(() =>
-        useSortParam(EPISODES)
-      );
+      const { select, reverse } = await renderStore(() => useSortParam(EPISODES));
 
       const selected = select('votes');
       await vi.waitFor(() => expect(goto).toHaveBeenCalledOnce());
@@ -230,9 +210,7 @@ describe('store: useSortParam', () => {
 
     it('should reverse the sort selected in the same moment', async () => {
       openAt(SEASON_PATH);
-      const { select, reverse } = await renderStore(() =>
-        useSortParam(EPISODES)
-      );
+      const { select, reverse } = await renderStore(() => useSortParam(EPISODES));
 
       await Promise.all([select('votes'), reverse()]);
 
@@ -250,17 +228,12 @@ describe('store: useSortParam', () => {
       { search: '?sort=rank,asc', sort: { by: 'rank', how: 'asc' } },
       { search: '?sort=rank,desc', sort: { by: 'popular', how: 'desc' } },
       { search: '?sort=rating,asc', sort: { by: 'rating', how: 'asc' } },
-    ])(
-      'should read $search as $sort.by $sort.how',
-      async ({ search, sort }) => {
-        openAt(`${SHOW_PATH}${search}`);
-        const { sort: reading } = await renderStore(() =>
-          useSortParam(COMMENTS)
-        );
+    ])('should read $search as $sort.by $sort.how', async ({ search, sort }) => {
+      openAt(`${SHOW_PATH}${search}`);
+      const { sort: reading } = await renderStore(() => useSortParam(COMMENTS));
 
-        expect(await readKnown(reading)).toEqual(sort);
-      },
-    );
+      expect(await readKnown(reading)).toEqual(sort);
+    });
 
     it.each([
       { search: '', isOneWay: true },

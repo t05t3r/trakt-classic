@@ -22,9 +22,7 @@ export const PersonFieldsSchema = z.object({
 
 export type PersonFields = z.infer<typeof PersonFieldsSchema>;
 
-export const mapToPersonSummary = (
-  response: PersonFields,
-): PersonSummary => {
+export const mapToPersonSummary = (response: PersonFields): PersonSummary => {
   return {
     id: response.ids.trakt,
     key: `person-${response.ids.trakt}`,
@@ -32,8 +30,7 @@ export const mapToPersonSummary = (
     imdb: response.ids.imdb,
     name: response.name,
     biography: response.biography ?? '',
-    knownFor:
-      crewPositionSchema.safeParse(response.known_for_department).data ?? null,
+    knownFor: crewPositionSchema.safeParse(response.known_for_department).data ?? null,
     headshot: mapToHeadshot(response.images),
     height: response.height,
     birthday: parseDateOnly(response.birthday) ?? null,

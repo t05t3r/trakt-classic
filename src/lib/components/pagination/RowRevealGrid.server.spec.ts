@@ -1,8 +1,5 @@
 // @vitest-environment node
-import {
-  type NumberedPoster,
-  numberedPosters,
-} from '#test/beds/pagination/numberedPosters.ts';
+import { type NumberedPoster, numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { numberedRowReveal } from '#test/beds/pagination/numberedRowReveal.ts';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
@@ -10,9 +7,8 @@ import RowRevealGrid from './RowRevealGrid.svelte';
 
 // The node environment has no DOM to query, so the buttons are read off the markup.
 const buttonTexts = (body: string): ReadonlyArray<string> =>
-  Array.from(
-    body.matchAll(/<button\b[^>]*>(.*?)<\/button>/gs),
-    ([, inner]) => (inner ?? '').replace(/<[^>]*>/g, '').trim(),
+  Array.from(body.matchAll(/<button\b[^>]*>(.*?)<\/button>/gs), ([, inner]) =>
+    (inner ?? '').replace(/<[^>]*>/g, '').trim(),
   );
 
 describe('component: RowRevealGrid on the server', () => {

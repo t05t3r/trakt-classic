@@ -2,16 +2,9 @@ import { setTimeZone } from '#test/beds/date/setTimeZone.ts';
 import { describe, expect, it } from 'vitest';
 import { dateRangePresets } from './dateRangePresets.ts';
 
-const LABELS = [
-  'Last 7 days',
-  'Last 30 days',
-  'This month',
-  'Last month',
-  'This year',
-];
+const LABELS = ['Last 7 days', 'Last 30 days', 'This month', 'Last month', 'This year'];
 
-const days = (today: Date) =>
-  dateRangePresets(today).map(({ start, end }) => [start, end]);
+const days = (today: Date) => dateRangePresets(today).map(({ start, end }) => [start, end]);
 
 describe('util: dateRangePresets', () => {
   it('should offer the five presets in order, each with its own key', () => {
@@ -22,54 +15,50 @@ describe('util: dateRangePresets', () => {
   });
 
   // 03:00 UTC on 1 April is still the evening of 31 March in Los Angeles.
-  it.each(
-    [
-      {
-        zone: 'America/Los_Angeles',
-        expected: [
-          ['2026-03-25', '2026-03-31'],
-          ['2026-03-02', '2026-03-31'],
-          ['2026-03-01', '2026-03-31'],
-          ['2026-02-01', '2026-02-28'],
-          ['2026-01-01', '2026-03-31'],
-        ],
-      },
-      {
-        zone: 'Asia/Tokyo',
-        expected: [
-          ['2026-03-26', '2026-04-01'],
-          ['2026-03-03', '2026-04-01'],
-          ['2026-04-01', '2026-04-01'],
-          ['2026-03-01', '2026-03-31'],
-          ['2026-01-01', '2026-04-01'],
-        ],
-      },
-    ],
-  )('should count local days in $zone', ({ zone, expected }) => {
+  it.each([
+    {
+      zone: 'America/Los_Angeles',
+      expected: [
+        ['2026-03-25', '2026-03-31'],
+        ['2026-03-02', '2026-03-31'],
+        ['2026-03-01', '2026-03-31'],
+        ['2026-02-01', '2026-02-28'],
+        ['2026-01-01', '2026-03-31'],
+      ],
+    },
+    {
+      zone: 'Asia/Tokyo',
+      expected: [
+        ['2026-03-26', '2026-04-01'],
+        ['2026-03-03', '2026-04-01'],
+        ['2026-04-01', '2026-04-01'],
+        ['2026-03-01', '2026-03-31'],
+        ['2026-01-01', '2026-04-01'],
+      ],
+    },
+  ])('should count local days in $zone', ({ zone, expected }) => {
     setTimeZone(zone);
 
     expect(days(new Date('2026-04-01T03:00:00Z'))).toEqual(expected);
   });
 
-  it.each(
-    [
-      {
-        name: 'the year before on 1 January',
-        today: [2026, 0, 1],
-        lastMonth: ['2025-12-01', '2025-12-31'],
-      },
-      {
-        name: 'a leap February on 31 March',
-        today: [2024, 2, 31],
-        lastMonth: ['2024-02-01', '2024-02-29'],
-      },
-      {
-        name: 'a 31-day month from a 30-day one',
-        today: [2026, 3, 30],
-        lastMonth: ['2026-03-01', '2026-03-31'],
-      },
-    ] as const,
-  )('should end last month in $name', ({ today, lastMonth }) => {
+  it.each([
+    {
+      name: 'the year before on 1 January',
+      today: [2026, 0, 1],
+      lastMonth: ['2025-12-01', '2025-12-31'],
+    },
+    {
+      name: 'a leap February on 31 March',
+      today: [2024, 2, 31],
+      lastMonth: ['2024-02-01', '2024-02-29'],
+    },
+    {
+      name: 'a 31-day month from a 30-day one',
+      today: [2026, 3, 30],
+      lastMonth: ['2026-03-01', '2026-03-31'],
+    },
+  ] as const)('should end last month in $name', ({ today, lastMonth }) => {
     setTimeZone('America/Los_Angeles');
     const [year, month, day] = today;
 

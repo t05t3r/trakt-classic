@@ -17,12 +17,15 @@ function compareValues(left: SortValue, right: SortValue): number {
   return String(left).localeCompare(String(right));
 }
 
-export function sortByValue<T, K extends string>(
-  { items, sort, valueOf, tieOf }: SortByValueParams<T, K>,
-): ReadonlyArray<T> {
+export function sortByValue<T, K extends string>({
+  items,
+  sort,
+  valueOf,
+  tieOf,
+}: SortByValueParams<T, K>): ReadonlyArray<T> {
   const direction = sort.how === 'asc' ? 1 : -1;
   // Without a tie value, toSorted's stable order keeps equal items as given.
-  const compareTies = (a: T, b: T) => tieOf ? tieOf(a) - tieOf(b) : 0;
+  const compareTies = (a: T, b: T) => (tieOf ? tieOf(a) - tieOf(b) : 0);
 
   return items.toSorted((a, b) => {
     const left = valueOf(a, sort.by);

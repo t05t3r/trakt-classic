@@ -3,9 +3,7 @@ import type { MediaEntry } from '#lib/requests/models/MediaEntry.ts';
 import { toCardInput } from './_internal/toCardInput.ts';
 import type { MediaCardInput } from './toMediaCard.ts';
 
-export function toListItemPoster(
-  item: ListItem | MediaCardInput,
-): MediaEntry['poster'] {
+export function toListItemPoster(item: ListItem | MediaCardInput): MediaEntry['poster'] {
   const input = toCardInput(item);
 
   switch (input.type) {

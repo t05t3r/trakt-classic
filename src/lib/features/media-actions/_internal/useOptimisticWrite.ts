@@ -15,9 +15,7 @@ export type OptimisticWrite = {
   keys: ReadonlyArray<PendingOverrideKey>;
   value: PendingOverride['value'];
   task: WriteTask;
-  invalidation:
-    | InvalidateActionOptions
-    | ReadonlyArray<InvalidateActionOptions>;
+  invalidation: InvalidateActionOptions | ReadonlyArray<InvalidateActionOptions>;
   // Off when the caller's own checks (pending, history, confirm) span awaits before run:
   // a superseding write would act on what they read, such as a confirmed play count.
   supersede?: boolean;
@@ -26,10 +24,7 @@ export type OptimisticWrite = {
   words?: WriteStatusWords;
 };
 
-type BoundArgs = Pick<
-  OptimisticWrite,
-  'keys' | 'invalidation' | 'keepUntil' | 'supersede'
->;
+type BoundArgs = Pick<OptimisticWrite, 'keys' | 'invalidation' | 'keepUntil' | 'supersede'>;
 type CallArgs = Pick<OptimisticWrite, 'value' | 'task'>;
 
 export function useOptimisticWrite() {
@@ -37,10 +32,15 @@ export function useOptimisticWrite() {
   const { invalidateAll } = useInvalidator();
 
   // Resolves true once the write lands; false when refused, superseded or rolled back.
-  const run = async (
-    { keys, value, task, invalidation, supersede = true, keepUntil, words }:
-      OptimisticWrite,
-  ): Promise<boolean> => {
+  const run = async ({
+    keys,
+    value,
+    task,
+    invalidation,
+    supersede = true,
+    keepUntil,
+    words,
+  }: OptimisticWrite): Promise<boolean> => {
     // Check and set before the first await, so no other write can slip between.
     const pending = keys.map((key) => pendingOverrides.get(key));
     if (pending.some((override) => override?.value === value)) return false;
@@ -51,8 +51,7 @@ export function useOptimisticWrite() {
     const requestId = crypto.randomUUID();
     keys.forEach((key) => pendingOverrides.set({ ...key, value, requestId }));
     const ownKeys = keys.map((key) => ({ ...key, requestId }));
-    const isOwn = (key: PendingOverrideKey) =>
-      pendingOverrides.get(key)?.requestId === requestId;
+    const isOwn = (key: PendingOverrideKey) => pendingOverrides.get(key)?.requestId === requestId;
 
     // A write superseded after it posted moves nothing: keep and dropKept act on a write's own entry.
     const settle = async (actions: InvalidateActionOptions[]) => {
@@ -74,9 +73,7 @@ export function useOptimisticWrite() {
 
       // One wait per write, however many keys it keeps.
       const nextRead = untilRead();
-      keptKeys.forEach((key) =>
-        pendingOverrides.keep({ ...key, until: nextRead })
-      );
+      keptKeys.forEach((key) => pendingOverrides.keep({ ...key, until: nextRead }));
     };
 
     // Checked at every attempt: a write superseded on every key before it posts,
@@ -104,8 +101,7 @@ export function useOptimisticWrite() {
     }
   };
 
-  const bind = (bound: BoundArgs) => (call: CallArgs) =>
-    run({ ...bound, ...call });
+  const bind = (bound: BoundArgs) => (call: CallArgs) => run({ ...bound, ...call });
 
   return { run, bind };
 }

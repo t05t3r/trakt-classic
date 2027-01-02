@@ -17,9 +17,13 @@ export type ToClientPageParams<T, E, C extends PagedCard> = {
   toCover: (item: T) => ImageUrl;
 };
 
-export function toClientPage<T, E, C extends PagedCard>(
-  { status, page, pageSize, toRow, toCover }: ToClientPageParams<T, E, C>,
-): PagedReading<E, C> {
+export function toClientPage<T, E, C extends PagedCard>({
+  status,
+  page,
+  pageSize,
+  toRow,
+  toCover,
+}: ToClientPageParams<T, E, C>): PagedReading<E, C> {
   const shown = toPageStatus({ status, page, pageSize });
   if (shown.kind === 'loading' || shown.kind === 'error') {
     return {

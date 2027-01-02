@@ -15,21 +15,16 @@ describe('toTotalRuntimeValues', () => {
   });
 
   it('should group the episode count with commas', () => {
-    expect(toTotalRuntimeValues({ minutes: 55_534, count: 1234 }))
-      .toStrictEqual([
-        { key: 'total-runtime', minutes: 55_534, alt: '(1,234 episodes)' },
-      ]);
+    expect(toTotalRuntimeValues({ minutes: 55_534, count: 1234 })).toStrictEqual([
+      { key: 'total-runtime', minutes: 55_534, alt: '(1,234 episodes)' },
+    ]);
   });
 
-  it.each([NaN, 0])(
-    'should leave the episode count out when it reads %s',
-    (count) => {
-      expect(toTotalRuntimeValues({ minutes: 900, count }))
-        .toStrictEqual([
-          { key: 'total-runtime', minutes: 900 },
-        ]);
-    },
-  );
+  it.each([NaN, 0])('should leave the episode count out when it reads %s', (count) => {
+    expect(toTotalRuntimeValues({ minutes: 900, count })).toStrictEqual([
+      { key: 'total-runtime', minutes: 900 },
+    ]);
+  });
 
   it.each([0, NaN])('should skip a total runtime of %s', (minutes) => {
     expect(toTotalRuntimeValues({ minutes, count: 15 })).toEqual([]);

@@ -1,6 +1,4 @@
-export function toDistinctSeasonTitle(
-  rawTitle: string | null | undefined,
-): string | null {
+export function toDistinctSeasonTitle(rawTitle: string | null | undefined): string | null {
   const title = rawTitle?.trim();
   if (!title) return null;
 

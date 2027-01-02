@@ -23,9 +23,7 @@ export const MovieFieldsSchema = TitleFieldsSchema.extend({
 
 export type MovieFields = z.infer<typeof MovieFieldsSchema>;
 
-function mapMovieCertificationResponse(
-  certification: string | Nil,
-) {
+function mapMovieCertificationResponse(certification: string | Nil) {
   const hasValidCertification = certification && certification !== 'undefined';
   if (!hasValidCertification) {
     return undefined;
@@ -34,14 +32,11 @@ function mapMovieCertificationResponse(
   return certification;
 }
 
-export function mapToMovieEntry(
-  movie: MovieFields,
-): MovieEntry {
+export function mapToMovieEntry(movie: MovieFields): MovieEntry {
   const poster = mapToPoster(movie.images);
   const cover = mapToCover(movie.images);
   const logo = mapToLogo(movie.images);
-  const effectiveReleaseDate = parseDateOnly(movie.released) ??
-    new Date(MAX_DATE);
+  const effectiveReleaseDate = parseDateOnly(movie.released) ?? new Date(MAX_DATE);
 
   return {
     id: movie.ids.trakt,

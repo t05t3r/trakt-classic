@@ -34,9 +34,7 @@ export function useWatchlist({ type, id }: WatchlistStoreProps) {
     snapshot: watchlist,
     fromSnapshot: ($watchlist) => $watchlist?.[`${type}s` as const].has(id),
   });
-  const listedAt = watchlist.pipe(
-    map(($watchlist) => $watchlist?.[`${type}s` as const].get(id)),
-  );
+  const listedAt = watchlist.pipe(map(($watchlist) => $watchlist?.[`${type}s` as const].get(id)));
 
   const add = () =>
     write({

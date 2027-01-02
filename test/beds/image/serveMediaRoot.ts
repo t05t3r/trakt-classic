@@ -16,16 +16,14 @@ export function serveMediaRoot(
     ...MEDIA_ROOT_ROUTES.map((route) =>
       http.get(route, ({ request }) => {
         urls.push(request.url);
-        const bytes = bytesByPath.get(
-          request.url.replace('http://localhost/', ''),
-        );
+        const bytes = bytesByPath.get(request.url.replace('http://localhost/', ''));
 
         return bytes
           ? HttpResponse.arrayBuffer(bytes.buffer, {
-            headers: { 'content-type': 'image/webp' },
-          })
+              headers: { 'content-type': 'image/webp' },
+            })
           : notFound();
-      })
+      }),
     ),
   );
 

@@ -43,9 +43,7 @@ function toRow(
 
 export function useBuiltInListRows(): BuiltInListRows {
   const { watchlist, favorites } = useUser();
-  const preview = useQuery(watchlistPreviewQuery()).pipe(
-    map((result) => result.data?.entries),
-  );
+  const preview = useQuery(watchlistPreviewQuery()).pipe(map((result) => result.data?.entries));
   // The Favorites page's own page 1, so the fan shares its cache entry.
   const favoritesFirstPage = useInfiniteQuery(
     mediaFavoritesQuery({
@@ -55,20 +53,13 @@ export function useBuiltInListRows(): BuiltInListRows {
   ).pipe(map((result) => result.data?.pages.at(0)?.entries));
 
   return {
-    watchlist: toRow(
-      watchlist,
-      preview.pipe(map((entries) => entries?.map(toListItemPoster))),
-    ),
+    watchlist: toRow(watchlist, preview.pipe(map((entries) => entries?.map(toListItemPoster)))),
     favorites: toRow(
       favorites,
       favoritesFirstPage.pipe(
-        map((entries) =>
-          entries?.map((entry) => toListItemPoster(toFavoritedInput(entry)))
-        ),
+        map((entries) => entries?.map((entry) => toListItemPoster(toFavoritedInput(entry)))),
       ),
     ),
-    cover: preview.pipe(
-      map((entries) => toFirstCover(entries, toListItemCover)),
-    ),
+    cover: preview.pipe(map((entries) => toFirstCover(entries, toListItemCover))),
   };
 }

@@ -3,10 +3,7 @@ import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts'
 import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
 
 // Popularity has no value of its own, so it keeps the order the lists came in.
-function toSortValue(
-  list: MediaListSummary,
-  by: MediaListsSort,
-): number | null {
+function toSortValue(list: MediaListSummary, by: MediaListsSort): number | null {
   switch (by) {
     case 'popular':
       return null;

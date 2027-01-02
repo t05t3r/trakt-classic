@@ -1,11 +1,5 @@
-import {
-  EYE_STATES,
-  type EyeStates,
-} from '#lib/features/filters/EYE_STATES.ts';
-import {
-  type EyeUpdate,
-  useWatchedFilter,
-} from '#lib/features/filters/stores/useWatchedFilter.ts';
+import { EYE_STATES, type EyeStates } from '#lib/features/filters/EYE_STATES.ts';
+import { type EyeUpdate, useWatchedFilter } from '#lib/features/filters/stores/useWatchedFilter.ts';
 import type { ProgressListFilter } from '#lib/features/lists/ProgressListFilter.ts';
 import { toProgressFilters } from '#lib/features/progress/_internal/toProgressFilters.ts';
 import { toProgressList } from '#lib/features/progress/_internal/toProgressList.ts';
@@ -18,34 +12,16 @@ import type { ProgressFilters } from '#lib/features/progress/ProgressFilters.ts'
 import { ANY_VALUE } from '#lib/features/view-params/ANY_VALUE.ts';
 import { ITEM_ID } from '#lib/features/view-params/ITEM_ID.ts';
 import { pushKeepingSearch } from '#lib/features/view-params/pushKeepingSearch.ts';
-import {
-  type PageParam,
-  usePageParam,
-} from '#lib/features/view-params/stores/usePageParam.ts';
-import type {
-  SortList,
-  SortParam,
-} from '#lib/features/view-params/stores/useSortParam.ts';
-import {
-  type TermsParam,
-  useTermsParam,
-} from '#lib/features/view-params/stores/useTermsParam.ts';
+import { type PageParam, usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
+import type { SortList, SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import { type TermsParam, useTermsParam } from '#lib/features/view-params/stores/useTermsParam.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
-import {
-  type SortFacts,
-  toSortFacts,
-} from '#lib/features/view-params/toSortFacts.ts';
+import { type SortFacts, toSortFacts } from '#lib/features/view-params/toSortFacts.ts';
 import { isShallowEqual } from '#lib/utils/object/isShallowEqual.ts';
 import { flipDirection } from '#lib/utils/sort/flipDirection.ts';
 import { HIDE_COMPLETED } from '#lib/utils/url/HIDE_COMPLETED.ts';
 import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
-import {
-  combineLatest,
-  distinctUntilChanged,
-  firstValueFrom,
-  map,
-  type Observable,
-} from 'rxjs';
+import { combineLatest, distinctUntilChanged, firstValueFrom, map, type Observable } from 'rxjs';
 
 type ProgressNarrowing = Readonly<{
   show: number | null;
@@ -79,10 +55,9 @@ type SortChange = <K extends string>(
 
 const NOT_NARROWED = { show: null, list: null } as const;
 
-const toShow = (value: string | null) => value === null ? null : Number(value);
+const toShow = (value: string | null) => (value === null ? null : Number(value));
 
-const toList = (value: string | null) =>
-  value === null ? null : toProgressList(value);
+const toList = (value: string | null) => (value === null ? null : toProgressList(value));
 
 function toNarrowing(
   values: Readonly<Record<'show' | 'list', string | null>>,
@@ -94,10 +69,7 @@ function toNarrowing(
 const isSamePath = (a: ProgressFilters, b: ProgressFilters) =>
   UrlBuilder.progress(a) === UrlBuilder.progress(b);
 
-function withSort(
-  filters: ProgressFilters,
-  change: SortChange,
-): ProgressFilters | undefined {
+function withSort(filters: ProgressFilters, change: SortChange): ProgressFilters | undefined {
   if (filters.view === 'dropped') {
     const sort = change(filters.sort, PROGRESS_SORTS.dropped);
     return sort && { view: filters.view, sort };
@@ -107,32 +79,32 @@ function withSort(
   return sort && { view: filters.view, sort };
 }
 
-export function useProgressParams(
-  filters: Observable<string>,
-): ProgressParams {
+export function useProgressParams(filters: Observable<string>): ProgressParams {
   const { page, replacePage, withPageDropped } = usePageParam();
-  const { states, hidden, set: setStates } = useWatchedFilter({
+  const {
+    states,
+    hidden,
+    set: setStates,
+  } = useWatchedFilter({
     hide: HIDE_COMPLETED,
     repaging: EYE_STATES,
   });
   const narrowed = useViewParam({ show: ITEM_ID, list: ANY_VALUE });
-  const current = filters.pipe(
-    map(toProgressFilters),
-    distinctUntilChanged(isSamePath),
-  );
+  const current = filters.pipe(map(toProgressFilters), distinctUntilChanged(isSamePath));
 
   // `show` and `list` filter the watched view only; one URL change moves both in one emission.
   const watchedValues = combineLatest({
     shown: current,
     values: narrowed.values,
   }).pipe(
-    map(({ shown, values }) =>
-      shown.view === 'watched' ? values : NOT_NARROWED
-    ),
+    map(({ shown, values }) => (shown.view === 'watched' ? values : NOT_NARROWED)),
     distinctUntilChanged(isShallowEqual),
   );
   const onWatchedView = (key: 'show' | 'list') =>
-    watchedValues.pipe(map((values) => values[key]), distinctUntilChanged());
+    watchedValues.pipe(
+      map((values) => values[key]),
+      distinctUntilChanged(),
+    );
 
   const pushSort = (change: SortChange) =>
     pushKeepingSearch(async () => {
@@ -158,10 +130,8 @@ export function useProgressParams(
         show: null,
         list: null,
       }),
-    selectSort: (by) =>
-      pushSort((_sort, sorts) => sorts.find((each) => each.by === by)),
-    reverseSort: () =>
-      pushSort(({ by, how }) => ({ by, how: flipDirection(how) })),
+    selectSort: (by) => pushSort((_sort, sorts) => sorts.find((each) => each.by === by)),
+    reverseSort: () => pushSort(({ by, how }) => ({ by, how: flipDirection(how) })),
     setStates,
     clearShow: () => withPageDropped(narrowed.set({ show: null })),
     clearList: () => withPageDropped(narrowed.set({ list: null })),

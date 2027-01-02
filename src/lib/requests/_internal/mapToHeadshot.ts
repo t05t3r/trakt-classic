@@ -7,9 +7,7 @@ type Images = {
   headshot?: string[];
 };
 
-export function mapToHeadshot(
-  images: Images | Nil,
-): PersonSummary['headshot'] {
+export function mapToHeadshot(images: Images | Nil): PersonSummary['headshot'] {
   const headshotCandidate = findDefined(...(images?.headshot ?? []));
 
   return {

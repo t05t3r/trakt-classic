@@ -25,9 +25,10 @@ const toAddedRow = (show: ShowEntry): ProgressListEntry => ({
   isAdded: true,
 });
 
-export function toListRows(
-  { served, list: { ids, addable } }: ToListRowsParams,
-): ReadonlyArray<ProgressListEntry> {
+export function toListRows({
+  served,
+  list: { ids, addable },
+}: ToListRowsParams): ReadonlyArray<ProgressListEntry> {
   const servedIds = new Set(served.map(({ show }) => show.id));
 
   return [

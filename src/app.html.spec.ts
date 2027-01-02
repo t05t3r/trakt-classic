@@ -6,8 +6,11 @@ function readViewportContent(html: string) {
 }
 
 function readViewportFlags(html: string) {
-  return readViewportContent(html)?.split(',').map((flag) => flag.trim()) ??
-    [];
+  return (
+    readViewportContent(html)
+      ?.split(',')
+      .map((flag) => flag.trim()) ?? []
+  );
 }
 
 function readIconHref(html: string) {
@@ -35,9 +38,7 @@ describe('asset: app.html', () => {
   });
 
   it('should resize the layout when a virtual keyboard opens', () => {
-    expect(readViewportFlags(appHtml)).toContain(
-      'interactive-widget=resizes-content',
-    );
+    expect(readViewportFlags(appHtml)).toContain('interactive-widget=resizes-content');
   });
 
   it('should not disable pinch zoom', () => {

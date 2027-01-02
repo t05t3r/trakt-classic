@@ -11,23 +11,24 @@ type PanelChoiceMenuFrame<K extends string> = Pick<
 // `K` and `A` come from the choices and `allValue` alone, so a caller's `K | A` widens neither.
 type PanelChoiceMenuRows<K extends string, A extends string | null> =
   | {
-    all?: undefined;
-    allValue?: never;
-    value: NoInfer<K>;
-    onChange: (value: NoInfer<K>) => void;
-    // Off its page's default, so its trigger lights and the gear takes its dot.
-    changed?: boolean;
-  }
+      all?: undefined;
+      allValue?: never;
+      value: NoInfer<K>;
+      onChange: (value: NoInfer<K>) => void;
+      // Off its page's default, so its trigger lights and the gear takes its dot.
+      changed?: boolean;
+    }
   // The All row is the default, so any choice lights its trigger.
   | {
-    all: string;
-    // The params' value for the All row, such as `'all'` in a path.
-    allValue: A;
-    value: NoInfer<K | A>;
-    onChange: (value: NoInfer<K | A>) => void;
-    changed?: never;
-  };
+      all: string;
+      // The params' value for the All row, such as `'all'` in a path.
+      allValue: A;
+      value: NoInfer<K | A>;
+      onChange: (value: NoInfer<K | A>) => void;
+      changed?: never;
+    };
 
-export type PanelChoiceMenuProps<K extends string, A extends string | null> =
-  & PanelChoiceMenuFrame<K>
-  & PanelChoiceMenuRows<K, A>;
+export type PanelChoiceMenuProps<
+  K extends string,
+  A extends string | null,
+> = PanelChoiceMenuFrame<K> & PanelChoiceMenuRows<K, A>;

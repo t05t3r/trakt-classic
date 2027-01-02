@@ -5,8 +5,7 @@
   import { shareLink } from '../shareLink.ts';
   import type { ShareButtonProps } from './_internal/ShareButtonProps.ts';
 
-  const { href, label = m.button_label_share(), blocked }: ShareButtonProps =
-    $props();
+  const { href, label = m.button_label_share(), blocked }: ShareButtonProps = $props();
 </script>
 
 <IconButton

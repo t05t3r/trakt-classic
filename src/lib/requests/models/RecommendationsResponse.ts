@@ -49,25 +49,15 @@ export const RecommendationShowItemSchema = z.object({
   sources: z.array(SourceSchema),
 });
 
-export const RecommendationsMovieResponseSchema = z.array(
-  RecommendationMovieItemSchema,
-);
-export type RecommendationsMovieResponse = z.infer<
-  typeof RecommendationsMovieResponseSchema
->;
+export const RecommendationsMovieResponseSchema = z.array(RecommendationMovieItemSchema);
+export type RecommendationsMovieResponse = z.infer<typeof RecommendationsMovieResponseSchema>;
 
-export const RecommendationsShowResponseSchema = z.array(
-  RecommendationShowItemSchema,
-);
-export type RecommendationsShowResponse = z.infer<
-  typeof RecommendationsShowResponseSchema
->;
+export const RecommendationsShowResponseSchema = z.array(RecommendationShowItemSchema);
+export type RecommendationsShowResponse = z.infer<typeof RecommendationsShowResponseSchema>;
 
 export const RecommendationsResponseSchema = z.array(
   z.union([RecommendationMovieItemSchema, RecommendationShowItemSchema]),
 );
-export type RecommendationsResponse = z.infer<
-  typeof RecommendationsResponseSchema
->;
+export type RecommendationsResponse = z.infer<typeof RecommendationsResponseSchema>;
 
 export type Source = z.infer<typeof SourceSchema>;

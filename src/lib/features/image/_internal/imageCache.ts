@@ -1,11 +1,5 @@
 import { Buffer } from 'node:buffer';
-import {
-  type FileHandle,
-  mkdir,
-  open,
-  rename,
-  writeFile,
-} from 'node:fs/promises';
+import { type FileHandle, mkdir, open, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { time } from '#lib/utils/timing/time.ts';
@@ -20,29 +14,20 @@ type CachedImageFile = {
   readonly size: number;
 };
 
-async function touchIfStale(
-  handle: FileHandle,
-  mtimeMs: number,
-): Promise<void> {
+async function touchIfStale(handle: FileHandle, mtimeMs: number): Promise<void> {
   if (Date.now() - mtimeMs < TOUCH_THRESHOLD_MS) return;
 
   const now = new Date();
   await handle.utimes(now, now).catch(() => undefined);
 }
 
-async function readHeader(
-  handle: FileHandle,
-  length: number,
-): Promise<Uint8Array> {
+async function readHeader(handle: FileHandle, length: number): Promise<Uint8Array> {
   const buffer = Buffer.alloc(length);
   const { bytesRead } = await handle.read(buffer, 0, length, 0);
   return buffer.subarray(0, bytesRead);
 }
 
-async function readFromHandle(
-  handle: FileHandle,
-  headerLength: number,
-): Promise<CachedImageFile> {
+async function readFromHandle(handle: FileHandle, headerLength: number): Promise<CachedImageFile> {
   const { size, mtimeMs } = await handle.stat();
   await touchIfStale(handle, mtimeMs);
   const header = await readHeader(handle, headerLength);

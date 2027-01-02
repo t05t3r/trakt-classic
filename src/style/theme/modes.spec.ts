@@ -45,9 +45,7 @@ const PERSON_TOKENS = [
 
 const ringFillsOf = (svg: string) =>
   Array.from(
-    new DOMParser()
-      .parseFromString(svg, 'image/svg+xml')
-      .querySelectorAll('path[fill]'),
+    new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('path[fill]'),
     (path) => path.getAttribute('fill')?.toLowerCase(),
   ).filter((fill) => fill !== '#f2f2f2');
 
@@ -84,9 +82,7 @@ describe('style: modes', () => {
   it("should set the list subnav at Classic's description surface", async () => {
     const root = rootBlock(await compileModes());
 
-    expect(root).toContain(
-      '--color-surface-list-description: var(--shade-870);',
-    );
+    expect(root).toContain('--color-surface-list-description: var(--shade-870);');
   });
 
   it('should size the icon controls 22px, and 20px on phones', async () => {
@@ -105,23 +101,11 @@ describe('style: modes', () => {
   it.each([
     ["the navbar's glyphs", 22, 'icon-size-navbar'],
     ["a text trigger's caret", 11, 'icon-size-trigger-caret'],
-    [
-      'the height of a text button, a toolbar icon button and a field',
-      34,
-      'control-height',
-    ],
+    ['the height of a text button, a toolbar icon button and a field', 34, 'control-height'],
     ["a label's height", 18, 'label-height'],
-    [
-      "what a season's row counts for its toggle and for its menu",
-      10,
-      'season-control-room',
-    ],
+    ["what a season's row counts for its toggle and for its menu", 10, 'season-control-room'],
     ["the header's mark", 34, 'header-mark-size'],
-    [
-      "the least height of the text of a comment's form",
-      90,
-      'editor-text-min-height',
-    ],
+    ["the least height of the text of a comment's form", 90, 'editor-text-min-height'],
     ['the least width of a count button', 97, 'stat-min-width'],
   ])('should size %s %ipx at every width', async (_sized, px, token) => {
     const { root, media } = rootAndMedia(await compileModes());
@@ -218,17 +202,13 @@ describe('style: modes', () => {
     const root = rootBlock(await compileModes());
 
     expect(root).toContain('--color-poster-placeholder: var(--shade-900);');
-    expect(root).toContain(
-      '--color-poster-placeholder-glyph: var(--shade-760);',
-    );
+    expect(root).toContain('--color-poster-placeholder-glyph: var(--shade-760);');
     expect(root).toContain('--icon-stroke-badge: 2;');
 
     const file = new DOMParser().parseFromString(posterFile, 'image/svg+xml');
     const glyph = file.querySelector('svg svg');
 
-    expect(SHADES).toContain(
-      `--shade-900: ${file.querySelector('rect')?.getAttribute('fill')};`,
-    );
+    expect(SHADES).toContain(`--shade-900: ${file.querySelector('rect')?.getAttribute('fill')};`);
     expect(SHADES).toContain(`--shade-760: ${glyph?.getAttribute('stroke')};`);
     expect(glyph?.getAttribute('stroke-width')).toBe('2');
   });
@@ -236,20 +216,14 @@ describe('style: modes', () => {
   it("should set the person page's tokens", async () => {
     const [root = '', ...media] = (await compileModes()).split('@media');
 
-    PERSON_TOKENS.forEach(([name, value]) =>
-      expect(root).toContain(`--person-${name}: ${value};`)
-    );
-    expect(
-      media.filter((block) => block.includes('--person-period-row-height')),
-    ).toEqual([
+    PERSON_TOKENS.forEach(([name, value]) => expect(root).toContain(`--person-${name}: ${value};`));
+    expect(media.filter((block) => block.includes('--person-period-row-height'))).toEqual([
       expect.stringContaining('--person-period-row-height: var(--ni-34);'),
     ]);
   });
 
   it('should fill the box behind a photo #555', async () => {
-    expect(rootBlock(await compileModes())).toContain(
-      '--color-photo-fill: var(--shade-700);',
-    );
+    expect(rootBlock(await compileModes())).toContain('--color-photo-fill: var(--shade-700);');
   });
 
   it("should colour the list row's Me tag and its striped slots", async () => {
@@ -261,29 +235,19 @@ describe('style: modes', () => {
   });
 
   it("should stripe the list row's empty slots at 135deg", async () => {
-    expect(rootBlock(await compileModes())).toContain(
-      '--poster-stack-stripe-angle: 135deg;',
-    );
+    expect(rootBlock(await compileModes())).toContain('--poster-stack-stripe-angle: 135deg;');
   });
 
   it("should ring a VIP owner's avatar on a list row in the VIP colour", async () => {
-    expect(rootBlock(await compileModes())).toContain(
-      '--color-avatar-ring-vip: var(--color-vip);',
-    );
+    expect(rootBlock(await compileModes())).toContain('--color-avatar-ring-vip: var(--color-vip);');
   });
 
   it('should draw the segment bar as a dark translucent pill, its current segment darker', async () => {
     const root = rootBlock(await compileModes());
 
-    expect(root).toContain(
-      '--color-segment-bar-border: rgb(255 255 255 / 28%);',
-    );
-    expect(root).toContain(
-      '--color-segment-bar-divider: rgb(255 255 255 / 22%);',
-    );
-    expect(root).toContain(
-      '--color-segment-bar-background: rgb(17 17 17 / 72%);',
-    );
+    expect(root).toContain('--color-segment-bar-border: rgb(255 255 255 / 28%);');
+    expect(root).toContain('--color-segment-bar-divider: rgb(255 255 255 / 22%);');
+    expect(root).toContain('--color-segment-bar-background: rgb(17 17 17 / 72%);');
     expect(root).toContain('--color-segment-bar-background-current: #0c0c0c;');
   });
 
@@ -350,9 +314,7 @@ describe('style: modes', () => {
   });
 
   it('should fill the count box #444', async () => {
-    expect(rootBlock(await compileModes())).toContain(
-      '--color-count-fill: var(--shade-760);',
-    );
+    expect(rootBlock(await compileModes())).toContain('--color-count-fill: var(--shade-760);');
   });
 
   it("should colour a comment's tags, each fill a tint of its colour: 27% over the surface, and OP's 80% over the background", async () => {
@@ -398,9 +360,7 @@ describe('style: modes', () => {
     'should fill the %s metacritic logo ring with its metascore band colour',
     async (band, svg) => {
       const root = rootBlock(await compileModes());
-      const token = root
-        .match(new RegExp(`--color-metascore-${band}:\\s*([^;]+);`))
-        ?.at(1);
+      const token = root.match(new RegExp(`--color-metascore-${band}:\\s*([^;]+);`))?.at(1);
 
       expect(token).toMatch(/^#[0-9a-f]{6}$/i);
       expect(ringFillsOf(svg)).toEqual([token?.toLowerCase()]);

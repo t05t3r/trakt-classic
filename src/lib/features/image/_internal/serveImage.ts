@@ -29,8 +29,7 @@ const HIT_CACHE_CONTROL = 'private, max-age=31536000, immutable';
 
 // So an SVG opened on its own runs no script and loads nothing.
 const SVG_HEADERS = {
-  'content-security-policy':
-    "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
 };
 
 // One console.warn per status class per minute, so a Trakt IP block doesn't spam the log.
@@ -44,10 +43,7 @@ function etagFor(path: string): string {
   return `"${path}"`;
 }
 
-function emptyResponse(
-  status: number,
-  headers: Record<string, string>,
-): Response {
+function emptyResponse(status: number, headers: Record<string, string>): Response {
   return new Response(null, { status, headers });
 }
 
@@ -80,9 +76,7 @@ type MissParams = {
 
 type OriginParams = MissParams & { signal: AbortSignal };
 
-function originBase(
-  { path, imageOrigin }: Pick<OriginParams, 'path' | 'imageOrigin'>,
-): string {
+function originBase({ path, imageOrigin }: Pick<OriginParams, 'path' | 'imageOrigin'>): string {
   if (isBrandPath(path)) return BRAND_IMAGE_ORIGIN;
   // Avatars and root art sit at the origin's root, outside the image origin's path.
   if (isMediaRootPath(path)) return new URL(imageOrigin).origin;
@@ -91,9 +85,12 @@ function originBase(
 }
 
 // async, so a malformed imageOrigin rejects into the caller's catch instead of throwing past it.
-async function fetchFromOrigin(
-  { path, imageOrigin, userAgent, signal }: Omit<OriginParams, 'cache'>,
-): Promise<Response> {
+async function fetchFromOrigin({
+  path,
+  imageOrigin,
+  userAgent,
+  signal,
+}: Omit<OriginParams, 'cache'>): Promise<Response> {
   const base = originBase({ path, imageOrigin });
 
   return fetch(`${base}/${path}`, {
@@ -108,15 +105,10 @@ type OriginOutcome =
   | { kind: 'negative'; ttlMs: number }
   | { kind: 'error'; status: 502 | 504 };
 
-type BodyRead =
-  | { kind: 'read'; bytes: Uint8Array }
-  | { kind: 'oversize' }
-  | { kind: 'failed' };
+type BodyRead = { kind: 'read'; bytes: Uint8Array } | { kind: 'oversize' } | { kind: 'failed' };
 
 // Reads the body with a running byte count so an oversize response (chunked, no content-length) is cancelled instead of buffered.
-async function readBoundedBody(
-  body: ReadableStream<Uint8Array> | null,
-): Promise<BodyRead> {
+async function readBoundedBody(body: ReadableStream<Uint8Array> | null): Promise<BodyRead> {
   if (!body) return { kind: 'read', bytes: new Uint8Array(0) };
 
   const reader = body.getReader();
@@ -144,9 +136,13 @@ async function readBoundedBody(
   return { kind: 'read', bytes };
 }
 
-async function storeFromOrigin(
-  { path, cache, imageOrigin, userAgent, signal }: OriginParams,
-): Promise<OriginOutcome> {
+async function storeFromOrigin({
+  path,
+  cache,
+  imageOrigin,
+  userAgent,
+  signal,
+}: OriginParams): Promise<OriginOutcome> {
   const originResponse = await fetchFromOrigin({
     path,
     imageOrigin,
@@ -189,9 +185,9 @@ async function storeFromOrigin(
     return { kind: 'error', status: 502 };
   }
 
-  const body = await readBoundedBody(originResponse.body).catch(
-    (): BodyRead => ({ kind: 'failed' }),
-  );
+  const body = await readBoundedBody(originResponse.body).catch((): BodyRead => ({
+    kind: 'failed',
+  }));
   if (body.kind === 'failed') {
     warnOnce('timeout', `image proxy: body read failed for ${path}`);
     return { kind: 'error', status: 504 };
@@ -213,17 +209,12 @@ async function storeFromOrigin(
 }
 
 // setTimeout, not AbortSignal.timeout: fake timers drive only the former.
-async function storeFromOriginWithinTimeout(
-  params: MissParams,
-): Promise<OriginOutcome> {
+async function storeFromOriginWithinTimeout(params: MissParams): Promise<OriginOutcome> {
   const controller = new AbortController();
   const timer = setTimeout(
     () =>
       controller.abort(
-        new DOMException(
-          'The operation was aborted due to timeout',
-          'TimeoutError',
-        ),
+        new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
       ),
     FETCH_TIMEOUT_MS,
   );
@@ -237,12 +228,9 @@ async function storeFromOriginWithinTimeout(
   }
 }
 
-async function handleMiss(
-  { path, cache, imageOrigin, userAgent }: MissParams,
-): Promise<Response> {
-  const outcome = await cache.coalesce(
-    path,
-    () => storeFromOriginWithinTimeout({ path, cache, imageOrigin, userAgent }),
+async function handleMiss({ path, cache, imageOrigin, userAgent }: MissParams): Promise<Response> {
+  const outcome = await cache.coalesce(path, () =>
+    storeFromOriginWithinTimeout({ path, cache, imageOrigin, userAgent }),
   );
 
   if (outcome.kind === 'negative') return negativeResponse(outcome.ttlMs);
@@ -256,10 +244,14 @@ async function handleMiss(
   return entryResponse(entry, path);
 }
 
-export async function serveImage(
-  { path, session, ifNoneMatch, cache, imageOrigin, userAgent }:
-    ServeImageParams,
-): Promise<Response> {
+export async function serveImage({
+  path,
+  session,
+  ifNoneMatch,
+  cache,
+  imageOrigin,
+  userAgent,
+}: ServeImageParams): Promise<Response> {
   if (!hasAuthSession(session)) {
     return emptyResponse(401, { 'cache-control': 'no-store' });
   }

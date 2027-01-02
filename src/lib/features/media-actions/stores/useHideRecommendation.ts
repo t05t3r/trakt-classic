@@ -11,10 +11,12 @@ import { toTargetKey } from '../toTargetKey.ts';
 
 export type HideTarget = { type: MediaType; id: number; slug: string };
 
-const toHideTask = ({ type, slug }: HideTarget): WriteTask => (params) =>
-  type === 'show'
-    ? hideRecommendedShowRequest({ slug, ...params })
-    : hideRecommendedMovieRequest({ slug, ...params });
+const toHideTask =
+  ({ type, slug }: HideTarget): WriteTask =>
+  (params) =>
+    type === 'show'
+      ? hideRecommendedShowRequest({ slug, ...params })
+      : hideRecommendedMovieRequest({ slug, ...params });
 
 export function useHideRecommendation(): {
   isHidden: Observable<(target: Pick<HideTarget, 'type' | 'id'>) => boolean>;
@@ -23,8 +25,10 @@ export function useHideRecommendation(): {
   const { run } = useOptimisticWrite();
 
   const isHidden = pendingOverrides.valuesOf$('hide').pipe(
-    map((valueOf) => ({ type, id }: Pick<HideTarget, 'type' | 'id'>) =>
-      valueOf(toTargetKey(type, id)) === true
+    map(
+      (valueOf) =>
+        ({ type, id }: Pick<HideTarget, 'type' | 'id'>) =>
+          valueOf(toTargetKey(type, id)) === true,
     ),
   );
 
@@ -33,10 +37,12 @@ export function useHideRecommendation(): {
     if (!hideWindow.tryAccept()) return Promise.resolve(false);
 
     return run({
-      keys: [{
-        action: 'hide',
-        targetKey: toTargetKey(target.type, target.id),
-      }],
+      keys: [
+        {
+          action: 'hide',
+          targetKey: toTargetKey(target.type, target.id),
+        },
+      ],
       value: true,
       task: toHideTask(target),
       invalidation: InvalidateAction.HideRecommended(target.type),

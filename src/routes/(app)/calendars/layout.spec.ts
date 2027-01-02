@@ -12,35 +12,41 @@ describe('load: calendars layout', () => {
     expect(ssr).toBe(false);
   });
 
-  it.each(
+  it.each([
     [
-      [TODAY_ROUTE, {}, {
+      TODAY_ROUTE,
+      {},
+      {
         target: 'my',
         tab: 'shows-movies',
         start: undefined,
-      }],
-      [
-        TODAY_ROUTE,
-        { start: '2026-07-07' },
-        { target: 'my', tab: 'shows-movies', start: '2026-07-07' },
-      ],
-      [
-        MY_ROUTE,
-        { tab: 'shows-movies', start: '2026-07-07' },
-        { target: 'my', tab: 'shows-movies', start: '2026-07-07' },
-      ],
-      [MY_ROUTE, { tab: 'dvd' }, {
+      },
+    ],
+    [
+      TODAY_ROUTE,
+      { start: '2026-07-07' },
+      { target: 'my', tab: 'shows-movies', start: '2026-07-07' },
+    ],
+    [
+      MY_ROUTE,
+      { tab: 'shows-movies', start: '2026-07-07' },
+      { target: 'my', tab: 'shows-movies', start: '2026-07-07' },
+    ],
+    [
+      MY_ROUTE,
+      { tab: 'dvd' },
+      {
         target: 'my',
         tab: 'dvd',
         start: undefined,
-      }],
-      [
-        ALL_ROUTE,
-        { tab: 'premieres', start: '2026-07-07' },
-        { target: 'all', tab: 'premieres', start: '2026-07-07' },
-      ],
-    ] as const,
-  )('should read %s with %j as the week %j', async (routeId, params, week) => {
+      },
+    ],
+    [
+      ALL_ROUTE,
+      { tab: 'premieres', start: '2026-07-07' },
+      { target: 'all', tab: 'premieres', start: '2026-07-07' },
+    ],
+  ] as const)('should read %s with %j as the week %j', async (routeId, params, week) => {
     const { event } = mockLoadEvent({ load, params, routeId });
 
     expect(await load(event)).toEqual({ week });

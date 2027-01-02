@@ -22,18 +22,12 @@ export class I18nGenerator {
   /**
    * Generate resources for specified platforms
    */
-  async generatePlatforms(
-    platforms: Platform[],
-    outputDir: string,
-  ): Promise<GenerationResult[]> {
+  async generatePlatforms(platforms: Platform[], outputDir: string): Promise<GenerationResult[]> {
     const results: GenerationResult[] = [];
 
     for (const platform of platforms) {
       const generator = GeneratorFactory.create(platform);
-      const platformResults = await generator.generate(
-        this._metaMessages,
-        outputDir,
-      );
+      const platformResults = await generator.generate(this._metaMessages, outputDir);
       results.push(...platformResults);
     }
 
@@ -44,9 +38,7 @@ export class I18nGenerator {
    * Generate resources for all enabled platforms
    */
   generateAll(outputDir: string): Promise<GenerationResult[]> {
-    const enabledPlatforms = GeneratorFactory.getEnabledPlatforms(
-      firstItem(this._metaMessages),
-    );
+    const enabledPlatforms = GeneratorFactory.getEnabledPlatforms(firstItem(this._metaMessages));
     return this.generatePlatforms(enabledPlatforms, outputDir);
   }
 }

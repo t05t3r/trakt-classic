@@ -28,12 +28,14 @@
   {/if}
   <span class="word-chip-text">
     <MessageWithBold
-      message={isEnough
-      ? m.text_comment_words_enough({ count: toGroupedNumber(count) })
-      : m.text_comment_words_short({
-        count: `${count}`,
-        minimum: `${COMMENT_MIN_WORDS}`,
-      })}
+      message={
+        isEnough
+          ? m.text_comment_words_enough({ count: toGroupedNumber(count) })
+          : m.text_comment_words_short({
+              count: `${count}`,
+              minimum: `${COMMENT_MIN_WORDS}`,
+            })
+      }
     />
   </span>
 </span>

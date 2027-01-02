@@ -4,7 +4,6 @@ import { removeWatchedRequest } from './removeWatchedRequest.ts';
 
 describeWriteRequest({
   name: 'removeWatchedRequest',
-  request: (options) =>
-    removeWatchedRequest({ body: MOVIE_IDS_BODY, ...options }),
+  request: (options) => removeWatchedRequest({ body: MOVIE_IDS_BODY, ...options }),
   status: 200,
 });

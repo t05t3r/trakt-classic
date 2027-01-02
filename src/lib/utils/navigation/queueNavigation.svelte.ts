@@ -31,11 +31,13 @@ function afterNavigation(): Promise<void> {
       $effect.pre(() => {
         const shown = navigating.complete;
         // A cancelled navigation still shown leaves nothing to wait for.
-        void Promise.resolve(shown).catch(NOOP_FN).then(() => {
-          if (navigating.complete !== shown) return;
-          stop();
-          resolve();
-        });
+        void Promise.resolve(shown)
+          .catch(NOOP_FN)
+          .then(() => {
+            if (navigating.complete !== shown) return;
+            stop();
+            resolve();
+          });
       });
     });
   });
@@ -44,7 +46,9 @@ function afterNavigation(): Promise<void> {
 // Each step reads the URL the step before it leaves, which lands before its goto resolves.
 export function queueNavigation(step: NavigationStep): Promise<void> {
   // Callers fire and forget, so a failed step settles quietly.
-  lastStep = lastStep.then(afterNavigation).then(() => runStep(step))
+  lastStep = lastStep
+    .then(afterNavigation)
+    .then(() => runStep(step))
     .catch(NOOP_FN);
   return lastStep;
 }

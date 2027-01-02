@@ -32,26 +32,19 @@ const ENTRIES = [
 const judgeOf = (mode: EyeMode | null) =>
   ({
     kind: 'ready',
-    data: ({ card }: TargetCard) =>
-      card.target.id === UNMATCHED_MOVIE ? null : mode,
+    data: ({ card }: TargetCard) => (card.target.id === UNMATCHED_MOVIE ? null : mode),
   }) as const;
 
 function readyEntries(
   entries: ReadonlyArray<CalendarEntry>,
-): SectionStatus<
-  ReadonlyArray<{ item: CalendarEntry; card: CalendarCardData }>
-> {
+): SectionStatus<ReadonlyArray<{ item: CalendarEntry; card: CalendarCardData }>> {
   return {
     kind: 'ready',
     data: entries.map(toCalendarLine),
   };
 }
 
-function linesOf(
-  status: SectionStatus<
-    ReadonlyArray<{ item: CalendarEntry; isFaded: boolean }>
-  >,
-) {
+function linesOf(status: SectionStatus<ReadonlyArray<{ item: CalendarEntry; isFaded: boolean }>>) {
   if (status.kind !== 'ready') return status.kind;
 
   return status.data.map(({ item, isFaded }) => ({
@@ -135,18 +128,15 @@ describe('toWatchedCards', () => {
   it.each([
     { name: 'that holds nothing', status: readyEntries([]) },
     { name: 'already read as empty', status: EMPTY_STATUS },
-  ])(
-    'should read a list $name as empty, with no blame on hide',
-    ({ status }) => {
-      expect(
-        toWatchedCards({
-          status,
-          judge: judgeOf('hide'),
-          dropped: undefined,
-        }),
-      ).toEqual({ status: EMPTY_STATUS, isEmptiedByHide: false });
-    },
-  );
+  ])('should read a list $name as empty, with no blame on hide', ({ status }) => {
+    expect(
+      toWatchedCards({
+        status,
+        judge: judgeOf('hide'),
+        dropped: undefined,
+      }),
+    ).toEqual({ status: EMPTY_STATUS, isEmptiedByHide: false });
+  });
 
   describe('dropped', () => {
     const DROPPED = { shows: new Map([[ShowDevsMappedMock.id, DROPPED_AT]]) };
@@ -167,11 +157,7 @@ describe('toWatchedCards', () => {
     it.each([
       ['a show the user has not dropped', DEVS_CARD, { shows: new Map() }],
       ['any card while the dropped shows are unknown', DEVS_CARD, undefined],
-      [
-        "a card that is not a show, though its id is a dropped show's",
-        DEVS_ID_MOVIE_CARD,
-        DROPPED,
-      ],
+      ["a card that is not a show, though its id is a dropped show's", DEVS_ID_MOVIE_CARD, DROPPED],
     ])('should carry no date key on %s', (_, card, dropped) => {
       const { status } = toWatchedCards({
         status: { kind: 'ready', data: [card] },
@@ -180,8 +166,7 @@ describe('toWatchedCards', () => {
       });
 
       expect(status.kind).toBe('ready');
-      expect(status.kind === 'ready' && status.data.at(0)).not
-        .toHaveProperty('droppedAt');
+      expect(status.kind === 'ready' && status.data.at(0)).not.toHaveProperty('droppedAt');
     });
   });
 });

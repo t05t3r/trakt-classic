@@ -12,14 +12,14 @@ type MediaMetaInput = {
   studios: ReadonlyArray<MediaStudio>;
 };
 
-export function toMediaMetaRows(
-  { media, studios }: MediaMetaInput,
-): ReadonlyArray<StatsRow> {
+export function toMediaMetaRows({ media, studios }: MediaMetaInput): ReadonlyArray<StatsRow> {
   const country = media.country
-    ? [{
-      key: media.country,
-      text: toCountryName(media.country, languageTag()),
-    }]
+    ? [
+        {
+          key: media.country,
+          text: toCountryName(media.country, languageTag()),
+        },
+      ]
     : [];
 
   return [

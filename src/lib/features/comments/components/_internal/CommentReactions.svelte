@@ -20,19 +20,16 @@
   const { comment, row, isLocked = false }: CommentReactionsProps = $props();
 
   // The card is keyed by its comment, so the store made here serves its whole life.
-  const { reaction, reactions, isReadFailed, isUpdating, react } =
-    useCommentReaction({
-      // svelte-ignore state_referenced_locally
-      id: comment.id,
-      counts: fromRune(() => comment.reactions),
-    });
+  const { reaction, reactions, isReadFailed, isUpdating, react } = useCommentReaction({
+    // svelte-ignore state_referenced_locally
+    id: comment.id,
+    counts: fromRune(() => comment.reactions),
+  });
 
   const isPhone = useMedia(WELL_KNOWN_MEDIA_QUERY.mobile);
 
   // After a failed read a press reads the viewer's own again, so it stays open.
-  const isInert = $derived(
-    isLocked || ($reaction === undefined && !$isReadFailed),
-  );
+  const isInert = $derived(isLocked || ($reaction === undefined && !$isReadFailed));
 
   const ranked = $derived(
     toRankedReactions({
@@ -41,9 +38,7 @@
     }),
   );
   const parts = $derived(
-    ranked
-      .filter(({ count }) => count > 0)
-      .slice(0, $isPhone ? PHONE_PARTS : undefined),
+    ranked.filter(({ count }) => count > 0).slice(0, $isPhone ? PHONE_PARTS : undefined),
   );
   const shownKinds = $derived(parts.map(({ type }) => type).join());
 
@@ -80,11 +75,13 @@
           reactButton = element;
         }}
         label={$reaction ? toReactionLabel($reaction) : m.button_text_react()}
-        accessibleName={$reaction
-          ? m.button_label_your_reaction({
-            reaction: toReactionLabel($reaction),
-          })
-          : undefined}
+        accessibleName={
+          $reaction
+            ? m.button_label_your_reaction({
+                reaction: toReactionLabel($reaction),
+              })
+            : undefined
+        }
         look={$reaction ? 'own' : undefined}
         isLabelHiddenOnPhone
         blocked={isInert}

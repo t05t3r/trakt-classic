@@ -10,9 +10,10 @@ type PageStepsParams = {
 };
 
 // The steps to the pages either side, a side with no page keeping its label.
-export function toPageSteps(
-  { pages: { current, total }, hrefOf }: PageStepsParams,
-): PrevNextNavProps {
+export function toPageSteps({
+  pages: { current, total },
+  hrefOf,
+}: PageStepsParams): PrevNextNavProps {
   return {
     prev: {
       href: current > FIRST_PAGE ? hrefOf(current - 1) : null,

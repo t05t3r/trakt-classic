@@ -9,24 +9,16 @@ import type { Session } from './models/Session.ts';
 import type { RefreshResult } from './models/RefreshResult.ts';
 
 type CreateSessionRotatorParams = Readonly<{
-  app: Pick<
-    ReturnType<typeof createOAuthApp>,
-    'clientId' | 'authHost' | 'userAgent'
-  >;
+  app: Pick<ReturnType<typeof createOAuthApp>, 'clientId' | 'authHost' | 'userAgent'>;
   fetch: typeof globalThis.fetch;
 }>;
 
 const OAuthErrorResponseSchema = z.object({ error: z.string() });
 const SETTLED_SESSION_TTL = time.minutes(1);
 
-export function createSessionRotator(
-  { app, fetch }: CreateSessionRotatorParams,
-) {
+export function createSessionRotator({ app, fetch }: CreateSessionRotatorParams) {
   const activeRefreshes = new Map<string, Promise<RefreshResult>>();
-  const settledSessions = new Map<
-    string,
-    { expiresAt: number; result: RefreshResult }
-  >();
+  const settledSessions = new Map<string, { expiresAt: number; result: RefreshResult }>();
 
   async function requestRefresh(session: Session): Promise<RefreshResult> {
     try {
@@ -42,9 +34,7 @@ export function createSessionRotator(
       });
 
       if (response.status === 400) {
-        const body = OAuthErrorResponseSchema.safeParse(
-          await response.json().catch(() => null),
-        );
+        const body = OAuthErrorResponseSchema.safeParse(await response.json().catch(() => null));
         return body.success && body.data.error === 'invalid_grant'
           ? { kind: 'invalid-grant' }
           : { kind: 'unavailable' };
@@ -57,9 +47,7 @@ export function createSessionRotator(
 
       return {
         kind: 'success',
-        session: mapToSession(
-          OAuthTokenResponseSchema.parse(await response.json()),
-        ),
+        session: mapToSession(OAuthTokenResponseSchema.parse(await response.json())),
       };
     } catch {
       return { kind: 'unavailable' };

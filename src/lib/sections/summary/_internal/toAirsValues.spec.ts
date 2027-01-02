@@ -62,8 +62,7 @@ describe('toAirsValues', () => {
   );
 
   it('should skip the slot without airs', () => {
-    expect(toAirsValues({ ...ShowSiloMappedMock, airs: undefined }))
-      .toEqual([]);
+    expect(toAirsValues({ ...ShowSiloMappedMock, airs: undefined })).toEqual([]);
   });
 
   it('should skip the slot without a network', () => {

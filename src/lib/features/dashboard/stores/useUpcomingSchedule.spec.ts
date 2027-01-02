@@ -58,10 +58,7 @@ describe('store: useUpcomingSchedule', () => {
   });
 
   it('should ask for the day-grouped rows', async () => {
-    const searches = recordSearches(
-      CALENDAR_URLS['shows-movies'],
-      CalendarMediaResponseMock,
-    );
+    const searches = recordSearches(CALENDAR_URLS['shows-movies'], CalendarMediaResponseMock);
 
     await readSchedule();
 
@@ -84,10 +81,7 @@ describe('store: useUpcomingSchedule', () => {
   });
 
   it("should read no date before today or past the window's last day", async () => {
-    serveCalendarRows([
-      ...CalendarMediaResponseMock,
-      ...RELEASES_AROUND_THE_WINDOW,
-    ]);
+    serveCalendarRows([...CalendarMediaResponseMock, ...RELEASES_AROUND_THE_WINDOW]);
 
     const status = await readSchedule();
 

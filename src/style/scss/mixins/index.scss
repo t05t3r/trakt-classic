@@ -40,8 +40,7 @@
 }
 
 @mixin for-tablet-sm {
-  @media (min-width: $breakpoint-tablet-sm-min)
-    and (max-width: $breakpoint-tablet-sm-max) {
+  @media (min-width: $breakpoint-tablet-sm-min) and (max-width: $breakpoint-tablet-sm-max) {
     @content;
   }
 }
@@ -59,8 +58,7 @@
 }
 
 @mixin for-tablet-lg {
-  @media (min-width: $breakpoint-tablet-lg-min)
-    and (max-width: $breakpoint-tablet-lg-max) {
+  @media (min-width: $breakpoint-tablet-lg-min) and (max-width: $breakpoint-tablet-lg-max) {
     @content;
   }
 }
@@ -143,8 +141,7 @@
 @mixin quote-style {
   margin-inline: var(--ni-0);
   padding-inline-start: var(--ni-10);
-  border-inline-start: var(--border-thickness-xs) solid
-    var(--color-border-strong);
+  border-inline-start: var(--border-thickness-xs) solid var(--color-border-strong);
 }
 
 // The space between the blocks of a text of Markdown, none after the last.
@@ -192,9 +189,7 @@ $_episode-type-colors: (
   inset-block-end: var(--art-caption-inset-block);
   inset-inline-start: var(--art-caption-inset-inline);
   // The same gutter at the end as at the start: a cap, not an inset, so the box stays as narrow as its text.
-  max-inline-size: calc(
-    100% - var(--art-caption-inset-inline) - var(--art-caption-inset-inline)
-  );
+  max-inline-size: calc(100% - var(--art-caption-inset-inline) - var(--art-caption-inset-inline));
 }
 
 // A filled label's box, as high as its one line, which ends in an ellipsis where its room does.
@@ -410,10 +405,7 @@ $_episode-type-colors: (
 }
 
 // Where a box starts when centred in its room: as a margin, a larger box hangs past that room.
-@function centred-offset(
-  $room: var(--icon-size-button),
-  $box: var(--icon-button-size)
-) {
+@function centred-offset($room: var(--icon-size-button), $box: var(--icon-button-size)) {
   @return calc(($room - $box) / 2);
 }
 
@@ -430,10 +422,7 @@ $_episode-type-colors: (
 }
 
 // The same box where it hangs past its room, all a row lays out: its glyph, unless the caller says otherwise.
-@mixin hanging-icon-control(
-  $room: var(--icon-size-button),
-  $box: var(--icon-button-size)
-) {
+@mixin hanging-icon-control($room: var(--icon-size-button), $box: var(--icon-button-size)) {
   @include icon-control($box);
 
   margin: centred-offset($room, $box);
@@ -678,8 +667,7 @@ $_episode-type-colors: (
   @if $side {
     margin-#{$side}: var(--focus-ring-room-negative);
     padding-#{$side}: var(--focus-ring-room);
-  }
-  @else {
+  } @else {
     margin: var(--focus-ring-room-negative);
     padding: var(--focus-ring-room);
   }
@@ -750,8 +738,7 @@ $_episode-type-colors: (
   @if $divider {
     @include for-mobile {
       #{$cell}:nth-child(even) {
-        --poster-card-divider: var(--border-thickness-xxs) solid
-          var(--color-border-subtle);
+        --poster-card-divider: var(--border-thickness-xxs) solid var(--color-border-subtle);
         --poster-card-divider-offset: var(--ni-neg-1);
       }
     }

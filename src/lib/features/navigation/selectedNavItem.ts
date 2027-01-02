@@ -25,14 +25,15 @@ const asSignedInUser = (pathname: string, slug: string | undefined) => {
 
 // An error render keeps the requested URL, so a 404 under a family must not
 // select that family's link.
-export function selectedNavItem<K extends string>(
-  { pathname, hasError, items, slug }: SelectedNavItemParams<K>,
-): K | undefined {
+export function selectedNavItem<K extends string>({
+  pathname,
+  hasError,
+  items,
+  slug,
+}: SelectedNavItemParams<K>): K | undefined {
   if (hasError) return undefined;
 
   const path = asSignedInUser(pathname, slug);
 
-  return items.find((item) =>
-    [item.match].flat().some((match) => isInFamily(path, match))
-  )?.key;
+  return items.find((item) => [item.match].flat().some((match) => isInFamily(path, match)))?.key;
 }

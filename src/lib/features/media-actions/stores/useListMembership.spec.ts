@@ -42,17 +42,13 @@ import { renderStore } from '#test/beds/store/renderStore.ts';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import {
-  type ListMembershipStoreProps,
-  useListMembership,
-} from './useListMembership.ts';
+import { type ListMembershipStoreProps, useListMembership } from './useListMembership.ts';
 import { usePersonalLists } from './usePersonalLists.ts';
 import { toRequestLabel } from '#mocks/toRequestLabel.ts';
 
 const OTHER_LIST = toPersonalListRef(SIGNED_IN_ALIAS, 6789);
 const ITEMS_URL = listItemsUrl(OWN_LIST_BY_ID.slug);
-const ITEMS_PATH =
-  `/users/me/lists/${OWN_LIST_BY_ID.slug}/items/movie,show,season,episode`;
+const ITEMS_PATH = `/users/me/lists/${OWN_LIST_BY_ID.slug}/items/movie,show,season,episode`;
 
 // A bound surface keeps the snapshot query active, so a write refetches it.
 async function renderBound(props: ListMembershipStoreProps) {
@@ -98,11 +94,13 @@ describe('store: useListMembership', () => {
   it('should read a listed season by its own id, not its show', async () => {
     servePaged({
       url: `${ITEMS_URL}*`,
-      body: [{
-        type: 'season',
-        season: { number: 1, ids: { trakt: SILO_SEASON.id } },
-        show: { title: 'Silo', ids: { trakt: SILO.id } },
-      }],
+      body: [
+        {
+          type: 'season',
+          season: { number: 1, ids: { trakt: SILO_SEASON.id } },
+          show: { title: 'Silo', ids: { trakt: SILO.id } },
+        },
+      ],
     });
     const season = await renderBound({ list: OWN_LIST_BY_ID, ...SILO_SEASON });
     const show = await renderBound({ list: OWN_LIST_BY_ID, ...SILO });
@@ -116,9 +114,7 @@ describe('store: useListMembership', () => {
       http.get(`${ITEMS_URL}*`, ({ request }) => {
         const page = new URL(request.url).searchParams.get('page') ?? '1';
         return pagedResponse({
-          body: page === '1'
-            ? [movieListItem(MATRIX.id)]
-            : [showListItem(SILO.id)],
+          body: page === '1' ? [movieListItem(MATRIX.id)] : [showListItem(SILO.id)],
           page: Number(page),
           pageCount: 2,
         });
@@ -160,15 +156,8 @@ describe('store: useListMembership', () => {
 
     const requests = await captureRequests(() => add());
 
-    expect(inFlight).toEqual([
-      showIdsBody(SILO.id),
-      true,
-      true,
-    ]);
-    expect(requests).toEqual([
-      toRequestLabel('POST', ITEMS_URL),
-      `GET ${ITEMS_PATH}`,
-    ]);
+    expect(inFlight).toEqual([showIdsBody(SILO.id), true, true]);
+    expect(requests).toEqual([toRequestLabel('POST', ITEMS_URL), `GET ${ITEMS_PATH}`]);
     expect(await firstValueFrom(isUpdating)).toBe(false);
     expect(await firstValueFrom(isListed)).toBe(true);
   });
@@ -257,11 +246,8 @@ describe('store: useListMembership', () => {
 
   it('should end with the written lists when a lists refetch is in flight', async () => {
     const posted = { done: false };
-    const refetch = holdResponse((body: JsonBodyType) =>
-      pagedResponse({ body })
-    );
-    const { first, personalLists, invalidate, waitForQueriesIdle } =
-      await renderBoundPair();
+    const refetch = holdResponse((body: JsonBodyType) => pagedResponse({ body }));
+    const { first, personalLists, invalidate, waitForQueriesIdle } = await renderBoundPair();
     server.use(
       http.get(LISTS_EXACT_URL, () => {
         const body = [{ ...LIST_RESPONSE, item_count: posted.done ? 2 : 1 }];
@@ -296,14 +282,8 @@ describe('store: useListMembership', () => {
 
     const requests = await captureRequests(() => remove());
 
-    expect(inFlight).toEqual([
-      { movies: [{ ids: { trakt: MATRIX.id } }] },
-      false,
-    ]);
-    expect(requests).toEqual([
-      toRequestLabel('POST', `${ITEMS_URL}/remove`),
-      `GET ${ITEMS_PATH}`,
-    ]);
+    expect(inFlight).toEqual([{ movies: [{ ids: { trakt: MATRIX.id } }] }, false]);
+    expect(requests).toEqual([toRequestLabel('POST', `${ITEMS_URL}/remove`), `GET ${ITEMS_PATH}`]);
   });
 
   it('should add a season with a season body', async () => {
@@ -316,12 +296,7 @@ describe('store: useListMembership', () => {
   });
 
   it('should roll back and show the error toast when the request fails', async () => {
-    server.use(
-      http.post(
-        `${ITEMS_URL}/remove`,
-        () => new HttpResponse(null, { status: 500 }),
-      ),
-    );
+    server.use(http.post(`${ITEMS_URL}/remove`, () => new HttpResponse(null, { status: 500 })));
     const { remove, isListed, isUpdating } = await renderBound({
       list: OWN_LIST_BY_ID,
       ...MATRIX,
@@ -341,7 +316,7 @@ describe('store: useListMembership', () => {
         url: `${ITEMS_URL}*`,
       });
       const { isListed } = await renderStore(() =>
-        useListMembership({ list: OWN_LIST_BY_ID, ...MATRIX })
+        useListMembership({ list: OWN_LIST_BY_ID, ...MATRIX }),
       );
 
       expect(await firstValueFrom(isListed)).toBeUndefined();
@@ -356,9 +331,7 @@ describe('store: useListMembership', () => {
       onTestFinished(() => bound.unsubscribe());
       await readKnown(matrix.isListed);
       const states = collectDistinctStates(matrix.isListed);
-      const secondPage = holdResponse(() =>
-        pagedResponse({ body: [], page: 2, pageCount: 2 })
-      );
+      const secondPage = holdResponse(() => pagedResponse({ body: [], page: 2, pageCount: 2 }));
       serveTwoPages({
         url: `${ITEMS_URL}*`,
         first: [movieListItem(MATRIX.id)],
@@ -395,14 +368,17 @@ describe('store: useListMembership', () => {
 
   describe('status', () => {
     it("should read the list's items once for the flag and the status", async () => {
-      const requests = await captureRequests(async () => {
-        const { isListed, status } = await renderBound({
-          list: OWN_LIST_BY_ID,
-          ...MATRIX,
-        });
-        await nextOf(status, 'ready');
-        expect(await firstValueFrom(isListed)).toBe(true);
-      }, { pathIncludes: '/items/' });
+      const requests = await captureRequests(
+        async () => {
+          const { isListed, status } = await renderBound({
+            list: OWN_LIST_BY_ID,
+            ...MATRIX,
+          });
+          await nextOf(status, 'ready');
+          expect(await firstValueFrom(isListed)).toBe(true);
+        },
+        { pathIncludes: '/items/' },
+      );
 
       expect(requests).toEqual([`GET ${ITEMS_PATH}`]);
     });
@@ -426,12 +402,10 @@ describe('store: useListMembership', () => {
   });
 
   describe("another user's List", () => {
-    it.each(
-      [
-        { action: 'add', path: 'items' },
-        { action: 'remove', path: 'items/remove' },
-      ] as const,
-    )(
+    it.each([
+      { action: 'add', path: 'items' },
+      { action: 'remove', path: 'items/remove' },
+    ] as const)(
       "should $action under the List's owner and id, then read that same List's items again",
       async ({ action, path }) => {
         const store = await renderBound({ list: SHARED_LIST_BY_ID, ...SILO });
@@ -484,13 +458,15 @@ describe('store: useListMembership', () => {
         );
         const { membership, pageItems } = await renderStore(() => ({
           membership: useListMembership({ list, ...SILO }),
-          pageItems: useInfiniteQuery(listItemsQuery({
-            list: page,
-            type: 'shows',
-            sortBy: 'rank',
-            sortHow: 'asc',
-            page: FIRST_PAGE,
-          })),
+          pageItems: useInfiniteQuery(
+            listItemsQuery({
+              list: page,
+              type: 'shows',
+              sortBy: 'rank',
+              sortHow: 'asc',
+              page: FIRST_PAGE,
+            }),
+          ),
         }));
         const listedStates = collectDistinctStates(membership.isListed);
         const updatingStates = collectDistinctStates(membership.isUpdating);
@@ -504,11 +480,13 @@ describe('store: useListMembership', () => {
 
         expect(listedStates).toEqual([undefined, false, true]);
         expect(updatingStates).toEqual([false, true, false]);
-        expect(requests.toSorted()).toEqual([
-          `${toRequestLabel('GET', url)}/movie,show,season,episode`,
-          toRequestLabel('GET', pageUrl),
-          toRequestLabel('POST', url),
-        ].toSorted());
+        expect(requests.toSorted()).toEqual(
+          [
+            `${toRequestLabel('GET', url)}/movie,show,season,episode`,
+            toRequestLabel('GET', pageUrl),
+            toRequestLabel('POST', url),
+          ].toSorted(),
+        );
       },
     );
   });

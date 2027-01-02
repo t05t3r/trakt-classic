@@ -4,20 +4,11 @@ import type {
   NeverEmptyStatus,
   SectionStatus,
 } from '#lib/components/feedback/SectionStatus.ts';
-import {
-  type UserDropped,
-  useUser,
-} from '#lib/features/auth/stores/useUser.ts';
+import { type UserDropped, useUser } from '#lib/features/auth/stores/useUser.ts';
 import type { EyedRows } from '#lib/features/filters/applyEye.ts';
 import type { EyeStates } from '#lib/features/filters/EYE_STATES.ts';
-import {
-  type EyeJudge,
-  useEyeJudge,
-} from '#lib/features/filters/stores/useEyeJudge.ts';
-import {
-  toWatchedCards,
-  type WatchedCard,
-} from '#lib/features/filters/toWatchedCards.ts';
+import { type EyeJudge, useEyeJudge } from '#lib/features/filters/stores/useEyeJudge.ts';
+import { toWatchedCards, type WatchedCard } from '#lib/features/filters/toWatchedCards.ts';
 import type { MediaCard } from '#lib/features/media-card/toMediaCard.ts';
 import type { InfiniteQuery } from '#lib/features/query/models/InfiniteQuery.ts';
 import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
@@ -41,13 +32,10 @@ export type PagedCard = Pick<MediaCard, 'target'>;
 
 export type CardedEntry<E, C> = Readonly<{ entry: E; card: C }>;
 
-export type PagedRow<E, C extends PagedCard> = Readonly<
-  WatchedCard<CardedEntry<E, C>>
->;
+export type PagedRow<E, C extends PagedCard> = Readonly<WatchedCard<CardedEntry<E, C>>>;
 
-export type PagedReading<E, C extends PagedCard> =
-  & EyedRows<PagedRow<E, C>>
-  & Readonly<{
+export type PagedReading<E, C extends PagedCard> = EyedRows<PagedRow<E, C>> &
+  Readonly<{
     pages: Readonly<{ current: number; total: number | undefined }>;
     itemCount: number | undefined;
     cover: ImageUrl | undefined;
@@ -79,9 +67,8 @@ type PageCounts = Readonly<{
   error?: FailedStatus;
 }>;
 
-type PageResult<E> = ReturnType<
-  typeof useInfiniteQuery<E, Error>
-> extends Observable<infer R> ? R : never;
+type PageResult<E> =
+  ReturnType<typeof useInfiniteQuery<E, Error>> extends Observable<infer R> ? R : never;
 
 type PageRead<E, C> = Readonly<{
   result: PageResult<E>;
@@ -114,10 +101,7 @@ function countsOfCount(count: number, pageSize: number): PageCounts {
   };
 }
 
-function countsOfStatus(
-  status: SectionStatus<number>,
-  pageSize: number,
-): PageCounts {
+function countsOfStatus(status: SectionStatus<number>, pageSize: number): PageCounts {
   switch (status.kind) {
     case 'loading':
       return { ...NO_COUNTS, isPending: true };
@@ -130,13 +114,17 @@ function countsOfStatus(
   }
 }
 
-type PageReadParams<E, C extends PagedCard> =
-  & Pick<UsePagedItemsParams<E, unknown, C>, 'toCard' | 'toCover'>
-  & { result: PageResult<E>; counts: PageCounts };
+type PageReadParams<E, C extends PagedCard> = Pick<
+  UsePagedItemsParams<E, unknown, C>,
+  'toCard' | 'toCover'
+> & { result: PageResult<E>; counts: PageCounts };
 
-function toPageRead<E, C extends PagedCard>(
-  { result, counts, toCard, toCover }: PageReadParams<E, C>,
-): PageRead<E, C> {
+function toPageRead<E, C extends PagedCard>({
+  result,
+  counts,
+  toCard,
+  toCover,
+}: PageReadParams<E, C>): PageRead<E, C> {
   const page = firstPageOf(result);
   const entries = page?.entries;
 
@@ -154,24 +142,22 @@ function firstPageOf<E>(result: PageResult<E>) {
   return result.data?.pages.at(0);
 }
 
-type WithCountsParams<E> =
-  & Pick<UsePagedItemsParams<E, unknown, PagedCard>, 'countRead' | 'pageSize'>
-  & { read: Observable<PageResult<E>> };
+type WithCountsParams<E> = Pick<
+  UsePagedItemsParams<E, unknown, PagedCard>,
+  'countRead' | 'pageSize'
+> & { read: Observable<PageResult<E>> };
 
 // A page's own counts come in its emission, so no reading pairs a page with stale counts.
-function withCounts<E>(
-  { read, countRead, pageSize }: WithCountsParams<E>,
-): Observable<[PageResult<E>, PageCounts]> {
+function withCounts<E>({
+  read,
+  countRead,
+  pageSize,
+}: WithCountsParams<E>): Observable<[PageResult<E>, PageCounts]> {
   if (countRead === undefined) {
-    return read.pipe(
-      map((result) => [result, countsOfMeta(firstPageOf(result)?.page)]),
-    );
+    return read.pipe(map((result) => [result, countsOfMeta(firstPageOf(result)?.page)]));
   }
 
-  return combineLatest([
-    read,
-    countRead.pipe(map((status) => countsOfStatus(status, pageSize))),
-  ]);
+  return combineLatest([read, countRead.pipe(map((status) => countsOfStatus(status, pageSize)))]);
 }
 
 type ReadingParams<E, C extends PagedCard> = {
@@ -181,11 +167,12 @@ type ReadingParams<E, C extends PagedCard> = {
   dropped: UserDropped | undefined;
 };
 
-function toEyedRows<E, C extends PagedCard>(
-  { page: { result, carded, counts }, current, ...eye }: ReadingParams<E, C>,
-): EyedRows<PagedRow<E, C>> {
-  const isEmptyLaterPage = current > FIRST_PAGE && carded !== undefined &&
-    isEmpty(carded);
+function toEyedRows<E, C extends PagedCard>({
+  page: { result, carded, counts },
+  current,
+  ...eye
+}: ReadingParams<E, C>): EyedRows<PagedRow<E, C>> {
+  const isEmptyLaterPage = current > FIRST_PAGE && carded !== undefined && isEmpty(carded);
 
   // Until the count read lands, a later page that came back empty may lie past the last.
   if (counts.isPending && isEmptyLaterPage) {
@@ -198,10 +185,11 @@ function toEyedRows<E, C extends PagedCard>(
   return toWatchedCards({ status: failed ?? status, ...eye });
 }
 
-function toReading<E, C extends PagedCard>(
-  params: ReadingParams<E, C>,
-): PagedReading<E, C> {
-  const { page: { entries, meta, counts, cover }, current } = params;
+function toReading<E, C extends PagedCard>(params: ReadingParams<E, C>): PagedReading<E, C> {
+  const {
+    page: { entries, meta, counts, cover },
+    current,
+  } = params;
 
   return {
     ...toEyedRows(params),
@@ -213,19 +201,17 @@ function toReading<E, C extends PagedCard>(
   };
 }
 
-export function usePagedItems<E, P, C extends PagedCard>(
-  {
-    query,
-    params,
-    page,
-    pageSize,
-    countRead,
-    toCard,
-    toCover,
-    states = of({}),
-    replacePage,
-  }: UsePagedItemsParams<E, P, C>,
-): Observable<PagedReading<E, C>> {
+export function usePagedItems<E, P, C extends PagedCard>({
+  query,
+  params,
+  page,
+  pageSize,
+  countRead,
+  toCard,
+  toCover,
+  states = of({}),
+  replacePage,
+}: UsePagedItemsParams<E, P, C>): Observable<PagedReading<E, C>> {
   const read = useInfiniteQuery(query({ ...params, page }));
   const counted = withCounts({ read, countRead, pageSize });
   const pageRead = counted.pipe(
@@ -238,7 +224,7 @@ export function usePagedItems<E, P, C extends PagedCard>(
     useUser().dropped,
   ]).pipe(
     map(([$page, { judge }, $dropped]) =>
-      toReading({ page: $page, current: page, judge, dropped: $dropped })
+      toReading({ page: $page, current: page, judge, dropped: $dropped }),
     ),
   );
 

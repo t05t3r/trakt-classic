@@ -26,9 +26,12 @@ type DefineRelatedQueryProps<TRow, TEntry> = {
   entrySchema: ZodType<TEntry>;
 };
 
-export function defineRelatedQuery<TRow, TEntry>(
-  { key, route, mapEntry, entrySchema }: DefineRelatedQueryProps<TRow, TEntry>,
-) {
+export function defineRelatedQuery<TRow, TEntry>({
+  key,
+  route,
+  mapEntry,
+  entrySchema,
+}: DefineRelatedQueryProps<TRow, TEntry>) {
   return defineQuery({
     key,
     invalidations: [],

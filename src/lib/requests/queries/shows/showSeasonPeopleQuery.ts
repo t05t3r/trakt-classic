@@ -10,9 +10,8 @@ type ShowSeasonPeopleParams = {
   season: number;
 } & ApiParams;
 
-const showSeasonPeopleRequest = (
-  { fetch, slug, season }: ShowSeasonPeopleParams,
-) => fetchPeopleWithGuestStars({ fetch, slug, season });
+const showSeasonPeopleRequest = ({ fetch, slug, season }: ShowSeasonPeopleParams) =>
+  fetchPeopleWithGuestStars({ fetch, slug, season });
 
 export const showSeasonPeopleQuery = defineQuery({
   key: 'showSeasonPeople',

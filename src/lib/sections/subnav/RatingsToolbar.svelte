@@ -33,12 +33,7 @@
 
 <SubnavToolbar {host} figures={itemCount}>
   {#snippet start()}
-    <TypeMenu
-      value={$type}
-      allValue="all"
-      choices={TYPE_CHOICES}
-      onChange={params.setType}
-    />
+    <TypeMenu value={$type} allValue="all" choices={TYPE_CHOICES} onChange={params.setType} />
   {/snippet}
   {#snippet stats(count)}
     {#if count !== null}
@@ -62,4 +57,3 @@
     <WatchedFilterMenu states={$states} onChange={params.setStates} />
   {/snippet}
 </SubnavToolbar>
-

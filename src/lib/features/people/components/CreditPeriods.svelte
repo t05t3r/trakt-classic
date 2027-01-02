@@ -33,17 +33,13 @@
     return period.watched === undefined
       ? m.label_person_period(parts)
       : m.label_person_period_watched({
-        ...parts,
-        watched: String(period.watched),
-      });
+          ...parts,
+          watched: String(period.watched),
+        });
   };
 </script>
 
-<ul
-  class="trakt-credit-periods"
-  role="list"
-  aria-label={m.label_person_periods()}
->
+<ul class="trakt-credit-periods" role="list" aria-label={m.label_person_periods()}>
   {#each periods as period (period.start)}
     {const value = $derived(toPeriodValue(period.start))}
     {const isSelected = $derived(value === selected)}
@@ -58,13 +54,15 @@
         {@attach hint(() =>
           hasHints && period.hint
             ? { content: m.tooltip_text_person_best_known_for({ role: period.hint }) }
-            : undefined
+            : undefined,
         )}
       >
         <span class="period-label">{toLabel(period)}</span>
         <span
           class="period-track"
-          style="--period-share: {toShare(period.count)}; --period-watched-share: {toShare(period.watched ?? 0)}"
+          style="--period-share: {toShare(period.count)}; --period-watched-share: {toShare(
+            period.watched ?? 0,
+          )}"
         ></span>
         <span class="period-count">{period.count}</span>
       </button>

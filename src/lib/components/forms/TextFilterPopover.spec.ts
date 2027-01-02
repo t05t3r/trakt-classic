@@ -65,9 +65,7 @@ describe('component: TextFilterPopover', () => {
 
       await userEvent.hover(trigger());
 
-      await waitFor(() =>
-        expect(trigger()).toHaveAccessibleDescription(tooltip)
-      );
+      await waitFor(() => expect(trigger()).toHaveAccessibleDescription(tooltip));
     });
   });
 
@@ -110,34 +108,28 @@ describe('component: TextFilterPopover', () => {
     it.each([
       { by: 'Apply', apply: () => userEvent.click(button('Apply')) },
       { by: 'Enter', apply: () => userEvent.keyboard('{Enter}') },
-    ])(
-      'should give the trimmed term by $by, close and focus the trigger',
-      async ({ apply }) => {
-        const { onApply } = renderFilter();
-        await openFilter();
+    ])('should give the trimmed term by $by, close and focus the trigger', async ({ apply }) => {
+      const { onApply } = renderFilter();
+      await openFilter();
 
-        await userEvent.type(field(), ' jackson lamb ');
-        await apply();
+      await userEvent.type(field(), ' jackson lamb ');
+      await apply();
 
-        expect(onApply).toHaveBeenCalledExactlyOnceWith('jackson lamb');
-        await expectClosedOn(dialog, trigger);
-      },
-    );
+      expect(onApply).toHaveBeenCalledExactlyOnceWith('jackson lamb');
+      await expectClosedOn(dialog, trigger);
+    });
 
-    it.each(['', '   '])(
-      'should give no term when the field holds "%s"',
-      async (text) => {
-        const { onApply } = renderFilter('lamb');
-        await openFilter();
+    it.each(['', '   '])('should give no term when the field holds "%s"', async (text) => {
+      const { onApply } = renderFilter('lamb');
+      await openFilter();
 
-        await userEvent.clear(field());
-        if (text) await userEvent.type(field(), text);
-        await userEvent.click(button('Apply'));
+      await userEvent.clear(field());
+      if (text) await userEvent.type(field(), text);
+      await userEvent.click(button('Apply'));
 
-        expect(onApply).toHaveBeenCalledExactlyOnceWith('');
-        await expectClosedOn(dialog, trigger);
-      },
-    );
+      expect(onApply).toHaveBeenCalledExactlyOnceWith('');
+      await expectClosedOn(dialog, trigger);
+    });
   });
 
   describe('Clear', () => {
@@ -170,17 +162,14 @@ describe('component: TextFilterPopover', () => {
   it.each([
     { by: 'Escape', close: () => userEvent.keyboard('{Escape}') },
     { by: 'a press outside', close: () => closeFromOutside(dialog) },
-  ])(
-    'should keep the term that is on when $by closes it',
-    async ({ close }) => {
-      const { onApply } = renderFilter('lamb');
-      await openFilter();
+  ])('should keep the term that is on when $by closes it', async ({ close }) => {
+    const { onApply } = renderFilter('lamb');
+    await openFilter();
 
-      await userEvent.type(field(), 'ert');
-      await close();
+    await userEvent.type(field(), 'ert');
+    await close();
 
-      await expectClosedOn(dialog, trigger);
-      expect(onApply).not.toHaveBeenCalled();
-    },
-  );
+    await expectClosedOn(dialog, trigger);
+    expect(onApply).not.toHaveBeenCalled();
+  });
 });

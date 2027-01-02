@@ -22,13 +22,9 @@ describe('overlapsTarget', () => {
     { target: 'show:5', pending: 'show:9', overlaps: true },
     { target: 'show:5', pending: 'play:6', overlaps: true },
     { target: 'show:5', pending: 'movie:1', overlaps: false },
-  ])(
-    'should read $pending as overlapping $target: $overlaps',
-    ({ target, pending, overlaps }) => {
-      expect(overlapsTarget({ targetKeys: [target], pendingKey: pending }))
-        .toBe(overlaps);
-    },
-  );
+  ])('should read $pending as overlapping $target: $overlaps', ({ target, pending, overlaps }) => {
+    expect(overlapsTarget({ targetKeys: [target], pendingKey: pending })).toBe(overlaps);
+  });
 
   it('should read a write as overlapping when it overlaps any of the Targets', () => {
     expect(
@@ -40,7 +36,6 @@ describe('overlapsTarget', () => {
   });
 
   it('should read no write as overlapping no Target', () => {
-    expect(overlapsTarget({ targetKeys: [], pendingKey: 'show:5' }))
-      .toBe(false);
+    expect(overlapsTarget({ targetKeys: [], pendingKey: 'show:5' })).toBe(false);
   });
 });

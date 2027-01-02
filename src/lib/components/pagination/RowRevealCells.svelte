@@ -30,9 +30,7 @@
   };
 
   const perRow = $derived(toPerRow());
-  const revealed = $derived(
-    rowReveal({ itemCount: items.length, perRow, rowCount, rowMax }),
-  );
+  const revealed = $derived(rowReveal({ itemCount: items.length, perRow, rowCount, rowMax }));
 
   const report = $derived<RowReveal>({
     showLess: revealed.showLess,
@@ -77,10 +75,7 @@
   <div class="row-reveal-rows">
     {#each items as entry, index (key(entry))}
       {const isCollapsed = $derived(index >= revealed.visibleCount)}
-      <div
-        class={['row-reveal-cell', { 'is-collapsed': isCollapsed }]}
-        inert={isCollapsed}
-      >
+      <div class={['row-reveal-cell', { 'is-collapsed': isCollapsed }]} inert={isCollapsed}>
         {@render item(entry)}
       </div>
     {/each}

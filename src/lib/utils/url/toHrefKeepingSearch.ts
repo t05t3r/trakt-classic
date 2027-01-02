@@ -9,9 +9,11 @@ type ToHrefKeepingSearchParams<Path extends string> = {
 };
 
 // Keeps the path literal in the type, as a link's typed href needs.
-export function toHrefKeepingSearch<Path extends string>(
-  { url, path, params = {} }: ToHrefKeepingSearchParams<Path>,
-): `${Path}${string}` {
+export function toHrefKeepingSearch<Path extends string>({
+  url,
+  path,
+  params = {},
+}: ToHrefKeepingSearchParams<Path>): `${Path}${string}` {
   const { search } = withSearchParams({ url, params });
 
   return `${path}${search}`;

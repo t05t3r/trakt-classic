@@ -11,19 +11,19 @@ export function useDeletedComments(): {
   isLeaving: IsComment;
   isDeleted: IsComment;
 } {
-  const inFlight = pendingOverrides.inFlightOf$('deleteComment').pipe(
-    map((keys) => new Set(keys.map(({ targetKey }) => targetKey))),
-  );
+  const inFlight = pendingOverrides
+    .inFlightOf$('deleteComment')
+    .pipe(map((keys) => new Set(keys.map(({ targetKey }) => targetKey))));
 
-  const isLeaving = inFlight.pipe(
-    map((leaving) => (id: number) => leaving.has(`${id}`)),
-  );
+  const isLeaving = inFlight.pipe(map((leaving) => (id: number) => leaving.has(`${id}`)));
 
   // Emits with `inFlight` alone, whose every change reads the values of the same moment.
   const isDeleted = inFlight.pipe(
     withLatestFrom(pendingOverrides.valuesOf$('deleteComment')),
-    map(([leaving, valueOf]) => (id: number) =>
-      valueOf(`${id}`) === true && !leaving.has(`${id}`)
+    map(
+      ([leaving, valueOf]) =>
+        (id: number) =>
+          valueOf(`${id}`) === true && !leaving.has(`${id}`),
     ),
   );
 

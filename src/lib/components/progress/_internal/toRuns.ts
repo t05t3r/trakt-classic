@@ -23,7 +23,7 @@ export function toRuns(
     isDimmed(index - 1) !== isDimmed(index);
 
   const heads = segments.flatMap((isFilled, index) =>
-    isHead(index) ? [{ isFilled, isDimmed: isDimmed(index), start: index }] : []
+    isHead(index) ? [{ isFilled, isDimmed: isDimmed(index), start: index }] : [],
   );
 
   return heads.map((head, index) => ({

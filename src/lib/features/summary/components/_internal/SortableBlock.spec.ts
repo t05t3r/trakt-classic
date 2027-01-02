@@ -68,24 +68,16 @@ const THINGS: ReadonlyArray<Thing> = [
 // Reads a name as the code of its first letter, so a sort by it reads plainly.
 const nameValue = ({ name }: Thing) => name.charCodeAt(0);
 
-function apply(
-  { items, sort }: { items: ReadonlyArray<Thing>; sort: SortParam<ThingSort> },
-) {
+function apply({ items, sort }: { items: ReadonlyArray<Thing>; sort: SortParam<ThingSort> }) {
   const direction = sort.how === 'asc' ? 1 : -1;
-  const valueOf = sort.by === 'name'
-    ? nameValue
-    : (thing: Thing) => thing.number;
+  const valueOf = sort.by === 'name' ? nameValue : (thing: Thing) => thing.number;
   return items.toSorted((a, b) => (valueOf(a) - valueOf(b)) * direction);
 }
 
 const title = createRawSnippet(() => ({ render: () => '<span>Things</span>' }));
 
-const item = createRawSnippet((
-  thing: () => Thing,
-  card: () => ThingCard,
-) => ({
-  render: () =>
-    `<div><h3>${thing().name}</h3><p>${card().target.title}</p></div>`,
+const item = createRawSnippet((thing: () => Thing, card: () => ThingCard) => ({
+  render: () => `<div><h3>${thing().name}</h3><p>${card().target.title}</p></div>`,
 }));
 
 const PROPS: SortableBlockProps<Thing, ThingSort, ThingCard> = {
@@ -94,7 +86,10 @@ const PROPS: SortableBlockProps<Thing, ThingSort, ThingCard> = {
   emptyText: 'No things.',
   sort: {
     param: 'things',
-    sorts: [{ by: 'number', how: 'asc' }, { by: 'name', how: 'desc' }],
+    sorts: [
+      { by: 'number', how: 'asc' },
+      { by: 'name', how: 'desc' },
+    ],
     labels: { number: () => 'Number', name: () => 'Name' },
     apply,
   },
@@ -107,13 +102,10 @@ const PROPS: SortableBlockProps<Thing, ThingSort, ThingCard> = {
   item,
 };
 
-async function renderBlock(
-  props: Partial<SortableBlockProps<Thing, ThingSort, ThingCard>> = {},
-) {
-  const rendered = renderComponent(
-    SortableBlock<Thing, ThingSort, ThingCard>,
-    { props: { ...PROPS, ...props } },
-  );
+async function renderBlock(props: Partial<SortableBlockProps<Thing, ThingSort, ThingCard>> = {}) {
+  const rendered = renderComponent(SortableBlock<Thing, ThingSort, ThingCard>, {
+    props: { ...PROPS, ...props },
+  });
   await screen.findByRole('heading', { level: 2 });
   return rendered;
 }
@@ -125,8 +117,7 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     await renderBlock();
 
-    expect(screen.getByRole('heading', { level: 2 }))
-      .toHaveTextContent(/^Things$/);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Things$/);
   });
 
   it('should list the items in the first sort at its default direction', async () => {
@@ -141,8 +132,7 @@ describe('component: SortableBlock', () => {
     await renderBlock();
 
     expect(listRowNames()).toEqual(['Alpha', 'Beta', 'Gamma']);
-    expect(screen.getByRole('button', { name: 'Sort: Name' }))
-      .toHaveTextContent(/^Sort: Name$/);
+    expect(screen.getByRole('button', { name: 'Sort: Name' })).toHaveTextContent(/^Sort: Name$/);
   });
 
   it('should lay the grid out with the columns, key and divider it is given', async () => {
@@ -170,8 +160,7 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     await renderBlock();
 
-    expect(await openMenuByClick('Sort: Number', 'Sort by'))
-      .toHaveAttribute('data-align', 'start');
+    expect(await openMenuByClick('Sort: Number', 'Sort by')).toHaveAttribute('data-align', 'start');
   });
 
   it('should sort by a chosen entry from its own default direction', async () => {
@@ -222,9 +211,7 @@ describe('component: SortableBlock', () => {
 
       const direction = screen.getByRole('button', { name: 'Sort direction' });
       expect(direction).toHaveAttribute('aria-pressed', pressed);
-      expect(glyphClasses(direction)).toEqual([
-        expect.stringContaining(`tabler-icon-${glyph}`),
-      ]);
+      expect(glyphClasses(direction)).toEqual([expect.stringContaining(`tabler-icon-${glyph}`)]);
       expect(isTriggerChanged(`Sort: ${sort}`)).toBe(lit);
     },
   );
@@ -233,17 +220,14 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     const { container } = await renderBlock();
 
-    expect(buttonNames(container))
-      .toEqual(['Sort: Number', 'Sort direction', 'Fade or hide']);
+    expect(buttonNames(container)).toEqual(['Sort: Number', 'Sort direction', 'Fade or hide']);
   });
 
   it('should reverse the sort from the direction toggle', async () => {
     openAt(PATH);
     await renderBlock();
 
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Sort direction' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Sort direction' }));
 
     expect(lastReplace()).toBe(`${PATH}?things=number,desc`);
   });
@@ -252,17 +236,18 @@ describe('component: SortableBlock', () => {
     openAt(PATH);
     const { container } = await renderBlock();
 
-    expect(fadeCells(container).map(({ textContent }) => textContent))
-      .toEqual(['GammaThe Matrix', 'BetaHeretic', 'AlphaThe Matrix']);
+    expect(fadeCells(container).map(({ textContent }) => textContent)).toEqual([
+      'GammaThe Matrix',
+      'BetaHeretic',
+      'AlphaThe Matrix',
+    ]);
   });
 
   it('should fade the watched items under Fade watched', async () => {
     openAt(`${PATH}?fade=watched`);
     const { container } = await renderBlock();
 
-    await waitFor(() =>
-      expect(fadeCellOf(container, 'Beta')).toHaveClass('is-faded')
-    );
+    await waitFor(() => expect(fadeCellOf(container, 'Beta')).toHaveClass('is-faded'));
     expect(fadeCellOf(container, 'Gamma')).not.toHaveClass('is-faded');
   });
 
@@ -296,23 +281,15 @@ describe('component: SortableBlock', () => {
     });
 
     await waitFor(() => expect(block()).toHaveAttribute('aria-busy', 'false'));
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-      'Things',
-    );
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Things');
     expect(screen.queryByRole('list')).toBeNull();
     expect(screen.queryByText('No things.')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
   it('should wait for no store without a filter', async () => {
-    for (
-      const url of [
-        WATCHED_MOVIES_URL,
-        DROPPED_URL,
-        WATCHLIST_URL,
-        RATED_SEASONS_URL,
-      ]
-    ) holdRequest({ method: 'get', url });
+    for (const url of [WATCHED_MOVIES_URL, DROPPED_URL, WATCHLIST_URL, RATED_SEASONS_URL])
+      holdRequest({ method: 'get', url });
     openAt(PATH);
     await renderBlock();
 
@@ -335,31 +312,23 @@ describe('component: SortableBlock', () => {
     const expectFiltered = (container: HTMLElement) => {
       expect(listRowNames()).toEqual(left);
       expect(
-        left.filter((name) =>
-          fadeCellOf(container, name).classList.contains('is-faded')
-        ),
+        left.filter((name) => fadeCellOf(container, name).classList.contains('is-faded')),
       ).toEqual(faded);
     };
 
-    it.each(HISTORY_URLS)(
-      'should read loading, with no item, while %s loads',
-      async (url) => {
-        const history = holdRequest({ method: 'get', url });
-        openAt(`${PATH}?${filter}=watched`);
-        const { container } = await renderBlock();
+    it.each(HISTORY_URLS)('should read loading, with no item, while %s loads', async (url) => {
+      const history = holdRequest({ method: 'get', url });
+      openAt(`${PATH}?${filter}=watched`);
+      const { container } = await renderBlock();
 
-        await history.requested;
-        await waitNegativeClaim();
-        const whileLoading = [
-          block().getAttribute('aria-busy'),
-          fadeCells(container).length,
-        ];
-        history.release();
+      await history.requested;
+      await waitNegativeClaim();
+      const whileLoading = [block().getAttribute('aria-busy'), fadeCells(container).length];
+      history.release();
 
-        await waitFor(() => expectFiltered(container));
-        expect(whileLoading).toEqual(['true', 0]);
-      },
-    );
+      await waitFor(() => expectFiltered(container));
+      expect(whileLoading).toEqual(['true', 0]);
+    });
 
     it.each(HISTORY_URLS)(
       'should read the error of %s, and load it again on Retry',
@@ -369,8 +338,7 @@ describe('component: SortableBlock', () => {
         const { container } = await renderBlock();
 
         const retry = await screen.findByRole('button', { name: 'Retry' });
-        expect(screen.getByText(/^Trakt is rate limiting you\./))
-          .toBeInTheDocument();
+        expect(screen.getByText(/^Trakt is rate limiting you\./)).toBeInTheDocument();
         expect(fadeCells(container)).toHaveLength(0);
         await userEvent.click(retry);
 

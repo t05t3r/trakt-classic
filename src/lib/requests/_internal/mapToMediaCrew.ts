@@ -1,10 +1,6 @@
 import { mergeDepartments } from '#lib/features/people/departments.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
-import type {
-  CastMember,
-  CrewMember,
-  MediaCrew,
-} from '#lib/requests/models/MediaCrew.ts';
+import type { CastMember, CrewMember, MediaCrew } from '#lib/requests/models/MediaCrew.ts';
 import { z } from 'zod';
 import { mapToHeadshot } from './mapToHeadshot.ts';
 
@@ -39,35 +35,29 @@ type CrewFields = z.infer<typeof CrewFieldsSchema>;
 type PeopleFields = z.infer<typeof PeopleFieldsSchema>;
 
 function toMember(response: MemberFields) {
-  return ({
+  return {
     name: response.person.name,
     key: response.person.ids.slug,
     headshot: mapToHeadshot(response.person.images),
-    ...(response.episode_count != null
-      ? { episodeCount: response.episode_count }
-      : {}),
-  });
+    ...(response.episode_count != null ? { episodeCount: response.episode_count } : {}),
+  };
 }
 
-function toCrewMember(
-  crewResponse: CrewFields,
-): CrewMember {
-  return ({
+function toCrewMember(crewResponse: CrewFields): CrewMember {
+  return {
     ...toMember(crewResponse),
     jobs: crewResponse.jobs,
-  });
+  };
 }
 
-function toCastMember(
-  castResponse: CastFields,
-): CastMember {
+function toCastMember(castResponse: CastFields): CastMember {
   const characters = castResponse.characters ?? [];
 
-  return ({
+  return {
     ...toMember(castResponse),
     characterName: castResponse.character ?? characters.at(0) ?? '',
     ...(characters.length > 1 ? { characters } : {}),
-  });
+  };
 }
 
 function toDepartments(
@@ -80,19 +70,12 @@ function toDepartments(
   return mergeDepartments(members);
 }
 
-export function mapToMediaCrew(
-  response: PeopleFields | undefined,
-): MediaCrew {
-  const people = assertDefined(
-    response,
-    'People response body is missing',
-  );
+export function mapToMediaCrew(response: PeopleFields | undefined): MediaCrew {
+  const people = assertDefined(response, 'People response body is missing');
 
   return {
-    cast: (people.cast ?? [])
-      .map(toCastMember),
-    guestStars: (people.guest_stars ?? [])
-      .map(toCastMember),
+    cast: (people.cast ?? []).map(toCastMember),
+    guestStars: (people.guest_stars ?? []).map(toCastMember),
     crew: toDepartments(people.crew ?? {}),
   };
 }

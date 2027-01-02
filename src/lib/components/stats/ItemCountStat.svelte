@@ -5,12 +5,7 @@
   import IconFile from '@tabler/icons-svelte/icons/file';
   import type { ItemCountStatProps } from './ItemCountStatProps.ts';
 
-  const {
-    itemCount,
-    unit = 'items',
-    icon = IconFile,
-    ...stat
-  }: ItemCountStatProps = $props();
+  const { itemCount, unit = 'items', icon = IconFile, ...stat }: ItemCountStatProps = $props();
 </script>
 
 <!-- A count not yet known stays blank, so its label reads alone. -->

@@ -114,10 +114,7 @@ async function statesOf(count: number) {
 }
 
 // Answers a language with its own comments, and with none when it has no page here.
-function serveLanguages(
-  url: string,
-  pages: Readonly<Record<string, number>>,
-) {
+function serveLanguages(url: string, pages: Readonly<Record<string, number>>) {
   const searches: URLSearchParams[] = [];
   server.use(
     http.get(url, ({ request }) => {
@@ -130,8 +127,7 @@ function serveLanguages(
   return searches;
 }
 
-const serveLikes = () =>
-  recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1 }));
+const serveLikes = () => recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1 }));
 
 function renderBlock(props: CommentsBlockProps = MOVIE) {
   const block = renderComponent(CommentsBlock, {
@@ -151,8 +147,7 @@ function renderBlock(props: CommentsBlockProps = MOVIE) {
   };
 }
 
-const heading = () =>
-  screen.getByRole('heading', { level: 2, name: 'Comments' });
+const heading = () => screen.getByRole('heading', { level: 2, name: 'Comments' });
 
 const region = () => screen.getByRole('region', { name: 'Comments' });
 
@@ -160,8 +155,7 @@ const trigger = (name: string) => screen.getByRole('button', { name });
 
 const cardsBox = () => region().querySelector('.trakt-comment-cards');
 
-const messageBox = () =>
-  region().querySelector('.trakt-empty-state')?.textContent?.trim();
+const messageBox = () => region().querySelector('.trakt-empty-state')?.textContent?.trim();
 
 const bodies = (scope: HTMLElement = region()) => commentBodies(scope);
 
@@ -171,10 +165,7 @@ async function pick(menu: 'Filter' | 'Language', from: string, to: string) {
 }
 
 function ids(from: number, to: number) {
-  return Array.from(
-    { length: to - from + 1 },
-    (_, index) => `Comment ${from + index}`,
-  );
+  return Array.from({ length: to - from + 1 }, (_, index) => `Comment ${from + index}`);
 }
 
 async function shown(count: number) {
@@ -203,8 +194,7 @@ describe('component: CommentsBlock', () => {
       expect(heading()).toBeVisible();
       expect(pendingSpinnerOf(heading())).toBeNull();
       expect(screen.getByText("Couldn't load this section.")).toBeVisible();
-      expect(screen.queryByRole('button', { name: /^Filter|^Language/ }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: /^Filter|^Language/ })).toBeNull();
       await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
       expect(retry).toHaveBeenCalledOnce();
@@ -212,17 +202,18 @@ describe('component: CommentsBlock', () => {
 
     it('should show the empty state under Add comment alone when there are no comments, and read none', async () => {
       openAt(MOVIE_PATH);
-      const requests = await captureRequests(async () => {
-        const { waitForLateRequests } = renderBlock(NONE);
-        await waitForLateRequests();
-      }, { pathIncludes: '/comments' });
+      const requests = await captureRequests(
+        async () => {
+          const { waitForLateRequests } = renderBlock(NONE);
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/comments' },
+      );
 
       expect(heading()).toBeVisible();
       expect(pendingSpinnerOf(heading())).toBeNull();
       expect(screen.getByText('No comments yet.')).toBeVisible();
-      expect(screen.getAllByRole('button')).toEqual([
-        trigger('Add comment'),
-      ]);
+      expect(screen.getAllByRole('button')).toEqual([trigger('Add comment')]);
       expect(screen.queryByRole('link')).toBeNull();
       expect(requests).toEqual([]);
     });
@@ -264,12 +255,14 @@ describe('component: CommentsBlock', () => {
       expect(trigger('Language: English')).toBeVisible();
       expect(isTriggerChanged('Filter: Popular')).toBe(false);
       expect(isTriggerChanged('Language: English')).toBe(false);
-      expect(likes.map((search) => Object.fromEntries(search))).toEqual([{
-        extended: 'images,reactions',
-        language: 'en',
-        limit: '10',
-        page: '1',
-      }]);
+      expect(likes.map((search) => Object.fromEntries(search))).toEqual([
+        {
+          extended: 'images,reactions',
+          language: 'en',
+          limit: '10',
+          page: '1',
+        },
+      ]);
       expect(newest).toEqual([]);
       expect(screen.queryByRole('tab')).toBeNull();
       expect(screen.queryByRole('button', { name: 'more' })).toBeNull();
@@ -277,10 +270,7 @@ describe('component: CommentsBlock', () => {
 
     it('should show the one card a short page holds', async () => {
       openAt(MOVIE_PATH);
-      recordSearches(
-        HERETIC_COMMENTS_LIKES_URL,
-        commentPage({ page: 1, count: 1 }),
-      );
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1, count: 1 }));
       renderBlock();
 
       expect(await shown(1)).toEqual(ids(1, 1));
@@ -319,9 +309,7 @@ describe('component: CommentsBlock', () => {
     it("should keep the title's spinner until the viewer's settings land", async () => {
       openAt(MOVIE_PATH);
       const settings = holdRequest({ method: 'get', url: USER_SETTINGS_URL });
-      const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, [
-        commentResponse({ id: 1 }),
-      ]);
+      const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, [commentResponse({ id: 1 })]);
       renderBlock();
       await settings.requested;
       await waitFor(() => expect(searches).toHaveLength(1));
@@ -345,10 +333,7 @@ describe('component: CommentsBlock', () => {
         name: 'Retry',
       });
       const message = messageBox();
-      const menus = [
-        trigger('Filter: Popular'),
-        trigger('Language: English'),
-      ];
+      const menus = [trigger('Filter: Popular'), trigger('Language: English')];
       const spinner = pendingSpinnerOf(region());
       serveLikes();
 
@@ -365,20 +350,17 @@ describe('component: CommentsBlock', () => {
     it.each([
       { path: MOVIE_PATH, sort: 'likes' },
       { path: `${MOVIE_PATH}?comments=recent`, sort: 'newest' },
-    ])(
-      "should describe the retry of $sort by the block's title",
-      async ({ path, sort }) => {
-        openAt(path);
-        server.use(http.get(`${HERETIC_COMMENTS_URL}/${sort}`, notFound));
-        renderBlock();
+    ])("should describe the retry of $sort by the block's title", async ({ path, sort }) => {
+      openAt(path);
+      server.use(http.get(`${HERETIC_COMMENTS_URL}/${sort}`, notFound));
+      renderBlock();
 
-        const retry = await within(region()).findByRole('button', {
-          name: 'Retry',
-        });
+      const retry = await within(region()).findByRole('button', {
+        name: 'Retry',
+      });
 
-        expect(retry).toHaveAccessibleDescription('Comments');
-      },
-    );
+      expect(retry).toHaveAccessibleDescription('Comments');
+    });
   });
 
   describe('the Filter menu', () => {
@@ -388,10 +370,7 @@ describe('component: CommentsBlock', () => {
 
       const menu = await openMenuByClick('Filter: Popular', 'Filter');
 
-      expect(readMenuRows('menuitemradio', menu)).toEqual([
-        'Popular',
-        'Recent',
-      ]);
+      expect(readMenuRows('menuitemradio', menu)).toEqual(['Popular', 'Recent']);
       expect(readCheckedMenuRow(menu)).toBe('Popular');
     });
 
@@ -454,11 +433,14 @@ describe('component: CommentsBlock', () => {
         seen.add(pendingSpinnerOf(block) ? 'spinner' : bodies(block).join());
       });
 
-      const requests = await captureRequests(async () => {
-        await pick('Filter', 'Recent', 'Popular');
-        await waitFor(() => expect(bodies()).toEqual(ids(1, 3)));
-        await waitForLateRequests();
-      }, { pathIncludes: '/comments' });
+      const requests = await captureRequests(
+        async () => {
+          await pick('Filter', 'Recent', 'Popular');
+          await waitFor(() => expect(bodies()).toEqual(ids(1, 3)));
+          await waitForLateRequests();
+        },
+        { pathIncludes: '/comments' },
+      );
 
       expect([...seen]).toEqual([ids(21, 23).join(), ids(1, 3).join()]);
       expect(requests).toEqual([]);
@@ -507,8 +489,7 @@ describe('component: CommentsBlock', () => {
       expectOneReplace();
       expect(lastReplace()).toBe(`${MOVIE_PATH}?language=fr`);
       expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY)).toBe('fr');
-      expect(searches.map((search) => search.get('language')))
-        .toEqual(['en', 'fr']);
+      expect(searches.map((search) => search.get('language'))).toEqual(['en', 'fr']);
       expect(isTriggerChanged('Language: French')).toBe(true);
       expect(trigger('Language: French')).toBe(before);
       await waitFor(() => expect(before).toHaveFocus());
@@ -523,10 +504,8 @@ describe('component: CommentsBlock', () => {
       await pick('Language', 'English', 'All');
 
       await waitFor(() => expect(bodies()).toEqual(ids(11, 13)));
-      expect(lastReplace())
-        .toBe(`${MOVIE_PATH}?comments=recent&language=all`);
-      expect(searches.map((search) => search.get('language')))
-        .toEqual(['en', null]);
+      expect(lastReplace()).toBe(`${MOVIE_PATH}?comments=recent&language=all`);
+      expect(searches.map((search) => search.get('language'))).toEqual(['en', null]);
     });
 
     it('should open on the stored pick, its trigger lit', async () => {
@@ -565,8 +544,7 @@ describe('component: CommentsBlock', () => {
         name: 'Show all languages',
       });
 
-      expect(messageBox())
-        .toBe('No comments in English yet. Show all languages');
+      expect(messageBox()).toBe('No comments in English yet. Show all languages');
       expect(link).toHaveAttribute('href', `${MOVIE_PATH}?language=all`);
       expect(trigger('Filter: Popular')).toBeVisible();
       expect(trigger('Language: English')).toBeVisible();
@@ -585,8 +563,7 @@ describe('component: CommentsBlock', () => {
 
       expect(await shown(3)).toEqual(ids(11, 13));
       expect(isTriggerChanged('Language: All')).toBe(true);
-      expect(searches.map((search) => search.get('language')))
-        .toEqual(['fr', null]);
+      expect(searches.map((search) => search.get('language'))).toEqual(['fr', null]);
       expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY)).toBe('fr');
       expect(cardsBox()).toHaveFocus();
     });
@@ -596,8 +573,7 @@ describe('component: CommentsBlock', () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, []);
       renderBlock();
 
-      expect(await within(region()).findByText('No comments yet.'))
-        .toBeVisible();
+      expect(await within(region()).findByText('No comments yet.')).toBeVisible();
       expect(messageBox()).toBe('No comments yet.');
       expect(screen.queryByRole('link')).toBeNull();
       expect(trigger('Language: All')).toBeVisible();
@@ -612,38 +588,37 @@ describe('component: CommentsBlock', () => {
     recordSearches(REPLIED_COMMENT_REPLIES_URL, commentResponses(2, 3));
     renderBlock();
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: '2 replies' }),
-    );
+    await userEvent.click(await screen.findByRole('button', { name: '2 replies' }));
 
     expect(await shown(3)).toEqual(ids(1, 3));
     expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(2);
   });
 
-  it.each(
-    [
-      {
-        name: "a show's aired episodes",
-        props: SHOW,
-        url: SILO_COMMENTS_URL,
-        stat: '5% Watched',
-      },
-      {
-        name: "a season's aired episodes",
-        props: SEASON,
-        url: SILO_SEASON_COMMENTS_URL,
-        stat: '10% Watched',
-      },
-      {
-        name: 'its plays',
-        props: MOVIE,
-        url: HERETIC_COMMENTS_URL,
-        stat: '1 play',
-      },
-    ] satisfies ReadonlyArray<
-      { name: string; props: CommentsBlockProps; url: string; stat: string }
-    >,
-  )('should read the watched stat over $name', async ({ props, url, stat }) => {
+  it.each([
+    {
+      name: "a show's aired episodes",
+      props: SHOW,
+      url: SILO_COMMENTS_URL,
+      stat: '5% Watched',
+    },
+    {
+      name: "a season's aired episodes",
+      props: SEASON,
+      url: SILO_SEASON_COMMENTS_URL,
+      stat: '10% Watched',
+    },
+    {
+      name: 'its plays',
+      props: MOVIE,
+      url: HERETIC_COMMENTS_URL,
+      stat: '1 play',
+    },
+  ] satisfies ReadonlyArray<{
+    name: string;
+    props: CommentsBlockProps;
+    url: string;
+    stat: string;
+  }>)('should read the watched stat over $name', async ({ props, url, stat }) => {
     openAt(MOVIE_PATH);
     recordSearches(`${url}/likes`, [commentResponse({ id: 1 })]);
     renderBlock(props);
@@ -670,59 +645,50 @@ describe('component: CommentsBlock', () => {
   });
 
   describe('spoiler auto-reveal', () => {
-    it.each(
-      [
-        { name: 'a watched movie', props: MOVIE, url: HERETIC_COMMENTS_URL },
-        {
-          name: 'a watched episode',
-          props: {
-            status: READY,
-            target: SILO_EPISODE_ADDRESS,
-            media: SILO_EPISODE_ACTIONS_TARGET,
-          },
-          url: SILO_EPISODE_COMMENTS_URL,
+    it.each([
+      { name: 'a watched movie', props: MOVIE, url: HERETIC_COMMENTS_URL },
+      {
+        name: 'a watched episode',
+        props: {
+          status: READY,
+          target: SILO_EPISODE_ADDRESS,
+          media: SILO_EPISODE_ACTIONS_TARGET,
         },
-        {
-          name: 'a complete show',
-          props: { ...SHOW, progress: COMPLETE_PROGRESS },
-          url: SILO_COMMENTS_URL,
-        },
-        {
-          name: 'a complete season',
-          props: { ...SEASON, progress: COMPLETE_PROGRESS },
-          url: SILO_SEASON_COMMENTS_URL,
-        },
-      ] satisfies ReadonlyArray<
-        { name: string; props: CommentsBlockProps; url: string }
-      >,
-    )('should reveal a spoiler on $name', async ({ props, url }) => {
-      openAt(MOVIE_PATH);
-      recordSearches(`${url}/likes`, [
-        commentResponse({ id: 1, variant: 'spoiler' }),
-      ]);
-      renderBlock(props);
+        url: SILO_EPISODE_COMMENTS_URL,
+      },
+      {
+        name: 'a complete show',
+        props: { ...SHOW, progress: COMPLETE_PROGRESS },
+        url: SILO_COMMENTS_URL,
+      },
+      {
+        name: 'a complete season',
+        props: { ...SEASON, progress: COMPLETE_PROGRESS },
+        url: SILO_SEASON_COMMENTS_URL,
+      },
+    ] satisfies ReadonlyArray<{ name: string; props: CommentsBlockProps; url: string }>)(
+      'should reveal a spoiler on $name',
+      async ({ props, url }) => {
+        openAt(MOVIE_PATH);
+        recordSearches(`${url}/likes`, [commentResponse({ id: 1, variant: 'spoiler' })]);
+        renderBlock(props);
 
-      await waitFor(async () =>
-        expect(await statesOf(1)).toEqual(['revealed'])
-      );
-    });
+        await waitFor(async () => expect(await statesOf(1)).toEqual(['revealed']));
+      },
+    );
 
-    it.each(
-      [
-        {
-          name: 'an incomplete progress',
-          progress: { kind: 'ready', data: { completed: 11, total: 17 } },
-        },
-        { name: 'an empty progress', progress: { kind: 'empty' } },
-        {
-          name: 'a failed progress',
-          progress: FAILED_STATUS,
-        },
-        { name: 'no progress', progress: undefined },
-      ] satisfies ReadonlyArray<
-        { name: string; progress: CommentsBlockProps['progress'] }
-      >,
-    )(
+    it.each([
+      {
+        name: 'an incomplete progress',
+        progress: { kind: 'ready', data: { completed: 11, total: 17 } },
+      },
+      { name: 'an empty progress', progress: { kind: 'empty' } },
+      {
+        name: 'a failed progress',
+        progress: FAILED_STATUS,
+      },
+      { name: 'no progress', progress: undefined },
+    ] satisfies ReadonlyArray<{ name: string; progress: CommentsBlockProps['progress'] }>)(
       'should keep a spoiler concealed on a show with $name',
       async ({ progress }) => {
         openAt(MOVIE_PATH);
@@ -787,9 +753,7 @@ describe('component: CommentsBlock', () => {
       const { userLoaded } = renderBlock();
       await userLoaded;
 
-      await waitFor(async () =>
-        expect(await statesOf(2)).toEqual(['revealed', 'revealed'])
-      );
+      await waitFor(async () => expect(await statesOf(2)).toEqual(['revealed', 'revealed']));
     });
 
     it('should treat a reply as a spoiler when the viewer hides comment spoilers', async () => {
@@ -800,20 +764,14 @@ describe('component: CommentsBlock', () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, [
         commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
       ]);
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-        commentResponse({ id: 2 }),
-      ]);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2 })]);
       const { userLoaded, waitForLateRequests } = renderBlock();
       await userLoaded;
       await history.requested;
       history.release();
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: '1 reply' }),
-      );
-      await waitFor(() =>
-        expect(screen.getAllByRole('article')).toHaveLength(2)
-      );
+      await userEvent.click(await screen.findByRole('button', { name: '1 reply' }));
+      await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2));
       await waitForLateRequests();
 
       expect(await statesOf(2)).toEqual(['concealed', 'concealed']);
@@ -824,27 +782,18 @@ describe('component: CommentsBlock', () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, [
         commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
       ]);
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-        commentResponse({ id: 2, variant: 'spoiler' }),
-      ]);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2, variant: 'spoiler' })]);
       renderBlock();
 
-      await userEvent.click(
-        await screen.findByRole('button', { name: '1 reply' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: '1 reply' }));
 
-      await waitFor(async () =>
-        expect(await statesOf(2)).toEqual(['plain', 'revealed'])
-      );
+      await waitFor(async () => expect(await statesOf(2)).toEqual(['plain', 'revealed']));
     });
   });
 
   describe('a deleted comment', () => {
     const serveComments = (count: number) =>
-      recordSearches(
-        HERETIC_COMMENTS_LIKES_URL,
-        commentPage({ page: 1, count }),
-      );
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1, count }));
 
     it('should give its place to the next of the ten that were read', async () => {
       serveComments(10);
@@ -853,9 +802,7 @@ describe('component: CommentsBlock', () => {
 
       await removeComment(2);
 
-      await waitFor(() =>
-        expect(bodies()).toEqual(['Comment 1', 'Comment 3', 'Comment 4'])
-      );
+      await waitFor(() => expect(bodies()).toEqual(['Comment 1', 'Comment 3', 'Comment 4']));
     });
 
     it('should stay when its delete fails', async () => {
@@ -872,43 +819,31 @@ describe('component: CommentsBlock', () => {
     it.each([
       { name: 'the next card', own: 2, next: 'Comment 3' },
       { name: 'the one before, as the last', own: 3, next: 'Comment 2' },
-    ])(
-      'should hand the focus of its bin to $name',
-      async ({ own, next }) => {
-        recordSearches(
-          HERETIC_COMMENTS_LIKES_URL,
-          [1, 2, 3].map((id) =>
-            commentResponse({ id, variant: id === own ? 'own' : undefined })
-          ),
-        );
-        renderBlock();
-        await userEvent.click(
-          await screen.findByRole('button', { name: 'Delete' }),
-        );
-        await answerDialog('Delete your comment?', 'Delete');
+    ])('should hand the focus of its bin to $name', async ({ own, next }) => {
+      recordSearches(
+        HERETIC_COMMENTS_LIKES_URL,
+        [1, 2, 3].map((id) => commentResponse({ id, variant: id === own ? 'own' : undefined })),
+      );
+      renderBlock();
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+      await answerDialog('Delete your comment?', 'Delete');
 
-        await waitFor(() => expect(bodies()).toHaveLength(2));
+      await waitFor(() => expect(bodies()).toHaveLength(2));
 
-        expect(document.activeElement?.closest('article'))
-          .toHaveTextContent(next);
-      },
-    );
+      expect(document.activeElement?.closest('article')).toHaveTextContent(next);
+    });
 
     it("should hand the focus of the replies toggle to the toggle's own card once the last reply is gone", async () => {
       recordSearches(HERETIC_COMMENTS_LIKES_URL, [
         commentResponse({ id: REPLIED_COMMENT_ID, replies: 1 }),
         commentResponse({ id: 4 }),
       ]);
-      recordSearches(REPLIED_COMMENT_REPLIES_URL, [
-        commentResponse({ id: 2, variant: 'own' }),
-      ]);
+      recordSearches(REPLIED_COMMENT_REPLIES_URL, [commentResponse({ id: 2, variant: 'own' })]);
       const { requested, release } = holdCommentDelete();
       renderBlock();
       const toggle = await screen.findByRole('button', { name: '1 reply' });
       await userEvent.click(toggle);
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Delete' }),
-      );
+      await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
       await answerDialog('Delete your comment?', 'Delete');
       await requested;
       toggle.focus();
@@ -916,10 +851,7 @@ describe('component: CommentsBlock', () => {
       release();
 
       await waitFor(() => expect(toggle).not.toBeInTheDocument());
-      expect(document.activeElement).toHaveAttribute(
-        'href',
-        `/comments/${REPLIED_COMMENT_ID}`,
-      );
+      expect(document.activeElement).toHaveAttribute('href', `/comments/${REPLIED_COMMENT_ID}`);
     });
 
     it('should leave the empty state behind as the only one, and the focus on Add comment', async () => {
@@ -930,9 +862,7 @@ describe('component: CommentsBlock', () => {
 
       await removeComment(1);
 
-      await waitFor(() =>
-        expect(messageBox()).toMatch(/^No comments in English yet\./)
-      );
+      await waitFor(() => expect(messageBox()).toMatch(/^No comments in English yet\./));
       expect(trigger('Add comment')).toHaveFocus();
 
       await rerender(NONE);
@@ -996,12 +926,7 @@ describe('component: CommentsBlock', () => {
           movie: { ids: { trakt: HERETIC_ACTIONS_TARGET.id } },
         }),
       ]);
-      expect(bodies()).toEqual([
-        'Comment 9',
-        'Comment 1',
-        'Comment 2',
-        'Comment 3',
-      ]);
+      expect(bodies()).toEqual(['Comment 9', 'Comment 1', 'Comment 2', 'Comment 3']);
       await waitForCardFocus(9);
     });
 
@@ -1044,9 +969,7 @@ describe('component: CommentsBlock', () => {
       await draftComment(await waitForEnabled(trigger('Add comment')));
       await sendComment();
       await post.requested;
-      await draftComment(
-        within(commentCard(id)).getByRole('button', { name: 'Reply' }),
-      );
+      await draftComment(within(commentCard(id)).getByRole('button', { name: 'Reply' }));
       const form = screen.getByRole('form');
 
       post.release();
@@ -1076,10 +999,7 @@ describe('component: CommentsBlock', () => {
 
     it('should keep its draft while the only comment goes and the count reads none', async () => {
       openAt(MOVIE_PATH);
-      recordSearches(
-        HERETIC_COMMENTS_LIKES_URL,
-        commentPage({ page: 1, count: 1 }),
-      );
+      recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1, count: 1 }));
       const { removeComment, rerender } = renderBlock();
       await shown(1);
       await draftComment(await waitForEnabled(trigger('Add comment')));
@@ -1110,8 +1030,7 @@ describe('component: CommentsBlock', () => {
       const { requested, release } = holdRequest({
         method: 'get',
         url: HERETIC_COMMENTS_LIKES_URL,
-        answer: () =>
-          HttpResponse.json([commentResponse({ id: 9, variant: 'own' })]),
+        answer: () => HttpResponse.json([commentResponse({ id: 9, variant: 'own' })]),
       });
       await rerender({ ...MOVIE, status: { kind: 'ready', data: 1 } });
       await requested;

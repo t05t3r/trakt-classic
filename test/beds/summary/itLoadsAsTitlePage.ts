@@ -8,9 +8,7 @@ type TitlePageLoadProps = {
 };
 
 // Declares the case every route under a title shares.
-export function itLoadsAsTitlePage(
-  { load, titleLoad, ssr }: TitlePageLoadProps,
-): void {
+export function itLoadsAsTitlePage({ load, titleLoad, ssr }: TitlePageLoadProps): void {
   it("should load as the title's own page does, never on the server", () => {
     expect(load).toBe(titleLoad);
     expect(ssr).toBe(false);

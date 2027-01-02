@@ -46,13 +46,11 @@ describe('store: useCommentLanguage', () => {
   });
 
   describe('a pick', () => {
-    it.each(
-      [
-        { from: '', pick: 'fr', to: '?language=fr' },
-        { from: '?language=de', pick: 'all', to: '?language=all' },
-        { from: '?language=de&fade=watched', pick: 'en', to: '?fade=watched' },
-      ] as const,
-    )(
+    it.each([
+      { from: '', pick: 'fr', to: '?language=fr' },
+      { from: '?language=de', pick: 'all', to: '?language=all' },
+      { from: '?language=de&fade=watched', pick: 'en', to: '?fade=watched' },
+    ] as const)(
       'should go from $from to $to for $pick, and be stored',
       async ({ from, pick, to }) => {
         openAt(`${SHOW_PATH}${from}`);
@@ -62,9 +60,7 @@ describe('store: useCommentLanguage', () => {
 
         expectOneReplace();
         expect(lastReplace()).toBe(`${SHOW_PATH}${to}`);
-        expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY)).toBe(
-          pick,
-        );
+        expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY)).toBe(pick);
       },
     );
 

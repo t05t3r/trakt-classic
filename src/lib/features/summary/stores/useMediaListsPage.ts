@@ -1,16 +1,10 @@
-import {
-  type PageReading,
-  toPageReading,
-} from '#lib/features/paging/toPageReading.ts';
+import { type PageReading, toPageReading } from '#lib/features/paging/toPageReading.ts';
 import { withPageClamp } from '#lib/features/paging/withPageClamp.ts';
 import { useQuery } from '#lib/features/query/useQuery.ts';
 import { titleListsQuery } from '#lib/features/summary/titleListsQuery.ts';
 import { usePageParam } from '#lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '#lib/features/view-params/stores/useViewParam.ts';
-import {
-  type MediaListsSort,
-  MediaListsSortSchema,
-} from '#lib/requests/models/MediaListsSort.ts';
+import { type MediaListsSort, MediaListsSortSchema } from '#lib/requests/models/MediaListsSort.ts';
 import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
 import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
@@ -34,10 +28,9 @@ export type MediaListsReadValues = Readonly<{
   page: number;
 }>;
 
-export type MediaListsReading =
-  & Omit<PageReading<MediaListSummary>, 'meta'>
+export type MediaListsReading = Omit<PageReading<MediaListSummary>, 'meta'> &
   // The type's count, unknown until the page lands.
-  & Readonly<{ itemCount: number | undefined }>;
+  Readonly<{ itemCount: number | undefined }>;
 
 // The address is taken at each read, so a new title's reads use its own query.
 export function useMediaListsPage(address: () => TitleAddress): {
@@ -68,7 +61,7 @@ export function useMediaListsPage(address: () => TitleAddress): {
               result,
               pageOf: identity<ListsPage>,
               page: current.page,
-            })
+            }),
           ),
           map(({ meta, ...reading }) => ({
             ...reading,

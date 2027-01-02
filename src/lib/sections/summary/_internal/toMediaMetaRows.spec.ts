@@ -56,8 +56,6 @@ describe('toMediaMetaRows', () => {
       genres: [],
     };
 
-    expect(
-      toMediaMetaRows({ media, studios: [] }).flatMap((row) => row.values),
-    ).toEqual([]);
+    expect(toMediaMetaRows({ media, studios: [] }).flatMap((row) => row.values)).toEqual([]);
   });
 });

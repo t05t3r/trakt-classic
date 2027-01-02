@@ -16,11 +16,7 @@
   <div class="owner-avatar">
     {#if avatarHref}
       <!-- A placeholder avatar drops the image that carries an alt, so the link carries the name. -->
-      <a
-        class="owner-avatar-link"
-        href={avatarHref}
-        aria-label={toDisplayableName(user)}
-      >
+      <a class="owner-avatar-link" href={avatarHref} aria-label={toDisplayableName(user)}>
         {@render avatarImage()}
       </a>
     {:else}
@@ -29,9 +25,7 @@
   </div>
   <h4 class="owner-heading">
     <span>
-      <MessageWithBold
-        message={m.text_lists_by({ name: toDisplayableName(user) })}
-      />
+      <MessageWithBold message={m.text_lists_by({ name: toDisplayableName(user) })} />
     </span>
     {#if user.isVip}
       <span class="owner-vip">{m.text_lists_tag_vip()}</span>

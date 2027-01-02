@@ -14,9 +14,7 @@ type ServeParams = {
   readonly ifNoneMatch: string | Nil;
 };
 
-export function createImageProxy(
-  { userAgent, imageOrigin, cache }: CreateImageProxyParams,
-) {
+export function createImageProxy({ userAgent, imageOrigin, cache }: CreateImageProxyParams) {
   return {
     serve: ({ path, session, ifNoneMatch }: ServeParams) =>
       serveImage({ path, session, ifNoneMatch, cache, imageOrigin, userAgent }),

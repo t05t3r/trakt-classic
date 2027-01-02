@@ -20,10 +20,7 @@ const PARAMS: UseCommentsParams = {
 // The invalidation hook fires once per query id per module, so this probe needs a module where it has seen none.
 describe('store: useComments, invalidation hook on a fresh module', () => {
   it('should not refetch page one for a second reader on data loaded 31 s ago', async () => {
-    const searches = recordSearches(
-      HERETIC_COMMENTS_LIKES_URL,
-      commentPage({ page: 1 }),
-    );
+    const searches = recordSearches(HERETIC_COMMENTS_LIKES_URL, commentPage({ page: 1 }));
     const { first, second, waitForLateRequests } = await renderStore(() => ({
       first: useComments(PARAMS),
       second: useComments(PARAMS),

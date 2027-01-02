@@ -58,8 +58,7 @@ describe('recentEpisodes', () => {
     });
 
     it('should hold no card once the show is complete', () => {
-      expect(recentEpisodes({ ...READS, progress: COMPLETE }).upNext)
-        .toBeNull();
+      expect(recentEpisodes({ ...READS, progress: COMPLETE }).upNext).toBeNull();
     });
 
     it("should take the first season's episode 1 while nothing is watched", () => {
@@ -79,27 +78,19 @@ describe('recentEpisodes', () => {
     });
 
     it('should hold no card without a progress read', () => {
-      expect(recentEpisodes({ ...READS, progress: undefined }).upNext)
-        .toBeNull();
+      expect(recentEpisodes({ ...READS, progress: undefined }).upNext).toBeNull();
     });
   });
 
   describe('Recently Aired', () => {
     it('should take the last episode and the one before it beside an Up Next card', () => {
-      expect(recentEpisodes(READS).recentlyAired).toEqual([
-        episode(10),
-        episode(9),
-      ]);
+      expect(recentEpisodes(READS).recentlyAired).toEqual([episode(10), episode(9)]);
     });
 
     it('should take the last episode and the two before it without an Up Next card', () => {
       const reads = { ...READS, progress: COMPLETE };
 
-      expect(recentEpisodes(reads).recentlyAired).toEqual([
-        episode(10),
-        episode(9),
-        episode(8),
-      ]);
+      expect(recentEpisodes(reads).recentlyAired).toEqual([episode(10), episode(9), episode(8)]);
     });
 
     it('should hold two cards without an Up Next card when the season has two aired episodes and none is before it', () => {
@@ -109,23 +100,17 @@ describe('recentEpisodes', () => {
         lastSeason: [episode(9), episode(10)],
       };
 
-      expect(recentEpisodes(reads).recentlyAired).toEqual([
-        episode(10),
-        episode(9),
-      ]);
+      expect(recentEpisodes(reads).recentlyAired).toEqual([episode(10), episode(9)]);
     });
 
     it('should take the one before it that has aired at the time', () => {
       const ninthAirs = new Date(NOW.getTime() + 1);
       const ninthUnaired = SEASON_ONE.map((entry) =>
-        entry.number === 9 ? { ...entry, airDate: ninthAirs } : entry
+        entry.number === 9 ? { ...entry, airDate: ninthAirs } : entry,
       );
       const reads = { ...READS, lastSeason: ninthUnaired };
 
-      expect(recentEpisodes(reads).recentlyAired).toEqual([
-        episode(10),
-        episode(8),
-      ]);
+      expect(recentEpisodes(reads).recentlyAired).toEqual([episode(10), episode(8)]);
     });
 
     it('should hold one card when the season has one aired episode and none is before it', () => {
@@ -193,7 +178,7 @@ describe('recentEpisodes', () => {
     it("should take the previous season's episodes that have aired at the time", () => {
       const tenthAirs = new Date(NOW.getTime() + 1);
       const tenthUnaired = SEASON_ONE.map((entry) =>
-        entry.number === 10 ? { ...entry, airDate: tenthAirs } : entry
+        entry.number === 10 ? { ...entry, airDate: tenthAirs } : entry,
       );
       const reads = {
         ...SECOND_SEASON_READS,

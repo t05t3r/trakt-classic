@@ -8,8 +8,7 @@ import { reloadForStaleChunk } from './reloadForStaleChunk.ts';
 
 describe('util: reloadForStaleChunk', () => {
   const IMMUTABLE = 'https://trakt.example/_app/immutable';
-  const LAZY_CHUNK =
-    `Failed to fetch dynamically imported module: ${IMMUTABLE}/chunks/Dx1.js`;
+  const LAZY_CHUNK = `Failed to fetch dynamically imported module: ${IMMUTABLE}/chunks/Dx1.js`;
 
   let isNewVersion = true;
 
@@ -22,9 +21,7 @@ describe('util: reloadForStaleChunk', () => {
   beforeEach(() => {
     sessionStorage.clear();
     isNewVersion = true;
-    vi.spyOn(updated, 'check').mockImplementation(() =>
-      Promise.resolve(isNewVersion)
-    );
+    vi.spyOn(updated, 'check').mockImplementation(() => Promise.resolve(isNewVersion));
     setOnline(true);
   });
 

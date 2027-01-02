@@ -45,19 +45,16 @@ function renderFrame(overrides: Partial<SearchFrameProps> = {}) {
     container,
     onTypeChange,
     onQueryChange,
-    change: (next: Partial<SearchFrameProps>) =>
-      rerender({ ...props, ...next }),
+    change: (next: Partial<SearchFrameProps>) => rerender({ ...props, ...next }),
   };
 }
 
 const heading = () => screen.getByRole('heading', { level: 1 });
-const typeTrigger = (type: string) =>
-  screen.getByRole('button', { name: `Type: ${type}` });
+const typeTrigger = (type: string) => screen.getByRole('button', { name: `Type: ${type}` });
 const field = () => screen.getByRole('searchbox', { name: 'Search' });
 const clear = () => screen.getByRole('button', { name: 'Clear' });
 const queryClear = () => screen.queryByRole('button', { name: 'Clear' });
-const countOf = (container: HTMLElement) =>
-  container.querySelector('.search-count');
+const countOf = (container: HTMLElement) => container.querySelector('.search-count');
 
 describe('component: SearchFrame', () => {
   it('should head the page with its label above the type menu, outside it', () => {
@@ -68,15 +65,11 @@ describe('component: SearchFrame', () => {
     expect(heading()).not.toContainElement(typeTrigger('Shows & Movies'));
   });
 
-  it.each(TYPE_NAMES)(
-    'should name its section by the %s type',
-    (type, name) => {
-      renderFrame({ type });
+  it.each(TYPE_NAMES)('should name its section by the %s type', (type, name) => {
+    renderFrame({ type });
 
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toHaveAccessibleName(name);
-    },
-  );
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAccessibleName(name);
+  });
 
   it('should name its section between its label and Recent, whose heading ranks under it', () => {
     storeRecentSearches([{ term: 'silo', type: 'people' }]);
@@ -97,24 +90,21 @@ describe('component: SearchFrame', () => {
     });
 
     expect(screen.getByText('Results')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lists: All lists' }))
-      .toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Fade or hide' }))
-      .toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Next page' }))
-      .toHaveAttribute('href', '/search?page=2');
+    expect(screen.getByRole('button', { name: 'Lists: All lists' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fade or hide' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Next page' })).toHaveAttribute(
+      'href',
+      '/search?page=2',
+    );
   });
 
   describe('type menu', () => {
-    it.each(TYPE_NAMES)(
-      'should show the %s type by its name alone',
-      (type, name) => {
-        renderFrame({ type });
+    it.each(TYPE_NAMES)('should show the %s type by its name alone', (type, name) => {
+      renderFrame({ type });
 
-        expect(typeTrigger(name)).toHaveTextContent(new RegExp(`^${name}$`));
-        expect(typeTrigger(name)).toHaveAttribute('data-variant', 'title');
-      },
-    );
+      expect(typeTrigger(name)).toHaveTextContent(new RegExp(`^${name}$`));
+      expect(typeTrigger(name)).toHaveAttribute('data-variant', 'title');
+    });
 
     it('should list the five types with the shown one checked', async () => {
       stubClientRects();
@@ -169,7 +159,7 @@ describe('component: SearchFrame', () => {
 
     const recent = screen.getByRole('link', { name: 'silo in People' });
     [countOf(container), field(), recent].forEach((part) =>
-      expect(part?.closest('h1, h2')).toBeNull()
+      expect(part?.closest('h1, h2')).toBeNull(),
     );
     expect(follows(typeTrigger('Shows & Movies'), field())).toBe(true);
     expect(follows(field(), recent)).toBe(true);
@@ -219,9 +209,7 @@ describe('component: SearchFrame', () => {
       storeRecentSearches([{ term: 'silo', type: 'media' }]);
       renderFrame();
 
-      await userEvent.click(
-        screen.getByRole('button', { name: 'Remove silo from Recent' }),
-      );
+      await userEvent.click(screen.getByRole('button', { name: 'Remove silo from Recent' }));
 
       expect(field()).toHaveFocus();
     });

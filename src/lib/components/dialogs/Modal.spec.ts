@@ -44,9 +44,7 @@ describe('component: Modal', () => {
     screen.getByRole('link', { name: 'Poster' }).focus();
     render(Modal, { title: 'Title', onClose: vi.fn(), children });
 
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus());
   });
 
   it.each(COMPOSING)(
@@ -80,9 +78,7 @@ describe('component: Modal', () => {
           footer: buttonSnippet('Footer'),
         },
       });
-      await waitFor(() =>
-        expect(button('Close')).toHaveAccessibleDescription('Close')
-      );
+      await waitFor(() => expect(button('Close')).toHaveAccessibleDescription('Close'));
       expect(button('Close')).toHaveFocus();
 
       return onClose;
@@ -113,13 +109,11 @@ describe('component: Modal', () => {
   });
 
   describe('before a navigation', () => {
-    it.each(
-      [
-        { name: 'a link', type: 'link' },
-        { name: 'a history step', type: 'popstate' },
-        { name: 'a goto to another pathname', type: 'goto' },
-      ] as const,
-    )('should ask its owner to close it on $name', ({ type }) => {
+    it.each([
+      { name: 'a link', type: 'link' },
+      { name: 'a history step', type: 'popstate' },
+      { name: 'a goto to another pathname', type: 'goto' },
+    ] as const)('should ask its owner to close it on $name', ({ type }) => {
       const onClose = vi.fn();
       render(Modal, { title: 'Title', onClose, children });
 

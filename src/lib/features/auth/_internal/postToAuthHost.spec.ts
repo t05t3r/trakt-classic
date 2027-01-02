@@ -7,15 +7,7 @@ import { server } from '#mocks/server.ts';
 import { fixNow } from '#test/beds/date/fixNow.ts';
 import { rateLimited } from '#test/beds/request/rateLimited.ts';
 import { http, HttpResponse } from 'msw';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type MockInstance,
-  vi,
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { postToAuthHost } from './postToAuthHost.ts';
 
 const SECRET = 'secret-refresh-token';
@@ -58,13 +50,11 @@ describe('postToAuthHost', () => {
   it.each(['/oauth/token', '/oauth/revoke'] as const)(
     'should POST the body as JSON to %s as the OAuth App',
     async (path) => {
-      const requests: Array<
-        {
-          contentType: string | null;
-          userAgent: string | null;
-          body: unknown;
-        }
-      > = [];
+      const requests: Array<{
+        contentType: string | null;
+        userAgent: string | null;
+        body: unknown;
+      }> = [];
       server.use(
         http.post(`http://localhost${path}`, async ({ request }) => {
           requests.push({
@@ -84,11 +74,13 @@ describe('postToAuthHost', () => {
       });
 
       expect(response.status).toBe(204);
-      expect(requests).toEqual([{
-        contentType: 'application/json',
-        userAgent: OAuthAppMappedMock.userAgent,
-        body: { token: 'value', client_id: 'client-id' },
-      }]);
+      expect(requests).toEqual([
+        {
+          contentType: 'application/json',
+          userAgent: OAuthAppMappedMock.userAgent,
+          body: { token: 'value', client_id: 'client-id' },
+        },
+      ]);
       expect(warn).not.toHaveBeenCalled();
     },
   );
@@ -103,9 +95,7 @@ describe('postToAuthHost', () => {
       body: { refresh_token: SECRET },
     });
 
-    expect(warn.mock.calls).toEqual([
-      ['auth host: POST /oauth/token answered 403 (html)'],
-    ]);
+    expect(warn.mock.calls).toEqual([['auth host: POST /oauth/token answered 403 (html)']]);
     expect(response.status).toBe(403);
     expect(await response.text()).toBe(BLOCK_PAGE);
   });
@@ -120,9 +110,7 @@ describe('postToAuthHost', () => {
       body: {},
     });
 
-    expect(warn.mock.calls).toEqual([
-      ['auth host: POST /oauth/token answered 429'],
-    ]);
+    expect(warn.mock.calls).toEqual([['auth host: POST /oauth/token answered 429']]);
     expect(response.status).toBe(429);
   });
 
@@ -155,15 +143,15 @@ describe('postToAuthHost', () => {
       error: new TypeError('fetch failed'),
       warning: 'auth host: POST /oauth/revoke failed',
     },
-  ])('should warn of a failed request $case and rethrow', async (
-    { error, warning },
-  ) => {
-    await expect(postToAuthHost({
-      app: OAuthAppMappedMock,
-      fetch: failingFetch(error),
-      path: '/oauth/revoke',
-      body: {},
-    })).rejects.toBe(error);
+  ])('should warn of a failed request $case and rethrow', async ({ error, warning }) => {
+    await expect(
+      postToAuthHost({
+        app: OAuthAppMappedMock,
+        fetch: failingFetch(error),
+        path: '/oauth/revoke',
+        body: {},
+      }),
+    ).rejects.toBe(error);
 
     expect(warn.mock.calls).toEqual([[warning]]);
   });
@@ -187,11 +175,12 @@ describe('postToAuthHost', () => {
   });
 
   it('should flag an HTML refusal whatever the case of its content type', async () => {
-    answerTokenWith(() =>
-      new HttpResponse(BLOCK_PAGE, {
-        status: 403,
-        headers: { 'content-type': 'Text/HTML; charset=UTF-8' },
-      })
+    answerTokenWith(
+      () =>
+        new HttpResponse(BLOCK_PAGE, {
+          status: 403,
+          headers: { 'content-type': 'Text/HTML; charset=UTF-8' },
+        }),
     );
 
     await postToAuthHost({
@@ -201,9 +190,7 @@ describe('postToAuthHost', () => {
       body: {},
     });
 
-    expect(warn.mock.calls).toEqual([
-      ['auth host: POST /oauth/token answered 403 (html)'],
-    ]);
+    expect(warn.mock.calls).toEqual([['auth host: POST /oauth/token answered 403 (html)']]);
   });
 
   it('should never log a token from the request or the answer', async () => {

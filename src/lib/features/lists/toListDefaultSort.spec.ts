@@ -9,23 +9,21 @@ const MENU_KEYS = LIST_SORT.sorts.map(({ by }) => by);
 const OFF_MENU_KEYS = ['imdb_rating', 'rt_tomatometer', 'random'];
 
 const KEYS_AT_EACH_DIRECTION = [...MENU_KEYS, ...OFF_MENU_KEYS].flatMap((by) =>
-  DIRECTIONS.map((how) => ({ by, how }))
+  DIRECTIONS.map((how) => ({ by, how })),
 );
 
 describe('toListDefaultSort', () => {
   it.each(KEYS_AT_EACH_DIRECTION)(
     "should read a List sorted by $by $how as that key at the List's direction",
     ({ by, how }) => {
-      expect(toListDefaultSort({ sortBy: by, sortHow: how }))
-        .toEqual({ by, how });
+      expect(toListDefaultSort({ sortBy: by, sortHow: how })).toEqual({ by, how });
     },
   );
 
   it.each(['', 'rank/desc', 'rank?how=desc'])(
     'should read a List sorted by %o as Rank ascending',
     (sortBy) => {
-      expect(toListDefaultSort({ sortBy, sortHow: 'desc' }))
-        .toEqual({ by: 'rank', how: 'asc' });
+      expect(toListDefaultSort({ sortBy, sortHow: 'desc' })).toEqual({ by: 'rank', how: 'asc' });
     },
   );
 });

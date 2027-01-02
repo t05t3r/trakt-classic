@@ -99,26 +99,10 @@
   --action-blocked-opacity: 0.5;
   // A progress bar's ticks outside the season hovered on it.
   --progress-dim-opacity: 0.5;
-  --gradient-hero-fade: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(0 0 0 / 60%)
-  );
-  --gradient-section-fade: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(0 0 0 / 40%)
-  );
-  --gradient-cover-fade: linear-gradient(
-    to right,
-    rgb(0 0 0 / 80%),
-    transparent
-  );
-  --gradient-cover-fade-tabless: linear-gradient(
-    to right,
-    rgb(0 0 0 / 80%) 0%,
-    transparent 50%
-  );
+  --gradient-hero-fade: linear-gradient(to bottom, transparent, rgb(0 0 0 / 60%));
+  --gradient-section-fade: linear-gradient(to bottom, transparent, rgb(0 0 0 / 40%));
+  --gradient-cover-fade: linear-gradient(to right, rgb(0 0 0 / 80%), transparent);
+  --gradient-cover-fade-tabless: linear-gradient(to right, rgb(0 0 0 / 80%) 0%, transparent 50%);
   --poster-wall-opacity: 0.3;
   --poster-wall-blur: var(--ni-4);
   --filter-dropped: grayscale(100%);
@@ -205,11 +189,7 @@
     var(--color-surface)
   );
   --color-mark-rating-text: #f46c70;
-  --color-mark-rating-fill: color-mix(
-    in srgb,
-    var(--color-rating-7) 27%,
-    var(--color-surface)
-  );
+  --color-mark-rating-fill: color-mix(in srgb, var(--color-rating-7) 27%, var(--color-surface));
   --color-mark-spoiler-text: #ffd68b;
   --color-mark-spoiler-border: #a07c3a;
   --color-mark-spoiler-fill: color-mix(
@@ -217,27 +197,11 @@
     var(--color-mark-spoiler-border) 27%,
     var(--color-surface)
   );
-  --color-mark-op-fill: color-mix(
-    in srgb,
-    var(--color-action-collect) 80%,
-    var(--shade-930)
-  );
+  --color-mark-op-fill: color-mix(in srgb, var(--color-action-collect) 80%, var(--shade-930));
   --color-editor-foot: var(--shade-870);
-  --color-words-fill: color-mix(
-    in srgb,
-    var(--color-success) 6%,
-    var(--color-editor-foot)
-  );
-  --color-words-border: color-mix(
-    in srgb,
-    var(--color-success) 22%,
-    var(--color-control-border)
-  );
-  --color-words-enough-fill: color-mix(
-    in srgb,
-    var(--color-success) 17%,
-    var(--color-editor-foot)
-  );
+  --color-words-fill: color-mix(in srgb, var(--color-success) 6%, var(--color-editor-foot));
+  --color-words-border: color-mix(in srgb, var(--color-success) 22%, var(--color-control-border));
+  --color-words-enough-fill: color-mix(in srgb, var(--color-success) 17%, var(--color-editor-foot));
   --color-words-enough-border: color-mix(
     in srgb,
     var(--color-success) 55%,
@@ -274,8 +238,7 @@
   --color-rating-10: #b70a0a;
   --color-rating-heart-unchecked: var(--color-border);
 
-  --font-family-body: 'Varela Round', 'Helvetica Neue', Helvetica, Arial,
-    sans-serif;
+  --font-family-body: 'Varela Round', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-family-heading: 'Figtree Variable', Helvetica, Arial, sans-serif;
   --font-family-serif: Georgia, 'Times New Roman', Times, serif;
   --font-weight-body: 400;
@@ -571,8 +534,7 @@
   --search-panel-width: var(--ni-800);
   // The search icon's own inline start, which the panel hangs from.
   --search-panel-inset-inline-start: calc(
-    var(--header-padding-inline-start) + var(--header-mark-size) +
-      var(--header-gap)
+    var(--header-padding-inline-start) + var(--header-mark-size) + var(--header-gap)
   );
   // Five result rows' height, so what follows stays put as they land.
   --search-panel-pending-height: var(--ni-350);
@@ -586,8 +548,8 @@
   --sidebar-poster-overlap-switcher: calc(var(--ni-neg-180) - var(--header-height));
   // A toolbar band sits where the ratings bar would, so the poster rises past both.
   --sidebar-poster-overlap-band: calc(
-    var(--sidebar-poster-overlap) + var(--ratings-bar-height) -
-      2 * var(--toolbar-padding-block) - var(--control-height)
+    var(--sidebar-poster-overlap) + var(--ratings-bar-height) - 2 * var(--toolbar-padding-block) -
+      var(--control-height)
   );
   --summary-sidebar-top: calc(var(--header-height) + var(--ni-25));
   --summary-section-scroll-margin: calc(var(--header-height) + var(--ni-5));
@@ -691,14 +653,6 @@
 }
 
 :root:dir(rtl) {
-  --gradient-cover-fade: linear-gradient(
-    to left,
-    rgb(0 0 0 / 80%),
-    transparent
-  );
-  --gradient-cover-fade-tabless: linear-gradient(
-    to left,
-    rgb(0 0 0 / 80%) 0%,
-    transparent 50%
-  );
+  --gradient-cover-fade: linear-gradient(to left, rgb(0 0 0 / 80%), transparent);
+  --gradient-cover-fade-tabless: linear-gradient(to left, rgb(0 0 0 / 80%) 0%, transparent 50%);
 }

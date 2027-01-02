@@ -145,10 +145,5 @@
 />
 
 {#each open as { element, hint } (element)}
-  <HintTooltip
-    {element}
-    {hint}
-    {isTapped}
-    ondismiss={() => dismiss(element)}
-  />
+  <HintTooltip {element} {hint} {isTapped} ondismiss={() => dismiss(element)} />
 {/each}

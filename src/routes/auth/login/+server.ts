@@ -5,8 +5,11 @@ import { createAuthorizationRequest } from '#lib/features/auth/createAuthorizati
 export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   const { oauthApp } = locals;
   const returnTo = oauthApp.returnTo(url.searchParams.get('returnTo'));
-  const { url: authorizeUrl, nonce, codeVerifier } =
-    await createAuthorizationRequest({ app: oauthApp });
+  const {
+    url: authorizeUrl,
+    nonce,
+    codeVerifier,
+  } = await createAuthorizationRequest({ app: oauthApp });
   authStateCookie.write(cookies, { nonce, codeVerifier, returnTo });
 
   redirect(302, authorizeUrl, { external: true });

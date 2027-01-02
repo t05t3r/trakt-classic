@@ -3,7 +3,10 @@
   import PosterGrid from '#lib/components/media/PosterGrid.svelte';
   import type { NumberedPoster } from '#test/beds/pagination/numberedPosters.ts';
 
-  const { items, fallback }: {
+  const {
+    items,
+    fallback,
+  }: {
     items: ReadonlyArray<NumberedPoster>;
     fallback?: HTMLElement;
   } = $props();

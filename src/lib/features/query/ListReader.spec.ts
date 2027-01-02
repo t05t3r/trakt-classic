@@ -126,12 +126,12 @@ describe('ListReader', () => {
       props: {
         values: A,
         read: () =>
-          useQuery(movieSummaryQuery({ slug: MovieHereticMappedMock.slug }))
-            .pipe(map((query) => query.data?.title ?? '')),
+          useQuery(movieSummaryQuery({ slug: MovieHereticMappedMock.slug })).pipe(
+            map((query) => query.data?.title ?? ''),
+          ),
       },
     });
 
-    expect(await screen.findByText(MovieHereticMappedMock.title))
-      .toBeInTheDocument();
+    expect(await screen.findByText(MovieHereticMappedMock.title)).toBeInTheDocument();
   });
 });

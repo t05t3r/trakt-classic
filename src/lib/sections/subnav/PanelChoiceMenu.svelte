@@ -38,7 +38,6 @@
     {...shared}
     value={toMenuValue(props.value)}
     all={props.all}
-    onChange={(value: K | null) =>
-      panel.closeAfter(() => props.onChange(value ?? props.allValue))}
+    onChange={(value: K | null) => panel.closeAfter(() => props.onChange(value ?? props.allValue))}
   />
 {/if}

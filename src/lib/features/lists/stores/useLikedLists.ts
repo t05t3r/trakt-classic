@@ -18,7 +18,10 @@ export function useLikedLists(type: ListsType): LikedLists {
     status: useSnapshotStatus(currentUserLikedListsQuery(), {
       // Pages read apart can overlap, so one list may arrive twice.
       select: (lists: Lists) =>
-        dedupe(({ id }) => id, lists.filter((list) => list.type === type)),
+        dedupe(
+          ({ id }) => id,
+          lists.filter((list) => list.type === type),
+        ),
       isEmpty,
     }),
   };

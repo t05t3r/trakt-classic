@@ -5,18 +5,18 @@ import type { ActivityHistoryResponse } from '@trakt/api';
 
 export const ActivityHistoryResponseMock: ActivityHistoryResponse[] = [
   {
-    'id': 1,
-    'watched_at': '2025-01-31T23:12:41.000Z',
-    'action': 'watch',
-    'type': 'episode',
-    'episode': EpisodeSiloResponseMock,
-    'show': ShowSiloResponseMock,
+    id: 1,
+    watched_at: '2025-01-31T23:12:41.000Z',
+    action: 'watch',
+    type: 'episode',
+    episode: EpisodeSiloResponseMock,
+    show: ShowSiloResponseMock,
   },
   {
-    'id': 2,
-    'watched_at': '2025-01-31T23:12:41.000Z',
-    'action': 'watch',
-    'type': 'movie',
-    'movie': MovieHereticResponseMock,
+    id: 2,
+    watched_at: '2025-01-31T23:12:41.000Z',
+    action: 'watch',
+    type: 'movie',
+    movie: MovieHereticResponseMock,
   },
 ];

@@ -1,7 +1,4 @@
-import type {
-  FailedStatus,
-  SectionStatus,
-} from '#lib/components/feedback/SectionStatus.ts';
+import type { FailedStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
 
 function isFailed(status: SectionStatus<unknown>): status is FailedStatus {
   return status.kind === 'error';

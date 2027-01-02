@@ -33,9 +33,7 @@ export function describeExtendedQuery<T>({
 
       await readFetchedData(query());
 
-      expect(searches.map((search) => search.get('extended'))).toEqual([
-        extended,
-      ]);
+      expect(searches.map((search) => search.get('extended'))).toEqual([extended]);
     });
   });
 }

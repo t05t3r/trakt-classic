@@ -15,8 +15,7 @@ import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { describe, expect, it } from 'vitest';
 import { showProgressQuery } from './showProgressQuery.ts';
 
-const runSiloProgress = () =>
-  readFetchedData(showProgressQuery({ slug: ShowSiloMappedMock.slug }));
+const runSiloProgress = () => readFetchedData(showProgressQuery({ slug: ShowSiloMappedMock.slug }));
 
 describe('showProgressQuery', () => {
   it('should query progress for Silo (2023)', async () => {
@@ -29,32 +28,36 @@ describe('showProgressQuery', () => {
     const first = assertDefined(ShowSiloProgressResponseMock.seasons.at(0));
     serveSiloProgress({
       ...ShowSiloProgressResponseMock,
-      seasons: [{
-        ...first,
-        episodes: [
-          {
-            number: 1,
-            completed: true,
-            last_watched_at: '2024-03-10T20:00:00.000Z',
-          },
-          { number: 2, completed: false, last_watched_at: null },
-        ],
-      }],
+      seasons: [
+        {
+          ...first,
+          episodes: [
+            {
+              number: 1,
+              completed: true,
+              last_watched_at: '2024-03-10T20:00:00.000Z',
+            },
+            { number: 2, completed: false, last_watched_at: null },
+          ],
+        },
+      ],
     });
 
     const result = await runSiloProgress();
 
     expect(result).toMatchObject({
-      seasons: [{
-        episodes: [
-          {
-            number: 1,
-            completed: true,
-            lastWatchedAt: new Date('2024-03-10T20:00:00.000Z'),
-          },
-          { number: 2, completed: false, lastWatchedAt: null },
-        ],
-      }],
+      seasons: [
+        {
+          episodes: [
+            {
+              number: 1,
+              completed: true,
+              lastWatchedAt: new Date('2024-03-10T20:00:00.000Z'),
+            },
+            { number: 2, completed: false, lastWatchedAt: null },
+          ],
+        },
+      ],
     });
   });
 
@@ -99,18 +102,12 @@ describe('showProgressQuery', () => {
   });
 
   it('should read the hidden seasons back only when asked', async () => {
-    const searches = recordSearches(
-      SILO_PROGRESS_URL,
-      ShowSiloProgressResponseMock,
-    );
+    const searches = recordSearches(SILO_PROGRESS_URL, ShowSiloProgressResponseMock);
 
     await runSiloProgress();
-    await readFetchedData(
-      showProgressQuery({ slug: ShowSiloMappedMock.slug, hidden: true }),
-    );
+    await readFetchedData(showProgressQuery({ slug: ShowSiloMappedMock.slug, hidden: true }));
 
-    expect(searches.map((search) => search.get('hidden')))
-      .toEqual(['false', 'true']);
+    expect(searches.map((search) => search.get('hidden'))).toEqual(['false', 'true']);
   });
 
   it('should map no next episode for a completed show', async () => {
@@ -168,10 +165,7 @@ describe('showProgressQuery', () => {
     const result = await runSiloProgress();
 
     expect(result).toMatchObject({
-      seasons: [
-        { lastWatchedAt: new Date('2024-03-10T20:00:00.000Z') },
-        { lastWatchedAt: null },
-      ],
+      seasons: [{ lastWatchedAt: new Date('2024-03-10T20:00:00.000Z') }, { lastWatchedAt: null }],
     });
   });
 
@@ -184,13 +178,12 @@ describe('showProgressQuery', () => {
     });
     serveSiloProgress({
       ...ShowSiloProgressResponseMock,
-      seasons: [{
-        ...first,
-        episodes: [
-          episode('2024-03-10T20:00:26.500Z'),
-          episode('2024-03-10T20:00:26Z'),
-        ],
-      }],
+      seasons: [
+        {
+          ...first,
+          episodes: [episode('2024-03-10T20:00:26.500Z'), episode('2024-03-10T20:00:26Z')],
+        },
+      ],
     });
 
     const result = await runSiloProgress();
@@ -201,30 +194,27 @@ describe('showProgressQuery', () => {
   });
 
   describeDisabledQuery({
-    query: (enabled) =>
-      showProgressQuery({ slug: ShowSiloMappedMock.slug, enabled }),
+    query: (enabled) => showProgressQuery({ slug: ShowSiloMappedMock.slug, enabled }),
     pathIncludes: '/progress/watched',
     mapped: ShowSiloProgressMappedMock,
   });
 
   describe('invalidation', () => {
     const observeSilo = () =>
-      observeInvalidation(() =>
-        useQuery(showProgressQuery({ slug: ShowSiloMappedMock.slug }))
-      );
+      observeInvalidation(() => useQuery(showProgressQuery({ slug: ShowSiloMappedMock.slug })));
 
     it('should refetch on a hide or unhide of its seasons', async () => {
       const invalidate = await observeSilo();
 
-      expect(await invalidate(InvalidateAction.HideProgress))
-        .toEqual(['GET /shows/silo/progress/watched']);
+      expect(await invalidate(InvalidateAction.HideProgress)).toEqual([
+        'GET /shows/silo/progress/watched',
+      ]);
     });
 
     it('should not refetch on the season token alone', async () => {
       const invalidate = await observeSilo();
 
-      expect(await invalidate(InvalidateAction.MarkAsWatched('season')))
-        .toEqual([]);
+      expect(await invalidate(InvalidateAction.MarkAsWatched('season'))).toEqual([]);
     });
 
     it("should refetch once on a season write's token pair", async () => {

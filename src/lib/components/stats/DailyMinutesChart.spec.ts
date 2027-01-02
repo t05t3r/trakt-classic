@@ -22,9 +22,7 @@ type ChartDayParams = {
 };
 
 // Days of September 2026 onwards, local time; 37 is October 7.
-function chartDay(
-  { day, minutes = 0, episodes = NONE, movies = NONE }: ChartDayParams,
-): ChartDay {
+function chartDay({ day, minutes = 0, episodes = NONE, movies = NONE }: ChartDayParams): ChartDay {
   const date = new Date(2026, 8, day);
   const key = formatLocalDate(date);
 
@@ -69,8 +67,7 @@ function barIn(link: HTMLElement): HTMLElement {
 
 const barOf = (name: RegExp) => barIn(linkOf(name));
 
-const barHeightIn = (link: HTMLElement) =>
-  barIn(link).style.getPropertyValue('--bar-height');
+const barHeightIn = (link: HTMLElement) => barIn(link).style.getPropertyValue('--bar-height');
 
 const labelElements = () => screen.queryAllByText(/^\d+$/);
 
@@ -80,12 +77,16 @@ function labelTexts() {
 
 describe('component: DailyMinutesChart', () => {
   it("should link each day to its history, named by the day's tooltip", () => {
-    renderChart(month([{
-      day: 35,
-      minutes: 171,
-      episodes: { distinct: 1, plays: 1 },
-      movies: { distinct: 1, plays: 1 },
-    }]));
+    renderChart(
+      month([
+        {
+          day: 35,
+          minutes: 171,
+          episodes: { distinct: 1, plays: 1 },
+          movies: { distinct: 1, plays: 1 },
+        },
+      ]),
+    );
 
     const links = screen.getAllByRole('link');
     const monday = screen.getByRole('link', {
@@ -93,17 +94,16 @@ describe('component: DailyMinutesChart', () => {
     });
 
     expect(links).toHaveLength(30);
-    expect(monday).toHaveAttribute(
-      'href',
-      '/users/me/history?start_at=2026-10-05&days=1',
-    );
+    expect(monday).toHaveAttribute('href', '/users/me/history?start_at=2026-10-05&days=1');
   });
 
   it("should scale the bars to the busiest day's minutes rounded up to ten", () => {
-    renderChart(month([
-      { day: 20, minutes: 171, movies: { distinct: 1, plays: 1 } },
-      { day: 21, minutes: 90, movies: { distinct: 1, plays: 1 } },
-    ]));
+    renderChart(
+      month([
+        { day: 20, minutes: 171, movies: { distinct: 1, plays: 1 } },
+        { day: 21, minutes: 90, movies: { distinct: 1, plays: 1 } },
+      ]),
+    );
 
     expect(barHeightIn(linkOf(/— 20 September/))).toBe('95%');
     expect(barHeightIn(linkOf(/— 21 September/))).toBe('50%');
@@ -131,9 +131,9 @@ describe('component: DailyMinutesChart', () => {
     renderChart(month());
 
     const labels = labelElements();
-    const alternate = labels.filter((label) =>
-      label.classList.contains('is-alternate')
-    ).map((label) => label.textContent);
+    const alternate = labels
+      .filter((label) => label.classList.contains('is-alternate'))
+      .map((label) => label.textContent);
 
     expect(alternate).toEqual([
       '8',
@@ -171,8 +171,7 @@ describe('component: DailyMinutesChart', () => {
       expect(tooltip).toHaveClass('is-visible');
       if (!(tooltip instanceof HTMLElement)) throw new Error('no tooltip');
       expect(within(tooltip).getByText('2h 51m')).toBeInTheDocument();
-      expect(within(tooltip).getByText('2 episodes (3 plays)'))
-        .toBeInTheDocument();
+      expect(within(tooltip).getByText('2 episodes (3 plays)')).toBeInTheDocument();
       expect(within(tooltip).getByText('1 movie')).toBeInTheDocument();
     });
 
@@ -181,8 +180,8 @@ describe('component: DailyMinutesChart', () => {
       renderChart(month([MONDAY]));
 
       await user.hover(linkOf(/— 5 October/));
-      const x = tooltipOf('Monday — 5 October')?.parentElement?.style
-        .getPropertyValue('--tooltip-x') ?? '';
+      const x =
+        tooltipOf('Monday — 5 October')?.parentElement?.style.getPropertyValue('--tooltip-x') ?? '';
 
       // October 5 is the 28th of 30 columns, so its centre is 27.5 / 30 across.
       expect(x).toMatch(/cqw$/);
@@ -215,9 +214,7 @@ describe('component: DailyMinutesChart', () => {
       expect(tooltipOf('Wednesday — 9 September')).toHaveClass('is-visible');
 
       await user.click(document.body);
-      expect(tooltipOf('Wednesday — 9 September')).not.toHaveClass(
-        'is-visible',
-      );
+      expect(tooltipOf('Wednesday — 9 September')).not.toHaveClass('is-visible');
     });
 
     it('should show no tooltip for a bar a click focused, once the mouse leaves the chart', async () => {
@@ -281,7 +278,9 @@ describe('component: DailyMinutesChart', () => {
       await user.hover(linkOf(/— 8 September/));
       await rerender({ days: month([], 9) });
 
-      const highlighted = screen.getAllByRole('link').map(barIn)
+      const highlighted = screen
+        .getAllByRole('link')
+        .map(barIn)
         .filter((bar) => bar.classList.contains('is-active'));
       expect(screen.queryByText(/ — /)).toBeNull();
       expect(highlighted).toEqual([]);
@@ -325,8 +324,7 @@ describe('component: DailyMinutesChart', () => {
     it('should move one tooltip from bar to bar, so it can glide between them', async () => {
       const user = userEvent.setup();
       renderChart(month([MONDAY]));
-      const tooltipOf = () =>
-        screen.getByText(/ — /).closest('[aria-hidden="true"]');
+      const tooltipOf = () => screen.getByText(/ — /).closest('[aria-hidden="true"]');
 
       await user.hover(linkOf(/— 5 October/));
       const first = tooltipOf();
@@ -338,19 +336,21 @@ describe('component: DailyMinutesChart', () => {
 
     it('should leave out a count with no plays that day', async () => {
       const user = userEvent.setup();
-      renderChart(month([{
-        day: 35,
-        minutes: 117,
-        movies: { distinct: 1, plays: 1 },
-      }]));
+      renderChart(
+        month([
+          {
+            day: 35,
+            minutes: 117,
+            movies: { distinct: 1, plays: 1 },
+          },
+        ]),
+      );
 
       await user.hover(linkOf(/— 5 October/));
       const tooltip = tooltipOf('Monday — 5 October');
 
       expect(tooltip).toHaveTextContent(/^1h 57m Monday — 5 October 1 movie$/);
-      expect(linkOf(/— 5 October/)).toHaveAccessibleName(
-        '1h 57m, Monday — 5 October, 1 movie',
-      );
+      expect(linkOf(/— 5 October/)).toHaveAccessibleName('1h 57m, Monday — 5 October, 1 movie');
     });
   });
 });

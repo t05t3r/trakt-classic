@@ -13,9 +13,7 @@ type UseListEntriesParams<TParams, TEntry> = {
 // Null once the read failed, undefined while it loads.
 type ReadEntries<TEntry> = ReadonlyArray<TEntry> | null | undefined;
 
-function toEntries<TEntry>(
-  pages: ReadonlyArray<ReadEntries<TEntry>>,
-): ReadEntries<TEntry> {
+function toEntries<TEntry>(pages: ReadonlyArray<ReadEntries<TEntry>>): ReadEntries<TEntry> {
   if (pages.includes(null)) return null;
   const landed = pages.filter((page) => page !== undefined && page !== null);
 
@@ -23,17 +21,18 @@ function toEntries<TEntry>(
 }
 
 // Every entry of a list, read at the grid's page size, so the page on screen is not read again.
-export function useListEntries<TParams, TEntry>(
-  { query, params, count }: UseListEntriesParams<TParams, TEntry>,
-): Observable<ReadEntries<TEntry>> {
-  const pages = Array.from(
-    { length: Math.ceil(count / LIST_PAGE_SIZE) },
-    (_, index) =>
-      useInfiniteQuery(query({ ...params, page: index + 1 })).pipe(
-        map(({ data, isError }): ReadEntries<TEntry> =>
-          data?.pages.at(0)?.entries ?? (isError ? null : undefined)
-        ),
+export function useListEntries<TParams, TEntry>({
+  query,
+  params,
+  count,
+}: UseListEntriesParams<TParams, TEntry>): Observable<ReadEntries<TEntry>> {
+  const pages = Array.from({ length: Math.ceil(count / LIST_PAGE_SIZE) }, (_, index) =>
+    useInfiniteQuery(query({ ...params, page: index + 1 })).pipe(
+      map(
+        ({ data, isError }): ReadEntries<TEntry> =>
+          data?.pages.at(0)?.entries ?? (isError ? null : undefined),
       ),
+    ),
   );
 
   return combineLatest(pages).pipe(map(toEntries));

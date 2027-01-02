@@ -1,10 +1,7 @@
 import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
 import type { NeverEmptyStatus } from '#lib/components/feedback/SectionStatus.ts';
 import { toFailedStatus } from '#lib/features/query/toFailedStatus.ts';
-import {
-  useSnapshot,
-  useSnapshotStatus,
-} from '#lib/features/query/useSnapshot.ts';
+import { useSnapshot, useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
 import { multicast } from '#lib/utils/store/multicast.ts';
 import { combineLatest, distinctUntilChanged, map, Observable } from 'rxjs';
 import {
@@ -21,17 +18,16 @@ export type UserHistory = {
   shows: Map<number, WatchedShow>;
 };
 
-function toWatchedMap<T extends { id: number }>(
-  entries: ReadonlyArray<T>,
-): Map<number, T> {
+function toWatchedMap<T extends { id: number }>(entries: ReadonlyArray<T>): Map<number, T> {
   return new Map(entries.map((entry) => [entry.id, entry]));
 }
 
 type PartStatus<T> = NeverEmptyStatus<Map<number, T>>;
 
-function toHistoryStatus(
-  [movies, shows]: [PartStatus<WatchedMovie>, PartStatus<WatchedShow>],
-): NeverEmptyStatus<UserHistory> {
+function toHistoryStatus([movies, shows]: [
+  PartStatus<WatchedMovie>,
+  PartStatus<WatchedShow>,
+]): NeverEmptyStatus<UserHistory> {
   const failed = toFailedStatus([movies, shows]);
   if (failed) return failed;
   if (movies.kind === 'ready' && shows.kind === 'ready') {

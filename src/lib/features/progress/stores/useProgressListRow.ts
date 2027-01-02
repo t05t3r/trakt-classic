@@ -20,8 +20,7 @@ export type ProgressListRow = Readonly<{
 
 // A filter names a personal List by its numeric id, as it does an official one.
 const isSummaryOf = (list: ListRef, summary: MediaListSummary) =>
-  String(summary.id) ===
-    (list.kind === 'official' ? String(list.id) : list.slug);
+  String(summary.id) === (list.kind === 'official' ? String(list.id) : list.slug);
 
 // Undefined until the list's name and owner are known.
 export function useProgressListRow(
@@ -45,20 +44,18 @@ export function useProgressListRow(
           map((data) =>
             data && isSummaryOf(list, data)
               ? {
-                name: data.name,
-                user: data.user,
-                count: data.count,
-                posters: data.posters,
-              }
-              : undefined
+                  name: data.name,
+                  user: data.user,
+                  count: data.count,
+                  posters: data.posters,
+                }
+              : undefined,
           ),
         );
       }
 
       return combineLatest([settings, builtIns[list]]).pipe(
-        map(([user, row]) =>
-          user && toBuiltInListRow({ key: list, user, row })
-        ),
+        map(([user, row]) => user && toBuiltInListRow({ key: list, user, row })),
       );
     }),
   );

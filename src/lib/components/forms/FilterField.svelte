@@ -2,22 +2,12 @@
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import type { FilterFieldProps } from './_internal/FilterFieldProps.ts';
 
-  let {
-    value = $bindable(''),
-    input = $bindable(),
-    ...rest
-  }: FilterFieldProps = $props();
+  let { value = $bindable(''), input = $bindable(), ...rest }: FilterFieldProps = $props();
 </script>
 
 <div class="trakt-filter-field">
   <IconSearch class="filter-field-glyph" aria-hidden="true" />
-  <input
-    {...rest}
-    bind:this={input}
-    bind:value
-    class="filter-field-input"
-    type="text"
-  />
+  <input {...rest} bind:this={input} bind:value class="filter-field-input" type="text" />
 </div>
 
 <style lang="scss">

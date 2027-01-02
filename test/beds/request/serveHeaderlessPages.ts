@@ -7,8 +7,6 @@ type ServeHeaderlessPagesParams = {
   pages: ReadonlyArray<JsonBodyType>;
 };
 
-export function serveHeaderlessPages(
-  { url, pages }: ServeHeaderlessPagesParams,
-) {
+export function serveHeaderlessPages({ url, pages }: ServeHeaderlessPagesParams) {
   server.use(http.get(url, answerHeaderlessPages(pages)));
 }

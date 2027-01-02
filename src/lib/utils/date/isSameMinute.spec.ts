@@ -3,21 +3,15 @@ import { isSameMinute } from './isSameMinute.ts';
 
 describe('util: isSameMinute', () => {
   it('should match two times within one minute', () => {
-    expect(
-      isSameMinute(
-        new Date('2025-05-18T11:14:37Z'),
-        new Date('2025-05-18T11:14:00Z'),
-      ),
-    ).toBe(true);
+    expect(isSameMinute(new Date('2025-05-18T11:14:37Z'), new Date('2025-05-18T11:14:00Z'))).toBe(
+      true,
+    );
   });
 
   it('should tell apart two times in neighbouring minutes', () => {
-    expect(
-      isSameMinute(
-        new Date('2025-05-18T11:14:59Z'),
-        new Date('2025-05-18T11:15:00Z'),
-      ),
-    ).toBe(false);
+    expect(isSameMinute(new Date('2025-05-18T11:14:59Z'), new Date('2025-05-18T11:15:00Z'))).toBe(
+      false,
+    );
   });
 
   it('should match two missing times', () => {

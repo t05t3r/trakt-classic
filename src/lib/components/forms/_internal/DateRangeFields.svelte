@@ -19,16 +19,6 @@
   onDismiss={onClear}
   onSubmit={() => onApply({ start, end })}
 >
-  <DateField
-    label={m.label_date_start()}
-    type="date"
-    max={MAX_DAY}
-    bind:value={start}
-  />
-  <DateField
-    label={m.label_date_end()}
-    type="date"
-    max={MAX_DAY}
-    bind:value={end}
-  />
+  <DateField label={m.label_date_start()} type="date" max={MAX_DAY} bind:value={start} />
+  <DateField label={m.label_date_end()} type="date" max={MAX_DAY} bind:value={end} />
 </DateForm>

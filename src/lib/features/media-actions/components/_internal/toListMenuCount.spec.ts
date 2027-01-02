@@ -13,10 +13,12 @@ const membership = (
 
 describe('util: toListMenuCount', () => {
   it('should count the Lists that hold the title, out of all of them', () => {
-    expect(toListMenuCount({
-      lists: [READY_STATUS, EMPTY_STATUS],
-      memberships: [membership(true), membership(false), membership(true)],
-    })).toEqual({ kind: 'ready', data: { on: 2, total: 3 } });
+    expect(
+      toListMenuCount({
+        lists: [READY_STATUS, EMPTY_STATUS],
+        memberships: [membership(true), membership(false), membership(true)],
+      }),
+    ).toEqual({ kind: 'ready', data: { on: 2, total: 3 } });
   });
 
   it.each([
@@ -45,12 +47,9 @@ describe('util: toListMenuCount', () => {
       lists: [FAILED_STATUS],
       memberships: [membership(undefined, LOADING_STATUS)],
     },
-  ])(
-    'should read as loading until it knows $what',
-    ({ lists, memberships }) => {
-      expect(toListMenuCount({ lists, memberships })).toEqual(LOADING_STATUS);
-    },
-  );
+  ])('should read as loading until it knows $what', ({ lists, memberships }) => {
+    expect(toListMenuCount({ lists, memberships })).toEqual(LOADING_STATUS);
+  });
 
   it('should fail with one retry of every failed read, a known List included', () => {
     const retryLists = vi.fn();

@@ -21,10 +21,7 @@ describe('titleListsQuery', () => {
   ])(
     'should read the lists of the $address.type at the address, as asked',
     async ({ address, url }) => {
-      const searches = recordSearches(
-        url.replace('/popular', '/likes'),
-        [SECOND_LIST_RESPONSE],
-      );
+      const searches = recordSearches(url.replace('/popular', '/likes'), [SECOND_LIST_RESPONSE]);
 
       const data = await readFetchedData(
         titleListsQuery({
@@ -36,10 +33,10 @@ describe('titleListsQuery', () => {
         }),
       );
 
-      expect(data?.entries.map(({ name }) => name))
-        .toEqual([SECOND_LIST_RESPONSE.name]);
-      expect(searches.map((search) => Object.fromEntries(search)))
-        .toEqual([expect.objectContaining({ page: '2', limit: '30' })]);
+      expect(data?.entries.map(({ name }) => name)).toEqual([SECOND_LIST_RESPONSE.name]);
+      expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+        expect.objectContaining({ page: '2', limit: '30' }),
+      ]);
     },
   );
 });

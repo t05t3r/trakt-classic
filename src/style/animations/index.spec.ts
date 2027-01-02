@@ -7,7 +7,10 @@ import { describe, expect, it } from 'vitest';
 const css = readFileSync(join(import.meta.dirname, 'index.scss'), 'utf8');
 
 const durationSpin = (block: string) =>
-  block.match(/--animation-duration-spin:\s*([^;]+);/)?.at(1)?.trim();
+  block
+    .match(/--animation-duration-spin:\s*([^;]+);/)
+    ?.at(1)
+    ?.trim();
 
 describe('style: animations', () => {
   it('should spin a full turn', () => {

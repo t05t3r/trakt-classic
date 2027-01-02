@@ -9,14 +9,7 @@
   import ListSocialStats from './ListSocialStats.svelte';
   import type { MediaListRowProps } from './MediaListRowProps.ts';
 
-  const {
-    list,
-    href,
-    progress,
-    avatarHref,
-    tags: ownerTags,
-    rank,
-  }: MediaListRowProps = $props();
+  const { list, href, progress, avatarHref, tags: ownerTags, rank }: MediaListRowProps = $props();
 
   // An empty list, or a Built-in whose count is not known, has no progress to view.
   const progressShown = $derived((list.count ?? 0) > 0 ? progress : undefined);

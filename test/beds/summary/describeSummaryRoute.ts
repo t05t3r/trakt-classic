@@ -15,9 +15,14 @@ type DescribeSummaryRouteProps<T, E> = {
   mapped: T & { slug: string };
 };
 
-export function describeSummaryRoute<T, E>(
-  { name, load, ssr, query, url, mapped }: DescribeSummaryRouteProps<T, E>,
-): void {
+export function describeSummaryRoute<T, E>({
+  name,
+  load,
+  ssr,
+  query,
+  url,
+  mapped,
+}: DescribeSummaryRouteProps<T, E>): void {
   const { slug } = mapped;
   const runLoad = () => mockLoadEvent({ load, params: { slug } }).run();
 
@@ -29,8 +34,7 @@ export function describeSummaryRoute<T, E>(
     it('should leave the summary in the query cache for the page', async () => {
       const queryClient = await runLoad();
 
-      expect(queryClient.getQueryData(query({ slug }).queryKey))
-        .toEqual(mapped);
+      expect(queryClient.getQueryData(query({ slug }).queryKey)).toEqual(mapped);
     });
 
     it('should raise a 404 for a slug the API does not know', async () => {

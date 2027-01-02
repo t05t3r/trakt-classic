@@ -20,9 +20,7 @@ export type ListMenuEntry = Readonly<{
   href: ResolvedPathname;
 }>;
 
-type ListMenuGroups<T> = Readonly<
-  Record<'own' | 'collaborating', ReadonlyArray<T>>
->;
+type ListMenuGroups<T> = Readonly<Record<'own' | 'collaborating', ReadonlyArray<T>>>;
 
 type ListEntryParams = { list: MediaListSummary; user: string; icon: Icon };
 
@@ -47,13 +45,12 @@ const toOwnEntry = (list: MediaListSummary) =>
 
 // Without its owner's slug it has no page to link to, and no owner to send a write to.
 const toCollaboratingEntries = (list: MediaListSummary) =>
-  list.user.slug
-    ? [toListEntry({ list, user: list.user.slug, icon: IconUsers })]
-    : [];
+  list.user.slug ? [toListEntry({ list, user: list.user.slug, icon: IconUsers })] : [];
 
-export function toListMenuRows(
-  { own, collaborating }: ListMenuGroups<MediaListSummary>,
-): ListMenuGroups<ListMenuEntry> {
+export function toListMenuRows({
+  own,
+  collaborating,
+}: ListMenuGroups<MediaListSummary>): ListMenuGroups<ListMenuEntry> {
   const watchlist: ListMenuEntry = {
     key: 'watchlist',
     name: m.list_title_watchlist(),

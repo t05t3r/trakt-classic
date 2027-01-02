@@ -4,13 +4,15 @@ import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { describe, expect, it } from 'vitest';
 import { type SeasonsSort, sortSeasons } from './sortSeasons.ts';
 
-function season(
-  { number, rating = null, airDate = MAX_DATE }: {
-    number: number;
-    rating?: number | null;
-    airDate?: Date;
-  },
-): Season {
+function season({
+  number,
+  rating = null,
+  airDate = MAX_DATE,
+}: {
+  number: number;
+  rating?: number | null;
+  airDate?: Date;
+}): Season {
   return {
     id: number,
     key: `season-${number}`,
@@ -25,24 +27,20 @@ function season(
   };
 }
 
-function numbersOf(
-  { seasons, sort }: { seasons: ReadonlyArray<Season>; sort: SeasonsSort },
-) {
+function numbersOf({ seasons, sort }: { seasons: ReadonlyArray<Season>; sort: SeasonsSort }) {
   return sortSeasons({ items: seasons, sort }).map(({ number }) => number);
 }
 
-const BY_NUMBER = [
-  season({ number: 2 }),
-  season({ number: SPECIALS }),
-  season({ number: 1 }),
-];
+const BY_NUMBER = [season({ number: 2 }), season({ number: SPECIALS }), season({ number: 1 })];
 
 describe('sortSeasons', () => {
   it('should sort by number, highest first', () => {
-    expect(numbersOf({
-      seasons: BY_NUMBER,
-      sort: { by: 'number', how: 'desc' },
-    })).toEqual([2, 1, 0]);
+    expect(
+      numbersOf({
+        seasons: BY_NUMBER,
+        sort: { by: 'number', how: 'desc' },
+      }),
+    ).toEqual([2, 1, 0]);
   });
 
   describe('by rating', () => {
@@ -54,8 +52,7 @@ describe('sortSeasons', () => {
     ];
 
     it('should put the highest first and an unrated season last', () => {
-      expect(numbersOf({ seasons, sort: { by: 'rating', how: 'desc' } }))
-        .toEqual([3, 4, 1, 2]);
+      expect(numbersOf({ seasons, sort: { by: 'rating', how: 'desc' } })).toEqual([3, 4, 1, 2]);
     });
 
     it('should sort a season rated 0 as the number 0', () => {
@@ -65,9 +62,9 @@ describe('sortSeasons', () => {
         season({ number: 3, rating: 0.6 }),
       ];
 
-      expect(
-        numbersOf({ seasons: unvoted, sort: { by: 'rating', how: 'asc' } }),
-      ).toEqual([2, 1, 3]);
+      expect(numbersOf({ seasons: unvoted, sort: { by: 'rating', how: 'asc' } })).toEqual([
+        2, 1, 3,
+      ]);
     });
   });
 
@@ -83,8 +80,7 @@ describe('sortSeasons', () => {
     ];
 
     it('should put the latest first and an unknown date last', () => {
-      expect(numbersOf({ seasons, sort: { by: 'aired', how: 'desc' } }))
-        .toEqual([2, 0, 1, 3]);
+      expect(numbersOf({ seasons, sort: { by: 'aired', how: 'desc' } })).toEqual([2, 0, 1, 3]);
     });
 
     it('should read a copy of the unknown date as unknown', () => {
@@ -93,10 +89,7 @@ describe('sortSeasons', () => {
         season({ number: 1, airDate: new Date('2023-05-05T01:00:00.000Z') }),
       ];
 
-      expect(
-        numbersOf({ seasons: unaired, sort: { by: 'aired', how: 'desc' } }),
-      )
-        .toEqual([1, 5]);
+      expect(numbersOf({ seasons: unaired, sort: { by: 'aired', how: 'desc' } })).toEqual([1, 5]);
     });
 
     it('should read an Invalid Date as unknown', () => {
@@ -106,9 +99,9 @@ describe('sortSeasons', () => {
         season({ number: 2, airDate: new Date('2024-11-15T02:00:00.000Z') }),
       ];
 
-      expect(
-        numbersOf({ seasons: invalid, sort: { by: 'aired', how: 'desc' } }),
-      ).toEqual([2, 1, 4]);
+      expect(numbersOf({ seasons: invalid, sort: { by: 'aired', how: 'desc' } })).toEqual([
+        2, 1, 4,
+      ]);
     });
   });
 });

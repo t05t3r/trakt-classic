@@ -1,8 +1,5 @@
 import type { SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
-import {
-  type DiscoverCardData,
-  toDiscoverCard,
-} from '#lib/features/discover/toDiscoverCard.ts';
+import { type DiscoverCardData, toDiscoverCard } from '#lib/features/discover/toDiscoverCard.ts';
 import { toIgnoreWatchedFilter } from '#lib/features/discover/toIgnoreWatchedFilter.ts';
 import {
   type HideTarget,
@@ -31,9 +28,7 @@ type UseRecommendationCardsParams = {
   hidesWatched: boolean;
 };
 
-function toRecommendationCard(
-  entry: MovieEntry | ShowEntry,
-): RecommendationCard {
+function toRecommendationCard(entry: MovieEntry | ShowEntry): RecommendationCard {
   return {
     entry,
     card: toDiscoverCard({ kind: 'recommendations', entry }),
@@ -41,9 +36,7 @@ function toRecommendationCard(
   };
 }
 
-function useRecommended(
-  { type, limit, hidesWatched }: UseRecommendationCardsParams,
-) {
+function useRecommended({ type, limit, hidesWatched }: UseRecommendationCardsParams) {
   const params = {
     limit,
     filter: toIgnoreWatchedFilter(hidesWatched),
@@ -68,7 +61,7 @@ export function useRecommendationCards(
             .map(toRecommendationCard)
             .filter((recommendation) => !isHidden(recommendation.hide)),
         isEmpty,
-      })
+      }),
     ),
   );
 }

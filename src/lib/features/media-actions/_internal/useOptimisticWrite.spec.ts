@@ -32,10 +32,7 @@ import {
   type PendingOverrideKey,
   pendingOverrides,
 } from './pendingOverrides.ts';
-import {
-  type OptimisticWrite,
-  useOptimisticWrite,
-} from './useOptimisticWrite.ts';
+import { type OptimisticWrite, useOptimisticWrite } from './useOptimisticWrite.ts';
 
 const MOVIE_KEY: PendingOverrideKey = {
   action: 'rating',
@@ -74,10 +71,7 @@ describe('useOptimisticWrite', () => {
       keys: [MOVIE_KEY, SHOW_KEY],
       value: 7,
       task: async () => {
-        seen.push(
-          await lookupPendingOverride(MOVIE_KEY),
-          await lookupPendingOverride(SHOW_KEY),
-        );
+        seen.push(await lookupPendingOverride(MOVIE_KEY), await lookupPendingOverride(SHOW_KEY));
       },
       invalidation: INVALIDATION,
     });
@@ -173,11 +167,7 @@ describe('useOptimisticWrite', () => {
     const whileQueued = await lookupPendingOverride(MOVIE_KEY);
     gate.resolve();
 
-    expect(await Promise.all([inFlight, superseded, last])).toEqual([
-      true,
-      false,
-      true,
-    ]);
+    expect(await Promise.all([inFlight, superseded, last])).toEqual([true, false, true]);
     expect(tasks).toEqual([7, 5]);
     expect(whileQueued).toEqual(expect.objectContaining({ value: 5 }));
     expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined();
@@ -208,8 +198,7 @@ describe('useOptimisticWrite', () => {
       await Promise.all([superseded, last]);
     });
 
-    expect(requests.filter((request) => request.includes('/watchlist')))
-      .toEqual([]);
+    expect(requests.filter((request) => request.includes('/watchlist'))).toEqual([]);
     expect(requests).toContain('GET /users/me/ratings/movies');
   });
 
@@ -302,10 +291,7 @@ describe('useOptimisticWrite', () => {
       invalidation: INVALIDATION,
       supersede: false,
     });
-    const during = [
-      await lookupPendingOverride(MOVIE_KEY),
-      await lookupPendingOverride(SHOW_KEY),
-    ];
+    const during = [await lookupPendingOverride(MOVIE_KEY), await lookupPendingOverride(SHOW_KEY)];
     gate.resolve();
 
     expect([await first, second]).toEqual([true, false]);
@@ -397,9 +383,7 @@ describe('useOptimisticWrite', () => {
     });
     await requested;
 
-    expect(await lookupPendingOverride(MOVIE_KEY)).toEqual(
-      expect.objectContaining({ value: 7 }),
-    );
+    expect(await lookupPendingOverride(MOVIE_KEY)).toEqual(expect.objectContaining({ value: 7 }));
 
     release();
     await write;
@@ -522,7 +506,10 @@ describe('useOptimisticWrite', () => {
       await firstValueFrom(store.watchlist.pipe(filter(Boolean)));
       const write = (
         value: number,
-        { task = () => Promise.resolve(), invalidation = INVALIDATION }: {
+        {
+          task = () => Promise.resolve(),
+          invalidation = INVALIDATION,
+        }: {
           task?: () => Promise<void>;
           invalidation?: OptimisticWrite['invalidation'];
         } = {},
@@ -551,8 +538,7 @@ describe('useOptimisticWrite', () => {
       expect(await lookupPendingOverride(MOVIE_KEY)).toMatchObject({
         value: 7,
       });
-      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY])))
-        .toBe(false);
+      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY]))).toBe(false);
     });
 
     it('should clear its override once the reader reads in its refetch', async () => {
@@ -567,9 +553,7 @@ describe('useOptimisticWrite', () => {
 
       await invalidate(INVALIDATION);
 
-      await vi.waitFor(async () =>
-        expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined()
-      );
+      await vi.waitFor(async () => expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined());
     });
 
     it('should show the kept override again when a later write fails', async () => {
@@ -603,9 +587,7 @@ describe('useOptimisticWrite', () => {
       await invalidate(INVALIDATION);
 
       expect(kept).toMatchObject({ value: 3 });
-      await vi.waitFor(async () =>
-        expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined()
-      );
+      await vi.waitFor(async () => expect(await lookupPendingOverride(MOVIE_KEY)).toBeUndefined());
     });
 
     it('should not fall back to the kept override after the reader reads while a later write posts', async () => {
@@ -665,8 +647,7 @@ describe('useOptimisticWrite', () => {
     });
 
     it('should leave no wait on the cache for a write superseded after it posted', async () => {
-      const { run, write, hasCacheListeners, waitForQueriesIdle } =
-        await renderKeptWrite();
+      const { run, write, hasCacheListeners, waitForQueriesIdle } = await renderKeptWrite();
       const slowRefetch = holdRequest({ method: 'get', url: WATCHLIST_URL });
       failOnce(RATED_MOVIES_URL);
 
@@ -733,8 +714,7 @@ describe('useOptimisticWrite', () => {
       expect(await lookupPendingOverride(MOVIE_KEY)).toMatchObject({
         value: true,
       });
-      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY])))
-        .toBe(false);
+      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY]))).toBe(false);
 
       release();
       expect(await write).toBe(true);
@@ -745,8 +725,7 @@ describe('useOptimisticWrite', () => {
       expect(await lookupPendingOverride(MOVIE_KEY)).toMatchObject({
         value: true,
       });
-      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY])))
-        .toBe(false);
+      expect(await firstValueFrom(pendingOverrides.isInFlight$([MOVIE_KEY]))).toBe(false);
     });
 
     it('should keep its override after a refetch that fails', async () => {

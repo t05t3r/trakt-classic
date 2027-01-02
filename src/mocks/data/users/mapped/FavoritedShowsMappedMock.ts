@@ -3,9 +3,9 @@ import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSi
 
 export const FavoritedShowsMappedMock: FavoritedEntry[] = [
   {
-    'favoritedAt': new Date('2025-01-16T17:37:41.000Z'),
-    'key': 'show-180770',
-    'rank': 4,
-    'item': ShowSiloMappedMock,
+    favoritedAt: new Date('2025-01-16T17:37:41.000Z'),
+    key: 'show-180770',
+    rank: 4,
+    item: ShowSiloMappedMock,
   },
 ];

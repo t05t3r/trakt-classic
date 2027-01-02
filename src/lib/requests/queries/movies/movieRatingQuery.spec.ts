@@ -6,9 +6,7 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 describe('movieRatingQuery', () => {
   it('should query ratings for Heretic (2024)', async () => {
-    const result = await readFetchedData(
-      movieRatingQuery({ slug: MovieHereticMappedMock.slug }),
-    );
+    const result = await readFetchedData(movieRatingQuery({ slug: MovieHereticMappedMock.slug }));
 
     expect(result).to.deep.equal(MovieHereticRatingsMappedMock);
   });

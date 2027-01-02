@@ -51,12 +51,7 @@
       <div class="stats-cells">
         <div class="stats-cell">
           <!-- The figures beside it link to the same page. -->
-          <a
-            class="stats-link stats-icon"
-            href={EPISODES_HISTORY}
-            tabindex="-1"
-            aria-hidden="true"
-          >
+          <a class="stats-link stats-icon" href={EPISODES_HISTORY} tabindex="-1" aria-hidden="true">
             <IconDeviceTvOld class="stats-glyph" />
           </a>
           <a class="stats-link" href={EPISODES_HISTORY}>
@@ -75,7 +70,8 @@
           <a class="stats-link" href={SHOWS_HISTORY}>
             {m.text_dashboard_stats_of()}
             {@render figure(stats?.shows.watched)}
-            {countText.word({ count: stats?.shows.watched, unit: 'shows' })}</a>{m.text_bracketed_value_close()}
+            {countText.word({ count: stats?.shows.watched, unit: 'shows' })}
+          </a>{m.text_bracketed_value_close()}
         </div>
 
         <div class="stats-cell">
@@ -87,7 +83,10 @@
             {@render figure(stats?.movies.watched)}
             {countText.word({ count: stats?.movies.watched, unit: 'movies' })}
             {m.text_bracketed_value_open()}{@render figure(stats?.movies.plays)}
-            {countText.word({ count: stats?.movies.plays, unit: 'plays' })}{m.text_bracketed_value_close()}
+            {countText.word({
+              count: stats?.movies.plays,
+              unit: 'plays',
+            })}{m.text_bracketed_value_close()}
           </a>
         </div>
       </div>

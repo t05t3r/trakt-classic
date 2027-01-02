@@ -2,11 +2,7 @@ import type { CreateInfiniteQueryOptions } from '#lib/features/query/QueryOption
 import { rethrowUnlessCancelled } from '#lib/features/query/rethrowUnlessCancelled.ts';
 import { useInfiniteQuery } from '#lib/features/query/useQuery.ts';
 import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
-import type {
-  InfiniteData,
-  InfiniteQueryObserverResult,
-  QueryKey,
-} from '@tanstack/query-core';
+import type { InfiniteData, InfiniteQueryObserverResult, QueryKey } from '@tanstack/query-core';
 import { type Observable, tap } from 'rxjs';
 import { useQueryClient } from './queryClientContext.ts';
 
@@ -24,28 +20,16 @@ export function useAllPagesInfiniteQuery<
   TQueryKey extends QueryKey = QueryKey,
   TPageParam = number,
 >(
-  props: CreateInfiniteQueryOptions<
-    Paginatable<TOutput>,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >,
+  props: CreateInfiniteQueryOptions<Paginatable<TOutput>, TError, TData, TQueryKey, TPageParam>,
 ): Observable<InfiniteQueryObserverResult<TData, TError>> {
   const client = useQueryClient();
 
-  return useInfiniteQuery<TOutput, TError, TData, TQueryKey, TPageParam>(
-    props,
-  ).pipe(
+  return useInfiniteQuery<TOutput, TError, TData, TQueryKey, TPageParam>(props).pipe(
     tap((query) => {
       const state = client.getQueryState(props.queryKey);
       // A page landing on a query that a write or a failed read left invalidated would mark its
       // old pages fresh, and a failed page would be requested again on every emission.
-      if (
-        query.hasNextPage &&
-        state?.isInvalidated === false &&
-        state.fetchStatus === 'idle'
-      ) {
+      if (query.hasNextPage && state?.isInvalidated === false && state.fetchStatus === 'idle') {
         query.fetchNextPage().catch(rethrowUnlessCancelled);
       }
     }),

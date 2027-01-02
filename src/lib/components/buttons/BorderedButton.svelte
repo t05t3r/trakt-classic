@@ -44,11 +44,7 @@
   {@attach hint(() => blockedState.hint)}
 >
   {#if glyph}
-    <span
-      class="bordered-button-glyph"
-      data-color={glyphColor}
-      aria-hidden="true"
-    >
+    <span class="bordered-button-glyph" data-color={glyphColor} aria-hidden="true">
       {@render glyph()}
     </span>
   {/if}
@@ -56,10 +52,7 @@
   {#if figure}<span class="bordered-button-figure">{figure}</span>{/if}
   <span class="bordered-button-label">{label}</span>
   {#if hasCaret}
-    <IconCaretDownFilled
-      class="bordered-button-caret trakt-icon-expander"
-      aria-hidden="true"
-    />
+    <IconCaretDownFilled class="bordered-button-caret trakt-icon-expander" aria-hidden="true" />
   {/if}
 </button>
 

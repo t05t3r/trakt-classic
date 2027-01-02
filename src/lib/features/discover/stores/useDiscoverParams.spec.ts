@@ -34,14 +34,11 @@ describe('store: useDiscoverParams', () => {
     { search: '?fade=watched', hides: false },
     { search: '?hide=watched', hides: true },
     { search: '?hide=dropped', hides: false },
-  ])(
-    "should read the eye's hide under $search as $hides",
-    async ({ search, hides }) => {
-      const { hidesWatched } = await renderAt(TRENDING, search);
+  ])("should read the eye's hide under $search as $hides", async ({ search, hides }) => {
+    const { hidesWatched } = await renderAt(TRENDING, search);
 
-      expect(await readKnown(hidesWatched)).toBe(hides);
-    },
-  );
+    expect(await readKnown(hidesWatched)).toBe(hides);
+  });
 
   it('should read every eye state the URL holds', async () => {
     const { states } = await renderAt(TRENDING, '?fade=watched&hide=dropped');
@@ -56,23 +53,17 @@ describe('store: useDiscoverParams', () => {
     { to: { watched: 'hide' }, next: '?hide=watched' },
     { to: { dropped: 'hide' }, next: '?page=3&hide=dropped' },
     { to: { watched: 'fade' }, next: '?page=3&fade=watched' },
-  ])(
-    'should replace ?page=3 with $next on setting $to',
-    async ({ to, next }) => {
-      const { setStates } = await renderAt(TRENDING, '?page=3');
+  ])('should replace ?page=3 with $next on setting $to', async ({ to, next }) => {
+    const { setStates } = await renderAt(TRENDING, '?page=3');
 
-      await setStates(withEyeStates(to));
+    await setStates(withEyeStates(to));
 
-      expectOneReplace();
-      expect(lastReplace()).toBe(`/shows/trending${next}`);
-    },
-  );
+    expectOneReplace();
+    expect(lastReplace()).toBe(`/shows/trending${next}`);
+  });
 
   it('should push the period, keeping the eye and dropping page', async () => {
-    const { setPeriod } = await renderAt(
-      WATCHED_WEEKLY,
-      '?page=3&fade=watched',
-    );
+    const { setPeriod } = await renderAt(WATCHED_WEEKLY, '?page=3&fade=watched');
 
     await setPeriod('monthly');
 

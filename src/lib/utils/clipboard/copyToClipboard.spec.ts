@@ -8,9 +8,7 @@ describe('util: copyToClipboard', () => {
 
     await copyToClipboard('http://localhost/users/harry_du_bois/lists/silos');
 
-    expect(written).toEqual([
-      'http://localhost/users/harry_du_bois/lists/silos',
-    ]);
+    expect(written).toEqual(['http://localhost/users/harry_du_bois/lists/silos']);
   });
 
   it('should reject when the browser has no clipboard', async () => {

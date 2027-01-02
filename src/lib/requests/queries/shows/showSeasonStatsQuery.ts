@@ -10,18 +10,13 @@ type ShowSeasonStatsParams = {
   season: number;
 } & ApiParams;
 
-const showSeasonStatsRequest = (
-  { fetch, slug, season }: ShowSeasonStatsParams,
-) =>
-  api({ fetch })
-    .shows
-    .season
-    .stats({
-      params: {
-        id: slug,
-        season,
-      },
-    });
+const showSeasonStatsRequest = ({ fetch, slug, season }: ShowSeasonStatsParams) =>
+  api({ fetch }).shows.season.stats({
+    params: {
+      id: slug,
+      season,
+    },
+  });
 
 // The API answers a season's stats in the episode stats shape.
 export const showSeasonStatsQuery = defineQuery({

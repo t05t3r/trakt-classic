@@ -12,15 +12,13 @@ describe('component: CornerRating', () => {
     });
 
     expect(screen.getByText('7')).toBeVisible();
-    expect(container.querySelector('.trakt-corner-rating'))
-      .toHaveAttribute('data-rating', '7');
+    expect(container.querySelector('.trakt-corner-rating')).toHaveAttribute('data-rating', '7');
   });
 
   it('should name the corner by its label, not by the bare number', () => {
     render(CornerRating, { props: { rating: 8, label: 'Your rating: 8' } });
 
-    expect(screen.getByRole('img', { name: 'Your rating: 8' }))
-      .toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Your rating: 8' })).toBeInTheDocument();
     expect(screen.getByText('8')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -33,9 +31,7 @@ describe('component: CornerRating', () => {
 
     await userEvent.hover(corner);
 
-    await waitFor(() =>
-      expect(corner).toHaveAccessibleDescription('Your rating: 8')
-    );
+    await waitFor(() => expect(corner).toHaveAccessibleDescription('Your rating: 8'));
     expect(corner).not.toHaveAttribute('title');
   });
 
@@ -52,8 +48,7 @@ describe('component: CornerRating', () => {
       props: { rating: 7, label: 'Your rating: 7', size: 'sm' },
     });
 
-    expect(container.querySelector('.trakt-corner-rating'))
-      .toHaveAttribute('data-size', 'sm');
+    expect(container.querySelector('.trakt-corner-rating')).toHaveAttribute('data-size', 'sm');
   });
 
   it('should leave the size unset on the default corner', () => {
@@ -61,8 +56,7 @@ describe('component: CornerRating', () => {
       props: { rating: 7, label: 'Your rating: 7' },
     });
 
-    expect(container.querySelector('.trakt-corner-rating'))
-      .not.toHaveAttribute('data-size');
+    expect(container.querySelector('.trakt-corner-rating')).not.toHaveAttribute('data-size');
   });
 
   it('should render nothing without a rating', () => {

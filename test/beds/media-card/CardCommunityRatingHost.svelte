@@ -4,9 +4,8 @@
   import CardCommunityRating from '#lib/features/media-card/components/CardCommunityRating.svelte';
   import type { CardCommunityRatingProps } from '#lib/features/media-card/components/CardCommunityRatingProps.ts';
 
-  type Card =
-    & Pick<QuickActionsProps, 'target' | 'historyId' | 'hasPlay'>
-    & Pick<CardCommunityRatingProps, 'rating' | 'variant'>;
+  type Card = Pick<QuickActionsProps, 'target' | 'historyId' | 'hasPlay'> &
+    Pick<CardCommunityRatingProps, 'rating' | 'variant'>;
 
   // Every card under one signed-in user, so a spec compares them under the same settings.
   const { cards }: { cards: ReadonlyArray<Card> } = $props();

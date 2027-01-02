@@ -60,10 +60,7 @@ describe('toCreditBook', () => {
     });
 
     expect(own?.value).toBe('production');
-    expect(departments.map(({ value }) => value)).toEqual([
-      'production',
-      'camera',
-    ]);
+    expect(departments.map(({ value }) => value)).toEqual(['production', 'camera']);
   });
 
   it('should add the movies and the shows of a Department', () => {
@@ -112,15 +109,15 @@ describe('toCreditBook', () => {
       department: 'production',
     });
 
-    expect(
-      departments.flatMap(({ credits }) => credits.map(({ jobs }) => jobs)),
-    )
-      .toEqual([['Producer', 'Executive Producer']]);
+    expect(departments.flatMap(({ credits }) => credits.map(({ jobs }) => jobs))).toEqual([
+      ['Producer', 'Executive Producer'],
+    ]);
   });
 
   it('should be empty for a person with no credits', () => {
-    expect(
-      toCreditBook({ movies: NOTHING, shows: NOTHING, department: 'acting' }),
-    ).toEqual({ own: undefined, departments: [] });
+    expect(toCreditBook({ movies: NOTHING, shows: NOTHING, department: 'acting' })).toEqual({
+      own: undefined,
+      departments: [],
+    });
   });
 });

@@ -11,9 +11,7 @@ import { readFetchedData } from '#test/beds/query/readFetchedData.ts';
 
 const SLUG = OfficialListSummaryResponseMock.ids.slug;
 
-const PERSONAL_RESULTS = ListSearchResponseMock.filter(({ list }) =>
-  list?.type !== 'official'
-);
+const PERSONAL_RESULTS = ListSearchResponseMock.filter(({ list }) => list?.type !== 'official');
 
 const OTHER_OFFICIAL_RESULT: SearchResultResponse = {
   type: 'list',

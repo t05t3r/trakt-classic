@@ -6,5 +6,5 @@ import type { ListedAllResponse } from '@trakt/api';
 // Two rows of the first page of a List sorted by release, newest first.
 export const ForeignListItemsResponseMock: ListedAllResponse[] = [
   ...ListedMoviesResponseMock,
-  { ...assertDefined(ListedShowsResponseMock.at(0)), 'rank': 2 },
+  { ...assertDefined(ListedShowsResponseMock.at(0)), rank: 2 },
 ];

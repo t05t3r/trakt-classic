@@ -41,8 +41,7 @@ async function renderStats(props: ListSocialStatsProps) {
 
 const likes = () => countStat('Likes');
 
-const waitForLiked = () =>
-  waitFor(() => expect(likes()).toHaveAttribute('aria-pressed', 'true'));
+const waitForLiked = () => waitFor(() => expect(likes()).toHaveAttribute('aria-pressed', 'true'));
 
 describe('component: ListSocialStats', () => {
   it('should show the likes, grouped, under the outline thumb-up glyph', async () => {
@@ -128,10 +127,13 @@ describe('component: ListSocialStats', () => {
       });
 
       expect(likes()).toHaveAttribute('aria-disabled', 'false');
-      const requests = await captureRequests(async () => {
-        await userEvent.click(likes());
-        await waitForQueriesIdle();
-      }, { pathIncludes: '/likes/lists' });
+      const requests = await captureRequests(
+        async () => {
+          await userEvent.click(likes());
+          await waitForQueriesIdle();
+        },
+        { pathIncludes: '/likes/lists' },
+      );
 
       expect(requests).toEqual(['GET /users/me/likes/lists']);
       await waitNegativeClaim();
@@ -154,9 +156,7 @@ describe('component: ListSocialStats', () => {
       await userEvent.click(likes());
 
       expect(whileRefetching).toBe('true');
-      await waitFor(() =>
-        expect(writes).toEqual([`POST /lists/${LIST_SOCIAL_COUNTS.id}/like`])
-      );
+      await waitFor(() => expect(writes).toEqual([`POST /lists/${LIST_SOCIAL_COUNTS.id}/like`]));
     });
 
     it('should offer the like in its tooltip on a List the viewer does not like', async () => {
@@ -217,9 +217,7 @@ describe('component: ListSocialStats', () => {
 
       write.release();
 
-      await waitFor(() =>
-        expect(likes()).toHaveAttribute('aria-busy', 'false')
-      );
+      await waitFor(() => expect(likes()).toHaveAttribute('aria-busy', 'false'));
       expect(pendingSpinnerOf(likes())).toBeNull();
     });
 

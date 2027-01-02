@@ -4,8 +4,9 @@ import { episodeLabel } from './episodeLabel.ts';
 
 describe('util: episodeLabel', () => {
   it("should give the episode's sxe, then its title", () => {
-    expect(episodeLabel({ season: 1, number: 5, title: "The Janitor's Boy" }))
-      .toBe("1x05 The Janitor's Boy");
+    expect(episodeLabel({ season: 1, number: 5, title: "The Janitor's Boy" })).toBe(
+      "1x05 The Janitor's Boy",
+    );
   });
 
   it('should give the sxe alone without a title', () => {
@@ -17,7 +18,8 @@ describe('util: episodeLabel', () => {
   });
 
   it("should give a special's label, then its title", () => {
-    expect(episodeLabel({ season: SPECIALS, number: 7, title: 'Origins' }))
-      .toBe('Special 7 Origins');
+    expect(episodeLabel({ season: SPECIALS, number: 7, title: 'Origins' })).toBe(
+      'Special 7 Origins',
+    );
   });
 });

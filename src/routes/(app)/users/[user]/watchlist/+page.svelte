@@ -5,8 +5,4 @@
   const { params, data }: PageProps = $props();
 </script>
 
-<BuiltInListPage
-  list="watchlist"
-  slug={params.user}
-  defaultSort={data.defaultSort}
-/>
+<BuiltInListPage list="watchlist" slug={params.user} defaultSort={data.defaultSort} />

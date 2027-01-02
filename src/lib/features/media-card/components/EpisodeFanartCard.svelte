@@ -26,9 +26,9 @@
   <EpisodeTypeTag type={episode.type} /><CaptionDateTag
     date={episode.airDate}
     pattern="d MMM yyyy HH:mm"
-  />{#if withRuntime && runtime > 0}<CaptionTag color="generic">{
-        toHumanMinutes(runtime)
-      }</CaptionTag>{/if}
+  />{#if withRuntime && runtime > 0}
+    <CaptionTag color="generic">{toHumanMinutes(runtime)}</CaptionTag>
+  {/if}
 {/snippet}
 
 <MediaFanartCard {card} fanart={screenshot} {caption} {showLine} />

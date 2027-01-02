@@ -8,9 +8,10 @@ type KnownForCreditsParams = {
 };
 
 // The credits on the known-for titles, the most voted first.
-export function toKnownForCredits(
-  { credits, knownFor }: KnownForCreditsParams,
-): ReadonlyArray<PersonCredit> {
+export function toKnownForCredits({
+  credits,
+  knownFor,
+}: KnownForCreditsParams): ReadonlyArray<PersonCredit> {
   const known = new Set(knownFor);
 
   return sortCredits({

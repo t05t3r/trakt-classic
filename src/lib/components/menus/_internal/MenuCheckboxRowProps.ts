@@ -9,10 +9,10 @@ type MenuCheckboxRowFrame = {
 
 type MenuCheckboxRowState =
   | {
-    role?: 'checkbox';
-    // `'unknown'` while the state loads: a spinner, read as disabled.
-    checked: boolean | 'unknown';
-  }
+      role?: 'checkbox';
+      // `'unknown'` while the state loads: a spinner, read as disabled.
+      checked: boolean | 'unknown';
+    }
   // For a row that acts and closes rather than toggling, marked by its colour alone.
   | { role: 'button'; checked: boolean };
 

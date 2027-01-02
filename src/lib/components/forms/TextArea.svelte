@@ -4,13 +4,7 @@
   let { label, value = $bindable(), ...rest }: TextAreaProps = $props();
 </script>
 
-<textarea
-  {...rest}
-  class="trakt-text-area"
-  rows="4"
-  aria-label={label}
-  bind:value
-></textarea>
+<textarea {...rest} class="trakt-text-area" rows="4" aria-label={label} bind:value></textarea>
 
 <style lang="scss">
   @use '#style/scss/mixins/index.scss' as *;

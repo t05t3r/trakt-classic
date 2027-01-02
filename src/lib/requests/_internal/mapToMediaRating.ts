@@ -18,9 +18,7 @@ type RatingsResponseWithExternal = RatingsResponse & {
   mal?: ExternalRatingBlock | Nil;
 };
 
-export function mapToMediaRating(
-  ratings: RatingsResponseWithExternal,
-): MediaRating {
+export function mapToMediaRating(ratings: RatingsResponseWithExternal): MediaRating {
   const mapImdbRating = () => {
     const { imdb } = ratings;
     if (!imdb?.rating || !imdb?.votes) {
@@ -49,8 +47,7 @@ export function mapToMediaRating(
   };
 
   const mapRottenRating = () => {
-    const toShare = (score: number | Nil) =>
-      score == null ? undefined : score / 100;
+    const toShare = (score: number | Nil) => (score == null ? undefined : score / 100);
 
     const { rotten_tomatoes: rotten } = ratings;
     if (!rotten) {

@@ -44,31 +44,19 @@
 
   const progressOf = (season: Season) => progressByNumber.get(season.number);
 
-  const toCard = (season: Season) =>
-    toListItemCard({ type: 'season', show, season });
+  const toCard = (season: Season) => toListItemCard({ type: 'season', show, season });
 </script>
 
 {#snippet title()}
   <CountTitle {count} unit="seasons" />
 {/snippet}
 
-<SortableBlock
-  {title}
-  {status}
-  emptyText={m.text_seasons_empty()}
-  sort={SORT}
-  {toCard}
-  grid={GRID}
->
+<SortableBlock {title} {status} emptyText={m.text_seasons_empty()} sort={SORT} {toCard} grid={GRID}>
   {#snippet item(season, card)}
     {const watched = $derived(progressOf(season))}
     {#snippet seasonProgress()}
       {#if watched && watched.completed > 0}
-        <EpisodesWatchedBar
-          completed={watched.completed}
-          total={watched.total}
-          size="sm"
-        />
+        <EpisodesWatchedBar completed={watched.completed} total={watched.total} size="sm" />
       {/if}
     {/snippet}
     <MediaPosterCard
@@ -78,9 +66,7 @@
       progress={seasonProgress}
     >
       {#snippet badges()}
-        <UserRatingCorner
-          target={{ type: card.target.type, id: card.target.id }}
-        />
+        <UserRatingCorner target={{ type: card.target.type, id: card.target.id }} />
       {/snippet}
       {#snippet subtitle()}
         {countText.of({ count: season.episodes.count, unit: 'episodes' })}

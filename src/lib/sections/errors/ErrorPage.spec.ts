@@ -41,19 +41,14 @@ describe('section: ErrorPage', () => {
     (status) => {
       renderPage({ status });
 
-      expect(screen.getByText(String(status))).toHaveAttribute(
-        'aria-hidden',
-        'true',
-      );
+      expect(screen.getByText(String(status))).toHaveAttribute('aria-hidden', 'true');
     },
   );
 
   it('should explain an error without a status in generic words and no number', () => {
     renderPage();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Something went wrong',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Something went wrong');
     expect(screen.getByText('Try again in a moment.')).toBeVisible();
     expect(screen.queryByText(/^\d+$/)).toBeNull();
   });
@@ -63,9 +58,7 @@ describe('section: ErrorPage', () => {
 
     expect(screen.getByText('Your account could not be loaded.')).toBeVisible();
     expect(
-      screen.queryByText(
-        'Trakt is rate limiting you. Try again in a few minutes.',
-      ),
+      screen.queryByText('Trakt is rate limiting you. Try again in a few minutes.'),
     ).toBeNull();
   });
 
@@ -85,17 +78,14 @@ describe('section: ErrorPage', () => {
     { status: 429, label: 'a 429' },
     { status: 500, label: 'any other status' },
     { status: undefined, label: 'no status' },
-  ])(
-    'should offer Reload before the dashboard link for $label',
-    ({ status }) => {
-      renderPage({ status });
+  ])('should offer Reload before the dashboard link for $label', ({ status }) => {
+    renderPage({ status });
 
-      const reload = screen.getByRole('button', { name: 'Reload' });
-      const link = screen.getByRole('link', { name: 'Go to dashboard' });
+    const reload = screen.getByRole('button', { name: 'Reload' });
+    const link = screen.getByRole('link', { name: 'Go to dashboard' });
 
-      expect(follows(reload, link)).toBe(true);
-    },
-  );
+    expect(follows(reload, link)).toBe(true);
+  });
 
   it('should offer no button for a 404', () => {
     renderPage({ status: 404 });
@@ -106,15 +96,14 @@ describe('section: ErrorPage', () => {
   it.each([
     { status: 404, variant: 'primary', label: 'the only action' },
     { status: 500, variant: 'text', label: 'after Reload' },
-  ])(
-    'should give the dashboard link the $variant look as $label',
-    ({ status, variant }) => {
-      renderPage({ status });
+  ])('should give the dashboard link the $variant look as $label', ({ status, variant }) => {
+    renderPage({ status });
 
-      expect(screen.getByRole('link', { name: 'Go to dashboard' }))
-        .toHaveAttribute('data-variant', variant);
-    },
-  );
+    expect(screen.getByRole('link', { name: 'Go to dashboard' })).toHaveAttribute(
+      'data-variant',
+      variant,
+    );
+  });
 
   it('should run the retry it is given', async () => {
     const location = stubLocation();

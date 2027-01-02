@@ -6,32 +6,25 @@ import { countText } from '#lib/utils/formatting/number/countText.ts';
 import { toHumanNumber } from '#lib/utils/formatting/number/toHumanNumber.ts';
 
 export type CounterItem = {
-  key:
-    | 'watchers'
-    | 'plays'
-    | 'libraries'
-    | 'comments'
-    | 'lists'
-    | 'favorited';
+  key: 'watchers' | 'plays' | 'libraries' | 'comments' | 'lists' | 'favorited';
   value: string;
   label: string;
 };
 
-export function toCommunityCounters(
-  stats: EpisodeStats | MediaStats,
-): ReadonlyArray<CounterItem> {
+export function toCommunityCounters(stats: EpisodeStats | MediaStats): ReadonlyArray<CounterItem> {
   const count = (value: number) => toHumanNumber(value, languageTag());
-  const favorited: ReadonlyArray<CounterItem> = 'favorited' in stats
-    ? [{
-      key: 'favorited',
-      value: count(stats.favorited),
-      label: m.text_stat_favorited(),
-    }]
-    : [];
+  const favorited: ReadonlyArray<CounterItem> =
+    'favorited' in stats
+      ? [
+          {
+            key: 'favorited',
+            value: count(stats.favorited),
+            label: m.text_stat_favorited(),
+          },
+        ]
+      : [];
 
-  const counter = (
-    unit: 'watchers' | 'plays' | 'comments' | 'lists',
-  ): CounterItem => ({
+  const counter = (unit: 'watchers' | 'plays' | 'comments' | 'lists'): CounterItem => ({
     key: unit,
     value: count(stats[unit]),
     label: countText.word({ count: stats[unit], unit }),

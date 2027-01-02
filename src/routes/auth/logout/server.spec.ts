@@ -39,14 +39,11 @@ describe('POST /auth/logout', () => {
     const revokeBodies: unknown[] = [];
     const userAgents: Array<string | null> = [];
     server.use(
-      http.post(
-        OAUTH_REVOKE_URL,
-        async ({ request }) => {
-          userAgents.push(request.headers.get('user-agent'));
-          revokeBodies.push(await request.json());
-          return noContent();
-        },
-      ),
+      http.post(OAUTH_REVOKE_URL, async ({ request }) => {
+        userAgents.push(request.headers.get('user-agent'));
+        revokeBodies.push(await request.json());
+        return noContent();
+      }),
     );
     const event = signedInLogoutEvent();
 
@@ -54,10 +51,12 @@ describe('POST /auth/logout', () => {
       status: 303,
       location: '/',
     });
-    expect(revokeBodies).toEqual([{
-      token: SessionMappedMock.access,
-      client_id: 'client-id',
-    }]);
+    expect(revokeBodies).toEqual([
+      {
+        token: SessionMappedMock.access,
+        client_id: 'client-id',
+      },
+    ]);
     expect(userAgents).toEqual([OAuthAppMappedMock.userAgent]);
     expect(event.locals.auth).toBeNull();
     expect(sessionPersistence.read(event)).toBeNull();

@@ -4,10 +4,7 @@ import { MAX_DATE } from '#lib/utils/MAX_DATE.ts';
 import { findDefined } from '#lib/utils/string/findDefined.ts';
 import { z } from 'zod';
 import type { EpisodeEntry } from '../models/EpisodeEntry.ts';
-import {
-  EpisodeTypeSchema,
-  EpisodeUnknownType,
-} from '../models/EpisodeType.ts';
+import { EpisodeTypeSchema, EpisodeUnknownType } from '../models/EpisodeType.ts';
 import { mapToImage } from './mapToImage.ts';
 import { mapToPostCredits } from './mapToPostCredits.ts';
 import { mapToTraktRating } from './mapToTraktRating.ts';
@@ -36,20 +33,13 @@ export const EpisodeFieldsSchema = z.object({
 
 export type EpisodeFields = z.infer<typeof EpisodeFieldsSchema>;
 
-export function mapToEpisodeEntry(
-  episodeResponse: EpisodeFields | Nil,
-): EpisodeEntry {
-  const episode = assertDefined(
-    episodeResponse,
-    'Episode response is undefined',
-  );
+export function mapToEpisodeEntry(episodeResponse: EpisodeFields | Nil): EpisodeEntry {
+  const episode = assertDefined(episodeResponse, 'Episode response is undefined');
   const posterCandidate = findDefined(...(episode.images?.screenshot ?? []));
 
   const airDate = new Date(episode.first_aired ?? MAX_DATE);
   const releaseDate = new Date(episode.released ?? MAX_DATE);
-  const effectiveReleaseDate = new Date(
-    episode.effective_release_date ?? MAX_DATE,
-  );
+  const effectiveReleaseDate = new Date(episode.effective_release_date ?? MAX_DATE);
 
   return {
     id: episode.ids.trakt,

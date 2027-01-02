@@ -4,8 +4,4 @@
   import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
 </script>
 
-<ErrorPage
-  status={page.status}
-  frame="shell"
-  homeHref={UrlBuilder.dashboard()}
-/>
+<ErrorPage status={page.status} frame="shell" homeHref={UrlBuilder.dashboard()} />

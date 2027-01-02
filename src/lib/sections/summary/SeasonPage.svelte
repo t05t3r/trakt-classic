@@ -1,10 +1,7 @@
 <script lang="ts">
   import * as m from '#lib/features/i18n/messages.ts';
   import EpisodesBlock from '#lib/features/summary/components/EpisodesBlock.svelte';
-  import {
-    type SeasonParams,
-    useSeason,
-  } from '#lib/features/summary/stores/useSeason.ts';
+  import { type SeasonParams, useSeason } from '#lib/features/summary/stores/useSeason.ts';
   import { countText } from '#lib/utils/formatting/number/countText.ts';
   import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
   import SummaryFrame from './_internal/SummaryFrame.svelte';
@@ -31,17 +28,15 @@
     listsCount,
   } = useSeason(fromRune(() => ({ slug, season: seasonNumber })));
 
-  const address = $derived(
-    { type: 'season', slug, season: seasonNumber } as const,
-  );
+  const address = $derived({ type: 'season', slug, season: seasonNumber } as const);
 
   const title = $derived(
     $season && $show
       ? toTitleHead({
-        type: 'season',
-        address,
-        entry: { season: $season, show: $show },
-      })
+          type: 'season',
+          address,
+          entry: { season: $season, show: $show },
+        })
       : undefined,
   );
 
@@ -58,11 +53,7 @@
 
 {#snippet episodesContent()}
   {#if $show}
-    <EpisodesBlock
-      show={$show}
-      status={$episodesStatus}
-      count={$episodeCount}
-    />
+    <EpisodesBlock show={$show} status={$episodesStatus} count={$episodeCount} />
   {/if}
 {/snippet}
 

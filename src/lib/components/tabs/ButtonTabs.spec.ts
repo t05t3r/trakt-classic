@@ -44,11 +44,7 @@ describe('component: ButtonTabs', () => {
 
     const tabs = screen.getAllByRole('tab');
 
-    expect(tabs.map((tab) => tab.tagName)).toEqual([
-      'BUTTON',
-      'BUTTON',
-      'BUTTON',
-    ]);
+    expect(tabs.map((tab) => tab.tagName)).toEqual(['BUTTON', 'BUTTON', 'BUTTON']);
     expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual([
       'false',
       'true',
@@ -63,18 +59,17 @@ describe('component: ButtonTabs', () => {
 
     expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
     expect(panel.id).not.toBe('');
-    expect(
-      screen.getAllByRole('tab').map((tab) =>
-        tab.getAttribute('aria-controls')
-      ),
-    ).toEqual([panel.id, panel.id, panel.id]);
+    expect(screen.getAllByRole('tab').map((tab) => tab.getAttribute('aria-controls'))).toEqual([
+      panel.id,
+      panel.id,
+      panel.id,
+    ]);
   });
 
   it('should label the tabpanel by the active tab', () => {
     renderTabs({ value: 'crew' });
 
-    expect(screen.getByRole('tabpanel', { name: 'Crew' }))
-      .toBeVisible();
+    expect(screen.getByRole('tabpanel', { name: 'Crew' })).toBeVisible();
   });
 
   it('should render its children in the tabpanel', () => {
@@ -86,9 +81,11 @@ describe('component: ButtonTabs', () => {
   it('should make the active tab the only one Tab reaches', () => {
     renderTabs({ value: 'guest' });
 
-    expect(
-      screen.getAllByRole('tab').map((tab) => tab.getAttribute('tabindex')),
-    ).toEqual(['-1', '0', '-1']);
+    expect(screen.getAllByRole('tab').map((tab) => tab.getAttribute('tabindex'))).toEqual([
+      '-1',
+      '0',
+      '-1',
+    ]);
   });
 
   it('should pass the value of a clicked tab on', async () => {
@@ -116,10 +113,11 @@ describe('component: ButtonTabs', () => {
     const tablist = screen.getByRole('tablist', { name: 'Actors' });
 
     expect(tablist.querySelectorAll('[role="tab"]')).toHaveLength(1);
-    expect(screen.getByRole('tab', { name: 'Cast', selected: true }))
-      .toHaveAttribute('tabindex', '0');
-    expect(screen.getByRole('tabpanel', { name: 'Cast' }))
-      .toHaveTextContent(/^Pane$/);
+    expect(screen.getByRole('tab', { name: 'Cast', selected: true })).toHaveAttribute(
+      'tabindex',
+      '0',
+    );
+    expect(screen.getByRole('tabpanel', { name: 'Cast' })).toHaveTextContent(/^Pane$/);
   });
 
   describe('when no tab holds the value', () => {
@@ -133,26 +131,19 @@ describe('component: ButtonTabs', () => {
         'false',
         'false',
       ]);
-      expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual([
-        '0',
-        '-1',
-        '-1',
-      ]);
+      expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1', '-1']);
     });
 
     it('should name the tabpanel by the first tab and render its children', () => {
       renderTabs({ value: 'unknown' });
 
-      expect(screen.getByRole('tabpanel', { name: 'Series Regulars' }))
-        .toHaveTextContent(/^Pane$/);
+      expect(screen.getByRole('tabpanel', { name: 'Series Regulars' })).toHaveTextContent(/^Pane$/);
     });
 
     it('should report the first tab when it is clicked', async () => {
       const { onValueChange } = renderTabs({ value: 'unknown' });
 
-      await userEvent.click(
-        screen.getByRole('tab', { name: 'Series Regulars' }),
-      );
+      await userEvent.click(screen.getByRole('tab', { name: 'Series Regulars' }));
 
       expect(onValueChange.mock.calls).toEqual([['regulars']]);
     });
@@ -174,8 +165,7 @@ describe('component: ButtonTabs', () => {
       screen.getByRole('tab', { name: 'Series Regulars' }).focus();
       await userEvent.keyboard('{ArrowRight}');
 
-      expect(screen.getByRole('tab', { name: 'Guest Stars' }))
-        .toHaveFocus();
+      expect(screen.getByRole('tab', { name: 'Guest Stars' })).toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['guest']]);
     });
 
@@ -185,8 +175,7 @@ describe('component: ButtonTabs', () => {
       screen.getByRole('tab', { name: 'Crew' }).focus();
       await userEvent.keyboard('{ArrowRight}');
 
-      expect(screen.getByRole('tab', { name: 'Series Regulars' }))
-        .toHaveFocus();
+      expect(screen.getByRole('tab', { name: 'Series Regulars' })).toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['regulars']]);
     });
 
@@ -196,8 +185,7 @@ describe('component: ButtonTabs', () => {
       screen.getByRole('tab', { name: 'Crew' }).focus();
       await userEvent.keyboard('{ArrowLeft}');
 
-      expect(screen.getByRole('tab', { name: 'Guest Stars' }))
-        .toHaveFocus();
+      expect(screen.getByRole('tab', { name: 'Guest Stars' })).toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['guest']]);
     });
 
@@ -217,8 +205,7 @@ describe('component: ButtonTabs', () => {
       screen.getByRole('tab', { name: 'Crew' }).focus();
       await userEvent.keyboard('{Home}');
 
-      expect(screen.getByRole('tab', { name: 'Series Regulars' }))
-        .toHaveFocus();
+      expect(screen.getByRole('tab', { name: 'Series Regulars' })).toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['regulars']]);
     });
 
@@ -235,19 +222,16 @@ describe('component: ButtonTabs', () => {
     it.each([
       { key: 'ArrowRight', name: 'Series Regulars', next: 'regulars' },
       { key: 'ArrowLeft', name: 'Crew', next: 'crew' },
-    ])(
-      'should follow a right-to-left document on $key',
-      async ({ key, name, next }) => {
-        setDocumentDirection('rtl');
-        const { onValueChange } = renderTabs({ value: 'guest' });
+    ])('should follow a right-to-left document on $key', async ({ key, name, next }) => {
+      setDocumentDirection('rtl');
+      const { onValueChange } = renderTabs({ value: 'guest' });
 
-        screen.getByRole('tab', { name: 'Guest Stars' }).focus();
-        await userEvent.keyboard(`{${key}}`);
+      screen.getByRole('tab', { name: 'Guest Stars' }).focus();
+      await userEvent.keyboard(`{${key}}`);
 
-        expect(screen.getByRole('tab', { name })).toHaveFocus();
-        expect(onValueChange.mock.calls).toEqual([[next]]);
-      },
-    );
+      expect(screen.getByRole('tab', { name })).toHaveFocus();
+      expect(onValueChange.mock.calls).toEqual([[next]]);
+    });
 
     it('should report every target of a burst the value has not caught up with', async () => {
       const { onValueChange } = renderTabs();
@@ -255,14 +239,8 @@ describe('component: ButtonTabs', () => {
       screen.getByRole('tab', { name: 'Series Regulars' }).focus();
       await userEvent.keyboard('{ArrowRight>4/}');
 
-      expect(screen.getByRole('tab', { name: 'Guest Stars' }))
-        .toHaveFocus();
-      expect(onValueChange.mock.calls).toEqual([
-        ['guest'],
-        ['crew'],
-        ['regulars'],
-        ['guest'],
-      ]);
+      expect(screen.getByRole('tab', { name: 'Guest Stars' })).toHaveFocus();
+      expect(onValueChange.mock.calls).toEqual([['guest'], ['crew'], ['regulars'], ['guest']]);
     });
 
     it('should keep the page from scrolling on the keys it handles', async () => {

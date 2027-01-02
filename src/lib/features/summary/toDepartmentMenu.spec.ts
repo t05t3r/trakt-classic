@@ -6,9 +6,7 @@ import { toDepartmentMenu } from './toDepartmentMenu.ts';
 const menuOf = (value: string) =>
   toDepartmentMenu({
     groups: SILO_PEOPLE_GROUPS,
-    shown: assertDefined(
-      SILO_PEOPLE_GROUPS.find((group) => group.value === value),
-    ),
+    shown: assertDefined(SILO_PEOPLE_GROUPS.find((group) => group.value === value)),
   });
 
 describe('toDepartmentMenu', () => {
@@ -53,7 +51,8 @@ describe('toDepartmentMenu', () => {
       members: [],
     } as const;
 
-    expect(toDepartmentMenu({ groups: [empty], shown: empty }).choices)
-      .toEqual([{ value: 'cast', label: 'Cast', group: 'Actors', count: 0 }]);
+    expect(toDepartmentMenu({ groups: [empty], shown: empty }).choices).toEqual([
+      { value: 'cast', label: 'Cast', group: 'Actors', count: 0 },
+    ]);
   });
 });

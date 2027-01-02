@@ -5,10 +5,7 @@ import { REMOVALS } from '#test/beds/focus/REMOVALS.ts';
 import { frameGridColumns } from '#test/beds/media/frameGridColumns.ts';
 import { posterGrid } from '#test/beds/media/posterGrid.ts';
 import { posterGridCells } from '#test/beds/media/posterGridCells.ts';
-import {
-  type NumberedPoster,
-  numberedPosters,
-} from '#test/beds/pagination/numberedPosters.ts';
+import { type NumberedPoster, numberedPosters } from '#test/beds/pagination/numberedPosters.ts';
 import { posterControls } from '#test/beds/pagination/posterControls.ts';
 import { posterItem } from '#test/beds/pagination/posterItem.ts';
 import { EMPTY_STATUS } from '#test/beds/status/EMPTY_STATUS.ts';
@@ -34,9 +31,7 @@ const PROPS: FrameGridProps<NumberedPoster> = {
 function renderGrid(overrides: Partial<FrameGridProps<NumberedPoster>> = {}) {
   const props = { ...PROPS, ...overrides };
   const { container, rerender } = render(FrameGrid<NumberedPoster>, { props });
-  const body = assertDefined(
-    container.querySelector<HTMLElement>('.trakt-frame-grid'),
-  );
+  const body = assertDefined(container.querySelector<HTMLElement>('.trakt-frame-grid'));
 
   return {
     container,
@@ -52,24 +47,22 @@ describe('section: FrameGrid', () => {
       const { container } = renderGrid();
 
       expect(posterGrid(container)).toHaveAttribute('data-variant', 'frame');
-      expect(posterGridCells(container).map((cell) => cell.textContent))
-        .toEqual(['Poster 1', 'Poster 2', 'Poster 3']);
+      expect(posterGridCells(container).map((cell) => cell.textContent)).toEqual([
+        'Poster 1',
+        'Poster 2',
+        'Poster 3',
+      ]);
     });
 
     // With no count set, the CSS takes the global poster column counts.
-    it.each(
-      [
-        { art: 'fanart', columns: ['4', '3', '3', '2', '1'] },
-        { art: undefined, columns: ['', '', '', '', ''] },
-      ] as const,
-    )(
-      'should set the column counts $columns for $art art',
-      ({ art, columns }) => {
-        const { container } = renderGrid({ art });
+    it.each([
+      { art: 'fanart', columns: ['4', '3', '3', '2', '1'] },
+      { art: undefined, columns: ['', '', '', '', ''] },
+    ] as const)('should set the column counts $columns for $art art', ({ art, columns }) => {
+      const { container } = renderGrid({ art });
 
-        expect(frameGridColumns(posterGrid(container))).toEqual(columns);
-      },
-    );
+      expect(frameGridColumns(posterGrid(container))).toEqual(columns);
+    });
 
     // The hero pair is CSS keyed on this mark.
     it('should mark the hero pair only when asked', () => {
@@ -112,44 +105,31 @@ describe('section: FrameGrid', () => {
   });
 
   describe('the page steps outside the grid', () => {
-    const pagination = () =>
-      screen.queryByRole('navigation', { name: 'Pagination' });
+    const pagination = () => screen.queryByRole('navigation', { name: 'Pagination' });
 
-    it.each(
-      [
-        {
-          side: 'previous',
-          steps: {
-            prev: { href: '/movies/trending', label: 'Previous page' },
-            next: { href: null, label: 'Next page' },
-          },
-          link: { name: 'Previous page', href: '/movies/trending' },
+    it.each([
+      {
+        side: 'previous',
+        steps: {
+          prev: { href: '/movies/trending', label: 'Previous page' },
+          next: { href: null, label: 'Next page' },
         },
-        {
-          side: 'next',
-          steps: STEPS,
-          link: { name: 'Next page', href: '/movies/trending?page=2' },
-        },
-      ] as const,
-    )(
-      'should follow the empty box when there is a $side page',
-      ({ steps, link }) => {
-        const { body } = renderGrid({ status: EMPTY_STATUS, steps });
-
-        expect(screen.getByText('No posters.')).toBeVisible();
-        expect(body.lastElementChild).toBe(pagination());
-        expect(screen.getByRole('link', { name: link.name }))
-          .toHaveAttribute('href', link.href);
+        link: { name: 'Previous page', href: '/movies/trending' },
       },
-    );
+      {
+        side: 'next',
+        steps: STEPS,
+        link: { name: 'Next page', href: '/movies/trending?page=2' },
+      },
+    ] as const)('should follow the empty box when there is a $side page', ({ steps, link }) => {
+      const { body } = renderGrid({ status: EMPTY_STATUS, steps });
 
-    it.each<
-      & { name: string }
-      & Pick<
-        FrameGridProps<NumberedPoster>,
-        'status' | 'steps'
-      >
-    >([
+      expect(screen.getByText('No posters.')).toBeVisible();
+      expect(body.lastElementChild).toBe(pagination());
+      expect(screen.getByRole('link', { name: link.name })).toHaveAttribute('href', link.href);
+    });
+
+    it.each<{ name: string } & Pick<FrameGridProps<NumberedPoster>, 'status' | 'steps'>>([
       {
         name: 'an empty list of one page',
         status: EMPTY_STATUS,
@@ -170,14 +150,12 @@ describe('section: FrameGrid', () => {
   });
 
   // The box's margin, which a caller sets, is CSS keyed on this class.
-  it.each(
-    [
-      { status: EMPTY_STATUS, isState: true },
-      { status: FAILED_STATUS, isState: true },
-      { status: LOADING_STATUS, isState: false },
-      { status: PROPS.status, isState: false },
-    ] as const,
-  )(
+  it.each([
+    { status: EMPTY_STATUS, isState: true },
+    { status: FAILED_STATUS, isState: true },
+    { status: LOADING_STATUS, isState: false },
+    { status: PROPS.status, isState: false },
+  ] as const)(
     'should set the state mark of a body whose status is $status.kind to $isState',
     ({ status, isState }) => {
       const { body } = renderGrid({ status });

@@ -8,9 +8,7 @@ export function shownIdsOf(reading: Observable<ProgressReading>) {
   return collectStates(
     statusOf(reading).pipe(
       map((status) =>
-        status.kind === 'ready'
-          ? status.data.map(({ entry }) => entry.show.id)
-          : status.kind
+        status.kind === 'ready' ? status.data.map(({ entry }) => entry.show.id) : status.kind,
       ),
     ),
   );

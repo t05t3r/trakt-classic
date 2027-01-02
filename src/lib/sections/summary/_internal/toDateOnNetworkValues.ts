@@ -10,9 +10,12 @@ type DateOnNetworkInput = {
   network?: string | Nil;
 };
 
-export function toDateOnNetworkValues(
-  { key, date, pattern, network }: DateOnNetworkInput,
-): ReadonlyArray<StatsValue> {
+export function toDateOnNetworkValues({
+  key,
+  date,
+  pattern,
+  network,
+}: DateOnNetworkInput): ReadonlyArray<StatsValue> {
   if (!isKnownDate(date)) return [];
 
   const text = toHumanPatternDate(date, pattern);

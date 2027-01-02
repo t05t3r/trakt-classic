@@ -8,10 +8,6 @@ type CommentPageParams = {
   count?: number;
 };
 
-export function commentPage(
-  { page, count }: CommentPageParams,
-): ReadonlyArray<CommentResponse> {
-  return commentResponses(
-    ...pageIds({ page, pageSize: COMMENTS_PAGE_SIZE, count }),
-  );
+export function commentPage({ page, count }: CommentPageParams): ReadonlyArray<CommentResponse> {
+  return commentResponses(...pageIds({ page, pageSize: COMMENTS_PAGE_SIZE, count }));
 }

@@ -35,9 +35,7 @@ function createConcurrencyLimiter(concurrency: number) {
   return { acquire, release };
 }
 
-export function createImageCache(
-  { dir, maxBytes, concurrency }: CreateImageCacheParams,
-) {
+export function createImageCache({ dir, maxBytes, concurrency }: CreateImageCacheParams) {
   const disk = imageCache({ dir });
   const negative = negativeCache();
   const limiter = createConcurrencyLimiter(concurrency);

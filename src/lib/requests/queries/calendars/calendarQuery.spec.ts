@@ -1,8 +1,5 @@
 import { useQuery } from '#lib/features/query/useQuery.ts';
-import type {
-  CalendarTab,
-  CalendarView,
-} from '#lib/requests/models/CalendarTab.ts';
+import type { CalendarTab, CalendarView } from '#lib/requests/models/CalendarTab.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
 import { CalendarMediaMappedMock } from '#mocks/data/calendars/mapped/CalendarMediaMappedMock.ts';
@@ -33,9 +30,7 @@ function readCalendar(query = MY_THREE_WEEKS) {
 }
 
 function readWeek(view: CalendarView, { group = false } = {}) {
-  return readCalendar(
-    calendarQuery({ ...view, startDate: '2026-07-06', days: 9, group }),
-  );
+  return readCalendar(calendarQuery({ ...view, startDate: '2026-07-06', days: 9, group }));
 }
 
 async function searchOf(view: CalendarView, { group = false } = {}) {
@@ -56,24 +51,21 @@ const ROUTES_WITHOUT_GROUP: ReadonlyArray<CalendarTab> = [
 ];
 
 describe('calendarQuery', () => {
-  it.each(
-    [
-      { tab: 'shows-movies', route: 'media' },
-      { tab: 'shows', route: 'shows' },
-      { tab: 'premieres', route: 'shows/premieres' },
-      { tab: 'new-shows', route: 'shows/new' },
-      { tab: 'finales', route: 'shows/finales' },
-      { tab: 'movies', route: 'movies' },
-      { tab: 'streaming', route: 'streaming' },
-      { tab: 'dvd', route: 'dvd' },
-    ] as const,
-  )(
+  it.each([
+    { tab: 'shows-movies', route: 'media' },
+    { tab: 'shows', route: 'shows' },
+    { tab: 'premieres', route: 'shows/premieres' },
+    { tab: 'new-shows', route: 'shows/new' },
+    { tab: 'finales', route: 'shows/finales' },
+    { tab: 'movies', route: 'movies' },
+    { tab: 'streaming', route: 'streaming' },
+    { tab: 'dvd', route: 'dvd' },
+  ] as const)(
     'should request the $tab tab from the $route calendar for the target and the range',
     async ({ tab, route }) => {
-      const requests = await captureRequests(
-        () => readWeek({ target: 'my', tab }),
-        { pathIncludes: '/calendars/' },
-      );
+      const requests = await captureRequests(() => readWeek({ target: 'my', tab }), {
+        pathIncludes: '/calendars/',
+      });
 
       expect(requests).toEqual([`GET /calendars/my/${route}/2026-07-06/9`]);
     },
@@ -82,16 +74,17 @@ describe('calendarQuery', () => {
   it('should request All · Shows with no filter param and no cap', async () => {
     const searches = recordSearches(CALENDAR_URLS.shows, []);
 
-    const requests = await captureRequests(
-      () => readWeek({ target: 'all', tab: 'shows' }),
-      { pathIncludes: '/calendars/' },
-    );
+    const requests = await captureRequests(() => readWeek({ target: 'all', tab: 'shows' }), {
+      pathIncludes: '/calendars/',
+    });
 
     expect(requests).toEqual(['GET /calendars/all/shows/2026-07-06/9']);
-    expect(searches.map((search) => Object.fromEntries(search))).toEqual([{
-      extended: 'full,images',
-      marker: expect.any(String),
-    }]);
+    expect(searches.map((search) => Object.fromEntries(search))).toEqual([
+      {
+        extended: 'full,images',
+        marker: expect.any(String),
+      },
+    ]);
   });
 
   it.each(['shows-movies', 'shows'] as const)(
@@ -128,8 +121,9 @@ describe('calendarQuery', () => {
       days: 9,
     };
 
-    expect(calendarQuery({ ...params, group: true }).queryKey)
-      .not.toEqual(calendarQuery({ ...params, group: false }).queryKey);
+    expect(calendarQuery({ ...params, group: true }).queryKey).not.toEqual(
+      calendarQuery({ ...params, group: false }).queryKey,
+    );
   });
 
   it.each(ROUTES_WITHOUT_GROUP)(
@@ -142,8 +136,9 @@ describe('calendarQuery', () => {
         days: 9,
       } as const;
 
-      expect(calendarQuery({ ...params, group: true }).queryKey)
-        .toEqual(calendarQuery({ ...params, group: false }).queryKey);
+      expect(calendarQuery({ ...params, group: true }).queryKey).toEqual(
+        calendarQuery({ ...params, group: false }).queryKey,
+      );
     },
   );
 
@@ -189,14 +184,7 @@ describe('calendarQuery', () => {
     expect(result?.map((entry) => entry.kind)).toEqual(['episode']);
   });
 
-  it.each([
-    '',
-    'not a date',
-    '2026-7-10',
-    '2026-07-10 ',
-    '2026-02-30',
-    '0000-01-01',
-  ])(
+  it.each(['', 'not a date', '2026-7-10', '2026-07-10 ', '2026-02-30', '0000-01-01'])(
     'should drop a movie row whose release date %j is not a calendar date',
     async (released) => {
       serveCalendarRows([SILO_ROW, { ...MOVIE_ROW, released }]);
@@ -225,10 +213,7 @@ describe('calendarQuery', () => {
   it.each(['', 'not a date'])(
     'should drop an episode row whose air date %j does not parse',
     async (firstAired) => {
-      serveCalendarRows([
-        { ...SILO_ROW, first_aired: firstAired },
-        MOVIE_ROW,
-      ]);
+      serveCalendarRows([{ ...SILO_ROW, first_aired: firstAired }, MOVIE_ROW]);
 
       const result = await readCalendar();
 
@@ -237,64 +222,69 @@ describe('calendarQuery', () => {
   );
 
   it("should air an episode at the row's date over the episode's", async () => {
-    serveCalendarRows([{
-      ...SILO_ROW,
-      first_aired: '2023-05-06T03:00:00.000Z',
-    }]);
+    serveCalendarRows([
+      {
+        ...SILO_ROW,
+        first_aired: '2023-05-06T03:00:00.000Z',
+      },
+    ]);
 
-    const [entry] = await readCalendar() ?? [];
+    const [entry] = (await readCalendar()) ?? [];
 
-    expect(entry?.kind === 'episode' && entry.airsAt)
-      .toEqual(new Date('2023-05-06T03:00:00.000Z'));
+    expect(entry?.kind === 'episode' && entry.airsAt).toEqual(new Date('2023-05-06T03:00:00.000Z'));
   });
 
   it("should air an episode at the episode's date when the row has none", async () => {
-    serveCalendarRows([{
-      ...SILO_ROW,
-      first_aired: null,
-      episode: {
-        ...EpisodeSiloResponseMock,
-        first_aired: '2023-05-07T02:00:00.000Z',
+    serveCalendarRows([
+      {
+        ...SILO_ROW,
+        first_aired: null,
+        episode: {
+          ...EpisodeSiloResponseMock,
+          first_aired: '2023-05-07T02:00:00.000Z',
+        },
       },
-    }]);
+    ]);
 
-    const [entry] = await readCalendar() ?? [];
+    const [entry] = (await readCalendar()) ?? [];
 
-    expect(entry?.kind === 'episode' && entry.airsAt)
-      .toEqual(new Date('2023-05-07T02:00:00.000Z'));
+    expect(entry?.kind === 'episode' && entry.airsAt).toEqual(new Date('2023-05-07T02:00:00.000Z'));
   });
 
   it("should keep a grouped row's episodes nested on one entry", async () => {
-    serveCalendarRows([{
-      ...SILO_ROW,
-      episode: {
-        ...EpisodeSiloResponseMock,
-        episode_type: 'multiple_episodes',
-        episodes: [
-          EpisodeSiloResponseMock,
-          {
-            ...EpisodeSiloResponseMock,
-            number: 2,
-            ids: { ...EpisodeSiloResponseMock.ids, trakt: 5165668 },
-          },
-        ],
+    serveCalendarRows([
+      {
+        ...SILO_ROW,
+        episode: {
+          ...EpisodeSiloResponseMock,
+          episode_type: 'multiple_episodes',
+          episodes: [
+            EpisodeSiloResponseMock,
+            {
+              ...EpisodeSiloResponseMock,
+              number: 2,
+              ids: { ...EpisodeSiloResponseMock.ids, trakt: 5165668 },
+            },
+          ],
+        },
       },
-    }]);
+    ]);
 
     const result = await readCalendar();
     const [entry] = result ?? [];
 
     expect(result).toHaveLength(1);
-    expect(entry?.kind === 'episode' && entry.episode.type)
-      .toBe('multiple_episodes');
-    expect(entry?.kind === 'episode' && entry.episodes?.map(({ key }) => key))
-      .toEqual(['episode-5165667', 'episode-5165668']);
+    expect(entry?.kind === 'episode' && entry.episode.type).toBe('multiple_episodes');
+    expect(entry?.kind === 'episode' && entry.episodes?.map(({ key }) => key)).toEqual([
+      'episode-5165667',
+      'episode-5165668',
+    ]);
   });
 
   it("should date a movie by the row's release, not the movie's", async () => {
     serveCalendarRows([{ ...MOVIE_ROW, released: '2025-01-10' }]);
 
-    const [entry] = await readCalendar() ?? [];
+    const [entry] = (await readCalendar()) ?? [];
 
     expect(entry?.kind === 'movie' && entry.releasedOn).toBe('2025-01-10');
   });
@@ -310,9 +300,7 @@ describe('calendarQuery', () => {
     InvalidateAction.Drop('show'),
     InvalidateAction.Restore,
   ])('should refetch on %s', async (action) => {
-    const invalidate = await observeInvalidation(() =>
-      useQuery(MY_THREE_WEEKS)
-    );
+    const invalidate = await observeInvalidation(() => useQuery(MY_THREE_WEEKS));
 
     const requests = await invalidate(action);
 

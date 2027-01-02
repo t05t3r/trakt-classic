@@ -96,8 +96,7 @@
   // The trap can hold the focus in the content through a press, so that is not taken.
   const isFocusTaken = () => {
     const active = document.activeElement;
-    return !!active && active !== document.body &&
-      !contentRef?.contains(active);
+    return !!active && active !== document.body && !contentRef?.contains(active);
   };
 
   const returnFocus = (event: Event) => {
@@ -161,9 +160,10 @@
     // One side always has that half, so content at it overflows a shorter side and the panel turns.
     --flyout-room: calc(
       max(
-        50dvh - var(--bits-popover-anchor-height) / 2,
-        var(--bits-popover-content-available-height)
-      ) - var(--ni-12)
+          50dvh - var(--bits-popover-anchor-height) / 2,
+          var(--bits-popover-content-available-height)
+        ) -
+        var(--ni-12)
     );
 
     box-sizing: border-box;

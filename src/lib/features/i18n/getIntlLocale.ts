@@ -1,7 +1,4 @@
-import type {
-  AvailableLanguage,
-  AvailableLocale,
-} from '#lib/features/i18n/index.ts';
+import type { AvailableLanguage, AvailableLocale } from '#lib/features/i18n/index.ts';
 import { languageTag } from '#lib/features/i18n/languageTag.ts';
 
 /**
@@ -14,9 +11,7 @@ import { languageTag } from '#lib/features/i18n/languageTag.ts';
  * clash with the rest of the interface.  All other locales pass through
  * unchanged.
  */
-export function getIntlLocale(
-  locale: AvailableLocale | AvailableLanguage = languageTag(),
-) {
+export function getIntlLocale(locale: AvailableLocale | AvailableLanguage = languageTag()) {
   if (locale === 'ar-SA' || locale === 'ar' || locale.startsWith('ar-')) {
     return 'ar-SA-u-ca-gregory-nu-latn';
   }

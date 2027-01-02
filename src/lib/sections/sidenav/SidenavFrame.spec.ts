@@ -22,8 +22,7 @@ const renderFrame = () =>
     props: { title: 'Shows', description, children, bar },
   });
 
-const frameOf = (container: HTMLElement) =>
-  container.querySelector('.trakt-sidenav-frame');
+const frameOf = (container: HTMLElement) => container.querySelector('.trakt-sidenav-frame');
 
 const columnOf = (container: HTMLElement) =>
   assertDefined(container.querySelector('.sidenav-column'));
@@ -42,8 +41,7 @@ describe('section: SidenavFrame', () => {
   it('should render the sidenav with its title', () => {
     renderFrame();
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveAccessibleName('Shows');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Shows');
   });
 
   it('should render the children, then the bar, after the sidenav', () => {
@@ -75,9 +73,7 @@ describe('section: SidenavFrame', () => {
     await userEvent.click(tabOf());
 
     expect(frameOf(container)).toHaveClass('is-collapsed');
-    expect(container.querySelector('.sidenav-panel')).toContainElement(
-      tabOf(),
-    );
+    expect(container.querySelector('.sidenav-panel')).toContainElement(tabOf());
   });
 
   it('should restore a toggled collapse in a new mount, as after a reload', async () => {
@@ -108,9 +104,7 @@ describe('section: SidenavFrame', () => {
       await userEvent.click(tabOf());
 
       expect(frameOf(container)).toHaveClass('is-animated');
-      expect(frameOf(container)?.classList.contains('is-collapsed')).toBe(
-        !isStoredCollapsed,
-      );
+      expect(frameOf(container)?.classList.contains('is-collapsed')).toBe(!isStoredCollapsed);
     },
   );
 
@@ -123,9 +117,7 @@ describe('section: SidenavFrame', () => {
       await userEvent.click(tabOf());
 
       expect(frameOf(container)).not.toHaveClass('is-animated');
-      expect(frameOf(container)?.classList.contains('is-collapsed')).toBe(
-        !isStoredCollapsed,
-      );
+      expect(frameOf(container)?.classList.contains('is-collapsed')).toBe(!isStoredCollapsed);
     },
   );
 

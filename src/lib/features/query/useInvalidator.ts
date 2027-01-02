@@ -6,19 +6,10 @@ import {
 import { useQueryClient } from '#lib/features/query/_internal/queryClientContext.ts';
 import { setMarker } from '#lib/utils/date/marker.ts';
 import { NOOP_FN } from '#lib/utils/NOOP_FN.ts';
-import type {
-  Query,
-  QueryCache,
-  QueryClient,
-  QueryKey,
-} from '@tanstack/query-core';
+import type { Query, QueryCache, QueryClient, QueryKey } from '@tanstack/query-core';
 import { queryId } from './_internal/queryId.ts';
 import { trackReaderWait } from './_internal/readerWaits.ts';
-import {
-  isSnapshotCurrent,
-  isSnapshotFailed,
-  isSnapshotRead,
-} from './_internal/snapshotHolds.ts';
+import { isSnapshotCurrent, isSnapshotFailed, isSnapshotRead } from './_internal/snapshotHolds.ts';
 
 type UpdateCounts = {
   query: Query;
@@ -34,8 +25,7 @@ function countsOf(query: Query): UpdateCounts {
   };
 }
 
-const hasLeftCache = (cache: QueryCache, query: Query) =>
-  cache.get(query.queryHash) !== query;
+const hasLeftCache = (cache: QueryCache, query: Query) => cache.get(query.queryHash) !== query;
 
 // A failure moves errorUpdateCount; status stays 'error' through the refetch that follows one.
 function isSnapshotSettled(
@@ -74,8 +64,7 @@ function toReaderWait(
   cache: QueryCache,
   readerCounts: UpdateCounts,
 ): (() => Promise<void>) | undefined {
-  const isReaderDone = () =>
-    hasLeftCache(cache, readerCounts.query) || isReadSince(readerCounts);
+  const isReaderDone = () => hasLeftCache(cache, readerCounts.query) || isReadSince(readerCounts);
   if (isReaderDone()) return undefined;
 
   // Released on its own read, so a reader that read is not re-read while another waits.
@@ -93,28 +82,19 @@ async function settleRefetches(
 ): Promise<void> {
   const refetching = cache.findAll({
     type: 'active',
-    predicate: (query) =>
-      predicate(query) && query.state.fetchStatus !== 'idle',
+    predicate: (query) => predicate(query) && query.state.fetchStatus !== 'idle',
   });
   if (refetching.length === 0) return;
 
-  await Promise.all(
-    refetching.map((query) => query.promise?.catch(NOOP_FN)),
-  );
+  await Promise.all(refetching.map((query) => query.promise?.catch(NOOP_FN)));
   return settleRefetches(cache, predicate);
 }
 
 // A Snapshot holds its pages while further ones load, so its wait ends on its own read.
-function settleSnapshots(
-  cache: QueryCache,
-  counts: ReadonlyArray<UpdateCounts>,
-): Promise<void> {
+function settleSnapshots(cache: QueryCache, counts: ReadonlyArray<UpdateCounts>): Promise<void> {
   if (counts.length === 0) return Promise.resolve();
 
-  return waitUntil(
-    cache,
-    () => counts.every((entry) => isSnapshotSettled(cache, entry)),
-  );
+  return waitUntil(cache, () => counts.every((entry) => isSnapshotSettled(cache, entry)));
 }
 
 type SettleParams = {
@@ -124,23 +104,27 @@ type SettleParams = {
 };
 
 // Its answer from before the write cleared the invalidation, so it is invalidated again once settled.
-async function invalidateOnSettle(
-  { client, query, refetchType }: SettleParams,
-): Promise<UpdateCounts> {
+async function invalidateOnSettle({
+  client,
+  query,
+  refetchType,
+}: SettleParams): Promise<UpdateCounts> {
   await query.promise?.catch(NOOP_FN);
   const counts = countsOf(query);
   // Restarts only a next page on its way, which joined would keep this old answer as fresh.
   // Any other request on its way was sent after the write, so it is joined.
-  void client.invalidateQueries({
-    predicate: (other) => other === query,
-    refetchType,
-  }, { cancelRefetch: query.state.fetchMeta?.fetchMore !== undefined });
+  void client.invalidateQueries(
+    {
+      predicate: (other) => other === query,
+      refetchType,
+    },
+    { cancelRefetch: query.state.fetchMeta?.fetchMore !== undefined },
+  );
   return counts;
 }
 
 // invalidateQueries restarts a request on its way only for an active query holding data.
-const isRestarted = (query: Query) =>
-  query.isActive() && query.state.data !== undefined;
+const isRestarted = (query: Query) => query.isActive() && query.state.data !== undefined;
 
 export function useInvalidator() {
   const client = browser ? useQueryClient() : undefined;
@@ -160,9 +144,11 @@ export function useInvalidator() {
     const predicate = (query: Query) =>
       hasAuth || actions.some((action) => query.queryKey.includes(action));
     const cache = client.getQueryCache();
-    const snapshots = cache.findAll({
-      predicate: (query) => predicate(query) && isSnapshotRead(query),
-    }).map(countsOf);
+    const snapshots = cache
+      .findAll({
+        predicate: (query) => predicate(query) && isSnapshotRead(query),
+      })
+      .map(countsOf);
     const isOther = (query: Query) =>
       predicate(query) && !snapshots.some((entry) => entry.query === query);
     const readerQueries = readers
@@ -173,9 +159,7 @@ export function useInvalidator() {
       predicate: (query) => predicate(query) && !isRestarted(query),
     });
     const isReader = (query: Query) => readerQueries.includes(query);
-    const readerCounts = readerQueries
-      .filter((query) => !onTheirWay.includes(query))
-      .map(countsOf);
+    const readerCounts = readerQueries.filter((query) => !onTheirWay.includes(query)).map(countsOf);
 
     const refetches = client.invalidateQueries({ predicate });
     // Only a reader's counts need its settle; settleRefetches already waits on an active one.
@@ -187,15 +171,10 @@ export function useInvalidator() {
     const settles = Promise.all(
       onTheirWay
         .filter(isReader)
-        .map((query) =>
-          invalidateOnSettle({ client, query, refetchType: 'all' })
-        ),
+        .map((query) => invalidateOnSettle({ client, query, refetchType: 'all' })),
     );
     const [, settled] = await Promise.all([refetches, settles]);
-    await Promise.all([
-      settleRefetches(cache, isOther),
-      settleSnapshots(cache, snapshots),
-    ]);
+    await Promise.all([settleRefetches(cache, isOther), settleSnapshots(cache, snapshots)]);
 
     const waits = [...readerCounts, ...settled]
       .map((counts) => toReaderWait(cache, counts))

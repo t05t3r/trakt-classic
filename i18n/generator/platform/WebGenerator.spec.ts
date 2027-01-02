@@ -52,9 +52,7 @@ describe('WebGenerator', () => {
     expect(firstItem(results).platform).toBe('web');
 
     const content = JSON.parse(firstItem(results).content);
-    expect(content.$schema).toBe(
-      'https://inlang.com/schema/inlang-message-format',
-    );
+    expect(content.$schema).toBe('https://inlang.com/schema/inlang-message-format');
     expect(content.simple_message).toBe('Hello World');
     expect(content.greeting).toBe('Hello, {name}!');
   });

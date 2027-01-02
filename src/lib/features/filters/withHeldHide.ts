@@ -10,9 +10,7 @@ type WithHeldHideParams = {
 };
 
 // A live Hide would shorten this read's pages, and its clamp would write over the new values' page.
-export function withHeldHide(
-  { states, hidden }: WithHeldHideParams,
-): Observable<EyeStates> {
+export function withHeldHide({ states, hidden }: WithHeldHideParams): Observable<EyeStates> {
   return states.pipe(
     map((current) => ({
       ...eyeStatesIn({ states: current, mode: 'fade' }),

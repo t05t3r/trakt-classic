@@ -8,9 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 type DescribeCommentWriteRequestProps = {
   name: string;
-  request: (
-    options?: Pick<ApiParams, 'onResponse' | 'signal'>,
-  ) => Promise<MediaComment>;
+  request: (options?: Pick<ApiParams, 'onResponse' | 'signal'>) => Promise<MediaComment>;
   method: 'post' | 'put';
   url: string;
   status: number;
@@ -20,10 +18,15 @@ type DescribeCommentWriteRequestProps = {
   body: unknown;
 };
 
-export function describeCommentWriteRequest(
-  { name, request, method, url, status, sent, body }:
-    DescribeCommentWriteRequestProps,
-) {
+export function describeCommentWriteRequest({
+  name,
+  request,
+  method,
+  url,
+  status,
+  sent,
+  body,
+}: DescribeCommentWriteRequestProps) {
   describeWriteRequest({ name, request, status, sent });
 
   describe(name, () => {

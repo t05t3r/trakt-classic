@@ -12,8 +12,10 @@ export function toAirsValues(show: ShowEntry): ReadonlyArray<StatsValue> {
   const slot = toHumanDayTime({ ...show.airs, locale: languageTag() });
   if (!slot) return [];
 
-  return [{
-    key: 'airs',
-    text: m.text_airs_at_on({ ...slot, network: show.network }),
-  }];
+  return [
+    {
+      key: 'airs',
+      text: m.text_airs_at_on({ ...slot, network: show.network }),
+    },
+  ];
 }

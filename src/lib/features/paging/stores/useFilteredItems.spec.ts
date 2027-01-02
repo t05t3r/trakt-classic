@@ -56,10 +56,12 @@ type FilteredItemsProps = {
   states?: EyeStates;
 };
 
-function filteredItems(
-  { page = FIRST_PAGE, term = '', hidden = {}, states = hidden }:
-    FilteredItemsProps,
-) {
+function filteredItems({
+  page = FIRST_PAGE,
+  term = '',
+  hidden = {},
+  states = hidden,
+}: FilteredItemsProps) {
   const replacePage = vi.fn<(page: number) => void>();
   const store = () =>
     useFilteredItems({
@@ -81,27 +83,21 @@ function filteredItems(
 
 describe('store: useFilteredItems', () => {
   describe('what it reads', () => {
-    it.each(
-      [
-        { filter: 'no filter', props: {} },
-        { filter: 'a Fade alone', props: { states: { watched: 'fade' } } },
-      ] as const,
-    )(
+    it.each([
+      { filter: 'no filter', props: {} },
+      { filter: 'a Fade alone', props: { states: { watched: 'fade' } } },
+    ] as const)(
       'should read only the page it is given under $filter, with no whole list',
       async ({ props }) => {
-        const searches = recordSearches(
-          FOREIGN_LIST_ITEMS_URL,
-          () =>
-            pagedResponse({
-              body: [movieListItem(1)],
-              page: 3,
-              pageCount: 9,
-              itemCount: 17,
-            }),
+        const searches = recordSearches(FOREIGN_LIST_ITEMS_URL, () =>
+          pagedResponse({
+            body: [movieListItem(1)],
+            page: 3,
+            pageCount: 9,
+            itemCount: 17,
+          }),
         );
-        const { reading, whole } = await renderStore(
-          filteredItems({ page: 3, ...props }).store,
-        );
+        const { reading, whole } = await renderStore(filteredItems({ page: 3, ...props }).store);
 
         expect(await readingOf(reading, 'itemCount')).toBe(17);
         expect(await readingOf(reading, 'pages')).toEqual({
@@ -110,9 +106,7 @@ describe('store: useFilteredItems', () => {
         });
         expect(whole).toBeUndefined();
         expect(searches.map((search) => search.get('page'))).toEqual(['3']);
-        expect(searches.map((search) => search.get('limit'))).not.toContain(
-          String(MAX_PAGE_LIMIT),
-        );
+        expect(searches.map((search) => search.get('limit'))).not.toContain(String(MAX_PAGE_LIMIT));
       },
     );
 
@@ -128,9 +122,7 @@ describe('store: useFilteredItems', () => {
           first: [movieListItem(1)],
           second: [movieListItem(2)],
         });
-        const { reading } = await renderStore(
-          filteredItems({ page: 3, ...props }).store,
-        );
+        const { reading } = await renderStore(filteredItems({ page: 3, ...props }).store);
 
         await readingOf(reading, 'entries');
 
@@ -150,9 +142,7 @@ describe('store: useFilteredItems', () => {
         first: [watched(1), movieListItem(2)],
         second: [watched(3), movieListItem(4), movieListItem(5)],
       });
-      const { reading, whole } = await renderStore(
-        filteredItems({ ...HIDES_WATCHED, page }).store,
-      );
+      const { reading, whole } = await renderStore(filteredItems({ ...HIDES_WATCHED, page }).store);
 
       expect(await readyIdsOf(reading)).toEqual(shown);
       expect(await readingOf(reading, 'pages')).toEqual({
@@ -173,9 +163,7 @@ describe('store: useFilteredItems', () => {
       first: [movieListItem(1), showListItem(2)],
       second: [movieListItem(3)],
     });
-    const { reading } = await renderStore(
-      filteredItems({ term: 'heretic' }).store,
-    );
+    const { reading } = await renderStore(filteredItems({ term: 'heretic' }).store);
 
     expect(await readyIdsOf(reading)).toEqual([1, 3]);
     expect(await readingOf(reading, 'itemCount')).toBe(2);
@@ -223,7 +211,7 @@ describe('store: useFilteredItems', () => {
         body: [watched(3), movieListItem(4), movieListItem(5)],
         page: 2,
         pageCount: 2,
-      })
+      }),
     );
     serveTwoPages({
       url: FOREIGN_LIST_ITEMS_URL,
@@ -252,9 +240,9 @@ describe('store: useFilteredItems', () => {
   });
 
   it('should read a failed later page as error, and land the view on Retry', async () => {
-    const second = vi.fn(() =>
-      pagedResponse({ body: [movieListItem(3)], page: 2, pageCount: 2 })
-    ).mockImplementationOnce(notFound);
+    const second = vi
+      .fn(() => pagedResponse({ body: [movieListItem(3)], page: 2, pageCount: 2 }))
+      .mockImplementationOnce(notFound);
     serveTwoPages({
       url: FOREIGN_LIST_ITEMS_URL,
       first: [movieListItem(1)],
@@ -282,21 +270,20 @@ describe('store: useFilteredItems', () => {
       limit: MAX_PAGE_LIMIT,
       page: FIRST_PAGE,
     });
-    const { reading, plain, invalidateAll, waitForUnobserved } =
-      await renderStore(() => ({
-        ...filteredItems(HIDES_WATCHED).store(),
-        plain: usePagedItems({
-          query: listItemsQuery,
-          params: LIST_READ,
-          page: FIRST_PAGE,
-          pageSize: LIST_PAGE_SIZE,
-          toCard: toListItemCard,
-          toCover: toListItemCover,
-          replacePage: NOOP_FN,
-        }),
-        ...useInvalidator(),
-        waitForUnobserved: useWaitForUnobserved(),
-      }));
+    const { reading, plain, invalidateAll, waitForUnobserved } = await renderStore(() => ({
+      ...filteredItems(HIDES_WATCHED).store(),
+      plain: usePagedItems({
+        query: listItemsQuery,
+        params: LIST_READ,
+        page: FIRST_PAGE,
+        pageSize: LIST_PAGE_SIZE,
+        toCard: toListItemCard,
+        toCover: toListItemCover,
+        replacePage: NOOP_FN,
+      }),
+      ...useInvalidator(),
+      waitForUnobserved: useWaitForUnobserved(),
+    }));
     kindsOf(statusOf(plain));
     await nextOf(statusOf(plain), 'ready');
     // Its only subscription, so the whole read leaves with it.
@@ -304,7 +291,6 @@ describe('store: useFilteredItems', () => {
     await passReadGrace();
     await waitForUnobserved({ queryKey: query.queryKey, exact: true });
 
-    await expect(invalidateAll([InvalidateAction.Listed])).resolves
-      .toBeUndefined();
+    await expect(invalidateAll([InvalidateAction.Listed])).resolves.toBeUndefined();
   });
 });

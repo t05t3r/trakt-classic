@@ -5,11 +5,7 @@ import type { Dependency } from './Dependency.ts';
 import type { MapperDefinition } from './MapperDefinition.ts';
 import type { RequestDefinition } from './RequestDefinition.ts';
 
-export type DefineQueryProps<
-  TInput,
-  TOutput extends ZodType,
-  TRequestParams extends ApiParams,
-> = {
+export type DefineQueryProps<TInput, TOutput extends ZodType, TRequestParams extends ApiParams> = {
   key: string | ((params: TRequestParams) => string);
   invalidations:
     | ReadonlyArray<InvalidateActionOptions>

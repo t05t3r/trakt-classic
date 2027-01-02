@@ -9,10 +9,7 @@ describe('util: toPageSearch', () => {
     expect(toPageSearch(page)).toEqual({ page: written });
   });
 
-  it.each([1, 0, -1, undefined, null])(
-    'should clear the page for %s',
-    (page) => {
-      expect(toPageSearch(page)).toEqual({ page: null });
-    },
-  );
+  it.each([1, 0, -1, undefined, null])('should clear the page for %s', (page) => {
+    expect(toPageSearch(page)).toEqual({ page: null });
+  });
 });

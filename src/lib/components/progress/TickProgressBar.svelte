@@ -4,8 +4,7 @@
   import type { TickProgressBarProps } from './_internal/TickProgressBarProps.ts';
   import { toRuns } from './_internal/toRuns.ts';
 
-  const { value, total, size, label, segments, highlight }:
-    TickProgressBarProps = $props();
+  const { value, total, size, label, segments, highlight }: TickProgressBarProps = $props();
 
   const share = $derived(clampedShare({ value, total }));
   // Classic floors the share it announces: 10 of 18 reads 55.
@@ -25,10 +24,7 @@
   {#if segments}
     {#each toRuns(segments, highlight) as run (run.start)}
       <span
-        class={[
-          'progress-run',
-          { 'is-filled': run.isFilled, 'is-dimmed': run.isDimmed },
-        ]}
+        class={['progress-run', { 'is-filled': run.isFilled, 'is-dimmed': run.isDimmed }]}
         style="--run-length: {run.length}"
       ></span>
     {/each}

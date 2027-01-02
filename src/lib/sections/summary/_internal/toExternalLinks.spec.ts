@@ -125,7 +125,6 @@ describe('toExternalLinks', () => {
   });
 
   it('should leave out every link the title has no id for', () => {
-    expect(toExternalLinks({ homepage: null, imdbId: null, type: 'show' }))
-      .toEqual([]);
+    expect(toExternalLinks({ homepage: null, imdbId: null, type: 'show' })).toEqual([]);
   });
 });

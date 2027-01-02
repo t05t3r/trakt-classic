@@ -12,44 +12,40 @@ type EpisodeList = ReadonlyArray<EpisodeEntry>;
 type RecentEpisodesParams = {
   last: EpisodeEntry | Nil;
   lastSeason: EpisodeList | Nil;
-  progress:
-    | Pick<ShowProgressDetail, 'completed' | 'nextEpisode'>
-    | Nil;
+  progress: Pick<ShowProgressDetail, 'completed' | 'nextEpisode'> | Nil;
   firstSeason: EpisodeList | Nil;
   previousSeason: EpisodeList | Nil;
   now: Date;
 };
 
-function upNextOf(
-  { progress, firstSeason }: Pick<
-    RecentEpisodesParams,
-    'progress' | 'firstSeason'
-  >,
-): EpisodeEntry | null {
+function upNextOf({
+  progress,
+  firstSeason,
+}: Pick<RecentEpisodesParams, 'progress' | 'firstSeason'>): EpisodeEntry | null {
   if (!progress) return null;
   if (progress.completed > 0) return progress.nextEpisode;
 
   return firstSeason?.find(({ number }) => number === 1) ?? null;
 }
 
-function predecessorsOf(
-  { last, lastSeason, now }: {
-    last: EpisodeEntry;
-    lastSeason: EpisodeList | Nil;
-    now: Date;
-  },
-): EpisodeList {
+function predecessorsOf({
+  last,
+  lastSeason,
+  now,
+}: {
+  last: EpisodeEntry;
+  lastSeason: EpisodeList | Nil;
+  now: Date;
+}): EpisodeList {
   return (lastSeason ?? [])
     .filter(({ number, airDate }) => number < last.number && airDate <= now)
     .toSorted((a, b) => b.number - a.number);
 }
 
-function previousSeasonEpisodesOf(
-  { previousSeason, now }: Pick<
-    RecentEpisodesParams,
-    'previousSeason' | 'now'
-  >,
-): EpisodeList {
+function previousSeasonEpisodesOf({
+  previousSeason,
+  now,
+}: Pick<RecentEpisodesParams, 'previousSeason' | 'now'>): EpisodeList {
   return (previousSeason ?? [])
     .filter(({ airDate }) => airDate <= now)
     .toSorted((a, b) => b.number - a.number);

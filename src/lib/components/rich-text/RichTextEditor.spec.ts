@@ -28,9 +28,7 @@ const WRITTEN_BY_TOOL = [
 ] as const;
 const TOOLS = WRITTEN_BY_TOOL.map(([name]) => name);
 
-const toProps = (
-  props: Partial<RichTextEditorProps> = {},
-): RichTextEditorProps => ({
+const toProps = (props: Partial<RichTextEditorProps> = {}): RichTextEditorProps => ({
   value: '',
   onchange: vi.fn(),
   placeholder: PLACEHOLDER,
@@ -41,26 +39,21 @@ const toProps = (
 const field = () => screen.getByRole('textbox', { name: 'Your comment' });
 const tool = (name: string) => screen.getByRole('button', { name });
 
-const source = () =>
-  screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your comment' });
+const source = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your comment' });
 
 const selectIn = (field: HTMLTextAreaElement, words: string) => {
   const start = field.value.indexOf(words);
   field.setSelectionRange(start, start + words.length);
 };
 
-const selectedIn = (
-  { value, selectionStart, selectionEnd }: HTMLTextAreaElement,
-) => value.slice(selectionStart, selectionEnd);
+const selectedIn = ({ value, selectionStart, selectionEnd }: HTMLTextAreaElement) =>
+  value.slice(selectionStart, selectionEnd);
 
-const isSourceStored = () =>
-  safeLocalStorage.getItem('trakt-rich-text-markdown') === 'true';
+const isSourceStored = () => safeLocalStorage.getItem('trakt-rich-text-markdown') === 'true';
 
 const renderSource = async (props?: Partial<RichTextEditorProps>) => {
   render(RichTextEditor, { props: toProps(props) });
-  await waitFor(() =>
-    expect(screen.getByRole('textbox')).toBeInstanceOf(HTMLTextAreaElement)
-  );
+  await waitFor(() => expect(screen.getByRole('textbox')).toBeInstanceOf(HTMLTextAreaElement));
 };
 
 const renderLoaded = async (props?: Partial<RichTextEditorProps>) => {
@@ -77,9 +70,7 @@ describe('component: RichTextEditor', () => {
 
     expect(container.querySelector('strong')).toHaveTextContent('great');
     expect(container.querySelector('s')).toHaveTextContent('not');
-    expect(container.querySelector('[data-spoiler]')).toHaveTextContent(
-      'the killer',
-    );
+    expect(container.querySelector('[data-spoiler]')).toHaveTextContent('the killer');
     expect(field().textContent).toBe('It was great, not, he is the killer');
   });
 
@@ -122,8 +113,7 @@ describe('component: RichTextEditor', () => {
   it('should not throw when the text changes while Svelte is updating', async () => {
     const { editor } = await renderLoaded();
 
-    expect(() => runInDerived(() => editor.commands.insertContent('hello')))
-      .not.toThrow();
+    expect(() => runInDerived(() => editor.commands.insertContent('hello'))).not.toThrow();
   });
 
   describe('placeholder', () => {
@@ -201,14 +191,10 @@ describe('component: RichTextEditor', () => {
       const { editor } = await renderLoaded({ value: '**great** movie' });
 
       editor.commands.setTextSelection(3);
-      await waitFor(() =>
-        expect(tool('Bold')).toHaveAttribute('aria-pressed', 'true')
-      );
+      await waitFor(() => expect(tool('Bold')).toHaveAttribute('aria-pressed', 'true'));
 
       editor.commands.setTextSelection(9);
-      await waitFor(() =>
-        expect(tool('Bold')).toHaveAttribute('aria-pressed', 'false')
-      );
+      await waitFor(() => expect(tool('Bold')).toHaveAttribute('aria-pressed', 'false'));
     });
 
     it('should leave the focus in the field on a press', async () => {
@@ -233,9 +219,9 @@ describe('component: RichTextEditor', () => {
       await userEvent.keyboard('{End}');
       expect(tool('Markdown')).toHaveFocus();
       await waitFor(() =>
-        expect(
-          [...TOOLS, 'Markdown'].filter((name) => tool(name).tabIndex === 0),
-        ).toEqual(['Markdown'])
+        expect([...TOOLS, 'Markdown'].filter((name) => tool(name).tabIndex === 0)).toEqual([
+          'Markdown',
+        ]),
       );
     });
   });
@@ -327,9 +313,7 @@ describe('component: RichTextEditor', () => {
       const next = render(RichTextEditor, { props: toProps() });
       expect(source()).toBeInstanceOf(HTMLTextAreaElement);
       expect(tool('Bold')).toHaveAttribute('aria-disabled', 'false');
-      await waitFor(() =>
-        expect(tool('Markdown')).toHaveAttribute('aria-disabled', 'false')
-      );
+      await waitFor(() => expect(tool('Markdown')).toHaveAttribute('aria-disabled', 'false'));
       await userEvent.click(tool('Markdown'));
       next.unmount();
 
@@ -430,10 +414,7 @@ describe('component: RichTextEditor', () => {
         vi.restoreAllMocks();
       });
       const focus = vi.spyOn(HTMLTextAreaElement.prototype, 'focus');
-      const select = vi.spyOn(
-        HTMLTextAreaElement.prototype,
-        'setSelectionRange',
-      );
+      const select = vi.spyOn(HTMLTextAreaElement.prototype, 'setSelectionRange');
       mountElement('button').focus();
       await renderSource({ value: '# Title' });
 
@@ -468,30 +449,22 @@ describe('component: RichTextEditor', () => {
 
     // jsdom has no `execCommand`, whose edit a browser can undo.
     it("should write through the browser's own editing, over no more than the words", async () => {
-      const execCommand = vi.fn(
-        (_command: string, _ui: boolean, text: string) => {
-          expect(source()).toHaveFocus();
-          expect(selectedIn(source())).toBe('good');
-          source().setRangeText(text);
-          source().dispatchEvent(new InputEvent('input', { bubbles: true }));
-          return true;
-        },
-      );
+      const execCommand = vi.fn((_command: string, _ui: boolean, text: string) => {
+        expect(source()).toHaveFocus();
+        expect(selectedIn(source())).toBe('good');
+        source().setRangeText(text);
+        source().dispatchEvent(new InputEvent('input', { bubbles: true }));
+        return true;
+      });
       Object.assign(document, { execCommand });
-      onTestFinished(() =>
-        void Reflect.deleteProperty(document, 'execCommand')
-      );
+      onTestFinished(() => void Reflect.deleteProperty(document, 'execCommand'));
       const onchange = vi.fn();
       await renderSource({ value: '`x`\ngood one', onchange });
       selectIn(source(), 'good');
 
       await userEvent.click(tool('Bold'));
 
-      expect(execCommand).toHaveBeenCalledExactlyOnceWith(
-        'insertText',
-        false,
-        '**good**',
-      );
+      expect(execCommand).toHaveBeenCalledExactlyOnceWith('insertText', false, '**good**');
       expect(source()).toHaveValue('`x`\n**good** one');
       expect(selectedIn(source())).toBe('good');
       expect(onchange).toHaveBeenCalledExactlyOnceWith('`x`\n**good** one');

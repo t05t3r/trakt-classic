@@ -3,17 +3,9 @@
   import * as m from '#lib/features/i18n/messages.ts';
   import type { DateFormProps } from './DateFormProps.ts';
 
-  const {
-    children,
-    dismissLabel,
-    onDismiss,
-    onSubmit,
-    noValidate,
-  }: DateFormProps = $props();
+  const { children, dismissLabel, onDismiss, onSubmit, noValidate }: DateFormProps = $props();
 
-  const submit = (
-    event: SubmitEvent & { currentTarget: HTMLFormElement },
-  ) => {
+  const submit = (event: SubmitEvent & { currentTarget: HTMLFormElement }) => {
     event.preventDefault();
     onSubmit(event.currentTarget);
   };

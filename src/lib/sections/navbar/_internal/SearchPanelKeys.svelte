@@ -59,9 +59,7 @@
     },
     {
       id: 'remove-recent',
-      keys: [
-        { id: 'backspace', name: m.text_key_backspace(), glyph: IconBackspace },
-      ],
+      keys: [{ id: 'backspace', name: m.text_key_backspace(), glyph: IconBackspace }],
       label: m.text_search_panel_hint_remove_recent(),
     },
   ]);

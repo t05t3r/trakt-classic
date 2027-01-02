@@ -19,9 +19,7 @@ describe('util: pushKeepingSearch', () => {
 
     await pushKeepingSearch(`${HISTORY_PATH}/movies`);
 
-    expect(lastPush()).toBe(
-      `${HISTORY_PATH}/movies?genres=drama&start_at=2026-06-07`,
-    );
+    expect(lastPush()).toBe(`${HISTORY_PATH}/movies?genres=drama&start_at=2026-06-07`);
   });
 
   it.each([
@@ -70,9 +68,7 @@ describe('util: pushKeepingSearch', () => {
   });
 
   it('should keep a value that holds route syntax', async () => {
-    openAt(
-      `${HISTORY_PATH}?q=[id]/(group)&start_at=2026-04-11T00:00:00+03:00`,
-    );
+    openAt(`${HISTORY_PATH}?q=[id]/(group)&start_at=2026-04-11T00:00:00+03:00`);
 
     await pushKeepingSearch(`${HISTORY_PATH}/movies`);
 
@@ -85,9 +81,7 @@ describe('util: pushKeepingSearch', () => {
   it('should push only once the navigation in flight lands', async () => {
     openAt(`${HISTORY_PATH}?genres=drama`);
 
-    const calls = await gotoCallsBeforeLanding(() =>
-      pushKeepingSearch(`${HISTORY_PATH}/movies`)
-    );
+    const calls = await gotoCallsBeforeLanding(() => pushKeepingSearch(`${HISTORY_PATH}/movies`));
 
     expect(calls).toBe(0);
     expect(lastPush()).toBe(`${HISTORY_PATH}/movies?genres=drama`);
@@ -96,9 +90,7 @@ describe('util: pushKeepingSearch', () => {
   it('should read a path given as a function once the navigation in flight lands', async () => {
     openAt(`${HISTORY_PATH}?genres=drama`);
     const navigation = startNavigation();
-    const path = vi.fn(() =>
-      Promise.resolve(`${HISTORY_PATH}/movies` as const)
-    );
+    const path = vi.fn(() => Promise.resolve(`${HISTORY_PATH}/movies` as const));
 
     const pushed = pushKeepingSearch(path);
     await waitNegativeClaim();
@@ -135,7 +127,6 @@ describe('util: pushKeepingSearch', () => {
     vi.mocked(goto).mockRejectedValueOnce(new Error('navigation cancelled'));
     openAt(HISTORY_PATH);
 
-    await expect(pushKeepingSearch(`${HISTORY_PATH}/movies`)).resolves
-      .toBeUndefined();
+    await expect(pushKeepingSearch(`${HISTORY_PATH}/movies`)).resolves.toBeUndefined();
   });
 });

@@ -3,32 +3,31 @@ import { UserProfileHarryMappedMock } from '#mocks/data/users/mapped/UserProfile
 
 export const EpisodeSiloCommentReplyMappedMock: MediaComment[] = [
   {
-    'comment': 'This is a reply to another comment.',
-    'gif':
-      'https://static.klipy.com/ii/8ce8357c78ea940b9c2015daf05ce1a5/ea/72/WGDcNWlt.gif',
-    'createdAt': new Date('2023-03-11T06:25:15.000Z'),
-    'id': 421,
-    'key': 'comment-421',
-    'isReview': false,
-    'isSpoiler': false,
-    'parentId': 420,
-    'replyCount': 0,
-    'reactions': [
-      { 'type': 'like', 'count': 1 },
-      { 'type': 'dislike', 'count': 0 },
-      { 'type': 'love', 'count': 0 },
-      { 'type': 'laugh', 'count': 0 },
-      { 'type': 'shocked', 'count': 0 },
-      { 'type': 'bravo', 'count': 0 },
-      { 'type': 'spoiler', 'count': 0 },
+    comment: 'This is a reply to another comment.',
+    gif: 'https://static.klipy.com/ii/8ce8357c78ea940b9c2015daf05ce1a5/ea/72/WGDcNWlt.gif',
+    createdAt: new Date('2023-03-11T06:25:15.000Z'),
+    id: 421,
+    key: 'comment-421',
+    isReview: false,
+    isSpoiler: false,
+    parentId: 420,
+    replyCount: 0,
+    reactions: [
+      { type: 'like', count: 1 },
+      { type: 'dislike', count: 0 },
+      { type: 'love', count: 0 },
+      { type: 'laugh', count: 0 },
+      { type: 'shocked', count: 0 },
+      { type: 'bravo', count: 0 },
+      { type: 'spoiler', count: 0 },
     ],
-    'updatedAt': new Date('2023-03-11T06:25:15.000Z'),
-    'user': {
+    updatedAt: new Date('2023-03-11T06:25:15.000Z'),
+    user: {
       ...UserProfileHarryMappedMock,
-      'stats': {
-        'completedCount': 11,
-        'playCount': 11,
-        'rating': null,
+      stats: {
+        completedCount: 11,
+        playCount: 11,
+        rating: null,
       },
     },
   },

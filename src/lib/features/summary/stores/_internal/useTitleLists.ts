@@ -29,15 +29,15 @@ const toTypeLists = ({ entries, page }: ListsPage): TypeLists => ({
   count: toPaginatedMeta(page)?.itemCount,
 });
 
-const readTypeLists = (result: ListsResult) =>
-  toSectionStatus({ result, select: toTypeLists });
+const readTypeLists = (result: ListsResult) => toSectionStatus({ result, select: toTypeLists });
 
 const listsOf = (status: SectionStatus<TypeLists>) =>
   status.kind === 'ready' ? status.data : NO_LISTS;
 
-function toListsStatus(
-  [official, personal]: readonly [ListsResult, ListsResult],
-): SectionStatus<ListsByType> {
+function toListsStatus([official, personal]: readonly [
+  ListsResult,
+  ListsResult,
+]): SectionStatus<ListsByType> {
   const officialRead = readTypeLists(official);
   const personalRead = readTypeLists(personal);
   const unsettled = toUnsettledStatus([officialRead, personalRead]);
@@ -62,9 +62,7 @@ export function useTitleLists(address$: Observable<TitleAddress>): {
   listsCount: Observable<number | undefined>;
 } {
   const listsOfType = (read: { type: ApiListsType; limit?: number }) =>
-    useQuery(
-      address$.pipe(map((address) => titleListsQuery({ address, ...read }))),
-    );
+    useQuery(address$.pipe(map((address) => titleListsQuery({ address, ...read }))));
 
   const typesStatus = combineLatest([
     listsOfType({ type: 'official' }),
@@ -77,7 +75,7 @@ export function useTitleLists(address$: Observable<TitleAddress>): {
   return {
     // No list of any type is no list of these two, whatever their own reads say.
     listsStatus: combineLatest([typesStatus, listsCount]).pipe(
-      map(([status, count]) => count === 0 ? { kind: 'empty' } : status),
+      map(([status, count]) => (count === 0 ? { kind: 'empty' } : status)),
     ),
     listsCount,
   };

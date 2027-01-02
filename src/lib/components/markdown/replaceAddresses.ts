@@ -22,10 +22,7 @@ function linksIn(markdown: string): ReadonlyArray<LinkText> {
 }
 
 /** Replaces each address that Markdown links as it stands in the text, not the one of a named link. */
-export function replaceAddresses(
-  markdown: string,
-  replace: (address: string) => string,
-): string {
+export function replaceAddresses(markdown: string, replace: (address: string) => string): string {
   // A named link is stepped over, since its words may be an address too.
   const { done, rest } = linksIn(markdown).reduce(
     ({ done, rest }, { raw, isAddress }) => {

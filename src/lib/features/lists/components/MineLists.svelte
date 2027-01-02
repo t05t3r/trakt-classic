@@ -1,9 +1,6 @@
 <script lang="ts">
   import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
-  import type {
-    NeverEmptyStatus,
-    SectionStatus,
-  } from '#lib/components/feedback/SectionStatus.ts';
+  import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
   import { usePersonalLists } from '#lib/features/media-actions/stores/usePersonalLists.ts';
   import ListReader from '#lib/features/query/ListReader.svelte';
   import type { MediaListSummary } from '#lib/requests/models/MediaListSummary.ts';
@@ -45,10 +42,7 @@
 </script>
 
 <!-- Read through a reader, so the viewer's Lists are let go once the target is. -->
-<ListReader
-  values={target && 'lists'}
-  read={() => usePersonalLists().status}
->
+<ListReader values={target && 'lists'} read={() => usePersonalLists().status}>
   {#snippet children(lists)}
     <ListReader values={toHeldValues(lists)} read={useMineLists}>
       {#snippet children(held)}

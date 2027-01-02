@@ -34,22 +34,14 @@
 
   const { settings } = useUser();
   const { hold, close, sent } = useCommentForms();
-  const { isSending, failure, send } = useWrittenComment(() =>
-    toWriteTarget(target)
-  );
+  const { isSending, failure, send } = useWrittenComment(() => toWriteTarget(target));
 
-  function toWriteTarget(
-    target: CommentFormProps['target'],
-  ): CommentWriteTarget {
-    return target.kind === 'reply'
-      ? { kind: 'reply', comment: target.top }
-      : target;
+  function toWriteTarget(target: CommentFormProps['target']): CommentWriteTarget {
+    return target.kind === 'reply' ? { kind: 'reply', comment: target.top } : target;
   }
 
   // The API still sends the slug of a deleted author.
-  function toMention(
-    { slug, isDeleted }: { slug?: string | Nil; isDeleted: boolean },
-  ): string {
+  function toMention({ slug, isDeleted }: { slug?: string | Nil; isDeleted: boolean }): string {
     return slug && !isDeleted ? `@${slug} ` : '';
   }
 
@@ -138,11 +130,7 @@
   onsubmit={submit}
   {@attach sendByKeys}
 >
-  <svelte:element
-    this={target.kind === 'post' ? 'h3' : 'h4'}
-    id={titleId}
-    class="form-title"
-  >
+  <svelte:element this={target.kind === 'post' ? 'h3' : 'h4'} id={titleId} class="form-title">
     {toTitle(target)}
   </svelte:element>
   <p id={hintId} class="form-hint">
@@ -153,10 +141,7 @@
 
   {#if !isEdit}
     <div class="form-avatar">
-      <RingedAvatar
-        src={$settings?.avatar.url}
-        isVip={$settings?.isVip ?? false}
-      />
+      <RingedAvatar src={$settings?.avatar.url} isVip={$settings?.isVip ?? false} />
     </div>
   {/if}
 
@@ -168,9 +153,7 @@
       value={opening.text}
       onchange={(markdown) => (text = markdown)}
       placeholder={m.text_comment_form_placeholder()}
-      label={target.kind === 'reply'
-      ? m.label_your_reply()
-      : m.label_your_comment()}
+      label={target.kind === 'reply' ? m.label_your_reply() : m.label_your_comment()}
       describedBy={hintId}
       isReadOnly={$isSending}
     >
@@ -192,11 +175,7 @@
           </BorderedButton>
         </div>
         <div class="foot-answers">
-          <BorderedButton
-            label={m.button_text_cancel()}
-            blocked={$isSending}
-            onclick={close}
-          />
+          <BorderedButton label={m.button_text_cancel()} blocked={$isSending} onclick={close} />
           <AccentButton
             type="submit"
             label={isEdit ? m.button_text_save() : m.button_text_post()}
@@ -217,10 +196,7 @@
     --form-avatar-gap: var(--comment-avatar-gap);
 
     display: grid;
-    grid-template-columns: auto minmax(
-        var(--grid-column-track-min),
-        var(--grid-column-track-max)
-      );
+    grid-template-columns: auto minmax(var(--grid-column-track-min), var(--grid-column-track-max));
     align-items: start;
 
     .form-title,

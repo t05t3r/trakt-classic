@@ -4,9 +4,7 @@ import { hiddenSeasonsQuery } from '#lib/requests/queries/users/hiddenSeasonsQue
 import type { Observable } from 'rxjs';
 
 // The shows the viewer hides at least one season of.
-export function useHiddenSeasonShowIds(): Observable<
-  NeverEmptyStatus<ReadonlySet<number>>
-> {
+export function useHiddenSeasonShowIds(): Observable<NeverEmptyStatus<ReadonlySet<number>>> {
   return useSnapshotStatus(hiddenSeasonsQuery(), {
     select: (entries) => new Set(entries.map(({ showId }) => showId)),
   });

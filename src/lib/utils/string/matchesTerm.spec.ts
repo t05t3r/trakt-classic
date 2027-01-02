@@ -16,10 +16,7 @@ describe('util: matchesTerm', () => {
     { term: 'lamb', text: '', matches: false },
     { term: '', text: 'Jackson Lamb', matches: true },
     { term: '  ', text: '', matches: true },
-  ])(
-    'should read "$term" in "$text" as $matches',
-    ({ term, text, matches }) => {
-      expect(matchesTerm(text, term)).toBe(matches);
-    },
-  );
+  ])('should read "$term" in "$text" as $matches', ({ term, text, matches }) => {
+    expect(matchesTerm(text, term)).toBe(matches);
+  });
 });

@@ -12,8 +12,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { showSeasonSummaryQuery } from './showSeasonSummaryQuery.ts';
 
-const SPECIALS_PATH =
-  `/shows/${ShowSiloMappedMock.slug}/seasons/${SPECIALS}/info`;
+const SPECIALS_PATH = `/shows/${ShowSiloMappedMock.slug}/seasons/${SPECIALS}/info`;
 
 const siloSeasonQuery = (season = SeasonSiloMappedMock.number) =>
   showSeasonSummaryQuery({ slug: ShowSiloMappedMock.slug, season });
@@ -29,23 +28,19 @@ describeSummaryQuery({
 
 describe('showSeasonSummaryQuery', () => {
   it('should read null for a season the show does not have', async () => {
-    expect(await readFetchedData(siloSeasonQuery(SILO_MISSING_SEASON)))
-      .toBeNull();
+    expect(await readFetchedData(siloSeasonQuery(SILO_MISSING_SEASON))).toBeNull();
   });
 
   it('should keep a season 0 in the request path', async () => {
     server.use(
-      http.get(
-        `http://localhost${SPECIALS_PATH}`,
-        () =>
-          HttpResponse.json({ ...SeasonSiloResponseMock, number: SPECIALS }),
+      http.get(`http://localhost${SPECIALS_PATH}`, () =>
+        HttpResponse.json({ ...SeasonSiloResponseMock, number: SPECIALS }),
       ),
     );
 
-    const requests = await captureRequests(
-      () => readFetchedData(siloSeasonQuery(SPECIALS)),
-      { pathIncludes: '/shows/' },
-    );
+    const requests = await captureRequests(() => readFetchedData(siloSeasonQuery(SPECIALS)), {
+      pathIncludes: '/shows/',
+    });
 
     expect(requests).toEqual([`GET ${SPECIALS_PATH}`]);
   });

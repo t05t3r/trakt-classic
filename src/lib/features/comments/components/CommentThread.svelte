@@ -27,9 +27,7 @@
   const { isDeleted } = useDeletedComments();
   // Kept while the thread is folded, so its number stays.
   let loaded = $state.raw<ReadonlyArray<MediaComment>>([]);
-  let read = $state.raw<SectionStatus<ReadonlyArray<MediaComment>>>(
-    LOADING_STATUS,
-  );
+  let read = $state.raw<SectionStatus<ReadonlyArray<MediaComment>>>(LOADING_STATUS);
   const takeRead = (status: typeof read) => {
     read = status;
     if (status.kind === 'ready') loaded = status.data;
@@ -63,9 +61,7 @@
   // A fold takes the replies' forms away, never the one under the comment on top.
   const pressToggle = () => whenFree(() => (isOpen = !isOpen), isOnReply);
 
-  const replies = $derived(
-    countText.parts({ count: replyCount, unit: 'replies' }),
-  );
+  const replies = $derived(countText.parts({ count: replyCount, unit: 'replies' }));
 </script>
 
 {#snippet toggle(isLeaving: boolean)}
@@ -109,13 +105,7 @@
   <!-- Mounted once open, so the replies load only once asked for. -->
   <div id={repliesId} class={['thread-replies', { 'is-open': isShown }]}>
     {#if isShown}
-      <CommentReplies
-        {comment}
-        {facts}
-        describedBy={headingId}
-        {currentId}
-        onread={takeRead}
-      />
+      <CommentReplies {comment} {facts} describedBy={headingId} {currentId} onread={takeRead} />
     {/if}
   </div>
 </div>
@@ -128,9 +118,7 @@
     .thread-replies.is-open {
       margin-block-start: var(--ni-20);
       // Starts where the comment's body does.
-      margin-inline-start: calc(
-        var(--avatar-size-m) + var(--comment-avatar-gap)
-      );
+      margin-inline-start: calc(var(--avatar-size-m) + var(--comment-avatar-gap));
     }
 
     @include for-mobile {

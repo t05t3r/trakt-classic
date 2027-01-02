@@ -24,41 +24,48 @@ describe('util: toDiscoverTitle', () => {
       view: { type: 'movie', kind: 'boxoffice' },
       title: 'Weekend Box Office',
     },
-  ])(
-    'should title the $view.kind $view.type list "$title"',
-    ({ view, title }) => {
-      expect(toDiscoverTitle(view)).toBe(title);
-    },
-  );
+  ])('should title the $view.kind $view.type list "$title"', ({ view, title }) => {
+    expect(toDiscoverTitle(view)).toBe(title);
+  });
 
-  it.each(
+  it.each([
     [
-      ['daily', [
+      'daily',
+      [
         'Most watched shows for the last day',
         'Most watched movies for the last day',
         'Most favorited shows for the last day',
         'Most favorited movies for the last day',
-      ]],
-      ['weekly', [
+      ],
+    ],
+    [
+      'weekly',
+      [
         'Most watched shows for the last 7 days',
         'Most watched movies for the last 7 days',
         'Most favorited shows for the last 7 days',
         'Most favorited movies for the last 7 days',
-      ]],
-      ['monthly', [
+      ],
+    ],
+    [
+      'monthly',
+      [
         'Most watched shows for the last 30 days',
         'Most watched movies for the last 30 days',
         'Most favorited shows for the last 30 days',
         'Most favorited movies for the last 30 days',
-      ]],
-      ['all', [
+      ],
+    ],
+    [
+      'all',
+      [
         'Most watched shows for all time',
         'Most watched movies for all time',
         'Most favorited shows for all time',
         'Most favorited movies for all time',
-      ]],
-    ] as const,
-  )(
+      ],
+    ],
+  ] as const)(
     'should title the watched and favorited lists of each type with the %s period',
     (period, titles) => {
       expect([

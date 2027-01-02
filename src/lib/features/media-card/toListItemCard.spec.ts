@@ -17,30 +17,28 @@ const INPUTS: ReadonlyArray<{ item: ListItem; input: MediaCardInput }> = [
 ];
 
 describe('toListItemCard', () => {
-  it.each(
-    [
-      {
-        type: 'movie',
-        poster: '/img/movies/000/259/852/posters/thumb/edaa502030.jpg.webp',
-        posterTitle: 'The Batman',
-      },
-      {
-        type: 'show',
-        poster: '/img/shows/000/155/534/posters/thumb/6b6d40b6de.jpg.webp',
-        posterTitle: 'Slow Horses',
-      },
-      {
-        type: 'season',
-        poster: '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
-        posterTitle: 'Silo',
-      },
-      {
-        type: 'episode',
-        poster: '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp',
-        posterTitle: 'House of the Dragon',
-      },
-    ] as const,
-  )(
+  it.each([
+    {
+      type: 'movie',
+      poster: '/img/movies/000/259/852/posters/thumb/edaa502030.jpg.webp',
+      posterTitle: 'The Batman',
+    },
+    {
+      type: 'show',
+      poster: '/img/shows/000/155/534/posters/thumb/6b6d40b6de.jpg.webp',
+      posterTitle: 'Slow Horses',
+    },
+    {
+      type: 'season',
+      poster: '/img/seasons/000/456/019/posters/thumb/279e86a7d7.jpg.webp',
+      posterTitle: 'Silo',
+    },
+    {
+      type: 'episode',
+      poster: '/img/shows/000/154/574/posters/thumb/5fea83a517.jpg.webp',
+      posterTitle: 'House of the Dragon',
+    },
+  ] as const)(
     'should give a $type card its poster and its poster title',
     ({ type, poster, posterTitle }) => {
       const card = toListItemCard(itemOfType(type));
@@ -70,15 +68,11 @@ describe('toListItemCard', () => {
     },
   );
 
-  it.each(INPUTS)(
-    'should carry the media card of a $item.type for the rest',
-    ({ item, input }) => {
-      const { poster, posterTitle, screenshot, episodeType, ...rest } =
-        toListItemCard(item);
+  it.each(INPUTS)('should carry the media card of a $item.type for the rest', ({ item, input }) => {
+    const { poster, posterTitle, screenshot, episodeType, ...rest } = toListItemCard(item);
 
-      expect(rest).toEqual(toMediaCard(input));
-    },
-  );
+    expect(rest).toEqual(toMediaCard(input));
+  });
 
   it.each(INPUTS)(
     'should map a $item.type given as a media card input to the same card',

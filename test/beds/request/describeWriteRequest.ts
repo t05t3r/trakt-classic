@@ -4,17 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 type DescribeWriteRequestProps = {
   name: string;
-  request: (
-    options: Pick<ApiParams, 'onResponse' | 'signal'>,
-  ) => Promise<unknown>;
+  request: (options: Pick<ApiParams, 'onResponse' | 'signal'>) => Promise<unknown>;
   status: number;
   // As `METHOD /path`.
   sent?: string;
 };
 
-export function describeWriteRequest(
-  { name, request, status, sent }: DescribeWriteRequestProps,
-) {
+export function describeWriteRequest({ name, request, status, sent }: DescribeWriteRequestProps) {
   describe(name, () => {
     if (sent !== undefined) {
       it('should send one request to its own route', async () => {
@@ -27,16 +23,16 @@ export function describeWriteRequest(
 
       await request({ onResponse });
 
-      expect(onResponse.mock.calls.map(([response]) => response.status))
-        .toEqual([status]);
+      expect(onResponse.mock.calls.map(([response]) => response.status)).toEqual([status]);
     });
 
     it('should abort the request on its signal', async () => {
       const controller = new AbortController();
       controller.abort();
 
-      await expect(request({ signal: controller.signal })).rejects
-        .toMatchObject({ name: 'AbortError' });
+      await expect(request({ signal: controller.signal })).rejects.toMatchObject({
+        name: 'AbortError',
+      });
     });
   });
 }

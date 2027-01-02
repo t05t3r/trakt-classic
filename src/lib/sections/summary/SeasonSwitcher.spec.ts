@@ -24,10 +24,7 @@ const STRIP_LAYOUT = { itemWidth: 40, viewWidth: 100 };
 
 const layOutStrip = () => stubRowLayout(STRIP_LAYOUT);
 
-const episodes = (
-  current: number,
-  season = 1,
-): ReadonlyArray<SwitcherEntry> =>
+const episodes = (current: number, season = 1): ReadonlyArray<SwitcherEntry> =>
   Array.from({ length: 10 }, (_, index) => ({
     label: `${index + 1}`,
     href: `/shows/silo/seasons/${season}/episodes/${index + 1}`,
@@ -45,11 +42,7 @@ describe('component: SeasonSwitcher', () => {
     render(SeasonSwitcher, { props: { label: 'Season', entries: ENTRIES } });
 
     const links = within(strip()).getAllByRole('link');
-    expect(links.map((link) => link.textContent?.trim())).toEqual([
-      '2',
-      '1',
-      'Specials',
-    ]);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['2', '1', 'Specials']);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/shows/silo/seasons/2',
       '/shows/silo/seasons/1',
@@ -61,11 +54,7 @@ describe('component: SeasonSwitcher', () => {
     render(SeasonSwitcher, { props: { label: 'Season', entries: ENTRIES } });
 
     const links = within(strip()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
-      null,
-      'page',
-      null,
-    ]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null]);
   });
 
   it('should keep an explicit list role on the entries', () => {
@@ -83,11 +72,13 @@ describe('component: SeasonSwitcher', () => {
 
     const list = within(strip()).getByRole('list');
     const current = within(list).getByRole('link', { current: 'page' });
-    expect(lastScroll({
-      scrollTo,
-      item: current.parentElement ?? current,
-      ...STRIP_LAYOUT,
-    })).toEqual({
+    expect(
+      lastScroll({
+        scrollTo,
+        item: current.parentElement ?? current,
+        ...STRIP_LAYOUT,
+      }),
+    ).toEqual({
       scrolledParent: true,
       inView: true,
     });
@@ -106,11 +97,13 @@ describe('component: SeasonSwitcher', () => {
     const list = within(strip()).getByRole('list');
     const current = within(list).getByRole('link', { current: 'page' });
     expect(current).toHaveTextContent('1');
-    expect(lastScroll({
-      scrollTo,
-      item: current.parentElement ?? current,
-      ...STRIP_LAYOUT,
-    })).toEqual({
+    expect(
+      lastScroll({
+        scrollTo,
+        item: current.parentElement ?? current,
+        ...STRIP_LAYOUT,
+      }),
+    ).toEqual({
       scrolledParent: true,
       inView: true,
     });
@@ -134,11 +127,13 @@ describe('component: SeasonSwitcher', () => {
 
     const current = within(list).getByRole('link', { current: 'page' });
     expect(current).toHaveAttribute('href', '/shows/silo/seasons/3/episodes/8');
-    expect(lastScroll({
-      scrollTo,
-      item: current.parentElement ?? current,
-      ...STRIP_LAYOUT,
-    })).toEqual({
+    expect(
+      lastScroll({
+        scrollTo,
+        item: current.parentElement ?? current,
+        ...STRIP_LAYOUT,
+      }),
+    ).toEqual({
       scrolledParent: true,
       inView: true,
     });

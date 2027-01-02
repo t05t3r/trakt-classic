@@ -11,8 +11,7 @@
   import type { KnownForTitle } from '#lib/features/people/toKnownForTitles.ts';
   import type { Snippet } from 'svelte';
 
-  const { status }: { status: SectionStatus<ReadonlyArray<KnownForTitle>> } =
-    $props();
+  const { status }: { status: SectionStatus<ReadonlyArray<KnownForTitle>> } = $props();
 
   const { dropped } = useUser();
 

@@ -63,9 +63,8 @@ describe('store: useFavorite', () => {
     const { favoritedAt } = await renderBound(HERETIC);
 
     expect(await firstValueFrom(favoritedAt)).toEqual(
-      assertDefined(
-        FavoritedMoviesMappedMock.find(({ item }) => item.id === HERETIC.id),
-      ).favoritedAt,
+      assertDefined(FavoritedMoviesMappedMock.find(({ item }) => item.id === HERETIC.id))
+        .favoritedAt,
     );
   });
 
@@ -90,11 +89,7 @@ describe('store: useFavorite', () => {
 
     const requests = await captureRequests(() => add());
 
-    expect(inFlight).toEqual([
-      showIdsBody(DEVS.id),
-      true,
-      true,
-    ]);
+    expect(inFlight).toEqual([showIdsBody(DEVS.id), true, true]);
     expect(requests).toEqual([
       'POST /sync/favorites',
       'GET /users/me/favorites/movies/rank',
@@ -111,19 +106,11 @@ describe('store: useFavorite', () => {
 
     await remove();
 
-    expect(inFlight).toEqual([
-      { movies: [{ ids: { trakt: HERETIC.id } }] },
-      false,
-    ]);
+    expect(inFlight).toEqual([{ movies: [{ ids: { trakt: HERETIC.id } }] }, false]);
   });
 
   it('should roll back and show the error toast when the request fails', async () => {
-    server.use(
-      http.post(
-        SYNC_FAVORITES_REMOVE_URL,
-        () => new HttpResponse(null, { status: 500 }),
-      ),
-    );
+    server.use(http.post(SYNC_FAVORITES_REMOVE_URL, () => new HttpResponse(null, { status: 500 })));
     const { remove, isFavorite, isUpdating } = await renderBound(SILO);
 
     await remove();
@@ -138,14 +125,15 @@ describe('store: useFavorite', () => {
       method: 'get',
       url: FAVORITES_READ_URL,
     });
-    const { store, favorites, list, waitForUnobserved, waitForLateRequests } =
-      await renderStore(() => ({
+    const { store, favorites, list, waitForUnobserved, waitForLateRequests } = await renderStore(
+      () => ({
         store: useFavorite(MATRIX),
         favorites: useUser().favorites,
         list: createTestBedInfiniteQuery(FAVORITES),
         waitForUnobserved: useWaitForUnobserved(),
         waitForLateRequests: useWaitForLateRequests(),
-      }));
+      }),
+    );
     const bound = store.isFavorite.subscribe();
     onTestFinished(() => bound.unsubscribe());
     await firstValueFrom(favorites.pipe(filter(Boolean)));
@@ -192,9 +180,7 @@ describe('store: useFavorite', () => {
     }));
     // A bound read, so it sees the failure rather than a refetch on subscribe.
     const states = collectDistinctStates(isFavorite);
-    await firstValueFrom(
-      query.pipe(filter((state) => state.isError && !state.isFetching)),
-    );
+    await firstValueFrom(query.pipe(filter((state) => state.isError && !state.isFetching)));
 
     expect(states.at(-1)).toBeUndefined();
   });

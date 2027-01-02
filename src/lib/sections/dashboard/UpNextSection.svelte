@@ -39,13 +39,9 @@
 
   const withoutPendingDrops = (status: UpNextStatus): UpNextStatus => {
     if (status.kind !== 'ready') return status;
-    const entries = status.data.filter(
-      (entry) => $pendingDropOf(entry.show.id) !== true,
-    );
+    const entries = status.data.filter((entry) => $pendingDropOf(entry.show.id) !== true);
 
-    return isEmpty(entries)
-      ? { kind: 'empty' }
-      : { kind: 'ready', data: entries };
+    return isEmpty(entries) ? { kind: 'empty' } : { kind: 'ready', data: entries };
   };
 
   const status = $derived(withoutPendingDrops($upNext));
@@ -110,11 +106,7 @@
                 href={UrlBuilder.progress({ show: entry.show.id })}
                 aria-label={label}
               >
-                <EpisodesWatchedBar
-                  completed={entry.completed}
-                  total={entry.total}
-                  size="sm"
-                />
+                <EpisodesWatchedBar completed={entry.completed} total={entry.total} size="sm" />
               </a>
             {/snippet}
             {#snippet showLead()}

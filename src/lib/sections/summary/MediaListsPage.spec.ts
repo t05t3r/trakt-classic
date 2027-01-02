@@ -90,10 +90,7 @@ const pageProps = (
 ): PageProps => ({ address, type });
 
 // Resolves once the title's summary is in, as the route renders the page.
-async function renderPage(
-  type: TitleListsType = 'personal',
-  address?: TitleAddress,
-) {
+async function renderPage(type: TitleListsType = 'personal', address?: TitleAddress) {
   const page = renderComponent(MediaListsPage, {
     props: pageProps(type, address),
     factory: () => ({
@@ -103,7 +100,7 @@ async function renderPage(
   });
   await findBreadcrumb();
 
-  return { ...page, ...await page.hooks };
+  return { ...page, ...(await page.hooks) };
 }
 
 type Rendered = Awaited<ReturnType<typeof renderPage>>;
@@ -112,8 +109,7 @@ const FIRST_LIST = assertDefined(HereticListsMappedMock.at(0)).name;
 
 const MATRIX_TITLE = MovieMatrixMappedMock.title;
 
-const MATRIX_PERSONAL_LISTS_URL =
-  `${MATRIX_SUMMARY_URL}/lists/personal/popular`;
+const MATRIX_PERSONAL_LISTS_URL = `${MATRIX_SUMMARY_URL}/lists/personal/popular`;
 
 beforeEach(() => {
   stubClientRects();
@@ -126,9 +122,7 @@ describe('section: MediaListsPage', () => {
   it("should title the document with the title's name", async () => {
     await renderPage();
 
-    await waitFor(() =>
-      expect(document.title).toBe('Lists: Heretic (2024) · Trakt Classic')
-    );
+    await waitFor(() => expect(document.title).toBe('Lists: Heretic (2024) · Trakt Classic'));
   });
 
   it('should name its section Lists, with no heading level skipped down to the rows', async () => {
@@ -141,21 +135,16 @@ describe('section: MediaListsPage', () => {
   it('should draw the hero with no ratings bar', async () => {
     const { container } = await renderPage();
 
-    expect(container.querySelector('.trakt-summary-hero'))
-      .not.toHaveClass('has-ratings');
+    expect(container.querySelector('.trakt-summary-hero')).not.toHaveClass('has-ratings');
     expect(container.querySelector('.hero-ratings')).toBeNull();
   });
 
   it("should show the type's lists, read 30 a page by the chosen sort", async () => {
     openAt(`${movieListsPath('personal')}?sort=likes`);
-    const searches = recordSearches(
-      HERETIC_LIKES_LISTS_URL,
-      HereticListsResponseMock,
-    );
+    const searches = recordSearches(HERETIC_LIKES_LISTS_URL, HereticListsResponseMock);
     await renderPage();
 
-    expect(await screen.findByRole('heading', { name: FIRST_LIST }))
-      .toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: FIRST_LIST })).toBeInTheDocument();
     expect(searches.at(0)?.get('limit')).toBe('30');
   });
 
@@ -173,24 +162,23 @@ describe('section: MediaListsPage', () => {
       await screen.findByRole('heading', { name: SECOND_LIST_RESPONSE.name }),
     ).toBeInTheDocument();
     expect(listRowNames()).toEqual([SECOND_LIST_RESPONSE.name]);
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveTextContent(MovieMatrixMappedMock.title);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      MovieMatrixMappedMock.title,
+    );
 
     await rerender(pageProps());
 
-    expect(await screen.findByRole('heading', { name: FIRST_LIST }))
-      .toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: FIRST_LIST })).toBeInTheDocument();
     expect(listRowNames()).toEqual([FIRST_LIST]);
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveTextContent(MovieHereticMappedMock.title);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      MovieHereticMappedMock.title,
+    );
   });
 
   it('should close the phone panel on an Escape from a row', async () => {
     await renderPage();
 
-    await expectEscapeClosesPanel(
-      await screen.findByRole('link', { name: FIRST_LIST }),
-    );
+    await expectEscapeClosesPanel(await screen.findByRole('link', { name: FIRST_LIST }));
   });
 
   it('should show the error box when the read fails, and the lists once retried', async () => {
@@ -199,8 +187,7 @@ describe('section: MediaListsPage', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
 
-    expect(await screen.findByRole('heading', { name: FIRST_LIST }))
-      .toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: FIRST_LIST })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
@@ -208,8 +195,7 @@ describe('section: MediaListsPage', () => {
     const LATER_LIST = [SECOND_LIST_RESPONSE.name];
 
     function expectBareMatrix() {
-      expect(screen.getByRole('heading', { level: 1 }))
-        .toHaveTextContent(MATRIX_TITLE);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(MATRIX_TITLE);
       expect(listRowNames()).toEqual([]);
       expect(screen.getByRole('link', { name: 'Lists' })).toBeInTheDocument();
       expect(pagers()).toEqual([]);
@@ -293,13 +279,10 @@ describe('section: MediaListsPage', () => {
         await requested;
 
         expect(listRowNames()).toEqual([FIRST_LIST]);
-        expect(screen.getByRole('link', { name: '912 Lists' }))
-          .toBeInTheDocument();
+        expect(screen.getByRole('link', { name: '912 Lists' })).toBeInTheDocument();
         expect(pagers()).toHaveLength(2);
         expect(toolbarSpinnerOf(rendered.container)).not.toBeNull();
-        expect(
-          listRowNamed(FIRST_LIST).closest('[aria-busy="true"]'),
-        ).not.toBeNull();
+        expect(listRowNamed(FIRST_LIST).closest('[aria-busy="true"]')).not.toBeNull();
 
         release();
         await screen.findByRole('link', { name: lands.entry });
@@ -307,8 +290,7 @@ describe('section: MediaListsPage', () => {
         expect(listRowNames()).toEqual(lands.rows);
         expect(pagers()).toHaveLength(lands.pagers);
         expect(toolbarSpinnerOf(rendered.container)).toBeNull();
-        expect(rendered.container.querySelector('[aria-busy="true"]'))
-          .toBeNull();
+        expect(rendered.container.querySelector('[aria-busy="true"]')).toBeNull();
       },
     );
 
@@ -367,8 +349,10 @@ describe('section: MediaListsPage', () => {
 
       await screen.findByRole('heading', { name: FIRST_LIST });
 
-      expect(screen.getByRole('link', { name: 'Lists' }))
-        .toHaveAttribute('href', movieListsPath('personal'));
+      expect(screen.getByRole('link', { name: 'Lists' })).toHaveAttribute(
+        'href',
+        movieListsPath('personal'),
+      );
     });
   });
 
@@ -380,12 +364,7 @@ describe('section: MediaListsPage', () => {
 
       await openMenuByClick('Type: Personal', 'Type');
 
-      expect(readMenuRows('menuitemradio')).toEqual([
-        'All Types',
-        'Official',
-        'Personal',
-        'Mine',
-      ]);
+      expect(readMenuRows('menuitemradio')).toEqual(['All Types', 'Official', 'Personal', 'Mine']);
       expect(readCheckedMenuRow()).toBe('Personal');
     });
 
@@ -417,18 +396,13 @@ describe('section: MediaListsPage', () => {
       land();
 
       await waitFor(() => expect(goto).toHaveBeenCalledOnce());
-      expect(lastPush()).toBe(
-        movieListsPath('official', MovieMatrixMappedMock.slug),
-      );
+      expect(lastPush()).toBe(movieListsPath('official', MovieMatrixMappedMock.slug));
     });
   });
 
   describe('focus after a Type pick', () => {
     // As the route does: the URL moves, then the page takes the landed type.
-    const landOn = (
-      type: TitleListsType,
-      { rerender }: Rendered,
-    ) =>
+    const landOn = (type: TitleListsType, { rerender }: Rendered) =>
       landNavigations({
         onLanded: () => {
           openAt(movieListsPath(type));
@@ -437,12 +411,10 @@ describe('section: MediaListsPage', () => {
         },
       });
 
-    it.each(
-      [
-        { from: 'personal', to: 'me', trigger: 'Personal', row: 'Mine' },
-        { from: 'me', to: 'all', trigger: 'Mine', row: 'All Types' },
-      ] as const,
-    )(
+    it.each([
+      { from: 'personal', to: 'me', trigger: 'Personal', row: 'Mine' },
+      { from: 'me', to: 'all', trigger: 'Mine', row: 'All Types' },
+    ] as const)(
       'should focus the Type menu once $row is picked from $trigger, the gear hidden',
       async ({ from, to, trigger, row }) => {
         hideByStyle('.trakt-options-gear');
@@ -453,8 +425,7 @@ describe('section: MediaListsPage', () => {
         await pickMenuRadio(row);
 
         await waitFor(() =>
-          expect(screen.getByRole('button', { name: `Type: ${row}` }))
-            .toHaveFocus()
+          expect(screen.getByRole('button', { name: `Type: ${row}` })).toHaveFocus(),
         );
       },
     );
@@ -500,8 +471,7 @@ describe('section: MediaListsPage', () => {
       await pickMenuRadio('Reactions');
       await requested;
 
-      expect(screen.getByRole('button', { name: 'Sort: Reactions' }))
-        .toHaveFocus();
+      expect(screen.getByRole('button', { name: 'Sort: Reactions' })).toHaveFocus();
       expect(listRowNames()).toEqual([FIRST_LIST]);
     });
 
@@ -526,8 +496,10 @@ describe('section: MediaListsPage', () => {
 
       for (const name of ['Pagination, top', 'Pagination, bottom']) {
         const nav = screen.getByRole('navigation', { name });
-        expect(within(nav).getByRole('link', { name: '2' }))
-          .toHaveAttribute('href', `${movieListsPath('personal')}?page=2`);
+        expect(within(nav).getByRole('link', { name: '2' })).toHaveAttribute(
+          'href',
+          `${movieListsPath('personal')}?page=2`,
+        );
       }
     });
 
@@ -536,8 +508,7 @@ describe('section: MediaListsPage', () => {
 
       await screen.findByRole('heading', { name: FIRST_LIST });
 
-      expect(screen.queryByRole('navigation', { name: 'Pagination, top' }))
-        .toBeNull();
+      expect(screen.queryByRole('navigation', { name: 'Pagination, top' })).toBeNull();
     });
   });
 
@@ -547,31 +518,30 @@ describe('section: MediaListsPage', () => {
       openAt(movieListsPath('me'));
       const { container } = await renderPage('me', MATRIX_ADDRESS);
 
-      expect(await screen.findByRole('heading', { name: LIST_RESPONSE.name }))
-        .toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: LIST_RESPONSE.name })).toBeInTheDocument();
       expect(listRowNames()).toEqual([LIST_RESPONSE.name]);
       expect(container.querySelector('.trakt-pagination')).toBeNull();
-      expect(screen.getByRole('link', { name: '1 List' }))
-        .toHaveAttribute(
-          'href',
-          movieListsPath('me', MovieMatrixMappedMock.slug),
-        );
+      expect(screen.getByRole('link', { name: '1 List' })).toHaveAttribute(
+        'href',
+        movieListsPath('me', MovieMatrixMappedMock.slug),
+      );
     });
 
     it("should tag the viewer's Lists Me", async () => {
       openAt(movieListsPath('me'));
       servePaged({
         url: LISTS_EXACT_URL,
-        body: [{
-          ...LIST_RESPONSE,
-          user: ExtendedUserSettingsResponseMock.user,
-        }],
+        body: [
+          {
+            ...LIST_RESPONSE,
+            user: ExtendedUserSettingsResponseMock.user,
+          },
+        ],
       });
       await renderPage('me', MATRIX_ADDRESS);
       await requestsLanded();
 
-      expect(screen.getByRole('heading', { name: LIST_RESPONSE.name }))
-        .toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: LIST_RESPONSE.name })).toBeInTheDocument();
       expect(captionTag('Me')).toHaveAttribute('data-color', 'me');
     });
 
@@ -585,24 +555,22 @@ describe('section: MediaListsPage', () => {
 
       await screen.findByRole('heading', { name: LIST_RESPONSE.name });
 
-      expect(listRowNames()).toEqual([
-        SECOND_LIST_RESPONSE.name,
-        LIST_RESPONSE.name,
-      ]);
+      expect(listRowNames()).toEqual([SECOND_LIST_RESPONSE.name, LIST_RESPONSE.name]);
     });
 
     it("should read no page of the type's lists", async () => {
       openAt(movieListsPath('me'));
 
-      const requests = await captureRequests(async () => {
-        const { waitForLateRequests } = await renderPage('me');
-        await waitForLateRequests();
-      }, { pathIncludes: `/movies/${SLUG}/lists` });
+      const requests = await captureRequests(
+        async () => {
+          const { waitForLateRequests } = await renderPage('me');
+          await waitForLateRequests();
+        },
+        { pathIncludes: `/movies/${SLUG}/lists` },
+      );
 
       // The movie's official lists give its collection crumb alone.
-      expect(requests).toEqual([
-        toRequestLabel('GET', HERETIC_OFFICIAL_LISTS_URL),
-      ]);
+      expect(requests).toEqual([toRequestLabel('GET', HERETIC_OFFICIAL_LISTS_URL)]);
     });
   });
 
@@ -611,10 +579,11 @@ describe('section: MediaListsPage', () => {
       servePaged({ url: HERETIC_PERSONAL_LISTS_URL, body: [] });
       await renderPage();
 
-      expect(await screen.findByText(/Not on any lists yet\./))
-        .toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'See all lists' }))
-        .toHaveAttribute('href', movieListsPath('all'));
+      expect(await screen.findByText(/Not on any lists yet\./)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'See all lists' })).toHaveAttribute(
+        'href',
+        movieListsPath('all'),
+      );
     });
 
     it('should link no other page on All', async () => {
@@ -635,8 +604,7 @@ describe('section: MediaListsPage', () => {
       servePaged({ url: LISTS_EXACT_URL, body: [] });
       await renderPage('me');
 
-      expect(await screen.findByText(/Not on any lists yet\./))
-        .toBeInTheDocument();
+      expect(await screen.findByText(/Not on any lists yet\./)).toBeInTheDocument();
     });
   });
 });
@@ -678,76 +646,75 @@ describe.each<{
     posterName: '"Freedom Day" poster',
     officialListsUrl: SILO_EPISODE_OFFICIAL_LISTS_URL,
   },
-])(
-  'section: MediaListsPage, a $kind',
-  ({ address, path, posterName, officialListsUrl }) => {
-    const renderTitle = (search = '') => {
-      openAt(`${path}/lists/official${search}`);
-      return renderPage('official', address);
-    };
+])('section: MediaListsPage, a $kind', ({ address, path, posterName, officialListsUrl }) => {
+  const renderTitle = (search = '') => {
+    openAt(`${path}/lists/official${search}`);
+    return renderPage('official', address);
+  };
 
-    it("should link the title and both posters, named for it, to the title's own page", async () => {
-      await renderTitle();
+  it("should link the title and both posters, named for it, to the title's own page", async () => {
+    await renderTitle();
 
-      const heading = await screen.findByRole('heading', { level: 1 });
+    const heading = await screen.findByRole('heading', { level: 1 });
 
-      expect(within(heading).getByRole('link')).toHaveAttribute('href', path);
-      expect(hrefsOf(posterName)).toEqual([path, path]);
+    expect(within(heading).getByRole('link')).toHaveAttribute('href', path);
+    expect(hrefsOf(posterName)).toEqual([path, path]);
+  });
+
+  it('should mark Lists as the current page in the breadcrumb, as plain text on a filtered page too', async () => {
+    await renderTitle();
+
+    const breadcrumb = await findBreadcrumb();
+
+    const current = within(breadcrumb).getByText('Lists');
+    expect(current).toHaveAttribute('aria-current', 'page');
+    expect(current.closest('a')).toBeNull();
+  });
+
+  it("should read the title's lists of the type, at the URL's sort and page", async () => {
+    const searches = recordSearches(officialListsUrl.replace('/popular', '/likes'), [
+      SECOND_LIST_RESPONSE,
+    ]);
+    await renderTitle('?sort=likes&page=2');
+
+    await screen.findByRole('heading', { name: SECOND_LIST_RESPONSE.name });
+
+    expect(listRowNames()).toEqual([SECOND_LIST_RESPONSE.name]);
+    expect(searches.at(0)?.get('page')).toBe('2');
+  });
+
+  it("should link the title's lists page of the type shown and of every type", async () => {
+    servePaged({ url: officialListsUrl, body: [], itemCount: 0 });
+    await renderTitle();
+
+    expect(await screen.findByRole('link', { name: '0 Lists' })).toHaveAttribute(
+      'href',
+      `${path}/lists/official`,
+    );
+    expect(screen.getByRole('link', { name: 'See all lists' })).toHaveAttribute(
+      'href',
+      `${path}/lists/all`,
+    );
+  });
+
+  it('should read neither the stats nor the progress of the title', async () => {
+    const requests = await captureRequests(async () => {
+      const { waitForLateRequests } = await renderTitle();
+      await waitForLateRequests();
     });
 
-    it('should mark Lists as the current page in the breadcrumb, as plain text on a filtered page too', async () => {
-      await renderTitle();
+    expect(requests).not.toEqual([]);
+    expect(requests.filter((request) => /stats|progress/.test(request))).toEqual([]);
+  });
 
-      const breadcrumb = await findBreadcrumb();
+  it('should let go of every read once it unmounts', async () => {
+    const { waitForUnobserved, unmount } = await renderTitle();
 
-      const current = within(breadcrumb).getByText('Lists');
-      expect(current).toHaveAttribute('aria-current', 'page');
-      expect(current.closest('a')).toBeNull();
-    });
+    unmount();
 
-    it("should read the title's lists of the type, at the URL's sort and page", async () => {
-      const searches = recordSearches(
-        officialListsUrl.replace('/popular', '/likes'),
-        [SECOND_LIST_RESPONSE],
-      );
-      await renderTitle('?sort=likes&page=2');
-
-      await screen.findByRole('heading', { name: SECOND_LIST_RESPONSE.name });
-
-      expect(listRowNames()).toEqual([SECOND_LIST_RESPONSE.name]);
-      expect(searches.at(0)?.get('page')).toBe('2');
-    });
-
-    it("should link the title's lists page of the type shown and of every type", async () => {
-      servePaged({ url: officialListsUrl, body: [], itemCount: 0 });
-      await renderTitle();
-
-      expect(await screen.findByRole('link', { name: '0 Lists' }))
-        .toHaveAttribute('href', `${path}/lists/official`);
-      expect(screen.getByRole('link', { name: 'See all lists' }))
-        .toHaveAttribute('href', `${path}/lists/all`);
-    });
-
-    it('should read neither the stats nor the progress of the title', async () => {
-      const requests = await captureRequests(async () => {
-        const { waitForLateRequests } = await renderTitle();
-        await waitForLateRequests();
-      });
-
-      expect(requests).not.toEqual([]);
-      expect(requests.filter((request) => /stats|progress/.test(request)))
-        .toEqual([]);
-    });
-
-    it('should let go of every read once it unmounts', async () => {
-      const { waitForUnobserved, unmount } = await renderTitle();
-
-      unmount();
-
-      await expect(waitForUnobserved()).resolves.toBeUndefined();
-    });
-  },
-);
+    await expect(waitForUnobserved()).resolves.toBeUndefined();
+  });
+});
 
 describe('section: MediaListsPage, its head', () => {
   it('should lead the breadcrumb with Lists, then the collection', async () => {
@@ -766,8 +733,7 @@ describe('section: MediaListsPage, its head', () => {
     serveCreditScenes();
     const { container } = await renderPage('personal');
 
-    expect(container.querySelector('.hero-bar'))
-      .toHaveTextContent(/^Lists\s?Post Credits ×2/);
+    expect(container.querySelector('.hero-bar')).toHaveTextContent(/^Lists\s?Post Credits ×2/);
   });
 
   it("should crumb the show's lists page alone", async () => {
@@ -783,8 +749,10 @@ describe('section: MediaListsPage, its head', () => {
 
     const crumb = await findBreadcrumb();
     expect(crumb).toHaveTextContent(/^Lists\s?Silo$/);
-    expect(within(crumb).getByRole('link', { name: 'Silo' }))
-      .toHaveAttribute('href', '/shows/silo');
+    expect(within(crumb).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+      'href',
+      '/shows/silo',
+    );
   });
 
   it("should title the document with the season's own page title", async () => {
@@ -798,10 +766,14 @@ describe('section: MediaListsPage, its head', () => {
 
     const crumb = await findBreadcrumb();
     expect(crumb).toHaveTextContent(/^Lists\s?Silo\s?\/\s?Season 1$/);
-    expect(within(crumb).getByRole('link', { name: 'Silo' }))
-      .toHaveAttribute('href', '/shows/silo');
-    expect(within(crumb).getByRole('link', { name: 'Season 1' }))
-      .toHaveAttribute('href', '/shows/silo/seasons/1');
+    expect(within(crumb).getByRole('link', { name: 'Silo' })).toHaveAttribute(
+      'href',
+      '/shows/silo',
+    );
+    expect(within(crumb).getByRole('link', { name: 'Season 1' })).toHaveAttribute(
+      'href',
+      '/shows/silo/seasons/1',
+    );
   });
 
   it("should tag the episode's type after the breadcrumb, in its bar", async () => {
@@ -812,17 +784,13 @@ describe('section: MediaListsPage, its head', () => {
 
   it('should name the untitled episode by its number in the document title and on the poster', async () => {
     server.use(
-      http.get(
-        SILO_EPISODE_SUMMARY_URL,
-        () => HttpResponse.json({ ...EpisodeSiloResponseMock, title: null }),
+      http.get(SILO_EPISODE_SUMMARY_URL, () =>
+        HttpResponse.json({ ...EpisodeSiloResponseMock, title: null }),
       ),
     );
     await renderPage('personal', SILO_EPISODE_ADDRESS);
 
-    await waitFor(() =>
-      expect(document.title).toBe('Lists: Silo 1x01 · Trakt Classic')
-    );
-    expect(hrefsOf('"1x01" poster'))
-      .toContain('/shows/silo/seasons/1/episodes/1');
+    await waitFor(() => expect(document.title).toBe('Lists: Silo 1x01 · Trakt Classic'));
+    expect(hrefsOf('"1x01" poster')).toContain('/shows/silo/seasons/1/episodes/1');
   });
 });

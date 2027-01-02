@@ -16,10 +16,7 @@ import { openAt } from '#test/beds/url/openAt.ts';
 import { BehaviorSubject, firstValueFrom, type Observable } from 'rxjs';
 import { tick } from 'svelte';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import {
-  type HistoryTypeFilter,
-  useHistoryParams,
-} from './useHistoryParams.ts';
+import { type HistoryTypeFilter, useHistoryParams } from './useHistoryParams.ts';
 
 function renderParams(filters = '') {
   return renderStore(() => useHistoryParams(valueObservable(filters)));
@@ -28,10 +25,10 @@ function renderParams(filters = '') {
 describe('store: useHistoryParams', () => {
   describe('type', () => {
     it('should type the type as a history type or all', () => {
-      expectTypeOf(useHistoryParams).returns.toHaveProperty('type')
+      expectTypeOf(useHistoryParams)
+        .returns.toHaveProperty('type')
         .toEqualTypeOf<Observable<HistoryTypeFilter>>();
-      expectTypeOf<HistoryTypeFilter>()
-        .toEqualTypeOf<'episodes' | 'shows' | 'movies' | 'all'>();
+      expectTypeOf<HistoryTypeFilter>().toEqualTypeOf<'episodes' | 'shows' | 'movies' | 'all'>();
     });
 
     it.each([
@@ -83,8 +80,7 @@ describe('store: useHistoryParams', () => {
       openAt(`${HISTORY_PATH}?season=3&show=2&episode=1`);
       const params = await renderParams();
 
-      expect(await firstValueFrom(params.item))
-        .toEqual({ type: 'episode', id: 1 });
+      expect(await firstValueFrom(params.item)).toEqual({ type: 'episode', id: 1 });
     });
 
     it.each([
@@ -94,16 +90,14 @@ describe('store: useHistoryParams', () => {
       openAt(`${HISTORY_PATH}?movie=${id}&show=2`);
       const params = await renderParams();
 
-      expect(await firstValueFrom(params.item))
-        .toEqual({ type: 'show', id: 2 });
+      expect(await firstValueFrom(params.item)).toEqual({ type: 'show', id: 2 });
     });
 
     it('should skip a key whose value is not an id', async () => {
       openAt(`${HISTORY_PATH}?movie=abc&show=2`);
       const params = await renderParams();
 
-      expect(await firstValueFrom(params.item))
-        .toEqual({ type: 'show', id: 2 });
+      expect(await firstValueFrom(params.item)).toEqual({ type: 'show', id: 2 });
     });
 
     it.each([
@@ -114,28 +108,21 @@ describe('store: useHistoryParams', () => {
       { search: '?show=12', filters: 'movies', type: 'episodes' },
       { search: '?season=12', filters: 'episodes', type: 'episodes' },
       { search: '?movie=abc', filters: 'shows', type: 'shows' },
-    ])(
-      'should read "$search" at "$filters" as $type',
-      async ({ search, filters, type }) => {
-        openAt(`${HISTORY_PATH}${search}`);
-        const params = await renderParams(filters);
+    ])('should read "$search" at "$filters" as $type', async ({ search, filters, type }) => {
+      openAt(`${HISTORY_PATH}${search}`);
+      const params = await renderParams(filters);
 
-        expect(await readKnown(params.type)).toBe(type);
-      },
-    );
+      expect(await readKnown(params.type)).toBe(type);
+    });
 
     it('should clear the filter and the page and keep the date range and the path', async () => {
-      openAt(
-        `${HISTORY_PATH}/episodes?show=12&start_at=2026-06-07&end_at=2026-06-30&page=3`,
-      );
+      openAt(`${HISTORY_PATH}/episodes?show=12&start_at=2026-06-07&end_at=2026-06-30&page=3`);
       const { clearItem } = await renderParams('episodes');
 
       await clearItem();
 
       expectOneReplace();
-      expect(lastReplace()).toBe(
-        `${HISTORY_PATH}/episodes?start_at=2026-06-07&end_at=2026-06-30`,
-      );
+      expect(lastReplace()).toBe(`${HISTORY_PATH}/episodes?start_at=2026-06-07&end_at=2026-06-30`);
     });
 
     it('should fall back to the path once the filter is cleared', async () => {
@@ -247,10 +234,7 @@ describe('store: useHistoryParams', () => {
       await tick();
 
       expect(pages).toEqual([1, 3]);
-      expect(ranges).toStrictEqual([
-        {},
-        { startDate: new Date('2026-06-07T00:00:00.000Z') },
-      ]);
+      expect(ranges).toStrictEqual([{}, { startDate: new Date('2026-06-07T00:00:00.000Z') }]);
     });
   });
 
@@ -280,8 +264,7 @@ describe('store: useHistoryParams', () => {
       await setRange({ start: '2026-06-07', end: '2026-06-30' });
 
       expectOneReplace();
-      expect(lastReplace())
-        .toBe(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-30`);
+      expect(lastReplace()).toBe(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-30`);
     });
 
     it.each([
@@ -310,8 +293,7 @@ describe('store: useHistoryParams', () => {
 
       await setRange({ start: '2026-06-30', end: '2026-06-07' });
 
-      expect(lastReplace())
-        .toBe(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-30`);
+      expect(lastReplace()).toBe(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-30`);
     });
 
     it('should keep the genre and the path', async () => {
@@ -345,9 +327,7 @@ describe('store: useHistoryParams', () => {
 
   describe('clearRange', () => {
     it('should drop both params, days and the page in one replace', async () => {
-      openAt(
-        `${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-30&days=3&page=4`,
-      );
+      openAt(`${HISTORY_PATH}?start_at=2026-06-07&end_at=2026-06-30&days=3&page=4`);
       const { clearRange } = await renderParams();
 
       await clearRange();
@@ -373,9 +353,7 @@ describe('store: useHistoryParams', () => {
 
       await setType('movies');
 
-      expect(lastPush()).toBe(
-        `${HISTORY_PATH}/movies?genres=drama&start_at=2026-06-07`,
-      );
+      expect(lastPush()).toBe(`${HISTORY_PATH}/movies?genres=drama&start_at=2026-06-07`);
     });
 
     it.each(['movie', 'episode', 'show', 'season'])(
@@ -386,8 +364,7 @@ describe('store: useHistoryParams', () => {
 
         await setType('shows');
 
-        expect(lastPush())
-          .toBe(`${HISTORY_PATH}/shows?start_at=2026-06-07`);
+        expect(lastPush()).toBe(`${HISTORY_PATH}/shows?start_at=2026-06-07`);
       },
     );
 
@@ -404,9 +381,7 @@ describe('store: useHistoryParams', () => {
       held.resolve();
       await Promise.all([ranged, typed]);
 
-      expect(lastPush()).toBe(
-        `${HISTORY_PATH}/movies?start_at=2026-06-07&end_at=2026-06-30`,
-      );
+      expect(lastPush()).toBe(`${HISTORY_PATH}/movies?start_at=2026-06-07&end_at=2026-06-30`);
     });
 
     it('should push the bare path for all', async () => {

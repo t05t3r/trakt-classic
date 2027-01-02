@@ -9,9 +9,7 @@ const inFlight = new Set<Promise<unknown>>();
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
-function toSentRequest(
-  ...[input, init]: Parameters<typeof fetch>
-): SentRequest {
+function toSentRequest(...[input, init]: Parameters<typeof fetch>): SentRequest {
   if (input instanceof Request) return input;
 
   // The app's own routes come as a path alone.
@@ -29,7 +27,8 @@ export function watchFetch(): () => void {
 
     const answer = send(input, init);
     // Landed once its body is in, which comes after its headers.
-    const landed = answer.then((response) => response.clone().arrayBuffer())
+    const landed = answer
+      .then((response) => response.clone().arrayBuffer())
       .catch(() => undefined)
       .finally(() => inFlight.delete(landed));
     inFlight.add(landed);

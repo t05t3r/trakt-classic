@@ -4,9 +4,7 @@ import { toKnownTime } from '#lib/utils/date/toKnownTime.ts';
 import { sortByValue } from '#lib/utils/sort/sortByValue.ts';
 import { SEASONS_SORT } from './SEASONS_SORT.ts';
 
-export type SeasonsSort = SortParam<
-  (typeof SEASONS_SORT)['sorts'][number]['by']
->;
+export type SeasonsSort = SortParam<(typeof SEASONS_SORT)['sorts'][number]['by']>;
 
 type SortSeasonsParams = {
   items: ReadonlyArray<Season>;
@@ -20,9 +18,7 @@ function toSortValue(season: Season, by: SeasonsSort['by']): number | null {
   return toKnownTime(season.airDate);
 }
 
-export function sortSeasons(
-  { items, sort }: SortSeasonsParams,
-): ReadonlyArray<Season> {
+export function sortSeasons({ items, sort }: SortSeasonsParams): ReadonlyArray<Season> {
   return sortByValue({
     items,
     sort,

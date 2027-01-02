@@ -8,8 +8,9 @@ describe('component: UserRatingCorner', () => {
   it('should set the rating in a corner of the default size', async () => {
     renderComponent(UserRatingCorner, { props: { target: HERETIC } });
 
-    expect(await screen.findByRole('img', { name: /^Your rating: / }))
-      .not.toHaveAttribute('data-size');
+    expect(await screen.findByRole('img', { name: /^Your rating: / })).not.toHaveAttribute(
+      'data-size',
+    );
   });
 
   it('should hand its size to the corner', async () => {
@@ -17,7 +18,9 @@ describe('component: UserRatingCorner', () => {
       props: { target: HERETIC, size: 'sm' },
     });
 
-    expect(await screen.findByRole('img', { name: /^Your rating: / }))
-      .toHaveAttribute('data-size', 'sm');
+    expect(await screen.findByRole('img', { name: /^Your rating: / })).toHaveAttribute(
+      'data-size',
+      'sm',
+    );
   });
 });

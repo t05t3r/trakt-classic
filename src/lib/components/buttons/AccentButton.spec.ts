@@ -34,28 +34,25 @@ describe(NAME, () => {
     { state: 'busy', props: { isBusy: true } },
     { state: 'blocked with no reason', props: { blocked: true } },
     { state: 'blocked with a reason', props: { blocked: 'Pick a reason.' } },
-  ])(
-    'should submit nothing on a press or a key while $state',
-    async ({ props }) => {
-      const { form, onsubmit } = mountForm();
-      const onclick = vi.fn();
-      render(AccentButton, {
-        props: {
-          label: 'Send',
-          type: 'submit',
-          form: form.id,
-          onclick,
-          ...props,
-        },
-      });
+  ])('should submit nothing on a press or a key while $state', async ({ props }) => {
+    const { form, onsubmit } = mountForm();
+    const onclick = vi.fn();
+    render(AccentButton, {
+      props: {
+        label: 'Send',
+        type: 'submit',
+        form: form.id,
+        onclick,
+        ...props,
+      },
+    });
 
-      await userEvent.click(button());
-      await userEvent.keyboard('{Enter}');
+    await userEvent.click(button());
+    await userEvent.keyboard('{Enter}');
 
-      expect(onsubmit).not.toHaveBeenCalled();
-      expect(onclick).not.toHaveBeenCalled();
-    },
-  );
+    expect(onsubmit).not.toHaveBeenCalled();
+    expect(onclick).not.toHaveBeenCalled();
+  });
 
   it('should keep the focus, its name and its text once busy, under a spinner, and not dim', async () => {
     const { rerender } = render(AccentButton, { props: { label: 'Send' } });

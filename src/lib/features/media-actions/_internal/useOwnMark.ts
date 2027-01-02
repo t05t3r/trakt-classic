@@ -5,10 +5,7 @@ import type { Paginatable } from '#lib/requests/models/Paginatable.ts';
 import type { InfiniteData, QueryKey } from '@tanstack/query-core';
 import { distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 import type { WriteTask } from './createWriteQueue.ts';
-import type {
-  PendingOverride,
-  PendingOverrideKey,
-} from './pendingOverrides.ts';
+import type { PendingOverride, PendingOverrideKey } from './pendingOverrides.ts';
 import { useOptimisticWrite } from './useOptimisticWrite.ts';
 import { withPendingOverride } from './withPendingOverride.ts';
 
@@ -34,9 +31,13 @@ type OwnMarkWrite<V> = {
   step: () => () => void;
 };
 
-export function useOwnMark<T, V extends PendingOverride['value']>(
-  { key, query, invalidation, select, fromOverride }: OwnMarkProps<T, V>,
-) {
+export function useOwnMark<T, V extends PendingOverride['value']>({
+  key,
+  query,
+  invalidation,
+  select,
+  fromOverride,
+}: OwnMarkProps<T, V>) {
   const write = useOptimisticWrite().bind({
     keys: [key],
     invalidation,
@@ -48,8 +49,7 @@ export function useOwnMark<T, V extends PendingOverride['value']>(
   const { value, isUpdating } = withPendingOverride({
     key,
     snapshot: read,
-    fromSnapshot: (status): V | undefined =>
-      status.kind === 'ready' ? status.data : undefined,
+    fromSnapshot: (status): V | undefined => (status.kind === 'ready' ? status.data : undefined),
     fromOverride,
   });
   const isReadFailed = read.pipe(
@@ -58,9 +58,7 @@ export function useOwnMark<T, V extends PendingOverride['value']>(
   );
 
   // Presses run one at a time, so a refused or failed one puts back the steps it replaced.
-  const press = async (
-    plan: (current: V) => Promise<OwnMarkWrite<V>>,
-  ): Promise<boolean> => {
+  const press = async (plan: (current: V) => Promise<OwnMarkWrite<V>>): Promise<boolean> => {
     // A failed read is not known either; the press reads it again in place of a write.
     const status = await firstValueFrom(read);
     if (status.kind === 'error') {

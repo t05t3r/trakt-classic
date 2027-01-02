@@ -9,11 +9,9 @@ type SocialCounts = ListSocialStatsProps['counts'];
 
 export type MediaListRowProps = {
   // A Built-in list has no likes or privacy of its own.
-  list:
-    & Pick<MediaListSummary, 'name' | 'description' | 'type'>
-    & Partial<Pick<MediaListSummary, 'privacy'>>
-    & (SocialCounts | { [Key in keyof SocialCounts]?: never })
-    & {
+  list: Pick<MediaListSummary, 'name' | 'description' | 'type'> &
+    Partial<Pick<MediaListSummary, 'privacy'>> &
+    (SocialCounts | { [Key in keyof SocialCounts]?: never }) & {
       // Blank while it is undefined.
       count?: number;
       // Undefined until known.

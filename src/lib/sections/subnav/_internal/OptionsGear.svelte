@@ -4,8 +4,7 @@
   import IconSettings from '@tabler/icons-svelte/icons/settings';
   import type { OptionsGearProps } from './OptionsGearProps.ts';
 
-  const { id, isFolded, open, panelId, ontoggle, changed = false }:
-    OptionsGearProps = $props();
+  const { id, isFolded, open, panelId, ontoggle, changed = false }: OptionsGearProps = $props();
 </script>
 
 <button
@@ -49,17 +48,13 @@
     // At the glyph's top end corner, ringed in the row's surface to stand clear of it.
     .options-gear-dot {
       position: absolute;
-      inset-block-start: centred-offset(
-        var(--control-height),
-        var(--icon-size-control)
-      );
+      inset-block-start: centred-offset(var(--control-height), var(--icon-size-control));
       inset-inline-end: var(--ni-5);
       width: var(--ni-8);
       height: var(--ni-8);
       border-radius: var(--border-radius-round);
       background: var(--color-accent);
-      box-shadow: var(--ni-0) var(--ni-0) var(--ni-0) var(--ni-2)
-        var(--options-dot-ring-color);
+      box-shadow: var(--ni-0) var(--ni-0) var(--ni-0) var(--ni-2) var(--options-dot-ring-color);
     }
   }
 </style>

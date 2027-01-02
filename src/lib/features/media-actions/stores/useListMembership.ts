@@ -1,7 +1,4 @@
-import {
-  useSnapshot,
-  useSnapshotStatus,
-} from '#lib/features/query/useSnapshot.ts';
+import { useSnapshot, useSnapshotStatus } from '#lib/features/query/useSnapshot.ts';
 import { InvalidateAction } from '#lib/requests/models/InvalidateAction.ts';
 import type { PersonalListRef } from '#lib/requests/models/ListRef.ts';
 import type { TargetId } from '#lib/requests/models/TargetId.ts';
@@ -25,9 +22,7 @@ export type ListMembershipStoreProps = {
 const toListedKeys = (items: ReadonlyArray<TargetId>): ReadonlySet<string> =>
   new Set(items.map(({ type, id }) => toTargetKey(type, id)));
 
-export function useListMembership(
-  { list, type, id }: ListMembershipStoreProps,
-) {
+export function useListMembership({ list, type, id }: ListMembershipStoreProps) {
   const key = {
     action: 'list',
     targetKey: toTargetKey(type, id),
@@ -52,10 +47,7 @@ export function useListMembership(
   });
   const write = useOptimisticWrite().bind({
     keys: [key],
-    invalidation: [
-      InvalidateAction.ListedIn(list.slug),
-      InvalidateAction.Listed,
-    ],
+    invalidation: [InvalidateAction.ListedIn(list.slug), InvalidateAction.Listed],
     keepUntil: [listItemsQuery.queryKey],
   });
 

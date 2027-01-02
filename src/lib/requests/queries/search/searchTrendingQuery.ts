@@ -3,21 +3,13 @@ import { api, type ApiParams } from '#lib/requests/api.ts';
 import type { LimitParams } from '#lib/requests/models/LimitParams.ts';
 import type { MediaSearchType } from '#lib/requests/models/SearchType.ts';
 import { time } from '#lib/utils/timing/time.ts';
-import {
-  mapToMediaSearchHit,
-  MediaSearchHitSchema,
-} from './searchMediaQuery.ts';
+import { mapToMediaSearchHit, MediaSearchHitSchema } from './searchMediaQuery.ts';
 
-type SearchTrendingParams =
-  & { type: MediaSearchType }
-  & LimitParams
-  & ApiParams;
+type SearchTrendingParams = { type: MediaSearchType } & LimitParams & ApiParams;
 
 type TrendingApiType = Exclude<MediaSearchType, 'media'>;
 
-const API_TYPES: Readonly<
-  Record<MediaSearchType, ReadonlyArray<TrendingApiType>>
-> = {
+const API_TYPES: Readonly<Record<MediaSearchType, ReadonlyArray<TrendingApiType>>> = {
   media: ['shows', 'movies'],
   shows: ['shows'],
   movies: ['movies'],
@@ -29,7 +21,7 @@ const searchTrendingRequest = ({ fetch, type, limit }: SearchTrendingParams) =>
       api({ fetch }).search.trending({
         params: { type: apiType },
         query: { extended: 'full,images', page: 1, limit },
-      })
+      }),
     ),
   );
 

@@ -17,9 +17,7 @@ type BlockedState = Readonly<{
   props: Partial<typeof INERT_TRIGGER_PROPS>;
 }>;
 
-export function toBlockedState(
-  { label, blocked = false }: BlockedStateParams,
-): BlockedState {
+export function toBlockedState({ label, blocked = false }: BlockedStateParams): BlockedState {
   if (typeof blocked === 'boolean') {
     return {
       isBlocked: blocked,

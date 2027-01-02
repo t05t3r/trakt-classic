@@ -9,16 +9,11 @@ const keyForInvalidateAction = (action: InvalidateActionOptions) => {
 };
 
 export const setMarker = (action: InvalidateActionOptions) => {
-  safeLocalStorage.setItem(
-    keyForInvalidateAction(action),
-    Date.now().toString(),
-  );
+  safeLocalStorage.setItem(keyForInvalidateAction(action), Date.now().toString());
 };
 
 export const getMarker = (action: InvalidateActionOptions) => {
-  const stored = safeLocalStorage.getItem(
-    keyForInvalidateAction(action),
-  );
+  const stored = safeLocalStorage.getItem(keyForInvalidateAction(action));
 
   if (stored) {
     const parsed = parseInt(stored, 10);

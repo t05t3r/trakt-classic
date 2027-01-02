@@ -58,10 +58,7 @@ const caption = createRawSnippet(() => ({
 const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 async function renderCard(props: MediaFanartCardProps) {
-  const { container, userLoaded, rerender } = renderComponent(
-    MediaFanartCard,
-    { props },
-  );
+  const { container, userLoaded, rerender } = renderComponent(MediaFanartCard, { props });
   await userLoaded;
   const cardNow = () => fanartCardOf(container);
 
@@ -109,8 +106,7 @@ describe('component: MediaFanartCard', () => {
 
       expect(card).toHaveAttribute('data-type', kind);
       const heading = within(card).getByRole('heading', { level: 3 });
-      expect(within(heading).getByRole('link', { name: title }))
-        .toHaveAttribute('href', href);
+      expect(within(heading).getByRole('link', { name: title })).toHaveAttribute('href', href);
       const artLink = card.querySelector('a.fanart-link');
       expect(artLink).toHaveAccessibleName(artName);
       expect(artLink).toHaveAttribute('href', href);
@@ -119,8 +115,7 @@ describe('component: MediaFanartCard', () => {
     it("should show the viewer's rating in the corner", async () => {
       const { card } = await renderCard(props);
 
-      expect(await within(card).findByRole('img', { name: rating }))
-        .toBeInTheDocument();
+      expect(await within(card).findByRole('img', { name: rating })).toBeInTheDocument();
     });
 
     it('should give the card the full-size watch and list icons with the community rating', async () => {
@@ -128,18 +123,18 @@ describe('component: MediaFanartCard', () => {
 
       await settledButton(watch, card);
       expect(iconCount(card)).toBe(2);
-      expect(card.querySelector('.trakt-quick-actions'))
-        .toHaveAttribute('data-size', 'full');
-      expect(card.querySelector('.trakt-community-rating'))
-        .toHaveAttribute('data-variant', 'default');
+      expect(card.querySelector('.trakt-quick-actions')).toHaveAttribute('data-size', 'full');
+      expect(card.querySelector('.trakt-community-rating')).toHaveAttribute(
+        'data-variant',
+        'default',
+      );
     });
   });
 
   it("should link an episode's show line to the show by default", async () => {
     const { card } = await renderCard(SILO_EPISODE);
 
-    expect(showLineOf(card)?.querySelector('a'))
-      .toHaveAttribute('href', '/shows/silo');
+    expect(showLineOf(card)?.querySelector('a')).toHaveAttribute('href', '/shows/silo');
     expect(card).toHaveAttribute('data-show-line', 'always');
   });
 
@@ -220,16 +215,14 @@ describe('component: MediaFanartCard', () => {
       });
 
       expect(card).toHaveClass('is-dropped');
-      expect(within(card).getByRole('img', { name: /^Dropped on/ }))
-        .toBeInTheDocument();
+      expect(within(card).getByRole('img', { name: /^Dropped on/ })).toBeInTheDocument();
     });
 
     it('should badge no movie card', async () => {
       const { card } = await renderCard({ ...HERETIC, droppedAt: DROPPED_AT });
 
       expect(card).not.toHaveClass('is-dropped');
-      expect(within(card).queryByRole('img', { name: /^Dropped on/ }))
-        .toBeNull();
+      expect(within(card).queryByRole('img', { name: /^Dropped on/ })).toBeNull();
     });
   });
 
@@ -249,16 +242,13 @@ describe('component: MediaFanartCard', () => {
   it('should add the hide icon when given the recommendation to hide', async () => {
     const { card } = await renderCard({ ...SILO_SHOW, hide: SILO_HIDE_TARGET });
 
-    expect(
-      await within(card).findByRole('button', { name: hideLabel('Silo') }),
-    ).toBeVisible();
+    expect(await within(card).findByRole('button', { name: hideLabel('Silo') })).toBeVisible();
   });
 
   it("should hand a Play's history id to the strip, whose watch removes that Play", async () => {
     const { card } = await renderCard({ ...HERETIC, historyId: HISTORY_ID });
 
-    expect(await settledButton(REMOVE_HERETIC, card))
-      .toBeVisible();
+    expect(await settledButton(REMOVE_HERETIC, card)).toBeVisible();
   });
 
   // The viewer rated Silo and watched some of it, but neither rated nor watched its 1x10.
@@ -279,10 +269,7 @@ describe('component: MediaFanartCard', () => {
       }),
     });
 
-    expect(await settledButton('Mark "Outside" as watched', cardNow()))
-      .toBeVisible();
-    await waitFor(() =>
-      expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull()
-    );
+    expect(await settledButton('Mark "Outside" as watched', cardNow())).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('img', { name: /^Your rating/ })).toBeNull());
   });
 });

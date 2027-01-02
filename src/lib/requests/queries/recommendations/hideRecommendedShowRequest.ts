@@ -4,13 +4,14 @@ type HideRecommendedShowParams = {
   slug: string;
 } & ApiParams;
 
-export function hideRecommendedShowRequest(
-  { slug, fetch, onResponse, signal }: HideRecommendedShowParams,
-): Promise<void> {
+export function hideRecommendedShowRequest({
+  slug,
+  fetch,
+  onResponse,
+  signal,
+}: HideRecommendedShowParams): Promise<void> {
   return api({ fetch, onResponse, signal })
-    .recommendations
-    .shows
-    .hide({
+    .recommendations.shows.hide({
       params: { id: slug },
     })
     .then(() => undefined);

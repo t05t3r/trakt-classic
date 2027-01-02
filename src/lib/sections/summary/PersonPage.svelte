@@ -48,9 +48,7 @@
   const creditsStatus = $derived($credits ?? LOADING_STATUS);
   const knownForStatus = $derived($knownFor ?? LOADING_STATUS);
 
-  const book = $derived(
-    creditsStatus.kind === 'ready' ? creditsStatus.data : undefined,
-  );
+  const book = $derived(creditsStatus.kind === 'ready' ? creditsStatus.data : undefined);
   const params = usePersonParams({
     departments: () => book?.departments,
     periods: () => $periods,
@@ -69,14 +67,16 @@
 
   // The title's fanart comes with the credits, so the hero waits for them.
   const isHeroPending = $derived(
-    $origin !== undefined &&
-      (creditsStatus.kind === 'loading' || (book && !$department)),
+    $origin !== undefined && (creditsStatus.kind === 'loading' || (book && !$department)),
   );
 
   const titleHero = $derived.by((): Partial<SummaryHeroProps> => {
     if (!heroCredit) return {};
 
-    const { credit, department: { label } } = heroCredit;
+    const {
+      credit,
+      department: { label },
+    } = heroCredit;
     const role = toRole([credit]);
 
     return {
@@ -100,22 +100,32 @@
 
   const sections: ReadonlyArray<InfoSection> = $derived([
     ...($person?.biography
-      ? [{
-        id: 'biography',
-        label: m.text_person_biography(),
-        content: biographyContent,
-      }]
+      ? [
+          {
+            id: 'biography',
+            label: m.text_person_biography(),
+            content: biographyContent,
+          },
+        ]
       : []),
-    ...(knownForStatus.kind === 'empty' ? [] : [{
-      id: 'known-for',
-      label: m.header_person_known_for(),
-      content: knownForContent,
-    }]),
-    ...(creditsStatus.kind === 'empty' ? [] : [{
-      id: CREDITS_ID,
-      label: m.text_person_credits(),
-      content: creditsContent,
-    }]),
+    ...(knownForStatus.kind === 'empty'
+      ? []
+      : [
+          {
+            id: 'known-for',
+            label: m.header_person_known_for(),
+            content: knownForContent,
+          },
+        ]),
+    ...(creditsStatus.kind === 'empty'
+      ? []
+      : [
+          {
+            id: CREDITS_ID,
+            label: m.text_person_credits(),
+            content: creditsContent,
+          },
+        ]),
   ]);
 </script>
 
@@ -210,12 +220,7 @@
       poster={mobilePoster}
       {...titleHero}
     />
-    <SummaryInfo
-      {art}
-      {aside}
-      intro={$person.biography ? undefined : overview}
-      {sections}
-    />
+    <SummaryInfo {art} {aside} intro={$person.biography ? undefined : overview} {sections} />
   </div>
 {/if}
 

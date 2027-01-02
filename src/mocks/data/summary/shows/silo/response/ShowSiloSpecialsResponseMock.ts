@@ -5,7 +5,7 @@ import { ShowSiloSeasonsResponseMock } from '#mocks/data/summary/shows/silo/resp
 
 export const ShowSiloSpecialsResponseMock: SeasonsResponse[0] = {
   ...assertDefined(ShowSiloSeasonsResponseMock.at(0)),
-  'number': SPECIALS,
-  'ids': { 'trakt': 257489 },
-  'title': 'Specials',
+  number: SPECIALS,
+  ids: { trakt: 257489 },
+  title: 'Specials',
 };

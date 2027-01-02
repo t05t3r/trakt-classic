@@ -7,8 +7,9 @@ import { toUnsettledStatus } from './toUnsettledStatus.ts';
 
 describe('toUnsettledStatus', () => {
   it('should read as loading while any read loads, one that failed included', () => {
-    expect(toUnsettledStatus([READY_STATUS, FAILED_STATUS, LOADING_STATUS]))
-      .toEqual({ kind: 'loading' });
+    expect(toUnsettledStatus([READY_STATUS, FAILED_STATUS, LOADING_STATUS])).toEqual({
+      kind: 'loading',
+    });
   });
 
   it('should read one error, which retries each failed read, once none loads', () => {

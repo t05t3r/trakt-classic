@@ -9,9 +9,7 @@ function errorWithStack(stack: string | undefined): Error {
 
 describe('util: isInjectedScriptError', () => {
   it('should match a WKWebView-injected script error attributed to the document URL', () => {
-    const error = errorWithStack(
-      'global code@https://app.trakt.tv/users/hank_/year/2026:1:42',
-    );
+    const error = errorWithStack('global code@https://app.trakt.tv/users/hank_/year/2026:1:42');
 
     expect(isInjectedScriptError(error)).toBe(true);
   });

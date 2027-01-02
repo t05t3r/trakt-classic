@@ -25,20 +25,18 @@ export const HiddenSeasonSchema = z.object({
 });
 export type HiddenSeason = z.infer<typeof HiddenSeasonSchema>;
 
-const mapToHiddenSeason = (
-  { show, season }: HiddenSeasonResponse,
-): HiddenSeason => ({ showId: show.ids.trakt, number: season.number });
+const mapToHiddenSeason = ({ show, season }: HiddenSeasonResponse): HiddenSeason => ({
+  showId: show.ids.trakt,
+  number: season.number,
+});
 
 type HiddenSeasonsParams = Pick<PaginationParams, 'page'> & ApiParams;
 
 const hiddenSeasonsRequest = ({ fetch, page = 1 }: HiddenSeasonsParams) =>
-  api({ fetch })
-    .users
-    .hidden
-    .getBySection({
-      params: { section: 'progress_watched' },
-      query: { type: 'season', page, limit: MAX_PAGE_LIMIT },
-    });
+  api({ fetch }).users.hidden.getBySection({
+    params: { section: 'progress_watched' },
+    query: { type: 'season', page, limit: MAX_PAGE_LIMIT },
+  });
 
 export const hiddenSeasonsQuery = defineInfiniteQuery({
   key: 'hiddenSeasons',
@@ -46,8 +44,7 @@ export const hiddenSeasonsQuery = defineInfiniteQuery({
   dependencies: (params: HiddenSeasonsParams) => [params.page],
   request: hiddenSeasonsRequest,
   mapper: (response) => ({
-    entries: z.array(HiddenSeasonResponseSchema).parse(response.body)
-      .map(mapToHiddenSeason),
+    entries: z.array(HiddenSeasonResponseSchema).parse(response.body).map(mapToHiddenSeason),
     page: extractPageMeta(response.headers),
   }),
   schema: PaginatableSchemaFactory(HiddenSeasonSchema),

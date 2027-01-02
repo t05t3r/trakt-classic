@@ -3,22 +3,21 @@
   import { toRovingIndex } from '#lib/utils/events/toRovingIndex.ts';
   import type { ButtonTabsProps } from './_internal/ButtonTabsProps.ts';
 
-  const { label, tabs, value, onValueChange, children }: ButtonTabsProps<K> =
-    $props();
+  const { label, tabs, value, onValueChange, children }: ButtonTabsProps<K> = $props();
 
   const id = $props.id();
   const panelId = `${id}-panel`;
   const tabId = (index: number) => `${id}-tab-${index}`;
   // An unknown value still shows a tab, so the panel keeps a pane and a name.
   const shownIndex = $derived(
-    Math.max(tabs.findIndex((tab) => tab.value === value), 0),
+    Math.max(
+      tabs.findIndex((tab) => tab.value === value),
+      0,
+    ),
   );
   const shown = $derived(tabs.at(shownIndex));
 
-  const onKeydown = (
-    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
-    from: number,
-  ) => {
+  const onKeydown = (event: KeyboardEvent & { currentTarget: HTMLButtonElement }, from: number) => {
     if (hasShortcutModifier(event)) return;
 
     const isRtl = event.currentTarget.matches(':dir(rtl)');
@@ -59,11 +58,7 @@
     {/each}
   </div>
 
-  <div
-    role="tabpanel"
-    id={panelId}
-    aria-labelledby={shown ? tabId(shownIndex) : undefined}
-  >
+  <div role="tabpanel" id={panelId} aria-labelledby={shown ? tabId(shownIndex) : undefined}>
     {#if shown}
       {@render children()}
     {/if}

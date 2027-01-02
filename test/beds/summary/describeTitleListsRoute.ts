@@ -1,10 +1,7 @@
 import type { TitleListsSegment } from '#lib/requests/models/TitleListsType.ts';
 import { LIST_RESPONSE } from '#mocks/data/users/LIST_RESPONSE.ts';
 import { SECOND_LIST_RESPONSE } from '#mocks/data/users/SECOND_LIST_RESPONSE.ts';
-import {
-  type LayoutsData,
-  layoutsData,
-} from '#test/beds/component/layoutsData.ts';
+import { type LayoutsData, layoutsData } from '#test/beds/component/layoutsData.ts';
 import { listRowNames } from '#test/beds/lists/listRowNames.ts';
 import { servePaged } from '#test/beds/request/servePaged.ts';
 import { itLoadsAsTitlePage } from '#test/beds/summary/itLoadsAsTitlePage.ts';
@@ -24,23 +21,25 @@ type DescribeTitleListsRouteProps = Parameters<typeof itLoadsAsTitlePage>[0] & {
   officialListsUrl: string;
 };
 
-export function describeTitleListsRoute(
-  { load, titleLoad, ssr, renderRoute, personalListsUrl, officialListsUrl }:
-    DescribeTitleListsRouteProps,
-) {
+export function describeTitleListsRoute({
+  load,
+  titleLoad,
+  ssr,
+  renderRoute,
+  personalListsUrl,
+  officialListsUrl,
+}: DescribeTitleListsRouteProps) {
   describe('title lists route', () => {
     itLoadsAsTitlePage({ load, titleLoad, ssr });
 
-    it.each(
-      [
-        { type: undefined, shown: 'personal', list: LIST_RESPONSE.name },
-        {
-          type: 'official',
-          shown: 'official',
-          list: SECOND_LIST_RESPONSE.name,
-        },
-      ] as const,
-    )(
+    it.each([
+      { type: undefined, shown: 'personal', list: LIST_RESPONSE.name },
+      {
+        type: 'official',
+        shown: 'official',
+        list: SECOND_LIST_RESPONSE.name,
+      },
+    ] as const)(
       "should show the title's $shown lists when the URL's type is $type",
       async ({ type, list }) => {
         servePaged({ url: personalListsUrl, body: [LIST_RESPONSE] });

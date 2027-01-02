@@ -10,6 +10,5 @@ export async function hoverTooltipLines(
   await userEvent.hover(trigger);
   const tooltip = await waitFor(() => tooltipOf(described));
 
-  return [...tooltip.querySelectorAll('p')]
-    .flatMap((line) => (line.textContent ?? '').split('\n'));
+  return [...tooltip.querySelectorAll('p')].flatMap((line) => (line.textContent ?? '').split('\n'));
 }

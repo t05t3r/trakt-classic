@@ -12,8 +12,7 @@ const SEASONS = ShowSiloSeasonsMappedMock;
 
 const EPISODES = ShowSiloSeasonEpisodesMappedMock;
 
-const episodesOfSeason = (season: number) =>
-  EPISODES.map((entry) => ({ ...entry, season }));
+const episodesOfSeason = (season: number) => EPISODES.map((entry) => ({ ...entry, season }));
 
 const seasonOf = (season: number, episodes = episodesOfSeason(season)) => ({
   season,
@@ -30,11 +29,7 @@ const onePieceSeason = (season: number, first: number, last: number) => ({
   })),
 });
 
-const ONE_PIECE = [
-  onePieceSeason(1, 1, 61),
-  onePieceSeason(2, 62, 77),
-  onePieceSeason(3, 78, 91),
-];
+const ONE_PIECE = [onePieceSeason(1, 1, 61), onePieceSeason(2, 62, 77), onePieceSeason(3, 78, 91)];
 
 type EpisodeCase = {
   season: number;
@@ -44,15 +39,13 @@ type EpisodeCase = {
   nextSeason?: SeasonEpisodes;
 };
 
-const episodeNeighbours = (
-  {
-    season,
-    number,
-    episodes = episodesOfSeason(season),
-    previousSeason,
-    nextSeason,
-  }: EpisodeCase,
-) =>
+const episodeNeighbours = ({
+  season,
+  number,
+  episodes = episodesOfSeason(season),
+  previousSeason,
+  nextSeason,
+}: EpisodeCase) =>
   toNeighbours({
     slug: SLUG,
     season,
@@ -77,18 +70,19 @@ const onePieceNeighbours = (season: number, number: number) => {
 describe('toNeighbours', () => {
   describe('for a season', () => {
     it('should link the seasons either side', () => {
-      expect(toNeighbours({ slug: SLUG, seasons: SEASONS, season: 2 }))
-        .toEqual({
-          previous: '/shows/silo/seasons/1',
-          next: '/shows/silo/seasons/3',
-        });
+      expect(toNeighbours({ slug: SLUG, seasons: SEASONS, season: 2 })).toEqual({
+        previous: '/shows/silo/seasons/1',
+        next: '/shows/silo/seasons/3',
+      });
     });
 
     it('should link no season before the first or after the last', () => {
-      expect(toNeighbours({ slug: SLUG, seasons: SEASONS, season: 1 }))
-        .toEqual({ next: '/shows/silo/seasons/2' });
-      expect(toNeighbours({ slug: SLUG, seasons: SEASONS, season: 3 }))
-        .toEqual({ previous: '/shows/silo/seasons/2' });
+      expect(toNeighbours({ slug: SLUG, seasons: SEASONS, season: 1 })).toEqual({
+        next: '/shows/silo/seasons/2',
+      });
+      expect(toNeighbours({ slug: SLUG, seasons: SEASONS, season: 3 })).toEqual({
+        previous: '/shows/silo/seasons/2',
+      });
     });
 
     it('should link season 1 and the specials both ways', () => {
@@ -98,38 +92,37 @@ describe('toNeighbours', () => {
           seasons: ShowSiloSeasonsWithSpecialsMappedMock,
           season: 1,
         }),
-      )
-        .toEqual({
-          previous: '/shows/silo/seasons/0',
-          next: '/shows/silo/seasons/2',
-        });
+      ).toEqual({
+        previous: '/shows/silo/seasons/0',
+        next: '/shows/silo/seasons/2',
+      });
       expect(
         toNeighbours({
           slug: SLUG,
           seasons: ShowSiloSeasonsWithSpecialsMappedMock,
           season: SPECIALS,
         }),
-      )
-        .toEqual({ next: '/shows/silo/seasons/1' });
+      ).toEqual({ next: '/shows/silo/seasons/1' });
     });
 
     it('should link the nearest season after, whatever the order', () => {
       const seasons = ShowSiloSeasonsWithSpecialsMappedMock.toReversed();
 
-      expect(toNeighbours({ slug: SLUG, seasons, season: 1 }))
-        .toEqual({
-          previous: '/shows/silo/seasons/0',
-          next: '/shows/silo/seasons/2',
-        });
+      expect(toNeighbours({ slug: SLUG, seasons, season: 1 })).toEqual({
+        previous: '/shows/silo/seasons/0',
+        next: '/shows/silo/seasons/2',
+      });
     });
 
     it('should reach past a missing season number', () => {
       const seasons = SEASONS.filter(({ number }) => number !== 2);
 
-      expect(toNeighbours({ slug: SLUG, seasons, season: 1 }))
-        .toEqual({ next: '/shows/silo/seasons/3' });
-      expect(toNeighbours({ slug: SLUG, seasons, season: 3 }))
-        .toEqual({ previous: '/shows/silo/seasons/1' });
+      expect(toNeighbours({ slug: SLUG, seasons, season: 1 })).toEqual({
+        next: '/shows/silo/seasons/3',
+      });
+      expect(toNeighbours({ slug: SLUG, seasons, season: 3 })).toEqual({
+        previous: '/shows/silo/seasons/1',
+      });
     });
   });
 
@@ -155,22 +148,21 @@ describe('toNeighbours', () => {
         previous: '/shows/silo/seasons/1/episodes/7',
         next: '/shows/silo/seasons/1/episodes/10',
       });
-      expect(episodeNeighbours({ season: 1, number: 7, episodes }).next)
-        .toBe('/shows/silo/seasons/1/episodes/9');
+      expect(episodeNeighbours({ season: 1, number: 7, episodes }).next).toBe(
+        '/shows/silo/seasons/1/episodes/9',
+      );
     });
 
     it("should link a season's first episode back to the last of the season before", () => {
       expect(
-        episodeNeighbours({ season: 2, number: 1, previousSeason: seasonOf(1) })
-          .previous,
+        episodeNeighbours({ season: 2, number: 1, previousSeason: seasonOf(1) }).previous,
       ).toBe('/shows/silo/seasons/1/episodes/10');
     });
 
     it("should link a season's last episode on to the first of the season after", () => {
-      expect(
-        episodeNeighbours({ season: 1, number: 10, nextSeason: seasonOf(2) })
-          .next,
-      ).toBe('/shows/silo/seasons/2/episodes/1');
+      expect(episodeNeighbours({ season: 1, number: 10, nextSeason: seasonOf(2) }).next).toBe(
+        '/shows/silo/seasons/2/episodes/1',
+      );
     });
 
     it('should cross a season end by the numbers of a show that numbers across seasons', () => {
@@ -182,13 +174,13 @@ describe('toNeighbours', () => {
         previous: '/shows/one-piece/seasons/1/episodes/61',
         next: '/shows/one-piece/seasons/2/episodes/63',
       });
-      expect(onePieceNeighbours(3, 78).previous)
-        .toBe('/shows/one-piece/seasons/2/episodes/77');
+      expect(onePieceNeighbours(3, 78).previous).toBe('/shows/one-piece/seasons/2/episodes/77');
     });
 
     it('should link nothing before the first episode with no season before', () => {
-      expect(episodeNeighbours({ season: 1, number: 1 }))
-        .toEqual({ next: '/shows/silo/seasons/1/episodes/2' });
+      expect(episodeNeighbours({ season: 1, number: 1 })).toEqual({
+        next: '/shows/silo/seasons/1/episodes/2',
+      });
     });
 
     it('should link the last special on to the first episode of the season after', () => {

@@ -12,9 +12,7 @@ import { z } from 'zod';
 
 type PersonKnownForParams = { slug: string } & ApiParams;
 
-const personKnownForRequest = async (
-  { fetch, slug }: PersonKnownForParams,
-) => {
+const personKnownForRequest = async ({ fetch, slug }: PersonKnownForParams) => {
   const response = await rawApiFetch({
     fetch,
     path: `/people/${slug}/known_for`,

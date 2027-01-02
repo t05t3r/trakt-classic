@@ -37,11 +37,7 @@ import { renderSettledHistory } from '#test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
 import { statusOf } from '#test/beds/store/statusOf.ts';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  type HistoryItemsValues,
-  type HistoryRow,
-  useHistoryItems,
-} from './useHistoryItems.ts';
+import { type HistoryItemsValues, type HistoryRow, useHistoryItems } from './useHistoryItems.ts';
 
 const VALUES: HistoryItemsValues = {
   type: 'all',
@@ -171,9 +167,7 @@ describe('store: useHistoryItems', () => {
 
       expect(kinds).toEqual(['loading', 'ready']);
       expect(ready.data.map((row) => row.entry)).toEqual(mapped);
-      expect(ready.data.map((row) => row.card)).toEqual(
-        mapped.map(toListItemCard),
-      );
+      expect(ready.data.map((row) => row.card)).toEqual(mapped.map(toListItemCard));
     });
   });
 
@@ -186,34 +180,32 @@ describe('store: useHistoryItems', () => {
   });
 
   // The route, not the type, decides the read: Season reads Episodes yet has a route of its own.
-  describe.each(
-    [
-      {
-        type: 'movie',
-        shown: 'movies',
-        route: 'movies',
-        url: HISTORY_MOVIES_URL,
-      },
-      {
-        type: 'episode',
-        shown: 'episodes',
-        route: 'episodes',
-        url: HISTORY_EPISODES_URL,
-      },
-      {
-        type: 'show',
-        shown: 'episodes',
-        route: 'shows',
-        url: HISTORY_SHOWS_URL,
-      },
-      {
-        type: 'season',
-        shown: 'episodes',
-        route: 'seasons',
-        url: HISTORY_SEASONS_URL,
-      },
-    ] as const,
-  )('item $type', ({ type, shown, route, url }) => {
+  describe.each([
+    {
+      type: 'movie',
+      shown: 'movies',
+      route: 'movies',
+      url: HISTORY_MOVIES_URL,
+    },
+    {
+      type: 'episode',
+      shown: 'episodes',
+      route: 'episodes',
+      url: HISTORY_EPISODES_URL,
+    },
+    {
+      type: 'show',
+      shown: 'episodes',
+      route: 'shows',
+      url: HISTORY_SHOWS_URL,
+    },
+    {
+      type: 'season',
+      shown: 'episodes',
+      route: 'seasons',
+      url: HISTORY_SEASONS_URL,
+    },
+  ] as const)('item $type', ({ type, shown, route, url }) => {
     const ITEM_ID = 456019;
     const ITEM_URL = `${url.replace('*', '')}/${ITEM_ID}`;
     const VALUES_OF_ITEM = {
@@ -226,16 +218,13 @@ describe('store: useHistoryItems', () => {
 
       const requests = await captureRequests(
         async () => {
-          const { reading } = await renderStore(
-            historyItems(VALUES_OF_ITEM).store,
-          );
+          const { reading } = await renderStore(historyItems(VALUES_OF_ITEM).store);
           await readingOf(reading, 'entries');
         },
         { pathIncludes: '/history' },
       );
 
-      expect(requests)
-        .toEqual([`GET /users/me/history/${route}/${ITEM_ID}`]);
+      expect(requests).toEqual([`GET /users/me/history/${route}/${ITEM_ID}`]);
     });
 
     it('should send the page, the limit and the range, and drop the genres', async () => {
@@ -259,9 +248,7 @@ describe('store: useHistoryItems', () => {
 
     it('should count from the page headers', async () => {
       servePaged({ url: ITEM_URL, body: [], itemCount: 25 });
-      const { reading } = await renderStore(
-        historyItems(VALUES_OF_ITEM).store,
-      );
+      const { reading } = await renderStore(historyItems(VALUES_OF_ITEM).store);
 
       expect(await readingOf(reading, 'itemCount')).toBe(25);
     });
@@ -290,11 +277,14 @@ describe('store: useHistoryItems', () => {
     it('should count the shows, on one page', async () => {
       servePaged({
         url: HISTORY_SHOWS_URL,
-        body: [SILO_PLAY_RESPONSE, {
-          ...SILO_PLAY_RESPONSE,
-          id: 3,
-          watched_at: EARLIEST,
-        }],
+        body: [
+          SILO_PLAY_RESPONSE,
+          {
+            ...SILO_PLAY_RESPONSE,
+            id: 3,
+            watched_at: EARLIEST,
+          },
+        ],
         itemCount: 2,
       });
       const { store } = historyItems({ ...GROUPED });
@@ -321,9 +311,7 @@ describe('store: useHistoryItems', () => {
 
       const ready = await nextOf(statusOf(reading), 'ready');
 
-      expect(ready.data.map(({ entry }) => entry.watchedAt)).toEqual([
-        new Date(LATEST_WATCHED_AT),
-      ]);
+      expect(ready.data.map(({ entry }) => entry.watchedAt)).toEqual([new Date(LATEST_WATCHED_AT)]);
     });
 
     describe('with more shows than a page holds', () => {
@@ -337,24 +325,21 @@ describe('store: useHistoryItems', () => {
       it.each([
         { page: 1, shown: HISTORY_PAGE_SIZE, firstId: 1 },
         { page: 2, shown: 1, firstId: SHOW_COUNT },
-      ])(
-        'should read $shown shows on page $page',
-        async ({ page, shown, firstId }) => {
-          servePaged({ url: HISTORY_SHOWS_URL, body: ROWS });
-          const { store } = historyItems({ ...GROUPED, page });
-          const { reading } = await renderStore(store);
+      ])('should read $shown shows on page $page', async ({ page, shown, firstId }) => {
+        servePaged({ url: HISTORY_SHOWS_URL, body: ROWS });
+        const { store } = historyItems({ ...GROUPED, page });
+        const { reading } = await renderStore(store);
 
-          const ready = await nextOf(statusOf(reading), 'ready');
+        const ready = await nextOf(statusOf(reading), 'ready');
 
-          expect(ready.data).toHaveLength(shown);
-          expect(ready.data.at(0)?.card.target.id).toBe(firstId);
-          expect(await readingOf(reading, 'itemCount')).toBe(SHOW_COUNT);
-          expect(await readingOf(reading, 'pages')).toEqual({
-            current: page,
-            total: 2,
-          });
-        },
-      );
+        expect(ready.data).toHaveLength(shown);
+        expect(ready.data.at(0)?.card.target.id).toBe(firstId);
+        expect(await readingOf(reading, 'itemCount')).toBe(SHOW_COUNT);
+        expect(await readingOf(reading, 'pages')).toEqual({
+          current: page,
+          total: 2,
+        });
+      });
 
       it('should clamp a page past the last', async () => {
         servePaged({ url: HISTORY_SHOWS_URL, body: ROWS });
@@ -404,10 +389,7 @@ describe('store: useHistoryItems', () => {
         second: historyItems({ ...values, page: 2 }).store().reading,
       }));
 
-      await Promise.all([
-        readingOf(first, 'entries'),
-        readingOf(second, 'entries'),
-      ]);
+      await Promise.all([readingOf(first, 'entries'), readingOf(second, 'entries')]);
 
       expect(searches.map((search) => Object.fromEntries(search))).toEqual([
         expect.objectContaining({
@@ -423,9 +405,7 @@ describe('store: useHistoryItems', () => {
     it("should carry a dropped show's date on the row whose target is that show", async () => {
       servePaged({ url: HISTORY_SHOWS_URL, body: [DEVS_ROW] });
 
-      expect(await droppedDatesOf(GROUPED)).toEqual([
-        [ShowDevsMappedMock.id, DROPPED_AT],
-      ]);
+      expect(await droppedDatesOf(GROUPED)).toEqual([[ShowDevsMappedMock.id, DROPPED_AT]]);
     });
   });
 
@@ -449,47 +429,45 @@ describe('store: useHistoryItems', () => {
         ],
       });
       const { store } = historyItems({ type: 'shows' });
-      const requests = await captureRequests(async () => {
-        const { reading, waitForLateRequests } = await renderStore(() => ({
-          ...store(),
-          waitForLateRequests: useWaitForLateRequests(),
-        }));
-        const kinds = kindsOf(statusOf(reading));
+      const requests = await captureRequests(
+        async () => {
+          const { reading, waitForLateRequests } = await renderStore(() => ({
+            ...store(),
+            waitForLateRequests: useWaitForLateRequests(),
+          }));
+          const kinds = kindsOf(statusOf(reading));
 
-        const ready = await nextOf(statusOf(reading), 'ready');
-        await waitForLateRequests();
+          const ready = await nextOf(statusOf(reading), 'ready');
+          await waitForLateRequests();
 
-        expect(kinds).toEqual(['loading', 'ready']);
-        expect(showRowsOf(ready.data)).toEqual(SILO_THEN_DEVS_ROWS);
-        expect(await readingOf(reading, 'itemCount')).toBe(2);
-      }, { pathIncludes: '/history' });
+          expect(kinds).toEqual(['loading', 'ready']);
+          expect(showRowsOf(ready.data)).toEqual(SILO_THEN_DEVS_ROWS);
+          expect(await readingOf(reading, 'itemCount')).toBe(2);
+        },
+        { pathIncludes: '/history' },
+      );
 
       expect(requests).toEqual([]);
     });
 
-    it.each(
-      [
-        { name: 'a genre', values: { genres: 'drama' } },
-        { name: 'a start', values: { range: { startDate: START_DATE } } },
-        { name: 'an end', values: { range: { endDate: END_DATE } } },
-      ],
-    )(
-      'should read the Plays, not the progress route, under $name',
-      async ({ values }) => {
-        const progress = recordSearches(WATCHED_PROGRESS_URL, []);
-        const searches = recordSearches(HISTORY_SHOWS_URL, []);
-        const { reading, waitForLateRequests } = await renderStore(() => ({
-          ...historyItems({ type: 'shows', ...values }).store(),
-          waitForLateRequests: useWaitForLateRequests(),
-        }));
+    it.each([
+      { name: 'a genre', values: { genres: 'drama' } },
+      { name: 'a start', values: { range: { startDate: START_DATE } } },
+      { name: 'an end', values: { range: { endDate: END_DATE } } },
+    ])('should read the Plays, not the progress route, under $name', async ({ values }) => {
+      const progress = recordSearches(WATCHED_PROGRESS_URL, []);
+      const searches = recordSearches(HISTORY_SHOWS_URL, []);
+      const { reading, waitForLateRequests } = await renderStore(() => ({
+        ...historyItems({ type: 'shows', ...values }).store(),
+        waitForLateRequests: useWaitForLateRequests(),
+      }));
 
-        await readingOf(reading, 'entries');
-        await waitForLateRequests();
+      await readingOf(reading, 'entries');
+      await waitForLateRequests();
 
-        expect(searches).toHaveLength(1);
-        expect(progress).toEqual([]);
-      },
-    );
+      expect(searches).toHaveLength(1);
+      expect(progress).toEqual([]);
+    });
 
     it("should carry a dropped show's date on its row", async () => {
       servePaged({

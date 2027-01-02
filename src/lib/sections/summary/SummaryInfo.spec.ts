@@ -85,11 +85,7 @@ describe('SummaryInfo', () => {
     await screen.findByText('The overview');
     const sections = [...container.querySelectorAll('section[id]')];
 
-    expect(sections.map((section) => section.id)).toEqual([
-      'overview',
-      'comments',
-      'lists',
-    ]);
+    expect(sections.map((section) => section.id)).toEqual(['overview', 'comments', 'lists']);
     expect(sections.map((section) => section.textContent)).toEqual([
       'The overview',
       'The comments',
@@ -111,9 +107,7 @@ describe('SummaryInfo', () => {
     renderInfo();
     await entry('Overview');
 
-    expect(
-      screen.getAllByRole('list').map((list) => list.getAttribute('role')),
-    ).toEqual(['list']);
+    expect(screen.getAllByRole('list').map((list) => list.getAttribute('role'))).toEqual(['list']);
   });
 
   it('should leave the count blank while it loads', async () => {
@@ -130,9 +124,7 @@ describe('SummaryInfo', () => {
 
     viewport.enter(commentsSection());
 
-    await waitFor(() =>
-      expect(comments).toHaveAttribute('aria-current', 'true')
-    );
+    await waitFor(() => expect(comments).toHaveAttribute('aria-current', 'true'));
     expect(await entry('Overview')).not.toHaveAttribute('aria-current');
   });
 
@@ -210,9 +202,9 @@ describe('SummaryInfo', () => {
     const [entries] = screen.getAllByRole('list');
 
     expect(
-      within(assertDefined(entries)).getAllByRole('link').map((
-        { textContent },
-      ) => textContent?.trim()),
+      within(assertDefined(entries))
+        .getAllByRole('link')
+        .map(({ textContent }) => textContent?.trim()),
     ).toEqual(['Overview', '1,233 Comments', 'Lists']);
   });
 
@@ -253,17 +245,13 @@ describe('SummaryInfo', () => {
     await waitFor(() => expect(before).toHaveAttribute('aria-current', 'true'));
 
     setLayout('mobile');
-    await waitFor(() =>
-      expect(screen.queryByRole('link', { name: 'Overview' })).toBeNull()
-    );
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Overview' })).toBeNull());
     setLayout('desktop');
     const comments = await entry('1,233 Comments');
 
     expect(comments).not.toHaveAttribute('aria-current');
     viewport.enter(section);
-    await waitFor(() =>
-      expect(comments).toHaveAttribute('aria-current', 'true')
-    );
+    await waitFor(() => expect(comments).toHaveAttribute('aria-current', 'true'));
   });
 
   it("should scroll the URL hash's section into view on render", async () => {
@@ -317,9 +305,7 @@ describe('SummaryInfo', () => {
     await entry('Overview');
 
     const wrapper = container.querySelector('#info-wrapper');
-    expect(wrapper?.firstElementChild).toBe(
-      screen.getByRole('navigation', { name: 'Season' }),
-    );
+    expect(wrapper?.firstElementChild).toBe(screen.getByRole('navigation', { name: 'Season' }));
   });
 
   // The sidebar's poster reaches higher over the hero to clear the switcher.
@@ -333,9 +319,7 @@ describe('SummaryInfo', () => {
     });
     await entry('Overview');
 
-    expect(container.querySelector('#info-wrapper')).toHaveClass(
-      'has-switcher',
-    );
+    expect(container.querySelector('#info-wrapper')).toHaveClass('has-switcher');
   });
 
   it('should not mark the info wrapper without a switcher', async () => {
@@ -343,9 +327,7 @@ describe('SummaryInfo', () => {
     const { container } = renderInfo();
     await entry('Overview');
 
-    expect(container.querySelector('#info-wrapper')).not.toHaveClass(
-      'has-switcher',
-    );
+    expect(container.querySelector('#info-wrapper')).not.toHaveClass('has-switcher');
   });
 
   describe('a band', () => {
@@ -385,9 +367,7 @@ describe('SummaryInfo', () => {
       const { container } = renderInfo();
       await entry('Overview');
 
-      expect(container.querySelector('#info-wrapper')).not.toHaveClass(
-        'has-band',
-      );
+      expect(container.querySelector('#info-wrapper')).not.toHaveClass('has-band');
     });
   });
 
@@ -395,9 +375,7 @@ describe('SummaryInfo', () => {
     setLayout('mobile');
     const { container } = renderInfo();
 
-    await waitFor(() =>
-      expect(container.querySelector('#overview')).not.toBeNull()
-    );
+    await waitFor(() => expect(container.querySelector('#overview')).not.toBeNull());
     await waitNegativeClaim();
 
     expect(screen.queryByRole('link', { name: 'Overview' })).toBeNull();
@@ -432,9 +410,9 @@ describe('SummaryInfo', () => {
       expect(facts.closest('section')).toBeNull();
       expect(follows(facts, screen.getByText('The overview'))).toBe(true);
       expect(
-        within(screen.getByRole('list')).getAllByRole('link').map((
-          { textContent },
-        ) => textContent?.trim()),
+        within(screen.getByRole('list'))
+          .getAllByRole('link')
+          .map(({ textContent }) => textContent?.trim()),
       ).toEqual(['Overview', '1,233 Comments', 'Lists']);
     });
 
@@ -474,9 +452,7 @@ describe('SummaryInfo', () => {
       const comments = await entry('1,233 Comments');
       viewport.enter(commentsSection());
 
-      await waitFor(() =>
-        expect(comments).toHaveAttribute('aria-current', 'true')
-      );
+      await waitFor(() => expect(comments).toHaveAttribute('aria-current', 'true'));
     });
   });
 });

@@ -9,10 +9,7 @@ describe('isListRef', () => {
     expect(isListRef(list)).toBe(true);
   });
 
-  it.each(['watchlist', 'favorites'])(
-    'should not take %s for a ListRef',
-    (list) => {
-      expect(isListRef(list)).toBe(false);
-    },
-  );
+  it.each(['watchlist', 'favorites'])('should not take %s for a ListRef', (list) => {
+    expect(isListRef(list)).toBe(false);
+  });
 });

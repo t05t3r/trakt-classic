@@ -13,7 +13,8 @@ export function followNavigations(
 ): void {
   openAt(`${pathname}${search}`);
   let current = $state.raw(windowUrl());
-  const url = vi.spyOn<{ url: ReadonlyURL }, 'url'>(page, 'url', 'get')
+  const url = vi
+    .spyOn<{ url: ReadonlyURL }, 'url'>(page, 'url', 'get')
     .mockImplementation(() => current);
   landNavigations({
     onLanded: () => {

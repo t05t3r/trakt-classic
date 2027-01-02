@@ -12,13 +12,15 @@ type HeroPostersParams = {
   watchlist: ReadonlyArray<ListItem>;
 };
 
-function distinctPosters(
-  { from, taken, max }: {
-    from: ReadonlyArray<string>;
-    taken: ReadonlyArray<string>;
-    max: number;
-  },
-): ReadonlyArray<string> {
+function distinctPosters({
+  from,
+  taken,
+  max,
+}: {
+  from: ReadonlyArray<string>;
+  taken: ReadonlyArray<string>;
+  max: number;
+}): ReadonlyArray<string> {
   return from.reduce<ReadonlyArray<string>>(
     (posters, url) =>
       posters.length >= max || isPlaceholder(url) || posters.includes(url)
@@ -28,9 +30,7 @@ function distinctPosters(
   );
 }
 
-export function toHeroPosters(
-  { upNext, watchlist }: HeroPostersParams,
-): ReadonlyArray<string> {
+export function toHeroPosters({ upNext, watchlist }: HeroPostersParams): ReadonlyArray<string> {
   const fromUpNext = distinctPosters({
     from: upNext.map((entry) => entry.show.poster.url.thumb),
     taken: [],

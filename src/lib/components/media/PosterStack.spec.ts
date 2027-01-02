@@ -8,10 +8,7 @@ import PosterStack from './PosterStack.svelte';
 type Poster = { thumb: string };
 
 function posters(count: number): Poster[] {
-  return Array.from(
-    { length: count },
-    (_, index) => ({ thumb: `poster-${index + 1}.webp` }),
-  );
+  return Array.from({ length: count }, (_, index) => ({ thumb: `poster-${index + 1}.webp` }));
 }
 
 const poster = createRawSnippet((entry: () => Poster) => ({
@@ -25,9 +22,7 @@ function renderStack(items: Poster[], count?: number) {
     props: { items, key, poster, count },
   });
   const drawn = () =>
-    [...container.querySelectorAll('img')].map((image) =>
-      image.getAttribute('src')
-    );
+    [...container.querySelectorAll('img')].map((image) => image.getAttribute('src'));
 
   const slots = () => [...container.querySelectorAll('.poster-stack-slot')];
 
@@ -38,11 +33,7 @@ describe('component: PosterStack', () => {
   it('should draw each poster, in order', () => {
     const { drawn } = renderStack(posters(3));
 
-    expect(drawn()).toEqual([
-      'poster-1.webp',
-      'poster-2.webp',
-      'poster-3.webp',
-    ]);
+    expect(drawn()).toEqual(['poster-1.webp', 'poster-2.webp', 'poster-3.webp']);
   });
 
   it('should draw only the first five posters', () => {
@@ -79,16 +70,13 @@ describe('component: PosterStack', () => {
 
     const items = [...container.querySelectorAll('.poster-stack-item')];
 
-    expect(items.map((item) => item.classList.contains('is-front')))
-      .toEqual([true, false, false]);
+    expect(items.map((item) => item.classList.contains('is-front'))).toEqual([true, false, false]);
   });
 
   it('should stripe the slots up to five after the posters', () => {
     const { container, slots } = renderStack(posters(3), 3);
 
-    const lastPoster = assertDefined(
-      container.querySelector('img[src="poster-3.webp"]'),
-    );
+    const lastPoster = assertDefined(container.querySelector('img[src="poster-3.webp"]'));
 
     expect(slots()).toHaveLength(2);
     expect(slots().every((slot) => follows(lastPoster, slot))).toBe(true);

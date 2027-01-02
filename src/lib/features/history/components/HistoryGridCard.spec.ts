@@ -1,7 +1,4 @@
-import type {
-  HistoryEntry,
-  HistoryRow,
-} from '#lib/features/history/stores/useHistoryItems.ts';
+import type { HistoryEntry, HistoryRow } from '#lib/features/history/stores/useHistoryItems.ts';
 import { toListItemCard } from '#lib/features/media-card/toListItemCard.ts';
 import { REMOVE_FREEDOM_DAY } from '#mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
 import { REMOVE_SILO } from '#mocks/data/media-actions/REMOVE_SILO.ts';
@@ -40,19 +37,16 @@ async function renderCard(row: HistoryRow, art?: 'fanart') {
 
 describe('component: HistoryGridCard', () => {
   describe('watched line', () => {
-    it.each(
-      [
-        { type: 'movie', entry: MOVIE_PLAY, title: 'Heretic' },
-        { type: 'episode', entry: EPISODE_PLAY, title: '1x01 Freedom Day' },
-        { type: 'show', entry: SHOW_PLAYS, title: 'Silo' },
-      ] as const,
-    )(
+    it.each([
+      { type: 'movie', entry: MOVIE_PLAY, title: 'Heretic' },
+      { type: 'episode', entry: EPISODE_PLAY, title: '1x01 Freedom Day' },
+      { type: 'show', entry: SHOW_PLAYS, title: 'Silo' },
+    ] as const)(
       'should set the watched time alone under the title of a $type card',
       async ({ entry, title }) => {
         const container = await renderCard(rowOf(entry));
 
-        expect(screen.getByRole('heading', { level: 3 }))
-          .toHaveTextContent(title);
+        expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(title);
         expect(cardLines(container)).toEqual([WATCHED]);
       },
     );
@@ -61,65 +55,51 @@ describe('component: HistoryGridCard', () => {
       await renderCard(rowOf(MOVIE_PLAY));
 
       expect(screen.getByText(WATCHED)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: WATCHED }))
-        .not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: WATCHED })).not.toBeInTheDocument();
     });
   });
 
-  describeRowFlags(
-    '.trakt-poster-card',
-    (flags) => renderCard({ ...rowOf(SHOW_PLAYS), ...flags }),
-  );
+  describeRowFlags('.trakt-poster-card', (flags) => renderCard({ ...rowOf(SHOW_PLAYS), ...flags }));
 
   describe('watch icon', () => {
-    it.each(
-      [
-        {
-          type: 'movie',
-          entry: { ...MOVIE_PLAY, movie: { ...MOVIE_PLAY.movie, runtime: 53 } },
-          title: 'Heretic',
+    it.each([
+      {
+        type: 'movie',
+        entry: { ...MOVIE_PLAY, movie: { ...MOVIE_PLAY.movie, runtime: 53 } },
+        title: 'Heretic',
+      },
+      {
+        type: 'episode',
+        entry: {
+          ...EPISODE_PLAY,
+          episode: { ...EPISODE_PLAY.episode, runtime: 53 },
         },
-        {
-          type: 'episode',
-          entry: {
-            ...EPISODE_PLAY,
-            episode: { ...EPISODE_PLAY.episode, runtime: 53 },
-          },
-          title: 'Freedom Day',
-        },
-      ] as const,
-    )(
+        title: 'Freedom Day',
+      },
+    ] as const)(
       "should give a $type card the Play's date and time on a hover",
       async ({ entry, title }) => {
         await renderCard(rowOf(entry));
-        const watch = await settledButton(
-          `Remove "${title}" from your History`,
-        );
+        const watch = await settledButton(`Remove "${title}" from your History`);
 
         await userEvent.hover(watch);
 
         await waitFor(() =>
-          expect(watch).toHaveAccessibleDescription(
-            'Watched on 31 Jan 2025 53m',
-          )
+          expect(watch).toHaveAccessibleDescription('Watched on 31 Jan 2025 53m'),
         );
       },
     );
 
-    it.each(
-      [
-        { type: 'movie', entry: MOVIE_PLAY, title: 'Heretic' },
-        { type: 'episode', entry: EPISODE_PLAY, title: 'Freedom Day' },
-      ] as const,
-    )(
+    it.each([
+      { type: 'movie', entry: MOVIE_PLAY, title: 'Heretic' },
+      { type: 'episode', entry: EPISODE_PLAY, title: 'Freedom Day' },
+    ] as const)(
       "should ask about the Play on a $type card and post that row's id",
       async ({ entry, title }) => {
         const bodies = recordBodies(SYNC_HISTORY_REMOVE_URL);
         await renderCard(rowOf({ ...entry, id: 4242 }));
 
-        const watch = await settledButton(
-          `Remove "${title}" from your History`,
-        );
+        const watch = await settledButton(`Remove "${title}" from your History`);
         await userEvent.click(watch);
         const dialog = await screen.findByRole('dialog', {
           name: 'Remove from history?',
@@ -146,26 +126,17 @@ describe('component: HistoryGridCard', () => {
       expect(dialogButtonLabels(dialog)).toEqual(
         expect.arrayContaining(['Watch remaining', 'Remove all', 'Nothing']),
       );
-      expect(screen.queryByRole('button', { name: 'Only this play' }))
-        .toBeNull();
+      expect(screen.queryByRole('button', { name: 'Only this play' })).toBeNull();
     });
 
-    it.each(
-      [
-        { state: 'undated', fields: NO_DATE },
-        { state: 'unaired', fields: { episode: { count: 0 } } },
-      ],
-    )(
-      'should read an $state show card selected, since it has a Play',
-      async ({ fields }) => {
-        await renderCard(
-          rowOf({ ...SHOW_PLAYS, show: { ...SHOW_PLAYS.show, ...fields } }),
-        );
+    it.each([
+      { state: 'undated', fields: NO_DATE },
+      { state: 'unaired', fields: { episode: { count: 0 } } },
+    ])('should read an $state show card selected, since it has a Play', async ({ fields }) => {
+      await renderCard(rowOf({ ...SHOW_PLAYS, show: { ...SHOW_PLAYS.show, ...fields } }));
 
-        expect(await settledButton(REMOVE_SILO))
-          .toHaveClass('is-selected');
-      },
-    );
+      expect(await settledButton(REMOVE_SILO)).toHaveClass('is-selected');
+    });
   });
 
   describe('fanart', () => {
@@ -173,27 +144,18 @@ describe('component: HistoryGridCard', () => {
       const container = await renderCard(rowOf(EPISODE_PLAY), 'fanart');
 
       expect(cardArtOf(container)).toEqual(['fanart']);
-      expect(screen.getByRole('heading', { level: 3 }))
-        .toHaveTextContent('1x01 Freedom Day');
+      expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('1x01 Freedom Day');
       expect(cardLines(container)).toEqual(['Silo', WATCHED]);
-      expect(screen.getByRole('link', { name: 'Silo' }))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(screen.getByRole('link', { name: 'Silo' })).toHaveAttribute('href', '/shows/silo');
     });
 
     it('should keep the watch icon on the Play and the rating control', async () => {
       const bodies = recordBodies(SYNC_HISTORY_REMOVE_URL);
-      const container = await renderCard(
-        rowOf({ ...EPISODE_PLAY, id: 4242 }),
-        'fanart',
-      );
+      const container = await renderCard(rowOf({ ...EPISODE_PLAY, id: 4242 }), 'fanart');
 
-      expect(
-        await within(container).findByRole('button', { name: /^\d+%/ }),
-      ).toBeVisible();
+      expect(await within(container).findByRole('button', { name: /^\d+%/ })).toBeVisible();
 
-      await userEvent.click(
-        await settledButton(REMOVE_FREEDOM_DAY),
-      );
+      await userEvent.click(await settledButton(REMOVE_FREEDOM_DAY));
       await answerDialog('Remove from history?', 'Only this play');
 
       await waitFor(() => expect(bodies).toEqual([{ ids: [4242] }]));

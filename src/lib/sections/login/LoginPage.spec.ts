@@ -1,7 +1,4 @@
-import {
-  recordRequest,
-  requestStats,
-} from '#lib/features/request-stats/requestLog.ts';
+import { recordRequest, requestStats } from '#lib/features/request-stats/requestLog.ts';
 import { render, screen } from '@testing-library/svelte';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -40,7 +37,6 @@ describe('component: LoginPage', () => {
 
     render(LoginPage, { props: { returnTo: '/dashboard', error: null } });
 
-    expect(await firstValueFrom(requestStats))
-      .toMatchObject({ reads: 0, writes: 0, limited: 0 });
+    expect(await firstValueFrom(requestStats)).toMatchObject({ reads: 0, writes: 0, limited: 0 });
   });
 });

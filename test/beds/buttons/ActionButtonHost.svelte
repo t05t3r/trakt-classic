@@ -13,23 +13,9 @@
   const { onclick, onside }: ActionButtonHostProps = $props();
 </script>
 
-<ActionButton
-  color="watch"
-  icon={IconCheck}
-  label="Add to history"
-  selected={false}
-  {onclick}
->
+<ActionButton color="watch" icon={IconCheck} label="Add to history" selected={false} {onclick}>
   {#snippet side()}
-    <ActionSideIcon
-      icon={IconCirclePlus}
-      label="Add another play"
-      onclick={() => onside('play')}
-    />
-    <ActionSideIcon
-      icon={IconCircleMinus}
-      label="Drop"
-      onclick={() => onside('drop')}
-    />
+    <ActionSideIcon icon={IconCirclePlus} label="Add another play" onclick={() => onside('play')} />
+    <ActionSideIcon icon={IconCircleMinus} label="Drop" onclick={() => onside('drop')} />
   {/snippet}
 </ActionButton>

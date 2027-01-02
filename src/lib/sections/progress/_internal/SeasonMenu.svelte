@@ -9,13 +9,11 @@
   import IconEye from '@tabler/icons-svelte/icons/eye';
   import type { SeasonMenuProps } from './SeasonMenuProps.ts';
 
-  const { number, isHidden, hides, isUpdating, onhide, onunhide }:
-    SeasonMenuProps = $props();
+  const { number, isHidden, hides, isUpdating, onhide, onunhide }: SeasonMenuProps = $props();
 
   let control = $state<HTMLElement>();
 
-  const hide = (seasons: ReadonlyArray<SeasonRef>) =>
-    onhide({ seasons, trigger: control });
+  const hide = (seasons: ReadonlyArray<SeasonRef>) => onhide({ seasons, trigger: control });
 
   const label = $derived(m.button_label_season_actions({ season: number }));
   const isInert = $derived(isUpdating || !hides);

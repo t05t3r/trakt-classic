@@ -5,14 +5,10 @@ type SeasonToggle = {
   season: number;
 };
 
-export function toggleSeasonExpansion(
-  { expansion, season }: SeasonToggle,
-): SeasonExpansion {
+export function toggleSeasonExpansion({ expansion, season }: SeasonToggle): SeasonExpansion {
   const open = [...expansion];
 
   return new Set(
-    open.includes(season)
-      ? open.filter((number) => number !== season)
-      : [...open, season],
+    open.includes(season) ? open.filter((number) => number !== season) : [...open, season],
   );
 }

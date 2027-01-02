@@ -6,7 +6,7 @@ import { toTargetKey } from '../toTargetKey.ts';
 export type PendingDropLookup = (showId: number) => boolean | undefined;
 
 export function usePendingDrops(): Observable<PendingDropLookup> {
-  return pendingOverrides.valuesOf$('drop').pipe(
-    map((valueOf) => (showId: number) => valueOf(toTargetKey('show', showId))),
-  );
+  return pendingOverrides
+    .valuesOf$('drop')
+    .pipe(map((valueOf) => (showId: number) => valueOf(toTargetKey('show', showId))));
 }

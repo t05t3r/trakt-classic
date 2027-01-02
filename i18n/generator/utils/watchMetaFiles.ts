@@ -12,9 +12,10 @@ type WatchMetaFilesParams = {
  * Generates at once, then once per save of a .json file in `input`, one run at
  * a time. Only a failure of the first run rejects.
  */
-export async function watchMetaFiles(
-  { input, generate }: WatchMetaFilesParams,
-): Promise<FSWatcher> {
+export async function watchMetaFiles({
+  input,
+  generate,
+}: WatchMetaFilesParams): Promise<FSWatcher> {
   const changed = new Set<string>();
   let quiet: NodeJS.Timeout | undefined;
 

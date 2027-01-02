@@ -7,16 +7,12 @@ import { time } from '#lib/utils/timing/time.ts';
 
 type UserStatsParams = { slug: string } & ApiParams;
 
-const userStatsRequest = (
-  { fetch, slug }: UserStatsParams,
-) =>
-  api({ fetch })
-    .users
-    .stats({
-      params: {
-        id: slug,
-      },
-    });
+const userStatsRequest = ({ fetch, slug }: UserStatsParams) =>
+  api({ fetch }).users.stats({
+    params: {
+      id: slug,
+    },
+  });
 
 export const userStatsQuery = defineQuery({
   key: 'userStats',

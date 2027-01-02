@@ -48,9 +48,11 @@ function createPageEnd() {
   return end;
 }
 
-export function trackActiveSection(
-  { sections, line, onChange }: TrackActiveSectionParams,
-): () => void {
+export function trackActiveSection({
+  sections,
+  line,
+  onChange,
+}: TrackActiveSectionParams): () => void {
   const ids = sections.map((section) => section.id);
   const passed = new Map<Element, boolean>();
   const end = createPageEnd();

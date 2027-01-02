@@ -18,9 +18,10 @@ export type KnownForTitle = Readonly<{
 
 const MAX_TITLES = 6;
 
-export function toKnownForTitles(
-  { book: { own, departments }, knownFor }: KnownForTitlesParams,
-): ReadonlyArray<KnownForTitle> {
+export function toKnownForTitles({
+  book: { own, departments },
+  knownFor,
+}: KnownForTitlesParams): ReadonlyArray<KnownForTitle> {
   const credits = toKnownForCredits({
     credits: departments.flatMap((department) => department.credits),
     knownFor,

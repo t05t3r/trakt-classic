@@ -21,8 +21,7 @@ function renderLoadMore(overrides: Partial<LoadMoreProps> = {}) {
     ...overrides,
   };
   const { container, rerender } = render(LoadMore, { props });
-  const update = (changed: Partial<LoadMoreProps>) =>
-    rerender({ ...props, ...changed });
+  const update = (changed: Partial<LoadMoreProps>) => rerender({ ...props, ...changed });
 
   return { container, onless, onmore, update };
 }
@@ -59,16 +58,14 @@ describe('component: LoadMore', () => {
   it('should hide less at its limit', () => {
     renderLoadMore({ showLess: false });
 
-    expect(screen.queryByRole('button', { name: 'less' })).not
-      .toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'less' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'more' })).toBeInTheDocument();
   });
 
   it('should hide more at its limit', () => {
     renderLoadMore({ showMore: false });
 
-    expect(screen.queryByRole('button', { name: 'more' })).not
-      .toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'more' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'less' })).toBeInTheDocument();
   });
 
@@ -84,20 +81,14 @@ describe('component: LoadMore', () => {
   it('should carry the dark variant', () => {
     const { container } = renderLoadMore({ variant: 'dark' });
 
-    expect(container.querySelector('.trakt-load-more')).toHaveAttribute(
-      'data-variant',
-      'dark',
-    );
+    expect(container.querySelector('.trakt-load-more')).toHaveAttribute('data-variant', 'dark');
   });
 
   // Where the buttons stand is CSS keyed on this mark.
   it('should mark buttons that stand in the flow', () => {
     const { container } = renderLoadMore({ placement: 'flow' });
 
-    expect(container.querySelector('.trakt-load-more')).toHaveAttribute(
-      'data-placement',
-      'flow',
-    );
+    expect(container.querySelector('.trakt-load-more')).toHaveAttribute('data-placement', 'flow');
   });
 
   it.each([
@@ -133,8 +124,7 @@ describe('component: LoadMore', () => {
   it('should bring its controls into view at once after less', async () => {
     const scroll = stubScrollIntoView();
     renderLoadMore();
-    const navigator = screen.getByRole('button', { name: 'less' })
-      .parentElement;
+    const navigator = screen.getByRole('button', { name: 'less' }).parentElement;
 
     await userEvent.click(screen.getByRole('button', { name: 'less' }));
 

@@ -18,7 +18,8 @@
     if (!(caught instanceof Error)) return;
 
     // Frames from our own code always reference the app's hostname.
-    const isExternalNoise = !caught.stack?.includes(window.location.hostname) ||
+    const isExternalNoise =
+      !caught.stack?.includes(window.location.hostname) ||
       isInjectedScriptError(caught) ||
       EXTENSION_PROTOCOLS.some((protocol) => caught.stack?.includes(protocol));
     if (isExternalNoise) return;
@@ -27,8 +28,7 @@
     const message = caught.message.toLowerCase();
     if (
       caught.name === 'SecurityError' &&
-      (message.includes('blocked a frame') ||
-        message.includes('cross-origin object'))
+      (message.includes('blocked a frame') || message.includes('cross-origin object'))
     ) {
       return;
     }

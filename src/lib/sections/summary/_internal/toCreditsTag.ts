@@ -2,9 +2,7 @@ import * as m from '#lib/features/i18n/messages.ts';
 import type { PostCredits } from '#lib/requests/models/PostCreditsSchema.ts';
 import type { HeroTagProps } from './HeroTagProps.ts';
 
-export function toCreditsTag(
-  postCredits: ReadonlyArray<PostCredits>,
-): HeroTagProps | undefined {
+export function toCreditsTag(postCredits: ReadonlyArray<PostCredits>): HeroTagProps | undefined {
   const isDuring = postCredits.includes('during');
   const isAfter = postCredits.includes('after');
 

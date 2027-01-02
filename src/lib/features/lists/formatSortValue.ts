@@ -46,9 +46,11 @@ function toText(text: string): FormattedSortValue {
   return { kind: 'text', text };
 }
 
-export function formatSortValue(
-  { item, sortBy, userRating }: FormatSortValueParams,
-): FormattedSortValue | undefined {
+export function formatSortValue({
+  item,
+  sortBy,
+  userRating,
+}: FormatSortValueParams): FormattedSortValue | undefined {
   if (!isListSortKey(sortBy)) return undefined;
 
   switch (sortBy) {

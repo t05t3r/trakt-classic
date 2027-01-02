@@ -9,9 +9,10 @@ export function mapToConfirmation(params: ConfirmationParams): Confirmation {
       const { title, count } = params;
       return {
         title: m.confirmation_title_remove_from_watched(),
-        message: count === 1
-          ? m.warning_prompt_remove_from_history_one({ title })
-          : m.warning_prompt_remove_from_history_other({ count, title }),
+        message:
+          count === 1
+            ? m.warning_prompt_remove_from_history_one({ title })
+            : m.warning_prompt_remove_from_history_other({ count, title }),
         buttonText: m.button_text_remove_from_history(),
         cancelText: m.button_text_cancel(),
       };
@@ -20,9 +21,10 @@ export function mapToConfirmation(params: ConfirmationParams): Confirmation {
       const { title, count } = params;
       return {
         title: m.confirmation_title_mark_as_watched(),
-        message: count === 1
-          ? m.warning_prompt_mark_show_watched_one({ title })
-          : m.warning_prompt_mark_show_watched_other({ count, title }),
+        message:
+          count === 1
+            ? m.warning_prompt_mark_show_watched_one({ title })
+            : m.warning_prompt_mark_show_watched_other({ count, title }),
         buttonText: m.button_text_mark_as_watched(),
         cancelText: m.button_text_cancel(),
       };

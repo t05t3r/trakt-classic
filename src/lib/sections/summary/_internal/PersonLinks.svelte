@@ -35,9 +35,7 @@
     });
 
     return [
-      ...shared.map((link) =>
-        link.key === 'official' ? { ...link, icon: IconWorld } : link
-      ),
+      ...shared.map((link) => (link.key === 'official' ? { ...link, icon: IconWorld } : link)),
       {
         key: 'wikipedia',
         label: m.text_external_wikipedia(),

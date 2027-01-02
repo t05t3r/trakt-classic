@@ -4,8 +4,8 @@ import { ShowDevsMappedMock } from '#mocks/data/summary/shows/devs/ShowDevsMappe
 export const ShowSiloRelatedMappedMock: ShowEntry[] = [
   {
     ...ShowDevsMappedMock,
-    'episode': {
-      'count': 8,
+    episode: {
+      count: 8,
     },
   },
 ];

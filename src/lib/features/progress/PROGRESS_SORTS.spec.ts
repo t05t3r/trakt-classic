@@ -1,9 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  PROGRESS_SORTS,
-  type ProgressSortBy,
-  type ProgressView,
-} from './PROGRESS_SORTS.ts';
+import { PROGRESS_SORTS, type ProgressSortBy, type ProgressView } from './PROGRESS_SORTS.ts';
 
 const readable = (view: ProgressView) =>
   PROGRESS_SORTS[view].map(({ by, how, label }) => ({
@@ -59,8 +55,6 @@ describe('PROGRESS_SORTS', () => {
       | 'plays'
       | 'runtime'
     >();
-    expectTypeOf<ProgressSortBy<'dropped'>>().toEqualTypeOf<
-      'added' | 'title' | 'hidden'
-    >();
+    expectTypeOf<ProgressSortBy<'dropped'>>().toEqualTypeOf<'added' | 'title' | 'hidden'>();
   });
 });

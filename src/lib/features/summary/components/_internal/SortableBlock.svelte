@@ -4,10 +4,7 @@
   import WatchedFade from '#lib/components/media/WatchedFade.svelte';
   import SortControls from '#lib/components/menus/SortControls.svelte';
   import { applyEye } from '#lib/features/filters/applyEye.ts';
-  import {
-    type TargetCard,
-    useEyeJudge,
-  } from '#lib/features/filters/stores/useEyeJudge.ts';
+  import { type TargetCard, useEyeJudge } from '#lib/features/filters/stores/useEyeJudge.ts';
   import { useWatchedFilter } from '#lib/features/filters/stores/useWatchedFilter.ts';
   import WatchedFilterMenu from '#lib/features/filters/WatchedFilterMenu.svelte';
   import type { CardedEntry } from '#lib/features/paging/stores/usePagedItems.ts';
@@ -44,9 +41,7 @@
     applyEye({ status: sortedStatus, judge: $reading.judge }),
   );
 
-  const shownRows = $derived(
-    shownStatus.kind === 'ready' ? shownStatus.data : [],
-  );
+  const shownRows = $derived(shownStatus.kind === 'ready' ? shownStatus.data : []);
 
   const sortChoices = $derived(
     spec.sorts.map(({ by }) => ({ value: by, label: spec.labels[by]() })),
@@ -70,11 +65,7 @@
   <SectionState header={{ title, tools }} status={shownStatus} {emptyText}>
     <!-- Classic kept the header alone, with no empty text, when the filter hid every item. -->
     {#if shownRows.length > 0}
-      <PosterGrid
-        items={shownRows}
-        {...grid}
-        key={(row) => grid.key(row.item.entry)}
-      >
+      <PosterGrid items={shownRows} {...grid} key={(row) => grid.key(row.item.entry)}>
         {#snippet item({ item: { entry, card }, isFaded })}
           <WatchedFade {isFaded}>
             {@render cell(entry, card)}

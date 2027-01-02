@@ -20,25 +20,17 @@ import { schemaId } from './_internal/schemaId.ts';
 import { zodToHash } from './_internal/zodToHash.ts';
 import type { DefineQueryProps } from './models/DefineQueryProps.ts';
 
-function markerChecksum(
-  invalidations: ReadonlyArray<InvalidateActionOptions>,
-): string | null {
+function markerChecksum(invalidations: ReadonlyArray<InvalidateActionOptions>): string | null {
   if (invalidations.length === 0) return null;
 
   return checksum(invalidations.map(getMarker).join(':'));
 }
 
 function resolveInvalidations<TRequestParams extends ApiParams>(
-  invalidations: DefineQueryProps<
-    unknown,
-    ZodType,
-    TRequestParams
-  >['invalidations'],
+  invalidations: DefineQueryProps<unknown, ZodType, TRequestParams>['invalidations'],
   requestParams: TRequestParams,
 ): ReadonlyArray<InvalidateActionOptions> {
-  return typeof invalidations === 'function'
-    ? invalidations(requestParams)
-    : invalidations;
+  return typeof invalidations === 'function' ? invalidations(requestParams) : invalidations;
 }
 
 export function defineQuery<
@@ -46,25 +38,20 @@ export function defineQuery<
   TOutput extends ZodType,
   TError extends Error,
   TRequestParams extends ApiParams,
->(
-  {
-    request,
-    mapper,
-    schema,
-    invalidations,
-    ...params
-  }: DefineQueryProps<TInput, TOutput, TRequestParams>,
-) {
+>({
+  request,
+  mapper,
+  schema,
+  invalidations,
+  ...params
+}: DefineQueryProps<TInput, TOutput, TRequestParams>) {
   const hash = schemaId(monitor(zodToHash, `${params.key} hashing`)(schema));
   const mayAnswerEmpty = schema.isNullable();
 
   return (
     requestParams: TRequestParams = {} as TRequestParams,
   ): CreateQueryOptions<z.infer<TOutput>, TError> => {
-    const resolvedInvalidations = resolveInvalidations(
-      invalidations,
-      requestParams,
-    );
+    const resolvedInvalidations = resolveInvalidations(invalidations, requestParams);
     const queryKey = buildQueryKeys({
       key: params.key,
       dependencies: params.dependencies,
@@ -124,10 +111,7 @@ export function defineInfiniteQuery<
     QueryKey,
     number
   > => {
-    const resolvedInvalidations = resolveInvalidations(
-      invalidations,
-      requestParams,
-    );
+    const resolvedInvalidations = resolveInvalidations(invalidations, requestParams);
     const queryKey = buildQueryKeys({
       key: params.key,
       dependencies: params.dependencies,
@@ -146,29 +130,24 @@ export function defineInfiniteQuery<
           ...requestParams,
           page: pageParam,
           fetch: createMarkerFetch(marker, requestParams.fetch),
-        })
-          .then((response) => {
-            const isValid = isValidResponse(response, queryKey.at(0));
+        }).then((response) => {
+          const isValid = isValidResponse(response, queryKey.at(0));
 
-            if (!isValid) {
-              return {
-                entries: [],
-                page: EMPTY_PAGE_META,
-              } as z.infer<
-                TOutput
-              >;
-            }
+          if (!isValid) {
+            return {
+              entries: [],
+              page: EMPTY_PAGE_META,
+            } as z.infer<TOutput>;
+          }
 
-            return mapper(response, { ...requestParams, page: pageParam });
-          });
+          return mapper(response, { ...requestParams, page: pageParam });
+        });
       },
       initialPageParam: requestParams.page ?? 1,
       // Pages by the requested page, since a response may lack its page header.
       getNextPageParam: (lastPage, _allPages, lastPageParam) => {
         const { page, entries }: Paginatable<TEntry> = lastPage;
-        const hasMore = page.type === 'infinite'
-          ? entries.length > 0
-          : lastPageParam < page.total;
+        const hasMore = page.type === 'infinite' ? entries.length > 0 : lastPageParam < page.total;
         return hasMore ? lastPageParam + 1 : undefined;
       },
       ...buildCommonOptions(params, requestParams),

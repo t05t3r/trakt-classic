@@ -41,8 +41,7 @@ describe('component: DateDivider', () => {
     it('should be a level 2 heading holding one button', () => {
       renderDivider({ minutes: 148 });
 
-      expect(screen.getByRole('heading', { level: 2 }))
-        .toContainElement(divider());
+      expect(screen.getByRole('heading', { level: 2 })).toContainElement(divider());
       expect(screen.getAllByRole('button')).toHaveLength(1);
     });
 
@@ -124,17 +123,14 @@ describe('component: DateDivider', () => {
       expect(divider()).toHaveFocus();
     });
 
-    it.each([true, false])(
-      'should report an expanded state of %s',
-      (expanded) => {
-        renderDivider({ expanded });
+    it.each([true, false])('should report an expanded state of %s', (expanded) => {
+      renderDivider({ expanded });
 
-        expectExpanderIcon(
-          divider().querySelector('.tabler-icon-chevron-down'),
-          { control: divider(), isOpen: expanded },
-        );
-      },
-    );
+      expectExpanderIcon(divider().querySelector('.tabler-icon-chevron-down'), {
+        control: divider(),
+        isOpen: expanded,
+      });
+    });
 
     it('should name the element it controls', () => {
       renderDivider({ controls: 'day-cards' });

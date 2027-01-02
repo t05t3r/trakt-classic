@@ -37,13 +37,13 @@ const SECTION = { component: Last30DaysSection, name: 'Last 30 Days' };
 
 // Classic spaces its dashes by margin, so the text holds no space around them.
 function helpTextOf(region: HTMLElement) {
-  return region.querySelector('.help-text')?.textContent?.replace(/\s+/g, ' ')
-    .trim();
+  return region.querySelector('.help-text')?.textContent?.replace(/\s+/g, ' ').trim();
 }
 
 function boldOf(region: HTMLElement) {
-  return [...region.querySelectorAll('.help-text b')]
-    .map((figure) => figure.textContent?.replace(/\s+/g, ' ').trim());
+  return [...region.querySelectorAll('.help-text b')].map((figure) =>
+    figure.textContent?.replace(/\s+/g, ' ').trim(),
+  );
 }
 
 async function emptyRegion() {
@@ -78,13 +78,15 @@ describe('section: Last30DaysSection', () => {
   });
 
   it("should show the empty box when the window's plays add up to no minutes", async () => {
-    serveHistory([{
-      id: 3,
-      watched_at: '2025-01-31T20:00:00.000Z',
-      action: 'watch',
-      type: 'movie',
-      movie: { ...MovieHereticResponseMock, runtime: null },
-    }]);
+    serveHistory([
+      {
+        id: 3,
+        watched_at: '2025-01-31T20:00:00.000Z',
+        action: 'watch',
+        type: 'movie',
+        movie: { ...MovieHereticResponseMock, runtime: null },
+      },
+    ]);
 
     const region = await emptyRegion();
 
@@ -116,30 +118,33 @@ describe('section: Last30DaysSection', () => {
     });
 
     it('should follow a total with its plays when they outnumber it', async () => {
-      serveHistory([...ActivityHistoryResponseMock, {
-        ...EPISODE_PLAY,
-        id: 3,
-        watched_at: '2025-01-30T20:00:00.000Z',
-      }]);
+      serveHistory([
+        ...ActivityHistoryResponseMock,
+        {
+          ...EPISODE_PLAY,
+          id: 3,
+          watched_at: '2025-01-30T20:00:00.000Z',
+        },
+      ]);
 
       const region = await renderSection(SECTION);
       await within(region).findByRole('link', {
         name: 'Drama: 1 episode, 2 plays',
       });
 
-      expect(helpTextOf(region))
-        .toBe('3h 51m watched—1 episode (2 plays)—1 movie');
-      expect(region.querySelector('.help-plays')).toHaveTextContent(
-        '(2 plays)',
-      );
+      expect(helpTextOf(region)).toBe('3h 51m watched—1 episode (2 plays)—1 movie');
+      expect(region.querySelector('.help-plays')).toHaveTextContent('(2 plays)');
     });
 
     it("should bold each total's figure, and not its words or plays", async () => {
-      serveHistory([...ActivityHistoryResponseMock, {
-        ...EPISODE_PLAY,
-        id: 3,
-        watched_at: '2025-01-30T20:00:00.000Z',
-      }]);
+      serveHistory([
+        ...ActivityHistoryResponseMock,
+        {
+          ...EPISODE_PLAY,
+          id: 3,
+          watched_at: '2025-01-30T20:00:00.000Z',
+        },
+      ]);
 
       const region = await renderSection(SECTION);
       await within(region).findByRole('link', {
@@ -156,10 +161,7 @@ describe('section: Last30DaysSection', () => {
         name: '2h 51m, Friday — 31 January, 1 episode, 1 movie',
       });
 
-      expect(day).toHaveAttribute(
-        'href',
-        '/users/me/history?start_at=2025-01-31&days=1',
-      );
+      expect(day).toHaveAttribute('href', '/users/me/history?start_at=2025-01-31&days=1');
       const plot = assertDefined(day.closest('div'), 'no chart plot');
       expect(within(plot).getAllByRole('link')).toHaveLength(30);
     });

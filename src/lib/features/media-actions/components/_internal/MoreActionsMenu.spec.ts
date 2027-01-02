@@ -41,19 +41,16 @@ describe('component: MoreActionsMenu', () => {
     await waitFor(() => expect(menu).toHaveAttribute('data-align', 'end'));
   });
 
-  it.each(HISTORY_ITEM_URLS)(
-    "should open a $type's history at $url",
-    async ({ type, url }) => {
-      render(MoreActionsMenu, {
-        props: { target: { type, id: 12 }, hasHistory: true },
-      });
-      await openMore();
+  it.each(HISTORY_ITEM_URLS)("should open a $type's history at $url", async ({ type, url }) => {
+    render(MoreActionsMenu, {
+      props: { target: { type, id: 12 }, hasHistory: true },
+    });
+    await openMore();
 
-      await userEvent.click(screen.getByRole('menuitem'));
+    await userEvent.click(screen.getByRole('menuitem'));
 
-      expect(vi.mocked(goto)).toHaveBeenLastCalledWith(url);
-    },
-  );
+    expect(vi.mocked(goto)).toHaveBeenLastCalledWith(url);
+  });
 
   it('should read View history, then Drop show', async () => {
     render(MoreActionsMenu, {
@@ -146,9 +143,7 @@ describe('component: MoreActionsMenu', () => {
     });
     await openMore();
 
-    await userEvent.click(
-      screen.getByRole('menuitem', { name: 'Restore show' }),
-    );
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Restore show' }));
 
     expect(onRestore).toHaveBeenCalledOnce();
   });

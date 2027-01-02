@@ -7,9 +7,7 @@ export function useConfirm() {
   const isMounted = trackMounted();
 
   // Resolves false for a cancel or a refused request; only a second action reads 'alternate'.
-  const confirmAsync = (
-    params: ConfirmationParams,
-  ): Promise<boolean | 'alternate'> => {
+  const confirmAsync = (params: ConfirmationParams): Promise<boolean | 'alternate'> => {
     // The provider outlives the page, so a late question would open over the next one.
     if (!isMounted()) return Promise.resolve(false);
 
@@ -19,7 +17,7 @@ export function useConfirm() {
         onConfirm: () => resolve(true),
         onAlternate: () => resolve('alternate'),
         onCancel: () => resolve(false),
-      })
+      }),
     );
   };
 

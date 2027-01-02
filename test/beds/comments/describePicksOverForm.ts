@@ -22,17 +22,13 @@ type PicksOverFormParams = {
   render: () => Promise<{ waitForLateRequests: () => Promise<void> }>;
 };
 
-export function describePicksOverForm(
-  { picks, render }: PicksOverFormParams,
-): void {
+export function describePicksOverForm({ picks, render }: PicksOverFormParams): void {
   it.each(picks)(
     "should ask before $name takes a card's draft, and write nothing until then",
     async ({ choose, url }) => {
       await render();
       await draftComment(
-        await waitForEnabled(
-          await screen.findByRole('button', { name: 'Reply' }),
-        ),
+        await waitForEnabled(await screen.findByRole('button', { name: 'Reply' })),
       );
 
       await choose();
@@ -40,8 +36,7 @@ export function describePicksOverForm(
       await waitNegativeClaim();
 
       expect(goto).not.toHaveBeenCalled();
-      expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY))
-        .toBeFalsy();
+      expect(safeLocalStorage.getItem(COMMENT_LANGUAGE_STORAGE_KEY)).toBeFalsy();
       expect(screen.getByRole('form')).toBeVisible();
 
       await choose();
@@ -57,11 +52,7 @@ export function describePicksOverForm(
     async ({ choose, url }) => {
       const { waitForLateRequests } = await render();
       await waitFor(() => expect(commentBodies()).toHaveLength(1));
-      await draftComment(
-        await waitForEnabled(
-          screen.getByRole('button', { name: 'Add comment' }),
-        ),
-      );
+      await draftComment(await waitForEnabled(screen.getByRole('button', { name: 'Add comment' })));
       const form = screen.getByRole('form');
 
       await choose();

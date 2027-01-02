@@ -1,8 +1,5 @@
 type PressHold = {
-  press: (
-    control: HTMLElement | undefined,
-    action: () => Promise<unknown>,
-  ) => void;
+  press: (control: HTMLElement | undefined, action: () => Promise<unknown>) => void;
   take: (keep?: HTMLElement) => HTMLElement | undefined;
 };
 

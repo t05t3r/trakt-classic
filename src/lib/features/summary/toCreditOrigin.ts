@@ -9,9 +9,7 @@ type CreditOriginParams = {
 };
 
 // A person's page knows no cast groups, only Acting.
-export const toCreditOrigin = (
-  { origin, group }: CreditOriginParams,
-): CreditOrigin => ({
+export const toCreditOrigin = ({ origin, group }: CreditOriginParams): CreditOrigin => ({
   ...origin,
   department: group.kind === 'cast' ? ACTING : group.value,
 });

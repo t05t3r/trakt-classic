@@ -11,11 +11,10 @@
 
   // Keyed by its List at every caller, so the store made here serves the stats' whole life.
   // svelte-ignore state_referenced_locally
-  const { isLiked, isReadFailed, likeCount, isUpdating, like, unlike } =
-    useListLike({
-      id: counts.id,
-      likeCount: fromRune(() => counts.likeCount),
-    });
+  const { isLiked, isReadFailed, likeCount, isUpdating, like, unlike } = useListLike({
+    id: counts.id,
+    likeCount: fromRune(() => counts.likeCount),
+  });
 
   const toggle = () => void ($isLiked ? unlike() : like());
 </script>

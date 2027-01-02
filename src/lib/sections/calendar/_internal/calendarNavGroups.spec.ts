@@ -127,12 +127,10 @@ describe('util: calendarNavGroups', () => {
     ]);
   });
 
-  it.each(
-    [
-      ['fade', '?fade=watched'],
-      ['hide', '?hide=watched'],
-    ] as const,
-  )('should keep the eye at %s on every link', (_, search) => {
+  it.each([
+    ['fade', '?fade=watched'],
+    ['hide', '?hide=watched'],
+  ] as const)('should keep the eye at %s on every link', (_, search) => {
     const hrefs = hrefsOf({
       view: MY_SHOWS_AND_MOVIES,
       segment: '2026-07-14',
@@ -140,8 +138,7 @@ describe('util: calendarNavGroups', () => {
     }).flatMap(({ hrefs }) => hrefs);
 
     expect(hrefs).toHaveLength(15);
-    expect(hrefs.filter((href) => href.endsWith(`/2026-07-14${search}`)))
-      .toEqual(hrefs);
+    expect(hrefs.filter((href) => href.endsWith(`/2026-07-14${search}`))).toEqual(hrefs);
   });
 
   it("should keep the eye on today's week, the bare calendar's link included", () => {
@@ -154,27 +151,21 @@ describe('util: calendarNavGroups', () => {
     expect(hrefs).toHaveLength(15);
     expect(hrefs).toContain('/calendars?hide=watched');
     expect(hrefs).toContain('/calendars/dvd?hide=watched');
-    expect(hrefs.filter((href) => href.endsWith('?hide=watched')))
-      .toEqual(hrefs);
+    expect(hrefs.filter((href) => href.endsWith('?hide=watched'))).toEqual(hrefs);
   });
 
-  it.each(
-    [
-      [MY_SHOWS_AND_MOVIES, 'My', 'Shows & Movies'],
-      [{ target: 'my', tab: 'premieres' }, 'My', 'Premieres'],
-      [{ target: 'all', tab: 'premieres' }, 'All', 'Premieres'],
-    ] as const,
-  )('should select only the link of %j', (view, group, label) => {
+  it.each([
+    [MY_SHOWS_AND_MOVIES, 'My', 'Shows & Movies'],
+    [{ target: 'my', tab: 'premieres' }, 'My', 'Premieres'],
+    [{ target: 'all', tab: 'premieres' }, 'All', 'Premieres'],
+  ] as const)('should select only the link of %j', (view, group, label) => {
     const selected = calendarNavGroups({
       view,
       segment: undefined,
       url: urlAt('/calendars'),
-    })
-      .flatMap(({ label: groupLabel, items }) =>
-        items
-          .filter(({ selected }) => selected)
-          .map(({ label }) => `${groupLabel} · ${label}`)
-      );
+    }).flatMap(({ label: groupLabel, items }) =>
+      items.filter(({ selected }) => selected).map(({ label }) => `${groupLabel} · ${label}`),
+    );
 
     expect(selected).toEqual([`${group} · ${label}`]);
   });

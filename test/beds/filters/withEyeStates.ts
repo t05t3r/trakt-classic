@@ -5,7 +5,6 @@ import type { EyeUpdate } from '#lib/features/filters/stores/useWatchedFilter.ts
 export function withEyeStates(changes: EyeStates): EyeUpdate {
   return (current) =>
     Object.fromEntries(
-      Object.entries({ ...current, ...changes })
-        .filter(([, mode]) => mode !== undefined),
+      Object.entries({ ...current, ...changes }).filter(([, mode]) => mode !== undefined),
     );
 }

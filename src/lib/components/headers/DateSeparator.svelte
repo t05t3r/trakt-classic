@@ -14,10 +14,8 @@
 <style lang="scss">
   .trakt-date-separator {
     padding-block-end: var(--ni-9);
-    border-block-end: var(--border-thickness-xxs) solid
-      var(--color-border-subtle);
-    border-inline-end: var(--border-thickness-xxs) solid
-      var(--color-border-subtle);
+    border-block-end: var(--border-thickness-xxs) solid var(--color-border-subtle);
+    border-inline-end: var(--border-thickness-xxs) solid var(--color-border-subtle);
     background: var(--color-surface-day);
     color: var(--color-text-primary);
     font-size: var(--font-size-text);

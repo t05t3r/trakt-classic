@@ -8,13 +8,10 @@
   import Bracketed from './Bracketed.svelte';
   import type { TimeLeftStatProps } from './TimeLeftStatProps.ts';
 
-  const { completed, total, minutes, swap, hint }: TimeLeftStatProps =
-    $props();
+  const { completed, total, minutes, swap, hint }: TimeLeftStatProps = $props();
 
   const remaining = $derived(Math.max(total - completed, 0));
-  const episodes = $derived(
-    countText.of({ count: remaining, unit: 'watchProgressEpisodes' }),
-  );
+  const episodes = $derived(countText.of({ count: remaining, unit: 'watchProgressEpisodes' }));
 </script>
 
 {#snippet timeLeft()}

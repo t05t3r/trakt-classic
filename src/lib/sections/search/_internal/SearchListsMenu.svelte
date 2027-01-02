@@ -6,10 +6,8 @@
   import type { ApiListsType } from '#lib/requests/models/TitleListsType.ts';
   import { DEFAULT_LISTS_TYPE } from '#lib/utils/url/DEFAULT_LISTS_TYPE.ts';
 
-  const {
-    value,
-    onChange,
-  }: { value: ApiListsType; onChange: (type: ApiListsType) => void } = $props();
+  const { value, onChange }: { value: ApiListsType; onChange: (type: ApiListsType) => void } =
+    $props();
 
   const CHOICES = toChoices(['all', 'personal', 'official'], {
     ...TITLE_LISTS_TYPE_LABELS,

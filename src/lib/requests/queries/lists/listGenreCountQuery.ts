@@ -4,10 +4,7 @@ import { getGlobalFilterDependencies } from '#lib/requests/_internal/getGlobalFi
 import { getListItemsInvalidations } from '#lib/requests/_internal/getListItemsInvalidations.ts';
 import { getListDependencies } from '#lib/requests/_internal/getListDependencies.ts';
 import { LIST_TTL } from '#lib/requests/_internal/LIST_TTL.ts';
-import {
-  mapToTargetId,
-  TargetItemSchema,
-} from '#lib/requests/_internal/mapToTargetId.ts';
+import { mapToTargetId, TargetItemSchema } from '#lib/requests/_internal/mapToTargetId.ts';
 import { requestListItems } from '#lib/requests/_internal/requestListItems.ts';
 import { api, type ApiParams } from '#lib/requests/api.ts';
 import { MAX_PAGE_LIMIT } from '#lib/requests/MAX_PAGE_LIMIT.ts';
@@ -19,15 +16,20 @@ import { TargetIdSchema } from '#lib/requests/models/TargetId.ts';
 import { z } from 'zod';
 import type { ListItemsType } from './listItemsQuery.ts';
 
-type ListGenreCountParams =
-  & { list?: ListRef; type?: ListItemsType }
-  & Pick<PaginationParams, 'page'>
-  & ApiParams
-  & FilterParams;
+type ListGenreCountParams = { list?: ListRef; type?: ListItemsType } & Pick<
+  PaginationParams,
+  'page'
+> &
+  ApiParams &
+  FilterParams;
 
-const listGenreCountRequest = (
-  { fetch, list, type = 'all', page = 1, filter }: ListGenreCountParams,
-) => {
+const listGenreCountRequest = ({
+  fetch,
+  list,
+  type = 'all',
+  page = 1,
+  filter,
+}: ListGenreCountParams) => {
   const args = {
     params: { type, sort_by: 'rank', sort_how: 'asc' },
     query: { page, limit: MAX_PAGE_LIMIT, ...filter },
@@ -60,9 +62,7 @@ export const listGenreCountQuery = defineInfiniteQuery({
   ],
   request: listGenreCountRequest,
   mapper: (response, { page = 1 }) => {
-    const entries = z.array(TargetItemSchema).parse(response.body).map(
-      mapToTargetId,
-    );
+    const entries = z.array(TargetItemSchema).parse(response.body).map(mapToTargetId);
 
     // Under a genre filter both page headers count the whole List or watchlist, so paging ends at an empty page.
     return { entries, page: { type: 'infinite' as const, current: page } };

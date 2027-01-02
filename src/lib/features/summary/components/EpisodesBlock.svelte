@@ -38,8 +38,7 @@
 
   const { show, status, count }: EpisodesBlockProps = $props();
 
-  const toCard = (episode: EpisodeEntry) =>
-    toMediaCard({ type: 'episode', show, episode });
+  const toCard = (episode: EpisodeEntry) => toMediaCard({ type: 'episode', show, episode });
 </script>
 
 {#snippet title()}

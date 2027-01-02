@@ -8,12 +8,10 @@ import { time } from '#lib/utils/timing/time.ts';
 type CommentItemParams = { id: number } & ApiParams;
 
 const commentItemRequest = ({ fetch, id }: CommentItemParams) =>
-  api({ fetch })
-    .comments
-    .item({
-      params: { id: `${id}` },
-      query: { extended: 'images' },
-    });
+  api({ fetch }).comments.item({
+    params: { id: `${id}` },
+    query: { extended: 'images' },
+  });
 
 export const commentItemQuery = defineQuery({
   key: 'commentItem',

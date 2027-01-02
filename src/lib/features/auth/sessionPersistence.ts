@@ -21,10 +21,7 @@ function end(event: SessionEvent): void {
   event.locals.auth = null;
 }
 
-async function rotate(
-  event: SessionEvent,
-  session: Session,
-): Promise<RefreshResult> {
+async function rotate(event: SessionEvent, session: Session): Promise<RefreshResult> {
   const result = await event.locals.sessionRotator.rotate(session);
   if (result.kind === 'success') begin(event, result.session);
   if (result.kind === 'invalid-grant') end(event);

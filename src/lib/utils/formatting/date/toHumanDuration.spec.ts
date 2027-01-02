@@ -91,14 +91,10 @@ describe('toHumanDuration', () => {
   });
 
   it('should use a custom separator', () => {
-    expect(toHumanDuration({ minutes: 1530, separator: ', ' })).toBe(
-      '1d, 1h, 30m',
-    );
+    expect(toHumanDuration({ minutes: 1530, separator: ', ' })).toBe('1d, 1h, 30m');
   });
 
   it('should use a custom unit display units', () => {
-    expect(toHumanDuration({ minutes: 1530, unitDisplay: 'long' })).toBe(
-      '1 day 1 hour 30 minutes',
-    );
+    expect(toHumanDuration({ minutes: 1530, unitDisplay: 'long' })).toBe('1 day 1 hour 30 minutes');
   });
 });

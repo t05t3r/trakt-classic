@@ -21,10 +21,7 @@ describe('FetchError', () => {
   });
 
   it('should expose the status of a single failed response', () => {
-    const error = new FetchError(
-      { status: 404 },
-      'Failed to fetch data: not found',
-    );
+    const error = new FetchError({ status: 404 }, 'Failed to fetch data: not found');
 
     expect(error.detail).toStrictEqual({ status: 404 });
   });

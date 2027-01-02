@@ -53,7 +53,7 @@ describe('store: useHideCommentSpoilers', () => {
       combineLatest({
         hideCommentSpoilers: useHideCommentSpoilers(),
         settingsFailed: useUser().user.pipe(map(($user) => $user.isError)),
-      })
+      }),
     );
 
     expect(read).toEqual({ hideCommentSpoilers: false, settingsFailed: true });

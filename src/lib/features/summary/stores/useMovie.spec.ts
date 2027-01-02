@@ -59,15 +59,12 @@ function serveReleases(answer: () => Response) {
 }
 
 function renderMovie() {
-  return renderStore(() =>
-    useMovie(valueObservable(MovieHereticMappedMock.slug))
-  );
+  return renderStore(() => useMovie(valueObservable(MovieHereticMappedMock.slug)));
 }
 
 function renderCommentsStatus() {
   return renderStore(() => ({
-    status: useMovie(valueObservable(MovieHereticMappedMock.slug))
-      .commentsStatus,
+    status: useMovie(valueObservable(MovieHereticMappedMock.slug)).commentsStatus,
   }));
 }
 
@@ -75,8 +72,7 @@ describe('store: useMovie', () => {
   describe('movie: Heretic (2024)', () => {
     it('should contain summary', async () => {
       const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).movie,
+        factory: () => useMovie(valueObservable(MovieHereticMappedMock.slug)).movie,
       });
 
       expect(result).to.deep.equal(MovieHereticMappedMock);
@@ -84,8 +80,7 @@ describe('store: useMovie', () => {
 
     it('should return studios', async () => {
       const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).studios,
+        factory: () => useMovie(valueObservable(MovieHereticMappedMock.slug)).studios,
         waitFor: (result) => result.length !== 0,
       });
 
@@ -94,8 +89,7 @@ describe('store: useMovie', () => {
 
     it('should return its stats', async () => {
       const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).stats,
+        factory: () => useMovie(valueObservable(MovieHereticMappedMock.slug)).stats,
       });
 
       expect(result).to.deep.equal(MovieHereticStatsMappedMock);
@@ -108,8 +102,7 @@ describe('store: useMovie', () => {
       });
 
       const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).stats,
+        factory: () => useMovie(valueObservable(MovieHereticMappedMock.slug)).stats,
         waitFor: () => true,
       });
 
@@ -118,8 +111,7 @@ describe('store: useMovie', () => {
 
     it('should return its ratings', async () => {
       const result = await runQuery({
-        factory: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).ratings,
+        factory: () => useMovie(valueObservable(MovieHereticMappedMock.slug)).ratings,
       });
 
       expect(result).to.deep.equal(MovieHereticRatingsMappedMock);
@@ -128,9 +120,7 @@ describe('store: useMovie', () => {
     it('should read its earliest release date from its releases', async () => {
       const { earliestReleaseDate } = await renderMovie();
 
-      expect(await readKnown(earliestReleaseDate)).toEqual(
-        MovieHereticReleasesMappedMock,
-      );
+      expect(await readKnown(earliestReleaseDate)).toEqual(MovieHereticReleasesMappedMock);
     });
 
     it('should read the earliest release date as not known while the releases load', async () => {
@@ -154,16 +144,18 @@ describe('store: useMovie', () => {
       serveReleases(notFound);
       const { earliestReleaseDate } = await renderMovie();
 
-      expect(await readKnown(earliestReleaseDate))
-        .toEqual(MovieHereticMappedMock.effectiveReleaseDate);
+      expect(await readKnown(earliestReleaseDate)).toEqual(
+        MovieHereticMappedMock.effectiveReleaseDate,
+      );
     });
 
     it('should fall back to the release date when it has no releases', async () => {
       serveReleases(() => HttpResponse.json([]));
       const { earliestReleaseDate } = await renderMovie();
 
-      expect(await readKnown(earliestReleaseDate))
-        .toEqual(MovieHereticMappedMock.effectiveReleaseDate);
+      expect(await readKnown(earliestReleaseDate)).toEqual(
+        MovieHereticMappedMock.effectiveReleaseDate,
+      );
     });
 
     it('should read the comments as error when the stats fail, then ready once a retry lands', async () => {
@@ -198,9 +190,7 @@ describe('store: useMovie', () => {
   });
 
   describe('related', () => {
-    function renderRelatedStatus(
-      slug$ = valueObservable(MovieHereticMappedMock.slug),
-    ) {
+    function renderRelatedStatus(slug$ = valueObservable(MovieHereticMappedMock.slug)) {
       return renderStore(() => ({ status: useMovie(slug$).relatedStatus }));
     }
 
@@ -226,9 +216,8 @@ describe('store: useMovie', () => {
 
     it("should read the new title's related movies once the slug changes", async () => {
       server.use(
-        http.get(
-          `${MATRIX_SUMMARY_URL}/related`,
-          () => HttpResponse.json([MovieHereticResponseMock]),
+        http.get(`${MATRIX_SUMMARY_URL}/related`, () =>
+          HttpResponse.json([MovieHereticResponseMock]),
         ),
       );
       const slug$ = new BehaviorSubject(MovieHereticMappedMock.slug);
@@ -239,22 +228,18 @@ describe('store: useMovie', () => {
       slug$.next(MovieMatrixMappedMock.slug);
       const ready = await nextOf(status, 'ready');
 
-      expect(ready.data).toEqual([
-        { type: 'movie', movie: MovieHereticMappedMock },
-      ]);
+      expect(ready.data).toEqual([{ type: 'movie', movie: MovieHereticMappedMock }]);
       expect(kinds).toEqual(['loading', 'ready', 'loading', 'ready']);
     });
   });
 
   describe('collection', () => {
-    const readCollection = () =>
-      useMovie(valueObservable(MovieHereticMappedMock.slug)).collection;
+    const readCollection = () => useMovie(valueObservable(MovieHereticMappedMock.slug)).collection;
 
     it('should read the official list whose slug ends in -collection', async () => {
       serveHereticCollection();
 
-      expect(await readSettled(readCollection))
-        .toEqual(OfficialListSummaryMappedMock);
+      expect(await readSettled(readCollection)).toEqual(OfficialListSummaryMappedMock);
     });
 
     it('should skip The Criterion Collection for the collection after it', async () => {
@@ -263,8 +248,7 @@ describe('store: useMovie', () => {
         body: [CRITERION, ...HereticCollectionListsResponseMock],
       });
 
-      expect(await readSettled(readCollection))
-        .toEqual(OfficialListSummaryMappedMock);
+      expect(await readSettled(readCollection)).toEqual(OfficialListSummaryMappedMock);
     });
 
     it('should read no collection when The Criterion Collection is the only one', async () => {
@@ -287,8 +271,7 @@ describe('store: useMovie', () => {
   describe('lists', () => {
     function renderListsStatus() {
       return renderStore(() => ({
-        status: useMovie(valueObservable(MovieHereticMappedMock.slug))
-          .listsStatus,
+        status: useMovie(valueObservable(MovieHereticMappedMock.slug)).listsStatus,
       }));
     }
 
@@ -305,8 +288,7 @@ describe('store: useMovie', () => {
         url: HERETIC_ALL_LISTS_URL,
         body: HereticListsResponseMock,
         itemCount: 169,
-        useCount: () =>
-          useMovie(valueObservable(MovieHereticMappedMock.slug)).listsCount,
+        useCount: () => useMovie(valueObservable(MovieHereticMappedMock.slug)).listsCount,
       });
     });
   });

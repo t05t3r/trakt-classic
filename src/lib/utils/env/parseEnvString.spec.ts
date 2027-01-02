@@ -3,19 +3,15 @@ import { parseEnvString } from './parseEnvString.ts';
 
 describe('util: parseEnvString', () => {
   it('should fall back to the default when the value is undefined', () => {
-    expect(
-      parseEnvString({ value: undefined, fallback: '.cache/images' }),
-    ).toBe('.cache/images');
+    expect(parseEnvString({ value: undefined, fallback: '.cache/images' })).toBe('.cache/images');
   });
 
   it('should fall back to the default when the value is an empty string', () => {
-    expect(parseEnvString({ value: '', fallback: '.cache/images' }))
-      .toBe('.cache/images');
+    expect(parseEnvString({ value: '', fallback: '.cache/images' })).toBe('.cache/images');
   });
 
   it('should fall back to the default when the value is whitespace only', () => {
-    expect(parseEnvString({ value: '   ', fallback: '.cache/images' }))
-      .toBe('.cache/images');
+    expect(parseEnvString({ value: '   ', fallback: '.cache/images' })).toBe('.cache/images');
   });
 
   it('should keep an explicit non-empty value', () => {

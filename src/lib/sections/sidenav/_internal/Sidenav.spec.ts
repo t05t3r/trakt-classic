@@ -51,16 +51,11 @@ const isAnchor = (node: Node) =>
   node.nodeType === Node.COMMENT_NODE ||
   (node.nodeType === Node.TEXT_NODE && node.textContent === '');
 
-const pastAnchors = (
-  node: Node | null,
-  step: (node: Node) => Node | null,
-): Node | null => node && isAnchor(node) ? pastAnchors(step(node), step) : node;
+const pastAnchors = (node: Node | null, step: (node: Node) => Node | null): Node | null =>
+  node && isAnchor(node) ? pastAnchors(step(node), step) : node;
 
 const stepOf = (container: HTMLElement, rel: 'prev' | 'next') =>
-  assertDefined(
-    container.querySelector(`.sidenav-page-step[data-rel='${rel}']`),
-    `No ${rel} step`,
-  );
+  assertDefined(container.querySelector(`.sidenav-page-step[data-rel='${rel}']`), `No ${rel} step`);
 
 describe('component: Sidenav', () => {
   it('should link each caret under its label, as the previous and next page', () => {
@@ -74,44 +69,41 @@ describe('component: Sidenav', () => {
     expect(next).toHaveAttribute('rel', 'next');
   });
 
-  it.each([PREV.label, NEXT.label])(
-    'should hint the %s caret with its label',
-    async (label) => {
-      stubClientRects();
-      renderSidenav({ prev: PREV, next: NEXT });
-      const caret = screen.getByRole('link', { name: label });
+  it.each([PREV.label, NEXT.label])('should hint the %s caret with its label', async (label) => {
+    stubClientRects();
+    renderSidenav({ prev: PREV, next: NEXT });
+    const caret = screen.getByRole('link', { name: label });
 
-      await userEvent.hover(caret);
+    await userEvent.hover(caret);
 
-      await waitFor(() => expect(caret).toHaveAccessibleDescription(label));
-    },
-  );
+    await waitFor(() => expect(caret).toHaveAccessibleDescription(label));
+  });
 
   it('should place the carets beside the title, not in it', () => {
     renderSidenav({ prev: PREV, next: NEXT });
 
     const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading).not.toContainElement(
-      screen.getByRole('link', { name: 'Previous page' }),
-    );
-    expect(heading).not.toContainElement(
-      screen.getByRole('link', { name: 'Next page' }),
-    );
-    expect(follows(heading, screen.getByRole('link', { name: 'Next page' })))
-      .toBe(true);
+    expect(heading).not.toContainElement(screen.getByRole('link', { name: 'Previous page' }));
+    expect(heading).not.toContainElement(screen.getByRole('link', { name: 'Next page' }));
+    expect(follows(heading, screen.getByRole('link', { name: 'Next page' }))).toBe(true);
   });
 
-  it.each([['a previous link', PREV], ['no link', FIRST_PAGE_PREV]] as const)(
+  it.each([
+    ['a previous link', PREV],
+    ['no link', FIRST_PAGE_PREV],
+  ] as const)(
     'should put no text between either caret and the title, so no space shifts the title or widens a gap, for %s',
     (_, prev) => {
       const { container } = renderSidenav({ prev, next: NEXT });
 
       const heading = screen.getByRole('heading', { level: 1 });
 
-      expect(pastAnchors(heading.previousSibling, (n) => n.previousSibling))
-        .toBe(stepOf(container, 'prev'));
-      expect(pastAnchors(heading.nextSibling, (n) => n.nextSibling))
-        .toBe(stepOf(container, 'next'));
+      expect(pastAnchors(heading.previousSibling, (n) => n.previousSibling)).toBe(
+        stepOf(container, 'prev'),
+      );
+      expect(pastAnchors(heading.nextSibling, (n) => n.nextSibling)).toBe(
+        stepOf(container, 'next'),
+      );
     },
   );
 
@@ -120,10 +112,8 @@ describe('component: Sidenav', () => {
 
     const heading = screen.getByRole('heading', { level: 1 });
 
-    expect(pastAnchors(heading.previousSibling, (n) => n.previousSibling))
-      .toBeNull();
-    expect(pastAnchors(heading.nextSibling, (n) => n.nextSibling))
-      .toBe(stepOf(container, 'next'));
+    expect(pastAnchors(heading.previousSibling, (n) => n.previousSibling)).toBeNull();
+    expect(pastAnchors(heading.nextSibling, (n) => n.nextSibling)).toBe(stepOf(container, 'next'));
   });
 
   it('should mark the carets as directional and hide them from assistive technology', () => {
@@ -156,8 +146,7 @@ describe('component: Sidenav', () => {
   it("should hold the previous caret's place, empty and hidden, on page 1 of a paged list", () => {
     renderSidenav({ prev: FIRST_PAGE_PREV, next: NEXT });
 
-    const place = screen.getByRole('heading', { level: 1 })
-      .previousElementSibling;
+    const place = screen.getByRole('heading', { level: 1 }).previousElementSibling;
     expect(place).toHaveClass('sidenav-page-step');
     expect(place).toHaveAttribute('data-rel', 'prev');
     expect(place).toHaveAttribute('aria-hidden', 'true');
@@ -167,25 +156,21 @@ describe('component: Sidenav', () => {
   it('should hold no place for the previous caret on a page with no carets', () => {
     const { container } = renderSidenav();
 
-    expect(
-      screen.getByRole('heading', { level: 1 }).previousElementSibling,
-    ).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).previousElementSibling).toBeNull();
     expect(container.querySelector('.sidenav-page-step')).toBeNull();
   });
 
   it('should name the title heading by its text alone', () => {
     renderSidenav({ prev: PREV, next: NEXT, eye, controls, loading: true });
 
-    expect(screen.getByRole('heading', { level: 1 }))
-      .toHaveAccessibleName('Shows');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName('Shows');
   });
 
   it('should render the eye beside the title, not in it', () => {
     renderSidenav({ eye });
 
     const filters = screen.getByRole('button', { name: 'Fade or hide' });
-    expect(screen.getByRole('heading', { level: 1 }))
-      .not.toContainElement(filters);
+    expect(screen.getByRole('heading', { level: 1 })).not.toContainElement(filters);
   });
 
   it('should render the controls after the title and before the eye, not in the title', () => {
@@ -203,8 +188,7 @@ describe('component: Sidenav', () => {
     renderSidenav({ controls });
 
     const period = screen.getByRole('button', { name: 'Period' });
-    expect(screen.getByRole('heading', { level: 1 }))
-      .not.toContainElement(period);
+    expect(screen.getByRole('heading', { level: 1 })).not.toContainElement(period);
     expect(screen.queryByRole('button', { name: 'Fade or hide' })).toBeNull();
   });
 
@@ -245,27 +229,24 @@ describe('component: Sidenav', () => {
 
     const heading = screen.getByRole('heading', { level: 2 });
     expect(heading).toHaveAccessibleName('11,629 people watching');
-    expect(heading).not.toContainElement(
-      screen.getByRole('button', { name: 'Toggle sidebar' }),
-    );
+    expect(heading).not.toContainElement(screen.getByRole('button', { name: 'Toggle sidebar' }));
   });
 
   it('should hand the tab its state', () => {
     renderSidenav({ collapse: { expanded: false, onToggle: NOOP_FN } });
 
-    expect(screen.getByRole('button', { name: 'Toggle sidebar' }))
-      .toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Toggle sidebar' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 
   it('should render the nav after the description', () => {
     renderSidenav({ nav });
 
-    expect(
-      follows(
-        screen.getByRole('heading', { level: 2 }),
-        screen.getByRole('navigation'),
-      ),
-    ).toBe(true);
+    expect(follows(screen.getByRole('heading', { level: 2 }), screen.getByRole('navigation'))).toBe(
+      true,
+    );
   });
 
   it('should not mark itself collapsed while expanded', () => {
@@ -273,8 +254,7 @@ describe('component: Sidenav', () => {
       collapse: { expanded: true, onToggle: NOOP_FN },
     });
 
-    expect(container.querySelector('.trakt-sidenav'))
-      .not.toHaveClass('is-collapsed');
+    expect(container.querySelector('.trakt-sidenav')).not.toHaveClass('is-collapsed');
   });
 
   it('should mark itself collapsed while not expanded', () => {
@@ -282,13 +262,11 @@ describe('component: Sidenav', () => {
       collapse: { expanded: false, onToggle: NOOP_FN },
     });
 
-    expect(container.querySelector('.trakt-sidenav'))
-      .toHaveClass('is-collapsed');
+    expect(container.querySelector('.trakt-sidenav')).toHaveClass('is-collapsed');
   });
 
   describe('with a title menu', () => {
-    const menuTrigger = () =>
-      screen.getByRole('button', { name: 'Type: People' });
+    const menuTrigger = () => screen.getByRole('button', { name: 'Type: People' });
 
     it('should put the title, named by its text alone, above the line that holds the menu', () => {
       const { container } = renderSidenav({
@@ -315,9 +293,11 @@ describe('component: Sidenav', () => {
         screen.getByRole('button', { name: 'Period' }),
         screen.getByRole('button', { name: 'Fade or hide' }),
       ];
-      inOrder.slice(1).forEach((control, index) =>
-        expect(follows(assertDefined(inOrder.at(index)), control)).toBe(true)
-      );
+      inOrder
+        .slice(1)
+        .forEach((control, index) =>
+          expect(follows(assertDefined(inOrder.at(index)), control)).toBe(true),
+        );
     });
 
     it('should show the spinner after the menu, while loading with no next caret', () => {
@@ -334,10 +314,10 @@ describe('component: Sidenav', () => {
         collapse: { expanded: false, onToggle: NOOP_FN },
       });
 
-      expect(container.querySelector('.trakt-sidenav.is-collapsed'))
-        .toContainElement(menuTrigger());
-      expect(screen.getByRole('heading', { level: 1 }))
-        .not.toContainElement(menuTrigger());
+      expect(container.querySelector('.trakt-sidenav.is-collapsed')).toContainElement(
+        menuTrigger(),
+      );
+      expect(screen.getByRole('heading', { level: 1 })).not.toContainElement(menuTrigger());
     });
   });
 

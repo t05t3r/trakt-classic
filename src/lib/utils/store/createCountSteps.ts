@@ -1,10 +1,4 @@
-import {
-  BehaviorSubject,
-  combineLatest,
-  distinctUntilChanged,
-  map,
-  type Observable,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, distinctUntilChanged, map, type Observable } from 'rxjs';
 
 // `from` is the count a read gave at a press, `to` the count shown after it.
 type HeldStep = { from: number; to: number };
@@ -23,10 +17,13 @@ export function createCountSteps<K extends string | number>() {
   function step(changes: ReadonlyArray<CountStep<K>>): () => void {
     const replaced = steps.value;
     const stepped = new Map(
-      changes.map(({ key, read, by }) => [key, {
-        from: read,
-        to: Math.max(0, toShown(read, replaced.get(key)) + by),
-      }]),
+      changes.map(({ key, read, by }) => [
+        key,
+        {
+          from: read,
+          to: Math.max(0, toShown(read, replaced.get(key)) + by),
+        },
+      ]),
     );
     steps.next(new Map([...replaced, ...stepped]));
 

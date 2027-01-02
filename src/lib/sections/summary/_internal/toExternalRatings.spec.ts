@@ -124,8 +124,7 @@ describe('toExternalRatings', () => {
 
   it('should leave out a TMDB rating nobody has voted on', () => {
     const keysAt = (votes: number | Nil) =>
-      toExternalRatings({ tmdb: { rating: 0, votes, url: TMDB_URL } })
-        .map(({ key }) => key);
+      toExternalRatings({ tmdb: { rating: 0, votes, url: TMDB_URL } }).map(({ key }) => key);
 
     expect(keysAt(0)).toEqual([]);
     expect(keysAt(null)).toEqual([]);
@@ -135,27 +134,16 @@ describe('toExternalRatings', () => {
 
   it('should give both Rotten Tomatoes scores the fresh logo from 60% and the rotten one under it, 0% included', () => {
     const logosAt = (score: number) =>
-      toExternalRatings({ rotten: { critic: score, audience: score } })
-        .map(({ logo }) => logo);
+      toExternalRatings({ rotten: { critic: score, audience: score } }).map(({ logo }) => logo);
     const rtLogo = (url: string) => ({ url, width: 80, height: 80 });
 
-    expect(logosAt(0.6)).toEqual([
-      rtLogo(rtCriticFreshLogo),
-      rtLogo(rtAudienceFreshLogo),
-    ]);
-    expect(logosAt(0.59)).toEqual([
-      rtLogo(rtCriticRottenLogo),
-      rtLogo(rtAudienceRottenLogo),
-    ]);
-    expect(logosAt(0)).toEqual([
-      rtLogo(rtCriticRottenLogo),
-      rtLogo(rtAudienceRottenLogo),
-    ]);
+    expect(logosAt(0.6)).toEqual([rtLogo(rtCriticFreshLogo), rtLogo(rtAudienceFreshLogo)]);
+    expect(logosAt(0.59)).toEqual([rtLogo(rtCriticRottenLogo), rtLogo(rtAudienceRottenLogo)]);
+    expect(logosAt(0)).toEqual([rtLogo(rtCriticRottenLogo), rtLogo(rtAudienceRottenLogo)]);
   });
 
   it('should band a metascore high from 75, medium from 40 and low under 40', () => {
-    const bandAt = (rating: number) =>
-      toExternalRatings({ metascore: { rating } }).at(0)?.band;
+    const bandAt = (rating: number) => toExternalRatings({ metascore: { rating } }).at(0)?.band;
 
     expect(bandAt(75)).toBe('high');
     expect(bandAt(74)).toBe('medium');
@@ -164,8 +152,7 @@ describe('toExternalRatings', () => {
   });
 
   it("should give the metacritic logo its band's ring", () => {
-    const logoAt = (rating: number) =>
-      toExternalRatings({ metascore: { rating } }).at(0)?.logo;
+    const logoAt = (rating: number) => toExternalRatings({ metascore: { rating } }).at(0)?.logo;
 
     const metacriticLogo = (url: string) => ({ url, width: 40, height: 40 });
 

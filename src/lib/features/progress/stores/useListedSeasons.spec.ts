@@ -45,24 +45,20 @@ type ListedSeasonsHidden = Parameters<typeof useListedSeasons>[1]['hidden'];
 type HeldSeasons = ObservedValueOf<ListedSeasonsHidden['unhiding']>;
 
 // The box's hidden seasons, stubbed, none of them held by an unhide.
-const hiddenOf = (
-  hiddenSeasons: ReadonlyArray<SeasonRef> = [],
-): ListedSeasonsHidden => ({
+const hiddenOf = (hiddenSeasons: ReadonlyArray<SeasonRef> = []): ListedSeasonsHidden => ({
   hiddenSeasons: valueObservable(hiddenSeasons),
   unhiding: valueObservable<HeldSeasons>([]),
 });
 
-const silo = (
-  {
-    showsHidden$ = valueObservable(false),
-    hidden = hiddenOf(),
-    enabled = valueObservable(true),
-  }: {
-    showsHidden$?: Observable<boolean>;
-    hidden?: ListedSeasonsHidden;
-    enabled?: Observable<boolean>;
-  } = {},
-) =>
+const silo = ({
+  showsHidden$ = valueObservable(false),
+  hidden = hiddenOf(),
+  enabled = valueObservable(true),
+}: {
+  showsHidden$?: Observable<boolean>;
+  hidden?: ListedSeasonsHidden;
+  enabled?: Observable<boolean>;
+} = {}) =>
   useListedSeasons(valueObservable(ShowSiloMappedMock), {
     showsHidden$,
     hidden,
@@ -73,18 +69,13 @@ const readSiloSettled = () => readSettled(() => silo().seasons);
 
 type ListedStatus = SectionStatus<ReadonlyArray<ListedSeason>> | undefined;
 
-const listedOf = (status: ListedStatus) =>
-  status?.kind === 'ready' ? status.data : [];
+const listedOf = (status: ListedStatus) => (status?.kind === 'ready' ? status.data : []);
 
-const numbersOf = (status: ListedStatus) =>
-  listedOf(status).map(({ progress }) => progress.number);
+const numbersOf = (status: ListedStatus) => listedOf(status).map(({ progress }) => progress.number);
 
-const hiddenFlagsOf = (status: ListedStatus) =>
-  listedOf(status).map(({ isHidden }) => isHidden);
+const hiddenFlagsOf = (status: ListedStatus) => listedOf(status).map(({ isHidden }) => isHidden);
 
-const SEASON_TWO_RESPONSE = assertDefined(
-  ShowSiloProgressResponseMock.seasons.at(1),
-);
+const SEASON_TWO_RESPONSE = assertDefined(ShowSiloProgressResponseMock.seasons.at(1));
 
 // Silo with its third season aired too.
 const THREE_SEASONS = [
@@ -99,26 +90,25 @@ type SiloSeasonsServe = {
 };
 
 // A read with `hidden=true` lists `seasons`; any other leaves out, and lists as hidden, the ones `hidden` names.
-function serveSiloSeasons(
-  {
-    base = { ...ShowSiloProgressResponseMock, hidden_seasons: [] },
-    seasons,
-    hidden = [],
-  }: SiloSeasonsServe,
-) {
+function serveSiloSeasons({
+  base = { ...ShowSiloProgressResponseMock, hidden_seasons: [] },
+  seasons,
+  hidden = [],
+}: SiloSeasonsServe) {
   server.use(
     http.get(SILO_PROGRESS_URL, ({ request }) => {
-      const isEvery = new URL(request.url).searchParams.get('hidden') ===
-        'true';
+      const isEvery = new URL(request.url).searchParams.get('hidden') === 'true';
 
       return HttpResponse.json(
-        isEvery ? { ...base, seasons } : {
-          ...base,
-          seasons: seasons.filter(({ number }) => !hidden.includes(number)),
-          hidden_seasons: ShowSiloSeasonsResponseMock.filter(({ number }) =>
-            hidden.includes(number)
-          ),
-        },
+        isEvery
+          ? { ...base, seasons }
+          : {
+              ...base,
+              seasons: seasons.filter(({ number }) => !hidden.includes(number)),
+              hidden_seasons: ShowSiloSeasonsResponseMock.filter(({ number }) =>
+                hidden.includes(number),
+              ),
+            },
       );
     }),
   );
@@ -218,9 +208,8 @@ describe('store: useListedSeasons', () => {
   it('should give no Target to a season the seasons do not list', async () => {
     server.use(
       http.get(SILO_SEASONS_URL, () =>
-        HttpResponse.json(
-          ShowSiloSeasonsResponseMock.filter(({ number }) => number === 1),
-        )),
+        HttpResponse.json(ShowSiloSeasonsResponseMock.filter(({ number }) => number === 1)),
+      ),
     );
 
     const status = await readSiloSettled();
@@ -260,42 +249,44 @@ describe('store: useListedSeasons', () => {
     failed.retry();
     const ready = await nextOf(seasons, 'ready');
 
-    expect(ready.data.map(({ progress }) => progress)).toEqual([
-      SEASON_ONE,
-      SEASON_TWO,
-    ]);
+    expect(ready.data.map(({ progress }) => progress)).toEqual([SEASON_ONE, SEASON_TWO]);
   });
 
   it('should send no request before a subscription', async () => {
-    const requests = await captureRequests(async () => {
-      const { waitForLateRequests } = await renderStore(() => {
-        silo();
+    const requests = await captureRequests(
+      async () => {
+        const { waitForLateRequests } = await renderStore(() => {
+          silo();
 
-        return { waitForLateRequests: useWaitForLateRequests() };
-      });
-      await waitForLateRequests();
-    }, { pathIncludes: '/shows/silo' });
+          return { waitForLateRequests: useWaitForLateRequests() };
+        });
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/shows/silo' },
+    );
 
     expect(requests).toEqual([]);
   });
 
   it('should start no read on an invalidation while it is not enabled', async () => {
     const enabled = new BehaviorSubject(true);
-    const { seasons, hiddenRead, invalidate, waitForLateRequests } =
-      await renderStore(() => ({
-        ...silo({ showsHidden$: valueObservable(true), enabled }),
-        waitForLateRequests: useWaitForLateRequests(),
-        ...useInvalidator(),
-      }));
+    const { seasons, hiddenRead, invalidate, waitForLateRequests } = await renderStore(() => ({
+      ...silo({ showsHidden$: valueObservable(true), enabled }),
+      waitForLateRequests: useWaitForLateRequests(),
+      ...useInvalidator(),
+    }));
     collectDistinctStates(seasons);
     collectDistinctStates(hiddenRead);
     await waitForLateRequests();
     enabled.next(false);
 
-    const requests = await captureRequests(async () => {
-      await invalidate(InvalidateAction.MarkAsWatched('episode'));
-      await waitForLateRequests();
-    }, { pathIncludes: '/shows/silo' });
+    const requests = await captureRequests(
+      async () => {
+        await invalidate(InvalidateAction.MarkAsWatched('episode'));
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/shows/silo' },
+    );
 
     expect(requests).toEqual([]);
   });
@@ -303,8 +294,8 @@ describe('store: useListedSeasons', () => {
   it('should leave a hidden season out while the hidden seasons are not shown', async () => {
     serveSiloSeasons({ seasons: THREE_SEASONS });
 
-    const status = await readSettled(() =>
-      silo({ hidden: hiddenOf([SILO_HIDDEN_SEASON]) }).seasons
+    const status = await readSettled(
+      () => silo({ hidden: hiddenOf([SILO_HIDDEN_SEASON]) }).seasons,
     );
 
     expect(numbersOf(status)).toEqual([1, 3]);
@@ -313,11 +304,12 @@ describe('store: useListedSeasons', () => {
   it('should add the hidden seasons in their place, marked, while they are shown', async () => {
     serveSiloSeasons({ seasons: THREE_SEASONS, hidden: [2] });
 
-    const status = await readSettled(() =>
-      silo({
-        showsHidden$: valueObservable(true),
-        hidden: hiddenOf([SILO_HIDDEN_SEASON]),
-      }).seasons
+    const status = await readSettled(
+      () =>
+        silo({
+          showsHidden$: valueObservable(true),
+          hidden: hiddenOf([SILO_HIDDEN_SEASON]),
+        }).seasons,
     );
 
     expect(numbersOf(status)).toEqual([1, 2, 3]);
@@ -327,13 +319,10 @@ describe('store: useListedSeasons', () => {
   it('should add a season the read leaves out but that is no longer hidden, in its place, while the hidden seasons are not shown', async () => {
     serveSiloSeasons({ seasons: THREE_SEASONS, hidden: [2] });
     const showsHidden$ = new BehaviorSubject(true);
-    const hiddenSeasons = new BehaviorSubject<ReadonlyArray<SeasonRef>>([
-      SILO_HIDDEN_SEASON,
-    ]);
+    const hiddenSeasons = new BehaviorSubject<ReadonlyArray<SeasonRef>>([SILO_HIDDEN_SEASON]);
     const unhiding = new BehaviorSubject<HeldSeasons>([]);
     const { seasons, waitForQueriesIdle } = await renderStore(() => ({
-      seasons: silo({ showsHidden$, hidden: { hiddenSeasons, unhiding } })
-        .seasons,
+      seasons: silo({ showsHidden$, hidden: { hiddenSeasons, unhiding } }).seasons,
       waitForQueriesIdle: useWaitForQueriesIdle(),
     }));
     const reads = collectDistinctStates(seasons);
@@ -351,8 +340,8 @@ describe('store: useListedSeasons', () => {
   it('should hide a season with the later shown ones, skipping a hidden one', async () => {
     serveSiloSeasons({ seasons: THREE_SEASONS });
 
-    const status = await readSettled(() =>
-      silo({ hidden: hiddenOf([SILO_HIDDEN_SEASON]) }).seasons
+    const status = await readSettled(
+      () => silo({ hidden: hiddenOf([SILO_HIDDEN_SEASON]) }).seasons,
     );
 
     const listed = listedOf(status);
@@ -369,12 +358,13 @@ describe('store: useListedSeasons', () => {
   it('should send no hidden=true read while the hidden seasons are not shown, then list them, marked, from one once shown', async () => {
     const hiddenReads = serveSiloHidingSeasonTwo();
     const showsHidden$ = new BehaviorSubject(false);
-    const { seasons, hiddenRead, waitForLateRequests, waitForQueriesIdle } =
-      await renderStore(() => ({
+    const { seasons, hiddenRead, waitForLateRequests, waitForQueriesIdle } = await renderStore(
+      () => ({
         ...silo({ showsHidden$, hidden: hiddenOf([SILO_HIDDEN_SEASON]) }),
         waitForLateRequests: useWaitForLateRequests(),
         waitForQueriesIdle: useWaitForQueriesIdle(),
-      }));
+      }),
+    );
     const reads = collectDistinctStates(seasons);
     const hiddenReadsSeen = collectDistinctStates(hiddenRead);
     await waitForLateRequests();
@@ -395,11 +385,12 @@ describe('store: useListedSeasons', () => {
   it('should list every season, the hidden ones included, once they are shown', async () => {
     serveSiloHidingSeasonTwo();
 
-    const status = await readSettled(() =>
-      silo({
-        showsHidden$: valueObservable(true),
-        hidden: hiddenOf([SILO_HIDDEN_SEASON]),
-      }).seasons
+    const status = await readSettled(
+      () =>
+        silo({
+          showsHidden$: valueObservable(true),
+          hidden: hiddenOf([SILO_HIDDEN_SEASON]),
+        }).seasons,
     );
 
     expect(status).toEqual({
@@ -425,11 +416,12 @@ describe('store: useListedSeasons', () => {
     serveSiloHidingSeasonTwo();
     failOnce(SILO_SEASONS_URL);
 
-    const status = await readSettled(() =>
-      silo({
-        showsHidden$: valueObservable(true),
-        hidden: hiddenOf([SILO_HIDDEN_SEASON]),
-      }).hiddenRead
+    const status = await readSettled(
+      () =>
+        silo({
+          showsHidden$: valueObservable(true),
+          hidden: hiddenOf([SILO_HIDDEN_SEASON]),
+        }).hiddenRead,
     );
 
     expect(status?.kind).toBe('ready');
@@ -455,21 +447,22 @@ describe('store: useListedSeasons', () => {
   it('should list the held seasons from the cached read, sending no request, once the hidden ones are no longer shown', async () => {
     serveSiloHidingSeasonTwo();
     const showsHidden$ = new BehaviorSubject(true);
-    const hiddenSeasons = new BehaviorSubject<ReadonlyArray<SeasonRef>>([
-      SILO_HIDDEN_SEASON,
-    ]);
+    const hiddenSeasons = new BehaviorSubject<ReadonlyArray<SeasonRef>>([SILO_HIDDEN_SEASON]);
     const unhiding = new BehaviorSubject<HeldSeasons>([]);
-    const { reads, waitForLateRequests } = await renderReads(() =>
-      silo({ showsHidden$, hidden: { hiddenSeasons, unhiding } }).seasons
+    const { reads, waitForLateRequests } = await renderReads(
+      () => silo({ showsHidden$, hidden: { hiddenSeasons, unhiding } }).seasons,
     );
     await waitForLateRequests();
 
-    const requests = await captureRequests(async () => {
-      unhiding.next([SILO_HIDDEN_SEASON]);
-      hiddenSeasons.next([]);
-      showsHidden$.next(false);
-      await waitForLateRequests();
-    }, { pathIncludes: '/shows/silo' });
+    const requests = await captureRequests(
+      async () => {
+        unhiding.next([SILO_HIDDEN_SEASON]);
+        hiddenSeasons.next([]);
+        showsHidden$.next(false);
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/shows/silo' },
+    );
 
     expect(requests).toEqual([]);
     expect(reads.at(-1)).toMatchObject({
@@ -483,8 +476,7 @@ describe('store: useListedSeasons', () => {
 
   it('should read as empty while every season is hidden, and list them once shown', async () => {
     serveSiloSeasons(SEASON_TWO_ALONE);
-    const { showsHidden$, reads, waitForQueriesIdle } =
-      await renderSettledHidingSeasonTwo();
+    const { showsHidden$, reads, waitForQueriesIdle } = await renderSettledHidingSeasonTwo();
     const whileNotShown = reads.at(-1);
 
     showsHidden$.next(true);

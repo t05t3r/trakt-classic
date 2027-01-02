@@ -38,27 +38,10 @@ type ReadableObserver<TResult> = {
   destroy(): void;
 };
 
-function resolveQueryOptions<
-  TQueryFnData,
-  TError,
-  TData,
-  TQueryKey extends QueryKey,
->(
+function resolveQueryOptions<TQueryFnData, TError, TData, TQueryKey extends QueryKey>(
   client: QueryClient,
-  options: QueryObserverOptions<
-    TQueryFnData,
-    TError,
-    TData,
-    TQueryFnData,
-    TQueryKey
-  >,
-): DefaultedQueryObserverOptions<
-  TQueryFnData,
-  TError,
-  TData,
-  TQueryFnData,
-  TQueryKey
-> {
+  options: QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>,
+): DefaultedQueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey> {
   // Match createBaseQuery's resolved-options shape so the observer hands out
   // optimistic results while a fetch is in-flight, matching what consumers
   // (and our tests) expect.
@@ -75,20 +58,8 @@ function resolveInfiniteQueryOptions<
   TPageParam,
 >(
   client: QueryClient,
-  options: InfiniteQueryObserverOptions<
-    TQueryFnData,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >,
-): InfiniteQueryObserverOptions<
-  TQueryFnData,
-  TError,
-  TData,
-  TQueryKey,
-  TPageParam
-> {
+  options: InfiniteQueryObserverOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam>,
+): InfiniteQueryObserverOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam> {
   // The runtime payload still has the infinite-specific keys
   // (`getNextPageParam`, `initialPageParam`); `defaultQueryOptions` just
   // narrows the static type. Cast back to the infinite shape so the
@@ -101,15 +72,13 @@ function resolveInfiniteQueryOptions<
       TQueryFnData,
       TQueryKey
     >,
-  ) as unknown as
-    & InfiniteQueryObserverOptions<
-      TQueryFnData,
-      TError,
-      TData,
-      TQueryKey,
-      TPageParam
-    >
-    & { _optimisticResults?: 'optimistic' | 'isRestoring' };
+  ) as unknown as InfiniteQueryObserverOptions<
+    TQueryFnData,
+    TError,
+    TData,
+    TQueryKey,
+    TPageParam
+  > & { _optimisticResults?: 'optimistic' | 'isRestoring' };
   resolved._optimisticResults = 'optimistic';
   return resolved;
 }
@@ -161,12 +130,8 @@ export function queryBridge<TOutput, TError extends Error>(
   return new Observable<QueryObserverResult<TOutput, TError>>((subscriber) =>
     bridge(
       subscriber,
-      () =>
-        new QueryObserver(
-          client,
-          resolveQueryOptions(client, optionsAccessor()),
-        ),
-    )
+      () => new QueryObserver(client, resolveQueryOptions(client, optionsAccessor())),
+    ),
   );
 }
 
@@ -187,10 +152,7 @@ export function reactiveQueryBridge<TOutput, TError extends Error>(
           observer.setOptions(resolved);
           return;
         }
-        cleanup = bridge(
-          subscriber,
-          () => (observer = new QueryObserver(client, resolved)),
-        );
+        cleanup = bridge(subscriber, () => (observer = new QueryObserver(client, resolved)));
       },
       error: (err) => subscriber.error(err),
       complete: () => subscriber.complete(),
@@ -210,24 +172,14 @@ export function infiniteQueryBridge<
   TQueryKey extends QueryKey = QueryKey,
   TPageParam = unknown,
 >(
-  optionsAccessor: () => CreateInfiniteQueryOptions<
-    TOutput,
-    TError,
-    TData,
-    TQueryKey,
-    TPageParam
-  >,
+  optionsAccessor: () => CreateInfiniteQueryOptions<TOutput, TError, TData, TQueryKey, TPageParam>,
   client: QueryClient,
 ): Observable<InfiniteQueryObserverResult<TData, TError>> {
-  return new Observable<InfiniteQueryObserverResult<TData, TError>>(
-    (subscriber) =>
-      bridge(
-        subscriber,
-        () =>
-          new InfiniteQueryObserver(
-            client,
-            resolveInfiniteQueryOptions(client, optionsAccessor()),
-          ),
-      ),
+  return new Observable<InfiniteQueryObserverResult<TData, TError>>((subscriber) =>
+    bridge(
+      subscriber,
+      () =>
+        new InfiniteQueryObserver(client, resolveInfiniteQueryOptions(client, optionsAccessor())),
+    ),
   );
 }

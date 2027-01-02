@@ -69,15 +69,15 @@ describe('store: useListLike', () => {
   it('should refetch the liked Lists read, with no write and no count step, on a press while that read has failed', async () => {
     failOnce(LIKED_LISTS_URL);
     const writes = recordWrites();
-    const { like, likeCount, waitForQueriesIdle } = await renderListLike(
-      UNLIKED_LIST,
-      801,
-    );
+    const { like, likeCount, waitForQueriesIdle } = await renderListLike(UNLIKED_LIST, 801);
 
-    const requests = await captureRequests(async () => {
-      expect(await like()).toBe(false);
-      await waitForQueriesIdle();
-    }, { pathIncludes: '/likes/lists' });
+    const requests = await captureRequests(
+      async () => {
+        expect(await like()).toBe(false);
+        await waitForQueriesIdle();
+      },
+      { pathIncludes: '/likes/lists' },
+    );
 
     expect(requests).toEqual(['GET /users/me/likes/lists']);
     expect(await firstValueFrom(likeCount)).toBe(801);
@@ -87,16 +87,12 @@ describe('store: useListLike', () => {
 
   it('should read the liked state as not known, not failed, while that refetch runs, and like once it lands', async () => {
     failOnce(LIKED_LISTS_URL);
-    const { like, isLiked, isReadFailed, waitForQueriesIdle } =
-      await renderListLike(UNLIKED_LIST);
+    const { like, isLiked, isReadFailed, waitForQueriesIdle } = await renderListLike(UNLIKED_LIST);
     const refetch = holdRequest({ method: 'get', url: LIKED_LISTS_URL });
 
     await like();
     await refetch.requested;
-    const whileRefetching = [
-      await firstValueFrom(isLiked),
-      await firstValueFrom(isReadFailed),
-    ];
+    const whileRefetching = [await firstValueFrom(isLiked), await firstValueFrom(isReadFailed)];
     refetch.release();
     await waitForQueriesIdle();
 
@@ -105,18 +101,16 @@ describe('store: useListLike', () => {
     expect(await like()).toBe(true);
   });
 
-  it.each(
-    [
-      { press: 'like', list: UNLIKED_LIST },
-      { press: 'unlike', list: LIKED_MEDIA_LIST },
-    ] as const,
-  )(
+  it.each([
+    { press: 'like', list: UNLIKED_LIST },
+    { press: 'unlike', list: LIKED_MEDIA_LIST },
+  ] as const)(
     'should refuse a $press, with no write and no count step, while the liked Lists read is not known',
     async ({ press, list }) => {
       const known = holdRequest({ method: 'get', url: LIKED_LISTS_URL });
       const writes = recordWrites();
       const store = await renderStore(() =>
-        useListLike({ id: list.id, likeCount: new BehaviorSubject(801) })
+        useListLike({ id: list.id, likeCount: new BehaviorSubject(801) }),
       );
       collectDistinctStates(store.isLiked);
       await known.requested;
@@ -139,10 +133,7 @@ describe('store: useListLike', () => {
 
     const liking = like();
     await write.requested;
-    const inFlight = [
-      await firstValueFrom(isLiked),
-      await firstValueFrom(isUpdating),
-    ];
+    const inFlight = [await firstValueFrom(isLiked), await firstValueFrom(isUpdating)];
     write.release();
     await liking;
 
@@ -180,17 +171,14 @@ describe('store: useListLike', () => {
   });
 
   it("should post the like and refetch the liked Lists and the viewer's own Lists", async () => {
-    const { like, isLiked, personalLists, waitForQueriesIdle } =
-      await renderStore(
-        () => ({
-          ...useListLike({
-            id: UNLIKED_LIST.id,
-            likeCount: new BehaviorSubject(UNLIKED_LIST.likeCount),
-          }),
-          personalLists: usePersonalLists().status,
-          waitForQueriesIdle: useWaitForQueriesIdle(),
-        }),
-      );
+    const { like, isLiked, personalLists, waitForQueriesIdle } = await renderStore(() => ({
+      ...useListLike({
+        id: UNLIKED_LIST.id,
+        likeCount: new BehaviorSubject(UNLIKED_LIST.likeCount),
+      }),
+      personalLists: usePersonalLists().status,
+      waitForQueriesIdle: useWaitForQueriesIdle(),
+    }));
     collectDistinctStates(isLiked);
     collectDistinctStates(personalLists);
     await waitForQueriesIdle();
@@ -262,10 +250,7 @@ describe('store: useListLike', () => {
     });
 
     it('should trust the read once it moves off the count it read', async () => {
-      const { like, likeCount, readCount } = await renderListLike(
-        UNLIKED_LIST,
-        801,
-      );
+      const { like, likeCount, readCount } = await renderListLike(UNLIKED_LIST, 801);
       const shown = collectDistinctStates(likeCount);
 
       await like();
@@ -292,10 +277,7 @@ describe('store: useListLike', () => {
     });
 
     it('should step each press from the count shown', async () => {
-      const { like, unlike, likeCount } = await renderListLike(
-        UNLIKED_LIST,
-        801,
-      );
+      const { like, unlike, likeCount } = await renderListLike(UNLIKED_LIST, 801);
 
       await like();
       await unlike();
@@ -321,10 +303,7 @@ describe('store: useListLike', () => {
     });
 
     it('should run a second press only once the first has settled', async () => {
-      const { like, unlike, isLiked, likeCount } = await renderListLike(
-        UNLIKED_LIST,
-        801,
-      );
+      const { like, unlike, isLiked, likeCount } = await renderListLike(UNLIKED_LIST, 801);
       serveLikedLists({ added: UNLIKED_LIST.id });
       const writes = recordWrites();
 
@@ -338,18 +317,10 @@ describe('store: useListLike', () => {
     });
 
     it('should restore the count it replaced, with the failure toast, when a write fails', async () => {
-      const { like, unlike, isLiked, likeCount } = await renderListLike(
-        UNLIKED_LIST,
-        801,
-      );
+      const { like, unlike, isLiked, likeCount } = await renderListLike(UNLIKED_LIST, 801);
       serveLikedLists({ added: UNLIKED_LIST.id });
       await like();
-      server.use(
-        http.delete(
-          LIST_LIKE_URL,
-          () => new HttpResponse(null, { status: 500 }),
-        ),
-      );
+      server.use(http.delete(LIST_LIKE_URL, () => new HttpResponse(null, { status: 500 })));
 
       await unlike();
 
@@ -359,10 +330,7 @@ describe('store: useListLike', () => {
     });
 
     it('should put back no count when a write fails after the counts were reset', async () => {
-      const { like, unlike, likeCount } = await renderListLike(
-        UNLIKED_LIST,
-        801,
-      );
+      const { like, unlike, likeCount } = await renderListLike(UNLIKED_LIST, 801);
       serveLikedLists({ added: UNLIKED_LIST.id });
       await like();
       const write = holdRequest({

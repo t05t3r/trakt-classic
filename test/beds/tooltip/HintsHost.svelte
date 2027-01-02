@@ -31,28 +31,16 @@
     {@attach hint(() => poster ?? undefined)}
   >
     <b>Image</b>
-    <span
-      role="img"
-      aria-label="Badge"
-      {@attach hint(() => ({ content: 'The badge' }))}
-    ></span>
+    <span role="img" aria-label="Badge" {@attach hint(() => ({ content: 'The badge' }))}></span>
   </a>
 {/if}
-<div
-  role="group"
-  aria-label="Box"
-  {@attach hint(() => box)}
->
+<div role="group" aria-label="Box" {@attach hint(() => box)}>
   <a href="#inside">Inside</a>
   <a href="#beside">Beside</a>
 </div>
 <Menu label="Sort by">
   {#snippet trigger({ props })}
-    <button
-      type="button"
-      {...props}
-      {@attach hint(() => ({ content: 'Change the order' }))}
-    >
+    <button type="button" {...props} {@attach hint(() => ({ content: 'Change the order' }))}>
       Rank
     </button>
   {/snippet}

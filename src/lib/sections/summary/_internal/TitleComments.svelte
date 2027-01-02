@@ -2,10 +2,7 @@
   import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
   import { toChoices } from '#lib/components/menus/toChoices.ts';
   import { COMMENT_LANGUAGE_CHOICES } from '#lib/features/comments/COMMENT_LANGUAGE_CHOICES.ts';
-  import {
-    COMMENT_SORT,
-    type CommentSortBy,
-  } from '#lib/features/comments/COMMENT_SORT.ts';
+  import { COMMENT_SORT, type CommentSortBy } from '#lib/features/comments/COMMENT_SORT.ts';
   import { createCommentForms } from '#lib/features/comments/commentForms.ts';
   import AddComment from '#lib/features/comments/components/AddComment.svelte';
   import CommentCards from '#lib/features/comments/components/CommentCards.svelte';
@@ -20,10 +17,7 @@
   import { withCommentFacts } from '#lib/features/comments/withCommentFacts.ts';
   import * as m from '#lib/features/i18n/messages.ts';
   import ListReader from '#lib/features/query/ListReader.svelte';
-  import {
-    type HeldReading,
-    holdShownReading,
-  } from '#lib/sections/lists/holdShownReading.ts';
+  import { type HeldReading, holdShownReading } from '#lib/sections/lists/holdShownReading.ts';
   import ReadingHold from '#lib/sections/lists/ReadingHold.svelte';
   import { toHeldPages } from '#lib/sections/lists/toHeldPages.ts';
   import PanelChoiceMenu from '#lib/sections/subnav/PanelChoiceMenu.svelte';
@@ -50,22 +44,13 @@
     SORT_LABELS,
   );
 
-  const { address, total, progress, info, media, href }: TitleCommentsProps =
-    $props();
+  const { address, total, progress, info, media, href }: TitleCommentsProps = $props();
 
   const { whenFree } = createCommentForms();
   // Keyed by its title in the frame, so the first one serves the whole life.
   // svelte-ignore state_referenced_locally
-  const {
-    sort,
-    sortFacts,
-    language,
-    page,
-    selectSort,
-    reverseSort,
-    selectLanguage,
-    read,
-  } = useCommentsPage(address);
+  const { sort, sortFacts, language, page, selectSort, reverseSort, selectLanguage, read } =
+    useCommentsPage(address);
   const facts = useCommentFacts({
     title: () => address,
     media: () => media,
@@ -79,9 +64,7 @@
   });
 
   // Whether the title has none at all or none in the language, the total alone tells.
-  const toCardsStatus = (
-    comments: CommentsReading['status'] = LOADING_STATUS,
-  ) =>
+  const toCardsStatus = (comments: CommentsReading['status'] = LOADING_STATUS) =>
     comments.kind === 'empty' && total.kind === 'loading'
       ? LOADING_STATUS
       : withCommentFacts(comments, $facts);
@@ -131,15 +114,8 @@
   {#snippet content()}
     <div class="trakt-title-comments">
       <NewCommentForm title={address} mediaId={media.id} siblings={status} />
-      <PagedColumn
-        pages={status.kind === 'ready' ? toHeldPages(held) : undefined}
-        busy={isLoading}
-      >
-        <CommentCards
-          {status}
-          language={hasNone ? 'all' : $language}
-          fallback={() => addComment}
-        />
+      <PagedColumn pages={status.kind === 'ready' ? toHeldPages(held) : undefined} busy={isLoading}>
+        <CommentCards {status} language={hasNone ? 'all' : $language} fallback={() => addComment} />
       </PagedColumn>
     </div>
   {/snippet}
@@ -159,12 +135,7 @@
 <!-- One tree for every pick, so it keeps the cards, and the menu the focus. -->
 <ListReader {values} {read}>
   {#snippet children(reading, key)}
-    <ReadingHold
-      live={reading}
-      {values}
-      {key}
-      hold={holdShownReading}
-    >
+    <ReadingHold live={reading} {values} {key} hold={holdShownReading}>
       {#snippet children(held: Held)}
         {@render frame(held)}
       {/snippet}

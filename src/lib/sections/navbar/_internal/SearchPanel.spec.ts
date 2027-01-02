@@ -58,9 +58,7 @@ const serveHits = (itemCount = 2) =>
     itemCount,
   });
 
-async function openPanel(
-  { type = 'media', term = '' }: { type?: SearchType; term?: string } = {},
-) {
+async function openPanel({ type = 'media', term = '' }: { type?: SearchType; term?: string } = {}) {
   const { hooks, rerender } = renderComponent(SearchPanel, {
     props: { open: false, term },
     factory: () => ({
@@ -79,15 +77,11 @@ async function openPanel(
 const field = () => screen.getByRole('searchbox', { name: 'Search' });
 const section = (name: string) => screen.findByRole('group', { name });
 const sectionNames = () =>
-  screen.queryAllByRole('group').map((group) =>
-    within(group).getByRole('heading').textContent
-  );
+  screen.queryAllByRole('group').map((group) => within(group).getByRole('heading').textContent);
 const row = (name: string | RegExp) => screen.findByRole('link', { name });
-const queryRow = (name: string | RegExp) =>
-  screen.queryByRole('link', { name });
+const queryRow = (name: string | RegExp) => screen.queryByRole('link', { name });
 const body = () => controlledBy(field());
-const pick = (name: string) =>
-  userEvent.click(screen.getByRole('tab', { name }));
+const pick = (name: string) => userEvent.click(screen.getByRole('tab', { name }));
 
 const highlighted = () => {
   const id = field().getAttribute('aria-activedescendant');
@@ -113,8 +107,7 @@ function recordOpens() {
     const asks = [link.target === '_blank', event.ctrlKey, event.metaKey];
     opens.push({
       href: link.getAttribute('href'),
-      isNewTab: asks.every(Boolean) ||
-        (asks.some(Boolean) && 'in some browsers'),
+      isNewTab: asks.every(Boolean) || (asks.some(Boolean) && 'in some browsers'),
     });
   };
   document.addEventListener('click', record);
@@ -131,14 +124,17 @@ describe('component: SearchPanel', () => {
   });
 
   it('should request nothing while it is closed', async () => {
-    const requests = await captureRequests(async () => {
-      const { hooks } = renderComponent(SearchPanel, {
-        props: { open: false, term: 'silo' },
-        factory: useWaitForLateRequests,
-      });
-      const waitForLateRequests = await hooks;
-      await waitForLateRequests();
-    }, { pathIncludes: '/search/' });
+    const requests = await captureRequests(
+      async () => {
+        const { hooks } = renderComponent(SearchPanel, {
+          props: { open: false, term: 'silo' },
+          factory: useWaitForLateRequests,
+        });
+        const waitForLateRequests = await hooks;
+        await waitForLateRequests();
+      },
+      { pathIncludes: '/search/' },
+    );
 
     expect(requests).toEqual([]);
   });
@@ -165,29 +161,25 @@ describe('component: SearchPanel', () => {
 
       const results = within(await section('Results'));
 
-      expect(await results.findByRole('link', { name: /^Heretic/ }))
-        .toHaveAttribute('href', '/movies/heretic-2024');
-      expect(results.getByRole('link', { name: /^Silo/ }))
-        .toHaveAttribute('href', '/shows/silo');
+      expect(await results.findByRole('link', { name: /^Heretic/ })).toHaveAttribute(
+        'href',
+        '/movies/heretic-2024',
+      );
+      expect(results.getByRole('link', { name: /^Silo/ })).toHaveAttribute('href', '/shows/silo');
       expect(sectionNames()).toEqual(['Results']);
     });
 
-    it.each(
-      [
-        { itemCount: 1, type: 'shows', name: 'View all 1 result in Shows' },
-        { itemCount: 50, type: 'shows', name: 'View all 50 results in Shows' },
-        { itemCount: 51, type: 'shows', name: 'View all 50+ results in Shows' },
-      ] as const,
-    )(
+    it.each([
+      { itemCount: 1, type: 'shows', name: 'View all 1 result in Shows' },
+      { itemCount: 50, type: 'shows', name: 'View all 50 results in Shows' },
+      { itemCount: 51, type: 'shows', name: 'View all 50+ results in Shows' },
+    ] as const)(
       'should link all $itemCount results of a type as "$name"',
       async ({ itemCount, type, name }) => {
         serveHits(itemCount);
         await openPanel({ type, term: ' silo ' });
 
-        expect(await row(name)).toHaveAttribute(
-          'href',
-          '/search/shows?query=silo',
-        );
+        expect(await row(name)).toHaveAttribute('href', '/search/shows?query=silo');
       },
     );
 
@@ -195,15 +187,16 @@ describe('component: SearchPanel', () => {
       serveHits();
       await openPanel({ term: 'silo' });
 
-      expect(await row('View all 2 results in Shows & Movies'))
-        .toHaveAttribute('href', '/search?query=silo');
+      expect(await row('View all 2 results in Shows & Movies')).toHaveAttribute(
+        'href',
+        '/search?query=silo',
+      );
     });
 
     it('should show one line and no section with no hit', async () => {
       await openPanel({ term: 'zzcva' });
 
-      expect(await screen.findByText('No matches for “zzcva”.'))
-        .toBeInTheDocument();
+      expect(await screen.findByText('No matches for “zzcva”.')).toBeInTheDocument();
       expect(sectionNames()).toEqual([]);
       expect(queryRow(/View all/)).not.toBeInTheDocument();
     });
@@ -239,19 +232,16 @@ describe('component: SearchPanel', () => {
   });
 
   describe('no term', () => {
-    it.each(
-      [
-        { type: 'media', shown: /^Heretic/ },
-        { type: 'shows', shown: /^Silo/ },
-        { type: 'movies', shown: /^Heretic/ },
-      ] as const,
-    )(
+    it.each([
+      { type: 'media', shown: /^Heretic/ },
+      { type: 'shows', shown: /^Silo/ },
+      { type: 'movies', shown: /^Heretic/ },
+    ] as const)(
       'should show the most searched of $type, with no view-all link',
       async ({ type, shown }) => {
         await openPanel({ type });
 
-        expect(within(await section('Most searched')).getByRole('heading'))
-          .toBeInTheDocument();
+        expect(within(await section('Most searched')).getByRole('heading')).toBeInTheDocument();
         expect(await row(shown)).toBeInTheDocument();
         expect(queryRow(/View all/)).not.toBeInTheDocument();
       },
@@ -297,10 +287,7 @@ describe('component: SearchPanel', () => {
         'href',
         '/search/lists?type=official',
       );
-      expect(sectionNames()).toEqual([
-        'Popular lists',
-        'Popular official lists',
-      ]);
+      expect(sectionNames()).toEqual(['Popular lists', 'Popular official lists']);
     });
   });
 
@@ -311,15 +298,12 @@ describe('component: SearchPanel', () => {
     };
 
     it('should show while their sections load', async () => {
-      const held = [PERSONAL_URL, OFFICIAL_URL].map((url) =>
-        holdRequest({ method: 'get', url })
-      );
+      const held = [PERSONAL_URL, OFFICIAL_URL].map((url) => holdRequest({ method: 'get', url }));
       await openPanel({ type: 'lists' });
       await Promise.all(held.map(({ requested }) => requested));
 
       for (const name of ['Popular lists', 'Popular official lists']) {
-        expect((await section(name)).querySelector('[aria-busy="true"]'))
-          .toBeInTheDocument();
+        expect((await section(name)).querySelector('[aria-busy="true"]')).toBeInTheDocument();
       }
       await expectLinks();
     });
@@ -328,10 +312,7 @@ describe('component: SearchPanel', () => {
       [PERSONAL_URL, OFFICIAL_URL].forEach((url) => failOnce(url));
       await openPanel({ type: 'lists' });
 
-      await waitFor(() =>
-        expect(screen.getAllByRole('button', { name: 'Retry' }))
-          .toHaveLength(2)
-      );
+      await waitFor(() => expect(screen.getAllByRole('button', { name: 'Retry' })).toHaveLength(2));
       await expectLinks();
     });
   });
@@ -391,17 +372,15 @@ describe('component: SearchPanel', () => {
 
         expect(body()).toHaveAttribute('aria-busy', 'true');
         expect(sectionNames()).toEqual(['Results']);
-        expect(await row('View all 2 results in Shows & Movies'))
-          .toHaveAttribute('href', '/search?query=silo');
+        expect(await row('View all 2 results in Shows & Movies')).toHaveAttribute(
+          'href',
+          '/search?query=silo',
+        );
         await userEvent.click(await row(/^Silo/));
-        expect(await readKnown(recent)).toEqual([
-          { term: 'silo', type: 'media' },
-        ]);
+        expect(await readKnown(recent)).toEqual([{ term: 'silo', type: 'media' }]);
 
         release();
-        await waitFor(() =>
-          expect(body()).toHaveAttribute('aria-busy', 'false')
-        );
+        await waitFor(() => expect(body()).toHaveAttribute('aria-busy', 'false'));
       },
     );
   });
@@ -503,7 +482,7 @@ describe('component: SearchPanel', () => {
 
     it.each(
       ['ArrowDown', 'Enter'].flatMap((key) =>
-        COMPOSING.map((composing) => ({ key, ...composing }))
+        COMPOSING.map((composing) => ({ key, ...composing })),
       ),
     )(
       'should leave $key to the field while it composes text, marked by $mark',
@@ -594,9 +573,7 @@ describe('component: SearchPanel', () => {
         setNetwork('online');
       };
 
-      const highlightHeretic = async (
-        served: typeof SearchSiloResponseMock,
-      ) => {
+      const highlightHeretic = async (served: typeof SearchSiloResponseMock) => {
         const { waitForLateRequests } = await openHits();
         await press('ArrowDown');
         const heretic = await row(/^Heretic/);
@@ -621,25 +598,20 @@ describe('component: SearchPanel', () => {
         release();
         await waitForLateRequests();
 
-        expect((await screen.findAllByRole('link')).at(0))
-          .toBe(await row(/^Silo/));
+        expect((await screen.findAllByRole('link')).at(0)).toBe(await row(/^Silo/));
         expect(highlighted()).toBe(heretic);
       });
 
       it('should count as none once its row has left, for Enter too', async () => {
         const opens = recordOpens();
-        const { heretic, release } = await highlightHeretic(
-          SearchSiloResponseMock,
-        );
+        const { heretic, release } = await highlightHeretic(SearchSiloResponseMock);
 
         release();
         await waitFor(() => expect(heretic).not.toBeInTheDocument());
 
         expect(field()).not.toHaveAttribute('aria-activedescendant');
         await press('Enter');
-        expect(opens).toEqual([
-          { href: '/search?query=silo', isNewTab: false },
-        ]);
+        expect(opens).toEqual([{ href: '/search?query=silo', isNewTab: false }]);
         await press('ArrowDown');
         expect(highlighted()).toBe(await row(/^Silo/));
       });
@@ -679,14 +651,18 @@ describe('component: SearchPanel', () => {
 
       expect(await press('Enter')).toBe(false);
 
-      expect(opens).toEqual([{
-        href: '/movies/heretic-2024',
-        isNewTab: false,
-      }]);
-      expect(await readKnown(recent)).toEqual([{
-        term: 'silo',
-        type: 'media',
-      }]);
+      expect(opens).toEqual([
+        {
+          href: '/movies/heretic-2024',
+          isNewTab: false,
+        },
+      ]);
+      expect(await readKnown(recent)).toEqual([
+        {
+          term: 'silo',
+          type: 'media',
+        },
+      ]);
     });
 
     it.each(NEW_TAB)(
@@ -700,12 +676,8 @@ describe('component: SearchPanel', () => {
 
         await press('Enter', init);
 
-        expect(opens).toEqual([
-          { href: '/movies/heretic-2024', isNewTab: true },
-        ]);
-        expect(await readKnown(recent)).toEqual([
-          { term: 'silo', type: 'media' },
-        ]);
+        expect(opens).toEqual([{ href: '/movies/heretic-2024', isNewTab: true }]);
+        expect(await readKnown(recent)).toEqual([{ term: 'silo', type: 'media' }]);
         expect(field()).toBeInTheDocument();
       },
     );
@@ -726,10 +698,12 @@ describe('component: SearchPanel', () => {
 
         await press('Enter', init);
 
-        expect(opens).toEqual([{
-          href: '/search/shows?query=silox',
-          isNewTab,
-        }]);
+        expect(opens).toEqual([
+          {
+            href: '/search/shows?query=silox',
+            isNewTab,
+          },
+        ]);
         expect(await readKnown(recent)).toEqual([]);
       },
     );
@@ -745,30 +719,24 @@ describe('component: SearchPanel', () => {
         moves: [],
         href: '/search?query=silo',
       },
-    ])(
-      'should open $link in place on an Enter after a Ctrl+Enter',
-      async ({ moves, href }) => {
-        serveHits();
-        const opens = recordOpens();
-        await openPanel({ term: 'silo' });
-        await row(/^Silo/);
-        for (const key of moves) await press(key);
+    ])('should open $link in place on an Enter after a Ctrl+Enter', async ({ moves, href }) => {
+      serveHits();
+      const opens = recordOpens();
+      await openPanel({ term: 'silo' });
+      await row(/^Silo/);
+      for (const key of moves) await press(key);
 
-        await press('Enter', { ctrlKey: true });
-        expect(document.querySelector('a[target]')).toBeNull();
-        await press('Enter');
+      await press('Enter', { ctrlKey: true });
+      expect(document.querySelector('a[target]')).toBeNull();
+      await press('Enter');
 
-        expect(opens).toEqual([
-          { href, isNewTab: true },
-          { href, isNewTab: false },
-        ]);
-      },
-    );
+      expect(opens).toEqual([
+        { href, isNewTab: true },
+        { href, isNewTab: false },
+      ]);
+    });
 
-    it.each([
-      { keys: 'Enter', init: {} },
-      ...NEW_TAB,
-    ])(
+    it.each([{ keys: 'Enter', init: {} }, ...NEW_TAB])(
       'should do nothing on $keys under 2 characters with no row highlighted',
       async ({ init }) => {
         const opens = recordOpens();
@@ -784,21 +752,18 @@ describe('component: SearchPanel', () => {
     it.each([
       { keys: 'Enter', init: {}, isNewTab: false },
       ...NEW_TAB.map((way) => ({ ...way, isNewTab: true })),
-    ])(
-      'should open the highlighted row once while $keys is held',
-      async ({ init, isNewTab }) => {
-        serveHits();
-        const opens = recordOpens();
-        await openPanel({ term: 'silo' });
-        await row(/^Silo/);
-        await press('ArrowDown');
+    ])('should open the highlighted row once while $keys is held', async ({ init, isNewTab }) => {
+      serveHits();
+      const opens = recordOpens();
+      await openPanel({ term: 'silo' });
+      await row(/^Silo/);
+      await press('ArrowDown');
 
-        await press('Enter', init);
-        expect(await press('Enter', { ...init, repeat: true })).toBe(false);
+      await press('Enter', init);
+      expect(await press('Enter', { ...init, repeat: true })).toBe(false);
 
-        expect(opens).toEqual([{ href: '/movies/heretic-2024', isNewTab }]);
-      },
-    );
+      expect(opens).toEqual([{ href: '/movies/heretic-2024', isNewTab }]);
+    });
 
     it('should open nothing on the repeats of an Enter pressed before the panel opened', async () => {
       serveHits();
@@ -831,13 +796,14 @@ describe('component: SearchPanel', () => {
   describe('Recent', () => {
     const RECENT = [DUNE, DUNE_PEOPLE, DEVS_SEARCH];
 
-    const openRecent = async (
-      { recent = RECENT, ...options }: {
-        recent?: ReadonlyArray<RecentSearch>;
-        type?: SearchType;
-        term?: string;
-      } = {},
-    ) => {
+    const openRecent = async ({
+      recent = RECENT,
+      ...options
+    }: {
+      recent?: ReadonlyArray<RecentSearch>;
+      type?: SearchType;
+      term?: string;
+    } = {}) => {
       storeRecentSearches(recent);
       const stores = await openPanel(options);
       field().focus();
@@ -845,7 +811,8 @@ describe('component: SearchPanel', () => {
     };
 
     const recentNames = async () =>
-      within(await section('Recent')).getAllByRole('link')
+      within(await section('Recent'))
+        .getAllByRole('link')
         .map((link) => link.textContent?.trim());
 
     it('should list the searches below the results, each with its type but Shows & Movies', async () => {
@@ -854,15 +821,8 @@ describe('component: SearchPanel', () => {
       await row(/^Silo/);
 
       expect(sectionNames()).toEqual(['Results', 'Recent']);
-      expect(await recentNames()).toEqual([
-        'dune',
-        'dune in People',
-        'devs in Shows',
-      ]);
-      expect(await row('dune in People')).toHaveAttribute(
-        'href',
-        '/search/people?query=dune',
-      );
+      expect(await recentNames()).toEqual(['dune', 'dune in People', 'devs in Shows']);
+      expect(await row('dune in People')).toHaveAttribute('href', '/search/people?query=dune');
     });
 
     it('should show and highlight a search whose term holds half an emoji', async () => {
@@ -878,21 +838,14 @@ describe('component: SearchPanel', () => {
     it.each([
       { link: 'a search', name: 'dune in People' },
       { link: 'View all', name: 'View all 2 results in Shows & Movies' },
-    ])(
-      'should hold the space before the type in the text of $link',
-      async ({ name }) => {
-        serveHits();
-        await openRecent({ term: 'silo' });
-        const label = (await row(name)).querySelector('.search-link-label');
+    ])('should hold the space before the type in the text of $link', async ({ name }) => {
+      serveHits();
+      await openRecent({ term: 'silo' });
+      const label = (await row(name)).querySelector('.search-link-label');
 
-        const texts = Array.from(
-          label?.childNodes ?? [],
-          (node) => node.textContent ?? '',
-        );
-        expect(texts.filter((text) => text.trim() !== '').join(''))
-          .toBe(name);
-      },
-    );
+      const texts = Array.from(label?.childNodes ?? [], (node) => node.textContent ?? '');
+      expect(texts.filter((text) => text.trim() !== '').join('')).toBe(name);
+    });
 
     it('should show no group with no search kept', async () => {
       await openRecent({ recent: [] });
@@ -907,8 +860,9 @@ describe('component: SearchPanel', () => {
       await requested;
 
       expect(sectionNames()).toEqual(['Results', 'Recent']);
-      expect((await section('Results')).closest('.trakt-search-panel-section'))
-        .toHaveClass('is-loading');
+      expect((await section('Results')).closest('.trakt-search-panel-section')).toHaveClass(
+        'is-loading',
+      );
     });
 
     it('should stay above the no-match line', async () => {
@@ -968,9 +922,13 @@ describe('component: SearchPanel', () => {
     };
 
     // With no match, the Recent rows are the panel's only places.
-    const highlightRecent = async (
-      { name, recent }: { name: string; recent?: ReadonlyArray<RecentSearch> },
-    ) => {
+    const highlightRecent = async ({
+      name,
+      recent,
+    }: {
+      name: string;
+      recent?: ReadonlyArray<RecentSearch>;
+    }) => {
       const stores = await openRecent({ term: 'zzcva', recent });
       await screen.findByText(/^No matches/);
       await highlight(name);
@@ -1005,18 +963,15 @@ describe('component: SearchPanel', () => {
             name: 'devs in Shows',
             next: 'dune in People',
           },
-        ])(
-          'should give the focus to the $neighbour search',
-          async ({ name, next }) => {
-            await openRecent();
-            await section('Recent');
-            emulate();
+        ])('should give the focus to the $neighbour search', async ({ name, next }) => {
+          await openRecent();
+          await section('Recent');
+          emulate();
 
-            await userEvent.click(removeOf(name));
+          await userEvent.click(removeOf(name));
 
-            expect(await row(next)).toHaveFocus();
-          },
-        );
+          expect(await row(next)).toHaveFocus();
+        });
 
         it('should give the focus to the field once no search is left', async () => {
           await openRecent({ recent: [DUNE] });
@@ -1131,22 +1086,20 @@ describe('component: SearchPanel', () => {
   });
 
   describe('the key hints', () => {
-    it.each(
-      [
-        {
-          columns: 'no Column hint with one column',
-          type: 'media',
-          shown: /^Heretic/,
-          count: 0,
-        },
-        {
-          columns: 'a Column hint with two columns',
-          type: 'lists',
-          shown: 'View all popular lists',
-          count: 1,
-        },
-      ] as const,
-    )('should show, with $columns', async ({ type, shown, count }) => {
+    it.each([
+      {
+        columns: 'no Column hint with one column',
+        type: 'media',
+        shown: /^Heretic/,
+        count: 0,
+      },
+      {
+        columns: 'a Column hint with two columns',
+        type: 'lists',
+        shown: 'View all popular lists',
+        count: 1,
+      },
+    ] as const)('should show, with $columns', async ({ type, shown, count }) => {
       await openPanel({ type });
       await row(shown);
 
@@ -1166,9 +1119,7 @@ describe('component: SearchPanel', () => {
   it.each([
     { name: 'a row of the empty panel', term: '', shown: /^Heretic/ },
     { name: 'View all', term: 'silo', shown: /^View all/ },
-  ])('should add nothing to Recent when $name opens', async (
-    { term, shown },
-  ) => {
+  ])('should add nothing to Recent when $name opens', async ({ term, shown }) => {
     serveHits();
     recordOpens();
     const { recent } = await openPanel({ term });

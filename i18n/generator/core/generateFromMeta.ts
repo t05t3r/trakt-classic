@@ -13,10 +13,7 @@ import { resolveMetaDirectory } from '../utils/resolveMetaDirectory.ts';
 import { writeFile } from '../utils/writeFile.ts';
 import { I18nGenerator } from './I18nGenerator.ts';
 
-async function readMetaFile(
-  inputPath: string,
-  file: string,
-): Promise<MetaMessages> {
+async function readMetaFile(inputPath: string, file: string): Promise<MetaMessages> {
   const filePath = path.join(inputPath, file);
   const content = await fs.promises.readFile(filePath, 'utf-8');
   return JSON.parse(content);
@@ -35,9 +32,7 @@ async function pruneStaleLocaleMessages(
     return;
   }
 
-  const localeFiles = files.filter(
-    (f) => f.endsWith('.json') && f !== 'en.json',
-  );
+  const localeFiles = files.filter((f) => f.endsWith('.json') && f !== 'en.json');
 
   for (const file of localeFiles) {
     const filePath = path.join(messagesDir, file);
@@ -45,9 +40,7 @@ async function pruneStaleLocaleMessages(
     const messages: Record<string, string> = JSON.parse(content);
 
     const pruned = Object.fromEntries(
-      Object.entries(messages).filter(
-        ([key]) => key === '$schema' || validKeys.has(key),
-      ),
+      Object.entries(messages).filter(([key]) => key === '$schema' || validKeys.has(key)),
     );
 
     await writeFile(filePath, JSON.stringify(pruned, null, 2));
@@ -84,8 +77,8 @@ export async function generateFromMeta(
   }
 
   const generator = new I18nGenerator(metaMessagesList);
-  const targetPlatforms = platforms ??
-    GeneratorFactory.getEnabledPlatforms(firstItem(metaMessagesList));
+  const targetPlatforms =
+    platforms ?? GeneratorFactory.getEnabledPlatforms(firstItem(metaMessagesList));
 
   const results = await generator.generatePlatforms(targetPlatforms, outputDir);
 

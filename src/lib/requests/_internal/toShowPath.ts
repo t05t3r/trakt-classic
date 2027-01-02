@@ -1,9 +1,7 @@
-export type ShowPathParams =
-  & { slug: string }
-  & (
-    | { season?: undefined; episode?: undefined }
-    | { season: number; episode?: number }
-  );
+export type ShowPathParams = { slug: string } & (
+  | { season?: undefined; episode?: undefined }
+  | { season: number; episode?: number }
+);
 
 export function toShowPath({ slug, season, episode }: ShowPathParams): string {
   const show = `/shows/${encodeURIComponent(slug)}`;

@@ -65,29 +65,26 @@ const countIn = (row: HTMLElement) => row.querySelector('.trakt-count-stat');
 const rule = () => assertDefined(document.querySelector('hr'));
 
 const personalLists = () =>
-  assertDefined(
-    document.querySelector('.trakt-list-rows-frame .trakt-status-frame'),
-  );
+  assertDefined(document.querySelector('.trakt-list-rows-frame .trakt-status-frame'));
 
 describe('section: ListsIndexRows', () => {
   it('should lead with the Built-in rows, then the personal lists in rank order', async () => {
     await renderRows();
 
-    expect(listRowNames()).toEqual([
-      'Watchlist',
-      'Favorites',
-      'Watch next',
-      'Silos',
-    ]);
+    expect(listRowNames()).toEqual(['Watchlist', 'Favorites', 'Watch next', 'Silos']);
   });
 
   it('should link each Built-in row to its page', async () => {
     await renderRows();
 
-    expect(screen.getByRole('link', { name: 'Watchlist' }))
-      .toHaveAttribute('href', `/users/${SLUG}/watchlist`);
-    expect(screen.getByRole('link', { name: 'Favorites' }))
-      .toHaveAttribute('href', `/users/${SLUG}/favorites`);
+    expect(screen.getByRole('link', { name: 'Watchlist' })).toHaveAttribute(
+      'href',
+      `/users/${SLUG}/watchlist`,
+    );
+    expect(screen.getByRole('link', { name: 'Favorites' })).toHaveAttribute(
+      'href',
+      `/users/${SLUG}/favorites`,
+    );
   });
 
   it('should describe the Built-in rows', async () => {
@@ -96,8 +93,7 @@ describe('section: ListsIndexRows', () => {
     expect(listRowNamed('Watchlist')).toHaveTextContent(
       'Movies, shows, seasons, and episodes I plan to watch.',
     );
-    expect(listRowNamed('Favorites'))
-      .toHaveTextContent('My favorite TV shows and movies.');
+    expect(listRowNamed('Favorites')).toHaveTextContent('My favorite TV shows and movies.');
   });
 
   it('should credit the Built-in rows to the signed-in user, the avatar linking to the dashboard', async () => {
@@ -106,19 +102,20 @@ describe('section: ListsIndexRows', () => {
     const watchlist = listRowNamed('Watchlist');
 
     expect(watchlist).toHaveTextContent('by Harry Du Bois');
-    expect(watchlist.querySelector('.owner-avatar-link'))
-      .toHaveAttribute('href', '/dashboard');
+    expect(watchlist.querySelector('.owner-avatar-link')).toHaveAttribute('href', '/dashboard');
   });
 
   it("should show each Built-in row's count and fan", async () => {
     await renderRows();
 
     expect(countIn(listRowNamed('Watchlist'))).toHaveTextContent(/^69 Items$/);
-    expect(posterStackSources(listRowNamed('Watchlist')))
-      .toEqual(WATCHLIST_POSTERS.map(({ url }) => url.thumb));
+    expect(posterStackSources(listRowNamed('Watchlist'))).toEqual(
+      WATCHLIST_POSTERS.map(({ url }) => url.thumb),
+    );
     expect(countIn(listRowNamed('Favorites'))).toHaveTextContent(/^1 Item$/);
-    expect(posterStackSources(listRowNamed('Favorites')))
-      .toEqual(FAVORITES_POSTERS.map(({ url }) => url.thumb));
+    expect(posterStackSources(listRowNamed('Favorites'))).toEqual(
+      FAVORITES_POSTERS.map(({ url }) => url.thumb),
+    );
   });
 
   it("should leave a Built-in row's count blank and its fan empty while not known", async () => {
@@ -147,10 +144,11 @@ describe('section: ListsIndexRows', () => {
 
     const row = listRowNamed('Watch next');
 
-    expect(screen.getByRole('link', { name: 'Watch next' }))
-      .toHaveAttribute('href', '/users/harry_du_bois/lists/watch-next');
-    expect(row.querySelector('.owner-avatar-link'))
-      .toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: 'Watch next' })).toHaveAttribute(
+      'href',
+      '/users/harry_du_bois/lists/watch-next',
+    );
+    expect(row.querySelector('.owner-avatar-link')).toHaveAttribute('href', '/dashboard');
     expect(countIn(row)).toHaveTextContent(/^3 Items$/);
   });
 
@@ -167,8 +165,7 @@ describe('section: ListsIndexRows', () => {
     await renderRows({ status: LOADING_STATUS });
 
     expect(listRowNames()).toEqual(['Watchlist', 'Favorites']);
-    expect(document.querySelector('.trakt-status-frame'))
-      .toHaveAttribute('aria-busy', 'true');
+    expect(document.querySelector('.trakt-status-frame')).toHaveAttribute('aria-busy', 'true');
     expect(pendingSpinnerOf(document.body)).toBeNull();
   });
 
@@ -211,9 +208,7 @@ describe('section: ListsIndexRows', () => {
   it("should link each personal row to the viewer's progress narrowed to it", async () => {
     await renderRows();
 
-    expect(progressLinkList(listRowNamed('Watch next'))).toBe(
-      'harry_du_bois/6789',
-    );
+    expect(progressLinkList(listRowNamed('Watch next'))).toBe('harry_du_bois/6789');
     expect(progressLinkList(listRowNamed('Silos'))).toBe('harry_du_bois/5678');
   });
 
@@ -247,12 +242,11 @@ describe('section: ListsIndexRows', () => {
   it('should offer Share on every row', async () => {
     await renderRows();
 
-    expect(ariaLabelsOf(screen.getAllByRole('button', { name: /^Share / })))
-      .toEqual([
-        'Share "Watchlist"',
-        'Share "Favorites"',
-        'Share "Watch next"',
-        'Share "Silos"',
-      ]);
+    expect(ariaLabelsOf(screen.getAllByRole('button', { name: /^Share / }))).toEqual([
+      'Share "Watchlist"',
+      'Share "Favorites"',
+      'Share "Watch next"',
+      'Share "Silos"',
+    ]);
   });
 });
