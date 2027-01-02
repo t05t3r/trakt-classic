@@ -87,16 +87,18 @@ describe('watchMetaFiles', () => {
   });
 
   it('should run a save made during a regeneration after it', async () => {
+    const reads: string[] = [];
     const outputs: string[] = [];
     const held = Promise.withResolvers<void>();
     await watchInput(async () => {
       const text = JSON.parse(await readFile(metaFile, 'utf-8'));
+      reads.push(text);
       if (text === 'first') await held.promise;
       outputs.push(text);
     });
 
     await writeFile(metaFile, '"first"');
-    await vi.waitFor(() => expect(changes()).toHaveLength(1));
+    await vi.waitFor(() => expect(reads).toEqual(['start', 'first']));
     await writeFile(metaFile, '"second"');
     await vi.waitFor(() => expect(changes()).toHaveLength(2));
     await waitNegativeClaim();
