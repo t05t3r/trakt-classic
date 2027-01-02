@@ -87,6 +87,7 @@ function isLeaving(
 function retry(navigation: BeforeNavigate): void {
   // Through the history again: a goto would add an entry instead.
   if (navigation.type === 'popstate') return history.go(navigation.delta);
+  // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- a navigation's URL is resolved
   if (navigation.to) goto(navigation.to.url).catch(NOOP_FN);
 }
 

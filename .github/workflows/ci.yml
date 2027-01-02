@@ -2,9 +2,32 @@ name: CI
 
 on:
   pull_request:
+  # A pull request can read main's cache, so main's run keeps Oxvelte built for all of them.
+  push:
+    branches: [main]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node
+      - uses: actions/cache/restore@v6
+        id: oxvelte
+        with:
+          path: ~/.cache/trakt-oxvelte
+          key: oxvelte-${{ hashFiles('tools/oxvelte/Dockerfile') }}
+      - run: tools/oxvelte/run.sh --version
+      # Saved before the lint, since a failed job saves nothing.
+      - uses: actions/cache/save@v6
+        if: steps.oxvelte.outputs.cache-hit != 'true'
+        with:
+          path: ~/.cache/trakt-oxvelte
+          key: ${{ steps.oxvelte.outputs.cache-primary-key }}
+      - run: pnpm lint
+
   verify:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -13,6 +36,5 @@ jobs:
         env:
           # svelte-check peaks at 3 GB, and this 8 GB runner's Node stops at 2 GB by default.
           NODE_OPTIONS: --max-old-space-size=4096
-      - run: pnpm lint
       # Paused: unit tests run locally several times per session.
       # - run: pnpm test:unit

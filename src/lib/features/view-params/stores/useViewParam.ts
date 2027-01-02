@@ -96,6 +96,7 @@ function replacePending(): Promise<void> | undefined {
   if (holdsWrite({ url: page.url, write })) return;
 
   return goto(
+    // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- a copy of page.url is resolved
     withSearchParams({ url: page.url, params: write }),
     next.keepsState ? { ...REPLACE, state: page.state } : REPLACE,
   );

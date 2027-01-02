@@ -8,6 +8,8 @@ node_modules
 .svelte-kit
 build
 /i18n/messages/en.json
+/i18n/project.inlang/*
+!/i18n/project.inlang/settings.json
 
 # OS
 .DS_Store

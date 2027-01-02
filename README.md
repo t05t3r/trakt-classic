@@ -13,7 +13,7 @@ logos, fonts or other licensed assets; icons are
 
 - [Node](https://nodejs.org) 26 and [pnpm](https://pnpm.io) for development,
   building and tests.
-- Docker, to run the production build.
+- Docker, to run the production build and for `pnpm lint`.
 - A Trakt API app from <https://developer.trakt.tv/apps>. Sign-in uses PKCE, so
   the app needs no secret, only its client id. Set its redirect URI to
   `<ORIGIN>/auth/callback`.

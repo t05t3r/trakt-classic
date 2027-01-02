@@ -14,6 +14,7 @@
     if (type !== 'popstate') return;
     if (location.href === page.url.href) return;
 
+    // oxvelte-disable-next-line svelte/no-navigation-without-resolve -- page.url is resolved
     replaceState(page.url, page.state);
   });
 </script>
