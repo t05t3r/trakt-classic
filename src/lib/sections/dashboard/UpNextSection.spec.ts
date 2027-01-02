@@ -36,6 +36,7 @@ import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { collapsedCells } from '#test/beds/pagination/collapsedCells.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdPost } from '#test/beds/request/holdPost.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { holdResponse } from '#test/beds/request/holdResponse.ts';
@@ -145,6 +146,8 @@ async function openSiloDropField(entries = [devsAt(2), SILO]) {
   const trigger = within(silo).getByRole('button', {
     name: 'Flag show "Silo" as dropped',
   });
+  // The press opens the field only once the dropped shows are known.
+  await requestsLanded();
   await userEvent.click(trigger);
   await waitFor(() => expect(dateField(DROP_LABEL)).toHaveFocus());
   const dialog = assertDefined(dateFieldDialog(DROP_LABEL));

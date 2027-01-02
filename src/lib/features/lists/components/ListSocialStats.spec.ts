@@ -6,6 +6,7 @@ import { useWaitForQueriesIdle } from '#test/beds/query/useWaitForQueriesIdle.ts
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { recordWrites } from '#test/beds/request/recordWrites.ts';
 import { serveLikedLists } from '#test/beds/request/serveLikedLists.ts';
@@ -174,15 +175,12 @@ describe('component: ListSocialStats', () => {
     });
 
     it('should like the List on a press, with one more like under a filled thumb-up', async () => {
-      const { waitForQueriesIdle } = await renderStats({
-        counts: LIST_SOCIAL_COUNTS,
-      });
+      await renderStats({ counts: LIST_SOCIAL_COUNTS });
       serveLikedLists({ added: LIST_SOCIAL_COUNTS.id });
       const writes = recordWrites();
 
       await userEvent.click(likes());
-      await waitFor(() => expect(writes).toHaveLength(1));
-      await waitForQueriesIdle();
+      await requestsLanded();
 
       expect(writes).toEqual([`POST /lists/${LIST_SOCIAL_COUNTS.id}/like`]);
       expect(likes()).toHaveAttribute('aria-pressed', 'true');
@@ -191,16 +189,13 @@ describe('component: ListSocialStats', () => {
     });
 
     it('should unlike a liked List on a press, with one less like under the outline thumb-up', async () => {
-      const { waitForQueriesIdle } = await renderStats({
-        counts: LIKED_COUNTS,
-      });
+      await renderStats({ counts: LIKED_COUNTS });
       await waitForLiked();
       serveLikedLists({ removed: LIKED_COUNTS.id });
       const writes = recordWrites();
 
       await userEvent.click(likes());
-      await waitFor(() => expect(writes).toHaveLength(1));
-      await waitForQueriesIdle();
+      await requestsLanded();
 
       expect(writes).toEqual([`DELETE /lists/${LIKED_COUNTS.id}/like`]);
       expect(likes()).toHaveAttribute('aria-pressed', 'false');

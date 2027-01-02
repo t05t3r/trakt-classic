@@ -1,5 +1,5 @@
-import { server } from '#mocks/server.ts';
 import { toRequestLabel } from '#mocks/toRequestLabel.ts';
+import { onRequest } from '#test/beds/request/fetchWatch.ts';
 
 type CaptureRequestsOptions = {
   pathIncludes?: string;
@@ -10,17 +10,16 @@ export async function captureRequests(
   { pathIncludes = '' }: CaptureRequestsOptions = {},
 ): Promise<string[]> {
   const requests: string[] = [];
-  const record = ({ request }: { request: Request }) => {
-    if (!new URL(request.url).pathname.includes(pathIncludes)) return;
+  const stop = onRequest(({ method, url }) => {
+    if (!new URL(url).pathname.includes(pathIncludes)) return;
 
-    requests.push(toRequestLabel(request.method, request.url));
-  };
+    requests.push(toRequestLabel(method, url));
+  });
 
-  server.events.on('request:start', record);
   try {
     await run();
   } finally {
-    server.events.removeListener('request:start', record);
+    stop();
   }
 
   return requests;

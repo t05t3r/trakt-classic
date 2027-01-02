@@ -30,6 +30,7 @@ import { ageLoadedData } from '#test/beds/query/ageLoadedData.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdPost } from '#test/beds/request/holdPost.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { notFound } from '#test/beds/request/notFound.ts';
@@ -104,6 +105,7 @@ async function openFailedSeasons() {
   const { box, toggle, waitForLateRequests } = await renderBox();
   await userEvent.click(toggle);
   const hidden = await findHiddenToggle(box);
+  await within(box).findByRole('alert');
 
   return { box, hidden, waitForLateRequests };
 }
@@ -139,6 +141,7 @@ async function unhideBeforeTheRead() {
   await bodyUnlocked();
   await userEvent.click(toggle);
   unhide.release();
+  await requestsLanded();
   const read = holdRequest({ method: 'get', url: SILO_PROGRESS_URL });
   await userEvent.click(toggle);
 

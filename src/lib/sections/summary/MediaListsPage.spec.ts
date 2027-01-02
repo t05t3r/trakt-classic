@@ -1,4 +1,5 @@
 import { ExtendedUserSettingsResponseMock } from '#mocks/data/users/response/ExtendedUserSettingsResponseMock.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { controlViewport } from '#test/beds/viewport/controlViewport.ts';
 import { goto } from '$app/navigation';
 import { assertDefined } from '#lib/utils/assert/assertDefined.ts';
@@ -567,8 +568,10 @@ describe('section: MediaListsPage', () => {
         }],
       });
       await renderPage('me', MATRIX_ADDRESS);
-      await screen.findByRole('heading', { name: LIST_RESPONSE.name });
+      await requestsLanded();
 
+      expect(screen.getByRole('heading', { name: LIST_RESPONSE.name }))
+        .toBeInTheDocument();
       expect(captionTag('Me')).toHaveAttribute('data-color', 'me');
     });
 

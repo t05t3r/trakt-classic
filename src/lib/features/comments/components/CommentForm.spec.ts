@@ -76,9 +76,10 @@ const answerNew = answerNewComment({ id: NEW_ID });
 // The form as its opener leaves it, its field loaded.
 async function openForm(target: CommentFormProps['target'] = POST) {
   const onsent = vi.fn();
-  const { container } = renderComponent(CommentFormHost, {
+  const { container, userLoaded } = renderComponent(CommentFormHost, {
     props: { target, onsent },
   });
+  await userLoaded;
   await press('Open the form');
   const editor = await loadedRichTextEditor();
 

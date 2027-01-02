@@ -44,6 +44,7 @@ import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
 import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { commentPage } from '#test/beds/request/commentPage.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdCommentDelete } from '#test/beds/request/holdCommentDelete.ts';
 import { commentResponse } from '#test/beds/request/commentResponse.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
@@ -331,8 +332,9 @@ describe('section: MediaCommentsPage', () => {
         serveFirst(`${HERETIC_COMMENTS_URL}/${order}`);
         await renderPage();
 
-        await screen.findByRole('link', { name: '79 Comments' });
+        await requestsLanded();
 
+        expect(queryEntry('79 Comments')).not.toBeNull();
         expect(commentBodies()).toHaveLength(2);
         expect(isTriggerChanged(`Sort: ${shown}`)).toBe(changed);
       },
@@ -481,8 +483,9 @@ describe('section: MediaCommentsPage', () => {
       expect(queryEntry('Comments')).toHaveAttribute('aria-current', 'true');
 
       release();
-      await screen.findByRole('link', { name: '79 Comments' });
+      await requestsLanded();
 
+      expect(queryEntry('79 Comments')).not.toBeNull();
       expect(frameOf(page)).toEqual({
         ...BARE,
         cards: ['Comment 1', 'Comment 2'],
@@ -531,7 +534,7 @@ describe('section: MediaCommentsPage', () => {
       async ({ search, url, shown }) => {
         serveFirst();
         const page = await renderPage();
-        await screen.findByRole('link', { name: '79 Comments' });
+        await requestsLanded();
         const { requested, release } = holdRequest({
           method: 'get',
           url,
@@ -557,8 +560,9 @@ describe('section: MediaCommentsPage', () => {
         });
 
         release();
-        await screen.findByRole('link', { name: '11 Comments' });
+        await requestsLanded();
 
+        expect(queryEntry('11 Comments')).not.toBeNull();
         expect(frameOf(page)).toEqual({
           ...BARE,
           ...shown,

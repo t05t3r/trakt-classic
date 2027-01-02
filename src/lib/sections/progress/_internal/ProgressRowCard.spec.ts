@@ -7,6 +7,7 @@ import { captionLine } from '#test/beds/media-card/captionLine.ts';
 import { captionTags } from '#test/beds/media-card/captionTags.ts';
 import { fanartCardOf } from '#test/beds/media-card/fanartCardOf.ts';
 import { showLineOf } from '#test/beds/media-card/showLineOf.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { describe, expect, it } from 'vitest';
@@ -109,6 +110,7 @@ describe('component: ProgressRowCard', () => {
 
     it('should show Caught Up in place of the watch and list icons, the rating kept', async () => {
       const { card } = await renderCard({ isComplete: true });
+      await requestsLanded();
 
       const strip = assertDefined(
         card.querySelector<HTMLElement>('.trakt-quick-actions'),
@@ -118,7 +120,7 @@ describe('component: ProgressRowCard', () => {
         within(strip).getAllByRole('button').map((button) =>
           button.getAttribute('aria-label')
         ),
-      ).toEqual([expect.stringMatching(/^\d+%$/)]);
+      ).toEqual([expect.stringMatching(/^\d+%, Change your rating$/)]);
     });
   });
 

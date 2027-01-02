@@ -15,6 +15,7 @@ import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { openSeasons } from '#test/beds/progress/openSeasons.ts';
 import { serveSiloProgress } from '#test/beds/progress/serveSiloProgress.ts';
 import { servePaged } from '#test/beds/request/servePaged.ts';
+import { DROPPED_URL } from '#mocks/data/users/DROPPED_URL.ts';
 import { HIDE_PROGRESS_URL } from '#mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { HiddenSeasonsResponseMock } from '#mocks/data/users/response/HiddenSeasonsResponseMock.ts';
 import { hoverTooltipLines } from '#test/beds/tooltip/hoverTooltipLines.ts';
@@ -55,6 +56,9 @@ function rowCard(row: HTMLElement) {
     row.querySelector<HTMLElement>('.row-card .trakt-fanart-card'),
   );
 }
+
+// The mocks drop Devs, and a dropped show's status is never Watching or Caught Up.
+const serveNoDropped = () => servePaged({ url: DROPPED_URL, body: [] });
 
 describe('component: ProgressRow', () => {
   it("should link the show's poster and title to the show", async () => {
@@ -122,6 +126,7 @@ describe('component: ProgressRow', () => {
 
   // On a phone the status menu wraps to its own line, while the year stays beside the title.
   it('should keep the year with the title, apart from the status menu', async () => {
+    serveNoDropped();
     const row = await renderRow();
 
     const title = assertDefined(row.querySelector<HTMLElement>('.row-title'));
@@ -139,6 +144,7 @@ describe('component: ProgressRow', () => {
   ])(
     "should give the show's status as $status in a menu beside its title, for $given",
     async ({ completed, status }) => {
+      serveNoDropped();
       const row = await renderRow({
         row: {
           ...DEVS_WATCHED_PROGRESS,
@@ -261,6 +267,7 @@ describe('component: ProgressRow', () => {
   });
 
   it("should describe its status button by the show's title", async () => {
+    serveNoDropped();
     const row = await renderRow();
 
     expect(within(row).getByRole('button', { name: 'Watching' }))

@@ -16,6 +16,7 @@ import { itemOfType } from '#test/beds/dashboard/itemOfType.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { cardLines } from '#test/beds/media-card/cardLines.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -253,6 +254,7 @@ describe('component: MediaPosterCard', () => {
     it("should rate the card's own Target, opening below the card", async () => {
       stubClientRects();
       const button = await control(await renderCard(HERETIC));
+      await requestsLanded();
 
       await userEvent.hover(button);
       await waitFor(() =>

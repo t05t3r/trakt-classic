@@ -44,6 +44,7 @@ import { UNREAD_HISTORIES } from '#test/beds/media-actions/UNREAD_HISTORIES.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdPost } from '#test/beds/request/holdPost.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { notFound } from '#test/beds/request/notFound.ts';
@@ -152,6 +153,14 @@ async function renderSettling(props: ComponentProps<typeof ActionColumn>) {
     factory: useWaitForLateRequests,
   });
   return { ...rendered, waitForLateRequests: await rendered.hooks };
+}
+
+// The menu's rows rest on the history and the dropped shows, so both are read first.
+async function renderKnown(props: ComponentProps<typeof ActionColumn>) {
+  const rendered = renderComponent(ActionColumn, { props });
+  await requestsLanded();
+
+  return rendered;
 }
 
 const MORE = 'More actions';
@@ -1063,15 +1072,13 @@ describe('component: ActionColumn', () => {
     };
 
     it('should read View history, then Drop show, on a partly watched show', async () => {
-      renderComponent(ActionColumn, { props: PARTLY_WATCHED });
+      await renderKnown(PARTLY_WATCHED);
 
       expect(await readMoreRows()).toEqual(['View history', 'Drop show']);
     });
 
     it('should read View history, then Restore show, on a dropped show with Plays, and keep its Dropped line', async () => {
-      const { container } = renderComponent(ActionColumn, {
-        props: DROPPED_WITH_PLAYS,
-      });
+      const { container } = await renderKnown(DROPPED_WITH_PLAYS);
 
       expect(await readMoreRows()).toEqual(['View history', 'Restore show']);
       expect(historyButton(container)?.underInfo)
@@ -1079,7 +1086,7 @@ describe('component: ActionColumn', () => {
     });
 
     it('should read View history, then Restore show, on a dropped show with no episode watched', async () => {
-      renderComponent(ActionColumn, { props: DROPPED_NO_PLAY });
+      await renderKnown(DROPPED_NO_PLAY);
 
       expect(await readMoreRows()).toEqual(['View history', 'Restore show']);
     });
@@ -1120,11 +1127,9 @@ describe('component: ActionColumn', () => {
     );
 
     it('should keep the menu, with no add icon, on a show with a Play and no aired episode', async () => {
-      renderComponent(ActionColumn, {
-        props: {
-          target: { ...SILO_ACTIONS_TARGET, episode: { count: 0 } },
-          progress: progressOf(1, 1),
-        },
+      await renderKnown({
+        target: { ...SILO_ACTIONS_TARGET, episode: { count: 0 } },
+        progress: progressOf(1, 1),
       });
 
       expect(await readMoreRows()).toEqual(['View history', 'Drop show']);
@@ -1135,7 +1140,7 @@ describe('component: ActionColumn', () => {
     it('should drop the show at the date its field applies, and at no other time', async () => {
       const bodies = recordBodies(DROP_URL, { status: 201 });
       const writes = recordWrites();
-      renderComponent(ActionColumn, { props: PARTLY_WATCHED });
+      await renderKnown(PARTLY_WATCHED);
       await openMore();
 
       await userEvent.click(
@@ -1148,13 +1153,15 @@ describe('component: ActionColumn', () => {
       await applyField(DROP_PROMPT, '2026-01-15T12:00');
 
       await waitFor(() => expect(writes).toEqual([DROP_WRITE]));
-      expect(bodies).toEqual([dropBody(SILO.id, '2026-01-15T12:00:00.000Z')]);
+      await waitFor(() =>
+        expect(bodies).toEqual([dropBody(SILO.id, '2026-01-15T12:00:00.000Z')])
+      );
     });
 
     it('should write only once Restore show is confirmed', async () => {
       const bodies = recordBodies(RESTORE_URL);
       const writes = recordWrites();
-      renderComponent(ActionColumn, { props: DROPPED_WITH_PLAYS });
+      await renderKnown(DROPPED_WITH_PLAYS);
 
       await openRestoreDialog();
       await screen.findByRole('dialog', { name: 'Restore this show?' });
@@ -1163,12 +1170,12 @@ describe('component: ActionColumn', () => {
 
       await waitFor(() => expect(writes).toEqual([RESTORE_WRITE]));
       expect(whileAsked).toEqual([]);
-      expect(bodies).toEqual([showIdsBody(DEVS.id)]);
+      await waitFor(() => expect(bodies).toEqual([showIdsBody(DEVS.id)]));
     });
 
     it('should write nothing when Restore show is declined', async () => {
       const writes = recordWrites();
-      renderComponent(ActionColumn, { props: DROPPED_WITH_PLAYS });
+      await renderKnown(DROPPED_WITH_PLAYS);
 
       await openRestoreDialog();
       await answerDialog('Restore this show?', 'No');
@@ -1192,7 +1199,7 @@ describe('component: ActionColumn', () => {
 
     it('should offer View history alone while a drop is saved', async () => {
       const saving = holdPost(DROP_URL);
-      renderComponent(ActionColumn, { props: PARTLY_WATCHED });
+      await renderKnown(PARTLY_WATCHED);
       await openMore();
       await userEvent.click(
         screen.getByRole('menuitem', { name: 'Drop show' }),
@@ -1206,7 +1213,7 @@ describe('component: ActionColumn', () => {
 
     it('should offer View history alone while a restore is saved', async () => {
       const saving = holdPost(RESTORE_URL, 200);
-      renderComponent(ActionColumn, { props: DROPPED_WITH_PLAYS });
+      await renderKnown(DROPPED_WITH_PLAYS);
       await openRestoreDialog();
       await answerDialog('Restore this show?', 'Yes, restore it!');
       await saving.requested;
@@ -1232,7 +1239,7 @@ describe('component: ActionColumn', () => {
 
     it('should open from its trigger once the drop has saved', async () => {
       const bodies = recordBodies(DROP_URL, { status: 201 });
-      renderComponent(ActionColumn, { props: PARTLY_WATCHED });
+      await renderKnown(PARTLY_WATCHED);
       await openMore();
       await userEvent.click(
         screen.getByRole('menuitem', { name: 'Drop show' }),
@@ -1247,7 +1254,7 @@ describe('component: ActionColumn', () => {
     describe('where the focus lands', () => {
       it('should land on the field from Drop show, then return to the trigger on Apply', async () => {
         holdRequest({ method: 'post', url: DROP_URL });
-        renderComponent(ActionColumn, { props: PARTLY_WATCHED });
+        await renderKnown(PARTLY_WATCHED);
         await openMenuFromKeyboard(await settledSide(MORE), 'View history');
 
         await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -1258,7 +1265,7 @@ describe('component: ActionColumn', () => {
 
       it('should return to the trigger once a restore that keeps the menu is confirmed', async () => {
         holdRequest({ method: 'post', url: RESTORE_URL });
-        renderComponent(ActionColumn, { props: DROPPED_WITH_PLAYS });
+        await renderKnown(DROPPED_WITH_PLAYS);
         await openMenuFromKeyboard(await settledSide(MORE), 'View history');
 
         await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -1273,7 +1280,7 @@ describe('component: ActionColumn', () => {
           emulate();
           serveNoShowPlays();
           holdRequest({ method: 'post', url: RESTORE_URL });
-          renderComponent(ActionColumn, { props: DROPPED_NO_PLAY });
+          await renderKnown(DROPPED_NO_PLAY);
           await openMenuFromKeyboard(await settledSide(MORE), 'Restore show');
 
           await userEvent.keyboard('{Enter}');
@@ -1292,12 +1299,8 @@ describe('component: ActionColumn', () => {
       it('should leave the focus alone when a menu empties after its restore was declined', async () => {
         serveNoShowPlays();
         holdRequest({ method: 'post', url: RESTORE_URL });
-        const declined = renderComponent(ActionColumn, {
-          props: DROPPED_NO_PLAY,
-        });
-        const accepted = renderComponent(ActionColumn, {
-          props: DROPPED_NO_PLAY,
-        });
+        const declined = await renderKnown(DROPPED_NO_PLAY);
+        const accepted = await renderKnown(DROPPED_NO_PLAY);
         const moreOf = (container: HTMLElement) =>
           within(container).findByRole('button', { name: MORE });
         await settledMain(declined.container, 0);
@@ -1543,8 +1546,9 @@ describe('component: ActionColumn', () => {
 
     it("should keep a show's date through its count dialog", async () => {
       const bodies = recordBodies(SYNC_HISTORY_URL, { status: 201 });
-      renderComponent(ActionColumn, {
-        props: { target: SILO_ACTIONS_TARGET, progress: progressOf(11, 17) },
+      await renderKnown({
+        target: SILO_ACTIONS_TARGET,
+        progress: progressOf(11, 17),
       });
 
       await openOtherDate();
@@ -1563,8 +1567,9 @@ describe('component: ActionColumn', () => {
 
     it('should write nothing when the count dialog declines a dated add', async () => {
       const writes = recordWrites();
-      renderComponent(ActionColumn, {
-        props: { target: SILO_ACTIONS_TARGET, progress: progressOf(11, 17) },
+      await renderKnown({
+        target: SILO_ACTIONS_TARGET,
+        progress: progressOf(11, 17),
       });
 
       await openOtherDate();
@@ -1603,6 +1608,7 @@ describe('component: ActionColumn', () => {
           },
         );
         await settledMain(container, 0);
+        await requestsLanded();
         const shown = { label, underInfo, selected: true, bar: '37' };
         expect(historyButton(container)).toEqual(shown);
 
@@ -1737,9 +1743,12 @@ describe('component: ActionColumn', () => {
         props: { target },
       });
 
-      await userEvent.click(await settledMain(container, 2));
+      const favorite = await settledMain(container, 2);
+      expect(favorite).not.toHaveAccessibleName(/Watch it first/);
+      await userEvent.click(favorite);
 
       await waitFor(() => expect(writes).toEqual([write]));
+      await requestsLanded();
       expect(mainOf(container, 2)).not.toHaveAccessibleName(/Watch it first/);
     });
 

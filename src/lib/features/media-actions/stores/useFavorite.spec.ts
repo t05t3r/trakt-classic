@@ -19,7 +19,6 @@ import { server } from '#mocks/server.ts';
 import { toastTexts } from '#test/beds/feedback/toastTexts.ts';
 import { createRenderBound } from '#test/beds/media-actions/createRenderBound.ts';
 import { describeKeptWrite } from '#test/beds/media-actions/describeKeptWrite.ts';
-import { NEGATIVE_CLAIM_WINDOW } from '#test/beds/promise/NEGATIVE_CLAIM_WINDOW.ts';
 import { settleWithin } from '#test/beds/promise/settleWithin.ts';
 import { createTestBedInfiniteQuery } from '#test/beds/query/createTestBedInfiniteQuery.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
@@ -155,7 +154,7 @@ describe('store: useFavorite', () => {
     mount.unsubscribe();
     await waitForUnobserved({ queryKey: FAVORITES.queryKey });
 
-    const added = await settleWithin(store.add(), NEGATIVE_CLAIM_WINDOW);
+    const added = await settleWithin(store.add(), 1000);
     const updating = await firstValueFrom(store.isUpdating);
     const requests = await captureRequests(async () => {
       held.release();

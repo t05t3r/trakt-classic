@@ -12,6 +12,7 @@
   import ToastRegion from '#lib/sections/navbar/ToastRegion.svelte';
   import { time } from '#lib/utils/timing/time.ts';
   import type { Snippet } from 'svelte';
+  import { onTestFinished } from 'vitest';
   import UserLoadedProbe from '#test/beds/_internal/UserLoadedProbe.svelte';
 
   const {
@@ -27,9 +28,13 @@
     onUserLoaded?: () => void;
     session?: Session | null;
   } = $props();
+
+  const queryClient = createQueryClient({ retryDelay: 0 });
+  // A query waiting to retry would send that request in the next test.
+  onTestFinished(() => queryClient.clear());
 </script>
 
-<QueryClientProvider client={createQueryClient({ retryDelay: 0 })}>
+<QueryClientProvider client={queryClient}>
   <WriteQueueProvider gapMs={0}>
     <ConfirmationProvider>
       <AuthProvider auth={mapToAuthData(session)}>

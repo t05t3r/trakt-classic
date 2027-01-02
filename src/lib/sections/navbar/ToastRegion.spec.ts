@@ -127,8 +127,8 @@ describe('section: ToastRegion', () => {
       vi.advanceTimersByTime(1000);
       await notifyAll('second');
       focusStrip(1);
-      // Focus queues zero-delay timers in Svelte and jsdom; run them so the next is the store's.
-      await vi.advanceTimersByTimeAsync(0);
+      // Focus queues timers of a frame at most in Svelte and jsdom; run them so the next is the store's.
+      await vi.advanceTimersByTimeAsync(17);
 
       await vi.advanceTimersToNextTimerAsync();
       await tick();

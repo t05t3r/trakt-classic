@@ -1,3 +1,4 @@
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { expectAllCommentsLinks } from '#test/beds/summary/expectAllCommentsLinks.ts';
 import { expectCommentsAtOwnPath } from '#test/beds/summary/expectCommentsAtOwnPath.ts';
 import { SILO_SEASON_COMMENTS_URL } from '#mocks/data/shows/SILO_SEASON_COMMENTS_URL.ts';
@@ -212,6 +213,7 @@ describe('component: SeasonPage', () => {
 
     it("should follow the season's progress in the history button", async () => {
       renderPage();
+      await requestsLanded();
 
       expect(await historyButton()).toHaveTextContent(
         '10 / 10 eps — 1 play',

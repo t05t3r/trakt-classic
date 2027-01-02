@@ -16,6 +16,7 @@ import { SHARED_LIST_RESPONSE } from '#mocks/data/users/SHARED_LIST_RESPONSE.ts'
 import { SECOND_LIST_RESPONSE } from '#mocks/data/users/SECOND_LIST_RESPONSE.ts';
 import { WATCH_NEXT_LIST_RESPONSE } from '#mocks/data/users/WATCH_NEXT_LIST_RESPONSE.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { controlResize } from '#test/beds/resize/controlResize.ts';
 import { fakeLayouts } from '#test/beds/css/fakeLayouts.ts';
 import { follows } from '#test/beds/dom/follows.ts';
@@ -205,6 +206,7 @@ describe('component: ListMenu', () => {
       renderComponent(ListMenuHost, { props: MATRIX });
       await openFromKeyboard();
       await settledRow('Watchlist', true);
+      await requestsLanded();
       const lastArrow = assertDefined(screen.getAllByRole('link').at(-1));
       lastArrow.focus();
       await waitFor(() => expect(lastArrow).toHaveAccessibleDescription());
@@ -414,6 +416,7 @@ describe('component: ListMenu', () => {
       renderComponent(ListMenuHost, { props: MATRIX });
       await openMenu();
       await settledRow(SHARED_LIST_RESPONSE.name, true);
+      await requestsLanded();
 
       expect(headings()).toEqual(['Your lists', 'Collaborating']);
       expect(groupRows('Your lists'))
@@ -465,6 +468,7 @@ describe('component: ListMenu', () => {
       renderComponent(ListMenuHost, { props: MATRIX });
       await openMenu();
       await settledRow(SHARED_LIST_RESPONSE.name, true);
+      await requestsLanded();
 
       const arrows = screen.getAllByRole('link');
       expect(
@@ -538,9 +542,9 @@ describe('component: ListMenu', () => {
       await settledRow('Watchlist', true);
       await settledRow('My personal list', true);
       await held.requested;
+      await waitFor(() => expect(menu).not.toHaveTextContent('Loading lists…'));
 
       expect(menu).not.toHaveTextContent(/On \d/);
-      expect(menu).not.toHaveTextContent('Loading lists…');
 
       held.release();
       await waitFor(() => expect(menu).toHaveTextContent('On 2 of 3'));

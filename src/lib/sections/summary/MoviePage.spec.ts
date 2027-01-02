@@ -31,6 +31,7 @@ import { serveCreditScenes } from '#test/beds/summary/serveCreditScenes.ts';
 import { serveHereticCollection } from '#test/beds/summary/serveHereticCollection.ts';
 import { ratingCornerNames } from '#test/beds/summary/ratingCornerNames.ts';
 import { readActorGroups } from '#test/beds/summary/readActorGroups.ts';
+import { findOverviewToggle } from '#test/beds/summary/findOverviewToggle.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -108,14 +109,12 @@ describe('component: MoviePage', () => {
     await screen.findByText(MovieMatrixResponseMock.overview ?? '');
 
     await rerender({ slug: HERETIC_SLUG });
-    await screen.findByText(MovieHereticResponseMock.overview ?? '');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Read more' }),
+      await findOverviewToggle(MovieHereticResponseMock.overview),
     );
     await rerender({ slug: MATRIX_SLUG });
-    await screen.findByText(MovieMatrixResponseMock.overview ?? '');
 
-    expect(await screen.findByRole('button', { name: 'Read more' }))
+    expect(await findOverviewToggle(MovieMatrixResponseMock.overview))
       .toHaveAttribute('aria-expanded', 'false');
   });
 

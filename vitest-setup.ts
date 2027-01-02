@@ -23,41 +23,48 @@ import { resetReactionCounts } from '#lib/features/media-actions/resetReactionCo
 import { clearRequestLog } from '#lib/features/request-stats/requestLog.ts';
 import { safeLocalStorage } from '#lib/utils/storage/safeLocalStorage.ts';
 import { server } from '#mocks/server.ts';
+import { requestsLanded, watchFetch } from '#test/beds/request/fetchWatch.ts';
 import { bodyUnlocked } from '#test/beds/scroll-lock/bodyUnlocked.ts';
 import { act, cleanup } from '@testing-library/svelte';
 import process from 'node:process';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 
 process.env.TZ = 'UTC';
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => server.resetHandlers());
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+beforeAll(() => watchFetch());
+// A request a test leaves in flight lands on that test's handlers, before the resets below. They run
+// here, since a held one is released only after every afterEach.
+beforeEach(async () => {
+  await requestsLanded();
+  server.resetHandlers();
+});
 // The toast list is module state, so a toast would outlive its test.
-afterEach(() => {
+beforeEach(() => {
   const { toasts, dismiss } = useToasts();
   toasts.subscribe((entries) => entries.forEach(({ id }) => dismiss(id)))
     .unsubscribe();
 });
 // A write pending or kept at a test's end, a Hide included, would leak its override into the next.
-afterEach(() => resetPendingOverrides());
+beforeEach(() => resetPendingOverrides());
 // A Hide accepted at a test's end would ignore the next test's Hide within the window.
-afterEach(() => resetHideWindow());
+beforeEach(() => resetHideWindow());
 // A like count stepped at a test's end would show over the next test's read of that List.
-afterEach(() => resetListLikeCounts());
+beforeEach(() => resetListLikeCounts());
 // Reaction counts stepped at a test's end would show over the next test's read of that comment.
-afterEach(() => resetReactionCounts());
+beforeEach(() => resetReactionCounts());
 // A reply count stepped at a test's end would show over the next test's read of that comment.
-afterEach(() => resetReplyCounts());
+beforeEach(() => resetReplyCounts());
 // A comment written at a test's end would show over the next test's read of that title.
-afterEach(() => resetWrittenComments());
+beforeEach(() => resetWrittenComments());
 // An expired Session at a test's end would reach the next test's listeners.
-afterEach(() => resetSessionExpired());
+beforeEach(() => resetSessionExpired());
 // Every request a test sends is logged, and an unsaved entry or pending flush would outlive it.
-afterEach(() => clearRequestLog());
+beforeEach(() => clearRequestLog());
 // An observer a test never disconnects would take a later test's resize.
-afterEach(() => RESIZE_OBSERVERS.clear());
+beforeEach(() => RESIZE_OBSERVERS.clear());
 // A stored preference or invalidation marker would carry into the next test.
-afterEach(() => {
+beforeEach(() => {
   if (typeof window === 'undefined') return;
   safeLocalStorage.clear();
 });

@@ -921,10 +921,15 @@ describe('section: ProgressPage', () => {
         await renderPage({
           search: `${LIST_SEARCH}&page=2&hide_completed=true`,
         });
-
-        await userEvent.click(
-          await screen.findByRole('button', { name: LIST_CLEAR }),
+        const clear = await screen.findByRole('button', { name: LIST_CLEAR });
+        // The page's own correction of page 2, which would else come after the press.
+        await waitFor(() =>
+          expect(lastReplace()).toBe(
+            `${PROGRESS_PATH}${LIST_SEARCH}&hide_completed=true`,
+          )
         );
+
+        await userEvent.click(clear);
 
         await waitFor(() =>
           expect(lastReplace()).toBe(`${PROGRESS_PATH}?hide_completed=true`)

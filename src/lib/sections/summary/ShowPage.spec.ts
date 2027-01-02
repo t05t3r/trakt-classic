@@ -19,6 +19,7 @@ import { stubOverflow } from '#test/beds/layout/stubOverflow.ts';
 import { notFound } from '#test/beds/request/notFound.ts';
 import { stubScrollIntoView } from '#test/beds/scroll/stubScrollIntoView.ts';
 import { openAt } from '#test/beds/url/openAt.ts';
+import { findOverviewToggle } from '#test/beds/summary/findOverviewToggle.ts';
 import { screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -174,14 +175,12 @@ describe('component: ShowPage', () => {
     await screen.findByText(ShowDevsResponseMock.overview ?? '');
 
     await rerender({ slug: SILO_SLUG });
-    await screen.findByText(ShowSiloResponseMock.overview ?? '');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Read more' }),
+      await findOverviewToggle(ShowSiloResponseMock.overview),
     );
     await rerender({ slug: DEVS_SLUG });
-    await screen.findByText(ShowDevsResponseMock.overview ?? '');
 
-    expect(await screen.findByRole('button', { name: 'Read more' }))
+    expect(await findOverviewToggle(ShowDevsResponseMock.overview))
       .toHaveAttribute('aria-expanded', 'false');
   });
 });

@@ -30,6 +30,7 @@ import {
   expect,
   it,
   type MockInstance,
+  onTestFinished,
   vi,
 } from 'vitest';
 import { sweepImageCache } from './_internal/sweepImageCache.ts';
@@ -44,12 +45,21 @@ const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 10_000;
 
-// A body whose read rejects: reading it yields 504, so a 502 proves the check ran before any read.
-function brokenStream(): ReadableStream<Uint8Array> {
-  return new ReadableStream({
-    pull(controller) {
-      controller.error(new Error('stream read failed'));
+// An answer whose body stops after one of the ten bytes it declares. Reading a body that breaks
+// yields 504, so a 502 proves the check ran before any read.
+function cutShort(
+  end: 'breaks' | 'stalls',
+  headers: Record<string, string>,
+): Response {
+  const body = new ReadableStream<Uint8Array>({
+    start: (controller) => controller.enqueue(new Uint8Array(1)),
+    pull() {
+      if (end === 'breaks') throw new Error('stream read failed');
     },
+  }, { highWaterMark: 0 });
+
+  return new HttpResponse(body, {
+    headers: { 'content-length': '10', ...headers },
   });
 }
 
@@ -65,17 +75,6 @@ function oversizeChunkedStream(): ReadableStream<Uint8Array> {
         return;
       }
       controller.enqueue(chunk);
-    },
-  });
-}
-
-// A body that sends no bytes and never ends, erroring on abort as a real fetch body does.
-function stalledStream(signal: AbortSignal): ReadableStream<Uint8Array> {
-  return new ReadableStream({
-    start(controller) {
-      signal.addEventListener('abort', () => controller.error(signal.reason), {
-        once: true,
-      });
     },
   });
 }
@@ -602,12 +601,12 @@ describe('createImageProxy', () => {
 
     // Advances the clock only once the request reaches the origin, after the cache lookup's real disk I/O.
     async function serveAfterTimeout(
-      respond: (request: Request) => Promise<Response> | Response,
+      respond: () => Promise<Response> | Response,
     ): Promise<{ settledEarly: boolean; response: Response }> {
       const arrived = holdRequest({
         method: 'get',
         url: `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        answer: ({ request }) => respond(request),
+        answer: respond,
       });
       arrived.release();
 
@@ -637,10 +636,8 @@ describe('createImageProxy', () => {
     });
 
     it('should return 504 once the timeout elapses when the origin body stalls', async () => {
-      const { settledEarly, response } = await serveAfterTimeout((request) =>
-        new HttpResponse(stalledStream(request.signal), {
-          headers: { 'content-type': 'image/webp' },
-        })
+      const { settledEarly, response } = await serveAfterTimeout(() =>
+        cutShort('stalls', { 'content-type': 'image/webp' })
       );
 
       expect(settledEarly).toBe(false);
@@ -649,14 +646,13 @@ describe('createImageProxy', () => {
     });
 
     it('should abort the origin request with a TimeoutError', async () => {
-      const signals: AbortSignal[] = [];
-      await serveAfterTimeout((request) => {
-        signals.push(request.signal);
-        return new Promise(() => {});
-      });
+      const fetched = vi.spyOn(globalThis, 'fetch');
+      onTestFinished(() => fetched.mockRestore());
+      await serveAfterTimeout(() => new Promise(() => {}));
 
-      expect(signals.at(0)?.reason).toBeInstanceOf(DOMException);
-      expect(signals.at(0)?.reason?.name).toBe('TimeoutError');
+      const signal = fetched.mock.calls.at(0)?.[1]?.signal;
+      expect(signal?.reason).toBeInstanceOf(DOMException);
+      expect(signal?.reason?.name).toBe('TimeoutError');
     });
 
     it('should cache nothing after a timeout and send the next request to the origin', async () => {
@@ -679,10 +675,7 @@ describe('createImageProxy', () => {
     server.use(
       http.get(
         `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () =>
-          new HttpResponse(brokenStream(), {
-            headers: { 'content-type': 'image/webp' },
-          }),
+        () => cutShort('breaks', { 'content-type': 'image/webp' }),
       ),
     );
 
@@ -706,10 +699,7 @@ describe('createImageProxy', () => {
     server.use(
       http.get(
         `${IMAGE_ORIGIN}/${POSTER_PATH}`,
-        () =>
-          new HttpResponse(brokenStream(), {
-            headers: { 'content-type': 'text/html' },
-          }),
+        () => cutShort('breaks', { 'content-type': 'text/html' }),
       ),
     );
 
@@ -724,11 +714,9 @@ describe('createImageProxy', () => {
       http.get(
         `${IMAGE_ORIGIN}/${POSTER_PATH}`,
         () =>
-          new HttpResponse(brokenStream(), {
-            headers: {
-              'content-type': 'image/webp',
-              'content-length': String(MAX_BODY_BYTES + 1),
-            },
+          cutShort('breaks', {
+            'content-type': 'image/webp',
+            'content-length': String(MAX_BODY_BYTES + 1),
           }),
       ),
     );

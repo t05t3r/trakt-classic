@@ -28,6 +28,7 @@ import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.
 import { commentResponse } from '#test/beds/request/commentResponse.ts';
 import { commentResponses } from '#test/beds/request/commentResponses.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdCommentDelete } from '#test/beds/request/holdCommentDelete.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { notFound } from '#test/beds/request/notFound.ts';
@@ -700,8 +701,9 @@ describe('component: CommentThread', () => {
 
       await userEvent.click(bin());
       await answerDialog(QUESTION, 'Delete');
+      await requestsLanded();
 
-      await waitFor(() => expect(commentBodies()).toEqual(['Comment 1']));
+      expect(commentBodies()).toEqual(['Comment 1']);
       expect(screen.queryByRole('button', { name: /repl/ })).toBeNull();
       expect(writes).toEqual(['DELETE /comments/2/']);
     });
@@ -934,10 +936,9 @@ describe('component: CommentThread', () => {
 
         await userEvent.click(card.getByRole('button', { name: 'Delete' }));
         await answerDialog('Delete your comment?', 'Delete');
+        await requestsLanded();
 
-        await waitFor(() =>
-          expect(commentBodies()).toEqual(['Comment 1', 'Comment 3'])
-        );
+        expect(commentBodies()).toEqual(['Comment 1', 'Comment 3']);
         expect(form()).toBeNull();
         await waitNegativeClaim();
         expect(screen.queryByRole('dialog')).toBeNull();

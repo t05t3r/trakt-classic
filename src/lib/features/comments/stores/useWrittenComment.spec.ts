@@ -1,3 +1,4 @@
+import { useUser } from '#lib/features/auth/stores/useUser.ts';
 import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
 import { COMMENT_REPLIES_KEY } from '#lib/requests/queries/comments/COMMENT_REPLIES_KEY.ts';
 import { MEDIA_COMMENTS_KEY } from '#lib/requests/queries/comments/MEDIA_COMMENTS_KEY.ts';
@@ -24,6 +25,7 @@ import { recordSearches } from '#test/beds/request/recordSearches.ts';
 import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
 import { collectStates } from '#test/beds/store/collectStates.ts';
 import { idsOf } from '#test/beds/store/idsOf.ts';
+import { readKnown } from '#test/beds/store/readKnown.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
 import { HttpResponse } from 'msw';
 import { firstValueFrom } from 'rxjs';
@@ -66,7 +68,10 @@ async function renderPost(title: TitleAddress = HERETIC_ADDRESS) {
     }),
     remove: useRemoveById(),
     waitForLateRequests: useWaitForLateRequests(),
+    settings: useUser().settings,
   }));
+  // The form opens only once the settings are known.
+  await readKnown(store.settings);
   // Holds the read open, as a mounted block would.
   collectStates(store.comments);
 
@@ -84,7 +89,10 @@ async function renderReply() {
     replies: useCommentReplies(REPLIED_COMMENT_ID),
     remove: useRemoveById({ parent: () => PARENT }),
     waitForLateRequests: useWaitForLateRequests(),
+    settings: useUser().settings,
   }));
+  // The form opens only once the settings are known.
+  await readKnown(store.settings);
   collectStates(store.replies);
 
   return {

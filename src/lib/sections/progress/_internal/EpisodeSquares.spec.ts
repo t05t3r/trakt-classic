@@ -6,6 +6,7 @@ import { ShowSiloSeasonTwoEpisodesResponseMock } from '#mocks/data/summary/shows
 import { server } from '#mocks/server.ts';
 import { renderComponent } from '#test/beds/component/renderComponent.ts';
 import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { tooltipOf } from '#test/beds/tooltip/tooltipOf.ts';
 import { waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -20,6 +21,7 @@ async function renderSquares(show = ShowSiloMappedMock) {
     props: { show, season: SEASON_TWO },
   });
   await userLoaded;
+  await requestsLanded();
 
   const list = assertDefined(
     container.querySelector<HTMLElement>('.trakt-episode-squares'),

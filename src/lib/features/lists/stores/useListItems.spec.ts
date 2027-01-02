@@ -44,6 +44,7 @@ import { kindsOf } from '#test/beds/query/kindsOf.ts';
 import { nextOf } from '#test/beds/query/nextOf.ts';
 import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdRequest } from '#test/beds/request/holdRequest.ts';
 import { expectWholeRead } from '#test/beds/request/expectWholeRead.ts';
 import { holdResponse } from '#test/beds/request/holdResponse.ts';
@@ -559,6 +560,7 @@ describe('store: useListItems', () => {
         totalRuntime: total,
       });
       await landedReading(reading);
+      await requestsLanded();
       const reads = collectStates(reading);
       const before = reads.length;
 
