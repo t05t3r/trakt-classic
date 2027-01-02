@@ -55,6 +55,10 @@ const SHADES = readFileSync(join(STYLE_ROOT, 'palette/shade.scss'), 'utf8');
 
 const rootBlock = (css: string) => css.split('@media').at(0) ?? '';
 
+// Sass keeps a custom property's line breaks, which the formatter may move.
+const onOneLine = (css: string) =>
+  css.replace(/\s+/g, ' ').replaceAll('( ', '(').replaceAll(' )', ')');
+
 const rootAndMedia = (css: string) => {
   const [root = '', ...media] = css.split('@media');
   return { root, media: media.join('') };
@@ -352,41 +356,41 @@ describe('style: modes', () => {
   });
 
   it("should colour a comment's tags, each fill a tint of its colour: 27% over the surface, and OP's 80% over the background", async () => {
-    const root = rootBlock(await compileModes()).replace(/\s+/g, ' ');
+    const root = onOneLine(rootBlock(await compileModes()));
 
     expect(root).toContain('--color-mark-watched-border: #654075;');
     expect(root).toContain(
-      '--color-mark-watched-fill: color-mix( in srgb, var(--color-mark-watched-border) 27%, var(--color-surface) );',
+      '--color-mark-watched-fill: color-mix(in srgb, var(--color-mark-watched-border) 27%, var(--color-surface));',
     );
     expect(root).toContain('--color-mark-rating-text: #f46c70;');
     expect(root).toContain(
-      '--color-mark-rating-fill: color-mix( in srgb, var(--color-rating-7) 27%, var(--color-surface) );',
+      '--color-mark-rating-fill: color-mix(in srgb, var(--color-rating-7) 27%, var(--color-surface));',
     );
     expect(root).toContain('--color-mark-spoiler-text: #ffd68b;');
     expect(root).toContain('--color-mark-spoiler-border: #a07c3a;');
     expect(root).toContain(
-      '--color-mark-spoiler-fill: color-mix( in srgb, var(--color-mark-spoiler-border) 27%, var(--color-surface) );',
+      '--color-mark-spoiler-fill: color-mix(in srgb, var(--color-mark-spoiler-border) 27%, var(--color-surface));',
     );
     expect(root).toContain(
-      '--color-mark-op-fill: color-mix( in srgb, var(--color-action-collect) 80%, var(--shade-930) );',
+      '--color-mark-op-fill: color-mix(in srgb, var(--color-action-collect) 80%, var(--shade-930));',
     );
   });
 
   it("should colour the foot of a comment's field #252525 and its word chip in tints of the success colour, stronger from enough words on", async () => {
-    const root = rootBlock(await compileModes()).replace(/\s+/g, ' ');
+    const root = onOneLine(rootBlock(await compileModes()));
 
     expect(root).toContain('--color-editor-foot: var(--shade-870);');
     expect(root).toContain(
-      '--color-words-fill: color-mix( in srgb, var(--color-success) 6%, var(--color-editor-foot) );',
+      '--color-words-fill: color-mix(in srgb, var(--color-success) 6%, var(--color-editor-foot));',
     );
     expect(root).toContain(
-      '--color-words-border: color-mix( in srgb, var(--color-success) 22%, var(--color-control-border) );',
+      '--color-words-border: color-mix(in srgb, var(--color-success) 22%, var(--color-control-border));',
     );
     expect(root).toContain(
-      '--color-words-enough-fill: color-mix( in srgb, var(--color-success) 17%, var(--color-editor-foot) );',
+      '--color-words-enough-fill: color-mix(in srgb, var(--color-success) 17%, var(--color-editor-foot));',
     );
     expect(root).toContain(
-      '--color-words-enough-border: color-mix( in srgb, var(--color-success) 55%, var(--color-control-border) );',
+      '--color-words-enough-border: color-mix(in srgb, var(--color-success) 55%, var(--color-control-border));',
     );
   });
 

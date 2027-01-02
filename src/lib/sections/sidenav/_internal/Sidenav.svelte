@@ -118,8 +118,9 @@
       {@render end()}
     </div>
   {:else}
+    <!-- Flush to the title, so no word space shifts it or widens a caret's gap. -->
+    <!-- oxfmt-ignore -->
     <div class="sidenav-title">
-      <!-- Flush to the title, so no word space shifts it or widens a caret's gap. -->
       {@render prevSide()}<h1 class="sidenav-heading">{title}</h1>{@render nextSide()}
       {@render end()}
     </div>

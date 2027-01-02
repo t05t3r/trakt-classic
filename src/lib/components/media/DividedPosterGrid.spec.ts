@@ -72,7 +72,7 @@ describe('component: DividedPosterGrid', () => {
 
       expect(gridsIn(container)).toEqual([
         expect.stringMatching(/Play 1\s*Play 2/),
-        'Play 3',
+        expect.stringMatching(/^Play 3\s*$/),
       ]);
     });
 
