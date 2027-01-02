@@ -5,6 +5,7 @@
   const {
     checked,
     onToggle,
+    glyph,
     children,
     role = 'checkbox',
   }: MenuCheckboxRowProps = $props();
@@ -23,7 +24,7 @@
   aria-disabled={checked === 'unknown' ? 'true' : undefined}
   onclick={onToggle}
 >
-  <MenuRow {checked}>{@render children()}</MenuRow>
+  <MenuRow {checked} {glyph}>{@render children()}</MenuRow>
 </button>
 
 <style lang="scss">

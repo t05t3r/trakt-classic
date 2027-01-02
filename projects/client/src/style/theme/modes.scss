@@ -54,6 +54,8 @@
   --color-menu-surface: var(--shade-870);
   --color-menu-border: #3a3a3a;
   --color-menu-fill-raised: var(--shade-840);
+  --color-list-menu-head: var(--shade-850);
+  --color-list-menu-head-raised: #3a3a3a;
   --color-count-fill: var(--shade-760);
   --color-control-fill: var(--shade-880);
   --color-control-fill-open: var(--shade-850);
@@ -324,6 +326,8 @@
   --font-size-cover-subtitle: var(--ni-16);
   --font-size-action-label: var(--ni-15);
   --font-size-button: var(--ni-14);
+  // Of typed text: iOS Safari zooms the page in on a field under 16px.
+  --font-size-field: var(--font-size-button);
   --font-size-heading-muted: var(--ni-14);
   --font-size-small: var(--ni-13);
   --font-size-tag: var(--ni-12);
@@ -553,6 +557,7 @@
   --popover-width: var(--ni-276);
   --popover-padding-block: var(--ni-9);
   --popover-padding-inline: var(--ni-14);
+  --list-menu-width: var(--ni-340);
   --tooltip-arrow-size: var(--ni-6);
   --tooltip-padding: var(--ni-10);
   --tooltip-neg-padding: var(--ni-neg-10);
@@ -627,6 +632,10 @@
     --stats-icon-width: var(--ni-34);
     --profile-tab-padding-inline: var(--ni-8);
     --people-across: 4.25;
+  }
+
+  @include for-touch {
+    --font-size-field: var(--ni-16);
   }
 
   @include for-mobile {

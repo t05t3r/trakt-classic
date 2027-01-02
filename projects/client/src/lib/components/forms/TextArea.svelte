@@ -27,6 +27,7 @@
     padding-block: var(--ni-6);
     padding-inline: var(--ni-9);
     color: var(--color-text-primary);
+    font-size: var(--font-size-field);
     resize: none;
   }
 </style>

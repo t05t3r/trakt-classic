@@ -22,6 +22,7 @@ import { HISTORY_REFETCHES } from '$test/beds/media-actions/HISTORY_REFETCHES.ts
 import { holdHistoryRefetch } from '$test/beds/media-actions/holdHistoryRefetch.ts';
 import { serveMoviePlays } from '$test/beds/media-actions/serveMoviePlays.ts';
 import { UNREAD_HISTORIES } from '$test/beds/media-actions/UNREAD_HISTORIES.ts';
+import { openDialogFromKeyboard } from '$test/beds/menus/openDialogFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
@@ -262,16 +263,12 @@ describe('component: SummaryRatings', () => {
       stubClientRects();
       emulateFocusVisible();
       const { container } = renderRatings({ target: HERETIC_ACTIONS_TARGET });
-      (await slot('10 Totally Ninja!')).focus();
 
-      await userEvent.keyboard('{Enter}');
-
-      await waitFor(() =>
-        expect(
-          screen.getByRole('button', { name: '10 hearts, Totally Ninja!' }),
-        )
-          .toHaveFocus()
-      );
+      await openDialogFromKeyboard({
+        trigger: await slot('10 Totally Ninja!'),
+        dialog: 'Rate this movie',
+        focused: '10 hearts, Totally Ninja!',
+      });
       expect(await slot('Unrate Totally Ninja!')).not.toHaveClass('is-rated');
       expect(screen.getByText('Unrate')).toHaveClass('ratings-user-question');
       expect(container.querySelector('.ratings-user-heart'))

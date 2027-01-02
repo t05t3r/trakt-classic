@@ -1,11 +1,13 @@
 import { beforeNavigate } from '$app/navigation';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
+import { COMPOSING } from '$test/beds/keyboard/COMPOSING.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import HintsHost from '$test/beds/tooltip/HintsHost.svelte';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Modal from './Modal.svelte';
@@ -43,6 +45,23 @@ describe('component: Modal', () => {
       expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
     );
   });
+
+  it.each(COMPOSING)(
+    'should not ask its owner to close it on the Escape that ends a composition inside it, marked by $mark',
+    async ({ init }) => {
+      const onClose = vi.fn();
+      render(Modal, { title: 'Title', onClose, children });
+      const close = screen.getByRole('button', { name: 'Close' });
+      await waitFor(() => expect(close).toHaveFocus());
+
+      fireEvent.keyDown(close, { key: 'Escape', ...init });
+      await waitNegativeClaim();
+      expect(onClose).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(close, { key: 'Escape' });
+      await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    },
+  );
 
   describe('before a navigation', () => {
     it.each(

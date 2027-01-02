@@ -1,3 +1,4 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { HERETIC } from '$mocks/data/media-actions/HERETIC.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
@@ -11,6 +12,7 @@ import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import RatingPopoverHost from '$test/beds/media-actions/RatingPopoverHost.svelte';
+import { openDialogFromKeyboard } from '$test/beds/menus/openDialogFromKeyboard.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { holdPost } from '$test/beds/request/holdPost.ts';
@@ -35,8 +37,9 @@ const HEART_NAMES = [
 
 const shown = () => JSON.parse(screen.getByTestId('shown').textContent ?? '');
 const trigger = () => screen.findByRole('button', { name: 'Rating' });
+const heartName = (rating: number) => assertDefined(HEART_NAMES.at(rating - 1));
 const heart = (rating: number) =>
-  screen.getByRole('button', { name: HEART_NAMES.at(rating - 1) });
+  screen.getByRole('button', { name: heartName(rating) });
 
 const openPicker = async (focused: number) => {
   await userEvent.click(await trigger());
@@ -45,11 +48,12 @@ const openPicker = async (focused: number) => {
   return dialog;
 };
 
-const openFromKeyboard = async (focused: number) => {
-  (await trigger()).focus();
-  await userEvent.keyboard('{Enter}');
-  await waitFor(() => expect(heart(focused)).toHaveFocus());
-};
+const openFromKeyboard = async (focused: number) =>
+  openDialogFromKeyboard({
+    trigger: await trigger(),
+    dialog: 'Rate',
+    focused: heartName(focused),
+  });
 
 const closed = async () => {
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

@@ -115,6 +115,17 @@ describe('style: modes', () => {
     expect(media).not.toContain('--control-height');
   });
 
+  it('should size typed text 14px, and 16px on touch screens', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--font-size-field: var(--font-size-button);');
+    expect(root).toContain('--font-size-button: var(--ni-14);');
+    expect(media).toMatch(
+      /\(hover: none\) and \(pointer: coarse\) \{[^}]*--font-size-field: var\(--ni-16\);/,
+    );
+    expect(media).not.toContain('--font-size-button');
+  });
+
   it('should size an icon button 40px in the header, 30px in a row or a dialog, and 34px there on phones, and 24px inside text', async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
@@ -332,6 +343,14 @@ describe('style: modes', () => {
 
     expect(root).toContain('--dropdown-row-height: var(--ni-34);');
     expect(root).toContain('--color-menu-fill-raised: var(--shade-840);');
+  });
+
+  it('should make the List menu 340px wide and fill its head #2d2d2d, its raised buttons #3a3a3a', async () => {
+    const root = rootBlock(await compileModes());
+
+    expect(root).toContain('--list-menu-width: var(--ni-340);');
+    expect(root).toContain('--color-list-menu-head: var(--shade-850);');
+    expect(root).toContain('--color-list-menu-head-raised: #3a3a3a;');
   });
 
   it('should fill a control #222 and border it #3b3b3b, #2d2d2d and #5c5c5c while raised, its label #8c8c8c', async () => {

@@ -10,7 +10,6 @@ import { resolve } from '$app/paths';
 import NavigationProvider from '$lib/features/navigation/NavigationProvider.svelte';
 import { usePageParam } from '$lib/features/view-params/stores/usePageParam.ts';
 import { useViewParam } from '$lib/features/view-params/stores/useViewParam.ts';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { useDividers } from '$lib/stores/useDividers.ts';
 import { HISTORY_EPISODES_URL } from '$mocks/data/users/HISTORY_EPISODES_URL.ts';
 import { HISTORY_MOVIES_URL } from '$mocks/data/users/HISTORY_MOVIES_URL.ts';
@@ -25,13 +24,12 @@ import { SILO_PLAY_RESPONSE } from '$mocks/data/users/SILO_PLAY_RESPONSE.ts';
 import { USER_STATS_URL } from '$mocks/data/users/USER_STATS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { expectOneSection } from '$test/beds/dom/expectOneSection.ts';
 import { skippedHeadings } from '$test/beds/dom/skippedHeadings.ts';
 import { renderFiltersPage } from '$test/beds/lists/renderFiltersPage.ts';
+import { openDialogFromKeyboard } from '$test/beds/menus/openDialogFromKeyboard.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
-import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -48,19 +46,14 @@ import { lastPush } from '$test/beds/url/lastPush.ts';
 import { lastReplace } from '$test/beds/url/lastReplace.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { startNavigation } from '$test/beds/url/startNavigation.ts';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { createRawSnippet } from 'svelte';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import HistoryPage from './HistoryPage.svelte';
 
 const renderPage = renderFiltersPage(HistoryPage, HISTORY_PATH);
-
-const setLayout = fakeLayouts({
-  desktop: WELL_KNOWN_MEDIA_QUERY.desktop,
-  none: null,
-});
 
 const serveItemCount = () =>
   servePaged({
@@ -261,8 +254,6 @@ describe('section: HistoryPage', () => {
 
     // The second page reads anew and holds the same plays, so its card stays.
     it('should keep the card and its focus, busy, while an unread page loads, and once it lands', async () => {
-      setLayout('desktop');
-      onTestFinished(() => setLayout('none'));
       servePaged({
         url: HISTORY_URL,
         body: ActivityHistoryResponseMock,
@@ -296,8 +287,6 @@ describe('section: HistoryPage', () => {
     // Both pages are cached and hold the same plays, so the swap keeps every entry.
     it("should close the card's menu, and leave the focus on its trigger, when new values keep its entry", async () => {
       stubClientRects();
-      setLayout('desktop');
-      onTestFinished(() => setLayout('none'));
       servePaged({
         url: HISTORY_URL,
         body: ActivityHistoryResponseMock,
@@ -316,7 +305,13 @@ describe('section: HistoryPage', () => {
       await replacePage(1);
       await waitForPage('1');
       const trigger = await listsTrigger();
-      await openMenuFromKeyboard(trigger, 'Watchlist');
+      const menu = await openDialogFromKeyboard({
+        trigger,
+        dialog: 'Add to lists',
+        focused: 'Filter lists',
+      });
+      expect(within(menu).getByRole('checkbox', { name: 'Watchlist' }))
+        .toBeInTheDocument();
 
       fireNavigation(beforeNavigate, {
         type: 'popstate',
@@ -328,7 +323,7 @@ describe('section: HistoryPage', () => {
       await waitForLateRequests();
 
       expect(await listsTrigger()).toBe(trigger);
-      expect(screen.queryByRole('menu')).toBeNull();
+      expect(screen.queryByRole('dialog', { name: 'Add to lists' })).toBeNull();
       expect(trigger).toHaveFocus();
     });
   });

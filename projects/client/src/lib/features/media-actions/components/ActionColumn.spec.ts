@@ -1,5 +1,5 @@
 import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { AIRED } from '$mocks/data/media-actions/AIRED.ts';
 import { DEVS } from '$mocks/data/media-actions/DEVS.ts';
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
@@ -28,13 +28,17 @@ import { WATCHED_SHOWS_URL } from '$mocks/data/users/WATCHED_SHOWS_URL.ts';
 import { dropBody } from '$mocks/data/users/dropBody.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { ariaLabelsOf } from '$test/beds/dom/ariaLabelsOf.ts';
 import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
 import { applyDateField } from '$test/beds/forms/applyDateField.ts';
 import { dateField } from '$test/beds/forms/dateField.ts';
+import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
+import { expectClosedOn } from '$test/beds/menus/expectClosedOn.ts';
+import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
+import { placeElement } from '$test/beds/menus/placeElement.ts';
+import { placeMenuTrigger } from '$test/beds/menus/placeMenuTrigger.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { UNREAD_HISTORIES } from '$test/beds/media-actions/UNREAD_HISTORIES.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -61,8 +65,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import ActionColumn from './ActionColumn.svelte';
 import type { QuickActionsTarget } from './QuickActionsProps.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
-
-const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
 
 const EARLIER_PLAYS = ['2024-11-15T20:00:00.000Z', '2024-12-01T20:00:00.000Z'];
 const LATEST_PLAY = '2025-05-09T21:14:00.000Z';
@@ -185,7 +187,6 @@ const readButtons = (container: HTMLElement) =>
 describe('component: ActionColumn', () => {
   beforeEach(() => {
     stubClientRects();
-    setLayout('desktop');
   });
 
   it.each([
@@ -1605,14 +1606,67 @@ describe('component: ActionColumn', () => {
     );
   });
 
-  it('should open the list menu from the watchlist side icon, aligned to its end', async () => {
-    renderComponent(ActionColumn, { props: { target: MATRIX_ACTIONS_TARGET } });
+  describe('the list menu', () => {
+    const menu = () => screen.queryByRole('dialog', { name: 'Add to lists' });
+    const watchlistMain = (container: HTMLElement) => mainOf(container, 1);
+    const openListMenu = async () => {
+      const icon = await settledSide('Add to list');
+      await userEvent.click(icon);
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Filter lists' }))
+          .toHaveFocus()
+      );
+      return icon;
+    };
 
-    await userEvent.click(await settledSide('Add to list'));
+    it('should open from the watchlist side icon, on the whole button and as wide as it', async () => {
+      const { container } = renderComponent(ActionColumn, {
+        props: { target: MATRIX_ACTIONS_TARGET },
+      });
+      const icon = await settledSide('Add to list');
+      placeMenuTrigger(icon, { left: 220, width: 30 });
+      placeElement(
+        assertDefined(watchlistMain(container).parentElement),
+        { left: 20, width: 230 },
+      );
 
-    const menu = await screen.findByRole('menu', { name: 'Add to list' });
-    expect(menu).toBeVisible();
-    expect(menu).toHaveAttribute('data-align', 'end');
+      await openListMenu();
+
+      const opened = assertDefined(menu());
+      expect(opened).toBeVisible();
+      await expectPanelLeft(opened, 20);
+      expect(opened.style.getPropertyValue('--popover-width'))
+        .toBe('var(--bits-popover-anchor-width)');
+    });
+
+    it('should close on Escape and focus the side icon', async () => {
+      renderComponent(ActionColumn, {
+        props: { target: MATRIX_ACTIONS_TARGET },
+      });
+      const icon = await openListMenu();
+
+      await userEvent.keyboard('{Escape}');
+
+      await expectClosedOn(menu, () => icon);
+    });
+
+    it("should close on a press on the button's main part, which takes the focus and acts", async () => {
+      const writes = recordWrites();
+      const { container } = renderComponent(ActionColumn, {
+        props: { target: MATRIX_ACTIONS_TARGET },
+      });
+      const main = await settledMain(container, 1);
+      await openListMenu();
+
+      await closeFromOutside(menu, main);
+
+      expect(main).toHaveFocus();
+      expect(writes).toEqual([]);
+      await userEvent.click(main);
+      await waitFor(() =>
+        expect(writes).toEqual(['POST /sync/watchlist/remove'])
+      );
+    });
   });
 
   it('should flip a favourite to Add to Favorites while its removal saves', async () => {

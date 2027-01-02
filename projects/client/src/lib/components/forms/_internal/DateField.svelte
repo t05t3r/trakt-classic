@@ -55,7 +55,7 @@
       outline: none;
       background: transparent;
       color: var(--color-text-tertiary);
-      font-size: var(--font-size-button);
+      font-size: var(--font-size-field);
 
       &::-webkit-date-and-time-value {
         text-align: start;

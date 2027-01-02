@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { noContent } from '$mocks/noContent.ts';
 import { pageHeaders } from '$mocks/pageHeaders.ts';
-
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { LIST_TYPES } from '$lib/features/lists/LIST_TYPES.ts';
 import { toListTypeSegment } from '$lib/features/lists/toListTypeSegment.ts';
@@ -47,9 +46,11 @@ import { HISTORY_MOVIES_URL } from '$mocks/data/users/HISTORY_MOVIES_URL.ts';
 import { HISTORY_SHOWS_URL } from '$mocks/data/users/HISTORY_SHOWS_URL.ts';
 import { HISTORY_URL } from '$mocks/data/users/HISTORY_URL.ts';
 import { LIKED_LISTS_URL } from '$mocks/data/users/LIKED_LISTS_URL.ts';
+import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
 import { LISTS_URL } from '$mocks/data/users/LISTS_URL.ts';
 import { OWN_COMMENT_REACTIONS_URL } from '$mocks/data/users/OWN_COMMENT_REACTIONS_URL.ts';
 import { RESTORE_URL } from '$mocks/data/users/RESTORE_URL.ts';
+import { SHARED_ITEMS_URL } from '$mocks/data/users/SHARED_ITEMS_URL.ts';
 import { HIDE_PROGRESS_URL } from '$mocks/data/users/HIDE_PROGRESS_URL.ts';
 import { UNHIDE_PROGRESS_URL } from '$mocks/data/users/UNHIDE_PROGRESS_URL.ts';
 import { USER_FAVORITES_URL } from '$mocks/data/users/USER_FAVORITES_URL.ts';
@@ -198,21 +199,17 @@ export const users = [
     COLLABORATIONS_URL,
     () => HttpResponse.json(CollaborationListsResponseMock),
   ),
-  http.get(
-    'http://localhost/users/me/lists/:id/items*',
-    () =>
-      HttpResponse.json(ListItemIdsResponseMock, {
-        headers: pageHeaders(),
-      }),
-  ),
-  http.post(
-    'http://localhost/users/me/lists/:id/items',
-    () => new HttpResponse(null, { status: 201 }),
-  ),
-  http.post(
-    'http://localhost/users/me/lists/:id/items/remove',
-    () => new HttpResponse(null, { status: 200 }),
-  ),
+  ...[listItemsUrl(':id'), SHARED_ITEMS_URL].flatMap((url) => [
+    http.get(
+      `${url}*`,
+      () =>
+        HttpResponse.json(ListItemIdsResponseMock, {
+          headers: pageHeaders(),
+        }),
+    ),
+    http.post(url, () => new HttpResponse(null, { status: 201 })),
+    http.post(`${url}/remove`, () => new HttpResponse(null, { status: 200 })),
+  ]),
   http.get(
     LISTS_URL,
     () =>

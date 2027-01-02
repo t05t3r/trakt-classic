@@ -133,6 +133,8 @@
       toActionUnderInfo({ kind: 'played', at: $lastWatchedAt });
   });
 
+  let watchlistButton: HTMLElement | undefined = $state();
+
   const toggleWatched = () =>
     isHistorySelected ? watched.removeOrWatchRemaining() : watched.add('now');
   const toggleWatchlist = () =>
@@ -162,7 +164,7 @@
 {/snippet}
 
 {#snippet watchlistSide()}
-  <ListMenu type={target.type} id={target.id} align="end">
+  <ListMenu type={target.type} id={target.id} anchor={watchlistButton}>
     {#snippet trigger({ props })}
       <ActionSideIcon
         {...props}
@@ -203,6 +205,7 @@
     isUpdating={$isListUpdating}
     onclick={toggleWatchlist}
     side={watchlistSide}
+    bind:root={watchlistButton}
   />
   {#if isFavorite}
     <ActionButton

@@ -1,9 +1,10 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { NeverEmptyStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
+import { toUnsettledStatus } from '$lib/features/query/toUnsettledStatus.ts';
 import { useSnapshotStatus } from '$lib/features/query/useSnapshot.ts';
 import type { TargetId } from '$lib/requests/models/TargetId.ts';
-import { ownListItemIdsQuery } from '$lib/requests/queries/lists/ownListItemIdsQuery.ts';
+import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
+import { toPersonalListRef } from '$lib/requests/toPersonalListRef.ts';
+import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
 import { combineLatest, map, type Observable, of } from 'rxjs';
 
 type MineListsParams = {
@@ -19,10 +20,8 @@ function toHeldStatus(
     holds: ReadonlyArray<NeverEmptyStatus<boolean>>;
   },
 ): NeverEmptyStatus<HeldIds> {
-  if (holds.some(({ kind }) => kind === 'loading')) return LOADING_STATUS;
-
-  const failed = toFailedStatus(holds);
-  if (failed) return failed;
+  const unsettled = toUnsettledStatus(holds);
+  if (unsettled) return unsettled;
 
   const held = ids.filter((_, index) => {
     const hold = holds.at(index);
@@ -40,7 +39,7 @@ export function useMineLists(
 
   const holds = ids.map((id) =>
     useSnapshotStatus(
-      ownListItemIdsQuery(id),
+      listItemIdsQuery({ list: toPersonalListRef(SIGNED_IN_ALIAS, id) }),
       {
         select: (items) =>
           items.some(({ type, id }) =>

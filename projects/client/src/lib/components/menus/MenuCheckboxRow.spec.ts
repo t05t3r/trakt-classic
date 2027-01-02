@@ -1,3 +1,6 @@
+import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
+import { follows } from '$test/beds/dom/follows.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLabel } from '$test/beds/menus/menuLabel.ts';
@@ -99,6 +102,24 @@ describe('component: MenuCheckboxRow', () => {
       expect(isMenuRowChecked(container)).toBe(isMarked);
     },
   );
+
+  it('should draw its glyph before the label, out of its name', () => {
+    const { container } = render(MenuCheckboxRow, {
+      props: {
+        checked: false,
+        onToggle: vi.fn(),
+        glyph: glyphSnippet,
+        children: menuLabel,
+      },
+    });
+
+    const column = assertDefined(
+      container.querySelector<HTMLElement>('.trakt-menu-glyph'),
+    );
+    expect(glyphClasses(column)).toEqual(['glyph']);
+    expect(row()).toContainElement(column);
+    expect(follows(column, screen.getByText('Watchlist'))).toBe(true);
+  });
 
   it('should toggle on click', async () => {
     const onToggle = vi.fn();

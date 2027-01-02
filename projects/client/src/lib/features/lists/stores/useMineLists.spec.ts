@@ -1,5 +1,6 @@
 import type { TargetId } from '$lib/requests/models/TargetId.ts';
-import { ownListItemIdsQuery } from '$lib/requests/queries/lists/ownListItemIdsQuery.ts';
+import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
+import { OWN_LIST_BY_ID } from '$mocks/data/lists/OWN_LIST_BY_ID.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
@@ -68,7 +69,7 @@ describe('store: useMineLists', () => {
     const kinds = kindsOf(status);
 
     await waitForQueriesIdle({
-      queryKey: ownListItemIdsQuery(LISTED_ID).queryKey,
+      queryKey: listItemIdsQuery({ list: OWN_LIST_BY_ID }).queryKey,
     });
 
     expect(kinds).toEqual(['loading']);

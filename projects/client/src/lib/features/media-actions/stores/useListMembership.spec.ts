@@ -1,7 +1,15 @@
 import { useInvalidator } from '$lib/features/query/useInvalidator.ts';
+import { useInfiniteQuery } from '$lib/features/query/useQuery.ts';
 import { InvalidateAction } from '$lib/requests/models/InvalidateAction.ts';
-import { ownListItemIdsQuery } from '$lib/requests/queries/lists/ownListItemIdsQuery.ts';
-import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import type { PersonalListRef } from '$lib/requests/models/ListRef.ts';
+import { listItemIdsQuery } from '$lib/requests/queries/lists/listItemIdsQuery.ts';
+import { listItemsQuery } from '$lib/requests/queries/lists/listItemsQuery.ts';
+import { toPersonalListRef } from '$lib/requests/toPersonalListRef.ts';
+import { FIRST_PAGE } from '$lib/utils/FIRST_PAGE.ts';
+import { SIGNED_IN_ALIAS } from '$lib/utils/url/SIGNED_IN_ALIAS.ts';
+import { OWN_LIST_BY_ID } from '$mocks/data/lists/OWN_LIST_BY_ID.ts';
+import { SHARED_LIST } from '$mocks/data/lists/SHARED_LIST.ts';
+import { SHARED_LIST_BY_ID } from '$mocks/data/lists/SHARED_LIST_BY_ID.ts';
 import { FAILED_WRITE_TOAST } from '$mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { MATRIX } from '$mocks/data/media-actions/MATRIX.ts';
 import { SILO } from '$mocks/data/media-actions/SILO.ts';
@@ -10,7 +18,7 @@ import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { LIST_RESPONSE } from '$mocks/data/users/LIST_RESPONSE.ts';
 import { listItemsUrl } from '$mocks/data/users/listItemsUrl.ts';
 import { LISTS_EXACT_URL } from '$mocks/data/users/LISTS_EXACT_URL.ts';
-import { PersonalListsMappedMock } from '$mocks/data/users/mapped/PersonalListsMappedMock.ts';
+import { SHARED_ITEMS_URL } from '$mocks/data/users/SHARED_ITEMS_URL.ts';
 import { server } from '$mocks/server.ts';
 import { toastTexts } from '$test/beds/feedback/toastTexts.ts';
 import { describeKeptWrite } from '$test/beds/media-actions/describeKeptWrite.ts';
@@ -28,6 +36,8 @@ import { serveTwoPages } from '$test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '$test/beds/store/collectDistinctStates.ts';
 import { showListItem } from '$test/beds/request/showListItem.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
+import { nextOf } from '$test/beds/query/nextOf.ts';
+import { waitForSuccess } from '$test/beds/query/waitForSuccess.ts';
 import { renderStore } from '$test/beds/store/renderStore.ts';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { firstValueFrom } from 'rxjs';
@@ -39,10 +49,10 @@ import {
 import { usePersonalLists } from './usePersonalLists.ts';
 import { toRequestLabel } from '$mocks/toRequestLabel.ts';
 
-const LIST = assertDefined(PersonalListsMappedMock.at(0));
-const OTHER_LIST = { ...LIST, id: 6789, key: 'list-6789' };
-const ITEMS_URL = listItemsUrl(LIST.id);
-const ITEMS_PATH = `/users/me/lists/${LIST.id}/items/movie,show,season,episode`;
+const OTHER_LIST = toPersonalListRef(SIGNED_IN_ALIAS, 6789);
+const ITEMS_URL = listItemsUrl(OWN_LIST_BY_ID.slug);
+const ITEMS_PATH =
+  `/users/me/lists/${OWN_LIST_BY_ID.slug}/items/movie,show,season,episode`;
 
 // A bound surface keeps the snapshot query active, so a write refetches it.
 async function renderBound(props: ListMembershipStoreProps) {
@@ -57,22 +67,22 @@ async function renderBound(props: ListMembershipStoreProps) {
 // Two rows in one store share a QueryClient, as two rows on a page do.
 async function renderBoundPair() {
   const store = await renderStore(() => ({
-    first: useListMembership({ list: LIST, ...SILO }),
+    first: useListMembership({ list: OWN_LIST_BY_ID, ...SILO }),
     second: useListMembership({ list: OTHER_LIST, ...MATRIX }),
-    lists: usePersonalLists().lists,
+    personalLists: usePersonalLists().status,
     invalidate: useInvalidator().invalidate,
     waitForQueriesIdle: useWaitForQueriesIdle(),
   }));
   const subscriptions = [
     store.first.isListed.subscribe(),
     store.second.isListed.subscribe(),
-    store.lists.subscribe(),
+    store.personalLists.subscribe(),
   ];
   onTestFinished(() => subscriptions.forEach((sub) => sub.unsubscribe()));
   await Promise.all([
     readKnown(store.first.isListed),
     readKnown(store.second.isListed),
-    readKnown(store.lists),
+    nextOf(store.personalLists, 'ready'),
   ]);
 
   return store;
@@ -80,7 +90,7 @@ async function renderBoundPair() {
 
 describe('store: useListMembership', () => {
   it('should read a listed movie from the list snapshot', async () => {
-    const { isListed } = await renderBound({ list: LIST, ...MATRIX });
+    const { isListed } = await renderBound({ list: OWN_LIST_BY_ID, ...MATRIX });
 
     expect(await firstValueFrom(isListed)).toBe(true);
   });
@@ -94,8 +104,8 @@ describe('store: useListMembership', () => {
         show: { title: 'Silo', ids: { trakt: SILO.id } },
       }],
     });
-    const season = await renderBound({ list: LIST, ...SILO_SEASON });
-    const show = await renderBound({ list: LIST, ...SILO });
+    const season = await renderBound({ list: OWN_LIST_BY_ID, ...SILO_SEASON });
+    const show = await renderBound({ list: OWN_LIST_BY_ID, ...SILO });
 
     expect(await firstValueFrom(show.isListed)).toBe(false);
     expect(await firstValueFrom(season.isListed)).toBe(true);
@@ -114,17 +124,17 @@ describe('store: useListMembership', () => {
         });
       }),
     );
-    const { isListed } = await renderBound({ list: LIST, ...SILO });
+    const { isListed } = await renderBound({ list: OWN_LIST_BY_ID, ...SILO });
 
     expect(await firstValueFrom(isListed)).toBe(true);
   });
 
   it('should read membership per list', async () => {
     servePaged({
-      url: `${listItemsUrl(OTHER_LIST.id)}*`,
+      url: `${listItemsUrl(OTHER_LIST.slug)}*`,
       body: [showListItem(SILO.id)],
     });
-    const inList = await renderBound({ list: LIST, ...MATRIX });
+    const inList = await renderBound({ list: OWN_LIST_BY_ID, ...MATRIX });
     const inOtherList = await renderBound({ list: OTHER_LIST, ...MATRIX });
     const otherListSilo = await renderBound({ list: OTHER_LIST, ...SILO });
 
@@ -137,7 +147,7 @@ describe('store: useListMembership', () => {
     const items: unknown[] = [movieListItem(MATRIX.id)];
     servePaged({ url: `${ITEMS_URL}*`, body: items });
     const { add, isListed, isUpdating } = await renderBound({
-      list: LIST,
+      list: OWN_LIST_BY_ID,
       ...SILO,
     });
     const inFlight = recordBodies(ITEMS_URL, {
@@ -180,7 +190,7 @@ describe('store: useListMembership', () => {
       }),
     );
     const { add, isListed, isUpdating } = await renderBound({
-      list: LIST,
+      list: OWN_LIST_BY_ID,
       ...SILO,
     });
     const listedStates = collectDistinctStates(isListed);
@@ -250,7 +260,7 @@ describe('store: useListMembership', () => {
     const refetch = holdResponse((body: JsonBodyType) =>
       pagedResponse({ body })
     );
-    const { first, lists, invalidate, waitForQueriesIdle } =
+    const { first, personalLists, invalidate, waitForQueriesIdle } =
       await renderBoundPair();
     server.use(
       http.get(LISTS_EXACT_URL, () => {
@@ -271,12 +281,15 @@ describe('store: useListMembership', () => {
     await refetching;
     await waitForQueriesIdle();
 
-    expect((await firstValueFrom(lists))?.map((list) => list.count))
-      .toEqual([2]);
+    const { data } = await nextOf(personalLists, 'ready');
+    expect(data.map((list) => list.count)).toEqual([2]);
   });
 
   it('should show the removal while the request is in flight', async () => {
-    const { remove, isListed } = await renderBound({ list: LIST, ...MATRIX });
+    const { remove, isListed } = await renderBound({
+      list: OWN_LIST_BY_ID,
+      ...MATRIX,
+    });
     const inFlight = recordBodies(`${ITEMS_URL}/remove`, {
       reads: [isListed],
     });
@@ -294,7 +307,7 @@ describe('store: useListMembership', () => {
   });
 
   it('should add a season with a season body', async () => {
-    const { add } = await renderBound({ list: LIST, ...SILO_SEASON });
+    const { add } = await renderBound({ list: OWN_LIST_BY_ID, ...SILO_SEASON });
     const bodies = recordBodies(ITEMS_URL, { status: 201 });
 
     await add();
@@ -310,7 +323,7 @@ describe('store: useListMembership', () => {
       ),
     );
     const { remove, isListed, isUpdating } = await renderBound({
-      list: LIST,
+      list: OWN_LIST_BY_ID,
       ...MATRIX,
     });
 
@@ -328,7 +341,7 @@ describe('store: useListMembership', () => {
         url: `${ITEMS_URL}*`,
       });
       const { isListed } = await renderStore(() =>
-        useListMembership({ list: LIST, ...MATRIX })
+        useListMembership({ list: OWN_LIST_BY_ID, ...MATRIX })
       );
 
       expect(await firstValueFrom(isListed)).toBeUndefined();
@@ -336,8 +349,8 @@ describe('store: useListMembership', () => {
 
     it('should keep the snapshot while an add grows the list past one page', async () => {
       const { matrix, silo } = await renderStore(() => ({
-        matrix: useListMembership({ list: LIST, ...MATRIX }),
-        silo: useListMembership({ list: LIST, ...SILO }),
+        matrix: useListMembership({ list: OWN_LIST_BY_ID, ...MATRIX }),
+        silo: useListMembership({ list: OWN_LIST_BY_ID, ...SILO }),
       }));
       const bound = matrix.isListed.subscribe();
       onTestFinished(() => bound.unsubscribe());
@@ -369,8 +382,8 @@ describe('store: useListMembership', () => {
         second: () => new HttpResponse(null, { status: 500 }),
       });
       const { matrix, silo } = await renderStore(() => ({
-        matrix: useListMembership({ list: LIST, ...MATRIX }),
-        silo: useListMembership({ list: LIST, ...SILO }),
+        matrix: useListMembership({ list: OWN_LIST_BY_ID, ...MATRIX }),
+        silo: useListMembership({ list: OWN_LIST_BY_ID, ...SILO }),
       }));
 
       const settled = await readKnown(matrix.isListed);
@@ -380,19 +393,152 @@ describe('store: useListMembership', () => {
     });
   });
 
-  describeKeptWrite({
-    name: 'an addition whose refetch fails',
-    store: () => {
-      const { isListed, isUpdating, add, remove } = useListMembership({
-        list: LIST,
-        ...SILO,
+  describe('status', () => {
+    it("should read the list's items once for the flag and the status", async () => {
+      const requests = await captureRequests(async () => {
+        const { isListed, status } = await renderBound({
+          list: OWN_LIST_BY_ID,
+          ...MATRIX,
+        });
+        await nextOf(status, 'ready');
+        expect(await firstValueFrom(isListed)).toBe(true);
+      }, { pathIncludes: '/items/' });
+
+      expect(requests).toEqual([`GET ${ITEMS_PATH}`]);
+    });
+
+    it('should read as error when a further page fails, though the flag is known', async () => {
+      serveTwoPages({
+        url: `${ITEMS_URL}*`,
+        first: [movieListItem(MATRIX.id)],
+        second: () => new HttpResponse(null, { status: 500 }),
       });
-      return { value: isListed, isUpdating, write: add, rewrite: remove };
+      const { isListed, status } = await renderBound({
+        list: OWN_LIST_BY_ID,
+        ...MATRIX,
+      });
+
+      await expect(nextOf(status, 'error')).resolves.toMatchObject({
+        kind: 'error',
+      });
+      expect(await firstValueFrom(isListed)).toBe(true);
+    });
+  });
+
+  describe("another user's List", () => {
+    it.each(
+      [
+        { action: 'add', path: 'items' },
+        { action: 'remove', path: 'items/remove' },
+      ] as const,
+    )(
+      "should $action under the List's owner and id, then read that same List's items again",
+      async ({ action, path }) => {
+        const store = await renderBound({ list: SHARED_LIST_BY_ID, ...SILO });
+
+        const requests = await captureRequests(() => store[action]());
+
+        expect(requests).toEqual([
+          `POST /users/harry_du_bois/lists/97531/${path}`,
+          'GET /users/harry_du_bois/lists/97531/items/movie,show,season,episode',
+        ]);
+      },
+    );
+  });
+
+  describe("while the List's own page is open", () => {
+    const PAGES: ReadonlyArray<{
+      whose: string;
+      list: PersonalListRef;
+      page: PersonalListRef;
+    }> = [
+      {
+        whose: "another user's List",
+        list: SHARED_LIST_BY_ID,
+        page: SHARED_LIST,
+      },
+      {
+        whose: "one of the viewer's Lists",
+        list: OWN_LIST_BY_ID,
+        page: {
+          kind: 'personal',
+          user: 'harry_du_bois',
+          slug: LIST_RESPONSE.ids.slug,
+        },
+      },
+    ];
+
+    it.each(PAGES)(
+      'should settle a write to $whose, and read the page again',
+      async ({ list, page }) => {
+        const url = listItemsUrl(list.slug, list.user);
+        const pageUrl = `${listItemsUrl(page.slug, page.user)}/shows/rank/asc`;
+        const items: unknown[] = [];
+        servePaged({ url: `${url}*`, body: items });
+        servePaged({ url: pageUrl, body: items });
+        server.use(
+          http.post(url, () => {
+            items.push(showListItem(SILO.id));
+            return new HttpResponse(null, { status: 201 });
+          }),
+        );
+        const { membership, pageItems } = await renderStore(() => ({
+          membership: useListMembership({ list, ...SILO }),
+          pageItems: useInfiniteQuery(listItemsQuery({
+            list: page,
+            type: 'shows',
+            sortBy: 'rank',
+            sortHow: 'asc',
+            page: FIRST_PAGE,
+          })),
+        }));
+        const listedStates = collectDistinctStates(membership.isListed);
+        const updatingStates = collectDistinctStates(membership.isUpdating);
+        collectDistinctStates(pageItems);
+        await readKnown(membership.isListed);
+        await waitForSuccess(pageItems);
+
+        const requests = await captureRequests(async () => {
+          expect(await membership.add()).toBe(true);
+        });
+
+        expect(listedStates).toEqual([undefined, false, true]);
+        expect(updatingStates).toEqual([false, true, false]);
+        expect(requests.toSorted()).toEqual([
+          `${toRequestLabel('GET', url)}/movie,show,season,episode`,
+          toRequestLabel('GET', pageUrl),
+          toRequestLabel('POST', url),
+        ].toSorted());
+      },
+    );
+  });
+
+  describe.each([
+    {
+      whose: "one of the viewer's Lists",
+      list: OWN_LIST_BY_ID,
+      url: ITEMS_URL,
     },
-    reader: ownListItemIdsQuery(LIST.id).queryKey,
-    refetchUrl: `${ITEMS_URL}*`,
-    invalidation: InvalidateAction.ListedIn(LIST.id),
-    rewriteUrl: `${ITEMS_URL}/remove`,
-    values: { before: false, written: true, rewritten: false },
+    {
+      whose: "another user's List",
+      list: SHARED_LIST_BY_ID,
+      url: SHARED_ITEMS_URL,
+    },
+  ])('in $whose', ({ list, url }) => {
+    describeKeptWrite({
+      name: 'an addition whose refetch fails',
+      store: () => {
+        const { isListed, isUpdating, add, remove } = useListMembership({
+          list,
+          ...SILO,
+        });
+        return { value: isListed, isUpdating, write: add, rewrite: remove };
+      },
+      reader: listItemIdsQuery({ list }).queryKey,
+      refetchUrl: `${url}*`,
+      invalidation: InvalidateAction.ListedIn(list.slug),
+      rewriteUrl: `${url}/remove`,
+      values: { before: false, written: true, rewritten: false },
+    });
   });
 });

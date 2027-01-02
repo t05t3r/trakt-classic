@@ -389,8 +389,9 @@ $_episode-type-colors: (
 }
 
 // The same box while raised. The caller says when, since a blocked control never is.
+// A surface of that fill itself sets `--icon-control-raised-fill` around its controls.
 @mixin icon-control-raised {
-  background: var(--color-control-fill-open);
+  background: var(--icon-control-raised-fill, var(--color-control-fill-open));
   color: var(--color-text-primary);
 }
 
@@ -477,6 +478,18 @@ $_episode-type-colors: (
     outline: var(--border-thickness-xs) solid transparent;
     box-shadow: var(--shadow-inset-input), var(--shadow-accent-glow);
   }
+}
+
+// The glyph at a text field's start, over the input, which takes the presses on it.
+@mixin field-glyph($inset) {
+  @include control-glyph;
+
+  position: absolute;
+  inset-block: var(--ni-0);
+  inset-inline-start: $inset;
+  margin-block: auto;
+  color: var(--color-control-label);
+  pointer-events: none;
 }
 
 // The placeholder of a native text field.

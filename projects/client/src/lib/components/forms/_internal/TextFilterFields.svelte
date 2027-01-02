@@ -2,8 +2,8 @@
   import AccentButton from '$lib/components/buttons/AccentButton.svelte';
   import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
-  import IconSearch from '@tabler/icons-svelte/icons/search';
   import IconX from '@tabler/icons-svelte/icons/x';
+  import FilterField from '../FilterField.svelte';
   import type { TextFilterFieldsProps } from './TextFilterFieldsProps.ts';
 
   const { help, value, onApply }: TextFilterFieldsProps = $props();
@@ -25,17 +25,12 @@
       {m.label_search_terms()}
     </label>
     <p class="text-filter-help" id="{id}-help">{help}</p>
-    <div class="text-filter-field">
-      <IconSearch class="text-filter-glyph" aria-hidden="true" />
-      <input
-        id="{id}-field"
-        class="text-filter-input"
-        type="text"
-        placeholder={m.text_search_terms_placeholder()}
-        aria-describedby="{id}-help"
-        bind:value={text}
-      />
-    </div>
+    <FilterField
+      id="{id}-field"
+      placeholder={m.text_search_terms_placeholder()}
+      aria-describedby="{id}-help"
+      bind:value={text}
+    />
   </div>
   <div class="text-filter-foot">
     <BorderedButton
@@ -71,37 +66,6 @@
       font-family: var(--font-family-body);
       font-size: var(--font-size-text);
       line-height: var(--line-height-text);
-    }
-
-    .text-filter-field {
-      position: relative;
-    }
-
-    // Over the input, which takes the presses on it.
-    :global(.text-filter-glyph) {
-      @include control-glyph;
-
-      position: absolute;
-      inset-block: var(--ni-0);
-      inset-inline-start: var(--ni-10);
-      margin-block: auto;
-      color: var(--color-control-label);
-      pointer-events: none;
-    }
-
-    .text-filter-input {
-      @include glowing-field;
-      @include field-placeholder;
-      @include control-font;
-
-      display: block;
-      box-sizing: border-box;
-      inline-size: 100%;
-      height: var(--control-height);
-      margin: var(--ni-0);
-      // The glyph and its two gaps.
-      padding-inline: var(--ni-34) var(--ni-9);
-      color: var(--color-text-primary);
     }
 
     .text-filter-foot {

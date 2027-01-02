@@ -409,8 +409,8 @@ describe('section: WatchlistSection', () => {
       await waitFor(() => expect(listIcon).toHaveClass('is-selected'));
 
       await userEvent.click(listIcon);
-      const menu = await screen.findByRole('menu', { name: 'Add to list' });
-      const watchlist = within(menu).getByRole('menuitemcheckbox', {
+      const menu = await screen.findByRole('dialog', { name: 'Add to lists' });
+      const watchlist = within(menu).getByRole('checkbox', {
         name: 'Watchlist',
       });
       await waitFor(() =>

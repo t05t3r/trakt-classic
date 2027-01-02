@@ -1,11 +1,13 @@
-import type { Snippet } from 'svelte';
+import type { Pathname } from '$app/types';
+import type { Icon } from '@tabler/icons-svelte';
 
 export type ListMenuRowProps = {
-  // Not known yet while its store reads, so a click is ignored.
-  isOn: boolean | undefined;
-  add: () => Promise<boolean>;
-  remove: () => Promise<boolean>;
-  // A dropdown menu item, or a checkbox row in the phone modal.
-  variant: 'menu' | 'modal';
-  children: Snippet;
+  name: string;
+  icon: Icon;
+  // The List's own page, which the arrow opens.
+  href: Pathname;
+  // Undefined while its store reads, so a click is ignored; null once that read failed, unless what it read lists the title.
+  isOn: boolean | null | undefined;
+  add: () => void;
+  remove: () => void;
 };

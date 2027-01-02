@@ -3,7 +3,7 @@
   import ListReader from '$lib/features/query/ListReader.svelte';
   import { useSearchSuggestions } from '$lib/features/search/stores/useSearchSuggestions.ts';
   import ReadingHold from '$lib/sections/lists/ReadingHold.svelte';
-  import { isComposingKey } from '$lib/utils/events/isComposingKey.ts';
+  import { keepOpenWhileComposing } from '$lib/utils/events/keepOpenWhileComposing.ts';
   import { focusInside } from '$lib/utils/focus/focusInside.ts';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
   import { Dialog } from 'bits-ui';
@@ -17,11 +17,6 @@
   const { values, read } = useSearchSuggestions(fromRune(() => term));
 
   let content: HTMLElement | null = $state(null);
-
-  // An Escape that ends a composition is the field's.
-  const onEscapeKeydown = (event: KeyboardEvent) => {
-    if (isComposingKey(event)) event.preventDefault();
-  };
 </script>
 
 <Dialog.Root bind:open>
@@ -32,7 +27,7 @@
       class="trakt-search-panel"
       aria-label={m.input_label_search()}
       onOpenAutoFocus={(event) => focusInside(event, content)}
-      {onEscapeKeydown}
+      onEscapeKeydown={keepOpenWhileComposing}
     >
       <!-- Inside the dialog, so a closed panel reads nothing. -->
       <ListReader values={$values} {read}>

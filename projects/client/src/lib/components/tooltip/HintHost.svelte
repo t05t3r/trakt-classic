@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { flushSync, onMount } from 'svelte';
   import HintTooltip from './_internal/HintTooltip.svelte';
   import {
     closestHinted,
@@ -88,6 +88,12 @@
     pressPointer = '';
   };
 
+  const trackKey = ({ key }: KeyboardEvent) => {
+    forgetPressPointer();
+    // Gone before the key goes on, since an open tooltip would keep it from the panel under it.
+    if (key === 'Escape' || key === 'Tab') flushSync(hide);
+  };
+
   // Heard before the control's own handler, whose write may block the control.
   const trackTap = ({ target }: MouseEvent) => {
     const isTap = pressPointer === 'touch';
@@ -136,7 +142,7 @@
   onpointerout={trackLeave}
   onpointerdowncapture={notePressPointer}
   onpointercancelcapture={forgetPressPointer}
-  onkeydowncapture={forgetPressPointer}
+  onkeydowncapture={trackKey}
   onpointerdown={trackPress}
   onclick={trackPress}
   onclickcapture={trackTap}

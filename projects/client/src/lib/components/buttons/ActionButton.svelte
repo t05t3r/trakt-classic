@@ -5,7 +5,7 @@
   import type { ActionButtonProps } from './_internal/ActionButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
 
-  const {
+  let {
     color,
     icon: Glyph,
     label,
@@ -18,6 +18,7 @@
     blockedReason,
     onclick,
     side,
+    root = $bindable(),
   }: ActionButtonProps = $props();
 
   const blockedState = $derived(
@@ -37,6 +38,7 @@
 </script>
 
 <div
+  bind:this={root}
   class="trakt-action-button"
   data-color={color}
   class:is-selected={selected === true}

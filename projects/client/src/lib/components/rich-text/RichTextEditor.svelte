@@ -221,7 +221,7 @@
       position: relative;
       // The foot of the frame stays where it is while the editor loads.
       min-block-size: var(--editor-text-min-height);
-      font-size: var(--font-size-text);
+      font-size: var(--font-size-field);
       line-height: var(--line-height-text);
       color: var(--color-text-primary);
     }
@@ -262,6 +262,10 @@
     }
 
     .editor-surface {
+      :global(p) {
+        font-size: inherit;
+      }
+
       :global(:is(p, ul, ol, blockquote)) {
         @include markdown-block-gap;
       }

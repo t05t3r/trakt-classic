@@ -1,7 +1,6 @@
-import { LOADING_STATUS } from '$lib/components/feedback/LOADING_STATUS.ts';
 import type { SectionStatus } from '$lib/components/feedback/SectionStatus.ts';
-import { toFailedStatus } from '$lib/features/query/toFailedStatus.ts';
 import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
+import { toUnsettledStatus } from '$lib/features/query/toUnsettledStatus.ts';
 import { useQuery } from '$lib/features/query/useQuery.ts';
 import type { ListsByType } from '$lib/features/summary/_internal/ListsByType.ts';
 import type { ListsType } from '$lib/requests/models/ListsType.ts';
@@ -41,12 +40,8 @@ function toListsStatus(
 ): SectionStatus<ListsByType> {
   const officialRead = readTypeLists(official);
   const personalRead = readTypeLists(personal);
-  const reads = [officialRead, personalRead];
-
-  if (reads.some(({ kind }) => kind === 'loading')) return LOADING_STATUS;
-
-  const failed = toFailedStatus(reads);
-  if (failed) return failed;
+  const unsettled = toUnsettledStatus([officialRead, personalRead]);
+  if (unsettled) return unsettled;
 
   const data = {
     official: listsOf(officialRead),

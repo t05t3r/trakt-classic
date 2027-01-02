@@ -7,13 +7,11 @@
   import { useBuiltInListRows } from '$lib/features/lists/stores/useBuiltInListRows.ts';
   import { useLikedLists } from '$lib/features/lists/stores/useLikedLists.ts';
   import { toListLinks } from '$lib/features/lists/toListLinks.ts';
+  import { useCollaborationLists } from '$lib/features/media-actions/stores/useCollaborationLists.ts';
   import { usePersonalLists } from '$lib/features/media-actions/stores/usePersonalLists.ts';
   import { toKnownFigure } from '$lib/features/query/toKnownFigure.ts';
-  import { toSectionStatus } from '$lib/features/query/toSectionStatus.ts';
-  import { useQuery } from '$lib/features/query/useQuery.ts';
   import { pushKeepingSearch } from '$lib/features/view-params/pushKeepingSearch.ts';
   import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
-  import { collaborationListsQuery } from '$lib/requests/queries/users/collaborationListsQuery.ts';
   import ContainerPage from '$lib/sections/layout/ContainerPage.svelte';
   import PageTitle from '$lib/sections/layout/PageTitle.svelte';
   import UserCoverPage from '$lib/sections/layout/UserCoverPage.svelte';
@@ -21,11 +19,10 @@
   import PanelChoiceMenu from '$lib/sections/subnav/PanelChoiceMenu.svelte';
   import SubnavToolbar from '$lib/sections/subnav/SubnavToolbar.svelte';
   import { firstPanelControl } from '$lib/sections/subnav/firstPanelControl.ts';
-  import { isEmpty } from '$lib/utils/array/isEmpty.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconAlignLeft from '@tabler/icons-svelte/icons/align-left';
   import ListRowsFrame from '$lib/features/lists/components/ListRowsFrame.svelte';
-  import { map, type Observable } from 'rxjs';
+  import type { Observable } from 'rxjs';
   import type { ListsIndexPageProps, ListsIndexView } from './ListsIndexPageProps.ts';
   import ListsIndexRows from './ListsIndexRows.svelte';
 
@@ -60,10 +57,7 @@
       label: m.text_lists_view_collaborations(),
       path: UrlBuilder.lists.collaborations(),
       route: '/(app)/users/[user]/collaborations',
-      read: () =>
-        useQuery(collaborationListsQuery()).pipe(
-          map((result) => toSectionStatus({ result, isEmpty })),
-        ),
+      read: () => useCollaborationLists().status,
       empty: m.text_lists_empty_collaborations(),
     },
     'liked-personal': {

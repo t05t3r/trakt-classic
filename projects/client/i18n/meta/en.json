@@ -2123,12 +2123,54 @@
       "description": "Text for the page-navigator control that opens the next hidden row of a grid, or loads the next items."
     },
     "text_list_menu_loading": {
-      "default": "Loading lists",
-      "description": "Screen-reader announcement on the row of the list menu that stands in for the user's lists while they load."
+      "default": "Loading lists…",
+      "description": "Line under the title of the list menu, and row under Watchlist, while the user's lists load."
     },
     "text_list_menu_title": {
-      "default": "Add to list",
+      "default": "Add to lists",
       "description": "Title of the menu that adds a movie, show, season or episode to the watchlist or to one of the user's lists, and its accessible name."
+    },
+    "text_list_menu_count": {
+      "default": "On <b>{on}</b> of {total}",
+      "description": "Line under the title of the list menu: how many of the lists in the menu hold the movie, show, season or episode, out of all of them, the watchlist included.",
+      "variables": {
+        "on": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        }
+      }
+    },
+    "text_list_menu_group_own": {
+      "default": "Your lists",
+      "description": "Heading of the list menu's group of the watchlist and the user's own lists, drawn in capitals."
+    },
+    "text_list_menu_group_collaborating": {
+      "default": "Collaborating",
+      "description": "Heading of the list menu's group of the lists of other users that the user collaborates on, drawn in capitals."
+    },
+    "text_list_menu_no_match": {
+      "default": "No list matches “{term}”.",
+      "description": "Shown in place of the rows of the list menu when no list's name holds the term typed in its search field.",
+      "variables": {
+        "term": {
+          "type": "string"
+        }
+      }
+    },
+    "label_list_menu_filter": {
+      "default": "Filter lists",
+      "description": "Accessible name and tooltip of the button that opens the list menu's search field, and the accessible name and placeholder of that field, which filters the lists in the menu by name."
+    },
+    "link_label_list_new_tab": {
+      "default": "Open {name} in a new tab",
+      "description": "Accessible name and tooltip of the arrow at the end of a row of the list menu, a link that opens the list's page in a new browser tab; name is the list's name, or Watchlist.",
+      "variables": {
+        "name": {
+          "type": "string"
+        }
+      }
     },
     "error_text_section_load": {
       "default": "Couldn't load this section.",

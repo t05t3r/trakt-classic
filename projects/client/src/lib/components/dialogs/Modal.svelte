@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tabStopOnOverflow } from "$lib/utils/actions/tabStopOnOverflow.ts";
+  import { keepOpenWhileComposing } from "$lib/utils/events/keepOpenWhileComposing.ts";
   import { focusInside } from "$lib/utils/focus/focusInside.ts";
   import { closeOnNavigate } from "$lib/utils/navigation/closeOnNavigate.ts";
   import { Dialog } from "bits-ui";
@@ -27,6 +28,7 @@
       bind:ref={content}
       class="trakt-modal"
       interactOutsideBehavior="close"
+      onEscapeKeydown={keepOpenWhileComposing}
       onOpenAutoFocus={(event) => focusInside(event, content)}
     >
       <DialogClose />
@@ -81,11 +83,9 @@
 
     // Its glyph stays in place at either size: 13px in from the corner, at its centre.
     :global(.trakt-dialog-close) {
-      --dialog-close-inset: calc(var(--ni-13) - var(--icon-button-size) / 2);
-
       position: absolute;
-      top: var(--dialog-close-inset);
-      inset-inline-end: var(--dialog-close-inset);
+      top: centred-offset(var(--ni-26));
+      inset-inline-end: centred-offset(var(--ni-26));
     }
 
     :global(.modal-title) {

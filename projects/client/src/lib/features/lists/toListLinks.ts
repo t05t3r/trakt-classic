@@ -1,6 +1,7 @@
 import type { Pathname } from '$app/types';
 import type { ProgressListFilter } from '$lib/features/lists/ProgressListFilter.ts';
 import type { MediaListSummary } from '$lib/requests/models/MediaListSummary.ts';
+import { toPersonalListRef } from '$lib/requests/toPersonalListRef.ts';
 import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
 
 export type ListLinks = Readonly<{
@@ -20,6 +21,6 @@ export function toListLinks(list: MediaListSummary): ListLinks | undefined {
 
   return {
     href: UrlBuilder.users(list.user.slug).lists(list.slug),
-    progress: { kind: 'personal', user: list.user.slug, slug: String(list.id) },
+    progress: toPersonalListRef(list.user.slug, list.id),
   };
 }

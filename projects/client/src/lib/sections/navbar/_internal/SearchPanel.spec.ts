@@ -19,6 +19,7 @@ import { fixNow } from '$test/beds/date/fixNow.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { follows } from '$test/beds/dom/follows.ts';
 import { REMOVALS } from '$test/beds/focus/REMOVALS.ts';
+import { COMPOSING } from '$test/beds/keyboard/COMPOSING.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { setNetwork } from '$test/beds/network/setNetwork.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
@@ -44,12 +45,6 @@ const OFFICIAL_URL = POPULAR_LISTS_URL.replace(':type', 'official');
 
 const DUNE: RecentSearch = { term: 'dune', type: 'media' };
 const DUNE_PEOPLE: RecentSearch = { term: 'dune', type: 'people' };
-
-// How browsers mark a key of a composition, Safari the one that ends it by its code alone.
-const COMPOSING = [
-  { mark: 'isComposing', init: { isComposing: true } },
-  { mark: 'the key code 229', init: { keyCode: 229 } },
-];
 
 const setLayout = fakeLayouts({
   desktop: WELL_KNOWN_MEDIA_QUERY.desktop,

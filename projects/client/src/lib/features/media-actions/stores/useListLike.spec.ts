@@ -180,18 +180,19 @@ describe('store: useListLike', () => {
   });
 
   it("should post the like and refetch the liked Lists and the viewer's own Lists", async () => {
-    const { like, isLiked, lists, waitForQueriesIdle } = await renderStore(
-      () => ({
-        ...useListLike({
-          id: UNLIKED_LIST.id,
-          likeCount: new BehaviorSubject(UNLIKED_LIST.likeCount),
+    const { like, isLiked, personalLists, waitForQueriesIdle } =
+      await renderStore(
+        () => ({
+          ...useListLike({
+            id: UNLIKED_LIST.id,
+            likeCount: new BehaviorSubject(UNLIKED_LIST.likeCount),
+          }),
+          personalLists: usePersonalLists().status,
+          waitForQueriesIdle: useWaitForQueriesIdle(),
         }),
-        lists: usePersonalLists().lists,
-        waitForQueriesIdle: useWaitForQueriesIdle(),
-      }),
-    );
+      );
     collectDistinctStates(isLiked);
-    collectDistinctStates(lists);
+    collectDistinctStates(personalLists);
     await waitForQueriesIdle();
 
     const requests = await captureRequests(() => like(), {

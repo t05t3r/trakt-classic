@@ -1,4 +1,6 @@
+import Modal from '$lib/components/dialogs/Modal.svelte';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import PopoverHost from '$test/beds/menus/PopoverHost.svelte';
@@ -537,13 +539,13 @@ describe('component: HintHost', () => {
     it('should describe the link inside such an element when the focus reaches it under a tooltip a hover opened', async () => {
       const { user, hover } = setup({ box: OPENS_WITHIN, isShown: false });
       await hover(box());
-      const opened = tooltip();
+      expect(tooltip()).toBeInTheDocument();
 
       await user.tab();
       await pass(0);
 
       expect(inside()).toHaveFocus();
-      expect(tooltip()).toBe(opened);
+      expect(tooltip()).toBeInTheDocument();
       expect(inside()).toHaveAccessibleDescription('The box');
     });
 
@@ -567,6 +569,21 @@ describe('component: HintHost', () => {
 
       expect(poster()).toHaveFocus();
       expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should close on Escape when a hover put it in place of the one a focus opened', async () => {
+      const { user, hover } = setup({ box: OPENS_WITHIN });
+      await user.tab();
+      await pass(0);
+      expect(poster()).toHaveAccessibleDescription('The poster');
+      await hover(box());
+      expect(tooltip()).toHaveTextContent('The box');
+
+      await user.keyboard('{Escape}');
+      await pass(DELAY);
+
+      expect(document.querySelector('.trakt-tooltip')).toBeNull();
+      expect(poster()).toHaveFocus();
     });
 
     it('should close on Escape and open again on a later hover', async () => {
@@ -598,6 +615,24 @@ describe('component: HintHost', () => {
   });
 
   describe('close', () => {
+    const openPopover = async () => {
+      render(PopoverHost);
+      fireEvent.click(screen.getByRole('button', { name: 'Rate' }));
+      await pass(DELAY);
+    };
+
+    const openModalUnderHint = async (onClose = vi.fn()) => {
+      render(Modal, {
+        title: 'Title',
+        onClose,
+        children: buttonSnippet('Body'),
+      });
+      await pass(DELAY);
+      // The dialog's scroll lock turns off pointer events on the body.
+      await fireEvent.pointerOver(poster());
+      await pass(DELAY);
+    };
+
     it.each(['mouse', 'touch'])('should close on a %s press', async (type) => {
       const { hover } = setup();
       await hover(poster());
@@ -637,9 +672,7 @@ describe('component: HintHost', () => {
 
     it('should leave a press on its element to close the popover it is over', async () => {
       const { hover } = setup();
-      render(PopoverHost);
-      fireEvent.click(screen.getByRole('button', { name: 'Rate' }));
-      await pass(DELAY);
+      await openPopover();
       const dialog = () => screen.queryByRole('dialog');
       expect(dialog()).toBeInTheDocument();
       await hover(poster());
@@ -649,6 +682,57 @@ describe('component: HintHost', () => {
 
       expect(dialog()).not.toBeInTheDocument();
       expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should close with the popover it is over on one Escape', async () => {
+      const { user, hover } = setup();
+      await openPopover();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      await hover(poster());
+      expect(poster()).toHaveAccessibleDescription('The poster');
+
+      await user.keyboard('{Escape}');
+      await pass(DELAY);
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Rate' })).toHaveFocus();
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should leave Escape to ask the dialog it is over to close', async () => {
+      const onClose = vi.fn();
+      const { user } = setup();
+      await openModalUnderHint(onClose);
+      expect(poster()).toHaveAccessibleDescription('The poster');
+
+      await user.keyboard('{Escape}');
+      await pass(DELAY);
+
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(poster()).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('should leave Tab to the popover it is over, which keeps the focus inside', async () => {
+      const { user, hover } = setup();
+      await openPopover();
+      screen.getByRole('button', { name: 'Strong' }).focus();
+      await hover(poster());
+      expect(poster()).toHaveAccessibleDescription('The poster');
+
+      await user.tab();
+
+      expect(screen.getByRole('button', { name: 'Weak' })).toHaveFocus();
+    });
+
+    it('should leave Tab to the dialog it is over, which keeps the focus inside', async () => {
+      const { user } = setup();
+      await openModalUnderHint();
+      screen.getByRole('button', { name: 'Body' }).focus();
+      expect(poster()).toHaveAccessibleDescription('The poster');
+
+      await user.tab();
+
+      expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
     });
 
     it('should close on a click from the keyboard', async () => {

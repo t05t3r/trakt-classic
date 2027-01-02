@@ -1,9 +1,11 @@
+import HintHost from '$lib/components/tooltip/HintHost.svelte';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
+import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
@@ -477,6 +479,23 @@ describe('section: SubnavToolbar', () => {
       await waitFor(() => expect(isMenuOpen('Genre')).toBe(false));
       expect(isOpen()).toBe(true);
       expect(genreMenu()).toHaveFocus();
+    });
+
+    it('should close the panel at once from a control whose tooltip is open', async () => {
+      emulateFocusVisible();
+      render(HintHost);
+      renderHost();
+
+      await userEvent.click(gear());
+      await userEvent.keyboard('{Shift}');
+      const direction = button('Sort direction');
+      direction.focus();
+      await waitFor(() => expect(direction).toHaveAccessibleDescription());
+      await userEvent.keyboard('{Escape}');
+
+      expect(isOpen()).toBe(false);
+      expect(gear()).toHaveFocus();
+      expect(direction).not.toHaveAttribute('aria-describedby');
     });
 
     it('should not move the focus while the panel is closed', async () => {

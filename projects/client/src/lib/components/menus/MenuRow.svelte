@@ -22,7 +22,7 @@
   {#if glyph}
     <MenuGlyph>{@render glyph()}</MenuGlyph>
   {/if}
-  <span class="menu-row-label">{@render children()}</span>
+  <span class="menu-row-label ellipsis">{@render children()}</span>
   {#if count !== undefined}
     <span class="menu-row-count"><CountBox {count} /></span>
   {/if}
@@ -48,13 +48,16 @@
     box-sizing: border-box;
 
     &[data-variant='dropdown'] {
+      // Set around the row, it keeps the label and the check clear of a control over the row's end.
+      --row-end-room: var(--menu-row-end-room, var(--ni-0));
+
       @include control-font;
 
       min-height: var(--dropdown-row-height);
       // Insets the fill; with the start padding, the label starts where a group's heading does.
       margin-inline: var(--ni-6);
       padding-block: var(--ni-2);
-      padding-inline: var(--ni-6) var(--ni-20);
+      padding-inline: var(--ni-6) calc(var(--ni-20) + var(--row-end-room));
       border-radius: var(--border-radius-l);
       // The item or button around the row sets it while it has the highlight.
       background: var(--menu-row-fill, none);
@@ -96,7 +99,7 @@
 
       position: absolute;
       inset-block: var(--ni-0);
-      inset-inline-end: var(--ni-4);
+      inset-inline-end: calc(var(--ni-4) + var(--row-end-room));
       display: flex;
       align-items: center;
     }

@@ -20,4 +20,6 @@ export type ActionButtonProps = {
   onclick: () => void;
   // `ActionSideIcon`s, laid out side by side.
   side?: Snippet;
+  // Bindable: the whole button, for a caller that seats a panel on it.
+  root?: HTMLElement;
 };

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keepOpenWhileComposing } from '$lib/utils/events/keepOpenWhileComposing.ts';
   import { FOCUSABLE_CONTROLS } from '$lib/utils/focus/FOCUSABLE_CONTROLS.ts';
   import { getDocumentDirection } from '$lib/utils/intl/getDocumentDirection.ts';
   import { Popover } from 'bits-ui';
@@ -30,6 +31,10 @@
   // Read at the close, since the parent's anchor follows its current control.
   const ownControl = $derived(triggerRef ?? anchor);
 
+  const close = () => {
+    open = false;
+  };
+
   // The cleanup releases the hold on a close and on a destroy while open.
   $effect(() => {
     if (!open || !ownControl) return;
@@ -37,7 +42,7 @@
     return holdOpenFlyout({
       control: ownControl,
       contains: (node) => !!contentRef?.contains(node),
-      close: () => (open = false),
+      close,
     });
   });
 
@@ -85,7 +90,7 @@
     pressedControl = otherControlAt(target);
     // bits-ui leaves a press anywhere on the anchor to a trigger, which may be a part of it or missing.
     if (target instanceof Node && triggerRef?.contains(target)) return;
-    open = false;
+    close();
   };
 
   // The trap can hold the focus in the content through a press, so that is not taken.
@@ -122,6 +127,7 @@
       collisionPadding={toCollisionPadding({ dir, align, isEndInset })}
       {dir}
       customAnchor={anchor}
+      onEscapeKeydown={keepOpenWhileComposing}
       onInteractOutside={handleOutsidePress}
       onCloseAutoFocus={returnFocus}
     >
@@ -150,6 +156,15 @@
 
   .trakt-popover {
     @include menu-panel-look;
+
+    // The room on the panel's side, and at least half the window less half the trigger.
+    // One side always has that half, so content at it overflows a shorter side and the panel turns.
+    --flyout-room: calc(
+      max(
+        50dvh - var(--bits-popover-anchor-height) / 2,
+        var(--bits-popover-content-available-height)
+      ) - var(--ni-12)
+    );
 
     box-sizing: border-box;
     // Less a VIEWPORT_GAP on either side; bits-ui's available width would shrink in a pinch zoom.

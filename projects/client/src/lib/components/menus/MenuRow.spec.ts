@@ -16,6 +16,13 @@ describe('component: MenuRow', () => {
     expect(screen.getByText('Watchlist')).toBeVisible();
   });
 
+  it('should cut a label that is too long with an ellipsis', () => {
+    render(MenuRow, { props: { children: menuLabel } });
+
+    expect(screen.getByText('Watchlist').parentElement)
+      .toHaveClass('ellipsis');
+  });
+
   it('should show the check when checked', () => {
     const { container } = render(MenuRow, {
       props: { checked: true, children: menuLabel },

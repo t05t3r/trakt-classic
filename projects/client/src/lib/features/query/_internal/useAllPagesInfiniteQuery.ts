@@ -13,9 +13,9 @@ import { useQueryClient } from './queryClientContext.ts';
 /**
  * Like `useInfiniteQuery`, but automatically fetches subsequent pages until
  * all data is loaded. Uses live QueryClient state to guard `fetchNextPage()`
- * so that several observers of one Query (each `ListMenu`'s lists, each
- * `ListMembershipRow` of one list, an observer kept through its multicast
- * grace window) don't duplicate in-flight fetches.
+ * so that several observers of one Query (the List menu's and `useMineLists`'
+ * reads of one list, an observer kept through its multicast grace window) don't
+ * duplicate in-flight fetches.
  */
 export function useAllPagesInfiniteQuery<
   TOutput,

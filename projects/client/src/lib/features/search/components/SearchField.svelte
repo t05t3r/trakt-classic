@@ -40,16 +40,8 @@
   .trakt-search-field {
     position: relative;
 
-    // Over the input, which takes the presses on it.
     :global(.search-field-glyph) {
-      @include control-glyph;
-
-      position: absolute;
-      inset-block: var(--ni-0);
-      inset-inline-start: var(--ni-12);
-      margin-block: auto;
-      color: var(--color-control-label);
-      pointer-events: none;
+      @include field-glyph(var(--ni-12));
     }
 
     .search-field-input {

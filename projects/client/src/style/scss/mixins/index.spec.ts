@@ -488,10 +488,10 @@ describe('style: mixins', () => {
     },
   );
 
-  it('should fill the box of a raised control that is its icon alone', async () => {
+  it('should fill the box of a raised control that is its icon alone, as its surface asks or as any control', async () => {
     expect(await compileRule('@include icon-control-raised;')).toBe(
       [
-        'a{background:var(--color-control-fill-open);',
+        'a{background:var(--icon-control-raised-fill, var(--color-control-fill-open));',
         'color:var(--color-text-primary)}',
       ].join(''),
     );
@@ -561,6 +561,22 @@ describe('style: mixins', () => {
         'border-color:var(--color-control-border-open);',
         'outline:var(--border-thickness-xs) solid rgba(0,0,0,0);',
         'box-shadow:var(--shadow-inset-input),var(--shadow-accent-glow)}',
+      ].join(''),
+    );
+  });
+
+  it("should lay a field's glyph over its start at the given inset, letting presses through", async () => {
+    expect(await compileRule('@include field-glyph(var(--inset));')).toBe(
+      [
+        'a{width:var(--icon-size-button);',
+        'height:var(--icon-size-button);',
+        'stroke-width:var(--icon-stroke-chrome);',
+        'position:absolute;',
+        'inset-block:var(--ni-0);',
+        'inset-inline-start:var(--inset);',
+        'margin-block:auto;',
+        'color:var(--color-control-label);',
+        'pointer-events:none}',
       ].join(''),
     );
   });

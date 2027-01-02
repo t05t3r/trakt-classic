@@ -4,7 +4,8 @@ import type { WatchlistRequest } from '@trakt/api';
 type AddToListParams = {
   body: WatchlistRequest;
   listId: string | number;
-  userId?: string | number | Nil;
+  // The List's owner: `me` would send a collaborating List's write to the viewer's own.
+  userId: string;
 } & ApiParams;
 
 export function addToListRequest(
@@ -16,7 +17,7 @@ export function addToListRequest(
     .list
     .add({
       params: {
-        id: `${userId ?? 'me'}`,
+        id: userId,
         list_id: `${listId}`,
       },
       body,

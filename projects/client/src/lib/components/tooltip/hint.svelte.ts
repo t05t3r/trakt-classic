@@ -5,6 +5,13 @@ type ReadHint = () => Hint | undefined;
 
 const hints = new WeakMap<Element, ReadHint>();
 let shown = $state.raw<HTMLElement | null>(null);
+// The same element, since a teardown reads a `$state` changed with it at its old value.
+let live: HTMLElement | null = null;
+
+function setShown(element: HTMLElement | null): void {
+  live = element;
+  shown = element;
+}
 
 // Gives an element a tooltip, while `read` returns one.
 export function hint(read: ReadHint): Attachment<HTMLElement> {
@@ -34,9 +41,9 @@ export function shownHinted(): HTMLElement | null {
 }
 
 export function showHint(element: HTMLElement): void {
-  shown = element;
+  setShown(element);
 }
 
 export function hideHint(element: HTMLElement): void {
-  if (shown === element) shown = null;
+  if (live === element) setShown(null);
 }

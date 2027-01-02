@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
 import { controlledBy } from '$test/beds/dom/controlledBy.ts';
 import { mountElement } from '$test/beds/dom/mountElement.ts';
+import { COMPOSING } from '$test/beds/keyboard/COMPOSING.ts';
 import AnchoredPopoverHost from '$test/beds/menus/AnchoredPopoverHost.svelte';
 import { closeFromOutside } from '$test/beds/menus/closeFromOutside.ts';
 import { expectPanelLeft } from '$test/beds/menus/expectPanelLeft.ts';
@@ -202,6 +203,22 @@ describe('component: Popover', () => {
 
     await expectClosedOn(dialog, trigger);
   });
+
+  it.each(COMPOSING)(
+    'should stay open on the Escape that ends a composition inside it, marked by $mark',
+    async ({ init }) => {
+      render(PopoverHost);
+      const opened = await openPopover();
+      const inside = screen.getByRole('button', { name: 'Weak' });
+
+      fireEvent.keyDown(inside, { key: 'Escape', ...init });
+      await waitNegativeClaim();
+      expect(opened).toBeInTheDocument();
+
+      fireEvent.keyDown(inside, { key: 'Escape' });
+      await expectClosedOn(dialog, trigger);
+    },
+  );
 
   it('should close on a press on plain content and focus the trigger', async () => {
     const content = mountElement('p');

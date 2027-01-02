@@ -1,5 +1,4 @@
 import { NOOP_FN } from '$lib/utils/NOOP_FN.ts';
-import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { REMOVE_FREEDOM_DAY } from '$mocks/data/media-actions/REMOVE_FREEDOM_DAY.ts';
 import { REMOVE_HERETIC } from '$mocks/data/media-actions/REMOVE_HERETIC.ts';
 import { REMOVE_HERETIC_FAVORITE } from '$mocks/data/media-actions/REMOVE_HERETIC_FAVORITE.ts';
@@ -11,7 +10,6 @@ import { WATCH_REMAINING_PROMPT } from '$mocks/data/media-actions/WATCH_REMAININ
 import { showIdsBody } from '$mocks/data/sync/showIdsBody.ts';
 import { settledButton } from '$test/beds/buttons/settledButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { dialogButtonLabels } from '$test/beds/dialogs/dialogButtonLabels.ts';
 import { pendingSpinnerOf } from '$test/beds/feedback/pendingSpinnerOf.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
@@ -72,8 +70,6 @@ import type {
   QuickActionsTarget,
 } from './QuickActionsProps.ts';
 
-const setLayout = fakeLayouts({ desktop: WELL_KNOWN_MEDIA_QUERY.desktop });
-
 const button = (name: string) => screen.getByRole('button', { name });
 
 const REMOVE_MATRIX = 'Remove "The Matrix" from your History';
@@ -96,7 +92,6 @@ const SHOWS = [
 describe('component: QuickActions', () => {
   beforeEach(() => {
     stubClientRects();
-    setLayout('desktop');
   });
 
   it.each([
@@ -1262,7 +1257,7 @@ describe('component: QuickActions', () => {
         }),
       );
 
-      const menu = await screen.findByRole('menu', { name: 'Add to list' });
+      const menu = await screen.findByRole('dialog', { name: 'Add to lists' });
       expect(menu).toBeVisible();
       expect(menu).toHaveAttribute('data-align', 'start');
     },
