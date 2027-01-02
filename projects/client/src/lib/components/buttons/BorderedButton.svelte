@@ -153,8 +153,6 @@
     &.is-label-hidden-on-phone {
       @include for-mobile {
         position: relative;
-        // The label's line gave the height.
-        height: var(--toolbar-row-height);
         padding-inline: var(--ni-10);
 
         // Alone, it has nothing after it.

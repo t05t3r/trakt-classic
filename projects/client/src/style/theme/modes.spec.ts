@@ -108,11 +108,45 @@ describe('style: modes', () => {
     expect(media).not.toContain('--icon-size-trigger-caret');
   });
 
-  it("should size the progress row's glyphs to Classic's ink", async () => {
+  it('should make a text button, a toolbar icon button and a field 34px high at every width', async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
-    expect(root).toContain('--icon-size-seasons-box: var(--ni-10);');
-    expect(media).not.toContain('--icon-size-seasons-box');
+    expect(root).toContain('--control-height: var(--ni-34);');
+    expect(media).not.toContain('--control-height');
+  });
+
+  it('should size an icon button 40px in the header, 30px in a row or a dialog, and 34px there on phones, and 24px inside text', async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--icon-button-size-navbar: var(--ni-40);');
+    expect(root).toContain('--icon-button-size: var(--ni-30);');
+    expect(root).toContain('--icon-button-size-inline: var(--ni-24);');
+    expect(media).toContain('--icon-button-size: var(--ni-34);');
+    expect(media).not.toContain('--icon-button-size-navbar');
+    expect(media).not.toContain('--icon-button-size-inline');
+  });
+
+  it("should size a button's glyph 18px, and one inside text 14px, at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--icon-size-button: var(--ni-18);');
+    expect(root).toContain('--icon-size-inline: var(--ni-14);');
+    expect(media).not.toContain('--icon-size-button');
+    expect(media).not.toContain('--icon-size-inline');
+  });
+
+  it("should count a season's toggle and its menu as 10px wide at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--season-control-room: var(--ni-10);');
+    expect(media).not.toContain('--season-control-room');
+  });
+
+  it("should size the header's mark 34px at every width", async () => {
+    const { root, media } = rootAndMedia(await compileModes());
+
+    expect(root).toContain('--header-mark-size: var(--ni-34);');
+    expect(media).not.toContain('--header-mark-size');
   });
 
   it("should colour the sidenav's collapse glyph and the disabled prev / next step as Classic's #666 and #444", async () => {
@@ -262,10 +296,10 @@ describe('style: modes', () => {
     expect(root).toContain('--color-credits-tag-text: var(--shade-920);');
   });
 
-  it('should size the segment bar 24px with its 1px borders at every width, its text 13px, and 12px on phones', async () => {
+  it('should size the segment bar 26px with its 1px borders at every width, its text 13px, and 12px on phones', async () => {
     const { root, media } = rootAndMedia(await compileModes());
 
-    expect(root).toContain('--line-height-segment-bar: var(--ni-22);');
+    expect(root).toContain('--line-height-segment-bar: var(--ni-24);');
     expect(root).toContain('--font-size-segment-bar: var(--ni-13);');
     expect(root).toContain('--segment-bar-padding-inline: var(--ni-8);');
     expect(root).toContain('--segment-bar-slash-margin: var(--ni-neg-4);');

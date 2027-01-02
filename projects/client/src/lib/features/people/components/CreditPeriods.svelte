@@ -130,7 +130,7 @@
     .period-track {
       height: var(--ni-8);
       overflow: hidden;
-      border-radius: var(--border-radius-s);
+      border-radius: var(--border-radius-pill);
       background: var(--person-color-period-track);
 
       &::before,

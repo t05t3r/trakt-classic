@@ -58,9 +58,7 @@
     }
 
     .stats-link {
-      @include tinted-link-style;
-
-      color: var(--color-text-primary);
+      @include content-link-style;
     }
 
     .stats-alt {

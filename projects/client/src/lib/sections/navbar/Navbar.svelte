@@ -59,7 +59,7 @@
     }
 
     @include for-mobile {
-      grid-template-columns: var(--header-mark-width) 1fr auto;
+      grid-template-columns: var(--header-mark-size) 1fr auto;
 
       .navbar-links {
         display: none;

@@ -95,18 +95,12 @@
 
     .toolbar-tool {
       @include button-reset;
-      @include control-fade;
+      @include icon-control;
 
-      display: grid;
-      flex-shrink: 0;
-      place-items: center;
-      width: var(--ni-32);
-      height: var(--ni-30);
-      border-radius: var(--border-radius-l);
       color: var(--color-text-help);
 
       :global(.toolbar-glyph) {
-        @include icon-control-glyph;
+        @include control-glyph;
       }
 
       &.is-inert {
@@ -132,7 +126,7 @@
       @include control-fade;
       @include heavy-heading-font;
 
-      height: var(--ni-30);
+      height: var(--icon-button-size);
       margin-inline-start: auto;
       padding-inline: var(--ni-8);
       border-radius: var(--border-radius-l);

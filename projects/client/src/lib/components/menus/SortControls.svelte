@@ -36,7 +36,7 @@
 
 <style lang="scss">
   .trakt-sort-controls {
-    --dropdown-button-end-radius: var(--ni-0);
+    --dropdown-button-end-radius: var(--border-radius-none);
     --dropdown-button-focus-layer: var(--layer-base);
 
     display: flex;

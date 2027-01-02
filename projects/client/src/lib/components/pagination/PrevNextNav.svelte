@@ -53,9 +53,7 @@
     }
 
     :global(.prev-next-icon) {
-      width: var(--icon-size-pagination);
-      height: var(--icon-size-pagination);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph;
     }
   }
 </style>

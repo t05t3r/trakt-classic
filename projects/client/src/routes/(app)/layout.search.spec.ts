@@ -23,22 +23,22 @@ describe('component: app layout', () => {
     const reader = screen.getByRole('button', { name: /^Type / });
     // Opened before the page writes, since a later open would read Recent from the local storage.
     const panel = within(await openDialogByClick('Search', 'Search'));
-    const pill = (name: string) => panel.getByRole('tab', { name });
+    const typeTab = (name: string) => panel.getByRole('tab', { name });
     const recent = () => panel.queryByRole('group', { name: 'Recent' });
 
     expect(reader).toHaveTextContent('Type media, recent none');
-    expect(pill('Shows & Movies')).toHaveAttribute('aria-selected', 'true');
+    expect(typeTab('Shows & Movies')).toHaveAttribute('aria-selected', 'true');
     expect(recent()).not.toBeInTheDocument();
 
     // The open panel keeps the pointer off the page.
     await fireEvent.click(reader);
 
     expect(reader).toHaveTextContent('Type people, recent silo');
-    expect(pill('People')).toHaveAttribute('aria-selected', 'true');
+    expect(typeTab('People')).toHaveAttribute('aria-selected', 'true');
     expect(panel.getByRole('link', { name: 'silo in People' }))
       .toBeInTheDocument();
 
-    await userEvent.click(pill('Shows'));
+    await userEvent.click(typeTab('Shows'));
     await userEvent.click(
       panel.getByRole('button', { name: 'Remove silo in People from Recent' }),
     );

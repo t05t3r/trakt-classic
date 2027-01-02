@@ -140,15 +140,13 @@
       height: var(--search-panel-key-size);
       padding-inline: var(--ni-4);
       border: var(--border-thickness-xxs) solid var(--color-border);
-      border-radius: var(--border-radius-xs);
+      border-radius: var(--border-radius-s);
       background: var(--color-surface-menu);
       color: var(--color-text-tertiary);
       line-height: 1;
 
       :global(svg) {
-        width: var(--ni-12);
-        height: var(--ni-12);
-        stroke-width: var(--icon-stroke-chrome);
+        @include control-glyph(var(--ni-12));
       }
     }
 

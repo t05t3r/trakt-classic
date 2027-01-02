@@ -57,7 +57,7 @@
   {@const { label, icon: Arrow } = ENDS[direction]}
   <PaginationStep
     href={target === null ? null : hrefTo(target)}
-    class="pagination-entry"
+    class="pagination-entry pagination-arrow"
     label={label()}
   >
     <Arrow class="pagination-icon trakt-icon-directional" aria-hidden="true" />
@@ -113,12 +113,21 @@
     :global(.pagination-entry) {
       display: flex;
       align-items: center;
-      padding: var(--ni-6) var(--ni-12);
+      box-sizing: border-box;
+      height: var(--control-height);
+      padding-inline: var(--ni-12);
+      border-radius: var(--border-radius-l);
       color: var(--color-text-primary);
       font-family: var(--font-family-heading);
       font-size: var(--font-size-pagination);
       font-weight: var(--font-weight-heading-light);
       line-height: var(--line-height-text);
+    }
+
+    :global(.pagination-arrow) {
+      justify-content: center;
+      width: var(--control-height);
+      padding-inline: var(--ni-0);
     }
 
     // The dots and an arrow to nowhere have no `href`, so they take no hover.
@@ -143,10 +152,9 @@
     }
 
     :global(.pagination-icon) {
+      @include control-glyph;
+
       display: block;
-      width: var(--icon-size-pagination);
-      height: var(--icon-size-pagination);
-      stroke-width: var(--icon-stroke-chrome);
     }
   }
 </style>

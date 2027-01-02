@@ -77,11 +77,10 @@
     }
 
     :global(.sidenav-nav-chevron) {
-      width: var(--icon-size-sidenav-chevron);
-      height: var(--icon-size-sidenav-chevron);
+      @include control-glyph(var(--icon-size-inline));
+
       margin-inline-start: var(--ni-5);
       color: var(--color-sidenav-chevron);
-      stroke-width: var(--icon-stroke-chrome);
       transition: transform var(--transition-fast);
     }
 
@@ -115,11 +114,13 @@
     }
 
     // As tall as one line, so the control stays centred on the first of a wrapped label.
+    // An icon button's box hangs past its glyph, all the row lays out.
     .sidenav-nav-action {
       display: flex;
       flex: none;
       align-items: center;
       block-size: 1lh;
+      margin-inline: centred-offset();
       padding-inline-start: var(--ni-10);
     }
 
@@ -164,8 +165,10 @@
         margin-inline: var(--ni-0) var(--ni-10);
       }
 
+      // From the label's end on, so a press on the label never lands on the control.
       .sidenav-nav-action {
-        padding-inline-start: var(--ni-4);
+        margin-inline-start: var(--ni-0);
+        padding-inline-start: var(--ni-0);
       }
     }
   }

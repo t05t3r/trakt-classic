@@ -90,7 +90,7 @@
       padding-block: var(--ni-0) var(--ni-16);
       padding-inline: var(--ni-0);
       border: none;
-      border-radius: var(--ni-0);
+      border-radius: var(--border-radius-none);
       box-shadow: none;
     }
   }

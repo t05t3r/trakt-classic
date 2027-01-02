@@ -63,7 +63,7 @@
     }
 
     :global(.list-row-progress-glyph) {
-      @include icon-control-glyph;
+      @include control-glyph;
     }
   }
 </style>

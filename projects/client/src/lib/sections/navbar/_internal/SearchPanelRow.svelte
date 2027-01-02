@@ -73,6 +73,7 @@
     gap: var(--ni-12);
     margin-inline: var(--ni-neg-10);
     padding: var(--ni-5) var(--ni-10);
+    border-radius: var(--border-radius-l);
 
     .search-row-image {
       flex: none;

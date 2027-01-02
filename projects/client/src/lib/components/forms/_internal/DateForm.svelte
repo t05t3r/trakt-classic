@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AccentButton from '$lib/components/buttons/AccentButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import type { DateFormProps } from './DateFormProps.ts';
 
@@ -21,9 +22,7 @@
 <form class="trakt-date-form" novalidate={noValidate} onsubmit={submit}>
   {@render children()}
 
-  <button class="date-form-apply" type="submit">
-    {m.button_text_apply()}
-  </button>
+  <AccentButton label={m.button_text_apply()} type="submit" />
   <button class="date-form-dismiss" type="button" onclick={onDismiss}>
     {dismissLabel}
   </button>
@@ -35,12 +34,6 @@
   .trakt-date-form {
     padding-block: var(--popover-padding-block);
     padding-inline: var(--popover-padding-inline);
-
-    .date-form-apply {
-      @include accent-button;
-
-      border-radius: var(--border-radius-none);
-    }
 
     .date-form-dismiss {
       @include button-reset;

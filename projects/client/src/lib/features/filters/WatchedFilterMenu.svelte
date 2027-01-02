@@ -132,7 +132,7 @@
     @include control-font;
 
     display: grid;
-    grid-template-columns: 1fr var(--ni-34) var(--ni-34);
+    grid-template-columns: 1fr var(--control-height) var(--control-height);
     align-items: center;
     padding-inline: var(--dropdown-padding-inline) var(--ni-6);
 
@@ -144,7 +144,7 @@
     .eye-show-all {
       display: flex;
       align-items: center;
-      height: var(--ni-34);
+      height: var(--control-height);
       margin-inline-start: var(--ni-neg-6);
       padding-inline: var(--ni-6) var(--ni-25);
       border-radius: var(--border-radius-l);
@@ -166,7 +166,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: var(--ni-34);
+      height: var(--control-height);
       border-radius: var(--border-radius-l);
       background: var(--menu-row-fill, none);
       color: var(--color-control-label);
@@ -176,9 +176,7 @@
       }
 
       :global(.eye-toggle-glyph) {
-        width: var(--ni-18);
-        height: var(--ni-18);
-        stroke-width: var(--icon-stroke-chrome);
+        @include control-glyph;
       }
     }
 

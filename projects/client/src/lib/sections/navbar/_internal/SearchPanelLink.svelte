@@ -41,15 +41,15 @@
       box-sizing: border-box;
       min-height: var(--menu-row-height);
       padding: var(--ni-5) var(--ni-10);
+      border-radius: var(--border-radius-l);
       font-size: var(--font-size-text);
       line-height: var(--line-height-text);
 
       :global(svg) {
+        @include control-glyph;
+
         flex: none;
-        width: var(--icon-size-search-panel);
-        height: var(--icon-size-search-panel);
         color: var(--color-text-help);
-        stroke-width: var(--icon-stroke-chrome);
       }
     }
 
@@ -68,10 +68,11 @@
       padding-inline-end: var(--ni-36);
     }
 
+    // An icon button's box hangs past its glyph, whose end stands at the row's padding.
     .search-link-action {
       position: absolute;
       inset-block: var(--ni-0);
-      inset-inline-end: var(--ni-10);
+      inset-inline-end: calc(var(--ni-10) + centred-offset());
       display: grid;
       place-items: center;
     }

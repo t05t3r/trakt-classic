@@ -9,10 +9,8 @@
   <div class="trakt-trailer-chip">
     <p class="trailer-title">{m.text_videos_title()}</p>
     <a class="trailer-link" href={trailer} target="_blank" rel="external noopener">
-      <span class="trailer-icon">
-        <IconBrandYoutube class="trailer-glyph" aria-hidden="true" />
-      </span>
-      <span class="trailer-text">{m.button_text_trailer()}</span>
+      <IconBrandYoutube class="trailer-glyph" aria-hidden="true" />
+      {m.button_text_trailer()}
     </a>
   </div>
 {/if}
@@ -28,33 +26,18 @@
     }
 
     .trailer-link {
+      @include external-chip;
+
       display: inline-flex;
+      gap: var(--ni-6);
+      align-items: center;
       margin-block: var(--ni-0) var(--ni-10);
       margin-inline: var(--ni-0) var(--ni-10);
-
-      @include external-chip;
+      padding-inline: var(--ni-10) var(--dropdown-padding-inline);
     }
 
-    .trailer-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: var(--trailer-icon-width);
-
-      :global(.trailer-glyph) {
-        width: var(--icon-size-trailer);
-        height: var(--icon-size-trailer);
-        stroke-width: var(--icon-stroke-chrome);
-      }
-    }
-
-    .trailer-text {
-      padding-block: var(--ni-4) var(--ni-3);
-      padding-inline-end: var(--ni-7);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-small);
-      font-weight: var(--font-weight-heading);
-      line-height: var(--ni-28);
+    :global(.trailer-glyph) {
+      @include control-glyph;
     }
   }
 </style>

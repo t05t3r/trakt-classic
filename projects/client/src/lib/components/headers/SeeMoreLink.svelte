@@ -38,5 +38,14 @@
     :global(.trakt-see-more-icon) {
       margin-inline-start: var(--ni-7);
     }
+
+    // The arrow alone is an icon button, whose box hangs past the arrow, all the heading lays out.
+    @include for-mobile {
+      @include hanging-icon-control;
+
+      :global(.trakt-see-more-icon) {
+        margin-inline-start: var(--ni-0);
+      }
+    }
   }
 </style>

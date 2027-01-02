@@ -62,7 +62,7 @@ describe('component: SearchField', () => {
     expect(field()).toHaveAttribute('autocomplete', 'off');
   });
 
-  it('should show a Clear pill after its input, with room for it, only while it holds text', async () => {
+  it('should show a Clear button after its input, with room for it, only while it holds text', async () => {
     const { container } = render(SearchField);
     const root = container.querySelector('.trakt-search-field');
     expect(queryClear()).not.toBeInTheDocument();

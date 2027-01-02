@@ -100,11 +100,12 @@
 </div>
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   .trakt-watchlist-section {
     :global(.watchlist-help-arrow) {
-      width: var(--icon-size-help-arrow);
-      height: var(--icon-size-help-arrow);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph(var(--icon-size-help-arrow));
+
       vertical-align: top;
     }
   }

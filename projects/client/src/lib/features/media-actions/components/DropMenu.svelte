@@ -179,17 +179,17 @@
 
   .trakt-drop-menu {
     @include button-reset;
+    @include hanging-icon-control(
+      var(--icon-size-inline),
+      var(--icon-button-size-inline)
+    );
 
-    display: inline-flex;
-    flex-shrink: 0;
-    margin-inline-end: var(--ni-5);
+    // Its end side is the gap to the text.
+    margin-inline-end: var(--ni-0);
     color: var(--color-text-help);
-    transition: color var(--transition-default);
 
     :global(.drop-menu-glyph) {
-      width: var(--icon-size-title-row);
-      height: var(--icon-size-title-row);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph(var(--icon-size-inline));
     }
 
     @include for-mouse {

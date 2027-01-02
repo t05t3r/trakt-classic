@@ -41,7 +41,7 @@
       display: block;
       width: var(--ni-26);
       height: var(--ni-4);
-      border-radius: var(--border-radius-xxs);
+      border-radius: var(--border-radius-pill);
       background: var(--period-color, var(--person-color-period-none));
     }
 

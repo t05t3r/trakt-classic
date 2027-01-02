@@ -246,6 +246,8 @@
     }
 
     .editor-source {
+      @include field-placeholder;
+
       display: block;
       inline-size: 100%;
       margin: var(--ni-0);
@@ -257,11 +259,6 @@
       resize: none;
       // The frame grows with the text.
       field-sizing: content;
-
-      &::placeholder {
-        color: var(--color-text-help);
-        opacity: 1;
-      }
     }
 
     .editor-surface {
@@ -278,7 +275,7 @@
       }
 
       :global([data-spoiler]) {
-        border-radius: var(--border-radius-xs);
+        border-radius: var(--border-radius-s);
         background: var(--color-mark-spoiler-fill);
         color: var(--color-mark-spoiler-text);
       }

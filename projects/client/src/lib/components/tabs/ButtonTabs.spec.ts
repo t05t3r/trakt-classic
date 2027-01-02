@@ -1,54 +1,38 @@
 import { setDocumentDirection } from '$test/beds/direction/setDocumentDirection.ts';
+import { paragraphSnippet } from '$test/beds/text/paragraphSnippet.ts';
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { createRawSnippet, type Snippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
-import PillTabs from './PillTabs.svelte';
+import ButtonTabs from './ButtonTabs.svelte';
 
 const TABS = [
-  { value: 'regulars', label: 'Series Regulars', count: '24' },
-  { value: 'guest', label: 'Guest Stars', count: '112' },
+  { value: 'regulars', label: 'Series Regulars' },
+  { value: 'guest', label: 'Guest Stars' },
   { value: 'crew', label: 'Crew' },
 ];
-
-const children = createRawSnippet((value: () => string) => ({
-  render: () => `<p>Pane ${value()}</p>`,
-}));
-
-// A raw snippet renders once, so the pane keeps the getter for after a switch.
-function recordTabId() {
-  const tabIds: Array<() => string> = [];
-  const pane = createRawSnippet((value: () => string, tabId: () => string) => {
-    tabIds.push(tabId);
-    return { render: () => `<p>Pane ${value()}</p>` };
-  });
-
-  return { pane, shownTabId: () => tabIds.at(-1)?.() };
-}
 
 function renderTabs(
   props: {
     value?: string;
     tabs?: typeof TABS;
-    children?: Snippet<[string, string]>;
   } = {},
 ) {
   const onValueChange = vi.fn();
-  const { rerender } = render(PillTabs, {
+  render(ButtonTabs, {
     props: {
       label: 'Actors',
       tabs: TABS,
       value: 'regulars',
       onValueChange,
-      children,
+      children: paragraphSnippet('Pane'),
       ...props,
     },
   });
 
-  return { onValueChange, rerender };
+  return { onValueChange };
 }
 
-describe('component: PillTabs', () => {
+describe('component: ButtonTabs', () => {
   it('should name its tablist by the label', () => {
     renderTabs();
 
@@ -93,28 +77,10 @@ describe('component: PillTabs', () => {
       .toBeVisible();
   });
 
-  it('should render the active pane from its value', () => {
-    renderTabs({ value: 'guest' });
+  it('should render its children in the tabpanel', () => {
+    renderTabs();
 
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Pane guest');
-  });
-
-  it("should pass the pane the id of the shown tab's element", () => {
-    const { pane, shownTabId } = recordTabId();
-    renderTabs({ value: 'guest', children: pane });
-
-    expect(shownTabId()).toBe(
-      screen.getByRole('tab', { name: 'Guest Stars 112' }).id,
-    );
-  });
-
-  it("should pass the pane the newly shown tab's id after a switch", async () => {
-    const { pane, shownTabId } = recordTabId();
-    const { rerender } = renderTabs({ children: pane });
-
-    await rerender({ value: 'crew' });
-
-    expect(shownTabId()).toBe(screen.getByRole('tab', { name: 'Crew' }).id);
+    expect(screen.getByRole('tabpanel')).toHaveTextContent(/^Pane$/);
   });
 
   it('should make the active tab the only one Tab reaches', () => {
@@ -141,37 +107,19 @@ describe('component: PillTabs', () => {
     expect(onValueChange.mock.calls).toEqual([['crew']]);
   });
 
-  it('should show the count text beside each tab given one, an empty one included', () => {
-    renderTabs({
-      tabs: [
-        { value: 'recent', label: 'Recent', count: '30 Days' },
-        { value: 'all', label: 'All', count: '' },
-        { value: 'crew', label: 'Crew' },
-      ],
-      value: 'recent',
-    });
-
-    expect(screen.getByRole('tab', { name: 'Recent 30 Days' })).toBeVisible();
-    expect(
-      screen.getAllByRole('tab').map((tab) =>
-        tab.querySelector('.pill-tab-count')?.textContent
-      ),
-    ).toEqual(['30 Days', '', undefined]);
-  });
-
   it('should render a single tab as a tablist of one', () => {
     renderTabs({
-      tabs: [{ value: 'cast', label: 'Cast', count: '9' }],
+      tabs: [{ value: 'cast', label: 'Cast' }],
       value: 'cast',
     });
 
     const tablist = screen.getByRole('tablist', { name: 'Actors' });
 
     expect(tablist.querySelectorAll('[role="tab"]')).toHaveLength(1);
-    expect(screen.getByRole('tab', { name: 'Cast 9', selected: true }))
+    expect(screen.getByRole('tab', { name: 'Cast', selected: true }))
       .toHaveAttribute('tabindex', '0');
-    expect(screen.getByRole('tabpanel', { name: 'Cast 9' }))
-      .toHaveTextContent('Pane cast');
+    expect(screen.getByRole('tabpanel', { name: 'Cast' }))
+      .toHaveTextContent(/^Pane$/);
   });
 
   describe('when no tab holds the value', () => {
@@ -192,18 +140,18 @@ describe('component: PillTabs', () => {
       ]);
     });
 
-    it('should name the tabpanel by the first tab and render its pane', () => {
+    it('should name the tabpanel by the first tab and render its children', () => {
       renderTabs({ value: 'unknown' });
 
-      expect(screen.getByRole('tabpanel', { name: 'Series Regulars 24' }))
-        .toHaveTextContent('Pane regulars');
+      expect(screen.getByRole('tabpanel', { name: 'Series Regulars' }))
+        .toHaveTextContent(/^Pane$/);
     });
 
     it('should report the first tab when it is clicked', async () => {
       const { onValueChange } = renderTabs({ value: 'unknown' });
 
       await userEvent.click(
-        screen.getByRole('tab', { name: 'Series Regulars 24' }),
+        screen.getByRole('tab', { name: 'Series Regulars' }),
       );
 
       expect(onValueChange.mock.calls).toEqual([['regulars']]);
@@ -223,10 +171,10 @@ describe('component: PillTabs', () => {
     it('should move to and select the next tab on ArrowRight', async () => {
       const { onValueChange } = renderTabs();
 
-      screen.getByRole('tab', { name: 'Series Regulars 24' }).focus();
+      screen.getByRole('tab', { name: 'Series Regulars' }).focus();
       await userEvent.keyboard('{ArrowRight}');
 
-      expect(screen.getByRole('tab', { name: 'Guest Stars 112' }))
+      expect(screen.getByRole('tab', { name: 'Guest Stars' }))
         .toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['guest']]);
     });
@@ -237,7 +185,7 @@ describe('component: PillTabs', () => {
       screen.getByRole('tab', { name: 'Crew' }).focus();
       await userEvent.keyboard('{ArrowRight}');
 
-      expect(screen.getByRole('tab', { name: 'Series Regulars 24' }))
+      expect(screen.getByRole('tab', { name: 'Series Regulars' }))
         .toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['regulars']]);
     });
@@ -248,7 +196,7 @@ describe('component: PillTabs', () => {
       screen.getByRole('tab', { name: 'Crew' }).focus();
       await userEvent.keyboard('{ArrowLeft}');
 
-      expect(screen.getByRole('tab', { name: 'Guest Stars 112' }))
+      expect(screen.getByRole('tab', { name: 'Guest Stars' }))
         .toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['guest']]);
     });
@@ -256,7 +204,7 @@ describe('component: PillTabs', () => {
     it('should wrap from the first tab to the last on ArrowLeft', async () => {
       const { onValueChange } = renderTabs();
 
-      screen.getByRole('tab', { name: 'Series Regulars 24' }).focus();
+      screen.getByRole('tab', { name: 'Series Regulars' }).focus();
       await userEvent.keyboard('{ArrowLeft}');
 
       expect(screen.getByRole('tab', { name: 'Crew' })).toHaveFocus();
@@ -269,7 +217,7 @@ describe('component: PillTabs', () => {
       screen.getByRole('tab', { name: 'Crew' }).focus();
       await userEvent.keyboard('{Home}');
 
-      expect(screen.getByRole('tab', { name: 'Series Regulars 24' }))
+      expect(screen.getByRole('tab', { name: 'Series Regulars' }))
         .toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([['regulars']]);
     });
@@ -277,7 +225,7 @@ describe('component: PillTabs', () => {
     it('should move to and select the last tab on End', async () => {
       const { onValueChange } = renderTabs();
 
-      screen.getByRole('tab', { name: 'Series Regulars 24' }).focus();
+      screen.getByRole('tab', { name: 'Series Regulars' }).focus();
       await userEvent.keyboard('{End}');
 
       expect(screen.getByRole('tab', { name: 'Crew' })).toHaveFocus();
@@ -285,7 +233,7 @@ describe('component: PillTabs', () => {
     });
 
     it.each([
-      { key: 'ArrowRight', name: 'Series Regulars 24', next: 'regulars' },
+      { key: 'ArrowRight', name: 'Series Regulars', next: 'regulars' },
       { key: 'ArrowLeft', name: 'Crew', next: 'crew' },
     ])(
       'should follow a right-to-left document on $key',
@@ -293,7 +241,7 @@ describe('component: PillTabs', () => {
         setDocumentDirection('rtl');
         const { onValueChange } = renderTabs({ value: 'guest' });
 
-        screen.getByRole('tab', { name: 'Guest Stars 112' }).focus();
+        screen.getByRole('tab', { name: 'Guest Stars' }).focus();
         await userEvent.keyboard(`{${key}}`);
 
         expect(screen.getByRole('tab', { name })).toHaveFocus();
@@ -304,10 +252,10 @@ describe('component: PillTabs', () => {
     it('should report every target of a burst the value has not caught up with', async () => {
       const { onValueChange } = renderTabs();
 
-      screen.getByRole('tab', { name: 'Series Regulars 24' }).focus();
+      screen.getByRole('tab', { name: 'Series Regulars' }).focus();
       await userEvent.keyboard('{ArrowRight>4/}');
 
-      expect(screen.getByRole('tab', { name: 'Guest Stars 112' }))
+      expect(screen.getByRole('tab', { name: 'Guest Stars' }))
         .toHaveFocus();
       expect(onValueChange.mock.calls).toEqual([
         ['guest'],
@@ -321,7 +269,7 @@ describe('component: PillTabs', () => {
       renderTabs();
 
       const handled = await fireEvent.keyDown(
-        screen.getByRole('tab', { name: 'Series Regulars 24' }),
+        screen.getByRole('tab', { name: 'Series Regulars' }),
         { key: 'End' },
       );
 
@@ -332,7 +280,7 @@ describe('component: PillTabs', () => {
       'should leave an arrow key alone while %s is held',
       async (modifier) => {
         const { onValueChange } = renderTabs();
-        const tab = screen.getByRole('tab', { name: 'Series Regulars 24' });
+        const tab = screen.getByRole('tab', { name: 'Series Regulars' });
 
         tab.focus();
         const handled = await fireEvent.keyDown(tab, {
@@ -348,7 +296,7 @@ describe('component: PillTabs', () => {
 
     it('should leave other keys alone', async () => {
       const { onValueChange } = renderTabs();
-      const tab = screen.getByRole('tab', { name: 'Series Regulars 24' });
+      const tab = screen.getByRole('tab', { name: 'Series Regulars' });
 
       tab.focus();
       const handled = await fireEvent.keyDown(tab, { key: 'ArrowDown' });

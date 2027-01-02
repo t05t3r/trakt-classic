@@ -77,8 +77,8 @@ describe('component: LoadMore', () => {
     );
   });
 
-  // Where the pill stands is CSS keyed on this mark.
-  it('should mark a pill that stands in the flow', () => {
+  // Where the buttons stand is CSS keyed on this mark.
+  it('should mark buttons that stand in the flow', () => {
     const { container } = renderLoadMore({ placement: 'flow' });
 
     expect(container.querySelector('.trakt-load-more')).toHaveAttribute(

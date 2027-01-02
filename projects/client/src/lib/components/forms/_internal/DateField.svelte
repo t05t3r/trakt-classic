@@ -34,22 +34,15 @@
 
     // iOS Safari adds a date input's own padding and border to its size, so this box carries them.
     .date-field-box {
+      @include glowing-field;
+
       display: flex;
       align-items: center;
       box-sizing: border-box;
-      block-size: var(--date-field-height);
+      block-size: var(--control-height);
       margin-block-end: var(--ni-10);
       padding-block: var(--ni-6);
       padding-inline: var(--ni-12);
-
-      border: var(--ni-1) solid var(--color-border-strong);
-      border-radius: var(--border-radius-none);
-      background: var(--color-input-background);
-      box-shadow: var(--shadow-inset-input);
-
-      &:focus-within {
-        outline: auto;
-      }
     }
 
     .date-field-input {

@@ -40,19 +40,14 @@
 
   .trakt-sort-direction-button {
     @include button-reset;
-    @include control-fade;
+    @include icon-control(var(--control-height));
 
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--toolbar-row-height);
-    height: var(--toolbar-row-height);
     // Its start border lies on the trigger's end border, one line between the two.
     margin-inline-start: var(--ni-neg-1);
     border: var(--ni-1) solid var(--color-control-border);
-    border-start-end-radius: var(--border-radius-l);
-    border-end-end-radius: var(--border-radius-l);
+    // Square where it joins the trigger.
+    border-start-start-radius: var(--border-radius-none);
+    border-end-start-radius: var(--border-radius-none);
     background: var(--color-control-fill);
     color: var(--color-text-primary);
 
@@ -73,7 +68,7 @@
     }
 
     :global(svg) {
-      @include control-glyph;
+      @include control-glyph(var(--icon-size-control));
     }
   }
 </style>

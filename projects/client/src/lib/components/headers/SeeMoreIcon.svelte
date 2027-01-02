@@ -8,9 +8,9 @@
 />
 
 <style lang="scss">
+  @use '$style/scss/mixins/index' as *;
+
   :global(.trakt-see-more-icon) {
-    width: var(--icon-size-see-more);
-    height: var(--icon-size-see-more);
-    stroke-width: var(--icon-stroke-chrome);
+    @include control-glyph;
   }
 </style>

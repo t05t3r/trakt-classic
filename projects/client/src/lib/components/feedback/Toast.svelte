@@ -1,4 +1,5 @@
 <script lang="ts">
+  import IconButton from '$lib/components/buttons/IconButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import IconX from '@tabler/icons-svelte/icons/x';
   import type { ToastProps } from './ToastProps.ts';
@@ -8,14 +9,7 @@
 
 <div class="trakt-toast" data-tone={tone}>
   <p class="toast-message">{message}</p>
-  <button
-    class="toast-dismiss"
-    type="button"
-    aria-label={m.button_label_dismiss()}
-    onclick={onDismiss}
-  >
-    <IconX class="toast-dismiss-glyph" aria-hidden="true" />
-  </button>
+  <IconButton label={m.button_label_dismiss()} icon={IconX} onclick={onDismiss} />
 </div>
 
 <style lang="scss">
@@ -43,6 +37,12 @@
       border-block-start: var(--ni-1) solid var(--color-border);
     }
 
+    // The toasts hang from the header, so only the last one's bottom corners are free.
+    &:last-child {
+      border-end-start-radius: var(--border-radius-l);
+      border-end-end-radius: var(--border-radius-l);
+    }
+
     @include for-mobile {
       padding-inline-start: var(--ni-16);
     }
@@ -50,23 +50,6 @@
     .toast-message {
       flex-grow: 1;
       margin: var(--ni-0);
-    }
-
-    .toast-dismiss {
-      @include button-reset;
-
-      display: grid;
-      flex-shrink: 0;
-      place-items: center;
-      width: var(--ni-24);
-      height: var(--ni-24);
-      color: inherit;
-    }
-
-    :global(.toast-dismiss-glyph) {
-      width: var(--ni-16);
-      height: var(--ni-16);
-      stroke-width: var(--icon-stroke-chrome);
     }
   }
 </style>

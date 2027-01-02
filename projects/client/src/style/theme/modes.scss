@@ -21,8 +21,6 @@
    */
   --color-modal-background: var(--color-surface);
   --color-modal-close: var(--shade-150);
-  --color-button-cancel-background: var(--shade-700);
-  --color-button-cancel-background-hover: var(--shade-740);
 
   --color-background: var(--shade-930);
   --color-surface: var(--shade-900);
@@ -36,7 +34,6 @@
   --color-surface-nav-strip: var(--shade-915);
   --color-surface-list-description: var(--shade-870);
   --color-footer-background: var(--color-background);
-  --color-input-background: var(--color-surface-menu);
   --color-text-primary: var(--shade-10);
   --color-text-secondary: var(--shade-40);
   --color-text-tertiary: var(--shade-150);
@@ -52,7 +49,6 @@
   --color-border: var(--shade-760);
   --color-border-subtle: var(--shade-850);
   --color-border-strong: var(--shade-640);
-  --color-border-navigator: var(--shade-840);
   --color-border-poster: var(--shade-930);
   --color-border-ratings-bar: var(--shade-840);
   --color-menu-surface: var(--shade-870);
@@ -76,7 +72,6 @@
   --color-private-label-background: var(--shade-350);
   --color-cover-tint: transparent;
   --color-header-background: rgb(0 0 0 / 80%);
-  --color-overlay-light: rgb(255 255 255 / 20%);
   --color-overlay-dark-40: rgb(0 0 0 / 40%);
   --color-overlay-dark-50: rgb(0 0 0 / 50%);
   --color-overlay-dark-70: rgb(0 0 0 / 70%);
@@ -84,12 +79,6 @@
   --color-overlay-dark-80: rgb(0 0 0 / 80%);
   --color-overlay-dark-90: rgb(0 0 0 / 90%);
   --color-pill-background: rgb(255 255 255 / 15%);
-  --color-pill-background-hover: rgb(255 255 255 / 35%);
-  --color-pill-count-background: var(--shade-400);
-  --color-pill-count-background-active: var(--shade-10);
-  --color-pill-count-background-hover: var(--shade-930);
-  --color-pill-count-text: var(--shade-10);
-  --color-pill-count-text-active: var(--color-accent);
   --color-scrollbar-track: rgb(100 100 100 / 30%);
   --color-scrollbar-thumb: rgb(255 255 255 / 15%);
   --color-scrollbar-thumb-hover: rgb(255 255 255 / 40%);
@@ -99,7 +88,6 @@
   --fanart-logo-height: 50%;
   --fanart-logo-width: 90%;
   --watched-fade-opacity: 0.35;
-  --navigator-item-opacity: 0.5;
   --neighbour-link-opacity: 0.5;
   --neighbour-link-opacity-hover: 0.9;
   --genre-bar-dim-opacity: 0.5;
@@ -135,18 +123,14 @@
   --color-accent-hover: var(--purple-600);
   --color-count: #009edf;
   --color-vip: var(--red-500);
-  --color-checkin: var(--red-500);
   --color-progress-track: #441a55;
   --color-progress-fill: var(--color-link);
   --color-action-watch: var(--color-accent);
   --color-action-collect: #16a085;
   --color-action-list: #0082ce;
   --color-action-favorite: #ff5f06;
-  --color-action-watchnow: var(--shade-700);
   --color-action-ignore: var(--shade-700);
   --color-action-ignore-icon: var(--shade-300);
-  --color-action-comment: #6e7a83;
-  --color-action-subscribe: #cc0c52;
   --color-action-watch-darken: #9137b7;
   --color-action-list-darken: #0072b4;
   --color-action-favorite-darken: #ec5400;
@@ -174,8 +158,6 @@
   --color-text-plays: var(--shade-180);
   --color-danger: #da443e;
   --color-success: #5cb85c;
-  --color-info: #0383ce;
-  --color-delta-positive: #47ad45;
   --color-metascore-high: #66cc33;
   --color-metascore-medium: #ffcc33;
   --color-metascore-low: #ff0000;
@@ -185,7 +167,6 @@
   --color-episode-midseason-finale: #2444bf;
   --color-episode-season-finale: #c30b50;
   --color-episode-series-finale: #a608a6;
-  --color-episode-bonus: #7d19c4;
   --color-tag-generic: var(--shade-700);
   --color-tag-me: #3d8b3d;
   --color-tag-light: var(--shade-10);
@@ -307,7 +288,7 @@
   --line-height-day-month: 0.8;
   --line-height-switcher: var(--ni-50);
   // The bar's height less its frame's borders.
-  --line-height-segment-bar: var(--ni-22);
+  --line-height-segment-bar: var(--ni-24);
   --line-height-stat: var(--ni-40);
   --line-height-stat-sm: var(--ni-34);
   --line-height-action-label: var(--ni-34);
@@ -359,13 +340,16 @@
   --segment-bar-slash-margin: var(--ni-neg-4);
   --toolbar-stat-gap: var(--ni-15);
   --toolbar-padding-block: var(--ni-15);
-  // As tall as a start's dropdowns.
-  --toolbar-row-height: var(--ni-34);
+  // Of a text button, a toolbar's icon button and a text field.
+  --control-height: var(--ni-34);
+  // Squares: in the header, in a row or a dialog, and inside text.
+  --icon-button-size-navbar: var(--ni-40);
+  --icon-button-size: var(--ni-30);
+  --icon-button-size-inline: var(--ni-24);
   // Between two icon buttons side by side, in a toolbar or beside a heading.
   --icon-button-gap: var(--ni-10);
   --font-size-display: var(--ni-36);
   --font-size-dialog-title: var(--ni-16);
-  --font-size-dialog-button: var(--ni-16);
   --font-size-error-status: var(--ni-120);
   --font-size-error-title: var(--ni-30);
   --font-size-error-help: var(--ni-16);
@@ -427,7 +411,7 @@
   --container-lg: var(--ni-1160);
   --header-height: var(--ni-65);
   --header-height-mobile: var(--ni-60);
-  --header-mark-width: var(--ni-32);
+  --header-mark-size: var(--ni-34);
   --header-gap: var(--ni-24);
   --header-padding-inline-start: var(--ni-32);
   --header-padding-inline-end: var(--ni-16);
@@ -477,7 +461,6 @@
   --icon-size-hero-rating: var(--ni-30);
   --icon-size-heading: var(--ni-24);
   --heading-icon-width: var(--ni-30);
-  --icon-size-see-more: var(--ni-18);
   --neighbour-link-width: var(--ni-63);
   --neighbour-link-height: var(--ni-143);
   --icon-width-neighbour-link: var(--ni-38);
@@ -512,18 +495,13 @@
   --rank-badge-size: var(--ni-22);
   --corner-rating-size: var(--ni-30);
   --corner-rating-size-sm: var(--ni-24);
-  // A recommendations phone pill's 25.7px height plus its 8px offset.
-  --recommendations-navigator-room: 2.10625rem;
 
   --shadow-dropdown: 0 var(--ni-6) var(--ni-12) rgb(0 0 0 / 17.5%);
   --shadow-menu-panel: 0 var(--ni-12) var(--ni-32) var(--color-overlay-dark-50);
   --shadow-poster: 0 0 var(--ni-20) var(--shade-930);
   --shadow-poster-fan: 0 0 var(--ni-15) var(--shade-840);
-  --shadow-raised: 0 var(--ni-5) var(--ni-20) var(--shade-930);
-  --shadow-card: 0 0 var(--ni-10) rgb(0 0 0 / 25%);
   --shadow-modal: 0 0 var(--ni-30) var(--shade-930);
   --shadow-accent-glow: 0 0 var(--ni-10) var(--color-accent);
-  --shadow-pressed: inset 0 var(--ni-3) var(--ni-5) rgb(0 0 0 / 12.5%);
   --shadow-inset-input: inset 0 var(--ni-1) var(--ni-1) rgb(0 0 0 / 7.5%);
   --text-shadow-on-image: 0 0 var(--ni-20) var(--shade-930);
   --shadow-neighbour-link: 0 0 var(--ni-10) var(--shade-640);
@@ -541,30 +519,24 @@
   --icon-size-rating-heart: var(--font-size-card-subtitle);
   --icon-size-sidenav-caret: var(--ni-20);
   --icon-width-sidenav-caret: var(--ni-10);
-  --icon-size-sidenav-collapse: var(--ni-12);
-  --icon-size-sidenav-chevron: var(--ni-14);
   --icon-size-badge-dropped: var(--ni-48);
   --icon-size-badge-dropped-sm: var(--ni-36);
-  --icon-size-navigator: var(--ni-16);
-  --icon-size-pagination: var(--ni-20);
   --icon-size-menu-check: var(--ni-13);
   --icon-size-help-arrow: var(--ni-13);
-  --icon-size-title-row: var(--ni-14);
-  --icon-size-seasons-box: var(--ni-10);
+  // What a season's row counts for its toggle and for its menu, whose boxes hang past it.
+  --season-control-room: var(--ni-10);
+  // Of a text button, a row's or a dialog's icon button, and a field.
+  --icon-size-button: var(--ni-18);
+  --icon-size-inline: var(--ni-14);
+  // Of a toolbar's icon button.
   --icon-size-control: var(--ni-22);
   --icon-size-navbar: var(--ni-22);
-  --icon-size-search-panel: var(--ni-16);
   --icon-size-dropdown-caret: var(--ni-16);
   --icon-size-trigger-caret: var(--ni-11);
-  --icon-size-last-watched: var(--ni-16);
   --icon-size-stats: var(--ni-29);
   --stats-icon-width: var(--ni-36);
-  --icon-size-trailer: var(--ni-22);
-  --trailer-icon-width: var(--ni-34);
   --avatar-ring: var(--ni-2);
   --avatar-ring-l: var(--ni-3);
-  --btn-radius: var(--border-radius-l);
-  --btn-radius-less: var(--border-radius-s);
   --divider-rule: var(--color-border);
   --time-spent-padding-block-start: var(--ni-8);
   --menu-min-width: var(--ni-130);
@@ -578,16 +550,12 @@
   --modal-width: var(--ni-360);
   --modal-padding-inline: var(--ni-30);
   --modal-padding-block-end: var(--ni-24);
-  --modal-offset: var(--ni-100);
-  --modal-offset-mobile: var(--ni-50);
   --popover-width: var(--ni-276);
   --popover-padding-block: var(--ni-9);
   --popover-padding-inline: var(--ni-14);
   --tooltip-arrow-size: var(--ni-6);
-  --tooltip-radius: var(--border-radius-m);
   --tooltip-padding: var(--ni-10);
   --tooltip-neg-padding: var(--ni-neg-10);
-  --date-field-height: var(--ni-34);
   --rating-heart-size: var(--ni-20);
   // Classic's 1.22em heart cell at its 20px glyph.
   --rating-heart-width: 1.525rem;
@@ -598,7 +566,7 @@
   --search-panel-width: var(--ni-800);
   // The search icon's own inline start, which the panel hangs from.
   --search-panel-inset-inline-start: calc(
-    var(--header-padding-inline-start) + var(--header-mark-width) +
+    var(--header-padding-inline-start) + var(--header-mark-size) +
       var(--header-gap)
   );
   // Five result rows' height, so what follows stays put as they land.
@@ -614,7 +582,7 @@
   // A toolbar band sits where the ratings bar would, so the poster rises past both.
   --sidebar-poster-overlap-band: calc(
     var(--sidebar-poster-overlap) + var(--ratings-bar-height) -
-      2 * var(--toolbar-padding-block) - var(--toolbar-row-height)
+      2 * var(--toolbar-padding-block) - var(--control-height)
   );
   --summary-sidebar-top: calc(var(--header-height) + var(--ni-25));
   --summary-section-scroll-margin: calc(var(--header-height) + var(--ni-5));
@@ -667,6 +635,7 @@
     --icon-size-toolbar-stat: var(--ni-18);
     --toolbar-stat-glyph-gap: var(--ni-4);
     --toolbar-stat-gap: var(--ni-12);
+    --icon-button-size: var(--ni-34);
     --icon-size-control: var(--ni-20);
     --menu-min-width: var(--ni-140);
     --header-padding-inline-end: var(--ni-0);

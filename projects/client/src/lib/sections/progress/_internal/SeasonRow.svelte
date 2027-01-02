@@ -103,21 +103,23 @@
       min-height: var(--ni-35);
     }
 
-    .season-toggle,
     .season-toggle-placeholder {
       flex: none;
-      inline-size: var(--icon-size-seasons-box);
+      inline-size: var(--season-control-room);
     }
 
     .season-toggle {
       @include button-reset;
+      // Hangs on both axes, so the box makes a wrapped row's first line no taller.
+      @include hanging-icon-control(
+        var(--season-control-room),
+        var(--icon-button-size-inline)
+      );
 
-      display: inline-flex;
       color: var(--color-text-primary);
 
       :global(.season-toggle-glyph) {
-        width: var(--icon-size-seasons-box);
-        height: var(--icon-size-seasons-box);
+        @include control-glyph(var(--icon-size-inline));
       }
     }
 

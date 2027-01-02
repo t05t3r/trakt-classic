@@ -35,3 +35,10 @@
     <EmptyState>{m.text_calendar_empty_day()}</EmptyState>
   {/if}
 </div>
+
+<style lang="scss">
+  // Its empty box runs edge to edge between two square bands.
+  .trakt-calendar-day {
+    --empty-state-radius: var(--border-radius-none);
+  }
+</style>

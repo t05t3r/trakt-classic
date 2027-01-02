@@ -105,9 +105,7 @@
     }
 
     :global(.count-stat-glyph) {
-      width: var(--count-stat-glyph-shown-size);
-      height: var(--count-stat-glyph-shown-size);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph(var(--count-stat-glyph-shown-size));
     }
 
     .count-stat-value,

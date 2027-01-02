@@ -64,14 +64,16 @@
 
   .trakt-season-menu {
     @include button-reset;
+    // Hangs on both axes, so the box makes a wrapped row's first line no taller.
+    @include hanging-icon-control(
+      var(--season-control-room),
+      var(--icon-button-size-inline)
+    );
 
-    display: inline-flex;
-    flex: none;
     color: var(--color-text-muted);
 
     :global(.season-menu-glyph) {
-      width: var(--icon-size-seasons-box);
-      height: var(--icon-size-seasons-box);
+      @include control-glyph(var(--icon-size-inline));
     }
 
     &.is-inert {

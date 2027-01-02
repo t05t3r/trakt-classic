@@ -31,7 +31,7 @@ const panel = () => screen.queryByRole('dialog', { name: 'Search' });
 const field = () => screen.getByRole('searchbox', { name: 'Search' });
 const closeX = () => screen.queryByRole('button', { name: 'Close' });
 const escHint = () => screen.getByRole('button', { name: 'Esc Close' });
-const pill = (name: string) => screen.getByRole('tab', { name });
+const typeTab = (name: string) => screen.getByRole('tab', { name });
 
 const openPanel = () => openDialogByClick('Search', 'Search');
 
@@ -225,17 +225,17 @@ describe('component: NavbarSearch', () => {
 
     await openPanel();
 
-    expect(pill('Movies')).toHaveAttribute('aria-selected', 'true');
+    expect(typeTab('Movies')).toHaveAttribute('aria-selected', 'true');
   });
 
-  it("should set the app's type from a pill, in place", async () => {
+  it("should set the app's type from a type button, in place", async () => {
     const { type } = await renderSearch().hooks;
     await openPanel();
 
-    await userEvent.click(pill('People'));
+    await userEvent.click(typeTab('People'));
 
     expect(await readKnown(type)).toBe('people');
-    expect(pill('People')).toHaveAttribute('aria-selected', 'true');
+    expect(typeTab('People')).toHaveAttribute('aria-selected', 'true');
     expect(panel()).toBeInTheDocument();
     expect(goto).not.toHaveBeenCalled();
   });

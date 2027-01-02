@@ -22,7 +22,7 @@
     padding-block: var(--ni-1);
     padding-inline: var(--ni-6);
     border: var(--ni-1) solid var(--outline-badge-color);
-    border-radius: var(--border-radius-xxs);
+    border-radius: var(--border-radius-s);
     color: var(--color-text-primary);
 
     &[data-tone='watch'] {

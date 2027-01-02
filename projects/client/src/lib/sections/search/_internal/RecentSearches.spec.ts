@@ -89,12 +89,6 @@ describe('component: RecentSearches', () => {
     ]);
   });
 
-  it('should draw each remove without a ring', () => {
-    renderRecent();
-
-    expect(remove('silo')).toHaveAttribute('data-variant', 'ringless');
-  });
-
   it('should remove only the search whose remove is pressed', async () => {
     renderRecent();
 

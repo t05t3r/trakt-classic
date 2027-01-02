@@ -95,8 +95,14 @@
       width: var(--poster-stack-poster-width);
     }
 
+    // An empty stack's label takes the link's colour, and so its hover.
     .list-row-fan-link {
+      --poster-stack-label-color: currentColor;
+
+      @include tinted-link-style;
+
       display: block;
+      color: var(--color-text-secondary);
     }
 
     // Stretched to the collage's height, it gives the description what the

@@ -21,12 +21,30 @@
 
   .trakt-icon-toggle {
     @include button-reset;
+    @include hanging-icon-control(
+      var(--icon-size-control),
+      var(--control-height)
+    );
 
-    display: inline-flex;
     color: var(--color-text-primary);
 
+    // An icon trigger hangs 5 past its end and 6 past its start, so the boxes meet and do not overlap.
+    @include for-mobile {
+      margin-inline-start: var(--ni-neg-5);
+    }
+
+    &:not(:last-child) {
+      margin-inline-end: var(--ni-neg-4);
+    }
+
+    @include for-mouse {
+      &:hover {
+        @include icon-control-raised;
+      }
+    }
+
     :global(svg) {
-      @include control-glyph;
+      @include control-glyph(var(--icon-size-control));
     }
   }
 </style>

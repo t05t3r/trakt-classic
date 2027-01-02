@@ -43,15 +43,12 @@
     list-style: none;
 
     .external-link {
+      @include external-chip;
+
       display: inline-block;
       margin-block-start: var(--ni-6);
       margin-inline-start: var(--ni-6);
-      padding: var(--ni-3) var(--ni-5);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-small);
-      font-weight: var(--font-weight-heading-light);
-
-      @include external-chip;
+      padding-inline: var(--dropdown-padding-inline);
     }
   }
 </style>

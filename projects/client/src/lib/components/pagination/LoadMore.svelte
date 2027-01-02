@@ -18,8 +18,8 @@
   let navigator = $state<HTMLElement>();
   const retention = createFocusRetention();
 
-  // "less" collapses what sits above the pill, which can carry it out of view;
-  // the focus moves without scrolling, so the pill is brought back here.
+  // "less" collapses what sits above the buttons, which can carry them out of view;
+  // the focus moves without scrolling, so the buttons are brought back here.
   const less = async () => {
     onless();
     await scrollIntoViewAfterTick(navigator);
@@ -61,23 +61,26 @@
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
+  // One frame, whose height its one or two buttons fill.
   .trakt-load-more {
+    @include control-box;
+
     position: absolute;
     left: 50%;
     z-index: var(--layer-base);
-    display: inline-block;
-    // A hook a caller sets to move the pill off its edge.
-    margin-block-start: var(--load-more-offset, var(--ni-neg-2));
+    display: inline-flex;
+    // A hook a caller sets: how far past its edge the buttons end, whatever their height.
+    margin-block-start: calc(
+      var(--load-more-overhang, var(--ni-24)) - var(--control-height)
+    );
     // Scrolled back into view after "less", it stops below the fixed navbar.
     scroll-margin-block-start: var(--header-height);
-    border: var(--border-thickness-xxs) solid var(--color-border-navigator);
-    border-radius: var(--border-radius-m);
-    background: var(--color-surface-sunken);
+    padding-block: var(--ni-0);
     transform: translateX(-50%);
 
     &[data-placement='flow'] {
       position: static;
-      display: block;
+      display: flex;
       width: fit-content;
       margin-block: var(--gap-l);
       margin-inline: auto;
@@ -86,40 +89,37 @@
 
     .load-more-control {
       @include button-reset;
+      @include control-fade;
+      @include control-font;
 
-      display: inline-block;
-      margin-block: var(--ni-4);
-      margin-inline: var(--ni-6);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--ni-6);
+      padding-inline: var(--ni-10) var(--dropdown-padding-inline);
       color: var(--color-text-primary);
-      font-family: var(--font-family-heading);
-      font-size: var(--font-size-label);
-      font-weight: var(--font-weight-heading-light);
-      text-transform: uppercase;
-      opacity: var(--navigator-item-opacity);
-      transition:
-        color var(--transition-default),
-        opacity var(--transition-default);
 
-      &:focus-visible {
-        color: var(--color-accent);
-        opacity: 1;
+      // The frame's corners, on the outer ends alone.
+      &:first-child {
+        border-start-start-radius: inherit;
+        border-end-start-radius: inherit;
+      }
+
+      &:last-child {
+        border-start-end-radius: inherit;
+        border-end-end-radius: inherit;
       }
 
       @include for-mouse {
         &:hover {
-          color: var(--color-accent);
-          opacity: 1;
+          background: var(--color-control-fill-open);
         }
       }
     }
 
     :global(.load-more-glyph) {
-      width: var(--icon-size-navigator);
-      height: var(--icon-size-navigator);
-      margin-block: var(--ni-neg-2) var(--ni-0);
-      margin-inline: var(--ni-2) var(--ni-5);
-      stroke-width: var(--icon-stroke-chrome);
-      vertical-align: middle;
+      @include control-glyph;
+
+      color: var(--color-count);
     }
   }
 </style>

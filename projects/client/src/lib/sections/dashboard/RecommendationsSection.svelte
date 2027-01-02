@@ -101,7 +101,7 @@
       .closest('.recommendations-column')
       ?.querySelector<HTMLElement>(':scope > section');
 
-  // The shared pill spans both columns, so the first column's section takes its focus.
+  // The shared buttons span both columns, so the first column's section takes its focus.
   const firstColumnSection = (navigator: HTMLElement) =>
     navigator
       .closest('.trakt-recommendations-section')
@@ -255,9 +255,9 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-recommendations-section {
-    --load-more-offset: var(--ni-8);
+    --load-more-overhang: var(--control-height);
 
-    // Centres the shared pill, which takes no room and overhangs the bottom edge.
+    // Centres the shared buttons, which take no room and overhang the bottom edge.
     position: relative;
 
     .recommendations-columns {
@@ -272,14 +272,14 @@
         gap: var(--ni-0);
       }
 
-      // Centres the column's phone pill, which sits out of flow.
+      // Centres the column's less/more buttons, which sit out of flow on phones.
       .recommendations-column {
         position: relative;
       }
 
-      // The phone pill takes no room, so its room and offset are reserved under it.
+      // Those buttons take no room, so their height is reserved here.
       .recommendations-column.has-navigator {
-        padding-block-end: var(--recommendations-navigator-room);
+        padding-block-end: var(--control-height);
       }
     }
 
@@ -293,11 +293,10 @@
       color: inherit;
 
       :global(.recommendations-hide-glyph) {
+        @include control-glyph(var(--icon-size-inline));
+
         flex-shrink: 0;
-        width: var(--icon-size-title-row);
-        height: var(--icon-size-title-row);
         margin-inline-end: var(--ni-5);
-        stroke-width: var(--icon-stroke-chrome);
       }
 
       @include for-mouse {

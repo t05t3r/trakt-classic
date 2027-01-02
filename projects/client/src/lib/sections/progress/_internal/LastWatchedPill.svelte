@@ -53,26 +53,25 @@
 
   .trakt-last-watched-pill {
     @include content-link-style;
+    @include control-font;
+    @include control-frame;
 
     display: flex;
     column-gap: var(--ni-6);
     align-items: center;
     width: fit-content;
     margin-block-start: var(--ni-10);
-    padding-block: var(--ni-6);
-    padding-inline: var(--ni-12);
-    border: var(--ni-1) solid var(--color-link);
-    font-size: var(--font-size-button);
+    padding-inline: var(--dropdown-padding-inline);
+    border-color: var(--color-link);
 
     strong {
       @include heavy-heading-font;
     }
 
     :global(.last-watched-glyph) {
+      @include control-glyph;
+
       flex: none;
-      width: var(--icon-size-last-watched);
-      height: var(--icon-size-last-watched);
-      stroke-width: var(--icon-stroke-chrome);
     }
 
     // As wide as the row, the episode's title giving way first.

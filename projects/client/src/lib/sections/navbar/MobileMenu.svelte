@@ -22,15 +22,13 @@
     display: none;
 
     .mobile-menu-icon {
-      display: grid;
-      place-items: center;
-      width: var(--ni-40);
-      height: var(--ni-40);
+      @include icon-control(var(--icon-button-size-navbar));
+
       color: var(--color-text-primary);
     }
 
     :global(.mobile-menu-glyph) {
-      @include navbar-glyph;
+      @include control-glyph(var(--icon-size-navbar));
     }
 
     @include for-mobile {

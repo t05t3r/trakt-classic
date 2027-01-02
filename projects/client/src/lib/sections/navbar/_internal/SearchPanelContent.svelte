@@ -3,7 +3,7 @@
   import { page } from '$app/state';
   import DialogClose from '$lib/components/dialogs/DialogClose.svelte';
   import { toChoices } from '$lib/components/menus/toChoices.ts';
-  import PillTabs from '$lib/components/tabs/PillTabs.svelte';
+  import ButtonTabs from '$lib/components/tabs/ButtonTabs.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import SearchField from '$lib/features/search/components/SearchField.svelte';
   import { isSearchTerm } from '$lib/features/search/isSearchTerm.ts';
@@ -218,7 +218,7 @@
   {/if}
 
   <div class="search-panel-types">
-    <PillTabs
+    <ButtonTabs
       label={m.label_list_type()}
       tabs={TYPES}
       value={$type}
@@ -250,7 +250,7 @@
           </p>
         {/if}
       </div>
-    </PillTabs>
+    </ButtonTabs>
   </div>
 
   <RenderFor audience="all" device={['tablet-sm', 'tablet-lg', 'desktop']}>
@@ -267,14 +267,12 @@
       align-items: center;
     }
 
-    // With the pill row's own 5px margin less its 2px pull: 10px under the field.
     .search-panel-types {
-      margin-block-start: var(--ni-7);
+      margin-block-start: var(--gap-s);
     }
 
-    // With the pill row's 2px end padding: --gap-m over the rule.
     .search-panel-body {
-      margin-block-start: var(--ni-13);
+      margin-block-start: var(--gap-m);
       padding-block-start: var(--gap-m);
       border-block-start: var(--border-thickness-xxs) solid
         var(--color-border-subtle);
@@ -322,7 +320,7 @@
 
       // The bar's own height leaves the rest of the gap.
       .search-panel-types {
-        margin-block-start: var(--ni-2);
+        margin-block-start: var(--ni-5);
         padding-inline: var(--ni-16);
       }
     }

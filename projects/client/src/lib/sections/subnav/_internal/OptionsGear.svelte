@@ -41,16 +41,20 @@
 
     &.is-folded {
       display: flex;
+      align-items: center;
     }
 
     :global(.options-gear-icon) {
-      @include control-glyph;
+      @include control-glyph(var(--icon-size-control));
     }
 
     // At the glyph's top end corner, ringed in the row's surface to stand clear of it.
     .options-gear-dot {
       position: absolute;
-      inset-block-start: var(--ni-7);
+      inset-block-start: centred-offset(
+        var(--control-height),
+        var(--icon-size-control)
+      );
       inset-inline-end: var(--ni-4);
       width: var(--ni-8);
       height: var(--ni-8);

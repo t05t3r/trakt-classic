@@ -144,7 +144,7 @@
 
     .error-page-retry,
     .error-page-link[data-variant='primary'] {
-      @include primary-button;
+      @include accent-button;
     }
 
     .error-page-link[data-variant='text'] {

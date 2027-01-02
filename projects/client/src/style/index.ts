@@ -1,4 +1,3 @@
-import './palette/blue.scss';
 import './palette/purple.scss';
 import './palette/red.scss';
 import './palette/shade.scss';

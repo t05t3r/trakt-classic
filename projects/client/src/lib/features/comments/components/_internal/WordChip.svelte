@@ -48,7 +48,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ni-8);
-    height: var(--ni-34);
+    height: var(--control-height);
     padding-inline: var(--ni-6) var(--ni-12);
     border: var(--ni-1) solid var(--color-words-border);
     border-radius: var(--border-radius-l);

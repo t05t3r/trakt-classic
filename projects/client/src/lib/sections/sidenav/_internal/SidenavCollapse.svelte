@@ -41,12 +41,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-sizing: border-box;
-    inline-size: var(--ni-22);
-    block-size: var(--ni-30);
-    padding-inline-start: var(--ni-5);
-    border-start-end-radius: var(--border-radius-m);
-    border-end-end-radius: var(--border-radius-m);
+    inline-size: var(--icon-button-size-inline);
+    block-size: var(--icon-button-size);
+    border-start-end-radius: var(--border-radius-l);
+    border-end-end-radius: var(--border-radius-l);
     color: var(--color-sidenav-collapse);
     // Stays shown while the collapsed sidenav around it hides.
     visibility: visible;
@@ -59,8 +57,7 @@
     }
 
     &[aria-expanded='false'] {
-      inset-inline-start: auto;
-      inset-inline-end: var(--ni-neg-44);
+      inset-inline-start: calc(100% + var(--ni-22));
       background: var(--color-surface);
     }
 
@@ -69,9 +66,7 @@
     }
 
     :global(.sidenav-collapse-icon) {
-      width: var(--icon-size-sidenav-collapse);
-      height: var(--icon-size-sidenav-collapse);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph(var(--icon-size-inline));
     }
   }
 </style>

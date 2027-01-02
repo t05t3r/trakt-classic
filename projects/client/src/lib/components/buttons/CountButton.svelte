@@ -59,9 +59,7 @@
     align-items: center;
     // Keeps the glyph and the figure in place as the figure lands.
     justify-content: space-between;
-    box-sizing: border-box;
     min-width: var(--stat-min-width);
-    min-height: var(--toolbar-row-height);
     padding-inline: var(--ni-10) var(--dropdown-padding-inline);
     color: var(--color-text-primary);
     font-size: var(--font-size-button);

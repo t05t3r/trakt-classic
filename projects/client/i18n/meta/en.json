@@ -1767,7 +1767,7 @@
     },
     "button_label_search_clear": {
       "default": "Clear",
-      "description": "Text of the pill inside the search field, in the header's search panel and on the search results page, which empties the field. This should be as short as possible."
+      "description": "Text of the button inside the search field, in the header's search panel and on the search results page, which empties the field. This should be as short as possible."
     },
     "text_search_results": {
       "default": "Search results",
@@ -4169,7 +4169,7 @@
     },
     "label_list_type": {
       "default": "Type",
-      "description": "Accessible name of a toolbar's type menu, whose rows vary by toolbar, of the type menu of a detail page's lists block, which lists Official, Personal and Mine, of the title lists page's, which lists All Types, Official, Personal and Mine, and of the search results page's, which lists Shows & Movies, Shows, Movies, People and Lists, as do the type pills in the header's search panel, which this names too."
+      "description": "Accessible name of a toolbar's type menu, whose rows vary by toolbar, of the type menu of a detail page's lists block, which lists Official, Personal and Mine, of the title lists page's, which lists All Types, Official, Personal and Mine, and of the search results page's, which lists Shows & Movies, Shows, Movies, People and Lists, as do the type buttons in the header's search panel, which this names too."
     },
     "button_label_list_type": {
       "default": "Type:",

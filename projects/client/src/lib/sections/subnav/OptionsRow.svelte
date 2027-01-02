@@ -165,7 +165,7 @@
     display: flex;
     column-gap: var(--options-row-gap);
     align-items: center;
-    min-block-size: var(--toolbar-row-height);
+    min-block-size: var(--control-height);
 
     // Unfolded, the panel's controls lie in the row: the start, the stats,
     // then the options.
@@ -228,7 +228,7 @@
       .row-stats {
         flex: 1;
         min-width: var(--ni-0);
-        min-block-size: var(--toolbar-row-height);
+        min-block-size: var(--control-height);
         margin-inline-end: var(--ni-0);
       }
 

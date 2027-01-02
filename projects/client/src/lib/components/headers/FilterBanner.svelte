@@ -1,5 +1,6 @@
 <script lang="ts">
-  import ClearButton from '$lib/components/buttons/ClearButton.svelte';
+  import IconButton from '$lib/components/buttons/IconButton.svelte';
+  import IconX from '@tabler/icons-svelte/icons/x';
   import type { FilterBannerProps } from './FilterBannerProps.ts';
 
   const {
@@ -27,7 +28,7 @@
     {/if}
     {@render below?.()}
   </div>
-  <ClearButton label={clearLabel} onclick={onClear} />
+  <IconButton label={clearLabel} icon={IconX} onclick={onClear} />
 </div>
 
 <style lang="scss">

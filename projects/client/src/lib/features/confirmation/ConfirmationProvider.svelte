@@ -8,6 +8,11 @@
 
   const { activeConfirmation, hideConfirmation } = createConfirmationContext();
 
+  // Null once answered, while what the closing dialog holds may still read its props.
+  const confirmation = $derived(
+    $activeConfirmation && mapToConfirmation($activeConfirmation),
+  );
+
   const settle = (answer: "onConfirm" | "onAlternate" | "onCancel") => {
     const request = activeConfirmation.value;
     hideConfirmation();
@@ -18,9 +23,9 @@
 
 {@render children()}
 
-{#if $activeConfirmation}
+{#if confirmation}
   <ConfirmationDialog
-    {...mapToConfirmation($activeConfirmation)}
+    {...confirmation}
     onConfirm={() => settle("onConfirm")}
     onAlternate={() => settle("onAlternate")}
     onCancel={() => settle("onCancel")}

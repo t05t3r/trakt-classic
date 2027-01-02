@@ -1,5 +1,6 @@
 <script lang="ts">
   import AccentButton from '$lib/components/buttons/AccentButton.svelte';
+  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import IconX from '@tabler/icons-svelte/icons/x';
@@ -37,15 +38,14 @@
     </div>
   </div>
   <div class="text-filter-foot">
-    <button
-      type="button"
-      class="text-filter-clear"
-      disabled={term === ''}
+    <BorderedButton
+      label={m.button_text_clear()}
+      glyphColor="tertiary"
+      blocked={term === ''}
       onclick={() => onApply('')}
     >
-      <IconX class="text-filter-clear-glyph" aria-hidden="true" />
-      {m.button_text_clear()}
-    </button>
+      {#snippet glyph()}<IconX />{/snippet}
+    </BorderedButton>
     <AccentButton label={m.button_text_apply()} type="submit" />
   </div>
 </form>
@@ -79,32 +79,29 @@
 
     // Over the input, which takes the presses on it.
     :global(.text-filter-glyph) {
-      @include icon-control-glyph;
+      @include control-glyph;
 
       position: absolute;
-      inset-block-start: var(--ni-8);
+      inset-block: var(--ni-0);
       inset-inline-start: var(--ni-10);
+      margin-block: auto;
       color: var(--color-control-label);
       pointer-events: none;
     }
 
     .text-filter-input {
       @include glowing-field;
+      @include field-placeholder;
       @include control-font;
 
       display: block;
       box-sizing: border-box;
       inline-size: 100%;
-      height: var(--date-field-height);
+      height: var(--control-height);
       margin: var(--ni-0);
       // The glyph and its two gaps.
       padding-inline: var(--ni-34) var(--ni-9);
       color: var(--color-text-primary);
-
-      &::placeholder {
-        color: var(--color-text-help);
-        opacity: 1;
-      }
     }
 
     .text-filter-foot {
@@ -112,31 +109,6 @@
       justify-content: space-between;
       border-block-start: var(--border-thickness-xxs) solid
         var(--divider-rule);
-    }
-
-    .text-filter-clear {
-      @include control-box;
-      @include control-fade;
-      @include control-font;
-
-      display: inline-flex;
-      align-items: center;
-      gap: var(--ni-4);
-      padding-inline: var(--ni-10) var(--ni-12);
-      border-color: var(--color-menu-border);
-      background: var(--color-menu-fill-raised);
-      color: var(--color-text-primary);
-      cursor: pointer;
-
-      &:disabled {
-        @include blocked-control;
-      }
-    }
-
-    :global(.text-filter-clear-glyph) {
-      width: var(--ni-16);
-      height: var(--ni-16);
-      stroke-width: var(--icon-stroke-chrome);
     }
   }
 </style>

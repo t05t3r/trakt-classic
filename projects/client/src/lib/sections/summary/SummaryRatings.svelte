@@ -189,10 +189,9 @@
       min-width: var(--rating-slot-min-width);
 
       :global(.ratings-user-heart) {
+        @include control-glyph(var(--icon-size-hero-rating));
+
         flex-shrink: 0;
-        width: var(--icon-size-hero-rating);
-        height: var(--icon-size-hero-rating);
-        stroke-width: var(--icon-stroke-chrome);
       }
 
       @for $rating from 1 through 10 {

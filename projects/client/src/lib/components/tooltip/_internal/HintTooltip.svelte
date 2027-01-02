@@ -98,7 +98,7 @@
     text-align: center;
 
     border: var(--ni-1) solid var(--color-border);
-    border-radius: var(--tooltip-radius);
+    border-radius: var(--border-radius-l);
     padding: var(--tooltip-padding);
 
     box-shadow: var(--shadow-menu);

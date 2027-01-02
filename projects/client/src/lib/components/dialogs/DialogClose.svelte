@@ -19,28 +19,22 @@
 
   :global(.trakt-dialog-close) {
     @include button-reset;
+    @include icon-control;
 
-    display: grid;
-    place-items: center;
-    width: var(--ni-36);
-    height: var(--ni-36);
     color: var(--color-modal-close);
 
     :global(.dialog-close-glyph) {
-      width: var(--ni-16);
-      height: var(--ni-16);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph;
     }
   }
 
   :global(.trakt-dialog-close[data-size='large']) {
-    width: var(--ni-40);
-    height: var(--ni-40);
+    @include icon-control(var(--icon-button-size-navbar));
+
     color: var(--color-text-primary);
 
     :global(.dialog-close-glyph) {
-      width: var(--icon-size-navbar);
-      height: var(--icon-size-navbar);
+      @include control-glyph(var(--icon-size-navbar));
     }
   }
 </style>

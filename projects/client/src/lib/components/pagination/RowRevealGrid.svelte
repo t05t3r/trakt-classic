@@ -44,17 +44,17 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-row-reveal-grid {
-    // Centres the pill, which sits out of flow.
+    // Centres the buttons, which sit out of flow.
     position: relative;
 
-    // Padding, not a margin: the out-of-flow pill below would let a margin collapse.
+    // Padding, not a margin: the out-of-flow buttons below would let a margin collapse.
     &[data-variant='posters'] .row-reveal-foot {
       padding-block-start: var(--gap-l);
     }
 
     &[data-variant='fanart'] {
       @include for-mobile {
-        --load-more-offset: var(--ni-neg-12);
+        --load-more-overhang: var(--ni-14);
       }
     }
   }

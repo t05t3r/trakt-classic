@@ -22,7 +22,7 @@
     margin-inline-start: var(--ni-10);
     padding: var(--ni-2) var(--ni-4) var(--ni-1);
     border: var(--border-thickness-xxs) solid var(--color-certification-border);
-    border-radius: var(--border-radius-xxs);
+    border-radius: var(--border-radius-s);
     font-size: var(--font-size-tag);
     font-weight: var(--font-weight-heading);
     vertical-align: middle;

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import ClearButton from '$lib/components/buttons/ClearButton.svelte';
+  import IconButton from '$lib/components/buttons/IconButton.svelte';
   import { createCellRetention } from '$lib/components/menus/createCellRetention.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { useRecentSearches } from '$lib/features/search/stores/useRecentSearches.ts';
   import { toRecentLink } from '$lib/features/search/toRecentLink.ts';
   import { toRecentSearchKey } from '$lib/features/search/toRecentSearchKey.ts';
   import SidenavNav from '$lib/sections/sidenav/SidenavNav.svelte';
+  import IconX from '@tabler/icons-svelte/icons/x';
   import type { RecentSearchesProps } from './RecentSearchesProps.ts';
 
   const { type, query, field }: RecentSearchesProps = $props();
@@ -36,9 +37,9 @@
   <div class="trakt-recent-searches" bind:this={body} {@attach track}>
     <SidenavNav label={m.text_comments_tab_recent()} {items}>
       {#snippet action({ search, removeLabel })}
-        <ClearButton
-          variant="ringless"
+        <IconButton
           label={removeLabel}
+          icon={IconX}
           onclick={() => remove(search)}
         />
       {/snippet}

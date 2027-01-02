@@ -75,6 +75,7 @@
       box-sizing: border-box;
       height: var(--person-watched-box-height);
       border: var(--border-thickness-xxs) solid var(--color-action-watch);
+      border-radius: var(--border-radius-l);
       background: var(--color-surface-raised);
       color: var(--color-link);
 
@@ -95,9 +96,7 @@
     }
 
     :global(.watched-box-check) {
-      width: var(--icon-size-action);
-      height: var(--icon-size-action);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph(var(--icon-size-action));
     }
 
     .has-watched :global(.watched-box-check) {
@@ -129,7 +128,7 @@
       height: var(--ni-4);
       margin-block-start: var(--ni-4);
       overflow: hidden;
-      border-radius: var(--border-radius-xxs);
+      border-radius: var(--border-radius-pill);
       background: var(--color-surface-menu);
     }
 

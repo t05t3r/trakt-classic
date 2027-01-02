@@ -125,7 +125,7 @@
 
       // A `glyph` keeps the size of its menu's glyph column.
       :global(svg:not(.dropdown-button-caret, .trakt-menu-glyph svg)) {
-        @include control-glyph;
+        @include control-glyph(var(--icon-size-control));
       }
     }
 

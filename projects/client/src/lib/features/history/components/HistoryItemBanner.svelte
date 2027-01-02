@@ -91,9 +91,7 @@
 
   .banner-image {
     flex-shrink: 0;
-    overflow: hidden;
     width: var(--ni-120);
-    border-radius: var(--border-radius-l);
 
     @include for-mobile {
       width: var(--ni-80);

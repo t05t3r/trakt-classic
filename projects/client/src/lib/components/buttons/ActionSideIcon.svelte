@@ -27,7 +27,7 @@
 <style lang="scss">
   @use '$style/scss/mixins/index' as *;
 
-  // `ActionButton` sets the colours except the strip's own hover background.
+  // `ActionButton` sets the strip's corners, and the colours except the strip's own hover background.
   .trakt-action-side-icon {
     @include button-reset;
 
@@ -35,6 +35,8 @@
     flex: 1;
     place-items: center;
     width: var(--action-button-side-width);
+    border-start-end-radius: var(--action-side-start-radius, var(--border-radius-none));
+    border-end-end-radius: var(--action-side-end-radius, var(--border-radius-none));
     background: var(--action-side-background);
     color: var(--action-side-color);
     transition:
@@ -42,10 +44,9 @@
       color var(--transition-default);
 
     :global(.action-side-glyph) {
-      width: var(--icon-size-action-side);
-      height: var(--icon-size-action-side);
+      @include control-glyph(var(--icon-size-action-side));
+
       padding-inline: var(--ni-9) var(--ni-7);
-      stroke-width: var(--icon-stroke-chrome);
       opacity: var(--action-side-icon-opacity);
       transition: opacity var(--transition-default);
     }

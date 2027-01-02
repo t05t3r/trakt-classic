@@ -72,8 +72,8 @@
       justify-content: end;
       gap: var(--ni-8);
       min-width: var(--ni-130);
-      height: var(--ni-42);
-      padding-block: var(--ni-6);
+      height: var(--icon-button-size-navbar);
+      padding-block: var(--ni-5);
       // Its menu's rows start at the same inset.
       padding-inline: var(--menu-padding-inline);
       box-sizing: border-box;
@@ -105,10 +105,9 @@
     }
 
     :global(.profile-chevron) {
+      @include control-glyph(var(--icon-size-inline));
+
       flex-shrink: 0;
-      width: var(--ni-14);
-      height: var(--ni-14);
-      stroke-width: var(--icon-stroke-chrome);
     }
 
     .profile-sign-out {

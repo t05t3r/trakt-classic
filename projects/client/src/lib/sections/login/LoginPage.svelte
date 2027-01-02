@@ -44,16 +44,19 @@
 
   .trakt-login-page {
     display: grid;
+    align-items: start;
     min-height: var(--page-min-height);
     background: var(--color-background);
 
     .login-card {
       box-sizing: border-box;
+      display: grid;
+      gap: var(--gap-m);
       width: min(var(--login-card-width), calc(100% - var(--ni-32)));
       margin-block-start: var(--login-card-offset);
       margin-inline: auto;
       padding: var(--ni-32);
-      border-radius: var(--border-radius-s);
+      border-radius: var(--border-radius-xl);
       background: var(--color-surface);
     }
 
@@ -79,11 +82,9 @@
     }
 
     .sign-in {
-      display: block;
-      box-sizing: border-box;
-      width: 100%;
+      @include accent-button;
 
-      @include primary-button;
+      display: block;
     }
 
     .attribution {

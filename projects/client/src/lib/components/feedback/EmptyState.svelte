@@ -15,6 +15,8 @@
     margin: var(--ni-0);
     padding: var(--ni-15);
     border: var(--border-thickness-xxs) solid transparent;
+    // A hook a caller sets to square a box that runs edge to edge.
+    border-radius: var(--empty-state-radius, var(--border-radius-l));
     background: var(--color-surface-menu);
     color: var(--color-text-tertiary);
     font-family: var(--font-family-body);

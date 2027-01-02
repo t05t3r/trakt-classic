@@ -118,8 +118,6 @@
       position: relative;
       inline-size: 100%;
       aspect-ratio: var(--aspect-fanart);
-      overflow: hidden;
-      border-radius: var(--border-radius-xxs);
     }
 
     .hover-card-sxe {

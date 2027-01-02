@@ -111,7 +111,7 @@
       place-items: center;
       box-sizing: border-box;
       width: 100%;
-      height: var(--ni-34);
+      height: var(--control-height);
       border-radius: var(--border-radius-l);
       background: var(--color-surface-card);
       color: var(--color-external-chip-text);
@@ -128,7 +128,7 @@
     }
 
     :global(.person-link-glyph) {
-      @include control-glyph;
+      @include control-glyph(var(--icon-size-control));
     }
   }
 </style>

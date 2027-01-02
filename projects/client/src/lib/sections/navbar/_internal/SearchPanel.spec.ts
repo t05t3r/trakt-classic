@@ -719,7 +719,7 @@ describe('component: SearchPanel', () => {
       { keys: 'Enter', init: {}, isNewTab: false },
       ...NEW_TAB.map((way) => ({ ...way, isNewTab: true })),
     ])(
-      'should open the results page of the text and the pill on $keys with no row highlighted, adding nothing to Recent',
+      'should open the results page of the text and the type on $keys with no row highlighted, adding nothing to Recent',
       async ({ init, isNewTab }) => {
         serveHits();
         const opens = recordOpens();

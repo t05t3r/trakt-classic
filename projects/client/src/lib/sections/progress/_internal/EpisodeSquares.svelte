@@ -56,7 +56,7 @@
     block-size: var(--ni-24);
     padding-inline: var(--ni-4);
     border: var(--ni-2) solid transparent;
-    border-radius: var(--border-radius-xxs);
+    border-radius: var(--border-radius-s);
     color: var(--color-text-primary);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-heading);

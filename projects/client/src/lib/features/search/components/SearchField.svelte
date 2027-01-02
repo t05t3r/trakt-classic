@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import type { SearchFieldProps } from './_internal/SearchFieldProps.ts';
@@ -27,9 +28,9 @@
     aria-label={m.input_label_search()}
   />
   {#if value}
-    <button type="button" class="search-field-clear" onclick={clear}>
-      {m.button_label_search_clear()}
-    </button>
+    <span class="search-field-clear">
+      <BorderedButton label={m.button_label_search_clear()} onclick={clear} />
+    </span>
   {/if}
 </div>
 
@@ -38,68 +39,52 @@
 
   .trakt-search-field {
     position: relative;
-    isolation: isolate;
 
-    // Above the input, whose backdrop filter would blur it.
+    // Over the input, which takes the presses on it.
     :global(.search-field-glyph) {
+      @include control-glyph;
+
       position: absolute;
-      z-index: var(--layer-base);
-      inset-block-start: var(--ni-15);
-      inset-inline-start: var(--ni-14);
-      width: var(--ni-14);
-      height: var(--ni-14);
-      color: var(--color-text-primary);
-      stroke-width: var(--icon-stroke-chrome);
+      inset-block: var(--ni-0);
+      inset-inline-start: var(--ni-12);
+      margin-block: auto;
+      color: var(--color-control-label);
       pointer-events: none;
     }
 
     .search-field-input {
+      @include glowing-field;
+      @include field-placeholder;
+
       display: block;
       width: 100%;
       height: var(--search-height);
       padding-block: var(--ni-0);
       padding-inline: var(--ni-40) var(--ni-16);
       box-sizing: border-box;
-      border: none;
-      border-radius: var(--border-radius-l);
-      background: var(--color-overlay-light);
-      backdrop-filter: blur(var(--blur-header));
       color: var(--color-text-primary);
       font-size: var(--font-size-nav);
-      line-height: var(--search-height);
+      line-height: var(--line-height-text);
       appearance: none;
-
-      &::placeholder {
-        color: var(--color-text-tertiary);
-        opacity: 1;
-      }
 
       &::-webkit-search-cancel-button {
         appearance: none;
       }
     }
 
-    // The pill, its own 12px from the end and a gap before the text.
+    // The button, its own 4px from the end and a gap before the text.
     &.has-clear .search-field-input {
-      padding-inline-end: var(--ni-65);
+      padding-inline-end: var(--ni-80);
     }
 
+    // As high as its button, so the input takes the presses above and below it.
     .search-field-clear {
       position: absolute;
       inset-block: var(--ni-0);
-      inset-inline-end: var(--ni-12);
-      block-size: fit-content;
+      inset-inline-end: var(--ni-4);
+      display: grid;
+      height: fit-content;
       margin-block: auto;
-
-      @include pill-button;
-
-      // The press area, as tall as the field.
-      &::before {
-        content: '';
-        position: absolute;
-        inset-block: var(--ni-neg-12);
-        inset-inline: var(--ni-0);
-      }
     }
   }
 </style>

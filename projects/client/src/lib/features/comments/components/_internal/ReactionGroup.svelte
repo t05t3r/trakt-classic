@@ -111,10 +111,8 @@
       display: inline-flex;
       gap: var(--ni-5);
       align-items: center;
-      height: var(--toolbar-row-height);
-      padding-block: var(--ni-0);
       padding-inline: var(--ni-9) var(--ni-8);
-      border-radius: var(--ni-0);
+      border-radius: var(--border-radius-none);
       color: var(--color-text-primary);
       cursor: pointer;
 
@@ -163,8 +161,8 @@
       color: var(--color-text-help);
 
       :global(svg) {
-        width: var(--ni-16);
-        height: var(--ni-16);
+        @include control-glyph;
+
         stroke-width: var(--icon-stroke-badge);
       }
 
@@ -210,7 +208,7 @@
       flex: 1;
       height: var(--ni-6);
       overflow: hidden;
-      border-radius: var(--border-radius-xs);
+      border-radius: var(--border-radius-pill);
       background: var(--color-count-fill);
 
       &::before {

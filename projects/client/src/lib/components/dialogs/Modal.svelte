@@ -79,10 +79,13 @@
     box-shadow: var(--shadow-modal);
     animation: fade-in var(--transition-increment) linear;
 
+    // Its glyph stays in place at either size: 13px in from the corner, at its centre.
     :global(.trakt-dialog-close) {
+      --dialog-close-inset: calc(var(--ni-13) - var(--icon-button-size) / 2);
+
       position: absolute;
-      top: var(--ni-neg-5);
-      inset-inline-end: var(--ni-neg-5);
+      top: var(--dialog-close-inset);
+      inset-inline-end: var(--dialog-close-inset);
     }
 
     :global(.modal-title) {

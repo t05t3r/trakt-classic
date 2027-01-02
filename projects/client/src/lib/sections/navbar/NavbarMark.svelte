@@ -19,8 +19,8 @@
   .trakt-navbar-mark {
     display: grid;
     place-items: center;
-    width: var(--header-mark-width);
-    height: var(--ni-32);
+    width: var(--header-mark-size);
+    height: var(--header-mark-size);
     border-radius: var(--border-radius-l);
     background: var(--color-accent);
     color: var(--color-text-primary);
@@ -31,7 +31,7 @@
     }
 
     :global(svg) {
-      @include navbar-glyph;
+      @include control-glyph(var(--icon-size-navbar));
     }
   }
 </style>

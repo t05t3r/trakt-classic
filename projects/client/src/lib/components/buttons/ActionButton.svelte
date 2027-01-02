@@ -91,6 +91,7 @@
     display: flex;
     min-height: var(--action-button-height);
     border: var(--border-thickness-xxs) solid var(--action-button-color);
+    border-radius: var(--border-radius-l);
     background: var(--color-surface-raised);
     color: var(--action-button-color);
     transition:
@@ -164,9 +165,7 @@
     }
 
     :global(.action-button-icon) {
-      width: var(--icon-size-action);
-      height: var(--icon-size-action);
-      stroke-width: var(--icon-stroke-chrome);
+      @include control-glyph(var(--icon-size-action));
     }
 
     // Classic thickens a selected glyph.
@@ -204,16 +203,29 @@
     }
 
     // One column, so each icon a button gains leaves the strip's width alone.
+    // Clipping cuts focus rings and a boxless wrapper stops `inherit`, so properties carry the corners.
     .action-button-side {
       display: flex;
       flex-direction: column;
+
+      > :global(:first-child) {
+        --action-side-start-radius: var(--border-radius-l);
+      }
+
+      > :global(:last-child) {
+        --action-side-end-radius: var(--border-radius-l);
+      }
     }
 
-    // Clicks pass through to the button and side icons it runs under.
+    // As large as the button, since the bar alone is too thin to follow the corners.
+    // Clicks pass through to the button and side icons it runs over.
     .action-button-bar {
       position: absolute;
-      inset-block-end: var(--ni-0);
-      inset-inline: var(--ni-0);
+      inset: var(--ni-0);
+      display: grid;
+      align-items: end;
+      overflow: hidden;
+      border-radius: inherit;
       pointer-events: none;
     }
   }

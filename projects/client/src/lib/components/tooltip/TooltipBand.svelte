@@ -19,16 +19,16 @@
     &[data-edge='start'] {
       margin-block-start: var(--tooltip-neg-padding);
       border-block-end: var(--ni-1) solid var(--color-border);
-      border-start-start-radius: var(--tooltip-radius);
-      border-start-end-radius: var(--tooltip-radius);
+      border-start-start-radius: var(--border-radius-l);
+      border-start-end-radius: var(--border-radius-l);
       background-color: var(--color-surface-raised);
     }
 
     &[data-edge='end'] {
       margin-block-end: var(--tooltip-neg-padding);
       border-block-start: var(--ni-1) solid var(--color-border);
-      border-end-start-radius: var(--tooltip-radius);
-      border-end-end-radius: var(--tooltip-radius);
+      border-end-start-radius: var(--border-radius-l);
+      border-end-end-radius: var(--border-radius-l);
       background-color: var(--color-tooltip-band-sunken);
     }
 

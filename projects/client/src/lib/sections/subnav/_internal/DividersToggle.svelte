@@ -10,20 +10,12 @@
   const shown = $derived(dividers.shown);
 </script>
 
-<span class="trakt-dividers-toggle">
-  <IconToggle
-    label={m.button_label_toggle_dividers()}
-    pressed={$shown}
-    onToggle={() => dividers.setShown(!$shown)}
-  >
-    <StruckGlyph struck={!$shown}>
-      <IconSeparatorHorizontal aria-hidden="true" />
-    </StruckGlyph>
-  </IconToggle>
-</span>
-
-<style lang="scss">
-  .trakt-dividers-toggle {
-    display: inline-flex;
-  }
-</style>
+<IconToggle
+  label={m.button_label_toggle_dividers()}
+  pressed={$shown}
+  onToggle={() => dividers.setShown(!$shown)}
+>
+  <StruckGlyph struck={!$shown}>
+    <IconSeparatorHorizontal aria-hidden="true" />
+  </StruckGlyph>
+</IconToggle>

@@ -23,6 +23,7 @@ describe(NAME, () => {
 
     const glyph = button().querySelector('svg');
 
+    expect(button()).toHaveAttribute('type', 'button');
     expect(button()).toHaveTextContent('');
     expect(glyph).toHaveClass('tabler-icon-flag');
     expect(glyph).toHaveAttribute('aria-hidden', 'true');
@@ -54,6 +55,7 @@ describe(NAME, () => {
       });
 
       expect(await hoverTooltipLines(button())).toEqual(['Report']);
+      expect(button()).not.toHaveAttribute('title');
     },
   );
 

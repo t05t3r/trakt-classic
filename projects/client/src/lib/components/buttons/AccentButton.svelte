@@ -92,7 +92,7 @@
     }
 
     .accent-button-spinner {
-      --pending-spinner-size: var(--ni-18);
+      --pending-spinner-size: var(--icon-size-button);
       --pending-spinner-stroke: var(--icon-stroke-badge);
 
       position: absolute;

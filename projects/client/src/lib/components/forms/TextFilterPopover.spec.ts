@@ -152,15 +152,18 @@ describe('component: TextFilterPopover', () => {
     });
 
     it('should be off while the field is blank', async () => {
-      renderFilter();
+      const { onApply } = renderFilter();
       await openFilter();
-      expect(button('Clear')).toBeDisabled();
+      expect(button('Clear')).toHaveAttribute('aria-disabled', 'true');
 
       await userEvent.type(field(), '  ');
-      expect(button('Clear')).toBeDisabled();
+      expect(button('Clear')).toHaveAttribute('aria-disabled', 'true');
+      await userEvent.click(button('Clear'));
+      expect(onApply).not.toHaveBeenCalled();
 
       await userEvent.type(field(), 'l');
       expect(button('Clear')).toBeEnabled();
+      expect(button('Clear')).not.toHaveAttribute('aria-disabled');
     });
   });
 

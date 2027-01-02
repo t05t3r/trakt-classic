@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ClearButton from '$lib/components/buttons/ClearButton.svelte';
+  import BorderedButton from '$lib/components/buttons/BorderedButton.svelte';
   import FilterBanner from '$lib/components/headers/FilterBanner.svelte';
   import * as m from '$lib/features/i18n/messages.ts';
   import ListOwner from '$lib/features/lists/components/ListOwner.svelte';
@@ -16,6 +16,7 @@
   import ToolbarFilterBand from '$lib/sections/lists/ToolbarFilterBand.svelte';
   import ProgressToolbar from '$lib/sections/subnav/ProgressToolbar.svelte';
   import { fromRune } from '$lib/utils/store/fromRune.svelte.ts';
+  import IconX from '@tabler/icons-svelte/icons/x';
   import { combineLatest, filter } from 'rxjs';
   import ProgressRow from './ProgressRow.svelte';
 
@@ -111,11 +112,13 @@
             </div>
           {/if}
           {#if show !== null}
-            <ClearButton
+            <BorderedButton
               label={m.button_text_progress_all()}
-              isLabelShown
+              glyphColor="tertiary"
               onclick={params.clearShow}
-            />
+            >
+              {#snippet glyph()}<IconX />{/snippet}
+            </BorderedButton>
           {/if}
         </div>
       {/snippet}

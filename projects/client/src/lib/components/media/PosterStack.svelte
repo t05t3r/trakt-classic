@@ -43,7 +43,6 @@
     width: var(--poster-stack-width);
     height: var(--poster-stack-height);
     overflow: hidden;
-    border-radius: var(--border-radius-l);
 
     .poster-stack-item,
     .poster-stack-slot {
@@ -91,12 +90,13 @@
       gap: var(--gap-xs);
       align-items: center;
       grid-area: 1 / 1;
-      color: var(--color-text-secondary);
+      // A hook a link around the stack sets, so the label follows its colour.
+      color: var(--poster-stack-label-color, var(--color-text-secondary));
       font-size: var(--font-size-text);
       line-height: var(--line-height-text);
 
       :global(.poster-stack-empty-glyph) {
-        @include control-glyph;
+        @include control-glyph(var(--icon-size-control));
       }
     }
 

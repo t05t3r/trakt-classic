@@ -17,6 +17,7 @@
 
   .trakt-text-area {
     @include glowing-field;
+    @include field-placeholder;
     @include control-font;
 
     display: block;
@@ -27,10 +28,5 @@
     padding-inline: var(--ni-9);
     color: var(--color-text-primary);
     resize: none;
-
-    &::placeholder {
-      color: var(--color-text-help);
-      opacity: 1;
-    }
   }
 </style>

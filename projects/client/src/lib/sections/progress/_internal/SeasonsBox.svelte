@@ -123,16 +123,16 @@
     margin-block-start: var(--ni-10);
 
     .hidden-seasons-toggle {
+      @include control-font;
+      @include control-frame;
+
       display: inline-flex;
       column-gap: var(--ni-6);
       align-items: center;
-      padding-block: var(--ni-6);
-      padding-inline: var(--ni-12);
-      border: var(--ni-1) solid var(--color-border);
+      padding-inline: var(--dropdown-padding-inline);
+      border-color: var(--color-border);
       background: none;
       color: var(--color-text-primary);
-      font-family: var(--font-family-body);
-      font-size: var(--font-size-button);
       cursor: pointer;
 
       &[aria-pressed='true'] {
@@ -140,9 +140,7 @@
       }
 
       :global(.hidden-seasons-glyph) {
-        width: var(--icon-size-last-watched);
-        height: var(--icon-size-last-watched);
-        stroke-width: var(--icon-stroke-chrome);
+        @include control-glyph;
       }
     }
   }
@@ -158,6 +156,7 @@
       margin-block-start: var(--ni-15);
       padding-block: var(--ni-10);
       padding-inline: var(--ni-20);
+      border-radius: var(--border-radius-l);
       background: var(--color-surface-menu);
     }
 

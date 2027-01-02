@@ -39,7 +39,7 @@
     color: var(--color-text-help);
 
     :global(.icon-button-glyph) {
-      @include icon-control-glyph;
+      @include control-glyph;
     }
 
     :global(.icon-button-glyph[data-color='count']) {

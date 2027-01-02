@@ -81,10 +81,17 @@
 
   .trakt-search-frame {
     .search-count {
-      @include pill-look;
-
       inline-size: fit-content;
       margin-block: var(--gap-m) var(--ni-0);
+      padding-block: var(--ni-3) var(--ni-2);
+      padding-inline: var(--ni-6);
+      border-radius: var(--border-radius-s);
+      background: var(--color-pill-background);
+      color: var(--color-text-tertiary);
+      font-family: var(--font-family-heading);
+      font-size: var(--font-size-small);
+      font-weight: var(--font-weight-heading-light);
+      line-height: var(--line-height-tag);
 
       b {
         color: var(--color-text-primary);

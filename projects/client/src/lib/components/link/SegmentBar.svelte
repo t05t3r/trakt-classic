@@ -47,7 +47,7 @@
     box-sizing: border-box;
     overflow: hidden;
     border: var(--border-thickness-xxs) solid var(--color-segment-bar-border);
-    border-radius: var(--border-radius-xxs);
+    border-radius: var(--border-radius-s);
     background: var(--color-segment-bar-background);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-segment-bar);

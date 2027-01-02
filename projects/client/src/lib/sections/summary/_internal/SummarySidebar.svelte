@@ -78,12 +78,9 @@
       }
     }
 
-    .sidebar-section-link,
-    .sidebar-section-more {
-      @include sidebar-entry-look;
-    }
-
     .sidebar-section-link {
+      @include sidebar-entry-look;
+
       flex: 1;
       display: block;
 
@@ -95,12 +92,14 @@
       @include tinted-link-style(var(--color-text-primary));
     }
 
-    // Padded at its start too, its icon alone too narrow a target.
+    // Its box hangs past its arrow, which lines up with the arrows of the entries above.
     .sidebar-section-more {
+      @include icon-control;
       @include tinted-link-style;
 
-      display: inline-flex;
-      padding-inline-start: var(--ni-6);
+      margin-block: centred-offset();
+      margin-inline-end: centred-offset();
+      color: var(--color-text-help);
     }
   }
 </style>

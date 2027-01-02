@@ -115,23 +115,6 @@
   cursor: pointer;
 }
 
-// The accent-filled primary action, on a link or a button.
-@mixin primary-button {
-  padding: var(--ni-6) var(--ni-12);
-  border: none;
-  border-radius: var(--border-radius-s);
-  background: var(--color-accent);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-button);
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--color-accent-hover);
-  }
-}
-
 // A link in its surrounding text's colour, unless the caller sets one, that a mouse hover
 // underlines: whole, or only its `$part`, a selector, where the rest of it stays plain.
 @mixin inherited-link-style($part: null) {
@@ -216,6 +199,7 @@ $_episode-type-colors: (
   margin-inline: var(--ni-0) var(--ni-5);
   padding-block: var(--ni-3);
   padding-inline: var(--ni-5);
+  border-radius: var(--border-radius-s);
   overflow: var(--caption-tag-overflow, visible);
   color: var(--color-text-primary);
   // Drawn only once the overflow hook clips the tag.
@@ -225,42 +209,13 @@ $_episode-type-colors: (
   @include label-font;
 }
 
-// A pill's look: a count beside a title, or a button at rest.
-@mixin pill-look {
-  padding-block: var(--ni-3) var(--ni-2);
-  padding-inline: var(--ni-6);
-  border-radius: var(--border-radius-xs);
-  background: var(--color-pill-background);
-  color: var(--color-text-tertiary);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-heading-light);
-  line-height: var(--line-height-tag);
-}
-
-// A pill that is a button, with its hover.
-@mixin pill-button {
-  @include pill-look;
-
-  border: none;
-  cursor: pointer;
-  transition:
-    background var(--transition-default),
-    color var(--transition-default);
-
-  @include for-mouse {
-    &:hover {
-      background: var(--color-pill-background-hover);
-      color: var(--color-text-primary);
-    }
-  }
-}
-
-// Classic's external-link chip: its box, its colours and their hover swap.
+// An external link's chip: a control in Classic's colours and their hover swap.
+// The caller sets its inline padding.
 @mixin external-chip {
-  border: var(--border-thickness-xxs) solid
-    var(--color-external-chip-background);
-  border-radius: var(--border-radius-xs);
+  @include control-font;
+  @include control-frame;
+
+  border-color: var(--color-external-chip-background);
   background: var(--color-external-chip-background);
   color: var(--color-external-chip-text);
   text-decoration: none;
@@ -375,13 +330,6 @@ $_episode-type-colors: (
   vertical-align: top;
 }
 
-// A control's glyph, at the control icon size and the chrome stroke.
-@mixin control-glyph {
-  width: var(--icon-size-control);
-  height: var(--icon-size-control);
-  stroke-width: var(--icon-stroke-chrome);
-}
-
 // The fade of a menu trigger's and its like's fill, border and text between their states.
 @mixin control-fade {
   transition:
@@ -403,27 +351,41 @@ $_episode-type-colors: (
   }
 }
 
+// The glyph of a control, a text button's unless the caller says otherwise.
+@mixin control-glyph($size: var(--icon-size-button)) {
+  width: $size;
+  height: $size;
+  stroke-width: var(--icon-stroke-chrome);
+}
+
+// Where a box starts when centred in its room: as a margin, a larger box hangs past that room.
+@function centred-offset(
+  $room: var(--icon-size-button),
+  $box: var(--icon-button-size)
+) {
+  @return calc(($room - $box) / 2);
+}
+
 // The box of a control that is its icon alone. The caller sets its colour at rest.
-@mixin icon-control {
+@mixin icon-control($size: var(--icon-button-size)) {
   @include control-fade;
 
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: var(--ni-30);
-  height: var(--ni-30);
+  width: $size;
+  height: $size;
   border-radius: var(--border-radius-l);
-
-  @include for-mobile {
-    width: var(--ni-34);
-    height: var(--ni-34);
-  }
 }
 
-@mixin icon-control-glyph {
-  width: var(--ni-18);
-  height: var(--ni-18);
-  stroke-width: var(--icon-stroke-chrome);
+// The same box where it hangs past its room, all a row lays out: its glyph, unless the caller says otherwise.
+@mixin hanging-icon-control(
+  $room: var(--icon-size-button),
+  $box: var(--icon-button-size)
+) {
+  @include icon-control($box);
+
+  margin: centred-offset($room, $box);
 }
 
 // The same box while raised. The caller says when, since a blocked control never is.
@@ -432,11 +394,20 @@ $_episode-type-colors: (
   color: var(--color-text-primary);
 }
 
+// The frame of a control that holds text. The caller sets its colours and its inline padding.
+@mixin control-frame {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding-block: var(--ni-6);
+  border: var(--ni-1) solid transparent;
+  border-radius: var(--border-radius-l);
+}
+
 // The box of a bordered control at rest. The caller sets its inline padding.
 @mixin control-box {
-  padding-block: var(--ni-6);
-  border: var(--ni-1) solid var(--color-control-border);
-  border-radius: var(--border-radius-l);
+  @include control-frame;
+
+  border-color: var(--color-control-border);
   background: var(--color-control-fill);
 }
 
@@ -453,9 +424,7 @@ $_episode-type-colors: (
   color: var(--color-count);
 
   :global(svg) {
-    width: var(--icon-size-count-stat);
-    height: var(--icon-size-count-stat);
-    stroke-width: var(--icon-stroke-chrome);
+    @include control-glyph;
   }
 }
 
@@ -469,16 +438,16 @@ $_episode-type-colors: (
   color: var(--color-control-label);
 }
 
-// The filled button that a form is sent with. One that refuses input has no hover look.
+// A filled button, or a link that looks like one. One that refuses input has no hover look.
 @mixin accent-button {
   @include control-font;
+  @include control-frame;
 
-  padding-block: var(--ni-6);
-  padding-inline: var(--ni-12);
-  border: var(--ni-1) solid transparent;
-  border-radius: var(--border-radius-l);
+  padding-inline: var(--dropdown-padding-inline);
   background: var(--color-accent);
   color: var(--color-text-primary);
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 
   @include for-mouse {
@@ -510,6 +479,14 @@ $_episode-type-colors: (
   }
 }
 
+// The placeholder of a native text field.
+@mixin field-placeholder {
+  &::placeholder {
+    color: var(--color-text-help);
+    opacity: 1;
+  }
+}
+
 // The press area of a positioned control drawn lower than `$block-size`, centred on it, that grows no line.
 @mixin hit-area($block-size) {
   &::before {
@@ -522,25 +499,19 @@ $_episode-type-colors: (
   }
 }
 
-// The box of a bare glyph's trigger, which hangs past what the row lays out.
+// The box of a bare glyph's trigger, which hangs past the glyph's own room, all a row lays out.
 // The end side is the caller's: its padding, given back by its margin.
 @mixin glyph-trigger-box {
-  margin-block: var(--ni-neg-7);
+  box-sizing: border-box;
+  height: var(--control-height);
+  margin-block: centred-offset(var(--icon-size-control), var(--control-height));
   margin-inline-start: var(--ni-neg-6);
-  padding-block: var(--ni-7);
   padding-inline-start: var(--ni-6);
   border-radius: var(--border-radius-l);
 
   @include for-raised {
     background: var(--color-control-fill-open);
   }
-}
-
-// A glyph in the header, at the navbar icon size and the chrome stroke.
-@mixin navbar-glyph {
-  width: var(--icon-size-navbar);
-  height: var(--icon-size-navbar);
-  stroke-width: var(--icon-stroke-chrome);
 }
 
 // The `CountStat`s of a list toolbar's stats, set on the box that lays them out.
@@ -765,12 +736,12 @@ $_episode-type-colors: (
   }
 
   &::-webkit-scrollbar-track {
-    border-radius: var(--border-radius-xs);
+    border-radius: var(--border-radius-pill);
     background: var(--scrollbar-track);
   }
 
   &::-webkit-scrollbar-thumb {
-    border-radius: var(--border-radius-xs);
+    border-radius: var(--border-radius-pill);
     background: var(--scrollbar-thumb);
 
     &:hover {

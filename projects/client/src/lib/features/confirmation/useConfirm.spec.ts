@@ -107,10 +107,8 @@ describe('useConfirm', () => {
         'Cancel',
         'Remove from History',
       ]);
-      expect(buttons.map((button) => button.dataset.variant)).toEqual([
-        'cancel',
-        'confirm',
-      ]);
+      expect(buttons.at(0)).toHaveClass('trakt-bordered-button');
+      expect(buttons.at(1)).toHaveClass('trakt-accent-button');
     });
 
     it('should put both actions before the cancel in a dialog with two', async () => {
@@ -124,11 +122,9 @@ describe('useConfirm', () => {
         'All plays',
         'No',
       ]);
-      expect(buttons.map((button) => button.dataset.variant)).toEqual([
-        'confirm',
-        'confirm',
-        'cancel',
-      ]);
+      expect(buttons.at(0)).toHaveClass('trakt-accent-button');
+      expect(buttons.at(1)).toHaveClass('trakt-accent-button');
+      expect(buttons.at(2)).toHaveClass('trakt-bordered-button');
     });
   });
 

@@ -54,13 +54,9 @@
 
   .trakt-navbar-search {
     @include button-reset;
+    @include icon-control(var(--icon-button-size-navbar));
 
     justify-self: start;
-    display: grid;
-    place-items: center;
-    width: var(--ni-40);
-    height: var(--ni-40);
-    border-radius: var(--border-radius-l);
     color: var(--color-text-primary);
 
     @include for-raised {
@@ -68,7 +64,7 @@
     }
 
     :global(svg) {
-      @include navbar-glyph;
+      @include control-glyph(var(--icon-size-navbar));
     }
   }
 </style>

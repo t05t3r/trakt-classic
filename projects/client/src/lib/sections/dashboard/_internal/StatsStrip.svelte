@@ -125,9 +125,7 @@
       margin-inline-end: var(--ni-10);
 
       :global(.stats-glyph) {
-        width: var(--icon-size-stats);
-        height: var(--icon-size-stats);
-        stroke-width: var(--icon-stroke-chrome);
+        @include control-glyph(var(--icon-size-stats));
       }
     }
 

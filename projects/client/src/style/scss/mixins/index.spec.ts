@@ -18,6 +18,21 @@ const compileRule = async (body: string) => {
 const includeMixin = (mixin: string) =>
   compileRule(`@include ${mixin} { color: red; }`);
 
+const CONTROL_FONT = [
+  'a{font-family:var(--font-family-body);',
+  'font-size:var(--font-size-button);',
+  'font-weight:var(--font-weight-body);',
+  'line-height:var(--line-height-text);',
+];
+
+const CONTROL_FRAME = [
+  'box-sizing:border-box;',
+  'min-height:var(--control-height);',
+  'padding-block:var(--ni-6);',
+  'border:var(--ni-1) solid rgba(0,0,0,0);',
+  'border-radius:var(--border-radius-l);',
+];
+
 describe('style: mixins', () => {
   it('should apply for-short-viewport at heights up to and including 256px', async () => {
     expect(await includeMixin('for-short-viewport')).toBe(
@@ -68,6 +83,7 @@ describe('style: mixins', () => {
         'margin-inline:var(--ni-0) var(--ni-5);',
         'padding-block:var(--ni-3);',
         'padding-inline:var(--ni-5);',
+        'border-radius:var(--border-radius-s);',
         'overflow:var(--caption-tag-overflow, visible);',
         'color:var(--color-text-primary);',
         'text-overflow:ellipsis;',
@@ -75,42 +91,6 @@ describe('style: mixins', () => {
         'font-family:var(--font-family-heading);',
         'font-size:var(--font-size-label);',
         'font-weight:var(--font-weight-heading)}',
-      ].join(''),
-    );
-  });
-
-  it("should draw a pill's box, its type and its colours", async () => {
-    expect(await compileRule('@include pill-look;')).toBe(
-      [
-        'a{padding-block:var(--ni-3) var(--ni-2);',
-        'padding-inline:var(--ni-6);',
-        'border-radius:var(--border-radius-xs);',
-        'background:var(--color-pill-background);',
-        'color:var(--color-text-tertiary);',
-        'font-family:var(--font-family-heading);',
-        'font-size:var(--font-size-small);',
-        'font-weight:var(--font-weight-heading-light);',
-        'line-height:var(--line-height-tag)}',
-      ].join(''),
-    );
-  });
-
-  it('should draw a pressed pill as a pill whose colours change under a mouse', async () => {
-    const pill = await compileRule('@include pill-look;');
-
-    expect(await compileRule('@include pill-button;')).toBe(
-      [
-        pill.replace(
-          '}',
-          [
-            ';border:none;cursor:pointer;',
-            'transition:background var(--transition-default),',
-            'color var(--transition-default)}',
-          ].join(''),
-        ),
-        '@media(hover: hover)and (pointer: fine){',
-        'a:hover{background:var(--color-pill-background-hover);',
-        'color:var(--color-text-primary)}}',
       ].join(''),
     );
   });
@@ -196,11 +176,12 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should draw an external chip's box and colours, swapped under a mouse hover", async () => {
+  it("should draw an external chip in a control's frame and font, its colours swapped under a mouse hover", async () => {
     expect(await compileRule('@include external-chip;')).toBe(
       [
-        'a{border:var(--border-thickness-xxs) solid var(--color-external-chip-background);',
-        'border-radius:var(--border-radius-xs);',
+        ...CONTROL_FONT,
+        ...CONTROL_FRAME,
+        'border-color:var(--color-external-chip-background);',
         'background:var(--color-external-chip-background);',
         'color:var(--color-external-chip-text);',
         'text-decoration:none;',
@@ -387,15 +368,29 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should size a control's glyph at the control icon size, with the chrome stroke", async () => {
-    expect(await compileRule('@include control-glyph;')).toBe(
-      [
-        'a{width:var(--icon-size-control);',
-        'height:var(--icon-size-control);',
-        'stroke-width:var(--icon-stroke-chrome)}',
-      ].join(''),
-    );
-  });
+  it.each([
+    {
+      scenario: "a button's size by default",
+      args: '',
+      size: 'icon-size-button',
+    },
+    {
+      scenario: 'the size it is given',
+      args: '(var(--icon-size-control))',
+      size: 'icon-size-control',
+    },
+  ])(
+    "should draw a control's glyph at $scenario, with the chrome stroke",
+    async ({ args, size }) => {
+      expect(await compileRule(`@include control-glyph${args};`)).toBe(
+        [
+          `a{width:var(--${size});`,
+          `height:var(--${size});`,
+          'stroke-width:var(--icon-stroke-chrome)}',
+        ].join(''),
+      );
+    },
+  );
 
   it("should fade a control's fill, border and text", async () => {
     expect(await compileRule('@include control-fade;')).toBe(
@@ -416,29 +411,82 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should draw the box of a control that is its icon alone, larger on a phone', async () => {
-    expect(await compileRule('@include icon-control;')).toBe(
-      [
-        'a{transition:background-color var(--transition-default),',
-        'border-color var(--transition-default),',
-        'color var(--transition-default);',
-        'display:grid;flex-shrink:0;place-items:center;',
-        'width:var(--ni-30);height:var(--ni-30);',
-        'border-radius:var(--border-radius-l)}',
-        '@media(max-width: 767px){a{width:var(--ni-34);height:var(--ni-34)}}',
-      ].join(''),
-    );
-  });
+  it.each([
+    {
+      scenario: "an icon button's size by default",
+      args: '',
+      size: 'icon-button-size',
+    },
+    {
+      scenario: 'the size it is given',
+      args: '(var(--icon-button-size-navbar))',
+      size: 'icon-button-size-navbar',
+    },
+  ])(
+    'should draw the square box of a control that is its icon alone at $scenario',
+    async ({ args, size }) => {
+      expect(await compileRule(`@include icon-control${args};`)).toBe(
+        [
+          'a{transition:background-color var(--transition-default),',
+          'border-color var(--transition-default),',
+          'color var(--transition-default);',
+          'display:grid;flex-shrink:0;place-items:center;',
+          `width:var(--${size});height:var(--${size});`,
+          'border-radius:var(--border-radius-l)}',
+        ].join(''),
+      );
+    },
+  );
 
-  it('should size the glyph of a control that is its icon alone', async () => {
-    expect(await compileRule('@include icon-control-glyph;')).toBe(
-      [
-        'a{width:var(--ni-18);',
-        'height:var(--ni-18);',
-        'stroke-width:var(--icon-stroke-chrome)}',
-      ].join(''),
-    );
-  });
+  it.each([
+    {
+      scenario: "an icon button's box by default",
+      args: '',
+      offset: 'calc((var(--icon-size-button) - var(--icon-button-size))/2)',
+    },
+    {
+      scenario: 'the box it is given',
+      args: 'var(--room), var(--box)',
+      offset: 'calc((var(--room) - var(--box))/2)',
+    },
+  ])(
+    'should offset $scenario by half their difference',
+    async ({ args, offset }) => {
+      expect(await compileRule(`margin: centred-offset(${args});`)).toBe(
+        `a{margin:${offset}}`,
+      );
+    },
+  );
+
+  it.each([
+    {
+      scenario: "a text button's glyph by default",
+      args: '',
+      room: '--icon-size-button',
+      box: '--icon-button-size',
+    },
+    {
+      scenario: 'the room it is given, with the box it is given',
+      args: '(var(--room), var(--box))',
+      room: '--room',
+      box: '--box',
+    },
+  ])(
+    'should hang the box of a control that is its icon alone past $scenario',
+    async ({ args, room, box }) => {
+      expect(await compileRule(`@include hanging-icon-control${args};`)).toBe(
+        [
+          'a{transition:background-color var(--transition-default),',
+          'border-color var(--transition-default),',
+          'color var(--transition-default);',
+          'display:grid;flex-shrink:0;place-items:center;',
+          `width:var(${box});height:var(${box});`,
+          'border-radius:var(--border-radius-l);',
+          `margin:calc((var(${room}) - var(${box}))/2)}`,
+        ].join(''),
+      );
+    },
+  );
 
   it('should fill the box of a raised control that is its icon alone', async () => {
     expect(await compileRule('@include icon-control-raised;')).toBe(
@@ -449,12 +497,18 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should draw a bordered control's box, its inline padding left to the caller", async () => {
+  it('should frame a control at the control height inside a border, its colours and its inline padding left to the caller', async () => {
+    expect(await compileRule('@include control-frame;')).toBe(
+      `a{${CONTROL_FRAME.join('').replace(/;$/, '}')}`,
+    );
+  });
+
+  it("should draw a bordered control's box in the control frame", async () => {
     expect(await compileRule('@include control-box;')).toBe(
       [
-        'a{padding-block:var(--ni-6);',
-        'border:var(--ni-1) solid var(--color-control-border);',
-        'border-radius:var(--border-radius-l);',
+        'a{',
+        ...CONTROL_FRAME,
+        'border-color:var(--color-control-border);',
         'background:var(--color-control-fill)}',
       ].join(''),
     );
@@ -475,8 +529,8 @@ describe('style: mixins', () => {
         'a{display:flex;',
         'margin-inline-end:var(--ni-6);',
         'color:var(--color-count)}',
-        'a :global(svg){width:var(--icon-size-count-stat);',
-        'height:var(--icon-size-count-stat);',
+        'a :global(svg){width:var(--icon-size-button);',
+        'height:var(--icon-size-button);',
         'stroke-width:var(--icon-stroke-chrome)}',
       ].join(''),
     );
@@ -511,19 +565,22 @@ describe('style: mixins', () => {
     );
   });
 
+  it("should draw a field's placeholder in the help colour, undimmed", async () => {
+    expect(await compileRule('@include field-placeholder;')).toBe(
+      'a::placeholder{color:var(--color-text-help);opacity:1}',
+    );
+  });
+
   it('should fill an accent button inside a transparent border, darker under a mouse hover while it takes input and has nothing open', async () => {
     expect(await compileRule('@include accent-button;')).toBe(
       [
-        'a{font-family:var(--font-family-body);',
-        'font-size:var(--font-size-button);',
-        'font-weight:var(--font-weight-body);',
-        'line-height:var(--line-height-text);',
-        'padding-block:var(--ni-6);',
-        'padding-inline:var(--ni-12);',
-        'border:var(--ni-1) solid rgba(0,0,0,0);',
-        'border-radius:var(--border-radius-l);',
+        ...CONTROL_FONT,
+        ...CONTROL_FRAME,
+        'padding-inline:var(--dropdown-padding-inline);',
         'background:var(--color-accent);',
         'color:var(--color-text-primary);',
+        'text-align:center;',
+        'text-decoration:none;',
         'cursor:pointer}',
         '@media(hover: hover)and (pointer: fine){',
         'a:hover:not([aria-disabled=true],[aria-expanded=true]){background:var(--color-accent-hover)}}',
@@ -544,12 +601,13 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should hang a glyph trigger's rounded box past its glyph, but for its end side, and fill it while raised", async () => {
+  it("should make a glyph trigger's rounded box as high as a control, hang it past its glyph, but for its end side, and fill it while raised", async () => {
     expect(await compileRule('@include glyph-trigger-box;')).toBe(
       [
-        'a{margin-block:var(--ni-neg-7);',
+        'a{box-sizing:border-box;',
+        'height:var(--control-height);',
+        'margin-block:calc((var(--icon-size-control) - var(--control-height))/2);',
         'margin-inline-start:var(--ni-neg-6);',
-        'padding-block:var(--ni-7);',
         'padding-inline-start:var(--ni-6);',
         'border-radius:var(--border-radius-l)}',
         'a[aria-expanded=true]{background:var(--color-control-fill-open)}',
@@ -682,9 +740,9 @@ describe('style: mixins', () => {
         `${shownScrollbar('a:hover')}}`,
         shownScrollbar('a:is(:focus-visible,:has(:global(:focus-visible)))'),
         'a::-webkit-scrollbar{width:var(--ni-6);height:var(--ni-6)}',
-        'a::-webkit-scrollbar-track{border-radius:var(--border-radius-xs);',
+        'a::-webkit-scrollbar-track{border-radius:var(--border-radius-pill);',
         'background:var(--scrollbar-track)}',
-        'a::-webkit-scrollbar-thumb{border-radius:var(--border-radius-xs);',
+        'a::-webkit-scrollbar-thumb{border-radius:var(--border-radius-pill);',
         'background:var(--scrollbar-thumb)}',
         'a::-webkit-scrollbar-thumb:hover{background:var(--scrollbar-thumb-hover)}',
         '@supports not selector(::-webkit-scrollbar){a{scrollbar-width:thin;',
