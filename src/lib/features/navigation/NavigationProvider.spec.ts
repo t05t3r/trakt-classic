@@ -10,14 +10,17 @@ import { stubClientRects } from '#test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { fireNavigation } from '#test/beds/url/fireNavigation.ts';
 import { openAt } from '#test/beds/url/openAt.ts';
+import { startNavigation } from '#test/beds/url/startNavigation.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
-import { type Component, createRawSnippet } from 'svelte';
+import { type Component, createRawSnippet, tick } from 'svelte';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import NavigationProvider from './NavigationProvider.svelte';
 
 const children = createRawSnippet(() => ({
   render: () => '<span>page content</span>',
 }));
+
+const loadingBar = () => document.querySelector('.trakt-loading-bar');
 
 const IN_PLACE_WRITE = {
   from: '/users/me/progress?page=3',
@@ -136,6 +139,22 @@ describe('component: NavigationProvider', () => {
 
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
+
+  it.each(['link', 'goto', 'popstate'] as const)(
+    'should draw the loading bar, hidden from a screen reader, until a %s navigation lands',
+    async (type) => {
+      render(NavigationProvider, { props: { children } });
+      expect(loadingBar()).not.toBeInTheDocument();
+
+      const navigation = startNavigation(type, '/movies/heretic-2024');
+      await tick();
+      expect(loadingBar()).toHaveAttribute('aria-hidden', 'true');
+
+      navigation.land();
+      await tick();
+      expect(loadingBar()).not.toBeInTheDocument();
+    },
+  );
 
   describe('before a navigation', () => {
     it.each([

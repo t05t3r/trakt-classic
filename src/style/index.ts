@@ -21,6 +21,8 @@ import './layers/index.scss';
 import './direction/index.scss';
 
 import './icons/index.scss';
+
+import './loading-bar/index.scss';
 import '@fontsource-variable/figtree/wght.css';
 import '@fontsource-variable/figtree/wght-italic.css';
 import '@fontsource/varela-round/latin-400.css';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { afterNavigate, goto, onNavigate } from '$app/navigation';
-  import { page } from '$app/state';
+  import { navigating, page } from '$app/state';
   import { closeOpenFlyouts } from '#lib/components/menus/openFlyouts.ts';
   import { closeOnNavigate } from '#lib/utils/navigation/closeOnNavigate.ts';
   import type { Snippet } from 'svelte';
@@ -29,5 +29,9 @@
     });
   });
 </script>
+
+{#if navigating.to}
+  <div class="trakt-loading-bar" aria-hidden="true"></div>
+{/if}
 
 {@render children()}

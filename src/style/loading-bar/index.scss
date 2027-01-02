@@ -1,0 +1,25 @@
+// Apart from the animation durations, since reduced motion sets those to 0 and this wait stays.
+:root {
+  --loading-bar-delay: 250ms;
+}
+
+// The backwards fill keeps the bar off-screen through the delay, in either motion setting.
+.trakt-loading-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--layer-top);
+
+  height: var(--loading-bar-height);
+
+  background: var(--color-progress-fill);
+  pointer-events: none;
+
+  animation: slide var(--animation-duration-slide) var(--loading-bar-delay) linear infinite
+    backwards;
+}
+
+// In `app.html` the bar stands right before the app's container, which holds only a script until the app draws.
+body > .trakt-loading-bar:has(+ * > :not(script)) {
+  display: none;
+}
