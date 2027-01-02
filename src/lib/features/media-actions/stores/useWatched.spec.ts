@@ -62,6 +62,7 @@ import { servePaged } from '#test/beds/request/servePaged.ts';
 import { serveTwoPages } from '#test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
 import { collectStates } from '#test/beds/store/collectStates.ts';
+import { fakeReadGrace } from '#test/beds/store/fakeReadGrace.ts';
 import { readKnown } from '#test/beds/store/readKnown.ts';
 import { renderSettledHistory } from '#test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
@@ -1331,6 +1332,7 @@ describe('store: useWatched', () => {
     });
 
     it('should send nothing from a store mounted over the invalidated history until its refetch lands', async () => {
+      const { passReadGrace } = fakeReadGrace();
       const { writer, reader, history, waitForUnobserved } = await renderStore(() => ({
         writer: useWatched(UNWATCHED_MOVIE),
         reader: useWatched(HERETIC_MOVIE_PROPS),
@@ -1344,6 +1346,7 @@ describe('store: useWatched', () => {
       const added = writer.add();
       await write.requested;
       subscription.unsubscribe();
+      await passReadGrace();
       await Promise.all([
         waitForUnobserved(WATCHED_MOVIES_QUERIES),
         waitForUnobserved(WATCHED_SHOWS_QUERIES),
@@ -1361,7 +1364,7 @@ describe('store: useWatched', () => {
       });
 
       expect(postsIn(requests)).toEqual(['POST /sync/history']);
-    }, 10_000);
+    });
   });
 
   describe('while a show-level add reads the episode count', () => {

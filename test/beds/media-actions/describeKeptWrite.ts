@@ -3,9 +3,10 @@ import { useInvalidator } from '#lib/features/query/useInvalidator.ts';
 import type { InvalidateActionOptions } from '#lib/requests/models/InvalidateAction.ts';
 import { FAILED_WRITE_TOAST } from '#mocks/data/media-actions/FAILED_WRITE_TOAST.ts';
 import { toastTexts } from '#test/beds/feedback/toastTexts.ts';
+import { useLeaveRead } from '#test/beds/query/useLeaveRead.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
-import { useWaitForUnobserved } from '#test/beds/query/useWaitForUnobserved.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
+import { requestsLanded } from '#test/beds/request/fetchWatch.ts';
 import { holdPost } from '#test/beds/request/holdPost.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
 import { fireNavigation } from '#test/beds/url/fireNavigation.ts';
@@ -45,7 +46,7 @@ export function describeKeptWrite({
       store: store(),
       invalidate: useInvalidator().invalidate,
       waitForLateRequests: useWaitForLateRequests(),
-      waitForUnobserved: useWaitForUnobserved(),
+      leaveRead: useLeaveRead(),
     }));
     const shown: { value: unknown; mount: Subscription } = {
       value: undefined,
@@ -57,19 +58,15 @@ export function describeKeptWrite({
         shown.value = value;
       });
     };
-    const unmount = async () => {
-      shown.mount.unsubscribe();
-      await bed.waitForUnobserved({ queryKey: reader, exact: true });
-    };
     mount();
-    await bed.waitForLateRequests();
+    await requestsLanded();
     const before = shown.value;
 
     failOnce(refetchUrl);
     const result = await bed.store.write();
     await bed.waitForLateRequests();
 
-    return { ...bed, before, result, shown, mount, unmount };
+    return { ...bed, before, result, shown, mount };
   };
 
   describe(name, () => {
@@ -93,9 +90,9 @@ export function describeKeptWrite({
     });
 
     it('should show the next read once a remount reads', async () => {
-      const { shown, mount, unmount, waitForLateRequests } = await renderKept();
+      const { shown, mount, leaveRead, waitForLateRequests } = await renderKept();
 
-      await unmount();
+      await leaveRead(shown.mount, { queryKey: reader, exact: true });
       mount();
       await waitForLateRequests();
 

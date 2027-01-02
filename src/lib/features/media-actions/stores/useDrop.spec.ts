@@ -20,8 +20,8 @@ import { toastTexts } from '#test/beds/feedback/toastTexts.ts';
 import { createRenderBound } from '#test/beds/media-actions/createRenderBound.ts';
 import { describeKeptWrite } from '#test/beds/media-actions/describeKeptWrite.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
+import { useLeaveRead } from '#test/beds/query/useLeaveRead.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
-import { useWaitForUnobserved } from '#test/beds/query/useWaitForUnobserved.ts';
 import { waitForSuccess } from '#test/beds/query/waitForSuccess.ts';
 import { captureRequests } from '#test/beds/request/captureRequests.ts';
 import { failOnce } from '#test/beds/request/failOnce.ts';
@@ -67,7 +67,7 @@ async function renderBesideUpNext(show: DropStoreProps) {
   const bed = await renderStore(() => ({
     ...useDrop(show),
     upNext: useQuery(upNextQuery()),
-    waitForUnobserved: useWaitForUnobserved(),
+    leaveRead: useLeaveRead(),
     waitForLateRequests: useWaitForLateRequests(),
   }));
   const shown = bed.isDropped.subscribe();
@@ -320,10 +320,9 @@ describe('store: useDrop', () => {
 
   describe('beside Up Next', () => {
     it('should keep a Drop made while Up Next is off screen until a navigation re-reads it', async () => {
-      const { drop, isDropped, upNext, waitForUnobserved, waitForLateRequests } =
+      const { drop, isDropped, upNext, leaveRead, waitForLateRequests } =
         await renderBesideUpNext(SILO_DROP_SHOW);
-      upNext.unsubscribe();
-      await waitForUnobserved({ queryKey: UP_NEXT_KEY, exact: true });
+      await leaveRead(upNext, { queryKey: UP_NEXT_KEY, exact: true });
 
       expect(await drop()).toBe(true);
       const beforeNavigation = await firstValueFrom(isDropped);

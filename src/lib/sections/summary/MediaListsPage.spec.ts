@@ -62,8 +62,8 @@ import { toRequestLabel } from '#mocks/toRequestLabel.ts';
 import type { TitleAddress } from '#lib/requests/models/TitleAddress.ts';
 import { hrefsOf } from '#test/beds/dom/hrefsOf.ts';
 import { expectOneSection } from '#test/beds/dom/expectOneSection.ts';
+import { useLeaveRead } from '#test/beds/query/useLeaveRead.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
-import { useWaitForUnobserved } from '#test/beds/query/useWaitForUnobserved.ts';
 import { expectTagAfterBreadcrumb } from '#test/beds/summary/expectTagAfterBreadcrumb.ts';
 import { findBreadcrumb } from '#test/beds/summary/findBreadcrumb.ts';
 import { serveCreditScenes } from '#test/beds/summary/serveCreditScenes.ts';
@@ -94,7 +94,7 @@ async function renderPage(type: TitleListsType = 'personal', address?: TitleAddr
   const page = renderComponent(MediaListsPage, {
     props: pageProps(type, address),
     factory: () => ({
-      waitForUnobserved: useWaitForUnobserved(),
+      leaveRead: useLeaveRead(),
       waitForLateRequests: useWaitForLateRequests(),
     }),
   });
@@ -708,11 +708,9 @@ describe.each<{
   });
 
   it('should let go of every read once it unmounts', async () => {
-    const { waitForUnobserved, unmount } = await renderTitle();
+    const { leaveRead, unmount } = await renderTitle();
 
-    unmount();
-
-    await expect(waitForUnobserved()).resolves.toBeUndefined();
+    await expect(leaveRead({ unsubscribe: unmount }, {})).resolves.toBeUndefined();
   });
 });
 

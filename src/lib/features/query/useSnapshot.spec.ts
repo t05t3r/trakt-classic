@@ -15,8 +15,8 @@ import { pagedResponse } from '#test/beds/request/pagedResponse.ts';
 import { rateLimited } from '#test/beds/request/rateLimited.ts';
 import { servePaged } from '#test/beds/request/servePaged.ts';
 import { serveTwoPages } from '#test/beds/request/serveTwoPages.ts';
+import { useLeaveRead } from '#test/beds/query/useLeaveRead.ts';
 import { useWaitForQueriesIdle } from '#test/beds/query/useWaitForQueriesIdle.ts';
-import { useWaitForUnobserved } from '#test/beds/query/useWaitForUnobserved.ts';
 import { waitNegativeClaim } from '#test/beds/promise/waitNegativeClaim.ts';
 import { collectStates } from '#test/beds/store/collectStates.ts';
 import { idsOf } from '#test/beds/store/idsOf.ts';
@@ -54,7 +54,7 @@ function snapshotStore(whileUnsettled: 'hold' | 'unknown' = 'hold') {
   return renderStore(() => ({
     ...useInvalidator(),
     client: useQueryClient(),
-    waitForUnobserved: useWaitForUnobserved(),
+    leaveRead: useLeaveRead(),
     first: useSnapshot(listItemIdsQuery({ list: LIST_REF }), { select: idsOf, whileUnsettled }),
     second: useSnapshot(listItemIdsQuery({ list: LIST_REF }), { select: idsOf, whileUnsettled }),
   }));
@@ -84,15 +84,14 @@ describe('useSnapshot', () => {
 
   it('should read its hold again when it resubscribes after its teardown while a further page loads', async () => {
     serveOnePage([481]);
-    const { invalidate, waitForUnobserved, first } = await snapshotStore();
+    const { invalidate, leaveRead, first } = await snapshotStore();
     const subscription = first.subscribe();
     await readKnown(first);
     const { requested, release } = serveGrownList();
     const invalidation = invalidate(ACTION);
     await requested;
 
-    subscription.unsubscribe();
-    await waitForUnobserved({ queryKey: QUERY_KEY });
+    await leaveRead(subscription, { queryKey: QUERY_KEY });
     const reads = collectStates(first);
     release();
     await readGrown(first);

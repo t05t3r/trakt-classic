@@ -38,6 +38,7 @@ import { servePaged } from '#test/beds/request/servePaged.ts';
 import { serveTwoPages } from '#test/beds/request/serveTwoPages.ts';
 import { collectDistinctStates } from '#test/beds/store/collectDistinctStates.ts';
 import { collectStates } from '#test/beds/store/collectStates.ts';
+import { fakeReadGrace } from '#test/beds/store/fakeReadGrace.ts';
 import { renderSettledHistory } from '#test/beds/store/renderSettledHistory.ts';
 import { renderStore } from '#test/beds/store/renderStore.ts';
 import { HttpResponse } from 'msw';
@@ -263,6 +264,7 @@ describe('store: useWatchedState', () => {
 
   describe('cached history', () => {
     it('should read the cached watched state, with no refetch, for a fresh subscriber once the history has no observer left', async () => {
+      const { passReadGrace } = fakeReadGrace();
       const { heretic, unwatched, history, waitForUnobserved, waitForLateRequests } =
         await renderStore(() => ({
           heretic: useWatchedState({
@@ -275,6 +277,7 @@ describe('store: useWatchedState', () => {
           waitForLateRequests: useWaitForLateRequests(),
         }));
       await firstValueFrom(history.pipe(filter(($history) => $history !== null)));
+      await passReadGrace();
       await Promise.all([
         waitForUnobserved(WATCHED_MOVIES_QUERIES),
         waitForUnobserved(WATCHED_SHOWS_QUERIES),
@@ -291,7 +294,7 @@ describe('store: useWatchedState', () => {
       });
 
       expect(requests).toEqual([]);
-    }, 10_000);
+    });
   });
 
   describe('no targets', () => {

@@ -14,6 +14,7 @@ import { settleWithin } from '#test/beds/promise/settleWithin.ts';
 import { createTestBedQuery } from '#test/beds/query/createTestBedQuery.ts';
 import { nextOf } from '#test/beds/query/nextOf.ts';
 import { probeQuery } from '#test/beds/query/probeQuery.ts';
+import { useLeaveRead } from '#test/beds/query/useLeaveRead.ts';
 import { useWaitForQueryFetching } from '#test/beds/query/useWaitForQueryFetching.ts';
 import { useWaitForLateRequests } from '#test/beds/query/useWaitForLateRequests.ts';
 import { useWaitForQueryPaused } from '#test/beds/query/useWaitForQueryPaused.ts';
@@ -126,7 +127,7 @@ describe('useInvalidator', () => {
   async function renderListSnapshot() {
     const store = await renderStore(() => ({
       ...useInvalidator(),
-      waitForUnobserved: useWaitForUnobserved(),
+      leaveRead: useLeaveRead(),
       waitForLateRequests: useWaitForLateRequests(),
       snapshot: useSnapshot(LIST_QUERY, {
         select: idsOf,
@@ -137,7 +138,8 @@ describe('useInvalidator', () => {
     const reads: Array<ReadonlyArray<number> | undefined> = [];
     const subscription = store.snapshot.subscribe((ids) => reads.push(ids));
     subscriptions.push(subscription);
-    return { ...store, reads, subscription };
+    const leave = () => store.leaveRead(subscription, { queryKey: LIST_QUERY.queryKey });
+    return { ...store, reads, leave };
   }
 
   async function renderSnapshot() {
@@ -570,12 +572,11 @@ describe('useInvalidator', () => {
     });
 
     it('should end the wait on a remount that reads', async () => {
-      const { invalidateAll, snapshot, subscription, waitForUnobserved } = await renderSnapshot();
+      const { invalidateAll, snapshot, leave } = await renderSnapshot();
       const untilRead = await waitAfterFailedListRefetch(invalidateAll);
 
       const waiting = untilRead();
-      subscription.unsubscribe();
-      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+      await leave();
       const unobserved = await settleWithin(waiting, NEGATIVE_CLAIM_WINDOW);
       servePaged({ url: ITEMS_URL, body: [movieListItem(481)] });
       subscriptions.push(snapshot.subscribe());
@@ -585,12 +586,10 @@ describe('useInvalidator', () => {
     });
 
     it('should not re-read on a later navigation a reader with no observer that a navigation re-read cleanly', async () => {
-      const { invalidateAll, subscription, waitForUnobserved, waitForLateRequests } =
-        await renderSnapshot();
+      const { invalidateAll, leave, waitForLateRequests } = await renderSnapshot();
       const untilRead = await waitAfterFailedListRefetch(invalidateAll);
       const waiting = untilRead();
-      subscription.unsubscribe();
-      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+      await leave();
       servePaged({ url: ITEMS_URL, body: [movieListItem(481)] });
       const navigate = navigationRequests(waitForLateRequests, '/items');
 
@@ -701,16 +700,9 @@ describe('useInvalidator', () => {
     });
 
     it('should read a reader with no observer again once when two writes land', async () => {
-      const {
-        invalidateAll,
-        subscription,
-        waitForUnobserved,
-        waitForLateRequests,
-        pages,
-        release,
-      } = await renderHeldFirstPage({ pageCount: 1 });
-      subscription.unsubscribe();
-      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+      const { invalidateAll, leave, waitForLateRequests, pages, release } =
+        await renderHeldFirstPage({ pageCount: 1 });
+      await leave();
 
       const writes = [LIST_ACTION, LIST_ACTION].map((action) =>
         invalidateAll([action], [LIST_QUERY.queryKey]),
@@ -723,17 +715,9 @@ describe('useInvalidator', () => {
     });
 
     it('should read every page again on a remount when a write lands with no observer', async () => {
-      const {
-        invalidate,
-        snapshot,
-        subscription,
-        waitForUnobserved,
-        waitForLateRequests,
-        pages,
-        release,
-      } = await renderHeldFirstPage({ pageCount: 2 });
-      subscription.unsubscribe();
-      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+      const { invalidate, snapshot, leave, waitForLateRequests, pages, release } =
+        await renderHeldFirstPage({ pageCount: 2 });
+      await leave();
 
       const write = invalidate(LIST_ACTION);
       release();
@@ -785,8 +769,7 @@ describe('useInvalidator', () => {
     });
 
     it('should send each page once when two writes land while a list nothing shows refetches', async () => {
-      const { invalidate, subscription, waitForUnobserved, waitForLateRequests } =
-        await renderSnapshot();
+      const { invalidate, leave, waitForLateRequests } = await renderSnapshot();
       const secondPage = () => pagedResponse({ body: [movieListItem(482)], page: 2, pageCount: 2 });
       serveGrownList(secondPage).release();
       await invalidate(LIST_ACTION);
@@ -796,8 +779,7 @@ describe('useInvalidator', () => {
         async () => {
           const refetch = invalidate(LIST_ACTION);
           await requested;
-          subscription.unsubscribe();
-          await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+          await leave();
           const writes = [invalidate(LIST_ACTION), invalidate(LIST_ACTION)];
           release();
           await Promise.all([refetch, ...writes]);
@@ -820,15 +802,14 @@ describe('useInvalidator', () => {
     });
 
     it('should stop waiting when nothing reads the Query any more', async () => {
-      const { invalidate, waitForUnobserved, subscription } = await renderSnapshot();
+      const { invalidate, leave } = await renderSnapshot();
       const { requested, release, requests } = serveGrownList(() =>
         pagedResponse({ body: [movieListItem(482)], page: 2, pageCount: 2 }),
       );
 
       const invalidation = invalidate(LIST_ACTION);
       await requested;
-      subscription.unsubscribe();
-      await waitForUnobserved({ queryKey: LIST_QUERY.queryKey });
+      await leave();
       await invalidation;
       release();
 
