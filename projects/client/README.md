@@ -2,7 +2,8 @@
 
 ## Developing
 
-Install dependencies with `deno install`, start a development server:
+Install dependencies with `deno install` and start a development server, which
+needs Node 26 on the `PATH`:
 
 ```bash
 deno task client:dev

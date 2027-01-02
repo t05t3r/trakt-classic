@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => ({
       },
     },
     host: '0.0.0.0',
+    // The dev origin's reverse proxy reaches the default port only.
+    strictPort: true,
     fs: {
       // Worktrees symlink node_modules outside Vite's default workspace root.
       allow: [

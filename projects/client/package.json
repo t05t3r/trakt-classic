@@ -5,7 +5,7 @@
   "license": "GPL-3.0-or-later",
   "scripts": {
     "pre:dev": "deno task i18n:web:watch",
-    "dev": "concurrently 'deno task pre:dev' 'vite dev'",
+    "dev": "concurrently --kill-others 'deno task pre:dev' 'node node_modules/vite/bin/vite.js dev'",
     "build": "deno task i18n:web && vite build",
     "preview": "vite preview",
     "precheck": "deno task i18n:prepare",
