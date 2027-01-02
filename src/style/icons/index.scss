@@ -1,0 +1,17 @@
+// A horizontal flip that ignores the reading direction. It sets transform,
+// so a glyph never pairs it with trakt-icon-directional.
+.trakt-icon-mirrored {
+  transform: scaleX(-1);
+}
+
+// Turns a caret or a chevron up while its control is open. Any fade of its colour is here too:
+// a `transition` of the component's own would replace the turn's.
+.trakt-icon-expander {
+  transition:
+    transform var(--transition-fast),
+    color var(--transition-default);
+}
+
+[aria-expanded='true'] .trakt-icon-expander {
+  transform: rotate(180deg);
+}

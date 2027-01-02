@@ -1,0 +1,80 @@
+<script lang="ts">
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import { useEpisodeSquares } from '#lib/features/progress/stores/useEpisodeSquares.ts';
+  import { fromRune } from '#lib/utils/store/fromRune.svelte.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+  import EpisodeHoverCard from './EpisodeHoverCard.svelte';
+  import type { EpisodeSquaresProps } from './EpisodeSquaresProps.ts';
+  import { toSquareLabel } from './toSquareLabel.ts';
+
+  const { show, season }: EpisodeSquaresProps = $props();
+
+  const squares = useEpisodeSquares(
+    fromRune(() => show),
+    fromRune(() => season),
+  );
+</script>
+
+<ul class="trakt-episode-squares" role="list">
+  {#each $squares as square (square.number)}
+    {#snippet hoverCard()}
+      <EpisodeHoverCard {show} season={season.number} {square} />
+    {/snippet}
+    <li>
+      <!-- A hoverable card stays open while the pointer crosses to the next square. -->
+      <a
+        class="episode-square"
+        data-state={square.state}
+        href={UrlBuilder.episode(show.slug, season.number, square.number)}
+        aria-label={toSquareLabel({ season: season.number, square })}
+        {@attach hint(() => ({ content: hoverCard, isPassThrough: true }))}
+      >
+        {square.number}
+      </a>
+    </li>
+  {/each}
+</ul>
+
+<style lang="scss">
+  .trakt-episode-squares {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ni-6);
+    margin: var(--ni-0);
+    padding: var(--ni-0);
+    list-style: none;
+  }
+
+  .episode-square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--ni-24);
+    block-size: var(--ni-24);
+    padding-inline: var(--ni-4);
+    border: var(--ni-2) solid transparent;
+    border-radius: var(--border-radius-s);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-heading);
+    text-decoration: none;
+
+    &[data-state='watched'] {
+      background-color: var(--color-action-watch);
+    }
+
+    &[data-state='unwatched'],
+    &[data-state='next'] {
+      background-color: var(--color-action-collect);
+    }
+
+    &[data-state='next'] {
+      border-color: var(--color-danger);
+    }
+
+    &[data-state='announced'] {
+      border-color: var(--color-border-strong);
+      color: var(--color-text-muted);
+    }
+  }
+</style>

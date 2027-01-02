@@ -1,0 +1,135 @@
+import { LOADING_STATUS } from '#lib/components/feedback/LOADING_STATUS.ts';
+import type { NeverEmptyStatus, SectionStatus } from '#lib/components/feedback/SectionStatus.ts';
+import type { UserHistory } from '#lib/features/auth/stores/useCurrentUserHistory.ts';
+import { type UserDropped, useUser } from '#lib/features/auth/stores/useUser.ts';
+import { type EyeReading, useEyeJudge } from '#lib/features/filters/stores/useEyeJudge.ts';
+import { toWatchedCards, type WatchedCard } from '#lib/features/filters/toWatchedCards.ts';
+import { countWatched } from '#lib/features/media-actions/countWatched.ts';
+import {
+  type FavoritedInput,
+  toFavoritedInput,
+} from '#lib/features/media-card/toFavoritedInput.ts';
+import { type MediaCard, toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import type { SortParam } from '#lib/features/view-params/stores/useSortParam.ts';
+import type { WatchedCount } from '#lib/models/WatchedCount.ts';
+import type { MediaType } from '#lib/requests/models/MediaType.ts';
+import type { PersonCredit } from '#lib/requests/models/PersonCredits.ts';
+import { multicast } from '#lib/utils/store/multicast.ts';
+import { matchesTerm } from '#lib/utils/string/matchesTerm.ts';
+import { combineLatest, map, type Observable } from 'rxjs';
+import type { CreditSortBy } from '../CREDIT_SORT.ts';
+import { NO_PERIOD, toPeriodValue } from '../creditPeriods.ts';
+import { isSelfCredit } from '../isSelfCredit.ts';
+import { sortCredits } from '../sortCredits.ts';
+import type { CreditBook } from '../toCreditBook.ts';
+import type { PersonParams } from './usePersonParams.ts';
+
+type CardedCredit = PersonCredit & Readonly<{ card: MediaCard<FavoritedInput['type']> }>;
+
+export type CreditRow = Readonly<WatchedCard<CardedCredit>>;
+
+export type CreditsReading = Readonly<{
+  status: SectionStatus<ReadonlyArray<CreditRow>>;
+  // Undefined for a list with no rows, and until the watch history is known.
+  share: WatchedCount | undefined;
+}>;
+
+// The picks are undefined until the credits are known.
+type CreditFilters = Readonly<{
+  department: string | undefined;
+  type: MediaType | null;
+  period: string | undefined;
+  sort: SortParam<CreditSortBy>;
+  term: string;
+}>;
+
+type SortedStatus = SectionStatus<ReadonlyArray<CardedCredit>>;
+
+type UseCreditsListParams = {
+  credits: Observable<SectionStatus<CreditBook>>;
+  params: Omit<PersonParams, 'origin'>;
+};
+
+function toSortedStatus(
+  credits: SectionStatus<CreditBook>,
+  { department, type, period, sort, term }: CreditFilters,
+): SortedStatus {
+  if (credits.kind !== 'ready') return credits;
+
+  const picked = credits.data.departments.find(({ value }) => value === department);
+  // The picks land a pass after the credits they pick from.
+  if (!picked || period === undefined) return LOADING_STATUS;
+
+  const shown = picked.credits.filter(
+    ({ media }) =>
+      (type === null || media.type === type) &&
+      (period === NO_PERIOD || (media.year != null && toPeriodValue(media.year) === period)) &&
+      matchesTerm(media.title, term),
+  );
+
+  return {
+    kind: 'ready',
+    data: sortCredits({ credits: shown, sort }).map((credit) => ({
+      ...credit,
+      card: toMediaCard(toFavoritedInput({ item: credit.media })),
+    })),
+  };
+}
+
+function toReading([sorted, { judge }, history, dropped]: [
+  SortedStatus,
+  EyeReading<CardedCredit>,
+  NeverEmptyStatus<UserHistory>,
+  UserDropped | undefined,
+]): CreditsReading {
+  const { status } = toWatchedCards({ status: sorted, judge, dropped });
+  if (status.kind !== 'ready') return { status, share: undefined };
+
+  const share =
+    history.kind === 'ready'
+      ? {
+          watched: countWatched({
+            targets: status.data.map(({ media }) => media),
+            history: history.data,
+          }),
+          total: status.data.length,
+        }
+      : undefined;
+
+  return { status, share };
+}
+
+export function useCreditsList({
+  credits,
+  params,
+}: UseCreditsListParams): Observable<CreditsReading> {
+  const { historyStatus, dropped } = useUser();
+  const { department, display, period, sort, terms, eye } = params;
+
+  const sorted = combineLatest([
+    credits,
+    department.pick,
+    display.type,
+    period.pick,
+    sort.sort,
+    terms.term,
+  ]).pipe(
+    map(([status, departmentPick, type, periodPick, sortBy, term]) =>
+      toSortedStatus(status, {
+        department: departmentPick?.shown,
+        type,
+        period: periodPick?.shown,
+        sort: sortBy,
+        term,
+      }),
+    ),
+  );
+
+  // Sorted before the eye joins, so a fade or a mark sorts nothing again.
+  return combineLatest([
+    sorted,
+    useEyeJudge<CardedCredit>(eye.states, { isSelf: isSelfCredit }),
+    historyStatus,
+    dropped,
+  ]).pipe(map(toReading), multicast());
+}

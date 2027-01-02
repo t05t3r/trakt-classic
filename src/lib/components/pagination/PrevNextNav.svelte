@@ -1,0 +1,55 @@
+<script lang="ts">
+  import * as m from '#lib/features/i18n/messages.ts';
+  import IconArrowLeft from '@tabler/icons-svelte/icons/arrow-left';
+  import IconArrowRight from '@tabler/icons-svelte/icons/arrow-right';
+  import PaginationStep from './_internal/PaginationStep.svelte';
+  import type { PrevNextNavProps } from './PrevNextNavProps.ts';
+
+  const { prev, next }: PrevNextNavProps = $props();
+</script>
+
+<nav class="trakt-prev-next-nav" aria-label={m.label_pagination_navigation()}>
+  <PaginationStep href={prev.href} class="prev-next-step">
+    <IconArrowLeft class="prev-next-icon trakt-icon-directional" aria-hidden="true" />
+    {prev.label}
+  </PaginationStep>
+  <PaginationStep href={next.href} class="prev-next-step">
+    {next.label}
+    <IconArrowRight class="prev-next-icon trakt-icon-directional" aria-hidden="true" />
+  </PaginationStep>
+</nav>
+
+<style lang="scss">
+  @use '#style/scss/mixins/index.scss' as *;
+
+  .trakt-prev-next-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--ni-10);
+
+    @include for-desktop-and-below {
+      background: var(--color-surface-nav-strip);
+    }
+
+    :global(.prev-next-step) {
+      display: flex;
+      align-items: center;
+      gap: var(--ni-5);
+    }
+
+    // A step to nowhere has no `href`, so it takes no hover.
+    :global(.prev-next-step[href]) {
+      @include content-link-style;
+      @include hit-area;
+    }
+
+    :global(.prev-next-step[aria-disabled='true']) {
+      color: var(--color-prev-next-disabled);
+      cursor: default;
+    }
+
+    :global(.prev-next-icon) {
+      @include control-glyph;
+    }
+  }
+</style>

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext"],
+    "types": ["node"],
+    // Node runs these files by stripping their types.
+    "erasableSyntaxOnly": true
+  },
+  "include": ["i18n/**/*.ts", "tools/**/*.ts", "oxfmt.config.ts", "oxlint.config.ts"]
+}

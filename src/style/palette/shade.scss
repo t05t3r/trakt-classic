@@ -1,0 +1,28 @@
+:root {
+  /* Measured Classic greys; --shade-940 keeps its inherited oklch value. */
+  --shade-10: #fff;
+  --shade-40: #eee;
+  --shade-75: #ddd;
+  --shade-150: #ccc;
+  --shade-180: #bbb;
+  --shade-300: #aaa;
+  --shade-350: #999;
+  --shade-400: #888;
+  --shade-450: #777;
+  --shade-640: #666;
+  --shade-700: #555;
+  --shade-750: #464646;
+  --shade-760: #444;
+  --shade-840: #333;
+  --shade-850: #2d2d2d;
+  --shade-855: #2a2a2a;
+  --shade-860: #292929;
+  --shade-870: #252525;
+  --shade-880: #222;
+  --shade-900: #1d1d1d;
+  --shade-910: #161616;
+  --shade-915: #151515;
+  --shade-920: #111;
+  --shade-930: #000;
+  --shade-940: oklch(14% 0.007 300);
+}

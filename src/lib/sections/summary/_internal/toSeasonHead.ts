@@ -1,0 +1,47 @@
+import * as m from '#lib/features/i18n/messages.ts';
+import { toMediaCard } from '#lib/features/media-card/toMediaCard.ts';
+import { toAirYear } from '#lib/features/summary/toAirYear.ts';
+import type { Season } from '#lib/requests/models/Season.ts';
+import type { ShowEntry } from '#lib/requests/models/ShowEntry.ts';
+import { seasonLabel } from '#lib/utils/intl/seasonLabel.ts';
+import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+import type { SummaryHead } from './SummaryFrameProps.ts';
+import { toExternalLinks } from './toExternalLinks.ts';
+
+type SeasonHeadParams = {
+  slug: string;
+  // The page's season number, which titles the page before its season loads anew.
+  number: number;
+  show: ShowEntry;
+  season: Season;
+};
+
+export function toSeasonHead({ slug, number, show, season }: SeasonHeadParams): SummaryHead {
+  const showHref = UrlBuilder.show(slug);
+
+  return {
+    media: toMediaCard({ type: 'season', show, season }).target,
+    pageTitle: m.page_title_season({
+      show: show.title,
+      season: seasonLabel(number),
+    }),
+    hero: {
+      backdrop: show.cover.url.full,
+      title: seasonLabel(number),
+      year: toAirYear(season),
+      certification: show.certification,
+      crumbs: [{ href: showHref, label: show.title }],
+    },
+    poster: {
+      src: season.poster?.url.thumb ?? show.poster.url.thumb,
+      title: seasonLabel(number, show.title),
+      href: showHref,
+    },
+    links: toExternalLinks({
+      type: 'season',
+      imdbId: show.imdbId,
+      tmdbId: show.tmdbId,
+      season: season.number,
+    }),
+  };
+}

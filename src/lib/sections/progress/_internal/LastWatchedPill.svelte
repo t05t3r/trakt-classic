@@ -1,0 +1,88 @@
+<script lang="ts">
+  import RelativeDate from '#lib/components/stats/RelativeDate.svelte';
+  import * as m from '#lib/features/i18n/messages.ts';
+  import type { EpisodeEntry } from '#lib/requests/models/EpisodeEntry.ts';
+  import { episodeSxeLabel } from '#lib/utils/intl/episodeSxeLabel.ts';
+  import { UrlBuilder } from '#lib/utils/url/UrlBuilder.ts';
+  import IconHistory from '@tabler/icons-svelte/icons/history';
+  import type { LastWatchedPillProps } from './LastWatchedPillProps.ts';
+
+  const { row, lastWatchedAt }: LastWatchedPillProps = $props();
+
+  // A show never played has no last episode to name.
+  const lastEpisode = $derived(row.plays > 0 ? row.lastEpisode : null);
+
+  // Joined in code, so a part the episode lacks leaves no space behind.
+  function episodeName(episode: EpisodeEntry) {
+    const absolute =
+      episode.numberAbs != null
+        ? `${m.text_bracketed_value_open()}${episode.numberAbs}${m.text_bracketed_value_close()}`
+        : '';
+    const title = episode.title ? m.text_progress_last_episode_title({ title: episode.title }) : '';
+
+    return [absolute, title].filter((part) => part !== '').join(' ');
+  }
+</script>
+
+{#if lastEpisode}
+  {const name = $derived(episodeName(lastEpisode))}
+  <a
+    class="trakt-last-watched-pill"
+    href={UrlBuilder.episode(row.show.slug, lastEpisode.season, lastEpisode.number)}
+  >
+    <IconHistory class="last-watched-glyph" aria-hidden="true" />
+    <span class="pill-text">
+      {m.text_progress_last_watched()}
+      <strong>{episodeSxeLabel(lastEpisode)}</strong>
+      {#if name}
+        <span class="pill-title">{name}</span>
+      {/if}
+      {#if lastWatchedAt}
+        <RelativeDate date={lastWatchedAt} />
+      {/if}
+    </span>
+  </a>
+{/if}
+
+<style lang="scss">
+  @use '#style/scss/mixins/index.scss' as *;
+
+  .trakt-last-watched-pill {
+    @include content-link-style;
+    @include control-font;
+    @include control-frame;
+    @include leading-glyph(':global(.last-watched-glyph)');
+
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    margin-block-start: var(--ni-10);
+    border-color: var(--color-link);
+
+    strong {
+      @include heavy-heading-font;
+    }
+
+    :global(.last-watched-glyph) {
+      flex: none;
+    }
+
+    // As wide as the row, the episode's title giving way first.
+    @include for-mobile {
+      width: auto;
+
+      .pill-text {
+        display: flex;
+        column-gap: var(--ni-4);
+        min-width: var(--ni-0);
+        white-space: nowrap;
+      }
+
+      .pill-title {
+        min-width: var(--ni-0);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+</style>

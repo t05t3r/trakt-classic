@@ -1,0 +1,67 @@
+import { episodeSummaryQuery } from '#lib/requests/queries/episode/episodeSummaryQuery.ts';
+import { showSummaryQuery } from '#lib/requests/queries/shows/showSummaryQuery.ts';
+import { SILO_EPISODE_SUMMARY_URL } from '#mocks/data/shows/SILO_EPISODE_SUMMARY_URL.ts';
+import { SILO_SEASONS_URL } from '#mocks/data/shows/SILO_SEASONS_URL.ts';
+import { EpisodeSiloMappedMock } from '#mocks/data/summary/episodes/silo/mapped/EpisodeSiloMappedMock.ts';
+import { ShowSiloMappedMock } from '#mocks/data/summary/shows/silo/mapped/ShowSiloMappedMock.ts';
+import { server } from '#mocks/server.ts';
+import { httpErrorStatus } from '#test/beds/request/httpErrorStatus.ts';
+import { mockLoadEvent } from '#test/beds/request/mockLoadEvent.ts';
+import { notFound } from '#test/beds/request/notFound.ts';
+import { holdRequest } from '#test/beds/request/holdRequest.ts';
+import { http, type HttpResponseResolver } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { load, ssr } from './+page.ts';
+
+const SLUG = ShowSiloMappedMock.slug;
+const SEASON = EpisodeSiloMappedMock.season;
+const EPISODE = EpisodeSiloMappedMock.number;
+
+const runLoad = () =>
+  mockLoadEvent({
+    load,
+    params: { slug: SLUG, season: String(SEASON), episode: String(EPISODE) },
+  }).run();
+
+const serveSummary = (answer: HttpResponseResolver) =>
+  server.use(http.get(SILO_EPISODE_SUMMARY_URL, answer));
+
+describe('load: episode summary', () => {
+  it('should not render on the server', () => {
+    expect(ssr).toBe(false);
+  });
+
+  it('should leave the episode summary in the query cache for the page', async () => {
+    const queryClient = await runLoad();
+
+    expect(
+      queryClient.getQueryData(
+        episodeSummaryQuery({ slug: SLUG, season: SEASON, episode: EPISODE }).queryKey,
+      ),
+    ).toEqual(EpisodeSiloMappedMock);
+  });
+
+  it("should leave the show's summary in the query cache for the page", async () => {
+    const queryClient = await runLoad();
+
+    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey)).toEqual(
+      ShowSiloMappedMock,
+    );
+  });
+
+  it('should not wait for the seasons', async () => {
+    holdRequest({ method: 'get', url: SILO_SEASONS_URL });
+
+    const queryClient = await runLoad();
+
+    expect(queryClient.getQueryData(showSummaryQuery({ slug: SLUG }).queryKey)).toEqual(
+      ShowSiloMappedMock,
+    );
+  });
+
+  it('should raise a 404 for an episode the API does not know', async () => {
+    serveSummary(notFound);
+
+    expect(await httpErrorStatus(runLoad)).toBe(404);
+  });
+});

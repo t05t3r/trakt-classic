@@ -1,12 +1,11 @@
 .git
 tmp
 node_modules
-**/node_modules
-**/.svelte-kit
-**/build
-**/.cache
-**/coverage
-**/test-results
+.svelte-kit
+build
+.cache
+coverage
+test-results
 .playwright-cli
 **/.env
 **/.env.*

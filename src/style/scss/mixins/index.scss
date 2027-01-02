@@ -1,0 +1,883 @@
+@use '../variables/index.scss' as *;
+
+@mixin for-mouse {
+  @media (hover: hover) and (pointer: fine) {
+    @content;
+  }
+}
+
+// Visually hide an element while keeping it available to screen readers
+// (e.g. a chart's <figcaption> summary).
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin for-touch {
+  @media (hover: none) and (pointer: coarse) {
+    @content;
+  }
+}
+
+// 256px is the height WCAG 1.4.10 sets for reflow.
+@mixin for-short-viewport {
+  @media (max-height: 256px) {
+    @content;
+  }
+}
+
+@mixin for-mobile {
+  @media (max-width: $breakpoint-mobile) {
+    @content;
+  }
+}
+
+@mixin for-tablet-sm {
+  @media (min-width: $breakpoint-tablet-sm-min) and (max-width: $breakpoint-tablet-sm-max) {
+    @content;
+  }
+}
+
+@mixin for-tablet-sm-and-below {
+  @media (max-width: $breakpoint-tablet-sm-max) {
+    @content;
+  }
+}
+
+@mixin for-tablet-sm-and-above {
+  @media (min-width: $breakpoint-tablet-sm-min) {
+    @content;
+  }
+}
+
+@mixin for-tablet-lg {
+  @media (min-width: $breakpoint-tablet-lg-min) and (max-width: $breakpoint-tablet-lg-max) {
+    @content;
+  }
+}
+
+@mixin for-tablet-lg-and-below {
+  @media (max-width: $breakpoint-tablet-lg-max) {
+    @content;
+  }
+}
+
+@mixin for-tablet-lg-and-above {
+  @media (min-width: $breakpoint-tablet-lg-min) {
+    @content;
+  }
+}
+
+@mixin for-desktop {
+  @media (min-width: $breakpoint-desktop) {
+    @content;
+  }
+}
+
+@mixin for-desktop-and-below {
+  @media (max-width: $breakpoint-desktop) {
+    @content;
+  }
+}
+
+@mixin for-desktop-lg {
+  @media (min-width: $breakpoint-desktop-lg) {
+    @content;
+  }
+}
+
+@mixin for-desktop-lg-and-below {
+  @media (max-width: $breakpoint-desktop-lg) {
+    @content;
+  }
+}
+
+@mixin for-desktop-xl {
+  @media (min-width: $breakpoint-desktop-xl) {
+    @content;
+  }
+}
+
+// A button with no box of its own.
+@mixin button-reset {
+  padding: var(--ni-0);
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+// A link in its surrounding text's colour, unless the caller sets one, that a mouse hover
+// underlines: whole, or only its `$part`, a selector, where the rest of it stays plain.
+@mixin inherited-link-style($part: null) {
+  color: inherit;
+  text-decoration: none;
+
+  @include for-mouse {
+    &:hover #{$part} {
+      text-decoration: underline;
+    }
+  }
+}
+
+// A link in the link colour, underlined under a mouse hover, and at rest too when `$underlined`.
+@mixin content-link-style($underlined: false) {
+  @include inherited-link-style;
+
+  color: var(--color-link);
+
+  @if $underlined {
+    text-decoration: underline;
+  }
+}
+
+// A quote in the text of a comment, over any margin of the browser's own.
+@mixin quote-style {
+  margin-inline: var(--ni-0);
+  padding-inline-start: var(--ni-10);
+  border-inline-start: var(--border-thickness-xs) solid var(--color-border-strong);
+}
+
+// The space between the blocks of a text of Markdown, none after the last.
+@mixin markdown-block-gap {
+  margin-block: var(--ni-0) var(--ni-10);
+
+  &:last-child {
+    margin-block-end: var(--ni-0);
+  }
+}
+
+// A link in a colour of its own, which the caller sets, that a mouse hover fades to another.
+@mixin tinted-link-style($hover-color: var(--color-link)) {
+  text-decoration: none;
+  transition: color var(--transition-default);
+
+  @include for-mouse {
+    &:hover {
+      color: $hover-color;
+    }
+  }
+}
+
+$_episode-type-colors: (
+  'series_premiere': '--color-episode-series-premiere',
+  'season_premiere': '--color-episode-season-premiere',
+  'mid_season_premiere': '--color-episode-midseason-premiere',
+  'mid_season_finale': '--color-episode-midseason-finale',
+  'season_finale': '--color-episode-season-finale',
+  'series_finale': '--color-episode-series-finale',
+);
+
+// Paints a badge that carries its episode type in `data-type`.
+@mixin episode-type-color($property) {
+  @each $type, $color in $_episode-type-colors {
+    &[data-type='#{$type}'] {
+      #{$property}: var(#{$color});
+    }
+  }
+}
+
+// The place of a caption over art, at the start of its foot.
+@mixin art-caption-place {
+  position: absolute;
+  inset-block-end: var(--art-caption-inset-block);
+  inset-inline-start: var(--art-caption-inset-inline);
+  // The same gutter at the end as at the start: a cap, not an inset, so the box stays as narrow as its text.
+  max-inline-size: calc(100% - var(--art-caption-inset-inline) - var(--art-caption-inset-inline));
+}
+
+// A filled label's box, as high as its one line, which ends in an ellipsis where its room does.
+// The caller sets its background.
+@mixin caption-tag-box {
+  display: inline-block;
+  // So the width cap holds the padding.
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  // Hook a card sets to seat its tags on the title below them.
+  margin-block: var(--ni-0) var(--caption-tag-margin-block-end, var(--ni-5));
+  margin-inline: var(--ni-0) var(--ni-5);
+  padding-inline: var(--ni-5);
+  border-radius: var(--border-radius-s);
+  // The block axis stays visible, for a pressable date's press area, higher than the tag.
+  overflow-x: clip;
+  color: var(--color-text-primary);
+  line-height: var(--label-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: var(--caption-tag-vertical-align, baseline);
+
+  @include label-font;
+}
+
+// An outlined label's box, one line as high as a filled one, its border included.
+// The caller sets its inline padding and its border's colour.
+@mixin outlined-label-box {
+  display: inline-flex;
+  column-gap: var(--ni-4);
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--label-height);
+  border: var(--border-thickness-xxs) solid;
+  border-radius: var(--border-radius-s);
+  white-space: nowrap;
+
+  @include label-font;
+}
+
+// An external link's chip: a control in Classic's colours and their hover swap.
+// The caller sets its inline padding.
+@mixin external-chip {
+  @include control-font;
+  @include control-frame;
+
+  border-color: var(--color-external-chip-background);
+  background: var(--color-external-chip-background);
+  color: var(--color-external-chip-text);
+  text-decoration: none;
+  transition:
+    background-color var(--transition-default),
+    color var(--transition-default);
+
+  @include for-mouse {
+    &:hover {
+      background: var(--color-external-chip-background-hover);
+      color: var(--color-external-chip-text-hover);
+    }
+  }
+}
+
+// Classic's heavy heading face, for a figure, a link or a label set apart from body text.
+@mixin heavy-heading-font {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-heading-heavy);
+}
+
+// Classic's label type, for a tag, a badge or a field label.
+@mixin label-font {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-heading);
+}
+
+// The text of a menu's trigger, of its rows and of the buttons that look like it.
+@mixin control-font {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-text);
+}
+
+// Classic's muted heading label: small, uppercase and in the help colour.
+@mixin muted-heading-label {
+  color: var(--color-text-help);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-heading-muted);
+  font-weight: var(--font-weight-heading);
+  text-transform: uppercase;
+}
+
+// An entry of a title page's sidebar, and a link that leads on under its cards.
+@mixin sidebar-entry-look {
+  @include muted-heading-label;
+
+  padding-block: var(--ni-7);
+  line-height: var(--line-height-text);
+}
+
+// The sidenav's heading look, which menus take for their group headings too.
+@mixin sidenav-heading-look {
+  @include heavy-heading-font;
+
+  color: var(--color-text-heading-muted);
+  font-size: var(--font-size-heading-muted);
+  line-height: var(--line-height-heading);
+  text-transform: uppercase;
+}
+
+// The panel of a menu or a popover: its look, and its gap on the side that faces the trigger.
+@mixin menu-panel-look {
+  border: var(--ni-1) solid var(--color-menu-border);
+  border-radius: var(--border-radius-l);
+  background: var(--color-menu-surface);
+  box-shadow: var(--shadow-menu-panel);
+
+  &[data-side='bottom'] {
+    margin-block-start: var(--ni-2);
+  }
+
+  &[data-side='top'] {
+    margin-block-end: var(--ni-2);
+  }
+
+  // Stops short of its trigger's end by that trigger's own end padding.
+  &[data-end-inset][data-align='end'] {
+    margin-inline-end: var(--ni-5);
+  }
+}
+
+// The rule that parts a menu's groups.
+@mixin menu-divider {
+  margin-block: var(--ni-9);
+  border-block-start: var(--border-thickness-xxs) solid var(--divider-rule);
+}
+
+// Classic's rank badge hangs half its height over the art's top edge.
+@mixin rank-overhang {
+  position: absolute;
+  inset-block-start: var(--ni-neg-11);
+  z-index: var(--layer-raised);
+}
+
+// The box of an `ellipsis` element: the class does the clipping, this makes room for it.
+@mixin clipped-inline-box {
+  display: inline-block;
+  max-width: 100%;
+  // Top-aligned, the clipped box's bottom-edge baseline adds no height to the line.
+  vertical-align: top;
+}
+
+// A heading's lead glyph, as tall as the glyph token and top-aligned on the line.
+@mixin heading-glyph($width) {
+  width: $width;
+  height: var(--icon-size-heading);
+  margin-inline-end: var(--ni-10);
+  stroke-width: var(--icon-stroke-chrome);
+  vertical-align: top;
+}
+
+// The fade of a menu trigger's and its like's fill, border and text between their states.
+@mixin control-fade {
+  transition:
+    background-color var(--transition-default),
+    border-color var(--transition-default),
+    color var(--transition-default);
+}
+
+// A control that opens something looks the same open and under a mouse hover.
+@mixin for-raised {
+  &[aria-expanded='true'] {
+    @content;
+  }
+
+  @include for-mouse {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// A rating that opens its picker, its text lit in the link colour.
+// A heart coloured by its rating keeps its colour.
+@mixin rating-trigger {
+  transition: color var(--transition-default);
+
+  &:not([aria-disabled='true']) {
+    @include for-raised {
+      color: var(--color-link);
+    }
+  }
+}
+
+// A menu's row looks the same under the keyboard focus and a mouse hover.
+@mixin for-highlighted {
+  &:focus-visible {
+    @content;
+  }
+
+  @include for-mouse {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// The glyph of a control, a text button's unless the caller says otherwise.
+@mixin control-glyph($size: var(--icon-size-button)) {
+  width: $size;
+  height: $size;
+  stroke-width: var(--icon-stroke-chrome);
+}
+
+// Where a box starts when centred in its room: as a margin, a larger box hangs past that room.
+@function centred-offset($room: var(--icon-size-button), $box: var(--icon-button-size)) {
+  @return calc(($room - $box) / 2);
+}
+
+// The box of a control that is its icon alone. The caller sets its colour at rest.
+@mixin icon-control($size: var(--icon-button-size)) {
+  @include control-fade;
+
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: $size;
+  height: $size;
+  border-radius: var(--border-radius-l);
+}
+
+// The same box where it hangs past its room, all a row lays out: its glyph, unless the caller says otherwise.
+@mixin hanging-icon-control($room: var(--icon-size-button), $box: var(--icon-button-size)) {
+  @include icon-control($box);
+
+  margin: centred-offset($room, $box);
+
+  // The box hangs into the gutter, so a phone's edge would cut a ring outside it.
+  @include for-mobile {
+    position: relative;
+
+    @include inset-focus-ring;
+  }
+}
+
+// An icon button inside text, which lays out `$room` alone on both axes, so its box makes no line taller.
+// The caller sets its colour at rest, and `is-inert` on it while it ignores input.
+@mixin inline-icon-control($room) {
+  @include button-reset;
+  @include hanging-icon-control($room, var(--icon-button-size-inline));
+
+  :global(svg) {
+    @include control-glyph(var(--icon-size-inline));
+  }
+
+  &:global(.is-inert) {
+    @include blocked-control;
+  }
+
+  @include for-mouse {
+    &:not(:global(.is-inert)):hover {
+      color: var(--color-text-primary);
+    }
+  }
+}
+
+// The same box while raised. The caller says when, since a blocked control never is.
+// A surface of that fill itself sets `--icon-control-raised-fill` around its controls.
+@mixin icon-control-raised {
+  background: var(--icon-control-raised-fill, var(--color-control-fill-open));
+  color: var(--color-text-primary);
+}
+
+// The frame of a control that holds text. The caller sets its colours and its inline padding.
+@mixin control-frame {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  padding-block: var(--ni-6);
+  border: var(--ni-1) solid transparent;
+  border-radius: var(--border-radius-l);
+}
+
+// The box of a bordered control at rest. The caller sets its inline padding.
+@mixin control-box {
+  @include control-frame;
+
+  border-color: var(--color-control-border);
+  background: var(--color-control-fill);
+}
+
+// The same box while raised. The caller says when, since a blocked control never is.
+@mixin control-box-raised {
+  border-color: var(--color-control-border-open);
+  background: var(--color-control-fill-open);
+}
+
+// A text button that starts with a glyph: its inline padding, and the room between the glyph and the text.
+// `$glyph` selects the glyph's `svg`, or the box around it or another glyph. The caller sets its colour.
+@mixin leading-glyph($glyph) {
+  padding-inline: var(--ni-10) var(--dropdown-padding-inline);
+
+  #{$glyph} {
+    // Lays out what it holds as a block, so it is no higher than its glyph.
+    display: flex;
+    margin-inline-end: var(--ni-6);
+  }
+
+  #{$glyph}:is(:global(svg)),
+  #{$glyph} :global(svg) {
+    @include control-glyph;
+  }
+}
+
+// The caret of a boxed trigger at rest, whose `trakt-icon-expander` class turns and fades it.
+// The caller lights it while the trigger is raised.
+@mixin trigger-caret {
+  flex-shrink: 0;
+  width: var(--icon-size-trigger-caret);
+  height: var(--icon-size-trigger-caret);
+  color: var(--color-control-label);
+}
+
+// A filled button, or a link that looks like one. One that refuses input has no hover look.
+@mixin accent-button {
+  @include control-font;
+  @include control-frame;
+  @include control-fade;
+
+  padding-inline: var(--dropdown-padding-inline);
+  background: var(--color-accent);
+  color: var(--color-text-primary);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+
+  @include for-mouse {
+    &:hover:not([aria-disabled='true'], [aria-expanded='true']) {
+      background: var(--color-accent-hover);
+    }
+  }
+}
+
+// The box of a text field, or of a frame around one, whose glow stands in for the focus ring.
+// A field that is read-only doesn't glow, nor does a frame while a button in it has the focus.
+@mixin glowing-field(
+  $fill: var(--color-control-fill),
+  $radius: var(--border-radius-l),
+  $rest-shadow: var(--shadow-inset-input)
+) {
+  border: var(--ni-1) solid var(--color-control-border);
+  border-radius: $radius;
+  background: $fill;
+  box-shadow: $rest-shadow;
+
+  // Global, since a frame's field may be another component's.
+  &:focus:read-write,
+  &:has(:global(:focus:read-write)) {
+    border-color: var(--color-control-border-open);
+    // Forced colours drop the glow and paint this outline in its place.
+    outline: var(--border-thickness-xs) solid transparent;
+    box-shadow: var(--shadow-inset-input), var(--shadow-accent-glow);
+  }
+}
+
+// The glyph at a text field's start, over the input, which takes the presses on it.
+@mixin field-glyph($inset) {
+  @include control-glyph;
+
+  position: absolute;
+  inset-block: var(--ni-0);
+  inset-inline-start: $inset;
+  margin-block: auto;
+  color: var(--color-control-label);
+  pointer-events: none;
+}
+
+// The placeholder of a native text field.
+@mixin field-placeholder {
+  &::placeholder {
+    color: var(--color-text-help);
+    opacity: 1;
+  }
+}
+
+// The press area of a control drawn lower than `$block-size`, centred on it, that grows no line.
+@mixin hit-area($block-size: var(--ni-24)) {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: var(--ni-0);
+    block-size: $block-size;
+    transform: translateY(-50%);
+  }
+}
+
+// The box of a bare glyph's trigger, which hangs past the glyph's own room, all a row lays out.
+// Two of them, `--icon-button-gap` apart, meet and do not overlap.
+@mixin glyph-trigger-box {
+  box-sizing: border-box;
+  height: var(--control-height);
+  margin-block: centred-offset(var(--icon-size-control), var(--control-height));
+  margin-inline: var(--ni-neg-5);
+  padding-inline: var(--ni-5);
+  border-radius: var(--border-radius-l);
+
+  @include for-raised {
+    background: var(--color-control-fill-open);
+  }
+}
+
+// A pending spinner at a control glyph's size and stroke.
+@mixin control-spinner {
+  --pending-spinner-size: var(--icon-size-control);
+  --pending-spinner-stroke: var(--icon-stroke-chrome);
+}
+
+// The focus ring: white between black edges, so it shows on any fill. It takes `--focus-ring-room` outside the box.
+@mixin focus-ring {
+  outline: var(--border-thickness-xs) solid var(--color-focus-ring);
+  outline-offset: var(--ni-1);
+  box-shadow: 0 0 0 var(--focus-ring-room) var(--color-focus-ring-edge);
+}
+
+// The same ring inside a positioned box, over its content, for the box's pseudo-element.
+@mixin focus-ring-layer {
+  content: '';
+  position: absolute;
+  inset: var(--ni-0);
+  z-index: var(--layer-raised);
+  border-radius: inherit;
+  outline: var(--border-thickness-xs) solid var(--color-focus-ring);
+  outline-offset: var(--ni-neg-3);
+  box-shadow: inset 0 0 0 var(--focus-ring-room) var(--color-focus-ring-edge);
+  pointer-events: none;
+}
+
+// For an element that shows its focus another way, or takes it only from script, as a fallback.
+@mixin no-focus-ring {
+  outline: none;
+  box-shadow: none;
+}
+
+// The ring of a positioned control whose surroundings would cut one outside it.
+// It drops the lift too, which would raise the control's content over what lies on it.
+@mixin inset-focus-ring {
+  &:focus-visible {
+    @include no-focus-ring;
+
+    z-index: auto;
+
+    &::after {
+      @include focus-ring-layer;
+    }
+  }
+}
+
+// The ring's room inside a box that clips, given back so that nothing around it moves:
+// all around, or on one logical `$side`, such as `inline-end`, or on both of an axis, such as `inline`.
+@mixin focus-ring-room($side: null) {
+  @if $side {
+    margin-#{$side}: var(--focus-ring-room-negative);
+    padding-#{$side}: var(--focus-ring-room);
+  } @else {
+    margin: var(--focus-ring-room-negative);
+    padding: var(--focus-ring-room);
+  }
+}
+
+// A text link that can wrap: one box, so its focus ring covers none of its letters.
+// Capped, and `anywhere`, so a long word breaks even where the container is as wide as its text.
+@mixin wrapping-link {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+// A summary block that lines up with the info column, beside the sidebar's columns.
+@mixin summary-info-column {
+  @include for-tablet-sm {
+    grid-column: span var(--summary-info-column-span-tablet) / -1;
+  }
+
+  @include for-tablet-lg-and-above {
+    grid-column: span var(--summary-info-column-span-desktop) / -1;
+  }
+}
+
+// Pulled past its container by half a gutter, which each cell pads back.
+@mixin gutter-grid($columns) {
+  display: grid;
+  grid-template-columns: repeat(
+    $columns,
+    minmax(var(--grid-column-track-min), var(--grid-column-track-max))
+  );
+  margin-inline: var(--gutter-half-negative);
+}
+
+// A row's control, hidden by opacity alone, so Tab still reaches it.
+// It fades in under the pointer, and shows at once for a keyboard focus, whose ring would fade with it.
+@mixin row-control-on-hover($control) {
+  @include for-mouse {
+    &:not(:has(:focus-visible)) #{$control} {
+      transition: opacity var(--transition-default);
+    }
+
+    &:not(:hover, :has(:focus-visible)) #{$control} {
+      opacity: 0;
+    }
+  }
+}
+
+// Classic runs its phone poster and fanart cells edge to edge.
+@mixin phone-gutterless-cells($cell) {
+  @include for-mobile {
+    #{$cell} {
+      padding-inline: var(--ni-0);
+    }
+  }
+}
+
+// The divider overlaps the poster before it, so both stay half the width.
+@mixin phone-poster-cells($cell, $divider: true) {
+  @include phone-gutterless-cells($cell);
+
+  @include for-mobile {
+    #{$cell} {
+      --poster-card-titles-padding: var(--focus-ring-room);
+    }
+  }
+
+  @if $divider {
+    @include for-mobile {
+      #{$cell}:nth-child(even) {
+        --poster-card-divider: var(--border-thickness-xxs) solid var(--color-border-subtle);
+        --poster-card-divider-offset: var(--ni-neg-1);
+      }
+    }
+  }
+}
+
+// A round avatar ring over a fill, both the avatar ring's shade and width by default.
+@mixin ringed-avatar(
+  $ring-color: var(--color-avatar-ring),
+  $ring-width: var(--avatar-ring),
+  $fill: var(--color-avatar-ring)
+) {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: $ring-width solid $ring-color;
+  border-radius: var(--border-radius-round);
+  background: $fill;
+}
+
+// A watched item the watched filter fades, shown in full under the focus or a mouse hover.
+// At once under the focus, whose ring would fade with it.
+@mixin watched-fade {
+  opacity: var(--watched-fade-opacity);
+  transition: opacity var(--transition-default);
+
+  &:focus-within {
+    opacity: 1;
+    transition: none;
+  }
+
+  @include for-mouse {
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// The viewer's own reaction or like, whose fill and text stay under the pointer.
+@mixin own-reaction {
+  &[aria-pressed='true'] {
+    &,
+    &:hover {
+      background: var(--color-reaction-own-fill);
+      color: var(--color-reaction-own-text);
+    }
+  }
+}
+
+// A row or an emoji of a reaction panel.
+@mixin reaction-choice {
+  @include button-reset;
+  @include control-fade;
+
+  border-radius: var(--border-radius-l);
+  color: var(--color-text-primary);
+
+  @include for-mouse {
+    &:hover {
+      background: var(--color-menu-fill-raised);
+    }
+  }
+
+  @include own-reaction;
+}
+
+// A control that refuses input until a precondition holds, in full under keyboard focus for its ring's contrast.
+// A box whose parts take the focus and the cursor passes `$focused` and a null `$cursor`.
+@mixin blocked-control($focused: ':focus-visible', $cursor: not-allowed) {
+  opacity: var(--action-blocked-opacity);
+  cursor: $cursor;
+
+  &#{$focused} {
+    opacity: 1;
+  }
+}
+
+@mixin spoiler-blur() {
+  filter: blur(var(--blur-spoiler));
+}
+
+// A flow root keeps its children's margins on the section's surface.
+@mixin section-surface {
+  display: flow-root;
+  background: var(--color-surface);
+}
+
+// Positioned, so an item's offset that brings it into view is measured from the strip.
+@mixin scroll-strip {
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+// The colours of a thin scrollbar while it shows.
+@mixin shown-scrollbar {
+  --scrollbar-track: var(--color-scrollbar-track);
+  --scrollbar-thumb: var(--color-scrollbar-thumb);
+  --scrollbar-thumb-hover: var(--color-scrollbar-thumb-hover);
+
+  @supports not selector(::-webkit-scrollbar) {
+    --scrollbar-thumb: var(--color-scrollbar-thumb-standard);
+  }
+}
+
+// The WebKit bar's width sizes a vertical scroller, its height a horizontal one.
+// Clear when idle, it keeps its room. Its colours stand on the scroller, for both kinds of bar.
+@mixin thin-scrollbar {
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: transparent;
+  --scrollbar-thumb-hover: transparent;
+
+  @include for-mouse {
+    &:hover {
+      @include shown-scrollbar;
+    }
+  }
+
+  // Global, since the element in focus may be another component's.
+  &:is(:focus-visible, :has(:global(:focus-visible))) {
+    @include shown-scrollbar;
+  }
+
+  &::-webkit-scrollbar {
+    width: var(--ni-6);
+    height: var(--ni-6);
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: var(--border-radius-pill);
+    background: var(--scrollbar-track);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--border-radius-pill);
+    background: var(--scrollbar-thumb);
+
+    &:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+// The action of an empty or error box: a content link in one box, so its press area holds all of it.
+@mixin box-action {
+  @include content-link-style($underlined: true);
+  @include hit-area;
+
+  display: inline-block;
+}

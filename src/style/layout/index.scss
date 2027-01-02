@@ -1,0 +1,12 @@
+@use '../scss/mixins/index.scss' as *;
+
+:root {
+  /**
+   * Font sizes
+   */
+  --font-size-tag: var(--ni-10);
+  --font-size-text: var(--ni-14);
+  --font-size-text-small: var(--ni-12);
+
+  --font-size-title: var(--ni-18);
+}

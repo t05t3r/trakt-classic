@@ -1,0 +1,24 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "sourceMap": true,
+    // Named here, since a test run points the inherited one at its own copy.
+    "rootDirs": [".", "./.svelte-kit/types"],
+    "types": ["$app/types", "vitest/globals", "@testing-library/jest-dom/vitest"],
+    "disableSizeLimit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnusedLabels": false,
+    "noImplicitReturns": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  // Path aliases are the `imports` of package.json.
+  "include": ["src", "test", "playwright.config.ts", "vite.config.ts", "vitest-setup.ts"],
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper",
+      "include": ["src/**/*", "test/**/*"]
+    }
+  ]
+}

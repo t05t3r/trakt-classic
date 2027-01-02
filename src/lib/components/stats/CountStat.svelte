@@ -1,0 +1,129 @@
+<script lang="ts">
+  import { toToggleProps } from '#lib/components/buttons/toToggleProps.ts';
+  import PendingSpinner from '#lib/components/feedback/PendingSpinner.svelte';
+  import { hint } from '#lib/components/tooltip/hint.svelte.ts';
+  import type { CountStatProps } from './CountStatProps.ts';
+
+  const {
+    icon: Glyph,
+    glyph,
+    value,
+    label,
+    size,
+    underCount,
+    variant,
+    hint: ownHint,
+    onToggle,
+    pressed,
+    busy,
+    isInert,
+  }: CountStatProps = $props();
+
+  const tooltip = $derived(ownHint ?? (variant === 'row' ? undefined : label));
+  const toHint = () =>
+    tooltip === undefined ? undefined : { content: tooltip, detail: underCount };
+</script>
+
+{#snippet content()}
+  {#if busy}
+    <PendingSpinner />
+  {:else if glyph}
+    {@render glyph('count-stat-glyph')}
+  {:else if Glyph}
+    <Glyph class="count-stat-glyph" aria-hidden="true" />
+  {/if}
+  <span class="count-stat-value">
+    {#if typeof value === 'string'}
+      {value}
+    {:else}
+      {@render value()}
+    {/if}
+  </span>
+  <span class="count-stat-label">{label}</span>
+  <!-- The tooltip shows it; read here too, for a stat that takes no focus. -->
+  {#if underCount}
+    <span class="count-stat-under-count">{underCount}</span>
+  {/if}
+{/snippet}
+
+{#if onToggle}
+  <button
+    class="trakt-count-stat"
+    {...toToggleProps({ onToggle, pressed, busy, isInert })}
+    data-size={size}
+    data-variant={variant}
+    {@attach hint(toHint)}
+  >
+    {@render content()}
+  </button>
+{:else}
+  <span class="trakt-count-stat" data-size={size} data-variant={variant} {@attach hint(toHint)}>
+    {@render content()}
+  </span>
+{/if}
+
+<style lang="scss">
+  @use '#style/scss/mixins/index.scss' as *;
+
+  .trakt-count-stat {
+    --count-stat-glyph-shown-size: var(--count-stat-glyph-size, var(--icon-size-count-stat));
+    --pending-spinner-size: var(--count-stat-glyph-shown-size);
+    --pending-spinner-stroke: var(--icon-stroke-chrome);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--count-stat-gap, var(--ni-5));
+    color: var(--color-text-primary);
+    font-size: var(--count-stat-font-size, var(--font-size-small));
+    text-transform: uppercase;
+
+    :global(.count-stat-glyph),
+    :global(.trakt-pending-spinner) {
+      flex: none;
+      color: var(--count-stat-glyph-color, var(--color-count));
+    }
+
+    :global(.count-stat-glyph) {
+      @include control-glyph(var(--count-stat-glyph-shown-size));
+    }
+
+    .count-stat-value,
+    .count-stat-label {
+      @include heavy-heading-font;
+    }
+
+    &[data-size='lg'] {
+      --count-stat-glyph-shown-size: var(--count-stat-glyph-size, var(--icon-size-count-stat-lg));
+    }
+
+    &:is(button) {
+      @include button-reset;
+      @include tinted-link-style;
+      @include hit-area;
+
+      // A phone's tap target, as tall as a list row's actions.
+      @include for-mobile {
+        @include hit-area(var(--quick-icons-height-sm));
+      }
+    }
+
+    &:not([data-variant='row']) .count-stat-label {
+      @include visually-hidden;
+    }
+
+    .count-stat-under-count {
+      @include visually-hidden;
+    }
+
+    &[data-variant='row'] {
+      text-transform: none;
+
+      .count-stat-label {
+        color: var(--color-text-muted);
+        font-family: var(--font-family-body);
+        font-weight: inherit;
+      }
+    }
+  }
+</style>

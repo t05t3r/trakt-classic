@@ -1,0 +1,60 @@
+<script lang="ts">
+  import * as m from '#lib/features/i18n/messages.ts';
+  import TraktDisclaimer from './TraktDisclaimer.svelte';
+</script>
+
+<footer class="trakt-footer">
+  <ul class="footer-links" role="list">
+    <li>
+      <a
+        class="footer-link"
+        href="https://github.com/t05t3r/trakt-classic"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {m.text_footer_source()}
+      </a>
+    </li>
+  </ul>
+  <p class="footer-attribution">
+    <TraktDisclaimer />
+  </p>
+</footer>
+
+<style lang="scss">
+  @use '#style/scss/mixins/index.scss' as *;
+
+  .trakt-footer {
+    padding: var(--gutter);
+    background: var(--color-footer-background);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+
+    .footer-links {
+      display: flex;
+      margin: var(--ni-0);
+      padding: var(--ni-0);
+      list-style: none;
+    }
+
+    .footer-link {
+      @include tinted-link-style;
+
+      color: var(--color-text-primary);
+      font-size: var(--font-size-small);
+      text-transform: uppercase;
+    }
+
+    .footer-attribution {
+      margin-block-start: var(--gutter);
+      color: var(--color-text-footer);
+      font-size: var(--font-size-label);
+      // The global paragraph rule would otherwise reset the footer's weight.
+      font-weight: inherit;
+    }
+
+    @include for-mobile {
+      padding: var(--ni-15);
+    }
+  }
+</style>
