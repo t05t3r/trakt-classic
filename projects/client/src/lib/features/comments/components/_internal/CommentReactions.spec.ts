@@ -23,6 +23,7 @@ import { failOnce } from '$test/beds/request/failOnce.ts';
 import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { recordWrites } from '$test/beds/request/recordWrites.ts';
 import { serveOwnReactions } from '$test/beds/request/serveOwnReactions.ts';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -169,6 +170,13 @@ describe('component: CommentReactions', () => {
 
       expect(drawnNames())
         .toEqual(['React', 'Love, 5', 'Like, 2', 'All reactions']);
+    });
+
+    it('should show the name of "more" in a tooltip', async () => {
+      await renderReactions();
+
+      expect(await hoverTooltipLines(button('All reactions')))
+        .toEqual(['All reactions']);
     });
 
     it('should keep equal counts in the order Trakt lists the kinds', async () => {

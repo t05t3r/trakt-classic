@@ -34,6 +34,7 @@
   // Hangs off the sidenav's start edge, past its end edge once collapsed.
   .trakt-sidenav-collapse {
     @include button-reset;
+    @include tinted-link-style(var(--color-text-primary));
 
     position: absolute;
     inset-block-start: var(--ni-neg-7);
@@ -48,16 +49,9 @@
     color: var(--color-sidenav-collapse);
     // Stays shown while the collapsed sidenav around it hides.
     visibility: visible;
-    transition: color var(--transition-default);
 
     // Drawn inside the box, which starts at the window's edge.
     @include inset-focus-ring;
-
-    @include for-mouse {
-      &:hover {
-        color: var(--color-text-primary);
-      }
-    }
 
     &[aria-expanded='false'] {
       inset-inline-start: calc(100% + var(--ni-22));

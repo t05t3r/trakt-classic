@@ -1749,6 +1749,15 @@
         }
       }
     },
+    "button_label_profile_menu_vip": {
+      "default": "{username}'s menu, VIP",
+      "description": "Accessible label of the navbar's profile menu button and of the menu it opens when the signed-in user is a Trakt VIP, which the button shows by the ring around the avatar alone.",
+      "variables": {
+        "username": {
+          "type": "string"
+        }
+      }
+    },
     "button_label_profile_menu_loading": {
       "default": "Profile menu",
       "description": "Accessible label of the navbar's profile menu button and of the menu it opens while the signed-in user is still loading, before the username is known."
@@ -2919,11 +2928,11 @@
     },
     "tooltip_text_sort_ascending": {
       "default": "Ascending",
-      "description": "Tooltip of the button beside the sort menu while the items are shown in ascending order. A press reverses the order."
+      "description": "Tooltip of the button beside the sort menu while the items are shown in ascending order. A press reverses the order. Also read to screen readers after the help line under the dashboard's Watchlist title."
     },
     "tooltip_text_sort_descending": {
       "default": "Descending",
-      "description": "Tooltip of the button beside the sort menu while the items are shown in descending order. A press reverses the order."
+      "description": "Tooltip of the button beside the sort menu while the items are shown in descending order. A press reverses the order. Also read to screen readers after the help line under the dashboard's Watchlist title."
     },
     "tooltip_text_sort_one_direction": {
       "default": "This order has one direction.",

@@ -1,4 +1,4 @@
-import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
+import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -14,7 +14,17 @@ beforeEach(() => {
   stubClientRects();
 });
 
-describe('component: ActionSideIcon', () => {
+const NAME = 'component: ActionSideIcon';
+
+describeSharedButton({
+  name: NAME,
+  renderButton: (props) =>
+    renderComponent(ActionSideIcon, {
+      props: { icon: IconCirclePlus, ...props },
+    }),
+});
+
+describe(NAME, () => {
   it('should carry its label as accessible name and, on hover, in a tooltip', async () => {
     renderComponent(ActionSideIcon, {
       props: { icon: IconCirclePlus, label: 'Add another play' },
@@ -49,13 +59,9 @@ describe('component: ActionSideIcon', () => {
     expect(button).toHaveAttribute('aria-haspopup', 'menu');
   });
 
-  it('should keep its own class, label and type over spread props', () => {
+  it('should stay a plain button of its own class over a spread type', () => {
     // Shaped like the untyped trigger props a `Menu` spreads.
-    const triggerProps: Record<string, unknown> = {
-      class: 'other',
-      'aria-label': 'Other',
-      type: 'submit',
-    };
+    const triggerProps: Record<string, unknown> = { type: 'submit' };
     render(ActionSideIcon, {
       props: { icon: IconCirclePlus, label: 'Drop', ...triggerProps },
     });
@@ -63,19 +69,7 @@ describe('component: ActionSideIcon', () => {
     const button = screen.getByRole('button', { name: 'Drop' });
 
     expect(button).toHaveClass('trakt-action-side-icon');
-    expect(button).not.toHaveClass('other');
     expect(button).toHaveAttribute('type', 'button');
-  });
-
-  it('should stay out of reach with no tooltip while disabled', () => {
-    render(ActionSideIcon, {
-      props: { icon: IconCirclePlus, label: 'Drop', disabled: true },
-    });
-
-    const button = screen.getByRole('button', { name: 'Drop' });
-
-    expect(button).toBeDisabled();
-    expect(readHint(button)).toBeUndefined();
   });
 
   it('should show no tooltip on the keyboard focus while inert', async () => {

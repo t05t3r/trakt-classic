@@ -49,27 +49,20 @@
 
   .trakt-accent-button {
     @include accent-button;
-    @include control-fade;
 
     position: relative;
 
     &.has-glyph {
       @include heavy-heading-font;
+      @include leading-glyph('.accent-button-glyph');
 
       display: inline-flex;
       align-items: center;
-      padding-inline-start: var(--ni-10);
       font-size: var(--font-size-text-small);
       line-height: var(--ni-20);
       text-transform: uppercase;
-    }
 
-    .accent-button-glyph {
-      @include control-box-glyph;
-
-      color: inherit;
-
-      :global(svg) {
+      .accent-button-glyph :global(svg) {
         stroke-width: var(--icon-stroke-badge);
       }
     }

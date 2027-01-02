@@ -34,8 +34,6 @@ import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuByClick } from '$test/beds/menus/openMenuByClick.ts';
 import { pickMenuRadio } from '$test/beds/menus/pickMenuRadio.ts';
 import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
-import { readCheckedMenuRow } from '$test/beds/menus/readCheckedMenuRow.ts';
-import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { waitNegativeClaim } from '$test/beds/promise/waitNegativeClaim.ts';
 import { useWaitForLateRequests } from '$test/beds/query/useWaitForLateRequests.ts';
@@ -389,15 +387,12 @@ describe('section: BuiltInListPage', () => {
         expect(isTriggerChanged('Sort: Title')).toBe(true);
       });
 
-      it('should lead the sort menu with a key it lacks, as List order', async () => {
+      it('should read a key the sort menu lacks, under List order, which lights no sort', async () => {
         const requests = await readItemsAt({ defaultSort: OFF_MENU_LIST_SORT });
 
         expect(requests)
           .toEqual([`GET ${WATCHLIST_PATH}/all/imdb_rating/desc`]);
-        await openMenuByClick('Sort: List order', 'Sort by');
-        expect(readMenuRows('menuitemradio').slice(0, 2))
-          .toEqual(['List order', 'Rank']);
-        expect(readCheckedMenuRow()).toBe('List order');
+        expect(isTriggerChanged('Sort: List order')).toBe(false);
       });
     });
 

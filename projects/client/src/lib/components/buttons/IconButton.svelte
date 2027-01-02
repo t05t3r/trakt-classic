@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import type { IconButtonProps } from './_internal/IconButtonProps.ts';
   import { toBlockedState } from './toBlockedState.ts';
@@ -23,7 +22,7 @@
   class="trakt-icon-button"
   class:is-blocked={blockedState.isBlocked}
   aria-label={blockedState.name ?? label}
-  {...blockedState.isBlocked ? INERT_TRIGGER_PROPS : {}}
+  {...blockedState.props}
   {@attach hint(() => blockedState.hint ?? { content: tooltip })}
 >
   <Glyph class="icon-button-glyph" data-color={glyphColor} aria-hidden="true" />

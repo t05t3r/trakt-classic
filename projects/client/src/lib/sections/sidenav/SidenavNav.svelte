@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends SidenavNavItem">
   import { resolve } from '$app/paths';
   import { scrollActiveItemIntoView } from '$lib/utils/actions/scrollActiveItemIntoView.ts';
-  import IconChevronUp from '@tabler/icons-svelte/icons/chevron-up';
+  import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import type { SidenavNavItem, SidenavNavProps } from './SidenavNavProps.ts';
 
   const { label, items, action }: SidenavNavProps<T> = $props();
@@ -21,7 +21,7 @@
       onclick={() => (isExpanded = !isExpanded)}
     >
       {label}
-      <IconChevronUp
+      <IconChevronDown
         class="sidenav-nav-chevron trakt-icon-expander"
         aria-hidden="true"
       />
@@ -68,12 +68,12 @@
     // Centred, so the chevron does not sit on the baseline and stretch the line.
     .sidenav-nav-toggle {
       @include button-reset;
+      @include hit-area;
 
       display: inline-flex;
       align-items: center;
       color: inherit;
       text-transform: inherit;
-      cursor: row-resize;
     }
 
     :global(.sidenav-nav-chevron) {
@@ -81,7 +81,6 @@
 
       margin-inline-start: var(--ni-5);
       color: var(--color-sidenav-chevron);
-      transition: transform var(--transition-fast);
     }
 
     .sidenav-nav-row {
@@ -96,6 +95,7 @@
 
     .sidenav-nav-link {
       @include inherited-link-style;
+      @include hit-area;
 
       flex: auto;
       min-inline-size: 0;
@@ -153,16 +153,16 @@
         margin-inline: var(--ni-0) var(--ni-10);
       }
 
-      :global(.sidenav-nav-chevron) {
-        display: none;
-      }
-
       // As wide as its text, so a long label never runs under the row after it.
       .sidenav-nav-row {
         display: inline-flex;
         inline-size: max-content;
         margin-block: var(--ni-0);
         margin-inline: var(--ni-0) var(--ni-10);
+      }
+
+      .sidenav-nav-link {
+        min-inline-size: var(--ni-24);
       }
 
       // From the label's end on, so a press on the label never lands on the control.

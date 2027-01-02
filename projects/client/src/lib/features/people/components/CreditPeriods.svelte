@@ -82,6 +82,7 @@
 
     .credit-period {
       @include button-reset;
+      @include control-fade;
 
       position: relative;
       display: grid;

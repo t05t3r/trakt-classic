@@ -12,6 +12,7 @@ import { openDialogByClick } from '$test/beds/menus/openDialogByClick.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { readKnown } from '$test/beds/store/readKnown.ts';
 import HintsHost from '$test/beds/tooltip/HintsHost.svelte';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { fireNavigation } from '$test/beds/url/fireNavigation.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -61,6 +62,12 @@ describe('component: NavbarSearch', () => {
     await waitFor(() => expect(field()).toHaveFocus());
     expect(panel()).toContainElement(field());
     expect(field()).toHaveAttribute('autocomplete', 'off');
+  });
+
+  it('should show its name in a tooltip', async () => {
+    renderSearch();
+
+    expect(await hoverTooltipLines(trigger())).toEqual(['Search']);
   });
 
   it('should mark its icon as expanded while the panel is open', async () => {

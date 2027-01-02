@@ -1,9 +1,7 @@
 import type { Icon } from '@tabler/icons-svelte';
-import type { HTMLButtonAttributes } from 'svelte/elements';
+import type { SharedButtonProps } from './SharedButtonProps.ts';
 
-export type ActionSideIconProps =
-  & {
-    icon: Icon;
-    label: string;
-  }
-  & Omit<HTMLButtonAttributes, 'class' | 'title' | 'aria-label' | 'type'>;
+export type ActionSideIconProps = SharedButtonProps & {
+  // Drawn alone, so the label is the button's name.
+  icon: Icon;
+};

@@ -1,3 +1,4 @@
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { openEyeMenu } from '$test/beds/menus/openEyeMenu.ts';
 import { openMenuFromKeyboard } from '$test/beds/menus/openMenuFromKeyboard.ts';
@@ -6,6 +7,7 @@ import { pressMenuCheckbox } from '$test/beds/menus/pressMenuCheckbox.ts';
 import { readCheckedMenuCheckboxes } from '$test/beds/menus/readCheckedMenuCheckboxes.ts';
 import { readMenuRows } from '$test/beds/menus/readMenuRows.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import type { EyeStates } from '$lib/features/filters/EYE_STATES.ts';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
@@ -93,6 +95,14 @@ describe('component: WatchedFilterMenu', () => {
       expect(eye).toHaveClass('is-struck');
     },
   );
+
+  it('should show its name in a tooltip', async () => {
+    renderComponent(WatchedFilterMenu, {
+      props: { states: {}, onChange: vi.fn() },
+    });
+
+    expect(await hoverTooltipLines(trigger())).toEqual(['Fade or hide']);
+  });
 
   it('should offer Show All, then a Fade and a Hide toggle for each state but Self, in order', async () => {
     renderMenu();

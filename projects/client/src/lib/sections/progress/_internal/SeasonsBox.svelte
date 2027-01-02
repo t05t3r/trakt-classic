@@ -125,22 +125,25 @@
     .hidden-seasons-toggle {
       @include control-font;
       @include control-frame;
+      @include control-fade;
+      @include leading-glyph(':global(.hidden-seasons-glyph)');
 
       display: inline-flex;
-      column-gap: var(--ni-6);
       align-items: center;
-      padding-inline: var(--dropdown-padding-inline);
       border-color: var(--color-border);
       background: none;
       color: var(--color-text-primary);
       cursor: pointer;
 
-      &[aria-pressed='true'] {
-        border-color: var(--color-danger);
+      @include for-mouse {
+        &:hover {
+          @include control-box-raised;
+        }
       }
 
-      :global(.hidden-seasons-glyph) {
-        @include control-glyph;
+      // Last, so its border stays red under the pointer.
+      &[aria-pressed='true'] {
+        border-color: var(--color-danger);
       }
     }
   }

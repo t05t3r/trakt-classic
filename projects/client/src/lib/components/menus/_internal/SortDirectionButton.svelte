@@ -2,9 +2,9 @@
   import { toBlockedState } from '$lib/components/buttons/toBlockedState.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
+  import { toSortDirectionLabel } from '$lib/utils/sort/toSortDirectionLabel.ts';
   import IconSortAscending from '@tabler/icons-svelte/icons/sort-ascending';
   import IconSortDescending from '@tabler/icons-svelte/icons/sort-descending';
-  import { INERT_TRIGGER_PROPS } from '../INERT_TRIGGER_PROPS.ts';
   import type { SortDirectionButtonProps } from './SortDirectionButtonProps.ts';
 
   const { direction, isReversed, isOneWay, onReverse }:
@@ -13,11 +13,6 @@
   const label = m.button_label_sort_direction();
   const Glyph = $derived(
     direction === 'asc' ? IconSortAscending : IconSortDescending,
-  );
-  const order = $derived(
-    direction === 'asc'
-      ? m.tooltip_text_sort_ascending()
-      : m.tooltip_text_sort_descending(),
   );
   const blockedState = $derived(
     toBlockedState({
@@ -34,8 +29,8 @@
   aria-label={blockedState.name ?? label}
   aria-pressed={isReversed}
   onclick={onReverse}
-  {...blockedState.isBlocked ? INERT_TRIGGER_PROPS : {}}
-  {@attach hint(() => blockedState.hint ?? { content: order })}
+  {...blockedState.props}
+  {@attach hint(() => blockedState.hint ?? { content: toSortDirectionLabel(direction) })}
 >
   <Glyph aria-hidden="true" />
 </button>

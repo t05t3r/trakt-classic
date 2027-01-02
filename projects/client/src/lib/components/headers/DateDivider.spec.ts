@@ -1,10 +1,18 @@
 import { MONDAY } from '$mocks/data/calendars/MONDAY.ts';
+import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
+import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { render, screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DateDivider from './DateDivider.svelte';
 import type { DateDividerProps } from './DateDividerProps.ts';
+
+const setLayout = fakeLayouts({
+  wide: null,
+  phone: WELL_KNOWN_MEDIA_QUERY.mobile,
+});
 
 function renderDivider(props: Partial<DateDividerProps> = {}) {
   const onToggle = vi.fn();
@@ -25,6 +33,10 @@ function renderDivider(props: Partial<DateDividerProps> = {}) {
 const divider = () => screen.getByRole('button');
 
 describe('component: DateDivider', () => {
+  beforeEach(() => {
+    setLayout('wide');
+  });
+
   describe('the label', () => {
     it('should be a level 2 heading holding one button', () => {
       renderDivider({ minutes: 148 });
@@ -41,14 +53,26 @@ describe('component: DateDivider', () => {
       expect(container.querySelector('b')).toHaveTextContent(/^Monday$/);
     });
 
-    it('should lead with a clock hidden from assistive tech', () => {
-      const { container } = renderDivider();
+    it('should shorten the weekday on phones alone', () => {
+      setLayout('phone');
+      const { container } = renderDivider({ minutes: 148 });
+
+      expect(divider()).toHaveTextContent(/^Mon 6 July 2026\s*2h 28m$/);
+      expect(container.querySelector('b')).toHaveTextContent(/^Mon$/);
+    });
+
+    it('should lead with a clock and end the date with a chevron, both hidden from assistive tech', () => {
+      renderDivider({ minutes: 148 });
 
       expect(glyphClasses(divider())).toEqual([
         expect.stringContaining('tabler-icon-clock'),
+        expect.stringContaining('tabler-icon-chevron-down'),
       ]);
-      expect(container.querySelector('svg'))
-        .toHaveAttribute('aria-hidden', 'true');
+      const [clock, chevron] = divider().querySelectorAll('svg');
+      expect(clock).toHaveAttribute('aria-hidden', 'true');
+      expect(chevron).toHaveAttribute('aria-hidden', 'true');
+      // Flush to the date, so its margin alone is the gap.
+      expect(chevron?.previousSibling?.textContent).toMatch(/6 July 2026$/);
     });
 
     it('should read the date before the time spent', () => {
@@ -105,7 +129,10 @@ describe('component: DateDivider', () => {
       (expanded) => {
         renderDivider({ expanded });
 
-        expect(divider()).toHaveAttribute('aria-expanded', String(expanded));
+        expectExpanderIcon(
+          divider().querySelector('.tabler-icon-chevron-down'),
+          { control: divider(), isOpen: expanded },
+        );
       },
     );
 

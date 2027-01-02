@@ -27,17 +27,12 @@
 
     .trailer-link {
       @include external-chip;
+      @include leading-glyph(':global(.trailer-glyph)');
 
       display: inline-flex;
-      gap: var(--ni-6);
       align-items: center;
       margin-block: var(--ni-0) var(--ni-10);
       margin-inline: var(--ni-0) var(--ni-10);
-      padding-inline: var(--ni-10) var(--dropdown-padding-inline);
-    }
-
-    :global(.trailer-glyph) {
-      @include control-glyph;
     }
   }
 </style>

@@ -193,7 +193,9 @@
       }
     }
 
+    // Over the press area of a caption's date, which can reach below its tag.
     .card-title {
+      position: relative;
       color: var(--color-text-primary);
       font-size: var(--font-size-card-title-lg);
     }

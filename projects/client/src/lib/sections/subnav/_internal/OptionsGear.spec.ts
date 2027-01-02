@@ -1,4 +1,7 @@
-import { render, screen } from '@testing-library/svelte';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
+import { screen } from '@testing-library/svelte';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import OptionsGear from './OptionsGear.svelte';
@@ -9,7 +12,7 @@ const GEAR_ID = 'options-gear';
 
 function renderGear(overrides: Partial<OptionsGearProps> = {}) {
   const ontoggle = vi.fn();
-  render(OptionsGear, {
+  renderComponent(OptionsGear, {
     props: {
       id: GEAR_ID,
       isFolded: false,
@@ -61,6 +64,13 @@ describe('component: OptionsGear', () => {
     await userEvent.click(gear);
 
     expect(ontoggle).toHaveBeenCalledOnce();
+  });
+
+  it('should show its name in a tooltip', async () => {
+    stubClientRects();
+    const { gear } = renderGear();
+
+    expect(await hoverTooltipLines(gear)).toEqual(['Options']);
   });
 
   it.each([true, false])(

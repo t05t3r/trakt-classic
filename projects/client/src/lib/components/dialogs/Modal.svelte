@@ -81,11 +81,11 @@
     box-shadow: var(--shadow-modal);
     animation: fade-in var(--transition-increment) linear;
 
-    // Its glyph stays in place at either size: 13px in from the corner, at its centre.
+    // Its corner of 8 runs parallel to the box's of 12.
     :global(.trakt-dialog-close) {
       position: absolute;
-      top: centred-offset(var(--ni-26));
-      inset-inline-end: centred-offset(var(--ni-26));
+      top: var(--ni-4);
+      inset-inline-end: var(--ni-4);
     }
 
     :global(.modal-title) {
@@ -122,10 +122,7 @@
       overflow-y: auto;
 
       :global(.trakt-dialog-close) {
-        top: 0;
-        inset-inline-end: 0;
-
-        // In the box's corner, where the scroller would cut a ring outside it.
+        // Near the box's corner, where the scroller would cut a ring outside it.
         @include inset-focus-ring;
       }
 

@@ -133,27 +133,26 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-up-next-section {
+    // Its press area lies over the bottom of the quick icons above it, which keep 24 of their height.
     .up-next-progress {
+      @include hit-area;
+
       display: block;
     }
 
     // The bar runs to the screen's edge and is too low for a ring inside it, so its ring starts short of both ends.
     @include for-mobile {
-      .up-next-progress {
-        position: relative;
+      .up-next-progress:focus-visible {
+        @include no-focus-ring;
 
-        &:focus-visible {
-          @include no-focus-ring;
+        &::after {
+          @include focus-ring;
 
-          &::after {
-            @include focus-ring;
-
-            content: '';
-            position: absolute;
-            inset-block: var(--ni-0);
-            inset-inline: var(--focus-ring-room);
-            pointer-events: none;
-          }
+          content: '';
+          position: absolute;
+          inset-block: var(--ni-0);
+          inset-inline: var(--focus-ring-room);
+          pointer-events: none;
         }
       }
     }

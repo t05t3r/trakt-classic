@@ -1,5 +1,6 @@
 import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { describeSharedButton } from '$test/beds/buttons/describeSharedButton.ts';
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -155,15 +156,8 @@ describe(NAME, () => {
 
       const caret = button().lastElementChild;
 
-      expect(caret).toHaveClass(
-        'tabler-icon-caret-down-filled',
-        'trakt-icon-expander',
-      );
-      expect(caret).toHaveAttribute('aria-hidden', 'true');
-      // The expander turns up under the selector this matches.
-      expect(caret?.closest("[aria-expanded='true']")).toBe(
-        expanded ? button() : null,
-      );
+      expect(caret).toHaveClass('tabler-icon-caret-down-filled');
+      expectExpanderIcon(caret, { control: button(), isOpen: expanded });
     },
   );
 

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { beforeNavigate } from '$app/navigation';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import IconSearch from '@tabler/icons-svelte/icons/search';
   import { isSearchShortcut } from './_internal/isSearchShortcut.ts';
@@ -43,6 +44,7 @@
   aria-expanded={isOpen}
   aria-label={m.input_label_search()}
   onclick={openFromTrigger}
+  {@attach hint(() => ({ content: m.input_label_search() }))}
 >
   <IconSearch aria-hidden="true" />
 </button>

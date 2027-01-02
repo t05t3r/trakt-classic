@@ -195,6 +195,8 @@
     }
 
     .sidenav-step {
+      @include tinted-link-style(var(--color-text-primary));
+
       display: inline-flex;
       align-items: center;
       block-size: var(--ni-24);

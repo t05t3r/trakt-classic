@@ -269,7 +269,7 @@ describe('component: ActionColumn', () => {
     ];
 
     it.each(UNPLAYED)(
-      'should block the history button of $name with no Play, its add disabled',
+      'should block the history button of $name with no Play, and its add with the same reason',
       async ({ target }) => {
         serveMoviePlays([]);
         serveNoShowPlays();
@@ -286,9 +286,17 @@ describe('component: ActionColumn', () => {
         expect(main).toHaveAttribute('aria-disabled', 'true');
         expect(main).toHaveFocus();
         expect(writes).toEqual([]);
-        expect(screen.getByRole('button', { name: 'Add another play' }))
-          .toBeDisabled();
         expect(screen.queryByRole('button', { name: MORE })).toBeNull();
+
+        const add = screen.getByRole('button', {
+          name: 'Add another play, Not released yet',
+        });
+        await userEvent.click(add);
+        await waitNegativeClaim();
+
+        expect(add).toHaveAttribute('aria-disabled', 'true');
+        expect(add).toHaveFocus();
+        expect(writes).toEqual([]);
       },
     );
 

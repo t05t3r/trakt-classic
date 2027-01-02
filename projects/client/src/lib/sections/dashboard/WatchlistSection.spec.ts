@@ -139,21 +139,26 @@ describe('section: WatchlistSection', () => {
     });
 
     it.each([
-      { sortBy: 'rank', sortHow: 'asc', text: 'Sorted by Rank', arrow: 'up' },
+      {
+        sortBy: 'rank',
+        sortHow: 'asc',
+        text: 'Sorted by Rank Ascending',
+        arrow: 'up',
+      },
       {
         sortBy: 'added',
         sortHow: 'desc',
-        text: 'Sorted by Added Date',
+        text: 'Sorted by Added Date Descending',
         arrow: 'down',
       },
       {
         sortBy: 'imdb_rating',
         sortHow: 'desc',
-        text: 'Sorted by List order',
+        text: 'Sorted by List order Descending',
         arrow: 'down',
       },
     ])(
-      'should name the order $sortBy $sortHow in the help line, which ends with the $arrow arrow',
+      'should name the order $sortBy $sortHow and its direction in the help line, which ends with the $arrow arrow',
       async ({ sortBy, sortHow, text, arrow }) => {
         serve(() =>
           pagedResponse({ body: WatchlistPreviewResponseMock, sortBy, sortHow })

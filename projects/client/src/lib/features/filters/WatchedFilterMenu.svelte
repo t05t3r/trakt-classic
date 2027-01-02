@@ -36,6 +36,7 @@
   import Menu from '$lib/components/menus/Menu.svelte';
   import MenuDivider from '$lib/components/menus/MenuDivider.svelte';
   import MenuItemShell from '$lib/components/menus/MenuItemShell.svelte';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import IconContrastFilled from '@tabler/icons-svelte/icons/contrast-filled';
   import IconEye from '@tabler/icons-svelte/icons/eye';
   import IconEyeFilled from '@tabler/icons-svelte/icons/eye-filled';
@@ -93,6 +94,7 @@
       label={m.button_label_watched_filter()}
       variant="icon"
       selected={isActive}
+      {@attach hint(() => ({ content: m.button_label_watched_filter() }))}
     >
       <span class="trakt-watched-filter-menu">
         <StruckGlyph struck={isActive}>

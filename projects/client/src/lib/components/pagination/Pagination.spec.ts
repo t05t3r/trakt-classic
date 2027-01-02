@@ -1,7 +1,11 @@
+import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
 import { WATCHLIST_PATH } from '$mocks/data/users/WATCHLIST_PATH.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { fakeLayouts } from '$test/beds/css/fakeLayouts.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
+import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
+import { hoverTooltipLines } from '$test/beds/tooltip/hoverTooltipLines.ts';
 import { urlAt } from '$test/beds/url/urlAt.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { tick } from 'svelte';
@@ -79,7 +83,20 @@ describe('component: Pagination', () => {
     });
   });
 
-  it('should disable the previous arrow on the first page', () => {
+  it.each(['Previous page', 'Next page'])(
+    'should show the name of the %s arrow in a tooltip',
+    async (name) => {
+      stubClientRects();
+      renderComponent(Pagination, {
+        props: { current: 2, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=2`) },
+      });
+
+      expect(await hoverTooltipLines(screen.getByRole('link', { name })))
+        .toEqual([name]);
+    },
+  );
+
+  it('should disable the previous arrow on the first page, with no tooltip', () => {
     render(Pagination, {
       props: { current: 1, total: 3, url: urlAt(WATCHLIST_PATH) },
     });
@@ -89,11 +106,12 @@ describe('component: Pagination', () => {
     });
     expect(previous).toHaveAttribute('aria-disabled', 'true');
     expect(previous).not.toHaveAttribute('href');
+    expect(readHint(previous)).toBeUndefined();
     previous.focus();
     expect(previous).not.toHaveFocus();
   });
 
-  it('should disable the next arrow on the last page', () => {
+  it('should disable the next arrow on the last page, with no tooltip', () => {
     render(Pagination, {
       props: { current: 3, total: 3, url: urlAt(`${WATCHLIST_PATH}?page=3`) },
     });
@@ -101,6 +119,7 @@ describe('component: Pagination', () => {
     const next = within(pagination()).getByRole('link', { name: 'Next page' });
     expect(next).toHaveAttribute('aria-disabled', 'true');
     expect(next).not.toHaveAttribute('href');
+    expect(readHint(next)).toBeUndefined();
     next.focus();
     expect(next).not.toHaveFocus();
   });

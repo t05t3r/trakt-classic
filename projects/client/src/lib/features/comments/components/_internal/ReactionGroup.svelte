@@ -1,5 +1,6 @@
 <script lang="ts">
   import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import { countText } from '$lib/utils/formatting/number/countText.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
@@ -65,6 +66,7 @@
         class:is-inert={isInert}
         aria-label={m.button_label_all_reactions()}
         {...inertProps}
+        {@attach hint(() => ({ content: m.button_label_all_reactions() }))}
       >
         <IconDots aria-hidden="true" />
       </button>
@@ -134,12 +136,10 @@
       &:not(.is-inert) {
         @include for-raised {
           @include control-box-raised;
-        }
-      }
 
-      // Its whole border shows over its neighbours'.
-      &:not(.is-inert):is(:hover, [aria-expanded='true']) {
-        z-index: var(--layer-base);
+          // Its whole border shows over its neighbours'.
+          z-index: var(--layer-base);
+        }
       }
 
       // Its ring shows over a raised neighbour too.

@@ -1,4 +1,5 @@
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
 import { lastScroll } from '$test/beds/layout/lastScroll.ts';
 import { stubRowLayout } from '$test/beds/layout/stubRowLayout.ts';
 import { nextFrame } from '$test/beds/promise/nextFrame.ts';
@@ -169,20 +170,16 @@ describe('component: SidenavNav', () => {
     expect(within(group()).getAllByRole('link')).toHaveLength(3);
   });
 
-  it('should point its chevron down only while the group is expanded', async () => {
+  it('should point its chevron up only while the group is expanded', async () => {
     render(SidenavNav, { props: { label: 'Trakt', items: ITEMS } });
     const chevron = toggle().querySelector('svg');
 
-    expect(chevron).toHaveClass(
-      'tabler-icon-chevron-up',
-      'trakt-icon-expander',
-    );
-    // The expander turns the glyph down under the selector this matches.
-    expect(chevron?.closest("[aria-expanded='true']")).toBe(toggle());
+    expect(chevron).toHaveClass('tabler-icon-chevron-down');
+    expectExpanderIcon(chevron, { control: toggle(), isOpen: true });
 
     await userEvent.click(toggle());
 
-    expect(chevron?.closest("[aria-expanded='true']")).toBeNull();
+    expectExpanderIcon(chevron, { control: toggle(), isOpen: false });
   });
 
   it('should scroll the strip to bring the selected link into view', async () => {

@@ -45,6 +45,7 @@
     // A step to nowhere has no `href`, so it takes no hover.
     :global(.prev-next-step[href]) {
       @include content-link-style;
+      @include hit-area;
     }
 
     :global(.prev-next-step[aria-disabled='true']) {

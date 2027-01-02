@@ -36,7 +36,7 @@
       aria-label={label}
       {@attach hint(() => ({ content: label }))}
     >
-      <IconDots class="season-menu-glyph" aria-hidden="true" />
+      <IconDots aria-hidden="true" />
     </button>
   {/snippet}
 
@@ -63,27 +63,8 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-season-menu {
-    @include button-reset;
-    // Hangs on both axes, so the box makes a wrapped row's first line no taller.
-    @include hanging-icon-control(
-      var(--season-control-room),
-      var(--icon-button-size-inline)
-    );
+    @include inline-icon-control(var(--season-control-room));
 
     color: var(--color-text-muted);
-
-    :global(.season-menu-glyph) {
-      @include control-glyph(var(--icon-size-inline));
-    }
-
-    &.is-inert {
-      @include blocked-control;
-    }
-
-    @include for-mouse {
-      &:not(.is-inert):hover {
-        color: var(--color-text-primary);
-      }
-    }
   }
 </style>

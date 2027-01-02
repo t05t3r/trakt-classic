@@ -7,7 +7,6 @@
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconBan from '@tabler/icons-svelte/icons/ban';
   import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
-  import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import PercentageBar from './PercentageBar.svelte';
   import ProgressStats from './ProgressStats.svelte';
   import type { SeasonRowProps } from './SeasonRowProps.ts';
@@ -48,14 +47,7 @@
         onclick={ontoggle}
         {@attach hint(() => ({ content: toggleLabel }))}
       >
-        {#if isExpanded}
-          <IconChevronDown class="season-toggle-glyph" aria-hidden="true" />
-        {:else}
-          <IconChevronRight
-            class="season-toggle-glyph trakt-icon-directional"
-            aria-hidden="true"
-          />
-        {/if}
+        <IconChevronDown class="trakt-icon-expander" aria-hidden="true" />
       </button>
     {:else}
       <!-- Keeps this season's label in line with the toggled ones. -->
@@ -109,18 +101,9 @@
     }
 
     .season-toggle {
-      @include button-reset;
-      // Hangs on both axes, so the box makes a wrapped row's first line no taller.
-      @include hanging-icon-control(
-        var(--season-control-room),
-        var(--icon-button-size-inline)
-      );
+      @include inline-icon-control(var(--season-control-room));
 
       color: var(--color-text-primary);
-
-      :global(.season-toggle-glyph) {
-        @include control-glyph(var(--icon-size-inline));
-      }
     }
 
     .season-link {
@@ -146,9 +129,12 @@
     @include for-mobile {
       .season-head {
         flex-wrap: wrap;
+        isolation: isolate;
       }
 
+      // Under the toggle and the menu, whose boxes hang over its top.
       .season-stats {
+        z-index: var(--layer-background);
         flex-basis: 100%;
         order: 1;
       }

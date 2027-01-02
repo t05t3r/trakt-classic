@@ -6,8 +6,8 @@ import { ShowSiloProgressMappedMock } from '$mocks/data/summary/shows/silo/mappe
 import type { ListedSeason } from '$lib/features/progress/stores/useListedSeasons.ts';
 import { assertDefined } from '$lib/utils/assert/assertDefined.ts';
 import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
 import { renderComponent } from '$test/beds/component/renderComponent.ts';
-import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { stubClientRects } from '$test/beds/menus/stubClientRects.ts';
 import { countStat } from '$test/beds/stats/countStat.ts';
@@ -51,6 +51,15 @@ async function renderRow(
 
 const head = (row: HTMLElement) =>
   assertDefined(row.querySelector('.season-head'));
+
+// One glyph, closed or open, which its class turns.
+const expectChevron = (toggle: HTMLElement, isOpen: boolean) => {
+  const glyph = toggle.querySelector('svg');
+
+  expect(glyphClasses(toggle)).toHaveLength(1);
+  expect(glyph).toHaveClass('tabler-icon-chevron-down');
+  expectExpanderIcon(glyph, { control: toggle, isOpen });
+};
 
 describe('component: SeasonRow', () => {
   beforeEach(() => {
@@ -144,12 +153,8 @@ describe('component: SeasonRow', () => {
       name: 'Episodes of season 1',
     });
     expect(head(row).firstElementChild).toBe(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(toggle).toHaveAttribute('aria-controls', 'season-episodes');
-    expect(glyphClasses(toggle)).toEqual([
-      expect.stringContaining('tabler-icon-chevron-right'),
-    ]);
-    expectDirectionalIcon(assertDefined(toggle.querySelector('svg')));
+    expectChevron(toggle, false);
     await userEvent.hover(toggle);
     await waitFor(() =>
       expect(toggle).toHaveAccessibleDescription('Episodes of season 1')
@@ -160,16 +165,13 @@ describe('component: SeasonRow', () => {
     expect(ontoggle).toHaveBeenCalledOnce();
   });
 
-  it('should read its toggle expanded, its caret down, while its episodes are open', async () => {
+  it('should read its toggle expanded, its chevron up, while its episodes are open', async () => {
     const row = await renderRow(PLAYED_ROW, { isExpanded: true });
 
     const toggle = within(row).getByRole('button', {
       name: 'Episodes of season 1',
     });
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(glyphClasses(toggle)).toEqual([
-      expect.stringContaining('tabler-icon-chevron-down'),
-    ]);
+    expectChevron(toggle, true);
   });
 
   it('should count only its announced episodes, with no toggle, for a season with no aired episode', async () => {

@@ -4,6 +4,7 @@ import { ExtendedUserSettingsResponseMock } from '$mocks/data/users/response/Ext
 import { USER_SETTINGS_URL } from '$mocks/data/users/USER_SETTINGS_URL.ts';
 import { serveUserSettings } from '$test/beds/auth/serveUserSettings.ts';
 import { USER_NAV_LINKS } from '$mocks/data/navigation/USER_NAV_LINKS.ts';
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
 import { glyphClasses } from '$test/beds/menus/glyphClasses.ts';
 import { menuLinkRows } from '$test/beds/menus/menuLinkRows.ts';
 import { isMenuRowChecked } from '$test/beds/subnav/isMenuRowChecked.ts';
@@ -14,7 +15,8 @@ import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import ProfileMenu from './ProfileMenu.svelte';
 
-const MENU_NAME = "harrier_dubois's menu";
+// The fixture's user is a VIP.
+const MENU_NAME = "harrier_dubois's menu, VIP";
 
 const trigger = () => screen.getByRole('button', { name: MENU_NAME });
 
@@ -23,17 +25,17 @@ const triggerImages = () =>
     img.getAttribute('src')
   );
 
-const avatarTier = () =>
-  trigger().querySelector('[data-tier]')?.getAttribute('data-tier');
+const avatarTierOf = (button: HTMLElement) =>
+  button.querySelector('[data-tier]')?.getAttribute('data-tier');
 
 // Every page's row; Sign Out, a button, holds no menu row.
 const pageRows = () =>
   menuLinkRows(screen.getByRole('menu', { name: MENU_NAME }));
 
 // The trigger takes the username's name once the signed-in user has loaded.
-const renderProfileMenu = async () => {
+const renderProfileMenu = async (name = MENU_NAME) => {
   renderComponent(ProfileMenu, { props: {} });
-  await screen.findByRole('button', { name: MENU_NAME });
+  return screen.findByRole('button', { name });
 };
 
 describe('component: ProfileMenu', () => {
@@ -93,19 +95,11 @@ describe('component: ProfileMenu', () => {
   it('should turn its chevron up while its menu is open', async () => {
     await renderProfileMenu();
     const chevron = trigger().querySelector('.tabler-icon-chevron-down');
-    const expanded = () => [
-      trigger().getAttribute('aria-expanded'),
-      chevron?.closest('[aria-expanded]') === trigger(),
-      chevron?.classList.contains('trakt-icon-expander'),
-    ];
-    const closed = expanded();
+    expectExpanderIcon(chevron, { control: trigger(), isOpen: false });
 
     await fireEvent.click(trigger());
 
-    expect([closed, expanded()]).toEqual([
-      ['false', true, true],
-      ['true', true, true],
-    ]);
+    expectExpanderIcon(chevron, { control: trigger(), isOpen: true });
   });
 
   it('should sign out through a POST form to the logout endpoint', async () => {
@@ -155,12 +149,10 @@ describe('component: ProfileMenu', () => {
   });
 
   it("should ring a VIP user's avatar as VIP", async () => {
-    await renderProfileMenu();
-
-    expect(avatarTier()).toBe('vip');
+    expect(avatarTierOf(await renderProfileMenu())).toBe('vip');
   });
 
-  it("should ring a regular user's avatar as regular", async () => {
+  it("should ring a regular user's avatar as regular, and leave VIP out of the name of the trigger and its menu", async () => {
     serveUserSettings({
       ...ExtendedUserSettingsResponseMock,
       user: {
@@ -169,8 +161,13 @@ describe('component: ProfileMenu', () => {
         vip_ep: false,
       },
     });
-    await renderProfileMenu();
+    const name = "harrier_dubois's menu";
+    const button = await renderProfileMenu(name);
 
-    expect(avatarTier()).toBe('regular');
+    expect(avatarTierOf(button)).toBe('regular');
+
+    await fireEvent.click(button);
+
+    expect(screen.getByRole('menu', { name })).toBeInTheDocument();
   });
 });

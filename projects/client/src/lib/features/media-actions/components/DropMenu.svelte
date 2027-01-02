@@ -104,11 +104,12 @@
     {...props}
     type="button"
     class="trakt-drop-menu"
+    class:is-inert={isInert}
     aria-label={label}
     {@attach holdFocusAcrossSwap}
     {@attach hint(() => ({ content: label, isPassThrough: true }))}
   >
-    <Glyph class="drop-menu-glyph" aria-hidden="true" />
+    <Glyph aria-hidden="true" />
   </button>
 {/snippet}
 
@@ -128,6 +129,7 @@
     {#snippet trigger({ props })}
       <DropdownButton
         {...props}
+        {isInert}
         glyph={statusDot}
         aria-describedby={describedBy}
         {@attach holdFocusAcrossSwap}
@@ -178,25 +180,11 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-drop-menu {
-    @include button-reset;
-    @include hanging-icon-control(
-      var(--icon-size-inline),
-      var(--icon-button-size-inline)
-    );
+    @include inline-icon-control(var(--icon-size-inline));
 
     // Its end side is the gap to the text.
     margin-inline-end: var(--ni-0);
     color: var(--color-text-help);
-
-    :global(.drop-menu-glyph) {
-      @include control-glyph(var(--icon-size-inline));
-    }
-
-    @include for-mouse {
-      &:hover {
-        color: var(--color-text-primary);
-      }
-    }
   }
 
   .drop-menu-status-dot {

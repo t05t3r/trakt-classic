@@ -105,6 +105,7 @@
 
     .person-link {
       @include button-reset;
+      @include control-fade;
       @include heavy-heading-font;
 
       display: grid;

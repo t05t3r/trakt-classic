@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { INERT_TRIGGER_PROPS } from '$lib/components/menus/INERT_TRIGGER_PROPS.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import IconCaretDownFilled from '@tabler/icons-svelte/icons/caret-down-filled';
   import type { BorderedButtonProps } from './_internal/BorderedButtonProps.ts';
@@ -37,7 +36,7 @@
   class:is-blocked={blockedState.isBlocked}
   data-look={look}
   aria-label={blockedState.name ?? accessibleName}
-  {...blockedState.isBlocked ? INERT_TRIGGER_PROPS : {}}
+  {...blockedState.props}
   {@attach hint(() => blockedState.hint)}
 >
   {#if glyph}
@@ -75,11 +74,11 @@
     cursor: pointer;
 
     &.has-glyph {
-      padding-inline-start: var(--ni-10);
+      @include leading-glyph('.bordered-button-glyph');
     }
 
     .bordered-button-glyph {
-      @include control-box-glyph;
+      color: var(--color-count);
 
       &[data-color='tertiary'] {
         color: var(--color-text-tertiary);

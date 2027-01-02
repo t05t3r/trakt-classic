@@ -123,6 +123,7 @@
     &:is(button) {
       @include button-reset;
       @include tinted-link-style;
+      @include hit-area;
 
       // A phone's tap target, as tall as a list row's actions.
       @include for-mobile {

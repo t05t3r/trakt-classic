@@ -133,6 +133,8 @@
     // The dots and an arrow to nowhere have no `href`, so they take no hover.
     :global(.pagination-entry[href]) {
       @include tinted-link-style;
+      // The current page's fill fades too.
+      @include control-fade;
     }
 
     .pagination-entry[aria-current='page'] {

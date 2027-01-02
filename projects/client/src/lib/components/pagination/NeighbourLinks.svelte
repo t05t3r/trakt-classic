@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import IconChevronLeft from '@tabler/icons-svelte/icons/chevron-left';
   import IconChevronRight from '@tabler/icons-svelte/icons/chevron-right';
   import type { NeighbourLinksProps } from './NeighbourLinksProps.ts';
@@ -19,6 +20,7 @@
         href={resolve(previous)}
         rel="prev"
         aria-label={previousLabel}
+        {@attach hint(() => ({ content: previousLabel }))}
       >
         <IconChevronLeft
           class="neighbour-link-icon trakt-icon-directional"
@@ -33,6 +35,7 @@
         href={resolve(next)}
         rel="next"
         aria-label={nextLabel}
+        {@attach hint(() => ({ content: nextLabel }))}
       >
         <IconChevronRight
           class="neighbour-link-icon trakt-icon-directional"

@@ -1,6 +1,9 @@
 <script lang="ts">
   import HumanizedMinutes from '$lib/components/stats/HumanizedMinutes.svelte';
+  import { WELL_KNOWN_MEDIA_QUERY } from '$lib/stores/css/WELL_KNOWN_MEDIA_QUERY.ts';
+  import { useMedia } from '$lib/stores/css/useMedia.ts';
   import { toHumanPatternDate } from '$lib/utils/formatting/date/toHumanPatternDate.ts';
+  import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
   import IconClock from '@tabler/icons-svelte/icons/clock';
   import type { DateDividerProps } from './DateDividerProps.ts';
 
@@ -11,6 +14,9 @@
     controls,
     onToggle,
   }: DateDividerProps = $props();
+
+  // In full, a long date would push the time spent to a second line.
+  const isPhone = useMedia(WELL_KNOWN_MEDIA_QUERY.mobile);
 </script>
 
 <h2 class="trakt-date-divider">
@@ -27,8 +33,12 @@
   >
     <IconClock class="date-divider-glyph" aria-hidden="true" /><b
       class="date-divider-weekday"
-    >{toHumanPatternDate(date, 'EEEE')}</b>
-    {toHumanPatternDate(date, 'd MMMM yyyy')}
+    >{toHumanPatternDate(date, $isPhone ? 'EEE' : 'EEEE')}</b>
+    <!-- Flush to the date, so its margin alone is the gap. -->
+    {toHumanPatternDate(date, 'd MMMM yyyy')}<IconChevronDown
+      class="date-divider-chevron trakt-icon-expander"
+      aria-hidden="true"
+    />
     {#if minutes !== undefined}
       <span class="time-spent">
         <HumanizedMinutes {minutes} swap={false} />
@@ -55,7 +65,6 @@
       border-block-end: var(--border-thickness-xxs) solid var(--divider-rule);
       color: var(--color-text-primary);
       text-align: start;
-      cursor: row-resize;
 
       // The whole block takes the click: the blank above the rule and both gutters.
       &::before {
@@ -68,6 +77,14 @@
 
     :global(.date-divider-glyph) {
       @include heading-glyph(var(--icon-size-heading));
+    }
+
+    :global(.date-divider-chevron) {
+      @include control-glyph(var(--icon-size-inline));
+
+      margin-inline-start: var(--ni-5);
+      color: var(--color-text-muted);
+      vertical-align: middle;
     }
 
     .date-divider-weekday {

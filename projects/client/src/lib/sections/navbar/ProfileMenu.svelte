@@ -11,11 +11,14 @@
 
   const profile = useUser().settings;
 
-  const label = $derived(
-    $profile
-      ? m.button_label_profile_menu({ username: $profile.username })
-      : m.button_label_profile_menu_loading(),
-  );
+  const label = $derived.by(() => {
+    if (!$profile) return m.button_label_profile_menu_loading();
+
+    const { username, isVip } = $profile;
+    return isVip
+      ? m.button_label_profile_menu_vip({ username })
+      : m.button_label_profile_menu({ username });
+  });
 </script>
 
 <div class="trakt-profile-menu">

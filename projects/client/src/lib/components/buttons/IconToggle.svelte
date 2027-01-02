@@ -28,7 +28,7 @@
 
     color: var(--color-text-primary);
 
-    // An icon trigger hangs 5 past its end and 6 past its start, so the boxes meet and do not overlap.
+    // An icon trigger hangs 5 past each side, so these keep the boxes from overlapping.
     @include for-mobile {
       margin-inline-start: var(--ni-neg-5);
     }

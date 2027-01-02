@@ -286,6 +286,8 @@
     // A button sets its own colour, so it takes the subtitle's muted text.
     .recommendations-hide {
       @include button-reset;
+      @include tinted-link-style(var(--color-text-primary));
+      @include hit-area;
 
       display: inline-flex;
       align-items: center;
@@ -297,12 +299,6 @@
 
         flex-shrink: 0;
         margin-inline-end: var(--ni-5);
-      }
-
-      @include for-mouse {
-        &:hover {
-          color: var(--color-text-primary);
-        }
       }
     }
   }

@@ -33,6 +33,12 @@ const CONTROL_FRAME = [
   'border-radius:var(--border-radius-l);',
 ];
 
+const CONTROL_FADE = [
+  'transition:background-color var(--transition-default),',
+  'border-color var(--transition-default),',
+  'color var(--transition-default);',
+];
+
 const FOCUS_RING_LAYER = [
   'content:"";',
   'position:absolute;',
@@ -348,11 +354,12 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should hide a row's control with a mouse, but under the pointer or a keyboard focus", async () => {
+  it("should hide a row's control with a mouse, fading it in under the pointer and showing it at once for a keyboard focus", async () => {
     expect(await compileRule("@include row-control-on-hover('.control');"))
       .toBe(
         [
           '@media(hover: hover)and (pointer: fine){',
+          'a:not(:has(:focus-visible)) .control{transition:opacity var(--transition-default)}',
           'a:not(:hover,:has(:focus-visible)) .control{opacity:0}}',
         ].join(''),
       );
@@ -432,11 +439,7 @@ describe('style: mixins', () => {
 
   it("should fade a control's fill, border and text", async () => {
     expect(await compileRule('@include control-fade;')).toBe(
-      [
-        'a{transition:background-color var(--transition-default),',
-        'border-color var(--transition-default),',
-        'color var(--transition-default)}',
-      ].join(''),
+      `a{${CONTROL_FADE.join('').replace(/;$/, '}')}`,
     );
   });
 
@@ -444,6 +447,15 @@ describe('style: mixins', () => {
     expect(await includeMixin('for-raised')).toBe(
       [
         'a[aria-expanded=true]{color:red}',
+        '@media(hover: hover)and (pointer: fine){a:hover{color:red}}',
+      ].join(''),
+    );
+  });
+
+  it('should style a control the same under the keyboard focus and a mouse hover', async () => {
+    expect(await includeMixin('for-highlighted')).toBe(
+      [
+        'a:focus-visible{color:red}',
         '@media(hover: hover)and (pointer: fine){a:hover{color:red}}',
       ].join(''),
     );
@@ -465,9 +477,8 @@ describe('style: mixins', () => {
     async ({ args, size }) => {
       expect(await compileRule(`@include icon-control${args};`)).toBe(
         [
-          'a{transition:background-color var(--transition-default),',
-          'border-color var(--transition-default),',
-          'color var(--transition-default);',
+          'a{',
+          ...CONTROL_FADE,
           'display:grid;flex-shrink:0;place-items:center;',
           `width:var(--${size});height:var(--${size});`,
           'border-radius:var(--border-radius-l)}',
@@ -514,9 +525,8 @@ describe('style: mixins', () => {
     async ({ args, room, box }) => {
       expect(await compileRule(`@include hanging-icon-control${args};`)).toBe(
         [
-          'a{transition:background-color var(--transition-default),',
-          'border-color var(--transition-default),',
-          'color var(--transition-default);',
+          'a{',
+          ...CONTROL_FADE,
           'display:grid;flex-shrink:0;place-items:center;',
           `width:var(${box});height:var(${box});`,
           'border-radius:var(--border-radius-l);',
@@ -528,6 +538,27 @@ describe('style: mixins', () => {
       );
     },
   );
+
+  it('should hang a small icon button past the room it is given in a text, its glyph lit under a mouse hover while it takes input and dimmed while inert', async () => {
+    const reset = await compileRule('@include button-reset;');
+    const box = await compileRule(
+      '@include hanging-icon-control(var(--room), var(--icon-button-size-inline));',
+    );
+
+    expect(await compileRule('@include inline-icon-control(var(--room));'))
+      .toBe(
+        [
+          `${reset.slice(0, -1)};${box.slice('a{'.length)}`,
+          'a :global(svg){width:var(--icon-size-inline);',
+          'height:var(--icon-size-inline);',
+          'stroke-width:var(--icon-stroke-chrome)}',
+          'a:global(.is-inert){opacity:var(--action-blocked-opacity);cursor:not-allowed}',
+          'a:global(.is-inert):focus-visible{opacity:1}',
+          '@media(hover: hover)and (pointer: fine){',
+          'a:not(:global(.is-inert)):hover{color:var(--color-text-primary)}}',
+        ].join(''),
+      );
+  });
 
   it('should fill the box of a raised control that is its icon alone, as its surface asks or as any control', async () => {
     expect(await compileRule('@include icon-control-raised;')).toBe(
@@ -564,26 +595,24 @@ describe('style: mixins', () => {
     );
   });
 
-  it("should draw a bordered control's glyph in the count colour, apart from what follows it", async () => {
-    expect(await compileRule('@include control-box-glyph;')).toBe(
+  it('should start a text button with its glyph, 10px after its edge and 6px before what follows, sizing an svg alone, in the colour the caller sets', async () => {
+    expect(await compileRule("@include leading-glyph('.glyph');")).toBe(
       [
-        'a{display:flex;',
-        'margin-inline-end:var(--ni-6);',
-        'color:var(--color-count)}',
-        'a :global(svg){width:var(--icon-size-button);',
+        'a{padding-inline:var(--ni-10) var(--dropdown-padding-inline)}',
+        'a .glyph{display:flex;',
+        'margin-inline-end:var(--ni-6)}',
+        'a .glyph:is(:global(svg)),a .glyph :global(svg){',
+        'width:var(--icon-size-button);',
         'height:var(--icon-size-button);',
         'stroke-width:var(--icon-stroke-chrome)}',
       ].join(''),
     );
   });
 
-  it("should draw a trigger's caret at its size in the label colour, faded between its states, and never squeezed", async () => {
+  it("should draw a trigger's caret at its size in the label colour, never squeezed, its fade left to its class", async () => {
     expect(await compileRule('@include trigger-caret;')).toBe(
       [
-        'a{transition:background-color var(--transition-default),',
-        'border-color var(--transition-default),',
-        'color var(--transition-default);',
-        'flex-shrink:0;',
+        'a{flex-shrink:0;',
         'width:var(--icon-size-trigger-caret);',
         'height:var(--icon-size-trigger-caret);',
         'color:var(--color-control-label)}',
@@ -628,11 +657,12 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should fill an accent button inside a transparent border, darker under a mouse hover while it takes input and has nothing open', async () => {
+  it('should fill an accent button inside a transparent border, fading darker under a mouse hover while it takes input and has nothing open', async () => {
     expect(await compileRule('@include accent-button;')).toBe(
       [
         ...CONTROL_FONT,
         ...CONTROL_FRAME,
+        ...CONTROL_FADE,
         'padding-inline:var(--dropdown-padding-inline);',
         'background:var(--color-accent);',
         'color:var(--color-text-primary);',
@@ -645,18 +675,29 @@ describe('style: mixins', () => {
     );
   });
 
-  it('should widen the press area of a positioned control to the height it is given, centred on it', async () => {
-    expect(await compileRule('@include hit-area(var(--height));')).toBe(
-      [
-        'a::before{content:"";',
-        'position:absolute;',
-        'inset-block-start:50%;',
-        'inset-inline:var(--ni-0);',
-        'block-size:var(--height);',
-        'transform:translateY(-50%)}',
-      ].join(''),
-    );
-  });
+  it.each([
+    { scenario: '24px by default', args: '', height: '--ni-24' },
+    {
+      scenario: 'the height it is given',
+      args: '(var(--height))',
+      height: '--height',
+    },
+  ])(
+    'should position a control and widen its press area to $scenario, centred on it',
+    async ({ args, height }) => {
+      expect(await compileRule(`@include hit-area${args};`)).toBe(
+        [
+          'a{position:relative}',
+          'a::before{content:"";',
+          'position:absolute;',
+          'inset-block-start:50%;',
+          'inset-inline:var(--ni-0);',
+          `block-size:var(${height});`,
+          'transform:translateY(-50%)}',
+        ].join(''),
+      );
+    },
+  );
 
   it('should draw the action of an empty or error box as a content link underlined at rest, one box with a press area 24px high', async () => {
     const link = await compileRule(
@@ -665,18 +706,20 @@ describe('style: mixins', () => {
     const pressArea = await compileRule('@include hit-area(var(--ni-24));');
 
     expect(await compileRule('@include box-action;')).toBe(
-      `${link}${pressArea}a{position:relative;display:inline-block}`,
+      `${link.slice(0, -1)};${
+        pressArea.slice('a{'.length)
+      }a{display:inline-block}`,
     );
   });
 
-  it("should make a glyph trigger's rounded box as high as a control, hang it past its glyph, but for its end side, and fill it while raised", async () => {
+  it("should make a glyph trigger's rounded box as high as a control, hang it past its glyph, 5px on both inline sides, and fill it while raised", async () => {
     expect(await compileRule('@include glyph-trigger-box;')).toBe(
       [
         'a{box-sizing:border-box;',
         'height:var(--control-height);',
         'margin-block:calc((var(--icon-size-control) - var(--control-height))/2);',
-        'margin-inline-start:var(--ni-neg-6);',
-        'padding-inline-start:var(--ni-6);',
+        'margin-inline:var(--ni-neg-5);',
+        'padding-inline:var(--ni-5);',
         'border-radius:var(--border-radius-l)}',
         'a[aria-expanded=true]{background:var(--color-control-fill-open)}',
         '@media(hover: hover)and (pointer: fine){',
@@ -694,6 +737,12 @@ describe('style: mixins', () => {
         '--count-stat-glyph-size: var(--icon-size-toolbar-stat);',
         '--count-stat-gap: var(--toolbar-stat-glyph-gap)}}',
       ].join(''),
+    );
+  });
+
+  it("should fade the fill a mouse hover gives a reaction panel's row or emoji", async () => {
+    expect(await compileRule('@include reaction-choice;')).toContain(
+      CONTROL_FADE.join(''),
     );
   });
 
@@ -751,11 +800,11 @@ describe('style: mixins', () => {
     ).toContain('background:var(--fill)}');
   });
 
-  it('should fade a watched item, in full under the focus or a mouse hover', async () => {
+  it('should dim a watched item, in full at once under the focus and after a fade under a mouse hover', async () => {
     expect(await compileRule('@include watched-fade;')).toBe(
       [
-        'a{opacity:var(--watched-fade-opacity)}',
-        'a:focus-within{opacity:1}',
+        'a{opacity:var(--watched-fade-opacity);transition:opacity var(--transition-default)}',
+        'a:focus-within{opacity:1;transition:none}',
         '@media(hover: hover)and (pointer: fine){a:hover{opacity:1}}',
       ].join(''),
     );

@@ -247,12 +247,10 @@
       text-decoration: none;
 
       // The accent background would swallow the current row's accent.
-      &:hover,
-      &:focus-visible {
+      @include for-highlighted {
         --menu-row-checked-color: var(--color-text-primary);
 
         background: var(--color-accent);
-        color: var(--color-text-primary);
       }
     }
   }

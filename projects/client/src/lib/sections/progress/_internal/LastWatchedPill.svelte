@@ -55,13 +55,12 @@
     @include content-link-style;
     @include control-font;
     @include control-frame;
+    @include leading-glyph(':global(.last-watched-glyph)');
 
     display: flex;
-    column-gap: var(--ni-6);
     align-items: center;
     width: fit-content;
     margin-block-start: var(--ni-10);
-    padding-inline: var(--dropdown-padding-inline);
     border-color: var(--color-link);
 
     strong {
@@ -69,8 +68,6 @@
     }
 
     :global(.last-watched-glyph) {
-      @include control-glyph;
-
       flex: none;
     }
 

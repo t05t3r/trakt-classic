@@ -72,6 +72,19 @@ export function describeSharedButton(
       await waitFor(() => expect(button).toHaveAccessibleDescription(REASON));
     });
 
+    it('should take the keyboard focus while blocked, and say why in a tooltip', async () => {
+      stubClientRects();
+      renderButton({ label: LABEL, blocked: REASON });
+
+      await userEvent.tab();
+      const button = screen.getByRole('button', {
+        name: `${LABEL}, ${REASON}`,
+      });
+
+      expect(button).toHaveFocus();
+      await waitFor(() => expect(button).toHaveAccessibleDescription(REASON));
+    });
+
     it('should ignore a press and a key and keep the focus and its name while blocked with no reason', async () => {
       const { press, button } = await renderPressed(true);
 

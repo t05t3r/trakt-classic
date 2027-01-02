@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import type { PaginationStepProps } from './PaginationStepProps.ts';
 
   const { href, class: className, label, children }: PaginationStepProps =
@@ -11,7 +12,12 @@
     {@render children()}
   </span>
 {:else}
-  <a class={className} {href} aria-label={label}>
+  <a
+    class={className}
+    {href}
+    aria-label={label}
+    {@attach hint(() => (label ? { content: label } : undefined))}
+  >
     {@render children()}
   </a>
 {/if}

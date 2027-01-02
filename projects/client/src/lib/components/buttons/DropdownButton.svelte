@@ -115,9 +115,6 @@
     &[data-variant='icon'] {
       @include glyph-trigger-box;
 
-      margin-inline-end: var(--ni-neg-5);
-      padding-inline-end: var(--ni-5);
-
       // A `glyph` keeps the size of its menu's glyph column.
       :global(svg:not(.dropdown-button-caret, .trakt-menu-glyph svg)) {
         @include control-glyph(var(--icon-size-control));

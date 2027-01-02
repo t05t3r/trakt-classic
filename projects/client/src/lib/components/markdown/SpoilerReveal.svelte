@@ -86,6 +86,8 @@
 
     /* A wrapped inline box would stretch the button over its neighbours. */
     &[data-display='inline'].is-concealed {
+      @include control-fade;
+
       display: inline-block;
       border-radius: var(--border-radius-s);
 
@@ -107,6 +109,7 @@
 
     .reveal-button {
       @include button-reset;
+      @include hit-area;
 
       position: absolute;
       inset: 0;

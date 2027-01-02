@@ -1,3 +1,4 @@
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
 import { glyphSnippet } from '$test/beds/buttons/glyphSnippet.ts';
 import { menuLabel } from '$test/beds/menus/menuLabel.ts';
 import { render, screen } from '@testing-library/svelte';
@@ -110,11 +111,10 @@ describe('component: DropdownButton', () => {
 
       const caret = button('Watchlist').lastElementChild;
 
-      expect(caret).toHaveClass('trakt-icon-expander');
-      // The expander turns up under the selector this matches.
-      expect(caret?.closest("[aria-expanded='true']")).toBe(
-        expanded ? button('Watchlist') : null,
-      );
+      expectExpanderIcon(caret, {
+        control: button('Watchlist'),
+        isOpen: expanded,
+      });
     },
   );
 

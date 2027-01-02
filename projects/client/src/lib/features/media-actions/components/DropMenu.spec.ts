@@ -101,6 +101,18 @@ async function confirmRestore(container?: HTMLElement) {
   await answerDialog('Restore this show?', 'Yes, restore it!');
 }
 
+async function expectShutAndDimmed(
+  icon: HTMLElement,
+  dialog: () => HTMLElement | null,
+) {
+  await userEvent.click(icon);
+  await waitNegativeClaim();
+
+  expect(icon).toHaveAttribute('aria-disabled', 'true');
+  expect(icon).toHaveClass('is-inert');
+  expect(dialog()).not.toBeInTheDocument();
+}
+
 beforeEach(() => {
   stubClientRects();
 });
@@ -124,7 +136,7 @@ describe('component: DropMenu', () => {
     expect(writes).toEqual([]);
   });
 
-  it('should stay shut while the dropped shows load', async () => {
+  it('should stay shut and dimmed while the dropped shows load', async () => {
     holdRequest({
       method: 'get',
       url: DROPPED_URL,
@@ -132,14 +144,10 @@ describe('component: DropMenu', () => {
     renderComponent(DropMenu, { props: { show: SILO_DROP_SHOW } });
     const icon = await trigger();
 
-    await userEvent.click(icon);
-    await waitNegativeClaim();
-
-    expect(icon).toHaveAttribute('aria-disabled', 'true');
-    expect(fieldDialog()).not.toBeInTheDocument();
+    await expectShutAndDimmed(icon, fieldDialog);
   });
 
-  it('should stay shut while the drop is saved', async () => {
+  it('should stay shut and dimmed while the drop is saved', async () => {
     const saving = holdPost(DROP_URL);
     await openField();
     await applyDateField();
@@ -149,11 +157,7 @@ describe('component: DropMenu', () => {
       name: 'Restore show "Silo"',
     });
     await bodyUnlocked();
-    await userEvent.click(icon);
-    await waitNegativeClaim();
-
-    expect(icon).toHaveAttribute('aria-disabled', 'true');
-    expect(restoreDialog()).not.toBeInTheDocument();
+    await expectShutAndDimmed(icon, restoreDialog);
   });
 
   describe('on Drop', () => {
@@ -227,6 +231,14 @@ describe('component: DropMenu', () => {
       await userEvent.keyboard('{Escape}');
       await waitFor(() => expect(fieldDialog()).not.toBeInTheDocument());
       expect(icon).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('should ignore presses while its field is open, but not dim', async () => {
+      await openField();
+      const icon = await trigger();
+
+      expect(icon).toHaveAttribute('aria-disabled', 'true');
+      expect(icon).not.toHaveClass('is-inert');
     });
 
     it("should let the pointer through the icon's tooltip", async () => {
@@ -394,6 +406,28 @@ describe('component: DropMenu', () => {
       await waitFor(() => expect(button).toHaveFocus());
     });
 
+    it('should dim its button while the dropped shows load, and no longer once they have', async () => {
+      const dropped = holdRequest({ method: 'get', url: DROPPED_URL });
+      renderStatus(SILO_DROP_SHOW, { isComplete: false });
+      await dropped.requested;
+      const button = screen.getByRole('button', { name: 'Watching' });
+
+      expect(button).toHaveClass('is-inert');
+
+      dropped.release();
+
+      await settledControl('Watching');
+      expect(button).not.toHaveClass('is-inert');
+    });
+
+    it('should not dim its button while its field is open', async () => {
+      await openStatusField();
+
+      const button = screen.getByRole('button', { name: 'Watching' });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toHaveClass('is-inert');
+    });
+
     it('should read Dropped with a red dot, and its day', async () => {
       renderStatus(DEVS_DROP_SHOW, {
         isComplete: false,
@@ -463,7 +497,7 @@ describe('component: DropMenu', () => {
       expect(await settledControl(RESTORE_NAME)).toBeVisible();
     });
 
-    it('should keep Drop shut while the restore is saved', async () => {
+    it('should keep Drop shut and dimmed while the restore is saved', async () => {
       const saving = holdPost(RESTORE_URL, 200);
       renderComponent(DropMenu, { props: { show: DEVS_DROP_SHOW } });
       await confirmRestore();
@@ -472,11 +506,7 @@ describe('component: DropMenu', () => {
       const icon = await screen.findByRole('button', {
         name: 'Flag show "Devs" as dropped',
       });
-      await userEvent.click(icon);
-      await waitNegativeClaim();
-
-      expect(icon).toHaveAttribute('aria-disabled', 'true');
-      expect(fieldDialog()).not.toBeInTheDocument();
+      await expectShutAndDimmed(icon, fieldDialog);
     });
   });
 

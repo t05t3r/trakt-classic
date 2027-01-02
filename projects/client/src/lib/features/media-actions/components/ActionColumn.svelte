@@ -82,8 +82,10 @@
   });
 
   // Only a known absence of Plays blocks it: an unknown history may hold one.
-  const isHistoryBlocked = $derived(
-    isHistorySelected === false && !isAired,
+  const historyBlockedReason = $derived(
+    isHistorySelected === false && !isAired
+      ? m.tooltip_text_not_released_yet()
+      : undefined,
   );
 
   // A pending add's counts lag its fill, so it reads Watched with no under line until they arrive.
@@ -157,7 +159,7 @@
 
 {#snippet blockedHistorySide()}
   <ActionSideIcon
-    disabled
+    blocked={historyBlockedReason}
     icon={IconCirclePlus}
     label={m.button_label_add_play()}
   />
@@ -186,11 +188,9 @@
     isUpdating={$isWatchUpdating}
     isUnknown={$hasPlayHeld === undefined}
     isInert={!$isWatchedKnown || $isWatchUpdating}
-    blockedReason={isHistoryBlocked
-    ? m.tooltip_text_not_released_yet()
-    : undefined}
+    blockedReason={historyBlockedReason}
     onclick={toggleWatched}
-    side={isHistoryBlocked ? blockedHistorySide : historySide}
+    side={historyBlockedReason ? blockedHistorySide : historySide}
   />
   <ActionButton
     color="list"

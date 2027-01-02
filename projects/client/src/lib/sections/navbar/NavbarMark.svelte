@@ -26,8 +26,10 @@
     color: var(--color-text-primary);
     transition: background var(--transition-default);
 
-    &:hover {
-      background: var(--color-accent-hover);
+    @include for-mouse {
+      &:hover {
+        background: var(--color-accent-hover);
+      }
     }
 
     :global(svg) {

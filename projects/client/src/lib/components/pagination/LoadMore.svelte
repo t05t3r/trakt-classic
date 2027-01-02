@@ -91,11 +91,10 @@
       @include button-reset;
       @include control-fade;
       @include control-font;
+      @include leading-glyph(':global(.load-more-glyph)');
 
       display: inline-flex;
       align-items: center;
-      gap: var(--ni-6);
-      padding-inline: var(--ni-10) var(--dropdown-padding-inline);
       color: var(--color-text-primary);
 
       // The frame's corners, on the outer ends alone.
@@ -117,8 +116,6 @@
     }
 
     :global(.load-more-glyph) {
-      @include control-glyph;
-
       color: var(--color-count);
     }
   }

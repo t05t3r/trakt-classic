@@ -1,3 +1,4 @@
+import { readHint } from '$lib/components/tooltip/hint.svelte.ts';
 import { expectDirectionalIcon } from '$test/beds/direction/expectDirectionalIcon.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
@@ -25,6 +26,19 @@ describe('component: PrevNextNav', () => {
       .toHaveAttribute('href', NEXT_WEEK);
     within(bar()).getAllByRole('link').forEach((link) => {
       expect(link).not.toHaveAttribute('aria-disabled');
+    });
+  });
+
+  it('should give its steps no tooltip, since each shows its label', () => {
+    render(PrevNextNav, {
+      props: {
+        prev: { href: PREVIOUS_WEEK, label: 'Previous week' },
+        next: { href: NEXT_WEEK, label: 'Next week' },
+      },
+    });
+
+    within(bar()).getAllByRole('link').forEach((link) => {
+      expect(readHint(link)).toBeUndefined();
     });
   });
 

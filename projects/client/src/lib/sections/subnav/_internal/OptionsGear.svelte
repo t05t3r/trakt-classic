@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hint } from '$lib/components/tooltip/hint.svelte.ts';
   import * as m from '$lib/features/i18n/messages.ts';
   import IconSettings from '@tabler/icons-svelte/icons/settings';
   import type { OptionsGearProps } from './OptionsGearProps.ts';
@@ -16,6 +17,7 @@
   aria-expanded={open}
   aria-controls={panelId}
   onclick={ontoggle}
+  {@attach hint(() => ({ content: m.button_label_options() }))}
 >
   <IconSettings class="options-gear-icon" aria-hidden="true" />
   {#if changed}
@@ -34,9 +36,6 @@
 
     position: relative;
     display: none;
-    // The next trigger's box starts here, so the two meet and do not overlap.
-    margin-inline-end: var(--ni-neg-4);
-    padding-inline-end: var(--ni-4);
     color: inherit;
 
     &.is-folded {
@@ -55,7 +54,7 @@
         var(--control-height),
         var(--icon-size-control)
       );
-      inset-inline-end: var(--ni-4);
+      inset-inline-end: var(--ni-5);
       width: var(--ni-8);
       height: var(--ni-8);
       border-radius: var(--border-radius-round);

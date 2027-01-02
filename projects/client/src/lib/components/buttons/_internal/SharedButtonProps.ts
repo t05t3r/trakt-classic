@@ -15,4 +15,6 @@ export type SharedButtonProps =
     | 'type'
     | 'disabled'
     | 'children'
+    // A hover hint is a tooltip of the app's own.
+    | 'title'
   >;

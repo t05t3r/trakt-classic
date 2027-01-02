@@ -351,6 +351,19 @@ $_episode-type-colors: (
   }
 }
 
+// A menu's row looks the same under the keyboard focus and a mouse hover.
+@mixin for-highlighted {
+  &:focus-visible {
+    @content;
+  }
+
+  @include for-mouse {
+    &:hover {
+      @content;
+    }
+  }
+}
+
 // The glyph of a control, a text button's unless the caller says otherwise.
 @mixin control-glyph($size: var(--icon-size-button)) {
   width: $size;
@@ -395,6 +408,27 @@ $_episode-type-colors: (
   }
 }
 
+// An icon button inside text, which lays out `$room` alone on both axes, so its box makes no line taller.
+// The caller sets its colour at rest, and `is-inert` on it while it ignores input.
+@mixin inline-icon-control($room) {
+  @include button-reset;
+  @include hanging-icon-control($room, var(--icon-button-size-inline));
+
+  :global(svg) {
+    @include control-glyph(var(--icon-size-inline));
+  }
+
+  &:global(.is-inert) {
+    @include blocked-control;
+  }
+
+  @include for-mouse {
+    &:not(:global(.is-inert)):hover {
+      color: var(--color-text-primary);
+    }
+  }
+}
+
 // The same box while raised. The caller says when, since a blocked control never is.
 // A surface of that fill itself sets `--icon-control-raised-fill` around its controls.
 @mixin icon-control-raised {
@@ -425,21 +459,26 @@ $_episode-type-colors: (
   background: var(--color-control-fill-open);
 }
 
-// The box around the glyph that such a control starts with.
-@mixin control-box-glyph {
-  display: flex;
-  margin-inline-end: var(--ni-6);
-  color: var(--color-count);
+// A text button that starts with a glyph: its inline padding, and the room between the glyph and the text.
+// `$glyph` selects the glyph's `svg`, or the box around it or another glyph. The caller sets its colour.
+@mixin leading-glyph($glyph) {
+  padding-inline: var(--ni-10) var(--dropdown-padding-inline);
 
-  :global(svg) {
+  #{$glyph} {
+    // Lays out what it holds as a block, so it is no higher than its glyph.
+    display: flex;
+    margin-inline-end: var(--ni-6);
+  }
+
+  #{$glyph}:is(:global(svg)),
+  #{$glyph} :global(svg) {
     @include control-glyph;
   }
 }
 
-// The caret of a boxed trigger at rest. The caller lights it while the trigger is raised.
+// The caret of a boxed trigger at rest, whose `trakt-icon-expander` class turns and fades it.
+// The caller lights it while the trigger is raised.
 @mixin trigger-caret {
-  @include control-fade;
-
   flex-shrink: 0;
   width: var(--icon-size-trigger-caret);
   height: var(--icon-size-trigger-caret);
@@ -450,6 +489,7 @@ $_episode-type-colors: (
 @mixin accent-button {
   @include control-font;
   @include control-frame;
+  @include control-fade;
 
   padding-inline: var(--dropdown-padding-inline);
   background: var(--color-accent);
@@ -507,8 +547,10 @@ $_episode-type-colors: (
   }
 }
 
-// The press area of a positioned control drawn lower than `$block-size`, centred on it, that grows no line.
-@mixin hit-area($block-size) {
+// The press area of a control drawn lower than `$block-size`, centred on it, that grows no line.
+@mixin hit-area($block-size: var(--ni-24)) {
+  position: relative;
+
   &::before {
     content: '';
     position: absolute;
@@ -520,13 +562,13 @@ $_episode-type-colors: (
 }
 
 // The box of a bare glyph's trigger, which hangs past the glyph's own room, all a row lays out.
-// The end side is the caller's: its padding, given back by its margin.
+// Two of them, `--icon-button-gap` apart, meet and do not overlap.
 @mixin glyph-trigger-box {
   box-sizing: border-box;
   height: var(--control-height);
   margin-block: centred-offset(var(--icon-size-control), var(--control-height));
-  margin-inline-start: var(--ni-neg-6);
-  padding-inline-start: var(--ni-6);
+  margin-inline: var(--ni-neg-5);
+  padding-inline: var(--ni-5);
   border-radius: var(--border-radius-l);
 
   @include for-raised {
@@ -635,8 +677,13 @@ $_episode-type-colors: (
 }
 
 // A row's control, hidden by opacity alone, so Tab still reaches it.
+// It fades in under the pointer, and shows at once for a keyboard focus, whose ring would fade with it.
 @mixin row-control-on-hover($control) {
   @include for-mouse {
+    &:not(:has(:focus-visible)) #{$control} {
+      transition: opacity var(--transition-default);
+    }
+
     &:not(:hover, :has(:focus-visible)) #{$control} {
       opacity: 0;
     }
@@ -687,11 +734,14 @@ $_episode-type-colors: (
 }
 
 // A watched item the watched filter fades, shown in full under the focus or a mouse hover.
+// At once under the focus, whose ring would fade with it.
 @mixin watched-fade {
   opacity: var(--watched-fade-opacity);
+  transition: opacity var(--transition-default);
 
   &:focus-within {
     opacity: 1;
+    transition: none;
   }
 
   @include for-mouse {
@@ -715,6 +765,7 @@ $_episode-type-colors: (
 // A row or an emoji of a reaction panel.
 @mixin reaction-choice {
   @include button-reset;
+  @include control-fade;
 
   border-radius: var(--border-radius-l);
   color: var(--color-text-primary);
@@ -813,8 +864,7 @@ $_episode-type-colors: (
 // The action of an empty or error box: a content link in one box, so its press area holds all of it.
 @mixin box-action {
   @include content-link-style($underlined: true);
-  @include hit-area(var(--ni-24));
+  @include hit-area;
 
-  position: relative;
   display: inline-block;
 }

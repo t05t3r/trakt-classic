@@ -28,18 +28,13 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-dropped-badge {
+    @include tinted-link-style(var(--color-text-primary));
+
     position: absolute;
     inset: var(--ni-0);
     display: grid;
     place-items: center;
     color: var(--color-text-tertiary);
-    transition: color var(--transition-default);
-
-    @include for-mouse {
-      &:hover {
-        color: var(--color-text-primary);
-      }
-    }
 
     .dropped-badge-glyph {
       display: grid;

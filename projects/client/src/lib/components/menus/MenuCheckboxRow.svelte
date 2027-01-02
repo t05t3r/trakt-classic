@@ -38,14 +38,8 @@
     color: var(--color-text-tertiary);
     text-align: start;
 
-    &:focus-visible {
+    @include for-highlighted {
       --menu-row-fill: var(--color-menu-fill-raised);
-    }
-
-    @include for-mouse {
-      &:hover {
-        --menu-row-fill: var(--color-menu-fill-raised);
-      }
     }
   }
 </style>

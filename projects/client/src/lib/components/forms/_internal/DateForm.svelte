@@ -38,6 +38,7 @@
     .date-form-dismiss {
       @include button-reset;
       @include content-link-style;
+      @include hit-area;
 
       margin-inline-start: var(--ni-15);
       font-family: var(--font-family-body);

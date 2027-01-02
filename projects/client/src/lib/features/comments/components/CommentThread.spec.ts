@@ -33,6 +33,7 @@ import { holdRequest } from '$test/beds/request/holdRequest.ts';
 import { notFound } from '$test/beds/request/notFound.ts';
 import { recordSearches } from '$test/beds/request/recordSearches.ts';
 import { COMMENT_FACTS } from '$mocks/data/comments/COMMENT_FACTS.ts';
+import { expectExpanderIcon } from '$test/beds/buttons/expectExpanderIcon.ts';
 import { waitForEnabled } from '$test/beds/buttons/waitForEnabled.ts';
 import { answerDialog } from '$test/beds/dialogs/answerDialog.ts';
 import { follows } from '$test/beds/dom/follows.ts';
@@ -107,8 +108,10 @@ describe('component: CommentThread', () => {
   it('should turn its caret up while the replies are open, and keep the figure on a phone', () => {
     renderThread();
 
-    expect(toggle().querySelector('.bordered-button-caret'))
-      .toHaveClass('trakt-icon-expander');
+    expectExpanderIcon(toggle().querySelector('.bordered-button-caret'), {
+      control: toggle(),
+      isOpen: false,
+    });
     expect(toggle()).toHaveClass('is-label-hidden-on-phone');
     expect(toggle().querySelector('.bordered-button-figure'))
       .toHaveTextContent('4');

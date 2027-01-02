@@ -1,4 +1,6 @@
 import { beforeNavigate } from '$app/navigation';
+import { buttonSnippet } from '$test/beds/buttons/buttonSnippet.ts';
+import { renderComponent } from '$test/beds/component/renderComponent.ts';
 import { emulateFocusVisible } from '$test/beds/focus/emulateFocusVisible.ts';
 import { COMPOSING } from '$test/beds/keyboard/COMPOSING.ts';
 import { stubOverflow } from '$test/beds/layout/stubOverflow.ts';
@@ -15,6 +17,7 @@ import Modal from './Modal.svelte';
 const children = paragraphSnippet('Body text');
 
 const body = () => screen.getByText('Body text').parentElement;
+const button = (name: string) => screen.getByRole('button', { name });
 
 describe('component: Modal', () => {
   it('should make a body that overflows a tab stop', () => {
@@ -62,6 +65,52 @@ describe('component: Modal', () => {
       await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
     },
   );
+
+  describe('opened from the keyboard, with the tooltip of its x open', () => {
+    const openWithTooltip = async () => {
+      const onClose = vi.fn();
+      emulateFocusVisible();
+      stubClientRects();
+      await userEvent.keyboard('{Shift}');
+      renderComponent(Modal, {
+        props: {
+          title: 'Title',
+          onClose,
+          children: buttonSnippet('Body'),
+          footer: buttonSnippet('Footer'),
+        },
+      });
+      await waitFor(() =>
+        expect(button('Close')).toHaveAccessibleDescription('Close')
+      );
+      expect(button('Close')).toHaveFocus();
+
+      return onClose;
+    };
+
+    it.each([
+      { keys: 'Tab', isBack: false, reached: 'Body' },
+      { keys: 'Shift+Tab', isBack: true, reached: 'Footer' },
+    ])(
+      'should keep the focus inside on $keys, and close the tooltip',
+      async ({ isBack, reached }) => {
+        await openWithTooltip();
+
+        await userEvent.tab({ shift: isBack });
+
+        expect(button(reached)).toHaveFocus();
+        expect(button('Close')).not.toHaveAccessibleDescription();
+      },
+    );
+
+    it('should ask its owner to close it on one Escape', async () => {
+      const onClose = await openWithTooltip();
+
+      await userEvent.keyboard('{Escape}');
+
+      await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    });
+  });
 
   describe('before a navigation', () => {
     it.each(

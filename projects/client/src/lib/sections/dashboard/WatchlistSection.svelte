@@ -13,6 +13,7 @@
   import { useRowCount } from '$lib/stores/useRowCount.ts';
   import { isEmpty } from '$lib/utils/array/isEmpty.ts';
   import { toGroupedNumber } from '$lib/utils/formatting/number/toGroupedNumber.ts';
+  import { toSortDirectionLabel } from '$lib/utils/sort/toSortDirectionLabel.ts';
   import { UrlBuilder } from '$lib/utils/url/UrlBuilder.ts';
   import IconArrowDown from '@tabler/icons-svelte/icons/arrow-down';
   import IconArrowUp from '@tabler/icons-svelte/icons/arrow-up';
@@ -46,6 +47,7 @@
     order &&
       m.text_dashboard_help_watchlist({ sort: toListSortLabel(order.by) }),
   );
+  const helpDirection = $derived(order && toSortDirectionLabel(order.how));
   const HelpArrow = $derived(
     order?.how === 'asc' ? IconArrowUp : IconArrowDown,
   );
@@ -63,6 +65,8 @@
 
 {#snippet helpText()}
   {helpLine}
+  <!-- What the arrow shows. -->
+  <span class="watchlist-help-direction">{helpDirection}</span>
   <HelpArrow class="watchlist-help-arrow" aria-hidden="true" />
 {/snippet}
 
@@ -117,6 +121,10 @@
   @use '$style/scss/mixins/index' as *;
 
   .trakt-watchlist-section {
+    .watchlist-help-direction {
+      @include visually-hidden;
+    }
+
     :global(.watchlist-help-arrow) {
       @include control-glyph(var(--icon-size-help-arrow));
 

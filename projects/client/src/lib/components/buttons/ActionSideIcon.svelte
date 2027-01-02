@@ -1,25 +1,31 @@
 <script lang="ts">
   import { isInertTrigger } from '$lib/components/menus/isInertTrigger.ts';
   import { hint } from '$lib/components/tooltip/hint.svelte.ts';
+  import type { Hint } from '$lib/components/tooltip/Hint.ts';
   import type { ActionSideIconProps } from './_internal/ActionSideIconProps.ts';
+  import { toBlockedState } from './toBlockedState.ts';
 
-  const { icon: Glyph, label, disabled, ...rest }: ActionSideIconProps =
+  const { icon: Glyph, label, blocked, ...rest }: ActionSideIconProps =
     $props();
+
+  const blockedState = $derived(toBlockedState({ label, blocked }));
+  // An inert menu's trigger takes no input, so it shows no tooltip.
+  const ownHint = $derived<Hint | undefined>(
+    isInertTrigger(rest)
+      ? undefined
+      : { content: label, side: 'bottom', isPassThrough: true },
+  );
 </script>
 
-<!-- A disabled or inert icon takes no input, so it shows no tooltip. -->
 <!-- After the spread, so a `Menu`'s untyped trigger props cannot override them. -->
 <button
   {...rest}
   type="button"
   class="trakt-action-side-icon"
-  {disabled}
-  aria-label={label}
-  {@attach hint(() =>
-    disabled || isInertTrigger(rest)
-      ? undefined
-      : { content: label, side: 'bottom', isPassThrough: true }
-  )}
+  class:is-blocked={blockedState.isBlocked}
+  aria-label={blockedState.name ?? label}
+  {...blockedState.props}
+  {@attach hint(() => blockedState.hint ?? ownHint)}
 >
   <Glyph class="action-side-glyph" aria-hidden="true" />
 </button>
@@ -55,16 +61,17 @@
       opacity: 1;
     }
 
-    &:disabled {
+    // Its `ActionButton`, blocked too, dims the whole strip.
+    &.is-blocked {
       cursor: not-allowed;
     }
 
     @include for-mouse {
-      &:not(:disabled):hover {
+      &:not(.is-blocked):hover {
         background: var(--color-action-side-background-hover);
       }
 
-      &:not(:disabled):hover :global(.action-side-glyph) {
+      &:not(.is-blocked):hover :global(.action-side-glyph) {
         opacity: 1;
       }
     }

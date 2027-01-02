@@ -53,6 +53,7 @@
     @include control-box;
     @include control-fade;
     @include heavy-heading-font;
+    @include leading-glyph('.count-button-glyph');
 
     position: relative;
     display: inline-flex;
@@ -60,7 +61,6 @@
     // Keeps the glyph and the figure in place as the figure lands.
     justify-content: space-between;
     min-width: var(--stat-min-width);
-    padding-inline: var(--ni-10) var(--dropdown-padding-inline);
     color: var(--color-text-primary);
     font-size: var(--font-size-button);
     line-height: var(--line-height-text);
@@ -86,7 +86,7 @@
     }
 
     .count-button-glyph {
-      @include control-box-glyph;
+      color: var(--color-count);
     }
 
     .count-button-word {
